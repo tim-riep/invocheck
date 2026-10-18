@@ -77,3 +77,39 @@ func TestSourceLocations(t *testing.T) {
 		t.Fatalf("BR-S-5 not reported: %+v", r.Findings)
 	}
 }
+
+// TestTermLocations checks that a rule about the whole document is placed at
+// the value of its business term, also without the HTML report.
+func TestTermLocations(t *testing.T) {
+	c, err := New(Options{SkipHTML: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Close()
+	src, err := os.ReadFile("testdata/invalid-ubl.xml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	lines := strings.Split(string(src), "\n")
+	want := map[string]string{
+		"BR-CO-10": "/Invoice[1]/cac:LegalMonetaryTotal[1]/cbc:LineExtensionAmount[1]",
+		"BT-55":    "/Invoice[1]/cac:AccountingCustomerParty[1]/cac:Party[1]/cac:PostalAddress[1]/cac:Country[1]/cbc:IdentificationCode[1]",
+	}
+	for _, f := range check(t, c, src).Findings {
+		w, ok := want[f.Rule]
+		if !ok {
+			continue
+		}
+		delete(want, f.Rule)
+		if f.Location != w || f.BillingLocation != "/BillingDocument[1]" {
+			t.Errorf("%s: location %q, billing location %q", f.Rule, f.Location, f.BillingLocation)
+		}
+		name := w[strings.LastIndex(w, "/")+1 : strings.LastIndex(w, "[")]
+		if f.Line < 1 || f.Line > len(lines) || !strings.Contains(lines[f.Line-1], "<"+name) {
+			t.Errorf("%s: line %d does not hold %s", f.Rule, f.Line, name)
+		}
+	}
+	if len(want) > 0 {
+		t.Errorf("not reported: %v", want)
+	}
+}

@@ -92,15 +92,19 @@ func invoiceCSS() string {
 	return baseCSS
 }
 
-// renderHTML builds the report page.
-func (c *Checker) renderHTML(r *Report, lang string) []byte {
-	var page string
-	if r.BillingDocument != nil {
-		out, err := transform(c.html, string(r.BillingDocument), map[string]string{"lang": lang})
-		if err == nil && strings.Contains(out, "<body") {
-			page = out
-		}
+// renderView renders a BillingDocument with billing-to-html.xsl, or returns
+// "" if that fails.
+func (c *Checker) renderView(doc []byte, lang string) string {
+	out, err := transform(c.html, string(doc), map[string]string{"lang": lang})
+	if err != nil || !strings.Contains(out, "<body") {
+		return ""
 	}
+	return out
+}
+
+// renderHTML builds the report page around the view of the invoice, which
+// is empty if there is none.
+func (c *Checker) renderHTML(r *Report, lang, page string) []byte {
 
 	order := displayOrder(r.Findings)
 	targets := map[int]string{} // finding -> id of the value it links to
@@ -183,6 +187,15 @@ func valueTags(page string) []valueTag {
 // whole document, as the totals or the code lists, cannot say which of
 // several values is wrong.
 func target(f Finding, values []valueTag) *valueTag {
+	if v := targetByPath(f, values); v != nil {
+		return v
+	}
+	return targetByTerms(f, values)
+}
+
+// targetByPath returns the value at the location of a finding of the
+// schema, or the first value of the element there.
+func targetByPath(f Finding, values []valueTag) *valueTag {
 	if f.Source != SourceSchema {
 		return nil
 	}
@@ -200,6 +213,15 @@ func target(f Finding, values []valueTag) *valueTag {
 				}
 			}
 		}
+	}
+	return nil
+}
+
+// targetByTerms returns the value of the first business term of the rule of
+// a finding of the schema that occurs exactly once.
+func targetByTerms(f Finding, values []valueTag) *valueTag {
+	if f.Source != SourceSchema {
+		return nil
 	}
 	for _, term := range termsOf(f.Rule) {
 		var found *valueTag

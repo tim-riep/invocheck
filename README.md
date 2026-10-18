@@ -108,8 +108,10 @@ func main() {
   location with it, for example `/BillingDocument[1]/Line[1]/VATInformation[1]`
   to `/Invoice[1]/cac:InvoiceLine[1]/cac:Item[1]/cac:ClassifiedTaxCategory[1]`.
   An element without a counterpart of its own gets the place of the nearest
-  enclosing one; a rule about the whole document the root. The path in the
-  BillingDocument stays in `BillingLocation`.
+  enclosing one. A rule about the whole document, such as a total or a code
+  list, gets the place of the value it is linked to in the report (see
+  below), for BR-CO-10 `/Invoice[1]/cac:LegalMonetaryTotal[1]/cbc:LineExtensionAmount[1]`,
+  else the root. The path in the BillingDocument stays in `BillingLocation`.
 - `Options.SkipHTML` leaves out the HTML; `Options.MaxInputSize` limits the
   input (64 MiB by default).
 

@@ -134,8 +134,17 @@ func positionAt(doc []byte, offset int64) position {
 // placeInSource moves the findings of the schema from the BillingDocument to
 // the original document: Location becomes the path there, with its line and
 // column, and BillingLocation keeps the path in the BillingDocument.
-func placeInSource(fs []Finding, billing, source []byte) {
-	paths := sourcePaths(billing)
+//
+// A finding that has no value at its location, as the rules about the
+// whole document, but is about a business term with exactly one value (see
+// targetByTerms), is placed at that value. values are the values of the
+// view of the invoice. If source is a BillingDocument itself, isBilling is
+// true and only that placing happens.
+func placeInSource(fs []Finding, billing, source []byte, values []valueTag, isBilling bool) {
+	var paths map[string]string
+	if !isBilling {
+		paths = sourcePaths(billing)
+	}
 	var positions map[string]position
 	for i := range fs {
 		f := &fs[i]
@@ -143,17 +152,27 @@ func placeInSource(fs []Finding, billing, source []byte) {
 			continue
 		}
 		f.BillingLocation = f.Location
-		src := sourcePath(paths, f.Location)
-		if src == "" {
+		at := f.BillingLocation
+		if targetByPath(*f, values) == nil {
+			if v := targetByTerms(*f, values); v != nil {
+				at = v.path
+			}
+		}
+		src := at
+		if !isBilling {
+			src = sourcePath(paths, at)
+		}
+		if src == "" || (isBilling && src == f.Location) {
 			continue
 		}
 		if positions == nil {
 			positions = elementPositions(source)
 		}
 		f.Location = src
-		f.Line, f.Col = 0, 0
 		if p, ok := positions[src]; ok {
 			f.Line, f.Col = p.line, p.col
+		} else if !isBilling {
+			f.Line, f.Col = 0, 0
 		}
 	}
 }

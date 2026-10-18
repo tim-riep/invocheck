@@ -196,13 +196,14 @@ func Check(ctx context.Context, data []byte, opts Options) (*Report, error) {
 func (c *Checker) check(ctx context.Context, data []byte, lang string) (*Report, error) {
 	start := time.Now()
 	r := &Report{Language: lang}
+	view := "" // the view of the invoice, once rendered
 	finish := func() (*Report, error) {
 		r.Valid = r.Count(Fatal) == 0
 		if !c.opts.SkipHTML {
 			if err := ctx.Err(); err != nil {
 				return nil, err
 			}
-			r.HTML = c.renderHTML(r, lang)
+			r.HTML = c.renderHTML(r, lang, view)
 		}
 		r.Duration = time.Since(start)
 		return r, nil
@@ -266,18 +267,32 @@ func (c *Checker) check(ctx context.Context, data []byte, lang string) (*Report,
 			return nil, err
 		}
 		found := c.validate(string(r.BillingDocument), lang)
-		if syn != nil {
-			placeInSource(found, r.BillingDocument, data)
-			r.BillingDocument = withoutSourcePaths(r.BillingDocument)
-		} else {
-			for i := range found {
-				found[i].BillingLocation = found[i].Location
+		// The view knows the business term of every value. It is needed
+		// for the report, and to place findings about a business term.
+		if !c.opts.SkipHTML || aboutTerms(found) {
+			if err := ctx.Err(); err != nil {
+				return nil, err
 			}
+			view = c.renderView(r.BillingDocument, lang)
+		}
+		placeInSource(found, r.BillingDocument, data, valueTags(view), syn == nil)
+		if syn != nil {
+			r.BillingDocument = withoutSourcePaths(r.BillingDocument)
 		}
 		r.Findings = append(r.Findings, found...)
 	}
 
 	return finish()
+}
+
+// aboutTerms reports whether a finding of the schema is about business terms.
+func aboutTerms(fs []Finding) bool {
+	for _, f := range fs {
+		if f.Source == SourceSchema && len(termsOf(f.Rule)) > 0 {
+			return true
+		}
+	}
+	return false
 }
 
 // validate validates a BillingDocument against the schema. go-xslt cannot
