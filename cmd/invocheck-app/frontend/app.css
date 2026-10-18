@@ -80,6 +80,27 @@ body.dragging.has-report #report { opacity: .55; }
 .toast p { flex: 1; overflow-wrap: anywhere; }
 .toast .close { width: 24px; height: 24px; border: 0; border-radius: 3px; background: none; color: var(--ink-soft); font-size: 17px; line-height: 1; cursor: pointer; }
 
+/* The licences, over the window. */
+.empty .link { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); border: 0; background: none; color: var(--ink-soft); font: 12.5px/1 var(--sans); text-decoration: underline; cursor: pointer; }
+.empty .link:hover { color: var(--ink); }
+body.modal { overflow: hidden; }
+.licenses { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 24px; background: rgba(34, 35, 31, .35); }
+.licenses[hidden] { display: none; }
+.licenses-panel { display: flex; flex-direction: column; width: min(820px, 100%); max-height: 100%; background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; box-shadow: 0 12px 32px rgba(34, 35, 31, .25); }
+.licenses-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 6px 20px; }
+.licenses-head h2 { font: 400 22px/1.2 var(--serif); }
+.licenses .close { width: 28px; height: 28px; border: 0; border-radius: 3px; background: none; color: var(--ink-soft); font-size: 19px; line-height: 1; cursor: pointer; }
+.licenses .close:hover { background: var(--rule); color: var(--ink); }
+.licenses-intro { padding: 0 20px 12px; color: var(--ink-soft); font-size: 13px; }
+#licenses-list { overflow-y: auto; padding: 0 20px 20px; border-top: 1px solid var(--rule); }
+.licenses details { border-bottom: 1px solid var(--rule); }
+.licenses summary { display: flex; gap: 12px; align-items: baseline; justify-content: space-between; padding: 9px 0; cursor: pointer; }
+.licenses .lic-name { font-weight: 600; overflow-wrap: anywhere; }
+.licenses .lic-meta { flex: none; color: var(--ink-soft); font-size: 12.5px; }
+.licenses .lic-facts, .licenses .lic-note { margin: 0 0 8px; font-size: 12.5px; color: var(--ink-soft); }
+.licenses a { color: var(--ledger); overflow-wrap: anywhere; }
+.licenses pre { margin: 0 0 12px; max-height: 280px; overflow: auto; padding: 10px 12px; background: var(--desk); border-radius: 4px; font: 11.5px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; white-space: pre-wrap; }
+
 @media print {
   .ui { display: none !important; }
   body.has-report { padding-top: 0; }

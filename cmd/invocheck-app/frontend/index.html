@@ -18,6 +18,7 @@
       </div>
       <button type="button" class="btn" id="save" data-t="save"></button>
       <button type="button" class="btn" id="print" data-t="print"></button>
+      <button type="button" class="btn" id="show-licenses" data-t="licenses"></button>
     </div>
   </header>
 
@@ -27,11 +28,23 @@
       <p class="drop-or"><span data-t="drop-or"></span> <button type="button" class="btn primary" id="open-empty" data-t="open-file"></button></p>
       <p class="drop-hint" data-t="drop-hint"></p>
     </div>
+    <button type="button" class="link" id="show-licenses-empty" data-t="licenses"></button>
   </section>
 
   <section class="ui busy" id="busy" hidden><p data-t="checking"></p></section>
 
   <main id="report"></main>
+
+  <section class="ui licenses" id="licenses" role="dialog" aria-modal="true" aria-labelledby="licenses-title" hidden>
+    <div class="licenses-panel">
+      <header class="licenses-head">
+        <h2 id="licenses-title" data-t="licenses"></h2>
+        <button type="button" class="close" id="licenses-close" data-t-title="close">×</button>
+      </header>
+      <p class="licenses-intro" data-t="licenses-intro"></p>
+      <div id="licenses-list"></div>
+    </div>
+  </section>
 
   <div class="ui tip" id="tip" role="tooltip" hidden></div>
 

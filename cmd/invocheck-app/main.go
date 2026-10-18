@@ -135,6 +135,8 @@ func (a *App) menu() *menu.Menu {
 	if runtime.GOOS == "darwin" {
 		m.Append(menu.WindowMenu())
 	}
+	help := m.AddSubmenu(text(lang, "menu-help"))
+	help.AddText(text(lang, "menu-licenses"), nil, emit("menu", "licenses"))
 	return m
 }
 

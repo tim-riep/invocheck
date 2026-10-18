@@ -13,6 +13,11 @@ const T = {
     saved: (p) => `Bericht gespeichert: ${p}`,
     unexpected: (e) => `Etwas ist schiefgegangen (${e}). Versuchen Sie es erneut oder starten Sie die App neu.`,
     invoices: 'Rechnungen',
+    licenses: 'Lizenzen',
+    'licenses-intro': 'invocheck steht unter der Apache License 2.0. Es enthält Prüfregeln und Codelisten anderer Herausgeber und Go-Bibliotheken anderer Autoren, jeweils unter ihrer Lizenz.',
+    'licenses-failed': 'Die Lizenzen konnten nicht geladen werden. Sie stehen auch in THIRD_PARTY_NOTICES.md im Download.',
+    'kind-program': 'Programm', 'kind-rules': 'Prüfregeln', 'kind-code list': 'Codelisten', 'kind-library': 'Bibliothek',
+    'used-in': 'Enthalten in', source: 'Quelle', 'license-text': 'Lizenztext', 'see source': 'siehe Quelle',
   },
   en: {
     open: 'Open …', 'open-file': 'Open file …', save: 'Save …', print: 'Print …',
@@ -23,6 +28,11 @@ const T = {
     saved: (p) => `Report saved: ${p}`,
     unexpected: (e) => `Something went wrong (${e}). Try again or restart the app.`,
     invoices: 'Invoices',
+    licenses: 'Licences',
+    'licenses-intro': 'invocheck is licensed under the Apache License 2.0. It contains rules and code lists of other publishers and Go libraries of other authors, each under its own licence.',
+    'licenses-failed': 'The licences could not be loaded. They are also in THIRD_PARTY_NOTICES.md of the download.',
+    'kind-program': 'program', 'kind-rules': 'rules', 'kind-code list': 'code lists', 'kind-library': 'library',
+    'used-in': 'Used in', source: 'Source', 'license-text': 'Licence text', 'see source': 'see source',
   },
 };
 
@@ -195,6 +205,66 @@ function showReport(html) {
   document.title = doc.title ? `${doc.title} – invocheck` : 'invocheck';
 }
 
+// ----- Licences -----
+
+// licenses.json is written by tools/licenses: one entry per licensed part.
+let licenses = null;
+
+async function showLicenses() {
+  try {
+    if (!licenses) licenses = await (await fetch('licenses.json')).json();
+  } catch (e) {
+    notify(t('licenses-failed'));
+    return;
+  }
+  const list = $('licenses-list');
+  list.replaceChildren();
+  for (const l of licenses) {
+    const d = document.createElement('details');
+    const s = document.createElement('summary');
+    const name = document.createElement('span');
+    name.className = 'lic-name';
+    name.textContent = l.version ? `${l.name} ${l.version}` : l.name;
+    const meta = document.createElement('span');
+    meta.className = 'lic-meta';
+    meta.textContent = `${t('kind-' + l.kind) || l.kind} · ${t(l.license) || l.license}`;
+    s.append(name, meta);
+    d.append(s);
+    const facts = document.createElement('p');
+    facts.className = 'lic-facts';
+    facts.append(`${t('used-in')}: ${l.usedIn}`);
+    if (l.source) {
+      const a = document.createElement('a');
+      a.href = l.source;
+      a.textContent = l.source;
+      facts.append(document.createElement('br'), `${t('source')}: `, a);
+    }
+    d.append(facts);
+    if (l.note) {
+      const p = document.createElement('p');
+      p.className = 'lic-note';
+      p.textContent = l.note;
+      d.append(p);
+    }
+    if (l.text) {
+      const pre = document.createElement('pre');
+      pre.textContent = l.text;
+      pre.setAttribute('aria-label', t('license-text'));
+      d.append(pre);
+    }
+    list.append(d);
+  }
+  $('tip').hidden = true;
+  $('licenses').hidden = false;
+  document.body.classList.add('modal');
+  $('licenses-close').focus();
+}
+
+function hideLicenses() {
+  $('licenses').hidden = true;
+  document.body.classList.remove('modal');
+}
+
 // ----- Actions -----
 
 async function choose() {
@@ -224,6 +294,7 @@ async function setLanguage(lang) {
   if (lang === state.lang) return;
   state.lang = lang;
   applyTexts();
+  if (!$('licenses').hidden) showLicenses();
   try {
     await backend().SetLanguage(lang);
   } catch (e) {
@@ -242,6 +313,20 @@ function wire() {
   $('save').addEventListener('click', save);
   $('print').addEventListener('click', print);
   $('toast-close').addEventListener('click', () => ($('toast').hidden = true));
+  $('show-licenses').addEventListener('click', showLicenses);
+  $('show-licenses-empty').addEventListener('click', showLicenses);
+  $('licenses-close').addEventListener('click', hideLicenses);
+  $('licenses').addEventListener('click', (e) => {
+    if (e.target === $('licenses')) hideLicenses();
+    const a = e.target.closest('a[href]');
+    if (a) {
+      e.preventDefault();
+      window.runtime.BrowserOpenURL(a.href);
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !$('licenses').hidden) hideLicenses();
+  });
   for (const b of $('lang').querySelectorAll('button')) b.addEventListener('click', () => setLanguage(b.dataset.lang));
 
   // The web view shows no tooltips of title attributes: the app shows them.
@@ -308,6 +393,7 @@ function wire() {
       case 'print': print(); break;
       case 'close': closeFile(state.current); break;
       case 'de': case 'en': setLanguage(what); break;
+      case 'licenses': showLicenses(); break;
     }
   });
 }
