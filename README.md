@@ -205,7 +205,9 @@ the release. The list is fixed in `cius.go`:
   writes locations as EQNames (`/Q{urn:...}Invoice[1]`); invocheck writes
   them with the usual prefixes. Invoices that break BR-TMP-4, 5 or 6 are
   already invalid for EN 16931 in invocheck: its schema allows one
-  description, one attachment and dates without time zone.
+  description, one attachment and dates without time zone. KoSIT release
+  2.5.0 is left out: it was published, but no XRechnung bundle on
+  xeinkauf.de names it, so release 2.4.0 applies up to 30 August 2026.
 - Findings have the source `cius`; `Report.CIUS` names the release checked,
   and the report and the command line tool show it.
 - A BillingDocument is checked as the UBL the mapping writes from it, its
