@@ -57,11 +57,12 @@ func detect(data []byte) (Format, *inputError) {
 		}
 		if err != nil {
 			line, _ := dec.InputPos()
+			text := err.Error()
 			var se *xml.SyntaxError
 			if errors.As(err, &se) {
-				line = se.Line
+				line, text = se.Line, se.Msg
 			}
-			return Unknown, &inputError{key: "malformed", args: []any{line, err.Error()}, line: line}
+			return Unknown, &inputError{key: "malformed", args: []any{line, text}, line: line}
 		}
 		if se, ok := tok.(xml.StartElement); ok && !seenRoot {
 			seenRoot = true

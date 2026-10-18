@@ -1,0 +1,110 @@
+package main
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+const cases = "../../en16931-xsd/tests/cases"
+
+func invoke(t *testing.T, stdin string, args ...string) (int, string, string) {
+	t.Helper()
+	var out, errOut bytes.Buffer
+	code := run(context.Background(), args, strings.NewReader(stdin), &out, &errOut)
+	return code, out.String(), errOut.String()
+}
+
+func TestExitCodes(t *testing.T) {
+	valid := cases + "/BASE/valid-totals-full.xml"
+	invalid := cases + "/BR-2/invalid-number-missing.xml"
+	broken := filepath.Join(t.TempDir(), "broken.xml")
+	if err := os.WriteFile(broken, []byte("<a>"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	for name, tc := range map[string]struct {
+		args []string
+		code int
+		out  string
+	}{
+		"valid":             {[]string{valid}, 0, "GÜLTIG (BillingDocument"},
+		"invalid":           {[]string{invalid}, 1, "BR-2: Die Rechnungsnummer"},
+		"english":           {[]string{"-lang", "en", invalid}, 1, "INVALID"},
+		"broken":            {[]string{broken}, 2, "NICHT GEPRÜFT"},
+		"missing file":      {[]string{"does-not-exist.xml"}, 2, ""},
+		"valid and broken":  {[]string{valid, broken}, 2, "GÜLTIG"},
+		"valid and invalid": {[]string{valid, invalid}, 1, "UNGÜLTIG"},
+		"no file":           {nil, 2, ""},
+		"bad language":      {[]string{"-lang", "fr", valid}, 2, ""},
+		"bad cen":           {[]string{"-cen", t.TempDir(), valid}, 2, ""},
+	} {
+		t.Run(name, func(t *testing.T) {
+			code, out, errOut := invoke(t, "", tc.args...)
+			if code != tc.code {
+				t.Errorf("exit %d, want %d\n%s%s", code, tc.code, out, errOut)
+			}
+			if !strings.Contains(out, tc.out) {
+				t.Errorf("output does not contain %q:\n%s", tc.out, out)
+			}
+		})
+	}
+}
+
+func TestStdin(t *testing.T) {
+	b, err := os.ReadFile(cases + "/BASE/valid-totals-full.xml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if code, out, errOut := invoke(t, string(b), "-"); code != 0 {
+		t.Errorf("exit %d\n%s%s", code, out, errOut)
+	}
+}
+
+func TestJSON(t *testing.T) {
+	code, out, _ := invoke(t, "", "-json", cases+"/BR-2/invalid-number-missing.xml", cases+"/BASE/valid-totals-full.xml")
+	if code != 1 {
+		t.Errorf("exit %d", code)
+	}
+	var reports []struct {
+		File     string
+		Format   string
+		Valid    bool
+		Findings []struct{ Rule, Severity, Source string }
+		HTML     any
+	}
+	if err := json.Unmarshal([]byte(out), &reports); err != nil {
+		t.Fatalf("%v\n%s", err, out)
+	}
+	if len(reports) != 2 || reports[0].Valid || !reports[1].Valid || reports[0].Format != "billing-document" {
+		t.Fatalf("%+v", reports)
+	}
+	if f := reports[0].Findings; len(f) != 1 || f[0].Rule != "BR-2" || f[0].Severity != "fatal" || f[0].Source != "schema" {
+		t.Errorf("%+v", f)
+	}
+	if strings.Contains(out, "<html") {
+		t.Error("JSON contains HTML")
+	}
+}
+
+func TestHTML(t *testing.T) {
+	dir := t.TempDir()
+	out := filepath.Join(dir, "report.html")
+	if code, stdout, errOut := invoke(t, "", "-html", out, cases+"/BR-2/invalid-number-missing.xml"); code != 1 {
+		t.Fatalf("exit %d\n%s%s", code, stdout, errOut)
+	}
+	b, err := os.ReadFile(out)
+	if err != nil || !bytes.Contains(b, []byte("BR-2")) {
+		t.Fatalf("%v %d bytes", err, len(b))
+	}
+	// Several files: one report per file.
+	invoke(t, "", "-html", out, cases+"/BR-2/invalid-number-missing.xml", cases+"/BASE/valid-totals-full.xml")
+	for _, name := range []string{"report-invalid-number-missing.html", "report-valid-totals-full.html"} {
+		if _, err := os.Stat(filepath.Join(dir, name)); err != nil {
+			t.Error(err)
+		}
+	}
+}

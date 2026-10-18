@@ -73,6 +73,9 @@ func (s Severity) String() string {
 	return severityNames[s]
 }
 
+// Title returns the name of the severity for people in lang ("de", "en").
+func (s Severity) Title(lang string) string { return msg(lang, s.String()+"-one") }
+
 // MarshalText implements encoding.TextMarshaler.
 func (s Severity) MarshalText() ([]byte, error) { return []byte(s.String()), nil }
 
@@ -103,6 +106,9 @@ func (s Source) String() string {
 	}
 	return sourceNames[s]
 }
+
+// Title returns the name of the source for people in lang ("de", "en").
+func (s Source) Title(lang string) string { return msg(lang, "src-"+s.String()) }
 
 // MarshalText implements encoding.TextMarshaler.
 func (s Source) MarshalText() ([]byte, error) { return []byte(s.String()), nil }

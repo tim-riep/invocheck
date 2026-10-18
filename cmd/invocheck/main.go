@@ -1,0 +1,220 @@
+// Command invocheck checks electronic invoices against EN 16931.
+//
+//	invocheck [-lang de|en] [-cen dir] [-html out.html] [-json] file...
+//
+// It prints the findings of every file. -html writes the HTML report, with
+// several files one per file, named after the input (out-<name>.html).
+// -json prints the reports as a JSON array instead, without HTML. A file
+// named "-" is read from standard input.
+//
+// Exit codes: 0 if every invoice is valid, 1 if one has fatal findings, 2 if
+// a file could not be checked (not readable, not XML, not an e-invoice) or
+// the arguments are wrong.
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"flag"
+	"fmt"
+	"io"
+	"os"
+	"os/signal"
+	"path/filepath"
+	"strings"
+
+	"github.com/tim-riep/invocheck"
+)
+
+const (
+	exitValid   = 0
+	exitInvalid = 1
+	exitError   = 2
+)
+
+func main() {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	code := run(ctx, os.Args[1:], os.Stdin, os.Stdout, os.Stderr)
+	stop()
+	os.Exit(code)
+}
+
+// texts of the command line output.
+var texts = map[string][2]string{
+	"valid":    {"gültig", "valid"},
+	"invalid":  {"ungültig", "invalid"},
+	"unknown":  {"nicht geprüft", "not checked"},
+	"fatal":    {"Fehler", "errors"},
+	"warning":  {"Warnungen", "warnings"},
+	"info":     {"Hinweise", "notes"},
+	"fatal1":   {"Fehler", "error"},
+	"warning1": {"Warnung", "warning"},
+	"info1":    {"Hinweis", "note"},
+	"html":     {"Bericht", "report"},
+	"readfail": {"%s: kann nicht gelesen werden: %v", "%s: cannot be read: %v"},
+}
+
+func text(lang, key string) string {
+	if lang == "en" {
+		return texts[key][1]
+	}
+	return texts[key][0]
+}
+
+type fileReport struct {
+	File string `json:"file"`
+	*invocheck.Report
+}
+
+func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.Writer) int {
+	fl := flag.NewFlagSet("invocheck", flag.ContinueOnError)
+	fl.SetOutput(stderr)
+	lang := fl.String("lang", "de", "language of the messages: de or en")
+	cen := fl.String("cen", "", "directory of the CEN validation artefacts (optional)")
+	htmlOut := fl.String("html", "", "write the HTML report to this file")
+	asJSON := fl.Bool("json", false, "print the reports as JSON, without HTML")
+	fl.Usage = func() {
+		fmt.Fprintln(stderr, "usage: invocheck [-lang de|en] [-cen dir] [-html out.html] [-json] file...")
+		fmt.Fprintln(stderr, "\nChecks e-invoices (UBL, CII, BillingDocument) against EN 16931.")
+		fmt.Fprintln(stderr, "Exit code 0: valid, 1: findings, 2: error.")
+		fmt.Fprintln(stderr)
+		fl.PrintDefaults()
+	}
+	if err := fl.Parse(args); err != nil {
+		if errors.Is(err, flag.ErrHelp) {
+			return exitValid
+		}
+		return exitError
+	}
+	files := fl.Args()
+	if len(files) == 0 {
+		fl.Usage()
+		return exitError
+	}
+
+	c, err := invocheck.New(invocheck.Options{
+		Language:     *lang,
+		CENArtefacts: *cen,
+		SkipHTML:     *htmlOut == "",
+	})
+	if err != nil {
+		fmt.Fprintln(stderr, err)
+		return exitError
+	}
+	defer c.Close()
+	l := c.Options().Language
+
+	code := exitValid
+	worse := func(c int) {
+		if c > code {
+			code = c
+		}
+	}
+	var reports []fileReport
+	for _, file := range files {
+		data, err := readInput(file, stdin)
+		if err != nil {
+			fmt.Fprintf(stderr, text(l, "readfail")+"\n", file, err)
+			worse(exitError)
+			continue
+		}
+		r, err := c.Check(ctx, data)
+		if err != nil {
+			fmt.Fprintf(stderr, "%s: %v\n", file, err)
+			return exitError
+		}
+		switch {
+		case r.Format == invocheck.Unknown:
+			worse(exitError)
+		case !r.Valid:
+			worse(exitInvalid)
+		}
+		if *asJSON {
+			reports = append(reports, fileReport{file, r})
+		} else {
+			printReport(stdout, l, file, r)
+		}
+		if *htmlOut != "" {
+			out := htmlName(*htmlOut, file, len(files) > 1)
+			if err := os.WriteFile(out, r.HTML, 0o644); err != nil {
+				fmt.Fprintln(stderr, err)
+				worse(exitError)
+			} else if !*asJSON {
+				fmt.Fprintf(stdout, "  %s: %s\n", text(l, "html"), out)
+			}
+		}
+	}
+	if *asJSON {
+		enc := json.NewEncoder(stdout)
+		enc.SetIndent("", "  ")
+		if reports == nil {
+			reports = []fileReport{}
+		}
+		if err := enc.Encode(reports); err != nil {
+			fmt.Fprintln(stderr, err)
+			return exitError
+		}
+	}
+	return code
+}
+
+func readInput(file string, stdin io.Reader) ([]byte, error) {
+	if file == "-" {
+		return io.ReadAll(stdin)
+	}
+	return os.ReadFile(file)
+}
+
+// htmlName returns the name of the HTML report of file: out itself, or with
+// several files out-<name of the input>.html.
+func htmlName(out, file string, several bool) string {
+	if !several {
+		return out
+	}
+	ext := filepath.Ext(out)
+	name := strings.TrimSuffix(filepath.Base(file), filepath.Ext(file))
+	if file == "-" {
+		name = "stdin"
+	}
+	return strings.TrimSuffix(out, ext) + "-" + name + ext
+}
+
+func printReport(w io.Writer, lang, file string, r *invocheck.Report) {
+	verdict := text(lang, "valid")
+	switch {
+	case r.Format == invocheck.Unknown:
+		verdict = text(lang, "unknown")
+	case !r.Valid:
+		verdict = text(lang, "invalid")
+	}
+	var counts []string
+	for _, s := range []invocheck.Severity{invocheck.Fatal, invocheck.Warning, invocheck.Info} {
+		if n := r.Count(s); n > 0 {
+			key := s.String()
+			if n == 1 {
+				key += "1"
+			}
+			counts = append(counts, fmt.Sprintf("%d %s", n, text(lang, key)))
+		}
+	}
+	head := file + ": " + strings.ToUpper(verdict)
+	if r.Format != invocheck.Unknown {
+		counts = append([]string{r.Format.Title()}, counts...)
+	}
+	if len(counts) > 0 {
+		head += " (" + strings.Join(counts, ", ") + ")"
+	}
+	fmt.Fprintln(w, head)
+	for _, f := range r.Findings {
+		line := fmt.Sprintf("  %s, %s", f.Severity.Title(lang), f.Source.Title(lang))
+		if f.Rule != "" {
+			line += " " + f.Rule
+		}
+		line += ": " + f.Message
+		if f.Location != "" {
+			line += " [" + f.Location + "]"
+		}
+		fmt.Fprintln(w, line)
+	}
+}

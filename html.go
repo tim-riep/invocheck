@@ -351,12 +351,12 @@ func findingsSection(r *Report, lang string, order []int, targets map[int]string
 			i := order[no]
 			f := r.Findings[i]
 			fmt.Fprintf(&b, `<li class="finding %s" id="finding-%d"><span class="finding-no">%d</span><div class="finding-head">`, f.Severity, no+1, no+1)
-			b.WriteString(`<span class="badge">` + e(msg(lang, f.Severity.String()+"-one")) + `</span>`)
+			b.WriteString(`<span class="badge">` + e(f.Severity.Title(lang)) + `</span>`)
 			if f.Rule != "" {
 				b.WriteString(`<span class="rule">` + e(f.Rule) + `</span>`)
 			}
 			b.WriteString(`</div><p class="finding-text">` + e(f.Message) + `</p><p class="finding-meta">`)
-			b.WriteString(`<span>` + e(msg(lang, "source")) + `: ` + e(msg(lang, "src-"+f.Source.String())) + `</span>`)
+			b.WriteString(`<span>` + e(msg(lang, "source")) + `: ` + e(f.Source.Title(lang)) + `</span>`)
 			if f.Location != "" {
 				where := "in-original"
 				if f.Source == SourceSchema && r.Format != BillingDocument {
