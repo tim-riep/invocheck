@@ -33,14 +33,6 @@ import (
 type Options struct {
 	// Language of the messages and the HTML report: "de" (default) or "en".
 	Language string
-	// CENArtefacts is an optional directory with the CEN validation
-	// artefacts EN16931-UBL-validation.xslt and EN16931-CII-validation.xslt
-	// (licensed under the EUPL, not part of invocheck). It may be the
-	// directory holding them or the root of the CEN repository
-	// eInvoicing-EN16931 with ubl/xslt and cii/xslt. When set, they are run
-	// on the original document and their failed asserts become findings of
-	// SourceCEN.
-	CENArtefacts string
 	// SkipHTML leaves Report.HTML empty. The HTML report is built by
 	// default.
 	SkipHTML bool
@@ -51,19 +43,9 @@ type Options struct {
 
 const defaultMaxInputSize = 64 << 20
 
-// ErrCENNotFound is returned by New if Options.CENArtefacts holds none of
-// the CEN validation artefacts.
-var ErrCENNotFound = errors.New("CEN validation artefacts not found")
-
-// Names of the CEN validation artefacts.
-const (
-	cenUBLFile = "EN16931-UBL-validation.xslt"
-	cenCIIFile = "EN16931-CII-validation.xslt"
-)
-
 // syntax holds the compiled stylesheets of one syntax.
 type syntax struct {
-	checks, toBilling, cen *engine.Stylesheet
+	checks, toBilling *engine.Stylesheet
 }
 
 // Checker checks invoices. It compiles all stylesheets once in New and is
@@ -80,8 +62,7 @@ type Checker struct {
 	closeErr  error
 }
 
-// New compiles the artefacts and, if configured, the CEN validation
-// artefacts.
+// New compiles the artefacts.
 func New(opts Options) (*Checker, error) {
 	lang, err := normLanguage(opts.Language)
 	if err != nil {
@@ -90,13 +71,6 @@ func New(opts Options) (*Checker, error) {
 	opts.Language = lang
 	if opts.MaxInputSize == 0 {
 		opts.MaxInputSize = defaultMaxInputSize
-	}
-
-	var cenUBL, cenCII string
-	if opts.CENArtefacts != "" {
-		if cenUBL, cenCII, err = findCEN(opts.CENArtefacts); err != nil {
-			return nil, err
-		}
 	}
 
 	dir, err := os.MkdirTemp("", "invocheck-")
@@ -119,25 +93,13 @@ func New(opts Options) (*Checker, error) {
 	// at once.
 	jobs := []struct {
 		dst  **engine.Stylesheet
-		path string // embedded asset, or a file on disk if abs
+		path string // embedded asset
 	}{
 		{&c.ubl.checks, ublDir + "/ubl-checks.xsl"},
 		{&c.ubl.toBilling, ublDir + "/ubl-to-billing.xsl"},
 		{&c.cii.checks, ciiDir + "/cii-checks.xsl"},
 		{&c.cii.toBilling, ciiDir + "/cii-to-billing.xsl"},
 		{&c.html, visualDir + "/billing-to-html.xsl"},
-	}
-	if cenUBL != "" {
-		jobs = append(jobs, struct {
-			dst  **engine.Stylesheet
-			path string
-		}{&c.ubl.cen, cenUBL})
-	}
-	if cenCII != "" {
-		jobs = append(jobs, struct {
-			dst  **engine.Stylesheet
-			path string
-		}{&c.cii.cen, cenCII})
 	}
 	errs := make([]error, len(jobs))
 	var wg sync.WaitGroup
@@ -157,12 +119,9 @@ func New(opts Options) (*Checker, error) {
 }
 
 // compile compiles an embedded stylesheet from the private copy, so that its
-// includes resolve, or a stylesheet on disk given by an absolute path.
+// includes resolve.
 func (c *Checker) compile(path string) (*engine.Stylesheet, error) {
-	file := path
-	if !filepath.IsAbs(path) {
-		file = filepath.Join(c.dir, filepath.FromSlash(path))
-	}
+	file := filepath.Join(c.dir, filepath.FromSlash(path))
 	b, err := os.ReadFile(file)
 	if err != nil {
 		return nil, fmt.Errorf("invocheck: %w", err)
@@ -180,28 +139,6 @@ func (c *Checker) compile(path string) (*engine.Stylesheet, error) {
 	return sheet, nil
 }
 
-// findCEN looks for the CEN validation artefacts in dir itself and in the
-// layout of the CEN repository.
-func findCEN(dir string) (ubl, cii string, err error) {
-	abs, err := filepath.Abs(dir)
-	if err != nil {
-		return "", "", err
-	}
-	find := func(name, sub string) string {
-		for _, p := range []string{filepath.Join(abs, name), filepath.Join(abs, sub, "xslt", name)} {
-			if st, err := os.Stat(p); err == nil && !st.IsDir() {
-				return p
-			}
-		}
-		return ""
-	}
-	ubl, cii = find(cenUBLFile, "ubl"), find(cenCIIFile, "cii")
-	if ubl == "" && cii == "" {
-		return "", "", fmt.Errorf("invocheck: %w: neither %s nor %s in %s or its subdirectories ubl/xslt and cii/xslt", ErrCENNotFound, cenUBLFile, cenCIIFile, dir)
-	}
-	return ubl, cii, nil
-}
-
 // Close removes the temporary files of the Checker. It may be called more
 // than once. The Checker must not be used afterwards.
 func (c *Checker) Close() error {
@@ -215,10 +152,6 @@ func (c *Checker) Close() error {
 
 // Options returns the options of the Checker, with defaults filled in.
 func (c *Checker) Options() Options { return c.opts }
-
-// HasCEN reports whether CEN validation artefacts are configured, for UBL
-// and for CII.
-func (c *Checker) HasCEN() (ubl, cii bool) { return c.ubl.cen != nil, c.cii.cen != nil }
 
 func normLanguage(lang string) (string, error) {
 	switch strings.ToLower(strings.TrimSpace(lang)) {
@@ -307,7 +240,7 @@ func (c *Checker) check(ctx context.Context, data []byte, lang string) (*Report,
 		if out, err := transform(syn.checks, source, nil); err != nil {
 			r.Findings = append(r.Findings, Finding{Severity: Fatal, Source: SourceSyntax, Message: msg(lang, "syntaxfailed", err)})
 		} else {
-			fs, err := parseSVRL(out, lang, SourceSyntax, func(Severity) bool { return true })
+			fs, err := parseSVRL(out, lang, SourceSyntax)
 			if err != nil {
 				return nil, fmt.Errorf("invocheck: reading the report of the syntax checks: %w", err)
 			}
@@ -334,21 +267,6 @@ func (c *Checker) check(ctx context.Context, data []byte, lang string) (*Report,
 		r.Findings = append(r.Findings, c.validate(string(r.BillingDocument), lang)...)
 	}
 
-	// The CEN validation artefacts, on the original document.
-	if syn != nil && syn.cen != nil {
-		if err := ctx.Err(); err != nil {
-			return nil, err
-		}
-		if out, err := transform(syn.cen, source, nil); err != nil {
-			r.Findings = append(r.Findings, Finding{Severity: Fatal, Source: SourceCEN, Message: msg(lang, "cenfailed", err)})
-		} else {
-			fs, err := parseSVRL(out, lang, SourceCEN, func(s Severity) bool { return s != Info })
-			if err != nil {
-				return nil, fmt.Errorf("invocheck: reading the report of the CEN artefacts: %w", err)
-			}
-			r.Findings = append(r.Findings, fs...)
-		}
-	}
 	return finish()
 }
 

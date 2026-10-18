@@ -2,13 +2,10 @@ package main
 
 import (
 	"context"
-	"errors"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/tim-riep/invocheck"
 )
 
 const cases = "../../en16931-xsd/tests/cases"
@@ -71,30 +68,5 @@ func TestLanguage(t *testing.T) {
 	}
 	if reportName("/x/RE-1.xml", "en") != "RE-1-report.html" || reportName("/x/RE-1.xml", "de") != "RE-1-pruefbericht.html" {
 		t.Error(reportName("/x/RE-1.xml", "de"))
-	}
-}
-
-func TestCENSetting(t *testing.T) {
-	c, cfg := newTestCore(t)
-	empty := t.TempDir()
-	s, err := c.setCEN(empty)
-	if err == nil || !strings.Contains(err.Error(), "keine CEN-Validierungsartefakte") {
-		t.Errorf("%v", err)
-	}
-	if s.CENArtefacts != "" || loadConfig(cfg).CENArtefacts != "" {
-		t.Error("setting changed although the folder holds no artefacts")
-	}
-	// A folder that is gone at the start: checking works without it and
-	// the settings say why.
-	if err := saveConfig(cfg, config{Language: "de", CENArtefacts: empty}); err != nil {
-		t.Fatal(err)
-	}
-	c2 := newCore(cfg)
-	defer c2.close()
-	if c2.checker == nil || !strings.Contains(c2.settings().Problem, empty) {
-		t.Errorf("%+v", c2.settings())
-	}
-	if _, err := invocheck.New(invocheck.Options{CENArtefacts: empty}); !errors.Is(err, invocheck.ErrCENNotFound) {
-		t.Error(err)
 	}
 }

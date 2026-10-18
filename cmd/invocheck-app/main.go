@@ -105,22 +105,6 @@ func (a *App) Save(path string) (string, error) {
 // Print opens the print dialog of the system, which also saves as PDF.
 func (a *App) Print() { wr.WindowPrint(a.ctx) }
 
-// ChooseCEN lets the user choose the folder of the CEN artefacts.
-func (a *App) ChooseCEN() (Settings, error) {
-	lang := a.core.language()
-	dir, err := wr.OpenDirectoryDialog(a.ctx, wr.OpenDialogOptions{Title: text(lang, "cen-title")})
-	if err != nil {
-		return a.core.settings(), errors.New(text(lang, "dialog-failed", err))
-	}
-	if dir == "" {
-		return a.core.settings(), nil
-	}
-	return a.core.setCEN(dir)
-}
-
-// ClearCEN checks without the CEN artefacts from now on.
-func (a *App) ClearCEN() (Settings, error) { return a.core.setCEN("") }
-
 // menu builds the application menu in the current language. Its entries
 // send events to the frontend, which does the same as for its buttons.
 func (a *App) menu() *menu.Menu {
@@ -148,8 +132,6 @@ func (a *App) menu() *menu.Menu {
 	view := m.AddSubmenu(text(lang, "menu-view"))
 	view.AddText(text(lang, "menu-german"), keys.CmdOrCtrl("1"), emit("menu", "de"))
 	view.AddText(text(lang, "menu-english"), keys.CmdOrCtrl("2"), emit("menu", "en"))
-	view.AddSeparator()
-	view.AddText(text(lang, "menu-settings"), keys.CmdOrCtrl(","), emit("menu", "settings"))
 	if runtime.GOOS == "darwin" {
 		m.Append(menu.WindowMenu())
 	}

@@ -3,7 +3,6 @@ package invocheck
 import (
 	"bytes"
 	"context"
-	"errors"
 	"os"
 	"strings"
 	"sync"
@@ -241,11 +240,5 @@ func TestCloseRemovesFiles(t *testing.T) {
 	}
 	if _, err := os.Stat(dir); !os.IsNotExist(err) {
 		t.Errorf("%s still exists", dir)
-	}
-}
-
-func TestCENNotFound(t *testing.T) {
-	if _, err := New(Options{CENArtefacts: t.TempDir()}); !errors.Is(err, ErrCENNotFound) {
-		t.Errorf("error %v, want ErrCENNotFound", err)
 	}
 }

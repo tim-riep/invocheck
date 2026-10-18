@@ -3,7 +3,6 @@ package invocheck
 import (
 	"encoding/xml"
 	"io"
-	"regexp"
 	"strings"
 )
 
@@ -22,14 +21,9 @@ type svrlAssert struct {
 	Texts    []svrlText `xml:"http://purl.oclc.org/dsdl/svrl text"`
 }
 
-// rulePrefix matches the "[BR-01]-" the CEN artefacts put in front of their
-// texts. The rule is reported on its own.
-var rulePrefix = regexp.MustCompile(`^\[[^\]]+\]\s*-?\s*`)
-
 // parseSVRL turns the failed asserts of an SVRL report into findings. The
 // severity comes from flag or role; without either, an assert is fatal.
-// keep decides which severities are taken over.
-func parseSVRL(report, lang string, source Source, keep func(Severity) bool) ([]Finding, error) {
+func parseSVRL(report, lang string, source Source) ([]Finding, error) {
 	dec := xml.NewDecoder(strings.NewReader(report))
 	var out []Finding
 	for {
@@ -48,15 +42,11 @@ func parseSVRL(report, lang string, source Source, keep func(Severity) bool) ([]
 		if err := dec.DecodeElement(&a, &se); err != nil {
 			return out, err
 		}
-		sev := svrlSeverity(a.Flag, a.Role)
-		if !keep(sev) {
-			continue
-		}
 		out = append(out, Finding{
 			Rule:     a.ID,
-			Severity: sev,
+			Severity: svrlSeverity(a.Flag, a.Role),
 			Source:   source,
-			Message:  rulePrefix.ReplaceAllString(pickText(a.Texts, lang), ""),
+			Message:  pickText(a.Texts, lang),
 			Location: a.Location,
 		})
 	}

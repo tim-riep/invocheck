@@ -36,22 +36,18 @@ var cenExamples = map[string]map[string]cenExample{
 	},
 }
 
-// TestCENExamples checks the examples of the CEN repository
-// eInvoicing-EN16931, set with EN16931_CEN_EXAMPLES to its root. Its CEN
-// validation artefacts (ubl/xslt, cii/xslt) are run as well.
+// TestCENExamples checks the example invoices of the CEN repository
+// eInvoicing-EN16931, set with EN16931_CEN_EXAMPLES to its root.
 func TestCENExamples(t *testing.T) {
 	root := os.Getenv("EN16931_CEN_EXAMPLES")
 	if root == "" {
 		t.Skip("EN16931_CEN_EXAMPLES not set")
 	}
-	c, err := New(Options{CENArtefacts: root})
+	c, err := New(Options{SkipHTML: true})
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer c.Close()
-	if ubl, cii := c.HasCEN(); !ubl || !cii {
-		t.Fatalf("CEN artefacts not found in %s: ubl=%v cii=%v", root, ubl, cii)
-	}
 	for syntax, expected := range cenExamples {
 		t.Run(syntax, func(t *testing.T) {
 			files, _ := filepath.Glob(filepath.Join(root, syntax, "examples", "*"))
@@ -72,18 +68,12 @@ func TestCENExamples(t *testing.T) {
 				r := check(t, c, b)
 				syn := map[string]bool{}
 				schemaValid := true
-				cen := 0
 				for _, f := range r.Findings {
 					switch f.Source {
 					case SourceSyntax:
 						syn[f.Rule] = true
 					case SourceSchema:
 						schemaValid = false
-					case SourceCEN:
-						if f.Rule == "" {
-							t.Errorf("%s: CEN finding without rule: %+v", name, f)
-						}
-						cen++
 					default:
 						t.Errorf("%s: %+v", name, f)
 					}
@@ -99,7 +89,6 @@ func TestCENExamples(t *testing.T) {
 				if schemaValid != want.valid {
 					t.Errorf("%s: schema valid=%v, want %v", name, schemaValid, want.valid)
 				}
-				t.Logf("%s: %d findings of the CEN artefacts", name, cen)
 			}
 		})
 	}

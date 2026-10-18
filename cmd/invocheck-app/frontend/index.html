@@ -18,7 +18,6 @@
       </div>
       <button type="button" class="btn" id="save" data-t="save"></button>
       <button type="button" class="btn" id="print" data-t="print"></button>
-      <button type="button" class="btn" id="settings" data-t="settings"></button>
     </div>
   </header>
 
@@ -38,29 +37,6 @@
     <p id="toast-text"></p>
     <button type="button" class="close" id="toast-close" data-t-title="dismiss">×</button>
   </div>
-
-  <dialog class="ui dialog" id="settings-dialog">
-    <form method="dialog">
-      <h2 data-t="settings"></h2>
-      <fieldset>
-        <legend data-t="language"></legend>
-        <label><input type="radio" name="language" value="de"/> Deutsch</label>
-        <label><input type="radio" name="language" value="en"/> English</label>
-      </fieldset>
-      <fieldset>
-        <legend data-t="cen"></legend>
-        <p class="explain" data-t="cen-explain"></p>
-        <p class="path" id="cen-path"></p>
-        <p class="cen-status" id="cen-status"></p>
-        <p class="problem" id="cen-problem" hidden></p>
-        <p class="row">
-          <button type="button" class="btn" id="cen-choose" data-t="cen-choose"></button>
-          <button type="button" class="btn" id="cen-clear" data-t="cen-clear"></button>
-        </p>
-      </fieldset>
-      <p class="row end"><button class="btn primary" value="close" data-t="close"></button></p>
-    </form>
-  </dialog>
 
   <script src="app.js"></script>
 </body>

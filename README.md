@@ -9,7 +9,6 @@ XML and it
 3. maps the invoice to the BillingDocument format,
 4. validates it against the XSD 1.1 schema that holds every business rule of
    EN 16931 as an assertion,
-5. optionally runs the CEN validation artefacts on the original document,
 
 and returns the result as data and as one self-contained HTML page: the
 findings on top, the invoice below them, with each finding linked to the value
@@ -98,16 +97,10 @@ func main() {
 - Every problem of the input is a finding, also a file that is no XML or no
   e-invoice: `Report.Format` is then `Unknown` and the HTML shows only the
   findings. `Check` returns an error only if the context is cancelled.
-- `Valid` is true if no finding is fatal. Fatal are all schema errors, the
-  checks before the mapping (`*-MAP-*`) and the CEN asserts with
-  `flag="fatal"`. Warnings stay warnings.
+- `Valid` is true if no finding is fatal. Fatal are all schema errors and the
+  checks before the mapping (`*-MAP-*`).
 - `Location`, `Line` and `Col` of findings from the schema refer to
   `Report.BillingDocument`, all others to the input.
-- `Options.CENArtefacts` is a directory with `EN16931-UBL-validation.xslt`
-  and `EN16931-CII-validation.xslt`, or the root of the CEN repository
-  [eInvoicing-EN16931](https://github.com/ConnectingEurope/eInvoicing-EN16931).
-  They are licensed under the EUPL and not part of invocheck. A folder without
-  them gives `ErrCENNotFound`.
 - `Options.SkipHTML` leaves out the HTML; `Options.MaxInputSize` limits the
   input (64 MiB by default).
 
@@ -126,7 +119,7 @@ are linked. See [UPSTREAM.md](UPSTREAM.md).
 ## Command line
 
 ```
-invocheck [-lang de|en] [-cen dir] [-html out.html] [-json] file...
+invocheck [-lang de|en] [-html out.html] [-json] file...
 ```
 
 ```bash
@@ -150,8 +143,7 @@ invocheck -json *.xml > reports.json
 - Switch between German and English (DE/EN, ⌘1/⌘2); the report is checked
   again.
 - Save the report as HTML (⌘S) or print it (⌘P), which also saves as PDF.
-- In the settings (⌘,) you can set the folder of the CEN validation
-  artefacts. It is kept in `invocheck/config.json` in the configuration
+- The language is kept in `invocheck/config.json` in the configuration
   directory of the user (`~/Library/Application Support` on macOS).
 
 Wails v2 was chosen because the report is HTML anyway: the app shows the same
@@ -178,8 +170,9 @@ cd en16931-xsd/tests && go test ./... # the artefacts themselves
 - The HTML report keeps every value of every test case and links findings
   and values both ways. Golden files in `testdata/golden` are rewritten with
   `go test -run TestGoldenHTML -update-golden`.
-- `EN16931_CEN_EXAMPLES` set to the root of eInvoicing-EN16931 also checks
-  its examples and runs its validation artefacts.
+- `EN16931_CEN_EXAMPLES` set to the root of the CEN repository
+  [eInvoicing-EN16931](https://github.com/ConnectingEurope/eInvoicing-EN16931)
+  also checks its example invoices, with the expectations of en16931-xsd.
 
 ## Code lists
 

@@ -30,10 +30,6 @@ var messages = map[string][2]string{
 		"Die Rechnung konnte nicht in das BillingDocument-Format übertragen werden: %s",
 		"The invoice could not be mapped to the BillingDocument format: %s",
 	},
-	"cenfailed": {
-		"Die CEN-Validierungsartefakte konnten nicht ausgeführt werden: %s",
-		"The CEN validation artefacts could not be run: %s",
-	},
 	"syntaxfailed": {
 		"Die Prüfung der Syntax konnte nicht ausgeführt werden: %s",
 		"The syntax checks could not be run: %s",
@@ -64,7 +60,6 @@ var messages = map[string][2]string{
 	"src-syntax":   {"Syntaxprüfung", "Syntax check"},
 	"src-mapping":  {"Mapping", "Mapping"},
 	"src-schema":   {"EN 16931", "EN 16931"},
-	"src-cen":      {"CEN-Artefakte", "CEN artefacts"},
 	"no-invoice":   {"Die Rechnung kann nicht angezeigt werden, weil sie nicht gelesen werden konnte.", "The invoice cannot be shown because it could not be read."},
 	"line":         {"Zeile", "line"},
 	"in-original":  {"im Originaldokument", "in the original document"},

@@ -5,36 +5,22 @@
 
 const T = {
   de: {
-    open: 'Öffnen …', 'open-file': 'Datei öffnen …', save: 'Speichern …', print: 'Drucken …', settings: 'Einstellungen',
+    open: 'Öffnen …', 'open-file': 'Datei öffnen …', save: 'Speichern …', print: 'Drucken …',
     'drop-title': 'Rechnung hierher ziehen', 'drop-or': 'oder',
     'drop-hint': 'E-Rechnung als XML: UBL 2.1 Invoice oder CreditNote, UN/CEFACT CII D16B oder BillingDocument. Auch mehrere Dateien.',
     checking: 'Prüfe …', valid: 'gültig', invalid: 'ungültig', unchecked: 'nicht geprüft', error: 'nicht lesbar',
     close: 'Schließen', 'close-file': 'Rechnung schließen', dismiss: 'Ausblenden',
-    language: 'Sprache', cen: 'CEN-Validierungsartefakte (optional)',
-    'cen-explain': 'Zusätzlich zur Prüfung gegen EN 16931 können die Schematron-Artefakte des CEN (EN16931-UBL-validation.xslt, EN16931-CII-validation.xslt, Lizenz EUPL) laufen. Sie gehören nicht zu invocheck. Wählen Sie den Ordner, der sie enthält, oder das Wurzelverzeichnis des Repositorys eInvoicing-EN16931.',
-    'cen-none': 'Kein Ordner gewählt, geprüft wird ohne CEN-Artefakte.',
-    'cen-choose': 'Ordner wählen …', 'cen-clear': 'Entfernen',
-    'cen-found': (ubl, cii) => `UBL: ${ubl ? 'gefunden' : 'nicht gefunden'} · CII: ${cii ? 'gefunden' : 'nicht gefunden'}`,
     saved: (p) => `Bericht gespeichert: ${p}`,
-    'cen-set': 'Die CEN-Artefakte werden ab jetzt bei jeder Prüfung ausgeführt.',
-    'cen-removed': 'Geprüft wird ab jetzt ohne CEN-Artefakte.',
     unexpected: (e) => `Etwas ist schiefgegangen (${e}). Versuchen Sie es erneut oder starten Sie die App neu.`,
     invoices: 'Rechnungen',
   },
   en: {
-    open: 'Open …', 'open-file': 'Open file …', save: 'Save …', print: 'Print …', settings: 'Settings',
+    open: 'Open …', 'open-file': 'Open file …', save: 'Save …', print: 'Print …',
     'drop-title': 'Drop an invoice here', 'drop-or': 'or',
     'drop-hint': 'E-invoice as XML: UBL 2.1 Invoice or CreditNote, UN/CEFACT CII D16B or BillingDocument. Several files are fine.',
     checking: 'Checking …', valid: 'valid', invalid: 'invalid', unchecked: 'not checked', error: 'not readable',
     close: 'Close', 'close-file': 'Close invoice', dismiss: 'Dismiss',
-    language: 'Language', cen: 'CEN validation artefacts (optional)',
-    'cen-explain': 'Besides the check against EN 16931, the Schematron artefacts of CEN (EN16931-UBL-validation.xslt, EN16931-CII-validation.xslt, licensed under the EUPL) can run. They are not part of invocheck. Choose the folder that holds them, or the root of the repository eInvoicing-EN16931.',
-    'cen-none': 'No folder chosen, invoices are checked without the CEN artefacts.',
-    'cen-choose': 'Choose folder …', 'cen-clear': 'Remove',
-    'cen-found': (ubl, cii) => `UBL: ${ubl ? 'found' : 'not found'} · CII: ${cii ? 'found' : 'not found'}`,
     saved: (p) => `Report saved: ${p}`,
-    'cen-set': 'The CEN artefacts now run with every check.',
-    'cen-removed': 'Invoices are now checked without the CEN artefacts.',
     unexpected: (e) => `Something went wrong (${e}). Try again or restart the app.`,
     invoices: 'Invoices',
   },
@@ -244,41 +230,6 @@ async function setLanguage(lang) {
   for (const f of state.files) f.notified = false;
   if (current()) select(state.current);
   else render();
-  if ($('settings-dialog').open) fillSettings(await backend().Settings());
-}
-
-// ----- Settings -----
-
-function fillSettings(s) {
-  for (const r of document.querySelectorAll('input[name=language]')) r.checked = r.value === state.lang;
-  $('cen-path').textContent = s.cenArtefacts || t('cen-none');
-  $('cen-path').classList.toggle('none', !s.cenArtefacts);
-  $('cen-status').textContent = s.cenArtefacts ? t('cen-found', s.cenUBL, s.cenCII) : '';
-  $('cen-clear').disabled = !s.cenArtefacts;
-  $('cen-problem').hidden = !s.problem;
-  $('cen-problem').textContent = s.problem || '';
-}
-
-async function openSettings() {
-  fillSettings(await backend().Settings());
-  if (!$('settings-dialog').open) $('settings-dialog').showModal();
-}
-
-async function changeCEN(action) {
-  const before = (await backend().Settings()).cenArtefacts;
-  try {
-    const s = await action();
-    fillSettings(s);
-    if (s.cenArtefacts !== before) {
-      notify(t(s.cenArtefacts ? 'cen-set' : 'cen-removed'), 'info');
-      // The reports change with the CEN artefacts.
-      for (const f of state.files) f.result = null;
-      if (current()) select(state.current);
-    }
-  } catch (e) {
-    $('cen-problem').hidden = false;
-    $('cen-problem').textContent = typeof e === 'string' ? e : String(e);
-  }
 }
 
 // ----- Wiring -----
@@ -288,12 +239,8 @@ function wire() {
   $('open-empty').addEventListener('click', choose);
   $('save').addEventListener('click', save);
   $('print').addEventListener('click', print);
-  $('settings').addEventListener('click', openSettings);
   $('toast-close').addEventListener('click', () => ($('toast').hidden = true));
   for (const b of $('lang').querySelectorAll('button')) b.addEventListener('click', () => setLanguage(b.dataset.lang));
-  for (const r of document.querySelectorAll('input[name=language]')) r.addEventListener('change', () => setLanguage(r.value));
-  $('cen-choose').addEventListener('click', () => changeCEN(() => backend().ChooseCEN()));
-  $('cen-clear').addEventListener('click', () => changeCEN(() => backend().ClearCEN()));
 
   // Links of the report: anchors stay in the page, web addresses open in the
   // browser instead of replacing the app.
@@ -323,7 +270,6 @@ function wire() {
       case 'save': save(); break;
       case 'print': print(); break;
       case 'close': closeFile(state.current); break;
-      case 'settings': openSettings(); break;
       case 'de': case 'en': setLanguage(what); break;
     }
   });

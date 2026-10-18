@@ -40,7 +40,7 @@ func TestExitCodes(t *testing.T) {
 		"valid and invalid": {[]string{valid, invalid}, 1, "UNGÜLTIG"},
 		"no file":           {nil, 2, ""},
 		"bad language":      {[]string{"-lang", "fr", valid}, 2, ""},
-		"bad cen":           {[]string{"-cen", t.TempDir(), valid}, 2, ""},
+		"unknown flag":      {[]string{"-cen", t.TempDir(), valid}, 2, ""},
 	} {
 		t.Run(name, func(t *testing.T) {
 			code, out, errOut := invoke(t, "", tc.args...)

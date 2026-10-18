@@ -17,8 +17,7 @@ import (
 // config is what the app keeps between runs, in the configuration
 // directory of the user.
 type config struct {
-	Language     string `json:"language"`
-	CENArtefacts string `json:"cenArtefacts,omitempty"`
+	Language string `json:"language"`
 }
 
 // configPath returns the file of the configuration.
@@ -52,14 +51,10 @@ func saveConfig(path string, cfg config) error {
 	return os.WriteFile(path, b, 0o600)
 }
 
-// Settings are shown in the settings dialog.
+// Settings are what the window needs at the start.
 type Settings struct {
-	Language     string `json:"language"`
-	CENArtefacts string `json:"cenArtefacts"`
-	CENUBL       bool   `json:"cenUBL"`
-	CENCII       bool   `json:"cenCII"`
-	// Problem is a message about the settings, for example CEN artefacts
-	// that are no longer found, empty if there is none.
+	Language string `json:"language"`
+	// Problem says why checking is not possible, empty if it is.
 	Problem string `json:"problem"`
 }
 
@@ -94,12 +89,7 @@ type core struct {
 
 func newCore(configFile string) *core {
 	c := &core{configFile: configFile, cfg: loadConfig(configFile), reports: map[string][]byte{}}
-	checker, err := invocheck.New(invocheck.Options{Language: c.cfg.Language, CENArtefacts: c.cfg.CENArtefacts})
-	if err != nil && c.cfg.CENArtefacts != "" {
-		// Keep working without the CEN artefacts and say so.
-		c.problem = text(c.cfg.Language, "cen-gone", c.cfg.CENArtefacts, err)
-		checker, err = invocheck.New(invocheck.Options{Language: c.cfg.Language})
-	}
+	checker, err := invocheck.New(invocheck.Options{Language: c.cfg.Language})
 	if err != nil {
 		c.problem = text(c.cfg.Language, "start-failed", err)
 	}
@@ -118,11 +108,7 @@ func (c *core) close() {
 func (c *core) settings() Settings {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	s := Settings{Language: c.cfg.Language, CENArtefacts: c.cfg.CENArtefacts, Problem: c.problem}
-	if c.checker != nil {
-		s.CENUBL, s.CENCII = c.checker.HasCEN()
-	}
-	return s
+	return Settings{Language: c.cfg.Language, Problem: c.problem}
 }
 
 func (c *core) language() string {
@@ -139,34 +125,6 @@ func (c *core) setLanguage(lang string) error {
 	defer c.mu.Unlock()
 	c.cfg.Language = lang
 	return saveConfig(c.configFile, c.cfg)
-}
-
-// setCEN uses the CEN artefacts in dir, or none if dir is empty. The
-// setting only changes if they can be loaded.
-func (c *core) setCEN(dir string) (Settings, error) {
-	lang := c.language()
-	checker, err := invocheck.New(invocheck.Options{Language: lang, CENArtefacts: dir})
-	if err != nil {
-		if errors.Is(err, invocheck.ErrCENNotFound) {
-			return c.settings(), errors.New(text(lang, "cen-missing", dir))
-		}
-		return c.settings(), errors.New(text(lang, "cen-failed", dir, err))
-	}
-	c.mu.Lock()
-	old := c.checker
-	c.checker = checker
-	c.cfg.CENArtefacts = dir
-	c.problem = ""
-	c.reports = map[string][]byte{}
-	err = saveConfig(c.configFile, c.cfg)
-	c.mu.Unlock()
-	if old != nil {
-		old.Close()
-	}
-	if err != nil {
-		return c.settings(), errors.New(text(lang, "config-failed", err))
-	}
-	return c.settings(), nil
 }
 
 // check checks the file at path in the current language.

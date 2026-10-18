@@ -33,18 +33,6 @@ var texts = map[string][2]string{
 		"invocheck konnte nicht starten: %v. Starten Sie die App neu. Wenn der Fehler bleibt, installieren Sie sie neu.",
 		"invocheck could not start: %v. Restart the app. If the error remains, install it again.",
 	},
-	"cen-gone": {
-		"Die CEN-Artefakte aus den Einstellungen („%s“) konnten nicht geladen werden (%v). Geprüft wird ohne sie. Wählen Sie in den Einstellungen den richtigen Ordner oder entfernen Sie den Pfad.",
-		"The CEN artefacts of the settings (“%s”) could not be loaded (%v). Invoices are checked without them. Choose the right folder in the settings or remove the path.",
-	},
-	"cen-missing": {
-		"In „%s“ wurden keine CEN-Validierungsartefakte gefunden. Wählen Sie den Ordner, der EN16931-UBL-validation.xslt oder EN16931-CII-validation.xslt enthält, oder das Wurzelverzeichnis des CEN-Repositorys eInvoicing-EN16931.",
-		"No CEN validation artefacts were found in “%s”. Choose the folder that holds EN16931-UBL-validation.xslt or EN16931-CII-validation.xslt, or the root of the CEN repository eInvoicing-EN16931.",
-	},
-	"cen-failed": {
-		"Die CEN-Artefakte in „%s“ konnten nicht geladen werden (%v). Prüfen Sie, ob der Ordner die unveränderten XSLT-Dateien der CEN-Validierungsartefakte enthält.",
-		"The CEN artefacts in “%s” could not be loaded (%v). Check that the folder holds the unchanged XSLT files of the CEN validation artefacts.",
-	},
 	"config-failed": {
 		"Die Einstellung gilt, konnte aber nicht gespeichert werden (%v). Beim nächsten Start ist sie wieder weg.",
 		"The setting applies but could not be saved (%v). It will be gone at the next start.",
@@ -63,21 +51,19 @@ var texts = map[string][2]string{
 	},
 
 	// Dialogs and menu.
-	"open-title":    {"Rechnung öffnen", "Open invoice"},
-	"xml-files":     {"XML-Dateien", "XML files"},
-	"all-files":     {"Alle Dateien", "All files"},
-	"save-title":    {"Bericht speichern", "Save report"},
-	"html-files":    {"HTML-Dateien", "HTML files"},
-	"cen-title":     {"Ordner der CEN-Validierungsartefakte", "Folder of the CEN validation artefacts"},
-	"menu-file":     {"Ablage", "File"},
-	"menu-open":     {"Öffnen …", "Open …"},
-	"menu-save":     {"Bericht speichern …", "Save report …"},
-	"menu-print":    {"Drucken …", "Print …"},
-	"menu-close":    {"Rechnung schließen", "Close invoice"},
-	"menu-view":     {"Darstellung", "View"},
-	"menu-german":   {"Deutsch", "German"},
-	"menu-english":  {"Englisch", "English"},
-	"menu-settings": {"Einstellungen …", "Settings …"},
+	"open-title":   {"Rechnung öffnen", "Open invoice"},
+	"xml-files":    {"XML-Dateien", "XML files"},
+	"all-files":    {"Alle Dateien", "All files"},
+	"save-title":   {"Bericht speichern", "Save report"},
+	"html-files":   {"HTML-Dateien", "HTML files"},
+	"menu-file":    {"Ablage", "File"},
+	"menu-open":    {"Öffnen …", "Open …"},
+	"menu-save":    {"Bericht speichern …", "Save report …"},
+	"menu-print":   {"Drucken …", "Print …"},
+	"menu-close":   {"Rechnung schließen", "Close invoice"},
+	"menu-view":    {"Darstellung", "View"},
+	"menu-german":  {"Deutsch", "German"},
+	"menu-english": {"Englisch", "English"},
 }
 
 func text(lang, key string, args ...any) string {

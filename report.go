@@ -93,11 +93,9 @@ const (
 	// SourceSchema: the validation of the BillingDocument against the
 	// EN 16931 schema, which holds all business rules.
 	SourceSchema
-	// SourceCEN: the CEN validation artefacts, if configured.
-	SourceCEN
 )
 
-var sourceNames = [...]string{"input", "syntax", "mapping", "schema", "cen"}
+var sourceNames = [...]string{"input", "syntax", "mapping", "schema"}
 
 // String returns the identifier of the source, for example "schema".
 func (s Source) String() string {

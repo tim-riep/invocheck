@@ -1,6 +1,6 @@
 // Command invocheck checks electronic invoices against EN 16931.
 //
-//	invocheck [-lang de|en] [-cen dir] [-html out.html] [-json] file...
+//	invocheck [-lang de|en] [-html out.html] [-json] file...
 //
 // It prints the findings of every file. -html writes the HTML report, with
 // several files one per file, named after the input (out-<name>.html).
@@ -71,11 +71,10 @@ func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.
 	fl := flag.NewFlagSet("invocheck", flag.ContinueOnError)
 	fl.SetOutput(stderr)
 	lang := fl.String("lang", "de", "language of the messages: de or en")
-	cen := fl.String("cen", "", "directory of the CEN validation artefacts (optional)")
 	htmlOut := fl.String("html", "", "write the HTML report to this file")
 	asJSON := fl.Bool("json", false, "print the reports as JSON, without HTML")
 	fl.Usage = func() {
-		fmt.Fprintln(stderr, "usage: invocheck [-lang de|en] [-cen dir] [-html out.html] [-json] file...")
+		fmt.Fprintln(stderr, "usage: invocheck [-lang de|en] [-html out.html] [-json] file...")
 		fmt.Fprintln(stderr, "\nChecks e-invoices (UBL, CII, BillingDocument) against EN 16931.")
 		fmt.Fprintln(stderr, "Exit code 0: valid, 1: findings, 2: error.")
 		fmt.Fprintln(stderr)
@@ -94,9 +93,8 @@ func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.
 	}
 
 	c, err := invocheck.New(invocheck.Options{
-		Language:     *lang,
-		CENArtefacts: *cen,
-		SkipHTML:     *htmlOut == "",
+		Language: *lang,
+		SkipHTML: *htmlOut == "",
 	})
 	if err != nil {
 		fmt.Fprintln(stderr, err)
