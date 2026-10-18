@@ -97,6 +97,11 @@
                   <xsl:value-of select="."/>
                 </cbc:ID>
               </xsl:for-each>
+              <xsl:if test="not(en:PurchaseOrderReference) and (en:SalesOrderReference)">
+                <cbc:ID>
+                  <xsl:value-of select="''"/>
+                </cbc:ID>
+              </xsl:if>
               <xsl:for-each select="en:SalesOrderReference">
                 <cbc:SalesOrderID>
                   <xsl:value-of select="."/>
@@ -1273,6 +1278,11 @@
                   <xsl:value-of select="."/>
                 </cbc:ID>
               </xsl:for-each>
+              <xsl:if test="not(en:PurchaseOrderReference) and (en:SalesOrderReference)">
+                <cbc:ID>
+                  <xsl:value-of select="''"/>
+                </cbc:ID>
+              </xsl:if>
               <xsl:for-each select="en:SalesOrderReference">
                 <cbc:SalesOrderID>
                   <xsl:value-of select="."/>

@@ -204,6 +204,7 @@
           <xsl:sequence select="cac:LegalMonetaryTotal/cbc:TaxInclusiveAmount"/>
           <xsl:sequence select="cac:OrderReference"/>
           <xsl:sequence select="cac:OrderReference/cbc:ID"/>
+          <xsl:sequence select="cac:OrderReference/cbc:ID[normalize-space(.) != '']"/>
           <xsl:sequence select="cac:OrderReference/cbc:SalesOrderID"/>
           <xsl:sequence select="cac:OriginatorDocumentReference"/>
           <xsl:sequence select="cac:OriginatorDocumentReference/cbc:ID"/>
@@ -2197,6 +2198,7 @@
           <xsl:sequence select="cac:LegalMonetaryTotal/cbc:TaxInclusiveAmount"/>
           <xsl:sequence select="cac:OrderReference"/>
           <xsl:sequence select="cac:OrderReference/cbc:ID"/>
+          <xsl:sequence select="cac:OrderReference/cbc:ID[normalize-space(.) != '']"/>
           <xsl:sequence select="cac:OrderReference/cbc:SalesOrderID"/>
           <xsl:sequence select="cac:OriginatorDocumentReference"/>
           <xsl:sequence select="cac:OriginatorDocumentReference/cbc:ID"/>

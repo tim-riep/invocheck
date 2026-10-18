@@ -137,6 +137,9 @@ var since260 = []ciusCase{
 		// The mapping needs format 102 (CII-MAP-7) and so misses the due
 		// date (BR-CO-25).
 		expect: map[string][]string{"cii": {"BR-TMP-7", "CII-MAP-0", "CII-MAP-7", "BR-CO-25"}}},
+	// UBL requires cbc:ID in cac:OrderReference; the mapping writes it empty.
+	{rule: "PEPPOL-EN16931-R008", name: "sales-order-only", about: "with a sales order reference (BT-14) and an empty purchase order reference (BT-13)", only: "ubl",
+		edits: []edit{{"</BuyerReference>", "</BuyerReference><SalesOrderReference>SO-1</SalesOrderReference>"}}},
 }
 
 // supportingDescription adds a supporting document with a description.

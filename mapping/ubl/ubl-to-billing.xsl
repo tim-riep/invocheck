@@ -92,7 +92,7 @@
           <xsl:value-of select="."/>
         </ContractReference>
       </xsl:for-each>
-      <xsl:for-each select="(cac:OrderReference/cbc:ID)[1]">
+      <xsl:for-each select="(cac:OrderReference/cbc:ID[normalize-space(.) != ''])[1]">
         <xsl:processing-instruction name="src" select="string-join(for $n in ancestor-or-self::* return concat('/', name($n), '[', (key('src-position', generate-id($n), $src-positions)/@n, 1)[1], ']'), '')"/>
         <PurchaseOrderReference>
           <xsl:value-of select="."/>

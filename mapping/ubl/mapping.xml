@@ -45,7 +45,14 @@
     <term id="BT-11" ours="en:ProjectReference" ubl="cac:ProjectReference/cbc:ID"
           ubl-credit-note="cac:AdditionalDocumentReference[cbc:DocumentTypeCode = '50']/cbc:ID"/>
     <term id="BT-12" ours="en:ContractReference" ubl="cac:ContractDocumentReference/cbc:ID"/>
-    <term id="BT-13" ours="en:PurchaseOrderReference" ubl="cac:OrderReference/cbc:ID"/>
+    <!--
+      UBL requires cbc:ID in cac:OrderReference. A sales order reference
+      without a purchase order reference is therefore written with an empty
+      cbc:ID, and an empty cbc:ID is not read back (PEPPOL-EN16931-R008).
+    -->
+    <term id="BT-13" ours="en:PurchaseOrderReference" ubl="cac:OrderReference/cbc:ID[normalize-space(.) != '']"
+          ubl-write="cac:OrderReference/cbc:ID"
+          default="" default-if="en:SalesOrderReference"/>
     <term id="BT-14" ours="en:SalesOrderReference" ubl="cac:OrderReference/cbc:SalesOrderID"/>
     <term id="BT-15" ours="en:ReceivingAdviceReference" ubl="cac:ReceiptDocumentReference/cbc:ID"/>
     <term id="BT-16" ours="en:DespatchAdviceReference" ubl="cac:DespatchDocumentReference/cbc:ID"/>
