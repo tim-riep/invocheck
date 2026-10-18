@@ -218,8 +218,8 @@
             <xs:annotation>
               <!-- Readable messages for validators that support them, see go-xslt. -->
               <xs:appinfo>
-                <msg:message rule="{@term}" xml:lang="en">{@term}: {if (@value) then 'the prefix of the value' else 'the value'} is not a valid code of list {@list} on the issue date.</msg:message>
-                <msg:message rule="{@term}" xml:lang="de">{@term}: {if (@value) then 'Das Präfix des Werts' else 'Der Wert'} ist am Rechnungsdatum kein gültiger Code der Liste {@list}.</msg:message>
+                <msg:message rule="{@term}" xml:lang="en">{if (@value) then 'The prefix of the value' else 'The value'} is not a valid code of list {@list} on the issue date.</msg:message>
+                <msg:message rule="{@term}" xml:lang="de">{if (@value) then 'Das Präfix des Werts' else 'Der Wert'} ist am Rechnungsdatum kein gültiger Code der Liste {@list}.</msg:message>
               </xs:appinfo>
               <xsl:variable name="doc-assert" as="xs:string">
                 {@term}: {if (@value) then 'the value ' || @value || ' of' else ''}

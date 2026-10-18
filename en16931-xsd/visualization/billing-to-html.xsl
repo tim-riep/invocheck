@@ -171,13 +171,16 @@
         else ''"/>
   </xsl:function>
 
+  <!-- The codes by list and code, so that a lookup does not search the lists. -->
+  <xsl:key name="v:code" match="c" use="concat(../@name, '|', @k)"/>
+
   <!-- The meaning of a code, or the empty string. -->
   <xsl:function name="v:code" as="xs:string">
     <xsl:param name="list" as="xs:string"/>
     <xsl:param name="code" as="xs:string?"/>
     <xsl:variable name="k" select="normalize-space($code)"/>
     <xsl:sequence select="if ($list = 'taxpoint') then string($taxpoint-codes/*[@k = $k]/@*[local-name() = $l])
-        else string(($v:code-lists/list[@name = $list]/c[@k = $k])[1])"/>
+        else string(key('v:code', concat($list, '|', $k), $v:code-lists)[1])"/>
   </xsl:function>
 
   <!-- The heading: invoice or credit note. -->

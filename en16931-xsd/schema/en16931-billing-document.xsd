@@ -409,8 +409,8 @@
         <xs:assert test="not(en:TaxCurrencyCode) or exists(en:DocumentTotals/en:VATTotalInAccountingCurrency)">
           <xs:annotation>
             <xs:appinfo>
-              <msg:message rule="BR-53" xml:lang="en">A VAT accounting currency (BT-6) is given, but the VAT total in that currency (BT-111) is missing.</msg:message>
-              <msg:message rule="BR-53" xml:lang="de">Eine Buchungswährung für die USt (BT-6) ist angegeben, aber der USt-Gesamtbetrag in dieser Währung (BT-111) fehlt.</msg:message>
+              <msg:message rule="BR-53" terms="BT-6 BT-111" xml:lang="en">A VAT accounting currency (BT-6) is given, but the VAT total in that currency (BT-111) is missing.</msg:message>
+              <msg:message rule="BR-53" terms="BT-6 BT-111" xml:lang="de">Eine Buchungswährung für die USt (BT-6) ist angegeben, aber der USt-Gesamtbetrag in dieser Währung (BT-111) fehlt.</msg:message>
             </xs:appinfo>
             <xs:documentation xml:lang="en">
               If a VAT accounting currency is given, the VAT total in that
@@ -421,8 +421,8 @@
         <xs:assert test="empty(en:DocumentTotals/en:LineNetTotal) or xs:decimal(en:DocumentTotals/en:LineNetTotal) = sum(for $a in en:Line/en:NetAmount return xs:decimal($a))">
           <xs:annotation>
             <xs:appinfo>
-              <msg:message rule="BR-CO-10" xml:lang="en">The sum of line net amounts (BT-106) does not equal the sum of all line net amounts (BT-131).</msg:message>
-              <msg:message rule="BR-CO-10" xml:lang="de">Die Summe der Nettobeträge (BT-106) entspricht nicht der Summe aller Positionsnettobeträge (BT-131).</msg:message>
+              <msg:message rule="BR-CO-10" terms="BT-106 BT-131" xml:lang="en">The sum of line net amounts (BT-106) does not equal the sum of all line net amounts (BT-131).</msg:message>
+              <msg:message rule="BR-CO-10" terms="BT-106 BT-131" xml:lang="de">Die Summe der Nettobeträge (BT-106) entspricht nicht der Summe aller Positionsnettobeträge (BT-131).</msg:message>
             </xs:appinfo>
             <xs:documentation xml:lang="en">
               The line net total equals the sum of all line net amounts (BR-
@@ -433,8 +433,8 @@
         <xs:assert test="if (exists(en:DocumentTotals/en:AllowanceTotal)) then xs:decimal(en:DocumentTotals/en:AllowanceTotal) = sum(for $a in en:DocumentAllowance/en:Amount return xs:decimal($a)) else empty(en:DocumentAllowance)">
           <xs:annotation>
             <xs:appinfo>
-              <msg:message rule="BR-CO-11" xml:lang="en">The sum of allowances (BT-107) does not equal the sum of all document level allowances (BT-92).</msg:message>
-              <msg:message rule="BR-CO-11" xml:lang="de">Die Summe der Abschläge (BT-107) entspricht nicht der Summe aller Abschläge auf Dokumentebene (BT-92).</msg:message>
+              <msg:message rule="BR-CO-11" terms="BT-107 BT-92" xml:lang="en">The sum of allowances (BT-107) does not equal the sum of all document level allowances (BT-92).</msg:message>
+              <msg:message rule="BR-CO-11" terms="BT-107 BT-92" xml:lang="de">Die Summe der Abschläge (BT-107) entspricht nicht der Summe aller Abschläge auf Dokumentebene (BT-92).</msg:message>
             </xs:appinfo>
             <xs:documentation xml:lang="en">
               The allowance total equals the sum of all document level
@@ -446,8 +446,8 @@
         <xs:assert test="if (exists(en:DocumentTotals/en:ChargeTotal)) then xs:decimal(en:DocumentTotals/en:ChargeTotal) = sum(for $a in en:DocumentCharge/en:Amount return xs:decimal($a)) else empty(en:DocumentCharge)">
           <xs:annotation>
             <xs:appinfo>
-              <msg:message rule="BR-CO-12" xml:lang="en">The sum of charges (BT-108) does not equal the sum of all document level charges (BT-99).</msg:message>
-              <msg:message rule="BR-CO-12" xml:lang="de">Die Summe der Zuschläge (BT-108) entspricht nicht der Summe aller Zuschläge auf Dokumentebene (BT-99).</msg:message>
+              <msg:message rule="BR-CO-12" terms="BT-108 BT-99" xml:lang="en">The sum of charges (BT-108) does not equal the sum of all document level charges (BT-99).</msg:message>
+              <msg:message rule="BR-CO-12" terms="BT-108 BT-99" xml:lang="de">Die Summe der Zuschläge (BT-108) entspricht nicht der Summe aller Zuschläge auf Dokumentebene (BT-99).</msg:message>
             </xs:appinfo>
             <xs:documentation xml:lang="en">
               The charge total equals the sum of all document level charges.
@@ -459,8 +459,8 @@
         <xs:assert test="empty(en:DocumentTotals/en:TotalWithoutVAT) or xs:decimal(en:DocumentTotals/en:TotalWithoutVAT) = sum(for $a in en:Line/en:NetAmount return xs:decimal($a)) - sum(for $a in en:DocumentTotals/en:AllowanceTotal return xs:decimal($a)) + sum(for $a in en:DocumentTotals/en:ChargeTotal return xs:decimal($a))">
           <xs:annotation>
             <xs:appinfo>
-              <msg:message rule="BR-CO-13" xml:lang="en">The total without VAT (BT-109) does not equal line total less allowances plus charges.</msg:message>
-              <msg:message rule="BR-CO-13" xml:lang="de">Der Gesamtbetrag ohne USt (BT-109) entspricht nicht Positionssumme minus Abschläge plus Zuschläge.</msg:message>
+              <msg:message rule="BR-CO-13" terms="BT-109" xml:lang="en">The total without VAT (BT-109) does not equal line total less allowances plus charges.</msg:message>
+              <msg:message rule="BR-CO-13" terms="BT-109" xml:lang="de">Der Gesamtbetrag ohne USt (BT-109) entspricht nicht Positionssumme minus Abschläge plus Zuschläge.</msg:message>
             </xs:appinfo>
             <xs:documentation xml:lang="en">
               The total without VAT equals the sum of all line net amounts
@@ -472,8 +472,8 @@
         <xs:assert test="empty(en:DocumentTotals/en:VATTotal) or xs:decimal(en:DocumentTotals/en:VATTotal) = sum(for $a in en:VATBreakdown/en:VATAmount return xs:decimal($a))">
           <xs:annotation>
             <xs:appinfo>
-              <msg:message rule="BR-CO-14" xml:lang="en">The VAT total (BT-110) does not equal the sum of the VAT amounts of the breakdown (BT-117).</msg:message>
-              <msg:message rule="BR-CO-14" xml:lang="de">Der USt-Gesamtbetrag (BT-110) entspricht nicht der Summe der Steuerbeträge der Aufschlüsselung (BT-117).</msg:message>
+              <msg:message rule="BR-CO-14" terms="BT-110 BT-117" xml:lang="en">The VAT total (BT-110) does not equal the sum of the VAT amounts of the breakdown (BT-117).</msg:message>
+              <msg:message rule="BR-CO-14" terms="BT-110 BT-117" xml:lang="de">Der USt-Gesamtbetrag (BT-110) entspricht nicht der Summe der Steuerbeträge der Aufschlüsselung (BT-117).</msg:message>
             </xs:appinfo>
             <xs:documentation xml:lang="en">
               The VAT total equals the sum of the VAT amounts of the VAT
@@ -484,8 +484,8 @@
         <xs:assert test="empty(en:DocumentTotals/en:TotalWithVAT) or empty(en:DocumentTotals/en:TotalWithoutVAT) or xs:decimal(en:DocumentTotals/en:TotalWithVAT) = xs:decimal(en:DocumentTotals/en:TotalWithoutVAT) + sum(for $a in en:DocumentTotals/en:VATTotal return xs:decimal($a))">
           <xs:annotation>
             <xs:appinfo>
-              <msg:message rule="BR-CO-15" xml:lang="en">The total with VAT (BT-112) does not equal the total without VAT (BT-109) plus the VAT total (BT-110).</msg:message>
-              <msg:message rule="BR-CO-15" xml:lang="de">Der Gesamtbetrag mit USt (BT-112) entspricht nicht dem Gesamtbetrag ohne USt (BT-109) plus USt-Gesamtbetrag (BT-110).</msg:message>
+              <msg:message rule="BR-CO-15" terms="BT-112 BT-109 BT-110" xml:lang="en">The total with VAT (BT-112) does not equal the total without VAT (BT-109) plus the VAT total (BT-110).</msg:message>
+              <msg:message rule="BR-CO-15" terms="BT-112 BT-109 BT-110" xml:lang="de">Der Gesamtbetrag mit USt (BT-112) entspricht nicht dem Gesamtbetrag ohne USt (BT-109) plus USt-Gesamtbetrag (BT-110).</msg:message>
             </xs:appinfo>
             <xs:documentation xml:lang="en">
               The total with VAT equals the total without VAT plus the VAT
@@ -496,8 +496,8 @@
         <xs:assert test="empty(en:DocumentTotals/en:AmountDue) or empty(en:DocumentTotals/en:TotalWithVAT) or xs:decimal(en:DocumentTotals/en:AmountDue) = xs:decimal(en:DocumentTotals/en:TotalWithVAT) - sum(for $a in en:DocumentTotals/en:PaidAmount return xs:decimal($a)) + sum(for $a in en:DocumentTotals/en:RoundingAmount return xs:decimal($a))">
           <xs:annotation>
             <xs:appinfo>
-              <msg:message rule="BR-CO-16" xml:lang="en">The amount due (BT-115) does not equal the total with VAT (BT-112) less the paid amount (BT-113) plus the rounding amount (BT-114).</msg:message>
-              <msg:message rule="BR-CO-16" xml:lang="de">Der fällige Betrag (BT-115) entspricht nicht dem Gesamtbetrag mit USt (BT-112) minus Vorauszahlung (BT-113) plus Rundungsbetrag (BT-114).</msg:message>
+              <msg:message rule="BR-CO-16" terms="BT-115 BT-112 BT-113 BT-114" xml:lang="en">The amount due (BT-115) does not equal the total with VAT (BT-112) less the paid amount (BT-113) plus the rounding amount (BT-114).</msg:message>
+              <msg:message rule="BR-CO-16" terms="BT-115 BT-112 BT-113 BT-114" xml:lang="de">Der fällige Betrag (BT-115) entspricht nicht dem Gesamtbetrag mit USt (BT-112) minus Vorauszahlung (BT-113) plus Rundungsbetrag (BT-114).</msg:message>
             </xs:appinfo>
             <xs:documentation xml:lang="en">
               The amount due equals the total with VAT less the paid amount
@@ -509,8 +509,8 @@
         <xs:assert test="empty(en:DocumentTotals/en:AmountDue) or xs:decimal(en:DocumentTotals/en:AmountDue) le 0 or exists(en:PaymentDueDate) or exists(en:PaymentTerms)">
           <xs:annotation>
             <xs:appinfo>
-              <msg:message rule="BR-CO-25" xml:lang="en">An amount is due (BT-115), but neither a payment due date (BT-9) nor payment terms (BT-20) are given.</msg:message>
-              <msg:message rule="BR-CO-25" xml:lang="de">Ein Betrag ist fällig (BT-115), aber weder Fälligkeitsdatum (BT-9) noch Zahlungsbedingungen (BT-20) sind angegeben.</msg:message>
+              <msg:message rule="BR-CO-25" terms="BT-115 BT-9 BT-20" xml:lang="en">An amount is due (BT-115), but neither a payment due date (BT-9) nor payment terms (BT-20) are given.</msg:message>
+              <msg:message rule="BR-CO-25" terms="BT-115 BT-9 BT-20" xml:lang="de">Ein Betrag ist fällig (BT-115), aber weder Fälligkeitsdatum (BT-9) noch Zahlungsbedingungen (BT-20) sind angegeben.</msg:message>
             </xs:appinfo>
             <xs:documentation xml:lang="en">
               If an amount is still due, the payment due date, the payment
@@ -535,8 +535,8 @@
         <xs:assert test="not(en:Line/en:VATInformation/en:VATCategoryCode = 'S') or exists(en:Seller/en:VATIdentifier) or exists(en:Seller/en:TaxRegistrationIdentifier) or exists(en:TaxRepresentative/en:VATIdentifier)">
           <xs:annotation>
             <xs:appinfo>
-              <msg:message rule="BR-S-2" xml:lang="en">A line with category standard rate (S) requires the seller's VAT identifier (BT-31), tax registration identifier (BT-32) or the tax representative's VAT identifier (BT-63).</msg:message>
-              <msg:message rule="BR-S-2" xml:lang="de">Eine Position mit Kategorie Normalsatz (S) erfordert USt-ID (BT-31) oder Steuernummer (BT-32) des Verkäufers oder USt-ID des Steuervertreters (BT-63).</msg:message>
+              <msg:message rule="BR-S-2" terms="BT-31 BT-32 BT-63" xml:lang="en">A line with category standard rate (S) requires the seller's VAT identifier (BT-31), tax registration identifier (BT-32) or the tax representative's VAT identifier (BT-63).</msg:message>
+              <msg:message rule="BR-S-2" terms="BT-31 BT-32 BT-63" xml:lang="de">Eine Position mit Kategorie Normalsatz (S) erfordert USt-ID (BT-31) oder Steuernummer (BT-32) des Verkäufers oder USt-ID des Steuervertreters (BT-63).</msg:message>
             </xs:appinfo>
             <xs:documentation xml:lang="en">
               If a line uses category S, the seller's VAT identifier, the
@@ -548,8 +548,8 @@
         <xs:assert test="not(en:DocumentAllowance/en:VATCategoryCode = 'S') or exists(en:Seller/en:VATIdentifier) or exists(en:Seller/en:TaxRegistrationIdentifier) or exists(en:TaxRepresentative/en:VATIdentifier)">
           <xs:annotation>
             <xs:appinfo>
-              <msg:message rule="BR-S-3" xml:lang="en">A document level allowance with category standard rate (S) requires the seller's VAT identifier (BT-31), tax registration identifier (BT-32) or the tax representative's VAT identifier (BT-63).</msg:message>
-              <msg:message rule="BR-S-3" xml:lang="de">Ein Abschlag auf Dokumentebene mit Kategorie Normalsatz (S) erfordert USt-ID (BT-31) oder Steuernummer (BT-32) des Verkäufers oder USt-ID des Steuervertreters (BT-63).</msg:message>
+              <msg:message rule="BR-S-3" terms="BT-31 BT-32 BT-63" xml:lang="en">A document level allowance with category standard rate (S) requires the seller's VAT identifier (BT-31), tax registration identifier (BT-32) or the tax representative's VAT identifier (BT-63).</msg:message>
+              <msg:message rule="BR-S-3" terms="BT-31 BT-32 BT-63" xml:lang="de">Ein Abschlag auf Dokumentebene mit Kategorie Normalsatz (S) erfordert USt-ID (BT-31) oder Steuernummer (BT-32) des Verkäufers oder USt-ID des Steuervertreters (BT-63).</msg:message>
             </xs:appinfo>
             <xs:documentation xml:lang="en">
               If a document level allowance uses category S, the seller's VAT
@@ -561,8 +561,8 @@
         <xs:assert test="not(en:DocumentCharge/en:VATCategoryCode = 'S') or exists(en:Seller/en:VATIdentifier) or exists(en:Seller/en:TaxRegistrationIdentifier) or exists(en:TaxRepresentative/en:VATIdentifier)">
           <xs:annotation>
             <xs:appinfo>
-              <msg:message rule="BR-S-4" xml:lang="en">A document level charge with category standard rate (S) requires the seller's VAT identifier (BT-31), tax registration identifier (BT-32) or the tax representative's VAT identifier (BT-63).</msg:message>
-              <msg:message rule="BR-S-4" xml:lang="de">Ein Zuschlag auf Dokumentebene mit Kategorie Normalsatz (S) erfordert USt-ID (BT-31) oder Steuernummer (BT-32) des Verkäufers oder USt-ID des Steuervertreters (BT-63).</msg:message>
+              <msg:message rule="BR-S-4" terms="BT-31 BT-32 BT-63" xml:lang="en">A document level charge with category standard rate (S) requires the seller's VAT identifier (BT-31), tax registration identifier (BT-32) or the tax representative's VAT identifier (BT-63).</msg:message>
+              <msg:message rule="BR-S-4" terms="BT-31 BT-32 BT-63" xml:lang="de">Ein Zuschlag auf Dokumentebene mit Kategorie Normalsatz (S) erfordert USt-ID (BT-31) oder Steuernummer (BT-32) des Verkäufers oder USt-ID des Steuervertreters (BT-63).</msg:message>
             </xs:appinfo>
             <xs:documentation xml:lang="en">
               If a document level charge uses category S, the seller's VAT
@@ -571,78 +571,17 @@
             </xs:documentation>
           </xs:annotation>
         </xs:assert>
-        <xs:assert test="every $i in en:Line/en:VATInformation[en:VATCategoryCode = 'S'] satisfies (exists($i/en:VATRate) and xs:decimal($i/en:VATRate) gt 0)">
-          <xs:annotation>
-            <xs:appinfo>
-              <msg:message rule="BR-S-5" xml:lang="en">A line with category standard rate (S) must state a VAT rate greater than zero (BT-152).</msg:message>
-              <msg:message rule="BR-S-5" xml:lang="de">Eine Position mit Kategorie Normalsatz (S) muss einen Steuersatz größer 0 angeben (BT-152).</msg:message>
-            </xs:appinfo>
-            <xs:documentation xml:lang="en">
-              Every line with category S must state a VAT rate greater than
-              zero (BR-S-5).
-            </xs:documentation>
-          </xs:annotation>
-        </xs:assert>
-        <xs:assert test="every $a in en:DocumentAllowance[en:VATCategoryCode = 'S'] satisfies (exists($a/en:VATRate) and xs:decimal($a/en:VATRate) gt 0)">
-          <xs:annotation>
-            <xs:appinfo>
-              <msg:message rule="BR-S-6" xml:lang="en">A document level allowance with category standard rate (S) must state a VAT rate greater than zero (BT-96).</msg:message>
-              <msg:message rule="BR-S-6" xml:lang="de">Ein Abschlag auf Dokumentebene mit Kategorie Normalsatz (S) muss einen Steuersatz größer 0 angeben (BT-96).</msg:message>
-            </xs:appinfo>
-            <xs:documentation xml:lang="en">
-              Every document level allowance with category S must state a VAT
-              rate greater than zero (BR-S-6).
-            </xs:documentation>
-          </xs:annotation>
-        </xs:assert>
-        <xs:assert test="every $c in en:DocumentCharge[en:VATCategoryCode = 'S'] satisfies (exists($c/en:VATRate) and xs:decimal($c/en:VATRate) gt 0)">
-          <xs:annotation>
-            <xs:appinfo>
-              <msg:message rule="BR-S-7" xml:lang="en">A document level charge with category standard rate (S) must state a VAT rate greater than zero (BT-103).</msg:message>
-              <msg:message rule="BR-S-7" xml:lang="de">Ein Zuschlag auf Dokumentebene mit Kategorie Normalsatz (S) muss einen Steuersatz größer 0 angeben (BT-103).</msg:message>
-            </xs:appinfo>
-            <xs:documentation xml:lang="en">
-              Every document level charge with category S must state a VAT
-              rate greater than zero (BR-S-7).
-            </xs:documentation>
-          </xs:annotation>
-        </xs:assert>
         <xs:assert test="every $b in en:VATBreakdown[en:VATCategoryCode = 'S'][en:TaxableAmount] satisfies (for $r in xs:decimal($b/en:VATRate) return xs:decimal($b/en:TaxableAmount) = sum(for $l in en:Line[en:VATInformation/en:VATCategoryCode = 'S' and xs:decimal(en:VATInformation/en:VATRate) = $r] return xs:decimal($l/en:NetAmount)) + sum(for $c in en:DocumentCharge[en:VATCategoryCode = 'S' and xs:decimal(en:VATRate) = $r] return xs:decimal($c/en:Amount)) - sum(for $a in en:DocumentAllowance[en:VATCategoryCode = 'S' and xs:decimal(en:VATRate) = $r] return xs:decimal($a/en:Amount)))">
           <xs:annotation>
             <xs:appinfo>
-              <msg:message rule="BR-S-8" xml:lang="en">The taxable amount (BT-116) for category standard rate (S) does not equal the line net amounts plus charges less allowances with this category and the same rate.</msg:message>
-              <msg:message rule="BR-S-8" xml:lang="de">Die Bemessungsgrundlage (BT-116) für Kategorie Normalsatz (S) entspricht nicht den Positionsbeträgen plus Zuschlägen minus Abschlägen dieser Kategorie und demselben Satz.</msg:message>
+              <msg:message rule="BR-S-8" terms="BT-116" xml:lang="en">The taxable amount (BT-116) for category standard rate (S) does not equal the line net amounts plus charges less allowances with this category and the same rate.</msg:message>
+              <msg:message rule="BR-S-8" terms="BT-116" xml:lang="de">Die Bemessungsgrundlage (BT-116) für Kategorie Normalsatz (S) entspricht nicht den Positionsbeträgen plus Zuschlägen minus Abschlägen dieser Kategorie und demselben Satz.</msg:message>
             </xs:appinfo>
             <xs:documentation xml:lang="en">
               For every VAT breakdown entry with category S, the taxable
               amount equals the sum of the net amounts of all lines plus the
               document level charges less the document level allowances that
               have category S and the same VAT rate (BR-S-8).
-            </xs:documentation>
-          </xs:annotation>
-        </xs:assert>
-        <xs:assert test="every $b in en:VATBreakdown[en:VATCategoryCode = 'S'] satisfies (empty($b/en:ExemptionReason) and empty($b/en:ExemptionReasonCode))">
-          <xs:annotation>
-            <xs:appinfo>
-              <msg:message rule="BR-S-10" xml:lang="en">A VAT breakdown entry with category standard rate (S) must not state an exemption reason (BT-120, BT-121).</msg:message>
-              <msg:message rule="BR-S-10" xml:lang="de">Eine Zeile der USt-Aufschlüsselung mit Kategorie Normalsatz (S) darf keinen Befreiungsgrund enthalten (BT-120, BT-121).</msg:message>
-            </xs:appinfo>
-            <xs:documentation xml:lang="en">
-              A VAT breakdown entry with category S must not state an
-              exemption reason, neither in words nor as a code (BR-S-10).
-            </xs:documentation>
-          </xs:annotation>
-        </xs:assert>
-        <xs:assert test="every $b in en:VATBreakdown[en:VATCategoryCode = 'S'][en:TaxableAmount and en:VATAmount] satisfies (for $v in xs:decimal($b/en:TaxableAmount) * xs:decimal($b/en:VATRate) div 100 return xs:decimal($b/en:VATAmount) = (if ($v ge 0) then round($v * 100) else -round(-$v * 100)) div 100)">
-          <xs:annotation>
-            <xs:appinfo>
-              <msg:message rule="BR-S-9" xml:lang="en">The VAT amount (BT-117) for category standard rate (S) does not equal taxable amount times rate, rounded to two decimals.</msg:message>
-              <msg:message rule="BR-S-9" xml:lang="de">Der Steuerbetrag (BT-117) für Kategorie Normalsatz (S) entspricht nicht Bemessungsgrundlage mal Steuersatz, gerundet auf zwei Nachkommastellen.</msg:message>
-            </xs:appinfo>
-            <xs:documentation xml:lang="en">
-              For every VAT breakdown entry with category S, the VAT amount
-              equals the taxable amount multiplied by the VAT rate divided by
-              100, rounded half away from zero to two decimals (BR-S-9).
             </xs:documentation>
           </xs:annotation>
         </xs:assert>
@@ -663,8 +602,8 @@
         <xs:assert test="not(en:Line/en:VATInformation/en:VATCategoryCode = 'Z') or exists(en:Seller/en:VATIdentifier) or exists(en:Seller/en:TaxRegistrationIdentifier) or exists(en:TaxRepresentative/en:VATIdentifier)">
           <xs:annotation>
             <xs:appinfo>
-              <msg:message rule="BR-Z-2" xml:lang="en">A line with category zero rate (Z) requires the seller's VAT identifier (BT-31), tax registration identifier (BT-32) or the tax representative's VAT identifier (BT-63).</msg:message>
-              <msg:message rule="BR-Z-2" xml:lang="de">Eine Position mit Kategorie Nullsatz (Z) erfordert USt-ID (BT-31) oder Steuernummer (BT-32) des Verkäufers oder USt-ID des Steuervertreters (BT-63).</msg:message>
+              <msg:message rule="BR-Z-2" terms="BT-31 BT-32 BT-63" xml:lang="en">A line with category zero rate (Z) requires the seller's VAT identifier (BT-31), tax registration identifier (BT-32) or the tax representative's VAT identifier (BT-63).</msg:message>
+              <msg:message rule="BR-Z-2" terms="BT-31 BT-32 BT-63" xml:lang="de">Eine Position mit Kategorie Nullsatz (Z) erfordert USt-ID (BT-31) oder Steuernummer (BT-32) des Verkäufers oder USt-ID des Steuervertreters (BT-63).</msg:message>
             </xs:appinfo>
             <xs:documentation xml:lang="en">
               If a line uses category Z, the seller's VAT identifier, the
@@ -676,8 +615,8 @@
         <xs:assert test="not(en:DocumentAllowance/en:VATCategoryCode = 'Z') or exists(en:Seller/en:VATIdentifier) or exists(en:Seller/en:TaxRegistrationIdentifier) or exists(en:TaxRepresentative/en:VATIdentifier)">
           <xs:annotation>
             <xs:appinfo>
-              <msg:message rule="BR-Z-3" xml:lang="en">A document level allowance with category zero rate (Z) requires the seller's VAT identifier (BT-31), tax registration identifier (BT-32) or the tax representative's VAT identifier (BT-63).</msg:message>
-              <msg:message rule="BR-Z-3" xml:lang="de">Ein Abschlag auf Dokumentebene mit Kategorie Nullsatz (Z) erfordert USt-ID (BT-31) oder Steuernummer (BT-32) des Verkäufers oder USt-ID des Steuervertreters (BT-63).</msg:message>
+              <msg:message rule="BR-Z-3" terms="BT-31 BT-32 BT-63" xml:lang="en">A document level allowance with category zero rate (Z) requires the seller's VAT identifier (BT-31), tax registration identifier (BT-32) or the tax representative's VAT identifier (BT-63).</msg:message>
+              <msg:message rule="BR-Z-3" terms="BT-31 BT-32 BT-63" xml:lang="de">Ein Abschlag auf Dokumentebene mit Kategorie Nullsatz (Z) erfordert USt-ID (BT-31) oder Steuernummer (BT-32) des Verkäufers oder USt-ID des Steuervertreters (BT-63).</msg:message>
             </xs:appinfo>
             <xs:documentation xml:lang="en">
               If a document level allowance uses category Z, the seller's VAT
@@ -689,8 +628,8 @@
         <xs:assert test="not(en:DocumentCharge/en:VATCategoryCode = 'Z') or exists(en:Seller/en:VATIdentifier) or exists(en:Seller/en:TaxRegistrationIdentifier) or exists(en:TaxRepresentative/en:VATIdentifier)">
           <xs:annotation>
             <xs:appinfo>
-              <msg:message rule="BR-Z-4" xml:lang="en">A document level charge with category zero rate (Z) requires the seller's VAT identifier (BT-31), tax registration identifier (BT-32) or the tax representative's VAT identifier (BT-63).</msg:message>
-              <msg:message rule="BR-Z-4" xml:lang="de">Ein Zuschlag auf Dokumentebene mit Kategorie Nullsatz (Z) erfordert USt-ID (BT-31) oder Steuernummer (BT-32) des Verkäufers oder USt-ID des Steuervertreters (BT-63).</msg:message>
+              <msg:message rule="BR-Z-4" terms="BT-31 BT-32 BT-63" xml:lang="en">A document level charge with category zero rate (Z) requires the seller's VAT identifier (BT-31), tax registration identifier (BT-32) or the tax representative's VAT identifier (BT-63).</msg:message>
+              <msg:message rule="BR-Z-4" terms="BT-31 BT-32 BT-63" xml:lang="de">Ein Zuschlag auf Dokumentebene mit Kategorie Nullsatz (Z) erfordert USt-ID (BT-31) oder Steuernummer (BT-32) des Verkäufers oder USt-ID des Steuervertreters (BT-63).</msg:message>
             </xs:appinfo>
             <xs:documentation xml:lang="en">
               If a document level charge uses category Z, the seller's VAT
@@ -699,77 +638,17 @@
             </xs:documentation>
           </xs:annotation>
         </xs:assert>
-        <xs:assert test="every $i in en:Line/en:VATInformation[en:VATCategoryCode = 'Z'] satisfies (exists($i/en:VATRate) and xs:decimal($i/en:VATRate) eq 0)">
-          <xs:annotation>
-            <xs:appinfo>
-              <msg:message rule="BR-Z-5" xml:lang="en">A line with category zero rate (Z) must state the VAT rate 0 (BT-152).</msg:message>
-              <msg:message rule="BR-Z-5" xml:lang="de">Eine Position mit Kategorie Nullsatz (Z) muss den Steuersatz 0 angeben (BT-152).</msg:message>
-            </xs:appinfo>
-            <xs:documentation xml:lang="en">
-              Every line with category Z must state a VAT rate of zero
-              (BR-Z-5).
-            </xs:documentation>
-          </xs:annotation>
-        </xs:assert>
-        <xs:assert test="every $a in en:DocumentAllowance[en:VATCategoryCode = 'Z'] satisfies (exists($a/en:VATRate) and xs:decimal($a/en:VATRate) eq 0)">
-          <xs:annotation>
-            <xs:appinfo>
-              <msg:message rule="BR-Z-6" xml:lang="en">A document level allowance with category zero rate (Z) must state the VAT rate 0 (BT-96).</msg:message>
-              <msg:message rule="BR-Z-6" xml:lang="de">Ein Abschlag auf Dokumentebene mit Kategorie Nullsatz (Z) muss den Steuersatz 0 angeben (BT-96).</msg:message>
-            </xs:appinfo>
-            <xs:documentation xml:lang="en">
-              Every document level allowance with category Z must state a VAT
-              rate of zero (BR-Z-6).
-            </xs:documentation>
-          </xs:annotation>
-        </xs:assert>
-        <xs:assert test="every $c in en:DocumentCharge[en:VATCategoryCode = 'Z'] satisfies (exists($c/en:VATRate) and xs:decimal($c/en:VATRate) eq 0)">
-          <xs:annotation>
-            <xs:appinfo>
-              <msg:message rule="BR-Z-7" xml:lang="en">A document level charge with category zero rate (Z) must state the VAT rate 0 (BT-103).</msg:message>
-              <msg:message rule="BR-Z-7" xml:lang="de">Ein Zuschlag auf Dokumentebene mit Kategorie Nullsatz (Z) muss den Steuersatz 0 angeben (BT-103).</msg:message>
-            </xs:appinfo>
-            <xs:documentation xml:lang="en">
-              Every document level charge with category Z must state a VAT
-              rate of zero (BR-Z-7).
-            </xs:documentation>
-          </xs:annotation>
-        </xs:assert>
         <xs:assert test="every $b in en:VATBreakdown[en:VATCategoryCode = 'Z'][en:TaxableAmount] satisfies xs:decimal($b/en:TaxableAmount) = sum(for $l in en:Line[en:VATInformation/en:VATCategoryCode = 'Z'] return xs:decimal($l/en:NetAmount)) + sum(for $c in en:DocumentCharge[en:VATCategoryCode = 'Z'] return xs:decimal($c/en:Amount)) - sum(for $a in en:DocumentAllowance[en:VATCategoryCode = 'Z'] return xs:decimal($a/en:Amount))">
           <xs:annotation>
             <xs:appinfo>
-              <msg:message rule="BR-Z-8" xml:lang="en">The taxable amount (BT-116) for category zero rate (Z) does not equal the line net amounts plus charges less allowances with this category.</msg:message>
-              <msg:message rule="BR-Z-8" xml:lang="de">Die Bemessungsgrundlage (BT-116) für Kategorie Nullsatz (Z) entspricht nicht den Positionsbeträgen plus Zuschlägen minus Abschlägen dieser Kategorie.</msg:message>
+              <msg:message rule="BR-Z-8" terms="BT-116" xml:lang="en">The taxable amount (BT-116) for category zero rate (Z) does not equal the line net amounts plus charges less allowances with this category.</msg:message>
+              <msg:message rule="BR-Z-8" terms="BT-116" xml:lang="de">Die Bemessungsgrundlage (BT-116) für Kategorie Nullsatz (Z) entspricht nicht den Positionsbeträgen plus Zuschlägen minus Abschlägen dieser Kategorie.</msg:message>
             </xs:appinfo>
             <xs:documentation xml:lang="en">
               For the VAT breakdown entry with category Z, the taxable amount
               equals the sum of the net amounts of all lines plus the document
               level charges less the document level allowances that have
               category Z (BR-Z-8).
-            </xs:documentation>
-          </xs:annotation>
-        </xs:assert>
-        <xs:assert test="every $b in en:VATBreakdown[en:VATCategoryCode = 'Z'][en:VATAmount] satisfies xs:decimal($b/en:VATAmount) eq 0">
-          <xs:annotation>
-            <xs:appinfo>
-              <msg:message rule="BR-Z-9" xml:lang="en">The VAT amount (BT-117) for category zero rate (Z) is not zero.</msg:message>
-              <msg:message rule="BR-Z-9" xml:lang="de">Der Steuerbetrag (BT-117) für Kategorie Nullsatz (Z) ist nicht 0.</msg:message>
-            </xs:appinfo>
-            <xs:documentation xml:lang="en">
-              For the VAT breakdown entry with category Z, the VAT amount must
-              be zero (BR-Z-9).
-            </xs:documentation>
-          </xs:annotation>
-        </xs:assert>
-        <xs:assert test="every $b in en:VATBreakdown[en:VATCategoryCode = 'Z'] satisfies (empty($b/en:ExemptionReason) and empty($b/en:ExemptionReasonCode))">
-          <xs:annotation>
-            <xs:appinfo>
-              <msg:message rule="BR-Z-10" xml:lang="en">A VAT breakdown entry with category zero rate (Z) must not state an exemption reason (BT-120, BT-121).</msg:message>
-              <msg:message rule="BR-Z-10" xml:lang="de">Eine Zeile der USt-Aufschlüsselung mit Kategorie Nullsatz (Z) darf keinen Befreiungsgrund enthalten (BT-120, BT-121).</msg:message>
-            </xs:appinfo>
-            <xs:documentation xml:lang="en">
-              A VAT breakdown entry with category Z must not state an
-              exemption reason, neither in words nor as a code (BR-Z-10).
             </xs:documentation>
           </xs:annotation>
         </xs:assert>
@@ -790,8 +669,8 @@
         <xs:assert test="not(en:Line/en:VATInformation/en:VATCategoryCode = 'E') or exists(en:Seller/en:VATIdentifier) or exists(en:Seller/en:TaxRegistrationIdentifier) or exists(en:TaxRepresentative/en:VATIdentifier)">
           <xs:annotation>
             <xs:appinfo>
-              <msg:message rule="BR-E-2" xml:lang="en">A line with category exempt (E) requires the seller's VAT identifier (BT-31), tax registration identifier (BT-32) or the tax representative's VAT identifier (BT-63).</msg:message>
-              <msg:message rule="BR-E-2" xml:lang="de">Eine Position mit Kategorie steuerbefreit (E) erfordert USt-ID (BT-31) oder Steuernummer (BT-32) des Verkäufers oder USt-ID des Steuervertreters (BT-63).</msg:message>
+              <msg:message rule="BR-E-2" terms="BT-31 BT-32 BT-63" xml:lang="en">A line with category exempt (E) requires the seller's VAT identifier (BT-31), tax registration identifier (BT-32) or the tax representative's VAT identifier (BT-63).</msg:message>
+              <msg:message rule="BR-E-2" terms="BT-31 BT-32 BT-63" xml:lang="de">Eine Position mit Kategorie steuerbefreit (E) erfordert USt-ID (BT-31) oder Steuernummer (BT-32) des Verkäufers oder USt-ID des Steuervertreters (BT-63).</msg:message>
             </xs:appinfo>
             <xs:documentation xml:lang="en">
               If a line uses category E, the seller's VAT identifier, the
@@ -803,8 +682,8 @@
         <xs:assert test="not(en:DocumentAllowance/en:VATCategoryCode = 'E') or exists(en:Seller/en:VATIdentifier) or exists(en:Seller/en:TaxRegistrationIdentifier) or exists(en:TaxRepresentative/en:VATIdentifier)">
           <xs:annotation>
             <xs:appinfo>
-              <msg:message rule="BR-E-3" xml:lang="en">A document level allowance with category exempt (E) requires the seller's VAT identifier (BT-31), tax registration identifier (BT-32) or the tax representative's VAT identifier (BT-63).</msg:message>
-              <msg:message rule="BR-E-3" xml:lang="de">Ein Abschlag auf Dokumentebene mit Kategorie steuerbefreit (E) erfordert USt-ID (BT-31) oder Steuernummer (BT-32) des Verkäufers oder USt-ID des Steuervertreters (BT-63).</msg:message>
+              <msg:message rule="BR-E-3" terms="BT-31 BT-32 BT-63" xml:lang="en">A document level allowance with category exempt (E) requires the seller's VAT identifier (BT-31), tax registration identifier (BT-32) or the tax representative's VAT identifier (BT-63).</msg:message>
+              <msg:message rule="BR-E-3" terms="BT-31 BT-32 BT-63" xml:lang="de">Ein Abschlag auf Dokumentebene mit Kategorie steuerbefreit (E) erfordert USt-ID (BT-31) oder Steuernummer (BT-32) des Verkäufers oder USt-ID des Steuervertreters (BT-63).</msg:message>
             </xs:appinfo>
             <xs:documentation xml:lang="en">
               If a document level allowance uses category E, the seller's VAT
@@ -816,8 +695,8 @@
         <xs:assert test="not(en:DocumentCharge/en:VATCategoryCode = 'E') or exists(en:Seller/en:VATIdentifier) or exists(en:Seller/en:TaxRegistrationIdentifier) or exists(en:TaxRepresentative/en:VATIdentifier)">
           <xs:annotation>
             <xs:appinfo>
-              <msg:message rule="BR-E-4" xml:lang="en">A document level charge with category exempt (E) requires the seller's VAT identifier (BT-31), tax registration identifier (BT-32) or the tax representative's VAT identifier (BT-63).</msg:message>
-              <msg:message rule="BR-E-4" xml:lang="de">Ein Zuschlag auf Dokumentebene mit Kategorie steuerbefreit (E) erfordert USt-ID (BT-31) oder Steuernummer (BT-32) des Verkäufers oder USt-ID des Steuervertreters (BT-63).</msg:message>
+              <msg:message rule="BR-E-4" terms="BT-31 BT-32 BT-63" xml:lang="en">A document level charge with category exempt (E) requires the seller's VAT identifier (BT-31), tax registration identifier (BT-32) or the tax representative's VAT identifier (BT-63).</msg:message>
+              <msg:message rule="BR-E-4" terms="BT-31 BT-32 BT-63" xml:lang="de">Ein Zuschlag auf Dokumentebene mit Kategorie steuerbefreit (E) erfordert USt-ID (BT-31) oder Steuernummer (BT-32) des Verkäufers oder USt-ID des Steuervertreters (BT-63).</msg:message>
             </xs:appinfo>
             <xs:documentation xml:lang="en">
               If a document level charge uses category E, the seller's VAT
@@ -826,77 +705,17 @@
             </xs:documentation>
           </xs:annotation>
         </xs:assert>
-        <xs:assert test="every $i in en:Line/en:VATInformation[en:VATCategoryCode = 'E'] satisfies (exists($i/en:VATRate) and xs:decimal($i/en:VATRate) eq 0)">
-          <xs:annotation>
-            <xs:appinfo>
-              <msg:message rule="BR-E-5" xml:lang="en">A line with category exempt (E) must state the VAT rate 0 (BT-152).</msg:message>
-              <msg:message rule="BR-E-5" xml:lang="de">Eine Position mit Kategorie steuerbefreit (E) muss den Steuersatz 0 angeben (BT-152).</msg:message>
-            </xs:appinfo>
-            <xs:documentation xml:lang="en">
-              Every line with category E must state a VAT rate of zero
-              (BR-E-5).
-            </xs:documentation>
-          </xs:annotation>
-        </xs:assert>
-        <xs:assert test="every $a in en:DocumentAllowance[en:VATCategoryCode = 'E'] satisfies (exists($a/en:VATRate) and xs:decimal($a/en:VATRate) eq 0)">
-          <xs:annotation>
-            <xs:appinfo>
-              <msg:message rule="BR-E-6" xml:lang="en">A document level allowance with category exempt (E) must state the VAT rate 0 (BT-96).</msg:message>
-              <msg:message rule="BR-E-6" xml:lang="de">Ein Abschlag auf Dokumentebene mit Kategorie steuerbefreit (E) muss den Steuersatz 0 angeben (BT-96).</msg:message>
-            </xs:appinfo>
-            <xs:documentation xml:lang="en">
-              Every document level allowance with category E must state a VAT
-              rate of zero (BR-E-6).
-            </xs:documentation>
-          </xs:annotation>
-        </xs:assert>
-        <xs:assert test="every $c in en:DocumentCharge[en:VATCategoryCode = 'E'] satisfies (exists($c/en:VATRate) and xs:decimal($c/en:VATRate) eq 0)">
-          <xs:annotation>
-            <xs:appinfo>
-              <msg:message rule="BR-E-7" xml:lang="en">A document level charge with category exempt (E) must state the VAT rate 0 (BT-103).</msg:message>
-              <msg:message rule="BR-E-7" xml:lang="de">Ein Zuschlag auf Dokumentebene mit Kategorie steuerbefreit (E) muss den Steuersatz 0 angeben (BT-103).</msg:message>
-            </xs:appinfo>
-            <xs:documentation xml:lang="en">
-              Every document level charge with category E must state a VAT
-              rate of zero (BR-E-7).
-            </xs:documentation>
-          </xs:annotation>
-        </xs:assert>
         <xs:assert test="every $b in en:VATBreakdown[en:VATCategoryCode = 'E'][en:TaxableAmount] satisfies xs:decimal($b/en:TaxableAmount) = sum(for $l in en:Line[en:VATInformation/en:VATCategoryCode = 'E'] return xs:decimal($l/en:NetAmount)) + sum(for $c in en:DocumentCharge[en:VATCategoryCode = 'E'] return xs:decimal($c/en:Amount)) - sum(for $a in en:DocumentAllowance[en:VATCategoryCode = 'E'] return xs:decimal($a/en:Amount))">
           <xs:annotation>
             <xs:appinfo>
-              <msg:message rule="BR-E-8" xml:lang="en">The taxable amount (BT-116) for category exempt (E) does not equal the line net amounts plus charges less allowances with this category.</msg:message>
-              <msg:message rule="BR-E-8" xml:lang="de">Die Bemessungsgrundlage (BT-116) für Kategorie steuerbefreit (E) entspricht nicht den Positionsbeträgen plus Zuschlägen minus Abschlägen dieser Kategorie.</msg:message>
+              <msg:message rule="BR-E-8" terms="BT-116" xml:lang="en">The taxable amount (BT-116) for category exempt (E) does not equal the line net amounts plus charges less allowances with this category.</msg:message>
+              <msg:message rule="BR-E-8" terms="BT-116" xml:lang="de">Die Bemessungsgrundlage (BT-116) für Kategorie steuerbefreit (E) entspricht nicht den Positionsbeträgen plus Zuschlägen minus Abschlägen dieser Kategorie.</msg:message>
             </xs:appinfo>
             <xs:documentation xml:lang="en">
               For the VAT breakdown entry with category E, the taxable amount
               equals the sum of the net amounts of all lines plus the document
               level charges less the document level allowances that have
               category E (BR-E-8).
-            </xs:documentation>
-          </xs:annotation>
-        </xs:assert>
-        <xs:assert test="every $b in en:VATBreakdown[en:VATCategoryCode = 'E'][en:VATAmount] satisfies xs:decimal($b/en:VATAmount) eq 0">
-          <xs:annotation>
-            <xs:appinfo>
-              <msg:message rule="BR-E-9" xml:lang="en">The VAT amount (BT-117) for category exempt (E) is not zero.</msg:message>
-              <msg:message rule="BR-E-9" xml:lang="de">Der Steuerbetrag (BT-117) für Kategorie steuerbefreit (E) ist nicht 0.</msg:message>
-            </xs:appinfo>
-            <xs:documentation xml:lang="en">
-              For the VAT breakdown entry with category E, the VAT amount must
-              be zero (BR-E-9).
-            </xs:documentation>
-          </xs:annotation>
-        </xs:assert>
-        <xs:assert test="every $b in en:VATBreakdown[en:VATCategoryCode = 'E'] satisfies (exists($b/en:ExemptionReason) or exists($b/en:ExemptionReasonCode))">
-          <xs:annotation>
-            <xs:appinfo>
-              <msg:message rule="BR-E-10" xml:lang="en">A VAT breakdown entry with category exempt (E) must state an exemption reason (BT-120) or code (BT-121).</msg:message>
-              <msg:message rule="BR-E-10" xml:lang="de">Eine Zeile der USt-Aufschlüsselung mit Kategorie steuerbefreit (E) muss einen Befreiungsgrund (BT-120) oder -code (BT-121) enthalten.</msg:message>
-            </xs:appinfo>
-            <xs:documentation xml:lang="en">
-              A VAT breakdown entry with category E must state the exemption
-              reason in words, as a code or both (BR-E-10).
             </xs:documentation>
           </xs:annotation>
         </xs:assert>
@@ -917,8 +736,8 @@
         <xs:assert test="not(en:Line/en:VATInformation/en:VATCategoryCode = 'AE') or ((exists(en:Seller/en:VATIdentifier) or exists(en:Seller/en:TaxRegistrationIdentifier) or exists(en:TaxRepresentative/en:VATIdentifier)) and (exists(en:Buyer/en:VATIdentifier) or exists(en:Buyer/en:LegalRegistrationIdentifier)))">
           <xs:annotation>
             <xs:appinfo>
-              <msg:message rule="BR-AE-2" xml:lang="en">A line with category reverse charge (AE) requires the seller's VAT identifier (BT-31), tax registration identifier (BT-32) or the tax representative's VAT identifier (BT-63) and the buyer's VAT identifier (BT-48) or legal registration identifier (BT-47).</msg:message>
-              <msg:message rule="BR-AE-2" xml:lang="de">Eine Position mit Kategorie Reverse Charge (AE) erfordert USt-ID (BT-31) oder Steuernummer (BT-32) des Verkäufers oder USt-ID des Steuervertreters (BT-63) sowie USt-ID (BT-48) oder Registrierungskennung (BT-47) des Käufers.</msg:message>
+              <msg:message rule="BR-AE-2" terms="BT-31 BT-32 BT-63 BT-48 BT-47" xml:lang="en">A line with category reverse charge (AE) requires the seller's VAT identifier (BT-31), tax registration identifier (BT-32) or the tax representative's VAT identifier (BT-63) and the buyer's VAT identifier (BT-48) or legal registration identifier (BT-47).</msg:message>
+              <msg:message rule="BR-AE-2" terms="BT-31 BT-32 BT-63 BT-48 BT-47" xml:lang="de">Eine Position mit Kategorie Reverse Charge (AE) erfordert USt-ID (BT-31) oder Steuernummer (BT-32) des Verkäufers oder USt-ID des Steuervertreters (BT-63) sowie USt-ID (BT-48) oder Registrierungskennung (BT-47) des Käufers.</msg:message>
             </xs:appinfo>
             <xs:documentation xml:lang="en">
               If a line uses category AE, the seller's VAT identifier, the
@@ -932,8 +751,8 @@
         <xs:assert test="not(en:DocumentAllowance/en:VATCategoryCode = 'AE') or ((exists(en:Seller/en:VATIdentifier) or exists(en:Seller/en:TaxRegistrationIdentifier) or exists(en:TaxRepresentative/en:VATIdentifier)) and (exists(en:Buyer/en:VATIdentifier) or exists(en:Buyer/en:LegalRegistrationIdentifier)))">
           <xs:annotation>
             <xs:appinfo>
-              <msg:message rule="BR-AE-3" xml:lang="en">A document level allowance with category reverse charge (AE) requires the seller's VAT identifier (BT-31), tax registration identifier (BT-32) or the tax representative's VAT identifier (BT-63) and the buyer's VAT identifier (BT-48) or legal registration identifier (BT-47).</msg:message>
-              <msg:message rule="BR-AE-3" xml:lang="de">Ein Abschlag auf Dokumentebene mit Kategorie Reverse Charge (AE) erfordert USt-ID (BT-31) oder Steuernummer (BT-32) des Verkäufers oder USt-ID des Steuervertreters (BT-63) sowie USt-ID (BT-48) oder Registrierungskennung (BT-47) des Käufers.</msg:message>
+              <msg:message rule="BR-AE-3" terms="BT-31 BT-32 BT-63 BT-48 BT-47" xml:lang="en">A document level allowance with category reverse charge (AE) requires the seller's VAT identifier (BT-31), tax registration identifier (BT-32) or the tax representative's VAT identifier (BT-63) and the buyer's VAT identifier (BT-48) or legal registration identifier (BT-47).</msg:message>
+              <msg:message rule="BR-AE-3" terms="BT-31 BT-32 BT-63 BT-48 BT-47" xml:lang="de">Ein Abschlag auf Dokumentebene mit Kategorie Reverse Charge (AE) erfordert USt-ID (BT-31) oder Steuernummer (BT-32) des Verkäufers oder USt-ID des Steuervertreters (BT-63) sowie USt-ID (BT-48) oder Registrierungskennung (BT-47) des Käufers.</msg:message>
             </xs:appinfo>
             <xs:documentation xml:lang="en">
               If a document level allowance uses category AE, the seller's VAT
@@ -947,8 +766,8 @@
         <xs:assert test="not(en:DocumentCharge/en:VATCategoryCode = 'AE') or ((exists(en:Seller/en:VATIdentifier) or exists(en:Seller/en:TaxRegistrationIdentifier) or exists(en:TaxRepresentative/en:VATIdentifier)) and (exists(en:Buyer/en:VATIdentifier) or exists(en:Buyer/en:LegalRegistrationIdentifier)))">
           <xs:annotation>
             <xs:appinfo>
-              <msg:message rule="BR-AE-4" xml:lang="en">A document level charge with category reverse charge (AE) requires the seller's VAT identifier (BT-31), tax registration identifier (BT-32) or the tax representative's VAT identifier (BT-63) and the buyer's VAT identifier (BT-48) or legal registration identifier (BT-47).</msg:message>
-              <msg:message rule="BR-AE-4" xml:lang="de">Ein Zuschlag auf Dokumentebene mit Kategorie Reverse Charge (AE) erfordert USt-ID (BT-31) oder Steuernummer (BT-32) des Verkäufers oder USt-ID des Steuervertreters (BT-63) sowie USt-ID (BT-48) oder Registrierungskennung (BT-47) des Käufers.</msg:message>
+              <msg:message rule="BR-AE-4" terms="BT-31 BT-32 BT-63 BT-48 BT-47" xml:lang="en">A document level charge with category reverse charge (AE) requires the seller's VAT identifier (BT-31), tax registration identifier (BT-32) or the tax representative's VAT identifier (BT-63) and the buyer's VAT identifier (BT-48) or legal registration identifier (BT-47).</msg:message>
+              <msg:message rule="BR-AE-4" terms="BT-31 BT-32 BT-63 BT-48 BT-47" xml:lang="de">Ein Zuschlag auf Dokumentebene mit Kategorie Reverse Charge (AE) erfordert USt-ID (BT-31) oder Steuernummer (BT-32) des Verkäufers oder USt-ID des Steuervertreters (BT-63) sowie USt-ID (BT-48) oder Registrierungskennung (BT-47) des Käufers.</msg:message>
             </xs:appinfo>
             <xs:documentation xml:lang="en">
               If a document level charge uses category AE, the seller's VAT
@@ -959,77 +778,17 @@
             </xs:documentation>
           </xs:annotation>
         </xs:assert>
-        <xs:assert test="every $i in en:Line/en:VATInformation[en:VATCategoryCode = 'AE'] satisfies (exists($i/en:VATRate) and xs:decimal($i/en:VATRate) eq 0)">
-          <xs:annotation>
-            <xs:appinfo>
-              <msg:message rule="BR-AE-5" xml:lang="en">A line with category reverse charge (AE) must state the VAT rate 0 (BT-152).</msg:message>
-              <msg:message rule="BR-AE-5" xml:lang="de">Eine Position mit Kategorie Reverse Charge (AE) muss den Steuersatz 0 angeben (BT-152).</msg:message>
-            </xs:appinfo>
-            <xs:documentation xml:lang="en">
-              Every line with category AE must state a VAT rate of zero (BR-
-              AE-5).
-            </xs:documentation>
-          </xs:annotation>
-        </xs:assert>
-        <xs:assert test="every $a in en:DocumentAllowance[en:VATCategoryCode = 'AE'] satisfies (exists($a/en:VATRate) and xs:decimal($a/en:VATRate) eq 0)">
-          <xs:annotation>
-            <xs:appinfo>
-              <msg:message rule="BR-AE-6" xml:lang="en">A document level allowance with category reverse charge (AE) must state the VAT rate 0 (BT-96).</msg:message>
-              <msg:message rule="BR-AE-6" xml:lang="de">Ein Abschlag auf Dokumentebene mit Kategorie Reverse Charge (AE) muss den Steuersatz 0 angeben (BT-96).</msg:message>
-            </xs:appinfo>
-            <xs:documentation xml:lang="en">
-              Every document level allowance with category AE must state a VAT
-              rate of zero (BR-AE-6).
-            </xs:documentation>
-          </xs:annotation>
-        </xs:assert>
-        <xs:assert test="every $c in en:DocumentCharge[en:VATCategoryCode = 'AE'] satisfies (exists($c/en:VATRate) and xs:decimal($c/en:VATRate) eq 0)">
-          <xs:annotation>
-            <xs:appinfo>
-              <msg:message rule="BR-AE-7" xml:lang="en">A document level charge with category reverse charge (AE) must state the VAT rate 0 (BT-103).</msg:message>
-              <msg:message rule="BR-AE-7" xml:lang="de">Ein Zuschlag auf Dokumentebene mit Kategorie Reverse Charge (AE) muss den Steuersatz 0 angeben (BT-103).</msg:message>
-            </xs:appinfo>
-            <xs:documentation xml:lang="en">
-              Every document level charge with category AE must state a VAT
-              rate of zero (BR-AE-7).
-            </xs:documentation>
-          </xs:annotation>
-        </xs:assert>
         <xs:assert test="every $b in en:VATBreakdown[en:VATCategoryCode = 'AE'][en:TaxableAmount] satisfies xs:decimal($b/en:TaxableAmount) = sum(for $l in en:Line[en:VATInformation/en:VATCategoryCode = 'AE'] return xs:decimal($l/en:NetAmount)) + sum(for $c in en:DocumentCharge[en:VATCategoryCode = 'AE'] return xs:decimal($c/en:Amount)) - sum(for $a in en:DocumentAllowance[en:VATCategoryCode = 'AE'] return xs:decimal($a/en:Amount))">
           <xs:annotation>
             <xs:appinfo>
-              <msg:message rule="BR-AE-8" xml:lang="en">The taxable amount (BT-116) for category reverse charge (AE) does not equal the line net amounts plus charges less allowances with this category.</msg:message>
-              <msg:message rule="BR-AE-8" xml:lang="de">Die Bemessungsgrundlage (BT-116) für Kategorie Reverse Charge (AE) entspricht nicht den Positionsbeträgen plus Zuschlägen minus Abschlägen dieser Kategorie.</msg:message>
+              <msg:message rule="BR-AE-8" terms="BT-116" xml:lang="en">The taxable amount (BT-116) for category reverse charge (AE) does not equal the line net amounts plus charges less allowances with this category.</msg:message>
+              <msg:message rule="BR-AE-8" terms="BT-116" xml:lang="de">Die Bemessungsgrundlage (BT-116) für Kategorie Reverse Charge (AE) entspricht nicht den Positionsbeträgen plus Zuschlägen minus Abschlägen dieser Kategorie.</msg:message>
             </xs:appinfo>
             <xs:documentation xml:lang="en">
               For the VAT breakdown entry with category AE, the taxable amount
               equals the sum of the net amounts of all lines plus the document
               level charges less the document level allowances that have
               category AE (BR-AE-8).
-            </xs:documentation>
-          </xs:annotation>
-        </xs:assert>
-        <xs:assert test="every $b in en:VATBreakdown[en:VATCategoryCode = 'AE'][en:VATAmount] satisfies xs:decimal($b/en:VATAmount) eq 0">
-          <xs:annotation>
-            <xs:appinfo>
-              <msg:message rule="BR-AE-9" xml:lang="en">The VAT amount (BT-117) for category reverse charge (AE) is not zero.</msg:message>
-              <msg:message rule="BR-AE-9" xml:lang="de">Der Steuerbetrag (BT-117) für Kategorie Reverse Charge (AE) ist nicht 0.</msg:message>
-            </xs:appinfo>
-            <xs:documentation xml:lang="en">
-              For the VAT breakdown entry with category AE, the VAT amount
-              must be zero (BR-AE-9).
-            </xs:documentation>
-          </xs:annotation>
-        </xs:assert>
-        <xs:assert test="every $b in en:VATBreakdown[en:VATCategoryCode = 'AE'] satisfies (exists($b/en:ExemptionReason) or exists($b/en:ExemptionReasonCode))">
-          <xs:annotation>
-            <xs:appinfo>
-              <msg:message rule="BR-AE-10" xml:lang="en">A VAT breakdown entry with category reverse charge (AE) must state an exemption reason (BT-120) or code (BT-121).</msg:message>
-              <msg:message rule="BR-AE-10" xml:lang="de">Eine Zeile der USt-Aufschlüsselung mit Kategorie Reverse Charge (AE) muss einen Befreiungsgrund (BT-120) oder -code (BT-121) enthalten.</msg:message>
-            </xs:appinfo>
-            <xs:documentation xml:lang="en">
-              A VAT breakdown entry with category AE must state the exemption
-              reason in words, as a code or both (BR-AE-10).
             </xs:documentation>
           </xs:annotation>
         </xs:assert>
@@ -1050,8 +809,8 @@
         <xs:assert test="not(en:Line/en:VATInformation/en:VATCategoryCode = 'K') or ((exists(en:Seller/en:VATIdentifier) or exists(en:TaxRepresentative/en:VATIdentifier)) and exists(en:Buyer/en:VATIdentifier))">
           <xs:annotation>
             <xs:appinfo>
-              <msg:message rule="BR-IC-2" xml:lang="en">A line with category intra-community supply (K) requires the seller's VAT identifier (BT-31) or the tax representative's VAT identifier (BT-63) and the buyer's VAT identifier (BT-48).</msg:message>
-              <msg:message rule="BR-IC-2" xml:lang="de">Eine Position mit Kategorie innergemeinschaftliche Lieferung (K) erfordert die USt-ID des Verkäufers (BT-31) oder des Steuervertreters (BT-63) sowie die USt-ID des Käufers (BT-48).</msg:message>
+              <msg:message rule="BR-IC-2" terms="BT-31 BT-63 BT-48" xml:lang="en">A line with category intra-community supply (K) requires the seller's VAT identifier (BT-31) or the tax representative's VAT identifier (BT-63) and the buyer's VAT identifier (BT-48).</msg:message>
+              <msg:message rule="BR-IC-2" terms="BT-31 BT-63 BT-48" xml:lang="de">Eine Position mit Kategorie innergemeinschaftliche Lieferung (K) erfordert die USt-ID des Verkäufers (BT-31) oder des Steuervertreters (BT-63) sowie die USt-ID des Käufers (BT-48).</msg:message>
             </xs:appinfo>
             <xs:documentation xml:lang="en">
               If a line uses category K, the seller's VAT identifier or the
@@ -1063,8 +822,8 @@
         <xs:assert test="not(en:DocumentAllowance/en:VATCategoryCode = 'K') or ((exists(en:Seller/en:VATIdentifier) or exists(en:TaxRepresentative/en:VATIdentifier)) and exists(en:Buyer/en:VATIdentifier))">
           <xs:annotation>
             <xs:appinfo>
-              <msg:message rule="BR-IC-3" xml:lang="en">A document level allowance with category intra-community supply (K) requires the seller's VAT identifier (BT-31) or the tax representative's VAT identifier (BT-63) and the buyer's VAT identifier (BT-48).</msg:message>
-              <msg:message rule="BR-IC-3" xml:lang="de">Ein Abschlag auf Dokumentebene mit Kategorie innergemeinschaftliche Lieferung (K) erfordert die USt-ID des Verkäufers (BT-31) oder des Steuervertreters (BT-63) sowie die USt-ID des Käufers (BT-48).</msg:message>
+              <msg:message rule="BR-IC-3" terms="BT-31 BT-63 BT-48" xml:lang="en">A document level allowance with category intra-community supply (K) requires the seller's VAT identifier (BT-31) or the tax representative's VAT identifier (BT-63) and the buyer's VAT identifier (BT-48).</msg:message>
+              <msg:message rule="BR-IC-3" terms="BT-31 BT-63 BT-48" xml:lang="de">Ein Abschlag auf Dokumentebene mit Kategorie innergemeinschaftliche Lieferung (K) erfordert die USt-ID des Verkäufers (BT-31) oder des Steuervertreters (BT-63) sowie die USt-ID des Käufers (BT-48).</msg:message>
             </xs:appinfo>
             <xs:documentation xml:lang="en">
               If a document level allowance uses category K, the seller's VAT
@@ -1076,8 +835,8 @@
         <xs:assert test="not(en:DocumentCharge/en:VATCategoryCode = 'K') or ((exists(en:Seller/en:VATIdentifier) or exists(en:TaxRepresentative/en:VATIdentifier)) and exists(en:Buyer/en:VATIdentifier))">
           <xs:annotation>
             <xs:appinfo>
-              <msg:message rule="BR-IC-4" xml:lang="en">A document level charge with category intra-community supply (K) requires the seller's VAT identifier (BT-31) or the tax representative's VAT identifier (BT-63) and the buyer's VAT identifier (BT-48).</msg:message>
-              <msg:message rule="BR-IC-4" xml:lang="de">Ein Zuschlag auf Dokumentebene mit Kategorie innergemeinschaftliche Lieferung (K) erfordert die USt-ID des Verkäufers (BT-31) oder des Steuervertreters (BT-63) sowie die USt-ID des Käufers (BT-48).</msg:message>
+              <msg:message rule="BR-IC-4" terms="BT-31 BT-63 BT-48" xml:lang="en">A document level charge with category intra-community supply (K) requires the seller's VAT identifier (BT-31) or the tax representative's VAT identifier (BT-63) and the buyer's VAT identifier (BT-48).</msg:message>
+              <msg:message rule="BR-IC-4" terms="BT-31 BT-63 BT-48" xml:lang="de">Ein Zuschlag auf Dokumentebene mit Kategorie innergemeinschaftliche Lieferung (K) erfordert die USt-ID des Verkäufers (BT-31) oder des Steuervertreters (BT-63) sowie die USt-ID des Käufers (BT-48).</msg:message>
             </xs:appinfo>
             <xs:documentation xml:lang="en">
               If a document level charge uses category K, the seller's VAT
@@ -1086,47 +845,11 @@
             </xs:documentation>
           </xs:annotation>
         </xs:assert>
-        <xs:assert test="every $i in en:Line/en:VATInformation[en:VATCategoryCode = 'K'] satisfies (exists($i/en:VATRate) and xs:decimal($i/en:VATRate) eq 0)">
-          <xs:annotation>
-            <xs:appinfo>
-              <msg:message rule="BR-IC-5" xml:lang="en">A line with category intra-community supply (K) must state the VAT rate 0 (BT-152).</msg:message>
-              <msg:message rule="BR-IC-5" xml:lang="de">Eine Position mit Kategorie innergemeinschaftliche Lieferung (K) muss den Steuersatz 0 angeben (BT-152).</msg:message>
-            </xs:appinfo>
-            <xs:documentation xml:lang="en">
-              Every line with category K must state a VAT rate of zero (BR-
-              IC-5).
-            </xs:documentation>
-          </xs:annotation>
-        </xs:assert>
-        <xs:assert test="every $a in en:DocumentAllowance[en:VATCategoryCode = 'K'] satisfies (exists($a/en:VATRate) and xs:decimal($a/en:VATRate) eq 0)">
-          <xs:annotation>
-            <xs:appinfo>
-              <msg:message rule="BR-IC-6" xml:lang="en">A document level allowance with category intra-community supply (K) must state the VAT rate 0 (BT-96).</msg:message>
-              <msg:message rule="BR-IC-6" xml:lang="de">Ein Abschlag auf Dokumentebene mit Kategorie innergemeinschaftliche Lieferung (K) muss den Steuersatz 0 angeben (BT-96).</msg:message>
-            </xs:appinfo>
-            <xs:documentation xml:lang="en">
-              Every document level allowance with category K must state a VAT
-              rate of zero (BR-IC-6).
-            </xs:documentation>
-          </xs:annotation>
-        </xs:assert>
-        <xs:assert test="every $c in en:DocumentCharge[en:VATCategoryCode = 'K'] satisfies (exists($c/en:VATRate) and xs:decimal($c/en:VATRate) eq 0)">
-          <xs:annotation>
-            <xs:appinfo>
-              <msg:message rule="BR-IC-7" xml:lang="en">A document level charge with category intra-community supply (K) must state the VAT rate 0 (BT-103).</msg:message>
-              <msg:message rule="BR-IC-7" xml:lang="de">Ein Zuschlag auf Dokumentebene mit Kategorie innergemeinschaftliche Lieferung (K) muss den Steuersatz 0 angeben (BT-103).</msg:message>
-            </xs:appinfo>
-            <xs:documentation xml:lang="en">
-              Every document level charge with category K must state a VAT
-              rate of zero (BR-IC-7).
-            </xs:documentation>
-          </xs:annotation>
-        </xs:assert>
         <xs:assert test="every $b in en:VATBreakdown[en:VATCategoryCode = 'K'][en:TaxableAmount] satisfies xs:decimal($b/en:TaxableAmount) = sum(for $l in en:Line[en:VATInformation/en:VATCategoryCode = 'K'] return xs:decimal($l/en:NetAmount)) + sum(for $c in en:DocumentCharge[en:VATCategoryCode = 'K'] return xs:decimal($c/en:Amount)) - sum(for $a in en:DocumentAllowance[en:VATCategoryCode = 'K'] return xs:decimal($a/en:Amount))">
           <xs:annotation>
             <xs:appinfo>
-              <msg:message rule="BR-IC-8" xml:lang="en">The taxable amount (BT-116) for category intra-community supply (K) does not equal the line net amounts plus charges less allowances with this category.</msg:message>
-              <msg:message rule="BR-IC-8" xml:lang="de">Die Bemessungsgrundlage (BT-116) für Kategorie innergemeinschaftliche Lieferung (K) entspricht nicht den Positionsbeträgen plus Zuschlägen minus Abschlägen dieser Kategorie.</msg:message>
+              <msg:message rule="BR-IC-8" terms="BT-116" xml:lang="en">The taxable amount (BT-116) for category intra-community supply (K) does not equal the line net amounts plus charges less allowances with this category.</msg:message>
+              <msg:message rule="BR-IC-8" terms="BT-116" xml:lang="de">Die Bemessungsgrundlage (BT-116) für Kategorie innergemeinschaftliche Lieferung (K) entspricht nicht den Positionsbeträgen plus Zuschlägen minus Abschlägen dieser Kategorie.</msg:message>
             </xs:appinfo>
             <xs:documentation xml:lang="en">
               For the VAT breakdown entry with category K, the taxable amount
@@ -1136,35 +859,11 @@
             </xs:documentation>
           </xs:annotation>
         </xs:assert>
-        <xs:assert test="every $b in en:VATBreakdown[en:VATCategoryCode = 'K'][en:VATAmount] satisfies xs:decimal($b/en:VATAmount) eq 0">
-          <xs:annotation>
-            <xs:appinfo>
-              <msg:message rule="BR-IC-9" xml:lang="en">The VAT amount (BT-117) for category intra-community supply (K) is not zero.</msg:message>
-              <msg:message rule="BR-IC-9" xml:lang="de">Der Steuerbetrag (BT-117) für Kategorie innergemeinschaftliche Lieferung (K) ist nicht 0.</msg:message>
-            </xs:appinfo>
-            <xs:documentation xml:lang="en">
-              For the VAT breakdown entry with category K, the VAT amount must
-              be zero (BR-IC-9).
-            </xs:documentation>
-          </xs:annotation>
-        </xs:assert>
-        <xs:assert test="every $b in en:VATBreakdown[en:VATCategoryCode = 'K'] satisfies (exists($b/en:ExemptionReason) or exists($b/en:ExemptionReasonCode))">
-          <xs:annotation>
-            <xs:appinfo>
-              <msg:message rule="BR-IC-10" xml:lang="en">A VAT breakdown entry with category intra-community supply (K) must state an exemption reason (BT-120) or code (BT-121).</msg:message>
-              <msg:message rule="BR-IC-10" xml:lang="de">Eine Zeile der USt-Aufschlüsselung mit Kategorie innergemeinschaftliche Lieferung (K) muss einen Befreiungsgrund (BT-120) oder -code (BT-121) enthalten.</msg:message>
-            </xs:appinfo>
-            <xs:documentation xml:lang="en">
-              A VAT breakdown entry with category K must state the exemption
-              reason in words, as a code or both (BR-IC-10).
-            </xs:documentation>
-          </xs:annotation>
-        </xs:assert>
         <xs:assert test="empty(en:VATBreakdown[en:VATCategoryCode = 'K']) or exists(en:Delivery/en:ActualDeliveryDate) or exists(en:Delivery/en:BillingPeriod)">
           <xs:annotation>
             <xs:appinfo>
-              <msg:message rule="BR-IC-11" xml:lang="en">An intra-community supply (K) requires the actual delivery date (BT-72) or the billing period (BG-14).</msg:message>
-              <msg:message rule="BR-IC-11" xml:lang="de">Eine innergemeinschaftliche Lieferung (K) erfordert das tatsächliche Lieferdatum (BT-72) oder den Rechnungszeitraum (BG-14).</msg:message>
+              <msg:message rule="BR-IC-11" terms="BT-72" xml:lang="en">An intra-community supply (K) requires the actual delivery date (BT-72) or the billing period (BG-14).</msg:message>
+              <msg:message rule="BR-IC-11" terms="BT-72" xml:lang="de">Eine innergemeinschaftliche Lieferung (K) erfordert das tatsächliche Lieferdatum (BT-72) oder den Rechnungszeitraum (BG-14).</msg:message>
             </xs:appinfo>
             <xs:documentation xml:lang="en">
               If the VAT breakdown contains category K, the actual delivery
@@ -1175,8 +874,8 @@
         <xs:assert test="empty(en:VATBreakdown[en:VATCategoryCode = 'K']) or exists(en:Delivery/en:Address/en:CountryCode)">
           <xs:annotation>
             <xs:appinfo>
-              <msg:message rule="BR-IC-12" xml:lang="en">An intra-community supply (K) requires the country of the delivery address (BT-80).</msg:message>
-              <msg:message rule="BR-IC-12" xml:lang="de">Eine innergemeinschaftliche Lieferung (K) erfordert das Land der Lieferanschrift (BT-80).</msg:message>
+              <msg:message rule="BR-IC-12" terms="BT-80" xml:lang="en">An intra-community supply (K) requires the country of the delivery address (BT-80).</msg:message>
+              <msg:message rule="BR-IC-12" terms="BT-80" xml:lang="de">Eine innergemeinschaftliche Lieferung (K) erfordert das Land der Lieferanschrift (BT-80).</msg:message>
             </xs:appinfo>
             <xs:documentation xml:lang="en">
               If the VAT breakdown contains category K, the country of the
@@ -1201,8 +900,8 @@
         <xs:assert test="not(en:Line/en:VATInformation/en:VATCategoryCode = 'G') or (exists(en:Seller/en:VATIdentifier) or exists(en:TaxRepresentative/en:VATIdentifier))">
           <xs:annotation>
             <xs:appinfo>
-              <msg:message rule="BR-G-2" xml:lang="en">A line with category export outside the EU (G) requires the seller's VAT identifier (BT-31) or the tax representative's VAT identifier (BT-63).</msg:message>
-              <msg:message rule="BR-G-2" xml:lang="de">Eine Position mit Kategorie Ausfuhr aus der EU (G) erfordert die USt-ID des Verkäufers (BT-31) oder des Steuervertreters (BT-63).</msg:message>
+              <msg:message rule="BR-G-2" terms="BT-31 BT-63" xml:lang="en">A line with category export outside the EU (G) requires the seller's VAT identifier (BT-31) or the tax representative's VAT identifier (BT-63).</msg:message>
+              <msg:message rule="BR-G-2" terms="BT-31 BT-63" xml:lang="de">Eine Position mit Kategorie Ausfuhr aus der EU (G) erfordert die USt-ID des Verkäufers (BT-31) oder des Steuervertreters (BT-63).</msg:message>
             </xs:appinfo>
             <xs:documentation xml:lang="en">
               If a line uses category G, the seller's VAT identifier or the
@@ -1213,8 +912,8 @@
         <xs:assert test="not(en:DocumentAllowance/en:VATCategoryCode = 'G') or (exists(en:Seller/en:VATIdentifier) or exists(en:TaxRepresentative/en:VATIdentifier))">
           <xs:annotation>
             <xs:appinfo>
-              <msg:message rule="BR-G-3" xml:lang="en">A document level allowance with category export outside the EU (G) requires the seller's VAT identifier (BT-31) or the tax representative's VAT identifier (BT-63).</msg:message>
-              <msg:message rule="BR-G-3" xml:lang="de">Ein Abschlag auf Dokumentebene mit Kategorie Ausfuhr aus der EU (G) erfordert die USt-ID des Verkäufers (BT-31) oder des Steuervertreters (BT-63).</msg:message>
+              <msg:message rule="BR-G-3" terms="BT-31 BT-63" xml:lang="en">A document level allowance with category export outside the EU (G) requires the seller's VAT identifier (BT-31) or the tax representative's VAT identifier (BT-63).</msg:message>
+              <msg:message rule="BR-G-3" terms="BT-31 BT-63" xml:lang="de">Ein Abschlag auf Dokumentebene mit Kategorie Ausfuhr aus der EU (G) erfordert die USt-ID des Verkäufers (BT-31) oder des Steuervertreters (BT-63).</msg:message>
             </xs:appinfo>
             <xs:documentation xml:lang="en">
               If a document level allowance uses category G, the seller's VAT
@@ -1226,8 +925,8 @@
         <xs:assert test="not(en:DocumentCharge/en:VATCategoryCode = 'G') or (exists(en:Seller/en:VATIdentifier) or exists(en:TaxRepresentative/en:VATIdentifier))">
           <xs:annotation>
             <xs:appinfo>
-              <msg:message rule="BR-G-4" xml:lang="en">A document level charge with category export outside the EU (G) requires the seller's VAT identifier (BT-31) or the tax representative's VAT identifier (BT-63).</msg:message>
-              <msg:message rule="BR-G-4" xml:lang="de">Ein Zuschlag auf Dokumentebene mit Kategorie Ausfuhr aus der EU (G) erfordert die USt-ID des Verkäufers (BT-31) oder des Steuervertreters (BT-63).</msg:message>
+              <msg:message rule="BR-G-4" terms="BT-31 BT-63" xml:lang="en">A document level charge with category export outside the EU (G) requires the seller's VAT identifier (BT-31) or the tax representative's VAT identifier (BT-63).</msg:message>
+              <msg:message rule="BR-G-4" terms="BT-31 BT-63" xml:lang="de">Ein Zuschlag auf Dokumentebene mit Kategorie Ausfuhr aus der EU (G) erfordert die USt-ID des Verkäufers (BT-31) oder des Steuervertreters (BT-63).</msg:message>
             </xs:appinfo>
             <xs:documentation xml:lang="en">
               If a document level charge uses category G, the seller's VAT
@@ -1236,77 +935,17 @@
             </xs:documentation>
           </xs:annotation>
         </xs:assert>
-        <xs:assert test="every $i in en:Line/en:VATInformation[en:VATCategoryCode = 'G'] satisfies (exists($i/en:VATRate) and xs:decimal($i/en:VATRate) eq 0)">
-          <xs:annotation>
-            <xs:appinfo>
-              <msg:message rule="BR-G-5" xml:lang="en">A line with category export outside the EU (G) must state the VAT rate 0 (BT-152).</msg:message>
-              <msg:message rule="BR-G-5" xml:lang="de">Eine Position mit Kategorie Ausfuhr aus der EU (G) muss den Steuersatz 0 angeben (BT-152).</msg:message>
-            </xs:appinfo>
-            <xs:documentation xml:lang="en">
-              Every line with category G must state a VAT rate of zero
-              (BR-G-5).
-            </xs:documentation>
-          </xs:annotation>
-        </xs:assert>
-        <xs:assert test="every $a in en:DocumentAllowance[en:VATCategoryCode = 'G'] satisfies (exists($a/en:VATRate) and xs:decimal($a/en:VATRate) eq 0)">
-          <xs:annotation>
-            <xs:appinfo>
-              <msg:message rule="BR-G-6" xml:lang="en">A document level allowance with category export outside the EU (G) must state the VAT rate 0 (BT-96).</msg:message>
-              <msg:message rule="BR-G-6" xml:lang="de">Ein Abschlag auf Dokumentebene mit Kategorie Ausfuhr aus der EU (G) muss den Steuersatz 0 angeben (BT-96).</msg:message>
-            </xs:appinfo>
-            <xs:documentation xml:lang="en">
-              Every document level allowance with category G must state a VAT
-              rate of zero (BR-G-6).
-            </xs:documentation>
-          </xs:annotation>
-        </xs:assert>
-        <xs:assert test="every $c in en:DocumentCharge[en:VATCategoryCode = 'G'] satisfies (exists($c/en:VATRate) and xs:decimal($c/en:VATRate) eq 0)">
-          <xs:annotation>
-            <xs:appinfo>
-              <msg:message rule="BR-G-7" xml:lang="en">A document level charge with category export outside the EU (G) must state the VAT rate 0 (BT-103).</msg:message>
-              <msg:message rule="BR-G-7" xml:lang="de">Ein Zuschlag auf Dokumentebene mit Kategorie Ausfuhr aus der EU (G) muss den Steuersatz 0 angeben (BT-103).</msg:message>
-            </xs:appinfo>
-            <xs:documentation xml:lang="en">
-              Every document level charge with category G must state a VAT
-              rate of zero (BR-G-7).
-            </xs:documentation>
-          </xs:annotation>
-        </xs:assert>
         <xs:assert test="every $b in en:VATBreakdown[en:VATCategoryCode = 'G'][en:TaxableAmount] satisfies xs:decimal($b/en:TaxableAmount) = sum(for $l in en:Line[en:VATInformation/en:VATCategoryCode = 'G'] return xs:decimal($l/en:NetAmount)) + sum(for $c in en:DocumentCharge[en:VATCategoryCode = 'G'] return xs:decimal($c/en:Amount)) - sum(for $a in en:DocumentAllowance[en:VATCategoryCode = 'G'] return xs:decimal($a/en:Amount))">
           <xs:annotation>
             <xs:appinfo>
-              <msg:message rule="BR-G-8" xml:lang="en">The taxable amount (BT-116) for category export outside the EU (G) does not equal the line net amounts plus charges less allowances with this category.</msg:message>
-              <msg:message rule="BR-G-8" xml:lang="de">Die Bemessungsgrundlage (BT-116) für Kategorie Ausfuhr aus der EU (G) entspricht nicht den Positionsbeträgen plus Zuschlägen minus Abschlägen dieser Kategorie.</msg:message>
+              <msg:message rule="BR-G-8" terms="BT-116" xml:lang="en">The taxable amount (BT-116) for category export outside the EU (G) does not equal the line net amounts plus charges less allowances with this category.</msg:message>
+              <msg:message rule="BR-G-8" terms="BT-116" xml:lang="de">Die Bemessungsgrundlage (BT-116) für Kategorie Ausfuhr aus der EU (G) entspricht nicht den Positionsbeträgen plus Zuschlägen minus Abschlägen dieser Kategorie.</msg:message>
             </xs:appinfo>
             <xs:documentation xml:lang="en">
               For the VAT breakdown entry with category G, the taxable amount
               equals the sum of the net amounts of all lines plus the document
               level charges less the document level allowances that have
               category G (BR-G-8).
-            </xs:documentation>
-          </xs:annotation>
-        </xs:assert>
-        <xs:assert test="every $b in en:VATBreakdown[en:VATCategoryCode = 'G'][en:VATAmount] satisfies xs:decimal($b/en:VATAmount) eq 0">
-          <xs:annotation>
-            <xs:appinfo>
-              <msg:message rule="BR-G-9" xml:lang="en">The VAT amount (BT-117) for category export outside the EU (G) is not zero.</msg:message>
-              <msg:message rule="BR-G-9" xml:lang="de">Der Steuerbetrag (BT-117) für Kategorie Ausfuhr aus der EU (G) ist nicht 0.</msg:message>
-            </xs:appinfo>
-            <xs:documentation xml:lang="en">
-              For the VAT breakdown entry with category G, the VAT amount must
-              be zero (BR-G-9).
-            </xs:documentation>
-          </xs:annotation>
-        </xs:assert>
-        <xs:assert test="every $b in en:VATBreakdown[en:VATCategoryCode = 'G'] satisfies (exists($b/en:ExemptionReason) or exists($b/en:ExemptionReasonCode))">
-          <xs:annotation>
-            <xs:appinfo>
-              <msg:message rule="BR-G-10" xml:lang="en">A VAT breakdown entry with category export outside the EU (G) must state an exemption reason (BT-120) or code (BT-121).</msg:message>
-              <msg:message rule="BR-G-10" xml:lang="de">Eine Zeile der USt-Aufschlüsselung mit Kategorie Ausfuhr aus der EU (G) muss einen Befreiungsgrund (BT-120) oder -code (BT-121) enthalten.</msg:message>
-            </xs:appinfo>
-            <xs:documentation xml:lang="en">
-              A VAT breakdown entry with category G must state the exemption
-              reason in words, as a code or both (BR-G-10).
             </xs:documentation>
           </xs:annotation>
         </xs:assert>
@@ -1327,8 +966,8 @@
         <xs:assert test="not(en:Line/en:VATInformation/en:VATCategoryCode = 'O') or not(exists(en:Seller/en:VATIdentifier) or exists(en:TaxRepresentative/en:VATIdentifier) or exists(en:Buyer/en:VATIdentifier))">
           <xs:annotation>
             <xs:appinfo>
-              <msg:message rule="BR-O-2" xml:lang="en">A line with category not subject to VAT (O) must not be combined with the seller's VAT identifier (BT-31), the tax representative's VAT identifier (BT-63) or the buyer's VAT identifier (BT-48).</msg:message>
-              <msg:message rule="BR-O-2" xml:lang="de">Eine Position mit Kategorie nicht steuerbar (O) darf weder mit der USt-ID des Verkäufers (BT-31) noch des Steuervertreters (BT-63) noch des Käufers (BT-48) kombiniert werden.</msg:message>
+              <msg:message rule="BR-O-2" terms="BT-31 BT-63 BT-48" xml:lang="en">A line with category not subject to VAT (O) must not be combined with the seller's VAT identifier (BT-31), the tax representative's VAT identifier (BT-63) or the buyer's VAT identifier (BT-48).</msg:message>
+              <msg:message rule="BR-O-2" terms="BT-31 BT-63 BT-48" xml:lang="de">Eine Position mit Kategorie nicht steuerbar (O) darf weder mit der USt-ID des Verkäufers (BT-31) noch des Steuervertreters (BT-63) noch des Käufers (BT-48) kombiniert werden.</msg:message>
             </xs:appinfo>
             <xs:documentation xml:lang="en">
               If a line uses category O, neither the seller's VAT identifier,
@@ -1340,8 +979,8 @@
         <xs:assert test="not(en:DocumentAllowance/en:VATCategoryCode = 'O') or not(exists(en:Seller/en:VATIdentifier) or exists(en:TaxRepresentative/en:VATIdentifier) or exists(en:Buyer/en:VATIdentifier))">
           <xs:annotation>
             <xs:appinfo>
-              <msg:message rule="BR-O-3" xml:lang="en">A document level allowance with category not subject to VAT (O) must not be combined with the seller's VAT identifier (BT-31), the tax representative's VAT identifier (BT-63) or the buyer's VAT identifier (BT-48).</msg:message>
-              <msg:message rule="BR-O-3" xml:lang="de">Ein Abschlag auf Dokumentebene mit Kategorie nicht steuerbar (O) darf weder mit der USt-ID des Verkäufers (BT-31) noch des Steuervertreters (BT-63) noch des Käufers (BT-48) kombiniert werden.</msg:message>
+              <msg:message rule="BR-O-3" terms="BT-31 BT-63 BT-48" xml:lang="en">A document level allowance with category not subject to VAT (O) must not be combined with the seller's VAT identifier (BT-31), the tax representative's VAT identifier (BT-63) or the buyer's VAT identifier (BT-48).</msg:message>
+              <msg:message rule="BR-O-3" terms="BT-31 BT-63 BT-48" xml:lang="de">Ein Abschlag auf Dokumentebene mit Kategorie nicht steuerbar (O) darf weder mit der USt-ID des Verkäufers (BT-31) noch des Steuervertreters (BT-63) noch des Käufers (BT-48) kombiniert werden.</msg:message>
             </xs:appinfo>
             <xs:documentation xml:lang="en">
               If a document level allowance uses category O, neither the
@@ -1354,8 +993,8 @@
         <xs:assert test="not(en:DocumentCharge/en:VATCategoryCode = 'O') or not(exists(en:Seller/en:VATIdentifier) or exists(en:TaxRepresentative/en:VATIdentifier) or exists(en:Buyer/en:VATIdentifier))">
           <xs:annotation>
             <xs:appinfo>
-              <msg:message rule="BR-O-4" xml:lang="en">A document level charge with category not subject to VAT (O) must not be combined with the seller's VAT identifier (BT-31), the tax representative's VAT identifier (BT-63) or the buyer's VAT identifier (BT-48).</msg:message>
-              <msg:message rule="BR-O-4" xml:lang="de">Ein Zuschlag auf Dokumentebene mit Kategorie nicht steuerbar (O) darf weder mit der USt-ID des Verkäufers (BT-31) noch des Steuervertreters (BT-63) noch des Käufers (BT-48) kombiniert werden.</msg:message>
+              <msg:message rule="BR-O-4" terms="BT-31 BT-63 BT-48" xml:lang="en">A document level charge with category not subject to VAT (O) must not be combined with the seller's VAT identifier (BT-31), the tax representative's VAT identifier (BT-63) or the buyer's VAT identifier (BT-48).</msg:message>
+              <msg:message rule="BR-O-4" terms="BT-31 BT-63 BT-48" xml:lang="de">Ein Zuschlag auf Dokumentebene mit Kategorie nicht steuerbar (O) darf weder mit der USt-ID des Verkäufers (BT-31) noch des Steuervertreters (BT-63) noch des Käufers (BT-48) kombiniert werden.</msg:message>
             </xs:appinfo>
             <xs:documentation xml:lang="en">
               If a document level charge uses category O, neither the seller's
@@ -1365,78 +1004,17 @@
             </xs:documentation>
           </xs:annotation>
         </xs:assert>
-        <xs:assert test="every $i in en:Line/en:VATInformation[en:VATCategoryCode = 'O'] satisfies empty($i/en:VATRate)">
-          <xs:annotation>
-            <xs:appinfo>
-              <msg:message rule="BR-O-5" xml:lang="en">A line with category not subject to VAT (O) must not contain a VAT rate (BT-152).</msg:message>
-              <msg:message rule="BR-O-5" xml:lang="de">Eine Position mit Kategorie nicht steuerbar (O) darf keinen Steuersatz (BT-152) enthalten.</msg:message>
-            </xs:appinfo>
-            <xs:documentation xml:lang="en">
-              A line with category O, not subject to VAT, must not state a VAT
-              rate (BR-O-5).
-            </xs:documentation>
-          </xs:annotation>
-        </xs:assert>
-        <xs:assert test="every $a in en:DocumentAllowance[en:VATCategoryCode = 'O'] satisfies empty($a/en:VATRate)">
-          <xs:annotation>
-            <xs:appinfo>
-              <msg:message rule="BR-O-6" xml:lang="en">A document level allowance with category not subject to VAT (O) must not contain a VAT rate (BT-96).</msg:message>
-              <msg:message rule="BR-O-6" xml:lang="de">Ein Abschlag auf Dokumentebene mit Kategorie nicht steuerbar (O) darf keinen Steuersatz (BT-96) enthalten.</msg:message>
-            </xs:appinfo>
-            <xs:documentation xml:lang="en">
-              A document level allowance with category O must not state a VAT
-              rate (BR-O-6).
-            </xs:documentation>
-          </xs:annotation>
-        </xs:assert>
-        <xs:assert test="every $c in en:DocumentCharge[en:VATCategoryCode = 'O'] satisfies empty($c/en:VATRate)">
-          <xs:annotation>
-            <xs:appinfo>
-              <msg:message rule="BR-O-7" xml:lang="en">A document level charge with category not subject to VAT (O) must not contain a VAT rate (BT-103).</msg:message>
-              <msg:message rule="BR-O-7" xml:lang="de">Ein Zuschlag auf Dokumentebene mit Kategorie nicht steuerbar (O) darf keinen Steuersatz (BT-103) enthalten.</msg:message>
-            </xs:appinfo>
-            <xs:documentation xml:lang="en">
-              A document level charge with category O must not state a VAT
-              rate (BR-O-7).
-            </xs:documentation>
-          </xs:annotation>
-        </xs:assert>
         <xs:assert test="every $b in en:VATBreakdown[en:VATCategoryCode = 'O'][en:TaxableAmount] satisfies xs:decimal($b/en:TaxableAmount) = sum(for $l in en:Line[en:VATInformation/en:VATCategoryCode = 'O'] return xs:decimal($l/en:NetAmount)) + sum(for $c in en:DocumentCharge[en:VATCategoryCode = 'O'] return xs:decimal($c/en:Amount)) - sum(for $a in en:DocumentAllowance[en:VATCategoryCode = 'O'] return xs:decimal($a/en:Amount))">
           <xs:annotation>
             <xs:appinfo>
-              <msg:message rule="BR-O-8" xml:lang="en">The taxable amount (BT-116) for category not subject to VAT (O) does not equal the line net amounts plus charges less allowances with this category.</msg:message>
-              <msg:message rule="BR-O-8" xml:lang="de">Die Bemessungsgrundlage (BT-116) für Kategorie nicht steuerbar (O) entspricht nicht den Positionsbeträgen plus Zuschlägen minus Abschlägen dieser Kategorie.</msg:message>
+              <msg:message rule="BR-O-8" terms="BT-116" xml:lang="en">The taxable amount (BT-116) for category not subject to VAT (O) does not equal the line net amounts plus charges less allowances with this category.</msg:message>
+              <msg:message rule="BR-O-8" terms="BT-116" xml:lang="de">Die Bemessungsgrundlage (BT-116) für Kategorie nicht steuerbar (O) entspricht nicht den Positionsbeträgen plus Zuschlägen minus Abschlägen dieser Kategorie.</msg:message>
             </xs:appinfo>
             <xs:documentation xml:lang="en">
               The taxable amount of the VAT breakdown entry with category O
               must equal the sum of the net amounts of all lines with category
               O, plus the document level charges and less the document level
               allowances with category O (BR-O-8).
-            </xs:documentation>
-          </xs:annotation>
-        </xs:assert>
-        <xs:assert test="every $b in en:VATBreakdown[en:VATCategoryCode = 'O'][en:VATAmount] satisfies xs:decimal($b/en:VATAmount) = 0">
-          <xs:annotation>
-            <xs:appinfo>
-              <msg:message rule="BR-O-9" xml:lang="en">The VAT amount (BT-117) for category not subject to VAT (O) is not zero.</msg:message>
-              <msg:message rule="BR-O-9" xml:lang="de">Der Steuerbetrag (BT-117) für Kategorie nicht steuerbar (O) ist nicht 0.</msg:message>
-            </xs:appinfo>
-            <xs:documentation xml:lang="en">
-              For category O the VAT amount of the VAT breakdown entry must be
-              zero (BR-O-9).
-            </xs:documentation>
-          </xs:annotation>
-        </xs:assert>
-        <xs:assert test="every $b in en:VATBreakdown[en:VATCategoryCode = 'O'] satisfies exists($b/en:ExemptionReason) or exists($b/en:ExemptionReasonCode)">
-          <xs:annotation>
-            <xs:appinfo>
-              <msg:message rule="BR-O-10" xml:lang="en">A VAT breakdown entry with category not subject to VAT (O) must state an exemption reason (BT-120) or code (BT-121).</msg:message>
-              <msg:message rule="BR-O-10" xml:lang="de">Eine Zeile der USt-Aufschlüsselung mit Kategorie nicht steuerbar (O) muss einen Befreiungsgrund (BT-120) oder -code (BT-121) enthalten.</msg:message>
-            </xs:appinfo>
-            <xs:documentation xml:lang="en">
-              A VAT breakdown entry with category O must explain why the
-              supply is not subject to VAT, with the reason in words, as a
-              code or both (BR-O-10).
             </xs:documentation>
           </xs:annotation>
         </xs:assert>
@@ -1455,8 +1033,8 @@
         <xs:assert test="empty(en:VATBreakdown[en:VATCategoryCode = 'O']) or (every $c in en:Line/en:VATInformation/en:VATCategoryCode satisfies $c = 'O')">
           <xs:annotation>
             <xs:appinfo>
-              <msg:message rule="BR-O-12" xml:lang="en">A document with category not subject to VAT (O) in the VAT breakdown must not contain a line (BG-25) with another VAT category (BT-151).</msg:message>
-              <msg:message rule="BR-O-12" xml:lang="de">Ein Dokument mit Kategorie nicht steuerbar (O) in der USt-Aufschlüsselung darf keine Position (BG-25) mit einer anderen Steuerkategorie (BT-151) enthalten.</msg:message>
+              <msg:message rule="BR-O-12" terms="BT-151" xml:lang="en">A document with category not subject to VAT (O) in the VAT breakdown must not contain a line (BG-25) with another VAT category (BT-151).</msg:message>
+              <msg:message rule="BR-O-12" terms="BT-151" xml:lang="de">Ein Dokument mit Kategorie nicht steuerbar (O) in der USt-Aufschlüsselung darf keine Position (BG-25) mit einer anderen Steuerkategorie (BT-151) enthalten.</msg:message>
             </xs:appinfo>
             <xs:documentation xml:lang="en">
               A document with a VAT breakdown entry of category O must not
@@ -1467,8 +1045,8 @@
         <xs:assert test="empty(en:VATBreakdown[en:VATCategoryCode = 'O']) or (every $c in en:DocumentAllowance/en:VATCategoryCode satisfies $c = 'O')">
           <xs:annotation>
             <xs:appinfo>
-              <msg:message rule="BR-O-13" xml:lang="en">A document with category not subject to VAT (O) in the VAT breakdown must not contain a document level allowance (BG-20) with another VAT category (BT-95).</msg:message>
-              <msg:message rule="BR-O-13" xml:lang="de">Ein Dokument mit Kategorie nicht steuerbar (O) in der USt-Aufschlüsselung darf keinen Abschlag auf Dokumentebene (BG-20) mit einer anderen Steuerkategorie (BT-95) enthalten.</msg:message>
+              <msg:message rule="BR-O-13" terms="BT-95" xml:lang="en">A document with category not subject to VAT (O) in the VAT breakdown must not contain a document level allowance (BG-20) with another VAT category (BT-95).</msg:message>
+              <msg:message rule="BR-O-13" terms="BT-95" xml:lang="de">Ein Dokument mit Kategorie nicht steuerbar (O) in der USt-Aufschlüsselung darf keinen Abschlag auf Dokumentebene (BG-20) mit einer anderen Steuerkategorie (BT-95) enthalten.</msg:message>
             </xs:appinfo>
             <xs:documentation xml:lang="en">
               A document with a VAT breakdown entry of category O must not
@@ -1480,8 +1058,8 @@
         <xs:assert test="empty(en:VATBreakdown[en:VATCategoryCode = 'O']) or (every $c in en:DocumentCharge/en:VATCategoryCode satisfies $c = 'O')">
           <xs:annotation>
             <xs:appinfo>
-              <msg:message rule="BR-O-14" xml:lang="en">A document with category not subject to VAT (O) in the VAT breakdown must not contain a document level charge (BG-21) with another VAT category (BT-102).</msg:message>
-              <msg:message rule="BR-O-14" xml:lang="de">Ein Dokument mit Kategorie nicht steuerbar (O) in der USt-Aufschlüsselung darf keinen Zuschlag auf Dokumentebene (BG-21) mit einer anderen Steuerkategorie (BT-102) enthalten.</msg:message>
+              <msg:message rule="BR-O-14" terms="BT-102" xml:lang="en">A document with category not subject to VAT (O) in the VAT breakdown must not contain a document level charge (BG-21) with another VAT category (BT-102).</msg:message>
+              <msg:message rule="BR-O-14" terms="BT-102" xml:lang="de">Ein Dokument mit Kategorie nicht steuerbar (O) in der USt-Aufschlüsselung darf keinen Zuschlag auf Dokumentebene (BG-21) mit einer anderen Steuerkategorie (BT-102) enthalten.</msg:message>
             </xs:appinfo>
             <xs:documentation xml:lang="en">
               A document with a VAT breakdown entry of category O must not
@@ -1508,8 +1086,8 @@
         <xs:assert test="not(en:Line/en:VATInformation/en:VATCategoryCode = 'L') or exists(en:Seller/en:VATIdentifier) or exists(en:Seller/en:TaxRegistrationIdentifier) or exists(en:TaxRepresentative/en:VATIdentifier)">
           <xs:annotation>
             <xs:appinfo>
-              <msg:message rule="BR-IG-2" xml:lang="en">A line with category IGIC (L) requires the seller's VAT identifier (BT-31), tax registration identifier (BT-32) or the tax representative's VAT identifier (BT-63).</msg:message>
-              <msg:message rule="BR-IG-2" xml:lang="de">Eine Position mit Kategorie IGIC (L) erfordert die USt-ID des Verkäufers (BT-31), seine Steuernummer (BT-32) oder die USt-ID des Steuervertreters (BT-63).</msg:message>
+              <msg:message rule="BR-IG-2" terms="BT-31 BT-32 BT-63" xml:lang="en">A line with category IGIC (L) requires the seller's VAT identifier (BT-31), tax registration identifier (BT-32) or the tax representative's VAT identifier (BT-63).</msg:message>
+              <msg:message rule="BR-IG-2" terms="BT-31 BT-32 BT-63" xml:lang="de">Eine Position mit Kategorie IGIC (L) erfordert die USt-ID des Verkäufers (BT-31), seine Steuernummer (BT-32) oder die USt-ID des Steuervertreters (BT-63).</msg:message>
             </xs:appinfo>
             <xs:documentation xml:lang="en">
               If a line uses category L, the seller's VAT identifier, the
@@ -1521,8 +1099,8 @@
         <xs:assert test="not(en:DocumentAllowance/en:VATCategoryCode = 'L') or exists(en:Seller/en:VATIdentifier) or exists(en:Seller/en:TaxRegistrationIdentifier) or exists(en:TaxRepresentative/en:VATIdentifier)">
           <xs:annotation>
             <xs:appinfo>
-              <msg:message rule="BR-IG-3" xml:lang="en">A document level allowance with category IGIC (L) requires the seller's VAT identifier (BT-31), tax registration identifier (BT-32) or the tax representative's VAT identifier (BT-63).</msg:message>
-              <msg:message rule="BR-IG-3" xml:lang="de">Ein Abschlag auf Dokumentebene mit Kategorie IGIC (L) erfordert die USt-ID des Verkäufers (BT-31), seine Steuernummer (BT-32) oder die USt-ID des Steuervertreters (BT-63).</msg:message>
+              <msg:message rule="BR-IG-3" terms="BT-31 BT-32 BT-63" xml:lang="en">A document level allowance with category IGIC (L) requires the seller's VAT identifier (BT-31), tax registration identifier (BT-32) or the tax representative's VAT identifier (BT-63).</msg:message>
+              <msg:message rule="BR-IG-3" terms="BT-31 BT-32 BT-63" xml:lang="de">Ein Abschlag auf Dokumentebene mit Kategorie IGIC (L) erfordert die USt-ID des Verkäufers (BT-31), seine Steuernummer (BT-32) oder die USt-ID des Steuervertreters (BT-63).</msg:message>
             </xs:appinfo>
             <xs:documentation xml:lang="en">
               If a document level allowance uses category L, the seller's VAT
@@ -1534,8 +1112,8 @@
         <xs:assert test="not(en:DocumentCharge/en:VATCategoryCode = 'L') or exists(en:Seller/en:VATIdentifier) or exists(en:Seller/en:TaxRegistrationIdentifier) or exists(en:TaxRepresentative/en:VATIdentifier)">
           <xs:annotation>
             <xs:appinfo>
-              <msg:message rule="BR-IG-4" xml:lang="en">A document level charge with category IGIC (L) requires the seller's VAT identifier (BT-31), tax registration identifier (BT-32) or the tax representative's VAT identifier (BT-63).</msg:message>
-              <msg:message rule="BR-IG-4" xml:lang="de">Ein Zuschlag auf Dokumentebene mit Kategorie IGIC (L) erfordert die USt-ID des Verkäufers (BT-31), seine Steuernummer (BT-32) oder die USt-ID des Steuervertreters (BT-63).</msg:message>
+              <msg:message rule="BR-IG-4" terms="BT-31 BT-32 BT-63" xml:lang="en">A document level charge with category IGIC (L) requires the seller's VAT identifier (BT-31), tax registration identifier (BT-32) or the tax representative's VAT identifier (BT-63).</msg:message>
+              <msg:message rule="BR-IG-4" terms="BT-31 BT-32 BT-63" xml:lang="de">Ein Zuschlag auf Dokumentebene mit Kategorie IGIC (L) erfordert die USt-ID des Verkäufers (BT-31), seine Steuernummer (BT-32) oder die USt-ID des Steuervertreters (BT-63).</msg:message>
             </xs:appinfo>
             <xs:documentation xml:lang="en">
               If a document level charge uses category L, the seller's VAT
@@ -1544,47 +1122,11 @@
             </xs:documentation>
           </xs:annotation>
         </xs:assert>
-        <xs:assert test="every $i in en:Line/en:VATInformation[en:VATCategoryCode = 'L'] satisfies (exists($i/en:VATRate) and xs:decimal($i/en:VATRate) ge 0)">
-          <xs:annotation>
-            <xs:appinfo>
-              <msg:message rule="BR-IG-5" xml:lang="en">A line with category IGIC (L) must state a VAT rate of zero or greater (BT-152).</msg:message>
-              <msg:message rule="BR-IG-5" xml:lang="de">Eine Position mit Kategorie IGIC (L) muss einen Steuersatz von 0 oder größer (BT-152) enthalten.</msg:message>
-            </xs:appinfo>
-            <xs:documentation xml:lang="en">
-              A line with category L must state a VAT rate of zero or more
-              (BR-IG-5).
-            </xs:documentation>
-          </xs:annotation>
-        </xs:assert>
-        <xs:assert test="every $a in en:DocumentAllowance[en:VATCategoryCode = 'L'] satisfies (exists($a/en:VATRate) and xs:decimal($a/en:VATRate) ge 0)">
-          <xs:annotation>
-            <xs:appinfo>
-              <msg:message rule="BR-IG-6" xml:lang="en">A document level allowance with category IGIC (L) must state a VAT rate of zero or greater (BT-96).</msg:message>
-              <msg:message rule="BR-IG-6" xml:lang="de">Ein Abschlag auf Dokumentebene mit Kategorie IGIC (L) muss einen Steuersatz von 0 oder größer (BT-96) enthalten.</msg:message>
-            </xs:appinfo>
-            <xs:documentation xml:lang="en">
-              A document level allowance with category L must state a VAT rate
-              of zero or more (BR-IG-6).
-            </xs:documentation>
-          </xs:annotation>
-        </xs:assert>
-        <xs:assert test="every $c in en:DocumentCharge[en:VATCategoryCode = 'L'] satisfies (exists($c/en:VATRate) and xs:decimal($c/en:VATRate) ge 0)">
-          <xs:annotation>
-            <xs:appinfo>
-              <msg:message rule="BR-IG-7" xml:lang="en">A document level charge with category IGIC (L) must state a VAT rate of zero or greater (BT-103).</msg:message>
-              <msg:message rule="BR-IG-7" xml:lang="de">Ein Zuschlag auf Dokumentebene mit Kategorie IGIC (L) muss einen Steuersatz von 0 oder größer (BT-103) enthalten.</msg:message>
-            </xs:appinfo>
-            <xs:documentation xml:lang="en">
-              A document level charge with category L must state a VAT rate of
-              zero or more (BR-IG-7).
-            </xs:documentation>
-          </xs:annotation>
-        </xs:assert>
         <xs:assert test="every $b in en:VATBreakdown[en:VATCategoryCode = 'L'][en:TaxableAmount] satisfies (for $r in xs:decimal($b/en:VATRate) return xs:decimal($b/en:TaxableAmount) = sum(for $l in en:Line[en:VATInformation/en:VATCategoryCode = 'L' and xs:decimal(en:VATInformation/en:VATRate) = $r] return xs:decimal($l/en:NetAmount)) + sum(for $c in en:DocumentCharge[en:VATCategoryCode = 'L' and xs:decimal(en:VATRate) = $r] return xs:decimal($c/en:Amount)) - sum(for $a in en:DocumentAllowance[en:VATCategoryCode = 'L' and xs:decimal(en:VATRate) = $r] return xs:decimal($a/en:Amount)))">
           <xs:annotation>
             <xs:appinfo>
-              <msg:message rule="BR-IG-8" xml:lang="en">The taxable amount (BT-116) for category IGIC (L) and this VAT rate (BT-119) does not equal the line net amounts plus charges less allowances with this category and rate.</msg:message>
-              <msg:message rule="BR-IG-8" xml:lang="de">Die Bemessungsgrundlage (BT-116) für Kategorie IGIC (L) und diesen Steuersatz (BT-119) entspricht nicht den Positionsbeträgen plus Zuschlägen minus Abschlägen dieser Kategorie und dieses Satzes.</msg:message>
+              <msg:message rule="BR-IG-8" terms="BT-116 BT-119" xml:lang="en">The taxable amount (BT-116) for category IGIC (L) and this VAT rate (BT-119) does not equal the line net amounts plus charges less allowances with this category and rate.</msg:message>
+              <msg:message rule="BR-IG-8" terms="BT-116 BT-119" xml:lang="de">Die Bemessungsgrundlage (BT-116) für Kategorie IGIC (L) und diesen Steuersatz (BT-119) entspricht nicht den Positionsbeträgen plus Zuschlägen minus Abschlägen dieser Kategorie und dieses Satzes.</msg:message>
             </xs:appinfo>
             <xs:documentation xml:lang="en">
               For every VAT rate of category L, the taxable amount of the VAT
@@ -1592,32 +1134,6 @@
               lines with category L and this rate, plus the document level
               charges and less the document level allowances with category L
               and this rate (BR-IG-8).
-            </xs:documentation>
-          </xs:annotation>
-        </xs:assert>
-        <xs:assert test="every $b in en:VATBreakdown[en:VATCategoryCode = 'L'][en:TaxableAmount and en:VATAmount] satisfies (for $v in xs:decimal($b/en:TaxableAmount) * xs:decimal($b/en:VATRate) div 100 return xs:decimal($b/en:VATAmount) = (if ($v ge 0) then round($v * 100) else -round(-$v * 100)) div 100)">
-          <xs:annotation>
-            <xs:appinfo>
-              <msg:message rule="BR-IG-9" xml:lang="en">The VAT amount (BT-117) for category IGIC (L) does not equal taxable amount times rate, rounded to two decimals.</msg:message>
-              <msg:message rule="BR-IG-9" xml:lang="de">Der Steuerbetrag (BT-117) für Kategorie IGIC (L) entspricht nicht Bemessungsgrundlage mal Steuersatz, gerundet auf zwei Nachkommastellen.</msg:message>
-            </xs:appinfo>
-            <xs:documentation xml:lang="en">
-              For category L the VAT amount of a VAT breakdown entry must
-              equal its taxable amount multiplied by its VAT rate, rounded
-              commercially to two decimals, with halves rounded away from zero
-              (BR-IG-9).
-            </xs:documentation>
-          </xs:annotation>
-        </xs:assert>
-        <xs:assert test="every $b in en:VATBreakdown[en:VATCategoryCode = 'L'] satisfies (empty($b/en:ExemptionReason) and empty($b/en:ExemptionReasonCode))">
-          <xs:annotation>
-            <xs:appinfo>
-              <msg:message rule="BR-IG-10" xml:lang="en">A VAT breakdown entry with category IGIC (L) must not state an exemption reason (BT-120, BT-121).</msg:message>
-              <msg:message rule="BR-IG-10" xml:lang="de">Eine Zeile der USt-Aufschlüsselung mit Kategorie IGIC (L) darf keinen Befreiungsgrund enthalten (BT-120, BT-121).</msg:message>
-            </xs:appinfo>
-            <xs:documentation xml:lang="en">
-              A VAT breakdown entry with category L must not state an
-              exemption reason, neither in words nor as a code (BR-IG-10).
             </xs:documentation>
           </xs:annotation>
         </xs:assert>
@@ -1639,8 +1155,8 @@
         <xs:assert test="not(en:Line/en:VATInformation/en:VATCategoryCode = 'M') or exists(en:Seller/en:VATIdentifier) or exists(en:Seller/en:TaxRegistrationIdentifier) or exists(en:TaxRepresentative/en:VATIdentifier)">
           <xs:annotation>
             <xs:appinfo>
-              <msg:message rule="BR-IP-2" xml:lang="en">A line with category IPSI (M) requires the seller's VAT identifier (BT-31), tax registration identifier (BT-32) or the tax representative's VAT identifier (BT-63).</msg:message>
-              <msg:message rule="BR-IP-2" xml:lang="de">Eine Position mit Kategorie IPSI (M) erfordert die USt-ID des Verkäufers (BT-31), seine Steuernummer (BT-32) oder die USt-ID des Steuervertreters (BT-63).</msg:message>
+              <msg:message rule="BR-IP-2" terms="BT-31 BT-32 BT-63" xml:lang="en">A line with category IPSI (M) requires the seller's VAT identifier (BT-31), tax registration identifier (BT-32) or the tax representative's VAT identifier (BT-63).</msg:message>
+              <msg:message rule="BR-IP-2" terms="BT-31 BT-32 BT-63" xml:lang="de">Eine Position mit Kategorie IPSI (M) erfordert die USt-ID des Verkäufers (BT-31), seine Steuernummer (BT-32) oder die USt-ID des Steuervertreters (BT-63).</msg:message>
             </xs:appinfo>
             <xs:documentation xml:lang="en">
               If a line uses category M, the seller's VAT identifier, the
@@ -1652,8 +1168,8 @@
         <xs:assert test="not(en:DocumentAllowance/en:VATCategoryCode = 'M') or exists(en:Seller/en:VATIdentifier) or exists(en:Seller/en:TaxRegistrationIdentifier) or exists(en:TaxRepresentative/en:VATIdentifier)">
           <xs:annotation>
             <xs:appinfo>
-              <msg:message rule="BR-IP-3" xml:lang="en">A document level allowance with category IPSI (M) requires the seller's VAT identifier (BT-31), tax registration identifier (BT-32) or the tax representative's VAT identifier (BT-63).</msg:message>
-              <msg:message rule="BR-IP-3" xml:lang="de">Ein Abschlag auf Dokumentebene mit Kategorie IPSI (M) erfordert die USt-ID des Verkäufers (BT-31), seine Steuernummer (BT-32) oder die USt-ID des Steuervertreters (BT-63).</msg:message>
+              <msg:message rule="BR-IP-3" terms="BT-31 BT-32 BT-63" xml:lang="en">A document level allowance with category IPSI (M) requires the seller's VAT identifier (BT-31), tax registration identifier (BT-32) or the tax representative's VAT identifier (BT-63).</msg:message>
+              <msg:message rule="BR-IP-3" terms="BT-31 BT-32 BT-63" xml:lang="de">Ein Abschlag auf Dokumentebene mit Kategorie IPSI (M) erfordert die USt-ID des Verkäufers (BT-31), seine Steuernummer (BT-32) oder die USt-ID des Steuervertreters (BT-63).</msg:message>
             </xs:appinfo>
             <xs:documentation xml:lang="en">
               If a document level allowance uses category M, the seller's VAT
@@ -1665,8 +1181,8 @@
         <xs:assert test="not(en:DocumentCharge/en:VATCategoryCode = 'M') or exists(en:Seller/en:VATIdentifier) or exists(en:Seller/en:TaxRegistrationIdentifier) or exists(en:TaxRepresentative/en:VATIdentifier)">
           <xs:annotation>
             <xs:appinfo>
-              <msg:message rule="BR-IP-4" xml:lang="en">A document level charge with category IPSI (M) requires the seller's VAT identifier (BT-31), tax registration identifier (BT-32) or the tax representative's VAT identifier (BT-63).</msg:message>
-              <msg:message rule="BR-IP-4" xml:lang="de">Ein Zuschlag auf Dokumentebene mit Kategorie IPSI (M) erfordert die USt-ID des Verkäufers (BT-31), seine Steuernummer (BT-32) oder die USt-ID des Steuervertreters (BT-63).</msg:message>
+              <msg:message rule="BR-IP-4" terms="BT-31 BT-32 BT-63" xml:lang="en">A document level charge with category IPSI (M) requires the seller's VAT identifier (BT-31), tax registration identifier (BT-32) or the tax representative's VAT identifier (BT-63).</msg:message>
+              <msg:message rule="BR-IP-4" terms="BT-31 BT-32 BT-63" xml:lang="de">Ein Zuschlag auf Dokumentebene mit Kategorie IPSI (M) erfordert die USt-ID des Verkäufers (BT-31), seine Steuernummer (BT-32) oder die USt-ID des Steuervertreters (BT-63).</msg:message>
             </xs:appinfo>
             <xs:documentation xml:lang="en">
               If a document level charge uses category M, the seller's VAT
@@ -1675,47 +1191,11 @@
             </xs:documentation>
           </xs:annotation>
         </xs:assert>
-        <xs:assert test="every $i in en:Line/en:VATInformation[en:VATCategoryCode = 'M'] satisfies (exists($i/en:VATRate) and xs:decimal($i/en:VATRate) ge 0)">
-          <xs:annotation>
-            <xs:appinfo>
-              <msg:message rule="BR-IP-5" xml:lang="en">A line with category IPSI (M) must state a VAT rate of zero or greater (BT-152).</msg:message>
-              <msg:message rule="BR-IP-5" xml:lang="de">Eine Position mit Kategorie IPSI (M) muss einen Steuersatz von 0 oder größer (BT-152) enthalten.</msg:message>
-            </xs:appinfo>
-            <xs:documentation xml:lang="en">
-              A line with category M must state a VAT rate of zero or more
-              (BR-IP-5).
-            </xs:documentation>
-          </xs:annotation>
-        </xs:assert>
-        <xs:assert test="every $a in en:DocumentAllowance[en:VATCategoryCode = 'M'] satisfies (exists($a/en:VATRate) and xs:decimal($a/en:VATRate) ge 0)">
-          <xs:annotation>
-            <xs:appinfo>
-              <msg:message rule="BR-IP-6" xml:lang="en">A document level allowance with category IPSI (M) must state a VAT rate of zero or greater (BT-96).</msg:message>
-              <msg:message rule="BR-IP-6" xml:lang="de">Ein Abschlag auf Dokumentebene mit Kategorie IPSI (M) muss einen Steuersatz von 0 oder größer (BT-96) enthalten.</msg:message>
-            </xs:appinfo>
-            <xs:documentation xml:lang="en">
-              A document level allowance with category M must state a VAT rate
-              of zero or more (BR-IP-6).
-            </xs:documentation>
-          </xs:annotation>
-        </xs:assert>
-        <xs:assert test="every $c in en:DocumentCharge[en:VATCategoryCode = 'M'] satisfies (exists($c/en:VATRate) and xs:decimal($c/en:VATRate) ge 0)">
-          <xs:annotation>
-            <xs:appinfo>
-              <msg:message rule="BR-IP-7" xml:lang="en">A document level charge with category IPSI (M) must state a VAT rate of zero or greater (BT-103).</msg:message>
-              <msg:message rule="BR-IP-7" xml:lang="de">Ein Zuschlag auf Dokumentebene mit Kategorie IPSI (M) muss einen Steuersatz von 0 oder größer (BT-103) enthalten.</msg:message>
-            </xs:appinfo>
-            <xs:documentation xml:lang="en">
-              A document level charge with category M must state a VAT rate of
-              zero or more (BR-IP-7).
-            </xs:documentation>
-          </xs:annotation>
-        </xs:assert>
         <xs:assert test="every $b in en:VATBreakdown[en:VATCategoryCode = 'M'][en:TaxableAmount] satisfies (for $r in xs:decimal($b/en:VATRate) return xs:decimal($b/en:TaxableAmount) = sum(for $l in en:Line[en:VATInformation/en:VATCategoryCode = 'M' and xs:decimal(en:VATInformation/en:VATRate) = $r] return xs:decimal($l/en:NetAmount)) + sum(for $c in en:DocumentCharge[en:VATCategoryCode = 'M' and xs:decimal(en:VATRate) = $r] return xs:decimal($c/en:Amount)) - sum(for $a in en:DocumentAllowance[en:VATCategoryCode = 'M' and xs:decimal(en:VATRate) = $r] return xs:decimal($a/en:Amount)))">
           <xs:annotation>
             <xs:appinfo>
-              <msg:message rule="BR-IP-8" xml:lang="en">The taxable amount (BT-116) for category IPSI (M) and this VAT rate (BT-119) does not equal the line net amounts plus charges less allowances with this category and rate.</msg:message>
-              <msg:message rule="BR-IP-8" xml:lang="de">Die Bemessungsgrundlage (BT-116) für Kategorie IPSI (M) und diesen Steuersatz (BT-119) entspricht nicht den Positionsbeträgen plus Zuschlägen minus Abschlägen dieser Kategorie und dieses Satzes.</msg:message>
+              <msg:message rule="BR-IP-8" terms="BT-116 BT-119" xml:lang="en">The taxable amount (BT-116) for category IPSI (M) and this VAT rate (BT-119) does not equal the line net amounts plus charges less allowances with this category and rate.</msg:message>
+              <msg:message rule="BR-IP-8" terms="BT-116 BT-119" xml:lang="de">Die Bemessungsgrundlage (BT-116) für Kategorie IPSI (M) und diesen Steuersatz (BT-119) entspricht nicht den Positionsbeträgen plus Zuschlägen minus Abschlägen dieser Kategorie und dieses Satzes.</msg:message>
             </xs:appinfo>
             <xs:documentation xml:lang="en">
               For every VAT rate of category M, the taxable amount of the VAT
@@ -1723,32 +1203,6 @@
               lines with category M and this rate, plus the document level
               charges and less the document level allowances with category M
               and this rate (BR-IP-8).
-            </xs:documentation>
-          </xs:annotation>
-        </xs:assert>
-        <xs:assert test="every $b in en:VATBreakdown[en:VATCategoryCode = 'M'][en:TaxableAmount and en:VATAmount] satisfies (for $v in xs:decimal($b/en:TaxableAmount) * xs:decimal($b/en:VATRate) div 100 return xs:decimal($b/en:VATAmount) = (if ($v ge 0) then round($v * 100) else -round(-$v * 100)) div 100)">
-          <xs:annotation>
-            <xs:appinfo>
-              <msg:message rule="BR-IP-9" xml:lang="en">The VAT amount (BT-117) for category IPSI (M) does not equal taxable amount times rate, rounded to two decimals.</msg:message>
-              <msg:message rule="BR-IP-9" xml:lang="de">Der Steuerbetrag (BT-117) für Kategorie IPSI (M) entspricht nicht Bemessungsgrundlage mal Steuersatz, gerundet auf zwei Nachkommastellen.</msg:message>
-            </xs:appinfo>
-            <xs:documentation xml:lang="en">
-              For category M the VAT amount of a VAT breakdown entry must
-              equal its taxable amount multiplied by its VAT rate, rounded
-              commercially to two decimals, with halves rounded away from zero
-              (BR-IP-9).
-            </xs:documentation>
-          </xs:annotation>
-        </xs:assert>
-        <xs:assert test="every $b in en:VATBreakdown[en:VATCategoryCode = 'M'] satisfies (empty($b/en:ExemptionReason) and empty($b/en:ExemptionReasonCode))">
-          <xs:annotation>
-            <xs:appinfo>
-              <msg:message rule="BR-IP-10" xml:lang="en">A VAT breakdown entry with category IPSI (M) must not state an exemption reason (BT-120, BT-121).</msg:message>
-              <msg:message rule="BR-IP-10" xml:lang="de">Eine Zeile der USt-Aufschlüsselung mit Kategorie IPSI (M) darf keinen Befreiungsgrund enthalten (BT-120, BT-121).</msg:message>
-            </xs:appinfo>
-            <xs:documentation xml:lang="en">
-              A VAT breakdown entry with category M must not state an
-              exemption reason, neither in words nor as a code (BR-IP-10).
             </xs:documentation>
           </xs:annotation>
         </xs:assert>
@@ -2592,6 +2046,114 @@
         </xs:documentation>
       </xs:annotation>
     </xs:assert>
+    <xs:assert test="not(en:VATCategoryCode = 'S') or (exists(en:VATRate) and xs:decimal(en:VATRate) gt 0)">
+      <xs:annotation>
+        <xs:appinfo>
+          <msg:message rule="BR-S-6" xml:lang="en">A document level allowance with category standard rate (S) must state a VAT rate greater than zero (BT-96).</msg:message>
+          <msg:message rule="BR-S-6" xml:lang="de">Ein Abschlag auf Dokumentebene mit Kategorie Normalsatz (S) muss einen Steuersatz größer 0 angeben (BT-96).</msg:message>
+        </xs:appinfo>
+        <xs:documentation xml:lang="en">
+          Every document level allowance with category S must state a VAT
+          rate greater than zero (BR-S-6).
+        </xs:documentation>
+      </xs:annotation>
+    </xs:assert>
+    <xs:assert test="not(en:VATCategoryCode = 'Z') or (exists(en:VATRate) and xs:decimal(en:VATRate) eq 0)">
+      <xs:annotation>
+        <xs:appinfo>
+          <msg:message rule="BR-Z-6" xml:lang="en">A document level allowance with category zero rate (Z) must state the VAT rate 0 (BT-96).</msg:message>
+          <msg:message rule="BR-Z-6" xml:lang="de">Ein Abschlag auf Dokumentebene mit Kategorie Nullsatz (Z) muss den Steuersatz 0 angeben (BT-96).</msg:message>
+        </xs:appinfo>
+        <xs:documentation xml:lang="en">
+          Every document level allowance with category Z must state a VAT
+          rate of zero (BR-Z-6).
+        </xs:documentation>
+      </xs:annotation>
+    </xs:assert>
+    <xs:assert test="not(en:VATCategoryCode = 'E') or (exists(en:VATRate) and xs:decimal(en:VATRate) eq 0)">
+      <xs:annotation>
+        <xs:appinfo>
+          <msg:message rule="BR-E-6" xml:lang="en">A document level allowance with category exempt (E) must state the VAT rate 0 (BT-96).</msg:message>
+          <msg:message rule="BR-E-6" xml:lang="de">Ein Abschlag auf Dokumentebene mit Kategorie steuerbefreit (E) muss den Steuersatz 0 angeben (BT-96).</msg:message>
+        </xs:appinfo>
+        <xs:documentation xml:lang="en">
+          Every document level allowance with category E must state a VAT
+          rate of zero (BR-E-6).
+        </xs:documentation>
+      </xs:annotation>
+    </xs:assert>
+    <xs:assert test="not(en:VATCategoryCode = 'AE') or (exists(en:VATRate) and xs:decimal(en:VATRate) eq 0)">
+      <xs:annotation>
+        <xs:appinfo>
+          <msg:message rule="BR-AE-6" xml:lang="en">A document level allowance with category reverse charge (AE) must state the VAT rate 0 (BT-96).</msg:message>
+          <msg:message rule="BR-AE-6" xml:lang="de">Ein Abschlag auf Dokumentebene mit Kategorie Reverse Charge (AE) muss den Steuersatz 0 angeben (BT-96).</msg:message>
+        </xs:appinfo>
+        <xs:documentation xml:lang="en">
+          Every document level allowance with category AE must state a VAT
+          rate of zero (BR-AE-6).
+        </xs:documentation>
+      </xs:annotation>
+    </xs:assert>
+    <xs:assert test="not(en:VATCategoryCode = 'K') or (exists(en:VATRate) and xs:decimal(en:VATRate) eq 0)">
+      <xs:annotation>
+        <xs:appinfo>
+          <msg:message rule="BR-IC-6" xml:lang="en">A document level allowance with category intra-community supply (K) must state the VAT rate 0 (BT-96).</msg:message>
+          <msg:message rule="BR-IC-6" xml:lang="de">Ein Abschlag auf Dokumentebene mit Kategorie innergemeinschaftliche Lieferung (K) muss den Steuersatz 0 angeben (BT-96).</msg:message>
+        </xs:appinfo>
+        <xs:documentation xml:lang="en">
+          Every document level allowance with category K must state a VAT
+          rate of zero (BR-IC-6).
+        </xs:documentation>
+      </xs:annotation>
+    </xs:assert>
+    <xs:assert test="not(en:VATCategoryCode = 'G') or (exists(en:VATRate) and xs:decimal(en:VATRate) eq 0)">
+      <xs:annotation>
+        <xs:appinfo>
+          <msg:message rule="BR-G-6" xml:lang="en">A document level allowance with category export outside the EU (G) must state the VAT rate 0 (BT-96).</msg:message>
+          <msg:message rule="BR-G-6" xml:lang="de">Ein Abschlag auf Dokumentebene mit Kategorie Ausfuhr aus der EU (G) muss den Steuersatz 0 angeben (BT-96).</msg:message>
+        </xs:appinfo>
+        <xs:documentation xml:lang="en">
+          Every document level allowance with category G must state a VAT
+          rate of zero (BR-G-6).
+        </xs:documentation>
+      </xs:annotation>
+    </xs:assert>
+    <xs:assert test="not(en:VATCategoryCode = 'O') or (empty(en:VATRate))">
+      <xs:annotation>
+        <xs:appinfo>
+          <msg:message rule="BR-O-6" xml:lang="en">A document level allowance with category not subject to VAT (O) must not contain a VAT rate (BT-96).</msg:message>
+          <msg:message rule="BR-O-6" xml:lang="de">Ein Abschlag auf Dokumentebene mit Kategorie nicht steuerbar (O) darf keinen Steuersatz (BT-96) enthalten.</msg:message>
+        </xs:appinfo>
+        <xs:documentation xml:lang="en">
+          A document level allowance with category O must not state a VAT
+          rate (BR-O-6).
+        </xs:documentation>
+      </xs:annotation>
+    </xs:assert>
+    <xs:assert test="not(en:VATCategoryCode = 'L') or (exists(en:VATRate) and xs:decimal(en:VATRate) ge 0)">
+      <xs:annotation>
+        <xs:appinfo>
+          <msg:message rule="BR-IG-6" xml:lang="en">A document level allowance with category IGIC (L) must state a VAT rate of zero or greater (BT-96).</msg:message>
+          <msg:message rule="BR-IG-6" xml:lang="de">Ein Abschlag auf Dokumentebene mit Kategorie IGIC (L) muss einen Steuersatz von 0 oder größer (BT-96) enthalten.</msg:message>
+        </xs:appinfo>
+        <xs:documentation xml:lang="en">
+          A document level allowance with category L must state a VAT rate
+          of zero or more (BR-IG-6).
+        </xs:documentation>
+      </xs:annotation>
+    </xs:assert>
+    <xs:assert test="not(en:VATCategoryCode = 'M') or (exists(en:VATRate) and xs:decimal(en:VATRate) ge 0)">
+      <xs:annotation>
+        <xs:appinfo>
+          <msg:message rule="BR-IP-6" xml:lang="en">A document level allowance with category IPSI (M) must state a VAT rate of zero or greater (BT-96).</msg:message>
+          <msg:message rule="BR-IP-6" xml:lang="de">Ein Abschlag auf Dokumentebene mit Kategorie IPSI (M) muss einen Steuersatz von 0 oder größer (BT-96) enthalten.</msg:message>
+        </xs:appinfo>
+        <xs:documentation xml:lang="en">
+          A document level allowance with category M must state a VAT rate
+          of zero or more (BR-IP-6).
+        </xs:documentation>
+      </xs:annotation>
+    </xs:assert>
   </xs:complexType>
 
   <!-- BG-21 Document level charge -->
@@ -2675,6 +2237,114 @@
         <xs:documentation xml:lang="en">
           The reason must be given in words, as a code or both (BR-38,
           BR-CO-22).
+        </xs:documentation>
+      </xs:annotation>
+    </xs:assert>
+    <xs:assert test="not(en:VATCategoryCode = 'S') or (exists(en:VATRate) and xs:decimal(en:VATRate) gt 0)">
+      <xs:annotation>
+        <xs:appinfo>
+          <msg:message rule="BR-S-7" xml:lang="en">A document level charge with category standard rate (S) must state a VAT rate greater than zero (BT-103).</msg:message>
+          <msg:message rule="BR-S-7" xml:lang="de">Ein Zuschlag auf Dokumentebene mit Kategorie Normalsatz (S) muss einen Steuersatz größer 0 angeben (BT-103).</msg:message>
+        </xs:appinfo>
+        <xs:documentation xml:lang="en">
+          Every document level charge with category S must state a VAT
+          rate greater than zero (BR-S-7).
+        </xs:documentation>
+      </xs:annotation>
+    </xs:assert>
+    <xs:assert test="not(en:VATCategoryCode = 'Z') or (exists(en:VATRate) and xs:decimal(en:VATRate) eq 0)">
+      <xs:annotation>
+        <xs:appinfo>
+          <msg:message rule="BR-Z-7" xml:lang="en">A document level charge with category zero rate (Z) must state the VAT rate 0 (BT-103).</msg:message>
+          <msg:message rule="BR-Z-7" xml:lang="de">Ein Zuschlag auf Dokumentebene mit Kategorie Nullsatz (Z) muss den Steuersatz 0 angeben (BT-103).</msg:message>
+        </xs:appinfo>
+        <xs:documentation xml:lang="en">
+          Every document level charge with category Z must state a VAT
+          rate of zero (BR-Z-7).
+        </xs:documentation>
+      </xs:annotation>
+    </xs:assert>
+    <xs:assert test="not(en:VATCategoryCode = 'E') or (exists(en:VATRate) and xs:decimal(en:VATRate) eq 0)">
+      <xs:annotation>
+        <xs:appinfo>
+          <msg:message rule="BR-E-7" xml:lang="en">A document level charge with category exempt (E) must state the VAT rate 0 (BT-103).</msg:message>
+          <msg:message rule="BR-E-7" xml:lang="de">Ein Zuschlag auf Dokumentebene mit Kategorie steuerbefreit (E) muss den Steuersatz 0 angeben (BT-103).</msg:message>
+        </xs:appinfo>
+        <xs:documentation xml:lang="en">
+          Every document level charge with category E must state a VAT
+          rate of zero (BR-E-7).
+        </xs:documentation>
+      </xs:annotation>
+    </xs:assert>
+    <xs:assert test="not(en:VATCategoryCode = 'AE') or (exists(en:VATRate) and xs:decimal(en:VATRate) eq 0)">
+      <xs:annotation>
+        <xs:appinfo>
+          <msg:message rule="BR-AE-7" xml:lang="en">A document level charge with category reverse charge (AE) must state the VAT rate 0 (BT-103).</msg:message>
+          <msg:message rule="BR-AE-7" xml:lang="de">Ein Zuschlag auf Dokumentebene mit Kategorie Reverse Charge (AE) muss den Steuersatz 0 angeben (BT-103).</msg:message>
+        </xs:appinfo>
+        <xs:documentation xml:lang="en">
+          Every document level charge with category AE must state a VAT
+          rate of zero (BR-AE-7).
+        </xs:documentation>
+      </xs:annotation>
+    </xs:assert>
+    <xs:assert test="not(en:VATCategoryCode = 'K') or (exists(en:VATRate) and xs:decimal(en:VATRate) eq 0)">
+      <xs:annotation>
+        <xs:appinfo>
+          <msg:message rule="BR-IC-7" xml:lang="en">A document level charge with category intra-community supply (K) must state the VAT rate 0 (BT-103).</msg:message>
+          <msg:message rule="BR-IC-7" xml:lang="de">Ein Zuschlag auf Dokumentebene mit Kategorie innergemeinschaftliche Lieferung (K) muss den Steuersatz 0 angeben (BT-103).</msg:message>
+        </xs:appinfo>
+        <xs:documentation xml:lang="en">
+          Every document level charge with category K must state a VAT
+          rate of zero (BR-IC-7).
+        </xs:documentation>
+      </xs:annotation>
+    </xs:assert>
+    <xs:assert test="not(en:VATCategoryCode = 'G') or (exists(en:VATRate) and xs:decimal(en:VATRate) eq 0)">
+      <xs:annotation>
+        <xs:appinfo>
+          <msg:message rule="BR-G-7" xml:lang="en">A document level charge with category export outside the EU (G) must state the VAT rate 0 (BT-103).</msg:message>
+          <msg:message rule="BR-G-7" xml:lang="de">Ein Zuschlag auf Dokumentebene mit Kategorie Ausfuhr aus der EU (G) muss den Steuersatz 0 angeben (BT-103).</msg:message>
+        </xs:appinfo>
+        <xs:documentation xml:lang="en">
+          Every document level charge with category G must state a VAT
+          rate of zero (BR-G-7).
+        </xs:documentation>
+      </xs:annotation>
+    </xs:assert>
+    <xs:assert test="not(en:VATCategoryCode = 'O') or (empty(en:VATRate))">
+      <xs:annotation>
+        <xs:appinfo>
+          <msg:message rule="BR-O-7" xml:lang="en">A document level charge with category not subject to VAT (O) must not contain a VAT rate (BT-103).</msg:message>
+          <msg:message rule="BR-O-7" xml:lang="de">Ein Zuschlag auf Dokumentebene mit Kategorie nicht steuerbar (O) darf keinen Steuersatz (BT-103) enthalten.</msg:message>
+        </xs:appinfo>
+        <xs:documentation xml:lang="en">
+          A document level charge with category O must not state a VAT
+          rate (BR-O-7).
+        </xs:documentation>
+      </xs:annotation>
+    </xs:assert>
+    <xs:assert test="not(en:VATCategoryCode = 'L') or (exists(en:VATRate) and xs:decimal(en:VATRate) ge 0)">
+      <xs:annotation>
+        <xs:appinfo>
+          <msg:message rule="BR-IG-7" xml:lang="en">A document level charge with category IGIC (L) must state a VAT rate of zero or greater (BT-103).</msg:message>
+          <msg:message rule="BR-IG-7" xml:lang="de">Ein Zuschlag auf Dokumentebene mit Kategorie IGIC (L) muss einen Steuersatz von 0 oder größer (BT-103) enthalten.</msg:message>
+        </xs:appinfo>
+        <xs:documentation xml:lang="en">
+          A document level charge with category L must state a VAT rate of
+          zero or more (BR-IG-7).
+        </xs:documentation>
+      </xs:annotation>
+    </xs:assert>
+    <xs:assert test="not(en:VATCategoryCode = 'M') or (exists(en:VATRate) and xs:decimal(en:VATRate) ge 0)">
+      <xs:annotation>
+        <xs:appinfo>
+          <msg:message rule="BR-IP-7" xml:lang="en">A document level charge with category IPSI (M) must state a VAT rate of zero or greater (BT-103).</msg:message>
+          <msg:message rule="BR-IP-7" xml:lang="de">Ein Zuschlag auf Dokumentebene mit Kategorie IPSI (M) muss einen Steuersatz von 0 oder größer (BT-103) enthalten.</msg:message>
+        </xs:appinfo>
+        <xs:documentation xml:lang="en">
+          A document level charge with category M must state a VAT rate of
+          zero or more (BR-IP-7).
         </xs:documentation>
       </xs:annotation>
     </xs:assert>
@@ -2888,6 +2558,228 @@
           rate divided by 100, rounded half away from zero to two
           decimals. Without a VAT rate there is nothing to calculate (BR-
           CO-17).
+        </xs:documentation>
+      </xs:annotation>
+    </xs:assert>
+    <xs:assert test="not(en:VATCategoryCode = 'S') or (empty(en:ExemptionReason) and empty(en:ExemptionReasonCode))">
+      <xs:annotation>
+        <xs:appinfo>
+          <msg:message rule="BR-S-10" xml:lang="en">A VAT breakdown entry with category standard rate (S) must not state an exemption reason (BT-120, BT-121).</msg:message>
+          <msg:message rule="BR-S-10" xml:lang="de">Eine Zeile der USt-Aufschlüsselung mit Kategorie Normalsatz (S) darf keinen Befreiungsgrund enthalten (BT-120, BT-121).</msg:message>
+        </xs:appinfo>
+        <xs:documentation xml:lang="en">
+          A VAT breakdown entry with category S must not state an
+          exemption reason, neither in words nor as a code (BR-S-10).
+        </xs:documentation>
+      </xs:annotation>
+    </xs:assert>
+    <xs:assert test="not(en:VATCategoryCode = 'S' and en:TaxableAmount and en:VATAmount) or (for $v in xs:decimal(en:TaxableAmount) * xs:decimal(en:VATRate) div 100 return xs:decimal(en:VATAmount) = (if ($v ge 0) then round($v * 100) else -round(-$v * 100)) div 100)">
+      <xs:annotation>
+        <xs:appinfo>
+          <msg:message rule="BR-S-9" xml:lang="en">The VAT amount (BT-117) for category standard rate (S) does not equal taxable amount times rate, rounded to two decimals.</msg:message>
+          <msg:message rule="BR-S-9" xml:lang="de">Der Steuerbetrag (BT-117) für Kategorie Normalsatz (S) entspricht nicht Bemessungsgrundlage mal Steuersatz, gerundet auf zwei Nachkommastellen.</msg:message>
+        </xs:appinfo>
+        <xs:documentation xml:lang="en">
+          For every VAT breakdown entry with category S, the VAT amount
+          equals the taxable amount multiplied by the VAT rate divided by
+          100, rounded half away from zero to two decimals (BR-S-9).
+        </xs:documentation>
+      </xs:annotation>
+    </xs:assert>
+    <xs:assert test="not(en:VATCategoryCode = 'Z' and en:VATAmount) or (xs:decimal(en:VATAmount) eq 0)">
+      <xs:annotation>
+        <xs:appinfo>
+          <msg:message rule="BR-Z-9" xml:lang="en">The VAT amount (BT-117) for category zero rate (Z) is not zero.</msg:message>
+          <msg:message rule="BR-Z-9" xml:lang="de">Der Steuerbetrag (BT-117) für Kategorie Nullsatz (Z) ist nicht 0.</msg:message>
+        </xs:appinfo>
+        <xs:documentation xml:lang="en">
+          For the VAT breakdown entry with category Z, the VAT amount must
+          be zero (BR-Z-9).
+        </xs:documentation>
+      </xs:annotation>
+    </xs:assert>
+    <xs:assert test="not(en:VATCategoryCode = 'Z') or (empty(en:ExemptionReason) and empty(en:ExemptionReasonCode))">
+      <xs:annotation>
+        <xs:appinfo>
+          <msg:message rule="BR-Z-10" xml:lang="en">A VAT breakdown entry with category zero rate (Z) must not state an exemption reason (BT-120, BT-121).</msg:message>
+          <msg:message rule="BR-Z-10" xml:lang="de">Eine Zeile der USt-Aufschlüsselung mit Kategorie Nullsatz (Z) darf keinen Befreiungsgrund enthalten (BT-120, BT-121).</msg:message>
+        </xs:appinfo>
+        <xs:documentation xml:lang="en">
+          A VAT breakdown entry with category Z must not state an
+          exemption reason, neither in words nor as a code (BR-Z-10).
+        </xs:documentation>
+      </xs:annotation>
+    </xs:assert>
+    <xs:assert test="not(en:VATCategoryCode = 'E' and en:VATAmount) or (xs:decimal(en:VATAmount) eq 0)">
+      <xs:annotation>
+        <xs:appinfo>
+          <msg:message rule="BR-E-9" xml:lang="en">The VAT amount (BT-117) for category exempt (E) is not zero.</msg:message>
+          <msg:message rule="BR-E-9" xml:lang="de">Der Steuerbetrag (BT-117) für Kategorie steuerbefreit (E) ist nicht 0.</msg:message>
+        </xs:appinfo>
+        <xs:documentation xml:lang="en">
+          For the VAT breakdown entry with category E, the VAT amount must
+          be zero (BR-E-9).
+        </xs:documentation>
+      </xs:annotation>
+    </xs:assert>
+    <xs:assert test="not(en:VATCategoryCode = 'E') or (exists(en:ExemptionReason) or exists(en:ExemptionReasonCode))">
+      <xs:annotation>
+        <xs:appinfo>
+          <msg:message rule="BR-E-10" xml:lang="en">A VAT breakdown entry with category exempt (E) must state an exemption reason (BT-120) or code (BT-121).</msg:message>
+          <msg:message rule="BR-E-10" xml:lang="de">Eine Zeile der USt-Aufschlüsselung mit Kategorie steuerbefreit (E) muss einen Befreiungsgrund (BT-120) oder -code (BT-121) enthalten.</msg:message>
+        </xs:appinfo>
+        <xs:documentation xml:lang="en">
+          A VAT breakdown entry with category E must state the exemption
+          reason in words, as a code or both (BR-E-10).
+        </xs:documentation>
+      </xs:annotation>
+    </xs:assert>
+    <xs:assert test="not(en:VATCategoryCode = 'AE' and en:VATAmount) or (xs:decimal(en:VATAmount) eq 0)">
+      <xs:annotation>
+        <xs:appinfo>
+          <msg:message rule="BR-AE-9" xml:lang="en">The VAT amount (BT-117) for category reverse charge (AE) is not zero.</msg:message>
+          <msg:message rule="BR-AE-9" xml:lang="de">Der Steuerbetrag (BT-117) für Kategorie Reverse Charge (AE) ist nicht 0.</msg:message>
+        </xs:appinfo>
+        <xs:documentation xml:lang="en">
+          For the VAT breakdown entry with category AE, the VAT amount
+          must be zero (BR-AE-9).
+        </xs:documentation>
+      </xs:annotation>
+    </xs:assert>
+    <xs:assert test="not(en:VATCategoryCode = 'AE') or (exists(en:ExemptionReason) or exists(en:ExemptionReasonCode))">
+      <xs:annotation>
+        <xs:appinfo>
+          <msg:message rule="BR-AE-10" xml:lang="en">A VAT breakdown entry with category reverse charge (AE) must state an exemption reason (BT-120) or code (BT-121).</msg:message>
+          <msg:message rule="BR-AE-10" xml:lang="de">Eine Zeile der USt-Aufschlüsselung mit Kategorie Reverse Charge (AE) muss einen Befreiungsgrund (BT-120) oder -code (BT-121) enthalten.</msg:message>
+        </xs:appinfo>
+        <xs:documentation xml:lang="en">
+          A VAT breakdown entry with category AE must state the exemption
+          reason in words, as a code or both (BR-AE-10).
+        </xs:documentation>
+      </xs:annotation>
+    </xs:assert>
+    <xs:assert test="not(en:VATCategoryCode = 'K' and en:VATAmount) or (xs:decimal(en:VATAmount) eq 0)">
+      <xs:annotation>
+        <xs:appinfo>
+          <msg:message rule="BR-IC-9" xml:lang="en">The VAT amount (BT-117) for category intra-community supply (K) is not zero.</msg:message>
+          <msg:message rule="BR-IC-9" xml:lang="de">Der Steuerbetrag (BT-117) für Kategorie innergemeinschaftliche Lieferung (K) ist nicht 0.</msg:message>
+        </xs:appinfo>
+        <xs:documentation xml:lang="en">
+          For the VAT breakdown entry with category K, the VAT amount must
+          be zero (BR-IC-9).
+        </xs:documentation>
+      </xs:annotation>
+    </xs:assert>
+    <xs:assert test="not(en:VATCategoryCode = 'K') or (exists(en:ExemptionReason) or exists(en:ExemptionReasonCode))">
+      <xs:annotation>
+        <xs:appinfo>
+          <msg:message rule="BR-IC-10" xml:lang="en">A VAT breakdown entry with category intra-community supply (K) must state an exemption reason (BT-120) or code (BT-121).</msg:message>
+          <msg:message rule="BR-IC-10" xml:lang="de">Eine Zeile der USt-Aufschlüsselung mit Kategorie innergemeinschaftliche Lieferung (K) muss einen Befreiungsgrund (BT-120) oder -code (BT-121) enthalten.</msg:message>
+        </xs:appinfo>
+        <xs:documentation xml:lang="en">
+          A VAT breakdown entry with category K must state the exemption
+          reason in words, as a code or both (BR-IC-10).
+        </xs:documentation>
+      </xs:annotation>
+    </xs:assert>
+    <xs:assert test="not(en:VATCategoryCode = 'G' and en:VATAmount) or (xs:decimal(en:VATAmount) eq 0)">
+      <xs:annotation>
+        <xs:appinfo>
+          <msg:message rule="BR-G-9" xml:lang="en">The VAT amount (BT-117) for category export outside the EU (G) is not zero.</msg:message>
+          <msg:message rule="BR-G-9" xml:lang="de">Der Steuerbetrag (BT-117) für Kategorie Ausfuhr aus der EU (G) ist nicht 0.</msg:message>
+        </xs:appinfo>
+        <xs:documentation xml:lang="en">
+          For the VAT breakdown entry with category G, the VAT amount must
+          be zero (BR-G-9).
+        </xs:documentation>
+      </xs:annotation>
+    </xs:assert>
+    <xs:assert test="not(en:VATCategoryCode = 'G') or (exists(en:ExemptionReason) or exists(en:ExemptionReasonCode))">
+      <xs:annotation>
+        <xs:appinfo>
+          <msg:message rule="BR-G-10" xml:lang="en">A VAT breakdown entry with category export outside the EU (G) must state an exemption reason (BT-120) or code (BT-121).</msg:message>
+          <msg:message rule="BR-G-10" xml:lang="de">Eine Zeile der USt-Aufschlüsselung mit Kategorie Ausfuhr aus der EU (G) muss einen Befreiungsgrund (BT-120) oder -code (BT-121) enthalten.</msg:message>
+        </xs:appinfo>
+        <xs:documentation xml:lang="en">
+          A VAT breakdown entry with category G must state the exemption
+          reason in words, as a code or both (BR-G-10).
+        </xs:documentation>
+      </xs:annotation>
+    </xs:assert>
+    <xs:assert test="not(en:VATCategoryCode = 'O' and en:VATAmount) or (xs:decimal(en:VATAmount) = 0)">
+      <xs:annotation>
+        <xs:appinfo>
+          <msg:message rule="BR-O-9" xml:lang="en">The VAT amount (BT-117) for category not subject to VAT (O) is not zero.</msg:message>
+          <msg:message rule="BR-O-9" xml:lang="de">Der Steuerbetrag (BT-117) für Kategorie nicht steuerbar (O) ist nicht 0.</msg:message>
+        </xs:appinfo>
+        <xs:documentation xml:lang="en">
+          For category O the VAT amount of the VAT breakdown entry must be
+          zero (BR-O-9).
+        </xs:documentation>
+      </xs:annotation>
+    </xs:assert>
+    <xs:assert test="not(en:VATCategoryCode = 'O') or (exists(en:ExemptionReason) or exists(en:ExemptionReasonCode))">
+      <xs:annotation>
+        <xs:appinfo>
+          <msg:message rule="BR-O-10" xml:lang="en">A VAT breakdown entry with category not subject to VAT (O) must state an exemption reason (BT-120) or code (BT-121).</msg:message>
+          <msg:message rule="BR-O-10" xml:lang="de">Eine Zeile der USt-Aufschlüsselung mit Kategorie nicht steuerbar (O) muss einen Befreiungsgrund (BT-120) oder -code (BT-121) enthalten.</msg:message>
+        </xs:appinfo>
+        <xs:documentation xml:lang="en">
+          A VAT breakdown entry with category O must explain why the
+          supply is not subject to VAT, with the reason in words, as a
+          code or both (BR-O-10).
+        </xs:documentation>
+      </xs:annotation>
+    </xs:assert>
+    <xs:assert test="not(en:VATCategoryCode = 'L' and en:TaxableAmount and en:VATAmount) or (for $v in xs:decimal(en:TaxableAmount) * xs:decimal(en:VATRate) div 100 return xs:decimal(en:VATAmount) = (if ($v ge 0) then round($v * 100) else -round(-$v * 100)) div 100)">
+      <xs:annotation>
+        <xs:appinfo>
+          <msg:message rule="BR-IG-9" xml:lang="en">The VAT amount (BT-117) for category IGIC (L) does not equal taxable amount times rate, rounded to two decimals.</msg:message>
+          <msg:message rule="BR-IG-9" xml:lang="de">Der Steuerbetrag (BT-117) für Kategorie IGIC (L) entspricht nicht Bemessungsgrundlage mal Steuersatz, gerundet auf zwei Nachkommastellen.</msg:message>
+        </xs:appinfo>
+        <xs:documentation xml:lang="en">
+          For category L the VAT amount of a VAT breakdown entry must
+          equal its taxable amount multiplied by its VAT rate, rounded
+          commercially to two decimals, with halves rounded away from zero
+          (BR-IG-9).
+        </xs:documentation>
+      </xs:annotation>
+    </xs:assert>
+    <xs:assert test="not(en:VATCategoryCode = 'L') or (empty(en:ExemptionReason) and empty(en:ExemptionReasonCode))">
+      <xs:annotation>
+        <xs:appinfo>
+          <msg:message rule="BR-IG-10" xml:lang="en">A VAT breakdown entry with category IGIC (L) must not state an exemption reason (BT-120, BT-121).</msg:message>
+          <msg:message rule="BR-IG-10" xml:lang="de">Eine Zeile der USt-Aufschlüsselung mit Kategorie IGIC (L) darf keinen Befreiungsgrund enthalten (BT-120, BT-121).</msg:message>
+        </xs:appinfo>
+        <xs:documentation xml:lang="en">
+          A VAT breakdown entry with category L must not state an
+          exemption reason, neither in words nor as a code (BR-IG-10).
+        </xs:documentation>
+      </xs:annotation>
+    </xs:assert>
+    <xs:assert test="not(en:VATCategoryCode = 'M' and en:TaxableAmount and en:VATAmount) or (for $v in xs:decimal(en:TaxableAmount) * xs:decimal(en:VATRate) div 100 return xs:decimal(en:VATAmount) = (if ($v ge 0) then round($v * 100) else -round(-$v * 100)) div 100)">
+      <xs:annotation>
+        <xs:appinfo>
+          <msg:message rule="BR-IP-9" xml:lang="en">The VAT amount (BT-117) for category IPSI (M) does not equal taxable amount times rate, rounded to two decimals.</msg:message>
+          <msg:message rule="BR-IP-9" xml:lang="de">Der Steuerbetrag (BT-117) für Kategorie IPSI (M) entspricht nicht Bemessungsgrundlage mal Steuersatz, gerundet auf zwei Nachkommastellen.</msg:message>
+        </xs:appinfo>
+        <xs:documentation xml:lang="en">
+          For category M the VAT amount of a VAT breakdown entry must
+          equal its taxable amount multiplied by its VAT rate, rounded
+          commercially to two decimals, with halves rounded away from zero
+          (BR-IP-9).
+        </xs:documentation>
+      </xs:annotation>
+    </xs:assert>
+    <xs:assert test="not(en:VATCategoryCode = 'M') or (empty(en:ExemptionReason) and empty(en:ExemptionReasonCode))">
+      <xs:annotation>
+        <xs:appinfo>
+          <msg:message rule="BR-IP-10" xml:lang="en">A VAT breakdown entry with category IPSI (M) must not state an exemption reason (BT-120, BT-121).</msg:message>
+          <msg:message rule="BR-IP-10" xml:lang="de">Eine Zeile der USt-Aufschlüsselung mit Kategorie IPSI (M) darf keinen Befreiungsgrund enthalten (BT-120, BT-121).</msg:message>
+        </xs:appinfo>
+        <xs:documentation xml:lang="en">
+          A VAT breakdown entry with category M must not state an
+          exemption reason, neither in words nor as a code (BR-IP-10).
         </xs:documentation>
       </xs:annotation>
     </xs:assert>
@@ -3366,6 +3258,114 @@
         </xs:annotation>
       </xs:element>
     </xs:sequence>
+    <xs:assert test="not(en:VATCategoryCode = 'S') or (exists(en:VATRate) and xs:decimal(en:VATRate) gt 0)">
+      <xs:annotation>
+        <xs:appinfo>
+          <msg:message rule="BR-S-5" xml:lang="en">A line with category standard rate (S) must state a VAT rate greater than zero (BT-152).</msg:message>
+          <msg:message rule="BR-S-5" xml:lang="de">Eine Position mit Kategorie Normalsatz (S) muss einen Steuersatz größer 0 angeben (BT-152).</msg:message>
+        </xs:appinfo>
+        <xs:documentation xml:lang="en">
+          Every line with category S must state a VAT rate greater than
+          zero (BR-S-5).
+        </xs:documentation>
+      </xs:annotation>
+    </xs:assert>
+    <xs:assert test="not(en:VATCategoryCode = 'Z') or (exists(en:VATRate) and xs:decimal(en:VATRate) eq 0)">
+      <xs:annotation>
+        <xs:appinfo>
+          <msg:message rule="BR-Z-5" xml:lang="en">A line with category zero rate (Z) must state the VAT rate 0 (BT-152).</msg:message>
+          <msg:message rule="BR-Z-5" xml:lang="de">Eine Position mit Kategorie Nullsatz (Z) muss den Steuersatz 0 angeben (BT-152).</msg:message>
+        </xs:appinfo>
+        <xs:documentation xml:lang="en">
+          Every line with category Z must state a VAT rate of zero
+          (BR-Z-5).
+        </xs:documentation>
+      </xs:annotation>
+    </xs:assert>
+    <xs:assert test="not(en:VATCategoryCode = 'E') or (exists(en:VATRate) and xs:decimal(en:VATRate) eq 0)">
+      <xs:annotation>
+        <xs:appinfo>
+          <msg:message rule="BR-E-5" xml:lang="en">A line with category exempt (E) must state the VAT rate 0 (BT-152).</msg:message>
+          <msg:message rule="BR-E-5" xml:lang="de">Eine Position mit Kategorie steuerbefreit (E) muss den Steuersatz 0 angeben (BT-152).</msg:message>
+        </xs:appinfo>
+        <xs:documentation xml:lang="en">
+          Every line with category E must state a VAT rate of zero
+          (BR-E-5).
+        </xs:documentation>
+      </xs:annotation>
+    </xs:assert>
+    <xs:assert test="not(en:VATCategoryCode = 'AE') or (exists(en:VATRate) and xs:decimal(en:VATRate) eq 0)">
+      <xs:annotation>
+        <xs:appinfo>
+          <msg:message rule="BR-AE-5" xml:lang="en">A line with category reverse charge (AE) must state the VAT rate 0 (BT-152).</msg:message>
+          <msg:message rule="BR-AE-5" xml:lang="de">Eine Position mit Kategorie Reverse Charge (AE) muss den Steuersatz 0 angeben (BT-152).</msg:message>
+        </xs:appinfo>
+        <xs:documentation xml:lang="en">
+          Every line with category AE must state a VAT rate of zero (BR-
+          AE-5).
+        </xs:documentation>
+      </xs:annotation>
+    </xs:assert>
+    <xs:assert test="not(en:VATCategoryCode = 'K') or (exists(en:VATRate) and xs:decimal(en:VATRate) eq 0)">
+      <xs:annotation>
+        <xs:appinfo>
+          <msg:message rule="BR-IC-5" xml:lang="en">A line with category intra-community supply (K) must state the VAT rate 0 (BT-152).</msg:message>
+          <msg:message rule="BR-IC-5" xml:lang="de">Eine Position mit Kategorie innergemeinschaftliche Lieferung (K) muss den Steuersatz 0 angeben (BT-152).</msg:message>
+        </xs:appinfo>
+        <xs:documentation xml:lang="en">
+          Every line with category K must state a VAT rate of zero (BR-
+          IC-5).
+        </xs:documentation>
+      </xs:annotation>
+    </xs:assert>
+    <xs:assert test="not(en:VATCategoryCode = 'G') or (exists(en:VATRate) and xs:decimal(en:VATRate) eq 0)">
+      <xs:annotation>
+        <xs:appinfo>
+          <msg:message rule="BR-G-5" xml:lang="en">A line with category export outside the EU (G) must state the VAT rate 0 (BT-152).</msg:message>
+          <msg:message rule="BR-G-5" xml:lang="de">Eine Position mit Kategorie Ausfuhr aus der EU (G) muss den Steuersatz 0 angeben (BT-152).</msg:message>
+        </xs:appinfo>
+        <xs:documentation xml:lang="en">
+          Every line with category G must state a VAT rate of zero
+          (BR-G-5).
+        </xs:documentation>
+      </xs:annotation>
+    </xs:assert>
+    <xs:assert test="not(en:VATCategoryCode = 'O') or (empty(en:VATRate))">
+      <xs:annotation>
+        <xs:appinfo>
+          <msg:message rule="BR-O-5" xml:lang="en">A line with category not subject to VAT (O) must not contain a VAT rate (BT-152).</msg:message>
+          <msg:message rule="BR-O-5" xml:lang="de">Eine Position mit Kategorie nicht steuerbar (O) darf keinen Steuersatz (BT-152) enthalten.</msg:message>
+        </xs:appinfo>
+        <xs:documentation xml:lang="en">
+          A line with category O, not subject to VAT, must not state a VAT
+          rate (BR-O-5).
+        </xs:documentation>
+      </xs:annotation>
+    </xs:assert>
+    <xs:assert test="not(en:VATCategoryCode = 'L') or (exists(en:VATRate) and xs:decimal(en:VATRate) ge 0)">
+      <xs:annotation>
+        <xs:appinfo>
+          <msg:message rule="BR-IG-5" xml:lang="en">A line with category IGIC (L) must state a VAT rate of zero or greater (BT-152).</msg:message>
+          <msg:message rule="BR-IG-5" xml:lang="de">Eine Position mit Kategorie IGIC (L) muss einen Steuersatz von 0 oder größer (BT-152) enthalten.</msg:message>
+        </xs:appinfo>
+        <xs:documentation xml:lang="en">
+          A line with category L must state a VAT rate of zero or more
+          (BR-IG-5).
+        </xs:documentation>
+      </xs:annotation>
+    </xs:assert>
+    <xs:assert test="not(en:VATCategoryCode = 'M') or (exists(en:VATRate) and xs:decimal(en:VATRate) ge 0)">
+      <xs:annotation>
+        <xs:appinfo>
+          <msg:message rule="BR-IP-5" xml:lang="en">A line with category IPSI (M) must state a VAT rate of zero or greater (BT-152).</msg:message>
+          <msg:message rule="BR-IP-5" xml:lang="de">Eine Position mit Kategorie IPSI (M) muss einen Steuersatz von 0 oder größer (BT-152) enthalten.</msg:message>
+        </xs:appinfo>
+        <xs:documentation xml:lang="en">
+          A line with category M must state a VAT rate of zero or more
+          (BR-IP-5).
+        </xs:documentation>
+      </xs:annotation>
+    </xs:assert>
   </xs:complexType>
 
   <!-- BG-31 Item information -->
