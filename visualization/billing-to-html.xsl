@@ -935,7 +935,7 @@
       <xsl:for-each select="en:Attachment">
         <p>
           <a class="v attachment" title="BT-125" href="data:{(@mimeCode, 'application/octet-stream')[1]};base64,{normalize-space(.)}"
-             download="{(@filename, ../en:Reference)[1]}" data-value="{.}" data-path="{v:path(.)}">
+             download="{(@filename, ../en:Reference)[1]}" data-path="{v:path(.)}">
             <xsl:value-of select="concat(v:t('attachment'), ' ', (@filename, ../en:Reference)[1])"/>
           </a>
           <xsl:for-each select="@mimeCode">
