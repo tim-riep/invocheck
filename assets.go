@@ -10,7 +10,7 @@ import (
 // The schema and the stylesheets are embedded, so that the library needs no
 // files at run time.
 //
-//go:embed schema/*.xsd mapping/*/*.xsl visualization/*.xsl rules/*.xsl
+//go:embed schema/*.xsd mapping/*/*.xsl visualization/*.xsl rules/*.xsl cius/*.xsl
 var assets embed.FS
 
 // Paths of the artefacts in assets.
@@ -21,10 +21,11 @@ const (
 	ciiDir      = "mapping/cii"
 	visualDir   = "visualization"
 	rulesDir    = "rules"
+	ciusDir     = "cius"
 )
 
 // assetDirs are the top directories of assets.
-var assetDirs = []string{"schema", "mapping", "visualization", "rules"}
+var assetDirs = []string{"schema", "mapping", "visualization", "rules", "cius"}
 
 // extractAssets writes the embedded artefacts into dir, keeping their
 // layout. go-xslt resolves xsl:include and xs:include only against a base

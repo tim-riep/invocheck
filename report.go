@@ -97,9 +97,12 @@ const (
 	// checked on the BillingDocument (rules/invocheck-rules.xsl). They are
 	// fatal like the rules of the schema.
 	SourceRules
+	// SourceCIUS: the rules of the CIUS the invoice names in BT-24, such as
+	// XRechnung, see Report.CIUS.
+	SourceCIUS
 )
 
-var sourceNames = [...]string{"input", "syntax", "mapping", "schema", "rules"}
+var sourceNames = [...]string{"input", "syntax", "mapping", "schema", "rules", "cius"}
 
 // String returns the identifier of the source, for example "schema".
 func (s Source) String() string {
@@ -114,7 +117,7 @@ func (s Source) Title(lang string) string { return msg(lang, "src-"+s.String()) 
 
 // onBilling reports whether the findings of a source are found on the
 // BillingDocument: their locations are paths there at first.
-func onBilling(s Source) bool { return s == SourceSchema || s == SourceRules }
+func onBilling(s Source) bool { return s == SourceSchema || s == SourceRules || s == SourceCIUS }
 
 // MarshalText implements encoding.TextMarshaler.
 func (s Source) MarshalText() ([]byte, error) { return []byte(s.String()), nil }
@@ -153,6 +156,10 @@ type Report struct {
 	Format Format `json:"format"`
 	// Language is the language of the messages and the HTML, "de" or "en".
 	Language string `json:"language"`
+	// CIUS is the name of the CIUS whose rules were checked, because the
+	// invoice names it in BT-24 and it applies on the issue date, for example
+	// "XRechnung 3.0.2". Empty if none.
+	CIUS string `json:"cius,omitempty"`
 	// Valid is true if no finding is fatal.
 	Valid    bool      `json:"valid"`
 	Findings []Finding `json:"findings"`

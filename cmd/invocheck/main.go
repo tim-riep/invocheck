@@ -198,7 +198,11 @@ func printReport(w io.Writer, lang, file string, r *invocheck.Report) {
 	}
 	head := file + ": " + strings.ToUpper(verdict)
 	if r.Format != invocheck.Unknown {
-		counts = append([]string{r.Format.Title()}, counts...)
+		head := []string{r.Format.Title()}
+		if r.CIUS != "" {
+			head = append(head, r.CIUS)
+		}
+		counts = append(head, counts...)
 	}
 	if len(counts) > 0 {
 		head += " (" + strings.Join(counts, ", ") + ")"

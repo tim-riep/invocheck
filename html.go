@@ -361,7 +361,11 @@ func findingsSection(r *Report, lang string, order []int, targets map[int]string
 	}
 	b.WriteString(strings.Join(counts, " · ") + `</p>`)
 	if r.Format != Unknown {
-		b.WriteString(`<p class="verdict-meta">` + e(msg(lang, "format")) + `: ` + e(r.Format.Title()) + `</p>`)
+		meta := e(msg(lang, "format")) + `: ` + e(r.Format.Title())
+		if r.CIUS != "" {
+			meta += ` · ` + e(msg(lang, "cius")) + `: ` + e(r.CIUS)
+		}
+		b.WriteString(`<p class="verdict-meta">` + meta + `</p>`)
 	}
 	b.WriteString(`</div>`)
 

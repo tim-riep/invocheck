@@ -59,6 +59,7 @@ type Checker struct {
 	cii    syntax
 	html   *engine.Stylesheet
 	rules  *engine.Stylesheet
+	cius   map[string]*engine.Stylesheet // by the Rules of a CIUS
 
 	closeOnce sync.Once
 	closeErr  error
@@ -79,7 +80,7 @@ func New(opts Options) (*Checker, error) {
 	if err != nil {
 		return nil, fmt.Errorf("invocheck: temporary directory: %w", err)
 	}
-	c := &Checker{opts: opts, dir: dir}
+	c := &Checker{opts: opts, dir: dir, cius: map[string]*engine.Stylesheet{}}
 	if err := extractAssets(dir); err != nil {
 		c.Close()
 		return nil, fmt.Errorf("invocheck: writing the artefacts: %w", err)
@@ -104,6 +105,13 @@ func New(opts Options) (*Checker, error) {
 		{&c.html, visualDir + "/billing-to-html.xsl"},
 		{&c.rules, rulesDir + "/invocheck-rules.xsl"},
 	}
+	ciusSheets := make([]*engine.Stylesheet, len(cius))
+	for i := range cius {
+		jobs = append(jobs, struct {
+			dst  **engine.Stylesheet
+			path string
+		}{&ciusSheets[i], cius[i].Rules})
+	}
 	errs := make([]error, len(jobs))
 	var wg sync.WaitGroup
 	for i, j := range jobs {
@@ -117,6 +125,9 @@ func New(opts Options) (*Checker, error) {
 	if err := errors.Join(errs...); err != nil {
 		c.Close()
 		return nil, err
+	}
+	for i := range cius {
+		c.cius[cius[i].Rules] = ciusSheets[i]
 	}
 	return c, nil
 }
@@ -279,6 +290,11 @@ func (c *Checker) check(ctx context.Context, data []byte, lang string) (*Report,
 			}
 			found = append(found, fs...)
 		}
+		// The rules of the CIUS the invoice names.
+		late, err := c.checkCIUS(r, data, format, lang, &found)
+		if err != nil {
+			return nil, err
+		}
 		// The view knows the business term of every value. It is needed
 		// for the report, and to place findings about a business term.
 		if !c.opts.SkipHTML || aboutTerms(found) {
@@ -292,9 +308,54 @@ func (c *Checker) check(ctx context.Context, data []byte, lang string) (*Report,
 			r.BillingDocument = withoutSourcePaths(r.BillingDocument)
 		}
 		r.Findings = append(r.Findings, found...)
+		r.Findings = append(r.Findings, late...)
 	}
 
 	return finish()
+}
+
+// checkCIUS checks the rules of the CIUS the BillingDocument of r names. The
+// findings on the BillingDocument go to found, to be placed in the source
+// with those of the schema; the findings on the original document are
+// returned.
+func (c *Checker) checkCIUS(r *Report, data []byte, format Format, lang string, found *[]Finding) ([]Finding, error) {
+	ci, applies := ciusFor(r.BillingDocument)
+	if ci == nil {
+		return nil, nil
+	}
+	if !applies {
+		_, issued := billingFacts(r.BillingDocument)
+		*found = append(*found, Finding{
+			Rule: "BR-INVOCHECK-3", Severity: Warning, Source: SourceRules,
+			Message:  msg(lang, "cius-out-of-time", ci.Name, ci.period(lang), formatDate(strings.TrimSpace(issued), lang)),
+			Location: "/BillingDocument[1]/ProcessControl[1]/SpecificationIdentifier[1]",
+		})
+		return nil, nil
+	}
+	r.CIUS = ci.Name
+	sheet := c.cius[ci.Rules]
+	syntax := map[Format]string{UBLInvoice: "ubl", UBLCreditNote: "ubl", CII: "cii"}[format]
+	if syntax == "" {
+		syntax = "billing"
+	}
+	run := func(doc []byte, pass string) ([]Finding, error) {
+		out, err := transform(sheet, string(doc), map[string]string{"pass": pass, "syntax": syntax})
+		if err != nil {
+			return []Finding{{Severity: Fatal, Source: SourceCIUS, Message: msg(lang, "ciusfailed", ci.Name, err)}}, nil
+		}
+		fs, err := parseSVRL(out, lang, SourceCIUS)
+		if err != nil {
+			return nil, fmt.Errorf("invocheck: reading the report of %s: %w", ci.Name, err)
+		}
+		return fs, nil
+	}
+	semantic, err := run(r.BillingDocument, "semantic")
+	if err != nil {
+		return nil, err
+	}
+	*found = append(*found, semantic...)
+	// The syntax pass runs on the original; its locations are paths there.
+	return run(data, "syntax")
 }
 
 // aboutTerms reports whether a finding of the schema is about business terms.
