@@ -3,12 +3,13 @@
 // It takes an invoice as XML in one of the syntaxes UBL 2.1 (Invoice,
 // CreditNote), UN/CEFACT CII D16B or BillingDocument, recognises the
 // syntax, checks what the mapping to the core model needs, maps the invoice
-// to the BillingDocument format of en16931-xsd, validates it against the
+// to the BillingDocument format, validates it against the
 // XSD 1.1 schema that holds all business rules of EN 16931, and renders the
 // result as an HTML page with the findings next to the invoice.
 //
-// All business knowledge lives in the embedded artefacts of en16931-xsd.
-// invocheck only runs them, with github.com/tim-riep/go-xslt.
+// All business knowledge lives in the embedded schema and stylesheets
+// (schema, mapping, visualization). The Go code only runs them, with
+// github.com/tim-riep/go-xslt.
 //
 //	c, err := invocheck.New(invocheck.Options{Language: "en"})
 //	if err != nil { ... }

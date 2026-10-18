@@ -7,39 +7,46 @@ import (
 	"path/filepath"
 )
 
-// The artefacts of en16931-xsd are embedded as they are, without a copy. The
-// directive has to live in the root package because go:embed does not allow
-// "..".
+// The schema and the stylesheets are embedded, so that the library needs no
+// files at run time.
 //
-//go:embed en16931-xsd/schema/*.xsd en16931-xsd/mapping/*/*.xsl en16931-xsd/visualization/*.xsl
+//go:embed schema/*.xsd mapping/*/*.xsl visualization/*.xsl
 var assets embed.FS
 
-// Paths of the artefacts, relative to the root of assets.
+// Paths of the artefacts in assets.
 const (
-	assetRoot   = "en16931-xsd"
-	schemaDir   = assetRoot + "/schema"
+	schemaDir   = "schema"
 	entrySchema = schemaDir + "/en16931-billing-document.xsd"
-	ublDir      = assetRoot + "/mapping/ubl"
-	ciiDir      = assetRoot + "/mapping/cii"
-	visualDir   = assetRoot + "/visualization"
+	ublDir      = "mapping/ubl"
+	ciiDir      = "mapping/cii"
+	visualDir   = "visualization"
 )
+
+// assetDirs are the top directories of assets.
+var assetDirs = []string{"schema", "mapping", "visualization"}
 
 // extractAssets writes the embedded artefacts into dir, keeping their
 // layout. go-xslt resolves xsl:include and xs:include only against a base
 // directory on disk, so the files have to exist there.
 func extractAssets(dir string) error {
-	return fs.WalkDir(assets, assetRoot, func(path string, d fs.DirEntry, err error) error {
+	for _, root := range assetDirs {
+		err := fs.WalkDir(assets, root, func(path string, d fs.DirEntry, err error) error {
+			if err != nil {
+				return err
+			}
+			target := filepath.Join(dir, filepath.FromSlash(path))
+			if d.IsDir() {
+				return os.MkdirAll(target, 0o700)
+			}
+			b, err := assets.ReadFile(path)
+			if err != nil {
+				return err
+			}
+			return os.WriteFile(target, b, 0o600)
+		})
 		if err != nil {
 			return err
 		}
-		target := filepath.Join(dir, filepath.FromSlash(path))
-		if d.IsDir() {
-			return os.MkdirAll(target, 0o700)
-		}
-		b, err := assets.ReadFile(path)
-		if err != nil {
-			return err
-		}
-		return os.WriteFile(target, b, 0o600)
-	})
+	}
+	return nil
 }

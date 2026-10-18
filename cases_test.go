@@ -7,10 +7,10 @@ import (
 	"testing"
 )
 
-// TestCases runs every test case of en16931-xsd through invocheck. A valid
+// TestCases runs every test case of tests/cases through invocheck. A valid
 // case must be valid. An invalid case must be reported with exactly the
 // rules that its directory and its rules comment name, by the logic of
-// en16931-xsd/tests/rules_test.go.
+// tests/rules_test.go.
 func TestCases(t *testing.T) {
 	c := shared(t)
 	schemas := loadSchemas(t)

@@ -10,7 +10,7 @@ import (
 )
 
 // pageContent collects all text and attribute values of an XHTML page, as
-// en16931-xsd/tests/visualization_test.go does.
+// tests/visualization_test.go does.
 func pageContent(page string) (string, error) {
 	dec := xml.NewDecoder(strings.NewReader(page))
 	dec.Strict = false

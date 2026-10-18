@@ -1,6 +1,6 @@
 /*
   The window around the report. Colours and fonts are those of the invoice
-  view of en16931-xsd; green is the only accent. The report brings its own
+  view of visualization/billing-to-html.xsl; green is the only accent. The report brings its own
   style (#report-style), so every rule here is scoped to .ui.
 */
 :root {

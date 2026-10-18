@@ -10,7 +10,7 @@ import (
 	"testing"
 )
 
-const cases = "../../en16931-xsd/tests/cases"
+const cases = "../../tests/cases"
 
 func invoke(t *testing.T, stdin string, args ...string) (int, string, string) {
 	t.Helper()

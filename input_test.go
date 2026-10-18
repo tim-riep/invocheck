@@ -152,7 +152,7 @@ func TestLargeInvoice(t *testing.T) {
 // fatal and that the mapping still runs.
 func TestSyntaxFindings(t *testing.T) {
 	c := shared(t)
-	to := compileFile(t, "en16931-xsd/mapping/ubl/billing-to-ubl.xsl")
+	to := compileFile(t, "mapping/ubl/billing-to-ubl.xsl")
 	src, err := os.ReadFile(casesDir + "/BASE/valid-totals-full.xml")
 	if err != nil {
 		t.Fatal(err)

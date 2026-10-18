@@ -18,8 +18,8 @@ const (
 	UBLCreditNote
 	// CII is a UN/CEFACT Cross Industry Invoice D16B.
 	CII
-	// BillingDocument is the XML form of the EN 16931 core model of
-	// en16931-xsd.
+	// BillingDocument is the XML form of the EN 16931 core model, defined
+	// by the schema in schema/.
 	BillingDocument
 )
 

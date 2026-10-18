@@ -13,10 +13,10 @@ import (
 	"testing"
 )
 
-// The helpers in this file follow en16931-xsd/tests, which decides what a
+// The helpers in this file follow tests/rules_test.go, which decides what a
 // test case expects.
 
-const casesDir = "en16931-xsd/tests/cases"
+const casesDir = "tests/cases"
 
 var (
 	sharedOnce    sync.Once

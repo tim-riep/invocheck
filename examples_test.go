@@ -8,9 +8,9 @@ import (
 	"testing"
 )
 
-// cenExample is what en16931-xsd expects of an example of the CEN
+// cenExample is what the tests expect of an example of the CEN
 // repository: the rules of the syntax checks that fail, and whether the
-// mapped document is schema valid. It follows en16931-xsd/tests/cii_test.go.
+// mapped document is schema valid.
 type cenExample struct {
 	checks []string
 	valid  bool

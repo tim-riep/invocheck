@@ -9,7 +9,7 @@ import (
 	"github.com/tim-riep/go-xslt/engine"
 )
 
-// compileFile compiles a stylesheet of en16931-xsd from disk. The mappings
+// compileFile compiles a stylesheet from disk. The mappings
 // from BillingDocument to the syntaxes are only needed by the tests and are
 // read from there.
 func compileFile(t testing.TB, path string) *engine.Stylesheet {
@@ -42,8 +42,8 @@ func TestRoundTrip(t *testing.T) {
 		{"cii", []Format{CII}},
 	} {
 		t.Run(tc.syntax, func(t *testing.T) {
-			to := compileFile(t, "en16931-xsd/mapping/"+tc.syntax+"/billing-to-"+tc.syntax+".xsl")
-			export := compileFile(t, "en16931-xsd/mapping/"+tc.syntax+"/billing-to-"+tc.syntax+"-checks.xsl")
+			to := compileFile(t, "mapping/"+tc.syntax+"/billing-to-"+tc.syntax+".xsl")
+			export := compileFile(t, "mapping/"+tc.syntax+"/billing-to-"+tc.syntax+"-checks.xsl")
 			for _, f := range caseFiles(t, "valid-*.xml") {
 				t.Run(strings.TrimPrefix(filepath.ToSlash(f), casesDir+"/"), func(t *testing.T) {
 					t.Parallel()
@@ -63,7 +63,7 @@ func TestRoundTrip(t *testing.T) {
 						t.Fatalf("not valid: %+v\n%s", r.Findings, doc)
 					}
 					// A document the syntax cannot hold completely loses
-					// values on the way, as en16931-xsd reports it.
+					// values on the way, as the export checks report it.
 					report, err := transform(export, string(src), nil)
 					if err != nil {
 						t.Fatal(err)
