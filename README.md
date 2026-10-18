@@ -155,6 +155,21 @@ is invalid.
 |---|---|
 | BR-INVOCHECK-1 | A VAT identifier (BT-31, BT-48, BT-63) with the prefix of an EU state, EL or XI has the structure of that state |
 | BR-INVOCHECK-2 | Its check digit is right |
+| BR-INVOCHECK-4 | The specification identifier (BT-24) names no profile of ZUGFeRD / Factur-X that is no invoice: MINIMUM and BASIC WL |
+
+BR-INVOCHECK-3, a CIUS named with an issue date outside its validity, is a
+warning of the library (see CIUS).
+
+ZUGFeRD and Factur-X are CII in a PDF; for now invocheck checks their XML.
+The profiles MINIMUM (`urn:factur-x.eu:1p0:minimum`) and BASIC WL
+(`urn:factur-x.eu:1p0:basicwl`, and both as `urn:zugferd.de:2p0:...` of
+ZUGFeRD 2.0) lack required content of an invoice, BASIC WL its lines: the
+letter of the German Federal Ministry of Finance (BMF) on the e-invoice
+says they are no e-invoice under § 14 UStG. BR-INVOCHECK-4 makes them
+invalid and comes first in the report, as it explains the errors against
+EN 16931 that follow. The other profiles are checked as EN 16931 (BASIC,
+EN 16931) or by their CIUS (XRECHNUNG); EXTENDED goes beyond EN 16931 and
+comes later.
 
 Every EU state has its own structure and algorithm, from the ISO 7064 MOD
 11,10 of Germany and Croatia to the check letters of Spain, Ireland and
@@ -338,6 +353,7 @@ cd cmd/invocheck-app && go test ./  # the app without its window
 | `CODELISTGEN_INPUT` | Genericode releases for the tests of `tools/codelistgen`. |
 | `XRECHNUNG_GENERATED` | `generated/` of the release `xrechnung-3.0.2-schematron-2.1.0` of KoSIT: compares invocheck with the Schematron of every release on these documents. |
 | `INVOCHECK_STDNUM_VAT` | `tests/test_eu_vat.doctest` of python-stdnum: its valid VAT identifiers must pass the rules. |
+| `ZUGFERD_EXAMPLES` | `Beispiele` of the German package of ZUGFeRD: the examples of MINIMUM and BASIC WL, and only those, break BR-INVOCHECK-4. |
 
 ## Code lists
 

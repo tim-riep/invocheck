@@ -303,7 +303,15 @@ func (c *Checker) check(ctx context.Context, data []byte, lang string) (*Report,
 			if err != nil {
 				return nil, fmt.Errorf("invocheck: reading the report of the rules: %w", err)
 			}
-			found = append(found, fs...)
+			for _, f := range fs {
+				// A profile of ZUGFeRD that is no invoice explains the
+				// errors against EN 16931: it comes first.
+				if f.Rule == "BR-INVOCHECK-4" {
+					found = append([]Finding{f}, found...)
+				} else {
+					found = append(found, f)
+				}
+			}
 		}
 		// The rules of the CIUS the invoice names.
 		late, err := c.checkCIUS(r, r.BillingDocument, data, format, lang, &found)

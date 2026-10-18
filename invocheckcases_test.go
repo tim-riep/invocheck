@@ -61,11 +61,13 @@ var vatCases = []struct{ state, valid, wrong string }{
 	{"XI", "XI123456727", "XI123456728"},
 }
 
-// generatedCase is a case with the seller VAT identifier vat, or the buyer
-// VAT identifier buyer, in both syntaxes.
+// generatedCase is a case with the seller VAT identifier vat, the buyer
+// VAT identifier buyer, or the specification identifier (BT-24) spec, in
+// both syntaxes.
 type generatedCase struct {
 	rule, name, about string
 	vat, buyer        string
+	spec              string
 }
 
 func generatedCases() []generatedCase {
@@ -73,17 +75,22 @@ func generatedCases() []generatedCase {
 	for _, c := range vatCases {
 		s := strings.ToLower(c.state)
 		out = append(out,
-			generatedCase{"BR-INVOCHECK-2", "valid-" + s, "a right VAT identifier of the seller", c.valid, ""},
-			generatedCase{"BR-INVOCHECK-2", "invalid-" + s, "a VAT identifier of the seller with a wrong check character", c.wrong, ""},
+			generatedCase{"BR-INVOCHECK-2", "valid-" + s, "a right VAT identifier of the seller", c.valid, "", ""},
+			generatedCase{"BR-INVOCHECK-2", "invalid-" + s, "a VAT identifier of the seller with a wrong check character", c.wrong, "", ""},
 			// A letter more is no structure of any state.
-			generatedCase{"BR-INVOCHECK-1", "invalid-" + s, "a VAT identifier of the seller with a letter too many", c.valid + "X", ""},
+			generatedCase{"BR-INVOCHECK-1", "invalid-" + s, "a VAT identifier of the seller with a letter too many", c.valid + "X", "", ""},
 		)
 	}
 	return append(out,
-		generatedCase{"BR-INVOCHECK-1", "valid-separators", "spaces, dots and hyphens in the VAT identifier of the seller", "DE 123.456-788", ""},
-		generatedCase{"BR-INVOCHECK-1", "valid-not-eu", "a VAT identifier of the seller of a state outside the EU", "GB123456789", ""},
-		generatedCase{"BR-INVOCHECK-1", "invalid-leading-zero", "a German VAT identifier of the seller starting with 0", "DE012345678", ""},
-		generatedCase{"BR-INVOCHECK-2", "invalid-buyer", "a VAT identifier of the buyer (BT-48) with a wrong check character", "", "FR33123456789"},
+		generatedCase{"BR-INVOCHECK-1", "valid-separators", "spaces, dots and hyphens in the VAT identifier of the seller", "DE 123.456-788", "", ""},
+		generatedCase{"BR-INVOCHECK-1", "valid-not-eu", "a VAT identifier of the seller of a state outside the EU", "GB123456789", "", ""},
+		generatedCase{"BR-INVOCHECK-1", "invalid-leading-zero", "a German VAT identifier of the seller starting with 0", "DE012345678", "", ""},
+		generatedCase{"BR-INVOCHECK-2", "invalid-buyer", "a VAT identifier of the buyer (BT-48) with a wrong check character", "", "FR33123456789", ""},
+		generatedCase{"BR-INVOCHECK-4", "invalid-minimum", "the profile MINIMUM of Factur-X / ZUGFeRD 2.1", "", "", "urn:factur-x.eu:1p0:minimum"},
+		generatedCase{"BR-INVOCHECK-4", "invalid-basicwl", "the profile BASIC WL of Factur-X / ZUGFeRD 2.1", "", "", "urn:factur-x.eu:1p0:basicwl"},
+		generatedCase{"BR-INVOCHECK-4", "invalid-minimum-zugferd-2p0", "the profile MINIMUM of ZUGFeRD 2.0", "", "", "urn:zugferd.de:2p0:minimum"},
+		generatedCase{"BR-INVOCHECK-4", "invalid-basicwl-zugferd-2p0", "the profile BASIC WL of ZUGFeRD 2.0", "", "", "urn:zugferd.de:2p0:basicwl"},
+		generatedCase{"BR-INVOCHECK-4", "valid-basic", "the profile BASIC of Factur-X / ZUGFeRD 2.1", "", "", "urn:cen.eu:en16931:2017#compliant#urn:factur-x.eu:1p0:basic"},
 	)
 }
 
@@ -104,6 +111,10 @@ func (g generatedCase) render(t *testing.T, syntax string) []byte {
 	from, to := "DE123456788", g.vat
 	if g.buyer != "" {
 		from, to = "FR32123456789", g.buyer
+	}
+	if g.spec != "" {
+		what = g.spec
+		from, to = ">urn:cen.eu:en16931:2017<", ">"+g.spec+"<"
 	}
 	if !strings.Contains(s, from) {
 		t.Fatalf("%s: %s not found", syntax, from)

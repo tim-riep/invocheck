@@ -9,6 +9,13 @@
                   EU member state, EL for Greece or XI for Northern Ireland has
                   the structure of that state: length, digits, letters.
   BR-INVOCHECK-2  Its check digit is right, where the state defines one.
+  BR-INVOCHECK-4  The specification identifier (BT-24) names no profile of
+                  ZUGFeRD / Factur-X that is no invoice under § 14 UStG:
+                  MINIMUM and BASIC WL, as the letter of the German Federal
+                  Ministry of Finance (BMF) on the e-invoice says. They lack
+                  required content of an invoice, BASIC WL the lines.
+
+  (BR-INVOCHECK-3, a CIUS outside its validity, is reported by the library.)
 
   Spaces, dots and hyphens in the identifier are ignored. Prefixes of other
   states are left to EN 16931 (BR-CO-9).
@@ -71,6 +78,17 @@
     <s p="SI" re="^[1-9][0-9]{{7}}$" de="Slowenien" en="Slovenia" fde="8 Ziffern, nicht beginnend mit 0" fen="8 digits, not starting with 0"/>
     <s p="SK" re="^[1-9][0-9][2-47-9][0-9]{{7}}$" de="Slowakei" en="Slovakia" fde="10 Ziffern, die dritte 2, 3, 4, 7, 8 oder 9" fen="10 digits, the third 2, 3, 4, 7, 8 or 9"/>
     <s p="XI" re="^([0-9]{{9}}|[0-9]{{12}}|GD[0-4][0-9]{{2}}|HA[5-9][0-9]{{2}})$" de="Nordirland" en="Northern Ireland" fde="9 oder 12 Ziffern, oder GD bzw. HA und 3 Ziffern" fen="9 or 12 digits, or GD or HA and 3 digits"/>
+  </xsl:variable>
+
+  <!-- ===== Profiles of ZUGFeRD / Factur-X ===== -->
+
+  <!-- The profiles that are no invoice, by their specification identifier
+       (Factur-X 1.0 and ZUGFeRD 2.1 and later; ZUGFeRD 2.0). -->
+  <xsl:variable name="r:profiles">
+    <p id="urn:factur-x.eu:1p0:minimum" name="MINIMUM"/>
+    <p id="urn:factur-x.eu:1p0:basicwl" name="BASIC WL"/>
+    <p id="urn:zugferd.de:2p0:minimum" name="MINIMUM"/>
+    <p id="urn:zugferd.de:2p0:basicwl" name="BASIC WL"/>
   </xsl:variable>
 
   <!-- ===== Arithmetic ===== -->
@@ -312,6 +330,15 @@
             </svrl:failed-assert>
           </xsl:when>
         </xsl:choose>
+      </xsl:for-each>
+      <xsl:for-each select="/en:BillingDocument/en:ProcessControl/en:SpecificationIdentifier">
+        <xsl:variable name="profile" select="$r:profiles/p[@id = normalize-space(current())]"/>
+        <xsl:if test="exists($profile)">
+          <svrl:failed-assert id="BR-INVOCHECK-4" flag="fatal" location="/BillingDocument[1]/ProcessControl[1]/SpecificationIdentifier[1]" test="empty($profile)">
+            <svrl:text xml:lang="en"><xsl:value-of select="concat('The profile ', $profile/@name, ' of ZUGFeRD / Factur-X (', $profile/@id, ', BT-24) is no e-invoice under § 14 UStG, as the letter of the German Federal Ministry of Finance (BMF) on the e-invoice says: it lacks required content of an invoice', if ($profile/@name = 'BASIC WL') then ', such as the invoice lines' else '', '. The invoice is not admissible.')"/></svrl:text>
+            <svrl:text xml:lang="de"><xsl:value-of select="concat('Das Profil ', $profile/@name, ' von ZUGFeRD / Factur-X (', $profile/@id, ', BT-24) ist laut BMF-Schreiben zur E-Rechnung keine E-Rechnung im Sinne des § 14 UStG: Ihm fehlen Pflichtangaben einer Rechnung', if ($profile/@name = 'BASIC WL') then ', etwa die Rechnungspositionen' else '', '. Die Rechnung ist nicht zulässig.')"/></svrl:text>
+          </svrl:failed-assert>
+        </xsl:if>
       </xsl:for-each>
     </svrl:schematron-output>
   </xsl:template>
