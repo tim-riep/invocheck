@@ -1,0 +1,158 @@
+<!DOCTYPE html><html xmlns="http://www.w3.org/1999/xhtml" lang="de"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Rechnung RE-2026-0001</title><style>
+:root {
+  --desk: #e4e5e0;
+  --paper: #ffffff;
+  --ink: #22231f;
+  --ink-soft: #5c5e56;
+  --rule: #d3d5cc;
+  --rule-strong: #22231f;
+  --ledger: #2e5b3f;
+  --ledger-tint: #e8f0ea;
+  --serif: Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
+  --sans: "Segoe UI", "Helvetica Neue", Arial, system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { background: var(--desk); }
+body { margin: 0; padding: 32px 16px; color: var(--ink); font: 14px/1.45 var(--sans); }
+.sheet { max-width: 210mm; margin: 0 auto; background: var(--paper); padding: 18mm 16mm 14mm; box-shadow: 0 1px 2px rgba(34, 35, 31, .18), 0 8px 24px rgba(34, 35, 31, .08); }
+h1, h2, p, dl, dd, ul { margin: 0; }
+h2 { font: 600 13px/1.3 var(--sans); color: var(--ink-soft); margin-bottom: 8px; }
+.v[title] { text-decoration: underline dotted transparent; text-underline-offset: 3px; cursor: help; }
+.v[title]:hover { text-decoration-color: var(--ledger); }
+.amount, .number, .percent, .col-num { font-variant-numeric: tabular-nums; }
+.code { color: var(--ink-soft); font-size: 12px; }
+.v .code:only-child { color: inherit; font-size: inherit; }
+.scheme { margin-left: 6px; padding: 0 4px; border: 1px solid var(--rule); border-radius: 3px; color: var(--ink-soft); font-size: 11px; vertical-align: 1px; }
+
+.head { display: grid; grid-template-columns: 1fr auto; gap: 24px 40px; padding-bottom: 20px; border-bottom: 2px solid var(--rule-strong); }
+.issuer-name { font: 600 22px/1.2 var(--serif); }
+.issuer-trading { color: var(--ink-soft); }
+.address { margin-top: 6px; }
+.title-block { text-align: right; min-width: 15em; }
+h1 { font: 400 34px/1.05 var(--serif); letter-spacing: -.01em; }
+.doc-number { font: 600 17px/1.3 var(--sans); margin-top: 4px; }
+.facts { display: grid; grid-template-columns: auto auto; justify-content: end; gap: 2px 14px; margin-top: 12px; }
+.facts dt { color: var(--ink-soft); }
+.facts dd { text-align: right; }
+
+.parties { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 20px 32px; padding: 20px 0; border-bottom: 1px solid var(--rule); }
+.party-name { font: 600 16px/1.3 var(--serif); }
+.party-main .party-name { font-size: 18px; }
+.pairs { display: grid; grid-template-columns: minmax(6em, auto) minmax(0, 1fr); gap: 2px 12px; margin-top: 8px; }
+.pairs dd, .item-details dd { min-width: 0; overflow-wrap: anywhere; }
+.scheme { white-space: nowrap; }
+.pairs dt { color: var(--ink-soft); }
+.pairs.columns { grid-template-columns: minmax(6em, auto) minmax(0, 1fr) minmax(6em, auto) minmax(0, 1fr); }
+
+.references, .notes, .lines, .allowances, .supporting { padding: 18px 0; border-bottom: 1px solid var(--rule); }
+.note + .note { margin-top: 10px; }
+.note-subject { font-size: 12px; color: var(--ink-soft); }
+.note-text, .line-note { white-space: pre-line; }
+
+table { width: 100%; border-collapse: collapse; }
+th { font: 600 12px/1.3 var(--sans); color: var(--ink-soft); text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--rule-strong); }
+td { padding: 8px; vertical-align: top; border-bottom: 1px solid var(--rule); }
+tbody tr:last-child td { border-bottom: 0; }
+th.col-num, td.col-num { text-align: right; white-space: nowrap; }
+.col-pos { width: 3em; color: var(--ink-soft); }
+.lines .col-item { width: 55%; }
+.code { white-space: nowrap; }
+.col-vat { white-space: nowrap; font-size: 13px; }
+.item-name { font-weight: 600; }
+.item-description { color: var(--ink-soft); }
+.item-details { display: grid; grid-template-columns: fit-content(13em) minmax(9em, 1fr); gap: 0 10px; margin-top: 6px; font-size: 12.5px; }
+.item-details dt { color: var(--ink-soft); }
+.line-note { margin-top: 6px; font-size: 12.5px; font-style: italic; }
+.per { display: block; font-size: 12px; color: var(--ink-soft); }
+.amount-cell { font-weight: 600; }
+.sign { margin-right: 4px; color: var(--ink-soft); }
+.kind { font-weight: 600; }
+.reason-code { display: block; font-size: 12.5px; color: var(--ink-soft); }
+
+.settlement { display: grid; grid-template-columns: 1fr minmax(220px, 260px); gap: 28px; padding: 18px 0; border-bottom: 1px solid var(--rule); }
+.settlement-left { display: grid; gap: 22px; align-content: start; }
+.exemption { display: block; font-size: 12.5px; color: var(--ink-soft); }
+.totals table th { font: 400 14px/1.4 var(--sans); color: var(--ink); border: 0; padding: 3px 0; }
+.totals table td { border: 0; padding: 3px 0; text-align: right; font-variant-numeric: tabular-nums; }
+.totals tr.subtotal th, .totals tr.subtotal td { border-top: 1px solid var(--rule); padding-top: 6px; font-weight: 600; }
+.due { margin-top: 14px; padding: 14px 16px; background: var(--ledger-tint); border-left: 4px solid var(--ledger); }
+.due-label { font-size: 13px; color: var(--ledger); font-weight: 600; }
+.due-amount { font: 600 30px/1.15 var(--serif); color: var(--ledger); font-variant-numeric: tabular-nums; }
+.due-amount .currency { font-size: 18px; }
+.due-date { margin-top: 4px; }
+.accounting-vat { margin-top: 10px; font-size: 12.5px; color: var(--ink-soft); }
+
+.documents { list-style: none; padding: 0; display: grid; gap: 10px; }
+.doc-ref { font-weight: 600; }
+a { color: var(--ledger); }
+.attachment + .code { margin-left: 8px; }
+
+.foot { padding-top: 14px; font-size: 12px; color: var(--ink-soft); }
+.foot .pairs { margin: 0 0 8px; }
+
+@media (max-width: 720px) {
+  body { padding: 0; }
+  .sheet { padding: 20px 16px; box-shadow: none; }
+  .head, .settlement { grid-template-columns: 1fr; }
+  .title-block { text-align: left; }
+  .facts { justify-content: start; }
+  .facts dd { text-align: left; }
+  .pairs.columns { grid-template-columns: minmax(6em, auto) minmax(0, 1fr); }
+  .lines table, .allowances table { display: block; overflow-x: auto; }
+  .col-item { min-width: 19em; }
+}
+@media print {
+  html, body { background: none; padding: 0; }
+  .sheet { box-shadow: none; max-width: none; padding: 0; }
+  @page { size: A4; margin: 16mm 14mm; }
+  tr { break-inside: avoid; }
+  .v[title]:hover { text-decoration-color: transparent; }
+}
+  </style><style>
+:root {
+  --fatal: #9a3324;
+  --fatal-tint: #f7ebe7;
+  --warning: #85620b;
+  --warning-tint: #f6f0dd;
+}
+.report { max-width: 210mm; margin: 0 auto 24px; background: var(--paper); padding: 12mm 16mm 10mm; box-shadow: 0 1px 2px rgba(34, 35, 31, .18), 0 8px 24px rgba(34, 35, 31, .08); }
+.report h1 { font: 400 26px/1.15 var(--serif); }
+.report h2 { margin: 18px 0 8px; font: 600 13px/1.3 var(--sans); color: var(--ink-soft); }
+.verdict { display: grid; grid-template-columns: 1fr auto; gap: 4px 24px; align-items: baseline; margin-top: 12px; padding: 14px 16px; border-left: 4px solid var(--ledger); background: var(--ledger-tint); }
+.verdict.invalid { border-left-color: var(--fatal); background: var(--fatal-tint); }
+.verdict-word { font: 600 22px/1.2 var(--serif); color: var(--ledger); }
+.verdict.invalid .verdict-word { color: var(--fatal); }
+.verdict-counts { font-variant-numeric: tabular-nums; text-align: right; }
+.verdict-meta { grid-column: 1 / -1; color: var(--ink-soft); font-size: 12.5px; }
+.findings { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.finding { display: grid; grid-template-columns: 2.2em minmax(0, 1fr); gap: 2px 8px; padding: 8px 10px 8px 0; border-top: 1px solid var(--rule); }
+.finding:target { background: var(--ledger-tint); }
+.finding-no { text-align: right; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.finding-head { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.badge { font: 600 11px/1.6 var(--sans); padding: 0 6px; border-radius: 3px; border: 1px solid currentColor; text-transform: uppercase; letter-spacing: .03em; }
+.fatal .badge { color: var(--fatal); }
+.warning .badge { color: var(--warning); }
+.info .badge { color: var(--ink-soft); }
+.rule { font-weight: 600; }
+.finding-text { grid-column: 2; overflow-wrap: anywhere; }
+.finding-meta { grid-column: 2; display: flex; flex-wrap: wrap; gap: 2px 14px; color: var(--ink-soft); font-size: 12px; }
+.finding-meta code { font-size: 11.5px; overflow-wrap: anywhere; }
+.none { color: var(--ink-soft); }
+[data-finding] { border-radius: 2px; box-shadow: 0 0 0 2px var(--warning-tint); background: var(--warning-tint); }
+[data-finding="fatal"] { box-shadow: 0 0 0 2px var(--fatal-tint); background: var(--fatal-tint); }
+.mark { margin-left: 2px; font: 600 10px/1 var(--sans); vertical-align: super; text-decoration: none; color: var(--warning); }
+.mark.fatal { color: var(--fatal); }
+.mark:target { outline: 2px solid var(--ledger); outline-offset: 1px; }
+.no-invoice { margin-top: 16px; color: var(--ink-soft); }
+.report-foot { margin-top: 16px; font-size: 12px; color: var(--ink-soft); }
+@media (max-width: 720px) {
+  .report { padding: 20px 16px; box-shadow: none; margin-bottom: 0; border-bottom: 2px solid var(--rule-strong); }
+  .verdict { grid-template-columns: 1fr; }
+  .verdict-counts { text-align: left; }
+}
+@media print {
+  .report { box-shadow: none; max-width: none; padding: 0; margin: 0; break-after: page; }
+  .finding { break-inside: avoid; }
+  .finding:target { background: none; }
+}
+</style></head><body><section class="report" id="report"><h1>Prüfbericht</h1><div class="verdict invalid"><p><span class="verdict-word">Ungültig</span> <span class="verdict-text">Die Rechnung erfüllt EN 16931 nicht.</span></p><p class="verdict-counts">5 Fehler</p><p class="verdict-meta">Format: UBL 2.1 Invoice</p></div><h2>Fehler</h2><ol class="findings"><li class="finding fatal" id="finding-1"><span class="finding-no">1</span><div class="finding-head"><span class="badge">Fehler</span><span class="rule">UBL-MAP-0</span></div><p class="finding-text">cbc:UUID kann nicht in das BillingDocument-Format übernommen werden.</p><p class="finding-meta"><span>Quelle: Syntaxprüfung</span><span>Fundstelle im Originaldokument: <code>/Invoice[1]/cbc:UUID[1]</code></span></p></li><li class="finding fatal" id="finding-2"><span class="finding-no">2</span><div class="finding-head"><span class="badge">Fehler</span><span class="rule">BR-CO-10</span></div><p class="finding-text">Die Summe der Nettobeträge (BT-106) entspricht nicht der Summe aller Positionsnettobeträge (BT-131).</p><p class="finding-meta"><span>Quelle: EN 16931</span><span>Fundstelle im BillingDocument: <code>/BillingDocument[1]</code></span></p></li><li class="finding fatal" id="finding-3"><span class="finding-no">3</span><div class="finding-head"><span class="badge">Fehler</span><span class="rule">BR-CO-13</span></div><p class="finding-text">Der Gesamtbetrag ohne USt (BT-109) entspricht nicht Positionssumme minus Abschläge plus Zuschläge.</p><p class="finding-meta"><span>Quelle: EN 16931</span><span>Fundstelle im BillingDocument: <code>/BillingDocument[1]</code></span></p></li><li class="finding fatal" id="finding-4"><span class="finding-no">4</span><div class="finding-head"><span class="badge">Fehler</span><span class="rule">BR-S-8</span></div><p class="finding-text">Die Bemessungsgrundlage (BT-116) für Kategorie Normalsatz (S) entspricht nicht den Positionsbeträgen plus Zuschlägen minus Abschlägen dieser Kategorie und demselben Satz.</p><p class="finding-meta"><span>Quelle: EN 16931</span><span>Fundstelle im BillingDocument: <code>/BillingDocument[1]</code></span></p></li><li class="finding fatal" id="finding-5"><span class="finding-no">5</span><div class="finding-head"><span class="badge">Fehler</span><span class="rule">BT-55</span></div><p class="finding-text">BT-55: Der Wert ist am Rechnungsdatum kein gültiger Code der Liste Country.</p><p class="finding-meta"><span>Quelle: EN 16931</span><span>Fundstelle im BillingDocument: <code>/BillingDocument[1]</code></span><a href="#value-5">Zum Wert ↓</a></p></li></ol><p class="report-foot">Erstellt mit invocheck</p></section><main class="sheet"><header class="head"><div class="issuer"><p class="issuer-name"><span class="v text" title="BT-27" data-path="/BillingDocument[1]/Seller[1]/Name[1]">Seller GmbH</span></p><p class="address"><span class="v Country" title="BT-40" data-path="/BillingDocument[1]/Seller[1]/PostalAddress[1]/CountryCode[1]">Germany&nbsp;<span class="code">DE</span></span></p></div><div class="title-block"><h1><span class="v doc" title="BT-3">Rechnung</span></h1><p class="doc-number"><span class="v text" title="BT-1" data-path="/BillingDocument[1]/DocumentNumber[1]">RE-2026-0001</span></p><dl class="facts"><dt>Datum</dt><dd><span class="v date" title="BT-2" data-path="/BillingDocument[1]/IssueDate[1]" data-value="2026-10-17">17.10.2026</span></dd><dt>Fällig am</dt><dd><span class="v date" title="BT-9" data-path="/BillingDocument[1]/PaymentDueDate[1]" data-value="2026-11-16">16.11.2026</span></dd><dt>Währung</dt><dd><span class="v Currency" title="BT-5" data-path="/BillingDocument[1]/DocumentCurrencyCode[1]">Euro&nbsp;<span class="code">EUR</span></span></dd><dt>Buchungswährung der USt</dt><dd><span class="v Currency" title="BT-6" data-path="/BillingDocument[1]/TaxCurrencyCode[1]">US Dollar&nbsp;<span class="code">USD</span></span></dd><dt>Dokumentart</dt><dd><span class="v 1001" title="BT-3" data-path="/BillingDocument[1]/DocumentTypeCode[1]">Commercial invoice&nbsp;<span class="code">380</span></span></dd></dl></div></header><section class="parties"><section class="party party-main"><h2>Rechnungsempfänger</h2><p class="party-name"><span class="v text" title="BT-44" data-path="/BillingDocument[1]/Buyer[1]/Name[1]">Buyer SAS</span></p><p class="address"><span data-finding="fatal" class="v Country" title="BT-55" data-path="/BillingDocument[1]/Buyer[1]/PostalAddress[1]/CountryCode[1]"><span class="code">XX</span></span><a class="mark fatal" id="value-5" href="#finding-5" title="BT-55: Der Wert ist am Rechnungsdatum kein gültiger Code der Liste Country.">5</a></p><dl class="pairs"><dt>USt-IdNr.</dt><dd><span class="v text" title="BT-48" data-path="/BillingDocument[1]/Buyer[1]/VATIdentifier[1]">FR12345678901</span></dd></dl></section><section class="party"><h2>Verkäufer</h2><dl class="pairs"><dt>USt-IdNr.</dt><dd><span class="v text" title="BT-31" data-path="/BillingDocument[1]/Seller[1]/VATIdentifier[1]">DE123456789</span></dd></dl></section></section><section class="lines"><h2>Positionen</h2><table><thead><tr><th class="col-pos">Pos.</th><th class="col-item">Artikel</th><th class="col-num">Menge</th><th class="col-num">Einzelpreis</th><th class="col-vat">USt</th><th class="col-num">Betrag</th></tr></thead><tbody><tr><td class="col-pos"><span class="v text" title="BT-126" data-path="/BillingDocument[1]/Line[1]/LineIdentifier[1]">1</span></td><td class="col-item"><p class="item-name"><span class="v text" title="BT-153" data-path="/BillingDocument[1]/Line[1]/ItemInformation[1]/Name[1]">Item 1</span></p></td><td class="col-num"><span class="v number" title="BT-129" data-path="/BillingDocument[1]/Line[1]/Quantity[1]" data-value="1">1</span> <span class="v Unit" title="BT-130: one" data-path="/BillingDocument[1]/Line[1]/UnitCode[1]">C62</span></td><td class="col-num"><span class="v amount" title="BT-146" data-path="/BillingDocument[1]/Line[1]/PriceDetails[1]/NetPrice[1]" data-value="100.00">100,00</span></td><td class="col-vat"><span class="v 5305" title="BT-151" data-path="/BillingDocument[1]/Line[1]/VATInformation[1]/VATCategoryCode[1]">Standard rate&nbsp;<span class="code">S</span></span><br /><span class="v percent" title="BT-152" data-path="/BillingDocument[1]/Line[1]/VATInformation[1]/VATRate[1]" data-value="19">19 %</span></td><td class="col-num amount-cell"><span class="v amount" title="BT-131" data-path="/BillingDocument[1]/Line[1]/NetAmount[1]" data-value="90.00">90,00</span></td></tr></tbody></table></section><section class="settlement"><div class="settlement-left"><section class="vat"><h2>Umsatzsteuer</h2><table><thead><tr><th class="col-item">Kategorie</th><th class="col-num">Satz</th><th class="col-num">Bemessungsgrundlage</th><th class="col-num">Steuer</th></tr></thead><tbody><tr><td class="col-item"><span class="v 5305" title="BT-118" data-path="/BillingDocument[1]/VATBreakdown[1]/VATCategoryCode[1]">Standard rate&nbsp;<span class="code">S</span></span></td><td class="col-num"><span class="v percent" title="BT-119" data-path="/BillingDocument[1]/VATBreakdown[1]/VATRate[1]" data-value="19">19 %</span></td><td class="col-num"><span class="v amount" title="BT-116" data-path="/BillingDocument[1]/VATBreakdown[1]/TaxableAmount[1]" data-value="100.00">100,00</span></td><td class="col-num"><span class="v amount" title="BT-117" data-path="/BillingDocument[1]/VATBreakdown[1]/VATAmount[1]" data-value="19.00">19,00</span></td></tr></tbody></table></section></div><section class="totals"><table><tbody><tr class=""><th>Summe der Positionen</th><td><span class="v amount" title="BT-106" data-path="/BillingDocument[1]/DocumentTotals[1]/LineNetTotal[1]" data-value="100.00">100,00</span></td></tr><tr class="subtotal"><th>Gesamtbetrag netto</th><td><span class="v amount" title="BT-109" data-path="/BillingDocument[1]/DocumentTotals[1]/TotalWithoutVAT[1]" data-value="100.00">100,00</span></td></tr><tr class=""><th>Umsatzsteuer</th><td><span class="sign">+</span><span class="v amount" title="BT-110" data-path="/BillingDocument[1]/DocumentTotals[1]/VATTotal[1]" data-value="19.00">19,00</span></td></tr><tr class="subtotal"><th>Gesamtbetrag brutto</th><td><span class="v amount" title="BT-112" data-path="/BillingDocument[1]/DocumentTotals[1]/TotalWithVAT[1]" data-value="119.00">119,00</span></td></tr><tr class=""><th>Bereits gezahlt</th><td><span class="sign">−</span><span class="v amount" title="BT-113" data-path="/BillingDocument[1]/DocumentTotals[1]/PaidAmount[1]" data-value="19.00">19,00</span></td></tr><tr class=""><th>Rundung</th><td><span class="sign">+</span><span class="v amount" title="BT-114" data-path="/BillingDocument[1]/DocumentTotals[1]/RoundingAmount[1]" data-value="0.01">0,01</span></td></tr></tbody></table><div class="due"><p class="due-label">Zu zahlen</p><p class="due-amount"><span class="v amount" title="BT-115" data-path="/BillingDocument[1]/DocumentTotals[1]/AmountDue[1]" data-value="100.01">100,01</span><span class="currency"> EUR</span></p><p class="due-date">Fällig am <span class="v date" title="BT-9" data-path="/BillingDocument[1]/PaymentDueDate[1]" data-value="2026-11-16">16.11.2026</span></p></div><p class="accounting-vat">Umsatzsteuer in Buchungswährung: <span class="v amount" title="BT-111" data-path="/BillingDocument[1]/DocumentTotals[1]/VATTotalInAccountingCurrency[1]" data-value="21.50">21,50</span> USD</p></section></section><footer class="foot"><dl class="pairs"><dt>Spezifikation</dt><dd><span class="v text" title="BT-24" data-path="/BillingDocument[1]/ProcessControl[1]/SpecificationIdentifier[1]">urn:cen.eu:en16931:2017</span></dd></dl><p>Darstellung eines Dokuments im Format BillingDocument nach EN 16931-1. Fahren Sie über einen Wert, um den Geschäftsbegriff zu sehen.</p></footer></main></body></html>

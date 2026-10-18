@@ -1,0 +1,158 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Prüfbericht</title><style>
+:root {
+  --desk: #e4e5e0;
+  --paper: #ffffff;
+  --ink: #22231f;
+  --ink-soft: #5c5e56;
+  --rule: #d3d5cc;
+  --rule-strong: #22231f;
+  --ledger: #2e5b3f;
+  --ledger-tint: #e8f0ea;
+  --serif: Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
+  --sans: "Segoe UI", "Helvetica Neue", Arial, system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { background: var(--desk); }
+body { margin: 0; padding: 32px 16px; color: var(--ink); font: 14px/1.45 var(--sans); }
+.sheet { max-width: 210mm; margin: 0 auto; background: var(--paper); padding: 18mm 16mm 14mm; box-shadow: 0 1px 2px rgba(34, 35, 31, .18), 0 8px 24px rgba(34, 35, 31, .08); }
+h1, h2, p, dl, dd, ul { margin: 0; }
+h2 { font: 600 13px/1.3 var(--sans); color: var(--ink-soft); margin-bottom: 8px; }
+.v[title] { text-decoration: underline dotted transparent; text-underline-offset: 3px; cursor: help; }
+.v[title]:hover { text-decoration-color: var(--ledger); }
+.amount, .number, .percent, .col-num { font-variant-numeric: tabular-nums; }
+.code { color: var(--ink-soft); font-size: 12px; }
+.v .code:only-child { color: inherit; font-size: inherit; }
+.scheme { margin-left: 6px; padding: 0 4px; border: 1px solid var(--rule); border-radius: 3px; color: var(--ink-soft); font-size: 11px; vertical-align: 1px; }
+
+.head { display: grid; grid-template-columns: 1fr auto; gap: 24px 40px; padding-bottom: 20px; border-bottom: 2px solid var(--rule-strong); }
+.issuer-name { font: 600 22px/1.2 var(--serif); }
+.issuer-trading { color: var(--ink-soft); }
+.address { margin-top: 6px; }
+.title-block { text-align: right; min-width: 15em; }
+h1 { font: 400 34px/1.05 var(--serif); letter-spacing: -.01em; }
+.doc-number { font: 600 17px/1.3 var(--sans); margin-top: 4px; }
+.facts { display: grid; grid-template-columns: auto auto; justify-content: end; gap: 2px 14px; margin-top: 12px; }
+.facts dt { color: var(--ink-soft); }
+.facts dd { text-align: right; }
+
+.parties { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 20px 32px; padding: 20px 0; border-bottom: 1px solid var(--rule); }
+.party-name { font: 600 16px/1.3 var(--serif); }
+.party-main .party-name { font-size: 18px; }
+.pairs { display: grid; grid-template-columns: minmax(6em, auto) minmax(0, 1fr); gap: 2px 12px; margin-top: 8px; }
+.pairs dd, .item-details dd { min-width: 0; overflow-wrap: anywhere; }
+.scheme { white-space: nowrap; }
+.pairs dt { color: var(--ink-soft); }
+.pairs.columns { grid-template-columns: minmax(6em, auto) minmax(0, 1fr) minmax(6em, auto) minmax(0, 1fr); }
+
+.references, .notes, .lines, .allowances, .supporting { padding: 18px 0; border-bottom: 1px solid var(--rule); }
+.note + .note { margin-top: 10px; }
+.note-subject { font-size: 12px; color: var(--ink-soft); }
+.note-text, .line-note { white-space: pre-line; }
+
+table { width: 100%; border-collapse: collapse; }
+th { font: 600 12px/1.3 var(--sans); color: var(--ink-soft); text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--rule-strong); }
+td { padding: 8px; vertical-align: top; border-bottom: 1px solid var(--rule); }
+tbody tr:last-child td { border-bottom: 0; }
+th.col-num, td.col-num { text-align: right; white-space: nowrap; }
+.col-pos { width: 3em; color: var(--ink-soft); }
+.lines .col-item { width: 55%; }
+.code { white-space: nowrap; }
+.col-vat { white-space: nowrap; font-size: 13px; }
+.item-name { font-weight: 600; }
+.item-description { color: var(--ink-soft); }
+.item-details { display: grid; grid-template-columns: fit-content(13em) minmax(9em, 1fr); gap: 0 10px; margin-top: 6px; font-size: 12.5px; }
+.item-details dt { color: var(--ink-soft); }
+.line-note { margin-top: 6px; font-size: 12.5px; font-style: italic; }
+.per { display: block; font-size: 12px; color: var(--ink-soft); }
+.amount-cell { font-weight: 600; }
+.sign { margin-right: 4px; color: var(--ink-soft); }
+.kind { font-weight: 600; }
+.reason-code { display: block; font-size: 12.5px; color: var(--ink-soft); }
+
+.settlement { display: grid; grid-template-columns: 1fr minmax(220px, 260px); gap: 28px; padding: 18px 0; border-bottom: 1px solid var(--rule); }
+.settlement-left { display: grid; gap: 22px; align-content: start; }
+.exemption { display: block; font-size: 12.5px; color: var(--ink-soft); }
+.totals table th { font: 400 14px/1.4 var(--sans); color: var(--ink); border: 0; padding: 3px 0; }
+.totals table td { border: 0; padding: 3px 0; text-align: right; font-variant-numeric: tabular-nums; }
+.totals tr.subtotal th, .totals tr.subtotal td { border-top: 1px solid var(--rule); padding-top: 6px; font-weight: 600; }
+.due { margin-top: 14px; padding: 14px 16px; background: var(--ledger-tint); border-left: 4px solid var(--ledger); }
+.due-label { font-size: 13px; color: var(--ledger); font-weight: 600; }
+.due-amount { font: 600 30px/1.15 var(--serif); color: var(--ledger); font-variant-numeric: tabular-nums; }
+.due-amount .currency { font-size: 18px; }
+.due-date { margin-top: 4px; }
+.accounting-vat { margin-top: 10px; font-size: 12.5px; color: var(--ink-soft); }
+
+.documents { list-style: none; padding: 0; display: grid; gap: 10px; }
+.doc-ref { font-weight: 600; }
+a { color: var(--ledger); }
+.attachment + .code { margin-left: 8px; }
+
+.foot { padding-top: 14px; font-size: 12px; color: var(--ink-soft); }
+.foot .pairs { margin: 0 0 8px; }
+
+@media (max-width: 720px) {
+  body { padding: 0; }
+  .sheet { padding: 20px 16px; box-shadow: none; }
+  .head, .settlement { grid-template-columns: 1fr; }
+  .title-block { text-align: left; }
+  .facts { justify-content: start; }
+  .facts dd { text-align: left; }
+  .pairs.columns { grid-template-columns: minmax(6em, auto) minmax(0, 1fr); }
+  .lines table, .allowances table { display: block; overflow-x: auto; }
+  .col-item { min-width: 19em; }
+}
+@media print {
+  html, body { background: none; padding: 0; }
+  .sheet { box-shadow: none; max-width: none; padding: 0; }
+  @page { size: A4; margin: 16mm 14mm; }
+  tr { break-inside: avoid; }
+  .v[title]:hover { text-decoration-color: transparent; }
+}
+  
+:root {
+  --fatal: #9a3324;
+  --fatal-tint: #f7ebe7;
+  --warning: #85620b;
+  --warning-tint: #f6f0dd;
+}
+.report { max-width: 210mm; margin: 0 auto 24px; background: var(--paper); padding: 12mm 16mm 10mm; box-shadow: 0 1px 2px rgba(34, 35, 31, .18), 0 8px 24px rgba(34, 35, 31, .08); }
+.report h1 { font: 400 26px/1.15 var(--serif); }
+.report h2 { margin: 18px 0 8px; font: 600 13px/1.3 var(--sans); color: var(--ink-soft); }
+.verdict { display: grid; grid-template-columns: 1fr auto; gap: 4px 24px; align-items: baseline; margin-top: 12px; padding: 14px 16px; border-left: 4px solid var(--ledger); background: var(--ledger-tint); }
+.verdict.invalid { border-left-color: var(--fatal); background: var(--fatal-tint); }
+.verdict-word { font: 600 22px/1.2 var(--serif); color: var(--ledger); }
+.verdict.invalid .verdict-word { color: var(--fatal); }
+.verdict-counts { font-variant-numeric: tabular-nums; text-align: right; }
+.verdict-meta { grid-column: 1 / -1; color: var(--ink-soft); font-size: 12.5px; }
+.findings { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.finding { display: grid; grid-template-columns: 2.2em minmax(0, 1fr); gap: 2px 8px; padding: 8px 10px 8px 0; border-top: 1px solid var(--rule); }
+.finding:target { background: var(--ledger-tint); }
+.finding-no { text-align: right; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.finding-head { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.badge { font: 600 11px/1.6 var(--sans); padding: 0 6px; border-radius: 3px; border: 1px solid currentColor; text-transform: uppercase; letter-spacing: .03em; }
+.fatal .badge { color: var(--fatal); }
+.warning .badge { color: var(--warning); }
+.info .badge { color: var(--ink-soft); }
+.rule { font-weight: 600; }
+.finding-text { grid-column: 2; overflow-wrap: anywhere; }
+.finding-meta { grid-column: 2; display: flex; flex-wrap: wrap; gap: 2px 14px; color: var(--ink-soft); font-size: 12px; }
+.finding-meta code { font-size: 11.5px; overflow-wrap: anywhere; }
+.none { color: var(--ink-soft); }
+[data-finding] { border-radius: 2px; box-shadow: 0 0 0 2px var(--warning-tint); background: var(--warning-tint); }
+[data-finding="fatal"] { box-shadow: 0 0 0 2px var(--fatal-tint); background: var(--fatal-tint); }
+.mark { margin-left: 2px; font: 600 10px/1 var(--sans); vertical-align: super; text-decoration: none; color: var(--warning); }
+.mark.fatal { color: var(--fatal); }
+.mark:target { outline: 2px solid var(--ledger); outline-offset: 1px; }
+.no-invoice { margin-top: 16px; color: var(--ink-soft); }
+.report-foot { margin-top: 16px; font-size: 12px; color: var(--ink-soft); }
+@media (max-width: 720px) {
+  .report { padding: 20px 16px; box-shadow: none; margin-bottom: 0; border-bottom: 2px solid var(--rule-strong); }
+  .verdict { grid-template-columns: 1fr; }
+  .verdict-counts { text-align: left; }
+}
+@media print {
+  .report { box-shadow: none; max-width: none; padding: 0; margin: 0; break-after: page; }
+  .finding { break-inside: avoid; }
+  .finding:target { background: none; }
+}
+</style></head><body><section class="report" id="report"><h1>Prüfbericht</h1><div class="verdict invalid"><p><span class="verdict-word">Nicht geprüft</span></p><p class="verdict-counts">1 Fehler</p></div><h2>Fehler</h2><ol class="findings"><li class="finding fatal" id="finding-1"><span class="finding-no">1</span><div class="finding-head"><span class="badge">Fehler</span></div><p class="finding-text">Die Datei ist kein wohlgeformtes XML (Zeile 6: XML syntax error on line 6: unexpected EOF). Prüfen Sie, ob die Datei vollständig ist und wirklich eine XML-Rechnung enthält.</p><p class="finding-meta"><span>Quelle: Eingabe</span><span>Zeile 6</span></p></li></ol><p class="no-invoice">Die Rechnung kann nicht angezeigt werden, weil sie nicht gelesen werden konnte.</p><p class="report-foot">Erstellt mit invocheck</p></section></body></html>

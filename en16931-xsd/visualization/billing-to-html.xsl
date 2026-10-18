@@ -7,7 +7,10 @@
   dates.
 
   Nothing of the document is left out. Every value carries its business
-  term in the title attribute, so hovering a value shows for example BT-1.
+  term in the title attribute, so hovering a value shows for example BT-1,
+  and the path of its element in data-path, for example
+  /BillingDocument[1]/Line[2]/NetAmount[1], in the form of the paths of
+  validation errors, so that a tool can relate an error to the value.
   Numbers and dates are formatted for reading. Their value as written in
   the document stays in data-value. Codes are shown with their meaning where
   the code lists of EN 16931 give it, and always with the code itself.
@@ -209,6 +212,31 @@
   </xsl:function>
 
   <!--
+    The path of an element by local names and positions among the siblings
+    of the same name, /BillingDocument[1]/Line[2]/NetAmount[1].
+
+    Counting the preceding siblings for every value would take quadratic
+    time in the number of lines, so the positions are computed once, in one
+    pass over the document, and looked up by key.
+  -->
+  <xsl:variable name="v:positions">
+    <xsl:for-each select="/descendant-or-self::*">
+      <xsl:for-each-group select="*" group-by="node-name(.)">
+        <xsl:for-each select="current-group()">
+          <v:p id="{generate-id()}" n="{position()}"/>
+        </xsl:for-each>
+      </xsl:for-each-group>
+    </xsl:for-each>
+  </xsl:variable>
+
+  <xsl:key name="v:position" match="v:p" use="@id"/>
+
+  <xsl:function name="v:path" as="xs:string">
+    <xsl:param name="node" as="element()"/>
+    <xsl:sequence select="string-join(for $n in $node/ancestor-or-self::* return concat('/', local-name($n), '[', (key('v:position', generate-id($n), $v:positions)/@n, 1)[1], ']'), '')"/>
+  </xsl:function>
+
+  <!--
     One value with its business term. $as: text, amount, number, percent,
     date, or a code list (doc, vat, pay, taxpoint, unit).
   -->
@@ -218,7 +246,7 @@
     <xsl:param name="as" select="'text'"/>
     <xsl:for-each select="$node">
       <xsl:variable name="raw" select="string(.)"/>
-      <span class="v {$as}" title="{$bt}">
+      <span class="v {$as}" title="{$bt}" data-path="{v:path(.)}">
         <xsl:choose>
           <xsl:when test="$as = 'amount'">
             <xsl:attribute name="data-value" select="$raw"/>
@@ -899,12 +927,12 @@
         <p><xsl:call-template name="v"><xsl:with-param name="bt" select="'BT-123'"/></xsl:call-template></p>
       </xsl:for-each>
       <xsl:for-each select="en:ExternalLocation">
-        <p><a class="v" title="BT-124" href="{.}"><xsl:value-of select="."/></a></p>
+        <p><a class="v" title="BT-124" href="{.}" data-path="{v:path(.)}"><xsl:value-of select="."/></a></p>
       </xsl:for-each>
       <xsl:for-each select="en:Attachment">
         <p>
           <a class="v attachment" title="BT-125" href="data:{(@mimeCode, 'application/octet-stream')[1]};base64,{normalize-space(.)}"
-             download="{(@filename, ../en:Reference)[1]}" data-value="{.}">
+             download="{(@filename, ../en:Reference)[1]}" data-value="{.}" data-path="{v:path(.)}">
             <xsl:value-of select="concat(v:t('attachment'), ' ', (@filename, ../en:Reference)[1])"/>
           </a>
           <xsl:for-each select="@mimeCode">

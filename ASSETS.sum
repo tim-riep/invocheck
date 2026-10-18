@@ -13,4 +13,4 @@ be2d2ce9a76b55e3605fef1ad68254b0c5d019c413c0dd8ac57858b4339d0cbb  en16931-xsd/sc
 2fd870f20de649238b0b22e3fc66e0c4ea30f539058679905d89366e4ba266b9  en16931-xsd/schema/en16931-primitive-types.xsd
 5830ac08c5a439786c15b190961e36ac2aed98d55d933736338c898213a625e0  en16931-xsd/schema/en16931-semantic-types.xsd
 60f110cf4f8821c78dee734c51c9725645fe7fe889f5f4aa0869c49979b16b7f  en16931-xsd/visualization/billing-to-html-codes.xsl
-a0cdc77f6729c4e3f8f0d3ace0dcba33f5c495fa8cbcad4485ded5c51d0c62e9  en16931-xsd/visualization/billing-to-html.xsl
+7f0ff534e52031ffdfa8211f2ff4662a0c2c5793a941663a8263c2be86f772d7  en16931-xsd/visualization/billing-to-html.xsl
