@@ -164,14 +164,21 @@ func TestUnknownListInBindingFails(t *testing.T) {
 // of every real-data sample document.
 const mandatoryTail = `<ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl><Seller><Name>Seller Ltd</Name><VATIdentifier>DE123456789</VATIdentifier><PostalAddress><CountryCode>DE</CountryCode></PostalAddress></Seller><Buyer><Name>Buyer Ltd</Name><PostalAddress><CountryCode>DE</CountryCode></PostalAddress></Buyer><DocumentTotals><LineNetTotal>100.00</LineNetTotal><TotalWithoutVAT>100.00</TotalWithoutVAT><VATTotal>19.00</VATTotal><TotalWithVAT>119.00</TotalWithVAT><AmountDue>119.00</AmountDue></DocumentTotals><VATBreakdown><TaxableAmount>100.00</TaxableAmount><VATAmount>19.00</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown><Line><LineIdentifier>1</LineIdentifier><Quantity>1</Quantity><UnitCode>C62</UnitCode><NetAmount>100.00</NetAmount><PriceDetails><NetPrice>100.00</NetPrice></PriceDetails><VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation><ItemInformation><Name>Item</Name></ItemInformation></Line>`
 
+// artefacts is the copy of en16931-xsd that holds the generated files.
+const artefacts = "../../en16931-xsd"
+
 // TestRealData validates sample documents against the full schema set built
 // from real releases. Set CODELISTGEN_INPUT to a ZIP or directory with the
-// genericode releases and CODELISTGEN_SCHEMAS to the directory holding
-// en16931-billing-document.xsd and the schemas it includes.
+// genericode releases. CODELISTGEN_SCHEMAS changes the directory holding
+// en16931-billing-document.xsd and the schemas it includes, by default the
+// schema of en16931-xsd in this repository.
 func TestRealData(t *testing.T) {
 	input, schemas := os.Getenv("CODELISTGEN_INPUT"), os.Getenv("CODELISTGEN_SCHEMAS")
-	if input == "" || schemas == "" {
-		t.Skip("CODELISTGEN_INPUT or CODELISTGEN_SCHEMAS not set")
+	if input == "" {
+		t.Skip("CODELISTGEN_INPUT not set")
+	}
+	if schemas == "" {
+		schemas = filepath.Join(artefacts, "schema")
 	}
 	c := newCollector()
 	if err := c.addPath(input); err != nil {
@@ -217,6 +224,49 @@ func TestRealData(t *testing.T) {
 		res := engine.Validate(engine.ValidateRequest{Schemas: []string{string(entry)}, Instance: inst, Version: engine.XSD11, BaseDir: dir})
 		if res.Valid != tc.valid {
 			t.Errorf("%+v: valid=%v, want %v, diagnostics %v", tc, res.Valid, tc.valid, res.Diagnostics)
+		}
+	}
+}
+
+// TestGeneratedUpToDate makes sure that the generated files in en16931-xsd
+// are what codelistgen writes from the releases in CODELISTGEN_INPUT, so
+// that nobody edits them by hand.
+func TestGeneratedUpToDate(t *testing.T) {
+	input := os.Getenv("CODELISTGEN_INPUT")
+	if input == "" {
+		t.Skip("CODELISTGEN_INPUT not set")
+	}
+	c := newCollector()
+	if err := c.addPath(input); err != nil {
+		t.Fatal(err)
+	}
+	lists := c.sorted()
+	schema, msgs, err := generate(lists, defaultBindings, defaultXSLT)
+	if err != nil {
+		t.Fatalf("%v\nmessages: %v", err, msgs)
+	}
+	names, err := labels(lists)
+	if err != nil {
+		t.Fatal(err)
+	}
+	seen := map[string]bool{}
+	var versions []string
+	for _, l := range lists {
+		if !seen[l.Version] {
+			seen[l.Version] = true
+			versions = append(versions, l.Version)
+		}
+	}
+	for file, want := range map[string]string{
+		filepath.Join(artefacts, "schema", "en16931-codelists.xsd"):            schema,
+		filepath.Join(artefacts, "visualization", "billing-to-html-codes.xsl"): labelsModule(names, versions),
+	} {
+		got, err := os.ReadFile(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if string(got) != want {
+			t.Errorf("%s is not what codelistgen writes from %s. Generate it again, see the README.", file, input)
 		}
 	}
 }

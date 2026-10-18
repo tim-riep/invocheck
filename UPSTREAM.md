@@ -6,7 +6,8 @@ so that it goes back into en16931-xsd. Once a change has arrived there,
 remove it from this file.
 
 All tests of en16931-xsd pass with these changes, also with
-`EN16931_MUTATION=1`, and those of `tools/codelistgen` and `tools/mapgen`.
+`EN16931_MUTATION=1`, and those of `tools/mapgen` and of codelistgen, which
+now lives in invocheck (see 6).
 
 ## 1. `data-path` on every value of the HTML view
 
@@ -47,8 +48,8 @@ about 3.5 ms longer, the time to build the key.
 
 ## 3. No rule identifier at the start of the code list messages
 
-**Where:** `tools/codelistgen/codelists.xsl` and the generated
-`schema/en16931-codelists.xsd`.
+**Where:** `tools/codelistgen/codelists.xsl` of invocheck (see 6) and the
+generated `schema/en16931-codelists.xsd`.
 
 The messages were "BT-55: the value is not a valid code …", while
 `msg:message/@rule` carries BT-55 already, so a tool that shows rule and text
@@ -57,8 +58,9 @@ Wert ist am Rechnungsdatum kein gültiger Code …".
 
 The genericode releases were not at hand, so `en16931-codelists.xsd` was
 changed by hand in the way the changed generator writes it: the prefix
-removed from all 76 messages, "the" capitalised in English. **Regenerate it
-with codelistgen before taking it over** to make sure both agree.
+removed from all 76 messages, "the" capitalised in English. Once the
+releases are there, `TestGeneratedUpToDate` of codelistgen in invocheck shows
+whether both agree; then generate the file again.
 
 The tests still find the code list rules: `mentions` in `rules_test.go`
 matches the "BT-55:" at the start of the `xs:documentation`, which stays.
@@ -122,3 +124,21 @@ missing or one too many anywhere.
 
 **Result:** of the 324 errors of the invalid test cases, invocheck can now
 relate 223 to a value (before: 99).
+
+## 6. codelistgen moves to invocheck
+
+**Where:** `tools/codelistgen` (removed in the copy), `README.md`.
+
+codelistgen, with its binding of business terms to code lists
+(`bindings.xml`) and its stylesheet, is now part of invocheck as
+`tools/codelistgen`, in the module of invocheck. en16931-xsd keeps only what
+it generates, `schema/en16931-codelists.xsd` and
+`visualization/billing-to-html-codes.xsl`, and takes them over from
+invocheck.
+
+- Remove `tools/codelistgen` from en16931-xsd.
+- `README.md` of en16931-xsd says where the code list files come from and no
+  longer lists codelistgen, its command and its test variables.
+- In invocheck, `CODELISTGEN_SCHEMAS` defaults to the schema of the copy, and
+  the new `TestGeneratedUpToDate` compares the generated files of the copy
+  with what codelistgen writes from `CODELISTGEN_INPUT`.
