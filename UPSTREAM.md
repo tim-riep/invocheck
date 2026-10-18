@@ -56,11 +56,10 @@ The messages were "BT-55: the value is not a valid code …", while
 showed it twice. They now read "The value is not a valid code …" and "Der
 Wert ist am Rechnungsdatum kein gültiger Code …".
 
-The genericode releases were not at hand, so `en16931-codelists.xsd` was
-changed by hand in the way the changed generator writes it: the prefix
-removed from all 76 messages, "the" capitalised in English. Once the
-releases are there, `TestGeneratedUpToDate` of codelistgen in invocheck shows
-whether both agree; then generate the file again.
+The file was first changed by hand. Generated again by codelistgen from
+the 9 genericode releases 2021-05-17 to 2026-05-15 of the CEN registry, it
+comes out byte for byte the same (`TestGeneratedUpToDate`), and
+`TestRealData` passes.
 
 The tests still find the code list rules: `mentions` in `rules_test.go`
 matches the "BT-55:" at the start of the `xs:documentation`, which stays.
