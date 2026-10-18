@@ -136,7 +136,7 @@
     <t k="attachment" de="Anhang" en="Attachment"/>
     <t k="process" de="Geschäftsprozess" en="Business process"/>
     <t k="specification" de="Spezifikation" en="Specification"/>
-    <t k="footer" de="Darstellung eines Dokuments im Format BillingDocument nach EN 16931-1. Fahren Sie über einen Wert, um den Geschäftsbegriff zu sehen." en="View of a document in the BillingDocument format of EN 16931-1. Hover a value to see its business term."/>
+    <t k="footer" de="Darstellung der Rechnung nach dem Datenmodell von EN 16931-1. Fahren Sie über einen Wert, um den Geschäftsbegriff zu sehen." en="View of the invoice in the data model of EN 16931-1. Hover a value to see its business term."/>
   </xsl:variable>
 
   <xsl:function name="v:t" as="xs:string">

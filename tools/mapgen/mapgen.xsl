@@ -866,10 +866,10 @@
     <svrl:failed-assert xmlns:svrl="http://purl.oclc.org/dsdl/svrl" id="{$rule-prefix}-0" role="fatal" test="not(.)">
       <axsl:attribute name="location" select="{$location}"/>
       <svrl:text xml:lang="en">
-        <axsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+        <axsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
       </svrl:text>
       <svrl:text xml:lang="de">
-        <axsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+        <axsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
       </svrl:text>
     </svrl:failed-assert>
   </xsl:template>

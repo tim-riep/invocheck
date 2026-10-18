@@ -332,10 +332,10 @@
           <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
             <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
             <svrl:text xml:lang="en">
-              <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+              <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
             </svrl:text>
             <svrl:text xml:lang="de">
-              <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+              <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
             </svrl:text>
           </svrl:failed-assert>
         </xsl:for-each>
@@ -344,10 +344,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -355,10 +355,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -366,10 +366,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -377,10 +377,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -388,10 +388,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -399,10 +399,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -410,10 +410,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -421,10 +421,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -432,10 +432,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -443,10 +443,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -454,10 +454,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -465,10 +465,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -476,10 +476,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -487,10 +487,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -498,10 +498,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -509,10 +509,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -520,10 +520,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -531,10 +531,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -542,10 +542,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -553,10 +553,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -564,10 +564,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -575,10 +575,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -586,10 +586,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -597,10 +597,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -608,10 +608,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -619,10 +619,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -630,10 +630,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -641,10 +641,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -652,10 +652,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -663,10 +663,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -674,10 +674,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -685,10 +685,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -696,10 +696,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -707,10 +707,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -718,10 +718,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -729,10 +729,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -740,10 +740,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -751,10 +751,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -762,10 +762,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -773,10 +773,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -784,10 +784,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -795,10 +795,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -806,10 +806,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -817,10 +817,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -828,10 +828,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -839,10 +839,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -850,10 +850,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -861,10 +861,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -872,10 +872,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -883,10 +883,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -894,10 +894,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -905,10 +905,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -916,10 +916,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -927,10 +927,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -938,10 +938,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -949,10 +949,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -960,10 +960,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -971,10 +971,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -982,10 +982,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -993,10 +993,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1004,10 +1004,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1015,10 +1015,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1026,10 +1026,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1037,10 +1037,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1048,10 +1048,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1059,10 +1059,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1070,10 +1070,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1081,10 +1081,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1092,10 +1092,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1103,10 +1103,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1114,10 +1114,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1125,10 +1125,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1136,10 +1136,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1147,10 +1147,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1158,10 +1158,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1169,10 +1169,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1180,10 +1180,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1191,10 +1191,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1202,10 +1202,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1213,10 +1213,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1224,10 +1224,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1235,10 +1235,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1246,10 +1246,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1257,10 +1257,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1268,10 +1268,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1279,10 +1279,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1290,10 +1290,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1301,10 +1301,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1312,10 +1312,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1323,10 +1323,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1334,10 +1334,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1345,10 +1345,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1356,10 +1356,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1367,10 +1367,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1378,10 +1378,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1389,10 +1389,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1400,10 +1400,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1411,10 +1411,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1422,10 +1422,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1433,10 +1433,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1444,10 +1444,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1455,10 +1455,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1466,10 +1466,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1477,10 +1477,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1488,10 +1488,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1499,10 +1499,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1510,10 +1510,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1521,10 +1521,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1532,10 +1532,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1543,10 +1543,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1554,10 +1554,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1565,10 +1565,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1576,10 +1576,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1587,10 +1587,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1598,10 +1598,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1609,10 +1609,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1620,10 +1620,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1631,10 +1631,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1642,10 +1642,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1653,10 +1653,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1664,10 +1664,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1675,10 +1675,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1686,10 +1686,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1697,10 +1697,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1708,10 +1708,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1719,10 +1719,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1730,10 +1730,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1741,10 +1741,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1752,10 +1752,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1763,10 +1763,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1774,10 +1774,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1785,10 +1785,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1796,10 +1796,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1807,10 +1807,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1818,10 +1818,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1829,10 +1829,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1840,10 +1840,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1851,10 +1851,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1862,10 +1862,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1873,10 +1873,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1884,10 +1884,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1895,10 +1895,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1906,10 +1906,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1917,10 +1917,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1928,10 +1928,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1939,10 +1939,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1950,10 +1950,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1961,10 +1961,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1972,10 +1972,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1983,10 +1983,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -1994,10 +1994,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2323,10 +2323,10 @@
           <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
             <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
             <svrl:text xml:lang="en">
-              <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+              <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
             </svrl:text>
             <svrl:text xml:lang="de">
-              <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+              <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
             </svrl:text>
           </svrl:failed-assert>
         </xsl:for-each>
@@ -2335,10 +2335,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2346,10 +2346,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2357,10 +2357,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2368,10 +2368,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2379,10 +2379,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2390,10 +2390,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2401,10 +2401,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2412,10 +2412,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2423,10 +2423,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2434,10 +2434,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2445,10 +2445,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2456,10 +2456,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2467,10 +2467,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2478,10 +2478,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2489,10 +2489,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2500,10 +2500,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2511,10 +2511,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2522,10 +2522,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2533,10 +2533,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2544,10 +2544,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2555,10 +2555,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2566,10 +2566,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2577,10 +2577,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2588,10 +2588,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2599,10 +2599,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2610,10 +2610,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2621,10 +2621,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2632,10 +2632,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2643,10 +2643,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2654,10 +2654,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2665,10 +2665,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2676,10 +2676,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2687,10 +2687,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2698,10 +2698,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2709,10 +2709,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2720,10 +2720,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2731,10 +2731,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2742,10 +2742,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2753,10 +2753,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2764,10 +2764,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2775,10 +2775,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2786,10 +2786,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2797,10 +2797,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2808,10 +2808,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2819,10 +2819,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2830,10 +2830,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2841,10 +2841,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2852,10 +2852,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2863,10 +2863,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2874,10 +2874,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2885,10 +2885,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2896,10 +2896,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2907,10 +2907,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2918,10 +2918,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2929,10 +2929,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2940,10 +2940,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2951,10 +2951,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2962,10 +2962,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2973,10 +2973,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2984,10 +2984,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -2995,10 +2995,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3006,10 +3006,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3017,10 +3017,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3028,10 +3028,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3039,10 +3039,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3050,10 +3050,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3061,10 +3061,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3072,10 +3072,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3083,10 +3083,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3094,10 +3094,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3105,10 +3105,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3116,10 +3116,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3127,10 +3127,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3138,10 +3138,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3149,10 +3149,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3160,10 +3160,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3171,10 +3171,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3182,10 +3182,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3193,10 +3193,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3204,10 +3204,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3215,10 +3215,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3226,10 +3226,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3237,10 +3237,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3248,10 +3248,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3259,10 +3259,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3270,10 +3270,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3281,10 +3281,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3292,10 +3292,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3303,10 +3303,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3314,10 +3314,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3325,10 +3325,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3336,10 +3336,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3347,10 +3347,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3358,10 +3358,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3369,10 +3369,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3380,10 +3380,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3391,10 +3391,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3402,10 +3402,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3413,10 +3413,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3424,10 +3424,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3435,10 +3435,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3446,10 +3446,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3457,10 +3457,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3468,10 +3468,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3479,10 +3479,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3490,10 +3490,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3501,10 +3501,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3512,10 +3512,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3523,10 +3523,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3534,10 +3534,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3545,10 +3545,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3556,10 +3556,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3567,10 +3567,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3578,10 +3578,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3589,10 +3589,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3600,10 +3600,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3611,10 +3611,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3622,10 +3622,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3633,10 +3633,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3644,10 +3644,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3655,10 +3655,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3666,10 +3666,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3677,10 +3677,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3688,10 +3688,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3699,10 +3699,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3710,10 +3710,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3721,10 +3721,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3732,10 +3732,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3743,10 +3743,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3754,10 +3754,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3765,10 +3765,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3776,10 +3776,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3787,10 +3787,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3798,10 +3798,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3809,10 +3809,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3820,10 +3820,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3831,10 +3831,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3842,10 +3842,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3853,10 +3853,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3864,10 +3864,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3875,10 +3875,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3886,10 +3886,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3897,10 +3897,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3908,10 +3908,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3919,10 +3919,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3930,10 +3930,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3941,10 +3941,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3952,10 +3952,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3963,10 +3963,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
@@ -3974,10 +3974,10 @@
         <svrl:failed-assert id="UBL-MAP-0" role="fatal" test="not(.)">
           <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
           <svrl:text xml:lang="en">
-            <xsl:value-of select="concat(name(), ' cannot be taken over into the BillingDocument format.')"/>
+            <xsl:value-of select="concat(name(), ' is not provided for by EN 16931 and cannot be checked.')"/>
           </svrl:text>
           <svrl:text xml:lang="de">
-            <xsl:value-of select="concat(name(), ' kann nicht in das BillingDocument-Format übernommen werden.')"/>
+            <xsl:value-of select="concat(name(), ' ist in EN 16931 nicht vorgesehen und kann nicht geprüft werden.')"/>
           </svrl:text>
         </svrl:failed-assert>
       </xsl:for-each>
