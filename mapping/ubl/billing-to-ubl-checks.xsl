@@ -18,6 +18,15 @@
             <svrl:text xml:lang="de">BT-9: Eine UBL-CreditNote kann das Fälligkeitsdatum nur in cac:PaymentMeans aufnehmen, was Zahlungsanweisungen (BG-16) mit einem Zahlungsartcode (BT-81) voraussetzt.</svrl:text>
           </svrl:failed-assert>
         </xsl:if>
+        <xsl:for-each select="en:PaymentInstructions">
+          <xsl:if test="not(exists(en:PaymentMeansCode) or empty(en:RemittanceInformation | en:DirectDebit/en:MandateReference))">
+            <svrl:failed-assert id="UBL-EXP-2" test="exists(en:PaymentMeansCode) or empty(en:RemittanceInformation | en:DirectDebit/en:MandateReference)">
+              <xsl:attribute name="location" select="string-join((for $n in ancestor-or-self::* return concat('/', name($n), '[', count($n/preceding-sibling::*[node-name(.) = node-name($n)]) + 1, ']'), self::attribute()/concat('/@', name())), '')"/>
+              <svrl:text xml:lang="en">BT-83, BT-89: UBL holds the remittance information and the mandate reference only in cac:PaymentMeans, which requires a payment means code (BT-81).</svrl:text>
+              <svrl:text xml:lang="de">BT-83, BT-89: UBL kann Verwendungszweck und Mandatsreferenz nur in cac:PaymentMeans aufnehmen, was einen Zahlungsartcode (BT-81) voraussetzt.</svrl:text>
+            </svrl:failed-assert>
+          </xsl:if>
+        </xsl:for-each>
       </xsl:for-each>
     </svrl:schematron-output>
   </xsl:template>

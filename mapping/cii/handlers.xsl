@@ -42,11 +42,17 @@
 
     An account identifier (BT-84) that has the form of an IBAN is written as
     ram:IBANID, any other as ram:ProprietaryID.
+
+    Payment instructions of nothing but BT-83, BT-89 and BT-90 get no
+    payment means: they need no payment means code (BR-49 as CEN checks it
+    for CII, see the schema and docs/deviations.md).
   -->
   <xsl:template name="to-cii-payment-means">
     <xsl:param name="root"/>
     <xsl:variable name="instructions" select="en:PaymentInstructions"/>
-    <xsl:for-each select="$instructions">
+    <xsl:for-each select="$instructions[en:PaymentMeansCode or en:PaymentMeansText or en:CreditTransfer or en:PaymentCard
+                          or en:DirectDebit/en:DebitedAccountIdentifier
+                          or not(en:RemittanceInformation or en:DirectDebit/en:MandateReference or en:DirectDebit/en:CreditorIdentifier)]">
       <xsl:for-each select="if (en:CreditTransfer) then en:CreditTransfer else .">
         <xsl:variable name="first" select="position() = 1"/>
         <ram:SpecifiedTradeSettlementPaymentMeans>

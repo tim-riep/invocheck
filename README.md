@@ -411,6 +411,9 @@ the release pipeline runs it.
 
 ## Releases
 
+Before a release, check the entries of [docs/deviations.md](docs/deviations.md)
+whose review date has come.
+
 `.github/workflows/release.yml` builds on a tag `v*` (`git tag v0.1.0 &&
 git push origin v0.1.0`) and publishes a GitHub release with:
 
@@ -508,6 +511,12 @@ Then run `go test ./...`, and rewrite the golden files with
 purpose.
 
 ## Known limits
+
+- Where invocheck follows the artefacts of CEN, KoSIT or FeRD against our
+  reading of EN 16931, or waits for a publisher, it is listed with a review
+  date in [docs/deviations.md](docs/deviations.md), to check before each
+  release. Now: BR-49 in CII for payment instructions of nothing but BT-83,
+  BT-89 and BT-90 (CEN issue #539).
 
 - go-xslt cannot validate against a compiled schema, so every check compiles
   the schema again (about 8.5 ms).

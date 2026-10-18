@@ -3990,6 +3990,12 @@
             <svrl:text xml:lang="de">BT-90: Es darf höchstens eine SEPA-Gläubiger-ID angegeben sein, entweder beim Verkäufer oder beim Zahlungsempfänger.</svrl:text>
           </svrl:failed-assert>
         </xsl:if>
+        <xsl:if test="not(every $p in cac:PaymentMeans satisfies exists($p/cbc:PaymentMeansCode))">
+          <svrl:failed-assert id="BR-49" location="/{name()}" test="every $p in cac:PaymentMeans satisfies exists($p/cbc:PaymentMeansCode)">
+            <svrl:text xml:lang="en">The payment instructions (BG-16) have no payment means code (BT-81).</svrl:text>
+            <svrl:text xml:lang="de">Die Zahlungsanweisungen (BG-16) haben keinen Code für die Zahlungsart (BT-81).</svrl:text>
+          </svrl:failed-assert>
+        </xsl:if>
         <xsl:if test="not(count(distinct-values(cac:PaymentMeans/cbc:PaymentMeansCode)) le 1)">
           <svrl:failed-assert id="UBL-MAP-2" location="/{name()}" test="count(distinct-values(cac:PaymentMeans/cbc:PaymentMeansCode)) le 1">
             <svrl:text xml:lang="en">BT-81: all payment means (cac:PaymentMeans) must have the same payment means code.</svrl:text>

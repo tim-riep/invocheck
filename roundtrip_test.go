@@ -55,21 +55,22 @@ func TestRoundTrip(t *testing.T) {
 					if err != nil {
 						t.Fatal(err)
 					}
-					r := check(t, c, []byte(doc))
-					if r.Format != tc.want[0] && (len(tc.want) < 2 || r.Format != tc.want[1]) {
-						t.Errorf("format %v, want one of %v", r.Format, tc.want)
-					}
-					if !r.Valid {
-						t.Fatalf("not valid: %+v\n%s", r.Findings, doc)
-					}
 					// A document the syntax cannot hold completely loses
-					// values on the way, as the export checks report it.
+					// values on the way, or is no longer valid, as the
+					// export checks report it.
 					report, err := transform(export, string(src), nil)
 					if err != nil {
 						t.Fatal(err)
 					}
 					if strings.Contains(report, "failed-assert") {
 						t.Skip("the syntax cannot hold the document completely")
+					}
+					r := check(t, c, []byte(doc))
+					if r.Format != tc.want[0] && (len(tc.want) < 2 || r.Format != tc.want[1]) {
+						t.Errorf("format %v, want one of %v", r.Format, tc.want)
+					}
+					if !r.Valid {
+						t.Fatalf("not valid: %+v\n%s", r.Findings, doc)
 					}
 					want, err := leaves(string(src))
 					if err != nil {

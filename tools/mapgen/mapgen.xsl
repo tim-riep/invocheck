@@ -976,7 +976,7 @@
         </xsl:for-each>
         <xsl:if test="$mapping/m:export-check">
           <axsl:for-each select="/en:BillingDocument">
-            <xsl:for-each select="$mapping/m:export-check">
+            <xsl:for-each select="$mapping/m:export-check[not(@context)]">
               <axsl:if test="not({normalize-space(@test)})">
                 <svrl:failed-assert id="{@id}" location="/{{name()}}" test="{normalize-space(@test)}">
                   <xsl:for-each select="m:message">
@@ -984,6 +984,20 @@
                   </xsl:for-each>
                 </svrl:failed-assert>
               </axsl:if>
+            </xsl:for-each>
+            <!-- A check with a context, relative to en:BillingDocument, is
+                 tested on every element of it and reports its place. -->
+            <xsl:for-each select="$mapping/m:export-check[@context]">
+              <axsl:for-each select="{normalize-space(@context)}">
+                <axsl:if test="not({normalize-space(@test)})">
+                  <svrl:failed-assert id="{@id}" test="{normalize-space(@test)}">
+                    <axsl:attribute name="location" select="{$location}"/>
+                    <xsl:for-each select="m:message">
+                      <svrl:text xml:lang="{@xml:lang}">{normalize-space(.)}</svrl:text>
+                    </xsl:for-each>
+                  </svrl:failed-assert>
+                </axsl:if>
+              </axsl:for-each>
             </xsl:for-each>
           </axsl:for-each>
         </xsl:if>

@@ -25,6 +25,9 @@ var cannotHold = map[string]bool{
 	// CII holds one preceding invoice reference only.
 	"cii/BASE/valid-header-invoice.xml":     true,
 	"cii/BASE/valid-header-credit-note.xml": true,
+	// UBL holds BT-83 and BT-89 only in cac:PaymentMeans, with a code.
+	"ubl/BR-49/valid-remittance-only.xml": true,
+	"ubl/BR-49/valid-mandate-only.xml":    true,
 }
 
 // syntaxDiffers lists the cases whose findings differ in a syntax from the

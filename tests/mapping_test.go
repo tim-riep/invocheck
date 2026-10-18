@@ -319,6 +319,11 @@ func prune(t *testing.T, doc, report string) string {
 // exportExpected lists, per syntax, the test cases that the syntax cannot
 // hold, with the rules of the export checks that report it.
 var exportExpected = map[string]map[string][]string{
+	"ubl": {
+		// UBL holds BT-83 and BT-89 only in cac:PaymentMeans, with a code.
+		"BR-49/valid-remittance-only.xml": {"UBL-EXP-2"},
+		"BR-49/valid-mandate-only.xml":    {"UBL-EXP-2"},
+	},
 	"cii": {
 		// CII holds one preceding invoice reference only.
 		"BASE/valid-header-invoice.xml":     {"CII-EXP-0"},

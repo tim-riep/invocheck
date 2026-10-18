@@ -1790,18 +1790,15 @@
       </xs:documentation>
     </xs:annotation>
     <xs:sequence>
-      <xs:element name="PaymentMeansCode" type="en:CodeType">
+      <xs:element name="PaymentMeansCode" type="en:CodeType" minOccurs="0">
         <xs:annotation>
           <xs:documentation xml:lang="en">
             BT-81. How the payment is expected to be made, for example by
             credit transfer or direct debit. Values come from UNTDID 4461.
-            Mandatory according to BR-49. For codes 30 and 58 at least one
-            credit transfer account is required (BR-61).
+            Mandatory according to BR-49, see the assertion below. For codes
+            30 and 58 at least one credit transfer account is required
+            (BR-61).
           </xs:documentation>
-          <xs:appinfo>
-            <msg:message rule="BR-49" on="missing" xml:lang="en">The payment instructions (BG-16) have no payment means code (BT-81).</msg:message>
-            <msg:message rule="BR-49" on="missing" xml:lang="de">Die Zahlungsanweisungen (BG-16) haben keinen Code für die Zahlungsart (BT-81).</msg:message>
-          </xs:appinfo>
         </xs:annotation>
       </xs:element>
       <xs:element name="PaymentMeansText" type="en:TextType" minOccurs="0">
@@ -1841,6 +1838,29 @@
         </xs:annotation>
       </xs:element>
     </xs:sequence>
+    <!--
+      BR-49 as CEN checks it. In CII the remittance information (BT-83), the
+      mandate reference (BT-89) and the creditor identifier (BT-90) are bound
+      outside ram:SpecifiedTradeSettlementPaymentMeans, and the CII Schematron
+      of CEN checks BR-49 only in that element. So payment instructions of
+      nothing but these terms need no payment means code. Every other part of
+      BG-16 is bound inside the payment means in CII, so this is exactly "the
+      CII invoice gives a payment means". UBL has BT-83 and BT-89 inside
+      cac:PaymentMeans; its check BR-49 in mapping/ubl/mapping.xml keeps the
+      code required there. Reported to CEN as
+      https://github.com/ConnectingEurope/eInvoicing-EN16931/issues/539, see
+      docs/deviations.md.
+    -->
+    <xs:assert test="exists(en:PaymentMeansCode)
+                     or (empty(en:PaymentMeansText | en:CreditTransfer | en:PaymentCard | en:DirectDebit/en:DebitedAccountIdentifier)
+                         and exists(en:RemittanceInformation | en:DirectDebit/en:MandateReference | en:DirectDebit/en:CreditorIdentifier))">
+      <xs:annotation>
+        <xs:appinfo>
+          <msg:message rule="BR-49" xml:lang="en">The payment instructions (BG-16) have no payment means code (BT-81).</msg:message>
+          <msg:message rule="BR-49" xml:lang="de">Die Zahlungsanweisungen (BG-16) haben keinen Code für die Zahlungsart (BT-81).</msg:message>
+        </xs:appinfo>
+      </xs:annotation>
+    </xs:assert>
     <xs:assert test="not(en:PaymentMeansCode = ('30', '58')) or exists(en:CreditTransfer/en:AccountIdentifier)">
       <xs:annotation>
         <xs:appinfo>

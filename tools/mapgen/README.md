@@ -128,4 +128,7 @@ reports it. Where it allows it only once, only the first is taken.
   more than once, but the syntax can hold it only once. mapgen finds these
   places by comparing both catalogs along the mapped paths. The report is at
   the second occurrence.
-- every `export-check` that fails, with `en:BillingDocument` as context.
+- every `export-check` that fails, with `en:BillingDocument` as context, or
+  with each element its `context` selects (a path from `en:BillingDocument`,
+  for example `context="en:PaymentInstructions"`); then the report is at
+  that element.
