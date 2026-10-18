@@ -57,7 +57,7 @@ var cius = []CIUS{
 		Name:          "XRechnung 3.0.2 HF Fall 24",
 		Specification: xrechnung30,
 		ValidFrom:     day(2024, time.November, 20),
-		ValidTo:       day(2026, time.March, 20),
+		ValidTo:       day(2025, time.March, 20),
 		UBL:           ciusDir + "/xrechnung-3.0.2-schematron-2.2.0/schematron/ubl/XRechnung-UBL-validation.xsl",
 		CII:           ciusDir + "/xrechnung-3.0.2-schematron-2.2.0/schematron/cii/XRechnung-CII-validation.xsl",
 		Messages:      ciusDir + "/xrechnung-3.0.2-schematron-2.2.0/messages.xml",
@@ -68,7 +68,7 @@ var cius = []CIUS{
 		// robuster BR-DE-17, 18, 19, 20, 26, 28 and R046.
 		Name:          "XRechnung 3.0.2 HF Spring 25",
 		Specification: xrechnung30,
-		ValidFrom:     day(2026, time.March, 21),
+		ValidFrom:     day(2025, time.March, 21),
 		UBL:           ciusDir + "/xrechnung-3.0.2-schematron-2.3.0/schematron/ubl/XRechnung-UBL-validation.xsl",
 		CII:           ciusDir + "/xrechnung-3.0.2-schematron-2.3.0/schematron/cii/XRechnung-CII-validation.xsl",
 		Messages:      ciusDir + "/xrechnung-3.0.2-schematron-2.3.0/messages.xml",

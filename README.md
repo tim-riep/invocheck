@@ -177,8 +177,8 @@ the release. The list is fixed in `cius.go`:
 | CIUS | Specification identifier (BT-24) | Valid (issue date) | Rules |
 |---|---|---|---|
 | XRechnung 3.0.2 | `urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0` | 2 July 2024 to 19 November 2024 | Schematron of KoSIT, release 2.1.0, in `cius/xrechnung-3.0.2-schematron-2.1.0` |
-| XRechnung 3.0.2 HF Fall 24 | the same | 20 November 2024 to 20 March 2026 | Schematron of KoSIT, release 2.2.0, in `cius/xrechnung-3.0.2-schematron-2.2.0` |
-| XRechnung 3.0.2 HF Spring 25 | the same | from 21 March 2026 | Schematron of KoSIT, release 2.3.0, in `cius/xrechnung-3.0.2-schematron-2.3.0` |
+| XRechnung 3.0.2 HF Fall 24 | the same | 20 November 2024 to 20 March 2025 | Schematron of KoSIT, release 2.2.0, in `cius/xrechnung-3.0.2-schematron-2.2.0` |
+| XRechnung 3.0.2 HF Spring 25 | the same | from 21 March 2025 | Schematron of KoSIT, release 2.3.0, in `cius/xrechnung-3.0.2-schematron-2.3.0` |
 
 - The rules of a CIUS are the stylesheets of its publisher, taken over
   unchanged with their licence: for XRechnung the compiled Schematron of

@@ -4,7 +4,7 @@
   <cbc:CustomizationID>urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</cbc:CustomizationID>
   <cbc:ProfileID>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</cbc:ProfileID>
   <cbc:ID>RE-2026-0001</cbc:ID>
-  <cbc:IssueDate>2026-03-20</cbc:IssueDate>
+  <cbc:IssueDate>2025-03-20</cbc:IssueDate>
   <cbc:DueDate>2026-11-16</cbc:DueDate>
   <cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode>
   <cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode>

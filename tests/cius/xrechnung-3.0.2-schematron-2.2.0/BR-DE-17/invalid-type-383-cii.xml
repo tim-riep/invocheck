@@ -13,7 +13,7 @@
     <ram:ID>RE-2026-0001</ram:ID>
     <ram:TypeCode>383</ram:TypeCode>
     <ram:IssueDateTime>
-      <udt:DateTimeString format="102">20251017</udt:DateTimeString>
+      <udt:DateTimeString format="102">20250117</udt:DateTimeString>
     </ram:IssueDateTime>
   </rsm:ExchangedDocument>
   <rsm:SupplyChainTradeTransaction>
