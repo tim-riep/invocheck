@@ -1,0 +1,659 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The texts in German of the rules of FeRD, which are written in English
+     only. Generated from the Schematron by TestFeRDMessages (-update-ferd-messages). -->
+<messages cius="ZUGFeRD 2.5.2 EN16931">
+  <m id="FX-SCH-A-000027">
+    <de>Das Element 'ram:SellerTradeParty' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000028">
+    <de>Das Element 'ram:BuyerTradeParty' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000415">
+    <de>Das Element 'ram:IssuerAssignedID' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000278">
+    <de>Das Element 'ram:ApplicableTradeTax' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000279">
+    <de>Das Element 'ram:SpecifiedTradeSettlementLineMonetarySummation' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000293">
+    <de>Das Element 'ram:AdditionalReferencedDocument' darf höchstens 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000614">
+    <de>Das Element 'ram:ReceivableSpecifiedTradeAccountingAccount' darf höchstens 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000019">
+    <de>Das Element 'ram:ID' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000020">
+    <de>Das Element 'ram:TypeCode' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000160">
+    <de>Das Element 'ram:Content' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000161">
+    <de>Das Element 'ram:SubjectCode' darf höchstens 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000553">
+    <de>Der Wert von 'ram:SubjectCode' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000021">
+    <de>Das Attribut '@format' ist an dieser Stelle erforderlich.</de>
+  </m>
+  <m id="FX-SCH-A-000554">
+    <de>Der Wert von '@format' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000555">
+    <de>Der Wert von 'ram:TypeCode' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000024">
+    <de>Das Element 'ram:BusinessProcessSpecifiedDocumentContextParameter' darf höchstens 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000025">
+    <de>Das Element 'ram:GuidelineSpecifiedDocumentContextParameter' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000406">
+    <de>Das Element 'ram:ID' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000407">
+    <de>Das Element 'ram:ID' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000556">
+    <de>Der Wert von 'ram:ID' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000265">
+    <de>Das Element 'ram:IncludedSupplyChainTradeLineItem' muss mindestens 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000557">
+    <de>Das Element 'ram:IssuerAssignedID' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000558">
+    <de>Das Element 'ram:TypeCode' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000282">
+    <de>Der Wert von 'ram:ReferenceTypeCode' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000559">
+    <de>Der Wert von 'ram:TypeCode' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000560">
+    <de>Das Element 'ram:IssuerAssignedID' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000561">
+    <de>Das Element 'ram:TypeCode' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000562">
+    <de>Der Wert von 'ram:TypeCode' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000563">
+    <de>Das Element 'ram:IssuerAssignedID' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000564">
+    <de>Das Element 'ram:TypeCode' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000283">
+    <de>Das Element 'ram:Name' darf höchstens 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000284">
+    <de>Das Element 'ram:AttachmentBinaryObject' darf höchstens 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000285">
+    <de>Das Attribut '@mimeCode' ist an dieser Stelle erforderlich.</de>
+  </m>
+  <m id="FX-SCH-A-000287">
+    <de>Der Wert von '@mimeCode' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000286">
+    <de>Das Attribut '@filename' ist an dieser Stelle erforderlich.</de>
+  </m>
+  <m id="FX-SCH-A-000565">
+    <de>Der Wert von 'ram:TypeCode' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000029">
+    <de>Das Element 'ram:IssuerAssignedID' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000163">
+    <de>Das Element 'ram:ID' darf höchstens 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000164">
+    <de>Das Element 'ram:GlobalID' darf höchstens 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000030">
+    <de>Das Element 'ram:Name' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000288">
+    <de>Das Element 'ram:DefinedTradeContact' darf höchstens 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000419">
+    <de>Das Element 'ram:PostalTradeAddress' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000165">
+    <de>Das Element 'ram:URIUniversalCommunication' darf höchstens 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000166">
+    <de>Das Element 'ram:SpecifiedTaxRegistration' darf höchstens 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000566">
+    <de>Das Element 'ram:URIID' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000289">
+    <de>Das Element 'ram:CompleteNumber' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000420">
+    <de>Das Attribut '@schemeID' ist an dieser Stelle erforderlich.</de>
+  </m>
+  <m id="FX-SCH-A-000567">
+    <de>Der Wert von '@schemeID' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000422">
+    <de>Das Element 'ram:CountryID' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000167">
+    <de>Das Element 'ram:CountrySubDivisionName' darf höchstens 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000568">
+    <de>Der Wert von 'ram:CountryID' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000569">
+    <de>Der Wert von '@schemeID' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000425">
+    <de>Das Element 'ram:ID' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000426">
+    <de>Das Attribut '@schemeID' ist an dieser Stelle erforderlich.</de>
+  </m>
+  <m id="FX-SCH-A-000570">
+    <de>Der Wert von '@schemeID' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000168">
+    <de>Das Element 'ram:URIID' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000428">
+    <de>Das Attribut '@schemeID' ist an dieser Stelle erforderlich.</de>
+  </m>
+  <m id="FX-SCH-A-000571">
+    <de>Der Wert von '@schemeID' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000430">
+    <de>Das Element 'ram:IssuerAssignedID' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000572">
+    <de>Das Element 'ram:IssuerAssignedID' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000431">
+    <de>Das Element 'ram:Name' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000432">
+    <de>Das Element 'ram:PostalTradeAddress' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000169">
+    <de>Das Element 'ram:SpecifiedTaxRegistration' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000433">
+    <de>Das Element 'ram:CountryID' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000434">
+    <de>Das Element 'ram:CountrySubDivisionName' darf höchstens 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000573">
+    <de>Der Wert von 'ram:CountryID' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000436">
+    <de>Das Element 'ram:ID' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000437">
+    <de>Das Attribut '@schemeID' ist an dieser Stelle erforderlich.</de>
+  </m>
+  <m id="FX-SCH-A-000574">
+    <de>Der Wert von '@schemeID' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000409">
+    <de>Das Element 'ram:Name' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000575">
+    <de>Das Element 'ram:Description' darf höchstens 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000576">
+    <de>Das Element 'ram:DefinedTradeContact' darf höchstens 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000032">
+    <de>Das Element 'ram:PostalTradeAddress' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000439">
+    <de>Das Element 'ram:URIUniversalCommunication' darf höchstens 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000033">
+    <de>Die Elementvariante 'ram:SpecifiedTaxRegistration[ram:ID/@schemeID="VA"]' darf höchstens 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000034">
+    <de>Die Elementvariante 'ram:SpecifiedTaxRegistration[ram:ID/@schemeID="FC"]' darf höchstens 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000577">
+    <de>Das Element 'ram:URIID' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000578">
+    <de>Das Element 'ram:CompleteNumber' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000440">
+    <de>Das Attribut '@schemeID' ist an dieser Stelle erforderlich.</de>
+  </m>
+  <m id="FX-SCH-A-000579">
+    <de>Der Wert von '@schemeID' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000035">
+    <de>Das Element 'ram:CountryID' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000442">
+    <de>Das Element 'ram:CountrySubDivisionName' darf höchstens 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000580">
+    <de>Der Wert von 'ram:CountryID' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000581">
+    <de>Der Wert von '@schemeID' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000411">
+    <de>Das Element 'ram:ID' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000037">
+    <de>Das Attribut '@schemeID' ist an dieser Stelle erforderlich.</de>
+  </m>
+  <m id="FX-SCH-A-000412">
+    <de>Das Element 'ram:ID' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000413">
+    <de>Das Attribut '@schemeID' ist an dieser Stelle erforderlich.</de>
+  </m>
+  <m id="FX-SCH-A-000445">
+    <de>Das Element 'ram:URIID' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000446">
+    <de>Das Attribut '@schemeID' ist an dieser Stelle erforderlich.</de>
+  </m>
+  <m id="FX-SCH-A-000582">
+    <de>Der Wert von '@schemeID' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000171">
+    <de>Das Element 'ram:OccurrenceDateTime' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000448">
+    <de>Das Attribut '@format' ist an dieser Stelle erforderlich.</de>
+  </m>
+  <m id="FX-SCH-A-000583">
+    <de>Der Wert von '@format' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000450">
+    <de>Das Element 'ram:IssuerAssignedID' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000584">
+    <de>Das Element 'ram:IssuerAssignedID' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000451">
+    <de>Das Element 'ram:ID' darf höchstens 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000452">
+    <de>Das Element 'ram:GlobalID' darf höchstens 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000453">
+    <de>Das Attribut '@schemeID' ist an dieser Stelle erforderlich.</de>
+  </m>
+  <m id="FX-SCH-A-000585">
+    <de>Der Wert von '@schemeID' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000455">
+    <de>Das Element 'ram:CountryID' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000456">
+    <de>Das Element 'ram:CountrySubDivisionName' darf höchstens 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000586">
+    <de>Der Wert von 'ram:CountryID' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000172">
+    <de>Das Element 'ram:PaymentReference' darf höchstens 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000038">
+    <de>Das Element 'ram:InvoiceCurrencyCode' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000173">
+    <de>Das Element 'ram:ApplicableTradeTax' muss mindestens 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000174">
+    <de>Das Element 'ram:SpecifiedTradePaymentTerms' darf höchstens 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000039">
+    <de>Das Element 'ram:SpecifiedTradeSettlementHeaderMonetarySummation' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000175">
+    <de>Das Element 'ram:ReceivableSpecifiedTradeAccountingAccount' darf höchstens 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000176">
+    <de>Das Element 'ram:CalculatedAmount' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000458">
+    <de>Das Element 'ram:TypeCode' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000177">
+    <de>Das Element 'ram:BasisAmount' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000178">
+    <de>Das Element 'ram:CategoryCode' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000587">
+    <de>Der Wert von 'ram:CategoryCode' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000588">
+    <de>Der Wert von 'ram:DueDateTypeCode' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000589">
+    <de>Der Wert von 'ram:ExemptionReasonCode' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000590">
+    <de>Das Attribut '@format' ist an dieser Stelle erforderlich.</de>
+  </m>
+  <m id="FX-SCH-A-000591">
+    <de>Der Wert von '@format' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000592">
+    <de>Der Wert von 'ram:TypeCode' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000460">
+    <de>Das Attribut '@format' ist an dieser Stelle erforderlich.</de>
+  </m>
+  <m id="FX-SCH-A-000593">
+    <de>Der Wert von '@format' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000462">
+    <de>Das Attribut '@format' ist an dieser Stelle erforderlich.</de>
+  </m>
+  <m id="FX-SCH-A-000594">
+    <de>Der Wert von '@format' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000595">
+    <de>Der Wert von 'ram:InvoiceCurrencyCode' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000465">
+    <de>Das Attribut '@format' ist an dieser Stelle erforderlich.</de>
+  </m>
+  <m id="FX-SCH-A-000596">
+    <de>Der Wert von '@format' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000467">
+    <de>Das Element 'ram:ID' darf höchstens 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000468">
+    <de>Das Element 'ram:GlobalID' darf höchstens 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000469">
+    <de>Das Element 'ram:Name' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000470">
+    <de>Das Attribut '@schemeID' ist an dieser Stelle erforderlich.</de>
+  </m>
+  <m id="FX-SCH-A-000597">
+    <de>Der Wert von '@schemeID' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000598">
+    <de>Der Wert von '@schemeID' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000183">
+    <de>Das Element 'ram:ChargeIndicator' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000184">
+    <de>Das Element 'ram:ActualAmount' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000185">
+    <de>Das Element 'ram:CategoryTradeTax' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000473">
+    <de>Das Element 'ram:TypeCode' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000474">
+    <de>Das Element 'ram:CategoryCode' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000599">
+    <de>Der Wert von 'ram:CategoryCode' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000600">
+    <de>Der Wert von 'ram:TypeCode' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000601">
+    <de>Der Wert von 'ram:ReasonCode' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000477">
+    <de>Das Element 'ram:ChargeIndicator' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000478">
+    <de>Das Element 'ram:ActualAmount' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000479">
+    <de>Das Element 'ram:CategoryTradeTax' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000480">
+    <de>Das Element 'ram:TypeCode' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000481">
+    <de>Das Element 'ram:CategoryCode' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000602">
+    <de>Der Wert von 'ram:CategoryCode' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000603">
+    <de>Der Wert von 'ram:TypeCode' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000604">
+    <de>Der Wert von 'ram:ReasonCode[not (@listID)]' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000187">
+    <de>Das Element 'ram:Description' darf höchstens 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000188">
+    <de>Das Element 'ram:DirectDebitMandateID' darf höchstens 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000484">
+    <de>Das Attribut '@format' ist an dieser Stelle erforderlich.</de>
+  </m>
+  <m id="FX-SCH-A-000605">
+    <de>Der Wert von '@format' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000189">
+    <de>Das Element 'ram:LineTotalAmount' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000190">
+    <de>Das Element 'ram:ChargeTotalAmount' darf höchstens 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000191">
+    <de>Das Element 'ram:AllowanceTotalAmount' darf höchstens 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000041">
+    <de>Das Element 'ram:TaxBasisTotalAmount' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000042">
+    <de>Die Elementvariante 'ram:TaxTotalAmount[@currencyID=../../ram:InvoiceCurrencyCode]' darf höchstens 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000192">
+    <de>Die Elementvariante 'ram:TaxTotalAmount[@currencyID=../../ram:TaxCurrencyCode]' darf höchstens 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000290">
+    <de>Das Element 'ram:RoundingAmount' darf höchstens 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000043">
+    <de>Das Element 'ram:GrandTotalAmount' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000193">
+    <de>Das Element 'ram:TotalPrepaidAmount' darf höchstens 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000044">
+    <de>Das Element 'ram:DuePayableAmount' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000606">
+    <de>Der Wert von '@currencyID' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000607">
+    <de>Der Wert von '@currencyID' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000488">
+    <de>Das Element 'ram:TypeCode' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000291">
+    <de>Das Element 'ram:Information' darf höchstens 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000194">
+    <de>Das Element 'ram:PayeePartyCreditorFinancialAccount' darf höchstens 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000608">
+    <de>Das Element 'ram:ID' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000292">
+    <de>Das Element 'ram:BICID' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000195">
+    <de>Das Element 'ram:IBANID' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000609">
+    <de>Der Wert von 'ram:TypeCode' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000610">
+    <de>Der Wert von 'ram:TaxCurrencyCode' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000266">
+    <de>Das Element 'ram:AssociatedDocumentLineDocument' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000267">
+    <de>Das Element 'ram:SpecifiedTradeProduct' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000268">
+    <de>Das Element 'ram:SpecifiedLineTradeAgreement' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000269">
+    <de>Das Element 'ram:SpecifiedLineTradeDelivery' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000270">
+    <de>Das Element 'ram:LineID' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000271">
+    <de>Das Element 'ram:IncludedNote' darf höchstens 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000529">
+    <de>Das Element 'ram:Content' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000272">
+    <de>Das Element 'ram:NetPriceProductTradePrice' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000273">
+    <de>Das Element 'ram:ChargeAmount' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000274">
+    <de>Die Elementvariante 'ram:AppliedTradeAllowanceCharge[ram:ChargeIndicator/udt:Indicator="false"]' darf höchstens 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000530">
+    <de>Das Element 'ram:ChargeIndicator' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000531">
+    <de>Das Element 'ram:ActualAmount' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000611">
+    <de>Der Wert von '@unitCode' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000532">
+    <de>Das Element 'ram:ChargeAmount' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000612">
+    <de>Der Wert von '@unitCode' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000276">
+    <de>Das Element 'ram:BilledQuantity' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000613">
+    <de>Der Wert von '@unitCode' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000615">
+    <de>Das Element 'ram:IssuerAssignedID' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000616">
+    <de>Das Element 'ram:TypeCode' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000617">
+    <de>Der Wert von 'ram:ReferenceTypeCode' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000618">
+    <de>Der Wert von 'ram:TypeCode' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000535">
+    <de>Das Element 'ram:TypeCode' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000536">
+    <de>Das Element 'ram:CategoryCode' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000619">
+    <de>Der Wert von 'ram:CategoryCode' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000620">
+    <de>Der Wert von 'ram:TypeCode' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000539">
+    <de>Das Attribut '@format' ist an dieser Stelle erforderlich.</de>
+  </m>
+  <m id="FX-SCH-A-000621">
+    <de>Der Wert von '@format' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000541">
+    <de>Das Attribut '@format' ist an dieser Stelle erforderlich.</de>
+  </m>
+  <m id="FX-SCH-A-000622">
+    <de>Der Wert von '@format' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000543">
+    <de>Das Element 'ram:ChargeIndicator' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000544">
+    <de>Das Element 'ram:ActualAmount' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000623">
+    <de>Der Wert von 'ram:ReasonCode' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000546">
+    <de>Das Element 'ram:ChargeIndicator' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000547">
+    <de>Das Element 'ram:ActualAmount' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000624">
+    <de>Der Wert von 'ram:ReasonCode[not (@listID)]' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000549">
+    <de>Das Element 'ram:LineTotalAmount' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000550">
+    <de>Das Element 'ram:Name' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000625">
+    <de>Das Element 'ram:Description' darf höchstens 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000294">
+    <de>Das Element 'ram:Description' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000295">
+    <de>Das Element 'ram:Value' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000296">
+    <de>Das Attribut '@listID' ist an dieser Stelle erforderlich.</de>
+  </m>
+  <m id="FX-SCH-A-000297">
+    <de>Der Wert von '@listID' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000551">
+    <de>Das Attribut '@schemeID' ist an dieser Stelle erforderlich.</de>
+  </m>
+  <m id="FX-SCH-A-000626">
+    <de>Der Wert von '@schemeID' ist in diesem Profil nicht zulässig.</de>
+  </m>
+  <m id="FX-SCH-A-000627">
+    <de>Das Element 'ram:ID' muss genau 1-mal vorkommen.</de>
+  </m>
+  <m id="FX-SCH-A-000628">
+    <de>Der Wert von 'ram:ID' ist in diesem Profil nicht zulässig.</de>
+  </m>
+</messages>

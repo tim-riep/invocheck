@@ -368,6 +368,9 @@ func (c *Checker) checkCIUS(r *Report, billing, data []byte, format Format, lang
 		return nil, nil
 	}
 	if !applies {
+		if ci.Shared {
+			return nil, nil
+		}
 		_, issued := billingFacts(billing)
 		*found = append(*found, Finding{
 			Rule: "BR-INVOCHECK-3", Severity: Warning, Source: SourceRules,
@@ -385,6 +388,13 @@ func (c *Checker) checkCIUS(r *Report, billing, data []byte, format Format, lang
 	sheet, schema := c.cius[ci.UBL], ""
 	if asCII {
 		sheet, schema = c.cius[ci.CII], c.ciusSchemas[ci.CIISchema]
+	}
+	// A CIUS with the identifier of EN 16931 applies only to an invoice in
+	// its syntax. Its code lists and structure are those of EN 16931: it
+	// is checked only if the invoice conforms to EN 16931, else it would
+	// repeat the errors.
+	if ci.Shared && (sheet == nil || format == BillingDocument || hasFatal(r.Findings) || hasFatal(*found)) {
+		return nil, nil
 	}
 	if sheet == nil {
 		*found = append(*found, Finding{
@@ -512,6 +522,16 @@ func (c *Checker) validate(doc, lang string) []Finding {
 		})
 	}
 	return out
+}
+
+// hasFatal reports whether fs has an error.
+func hasFatal(fs []Finding) bool {
+	for _, f := range fs {
+		if f.Severity == Fatal {
+			return true
+		}
+	}
+	return false
 }
 
 // validateCIUS validates a document against the schema of a CIUS that

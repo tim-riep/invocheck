@@ -35,7 +35,7 @@ type ciusSuite struct {
 
 // ciusSuites are all suites of tests/cius.
 func ciusSuites() []ciusSuite {
-	return append(append([]ciusSuite(nil), xrechnungSuites...), zugferdBasicSuite)
+	return append(append([]ciusSuite(nil), xrechnungSuites...), zugferdBasicSuite, zugferdEN16931Suite)
 }
 
 // schemaRule is the directory of cases of the schema of a CIUS, whose
@@ -68,6 +68,32 @@ var zugferdBasicSuite = ciusSuite{
 		{rule: "BR-INVOCHECK-3", name: "issued-before", about: "issued before ZUGFeRD 2.5.2, so only EN 16931 is checked, with a warning", invalid: true, only: "cii",
 			edits: []edit{issued("2026-10-17", "2026-08-31")}, ciusName: "-"},
 	},
+}
+
+// zugferdEN16931Suite are the cases of the profile EN16931 of ZUGFeRD, in
+// CII only. It has the identifier of EN 16931 and is checked only on an
+// invoice that conforms to EN 16931, from its first day.
+var zugferdEN16931Suite = ciusSuite{
+	dir: "tests/cius/zugferd-2.5.2-en16931", cius: "ZUGFeRD 2.5.2 EN16931", issued: "2026-10-17", base: zugferdEN16931Base,
+	extra: []ciusCase{
+		{rule: schemaRule, name: "en16931", about: "in the profile EN16931", only: "cii"},
+		{rule: "BR-INVOCHECK-3", name: "issued-from", about: "issued on the first day of ZUGFeRD 2.5.2", only: "cii",
+			edits: []edit{issued("2026-10-17", "2026-09-01")}},
+		{rule: "BR-INVOCHECK-3", name: "issued-before", about: "issued before ZUGFeRD 2.5.2, so checked as EN 16931 without a warning", only: "cii",
+			edits: []edit{issued("2026-10-17", "2026-08-31")}, ciusName: "-"},
+		{rule: "BT-3", name: "type-code", about: "with an invoice type code (BT-3) of no list: EN 16931 reports it, the profile is not checked", invalid: true, only: "cii",
+			edits: []edit{{"<DocumentTypeCode>380</DocumentTypeCode>", "<DocumentTypeCode>999</DocumentTypeCode>"}}, ciusName: "-"},
+	},
+}
+
+// zugferdEN16931Base is BASE/valid-totals-full.xml, an invoice of EN 16931.
+func zugferdEN16931Base(t *testing.T, issuedOn string) string {
+	t.Helper()
+	b, err := os.ReadFile(casesDir + "/BASE/valid-totals-full.xml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return apply(t, string(b), []edit{{"<IssueDate>2026-10-17</IssueDate>", "<IssueDate>" + issuedOn + "</IssueDate>"}})
 }
 
 // zugferdBasicBase is BASE/valid-totals-full.xml in the profile BASIC:

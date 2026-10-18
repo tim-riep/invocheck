@@ -35,6 +35,12 @@ type CIUS struct {
 	// Messages are the texts of the rules in the language the publisher has
 	// none for, in assets.
 	Messages string
+	// Shared marks a CIUS whose identifier is that of EN 16931 itself, as
+	// the profile EN16931 of ZUGFeRD: an invoice in a syntax the CIUS has
+	// no rules for, a BillingDocument, an invoice issued outside its
+	// validity, or one that breaks EN 16931 is checked as EN 16931 without
+	// a word.
+	Shared bool
 	// Skip are prefixes of rules of the stylesheets that invocheck does not
 	// report, for example the rules of an extension of the CIUS.
 	Skip []string
@@ -46,6 +52,7 @@ const (
 	xrechnung30   = "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0"
 	zugferdBasic  = "urn:cen.eu:en16931:2017#compliant#urn:factur-x.eu:1p0:basic"
 	zugferd2Basic = "urn:cen.eu:en16931:2017#compliant#urn:zugferd.de:2p0:basic"
+	en16931       = "urn:cen.eu:en16931:2017"
 )
 
 // cius is the list of the CIUS that invocheck checks.
@@ -124,6 +131,18 @@ var cius = []CIUS{
 		CII:           ciusDir + "/zugferd-2.5.2-basic/schematron/cii/FACTUR-X_BASIC.xslt",
 		CIISchema:     ciusDir + "/zugferd-2.5.2-basic/schema/Factur-X_1.09.2_BASIC.xsd",
 		Messages:      ciusDir + "/zugferd-2.5.2-basic/messages.xml",
+		Skip:          []string{"BR-", "CII-SR-", "PEPPOL-EN16931-R008"},
+	},
+	{
+		// The profile EN16931 of ZUGFeRD 2.5.2 / Factur-X 1.09.2, for CII,
+		// with the identifier of EN 16931.
+		Name:          "ZUGFeRD 2.5.2 EN16931",
+		Specification: en16931,
+		Shared:        true,
+		ValidFrom:     day(2026, time.September, 1),
+		CII:           ciusDir + "/zugferd-2.5.2-en16931/schematron/cii/FACTUR-X_EN16931.xslt",
+		CIISchema:     ciusDir + "/zugferd-2.5.2-en16931/schema/Factur-X_1.09.2_EN16931.xsd",
+		Messages:      ciusDir + "/zugferd-2.5.2-en16931/messages.xml",
 		Skip:          []string{"BR-", "CII-SR-", "PEPPOL-EN16931-R008"},
 	},
 }
