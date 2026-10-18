@@ -186,6 +186,7 @@ function showReport(html) {
     document.title = 'invocheck';
     return;
   }
+  $('tip').hidden = true;
   const doc = new DOMParser().parseFromString(html, 'text/html');
   $('report-style').textContent = [...doc.querySelectorAll('style')].map((s) => s.textContent).join('\n');
   report.replaceChildren(...[...doc.body.childNodes].map((n) => document.importNode(n, true)));
@@ -241,6 +242,41 @@ function wire() {
   $('print').addEventListener('click', print);
   $('toast-close').addEventListener('click', () => ($('toast').hidden = true));
   for (const b of $('lang').querySelectorAll('button')) b.addEventListener('click', () => setLanguage(b.dataset.lang));
+
+  // The web view shows no tooltips of title attributes: the app shows them.
+  // The title moves to data-tip while the pointer is on the element, so that
+  // a browser that does show it does not show it twice.
+  const tip = $('tip');
+  let tipped = null;
+  const hideTip = () => {
+    if (tipped) {
+      tipped.title = tipped.dataset.tip;
+      delete tipped.dataset.tip;
+      tipped = null;
+    }
+    tip.hidden = true;
+  };
+  $('report').addEventListener('mouseover', (e) => {
+    const el = e.target.closest('[title]');
+    if (!el || el === tipped || !$('report').contains(el)) return;
+    hideTip();
+    if (!el.title) return;
+    tipped = el;
+    el.dataset.tip = el.title;
+    el.removeAttribute('title');
+    tip.textContent = el.dataset.tip;
+    tip.hidden = false;
+    const r = el.getBoundingClientRect();
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    const left = Math.min(Math.max(8, r.left), window.innerWidth - w - 8);
+    const top = r.bottom + 6 + h < window.innerHeight ? r.bottom + 6 : r.top - h - 6;
+    tip.style.left = left + 'px';
+    tip.style.top = top + 'px';
+  });
+  $('report').addEventListener('mouseout', (e) => {
+    if (tipped && !tipped.contains(e.relatedTarget)) hideTip();
+  });
+  window.addEventListener('scroll', hideTip, { passive: true });
 
   // Links of the report: anchors stay in the page, web addresses open in the
   // browser instead of replacing the app.
