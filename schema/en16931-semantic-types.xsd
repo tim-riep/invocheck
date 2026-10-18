@@ -260,10 +260,13 @@
         Free wording intended to be read by a person, such as a name, an
         address line or a note. Line breaks inside the value are allowed
         and are kept as they are, since white space is preserved. This
-        type carries no attributes.
+        type carries no attributes. Unlike identifiers and codes, a text
+        may be empty: EN 16931 sets no minimum length, and the rules of CEN
+        require a non-empty text only for the mandatory names (BR-6, BR-7,
+        BR-17, BR-18, BR-25), which the types of their groups check.
       </xs:documentation>
     </xs:annotation>
-    <xs:restriction base="en:PrimitiveStringType"/>
+    <xs:restriction base="xs:string"/>
   </xs:simpleType>
 
   <!-- Binary Object -->

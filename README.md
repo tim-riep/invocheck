@@ -143,6 +143,11 @@ func main() {
   list, gets the place of the value it is linked to in the report (see
   below), for BR-CO-10 `/Invoice[1]/cac:LegalMonetaryTotal[1]/cbc:LineExtensionAmount[1]`,
   else the root. The path in the BillingDocument stays in `BillingLocation`.
+- An empty text, for example `<ram:BuyerReference/>`, is valid: EN 16931
+  sets no minimum length for texts. Only the mandatory names must not be
+  empty, as CEN checks them: seller (BR-6), buyer (BR-7), payee (BR-17), tax
+  representative (BR-18) and item (BR-25). Identifiers, codes, dates and
+  amounts still need a value.
 - `Options.SkipHTML` leaves out the HTML; `Options.MaxInputSize` limits the
   input (64 MiB by default).
 

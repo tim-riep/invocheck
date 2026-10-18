@@ -1505,6 +1505,15 @@
         </xs:documentation>
       </xs:annotation>
     </xs:assert>
+    <!-- BR-6 as CEN checks it: the name is given and not empty. -->
+    <xs:assert test="empty(en:Name) or en:Name != ''">
+      <xs:annotation>
+        <xs:appinfo>
+          <msg:message rule="BR-6" xml:lang="en">The seller name (BT-27) is empty.</msg:message>
+          <msg:message rule="BR-6" xml:lang="de">Der Name des Verkäufers (BT-27) ist leer.</msg:message>
+        </xs:appinfo>
+      </xs:annotation>
+    </xs:assert>
   </xs:complexType>
 
   <!-- BG-7 Buyer -->
@@ -1590,6 +1599,15 @@
         </xs:annotation>
       </xs:element>
     </xs:sequence>
+    <!-- BR-7 as CEN checks it: the name is given and not empty. -->
+    <xs:assert test="empty(en:Name) or en:Name != ''">
+      <xs:annotation>
+        <xs:appinfo>
+          <msg:message rule="BR-7" xml:lang="en">The buyer name (BT-44) is empty.</msg:message>
+          <msg:message rule="BR-7" xml:lang="de">Der Name des Erwerbers (BT-44) ist leer.</msg:message>
+        </xs:appinfo>
+      </xs:annotation>
+    </xs:assert>
   </xs:complexType>
 
   <!-- BG-10 Payee -->
@@ -1630,6 +1648,15 @@
         </xs:annotation>
       </xs:element>
     </xs:sequence>
+    <!-- BR-17 as CEN checks it: the name is given and not empty. -->
+    <xs:assert test="empty(en:Name) or en:Name != ''">
+      <xs:annotation>
+        <xs:appinfo>
+          <msg:message rule="BR-17" xml:lang="en">The name of the payee (BT-59) is empty.</msg:message>
+          <msg:message rule="BR-17" xml:lang="de">Der Name des Zahlungsempfängers (BT-59) ist leer.</msg:message>
+        </xs:appinfo>
+      </xs:annotation>
+    </xs:assert>
   </xs:complexType>
 
   <!-- BG-11 Tax representative -->
@@ -1681,6 +1708,15 @@
         </xs:annotation>
       </xs:element>
     </xs:sequence>
+    <!-- BR-18 as CEN checks it: the name is given and not empty. -->
+    <xs:assert test="empty(en:Name) or en:Name != ''">
+      <xs:annotation>
+        <xs:appinfo>
+          <msg:message rule="BR-18" xml:lang="en">The name of the tax representative (BT-62) is empty.</msg:message>
+          <msg:message rule="BR-18" xml:lang="de">Der Name des Steuervertreters (BT-62) ist leer.</msg:message>
+        </xs:appinfo>
+      </xs:annotation>
+    </xs:assert>
   </xs:complexType>
 
   <!-- BG-13 Delivery -->
@@ -3467,6 +3503,15 @@
         </xs:annotation>
       </xs:element>
     </xs:sequence>
+    <!-- BR-25 as CEN checks it: the name is given and not empty. -->
+    <xs:assert test="empty(en:Name) or en:Name != ''">
+      <xs:annotation>
+        <xs:appinfo>
+          <msg:message rule="BR-25" xml:lang="en">A line (BG-25) has an empty item name (BT-153).</msg:message>
+          <msg:message rule="BR-25" xml:lang="de">Eine Rechnungsposition (BG-25) hat einen leeren Artikelnamen (BT-153).</msg:message>
+        </xs:appinfo>
+      </xs:annotation>
+    </xs:assert>
   </xs:complexType>
 
   <!-- BG-32 Item attribute -->
