@@ -13,7 +13,7 @@ import (
 
 // ciusRules are the rules of XRechnung 3.0.2 that invocheck reports: all of
 // the Schematron but those of the extension (BR-DEX-n).
-var ciusRules = regexp.MustCompile(`^(PEPPOL-EN16931-R|BR-DE-|BR-TMP-)`)
+var ciusRules = regexp.MustCompile(`^(PEPPOL-EN16931-R|BR-DE-[0-9]|BR-DE-TMP-|BR-DE-CVD-|BR-TMP-)`)
 
 var (
 	kositAssert   = regexp.MustCompile(`(?s)<svrl:failed-assert[^>]*\bid="([^"]+)"[^>]*\bflag="([^"]+)"[^>]*\blocation="([^"]+)"`)
@@ -104,7 +104,7 @@ func TestXRechnungKoSIT(t *testing.T) {
 				got := map[string]bool{}
 				for _, fi := range r.Findings {
 					if fi.Source == SourceCIUS {
-						sev := map[Severity]string{Fatal: "fatal", Warning: "warning"}[fi.Severity]
+						sev := map[Severity]string{Fatal: "fatal", Warning: "warning", Info: "information"}[fi.Severity]
 						got[fi.Rule+"/"+sev+"@"+fi.Location] = true
 					}
 				}

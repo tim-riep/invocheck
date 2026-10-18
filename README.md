@@ -178,7 +178,8 @@ the release. The list is fixed in `cius.go`:
 |---|---|---|---|
 | XRechnung 3.0.2 | `urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0` | 2 July 2024 to 19 November 2024 | Schematron of KoSIT, release 2.1.0, in `cius/xrechnung-3.0.2-schematron-2.1.0` |
 | XRechnung 3.0.2 HF Fall 24 | the same | 20 November 2024 to 20 March 2025 | Schematron of KoSIT, release 2.2.0, in `cius/xrechnung-3.0.2-schematron-2.2.0` |
-| XRechnung 3.0.2 HF Spring 25 | the same | from 21 March 2025 | Schematron of KoSIT, release 2.3.0, in `cius/xrechnung-3.0.2-schematron-2.3.0` |
+| XRechnung 3.0.2 HF Spring 25 | the same | 21 March 2025 to 9 July 2025 | Schematron of KoSIT, release 2.3.0, in `cius/xrechnung-3.0.2-schematron-2.3.0` |
+| XRechnung 3.0.2 Winter 2025/26 Bugfix | the same | from 10 July 2025 | Schematron of KoSIT, release 2.4.0, in `cius/xrechnung-3.0.2-schematron-2.4.0` |
 
 - The rules of a CIUS are the stylesheets of its publisher, taken over
   unchanged with their licence: for XRechnung the compiled Schematron of
@@ -191,7 +192,12 @@ the release. The list is fixed in `cius.go`:
   had warnings: the same CII invoice without electronic address of the
   seller is valid with a warning on 19 November 2024 and invalid from 20
   November 2024. Release 2.3.0 adds BR-TMP-2 (an absolute URL in BT-124, a
-  warning for now) and makes several rules more robust.
+  warning for now) and makes several rules more robust. Release 2.4.0 adds
+  BR-DE-TMP-32 (a note when an invoice has neither a date of delivery, an
+  invoicing period nor a period on every line) and BR-TMP-3 (equal base
+  quantities at gross and net price in CII). Its rules of XRechnung CVD
+  (BR-DE-CVD-n, BR-TMP-CVD-n) only apply to the identifier of CVD, another
+  CIUS, which comes later.
 - Findings have the source `cius`; `Report.CIUS` names the release checked,
   and the report and the command line tool show it.
 - A BillingDocument is checked as the UBL the mapping writes from it, its

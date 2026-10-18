@@ -69,9 +69,23 @@ var cius = []CIUS{
 		Name:          "XRechnung 3.0.2 HF Spring 25",
 		Specification: xrechnung30,
 		ValidFrom:     day(2025, time.March, 21),
+		ValidTo:       day(2025, time.July, 9),
 		UBL:           ciusDir + "/xrechnung-3.0.2-schematron-2.3.0/schematron/ubl/XRechnung-UBL-validation.xsl",
 		CII:           ciusDir + "/xrechnung-3.0.2-schematron-2.3.0/schematron/cii/XRechnung-CII-validation.xsl",
 		Messages:      ciusDir + "/xrechnung-3.0.2-schematron-2.3.0/messages.xml",
+		Skip:          []string{"BR-DEX-"},
+	},
+	{
+		// KoSIT release 2.4.0, XRechnung Bundle 3.0.2 Winter 2025/26
+		// Bugfix: BR-DE-TMP-32 (information on a missing date of delivery
+		// or service), BR-TMP-3 (base quantities in CII). Its rules of
+		// XRechnung CVD only apply to the identifier of CVD, another CIUS.
+		Name:          "XRechnung 3.0.2 Winter 2025/26 Bugfix",
+		Specification: xrechnung30,
+		ValidFrom:     day(2025, time.July, 10),
+		UBL:           ciusDir + "/xrechnung-3.0.2-schematron-2.4.0/schematron/ubl/XRechnung-UBL-validation.xsl",
+		CII:           ciusDir + "/xrechnung-3.0.2-schematron-2.4.0/schematron/cii/XRechnung-CII-validation.xsl",
+		Messages:      ciusDir + "/xrechnung-3.0.2-schematron-2.4.0/messages.xml",
 		Skip:          []string{"BR-DEX-"},
 	},
 }

@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Texts of the rules of XRechnung 3.0.2 in the language that the Schematron
+  of KoSIT does not have: German for the rules of Peppol, English for the
+  rules BR-DE-n. invocheck shows the text of an entry in the language of the
+  check, and the text of KoSIT where there is none. Rules without a text at
+  KoSIT in release 2.1.0 had both here; since release 2.2.0 KoSIT has the
+  English texts of R040, R055 and R120 itself.
+
+  The German texts of the Peppol rules follow chapter 12.5 of the
+  specification XRechnung 3.0.2.
+
+  Licensed under the Apache License, Version 2.0 (the "License").
+  You may not use this file except in compliance with the License.
+  You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0
+-->
+<messages cius="XRechnung 3.0.2 Winter 2025/26 Bugfix">
+  <!-- ===== Peppol BIS Billing 3.0 ===== -->
+  <m id="PEPPOL-EN16931-R001">
+    <de>Das Element "Business process type" (BT-23) muss übermittelt werden.</de>
+  </m>
+  <m id="PEPPOL-EN16931-R005">
+    <de>Wenn das Element "VAT accounting currency code" (BT-6) übermittelt wird, muss sich der Code vom Code im Element "Invoice currency code" (BT-5) unterscheiden.</de>
+  </m>
+  <m id="PEPPOL-EN16931-R008">
+    <de>Ein Dokument darf keine leeren Elemente enthalten.</de>
+  </m>
+  <m id="PEPPOL-EN16931-R010">
+    <de>Das Element "Buyer electronic address" (BT-49) muss übermittelt werden.</de>
+  </m>
+  <m id="PEPPOL-EN16931-R020">
+    <de>Das Element "Seller electronic address" (BT-34) muss übermittelt werden.</de>
+  </m>
+  <m id="PEPPOL-EN16931-R040">
+    <de>Der Betrag einer Abgabe oder eines Nachlasses muss dem Hundertsten des Basisbetrags multipliziert mit dem Prozentsatz entsprechen, wenn Basisbetrag und Prozentsatz übermittelt werden.</de>
+  </m>
+  <m id="PEPPOL-EN16931-R041">
+    <de>Der Basisbetrag einer Abgabe oder eines Nachlasses muss übermittelt werden, wenn ein Prozentsatz zur Berechnung der Abgabe oder des Nachlasses übermittelt wird.</de>
+  </m>
+  <m id="PEPPOL-EN16931-R042">
+    <de>Der Prozentsatz zur Berechnung einer Abgabe oder eines Nachlasses muss übermittelt werden, wenn der Basisbetrag der Abgabe oder des Nachlasses übermittelt wird.</de>
+  </m>
+  <m id="PEPPOL-EN16931-R043">
+    <de>Der Indikator für Abgabe oder Nachlass (ChargeIndicator) muss 'true' oder 'false' sein.</de>
+  </m>
+  <m id="PEPPOL-EN16931-R043-1">
+    <de>Der Indikator für Abgabe oder Nachlass (ChargeIndicator) muss 'true' oder 'false' sein.</de>
+  </m>
+  <m id="PEPPOL-EN16931-R043-2">
+    <de>Der Indikator für Abgabe oder Nachlass (ChargeIndicator) muss 'true' oder 'false' sein.</de>
+  </m>
+  <m id="PEPPOL-EN16931-R044">
+    <de>Eine Abgabe auf Preisebene ist nicht erlaubt. Nur der Wert 'false' ist zulässig.</de>
+  </m>
+  <m id="PEPPOL-EN16931-R046">
+    <de>Der Inhalt des Elements "Item net price" (BT-146) muss "Item gross price" (BT-148) abzüglich "Item price discount" (BT-147) entsprechen, wenn "Item gross price" (BT-148) übermittelt wird.</de>
+  </m>
+  <m id="PEPPOL-EN16931-R053">
+    <de>Es darf nur eine Steuersumme mit Aufschlüsselung in der Rechnungswährung übermittelt werden.</de>
+  </m>
+  <m id="PEPPOL-EN16931-R054">
+    <de>Wenn der "VAT accounting currency code" (BT-6) übermittelt wird, muss genau eine Steuersumme in dieser Währung übermittelt werden, sonst keine.</de>
+  </m>
+  <m id="PEPPOL-EN16931-R055">
+    <de>"Invoice total VAT amount" (BT-110) und "Invoice total VAT amount in accounting currency" (BT-111) müssen dasselbe Vorzeichen haben.</de>
+  </m>
+  <m id="PEPPOL-EN16931-R061">
+    <de>Das Element "Mandate reference identifier" (BT-89) muss übermittelt werden, wenn die Gruppe "DIRECT DEBIT" (BG-19) übermittelt wird.</de>
+  </m>
+  <m id="PEPPOL-EN16931-R101">
+    <de>Ein Dokumentverweis auf Positionsebene darf nur für die Objektkennung der Position (Code 130) verwendet werden.</de>
+  </m>
+  <m id="PEPPOL-EN16931-R110">
+    <de>Das Datum im Element "Invoice line period start date" (BT-134) muss innerhalb des Abrechnungszeitraums der Rechnung liegen, der in "INVOICING PERIOD" (BG-14) übermittelt wird.</de>
+  </m>
+  <m id="PEPPOL-EN16931-R111">
+    <de>Das Datum im Element "Invoice line period end date" (BT-135) muss innerhalb des Abrechnungszeitraums der Rechnung liegen, der in "INVOICING PERIOD" (BG-14) übermittelt wird.</de>
+  </m>
+  <m id="PEPPOL-EN16931-R120">
+    <de>Der Inhalt des Elements "Invoice line net amount" (BT-131) muss dem Produkt aus "Invoiced quantity" (BT-129) und dem Quotienten aus "Item net price" (BT-146) und "Item price base quantity" (BT-149) zuzüglich der Abgaben (BT-141) und abzüglich der Nachlässe (BT-136) der Position entsprechen.</de>
+  </m>
+  <m id="PEPPOL-EN16931-R121">
+    <de>Der Inhalt des Elements "Item price base quantity" (BT-149) muss eine positive Zahl größer Null sein.</de>
+  </m>
+  <m id="PEPPOL-EN16931-R130">
+    <de>Der Inhalt des Elements "Item price base quantity unit of measure code" (BT-150) muss mit dem Inhalt des Elements "Invoiced quantity unit of measure code" (BT-130) identisch sein.</de>
+  </m>
+
+  <!-- ===== German business rules ===== -->
+  <m id="BR-DE-1">
+    <en>An invoice must contain information on "PAYMENT INSTRUCTIONS" (BG-16).</en>
+  </m>
+  <m id="BR-DE-2">
+    <en>The group "SELLER CONTACT" (BG-6) must be provided.</en>
+  </m>
+  <m id="BR-DE-3">
+    <en>The element "Seller city" (BT-37) must be provided.</en>
+  </m>
+  <m id="BR-DE-4">
+    <en>The element "Seller post code" (BT-38) must be provided.</en>
+  </m>
+  <m id="BR-DE-5">
+    <en>The element "Seller contact point" (BT-41) must be provided.</en>
+  </m>
+  <m id="BR-DE-6">
+    <en>The element "Seller contact telephone number" (BT-42) must be provided.</en>
+  </m>
+  <m id="BR-DE-7">
+    <en>The element "Seller contact email address" (BT-43) must be provided.</en>
+  </m>
+  <m id="BR-DE-8">
+    <en>The element "Buyer city" (BT-52) must be provided.</en>
+  </m>
+  <m id="BR-DE-9">
+    <en>The element "Buyer post code" (BT-53) must be provided.</en>
+  </m>
+  <m id="BR-DE-10">
+    <en>The element "Deliver to city" (BT-77) must be provided if the group "DELIVER TO ADDRESS" (BG-15) is provided.</en>
+  </m>
+  <m id="BR-DE-11">
+    <en>The element "Deliver to post code" (BT-78) must be provided if the group "DELIVER TO ADDRESS" (BG-15) is provided.</en>
+  </m>
+  <m id="BR-DE-14">
+    <en>The element "VAT category rate" (BT-119) must be provided.</en>
+  </m>
+  <m id="BR-DE-15">
+    <en>The element "Buyer reference" (BT-10) must be provided.</en>
+  </m>
+  <m id="BR-DE-16">
+    <en>If an invoice uses the VAT category codes S, Z, E, AE, K, G, L or M, at least one of the elements "Seller VAT identifier" (BT-31), "Seller tax registration identifier" (BT-32) or the group "SELLER TAX REPRESENTATIVE PARTY" (BG-11) must be provided.</en>
+  </m>
+  <m id="BR-DE-17">
+    <en>The element "Invoice type code" (BT-3) should only contain these codes of the code list UNTDID 1001: 326 (Partial invoice), 380 (Commercial invoice), 384 (Corrected invoice), 389 (Self-billed invoice), 381 (Credit note), 875 (Partial construction invoice), 876 (Partial final construction invoice), 877 (Final construction invoice).</en>
+  </m>
+  <m id="BR-DE-18">
+    <en>The information on a cash discount (Skonto) in "Payment terms" (BT-20) must have the form #SKONTO#TAGE=n#PROZENT=n.nn#, optionally with #BASISBETRAG=n.nn#, one line per discount, the last line ending with a line break.</en>
+  </m>
+  <m id="BR-DE-19">
+    <en>"Payment account identifier" (BT-84) should be a valid IBAN if "Payment means type code" (BT-81) is 58 (SEPA credit transfer).</en>
+  </m>
+  <m id="BR-DE-20">
+    <en>"Debited account identifier" (BT-91) should be a valid IBAN if "Payment means type code" (BT-81) is 59 (SEPA direct debit).</en>
+  </m>
+  <m id="BR-DE-21">
+    <en>The element "Specification identifier" (BT-24) should match the identifier of the standard XRechnung.</en>
+  </m>
+  <m id="BR-DE-22">
+    <de>Das Attribut "filename" aller eingebetteten Anhänge (EmbeddedDocumentBinaryObject) muss eindeutig sein.</de>
+    <en>The "filename" attribute of all "EmbeddedDocumentBinaryObject" elements must be unique.</en>
+  </m>
+  <m id="BR-DE-23-a">
+    <en>If "Payment means type code" (BT-81) is a code for credit transfer (30, 58), the group "CREDIT TRANSFER" (BG-17) must be provided.</en>
+  </m>
+  <m id="BR-DE-23-b">
+    <en>If "Payment means type code" (BT-81) is a code for credit transfer (30, 58), the groups BG-18 and BG-19 must not be provided.</en>
+  </m>
+  <m id="BR-DE-24-a">
+    <en>If "Payment means type code" (BT-81) is a code for card payment (48, 54, 55), exactly one group "PAYMENT CARD INFORMATION" (BG-18) must be provided.</en>
+  </m>
+  <m id="BR-DE-24-b">
+    <en>If "Payment means type code" (BT-81) is a code for card payment (48, 54, 55), the groups BG-17 and BG-19 must not be provided.</en>
+  </m>
+  <m id="BR-DE-25-a">
+    <en>If "Payment means type code" (BT-81) is the code for direct debit (59), exactly one group "DIRECT DEBIT" (BG-19) must be provided.</en>
+  </m>
+  <m id="BR-DE-25-b">
+    <en>If "Payment means type code" (BT-81) is the code for direct debit (59), the groups BG-17 and BG-18 must not be provided.</en>
+  </m>
+  <m id="BR-DE-26">
+    <en>If "Invoice type code" (BT-3) is 384 (Corrected invoice), "PRECEDING INVOICE REFERENCE" (BG-3) should be provided at least once.</en>
+  </m>
+  <m id="BR-DE-27">
+    <en>BT-42 should contain at least three digits.</en>
+  </m>
+  <m id="BR-DE-28">
+    <en>BT-43 should contain exactly one @, not next to a space or a dot, with at least two characters on both sides. A dot should not stand at the beginning or the end.</en>
+  </m>
+  <m id="BR-DE-30">
+    <en>If "DIRECT DEBIT" (BG-19) is provided, "Bank assigned creditor identifier" (BT-90) must be provided.</en>
+  </m>
+  <m id="BR-TMP-2">
+    <en>BT-124 "External document location" must contain an absolute URL with a valid scheme.</en>
+  </m>
+  <m id="BR-TMP-3">
+    <de>Wenn beide Elemente vorhanden sind, auf die BT-149 und BT-150 abgebildet werden können (Basismenge an Brutto- und Nettopreis), müssen sie gleich sein.</de>
+  </m>
+  <m id="BR-DE-TMP-32">
+    <en>An invoice should give the date of delivery or service in BT-72 "Actual delivery date", in BG-14 "Invoicing period" or in BG-26 "Invoice line period" of every line.</en>
+  </m>
+  <m id="BR-DE-31">
+    <en>If "DIRECT DEBIT" (BG-19) is provided, "Debited account identifier" (BT-91) must be provided.</en>
+  </m>
+</messages>
