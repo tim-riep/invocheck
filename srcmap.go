@@ -120,6 +120,45 @@ func elementPositions(doc []byte) map[string]position {
 	}
 }
 
+// prefixedPaths maps the paths of the elements of doc without prefixes,
+// /CrossIndustryInvoice[1]/ExchangedDocument[1], as schema validation
+// reports them, to the paths with prefixes of elementPositions.
+func prefixedPaths(doc []byte) map[string]string {
+	out := map[string]string{}
+	dec := xml.NewDecoder(bytes.NewReader(doc))
+	dec.CharsetReader = charsetReader
+	type frame struct {
+		bare, path string
+		bares      map[string]int
+		counts     map[string]int
+	}
+	stack := []frame{{bares: map[string]int{}, counts: map[string]int{}}}
+	for {
+		tok, err := dec.RawToken()
+		if err != nil {
+			return out
+		}
+		switch tok := tok.(type) {
+		case xml.StartElement:
+			name := tok.Name.Local
+			if tok.Name.Space != "" {
+				name = tok.Name.Space + ":" + name
+			}
+			top := &stack[len(stack)-1]
+			top.counts[name]++
+			top.bares[tok.Name.Local]++
+			p := top.path + "/" + name + "[" + strconv.Itoa(top.counts[name]) + "]"
+			b := top.bare + "/" + tok.Name.Local + "[" + strconv.Itoa(top.bares[tok.Name.Local]) + "]"
+			out[b] = p
+			stack = append(stack, frame{bare: b, path: p, bares: map[string]int{}, counts: map[string]int{}})
+		case xml.EndElement:
+			if len(stack) > 1 {
+				stack = stack[:len(stack)-1]
+			}
+		}
+	}
+}
+
 // positionAt returns line and column of a byte offset.
 func positionAt(doc []byte, offset int64) position {
 	if offset > int64(len(doc)) {

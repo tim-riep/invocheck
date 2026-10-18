@@ -22,6 +22,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path"
 	"path/filepath"
 	"strings"
 	"sync"
@@ -60,7 +61,10 @@ type Checker struct {
 	html   *engine.Stylesheet
 	rules  *engine.Stylesheet
 	toUBL  *engine.Stylesheet            // BillingDocument to UBL, for the CIUS
+	toCII  *engine.Stylesheet            // BillingDocument to CII, for a CIUS of CII
 	cius   map[string]*engine.Stylesheet // by the paths UBL and CII of a CIUS
+
+	ciusSchemas map[string]string // text of the schema CIISchema of a CIUS
 
 	ciusMessages map[string]ciusMessages // by the path Messages of a CIUS
 
@@ -83,7 +87,7 @@ func New(opts Options) (*Checker, error) {
 	if err != nil {
 		return nil, fmt.Errorf("invocheck: temporary directory: %w", err)
 	}
-	c := &Checker{opts: opts, dir: dir, cius: map[string]*engine.Stylesheet{}, ciusMessages: map[string]ciusMessages{}}
+	c := &Checker{opts: opts, dir: dir, cius: map[string]*engine.Stylesheet{}, ciusSchemas: map[string]string{}, ciusMessages: map[string]ciusMessages{}}
 	if err := extractAssets(dir); err != nil {
 		c.Close()
 		return nil, fmt.Errorf("invocheck: writing the artefacts: %w", err)
@@ -111,10 +115,16 @@ func New(opts Options) (*Checker, error) {
 	jobs = append(jobs, struct {
 		dst  **engine.Stylesheet
 		path string
-	}{&c.toUBL, ublDir + "/billing-to-ubl.xsl"})
+	}{&c.toUBL, ublDir + "/billing-to-ubl.xsl"}, struct {
+		dst  **engine.Stylesheet
+		path string
+	}{&c.toCII, ciiDir + "/billing-to-cii.xsl"})
 	ciusSheets := make([]*engine.Stylesheet, 2*len(cius))
 	for i := range cius {
 		for k, path := range []string{cius[i].UBL, cius[i].CII} {
+			if path == "" {
+				continue
+			}
 			jobs = append(jobs, struct {
 				dst  **engine.Stylesheet
 				path string
@@ -137,6 +147,14 @@ func New(opts Options) (*Checker, error) {
 	}
 	for i := range cius {
 		c.cius[cius[i].UBL], c.cius[cius[i].CII] = ciusSheets[2*i], ciusSheets[2*i+1]
+		if p := cius[i].CIISchema; p != "" {
+			b, err := assets.ReadFile(p)
+			if err != nil {
+				c.Close()
+				return nil, err
+			}
+			c.ciusSchemas[p] = string(b)
+		}
 		m, err := readCIUSMessages(cius[i].Messages)
 		if err != nil {
 			c.Close()
@@ -358,37 +376,58 @@ func (c *Checker) checkCIUS(r *Report, billing, data []byte, format Format, lang
 		})
 		return nil, nil
 	}
-	r.CIUS = ci.Name
 	failed := func(err error) ([]Finding, error) {
 		return []Finding{{Severity: Fatal, Source: SourceCIUS, Message: msg(lang, "ciusfailed", ci.Name, err)}}, nil
 	}
-	doc, sheet := data, c.cius[ci.UBL]
-	if format == CII {
-		sheet = c.cius[ci.CII]
+	// The syntax the rules run on: that of the invoice, or for a
+	// BillingDocument UBL, or CII if the CIUS has rules for CII only.
+	asCII := format == CII || (format == BillingDocument && ci.UBL == "")
+	sheet, schema := c.cius[ci.UBL], ""
+	if asCII {
+		sheet, schema = c.cius[ci.CII], c.ciusSchemas[ci.CIISchema]
 	}
+	if sheet == nil {
+		*found = append(*found, Finding{
+			Severity: Warning, Source: SourceCIUS,
+			Message:  msg(lang, "cius-syntax", ci.Name, format.String()),
+			Location: "/BillingDocument[1]/ProcessControl[1]/SpecificationIdentifier[1]",
+		})
+		return nil, nil
+	}
+	r.CIUS = ci.Name
+	doc := data
 	// paths maps every element of a BillingDocument to the path of the
 	// element of the checked document it comes from.
 	paths := sourcePaths(billing)
 	if format == BillingDocument {
-		ubl, err := transform(c.toUBL, string(data), nil)
+		to, back := c.toUBL, c.ubl.toBilling
+		if asCII {
+			to, back = c.toCII, c.cii.toBilling
+		}
+		written, err := transform(to, string(data), nil)
 		if err != nil {
 			return failed(err)
 		}
-		doc = []byte(ubl)
-		back, err := transform(c.ubl.toBilling, ubl, nil)
+		doc = []byte(written)
+		again, err := transform(back, written, nil)
 		if err != nil {
 			return failed(err)
 		}
-		paths = sourcePaths([]byte(back))
+		paths = sourcePaths([]byte(again))
+	}
+	var fs []Finding
+	if schema != "" {
+		fs = c.validateCIUS(ci, schema, doc, lang)
 	}
 	out, err := transform(sheet, string(doc), nil)
 	if err != nil {
 		return failed(err)
 	}
-	fs, err := ci.findings(out, lang, c.ciusMessages[ci.Messages])
+	rules, err := ci.findings(out, lang, c.ciusMessages[ci.Messages])
 	if err != nil {
 		return nil, fmt.Errorf("invocheck: reading the report of %s: %w", ci.Name, err)
 	}
+	fs = append(fs, rules...)
 	billingOf := invertPaths(paths)
 	positions := elementPositions(data)
 	for i := range fs {
@@ -471,6 +510,33 @@ func (c *Checker) validate(doc, lang string) []Finding {
 			Col:      d.Col,
 			Code:     d.Code,
 		})
+	}
+	return out
+}
+
+// validateCIUS validates a document against the schema of a CIUS that
+// restricts its syntax. The findings have no rule; their places are those of
+// the document.
+func (c *Checker) validateCIUS(ci *CIUS, schema string, doc []byte, lang string) []Finding {
+	res := engine.Validate(engine.ValidateRequest{
+		Schemas:  []string{schema},
+		Instance: string(doc),
+		Version:  engine.XSD11,
+		BaseDir:  filepath.Join(c.dir, filepath.FromSlash(path.Dir(ci.CIISchema))),
+		Language: lang,
+	})
+	prefixed := prefixedPaths(doc)
+	var out []Finding
+	for _, d := range res.Diagnostics {
+		sev := Fatal
+		if d.Severity == engine.SeverityWarning {
+			sev = Warning
+		}
+		loc := prefixed[d.Path]
+		if loc == "" {
+			loc = d.Path
+		}
+		out = append(out, Finding{Severity: sev, Source: SourceCIUS, Message: d.Message, Location: loc, Code: d.Code})
 	}
 	return out
 }

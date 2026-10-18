@@ -18,14 +18,20 @@ type CIUS struct {
 	Name string
 	// Specification is the specification identifier (BT-24) of the CIUS.
 	Specification string
+	// Aliases are further identifiers that name the same CIUS.
+	Aliases []string
 	// ValidFrom is the first issue date (BT-2) the CIUS applies to.
 	ValidFrom time.Time
 	// ValidTo is the last one, zero if it still applies.
 	ValidTo time.Time
 	// UBL and CII are the stylesheets of its rules in assets, compiled from
 	// the Schematron of the publisher and taken over unchanged. They report
-	// as SVRL. A BillingDocument is checked as UBL.
+	// as SVRL. A BillingDocument is checked as UBL, or as CII if the CIUS
+	// has rules for CII only. Empty if the CIUS has none for a syntax.
 	UBL, CII string
+	// CIISchema is the schema of the publisher that restricts CII to the
+	// CIUS, in assets, if it has one.
+	CIISchema string
 	// Messages are the texts of the rules in the language the publisher has
 	// none for, in assets.
 	Messages string
@@ -36,7 +42,11 @@ type CIUS struct {
 
 func day(y int, m time.Month, d int) time.Time { return time.Date(y, m, d, 0, 0, 0, 0, time.UTC) }
 
-const xrechnung30 = "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0"
+const (
+	xrechnung30   = "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0"
+	zugferdBasic  = "urn:cen.eu:en16931:2017#compliant#urn:factur-x.eu:1p0:basic"
+	zugferd2Basic = "urn:cen.eu:en16931:2017#compliant#urn:zugferd.de:2p0:basic"
+)
 
 // cius is the list of the CIUS that invocheck checks.
 var cius = []CIUS{
@@ -102,10 +112,37 @@ var cius = []CIUS{
 		Messages:      ciusDir + "/xrechnung-3.0.2-schematron-2.6.0/messages.xml",
 		Skip:          []string{"BR-DEX-"},
 	},
+	{
+		// The profile BASIC of ZUGFeRD 2.5.2 / Factur-X 1.09.2 of FeRD, for
+		// CII only: the schema of the profile and its compiled Schematron,
+		// with the code lists it reads. Its rules of EN 16931 itself (BR-n,
+		// CII-SR-n, R008) are left to invocheck, as for every invoice.
+		Name:          "ZUGFeRD 2.5.2 BASIC",
+		Specification: zugferdBasic,
+		Aliases:       []string{zugferd2Basic},
+		ValidFrom:     day(2026, time.September, 1),
+		CII:           ciusDir + "/zugferd-2.5.2-basic/schematron/cii/FACTUR-X_BASIC.xslt",
+		CIISchema:     ciusDir + "/zugferd-2.5.2-basic/schema/Factur-X_1.09.2_BASIC.xsd",
+		Messages:      ciusDir + "/zugferd-2.5.2-basic/messages.xml",
+		Skip:          []string{"BR-", "CII-SR-", "PEPPOL-EN16931-R008"},
+	},
 }
 
 // KnownCIUS returns the list of the CIUS that invocheck checks.
 func KnownCIUS() []CIUS { return append([]CIUS(nil), cius...) }
+
+// names reports whether spec identifies the CIUS.
+func (c CIUS) names(spec string) bool {
+	if spec == c.Specification {
+		return true
+	}
+	for _, a := range c.Aliases {
+		if spec == a {
+			return true
+		}
+	}
+	return false
+}
 
 // appliesOn reports whether the CIUS applies on an issue date.
 func (c CIUS) appliesOn(t time.Time) bool {
@@ -174,7 +211,7 @@ func ciusFor(doc []byte) (*CIUS, bool) {
 	t, err := time.Parse("2006-01-02", strings.TrimSpace(issued))
 	var all *CIUS
 	for i := range cius {
-		if cius[i].Specification != spec {
+		if !cius[i].names(spec) {
 			continue
 		}
 		// Without a valid date the schema reports the date; the latest
@@ -232,6 +269,7 @@ var (
 	idPrefix = regexp.MustCompile(`^\[[^\]]+\]\s*-?\s*`)
 	bareStep = regexp.MustCompile(`(/[^/\[\]@][^/\[\]]*)(/|$)`)
 	eqName   = regexp.MustCompile(`Q\{([^}]*)\}`)
+	anyName  = regexp.MustCompile(`\*:([^\[/]+)\[namespace-uri\(\)='([^']*)'\]`)
 )
 
 // locationPrefixes are the prefixes of the namespaces in locations; the
@@ -253,13 +291,21 @@ var locationPrefixes = map[string]string{
 // in the form of invocheck, with a position on every step: /Invoice[1]/cac:X[1].
 // Since release 2.5.0 (SchXslt) the steps are EQNames,
 // /Q{urn:...:Invoice-2}Invoice[1]/Q{urn:...:CommonAggregateComponents-2}X[1],
-// which get the usual prefixes.
+// which get the usual prefixes, as do the steps of the ISO skeleton of
+// Schematron, /*:X[namespace-uri()='urn:...'][1].
 func kositLocation(loc string) string {
 	loc = eqName.ReplaceAllStringFunc(loc, func(q string) string {
 		if p, ok := locationPrefixes[q[2:len(q)-1]]; ok {
 			return p
 		}
 		return q
+	})
+	loc = anyName.ReplaceAllStringFunc(loc, func(s string) string {
+		m := anyName.FindStringSubmatch(s)
+		if p, ok := locationPrefixes[m[2]]; ok {
+			return p + m[1]
+		}
+		return s
 	})
 	for {
 		next := bareStep.ReplaceAllString(loc, "$1[1]$2")

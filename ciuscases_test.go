@@ -28,6 +28,61 @@ type ciusSuite struct {
 	// expect replaces the expected rules of cases of xrechnungCases, by
 	// rule/name, where the release checks otherwise.
 	expect map[string]map[string][]string
+	// base is the document the cases change, if not that of XRechnung; then
+	// only the cases in extra apply.
+	base func(t *testing.T, issuedOn string) string
+}
+
+// ciusSuites are all suites of tests/cius.
+func ciusSuites() []ciusSuite {
+	return append(append([]ciusSuite(nil), xrechnungSuites...), zugferdBasicSuite)
+}
+
+// schemaRule is the directory of cases of the schema of a CIUS, whose
+// errors have no rule.
+const schemaRule = "SCHEMA"
+
+// zugferdBasicSuite are the cases of the profile BASIC of ZUGFeRD, in CII
+// only. Its code lists are those of EN 16931, so that its rules (FX-SCH-A-n)
+// break only together with EN 16931; its schema leaves out terms of EN 16931.
+var zugferdBasicSuite = ciusSuite{
+	dir: "tests/cius/zugferd-2.5.2-basic", cius: "ZUGFeRD 2.5.2 BASIC", issued: "2026-10-17", base: zugferdBasicBase,
+	extra: []ciusCase{
+		{rule: schemaRule, name: "basic", about: "in the profile BASIC", only: "cii"},
+		{rule: schemaRule, name: "zugferd-2p0-identifier", about: "with the identifier of BASIC of ZUGFeRD 2.0", only: "cii",
+			edits: []edit{{"#compliant#urn:factur-x.eu:1p0:basic<", "#compliant#urn:zugferd.de:2p0:basic<"}}},
+		{rule: schemaRule, name: "rounding-amount", about: "with a rounding amount (BT-114), which BASIC leaves out", invalid: true, only: "cii",
+			edits:  []edit{{"<AmountDue>100.00</AmountDue>", "<RoundingAmount>0.01</RoundingAmount><AmountDue>100.01</AmountDue>"}},
+			expect: map[string][]string{"cii": {"(structural)"}}},
+		{rule: schemaRule, name: "item-seller-identifier", about: "with an item seller identifier (BT-155), which BASIC leaves out", invalid: true, only: "cii",
+			edits:  []edit{{"<ItemInformation><Name>Item 1</Name></ItemInformation>", "<ItemInformation><Name>Item 1</Name><SellerIdentifier>A-4711</SellerIdentifier></ItemInformation>"}},
+			expect: map[string][]string{"cii": {"(structural)"}}},
+		{rule: schemaRule, name: "supporting-document", about: "with a supporting document (BG-24), which BASIC leaves out", invalid: true, only: "cii",
+			edits:  []edit{supportingDescription},
+			expect: map[string][]string{"cii": {"(structural)"}}},
+		{rule: "FX-SCH-A-000492", name: "type-code", about: "with an invoice type code (BT-3) of no list, against EN 16931 too", invalid: true, only: "cii",
+			edits:  []edit{{"<DocumentTypeCode>380</DocumentTypeCode>", "<DocumentTypeCode>999</DocumentTypeCode>"}},
+			expect: map[string][]string{"cii": {"FX-SCH-A-000492", "BT-3"}}},
+		{rule: "BR-INVOCHECK-3", name: "issued-from", about: "issued on the first day of ZUGFeRD 2.5.2", only: "cii",
+			edits: []edit{issued("2026-10-17", "2026-09-01")}},
+		{rule: "BR-INVOCHECK-3", name: "issued-before", about: "issued before ZUGFeRD 2.5.2, so only EN 16931 is checked, with a warning", invalid: true, only: "cii",
+			edits: []edit{issued("2026-10-17", "2026-08-31")}, ciusName: "-"},
+	},
+}
+
+// zugferdBasicBase is BASE/valid-totals-full.xml in the profile BASIC:
+// without rounding amount (BT-114).
+func zugferdBasicBase(t *testing.T, issuedOn string) string {
+	t.Helper()
+	b, err := os.ReadFile(casesDir + "/BASE/valid-totals-full.xml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return apply(t, string(b), []edit{
+		{"<IssueDate>2026-10-17</IssueDate>", "<IssueDate>" + issuedOn + "</IssueDate>"},
+		{"<SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier>", "<SpecificationIdentifier>" + zugferdBasic + "</SpecificationIdentifier>"},
+		{"<RoundingAmount>0.01</RoundingAmount><AmountDue>100.01</AmountDue>", "<AmountDue>100.00</AmountDue>"},
+	})
 }
 
 // xrechnungSuites are the releases of XRechnung 3.0.2, tested apart.
@@ -648,14 +703,19 @@ func TestCIUSCases(t *testing.T) {
 		}
 	}
 	generated := map[string]string{} // file -> CIUS that must apply
-	for _, suite := range xrechnungSuites {
-		base := xrechnungBase(t, suite.issued)
+	for _, suite := range ciusSuites() {
+		base, cases := "", []ciusCase(nil)
+		if suite.base != nil {
+			base, cases = suite.base(t, suite.issued), suite.extra
+		} else {
+			base, cases = xrechnungBase(t, suite.issued), append(append([]ciusCase(nil), xrechnungCases...), suite.extra...)
+		}
 		if *updateCIUSCases {
 			if err := os.RemoveAll(suite.dir); err != nil {
 				t.Fatal(err)
 			}
 		}
-		for _, k := range append(append([]ciusCase(nil), xrechnungCases...), suite.extra...) {
+		for _, k := range cases {
 			if e, ok := suite.expect[k.rule+"/"+k.name]; ok {
 				k.expect = e
 			}
@@ -700,6 +760,9 @@ func TestCIUSCases(t *testing.T) {
 		var want []string
 		if strings.HasPrefix(name, "invalid-") {
 			want = expectedRules(rule, string(b))
+			if rule == schemaRule {
+				want = expectedRules("(structural)", string(b))
+			}
 		}
 		sort.Strings(want)
 		r := check(t, c, b)

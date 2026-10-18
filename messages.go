@@ -76,6 +76,10 @@ var messages = map[string][2]string{
 	"cius":          {"CIUS", "CIUS"},
 	"valid-from":    {"gültig ab %s", "valid from %s"},
 	"valid-from-to": {"gültig vom %s bis %s", "valid from %s to %s"},
+	"cius-syntax": {
+		"Geprüft wird nur gegen EN 16931, nicht gegen die Regeln von %[1]s: Sie gelten nur für eine andere Syntax als %[2]s.",
+		"Only EN 16931 is checked, not the rules of %[1]s: they apply to another syntax than %[2]s only.",
+	},
 	"cius-out-of-time": {
 		"Geprüft wird nur gegen EN 16931, nicht gegen die Regeln von %[1]s: Die Rechnung nennt zwar %[1]s (BT-24), aber diese CIUS ist %[2]s, und das Rechnungsdatum (BT-2) %[3]s liegt außerhalb. Prüfen Sie Rechnungsdatum und Spezifikationskennung.",
 		"Only EN 16931 is checked, not the rules of %[1]s: the invoice names %[1]s (BT-24), but this CIUS is %[2]s, and the issue date (BT-2) %[3]s is outside. Check the issue date and the specification identifier.",

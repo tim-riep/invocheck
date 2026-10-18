@@ -3,6 +3,7 @@ package invocheck
 import (
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -49,4 +50,86 @@ func TestZUGFeRDExamples(t *testing.T) {
 		t.Fatalf("no examples in %s", dir)
 	}
 	t.Logf("%d examples", n)
+}
+
+// TestZUGFeRDBasicFeRD compares invocheck with the Schematron of FeRD for
+// BASIC, run directly: the same rules of the profile (FX-SCH-A-n) with the
+// same severity at the same place. The documents are the examples of
+// ZUGFeRD in CII (ZUGFERD_EXAMPLES), each declared as BASIC and issued
+// within the validity of the profile, and the cases of invocheck.
+func TestZUGFeRDBasicFeRD(t *testing.T) {
+	dir := os.Getenv("ZUGFERD_EXAMPLES")
+	if dir == "" {
+		t.Skip("ZUGFERD_EXAMPLES not set")
+	}
+	var ci CIUS
+	for _, c := range cius {
+		if c.Specification == zugferdBasic {
+			ci = c
+		}
+	}
+	official := compileFile(t, ci.CII)
+	c, err := New(Options{SkipHTML: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Close()
+	var files []string
+	filepath.WalkDir(dir, func(path string, d os.DirEntry, err error) error {
+		if err == nil && !d.IsDir() && strings.HasSuffix(path, ".xml") {
+			files = append(files, path)
+		}
+		return nil
+	})
+	own, _ := filepath.Glob(filepath.Join(zugferdBasicSuite.dir, "*", "*.xml"))
+	files = append(files, own...)
+	spec := regexp.MustCompile(`(<ram:GuidelineSpecifiedDocumentContextParameter>\s*<ram:ID>)[^<]*`)
+	on := ci.ValidFrom.AddDate(0, 0, 30).Format("20060102")
+	compared, differ, rules := 0, 0, 0
+	for _, f := range files {
+		b, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		doc := string(b)
+		if !strings.Contains(doc, "CrossIndustryInvoice") || strings.Contains(f, "BR-INVOCHECK-3") {
+			continue
+		}
+		if !strings.Contains(doc, ">"+zugferd2Basic+"<") {
+			doc = spec.ReplaceAllString(doc, "${1}"+zugferdBasic)
+		}
+		doc = ciiIssue.ReplaceAllString(doc, "${1}"+on)
+		r := check(t, c, []byte(doc))
+		if r.CIUS != ci.Name {
+			t.Errorf("%s: CIUS %q", f, r.CIUS)
+			continue
+		}
+		report, err := transform(official, doc, nil)
+		if err != nil {
+			t.Fatalf("%s: FeRD: %v", f, err)
+		}
+		ferd, err := parseSVRL(report, "en", SourceCIUS)
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := map[string]bool{}
+		for _, fi := range ferd {
+			if strings.HasPrefix(fi.Rule, "FX-") {
+				want[fi.Rule+"/"+fi.Severity.String()+"@"+kositLocation(fi.Location)] = true
+			}
+		}
+		got := map[string]bool{}
+		for _, fi := range r.Findings {
+			if fi.Source == SourceCIUS && fi.Rule != "" {
+				got[fi.Rule+"/"+fi.Severity.String()+"@"+fi.Location] = true
+			}
+		}
+		compared++
+		rules += len(want)
+		if a, b := keys(want), keys(got); a != b {
+			differ++
+			t.Errorf("%s: FeRD %q, invocheck %q", filepath.Base(f), a, b)
+		}
+	}
+	t.Logf("%d documents compared, %d differ, %d findings of FeRD", compared, differ, rules)
 }

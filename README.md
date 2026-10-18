@@ -167,9 +167,9 @@ ZUGFeRD 2.0) lack required content of an invoice, BASIC WL its lines: the
 letter of the German Federal Ministry of Finance (BMF) on the e-invoice
 says they are no e-invoice under § 14 UStG. BR-INVOCHECK-4 makes them
 invalid and comes first in the report, as it explains the errors against
-EN 16931 that follow. The other profiles are checked as EN 16931 (BASIC,
-EN 16931) or by their CIUS (XRECHNUNG); EXTENDED goes beyond EN 16931 and
-comes later.
+EN 16931 that follow. BASIC is checked as a CIUS (see below), EN 16931 as
+EN 16931, XRECHNUNG by its CIUS; EXTENDED goes beyond EN 16931 and comes
+later.
 
 Every EU state has its own structure and algorithm, from the ISO 7064 MOD
 11,10 of Germany and Croatia to the check letters of Spain, Ireland and
@@ -196,6 +196,7 @@ the release. The list is fixed in `cius.go`:
 | XRechnung 3.0.2 HF Spring 25 | the same | 21 March 2025 to 9 July 2025 | Schematron of KoSIT, release 2.3.0, in `cius/xrechnung-3.0.2-schematron-2.3.0` |
 | XRechnung 3.0.2 Winter 2025/26 Bugfix | the same | 10 July 2025 to 30 August 2026 | Schematron of KoSIT, release 2.4.0, in `cius/xrechnung-3.0.2-schematron-2.4.0` |
 | XRechnung 3.0.2 Summer 2026 Bugfix | the same | from 31 August 2026 | Schematron of KoSIT, release 2.6.0, in `cius/xrechnung-3.0.2-schematron-2.6.0` |
+| ZUGFeRD 2.5.2 BASIC | `urn:cen.eu:en16931:2017#compliant#urn:factur-x.eu:1p0:basic`, also `...#compliant#urn:zugferd.de:2p0:basic` | from 1 September 2026 | Schema and Schematron of FeRD for BASIC (Factur-X 1.09.2), CII only, in `cius/zugferd-2.5.2-basic` |
 
 - The rules of a CIUS are the stylesheets of its publisher, taken over
   unchanged with their licence: for XRechnung the compiled Schematron of
@@ -223,6 +224,22 @@ the release. The list is fixed in `cius.go`:
   description, one attachment and dates without time zone. KoSIT release
   2.5.0 is left out: it was published, but no XRechnung bundle on
   xeinkauf.de names it, so release 2.4.0 applies up to 30 August 2026.
+- The profile BASIC of ZUGFeRD / Factur-X is a CIUS of EN 16931 for CII.
+  FeRD publishes it as a schema that leaves out terms of EN 16931 (BT-114
+  rounding amount, BT-155 item seller identifier, BG-24 supporting
+  documents, ...) and as a Schematron with its rules FX-SCH-A-n, which
+  reads the code lists of `FACTUR-X_BASIC_codedb.xml`. invocheck validates
+  the CII against the schema (findings without rule) and runs the compiled
+  Schematron unchanged; the rules of EN 16931 in it (BR-n, CII-SR-n, R008)
+  are left out, as invocheck checks EN 16931 itself for every invoice. Its
+  reports (`Attribute ... marked as not used`) have no rule and are not
+  reported. The code lists of BASIC are those of EN 16931, so its rules
+  only break together with EN 16931; what BASIC adds is the schema. The
+  texts are English only; `messages.xml` holds the German, written by
+  `TestFeRDMessages` (`-update-ferd-messages`) from the forms of the texts.
+  The validity starts with the effective date of the release, 1 September
+  2026. An invoice in BASIC in UBL gets a warning that only EN 16931 is
+  checked.
 - Findings have the source `cius`; `Report.CIUS` names the release checked,
   and the report and the command line tool show it.
 - A BillingDocument is checked as the UBL the mapping writes from it, its
@@ -248,6 +265,10 @@ the release. The list is fixed in `cius.go`:
   and on the cases of the release: rule, severity and place agree on all
   documents of XRechnung 3.0. 21 documents of KoSIT are not well-formed
   XML (`--` in a comment) and are not compared.
+- `TestZUGFeRDBasicFeRD` does the same for BASIC with the Schematron of
+  FeRD, on the examples of ZUGFeRD in CII (`ZUGFERD_EXAMPLES`), each
+  declared as BASIC, and on the cases in `tests/cius/zugferd-2.5.2-basic`
+  (`SCHEMA` holds those of the schema).
 
 A new release with the same identifier gets its own directory under
 `cius/` with the files of KoSIT and a `messages.xml`, an entry in `cius.go`
@@ -353,7 +374,7 @@ cd cmd/invocheck-app && go test ./  # the app without its window
 | `CODELISTGEN_INPUT` | Genericode releases for the tests of `tools/codelistgen`. |
 | `XRECHNUNG_GENERATED` | `generated/` of the release `xrechnung-3.0.2-schematron-2.1.0` of KoSIT: compares invocheck with the Schematron of every release on these documents. |
 | `INVOCHECK_STDNUM_VAT` | `tests/test_eu_vat.doctest` of python-stdnum: its valid VAT identifiers must pass the rules. |
-| `ZUGFERD_EXAMPLES` | `Beispiele` of the German package of ZUGFeRD: the examples of MINIMUM and BASIC WL, and only those, break BR-INVOCHECK-4. |
+| `ZUGFERD_EXAMPLES` | `Beispiele` of the German package of ZUGFeRD: the examples of MINIMUM and BASIC WL, and only those, break BR-INVOCHECK-4; compares invocheck with the Schematron of FeRD for BASIC on all of them. |
 
 ## Code lists
 
