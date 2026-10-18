@@ -506,7 +506,7 @@
           </xsl:for-each>
         </TaxRepresentative>
       </xsl:for-each>
-      <xsl:if test="cac:Delivery/cac:DeliveryParty/cac:PartyName/cbc:Name or cac:Delivery/cac:DeliveryLocation/cbc:ID or cac:Delivery/cbc:ActualDeliveryDate or cac:Delivery/cac:DeliveryLocation/cac:Address or cac:InvoicePeriod/cbc:StartDate or cac:InvoicePeriod/cbc:EndDate">
+      <xsl:if test="cac:Delivery/cac:DeliveryParty/cac:PartyName/cbc:Name or cac:Delivery/cac:DeliveryLocation/cbc:ID or cac:Delivery/cbc:ActualDeliveryDate or cac:Delivery/cac:DeliveryLocation/cac:Address or cac:InvoicePeriod[cbc:StartDate or cbc:EndDate or not(cbc:DescriptionCode)] or cac:InvoicePeriod/cbc:StartDate or cac:InvoicePeriod/cbc:EndDate">
         <Delivery>
           <xsl:for-each select="cac:Delivery/cac:DeliveryParty/cac:PartyName/cbc:Name">
             <xsl:processing-instruction name="src" select="string-join(for $n in ancestor-or-self::* return concat('/', name($n), '[', (key('src-position', generate-id($n), $src-positions)/@n, 1)[1], ']'), '')"/>
@@ -527,7 +527,10 @@
               <xsl:value-of select="."/>
             </ActualDeliveryDate>
           </xsl:for-each>
-          <xsl:if test="cac:InvoicePeriod/cbc:StartDate or cac:InvoicePeriod/cbc:EndDate">
+          <xsl:if test="cac:InvoicePeriod[cbc:StartDate or cbc:EndDate or not(cbc:DescriptionCode)]">
+            <xsl:for-each select="(cac:InvoicePeriod[cbc:StartDate or cbc:EndDate or not(cbc:DescriptionCode)])[1]">
+              <xsl:processing-instruction name="src" select="string-join(for $n in ancestor-or-self::* return concat('/', name($n), '[', (key('src-position', generate-id($n), $src-positions)/@n, 1)[1], ']'), '')"/>
+            </xsl:for-each>
             <BillingPeriod>
               <xsl:for-each select="cac:InvoicePeriod/cbc:StartDate">
                 <xsl:processing-instruction name="src" select="string-join(for $n in ancestor-or-self::* return concat('/', name($n), '[', (key('src-position', generate-id($n), $src-positions)/@n, 1)[1], ']'), '')"/>

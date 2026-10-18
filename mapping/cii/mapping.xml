@@ -113,7 +113,7 @@
           <term id="BT-151" ours="en:VATCategoryCode" cii="ram:CategoryCode"/>
           <term id="BT-152" ours="en:VATRate" cii="ram:RateApplicablePercent"/>
         </group>
-        <group id="BG-26" ours="en:BillingPeriod" cii="ram:BillingSpecifiedPeriod">
+        <group id="BG-26" ours="en:BillingPeriod" cii="ram:BillingSpecifiedPeriod" empty="keep">
           <term id="BT-134" ours="en:StartDate" cii="ram:StartDateTime/udt:DateTimeString[@format = '102']" convert="date102"/>
           <term id="BT-135" ours="en:EndDate" cii="ram:EndDateTime/udt:DateTimeString[@format = '102']" convert="date102"/>
         </group>
@@ -258,7 +258,7 @@
               cii="ram:ActualDeliverySupplyChainEvent/ram:OccurrenceDateTime/udt:DateTimeString[@format = '102']" convert="date102"/>
       </group>
       <group cii="rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement">
-        <group id="BG-14" ours="en:BillingPeriod" cii="ram:BillingSpecifiedPeriod">
+        <group id="BG-14" ours="en:BillingPeriod" cii="ram:BillingSpecifiedPeriod" empty="keep">
           <term id="BT-73" ours="en:StartDate" cii="ram:StartDateTime/udt:DateTimeString[@format = '102']" convert="date102"/>
           <term id="BT-74" ours="en:EndDate" cii="ram:EndDateTime/udt:DateTimeString[@format = '102']" convert="date102"/>
         </group>

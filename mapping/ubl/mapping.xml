@@ -156,9 +156,14 @@
           <term id="BT-80" ours="en:CountryCode" ubl="cac:Country/cbc:IdentificationCode"/>
         </group>
       </group>
-      <!-- Shares cac:InvoicePeriod with BT-8. BillingPeriod only exists with a date. -->
+      <!--
+        Shares cac:InvoicePeriod with BT-8. BillingPeriod exists with a date,
+        or for a cac:InvoicePeriod without any content, which breaks BR-CO-19.
+        One with BT-8 only is no BillingPeriod.
+      -->
       <group ubl="cac:InvoicePeriod">
-        <group id="BG-14" ours="en:BillingPeriod">
+        <group id="BG-14" ours="en:BillingPeriod" empty="keep"
+               present="cac:InvoicePeriod[cbc:StartDate or cbc:EndDate or not(cbc:DescriptionCode)]">
           <term id="BT-73" ours="en:StartDate" ubl="cbc:StartDate"/>
           <term id="BT-74" ours="en:EndDate" ubl="cbc:EndDate"/>
         </group>
@@ -284,7 +289,7 @@
       <term id="BT-131" ours="en:NetAmount" ubl="cbc:LineExtensionAmount"/>
       <term id="BT-132" ours="en:PurchaseOrderLineReference" ubl="cac:OrderLineReference/cbc:LineID"/>
       <term id="BT-133" ours="en:BuyerAccountingReference" ubl="cbc:AccountingCost"/>
-      <group id="BG-26" ours="en:BillingPeriod" ubl="cac:InvoicePeriod">
+      <group id="BG-26" ours="en:BillingPeriod" ubl="cac:InvoicePeriod" empty="keep">
         <term id="BT-134" ours="en:StartDate" ubl="cbc:StartDate"/>
         <term id="BT-135" ours="en:EndDate" ubl="cbc:EndDate"/>
       </group>

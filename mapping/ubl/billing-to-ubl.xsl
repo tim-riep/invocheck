@@ -71,7 +71,7 @@
               <xsl:value-of select="."/>
             </cbc:BuyerReference>
           </xsl:for-each>
-          <xsl:if test="en:TaxPointDateCode or en:Delivery/en:BillingPeriod/en:StartDate or en:Delivery/en:BillingPeriod/en:EndDate">
+          <xsl:if test="en:TaxPointDateCode or en:Delivery/en:BillingPeriod or en:Delivery/en:BillingPeriod/en:StartDate or en:Delivery/en:BillingPeriod/en:EndDate">
             <cac:InvoicePeriod>
               <xsl:for-each select="en:Delivery/en:BillingPeriod/en:StartDate">
                 <cbc:StartDate>
@@ -941,7 +941,7 @@
                   <xsl:value-of select="."/>
                 </cbc:AccountingCost>
               </xsl:for-each>
-              <xsl:if test="en:BillingPeriod/en:StartDate or en:BillingPeriod/en:EndDate">
+              <xsl:if test="en:BillingPeriod or en:BillingPeriod/en:StartDate or en:BillingPeriod/en:EndDate">
                 <cac:InvoicePeriod>
                   <xsl:for-each select="en:BillingPeriod/en:StartDate">
                     <cbc:StartDate>
@@ -1247,7 +1247,7 @@
               <xsl:value-of select="."/>
             </cbc:BuyerReference>
           </xsl:for-each>
-          <xsl:if test="en:TaxPointDateCode or en:Delivery/en:BillingPeriod/en:StartDate or en:Delivery/en:BillingPeriod/en:EndDate">
+          <xsl:if test="en:TaxPointDateCode or en:Delivery/en:BillingPeriod or en:Delivery/en:BillingPeriod/en:StartDate or en:Delivery/en:BillingPeriod/en:EndDate">
             <cac:InvoicePeriod>
               <xsl:for-each select="en:Delivery/en:BillingPeriod/en:StartDate">
                 <cbc:StartDate>
@@ -2116,7 +2116,7 @@
                   <xsl:value-of select="."/>
                 </cbc:AccountingCost>
               </xsl:for-each>
-              <xsl:if test="en:BillingPeriod/en:StartDate or en:BillingPeriod/en:EndDate">
+              <xsl:if test="en:BillingPeriod or en:BillingPeriod/en:StartDate or en:BillingPeriod/en:EndDate">
                 <cac:InvoicePeriod>
                   <xsl:for-each select="en:BillingPeriod/en:StartDate">
                     <cbc:StartDate>

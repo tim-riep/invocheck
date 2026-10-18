@@ -241,7 +241,7 @@
                 </xsl:if>
               </ram:SpecifiedLineTradeDelivery>
             </xsl:if>
-            <xsl:if test="en:VATInformation/en:VATCategoryCode or en:VATInformation/en:VATRate or en:BillingPeriod/en:StartDate or en:BillingPeriod/en:EndDate or en:Allowance or en:Charge or en:NetAmount or en:ObjectIdentifier or en:ObjectIdentifier/@schemeID or en:BuyerAccountingReference">
+            <xsl:if test="en:VATInformation/en:VATCategoryCode or en:VATInformation/en:VATRate or en:BillingPeriod or en:BillingPeriod/en:StartDate or en:BillingPeriod/en:EndDate or en:Allowance or en:Charge or en:NetAmount or en:ObjectIdentifier or en:ObjectIdentifier/@schemeID or en:BuyerAccountingReference">
               <ram:SpecifiedLineTradeSettlement>
                 <xsl:if test="en:VATInformation/en:VATCategoryCode or en:VATInformation/en:VATRate">
                   <ram:ApplicableTradeTax>
@@ -258,7 +258,7 @@
                     </xsl:for-each>
                   </ram:ApplicableTradeTax>
                 </xsl:if>
-                <xsl:if test="en:BillingPeriod/en:StartDate or en:BillingPeriod/en:EndDate">
+                <xsl:if test="en:BillingPeriod or en:BillingPeriod/en:StartDate or en:BillingPeriod/en:EndDate">
                   <ram:BillingSpecifiedPeriod>
                     <xsl:if test="en:BillingPeriod/en:StartDate">
                       <ram:StartDateTime>
@@ -895,7 +895,7 @@
             </ram:ReceivingAdviceReferencedDocument>
           </xsl:if>
         </ram:ApplicableHeaderTradeDelivery>
-        <xsl:if test="en:Delivery/en:BillingPeriod/en:StartDate or en:Delivery/en:BillingPeriod/en:EndDate or en:PaymentInstructions/en:DirectDebit/en:CreditorIdentifier or en:PaymentInstructions/en:RemittanceInformation or en:TaxCurrencyCode or en:DocumentCurrencyCode or en:Payee/en:Identifier[not(@schemeID)] or en:Payee/en:Identifier[@schemeID] or en:Payee/en:Name or en:Payee/en:LegalRegistrationIdentifier or en:PaymentInstructions or en:VATBreakdown or en:DocumentAllowance or en:DocumentCharge or en:PaymentTerms or en:PaymentDueDate or en:PaymentInstructions/en:DirectDebit/en:MandateReference or en:DocumentTotals/en:LineNetTotal or en:DocumentTotals/en:ChargeTotal or en:DocumentTotals/en:AllowanceTotal or en:DocumentTotals/en:TotalWithoutVAT or en:DocumentTotals/en:VATTotal or en:DocumentTotals/en:VATTotalInAccountingCurrency or en:DocumentTotals/en:RoundingAmount or en:DocumentTotals/en:TotalWithVAT or en:DocumentTotals/en:PaidAmount or en:DocumentTotals/en:AmountDue or en:PrecedingDocument or en:BuyerAccountingReference">
+        <xsl:if test="en:Delivery/en:BillingPeriod or en:Delivery/en:BillingPeriod/en:StartDate or en:Delivery/en:BillingPeriod/en:EndDate or en:PaymentInstructions/en:DirectDebit/en:CreditorIdentifier or en:PaymentInstructions/en:RemittanceInformation or en:TaxCurrencyCode or en:DocumentCurrencyCode or en:Payee/en:Identifier[not(@schemeID)] or en:Payee/en:Identifier[@schemeID] or en:Payee/en:Name or en:Payee/en:LegalRegistrationIdentifier or en:PaymentInstructions or en:VATBreakdown or en:DocumentAllowance or en:DocumentCharge or en:PaymentTerms or en:PaymentDueDate or en:PaymentInstructions/en:DirectDebit/en:MandateReference or en:DocumentTotals/en:LineNetTotal or en:DocumentTotals/en:ChargeTotal or en:DocumentTotals/en:AllowanceTotal or en:DocumentTotals/en:TotalWithoutVAT or en:DocumentTotals/en:VATTotal or en:DocumentTotals/en:VATTotalInAccountingCurrency or en:DocumentTotals/en:RoundingAmount or en:DocumentTotals/en:TotalWithVAT or en:DocumentTotals/en:PaidAmount or en:DocumentTotals/en:AmountDue or en:PrecedingDocument or en:BuyerAccountingReference">
           <ram:ApplicableHeaderTradeSettlement>
             <xsl:for-each select="en:PaymentInstructions/en:DirectDebit/en:CreditorIdentifier">
               <ram:CreditorReferenceID>
@@ -1001,7 +1001,7 @@
                 </xsl:for-each>
               </ram:ApplicableTradeTax>
             </xsl:for-each>
-            <xsl:if test="en:Delivery/en:BillingPeriod/en:StartDate or en:Delivery/en:BillingPeriod/en:EndDate">
+            <xsl:if test="en:Delivery/en:BillingPeriod or en:Delivery/en:BillingPeriod/en:StartDate or en:Delivery/en:BillingPeriod/en:EndDate">
               <ram:BillingSpecifiedPeriod>
                 <xsl:if test="en:Delivery/en:BillingPeriod/en:StartDate">
                   <ram:StartDateTime>

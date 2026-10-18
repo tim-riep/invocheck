@@ -67,6 +67,7 @@
     <cbc:ID>1</cbc:ID>
     <cbc:InvoicedQuantity unitCode="C62">1</cbc:InvoicedQuantity>
     <cbc:LineExtensionAmount currencyID="EUR">100.00</cbc:LineExtensionAmount>
+    <cac:InvoicePeriod/>
     <cac:Item>
       <cbc:Name>Item 1</cbc:Name>
       <cac:ClassifiedTaxCategory>

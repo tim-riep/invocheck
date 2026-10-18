@@ -87,6 +87,8 @@ templates and the rules of the checks carry it too.
 | `@ubl`, `@cii` | Path in the syntax, relative to the context, for reading. A step may fix a value with a predicate, `ram:X[ram:TypeCode = '50']`: the value is written in one direction and selects the element in the other |
 | `@ubl-write`, `@cii-write` | Path for writing, if it differs. It names the same elements, only the predicates differ: a predicate `[path != 'v']` or `[normalize-space(path) = 'v']` only selects when reading, a predicate here is only written |
 | `@ubl-credit-note` | Path in the root with `paths="credit-note"`, if it differs |
+| `group/@empty="keep"` | Our element of the group is written to the syntax even if it is empty, so that the validation of a document read back reports it, as an empty BG-14 (BR-CO-19) |
+| `group/@present` | On a group with `ours` but without a path of its own: condition on the syntax side, in the context of the enclosing group with `ours`, under which our element is created, instead of the existence of one of its values |
 | `group/@always` | On a group without `ours`: its element is written even if it stays empty, because the syntax requires it |
 | `term/@select` | Instead of `ours`: an expression on our side that is only written, never read |
 | `term/@read-by` | On a term with `select`: what reads the value instead, a handler or a check. Its path then counts as read for the checks |

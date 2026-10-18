@@ -7,6 +7,7 @@
   <cbc:DueDate>2026-11-16</cbc:DueDate>
   <cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode>
   <cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode>
+  <cac:InvoicePeriod/>
   <cac:AccountingSupplierParty>
     <cac:Party>
       <cac:PostalAddress>

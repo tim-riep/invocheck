@@ -271,6 +271,10 @@
 
           <xs:element name="ProcessControl" type="en:ProcessControlType">
             <xs:annotation>
+              <xs:appinfo>
+                <msg:message rule="BR-1" on="missing" xml:lang="en">The specification identifier (BT-24) is missing.</msg:message>
+                <msg:message rule="BR-1" on="missing" xml:lang="de">Die Spezifikationskennung (BT-24) fehlt.</msg:message>
+              </xs:appinfo>
               <xs:documentation xml:lang="en">
                 BG-2. Tells the receiver under which business process and which
                 set of rules the document was created.

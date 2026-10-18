@@ -433,7 +433,7 @@
     <xsl:param name="b" as="element(g:item)"/>
     <xsl:param name="container" as="xs:string"/>
     <xsl:sequence select="count($a/g:s) gt 1 and count($b/g:s) gt 1
-        and not($a/@kind = 'always' or $b/@kind = 'always')
+        and not($a/@kind = ('always', 'present') or $b/@kind = ('always', 'present'))
         and g:name($a/g:s[2]) = g:name($b/g:s[2])
         and not(g:syn-repeatable($container, g:name($a/g:s[2])))
         and ($a/g:s[2] != $b/g:s[2] or count($a/g:s) = 2 or count($b/g:s) = 2)
@@ -556,6 +556,14 @@
           <xsl:variable name="child" select="g:local(.)"/>
           <xsl:variable name="prefix" select="string(@ours)"/>
           <xsl:variable name="container" select="g:write-steps(g:steps($path), .)"/>
+          <xsl:if test="@empty = 'keep'">
+            <!-- Its container is written as soon as our element exists, also empty. -->
+            <g:item kind="present" ours="{$prefix}" id="{@id}" repeats="false">
+              <xsl:for-each select="$container">
+                <g:s>{.}</g:s>
+              </xsl:for-each>
+            </g:item>
+          </xsl:if>
           <xsl:for-each select="g:items(m:term | m:group, g:ours-child-type($type, $child), $root)">
             <g:item>
               <xsl:sequence select="@*"/>
@@ -587,6 +595,10 @@
             <xsl:message terminate="yes">{@id}: en:{$child} repeats, so it needs an element of the syntax per occurrence.</xsl:message>
           </xsl:if>
           <xsl:variable name="prefix" select="string(@ours)"/>
+          <xsl:if test="@empty = 'keep'">
+            <!-- The container of the enclosing group is written as soon as our element exists. -->
+            <g:item kind="present" ours="{$prefix}" id="{@id}" repeats="false"/>
+          </xsl:if>
           <xsl:for-each select="g:items(m:term | m:group, g:ours-child-type($type, $child), $root)">
             <g:item>
               <xsl:sequence select="@*"/>
@@ -1047,6 +1059,8 @@
     <xsl:param name="parent" as="xs:string"/>
     <xsl:param name="root" as="xs:string" tunnel="yes"/>
     <xsl:variable name="order" select="g:syn-order($parent)"/>
+    <!-- A presence item without steps has no container of the syntax. -->
+    <xsl:variable name="placed" select="$items[not(@kind = 'present' and empty(g:s))]"/>
     <xsl:variable name="groups" as="element(g:group)*">
       <!--
         A repeating item starts its own path at the last step that the
@@ -1055,10 +1069,10 @@
         the other items. A container that is always written needs no mark
         of its own where other items fill it.
       -->
-      <xsl:for-each-group select="$items" group-by="if ((@handler and count(g:s) = 1) or g:starts-own(., $parent)) then generate-id() else g:s[1]">
+      <xsl:for-each-group select="$placed" group-by="if (@kind = 'present') then g:s[1] else if ((@handler and count(g:s) = 1) or g:starts-own(., $parent)) then generate-id() else g:s[1]">
         <xsl:variable name="filled" select="current-group()[not(@kind = 'always' and count(g:s) = 1)]"/>
         <g:group step="{g:s[1]}" pos="{g:position(g:name(g:s[1]), $order, $parent)}"
-                 own="{count(current-group()) = 1 and not(@handler) and g:starts-own(., $parent)}"
+                 own="{count(current-group()) = 1 and not(@handler) and not(@kind = 'present') and g:starts-own(., $parent)}"
                  always="{exists(current-group()[@kind = 'always'])}">
           <xsl:sequence select="if (exists($filled)) then $filled else current-group()"/>
         </g:group>
@@ -1144,7 +1158,7 @@
             </xsl:element>
           </axsl:if>
         </xsl:when>
-        <xsl:when test="every $i in g:item satisfies count($i/g:s) = 1">
+        <xsl:when test="every $i in g:item satisfies count($i/g:s) = 1 and not($i/@kind = 'present')">
           <xsl:if test="count(g:item) gt 1 and not(g:syn-repeatable($parent, $name))">
             <xsl:message terminate="yes">{string-join(g:item/@id, ', ')} all map to {$step} under {$parent}.</xsl:message>
           </xsl:if>
@@ -1195,7 +1209,7 @@
             </xsl:choose>
           </xsl:for-each>
         </xsl:when>
-        <xsl:when test="some $i in g:item satisfies count($i/g:s) = 1">
+        <xsl:when test="some $i in g:item[not(@kind = 'present')] satisfies count($i/g:s) = 1">
           <xsl:message terminate="yes">{$step} under {$parent} is used as a value and as a container ({string-join(g:item/@id, ', ')}).</xsl:message>
         </xsl:when>
         <xsl:when test="count(g:partition(g:item, g:child-type($parent, $name))) gt 1">
@@ -1214,13 +1228,14 @@
         </xsl:when>
         <xsl:otherwise>
           <xsl:variable name="children" as="element(g:item)*">
-            <xsl:for-each select="g:item">
+            <xsl:for-each select="g:item[not(@kind = 'present' and count(g:s) = 1)]">
               <xsl:sequence select="g:with(., @ours, g:s[position() gt 1], @repeats)"/>
             </xsl:for-each>
             <xsl:sequence select="g:fixed($step)"/>
           </xsl:variable>
           <!-- Inside the for-each of a group the context itself is the group: no test needed. -->
           <xsl:variable name="real" select="g:item[not(@const)]/@ours[. != '.'], g:item/@default-if"/>
+          <!-- An item of kind present is a group with empty="keep": its element alone is reason enough. -->
           <xsl:variable name="content">
             <xsl:element name="{$name}" namespace="{$ns(substring-before($name, ':'))}">
               <xsl:call-template name="to-syntax-children">
@@ -1307,6 +1322,7 @@
         <xsl:when test="@ours">
           <xsl:variable name="child" select="g:local(.)"/>
           <g:e kind="ours-group" ours="{$child}" id="{@id}" type="{g:ours-child-type($type, $child)}">
+            <xsl:sequence select="@present"/>
             <xsl:sequence select="g:entries($node/(m:term | m:group), g:ours-child-type($type, $child), $parents, $prefix)"/>
           </g:e>
         </xsl:when>
@@ -1345,8 +1361,14 @@
       <xsl:variable name="select" select="if (@multiple = 'true' and not(@read = 'first')) then string(@path) else '(' || @path || ')[1]'"/>
       <xsl:choose>
         <xsl:when test="@kind = 'ours-group'">
-          <!-- Our element exists as soon as one of its values does. -->
-          <axsl:if test="{string-join(.//g:e[@path]/(@present, @path)[1], ' or ')}">
+          <!-- Our element exists as soon as one of its values does, or where @present holds. -->
+          <axsl:if test="{(@present, string-join(.//g:e[@path or (@kind = 'ours-group' and @present)]/(@present, @path)[1], ' or '))[1]}">
+            <xsl:if test="@present">
+              <!-- The element @present names is the place of ours in the syntax. -->
+              <axsl:for-each select="({@present})[1]">
+                <xsl:call-template name="src"/>
+              </axsl:for-each>
+            </xsl:if>
             <xsl:element name="{@ours}" namespace="{$ns('en')}">
               <xsl:call-template name="from-syntax-children">
                 <xsl:with-param name="entries" select="g:e"/>

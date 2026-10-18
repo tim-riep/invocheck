@@ -40,15 +40,6 @@ var syntaxDiffers = map[string]string{
 	"cii/BR-25/invalid-item-name-missing.xml":     "schema:",                                                                                     // ram:Name of the product is required
 	"ubl/BR-5/invalid-currency-missing.xml":       "schema:BR-5 schema:BR-CO-15 schema:BR-CO-18 schema:BR-S-1 syntax:UBL-MAP-0 syntax:UBL-MAP-5", // amounts need a currencyID
 	"cii/BR-5/invalid-currency-missing.xml":       "schema:BR-5 schema:BR-CO-15 syntax:CII-MAP-0 syntax:CII-MAP-6",
-	// Gaps of invocheck for real invoices, still open:
-	// the missing specification identifier is reported without BR-1,
-	"ubl/BR-1/invalid-specification-missing.xml": "schema:",
-	"cii/BR-1/invalid-specification-missing.xml": "schema:",
-	// and an empty invoicing period is dropped by the mapping, not reported.
-	"ubl/BR-CO-19/invalid-empty-period.xml":      "",
-	"cii/BR-CO-19/invalid-empty-period.xml":      "",
-	"ubl/BR-CO-20/invalid-empty-line-period.xml": "",
-	"cii/BR-CO-20/invalid-empty-line-period.xml": "",
 }
 
 // findingKeys returns the distinct source:rule of the findings, sorted.
