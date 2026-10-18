@@ -177,18 +177,21 @@ the release. The list is fixed in `cius.go`:
 | CIUS | Specification identifier (BT-24) | Valid (issue date) | Rules |
 |---|---|---|---|
 | XRechnung 3.0.2 | `urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0` | 2 July 2024 to 19 November 2024 | Schematron of KoSIT, release 2.1.0, in `cius/xrechnung-3.0.2-schematron-2.1.0` |
-| XRechnung 3.0.2 HF Fall 24 | the same | from 20 November 2024 | Schematron of KoSIT, release 2.2.0, in `cius/xrechnung-3.0.2-schematron-2.2.0` |
+| XRechnung 3.0.2 HF Fall 24 | the same | 20 November 2024 to 20 March 2026 | Schematron of KoSIT, release 2.2.0, in `cius/xrechnung-3.0.2-schematron-2.2.0` |
+| XRechnung 3.0.2 HF Spring 25 | the same | from 21 March 2026 | Schematron of KoSIT, release 2.3.0, in `cius/xrechnung-3.0.2-schematron-2.3.0` |
 
 - The rules of a CIUS are the stylesheets of its publisher, taken over
   unchanged with their licence: for XRechnung the compiled Schematron of
   KoSIT for UBL and for CII, with all Peppol rules and the German rules
   BR-DE-n. Rule, severity and place of every finding are those of KoSIT.
   Only the rules of the extension of XRechnung (BR-DEX-n) are left out; the
-  extension is another CIUS, which comes later.
+  extension is another CIUS, which comes later. The rules BR-TMP-n are
+  reported like the others.
 - Release 2.2.0 makes the Peppol rules errors in CII as well, where 2.1.0
   had warnings: the same CII invoice without electronic address of the
   seller is valid with a warning on 19 November 2024 and invalid from 20
-  November 2024.
+  November 2024. Release 2.3.0 adds BR-TMP-2 (an absolute URL in BT-124, a
+  warning for now) and makes several rules more robust.
 - Findings have the source `cius`; `Report.CIUS` names the release checked,
   and the report and the command line tool show it.
 - A BillingDocument is checked as the UBL the mapping writes from it, its

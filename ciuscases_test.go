@@ -38,13 +38,32 @@ var xrechnungSuites = []ciusSuite{
 			{rule: "BR-INVOCHECK-3", name: "issued-before", about: "issued before XRechnung 3.0, so only EN 16931 is checked, with a warning", invalid: true,
 				edits: []edit{issued("2024-10-17", "2024-07-01")}, ciusName: "-"},
 		}},
-	{dir: "tests/cius/xrechnung-3.0.2-schematron-2.2.0", cius: "XRechnung 3.0.2 HF Fall 24", issued: "2026-10-17",
+	{dir: "tests/cius/xrechnung-3.0.2-schematron-2.2.0", cius: "XRechnung 3.0.2 HF Fall 24", issued: "2025-10-17",
 		extra: []ciusCase{
 			{rule: "BR-INVOCHECK-3", name: "issued-from", about: "issued on the first day of the hotfix of fall 2024 (KoSIT release 2.2.0)",
-				edits: []edit{issued("2026-10-17", "2024-11-20")}},
+				edits: []edit{issued("2025-10-17", "2024-11-20")}},
+			{rule: "BR-INVOCHECK-3", name: "issued-last", about: "issued on the last day of KoSIT release 2.2.0",
+				edits: []edit{issued("2025-10-17", "2026-03-20")}},
 			{rule: "BR-INVOCHECK-3", name: "issued-previous", about: "issued the day before the hotfix, so checked with KoSIT release 2.1.0",
-				edits: []edit{issued("2026-10-17", "2024-11-19")}, ciusName: "XRechnung 3.0.2"},
+				edits: []edit{issued("2025-10-17", "2024-11-19")}, ciusName: "XRechnung 3.0.2"},
 		}},
+	{dir: "tests/cius/xrechnung-3.0.2-schematron-2.3.0", cius: "XRechnung 3.0.2 HF Spring 25", issued: "2026-10-17",
+		extra: []ciusCase{
+			{rule: "BR-INVOCHECK-3", name: "issued-from", about: "issued on the first day of the hotfix of spring 2025 (KoSIT release 2.3.0)",
+				edits: []edit{issued("2026-10-17", "2026-03-21")}},
+			{rule: "BR-INVOCHECK-3", name: "issued-previous", about: "issued the day before the hotfix, so checked with KoSIT release 2.2.0",
+				edits: []edit{issued("2026-10-17", "2026-03-20")}, ciusName: "XRechnung 3.0.2 HF Fall 24"},
+			// New in KoSIT release 2.3.0, a warning for now.
+			{rule: "BR-TMP-2", name: "url", about: "with a supporting document at an absolute URL (BT-124)",
+				edits: []edit{externalDocument("https://seller.example/rechnung/RE-2026-0001.pdf")}},
+			{rule: "BR-TMP-2", name: "url-relative", about: "with a supporting document at a relative URL (BT-124)", invalid: true,
+				edits: []edit{externalDocument("rechnung/RE-2026-0001.pdf")}},
+		}},
+}
+
+// externalDocument adds a supporting document at an external location (BT-124).
+func externalDocument(url string) edit {
+	return edit{"<Line>", "<SupportingDocument><Reference>A-1</Reference><ExternalLocation>" + url + "</ExternalLocation></SupportingDocument><Line>"}
 }
 
 func issued(from, to string) edit {
@@ -626,12 +645,12 @@ func TestCIUSCases(t *testing.T) {
 
 // TestCIUSInReport checks that the report names the CIUS it checked.
 func TestCIUSInReport(t *testing.T) {
-	b, err := os.ReadFile(filepath.Join(xrechnungSuites[1].dir, "PEPPOL-EN16931-R001", "valid-process-ubl.xml"))
+	b, err := os.ReadFile(filepath.Join(xrechnungSuites[2].dir, "PEPPOL-EN16931-R001", "valid-process-ubl.xml"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	r := check(t, shared(t), b)
-	if r.CIUS != "XRechnung 3.0.2 HF Fall 24" || !r.Valid || !bytes.Contains(r.HTML, []byte("CIUS: XRechnung 3.0.2 HF Fall 24")) {
+	if r.CIUS != "XRechnung 3.0.2 HF Spring 25" || !r.Valid || !bytes.Contains(r.HTML, []byte("CIUS: XRechnung 3.0.2 HF Spring 25")) {
 		t.Errorf("CIUS %q valid=%v", r.CIUS, r.Valid)
 	}
 	// Before XRechnung 3.0: a warning that only EN 16931 is checked.
@@ -655,7 +674,7 @@ func TestCIUSMessages(t *testing.T) {
 		{"BR-DE-15/invalid-buyer-reference-missing-cii.xml", "de", "BR-DE-15", `Das Element "Buyer reference" (BT-10) muss übermittelt werden.`},
 		{"BR-DE-15/invalid-buyer-reference-missing-cii.xml", "en", "BR-DE-15", `The element "Buyer reference" (BT-10) must be provided.`},
 	} {
-		b, err := os.ReadFile(filepath.Join(xrechnungSuites[1].dir, tc.file))
+		b, err := os.ReadFile(filepath.Join(xrechnungSuites[2].dir, tc.file))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -672,7 +691,7 @@ func TestCIUSMessages(t *testing.T) {
 // TestVerdictReject checks an invoice that conforms to EN 16931 but breaks
 // the CIUS it declares: valid, with the recommendation to reject it.
 func TestVerdictReject(t *testing.T) {
-	b, err := os.ReadFile(filepath.Join(xrechnungSuites[1].dir, "BR-DE-15", "invalid-buyer-reference-missing-ubl.xml"))
+	b, err := os.ReadFile(filepath.Join(xrechnungSuites[2].dir, "BR-DE-15", "invalid-buyer-reference-missing-ubl.xml"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -680,13 +699,13 @@ func TestVerdictReject(t *testing.T) {
 	if !r.Valid || r.Verdict != VerdictReject {
 		t.Fatalf("valid=%v verdict=%v", r.Valid, r.Verdict)
 	}
-	for _, want := range []string{"Ablehnung empfohlen", "§ 14 UStG", "Verstöße gegen XRechnung 3.0.2 HF Fall 24", `class="verdict reject"`} {
+	for _, want := range []string{"Ablehnung empfohlen", "§ 14 UStG", "Verstöße gegen XRechnung 3.0.2 HF Spring 25", `class="verdict reject"`} {
 		if !bytes.Contains(r.HTML, []byte(want)) {
 			t.Errorf("report without %q", want)
 		}
 	}
 	// An error against EN 16931 as well: invalid.
-	b, err = os.ReadFile(filepath.Join(xrechnungSuites[1].dir, "BR-DE-14", "invalid-vat-rate-missing-ubl.xml"))
+	b, err = os.ReadFile(filepath.Join(xrechnungSuites[2].dir, "BR-DE-14", "invalid-vat-rate-missing-ubl.xml"))
 	if err != nil {
 		t.Fatal(err)
 	}

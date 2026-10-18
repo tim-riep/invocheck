@@ -13,7 +13,7 @@ import (
 
 // ciusRules are the rules of XRechnung 3.0.2 that invocheck reports: all of
 // the Schematron but those of the extension (BR-DEX-n).
-var ciusRules = regexp.MustCompile(`^(PEPPOL-EN16931-R|BR-DE-)`)
+var ciusRules = regexp.MustCompile(`^(PEPPOL-EN16931-R|BR-DE-|BR-TMP-)`)
 
 var (
 	kositAssert   = regexp.MustCompile(`(?s)<svrl:failed-assert[^>]*\bid="([^"]+)"[^>]*\bflag="([^"]+)"[^>]*\blocation="([^"]+)"`)
