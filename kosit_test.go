@@ -22,84 +22,100 @@ var (
 	ciiIssue      = regexp.MustCompile(`(?s)(<ram:IssueDateTime>\s*<udt:DateTimeString format="102">)[^<]*`)
 )
 
-// TestXRechnungKoSIT compares invocheck with the Schematron of KoSIT for
-// XRechnung 3.0.2, run directly, on its generated test documents: the same
-// rules with the same severity at the same place. Set XRECHNUNG_SCHEMATRON to the directory of the release
-// xrechnung-3.0.2-schematron-2.1.0, with schematron/ and generated/. The
-// documents are of 2018, before XRechnung 3.0, so both sides check them
-// with the issue date 2026-01-01.
+// TestXRechnungKoSIT compares invocheck with the Schematron of KoSIT,
+// run directly, for every release of XRechnung 3.0.2 that invocheck knows:
+// the same rules with the same severity at the same place. The documents
+// are the test instances that KoSIT generated with XML Mutate up to
+// release 2.1.0 (directory generated/ of xrechnung-3.0.2-schematron-2.1.0,
+// set with XRECHNUNG_GENERATED) and the test cases of invocheck of the
+// release. Every document gets an issue date within the validity of the
+// release, so that invocheck selects it.
 func TestXRechnungKoSIT(t *testing.T) {
-	root := os.Getenv("XRECHNUNG_SCHEMATRON")
-	if root == "" {
-		t.Skip("XRECHNUNG_SCHEMATRON not set")
+	generated := os.Getenv("XRECHNUNG_GENERATED")
+	if generated == "" {
+		t.Skip("XRECHNUNG_GENERATED not set")
 	}
-	official := map[Format]*engine.Stylesheet{}
-	for f, path := range map[Format]string{UBLInvoice: "schematron/ubl/XRechnung-UBL-validation.xsl", CII: "schematron/cii/XRechnung-CII-validation.xsl"} {
-		official[f] = compileFile(t, filepath.Join(root, path))
+	kositDocs, _ := filepath.Glob(filepath.Join(generated, "*.xml"))
+	if len(kositDocs) == 0 {
+		t.Fatalf("no documents in %s", generated)
 	}
-	official[UBLCreditNote] = official[UBLInvoice]
 	c, err := New(Options{SkipHTML: true})
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer c.Close()
-
-	files, _ := filepath.Glob(filepath.Join(root, "generated", "*.xml"))
-	if len(files) == 0 {
-		t.Fatal("no documents in generated/")
-	}
-	// The test cases of invocheck for XRechnung, too.
-	own, _ := filepath.Glob(filepath.Join(xrechnungDir, "*", "*.xml"))
-	files = append(files, own...)
-	sort.Strings(files)
-	differ, compared := 0, 0
-	for _, f := range files {
-		b, err := os.ReadFile(f)
-		if err != nil {
-			t.Fatal(err)
-		}
-		// Only XRechnung 3.0: the extension is another CIUS, which invocheck
-		// does not know yet, and some documents have a wrong identifier on
-		// purpose, so that invocheck applies no CIUS.
-		if !xrechnungSpec.Match(b) {
+	for _, ci := range cius {
+		if ci.Specification != xrechnung30 {
 			continue
 		}
-		compared++
-		doc := ublIssue.ReplaceAllString(string(b), "${1}2026-01-01${2}")
-		doc = ciiIssue.ReplaceAllString(doc, "${1}20260101")
-		r := check(t, c, []byte(doc))
-		sheet := official[r.Format]
-		if sheet == nil {
-			continue
-		}
-		report, err := transform(sheet, doc, nil)
-		if err != nil {
-			t.Errorf("%s: official: %v", filepath.Base(f), err)
-			continue
-		}
-		want := map[string]bool{}
-		for _, m := range kositAssert.FindAllStringSubmatch(report, -1) {
-			if ciusRules.MatchString(m[1]) {
-				want[m[1]+"/"+m[2]+"@"+kositLocation(m[3])] = true
+		t.Run(ci.Name, func(t *testing.T) {
+			official := map[Format]*engine.Stylesheet{UBLInvoice: compileFile(t, ci.UBL), CII: compileFile(t, ci.CII)}
+			official[UBLCreditNote] = official[UBLInvoice]
+			on := ci.ValidFrom.AddDate(0, 0, 30)
+			files := append([]string(nil), kositDocs...)
+			for _, suite := range xrechnungSuites {
+				if suite.cius == ci.Name {
+					own, _ := filepath.Glob(filepath.Join(suite.dir, "*", "*.xml"))
+					files = append(files, own...)
+				}
 			}
-		}
-		got := map[string]bool{}
-		for _, fi := range r.Findings {
-			if fi.Source == SourceCIUS {
-				sev := map[Severity]string{Fatal: "fatal", Warning: "warning"}[fi.Severity]
-				loc := fi.Location
-				if r.Format == BillingDocument {
+			sort.Strings(files)
+			differ, compared, malformed := 0, 0, 0
+			for _, f := range files {
+				b, err := os.ReadFile(f)
+				if err != nil {
+					t.Fatal(err)
+				}
+				// Only XRechnung 3.0: the extension is another CIUS, which
+				// invocheck does not know yet, and some documents have a wrong
+				// identifier on purpose, so that invocheck applies no CIUS.
+				if !xrechnungSpec.Match(b) {
 					continue
 				}
-				got[fi.Rule+"/"+sev+"@"+loc] = true
+				doc := ublIssue.ReplaceAllString(string(b), "${1}"+on.Format("2006-01-02")+"${2}")
+				doc = ciiIssue.ReplaceAllString(doc, "${1}"+on.Format("20060102"))
+				r := check(t, c, []byte(doc))
+				// Some documents of XML Mutate have "--" in a comment, which XML
+				// does not allow: invocheck does not check them.
+				if r.Format == Unknown {
+					malformed++
+					continue
+				}
+				compared++
+				if r.CIUS != ci.Name {
+					t.Errorf("%s: CIUS %q, want %q", filepath.Base(f), r.CIUS, ci.Name)
+					continue
+				}
+				sheet := official[r.Format]
+				if sheet == nil {
+					continue
+				}
+				report, err := transform(sheet, doc, nil)
+				if err != nil {
+					t.Errorf("%s: official: %v", filepath.Base(f), err)
+					continue
+				}
+				want := map[string]bool{}
+				for _, m := range kositAssert.FindAllStringSubmatch(report, -1) {
+					if ciusRules.MatchString(m[1]) {
+						want[m[1]+"/"+m[2]+"@"+kositLocation(m[3])] = true
+					}
+				}
+				got := map[string]bool{}
+				for _, fi := range r.Findings {
+					if fi.Source == SourceCIUS {
+						sev := map[Severity]string{Fatal: "fatal", Warning: "warning"}[fi.Severity]
+						got[fi.Rule+"/"+sev+"@"+fi.Location] = true
+					}
+				}
+				if a, b := keys(want), keys(got); a != b {
+					differ++
+					t.Errorf("%s: KoSIT %q, invocheck %q", filepath.Base(f), a, b)
+				}
 			}
-		}
-		if a, b := keys(want), keys(got); a != b {
-			differ++
-			t.Errorf("%s: KoSIT %q, invocheck %q", filepath.Base(f), a, b)
-		}
+			t.Logf("%d documents, %d compared, %d differ, %d not well-formed", len(files), compared, differ, malformed)
+		})
 	}
-	t.Logf("%d documents, %d compared, %d differ", len(files), compared, differ)
 }
 
 func keys(m map[string]bool) string {

@@ -20,7 +20,36 @@ var updateCIUSCases = flag.Bool("update-cius-cases", false, "rewrite the generat
 // from a BillingDocument that fulfils the CIUS, changed for every case and
 // written to UBL and CII by the mappings.
 
-const xrechnungDir = "tests/cius/xrechnung-3.0.2"
+// ciusSuite is the set of cases of one release of a CIUS: the cases of
+// xrechnungCases with an issue date in its validity, and cases of its own.
+type ciusSuite struct {
+	dir, cius, issued string
+	extra             []ciusCase
+}
+
+// xrechnungSuites are the releases of XRechnung 3.0.2, tested apart.
+var xrechnungSuites = []ciusSuite{
+	{dir: "tests/cius/xrechnung-3.0.2-schematron-2.1.0", cius: "XRechnung 3.0.2", issued: "2024-10-17",
+		extra: []ciusCase{
+			{rule: "BR-INVOCHECK-3", name: "issued-from", about: "issued on the first day of XRechnung 3.0",
+				edits: []edit{issued("2024-10-17", "2024-07-02")}},
+			{rule: "BR-INVOCHECK-3", name: "issued-last", about: "issued on the last day of KoSIT release 2.1.0",
+				edits: []edit{issued("2024-10-17", "2024-11-19")}},
+			{rule: "BR-INVOCHECK-3", name: "issued-before", about: "issued before XRechnung 3.0, so only EN 16931 is checked, with a warning", invalid: true,
+				edits: []edit{issued("2024-10-17", "2024-07-01")}, ciusName: "-"},
+		}},
+	{dir: "tests/cius/xrechnung-3.0.2-schematron-2.2.0", cius: "XRechnung 3.0.2 HF Fall 24", issued: "2026-10-17",
+		extra: []ciusCase{
+			{rule: "BR-INVOCHECK-3", name: "issued-from", about: "issued on the first day of the hotfix of fall 2024 (KoSIT release 2.2.0)",
+				edits: []edit{issued("2026-10-17", "2024-11-20")}},
+			{rule: "BR-INVOCHECK-3", name: "issued-previous", about: "issued the day before the hotfix, so checked with KoSIT release 2.1.0",
+				edits: []edit{issued("2026-10-17", "2024-11-19")}, ciusName: "XRechnung 3.0.2"},
+		}},
+}
+
+func issued(from, to string) edit {
+	return edit{"<IssueDate>" + from + "</IssueDate>", "<IssueDate>" + to + "</IssueDate>"}
+}
 
 const xrechnungID = "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0"
 
@@ -39,18 +68,22 @@ type ciusCase struct {
 	expect            map[string][]string
 	// only names the one syntax of a case, if not both.
 	only string
+	// ciusName is the CIUS that must apply, if not that of the suite; "-"
+	// for none.
+	ciusName string
 }
 
 // xrechnungBase is BASE/valid-totals-full.xml as an XRechnung: with the
 // specification identifier, a business process (BT-23) and the electronic
 // addresses of seller (BT-34) and buyer (BT-49).
-func xrechnungBase(t *testing.T) string {
+func xrechnungBase(t *testing.T, issuedOn string) string {
 	t.Helper()
 	b, err := os.ReadFile(casesDir + "/BASE/valid-totals-full.xml")
 	if err != nil {
 		t.Fatal(err)
 	}
 	return apply(t, string(b), []edit{
+		{"<IssueDate>2026-10-17</IssueDate>", "<IssueDate>" + issuedOn + "</IssueDate>"},
 		{"<ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>",
 			"<ProcessControl><BusinessProcess>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</BusinessProcess><SpecificationIdentifier>" + xrechnungID + "</SpecificationIdentifier></ProcessControl>"},
 		{"<VATIdentifier>DE123456788</VATIdentifier><PostalAddress>",
@@ -208,11 +241,6 @@ var xrechnungCases = []ciusCase{
 		edits: []edit{lineWith("100.00", "", "", "<NetPrice>100.00</NetPrice><BaseQuantity>1</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode>")}},
 	{rule: "PEPPOL-EN16931-R130", name: "base-unit-other", about: "with another unit of the price base quantity than of the quantity", invalid: true,
 		edits: []edit{lineWith("100.00", "", "", "<NetPrice>100.00</NetPrice><BaseQuantity>1</BaseQuantity><BaseQuantityUnitCode>H87</BaseQuantityUnitCode>")}},
-
-	{rule: "BR-INVOCHECK-3", name: "issued-from", about: "issued on the first day of XRechnung 3.0",
-		edits: []edit{{"<IssueDate>2026-10-17</IssueDate>", "<IssueDate>2024-07-02</IssueDate>"}}},
-	{rule: "BR-INVOCHECK-3", name: "issued-before", about: "issued before XRechnung 3.0, so only EN 16931 is checked, with a warning", invalid: true,
-		edits: []edit{{"<IssueDate>2026-10-17</IssueDate>", "<IssueDate>2024-07-01</IssueDate>"}}},
 }
 
 var xmlDecl = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
@@ -462,7 +490,7 @@ var xrechnungCasesDE = []ciusCase{
 }
 
 // render writes a case in a syntax.
-func (k ciusCase) render(t *testing.T, base string, sheets map[string]func(string) string, syntax string) (file string, content []byte, want []string) {
+func (k ciusCase) render(t *testing.T, dir, base string, sheets map[string]func(string) string, syntax string) (file string, content []byte, want []string) {
 	t.Helper()
 	doc := sheets[syntax](apply(t, base, k.edits))
 	if syntax == "ubl" {
@@ -495,7 +523,7 @@ func (k ciusCase) render(t *testing.T, base string, sheets map[string]func(strin
 	if len(want) > 0 {
 		prefix = "invalid-"
 	}
-	return filepath.Join(xrechnungDir, k.rule, prefix+k.name+"-"+syntax+".xml"), []byte(doc), want
+	return filepath.Join(dir, k.rule, prefix+k.name+"-"+syntax+".xml"), []byte(doc), want
 }
 
 // TestCIUSCases keeps the cases of XRechnung current and checks every case
@@ -517,29 +545,34 @@ func TestCIUSCases(t *testing.T) {
 			return out
 		}
 	}
-	base := xrechnungBase(t)
-	if *updateCIUSCases {
-		if err := os.RemoveAll(xrechnungDir); err != nil {
-			t.Fatal(err)
-		}
-	}
-	generated := map[string]bool{}
-	for _, k := range xrechnungCases {
-		for _, syntax := range []string{"ubl", "cii"} {
-			if k.only != "" && k.only != syntax {
-				continue
+	generated := map[string]string{} // file -> CIUS that must apply
+	for _, suite := range xrechnungSuites {
+		base := xrechnungBase(t, suite.issued)
+		if *updateCIUSCases {
+			if err := os.RemoveAll(suite.dir); err != nil {
+				t.Fatal(err)
 			}
-			file, content, _ := k.render(t, base, sheets, syntax)
-			generated[file] = true
-			if *updateCIUSCases {
-				if err := os.MkdirAll(filepath.Dir(file), 0o755); err != nil {
-					t.Fatal(err)
+		}
+		for _, k := range append(append([]ciusCase(nil), xrechnungCases...), suite.extra...) {
+			for _, syntax := range []string{"ubl", "cii"} {
+				if k.only != "" && k.only != syntax {
+					continue
 				}
-				if err := os.WriteFile(file, content, 0o644); err != nil {
-					t.Fatal(err)
+				file, content, _ := k.render(t, suite.dir, base, sheets, syntax)
+				generated[file] = suite.cius
+				if k.ciusName != "" {
+					generated[file] = k.ciusName
 				}
-			} else if got, err := os.ReadFile(file); err != nil || !bytes.Equal(got, content) {
-				t.Errorf("%s is not what TestCIUSCases writes, rewrite it with -update-cius-cases", file)
+				if *updateCIUSCases {
+					if err := os.MkdirAll(filepath.Dir(file), 0o755); err != nil {
+						t.Fatal(err)
+					}
+					if err := os.WriteFile(file, content, 0o644); err != nil {
+						t.Fatal(err)
+					}
+				} else if got, err := os.ReadFile(file); err != nil || !bytes.Equal(got, content) {
+					t.Errorf("%s is not what TestCIUSCases writes, rewrite it with -update-cius-cases", file)
+				}
 			}
 		}
 	}
@@ -554,7 +587,8 @@ func TestCIUSCases(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if bytes.Contains(b, []byte("Generated by TestCIUSCases")) && !generated[f] {
+		wantCIUS, isGenerated := generated[f]
+		if bytes.Contains(b, []byte("Generated by TestCIUSCases")) && !isGenerated {
 			t.Errorf("%s was generated but is no longer a case: delete it", f)
 		}
 		rule, name := filepath.Base(filepath.Dir(f)), filepath.Base(f)
@@ -581,24 +615,27 @@ func TestCIUSCases(t *testing.T) {
 		if strings.Join(got, " ") != strings.Join(want, " ") {
 			t.Errorf("%s: %v, want %v\n%+v", f, got, want, r.Findings)
 		}
-		if r.CIUS == "" && rule != "BR-INVOCHECK-3" {
-			t.Errorf("%s: no CIUS applied", f)
+		if wantCIUS == "-" {
+			wantCIUS = ""
+		}
+		if isGenerated && r.CIUS != wantCIUS {
+			t.Errorf("%s: CIUS %q applied, want %q", f, r.CIUS, wantCIUS)
 		}
 	}
 }
 
 // TestCIUSInReport checks that the report names the CIUS it checked.
 func TestCIUSInReport(t *testing.T) {
-	b, err := os.ReadFile(filepath.Join(xrechnungDir, "PEPPOL-EN16931-R001", "valid-process-ubl.xml"))
+	b, err := os.ReadFile(filepath.Join(xrechnungSuites[1].dir, "PEPPOL-EN16931-R001", "valid-process-ubl.xml"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	r := check(t, shared(t), b)
-	if r.CIUS != "XRechnung 3.0.2" || !r.Valid || !bytes.Contains(r.HTML, []byte("CIUS: XRechnung 3.0.2")) {
+	if r.CIUS != "XRechnung 3.0.2 HF Fall 24" || !r.Valid || !bytes.Contains(r.HTML, []byte("CIUS: XRechnung 3.0.2 HF Fall 24")) {
 		t.Errorf("CIUS %q valid=%v", r.CIUS, r.Valid)
 	}
 	// Before XRechnung 3.0: a warning that only EN 16931 is checked.
-	b, err = os.ReadFile(filepath.Join(xrechnungDir, "BR-INVOCHECK-3", "invalid-issued-before-ubl.xml"))
+	b, err = os.ReadFile(filepath.Join(xrechnungSuites[0].dir, "BR-INVOCHECK-3", "invalid-issued-before-ubl.xml"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -618,7 +655,7 @@ func TestCIUSMessages(t *testing.T) {
 		{"BR-DE-15/invalid-buyer-reference-missing-cii.xml", "de", "BR-DE-15", `Das Element "Buyer reference" (BT-10) muss übermittelt werden.`},
 		{"BR-DE-15/invalid-buyer-reference-missing-cii.xml", "en", "BR-DE-15", `The element "Buyer reference" (BT-10) must be provided.`},
 	} {
-		b, err := os.ReadFile(filepath.Join(xrechnungDir, tc.file))
+		b, err := os.ReadFile(filepath.Join(xrechnungSuites[1].dir, tc.file))
 		if err != nil {
 			t.Fatal(err)
 		}

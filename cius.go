@@ -10,7 +10,9 @@ import (
 
 // CIUS is a core invoice usage specification: a specialisation of EN 16931
 // with rules of its own, named by the specification identifier (BT-24) of
-// an invoice. invocheck knows a fixed list of them, cius.
+// an invoice. invocheck knows a fixed list of them, cius. One identifier may
+// stand for several releases of the rules, one after the other: the issue
+// date (BT-2) of an invoice selects the release.
 type CIUS struct {
 	// Name is the name for people, with the version of the rules.
 	Name string
@@ -34,17 +36,31 @@ type CIUS struct {
 
 func day(y int, m time.Month, d int) time.Time { return time.Date(y, m, d, 0, 0, 0, 0, time.UTC) }
 
+const xrechnung30 = "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0"
+
 // cius is the list of the CIUS that invocheck checks.
 var cius = []CIUS{
 	{
 		Name:          "XRechnung 3.0.2",
-		Specification: "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0",
+		Specification: xrechnung30,
 		ValidFrom:     day(2024, time.July, 2),
-		UBL:           ciusDir + "/xrechnung-3.0.2/schematron/ubl/XRechnung-UBL-validation.xsl",
-		CII:           ciusDir + "/xrechnung-3.0.2/schematron/cii/XRechnung-CII-validation.xsl",
-		Messages:      ciusDir + "/xrechnung-3.0.2/messages.xml",
+		ValidTo:       day(2024, time.November, 19),
+		UBL:           ciusDir + "/xrechnung-3.0.2-schematron-2.1.0/schematron/ubl/XRechnung-UBL-validation.xsl",
+		CII:           ciusDir + "/xrechnung-3.0.2-schematron-2.1.0/schematron/cii/XRechnung-CII-validation.xsl",
+		Messages:      ciusDir + "/xrechnung-3.0.2-schematron-2.1.0/messages.xml",
 		// The rules of the extension of XRechnung come later.
 		Skip: []string{"BR-DEX-"},
+	},
+	{
+		// Same identifier, new Schematron (KoSIT release 2.2.0): the Peppol
+		// rules are errors in CII too.
+		Name:          "XRechnung 3.0.2 HF Fall 24",
+		Specification: xrechnung30,
+		ValidFrom:     day(2024, time.November, 20),
+		UBL:           ciusDir + "/xrechnung-3.0.2-schematron-2.2.0/schematron/ubl/XRechnung-UBL-validation.xsl",
+		CII:           ciusDir + "/xrechnung-3.0.2-schematron-2.2.0/schematron/cii/XRechnung-CII-validation.xsl",
+		Messages:      ciusDir + "/xrechnung-3.0.2-schematron-2.2.0/messages.xml",
+		Skip:          []string{"BR-DEX-"},
 	},
 }
 
@@ -108,20 +124,37 @@ func billingFacts(doc []byte) (spec, issued string) {
 	}
 }
 
-// ciusFor returns the CIUS a BillingDocument names, and whether it applies
-// on its issue date. It returns nil if the document names none.
+// ciusFor returns the CIUS a BillingDocument names, the release that applies
+// on its issue date, and whether one does. If none does, it returns the
+// validity of all releases of the identifier, as one CIUS. It returns nil if
+// the document names no CIUS.
 func ciusFor(doc []byte) (*CIUS, bool) {
 	spec, issued := billingFacts(doc)
 	spec = strings.TrimSpace(spec)
+	t, err := time.Parse("2006-01-02", strings.TrimSpace(issued))
+	var all *CIUS
 	for i := range cius {
 		if cius[i].Specification != spec {
 			continue
 		}
-		t, err := time.Parse("2006-01-02", strings.TrimSpace(issued))
-		// Without a valid date the schema reports the date; the rules run.
-		return &cius[i], err != nil || cius[i].appliesOn(t)
+		// Without a valid date the schema reports the date; the latest
+		// release runs.
+		if (err == nil && cius[i].appliesOn(t)) || (err != nil && cius[i].ValidTo.IsZero()) {
+			return &cius[i], true
+		}
+		if all == nil {
+			c := cius[i]
+			all = &c
+		} else {
+			if cius[i].ValidFrom.Before(all.ValidFrom) {
+				all.ValidFrom = cius[i].ValidFrom
+			}
+			if cius[i].ValidTo.IsZero() || (!all.ValidTo.IsZero() && cius[i].ValidTo.After(all.ValidTo)) {
+				all.ValidTo = cius[i].ValidTo
+			}
+		}
 	}
-	return nil, false
+	return all, false
 }
 
 // ciusMessages are the texts of the rules of a CIUS: rule -> language -> text.
