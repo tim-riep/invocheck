@@ -56,30 +56,31 @@ func TestSourceLocations(t *testing.T) {
 	lines := strings.Split(ubl, "\n")
 	found := false
 	for _, f := range r.Findings {
-		if f.Source != SourceSchema {
+		if f.Source != SourceEN16931 {
 			continue
 		}
 		if !strings.HasPrefix(f.Location, "/Invoice[1]") || !strings.HasPrefix(f.BillingLocation, "/BillingDocument[1]") {
 			t.Errorf("%s: location %q, billing location %q", f.Rule, f.Location, f.BillingLocation)
 		}
-		if f.Rule != "BR-S-5" {
+		if f.Rule != "BR-S-05" {
 			continue
 		}
 		found = true
-		if f.Location != "/Invoice[1]/cac:InvoiceLine[1]/cac:Item[1]/cac:ClassifiedTaxCategory[1]" {
-			t.Errorf("BR-S-5 at %q", f.Location)
+		if f.Location != "/Invoice[1]/cac:InvoiceLine[1]/cac:Item[1]/cac:ClassifiedTaxCategory[1]" || f.BillingLocation != "/BillingDocument[1]/Line[1]/VATInformation[1]" {
+			t.Errorf("BR-S-05 at %q, %q", f.Location, f.BillingLocation)
 		}
 		if f.Line < 1 || f.Line > len(lines) || !strings.Contains(lines[f.Line-1], "<cac:ClassifiedTaxCategory>") || f.Col < 1 {
-			t.Errorf("BR-S-5 at line %d col %d", f.Line, f.Col)
+			t.Errorf("BR-S-05 at line %d col %d", f.Line, f.Col)
 		}
 	}
 	if !found {
-		t.Fatalf("BR-S-5 not reported: %+v", r.Findings)
+		t.Fatalf("BR-S-05 not reported: %+v", r.Findings)
 	}
 }
 
-// TestTermLocations checks that a rule about the whole document is placed at
-// the value of its business term, also without the HTML report.
+// TestTermLocations checks the places of findings of CEN: their location in
+// the invoice as CEN reports it, with line and column, and the place in the
+// BillingDocument, also without the HTML report.
 func TestTermLocations(t *testing.T) {
 	c, err := New(Options{SkipHTML: true})
 	if err != nil {
@@ -92,8 +93,12 @@ func TestTermLocations(t *testing.T) {
 	}
 	lines := strings.Split(string(src), "\n")
 	want := map[string]string{
-		"BR-CO-10": "/Invoice[1]/cac:LegalMonetaryTotal[1]/cbc:LineExtensionAmount[1]",
-		"BT-55":    "/Invoice[1]/cac:AccountingCustomerParty[1]/cac:Party[1]/cac:PostalAddress[1]/cac:Country[1]/cbc:IdentificationCode[1]",
+		"BR-CO-10": "/Invoice[1]/cac:LegalMonetaryTotal[1]",
+		"BR-CL-14": "/Invoice[1]/cac:AccountingCustomerParty[1]/cac:Party[1]/cac:PostalAddress[1]/cac:Country[1]/cbc:IdentificationCode[1]",
+	}
+	billing := map[string]string{
+		"BR-CO-10": "/BillingDocument[1]",
+		"BR-CL-14": "/BillingDocument[1]/Buyer[1]/PostalAddress[1]/CountryCode[1]",
 	}
 	for _, f := range check(t, c, src).Findings {
 		w, ok := want[f.Rule]
@@ -101,7 +106,7 @@ func TestTermLocations(t *testing.T) {
 			continue
 		}
 		delete(want, f.Rule)
-		if f.Location != w || f.BillingLocation != "/BillingDocument[1]" {
+		if f.Location != w || f.BillingLocation != billing[f.Rule] {
 			t.Errorf("%s: location %q, billing location %q", f.Rule, f.Location, f.BillingLocation)
 		}
 		name := w[strings.LastIndex(w, "/")+1 : strings.LastIndex(w, "[")]

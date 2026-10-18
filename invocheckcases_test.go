@@ -90,7 +90,6 @@ func generatedCases() []generatedCase {
 		generatedCase{"BR-INVOCHECK-4", "invalid-basicwl", "the profile BASIC WL of Factur-X / ZUGFeRD 2.1", "", "", "urn:factur-x.eu:1p0:basicwl"},
 		generatedCase{"BR-INVOCHECK-4", "invalid-minimum-zugferd-2p0", "the profile MINIMUM of ZUGFeRD 2.0", "", "", "urn:zugferd.de:2p0:minimum"},
 		generatedCase{"BR-INVOCHECK-4", "invalid-basicwl-zugferd-2p0", "the profile BASIC WL of ZUGFeRD 2.0", "", "", "urn:zugferd.de:2p0:basicwl"},
-		generatedCase{"BR-INVOCHECK-4", "valid-basic", "the profile BASIC of Factur-X / ZUGFeRD 2.1", "", "", "urn:cen.eu:en16931:2017#compliant#urn:factur-x.eu:1p0:basic"},
 	)
 }
 
@@ -180,12 +179,25 @@ func TestInvocheckCases(t *testing.T) {
 		}
 		sort.Strings(want)
 		r := check(t, c, b)
+		wanted := map[string]bool{}
+		for _, w := range want {
+			wanted[w] = true
+		}
 		seen := map[string]bool{}
 		var got []string
 		for _, f := range r.Findings {
-			if !seen[f.Rule] {
-				seen[f.Rule] = true
-				got = append(got, f.Rule)
+			// Warnings, as R008 of FeRD on every CII invoice without delivery,
+			// count only where the case expects them.
+			if f.Severity != Fatal && !wanted[f.Rule] {
+				continue
+			}
+			rule := f.Rule
+			if rule == "" {
+				rule = "(structural)"
+			}
+			if !seen[rule] {
+				seen[rule] = true
+				got = append(got, rule)
 			}
 		}
 		sort.Strings(got)

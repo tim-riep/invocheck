@@ -10,7 +10,7 @@ import (
 	"testing"
 )
 
-const cases = "../../tests/cases"
+const cases = "../../tests/ubl"
 
 func invoke(t *testing.T, stdin string, args ...string) (int, string, string) {
 	t.Helper()
@@ -31,8 +31,8 @@ func TestExitCodes(t *testing.T) {
 		code int
 		out  string
 	}{
-		"valid":              {[]string{valid}, 0, "GÜLTIG (BillingDocument"},
-		"invalid":            {[]string{invalid}, 1, "BR-2: Die Rechnungsnummer"},
+		"valid":              {[]string{valid}, 0, "GÜLTIG (UBL 2.1 Invoice, CEN 1.3.16)"},
+		"invalid":            {[]string{invalid}, 1, "BR-02: Die Rechnungsnummer"},
 		"english":            {[]string{"-lang", "en", invalid}, 1, "INVALID"},
 		"broken":             {[]string{broken}, 2, "NICHT GEPRÜFT"},
 		"missing file":       {[]string{"does-not-exist.xml"}, 2, ""},
@@ -81,10 +81,10 @@ func TestJSON(t *testing.T) {
 	if err := json.Unmarshal([]byte(out), &reports); err != nil {
 		t.Fatalf("%v\n%s", err, out)
 	}
-	if len(reports) != 2 || reports[0].Valid || !reports[1].Valid || reports[0].Format != "billing-document" {
+	if len(reports) != 2 || reports[0].Valid || !reports[1].Valid || reports[0].Format != "ubl-invoice" {
 		t.Fatalf("%+v", reports)
 	}
-	if f := reports[0].Findings; len(f) != 1 || f[0].Rule != "BR-2" || f[0].Severity != "fatal" || f[0].Source != "schema" {
+	if f := reports[0].Findings; len(f) != 1 || f[0].Rule != "BR-02" || f[0].Severity != "fatal" || f[0].Source != "en16931" {
 		t.Errorf("%+v", f)
 	}
 	if strings.Contains(out, "<html") {
@@ -99,7 +99,7 @@ func TestHTML(t *testing.T) {
 		t.Fatalf("exit %d\n%s%s", code, stdout, errOut)
 	}
 	b, err := os.ReadFile(out)
-	if err != nil || !bytes.Contains(b, []byte("BR-2")) {
+	if err != nil || !bytes.Contains(b, []byte("BR-02")) {
 		t.Fatalf("%v %d bytes", err, len(b))
 	}
 	// Several files: one report per file.

@@ -37,9 +37,8 @@ type CIUS struct {
 	Messages string
 	// Shared marks a CIUS whose identifier is that of EN 16931 itself, as
 	// the profile EN16931 of ZUGFeRD: an invoice in a syntax the CIUS has
-	// no rules for, a BillingDocument, an invoice issued outside its
-	// validity, or one that breaks EN 16931 is checked as EN 16931 without
-	// a word.
+	// no rules for or issued outside its validity is checked as EN 16931
+	// without a word.
 	Shared bool
 	// Skip are prefixes of rules of the stylesheets that invocheck does not
 	// report, for example the rules of an extension of the CIUS.
@@ -122,8 +121,9 @@ var cius = []CIUS{
 	{
 		// The profile BASIC of ZUGFeRD 2.5.2 / Factur-X 1.09.2 of FeRD, for
 		// CII only: the schema of the profile and its compiled Schematron,
-		// with the code lists it reads. Its rules of EN 16931 itself (BR-n,
-		// CII-SR-n, R008) are left to invocheck, as for every invoice.
+		// with the code lists it reads. Its rules of EN 16931 (BR-n,
+		// CII-SR-n) are reported too, in the version of FeRD, which follows
+		// the rules of CEN only with a new release of the profile.
 		Name:          "ZUGFeRD 2.5.2 BASIC",
 		Specification: zugferdBasic,
 		Aliases:       []string{zugferd2Basic},
@@ -131,7 +131,6 @@ var cius = []CIUS{
 		CII:           ciusDir + "/zugferd-2.5.2-basic/schematron/cii/FACTUR-X_BASIC.xslt",
 		CIISchema:     ciusDir + "/zugferd-2.5.2-basic/schema/Factur-X_1.09.2_BASIC.xsd",
 		Messages:      ciusDir + "/zugferd-2.5.2-basic/messages.xml",
-		Skip:          []string{"BR-", "CII-SR-", "PEPPOL-EN16931-R008"},
 	},
 	{
 		// The profile EN16931 of ZUGFeRD 2.5.2 / Factur-X 1.09.2, for CII,
@@ -143,7 +142,6 @@ var cius = []CIUS{
 		CII:           ciusDir + "/zugferd-2.5.2-en16931/schematron/cii/FACTUR-X_EN16931.xslt",
 		CIISchema:     ciusDir + "/zugferd-2.5.2-en16931/schema/Factur-X_1.09.2_EN16931.xsd",
 		Messages:      ciusDir + "/zugferd-2.5.2-en16931/messages.xml",
-		Skip:          []string{"BR-", "CII-SR-", "PEPPOL-EN16931-R008"},
 	},
 }
 
@@ -336,9 +334,9 @@ func kositLocation(loc string) string {
 }
 
 // ciusFindings turns the SVRL report of the rules of a CIUS into findings in
-// lang: the text of the publisher, or of the messages where it has none in
-// lang, without the rule in front.
-func (ci *CIUS) findings(report, lang string, messages ciusMessages) ([]Finding, error) {
+// lang: the text of the publisher, or of the first messages that have one in
+// lang where it has none, without the rule in front.
+func (ci *CIUS) findings(report, lang string, messages ...ciusMessages) ([]Finding, error) {
 	fs, err := parseSVRL(report, lang, SourceCIUS)
 	if err != nil {
 		return nil, err
@@ -352,10 +350,12 @@ func (ci *CIUS) findings(report, lang string, messages ciusMessages) ([]Finding,
 		if skip {
 			continue
 		}
-		if t, ok := messages[f.Rule][lang]; ok {
-			f.Message = t
-		} else {
-			f.Message = idPrefix.ReplaceAllString(f.Message, "")
+		f.Message = idPrefix.ReplaceAllString(f.Message, "")
+		for _, m := range messages {
+			if t, ok := m[f.Rule][lang]; ok {
+				f.Message = t
+				break
+			}
 		}
 		f.Location = kositLocation(f.Location)
 		out = append(out, f)

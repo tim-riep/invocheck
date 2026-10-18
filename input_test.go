@@ -77,15 +77,12 @@ func TestEnglishMessages(t *testing.T) {
 	if r.Language != "en" || !strings.Contains(r.Findings[0].Message, "empty") {
 		t.Errorf("%+v", r)
 	}
-	b, err := os.ReadFile(casesDir + "/BR-2/invalid-number-missing.xml")
-	if err != nil {
-		t.Fatal(err)
-	}
+	_, b := syntaxCase(t, casesDir+"/BR-2/invalid-number-missing.xml")
 	r, err = c.CheckLanguage(context.Background(), b, "en")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(r.Findings) != 1 || !strings.Contains(r.Findings[0].Message, "number") {
+	if r.Count(Fatal) != 1 || r.Findings[0].Rule != "BR-02" || !strings.Contains(r.Findings[0].Message, "number") {
 		t.Errorf("%+v", r.Findings)
 	}
 	if _, err := c.CheckLanguage(context.Background(), b, "fr"); err == nil {
@@ -113,15 +110,12 @@ func TestLargeInvoice(t *testing.T) {
 	if testing.Short() {
 		t.Skip("short")
 	}
-	src, err := os.ReadFile(casesDir + "/BR-2/invalid-number-missing.xml")
-	if err != nil {
-		t.Fatal(err)
-	}
+	_, src := syntaxCase(t, casesDir+"/BR-2/invalid-number-missing.xml")
 	doc := string(src)
-	start := strings.Index(doc, "<Line>")
-	end := strings.LastIndex(doc, "</Line>") + len("</Line>")
+	start := strings.Index(doc, "<cac:InvoiceLine>")
+	end := strings.LastIndex(doc, "</cac:InvoiceLine>") + len("</cac:InvoiceLine>")
 	line := doc[start:end]
-	const n = 4000 // go-xslt explains content-model errors of up to about 5000 children
+	const n = 4000
 	var b strings.Builder
 	b.WriteString(doc[:start])
 	for i := 0; i < n; i++ {
@@ -134,14 +128,13 @@ func TestLargeInvoice(t *testing.T) {
 	if r.Valid {
 		t.Fatal("valid")
 	}
-	// BR-2 for the missing number, and the duplicate line identifiers and
-	// the totals no longer fit.
+	// BR-02 for the missing number, and the totals no longer fit.
 	rules := map[string]bool{}
 	for _, f := range r.Findings {
 		rules[f.Rule] = true
 	}
-	if !rules["BR-2"] {
-		t.Errorf("BR-2 not reported: %+v", r.Findings)
+	if !rules["BR-02"] || !rules["BR-CO-10"] {
+		t.Errorf("BR-02 or BR-CO-10 not reported: %v", rules)
 	}
 	if !bytes.Contains(r.HTML, []byte("Item 1")) {
 		t.Error("HTML does not show the lines")
@@ -149,7 +142,7 @@ func TestLargeInvoice(t *testing.T) {
 }
 
 // TestSyntaxFindings checks that the findings of the syntax checks are
-// fatal and that the mapping still runs.
+// warnings, which leave an invoice valid, and that the mapping still runs.
 func TestSyntaxFindings(t *testing.T) {
 	c := shared(t)
 	to := compileFile(t, "mapping/ubl/billing-to-ubl.xsl")
@@ -164,18 +157,33 @@ func TestSyntaxFindings(t *testing.T) {
 	// cbc:UUID is not part of EN 16931 and would be lost.
 	ubl = strings.Replace(ubl, "<cbc:ID>", "<cbc:UUID>x</cbc:UUID><cbc:ID>", 1)
 	r := check(t, c, []byte(ubl))
-	if r.Valid {
-		t.Fatal("valid")
+	if !r.Valid {
+		t.Fatalf("invalid: %+v", r.Findings)
 	}
-	if len(r.Findings) != 1 {
-		t.Fatalf("%+v", r.Findings)
+	var f *Finding
+	for i := range r.Findings {
+		if r.Findings[i].Source == SourceSyntax {
+			f = &r.Findings[i]
+		}
 	}
-	f := r.Findings[0]
-	if f.Rule != "UBL-MAP-0" || f.Severity != Fatal || f.Source != SourceSyntax || !strings.Contains(f.Location, "cbc:UUID") || !strings.Contains(f.Message, "cbc:UUID") {
-		t.Errorf("%+v", f)
+	if f == nil || f.Rule != "UBL-MAP-0" || f.Severity != Warning || !strings.Contains(f.Location, "cbc:UUID") || !strings.Contains(f.Message, "cbc:UUID") {
+		t.Errorf("%+v", r.Findings)
 	}
 	if len(r.BillingDocument) == 0 || !bytes.Contains(r.HTML, []byte(`class="sheet"`)) {
 		t.Error("the invoice is not mapped and shown")
+	}
+}
+
+// TestBillingDocumentInput checks that a BillingDocument is not checked:
+// EN 16931 is checked with the artefacts of CEN, for UBL and CII.
+func TestBillingDocumentInput(t *testing.T) {
+	b, err := os.ReadFile(casesDir + "/BASE/valid-totals-full.xml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	r := check(t, shared(t), b)
+	if r.Valid || r.Verdict != VerdictUnchecked || len(r.Findings) != 1 || r.Findings[0].Source != SourceInput || !strings.Contains(r.Findings[0].Message, "BillingDocument") {
+		t.Errorf("%+v", r)
 	}
 }
 

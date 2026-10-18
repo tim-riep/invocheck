@@ -1,0 +1,730 @@
+tests/cii/BASE/valid-gross-price-only.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BASE/valid-reference-credit-note.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BASE/valid-reference-invoice.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BASE/valid-tax-point-code-only.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BASE/valid-totals-full.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-1/invalid-specification-missing.xml: en16931:BR-01
+tests/cii/BR-10/invalid-buyer-address-missing.xml: cius:BR-10 cius:BR-11 cius:FX-SCH-A-000419 cius:PEPPOL-EN16931-R008 en16931:BR-10 en16931:BR-11
+tests/cii/BR-11/invalid-buyer-country-missing.xml: cius: cius:BR-11 cius:FX-SCH-A-000422 cius:PEPPOL-EN16931-R008 en16931:BR-11
+tests/cii/BR-12/invalid-line-total-missing.xml: cius: cius:BR-12 cius:BR-CO-10 cius:BR-CO-13 cius:FX-SCH-A-000189 cius:PEPPOL-EN16931-R008 en16931:BR-12 en16931:BR-CO-10 en16931:BR-CO-13
+tests/cii/BR-13/invalid-total-without-vat-missing.xml: cius: cius:BR-13 cius:BR-CO-13 cius:BR-CO-15 cius:FX-SCH-A-000041 cius:PEPPOL-EN16931-R008 en16931:BR-13 en16931:BR-CO-13 en16931:BR-CO-15
+tests/cii/BR-14/invalid-total-with-vat-missing.xml: cius: cius:BR-14 cius:BR-CO-15 cius:BR-CO-16 cius:FX-SCH-A-000043 cius:PEPPOL-EN16931-R008 en16931:BR-14 en16931:BR-CO-15 en16931:BR-CO-16
+tests/cii/BR-15/invalid-amount-due-missing.xml: cius: cius:BR-15 cius:BR-CO-16 cius:FX-SCH-A-000044 cius:PEPPOL-EN16931-R008 en16931:BR-15 en16931:BR-CO-16
+tests/cii/BR-16/invalid-no-line.xml: cius: cius:BR-16 cius:FX-SCH-A-000265 cius:PEPPOL-EN16931-R008 en16931:BR-16
+tests/cii/BR-17/invalid-payee-name-missing.xml: cius:BR-17 cius:FX-SCH-A-000469 cius:PEPPOL-EN16931-R008 en16931:BR-17
+tests/cii/BR-17/valid-payee-with-name.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-18/invalid-tax-representative-name-missing.xml: cius:BR-18 cius:FX-SCH-A-000431 cius:PEPPOL-EN16931-R008 en16931:BR-18
+tests/cii/BR-19/invalid-tax-rep-address-missing.xml: cius:BR-19 cius:BR-20 cius:FX-SCH-A-000432 cius:PEPPOL-EN16931-R008 en16931:BR-19 en16931:BR-20
+tests/cii/BR-2/invalid-number-missing.xml: cius: cius:BR-02 cius:FX-SCH-A-000019 cius:PEPPOL-EN16931-R008 en16931:BR-02
+tests/cii/BR-20/invalid-tax-representative-country-missing.xml: cius: cius:BR-20 cius:FX-SCH-A-000433 cius:PEPPOL-EN16931-R008 en16931:BR-20
+tests/cii/BR-21/invalid-line-identifier-missing.xml: cius: cius:BR-21 cius:FX-SCH-A-000266 cius:PEPPOL-EN16931-R008 en16931:BR-21
+tests/cii/BR-22/invalid-quantity-missing.xml: cius: cius:PEPPOL-EN16931-R008 schema:
+tests/cii/BR-23/invalid-unit-missing.xml: cius:BR-23 cius:PEPPOL-EN16931-R008 en16931:BR-23
+tests/cii/BR-24/invalid-line-net-amount-missing.xml: cius: cius:BR-24 cius:BR-CO-10 cius:BR-S-08 cius:FX-SCH-A-000279 cius:PEPPOL-EN16931-R008 en16931:BR-24 en16931:BR-CO-10 en16931:BR-S-08
+tests/cii/BR-25/invalid-item-name-empty.xml: cius:BR-25 cius:PEPPOL-EN16931-R008 en16931:BR-25
+tests/cii/BR-25/invalid-item-name-missing.xml: cius: cius:BR-25 cius:FX-SCH-A-000267 cius:PEPPOL-EN16931-R008 en16931:BR-25
+tests/cii/BR-26/invalid-net-price-missing.xml: cius: cius:BR-26 cius:BR-27 cius:FX-SCH-A-000272 cius:PEPPOL-EN16931-R008 en16931:BR-26 en16931:BR-27 en16931:CII-SR-439
+tests/cii/BR-27/invalid-net-price-negative.xml: cius:BR-27 cius:PEPPOL-EN16931-R008 en16931:BR-27
+tests/cii/BR-28/invalid-gross-price-negative.xml: cius:BR-28 cius:PEPPOL-EN16931-R008 en16931:BR-28
+tests/cii/BR-29/invalid-period-end-before-start.xml: cius:BR-29 cius:PEPPOL-EN16931-R008 en16931:BR-29
+tests/cii/BR-29/valid-period-same-day.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-3/invalid-issue-date-missing.xml: cius: cius:BR-03 cius:PEPPOL-EN16931-R008 en16931:BR-03
+tests/cii/BR-30/invalid-line-period-end-before-start.xml: cius:BR-30 cius:PEPPOL-EN16931-R008 en16931:BR-30
+tests/cii/BR-31/invalid-allowance-amount-missing.xml: cius: cius:BR-31 cius:BR-CO-11 cius:BR-S-08 cius:FX-SCH-A-000184 cius:PEPPOL-EN16931-R008 en16931:BR-31 en16931:BR-CO-11 en16931:BR-S-08
+tests/cii/BR-32/invalid-allowance-category-missing.xml: cius: cius:BR-32 cius:BR-S-08 cius:FX-SCH-A-000474 cius:PEPPOL-EN16931-R008 en16931:BR-32 en16931:BR-S-08
+tests/cii/BR-33/invalid-allowance-without-reason.xml: cius:BR-33 cius:BR-CO-21 cius:PEPPOL-EN16931-R008 en16931:BR-33 en16931:BR-CO-21
+tests/cii/BR-33/valid-allowance-with-code.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-36/invalid-charge-amount-missing.xml: cius: cius:BR-36 cius:BR-CO-12 cius:BR-S-08 cius:FX-SCH-A-000478 cius:PEPPOL-EN16931-R008 en16931:BR-36 en16931:BR-CO-12 en16931:BR-S-08
+tests/cii/BR-37/invalid-charge-category-missing.xml: cius: cius:BR-37 cius:BR-S-08 cius:FX-SCH-A-000481 cius:PEPPOL-EN16931-R008 en16931:BR-37 en16931:BR-S-08
+tests/cii/BR-38/invalid-charge-without-reason.xml: cius:BR-38 cius:BR-CO-22 cius:PEPPOL-EN16931-R008 en16931:BR-38 en16931:BR-CO-22
+tests/cii/BR-4/invalid-type-code-missing.xml: cius: cius:BR-04 cius:FX-SCH-A-000020 cius:PEPPOL-EN16931-R008 en16931:BR-04 en16931:CII-SR-014
+tests/cii/BR-41/invalid-line-allowance-amount-missing.xml: cius: cius:BR-41 cius:FX-SCH-A-000544 cius:PEPPOL-EN16931-R008 en16931:BR-41
+tests/cii/BR-42/invalid-line-allowance-without-reason.xml: cius:BR-42 cius:BR-CO-23 cius:PEPPOL-EN16931-R008 en16931:BR-42 en16931:BR-CO-23
+tests/cii/BR-43/invalid-line-charge-amount-missing.xml: cius: cius:BR-43 cius:FX-SCH-A-000547 cius:PEPPOL-EN16931-R008 en16931:BR-43
+tests/cii/BR-44/invalid-line-charge-without-reason.xml: cius:BR-44 cius:BR-CO-24 cius:PEPPOL-EN16931-R008 en16931:BR-44 en16931:BR-CO-24
+tests/cii/BR-45/invalid-taxable-amount-missing.xml: cius:BR-45 cius:BR-CO-17 cius:BR-S-08 cius:BR-S-09 cius:FX-SCH-A-000177 cius:PEPPOL-EN16931-R008 en16931:BR-45 en16931:BR-CO-17 en16931:BR-S-08 en16931:BR-S-09
+tests/cii/BR-46/invalid-vat-amount-missing.xml: cius:BR-46 cius:BR-CO-14 cius:BR-CO-17 cius:BR-S-09 cius:FX-SCH-A-000176 cius:PEPPOL-EN16931-R008 en16931:BR-46 en16931:BR-CO-14 en16931:BR-CO-17 en16931:BR-S-09
+tests/cii/BR-47/invalid-breakdown-category-missing.xml: cius: cius:BR-47 cius:BR-S-01 cius:FX-SCH-A-000178 cius:PEPPOL-EN16931-R008 en16931:BR-47 en16931:BR-S-01
+tests/cii/BR-48/invalid-standard-breakdown-without-rate.xml: cius:BR-48 cius:BR-CO-17 cius:BR-S-09 cius:PEPPOL-EN16931-R008 en16931:BR-48 en16931:BR-CO-17 en16931:BR-S-09
+tests/cii/BR-49/invalid-payment-means-missing.xml: cius:PEPPOL-EN16931-R008 en16931:BR-CL-16
+tests/cii/BR-49/valid-mandate-only.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-49/valid-remittance-only.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-5/invalid-currency-missing.xml: cius: cius:BR-05 cius:FX-SCH-A-000038 cius:PEPPOL-EN16931-R008 en16931:BR-05 en16931:BR-CL-03 syntax:CII-MAP-0 syntax:CII-MAP-6
+tests/cii/BR-50/invalid-account-missing.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-51/invalid-card-number-full.xml: cius:BR-51 cius:PEPPOL-EN16931-R008 en16931:BR-51
+tests/cii/BR-51/valid-card-number-4.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-52/invalid-supporting-reference-missing.xml: cius:BR-52 cius:FX-SCH-A-000563 cius:PEPPOL-EN16931-R008 en16931:BR-52
+tests/cii/BR-53/invalid-tax-currency-without-total.xml: cius:BR-53 cius:BR-DEC-15 cius:PEPPOL-EN16931-R008 en16931:BR-53 en16931:BR-DEC-15
+tests/cii/BR-53/valid-tax-currency-with-total.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-54/invalid-attribute-name-missing.xml: cius: cius:BR-54 cius:FX-SCH-A-000294 cius:PEPPOL-EN16931-R008 en16931:BR-54 en16931:CII-SR-069
+tests/cii/BR-54/invalid-attribute-value-missing.xml: cius: cius:BR-54 cius:FX-SCH-A-000295 cius:PEPPOL-EN16931-R008 en16931:BR-54 en16931:CII-SR-072
+tests/cii/BR-55/invalid-preceding-reference-missing.xml: cius:BR-55 cius:FX-SCH-A-000415 cius:PEPPOL-EN16931-R008 en16931:BR-55
+tests/cii/BR-56/invalid-tax-representative-vat-missing.xml: cius:BR-56 cius:FX-SCH-A-000169 cius:PEPPOL-EN16931-R008 en16931:BR-56
+tests/cii/BR-57/invalid-delivery-country-missing.xml: cius: cius:BR-57 cius:FX-SCH-A-000455 en16931:BR-57
+tests/cii/BR-6/invalid-seller-name-empty.xml: cius:BR-06 cius:PEPPOL-EN16931-R008 en16931:BR-06
+tests/cii/BR-6/invalid-seller-name-missing.xml: cius:BR-06 cius:FX-SCH-A-000409 cius:PEPPOL-EN16931-R008 en16931:BR-06
+tests/cii/BR-61/invalid-sepa-without-account.xml: cius:CII-SR-470 cius:PEPPOL-EN16931-R008 en16931:CII-SR-470
+tests/cii/BR-61/valid-direct-debit-without-account.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-61/valid-sepa-with-account.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-62/invalid-seller-address-without-scheme.xml: cius:BR-62 cius:FX-SCH-A-000446 cius:PEPPOL-EN16931-R008 en16931:BR-62
+tests/cii/BR-63/invalid-buyer-address-scheme-missing.xml: cius:BR-63 cius:FX-SCH-A-000428 cius:PEPPOL-EN16931-R008 en16931:BR-63
+tests/cii/BR-64/invalid-standard-identifier-scheme-missing.xml: cius:BR-64 cius:FX-SCH-A-000551 cius:PEPPOL-EN16931-R008 en16931:BR-64 en16931:CII-SR-046
+tests/cii/BR-65/invalid-classification-scheme-missing.xml: cius:BR-65 cius:FX-SCH-A-000296 cius:PEPPOL-EN16931-R008 en16931:BR-65
+tests/cii/BR-7/invalid-buyer-name-empty.xml: cius:BR-07 cius:PEPPOL-EN16931-R008 en16931:BR-07
+tests/cii/BR-7/invalid-buyer-name-missing.xml: cius:BR-07 cius:FX-SCH-A-000030 cius:PEPPOL-EN16931-R008 en16931:BR-07
+tests/cii/BR-8/invalid-seller-address-missing.xml: cius:BR-08 cius:BR-09 cius:FX-SCH-A-000032 cius:PEPPOL-EN16931-R008 en16931:BR-08 en16931:BR-09
+tests/cii/BR-9/invalid-seller-country-missing.xml: cius: cius:BR-09 cius:FX-SCH-A-000035 cius:PEPPOL-EN16931-R008 en16931:BR-09
+tests/cii/BR-AE-1/invalid-line-without-breakdown.xml: cius:BR-AE-01 cius:BR-E-01 cius:BR-E-08 cius:PEPPOL-EN16931-R008 en16931:BR-AE-01 en16931:BR-E-01 en16931:BR-E-08
+tests/cii/BR-AE-1/invalid-two-breakdowns.xml: cius:BR-AE-01 cius:BR-AE-08 cius:PEPPOL-EN16931-R008 en16931:BR-AE-01 en16931:BR-AE-08
+tests/cii/BR-AE-10/invalid-exemption-reason-missing.xml: cius:BR-AE-10 cius:PEPPOL-EN16931-R008 en16931:BR-AE-10
+tests/cii/BR-AE-2/invalid-line-without-buyer-identifier.xml: cius:BR-AE-02 cius:PEPPOL-EN16931-R008 en16931:BR-AE-02
+tests/cii/BR-AE-2/invalid-line-without-seller-identifier.xml: cius:BR-AE-02 cius:PEPPOL-EN16931-R008 en16931:BR-AE-02
+tests/cii/BR-AE-2/valid-line-with-tax-representative.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-AE-3/invalid-allowance-without-seller-identifier.xml: cius:BR-AE-02 cius:BR-AE-03 cius:PEPPOL-EN16931-R008 en16931:BR-AE-02 en16931:BR-AE-03
+tests/cii/BR-AE-4/invalid-charge-without-seller-identifier.xml: cius:BR-AE-02 cius:BR-AE-04 cius:PEPPOL-EN16931-R008 en16931:BR-AE-02 en16931:BR-AE-04
+tests/cii/BR-AE-5/invalid-line-without-rate.xml: cius:BR-AE-05 cius:PEPPOL-EN16931-R008 en16931:BR-AE-05
+tests/cii/BR-AE-5/invalid-line-wrong-rate.xml: cius:BR-AE-05 cius:PEPPOL-EN16931-R008 en16931:BR-AE-05
+tests/cii/BR-AE-6/invalid-allowance-wrong-rate.xml: cius:BR-AE-06 cius:PEPPOL-EN16931-R008 en16931:BR-AE-06
+tests/cii/BR-AE-7/invalid-charge-wrong-rate.xml: cius:BR-AE-07 cius:PEPPOL-EN16931-R008 en16931:BR-AE-07
+tests/cii/BR-AE-8/invalid-base-allowance-forgotten.xml: cius:BR-AE-08 cius:BR-E-01 cius:BR-E-08 cius:PEPPOL-EN16931-R008 en16931:BR-AE-08 en16931:BR-E-01 en16931:BR-E-08
+tests/cii/BR-AE-8/valid-base-with-allowance-and-charge.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-AE-8/valid-credit-note-negative-base.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-AE-9/invalid-vat-not-zero.xml: cius:BR-AE-09 cius:PEPPOL-EN16931-R008 en16931:BR-AE-09
+tests/cii/BR-CO-10/invalid-line-total-wrong.xml: cius:BR-CO-10 cius:BR-CO-13 cius:PEPPOL-EN16931-R008 en16931:BR-CO-10 en16931:BR-CO-13
+tests/cii/BR-CO-11/invalid-allowance-total-missing.xml: cius:BR-CO-11 cius:BR-CO-13 cius:PEPPOL-EN16931-R008 en16931:BR-CO-11 en16931:BR-CO-13
+tests/cii/BR-CO-11/invalid-allowance-total-wrong.xml: cius:BR-CO-11 cius:BR-CO-13 cius:PEPPOL-EN16931-R008 en16931:BR-CO-11 en16931:BR-CO-13
+tests/cii/BR-CO-12/invalid-charge-total-missing.xml: cius:BR-CO-12 cius:BR-CO-13 cius:PEPPOL-EN16931-R008 en16931:BR-CO-12 en16931:BR-CO-13
+tests/cii/BR-CO-13/invalid-total-without-vat-wrong.xml: cius:BR-CO-13 cius:PEPPOL-EN16931-R008 en16931:BR-CO-13
+tests/cii/BR-CO-14/invalid-vat-total-wrong.xml: cius:BR-CO-14 cius:PEPPOL-EN16931-R008 en16931:BR-CO-14
+tests/cii/BR-CO-15/invalid-total-with-vat-wrong.xml: cius:BR-CO-15 cius:PEPPOL-EN16931-R008 en16931:BR-CO-15
+tests/cii/BR-CO-16/invalid-amount-due-wrong.xml: cius:BR-CO-16 cius:PEPPOL-EN16931-R008 en16931:BR-CO-16
+tests/cii/BR-CO-16/valid-amount-due-with-prepayment.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-CO-17/invalid-vat-amount-truncated.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-CO-17/valid-vat-amount-negative-rounded.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-CO-17/valid-vat-amount-rounded.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-CO-18/invalid-no-breakdown.xml: cius: cius:BR-CO-18 cius:BR-S-01 cius:FX-SCH-A-000173 cius:PEPPOL-EN16931-R008 en16931:BR-CO-18 en16931:BR-S-01
+tests/cii/BR-CO-19/invalid-empty-period.xml: cius:BR-CO-19 cius:PEPPOL-EN16931-R008 en16931:BR-CO-19
+tests/cii/BR-CO-20/invalid-empty-line-period.xml: cius:BR-CO-20 cius:PEPPOL-EN16931-R008 en16931:BR-CO-20
+tests/cii/BR-CO-21/invalid-allowance-without-reason.xml: cius:BR-33 cius:BR-CO-21 cius:PEPPOL-EN16931-R008 en16931:BR-33 en16931:BR-CO-21
+tests/cii/BR-CO-22/invalid-charge-without-reason.xml: cius:BR-38 cius:BR-CO-22 cius:PEPPOL-EN16931-R008 en16931:BR-38 en16931:BR-CO-22
+tests/cii/BR-CO-23/invalid-line-allowance-without-reason.xml: cius:BR-42 cius:BR-CO-23 cius:PEPPOL-EN16931-R008 en16931:BR-42 en16931:BR-CO-23
+tests/cii/BR-CO-24/invalid-line-charge-without-reason.xml: cius:BR-44 cius:BR-CO-24 cius:PEPPOL-EN16931-R008 en16931:BR-44 en16931:BR-CO-24
+tests/cii/BR-CO-25/invalid-no-due-date-no-terms.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-CO-25/valid-terms-only.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-CO-26/invalid-seller-without-identifier.xml: cius:BR-CO-26 cius:PEPPOL-EN16931-R008 en16931:BR-CO-26
+tests/cii/BR-CO-26/valid-seller-legal-registration-only.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-CO-3/invalid-tax-point-date-and-code.xml: cius:BR-CO-03 cius:PEPPOL-EN16931-R008 en16931:BR-CO-03 schema:
+tests/cii/BR-CO-4/invalid-line-category-missing.xml: cius: cius:BR-CO-04 cius:BR-S-08 cius:FX-SCH-A-000536 cius:PEPPOL-EN16931-R008 en16931:BR-CO-04 en16931:BR-S-08
+tests/cii/BR-CO-9/invalid-buyer-vat-unknown-prefix.xml: cius:BR-CO-09 cius:PEPPOL-EN16931-R008 en16931:BR-CO-09
+tests/cii/BR-E-1/invalid-line-without-breakdown.xml: cius:BR-E-01 cius:BR-Z-01 cius:BR-Z-08 cius:PEPPOL-EN16931-R008 en16931:BR-E-01 en16931:BR-Z-01 en16931:BR-Z-08
+tests/cii/BR-E-1/invalid-two-breakdowns.xml: cius:BR-E-01 cius:BR-E-08 cius:PEPPOL-EN16931-R008 en16931:BR-E-01 en16931:BR-E-08
+tests/cii/BR-E-1/valid-breakdown-without-line.xml: cius:BR-E-01 cius:PEPPOL-EN16931-R008 en16931:BR-E-01
+tests/cii/BR-E-10/invalid-exemption-reason-missing.xml: cius:BR-E-10 cius:PEPPOL-EN16931-R008 en16931:BR-E-10
+tests/cii/BR-E-2/invalid-line-without-seller-identifier.xml: cius:BR-E-02 cius:PEPPOL-EN16931-R008 en16931:BR-E-02
+tests/cii/BR-E-2/valid-line-with-tax-representative.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-E-3/invalid-allowance-without-seller-identifier.xml: cius:BR-E-02 cius:BR-E-03 cius:PEPPOL-EN16931-R008 en16931:BR-E-02 en16931:BR-E-03
+tests/cii/BR-E-4/invalid-charge-without-seller-identifier.xml: cius:BR-E-02 cius:BR-E-04 cius:PEPPOL-EN16931-R008 en16931:BR-E-02 en16931:BR-E-04
+tests/cii/BR-E-5/invalid-line-without-rate.xml: cius:BR-E-05 cius:PEPPOL-EN16931-R008 en16931:BR-E-05
+tests/cii/BR-E-5/invalid-line-wrong-rate.xml: cius:BR-E-05 cius:PEPPOL-EN16931-R008 en16931:BR-E-05
+tests/cii/BR-E-6/invalid-allowance-wrong-rate.xml: cius:BR-E-06 cius:PEPPOL-EN16931-R008 en16931:BR-E-06
+tests/cii/BR-E-7/invalid-charge-wrong-rate.xml: cius:BR-E-07 cius:PEPPOL-EN16931-R008 en16931:BR-E-07
+tests/cii/BR-E-8/invalid-base-allowance-forgotten.xml: cius:BR-E-08 cius:BR-Z-01 cius:BR-Z-08 cius:PEPPOL-EN16931-R008 en16931:BR-E-08 en16931:BR-Z-01 en16931:BR-Z-08
+tests/cii/BR-E-8/valid-base-with-allowance-and-charge.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-E-8/valid-credit-note-negative-base.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-E-9/invalid-vat-not-zero.xml: cius:BR-E-09 cius:PEPPOL-EN16931-R008 en16931:BR-E-09
+tests/cii/BR-G-1/invalid-allowance-without-breakdown.xml: cius:BR-E-01 cius:BR-E-08 cius:BR-G-01 cius:PEPPOL-EN16931-R008 en16931:BR-E-01 en16931:BR-E-08 en16931:BR-G-01
+tests/cii/BR-G-1/invalid-line-without-breakdown.xml: cius:BR-E-01 cius:BR-E-08 cius:BR-G-01 cius:PEPPOL-EN16931-R008 en16931:BR-E-01 en16931:BR-E-08 en16931:BR-G-01
+tests/cii/BR-G-1/invalid-two-breakdowns.xml: cius:BR-G-01 cius:BR-G-08 cius:PEPPOL-EN16931-R008 en16931:BR-G-01 en16931:BR-G-08
+tests/cii/BR-G-1/valid-line-one-breakdown.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-G-10/invalid-exemption-reason-missing.xml: cius:BR-G-10 cius:PEPPOL-EN16931-R008 en16931:BR-G-10
+tests/cii/BR-G-10/valid-exemption-reason-text.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-G-2/invalid-line-seller-tax-number-only.xml: cius:BR-G-02 cius:PEPPOL-EN16931-R008 en16931:BR-G-02
+tests/cii/BR-G-2/valid-line-with-seller-vat.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-G-2/valid-line-with-tax-representative.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-G-3/invalid-allowance-without-seller-vat.xml: cius:BR-G-02 cius:BR-G-03 cius:PEPPOL-EN16931-R008 en16931:BR-G-02 en16931:BR-G-03
+tests/cii/BR-G-4/invalid-charge-without-seller-vat.xml: cius:BR-G-02 cius:BR-G-04 cius:PEPPOL-EN16931-R008 en16931:BR-G-02 en16931:BR-G-04
+tests/cii/BR-G-5/invalid-line-rate-19.xml: cius:BR-G-05 cius:PEPPOL-EN16931-R008 en16931:BR-G-05
+tests/cii/BR-G-5/invalid-line-without-rate.xml: cius:BR-G-05 cius:PEPPOL-EN16931-R008 en16931:BR-G-05
+tests/cii/BR-G-6/invalid-allowance-rate-7.xml: cius:BR-G-06 cius:PEPPOL-EN16931-R008 en16931:BR-G-06
+tests/cii/BR-G-6/valid-allowance-rate-zero.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-G-7/invalid-charge-rate-7.xml: cius:BR-G-07 cius:PEPPOL-EN16931-R008 en16931:BR-G-07
+tests/cii/BR-G-8/invalid-base-allowance-forgotten.xml: cius:BR-E-01 cius:BR-E-08 cius:BR-G-08 cius:PEPPOL-EN16931-R008 en16931:BR-E-01 en16931:BR-E-08 en16931:BR-G-08
+tests/cii/BR-G-8/valid-base-with-allowance-and-charge.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-G-8/valid-credit-note-negative-base.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-G-9/invalid-vat-not-zero.xml: cius:BR-G-09 cius:PEPPOL-EN16931-R008 en16931:BR-G-09
+tests/cii/BR-IC-1/invalid-charge-without-breakdown.xml: cius:BR-E-01 cius:BR-E-08 cius:BR-IC-01 cius:PEPPOL-EN16931-R008 en16931:BR-E-01 en16931:BR-E-08 en16931:BR-IC-01
+tests/cii/BR-IC-1/invalid-line-without-breakdown.xml: cius:BR-E-01 cius:BR-E-08 cius:BR-IC-01 cius:PEPPOL-EN16931-R008 en16931:BR-E-01 en16931:BR-E-08 en16931:BR-IC-01
+tests/cii/BR-IC-1/valid-line-one-breakdown.xml: 
+tests/cii/BR-IC-10/invalid-exemption-reason-missing.xml: cius:BR-IC-10 en16931:BR-IC-10
+tests/cii/BR-IC-10/valid-exemption-reason-text.xml: 
+tests/cii/BR-IC-11/invalid-no-delivery-date-no-period.xml: cius:BR-IC-11 en16931:BR-IC-11
+tests/cii/BR-IC-11/valid-billing-period-instead-of-date.xml: 
+tests/cii/BR-IC-12/invalid-no-delivery-address.xml: cius:BR-IC-12 en16931:BR-IC-12
+tests/cii/BR-IC-12/invalid-no-delivery-group.xml: cius:BR-IC-11 cius:BR-IC-12 cius:PEPPOL-EN16931-R008 en16931:BR-IC-11 en16931:BR-IC-12
+tests/cii/BR-IC-2/invalid-buyer-without-vat.xml: cius:BR-IC-02 en16931:BR-IC-02
+tests/cii/BR-IC-2/invalid-seller-tax-number-only.xml: cius:BR-IC-02 en16931:BR-IC-02
+tests/cii/BR-IC-2/valid-seller-and-buyer-vat.xml: 
+tests/cii/BR-IC-2/valid-tax-representative-and-buyer-vat.xml: 
+tests/cii/BR-IC-3/invalid-allowance-buyer-without-vat.xml: cius:BR-IC-02 cius:BR-IC-03 en16931:BR-IC-02 en16931:BR-IC-03
+tests/cii/BR-IC-3/valid-allowance-with-vat-ids.xml: 
+tests/cii/BR-IC-4/invalid-charge-buyer-without-vat.xml: cius:BR-IC-02 cius:BR-IC-04 en16931:BR-IC-02 en16931:BR-IC-04
+tests/cii/BR-IC-4/valid-charge-with-vat-ids.xml: 
+tests/cii/BR-IC-5/invalid-line-rate-19.xml: cius:BR-IC-05 en16931:BR-IC-05
+tests/cii/BR-IC-5/invalid-line-without-rate.xml: cius:BR-IC-05 en16931:BR-IC-05
+tests/cii/BR-IC-5/valid-line-rate-zero.xml: 
+tests/cii/BR-IC-6/invalid-allowance-rate-7.xml: cius:BR-IC-06 en16931:BR-IC-06
+tests/cii/BR-IC-6/valid-allowance-rate-zero.xml: 
+tests/cii/BR-IC-7/invalid-charge-rate-7.xml: cius:BR-IC-07 en16931:BR-IC-07
+tests/cii/BR-IC-8/invalid-base-allowance-forgotten.xml: cius:BR-E-01 cius:BR-E-08 cius:BR-IC-08 en16931:BR-E-01 en16931:BR-E-08 en16931:BR-IC-08
+tests/cii/BR-IC-8/valid-base-with-allowance-and-charge.xml: 
+tests/cii/BR-IC-8/valid-credit-note-negative-base.xml: 
+tests/cii/BR-IC-9/invalid-vat-not-zero.xml: cius:BR-IC-09 en16931:BR-IC-09
+tests/cii/BR-IC-9/valid-vat-zero.xml: 
+tests/cii/BR-IG-1/invalid-allowance-without-breakdown.xml: cius:BR-AF-01 cius:BR-E-01 cius:BR-E-08 cius:PEPPOL-EN16931-R008 en16931:BR-AF-01 en16931:BR-E-01 en16931:BR-E-08
+tests/cii/BR-IG-1/invalid-line-without-breakdown.xml: cius:BR-AF-01 cius:BR-E-01 cius:BR-E-08 cius:PEPPOL-EN16931-R008 en16931:BR-AF-01 en16931:BR-E-01 en16931:BR-E-08
+tests/cii/BR-IG-1/valid-line-with-breakdown.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-IG-10/invalid-exemption-reason-code-given.xml: cius:BR-AF-10 cius:PEPPOL-EN16931-R008 en16931:BR-AF-10
+tests/cii/BR-IG-10/invalid-exemption-reason-given.xml: cius:BR-AF-10 cius:PEPPOL-EN16931-R008 en16931:BR-AF-10
+tests/cii/BR-IG-2/invalid-line-without-seller-identifier.xml: cius:BR-AF-02 cius:PEPPOL-EN16931-R008 en16931:BR-AF-02
+tests/cii/BR-IG-2/valid-line-with-tax-registration.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-IG-2/valid-line-with-tax-representative.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-IG-3/invalid-allowance-without-seller-identifier.xml: cius:BR-AF-02 cius:BR-AF-03 cius:PEPPOL-EN16931-R008 en16931:BR-AF-02 en16931:BR-AF-03
+tests/cii/BR-IG-4/invalid-charge-without-seller-identifier.xml: cius:BR-AF-02 cius:BR-AF-04 cius:PEPPOL-EN16931-R008 en16931:BR-AF-02 en16931:BR-AF-04
+tests/cii/BR-IG-5/invalid-line-negative-rate.xml: cius:BR-AF-05 cius:BR-CO-17 cius:PEPPOL-EN16931-R008 en16931:BR-AF-05
+tests/cii/BR-IG-5/invalid-line-without-rate.xml: cius:BR-AF-05 cius:PEPPOL-EN16931-R008 en16931:BR-AF-05
+tests/cii/BR-IG-5/valid-line-rate-zero.xml: cius:BR-AF-05 cius:PEPPOL-EN16931-R008 en16931:BR-AF-05
+tests/cii/BR-IG-6/invalid-allowance-negative-rate.xml: cius:BR-AF-06 cius:BR-CO-17 cius:PEPPOL-EN16931-R008 en16931:BR-AF-06
+tests/cii/BR-IG-6/invalid-allowance-without-rate.xml: cius:BR-AF-06 cius:PEPPOL-EN16931-R008 en16931:BR-AF-06
+tests/cii/BR-IG-6/valid-allowance-rate-zero.xml: cius:BR-AF-05 cius:BR-AF-06 cius:PEPPOL-EN16931-R008 en16931:BR-AF-05 en16931:BR-AF-06
+tests/cii/BR-IG-7/invalid-charge-negative-rate.xml: cius:BR-AF-07 cius:PEPPOL-EN16931-R008 en16931:BR-AF-07
+tests/cii/BR-IG-7/invalid-charge-without-rate.xml: cius:BR-AF-07 cius:PEPPOL-EN16931-R008 en16931:BR-AF-07
+tests/cii/BR-IG-7/valid-charge-rate-zero.xml: cius:BR-AF-05 cius:BR-AF-07 cius:PEPPOL-EN16931-R008 en16931:BR-AF-05 en16931:BR-AF-07
+tests/cii/BR-IG-8/invalid-base-allowance-forgotten.xml: cius:BR-E-01 cius:BR-E-08 cius:PEPPOL-EN16931-R008 en16931:BR-E-01 en16931:BR-E-08
+tests/cii/BR-IG-8/invalid-base-split-wrong.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-IG-8/valid-base-with-allowance-and-charge.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-IG-8/valid-credit-note-negative-base.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-IG-8/valid-two-rates.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-IG-9/invalid-vat-truncated.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-IG-9/valid-credit-note-rounded-away-from-zero.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-IG-9/valid-vat-rounded-half-up.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-IP-1/invalid-allowance-without-breakdown.xml: cius:BR-AG-01 cius:BR-E-01 cius:BR-E-08 cius:PEPPOL-EN16931-R008 en16931:BR-AG-01 en16931:BR-E-01 en16931:BR-E-08
+tests/cii/BR-IP-1/invalid-line-without-breakdown.xml: cius:BR-AG-01 cius:BR-E-01 cius:BR-E-08 cius:PEPPOL-EN16931-R008 en16931:BR-AG-01 en16931:BR-E-01 en16931:BR-E-08
+tests/cii/BR-IP-1/valid-line-with-breakdown.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-IP-10/invalid-exemption-reason-code-given.xml: cius:BR-AG-10 cius:PEPPOL-EN16931-R008 en16931:BR-AG-10
+tests/cii/BR-IP-10/invalid-exemption-reason-given.xml: cius:BR-AG-10 cius:PEPPOL-EN16931-R008 en16931:BR-AG-10
+tests/cii/BR-IP-2/invalid-line-without-seller-identifier.xml: cius:BR-AG-02 cius:PEPPOL-EN16931-R008 en16931:BR-AG-02
+tests/cii/BR-IP-2/valid-line-with-tax-registration.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-IP-2/valid-line-with-tax-representative.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-IP-3/invalid-allowance-without-seller-identifier.xml: cius:BR-AG-02 cius:BR-AG-03 cius:PEPPOL-EN16931-R008 en16931:BR-AG-02 en16931:BR-AG-03
+tests/cii/BR-IP-4/invalid-charge-without-seller-identifier.xml: cius:BR-AG-02 cius:BR-AG-04 cius:PEPPOL-EN16931-R008 en16931:BR-AG-02 en16931:BR-AG-04
+tests/cii/BR-IP-5/invalid-line-negative-rate.xml: cius:BR-AG-05 cius:BR-CO-17 cius:PEPPOL-EN16931-R008 en16931:BR-AG-05
+tests/cii/BR-IP-5/invalid-line-without-rate.xml: cius:BR-AG-05 cius:PEPPOL-EN16931-R008 en16931:BR-AG-05
+tests/cii/BR-IP-5/valid-line-rate-zero.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-IP-6/invalid-allowance-negative-rate.xml: cius:BR-AG-06 cius:BR-CO-17 cius:PEPPOL-EN16931-R008 en16931:BR-AG-06
+tests/cii/BR-IP-6/invalid-allowance-without-rate.xml: cius:BR-AG-06 cius:PEPPOL-EN16931-R008 en16931:BR-AG-06
+tests/cii/BR-IP-6/valid-allowance-rate-zero.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-IP-7/invalid-charge-negative-rate.xml: cius:BR-AG-07 cius:PEPPOL-EN16931-R008 en16931:BR-AG-07
+tests/cii/BR-IP-7/invalid-charge-without-rate.xml: cius:BR-AG-07 cius:PEPPOL-EN16931-R008 en16931:BR-AG-07
+tests/cii/BR-IP-7/valid-charge-rate-zero.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-IP-8/invalid-base-allowance-forgotten.xml: cius:BR-E-01 cius:BR-E-08 cius:PEPPOL-EN16931-R008 en16931:BR-E-01 en16931:BR-E-08
+tests/cii/BR-IP-8/invalid-base-split-wrong.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-IP-8/valid-base-with-allowance-and-charge.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-IP-8/valid-credit-note-negative-base.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-IP-8/valid-two-rates.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-IP-9/invalid-vat-truncated.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-IP-9/valid-credit-note-rounded-away-from-zero.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-IP-9/valid-vat-rounded-half-up.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-O-1/invalid-line-without-breakdown.xml: cius:BR-E-01 cius:BR-E-08 cius:PEPPOL-EN16931-R008 en16931:BR-E-01 en16931:BR-E-08
+tests/cii/BR-O-1/invalid-two-breakdowns.xml: cius:BR-O-01 cius:BR-O-08 cius:PEPPOL-EN16931-R008 en16931:BR-O-01 en16931:BR-O-08
+tests/cii/BR-O-1/valid-line-one-breakdown.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-O-10/invalid-exemption-reason-missing.xml: cius:BR-O-10 cius:PEPPOL-EN16931-R008 en16931:BR-O-10
+tests/cii/BR-O-10/valid-exemption-reason-text.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-O-11/invalid-second-breakdown-without-items.xml: cius:BR-E-01 cius:BR-O-11 cius:BR-O-12 cius:PEPPOL-EN16931-R008 en16931:BR-E-01 en16931:BR-O-11 en16931:BR-O-12
+tests/cii/BR-O-12/invalid-line-standard-rate.xml: cius:BR-O-11 cius:BR-O-12 cius:BR-S-01 cius:PEPPOL-EN16931-R008 en16931:BR-O-11 en16931:BR-O-12 en16931:BR-S-01
+tests/cii/BR-O-12/valid-line-only-o.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-O-13/invalid-allowance-standard-rate.xml: cius:BR-O-13 cius:BR-O-14 cius:BR-S-01 cius:PEPPOL-EN16931-R008 en16931:BR-O-13 en16931:BR-O-14 en16931:BR-S-01
+tests/cii/BR-O-13/valid-allowance-only-o.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-O-14/invalid-charge-standard-rate.xml: cius:BR-O-13 cius:BR-O-14 cius:BR-S-01 cius:PEPPOL-EN16931-R008 en16931:BR-O-13 en16931:BR-O-14 en16931:BR-S-01
+tests/cii/BR-O-14/valid-charge-only-o.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-O-2/invalid-line-with-buyer-vat.xml: cius:BR-O-02 cius:PEPPOL-EN16931-R008 en16931:BR-O-02
+tests/cii/BR-O-2/invalid-line-with-seller-vat.xml: cius:BR-O-02 cius:PEPPOL-EN16931-R008 en16931:BR-O-02
+tests/cii/BR-O-2/invalid-line-with-tax-representative.xml: cius:BR-O-02 cius:PEPPOL-EN16931-R008 en16931:BR-O-02
+tests/cii/BR-O-3/invalid-allowance-with-seller-vat.xml: cius:BR-O-03 cius:BR-O-11 cius:BR-O-12 cius:PEPPOL-EN16931-R008 en16931:BR-O-03 en16931:BR-O-11 en16931:BR-O-12
+tests/cii/BR-O-4/invalid-charge-with-buyer-vat.xml: cius:BR-O-04 cius:BR-O-11 cius:BR-O-12 cius:PEPPOL-EN16931-R008 en16931:BR-O-04 en16931:BR-O-11 en16931:BR-O-12
+tests/cii/BR-O-5/invalid-line-with-rate.xml: cius:BR-O-05 cius:PEPPOL-EN16931-R008 en16931:BR-O-05
+tests/cii/BR-O-6/invalid-allowance-with-rate.xml: cius:BR-O-06 cius:PEPPOL-EN16931-R008 en16931:BR-O-06
+tests/cii/BR-O-7/invalid-charge-with-rate.xml: cius:BR-O-07 cius:PEPPOL-EN16931-R008 en16931:BR-O-07
+tests/cii/BR-O-8/invalid-base-wrong.xml: cius:BR-O-08 cius:PEPPOL-EN16931-R008 en16931:BR-O-08
+tests/cii/BR-O-8/valid-base-with-allowance-and-charge.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-O-8/valid-credit-note-negative-base.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-O-9/invalid-vat-not-zero.xml: cius:BR-CO-17 cius:BR-O-09 cius:PEPPOL-EN16931-R008 en16931:BR-O-09
+tests/cii/BR-S-1/invalid-line-without-breakdown.xml: cius:BR-E-01 cius:BR-E-08 cius:BR-S-01 cius:PEPPOL-EN16931-R008 en16931:BR-E-01 en16931:BR-E-08 en16931:BR-S-01
+tests/cii/BR-S-10/invalid-exemption-reason-given.xml: cius:BR-S-10 cius:PEPPOL-EN16931-R008 en16931:BR-S-10
+tests/cii/BR-S-2/invalid-line-without-seller-identifier.xml: cius:BR-S-02 cius:PEPPOL-EN16931-R008 en16931:BR-S-02
+tests/cii/BR-S-2/valid-line-with-tax-representative.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-S-3/invalid-allowance-without-seller-identifier.xml: cius:BR-S-02 cius:BR-S-03 cius:PEPPOL-EN16931-R008 en16931:BR-S-02 en16931:BR-S-03
+tests/cii/BR-S-4/invalid-charge-without-seller-identifier.xml: cius:BR-S-02 cius:BR-S-04 cius:PEPPOL-EN16931-R008 en16931:BR-S-02 en16931:BR-S-04
+tests/cii/BR-S-5/invalid-line-without-rate.xml: cius:BR-S-05 cius:BR-S-08 cius:PEPPOL-EN16931-R008 en16931:BR-S-05 en16931:BR-S-08
+tests/cii/BR-S-5/invalid-line-wrong-rate.xml: cius:BR-S-05 cius:PEPPOL-EN16931-R008 en16931:BR-S-05
+tests/cii/BR-S-6/invalid-allowance-wrong-rate.xml: cius:BR-S-06 cius:PEPPOL-EN16931-R008 en16931:BR-S-06
+tests/cii/BR-S-7/invalid-charge-wrong-rate.xml: cius:BR-S-07 cius:PEPPOL-EN16931-R008 en16931:BR-S-07
+tests/cii/BR-S-8/invalid-base-allowance-forgotten.xml: cius:BR-E-01 cius:BR-E-08 cius:BR-S-08 cius:PEPPOL-EN16931-R008 en16931:BR-E-01 en16931:BR-E-08 en16931:BR-S-08
+tests/cii/BR-S-8/valid-base-with-allowance-and-charge.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-S-8/valid-credit-note-negative-base.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-S-9/invalid-vat-truncated.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-Z-1/invalid-line-without-breakdown.xml: cius:BR-E-01 cius:BR-E-08 cius:BR-Z-01 cius:PEPPOL-EN16931-R008 en16931:BR-E-01 en16931:BR-E-08 en16931:BR-Z-01
+tests/cii/BR-Z-1/invalid-two-breakdowns.xml: cius:BR-Z-01 cius:BR-Z-08 cius:PEPPOL-EN16931-R008 en16931:BR-Z-01 en16931:BR-Z-08
+tests/cii/BR-Z-10/invalid-exemption-reason-given.xml: cius:BR-Z-10 cius:PEPPOL-EN16931-R008 en16931:BR-Z-10
+tests/cii/BR-Z-2/invalid-line-without-seller-identifier.xml: cius:BR-Z-02 cius:PEPPOL-EN16931-R008 en16931:BR-Z-02
+tests/cii/BR-Z-2/valid-line-with-tax-representative.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-Z-3/invalid-allowance-without-seller-identifier.xml: cius:BR-Z-02 cius:BR-Z-03 cius:PEPPOL-EN16931-R008 en16931:BR-Z-02 en16931:BR-Z-03
+tests/cii/BR-Z-4/invalid-charge-without-seller-identifier.xml: cius:BR-Z-02 cius:BR-Z-04 cius:PEPPOL-EN16931-R008 en16931:BR-Z-02 en16931:BR-Z-04
+tests/cii/BR-Z-5/invalid-line-without-rate.xml: cius:BR-Z-05 cius:PEPPOL-EN16931-R008 en16931:BR-Z-05
+tests/cii/BR-Z-5/invalid-line-wrong-rate.xml: cius:BR-Z-05 cius:PEPPOL-EN16931-R008 en16931:BR-Z-05
+tests/cii/BR-Z-6/invalid-allowance-wrong-rate.xml: cius:BR-Z-06 cius:PEPPOL-EN16931-R008 en16931:BR-Z-06
+tests/cii/BR-Z-7/invalid-charge-wrong-rate.xml: cius:BR-Z-07 cius:PEPPOL-EN16931-R008 en16931:BR-Z-07
+tests/cii/BR-Z-8/invalid-base-allowance-forgotten.xml: cius:BR-E-01 cius:BR-E-08 cius:BR-Z-08 cius:PEPPOL-EN16931-R008 en16931:BR-E-01 en16931:BR-E-08 en16931:BR-Z-08
+tests/cii/BR-Z-8/valid-base-with-allowance-and-charge.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-Z-8/valid-credit-note-negative-base.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BR-Z-9/invalid-vat-not-zero.xml: cius:BR-Z-09 cius:PEPPOL-EN16931-R008 en16931:BR-Z-09
+tests/cii/BT-10/valid-buyer-reference-empty.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BT-102/invalid-charge-category-invalid.xml: cius:FX-SCH-A-000602 cius:PEPPOL-EN16931-R008 en16931:BR-CL-17
+tests/cii/BT-102/valid-charge-category-valid.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BT-105/invalid-charge-reason-invalid.xml: cius:FX-SCH-A-000604 cius:PEPPOL-EN16931-R008 en16931:BR-CL-20
+tests/cii/BT-105/valid-charge-reason-valid.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BT-118/invalid-breakdown-category-invalid.xml: cius:FX-SCH-A-000587 cius:PEPPOL-EN16931-R008 en16931:BR-CL-18
+tests/cii/BT-118/valid-breakdown-category-valid.xml: cius:BR-E-01 cius:PEPPOL-EN16931-R008 en16931:BR-E-01
+tests/cii/BT-121/invalid-vatex-fr-before-release.xml: en16931:BR-CL-22
+tests/cii/BT-121/valid-vatex-fr-after-release.xml: 
+tests/cii/BT-125/invalid-attachment-mime-invalid.xml: cius:FX-SCH-A-000287 cius:PEPPOL-EN16931-R008 en16931:BR-CL-24
+tests/cii/BT-125/valid-attachment-mime-valid.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BT-128/invalid-line-object-scheme-invalid.xml: cius:FX-SCH-A-000617 cius:PEPPOL-EN16931-R008 en16931:BR-CL-07
+tests/cii/BT-128/valid-line-object-scheme-valid.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BT-130/invalid-unknown-unit.xml: cius:FX-SCH-A-000613 cius:PEPPOL-EN16931-R008 en16931:BR-CL-23
+tests/cii/BT-140/invalid-line-allowance-reason-invalid.xml: cius:FX-SCH-A-000623 cius:PEPPOL-EN16931-R008 en16931:BR-CL-19
+tests/cii/BT-140/valid-line-allowance-reason-valid.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BT-145/invalid-line-charge-reason-invalid.xml: cius:FX-SCH-A-000624 cius:PEPPOL-EN16931-R008 en16931:BR-CL-20
+tests/cii/BT-145/valid-line-charge-reason-valid.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BT-150/invalid-base-quantity-unit-invalid.xml: cius:FX-SCH-A-000612 cius:PEPPOL-EN16931-R008 en16931:BR-CL-23
+tests/cii/BT-150/valid-base-quantity-unit-valid.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BT-151/invalid-line-category-invalid.xml: cius:FX-SCH-A-000619 cius:PEPPOL-EN16931-R008 en16931:BR-CL-18
+tests/cii/BT-151/valid-line-category-valid.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BT-157/invalid-standard-identifier-scheme-invalid.xml: cius:FX-SCH-A-000626 cius:PEPPOL-EN16931-R008 en16931:BR-CL-21
+tests/cii/BT-157/valid-standard-identifier-scheme-valid.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BT-158/invalid-classification-scheme-invalid.xml: cius:FX-SCH-A-000297 cius:PEPPOL-EN16931-R008 en16931:BR-CL-13
+tests/cii/BT-158/valid-classification-scheme-valid.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BT-159/invalid-origin-country-invalid.xml: cius:FX-SCH-A-000628 cius:PEPPOL-EN16931-R008 en16931:BR-CL-15
+tests/cii/BT-159/valid-origin-country-valid.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BT-18/invalid-billed-object-scheme-invalid.xml: cius:FX-SCH-A-000282 cius:PEPPOL-EN16931-R008 en16931:BR-CL-07
+tests/cii/BT-18/valid-billed-object-scheme-valid.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BT-21/invalid-note-subject-invalid.xml: cius:FX-SCH-A-000553 cius:PEPPOL-EN16931-R008 en16931:BR-CL-08
+tests/cii/BT-21/valid-note-subject-valid.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BT-29/invalid-seller-identifier-scheme-invalid.xml: cius:FX-SCH-A-000579 cius:PEPPOL-EN16931-R008 en16931:BR-CL-10
+tests/cii/BT-29/valid-seller-identifier-scheme-valid.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BT-3/invalid-code-471-before-release.xml: en16931:BR-CL-01
+tests/cii/BT-3/valid-code-471-after-release.xml: 
+tests/cii/BT-30/invalid-seller-legal-scheme-invalid.xml: cius:FX-SCH-A-000581 cius:PEPPOL-EN16931-R008 en16931:BR-CL-11
+tests/cii/BT-30/valid-seller-legal-scheme-valid.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BT-31/invalid-vat-id-unknown-prefix.xml: cius:BR-CO-09 cius:PEPPOL-EN16931-R008 en16931:BR-CO-09
+tests/cii/BT-31/valid-vat-id-greece-el.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BT-34/invalid-seller-address-scheme-invalid.xml: cius:FX-SCH-A-000582 cius:PEPPOL-EN16931-R008 en16931:BR-CL-25
+tests/cii/BT-34/valid-seller-address-scheme-valid.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BT-40/invalid-seller-country-invalid.xml: cius:FX-SCH-A-000580 cius:PEPPOL-EN16931-R008 en16931:BR-CL-14
+tests/cii/BT-40/valid-seller-country-valid.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BT-46/invalid-buyer-identifier-scheme-invalid.xml: cius:FX-SCH-A-000567 cius:PEPPOL-EN16931-R008 en16931:BR-CL-10
+tests/cii/BT-46/valid-buyer-identifier-scheme-valid.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BT-47/invalid-buyer-legal-scheme-invalid.xml: cius:FX-SCH-A-000569 cius:PEPPOL-EN16931-R008 en16931:BR-CL-11
+tests/cii/BT-47/valid-buyer-legal-scheme-valid.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BT-48/invalid-buyer-vat-prefix-invalid.xml: cius:BR-CO-09 cius:PEPPOL-EN16931-R008 en16931:BR-CO-09
+tests/cii/BT-48/valid-buyer-vat-prefix-valid.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BT-49/invalid-buyer-address-scheme-invalid.xml: cius:FX-SCH-A-000571 cius:PEPPOL-EN16931-R008 en16931:BR-CL-25
+tests/cii/BT-49/valid-buyer-address-scheme-valid.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BT-5/invalid-bgn-after-removal.xml: en16931:BR-CL-03 en16931:BR-CL-04
+tests/cii/BT-5/valid-bgn-before-removal.xml: 
+tests/cii/BT-55/invalid-buyer-country-invalid.xml: cius:FX-SCH-A-000568 cius:PEPPOL-EN16931-R008 en16931:BR-CL-14
+tests/cii/BT-55/valid-buyer-country-valid.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BT-6/invalid-tax-currency-invalid.xml: cius:FX-SCH-A-000607 cius:FX-SCH-A-000610 cius:PEPPOL-EN16931-R008 en16931:BR-CL-03 en16931:BR-CL-05
+tests/cii/BT-6/valid-tax-currency-valid.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BT-60/invalid-payee-identifier-scheme-invalid.xml: cius:FX-SCH-A-000597 cius:PEPPOL-EN16931-R008 en16931:BR-CL-10
+tests/cii/BT-60/valid-payee-identifier-scheme-valid.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BT-61/invalid-payee-legal-scheme-invalid.xml: cius:FX-SCH-A-000598 cius:PEPPOL-EN16931-R008 en16931:BR-CL-11
+tests/cii/BT-61/valid-payee-legal-scheme-valid.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BT-63/invalid-tax-representative-vat-prefix-invalid.xml: cius:BR-CO-09 cius:PEPPOL-EN16931-R008 en16931:BR-CO-09
+tests/cii/BT-63/valid-tax-representative-vat-prefix-valid.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BT-69/invalid-tax-representative-country-invalid.xml: cius:FX-SCH-A-000573 cius:PEPPOL-EN16931-R008 en16931:BR-CL-14
+tests/cii/BT-69/valid-tax-representative-country-valid.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BT-71/invalid-delivery-location-scheme-invalid.xml: cius:FX-SCH-A-000585 en16931:BR-CL-26
+tests/cii/BT-71/valid-delivery-location-scheme-valid.xml: 
+tests/cii/BT-80/invalid-delivery-country-invalid.xml: cius:FX-SCH-A-000586 en16931:BR-CL-14
+tests/cii/BT-80/valid-delivery-country-valid.xml: 
+tests/cii/BT-81/invalid-payment-means-invalid.xml: cius:FX-SCH-A-000609 cius:PEPPOL-EN16931-R008 en16931:BR-CL-16
+tests/cii/BT-81/valid-payment-means-valid.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BT-95/invalid-allowance-category-invalid.xml: cius:FX-SCH-A-000599 cius:PEPPOL-EN16931-R008 en16931:BR-CL-17
+tests/cii/BT-95/valid-allowance-category-valid.xml: cius:PEPPOL-EN16931-R008
+tests/cii/BT-98/invalid-allowance-reason-invalid.xml: cius:FX-SCH-A-000601 cius:PEPPOL-EN16931-R008 en16931:BR-CL-19
+tests/cii/BT-98/valid-allowance-reason-valid.xml: cius:PEPPOL-EN16931-R008
+tests/ubl/BASE/valid-gross-price-only.xml: 
+tests/ubl/BASE/valid-header-credit-note.xml: 
+tests/ubl/BASE/valid-header-invoice.xml: 
+tests/ubl/BASE/valid-reference-credit-note.xml: 
+tests/ubl/BASE/valid-reference-invoice.xml: 
+tests/ubl/BASE/valid-tax-point-code-only.xml: 
+tests/ubl/BASE/valid-totals-full.xml: 
+tests/ubl/BR-1/invalid-specification-missing.xml: en16931:BR-01
+tests/ubl/BR-10/invalid-buyer-address-missing.xml: en16931:BR-10
+tests/ubl/BR-11/invalid-buyer-country-missing.xml: en16931:BR-11
+tests/ubl/BR-12/invalid-line-total-missing.xml: en16931:BR-12 en16931:BR-CO-10 en16931:BR-CO-13
+tests/ubl/BR-13/invalid-total-without-vat-missing.xml: en16931:BR-13 en16931:BR-CO-13 en16931:BR-CO-15
+tests/ubl/BR-14/invalid-total-with-vat-missing.xml: en16931:BR-14 en16931:BR-CO-15 en16931:BR-CO-16
+tests/ubl/BR-15/invalid-amount-due-missing.xml: en16931:BR-15 en16931:BR-CO-16
+tests/ubl/BR-16/invalid-no-line.xml: en16931:BR-16 en16931:BR-S-01 en16931:BR-S-08
+tests/ubl/BR-17/invalid-payee-name-missing.xml: en16931:BR-17 en16931:UBL-SR-19 en16931:UBL-SR-20 en16931:UBL-SR-21
+tests/ubl/BR-17/valid-payee-with-name.xml: 
+tests/ubl/BR-18/invalid-tax-representative-name-missing.xml: en16931:BR-18
+tests/ubl/BR-19/invalid-tax-rep-address-missing.xml: en16931:BR-19
+tests/ubl/BR-2/invalid-number-missing.xml: en16931:BR-02
+tests/ubl/BR-20/invalid-tax-representative-country-missing.xml: en16931:BR-20
+tests/ubl/BR-21/invalid-line-identifier-missing.xml: en16931:BR-21
+tests/ubl/BR-22/invalid-quantity-missing.xml: schema:
+tests/ubl/BR-23/invalid-unit-missing.xml: en16931:BR-23
+tests/ubl/BR-24/invalid-line-net-amount-missing.xml: en16931:BR-24 en16931:BR-CO-10 en16931:BR-S-08
+tests/ubl/BR-25/invalid-item-name-empty.xml: en16931:BR-25
+tests/ubl/BR-25/invalid-item-name-missing.xml: en16931:BR-25
+tests/ubl/BR-26/invalid-net-price-missing.xml: en16931:BR-26 en16931:BR-27
+tests/ubl/BR-27/invalid-net-price-negative.xml: en16931:BR-27
+tests/ubl/BR-28/invalid-gross-price-negative.xml: en16931:BR-28
+tests/ubl/BR-29/invalid-period-end-before-start.xml: en16931:BR-29
+tests/ubl/BR-29/valid-period-same-day.xml: 
+tests/ubl/BR-3/invalid-issue-date-missing.xml: en16931:BR-03
+tests/ubl/BR-30/invalid-line-period-end-before-start.xml: en16931:BR-30
+tests/ubl/BR-31/invalid-allowance-amount-missing.xml: en16931:BR-31 en16931:BR-CO-11 en16931:BR-S-08
+tests/ubl/BR-32/invalid-allowance-category-missing.xml: en16931:BR-32 en16931:BR-S-08
+tests/ubl/BR-33/invalid-allowance-without-reason.xml: en16931:BR-33 en16931:BR-CO-21
+tests/ubl/BR-33/valid-allowance-with-code.xml: 
+tests/ubl/BR-36/invalid-charge-amount-missing.xml: en16931:BR-36 en16931:BR-CO-12 en16931:BR-S-08
+tests/ubl/BR-37/invalid-charge-category-missing.xml: en16931:BR-37 en16931:BR-S-08
+tests/ubl/BR-38/invalid-charge-without-reason.xml: en16931:BR-38 en16931:BR-CO-22
+tests/ubl/BR-4/invalid-type-code-missing.xml: en16931:BR-04
+tests/ubl/BR-41/invalid-line-allowance-amount-missing.xml: en16931:BR-41
+tests/ubl/BR-42/invalid-line-allowance-without-reason.xml: en16931:BR-42 en16931:BR-CO-23
+tests/ubl/BR-43/invalid-line-charge-amount-missing.xml: en16931:BR-43
+tests/ubl/BR-44/invalid-line-charge-without-reason.xml: en16931:BR-44 en16931:BR-CO-24
+tests/ubl/BR-45/invalid-taxable-amount-missing.xml: en16931:BR-45 en16931:BR-CO-17 en16931:BR-S-08 en16931:BR-S-09
+tests/ubl/BR-46/invalid-vat-amount-missing.xml: en16931:BR-46 en16931:BR-CO-14 en16931:BR-CO-17 en16931:BR-S-09
+tests/ubl/BR-47/invalid-breakdown-category-missing.xml: en16931:BR-47 en16931:BR-S-01
+tests/ubl/BR-48/invalid-standard-breakdown-without-rate.xml: en16931:BR-48 en16931:BR-CO-17 en16931:BR-S-09
+tests/ubl/BR-49/invalid-payment-means-missing.xml: en16931:BR-CL-16
+tests/ubl/BR-5/invalid-currency-missing.xml: en16931:BR-05 en16931:BR-CL-03 syntax:UBL-MAP-0 syntax:UBL-MAP-5
+tests/ubl/BR-50/invalid-account-missing.xml: 
+tests/ubl/BR-51/invalid-card-number-full.xml: en16931:BR-51
+tests/ubl/BR-51/valid-card-number-4.xml: 
+tests/ubl/BR-52/invalid-supporting-reference-missing.xml: en16931:BR-52
+tests/ubl/BR-53/invalid-tax-currency-without-total.xml: en16931:BR-53
+tests/ubl/BR-53/valid-tax-currency-with-total.xml: 
+tests/ubl/BR-54/invalid-attribute-name-missing.xml: en16931:BR-54
+tests/ubl/BR-54/invalid-attribute-value-missing.xml: en16931:BR-54
+tests/ubl/BR-55/invalid-preceding-reference-missing.xml: en16931:BR-55 en16931:UBL-SR-07
+tests/ubl/BR-56/invalid-tax-representative-vat-missing.xml: en16931:BR-56
+tests/ubl/BR-57/invalid-delivery-country-missing.xml: en16931:BR-57
+tests/ubl/BR-6/invalid-seller-name-empty.xml: en16931:BR-06
+tests/ubl/BR-6/invalid-seller-name-missing.xml: en16931:BR-06
+tests/ubl/BR-61/invalid-sepa-without-account.xml: en16931:BR-61
+tests/ubl/BR-61/valid-direct-debit-without-account.xml: 
+tests/ubl/BR-61/valid-sepa-with-account.xml: 
+tests/ubl/BR-62/invalid-seller-address-without-scheme.xml: en16931:BR-62
+tests/ubl/BR-63/invalid-buyer-address-scheme-missing.xml: en16931:BR-63
+tests/ubl/BR-64/invalid-standard-identifier-scheme-missing.xml: en16931:BR-64
+tests/ubl/BR-65/invalid-classification-scheme-missing.xml: en16931:BR-65
+tests/ubl/BR-7/invalid-buyer-name-empty.xml: en16931:BR-07
+tests/ubl/BR-7/invalid-buyer-name-missing.xml: en16931:BR-07
+tests/ubl/BR-8/invalid-seller-address-missing.xml: en16931:BR-08
+tests/ubl/BR-9/invalid-seller-country-missing.xml: en16931:BR-09
+tests/ubl/BR-AE-1/invalid-line-without-breakdown.xml: en16931:BR-AE-01 en16931:BR-E-08
+tests/ubl/BR-AE-1/invalid-two-breakdowns.xml: en16931:BR-AE-01 en16931:BR-AE-08
+tests/ubl/BR-AE-10/invalid-exemption-reason-missing.xml: en16931:BR-AE-10
+tests/ubl/BR-AE-2/invalid-line-without-buyer-identifier.xml: en16931:BR-AE-02
+tests/ubl/BR-AE-2/invalid-line-without-seller-identifier.xml: en16931:BR-AE-02
+tests/ubl/BR-AE-2/valid-line-with-tax-representative.xml: 
+tests/ubl/BR-AE-3/invalid-allowance-without-seller-identifier.xml: en16931:BR-AE-02 en16931:BR-AE-03
+tests/ubl/BR-AE-4/invalid-charge-without-seller-identifier.xml: en16931:BR-AE-02 en16931:BR-AE-04
+tests/ubl/BR-AE-5/invalid-line-without-rate.xml: en16931:BR-AE-05
+tests/ubl/BR-AE-5/invalid-line-wrong-rate.xml: en16931:BR-AE-05
+tests/ubl/BR-AE-6/invalid-allowance-wrong-rate.xml: en16931:BR-AE-06
+tests/ubl/BR-AE-7/invalid-charge-wrong-rate.xml: en16931:BR-AE-07
+tests/ubl/BR-AE-8/invalid-base-allowance-forgotten.xml: en16931:BR-AE-08 en16931:BR-E-08
+tests/ubl/BR-AE-8/valid-base-with-allowance-and-charge.xml: 
+tests/ubl/BR-AE-8/valid-credit-note-negative-base.xml: 
+tests/ubl/BR-AE-9/invalid-vat-not-zero.xml: en16931:BR-AE-09
+tests/ubl/BR-CO-10/invalid-line-total-wrong.xml: en16931:BR-CO-10 en16931:BR-CO-13
+tests/ubl/BR-CO-11/invalid-allowance-total-missing.xml: en16931:BR-CO-11 en16931:BR-CO-13
+tests/ubl/BR-CO-11/invalid-allowance-total-wrong.xml: en16931:BR-CO-11 en16931:BR-CO-13
+tests/ubl/BR-CO-12/invalid-charge-total-missing.xml: en16931:BR-CO-12 en16931:BR-CO-13
+tests/ubl/BR-CO-13/invalid-total-without-vat-wrong.xml: en16931:BR-CO-13
+tests/ubl/BR-CO-14/invalid-vat-total-wrong.xml: en16931:BR-CO-14
+tests/ubl/BR-CO-15/invalid-total-with-vat-wrong.xml: en16931:BR-CO-15
+tests/ubl/BR-CO-16/invalid-amount-due-wrong.xml: en16931:BR-CO-16
+tests/ubl/BR-CO-16/valid-amount-due-with-prepayment.xml: 
+tests/ubl/BR-CO-17/invalid-vat-amount-truncated.xml: 
+tests/ubl/BR-CO-17/valid-vat-amount-negative-rounded.xml: 
+tests/ubl/BR-CO-17/valid-vat-amount-rounded.xml: 
+tests/ubl/BR-CO-18/invalid-no-breakdown.xml: en16931:BR-CO-18 en16931:BR-S-01
+tests/ubl/BR-CO-19/invalid-empty-period.xml: en16931:BR-CO-19
+tests/ubl/BR-CO-20/invalid-empty-line-period.xml: en16931:BR-CO-20
+tests/ubl/BR-CO-21/invalid-allowance-without-reason.xml: en16931:BR-33 en16931:BR-CO-21
+tests/ubl/BR-CO-22/invalid-charge-without-reason.xml: en16931:BR-38 en16931:BR-CO-22
+tests/ubl/BR-CO-23/invalid-line-allowance-without-reason.xml: en16931:BR-42 en16931:BR-CO-23
+tests/ubl/BR-CO-24/invalid-line-charge-without-reason.xml: en16931:BR-44 en16931:BR-CO-24
+tests/ubl/BR-CO-25/invalid-no-due-date-no-terms.xml: 
+tests/ubl/BR-CO-25/valid-terms-only.xml: 
+tests/ubl/BR-CO-26/invalid-seller-without-identifier.xml: en16931:BR-CO-26
+tests/ubl/BR-CO-26/valid-seller-legal-registration-only.xml: 
+tests/ubl/BR-CO-3/invalid-tax-point-date-and-code.xml: en16931:BR-CO-03 schema:
+tests/ubl/BR-CO-4/invalid-line-category-missing.xml: en16931:BR-CO-04 en16931:BR-S-01 en16931:BR-S-08
+tests/ubl/BR-CO-9/invalid-buyer-vat-unknown-prefix.xml: en16931:BR-CO-09
+tests/ubl/BR-E-1/invalid-line-without-breakdown.xml: en16931:BR-E-01 en16931:BR-Z-08
+tests/ubl/BR-E-1/invalid-two-breakdowns.xml: en16931:BR-E-01 en16931:BR-E-08
+tests/ubl/BR-E-1/valid-breakdown-without-line.xml: 
+tests/ubl/BR-E-10/invalid-exemption-reason-missing.xml: en16931:BR-E-10
+tests/ubl/BR-E-2/invalid-line-without-seller-identifier.xml: en16931:BR-E-02
+tests/ubl/BR-E-2/valid-line-with-tax-representative.xml: 
+tests/ubl/BR-E-3/invalid-allowance-without-seller-identifier.xml: en16931:BR-E-02 en16931:BR-E-03
+tests/ubl/BR-E-4/invalid-charge-without-seller-identifier.xml: en16931:BR-E-02 en16931:BR-E-04
+tests/ubl/BR-E-5/invalid-line-without-rate.xml: en16931:BR-E-05
+tests/ubl/BR-E-5/invalid-line-wrong-rate.xml: en16931:BR-E-05
+tests/ubl/BR-E-6/invalid-allowance-wrong-rate.xml: en16931:BR-E-06
+tests/ubl/BR-E-7/invalid-charge-wrong-rate.xml: en16931:BR-E-07
+tests/ubl/BR-E-8/invalid-base-allowance-forgotten.xml: en16931:BR-E-08 en16931:BR-Z-08
+tests/ubl/BR-E-8/valid-base-with-allowance-and-charge.xml: 
+tests/ubl/BR-E-8/valid-credit-note-negative-base.xml: 
+tests/ubl/BR-E-9/invalid-vat-not-zero.xml: en16931:BR-E-09
+tests/ubl/BR-G-1/invalid-allowance-without-breakdown.xml: en16931:BR-E-08 en16931:BR-G-01
+tests/ubl/BR-G-1/invalid-line-without-breakdown.xml: en16931:BR-E-08 en16931:BR-G-01
+tests/ubl/BR-G-1/invalid-two-breakdowns.xml: en16931:BR-G-01 en16931:BR-G-08
+tests/ubl/BR-G-1/valid-line-one-breakdown.xml: 
+tests/ubl/BR-G-10/invalid-exemption-reason-missing.xml: en16931:BR-G-10
+tests/ubl/BR-G-10/valid-exemption-reason-text.xml: 
+tests/ubl/BR-G-2/invalid-line-seller-tax-number-only.xml: en16931:BR-G-02
+tests/ubl/BR-G-2/valid-line-with-seller-vat.xml: 
+tests/ubl/BR-G-2/valid-line-with-tax-representative.xml: 
+tests/ubl/BR-G-3/invalid-allowance-without-seller-vat.xml: en16931:BR-G-02 en16931:BR-G-03
+tests/ubl/BR-G-4/invalid-charge-without-seller-vat.xml: en16931:BR-G-02 en16931:BR-G-04
+tests/ubl/BR-G-5/invalid-line-rate-19.xml: en16931:BR-G-05
+tests/ubl/BR-G-5/invalid-line-without-rate.xml: en16931:BR-G-05
+tests/ubl/BR-G-6/invalid-allowance-rate-7.xml: en16931:BR-G-06
+tests/ubl/BR-G-6/valid-allowance-rate-zero.xml: 
+tests/ubl/BR-G-7/invalid-charge-rate-7.xml: en16931:BR-G-07
+tests/ubl/BR-G-8/invalid-base-allowance-forgotten.xml: en16931:BR-E-08 en16931:BR-G-08
+tests/ubl/BR-G-8/valid-base-with-allowance-and-charge.xml: 
+tests/ubl/BR-G-8/valid-credit-note-negative-base.xml: 
+tests/ubl/BR-G-9/invalid-vat-not-zero.xml: en16931:BR-G-09
+tests/ubl/BR-IC-1/invalid-charge-without-breakdown.xml: en16931:BR-E-08 en16931:BR-IC-01
+tests/ubl/BR-IC-1/invalid-line-without-breakdown.xml: en16931:BR-E-08 en16931:BR-IC-01
+tests/ubl/BR-IC-1/valid-line-one-breakdown.xml: 
+tests/ubl/BR-IC-10/invalid-exemption-reason-missing.xml: en16931:BR-IC-10
+tests/ubl/BR-IC-10/valid-exemption-reason-text.xml: 
+tests/ubl/BR-IC-11/invalid-no-delivery-date-no-period.xml: en16931:BR-IC-11
+tests/ubl/BR-IC-11/valid-billing-period-instead-of-date.xml: 
+tests/ubl/BR-IC-12/invalid-no-delivery-address.xml: en16931:BR-IC-12
+tests/ubl/BR-IC-12/invalid-no-delivery-group.xml: en16931:BR-IC-11 en16931:BR-IC-12
+tests/ubl/BR-IC-2/invalid-buyer-without-vat.xml: en16931:BR-IC-02
+tests/ubl/BR-IC-2/invalid-seller-tax-number-only.xml: en16931:BR-IC-02
+tests/ubl/BR-IC-2/valid-seller-and-buyer-vat.xml: 
+tests/ubl/BR-IC-2/valid-tax-representative-and-buyer-vat.xml: 
+tests/ubl/BR-IC-3/invalid-allowance-buyer-without-vat.xml: en16931:BR-IC-02 en16931:BR-IC-03
+tests/ubl/BR-IC-3/valid-allowance-with-vat-ids.xml: 
+tests/ubl/BR-IC-4/invalid-charge-buyer-without-vat.xml: en16931:BR-IC-02 en16931:BR-IC-04
+tests/ubl/BR-IC-4/valid-charge-with-vat-ids.xml: 
+tests/ubl/BR-IC-5/invalid-line-rate-19.xml: en16931:BR-IC-05
+tests/ubl/BR-IC-5/invalid-line-without-rate.xml: en16931:BR-IC-05
+tests/ubl/BR-IC-5/valid-line-rate-zero.xml: 
+tests/ubl/BR-IC-6/invalid-allowance-rate-7.xml: en16931:BR-IC-06
+tests/ubl/BR-IC-6/valid-allowance-rate-zero.xml: 
+tests/ubl/BR-IC-7/invalid-charge-rate-7.xml: en16931:BR-IC-07
+tests/ubl/BR-IC-8/invalid-base-allowance-forgotten.xml: en16931:BR-E-08 en16931:BR-IC-08
+tests/ubl/BR-IC-8/valid-base-with-allowance-and-charge.xml: 
+tests/ubl/BR-IC-8/valid-credit-note-negative-base.xml: 
+tests/ubl/BR-IC-9/invalid-vat-not-zero.xml: en16931:BR-IC-09
+tests/ubl/BR-IC-9/valid-vat-zero.xml: 
+tests/ubl/BR-IG-1/invalid-allowance-without-breakdown.xml: en16931:BR-AF-01 en16931:BR-E-08
+tests/ubl/BR-IG-1/invalid-line-without-breakdown.xml: en16931:BR-AF-01 en16931:BR-E-08
+tests/ubl/BR-IG-1/valid-line-with-breakdown.xml: 
+tests/ubl/BR-IG-10/invalid-exemption-reason-code-given.xml: en16931:BR-AF-10
+tests/ubl/BR-IG-10/invalid-exemption-reason-given.xml: en16931:BR-AF-10
+tests/ubl/BR-IG-2/invalid-line-without-seller-identifier.xml: en16931:BR-AF-02
+tests/ubl/BR-IG-2/valid-line-with-tax-registration.xml: 
+tests/ubl/BR-IG-2/valid-line-with-tax-representative.xml: 
+tests/ubl/BR-IG-3/invalid-allowance-without-seller-identifier.xml: en16931:BR-AF-02 en16931:BR-AF-03
+tests/ubl/BR-IG-4/invalid-charge-without-seller-identifier.xml: en16931:BR-AF-02 en16931:BR-AF-04
+tests/ubl/BR-IG-5/invalid-line-negative-rate.xml: en16931:BR-AF-05 en16931:BR-AF-09 en16931:BR-CO-17
+tests/ubl/BR-IG-5/invalid-line-without-rate.xml: en16931:BR-AF-05 en16931:BR-AF-08
+tests/ubl/BR-IG-5/valid-line-rate-zero.xml: 
+tests/ubl/BR-IG-6/invalid-allowance-negative-rate.xml: en16931:BR-AF-06 en16931:BR-AF-09 en16931:BR-CO-17
+tests/ubl/BR-IG-6/invalid-allowance-without-rate.xml: en16931:BR-AF-06 en16931:BR-AF-08
+tests/ubl/BR-IG-6/valid-allowance-rate-zero.xml: 
+tests/ubl/BR-IG-7/invalid-charge-negative-rate.xml: en16931:BR-AF-07
+tests/ubl/BR-IG-7/invalid-charge-without-rate.xml: en16931:BR-AF-07 en16931:BR-AF-08
+tests/ubl/BR-IG-7/valid-charge-rate-zero.xml: 
+tests/ubl/BR-IG-8/invalid-base-allowance-forgotten.xml: en16931:BR-AF-08 en16931:BR-E-08
+tests/ubl/BR-IG-8/invalid-base-split-wrong.xml: en16931:BR-AF-08
+tests/ubl/BR-IG-8/valid-base-with-allowance-and-charge.xml: 
+tests/ubl/BR-IG-8/valid-credit-note-negative-base.xml: 
+tests/ubl/BR-IG-8/valid-two-rates.xml: 
+tests/ubl/BR-IG-9/invalid-vat-truncated.xml: 
+tests/ubl/BR-IG-9/valid-credit-note-rounded-away-from-zero.xml: 
+tests/ubl/BR-IG-9/valid-vat-rounded-half-up.xml: 
+tests/ubl/BR-IP-1/invalid-allowance-without-breakdown.xml: en16931:BR-AG-01 en16931:BR-E-08
+tests/ubl/BR-IP-1/invalid-line-without-breakdown.xml: en16931:BR-AG-01 en16931:BR-E-08
+tests/ubl/BR-IP-1/valid-line-with-breakdown.xml: 
+tests/ubl/BR-IP-10/invalid-exemption-reason-code-given.xml: en16931:BR-AG-10
+tests/ubl/BR-IP-10/invalid-exemption-reason-given.xml: en16931:BR-AG-10
+tests/ubl/BR-IP-2/invalid-line-without-seller-identifier.xml: en16931:BR-AG-02
+tests/ubl/BR-IP-2/valid-line-with-tax-registration.xml: 
+tests/ubl/BR-IP-2/valid-line-with-tax-representative.xml: 
+tests/ubl/BR-IP-3/invalid-allowance-without-seller-identifier.xml: en16931:BR-AG-02 en16931:BR-AG-03
+tests/ubl/BR-IP-4/invalid-charge-without-seller-identifier.xml: en16931:BR-AG-02 en16931:BR-AG-04
+tests/ubl/BR-IP-5/invalid-line-negative-rate.xml: en16931:BR-AG-05 en16931:BR-AG-09 en16931:BR-CO-17
+tests/ubl/BR-IP-5/invalid-line-without-rate.xml: en16931:BR-AG-05 en16931:BR-AG-08
+tests/ubl/BR-IP-5/valid-line-rate-zero.xml: 
+tests/ubl/BR-IP-6/invalid-allowance-negative-rate.xml: en16931:BR-AG-06 en16931:BR-AG-09 en16931:BR-CO-17
+tests/ubl/BR-IP-6/invalid-allowance-without-rate.xml: en16931:BR-AG-06 en16931:BR-AG-08
+tests/ubl/BR-IP-6/valid-allowance-rate-zero.xml: 
+tests/ubl/BR-IP-7/invalid-charge-negative-rate.xml: en16931:BR-AG-07
+tests/ubl/BR-IP-7/invalid-charge-without-rate.xml: en16931:BR-AG-07 en16931:BR-AG-08
+tests/ubl/BR-IP-7/valid-charge-rate-zero.xml: 
+tests/ubl/BR-IP-8/invalid-base-allowance-forgotten.xml: en16931:BR-AG-08 en16931:BR-E-08
+tests/ubl/BR-IP-8/invalid-base-split-wrong.xml: en16931:BR-AG-08
+tests/ubl/BR-IP-8/valid-base-with-allowance-and-charge.xml: 
+tests/ubl/BR-IP-8/valid-credit-note-negative-base.xml: 
+tests/ubl/BR-IP-8/valid-two-rates.xml: 
+tests/ubl/BR-IP-9/invalid-vat-truncated.xml: 
+tests/ubl/BR-IP-9/valid-credit-note-rounded-away-from-zero.xml: 
+tests/ubl/BR-IP-9/valid-vat-rounded-half-up.xml: 
+tests/ubl/BR-O-1/invalid-line-without-breakdown.xml: en16931:BR-E-08 en16931:BR-O-01
+tests/ubl/BR-O-1/invalid-two-breakdowns.xml: en16931:BR-O-01 en16931:BR-O-08
+tests/ubl/BR-O-1/valid-line-one-breakdown.xml: 
+tests/ubl/BR-O-10/invalid-exemption-reason-missing.xml: en16931:BR-O-10
+tests/ubl/BR-O-10/valid-exemption-reason-text.xml: 
+tests/ubl/BR-O-11/invalid-second-breakdown-without-items.xml: en16931:BR-O-11
+tests/ubl/BR-O-12/invalid-line-standard-rate.xml: en16931:BR-O-12 en16931:BR-S-01
+tests/ubl/BR-O-12/valid-line-only-o.xml: 
+tests/ubl/BR-O-13/invalid-allowance-standard-rate.xml: en16931:BR-O-13 en16931:BR-S-01
+tests/ubl/BR-O-13/valid-allowance-only-o.xml: 
+tests/ubl/BR-O-14/invalid-charge-standard-rate.xml: en16931:BR-O-14 en16931:BR-S-01
+tests/ubl/BR-O-14/valid-charge-only-o.xml: 
+tests/ubl/BR-O-2/invalid-line-with-buyer-vat.xml: en16931:BR-O-02
+tests/ubl/BR-O-2/invalid-line-with-seller-vat.xml: en16931:BR-O-02
+tests/ubl/BR-O-2/invalid-line-with-tax-representative.xml: en16931:BR-O-02
+tests/ubl/BR-O-3/invalid-allowance-with-seller-vat.xml: en16931:BR-O-03 en16931:BR-O-11 en16931:BR-O-12
+tests/ubl/BR-O-4/invalid-charge-with-buyer-vat.xml: en16931:BR-O-04 en16931:BR-O-11 en16931:BR-O-12
+tests/ubl/BR-O-5/invalid-line-with-rate.xml: en16931:BR-O-05
+tests/ubl/BR-O-6/invalid-allowance-with-rate.xml: en16931:BR-O-06
+tests/ubl/BR-O-7/invalid-charge-with-rate.xml: en16931:BR-O-07
+tests/ubl/BR-O-8/invalid-base-wrong.xml: en16931:BR-O-08
+tests/ubl/BR-O-8/valid-base-with-allowance-and-charge.xml: 
+tests/ubl/BR-O-8/valid-credit-note-negative-base.xml: 
+tests/ubl/BR-O-9/invalid-vat-not-zero.xml: en16931:BR-CO-17 en16931:BR-O-09
+tests/ubl/BR-S-1/invalid-line-without-breakdown.xml: en16931:BR-E-08 en16931:BR-S-01
+tests/ubl/BR-S-10/invalid-exemption-reason-given.xml: en16931:BR-S-10
+tests/ubl/BR-S-2/invalid-line-without-seller-identifier.xml: en16931:BR-S-02
+tests/ubl/BR-S-2/valid-line-with-tax-representative.xml: 
+tests/ubl/BR-S-3/invalid-allowance-without-seller-identifier.xml: en16931:BR-S-02 en16931:BR-S-03
+tests/ubl/BR-S-4/invalid-charge-without-seller-identifier.xml: en16931:BR-S-02 en16931:BR-S-04
+tests/ubl/BR-S-5/invalid-line-without-rate.xml: en16931:BR-S-05 en16931:BR-S-08
+tests/ubl/BR-S-5/invalid-line-wrong-rate.xml: en16931:BR-S-05
+tests/ubl/BR-S-6/invalid-allowance-wrong-rate.xml: en16931:BR-S-06
+tests/ubl/BR-S-7/invalid-charge-wrong-rate.xml: en16931:BR-S-07
+tests/ubl/BR-S-8/invalid-base-allowance-forgotten.xml: en16931:BR-E-08 en16931:BR-S-08
+tests/ubl/BR-S-8/valid-base-with-allowance-and-charge.xml: 
+tests/ubl/BR-S-8/valid-credit-note-negative-base.xml: 
+tests/ubl/BR-S-9/invalid-vat-truncated.xml: 
+tests/ubl/BR-Z-1/invalid-line-without-breakdown.xml: en16931:BR-E-08 en16931:BR-Z-01
+tests/ubl/BR-Z-1/invalid-two-breakdowns.xml: en16931:BR-Z-01 en16931:BR-Z-08
+tests/ubl/BR-Z-10/invalid-exemption-reason-given.xml: en16931:BR-Z-10
+tests/ubl/BR-Z-2/invalid-line-without-seller-identifier.xml: en16931:BR-Z-02
+tests/ubl/BR-Z-2/valid-line-with-tax-representative.xml: 
+tests/ubl/BR-Z-3/invalid-allowance-without-seller-identifier.xml: en16931:BR-Z-02 en16931:BR-Z-03
+tests/ubl/BR-Z-4/invalid-charge-without-seller-identifier.xml: en16931:BR-Z-02 en16931:BR-Z-04
+tests/ubl/BR-Z-5/invalid-line-without-rate.xml: en16931:BR-Z-05
+tests/ubl/BR-Z-5/invalid-line-wrong-rate.xml: en16931:BR-Z-05
+tests/ubl/BR-Z-6/invalid-allowance-wrong-rate.xml: en16931:BR-Z-06
+tests/ubl/BR-Z-7/invalid-charge-wrong-rate.xml: en16931:BR-Z-07
+tests/ubl/BR-Z-8/invalid-base-allowance-forgotten.xml: en16931:BR-E-08 en16931:BR-Z-08
+tests/ubl/BR-Z-8/valid-base-with-allowance-and-charge.xml: 
+tests/ubl/BR-Z-8/valid-credit-note-negative-base.xml: 
+tests/ubl/BR-Z-9/invalid-vat-not-zero.xml: en16931:BR-Z-09
+tests/ubl/BT-10/valid-buyer-reference-empty.xml: 
+tests/ubl/BT-102/invalid-charge-category-invalid.xml: en16931:BR-CL-17
+tests/ubl/BT-102/valid-charge-category-valid.xml: 
+tests/ubl/BT-105/invalid-charge-reason-invalid.xml: en16931:BR-CL-20
+tests/ubl/BT-105/valid-charge-reason-valid.xml: 
+tests/ubl/BT-118/invalid-breakdown-category-invalid.xml: en16931:BR-CL-17
+tests/ubl/BT-118/valid-breakdown-category-valid.xml: 
+tests/ubl/BT-121/invalid-vatex-fr-before-release.xml: en16931:BR-CL-22
+tests/ubl/BT-121/valid-vatex-fr-after-release.xml: 
+tests/ubl/BT-125/invalid-attachment-mime-invalid.xml: en16931:BR-CL-24
+tests/ubl/BT-125/valid-attachment-mime-valid.xml: 
+tests/ubl/BT-128/invalid-line-object-scheme-invalid.xml: en16931:BR-CL-07
+tests/ubl/BT-128/valid-line-object-scheme-valid.xml: 
+tests/ubl/BT-130/invalid-unknown-unit.xml: en16931:BR-CL-23
+tests/ubl/BT-140/invalid-line-allowance-reason-invalid.xml: en16931:BR-CL-19
+tests/ubl/BT-140/valid-line-allowance-reason-valid.xml: 
+tests/ubl/BT-145/invalid-line-charge-reason-invalid.xml: en16931:BR-CL-20
+tests/ubl/BT-145/valid-line-charge-reason-valid.xml: 
+tests/ubl/BT-150/invalid-base-quantity-unit-invalid.xml: en16931:BR-CL-23
+tests/ubl/BT-150/valid-base-quantity-unit-valid.xml: 
+tests/ubl/BT-151/invalid-line-category-invalid.xml: en16931:BR-CL-18
+tests/ubl/BT-151/valid-line-category-valid.xml: 
+tests/ubl/BT-157/invalid-standard-identifier-scheme-invalid.xml: en16931:BR-CL-21
+tests/ubl/BT-157/valid-standard-identifier-scheme-valid.xml: 
+tests/ubl/BT-158/invalid-classification-scheme-invalid.xml: en16931:BR-CL-13
+tests/ubl/BT-158/valid-classification-scheme-valid.xml: 
+tests/ubl/BT-159/invalid-origin-country-invalid.xml: en16931:BR-CL-15
+tests/ubl/BT-159/valid-origin-country-valid.xml: 
+tests/ubl/BT-18/invalid-billed-object-scheme-invalid.xml: en16931:BR-CL-07
+tests/ubl/BT-18/valid-billed-object-scheme-valid.xml: 
+tests/ubl/BT-21/invalid-note-subject-invalid.xml: en16931:BR-CL-08
+tests/ubl/BT-21/valid-note-subject-valid.xml: 
+tests/ubl/BT-29/invalid-seller-identifier-scheme-invalid.xml: en16931:BR-CL-10
+tests/ubl/BT-29/valid-seller-identifier-scheme-valid.xml: 
+tests/ubl/BT-3/invalid-code-471-before-release.xml: en16931:BR-CL-01
+tests/ubl/BT-3/valid-code-471-after-release.xml: 
+tests/ubl/BT-30/invalid-seller-legal-scheme-invalid.xml: en16931:BR-CL-11
+tests/ubl/BT-30/valid-seller-legal-scheme-valid.xml: 
+tests/ubl/BT-31/invalid-vat-id-unknown-prefix.xml: en16931:BR-CO-09
+tests/ubl/BT-31/valid-vat-id-greece-el.xml: 
+tests/ubl/BT-34/invalid-seller-address-scheme-invalid.xml: en16931:BR-CL-25
+tests/ubl/BT-34/valid-seller-address-scheme-valid.xml: 
+tests/ubl/BT-40/invalid-seller-country-invalid.xml: en16931:BR-CL-14
+tests/ubl/BT-40/valid-seller-country-valid.xml: 
+tests/ubl/BT-46/invalid-buyer-identifier-scheme-invalid.xml: en16931:BR-CL-10
+tests/ubl/BT-46/valid-buyer-identifier-scheme-valid.xml: 
+tests/ubl/BT-47/invalid-buyer-legal-scheme-invalid.xml: en16931:BR-CL-11
+tests/ubl/BT-47/valid-buyer-legal-scheme-valid.xml: 
+tests/ubl/BT-48/invalid-buyer-vat-prefix-invalid.xml: en16931:BR-CO-09
+tests/ubl/BT-48/valid-buyer-vat-prefix-valid.xml: 
+tests/ubl/BT-49/invalid-buyer-address-scheme-invalid.xml: en16931:BR-CL-25
+tests/ubl/BT-49/valid-buyer-address-scheme-valid.xml: 
+tests/ubl/BT-5/invalid-bgn-after-removal.xml: en16931:BR-CL-03 en16931:BR-CL-04
+tests/ubl/BT-5/valid-bgn-before-removal.xml: 
+tests/ubl/BT-55/invalid-buyer-country-invalid.xml: en16931:BR-CL-14
+tests/ubl/BT-55/valid-buyer-country-valid.xml: 
+tests/ubl/BT-6/invalid-tax-currency-invalid.xml: en16931:BR-CL-03 en16931:BR-CL-05
+tests/ubl/BT-6/valid-tax-currency-valid.xml: 
+tests/ubl/BT-60/invalid-payee-identifier-scheme-invalid.xml: en16931:BR-CL-10
+tests/ubl/BT-60/valid-payee-identifier-scheme-valid.xml: 
+tests/ubl/BT-61/invalid-payee-legal-scheme-invalid.xml: en16931:BR-CL-11
+tests/ubl/BT-61/valid-payee-legal-scheme-valid.xml: 
+tests/ubl/BT-63/invalid-tax-representative-vat-prefix-invalid.xml: en16931:BR-CO-09
+tests/ubl/BT-63/valid-tax-representative-vat-prefix-valid.xml: 
+tests/ubl/BT-69/invalid-tax-representative-country-invalid.xml: en16931:BR-CL-14
+tests/ubl/BT-69/valid-tax-representative-country-valid.xml: 
+tests/ubl/BT-71/invalid-delivery-location-scheme-invalid.xml: en16931:BR-CL-26
+tests/ubl/BT-71/valid-delivery-location-scheme-valid.xml: 
+tests/ubl/BT-80/invalid-delivery-country-invalid.xml: en16931:BR-CL-14
+tests/ubl/BT-80/valid-delivery-country-valid.xml: 
+tests/ubl/BT-81/invalid-payment-means-invalid.xml: en16931:BR-CL-16
+tests/ubl/BT-81/valid-payment-means-valid.xml: 
+tests/ubl/BT-95/invalid-allowance-category-invalid.xml: en16931:BR-CL-17
+tests/ubl/BT-95/valid-allowance-category-valid.xml: 
+tests/ubl/BT-98/invalid-allowance-reason-invalid.xml: en16931:BR-CL-19
+tests/ubl/BT-98/valid-allowance-reason-valid.xml: 

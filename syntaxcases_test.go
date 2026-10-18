@@ -30,19 +30,46 @@ var cannotHold = map[string]bool{
 	"ubl/BR-49/valid-mandate-only.xml":    true,
 }
 
-// syntaxDiffers lists the cases whose findings differ in a syntax from the
-// BillingDocument, with the findings there (source:rule, sorted).
-var syntaxDiffers = map[string]string{
-	// The syntax has no way to say what the case leaves out: it requires the
-	// element, or an attribute needs it, so the mapping writes it empty.
-	"ubl/BR-22/invalid-quantity-missing.xml":      "schema:", // unitCode needs cbc:InvoicedQuantity
-	"cii/BR-22/invalid-quantity-missing.xml":      "schema:",
-	"ubl/BR-49/invalid-payment-means-missing.xml": "schema: schema:BT-81", // cbc:PaymentMeansCode is required
-	"cii/BR-49/invalid-payment-means-missing.xml": "schema: schema:BT-81",
-	"ubl/BR-50/invalid-account-missing.xml":       "schema:",                                                                                     // cbc:ID of the account is required
-	"cii/BR-25/invalid-item-name-missing.xml":     "schema:",                                                                                     // ram:Name of the product is required
-	"ubl/BR-5/invalid-currency-missing.xml":       "schema:BR-5 schema:BR-CO-15 schema:BR-CO-18 schema:BR-S-1 syntax:UBL-MAP-0 syntax:UBL-MAP-5", // amounts need a currencyID
-	"cii/BR-5/invalid-currency-missing.xml":       "schema:BR-5 schema:BR-CO-15 syntax:CII-MAP-0 syntax:CII-MAP-6",
+// enFindings is the file of the findings of every case of tests/ubl and
+// tests/cii, one line per case: the case and its findings (source:rule,
+// sorted). EN 16931 is checked by the artefacts of CEN, so the findings are
+// theirs; the file is rewritten with -update-cases and its diff reviewed.
+const enFindings = "testdata/en16931-cases.txt"
+
+// cenStricter lists the valid cases that the artefacts of CEN reject, and
+// cenLaxer the invalid ones they accept: where CEN reads EN 16931 otherwise
+// than the case. invocheck follows CEN.
+var cenStricter = map[string]string{
+	"cii/BR-E-1/valid-breakdown-without-line.xml":   "CEN reports BR-E-01 for this case in CII",
+	"cii/BT-118/valid-breakdown-category-valid.xml": "the same",
+	"cii/BR-IG-5/valid-line-rate-zero.xml":          "CEN reports BR-AF-05 for a rate of zero in CII, although its text allows zero",
+	"cii/BR-IG-6/valid-allowance-rate-zero.xml":     "the same",
+	"cii/BR-IG-7/valid-charge-rate-zero.xml":        "the same",
+}
+
+var cenLaxer = map[string]string{
+	// The syntax requires the element, so the mapping writes it empty, and
+	// CEN tests only that the element is there.
+	"ubl/BR-22/invalid-quantity-missing.xml": "an empty cbc:InvoicedQuantity passes BR-22",
+	"cii/BR-22/invalid-quantity-missing.xml": "an empty ram:BilledQuantity passes BR-22",
+	"ubl/BR-50/invalid-account-missing.xml":  "an empty account identifier passes BR-50",
+	"cii/BR-50/invalid-account-missing.xml":  "the same",
+	// CEN reports a full card number as a warning only.
+	"ubl/BR-51/invalid-card-number-full.xml": "BR-51 is a warning",
+	// CEN allows a difference of up to 1 in the VAT amounts.
+	"ubl/BR-CO-17/invalid-vat-amount-truncated.xml": "BR-CO-17 allows a difference of 1",
+	"cii/BR-CO-17/invalid-vat-amount-truncated.xml": "the same",
+	"ubl/BR-S-9/invalid-vat-truncated.xml":          "CEN accepts the truncated amount",
+	"cii/BR-S-9/invalid-vat-truncated.xml":          "the same",
+	"ubl/BR-IG-9/invalid-vat-truncated.xml":         "CEN accepts the truncated amount",
+	"cii/BR-IG-9/invalid-vat-truncated.xml":         "the same",
+	"ubl/BR-IP-9/invalid-vat-truncated.xml":         "CEN accepts the truncated amount",
+	"cii/BR-IP-9/invalid-vat-truncated.xml":         "the same",
+	// CEN checks these rules less than the cases expect.
+	"ubl/BR-CO-25/invalid-no-due-date-no-terms.xml": "BR-CO-25 is not reported by CEN for this case",
+	"cii/BR-CO-25/invalid-no-due-date-no-terms.xml": "the same",
+	"cii/BR-IG-8/invalid-base-split-wrong.xml":      "CEN does not report BR-AF-08 for this case in CII",
+	"cii/BR-IP-8/invalid-base-split-wrong.xml":      "CEN does not report BR-AG-08 for this case in CII",
 }
 
 // findingKeys returns the distinct source:rule of the findings, sorted.
@@ -61,8 +88,9 @@ func findingKeys(r *Report) string {
 }
 
 // TestSyntaxCases makes sure that tests/ubl and tests/cii are what the
-// mappings write from tests/cases, and that invocheck finds the same in
-// them as in the BillingDocument, apart from syntaxDiffers.
+// mappings write from tests/cases, that their findings are those of
+// enFindings, and that a valid case has no error of EN 16931 and an invalid
+// one has one, apart from cenStricter and cenLaxer.
 func TestSyntaxCases(t *testing.T) {
 	t.Parallel()
 	c, err := New(Options{SkipHTML: true})
@@ -70,6 +98,7 @@ func TestSyntaxCases(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer c.Close()
+	findings := map[string]string{} // file -> findings
 	for _, syntax := range []string{"ubl", "cii"} {
 		to := compileFile(t, "mapping/"+syntax+"/billing-to-"+syntax+".xsl")
 		export := compileFile(t, "mapping/"+syntax+"/billing-to-"+syntax+"-checks.xsl")
@@ -115,12 +144,20 @@ func TestSyntaxCases(t *testing.T) {
 				t.Errorf("%s is not what the mapping writes, rewrite it with go test -run TestSyntaxCases -update-cases", file)
 			}
 
-			want, differs := syntaxDiffers[key]
-			if !differs {
-				want = findingKeys(check(t, c, src))
+			r := check(t, c, out)
+			findings[file] = findingKeys(r)
+			fatal := false
+			for _, f := range r.Findings {
+				fatal = fatal || (f.Severity == Fatal && f.Source == SourceEN16931)
 			}
-			if got := findingKeys(check(t, c, out)); got != want {
-				t.Errorf("%s: findings %q, want %q", key, got, want)
+			valid := strings.HasPrefix(filepath.Base(file), "valid-")
+			_, stricter := cenStricter[key]
+			_, laxer := cenLaxer[key]
+			switch {
+			case valid && fatal != stricter:
+				t.Errorf("%s: errors of EN 16931 %v, listed in cenStricter %v: %s", key, fatal, stricter, findings[file])
+			case !valid && strings.HasPrefix(filepath.Base(file), "invalid-") && fatal == laxer:
+				t.Errorf("%s: errors of EN 16931 %v, listed in cenLaxer %v: %s", key, fatal, laxer, findings[file])
 			}
 		}
 		// No file without a case.
@@ -131,9 +168,27 @@ func TestSyntaxCases(t *testing.T) {
 			return nil
 		})
 	}
-	for key := range syntaxDiffers {
-		if _, err := os.Stat(filepath.Join(casesDir, key[strings.Index(key, "/")+1:])); err != nil {
-			t.Errorf("syntaxDiffers lists %s, which is no test case", key)
+	var lines []string
+	for file, keys := range findings {
+		lines = append(lines, filepath.ToSlash(file)+": "+keys)
+	}
+	sort.Strings(lines)
+	want := []byte(strings.Join(lines, "\n") + "\n")
+	if *updateCases {
+		if err := os.WriteFile(enFindings, want, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	} else if got, err := os.ReadFile(enFindings); err != nil || !bytes.Equal(got, want) {
+		t.Errorf("the findings of the cases differ from %s; review and rewrite it with go test -run TestSyntaxCases -update-cases", enFindings)
+	}
+	for key := range cenStricter {
+		if _, err := os.Stat(filepath.Join("tests", key)); err != nil {
+			t.Errorf("cenStricter lists %s, which is no case", key)
+		}
+	}
+	for key := range cenLaxer {
+		if _, err := os.Stat(filepath.Join("tests", key)); err != nil {
+			t.Errorf("cenLaxer lists %s, which is no case", key)
 		}
 	}
 }

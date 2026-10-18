@@ -16,7 +16,7 @@ var updateGolden = flag.Bool("update-golden", false, "rewrite the golden HTML fi
 func TestGoldenHTML(t *testing.T) {
 	c := shared(t)
 	for _, tc := range []struct{ name, input, lang string }{
-		{"valid-de", casesDir + "/BASE/valid-header-invoice.xml", "de"},
+		{"valid-de", "tests/ubl/BASE/valid-header-invoice.xml", "de"},
 		{"invalid-de", "testdata/invalid-ubl.xml", "de"},
 		{"invalid-en", "testdata/invalid-ubl.xml", "en"},
 		{"broken-de", "testdata/broken.xml", "de"},

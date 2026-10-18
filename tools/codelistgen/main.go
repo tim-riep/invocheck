@@ -1,5 +1,7 @@
-// Command codelistgen builds en16931-codelists.xsd from every published
-// release of the EN 16931 genericode code lists.
+// Command codelistgen builds the meanings of the codes for the HTML view
+// (-labels) from every published release of the EN 16931 genericode code
+// lists, and on request (-out) a schema of code list checks. invocheck checks
+// code lists with the rules of CEN and uses only the meanings.
 //
 // It reads genericode files (*.gc) from directories and ZIP archives, nested
 // archives included, groups them by release, and hands them together with the
@@ -9,7 +11,7 @@
 //
 // Usage:
 //
-//	codelistgen [-out en16931-codelists.xsd] [-bindings bindings.xml] [-xslt codelists.xsl] [-labels codes.xsl] input...
+//	codelistgen -labels codes.xsl [-out codelists.xsd] [-bindings bindings.xml] [-xslt codelists.xsl] input...
 //
 // With -labels it also writes the meaning of every code as an XSLT module for
 // the HTML view of a billing document (visualization/billing-to-html.xsl).
@@ -65,7 +67,7 @@ func newCollector() *collector {
 }
 
 func main() {
-	out := flag.String("out", "en16931-codelists.xsd", "output schema file")
+	out := flag.String("out", "", "also write the code list checks as a schema file (invocheck checks code lists with the rules of CEN)")
 	bindingsPath := flag.String("bindings", "", "binding file (default: built-in bindings.xml)")
 	xsltPath := flag.String("xslt", "", "stylesheet (default: built-in codelists.xsl)")
 	labelsPath := flag.String("labels", "", "also write the meanings of the codes as an XSLT module for the HTML view")
@@ -107,15 +109,20 @@ func main() {
 		fail(errors.New("no genericode files found"))
 	}
 
-	schema, messages, err := generate(lists, bindings, stylesheet)
-	for _, m := range messages {
-		fmt.Fprintln(os.Stderr, "xsl:message:", m)
+	if *out == "" && *labelsPath == "" {
+		fail(errors.New("nothing to write: give -labels or -out"))
 	}
-	if err != nil {
-		fail(err)
-	}
-	if err := os.WriteFile(*out, []byte(schema), 0o644); err != nil {
-		fail(err)
+	if *out != "" {
+		schema, messages, err := generate(lists, bindings, stylesheet)
+		for _, m := range messages {
+			fmt.Fprintln(os.Stderr, "xsl:message:", m)
+		}
+		if err != nil {
+			fail(err)
+		}
+		if err := os.WriteFile(*out, []byte(schema), 0o644); err != nil {
+			fail(err)
+		}
 	}
 
 	releases := map[string]bool{}
@@ -126,7 +133,9 @@ func main() {
 		}
 		releases[l.Version] = true
 	}
-	fmt.Fprintf(os.Stderr, "wrote %s from %d code lists in %d releases\n", *out, len(lists), len(releases))
+	if *out != "" {
+		fmt.Fprintf(os.Stderr, "wrote %s from %d code lists in %d releases\n", *out, len(lists), len(releases))
+	}
 
 	if *labelsPath != "" {
 		names, err := labels(lists)

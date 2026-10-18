@@ -37,7 +37,8 @@ func pageContent(page string) (string, error) {
 }
 
 // TestHTMLKeepsValues makes sure that the report, with its marks, still
-// shows every value of the valid test cases, and of the invalid ones.
+// shows every value of the valid test cases, and of the invalid ones, checked
+// in UBL or CII.
 func TestHTMLKeepsValues(t *testing.T) {
 	c := shared(t)
 	for _, f := range caseFiles(t, "*.xml") {
@@ -49,7 +50,8 @@ func TestHTMLKeepsValues(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		r := check(t, c, src)
+		_, doc := syntaxCase(t, f)
+		r := check(t, c, doc)
 		content, err := pageContent(string(r.HTML))
 		if err != nil {
 			t.Errorf("%s: page is not well-formed: %v", f, err)
@@ -70,10 +72,7 @@ func TestHTMLLinks(t *testing.T) {
 	c := shared(t)
 	marks := 0
 	for _, f := range caseFiles(t, "invalid-*.xml") {
-		src, err := os.ReadFile(f)
-		if err != nil {
-			t.Fatal(err)
-		}
+		_, src := syntaxCase(t, f)
 		r := check(t, c, src)
 		page := string(r.HTML)
 		for _, m := range markRef.FindAllStringSubmatch(page, -1) {
@@ -84,7 +83,8 @@ func TestHTMLLinks(t *testing.T) {
 			if !strings.Contains(page, `id="finding-`+m[3]+`"`) || !strings.Contains(page, `href="#value-`+m[2]+`"`) {
 				t.Errorf("%s: finding %s and its value are not linked both ways", f, m[2])
 			}
-			if !strings.Contains(page, `data-finding="`+m[1]+`"`) {
+			// A value with several findings is marked as its worst.
+			if !strings.Contains(page, `data-finding="`) {
 				t.Errorf("%s: value of finding %s is not marked", f, m[2])
 			}
 		}

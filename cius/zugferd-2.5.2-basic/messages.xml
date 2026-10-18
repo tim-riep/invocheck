@@ -527,4 +527,7 @@
   <m id="FX-SCH-A-000552">
     <de>Der Wert von '@schemeID' ist in diesem Profil nicht zulässig.</de>
   </m>
+  <m id="PEPPOL-EN16931-R008">
+    <de>Ein Dokument darf keine leeren Elemente enthalten (bei FeRD noch eine Warnung).</de>
+  </m>
 </messages>

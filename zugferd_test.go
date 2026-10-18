@@ -53,12 +53,11 @@ func TestZUGFeRDExamples(t *testing.T) {
 }
 
 // TestZUGFeRDFeRD compares invocheck with the Schematron of FeRD for each
-// profile of ZUGFeRD it knows, run directly: the same rules of the profile
-// (FX-SCH-A-n) with the same severity at the same place. The documents are
-// the examples of ZUGFeRD in CII (ZUGFERD_EXAMPLES), each declared in the
-// profile and issued within its validity, and the cases of invocheck. The
-// profile EN16931 is compared where invocheck checks it: on invoices that
-// conform to EN 16931.
+// profile of ZUGFeRD it knows, run directly: the same rules, those of the
+// profile (FX-SCH-A-n) and those of EN 16931 in it, with the same severity at
+// the same place. The documents are the examples of ZUGFeRD in CII
+// (ZUGFERD_EXAMPLES), each declared in the profile and issued within its
+// validity, and the cases of invocheck.
 func TestZUGFeRDFeRD(t *testing.T) {
 	dir := os.Getenv("ZUGFERD_EXAMPLES")
 	if dir == "" {
@@ -91,7 +90,7 @@ func TestZUGFeRDFeRD(t *testing.T) {
 				}
 			}
 			on := ci.ValidFrom.AddDate(0, 0, 30).Format("20060102")
-			compared, differ, rules, skipped := 0, 0, 0, 0
+			compared, differ, rules := 0, 0, 0
 			for _, f := range files {
 				b, err := os.ReadFile(f)
 				if err != nil {
@@ -111,10 +110,6 @@ func TestZUGFeRDFeRD(t *testing.T) {
 				doc = ciiIssue.ReplaceAllString(doc, "${1}"+on)
 				r := check(t, c, []byte(doc))
 				if r.CIUS != ci.Name {
-					if ci.Shared && !r.Valid {
-						skipped++
-						continue
-					}
 					t.Errorf("%s: CIUS %q", f, r.CIUS)
 					continue
 				}
@@ -128,9 +123,7 @@ func TestZUGFeRDFeRD(t *testing.T) {
 				}
 				want := map[string]bool{}
 				for _, fi := range ferd {
-					if strings.HasPrefix(fi.Rule, "FX-") {
-						want[fi.Rule+"/"+fi.Severity.String()+"@"+kositLocation(fi.Location)] = true
-					}
+					want[fi.Rule+"/"+fi.Severity.String()+"@"+kositLocation(fi.Location)] = true
 				}
 				got := map[string]bool{}
 				for _, fi := range r.Findings {
@@ -145,7 +138,7 @@ func TestZUGFeRDFeRD(t *testing.T) {
 					t.Errorf("%s: FeRD %q, invocheck %q", filepath.Base(f), a, b)
 				}
 			}
-			t.Logf("%d documents compared, %d differ, %d findings of FeRD, %d not checked (not EN 16931)", compared, differ, rules, skipped)
+			t.Logf("%d documents compared, %d differ, %d findings of FeRD", compared, differ, rules)
 		})
 	}
 }

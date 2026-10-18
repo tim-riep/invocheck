@@ -85,24 +85,27 @@ type Source int
 const (
 	// SourceInput: the input could not be read as an e-invoice.
 	SourceInput Source = iota
-	// SourceSyntax: the checks of the syntax before the mapping
-	// (ubl-checks.xsl, cii-checks.xsl), rules UBL-MAP-n and CII-MAP-n.
+	// SourceSyntax: the checks of the syntax before the mapping to the
+	// BillingDocument of the report (ubl-checks.xsl, cii-checks.xsl), rules
+	// UBL-MAP-n and CII-MAP-n. Warnings: the report may not show everything.
 	SourceSyntax
 	// SourceMapping: the mapping to BillingDocument failed.
 	SourceMapping
-	// SourceSchema: the validation of the BillingDocument against the
-	// EN 16931 schema, which holds all business rules.
+	// SourceSchema: the validation of the BillingDocument against the schema
+	// of its structure. Warnings: the report may not show everything.
 	SourceSchema
 	// SourceRules: the rules of invocheck beyond EN 16931, BR-INVOCHECK-n,
-	// checked on the BillingDocument (rules/invocheck-rules.xsl). They are
-	// fatal like the rules of the schema.
+	// checked on the BillingDocument (rules/invocheck-rules.xsl).
 	SourceRules
 	// SourceCIUS: the rules of the CIUS the invoice names in BT-24, such as
 	// XRechnung, see Report.CIUS.
 	SourceCIUS
+	// SourceEN16931: the rules of EN 16931 and its binding to the syntax,
+	// checked with the validation artefacts of CEN, see Report.EN16931.
+	SourceEN16931
 )
 
-var sourceNames = [...]string{"input", "syntax", "mapping", "schema", "rules", "cius"}
+var sourceNames = [...]string{"input", "syntax", "mapping", "schema", "rules", "cius", "en16931"}
 
 // String returns the identifier of the source, for example "schema".
 func (s Source) String() string {
@@ -117,7 +120,12 @@ func (s Source) Title(lang string) string { return msg(lang, "src-"+s.String()) 
 
 // onBilling reports whether the findings of a source are found on the
 // BillingDocument: their locations are paths there at first.
-func onBilling(s Source) bool { return s == SourceSchema || s == SourceRules || s == SourceCIUS }
+func onBilling(s Source) bool { return s == SourceSchema || s == SourceRules }
+
+// linked reports whether the findings of a source are linked to the values
+// of the report: through their place in the BillingDocument, or the business
+// terms of their rule.
+func linked(s Source) bool { return onBilling(s) || s == SourceCIUS || s == SourceEN16931 }
 
 // MarshalText implements encoding.TextMarshaler.
 func (s Source) MarshalText() ([]byte, error) { return []byte(s.String()), nil }
@@ -190,6 +198,10 @@ type Report struct {
 	// invoice names it in BT-24 and it applies on the issue date, for example
 	// "XRechnung 3.0.2". Empty if none.
 	CIUS string `json:"cius,omitempty"`
+	// EN16931 is the name of the release of the validation artefacts of CEN
+	// that checked EN 16931, chosen by the issue date, for example
+	// "CEN 1.3.16". Empty if the input was not checked.
+	EN16931 string `json:"en16931,omitempty"`
 	// Valid is true if the invoice conforms to EN 16931: no finding is
 	// fatal apart from those of a CIUS. Such an invoice is acceptable as an
 	// e-invoice under § 14 UStG.

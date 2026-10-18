@@ -7,7 +7,7 @@ const T = {
   de: {
     open: 'Öffnen …', 'open-file': 'Datei öffnen …', save: 'Speichern …', print: 'Drucken …',
     'drop-title': 'Rechnung hierher ziehen', 'drop-or': 'oder',
-    'drop-hint': 'E-Rechnung als XML: UBL 2.1 Invoice oder CreditNote, UN/CEFACT CII D16B oder BillingDocument. Auch mehrere Dateien.',
+    'drop-hint': 'E-Rechnung als XML: UBL 2.1 Invoice oder CreditNote oder UN/CEFACT CII D16B. Auch mehrere Dateien.',
     checking: 'Prüfe …', valid: 'gültig', invalid: 'ungültig', reject: 'Ablehnung empfohlen', unchecked: 'nicht geprüft', error: 'nicht lesbar',
     close: 'Schließen', 'close-file': 'Rechnung schließen', dismiss: 'Ausblenden',
     saved: (p) => `Bericht gespeichert: ${p}`,
@@ -22,7 +22,7 @@ const T = {
   en: {
     open: 'Open …', 'open-file': 'Open file …', save: 'Save …', print: 'Print …',
     'drop-title': 'Drop an invoice here', 'drop-or': 'or',
-    'drop-hint': 'E-invoice as XML: UBL 2.1 Invoice or CreditNote, UN/CEFACT CII D16B or BillingDocument. Several files are fine.',
+    'drop-hint': 'E-invoice as XML: UBL 2.1 Invoice or CreditNote, or UN/CEFACT CII D16B. Several files are fine.',
     checking: 'Checking …', valid: 'valid', invalid: 'invalid', reject: 'rejection recommended', unchecked: 'not checked', error: 'not readable',
     close: 'Close', 'close-file': 'Close invoice', dismiss: 'Dismiss',
     saved: (p) => `Report saved: ${p}`,

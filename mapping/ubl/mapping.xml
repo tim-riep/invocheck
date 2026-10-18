@@ -375,17 +375,6 @@
     some, as in the CEN example ubl-tc434-example1, but where given they
     must be the same.
   -->
-  <!--
-    BR-49 as CEN checks it for UBL: every cac:PaymentMeans has a payment
-    means code (BT-81), also one with nothing but the remittance information
-    (BT-83) or a mandate (BT-89). The schema lets payment instructions of
-    nothing but BT-83, BT-89 and BT-90 pass, as CEN does for CII, where these
-    are bound outside the payment means. See docs/deviations.md.
-  -->
-  <check id="BR-49" test="every $p in cac:PaymentMeans satisfies exists($p/cbc:PaymentMeansCode)">
-    <message xml:lang="en">The payment instructions (BG-16) have no payment means code (BT-81).</message>
-    <message xml:lang="de">Die Zahlungsanweisungen (BG-16) haben keinen Code für die Zahlungsart (BT-81).</message>
-  </check>
 
   <check id="UBL-MAP-2" test="count(distinct-values(cac:PaymentMeans/cbc:PaymentMeansCode)) le 1">
     <message xml:lang="en">BT-81: all payment means (cac:PaymentMeans) must have the same payment means code.</message>
@@ -435,10 +424,11 @@
   </export-check>
 
   <!--
-    Payment instructions without payment means code (BT-81) are valid if
-    they hold nothing but BT-83, BT-89 and BT-90, as CEN checks BR-49 for CII
-    (see docs/deviations.md). UBL has BT-83 and BT-89 in cac:PaymentMeans,
-    which requires a code: it cannot hold them without one.
+    Payment instructions of nothing but BT-83, BT-89 and BT-90 need no
+    payment means code (BT-81) in CII, where these terms lie outside the
+    payment means and the rules of CEN check BR-49 only in the payment means.
+    UBL has BT-83 and BT-89 in cac:PaymentMeans, which requires a code: it
+    cannot hold them without one.
   -->
   <export-check id="UBL-EXP-2" context="en:PaymentInstructions"
       test="exists(en:PaymentMeansCode) or empty(en:RemittanceInformation | en:DirectDebit/en:MandateReference)">

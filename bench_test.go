@@ -10,7 +10,18 @@ import (
 	"github.com/tim-riep/go-xslt/xsd"
 )
 
+// benchInput is a small invoice in UBL with most header terms.
 func benchInput(b *testing.B) []byte {
+	src, err := os.ReadFile("tests/ubl/BASE/valid-header-invoice.xml")
+	if err != nil {
+		b.Fatal(err)
+	}
+	return src
+}
+
+// benchBilling is the same invoice as BillingDocument, the format the schema
+// validates.
+func benchBilling(b *testing.B) []byte {
 	src, err := os.ReadFile(casesDir + "/BASE/valid-header-invoice.xml")
 	if err != nil {
 		b.Fatal(err)
@@ -34,7 +45,7 @@ func BenchmarkSchemaCompile(b *testing.B) {
 // BenchmarkValidate measures one validation, with the compilation of the
 // schema.
 func BenchmarkValidate(b *testing.B) {
-	c, doc := shared(b), string(benchInput(b))
+	c, doc := shared(b), string(benchBilling(b))
 	for b.Loop() {
 		c.validate(doc, "de")
 	}

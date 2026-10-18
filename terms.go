@@ -1,24 +1,25 @@
 package invocheck
 
 import (
-	"bytes"
-	"encoding/xml"
-	"io"
+	"io/fs"
+	"regexp"
 	"strings"
 	"sync"
 )
 
-// nsMessages is the namespace of the messages of the schema.
-const nsMessages = "https://github.com/tim-riep/go-xslt/xsd/messages"
-
 var (
 	ruleTermsOnce sync.Once
 	ruleTerms     map[string][]string
+
+	cenAssert = regexp.MustCompile(`(?s)<svrl:failed-assert.*?</svrl:failed-assert>`)
+	cenID     = regexp.MustCompile(`<xsl:attribute name="id">([^<]+)</xsl:attribute>`)
+	cenText   = regexp.MustCompile(`(?s)<svrl:text>(.*?)</svrl:text>`)
+	termRef   = regexp.MustCompile(`\bB[TG]-\d+\b`)
 )
 
-// termsOf returns the business terms a rule is about, from the attribute
-// terms of its msg:message in the schema. A rule that is a business term
-// itself, as the code list rules BT-n, is about that term.
+// termsOf returns the business terms a rule is about: for a rule of CEN
+// those its text names, for example BT-106 for BR-CO-10. A rule that is a
+// business term itself is about that term.
 func termsOf(rule string) []string {
 	ruleTermsOnce.Do(func() { ruleTerms = readRuleTerms() })
 	if t, ok := ruleTerms[rule]; ok {
@@ -30,38 +31,32 @@ func termsOf(rule string) []string {
 	return nil
 }
 
+// readRuleTerms reads the business terms (BT-n) in the texts of the rules
+// of the releases of CEN; a later release wins.
 func readRuleTerms() map[string][]string {
 	out := map[string][]string{}
-	entries, err := assets.ReadDir(schemaDir)
-	if err != nil {
-		return out
-	}
-	for _, e := range entries {
-		b, err := assets.ReadFile(schemaDir + "/" + e.Name())
-		if err != nil {
-			continue
-		}
-		dec := xml.NewDecoder(bytes.NewReader(b))
-		for {
-			tok, err := dec.Token()
-			if err == io.EOF || err != nil {
-				break
-			}
-			se, ok := tok.(xml.StartElement)
-			if !ok || se.Name.Space != nsMessages || se.Name.Local != "message" {
+	for _, rel := range releases {
+		for _, path := range []string{rel.UBL, rel.CII} {
+			b, err := fs.ReadFile(assets, path)
+			if err != nil {
 				continue
 			}
-			var rule, terms string
-			for _, a := range se.Attr {
-				switch a.Name.Local {
-				case "rule":
-					rule = a.Value
-				case "terms":
-					terms = a.Value
+			for _, block := range cenAssert.FindAllString(string(b), -1) {
+				id, text := cenID.FindStringSubmatch(block), cenText.FindStringSubmatch(block)
+				if id == nil || text == nil {
+					continue
 				}
-			}
-			if rule != "" && terms != "" {
-				out[rule] = strings.Fields(terms)
+				var terms []string
+				seen := map[string]bool{}
+				for _, t := range termRef.FindAllString(text[1], -1) {
+					if strings.HasPrefix(t, "BT-") && !seen[t] {
+						seen[t] = true
+						terms = append(terms, t)
+					}
+				}
+				if len(terms) > 0 {
+					out[strings.TrimSpace(id[1])] = terms
+				}
 			}
 		}
 	}

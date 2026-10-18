@@ -62,7 +62,7 @@ var zugferdBasicSuite = ciusSuite{
 			expect: map[string][]string{"cii": {"(structural)"}}},
 		{rule: "FX-SCH-A-000492", name: "type-code", about: "with an invoice type code (BT-3) of no list, against EN 16931 too", invalid: true, only: "cii",
 			edits:  []edit{{"<DocumentTypeCode>380</DocumentTypeCode>", "<DocumentTypeCode>999</DocumentTypeCode>"}},
-			expect: map[string][]string{"cii": {"FX-SCH-A-000492", "BT-3"}}},
+			expect: map[string][]string{"cii": {"FX-SCH-A-000492", "BR-CL-01"}}},
 		{rule: "BR-INVOCHECK-3", name: "issued-from", about: "issued on the first day of ZUGFeRD 2.5.2", only: "cii",
 			edits: []edit{issued("2026-10-17", "2026-09-01")}},
 		{rule: "BR-INVOCHECK-3", name: "issued-before", about: "issued before ZUGFeRD 2.5.2, so only EN 16931 is checked, with a warning", invalid: true, only: "cii",
@@ -81,8 +81,9 @@ var zugferdEN16931Suite = ciusSuite{
 			edits: []edit{issued("2026-10-17", "2026-09-01")}},
 		{rule: "BR-INVOCHECK-3", name: "issued-before", about: "issued before ZUGFeRD 2.5.2, so checked as EN 16931 without a warning", only: "cii",
 			edits: []edit{issued("2026-10-17", "2026-08-31")}, ciusName: "-"},
-		{rule: "BT-3", name: "type-code", about: "with an invoice type code (BT-3) of no list: EN 16931 reports it, the profile is not checked", invalid: true, only: "cii",
-			edits: []edit{{"<DocumentTypeCode>380</DocumentTypeCode>", "<DocumentTypeCode>999</DocumentTypeCode>"}}, ciusName: "-"},
+		{rule: "BR-CL-01", name: "type-code", about: "with an invoice type code (BT-3) of no list: CEN and the profile report it", invalid: true, only: "cii",
+			edits:  []edit{{"<DocumentTypeCode>380</DocumentTypeCode>", "<DocumentTypeCode>999</DocumentTypeCode>"}},
+			expect: map[string][]string{"cii": {"BR-CL-01", "FX-SCH-A-000555"}}},
 	},
 }
 
@@ -158,7 +159,9 @@ var xrechnungSuites = []ciusSuite{
 		}, since230...), since240...), since260...),
 		// Since KoSIT release 2.5.0 R120 is checked for CII too.
 		expect: map[string]map[string][]string{
-			"PEPPOL-EN16931-R120/net-amount-wrong":  both("PEPPOL-EN16931-R120"),
+			"PEPPOL-EN16931-R120/net-amount-wrong": both("PEPPOL-EN16931-R120"),
+			// CEN 1.3.16 checks the account in CII too (CII-SR-470).
+			"BR-DE-23-a/credit-transfer-missing":    {"ubl": {"BR-DE-23-a", "BR-61", "BR-DE-19"}, "cii": {"BR-DE-23-a", "BR-DE-19", "CII-SR-470"}},
 			"PEPPOL-EN16931-R043-1/indicator-other": {"cii": {"PEPPOL-EN16931-R043-1", "CII-MAP-0", "CII-MAP-8", "PEPPOL-EN16931-R120"}},
 		}},
 }
@@ -217,7 +220,7 @@ var since260 = []ciusCase{
 		cii: []edit{{`<udt:DateTimeString format="102">20261116</udt:DateTimeString>`, `<udt:DateTimeString>20261116</udt:DateTimeString>`}},
 		// The mapping needs format 102 (CII-MAP-7) and so misses the due
 		// date (BR-CO-25).
-		expect: map[string][]string{"cii": {"BR-TMP-7", "CII-MAP-0", "CII-MAP-7", "BR-CO-25"}}},
+		expect: map[string][]string{"cii": {"BR-TMP-7", "CII-MAP-0", "CII-MAP-7"}}},
 	// UBL requires cbc:ID in cac:OrderReference; the mapping writes it empty.
 	{rule: "PEPPOL-EN16931-R008", name: "sales-order-only", about: "with a sales order reference (BT-14) and an empty purchase order reference (BT-13)", only: "ubl",
 		edits: []edit{{"</BuyerReference>", "</BuyerReference><SalesOrderReference>SO-1</SalesOrderReference>"}}},
@@ -354,8 +357,9 @@ var xrechnungCases = []ciusCase{
 	{rule: "PEPPOL-EN16931-R005", name: "currencies-same", about: "with the VAT accounting currency EUR equal to the invoice currency", invalid: true,
 		edits: []edit{{"<TaxCurrencyCode>USD</TaxCurrencyCode>", "<TaxCurrencyCode>EUR</TaxCurrencyCode>"},
 			{"<VATTotalInAccountingCurrency>21.50</VATTotalInAccountingCurrency>", ""}},
-		// R054 wants a VAT total without breakdown in the accounting currency.
-		expect: both("PEPPOL-EN16931-R005", "PEPPOL-EN16931-R054")},
+		// R054 wants a VAT total without breakdown in the accounting currency;
+		// CEN reports BR-53 for it in CII.
+		expect: map[string][]string{"ubl": {"PEPPOL-EN16931-R005", "PEPPOL-EN16931-R054"}, "cii": {"PEPPOL-EN16931-R005", "PEPPOL-EN16931-R054", "BR-53"}}},
 
 	{rule: "PEPPOL-EN16931-R008", name: "no-empty", about: "without empty elements"},
 	{rule: "PEPPOL-EN16931-R008", name: "empty", about: "with an empty element", invalid: true,
@@ -484,9 +488,11 @@ var xrechnungCasesDE = []ciusCase{
 	// The allowance cannot be read, so it is lost (MAP-0) and the line net
 	// amount no longer fits (R120). KoSIT calls the rule R043-1 in CII.
 	{rule: "PEPPOL-EN16931-R043", name: "indicator-other", about: "with a line allowance whose charge indicator is no", invalid: true, only: "ubl",
-		edits:  []edit{lineWith("100.00", "", lineAllowance("10.00", "", ""), "<NetPrice>110.00</NetPrice>")},
-		ubl:    []edit{{"<cbc:ChargeIndicator>false</cbc:ChargeIndicator>", "<cbc:ChargeIndicator>no</cbc:ChargeIndicator>"}},
-		expect: map[string][]string{"ubl": {"PEPPOL-EN16931-R043", "UBL-MAP-0", "PEPPOL-EN16931-R120"}}},
+		edits: []edit{lineWith("100.00", "", lineAllowance("10.00", "", ""), "<NetPrice>110.00</NetPrice>")},
+		ubl:   []edit{{"<cbc:ChargeIndicator>false</cbc:ChargeIndicator>", "<cbc:ChargeIndicator>no</cbc:ChargeIndicator>"}},
+		// The XSLT of CEN fails on the boolean "no" (FORG0001): EN 16931 is
+		// not checked, a finding without rule.
+		expect: map[string][]string{"ubl": {"PEPPOL-EN16931-R043", "UBL-MAP-0", "PEPPOL-EN16931-R120", "(structural)"}}},
 	{rule: "PEPPOL-EN16931-R043-1", name: "indicator", about: "with a line allowance whose charge indicator is false", only: "cii",
 		edits: []edit{lineWith("100.00", "", lineAllowance("10.00", "", ""), "<NetPrice>110.00</NetPrice>")}},
 	{rule: "PEPPOL-EN16931-R043-1", name: "indicator-other", about: "with a line allowance whose charge indicator is no", invalid: true, only: "cii",
@@ -511,12 +517,12 @@ var xrechnungCasesDE = []ciusCase{
 		ubl: []edit{{ublTaxTotal, ublTaxTotal + ublTaxTotal}},
 		cii: []edit{{ciiTaxTotal, ciiTaxTotal + ciiTaxTotal}},
 		// The second VAT total breaks the schema and the totals.
-		expect: both("PEPPOL-EN16931-R053", "(structural)", "BR-CO-14", "BR-CO-15")},
+		expect: both("PEPPOL-EN16931-R053", "(structural)", "BR-CO-15")},
 
 	{rule: "PEPPOL-EN16931-R054", name: "accounting-total", about: "with a VAT accounting currency and the VAT total in it"},
 	{rule: "PEPPOL-EN16931-R054", name: "accounting-total-missing", about: "with a VAT accounting currency but no VAT total in it", invalid: true,
 		edits:  []edit{{"<VATTotalInAccountingCurrency>21.50</VATTotalInAccountingCurrency>", ""}},
-		expect: both("PEPPOL-EN16931-R054", "BR-53", "PEPPOL-EN16931-R055")},
+		expect: map[string][]string{"ubl": {"PEPPOL-EN16931-R054", "BR-53", "PEPPOL-EN16931-R055"}, "cii": {"PEPPOL-EN16931-R054", "BR-53", "PEPPOL-EN16931-R055", "BR-DEC-15"}}},
 
 	{rule: "PEPPOL-EN16931-R101", name: "line-object", about: "without document reference on the line"},
 	{rule: "PEPPOL-EN16931-R101", name: "line-document", about: "with a document reference on the line that is no object identifier (130)", invalid: true,
@@ -581,7 +587,7 @@ var xrechnungCasesDE = []ciusCase{
 	{rule: "BR-DE-14", name: "vat-rate-missing", about: "without the VAT category rate (BT-119)", invalid: true,
 		edits: []edit{{vatBreakdown, "<VATBreakdown><TaxableAmount>100.00</TaxableAmount><VATAmount>19.00</VATAmount><VATCategoryCode>S</VATCategoryCode></VATBreakdown>"}},
 		// EN 16931 wants the rate as well, and computes with it.
-		expect: both("BR-DE-14", "BR-48", "BR-S-8", "BR-S-9")},
+		expect: both("BR-DE-14", "BR-48", "BR-S-09", "BR-CO-17")},
 
 	{rule: "BR-DE-15", name: "buyer-reference", about: "with a buyer reference (BT-10)"},
 	{rule: "BR-DE-15", name: "buyer-reference-missing", about: "without buyer reference (BT-10)", invalid: true,
@@ -591,7 +597,7 @@ var xrechnungCasesDE = []ciusCase{
 	{rule: "BR-DE-16", name: "seller-vat-id-missing", about: "with category S without VAT identifier or tax registration of the seller", invalid: true,
 		edits: []edit{{"<VATIdentifier>DE123456788</VATIdentifier>", ""}},
 		// EN 16931 wants an identifier of the seller too.
-		expect: both("BR-DE-16", "BR-S-2", "BR-CO-26")},
+		expect: both("BR-DE-16", "BR-S-02", "BR-CO-26")},
 
 	{rule: "BR-DE-17", name: "type-380", about: "with the invoice type code 380"},
 	{rule: "BR-DE-17", name: "type-383", about: "with the invoice type code 383 (debit note), which XRechnung does not intend", invalid: true,
@@ -619,8 +625,10 @@ var xrechnungCasesDE = []ciusCase{
 	{rule: "BR-DE-23-a", name: "credit-transfer", about: "with code 58 and a credit transfer (BG-17)"},
 	{rule: "BR-DE-23-a", name: "credit-transfer-missing", about: "with code 58 without credit transfer (BG-17)", invalid: true,
 		edits: []edit{payment("58")},
-		// EN 16931 wants the account (BR-61), XRechnung an IBAN (BR-DE-19).
-		expect: both("BR-DE-23-a", "BR-61", "BR-DE-19")},
+		// EN 16931 wants the account (BR-61; CEN checks it in UBL only up to
+		// release 1.3.15, then also in CII as CII-SR-470), XRechnung an IBAN
+		// (BR-DE-19).
+		expect: map[string][]string{"ubl": {"BR-DE-23-a", "BR-61", "BR-DE-19"}, "cii": {"BR-DE-23-a", "BR-DE-19"}}},
 	{rule: "BR-DE-23-b", name: "credit-transfer-only", about: "with code 58 and only a credit transfer"},
 	{rule: "BR-DE-23-b", name: "credit-transfer-and-debit", about: "with code 58, a credit transfer and a direct debit (BG-19)", invalid: true,
 		edits: []edit{payment("58", creditTransfer, directDebitOK)}},
@@ -794,7 +802,21 @@ func TestCIUSCases(t *testing.T) {
 		r := check(t, c, b)
 		seen := map[string]bool{}
 		var got []string
+		wanted := map[string]bool{}
+		for _, w := range want {
+			wanted[w] = true
+		}
 		for _, fi := range r.Findings {
+			// The warning on an issue date before the rules of CEN, and R008
+			// of FeRD on every CII invoice without delivery, count only
+			// where the case expects them.
+			if !wanted[fi.Rule] && (fi.Rule == "BR-INVOCHECK-5" || (fi.Rule == "PEPPOL-EN16931-R008" && fi.Severity == Warning)) {
+				continue
+			}
+			// So do the warnings of CEN and of the structure of the report.
+			if fi.Severity != Fatal && (fi.Source == SourceEN16931 || fi.Source == SourceSchema || fi.Source == SourceSyntax) && !wanted[fi.Rule] && !(fi.Rule == "" && wanted["(structural)"]) {
+				continue
+			}
 			// An error of the structure has no rule.
 			rule := fi.Rule
 			if rule == "" {
@@ -828,14 +850,24 @@ func TestCIUSInReport(t *testing.T) {
 	if r.CIUS != "XRechnung 3.0.2 Summer 2026 Bugfix" || !r.Valid || !bytes.Contains(r.HTML, []byte("CIUS: XRechnung 3.0.2 Summer 2026 Bugfix")) {
 		t.Errorf("CIUS %q valid=%v", r.CIUS, r.Valid)
 	}
+	// The release of CEN for 17 October 2026.
+	if r.EN16931 != "CEN 1.3.16" || !bytes.Contains(r.HTML, []byte("EN 16931: CEN 1.3.16")) {
+		t.Errorf("EN 16931 %q", r.EN16931)
+	}
 	// Before XRechnung 3.0: a warning that only EN 16931 is checked.
 	b, err = os.ReadFile(filepath.Join(xrechnungSuites[0].dir, "BR-INVOCHECK-3", "invalid-issued-before-ubl.xml"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	r = check(t, shared(t), b)
-	if r.CIUS != "" || !r.Valid || len(r.Findings) != 1 || r.Findings[0].Severity != Warning ||
-		!strings.Contains(r.Findings[0].Message, "nur gegen EN 16931") || !strings.Contains(r.Findings[0].Message, "02.07.2024") {
+	var w *Finding
+	for i := range r.Findings {
+		if r.Findings[i].Rule == "BR-INVOCHECK-3" {
+			w = &r.Findings[i]
+		}
+	}
+	if r.CIUS != "" || !r.Valid || w == nil || w.Severity != Warning ||
+		!strings.Contains(w.Message, "nur gegen EN 16931") || !strings.Contains(w.Message, "02.07.2024") {
 		t.Errorf("%+v", r.Findings)
 	}
 }

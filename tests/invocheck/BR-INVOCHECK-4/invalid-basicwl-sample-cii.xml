@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- rules: BR-16 BR-CO-10 BR-CO-13 BR-S-8 -->
+<!-- rules: BR-16 BR-CO-10 BR-S-08 -->
 <!-- An invoice in the profile BASIC WL of Factur-X / ZUGFeRD 2.1, as tools write it: everything but the lines. -->
 <rsm:CrossIndustryInvoice xmlns:qdt="urn:un:unece:uncefact:data:standard:QualifiedDataType:100" xmlns:ram="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100" xmlns:udt="urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100" xmlns:rsm="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100">
   <rsm:ExchangedDocumentContext>

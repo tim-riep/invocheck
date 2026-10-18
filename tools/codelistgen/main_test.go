@@ -241,10 +241,6 @@ func TestGeneratedUpToDate(t *testing.T) {
 		t.Fatal(err)
 	}
 	lists := c.sorted()
-	schema, msgs, err := generate(lists, defaultBindings, defaultXSLT)
-	if err != nil {
-		t.Fatalf("%v\nmessages: %v", err, msgs)
-	}
 	names, err := labels(lists)
 	if err != nil {
 		t.Fatal(err)
@@ -258,7 +254,6 @@ func TestGeneratedUpToDate(t *testing.T) {
 		}
 	}
 	for file, want := range map[string]string{
-		filepath.Join(artefacts, "schema", "en16931-codelists.xsd"):            schema,
 		filepath.Join(artefacts, "visualization", "billing-to-html-codes.xsl"): labelsModule(names, versions),
 	} {
 		got, err := os.ReadFile(file)

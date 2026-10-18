@@ -225,7 +225,7 @@ func target(f Finding, values []valueTag) *valueTag {
 // targetByPath returns the value at the location of a finding of the
 // schema, or the first value of the element there.
 func targetByPath(f Finding, values []valueTag) *valueTag {
-	if !onBilling(f.Source) {
+	if !linked(f.Source) {
 		return nil
 	}
 	if f.BillingLocation != "" {
@@ -249,7 +249,7 @@ func targetByPath(f Finding, values []valueTag) *valueTag {
 // targetByTerms returns the value of the first business term of the rule of
 // a finding of the schema that occurs exactly once.
 func targetByTerms(f Finding, values []valueTag) *valueTag {
-	if !onBilling(f.Source) {
+	if !linked(f.Source) {
 		return nil
 	}
 	for _, term := range termsOf(f.Rule) {
@@ -394,6 +394,9 @@ func findingsSection(r *Report, lang string, order []int, targets map[int]string
 	b.WriteString(strings.Join(counts, " · ") + `</p>`)
 	if r.Format != Unknown {
 		meta := e(msg(lang, "format")) + `: ` + e(r.Format.Title())
+		if r.EN16931 != "" {
+			meta += ` · EN 16931: ` + e(r.EN16931)
+		}
 		if r.CIUS != "" {
 			meta += ` · ` + e(msg(lang, "cius")) + `: ` + e(r.CIUS)
 		}

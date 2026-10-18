@@ -70,12 +70,25 @@ var messages = map[string][2]string{
 	"src-input":     {"Eingabe", "Input"},
 	"src-syntax":    {"Syntaxprüfung", "Syntax check"},
 	"src-mapping":   {"Mapping", "Mapping"},
-	"src-schema":    {"EN 16931", "EN 16931"},
+	"src-schema":    {"Struktur", "Structure"},
+	"src-en16931":   {"EN 16931", "EN 16931"},
 	"src-rules":     {"invocheck-Regeln", "invocheck rules"},
 	"src-cius":      {"CIUS", "CIUS"},
 	"cius":          {"CIUS", "CIUS"},
 	"valid-from":    {"gültig ab %s", "valid from %s"},
 	"valid-from-to": {"gültig vom %s bis %s", "valid from %s to %s"},
+	"billing-not-accepted": {
+		"Das ist ein BillingDocument, das Format der Ansicht von invocheck. Geprüft werden nur E-Rechnungen in UBL 2.1 oder UN/CEFACT CII D16B, weil EN 16931 mit den Prüfregeln von CEN geprüft wird, die nur diese Syntaxen kennen.",
+		"This is a BillingDocument, the format of the view of invocheck. Only e-invoices in UBL 2.1 or UN/CEFACT CII D16B are checked, as EN 16931 is checked with the rules of CEN, which know only these syntaxes.",
+	},
+	"en16931-before": {
+		"Das Rechnungsdatum %[1]s liegt vor allen enthaltenen Prüfregeln von CEN. Geprüft wird mit der ältesten Fassung, %[2]s, die ab %[3]s gilt; ältere Codelisten können abweichen.",
+		"The issue date %[1]s is before all rules of CEN that invocheck has. It is checked with the oldest, %[2]s, which applies from %[3]s; older code lists may differ.",
+	},
+	"en16931failed": {
+		"Die Prüfregeln %s konnten nicht ausgeführt werden: %v",
+		"The rules %s could not be run: %v",
+	},
 	"cius-syntax": {
 		"Geprüft wird nur gegen EN 16931, nicht gegen die Regeln von %[1]s: Sie gelten nur für eine andere Syntax als %[2]s.",
 		"Only EN 16931 is checked, not the rules of %[1]s: they apply to another syntax than %[2]s only.",

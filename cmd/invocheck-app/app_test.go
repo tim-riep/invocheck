@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-const cases = "../../tests/cases"
+const cases = "../../tests/ubl"
 
 func newTestCore(t *testing.T) (*core, string) {
 	t.Helper()

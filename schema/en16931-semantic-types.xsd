@@ -129,18 +129,6 @@
             </xs:documentation>
           </xs:annotation>
         </xs:attribute>
-        <xs:assert test="not(@schemeVersionID) or @schemeID">
-          <xs:annotation>
-            <xs:appinfo>
-              <msg:message xml:lang="en">A scheme version (schemeVersionID) is given without a scheme (schemeID).</msg:message>
-              <msg:message xml:lang="de">Eine Schemaversion (schemeVersionID) ist ohne Schema (schemeID) angegeben.</msg:message>
-            </xs:appinfo>
-            <xs:documentation xml:lang="en">
-              A scheme version is only meaningful together with a scheme,
-              so schemeVersionID requires schemeID.
-            </xs:documentation>
-          </xs:annotation>
-        </xs:assert>
       </xs:extension>
     </xs:simpleContent>
   </xs:complexType>
@@ -188,7 +176,7 @@
     </xs:annotation>
     <xs:simpleContent>
       <xs:restriction base="en:IdentifierType">
-        <xs:attribute name="schemeID" type="en:PrimitiveStringType" use="required"/>
+        <xs:attribute name="schemeID" type="en:PrimitiveStringType" use="optional"/>
         <xs:attribute name="schemeVersionID" use="prohibited"/>
       </xs:restriction>
     </xs:simpleContent>
@@ -204,7 +192,7 @@
     </xs:annotation>
     <xs:simpleContent>
       <xs:restriction base="en:IdentifierType">
-        <xs:attribute name="schemeID" type="en:PrimitiveStringType" use="required"/>
+        <xs:attribute name="schemeID" type="en:PrimitiveStringType" use="optional"/>
       </xs:restriction>
     </xs:simpleContent>
   </xs:complexType>
@@ -285,7 +273,7 @@
     </xs:annotation>
     <xs:simpleContent>
       <xs:extension base="en:PrimitiveBinaryType">
-        <xs:attribute name="mimeCode" use="required">
+        <xs:attribute name="mimeCode" use="optional">
           <xs:annotation>
             <xs:documentation xml:lang="en">
               Media type of the file in the form type/subtype, for example
@@ -299,7 +287,7 @@
             </xs:restriction>
           </xs:simpleType>
         </xs:attribute>
-        <xs:attribute name="filename" type="en:PrimitiveStringType" use="required">
+        <xs:attribute name="filename" type="en:PrimitiveStringType" use="optional">
           <xs:annotation>
             <xs:documentation xml:lang="en">
               Name of the file as provided by the seller, including its

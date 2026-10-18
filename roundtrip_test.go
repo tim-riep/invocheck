@@ -69,7 +69,8 @@ func TestRoundTrip(t *testing.T) {
 					if r.Format != tc.want[0] && (len(tc.want) < 2 || r.Format != tc.want[1]) {
 						t.Errorf("format %v, want one of %v", r.Format, tc.want)
 					}
-					if !r.Valid {
+					rel := strings.TrimPrefix(filepath.ToSlash(f), casesDir+"/")
+					if _, stricter := cenStricter[tc.syntax+"/"+rel]; !r.Valid && !stricter {
 						t.Fatalf("not valid: %+v\n%s", r.Findings, doc)
 					}
 					want, err := leaves(string(src))

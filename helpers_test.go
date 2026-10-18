@@ -208,3 +208,19 @@ func renderLeaves(ls []leaf) string {
 	}
 	return b.String()
 }
+
+// syntaxCase returns the case of tests/cases f in UBL, or in CII where UBL
+// cannot hold it, as TestSyntaxCases writes them: invocheck checks UBL and
+// CII only.
+func syntaxCase(t *testing.T, f string) (string, []byte) {
+	t.Helper()
+	rel := strings.TrimPrefix(filepath.ToSlash(f), casesDir+"/")
+	for _, syntax := range []string{"ubl", "cii"} {
+		p := filepath.Join("tests", syntax, filepath.FromSlash(rel))
+		if b, err := os.ReadFile(p); err == nil {
+			return p, b
+		}
+	}
+	t.Fatalf("%s has no case in tests/ubl or tests/cii", f)
+	return "", nil
+}

@@ -1,0 +1,4805 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  The texts in German of the rules of CEN (cen/), which are written in
+  English only. Kept by hand; TestCENMessages adds the rules of a new
+  release from the forms of their texts (-update-cen-messages).
+-->
+<messages cius="EN 16931">
+  <m id="BR-01">
+    <de>Die Spezifikationskennung (BT-24) fehlt.</de>
+  </m>
+  <m id="BR-02">
+    <de>Die Rechnungsnummer (BT-1) fehlt.</de>
+  </m>
+  <m id="BR-03">
+    <de>Das Rechnungsdatum (BT-2) fehlt.</de>
+  </m>
+  <m id="BR-04">
+    <de>Der Code für den Rechnungstyp (BT-3) fehlt.</de>
+  </m>
+  <m id="BR-05">
+    <de>Der Code für die Rechnungswährung (BT-5) fehlt.</de>
+  </m>
+  <m id="BR-06">
+    <de>Der Name des Verkäufers (BT-27) fehlt.</de>
+  </m>
+  <m id="BR-07">
+    <de>Der Name des Erwerbers (BT-44) fehlt.</de>
+  </m>
+  <m id="BR-08">
+    <de>Die Postanschrift des Verkäufers (BG-5) fehlt.</de>
+  </m>
+  <m id="BR-09">
+    <de>Die Postanschrift des Verkäufers (BG-5) hat keinen Ländercode (BT-40).</de>
+  </m>
+  <m id="BR-10">
+    <de>Die Postanschrift des Erwerbers (BG-8) fehlt.</de>
+  </m>
+  <m id="BR-11">
+    <de>Die Postanschrift des Erwerbers (BG-8) hat keinen Ländercode (BT-55).</de>
+  </m>
+  <m id="BR-12">
+    <de>Die Summe der Nettobeträge der Rechnungspositionen (BT-106) fehlt.</de>
+  </m>
+  <m id="BR-13">
+    <de>Der Gesamtbetrag ohne Umsatzsteuer (BT-109) fehlt.</de>
+  </m>
+  <m id="BR-14">
+    <de>Der Gesamtbetrag einschließlich Umsatzsteuer (BT-112) fehlt.</de>
+  </m>
+  <m id="BR-15">
+    <de>Der fällige Zahlungsbetrag (BT-115) fehlt.</de>
+  </m>
+  <m id="BR-16">
+    <de>Die Rechnung hat keine Rechnungsposition (BG-25).</de>
+  </m>
+  <m id="BR-17">
+    <de>Der Zahlungsempfänger (BG-10) hat keinen Namen (BT-59).</de>
+  </m>
+  <m id="BR-18">
+    <de>Der Steuervertreter (BG-11) hat keinen Namen (BT-62).</de>
+  </m>
+  <m id="BR-19">
+    <de>Der Steuervertreter (BG-11) hat keine Postanschrift (BG-12).</de>
+  </m>
+  <m id="BR-20">
+    <de>Die Postanschrift des Steuervertreters (BG-12) hat keinen Ländercode (BT-69).</de>
+  </m>
+  <m id="BR-21">
+    <de>Eine Rechnungsposition (BG-25) hat keine Kennung (BT-126).</de>
+  </m>
+  <m id="BR-22">
+    <de>Eine Rechnungsposition (BG-25) hat keine Menge (BT-129).</de>
+  </m>
+  <m id="BR-23">
+    <de>Eine Rechnungsposition (BG-25) hat keinen Code der Maßeinheit (BT-130).</de>
+  </m>
+  <m id="BR-24">
+    <de>Eine Rechnungsposition (BG-25) hat keinen Nettobetrag (BT-131).</de>
+  </m>
+  <m id="BR-25">
+    <de>Eine Rechnungsposition (BG-25) hat keinen Artikelnamen (BT-153).</de>
+  </m>
+  <m id="BR-26">
+    <de>Eine Rechnungsposition (BG-25) hat keinen Nettopreis des Artikels (BT-146).</de>
+  </m>
+  <m id="BR-27">
+    <de>Der Nettopreis (BT-146) ist negativ.</de>
+  </m>
+  <m id="BR-28">
+    <de>Der Bruttopreis (BT-148) ist negativ.</de>
+  </m>
+  <m id="BR-29">
+    <de>Der Rechnungszeitraum endet (BT-74) vor seinem Beginn (BT-73).</de>
+  </m>
+  <m id="BR-30">
+    <de>Der Positionszeitraum endet (BT-135) vor seinem Beginn (BT-134).</de>
+  </m>
+  <m id="BR-31">
+    <de>Ein Abschlag auf Dokumentenebene (BG-20) hat keinen Betrag (BT-92).</de>
+  </m>
+  <m id="BR-32">
+    <de>Ein Abschlag auf Dokumentenebene (BG-20) hat keinen Code der Umsatzsteuerkategorie (BT-95).</de>
+  </m>
+  <m id="BR-33">
+    <de>Ein Abschlag auf Dokumentebene hat weder Grund (BT-97) noch Grundcode (BT-98).</de>
+  </m>
+  <m id="BR-36">
+    <de>Ein Zuschlag auf Dokumentenebene (BG-21) hat keinen Betrag (BT-99).</de>
+  </m>
+  <m id="BR-37">
+    <de>Ein Zuschlag auf Dokumentenebene (BG-21) hat keinen Code der Umsatzsteuerkategorie (BT-102).</de>
+  </m>
+  <m id="BR-38">
+    <de>Ein Zuschlag auf Dokumentebene hat weder Grund (BT-104) noch Grundcode (BT-105).</de>
+  </m>
+  <m id="BR-41">
+    <de>Ein Abschlag auf Positionsebene (BG-27) hat keinen Betrag (BT-136).</de>
+  </m>
+  <m id="BR-42">
+    <de>Ein Abschlag auf Positionsebene hat weder Grund (BT-139) noch Grundcode (BT-140).</de>
+  </m>
+  <m id="BR-43">
+    <de>Ein Zuschlag auf Positionsebene (BG-28) hat keinen Betrag (BT-141).</de>
+  </m>
+  <m id="BR-44">
+    <de>Ein Zuschlag auf Positionsebene hat weder Grund (BT-144) noch Grundcode (BT-145).</de>
+  </m>
+  <m id="BR-45">
+    <de>Eine Zeile der Umsatzsteueraufschlüsselung (BG-23) hat keinen Steuerbemessungsbetrag (BT-116).</de>
+  </m>
+  <m id="BR-46">
+    <de>Eine Zeile der Umsatzsteueraufschlüsselung (BG-23) hat keinen Steuerbetrag (BT-117).</de>
+  </m>
+  <m id="BR-47">
+    <de>Eine Zeile der Umsatzsteueraufschlüsselung (BG-23) hat keinen Code der Umsatzsteuerkategorie (BT-118).</de>
+  </m>
+  <m id="BR-48">
+    <de>Eine Zeile der USt-Aufschlüsselung hat keinen Steuersatz (BT-119), obwohl ihre Kategorie nicht O ist.</de>
+  </m>
+  <m id="BR-49">
+    <de>Die Zahlungsanweisungen (BG-16) haben keinen Code für die Zahlungsart (BT-81).</de>
+  </m>
+  <m id="BR-50">
+    <de>Eine Überweisung (BG-17) hat keine Kennung des Zahlungskontos (BT-84).</de>
+  </m>
+  <m id="BR-51">
+    <de>Die Kartennummer (BT-87) darf nur die letzten vier bis sechs Ziffern enthalten.</de>
+  </m>
+  <m id="BR-52">
+    <de>Ein rechnungsbegründendes Dokument (BG-24) hat keine Kennung (BT-122).</de>
+  </m>
+  <m id="BR-53">
+    <de>Eine Buchungswährung für die USt (BT-6) ist angegeben, aber der USt-Gesamtbetrag in dieser Währung (BT-111) fehlt.</de>
+  </m>
+  <m id="BR-54">
+    <de>Ein Artikelattribut (BG-32) hat keinen Namen (BT-160).</de>
+  </m>
+  <m id="BR-55">
+    <de>Ein Verweis auf eine vorausgegangene Rechnung (BG-3) hat keine Nummer (BT-25).</de>
+  </m>
+  <m id="BR-56">
+    <de>Der Steuervertreter (BG-11) hat keine USt-ID (BT-63).</de>
+  </m>
+  <m id="BR-57">
+    <de>Die Lieferanschrift (BG-15) hat keinen Ländercode (BT-80).</de>
+  </m>
+  <m id="BR-61">
+    <de>Eine Zahlung per Überweisung (Code 30 oder 58) erfordert ein Zahlungskonto (BT-84).</de>
+  </m>
+  <m id="BR-62">
+    <de>Die elektronische Adresse des Verkäufers (BT-34) hat keine Kennung des Schemas.</de>
+  </m>
+  <m id="BR-63">
+    <de>Die elektronische Adresse des Erwerbers (BT-49) hat keine Kennung des Schemas.</de>
+  </m>
+  <m id="BR-64">
+    <de>Die Standardkennung des Artikels (BT-157) hat keine Kennung des Schemas.</de>
+  </m>
+  <m id="BR-65">
+    <de>Eine Klassifizierungskennung des Artikels (BT-158) hat keine Kennung des Schemas.</de>
+  </m>
+  <m id="BR-66">
+    <de>Eine Rechnung darf höchstens eine Zahlungskarte (BG-18) enthalten.</de>
+  </m>
+  <m id="BR-67">
+    <de>Eine Rechnung darf höchstens ein Lastschriftmandat (BG-19) enthalten.</de>
+  </m>
+  <m id="BR-AE-01">
+    <de>Kategorie Reverse Charge (AE) wird verwendet, aber die USt-Aufschlüsselung enthält nicht genau eine Zeile dieser Kategorie.</de>
+  </m>
+  <m id="BR-AE-02">
+    <de>Eine Position mit Kategorie Reverse Charge (AE) erfordert USt-ID (BT-31) oder Steuernummer (BT-32) des Verkäufers oder USt-ID des Steuervertreters (BT-63) sowie USt-ID (BT-48) oder Registrierungskennung (BT-47) des Käufers.</de>
+  </m>
+  <m id="BR-AE-03">
+    <de>Ein Abschlag auf Dokumentebene mit Kategorie Reverse Charge (AE) erfordert USt-ID (BT-31) oder Steuernummer (BT-32) des Verkäufers oder USt-ID des Steuervertreters (BT-63) sowie USt-ID (BT-48) oder Registrierungskennung (BT-47) des Käufers.</de>
+  </m>
+  <m id="BR-AE-04">
+    <de>Ein Zuschlag auf Dokumentebene mit Kategorie Reverse Charge (AE) erfordert USt-ID (BT-31) oder Steuernummer (BT-32) des Verkäufers oder USt-ID des Steuervertreters (BT-63) sowie USt-ID (BT-48) oder Registrierungskennung (BT-47) des Käufers.</de>
+  </m>
+  <m id="BR-AE-05">
+    <de>Eine Position mit Kategorie Reverse Charge (AE) muss den Steuersatz 0 angeben (BT-152).</de>
+  </m>
+  <m id="BR-AE-06">
+    <de>Ein Abschlag auf Dokumentebene mit Kategorie Reverse Charge (AE) muss den Steuersatz 0 angeben (BT-96).</de>
+  </m>
+  <m id="BR-AE-07">
+    <de>Ein Zuschlag auf Dokumentebene mit Kategorie Reverse Charge (AE) muss den Steuersatz 0 angeben (BT-103).</de>
+  </m>
+  <m id="BR-AE-08">
+    <de>Die Bemessungsgrundlage (BT-116) für Kategorie Reverse Charge (AE) entspricht nicht den Positionsbeträgen plus Zuschlägen minus Abschlägen dieser Kategorie.</de>
+  </m>
+  <m id="BR-AE-09">
+    <de>Der Steuerbetrag (BT-117) für Kategorie Reverse Charge (AE) ist nicht 0.</de>
+  </m>
+  <m id="BR-AE-10">
+    <de>Eine Zeile der USt-Aufschlüsselung mit Kategorie Reverse Charge (AE) muss einen Befreiungsgrund (BT-120) oder -code (BT-121) enthalten.</de>
+  </m>
+  <m id="BR-AF-01">
+    <de>Eine Rechnung mit Positionen, Nachlässen oder Zuschlägen der Steuerkategorie „IGIC“ (BT-151, BT-95 oder BT-102) muss in der Umsatzsteueraufschlüsselung (BG-23) mindestens einmal die Kategorie „IGIC“ (BT-118) enthalten.</de>
+  </m>
+  <m id="BR-AF-02">
+    <de>Eine Rechnung mit einer Position der Steuerkategorie „IGIC“ (BT-151) muss die USt-IdNr. des Verkäufers (BT-31), seine Steuernummer (BT-32) und/oder die USt-IdNr. seines Steuervertreters (BT-63) enthalten.</de>
+  </m>
+  <m id="BR-AF-03">
+    <de>Eine Rechnung mit einem Nachlass auf Dokumentebene der Steuerkategorie „IGIC“ (BT-95) muss die USt-IdNr. des Verkäufers (BT-31), seine Steuernummer (BT-32) und/oder die USt-IdNr. seines Steuervertreters (BT-63) enthalten.</de>
+  </m>
+  <m id="BR-AF-04">
+    <de>Eine Rechnung mit einem Zuschlag auf Dokumentebene der Steuerkategorie „IGIC“ (BT-102) muss die USt-IdNr. des Verkäufers (BT-31), seine Steuernummer (BT-32) und/oder die USt-IdNr. seines Steuervertreters (BT-63) enthalten.</de>
+  </m>
+  <m id="BR-AF-05">
+    <de>In einer Position der Steuerkategorie „IGIC“ (BT-151) muss der Steuersatz (BT-152) 0 oder größer sein.</de>
+  </m>
+  <m id="BR-AF-06">
+    <de>In einem Nachlass auf Dokumentebene der Steuerkategorie „IGIC“ (BT-95) muss der Steuersatz (BT-96) 0 oder größer sein.</de>
+  </m>
+  <m id="BR-AF-07">
+    <de>In einem Zuschlag auf Dokumentebene der Steuerkategorie „IGIC“ (BT-102) muss der Steuersatz (BT-103) 0 oder größer sein.</de>
+  </m>
+  <m id="BR-AF-08">
+    <de>Für jeden Steuersatz (BT-119) der Kategorie „IGIC“ (BT-118) muss die Bemessungsgrundlage (BT-116) der Summe der Positionsnettobeträge (BT-131) plus Zuschläge (BT-99) minus Nachlässe (BT-92) dieser Kategorie und dieses Satzes entsprechen.</de>
+  </m>
+  <m id="BR-AF-09">
+    <de>Der Steuerbetrag (BT-117) einer Aufschlüsselung der Kategorie „IGIC“ (BT-118) muss der Bemessungsgrundlage (BT-116) mal dem Steuersatz (BT-119) entsprechen.</de>
+  </m>
+  <m id="BR-AF-10">
+    <de>Eine Umsatzsteueraufschlüsselung (BG-23) der Kategorie „IGIC“ (BT-118) darf keinen Befreiungsgrund (BT-121 oder BT-120) haben.</de>
+  </m>
+  <m id="BR-AG-01">
+    <de>Eine Rechnung mit Positionen, Nachlässen oder Zuschlägen der Steuerkategorie „IPSI“ (BT-151, BT-95 oder BT-102) muss in der Umsatzsteueraufschlüsselung (BG-23) mindestens einmal die Kategorie „IPSI“ (BT-118) enthalten.</de>
+  </m>
+  <m id="BR-AG-02">
+    <de>Eine Rechnung mit einer Position der Steuerkategorie „IPSI“ (BT-151) muss die USt-IdNr. des Verkäufers (BT-31), seine Steuernummer (BT-32) und/oder die USt-IdNr. seines Steuervertreters (BT-63) enthalten.</de>
+  </m>
+  <m id="BR-AG-03">
+    <de>Eine Rechnung mit einem Nachlass auf Dokumentebene der Steuerkategorie „IPSI“ (BT-95) muss die USt-IdNr. des Verkäufers (BT-31), seine Steuernummer (BT-32) und/oder die USt-IdNr. seines Steuervertreters (BT-63) enthalten.</de>
+  </m>
+  <m id="BR-AG-04">
+    <de>Eine Rechnung mit einem Zuschlag auf Dokumentebene der Steuerkategorie „IPSI“ (BT-102) muss die USt-IdNr. des Verkäufers (BT-31), seine Steuernummer (BT-32) und/oder die USt-IdNr. seines Steuervertreters (BT-63) enthalten.</de>
+  </m>
+  <m id="BR-AG-05">
+    <de>In einer Position der Steuerkategorie „IPSI“ (BT-151) muss der Steuersatz (BT-152) 0 oder größer sein.</de>
+  </m>
+  <m id="BR-AG-06">
+    <de>In einem Nachlass auf Dokumentebene der Steuerkategorie „IPSI“ (BT-95) muss der Steuersatz (BT-96) 0 oder größer sein.</de>
+  </m>
+  <m id="BR-AG-07">
+    <de>In einem Zuschlag auf Dokumentebene der Steuerkategorie „IPSI“ (BT-102) muss der Steuersatz (BT-103) 0 oder größer sein.</de>
+  </m>
+  <m id="BR-AG-08">
+    <de>Für jeden Steuersatz (BT-119) der Kategorie „IPSI“ (BT-118) muss die Bemessungsgrundlage (BT-116) der Summe der Positionsnettobeträge (BT-131) plus Zuschläge (BT-99) minus Nachlässe (BT-92) dieser Kategorie und dieses Satzes entsprechen.</de>
+  </m>
+  <m id="BR-AG-09">
+    <de>Der Steuerbetrag (BT-117) einer Aufschlüsselung der Kategorie „IPSI“ (BT-118) muss der Bemessungsgrundlage (BT-116) mal dem Steuersatz (BT-119) entsprechen.</de>
+  </m>
+  <m id="BR-AG-10">
+    <de>Eine Umsatzsteueraufschlüsselung (BG-23) der Kategorie „IPSI“ (BT-118) darf keinen Befreiungsgrund (BT-121 oder BT-120) haben.</de>
+  </m>
+  <m id="BR-B-01">
+    <de>Eine Rechnung mit dem Steuerkategoriecode „Split payment“ (BT-151, BT-95 oder BT-102) muss eine inländische italienische Rechnung sein.</de>
+  </m>
+  <m id="BR-B-02">
+    <de>Eine Rechnung mit Positionen, Nachlässen oder Zuschlägen der Steuerkategorie „Split payment“ darf keine Positionen, Nachlässe oder Zuschläge der Kategorie „Standard rated“ enthalten.</de>
+  </m>
+  <m id="BR-CL-01">
+    <de>Der Code der Rechnungsart (BT-3) muss ein Code der Listen für Rechnungen und Gutschriften aus UNTDID 1001 sein.</de>
+  </m>
+  <m id="BR-CL-03">
+    <de>Eine Währungsangabe (currencyID) muss ein Code aus ISO 4217 alpha-3 sein.</de>
+  </m>
+  <m id="BR-CL-04">
+    <de>Der Code der Rechnungswährung (BT-5) muss ein Code aus ISO 4217 alpha-3 sein.</de>
+  </m>
+  <m id="BR-CL-05">
+    <de>Der Code der Steuerwährung (BT-6) muss ein Code aus ISO 4217 alpha-3 sein.</de>
+  </m>
+  <m id="BR-CL-06">
+    <de>Der Code für das Datum der Steuerfälligkeit (BT-8) muss ein Code aus UNTDID 2005 sein.</de>
+  </m>
+  <m id="BR-CL-07">
+    <de>Die Kennung eines referenzierten Objekts (BT-18) muss ein Code aus UNTDID 1153 sein.</de>
+  </m>
+  <m id="BR-CL-08">
+    <de>Der Betreff einer Rechnungsnotiz (BT-21) muss ein Code aus UNTDID 4451 sein.</de>
+  </m>
+  <m id="BR-CL-10">
+    <de>Ein Kennungsschema muss ein Code der ISO/IEC 6523 Maintenance Agency (ICD) sein.</de>
+  </m>
+  <m id="BR-CL-11">
+    <de>Ein Schema für Registrierungskennungen muss ein Code der ISO/IEC 6523 Maintenance Agency (ICD) sein.</de>
+  </m>
+  <m id="BR-CL-13">
+    <de>Ein Schema für Artikelklassifikationen muss ein Code aus UNTDID 7143 sein.</de>
+  </m>
+  <m id="BR-CL-14">
+    <de>Ein Ländercode muss ein Code aus ISO 3166-1 sein.</de>
+  </m>
+  <m id="BR-CL-15">
+    <de>Ein Ländercode muss ein Code aus ISO 3166-1 sein.</de>
+  </m>
+  <m id="BR-CL-16">
+    <de>Der Code der Zahlungsart (BT-81) muss ein Code aus UNTDID 4461 sein.</de>
+  </m>
+  <m id="BR-CL-17">
+    <de>Ein Steuerkategoriecode muss ein Code aus UNTDID 5305 sein.</de>
+  </m>
+  <m id="BR-CL-18">
+    <de>Ein Steuerkategoriecode muss ein Code aus UNTDID 5305 sein.</de>
+  </m>
+  <m id="BR-CL-19">
+    <de>Der Code eines Nachlassgrunds muss ein Code aus UNTDID 5189 sein.</de>
+  </m>
+  <m id="BR-CL-20">
+    <de>Der Code eines Zuschlagsgrunds muss ein Code aus UNTDID 7161 sein.</de>
+  </m>
+  <m id="BR-CL-21">
+    <de>Ein Schema für Artikelkennungen muss ein Code der ISO/IEC 6523 Maintenance Agency (ICD) sein.</de>
+  </m>
+  <m id="BR-CL-22">
+    <de>Der Code eines Steuerbefreiungsgrunds muss ein Code der CEF-Liste VATEX sein.</de>
+  </m>
+  <m id="BR-CL-23">
+    <de>Ein Einheitencode muss ein Code aus UN/ECE Recommendation 20 oder 21 sein.</de>
+  </m>
+  <m id="BR-CL-24">
+    <de>Der MIME-Code eines Anhangs muss ein Code aus der Liste der MIME-Typen (IETF RFC 2045 und 2046) sein.</de>
+  </m>
+  <m id="BR-CL-25">
+    <de>Ein Schema für elektronische Adressen muss ein Code der CEF-Liste EAS sein.</de>
+  </m>
+  <m id="BR-CL-26">
+    <de>Ein Schema für Lieferortkennungen muss ein Code der ISO/IEC 6523 Maintenance Agency (ICD) sein.</de>
+  </m>
+  <m id="BR-CO-03">
+    <de>Das Datum der Steuerfälligkeit (BT-7) und der Code dafür (BT-8) schließen einander aus.</de>
+  </m>
+  <m id="BR-CO-04">
+    <de>Eine Rechnungsposition (BG-25) hat keinen Code der Umsatzsteuerkategorie (BT-151).</de>
+  </m>
+  <m id="BR-CO-05">
+    <de>Code (BT-98) und Text (BT-97) des Grunds eines Nachlasses auf Dokumentebene müssen dieselbe Art von Nachlass bezeichnen.</de>
+  </m>
+  <m id="BR-CO-06">
+    <de>Code (BT-105) und Text (BT-104) des Grunds eines Zuschlags auf Dokumentebene müssen dieselbe Art von Zuschlag bezeichnen.</de>
+  </m>
+  <m id="BR-CO-07">
+    <de>Code (BT-140) und Text (BT-139) des Grunds eines Positionsnachlasses müssen dieselbe Art von Nachlass bezeichnen.</de>
+  </m>
+  <m id="BR-CO-08">
+    <de>Code (BT-145) und Text (BT-144) des Grunds eines Positionszuschlags müssen dieselbe Art von Zuschlag bezeichnen.</de>
+  </m>
+  <m id="BR-CO-09">
+    <de>Die USt-IdNr. des Verkäufers (BT-31), seines Steuervertreters (BT-63) und des Erwerbers (BT-48) müssen ein Präfix nach ISO 3166-1 alpha-2 haben, das das ausstellende Land nennt; Griechenland darf „EL“ verwenden.</de>
+  </m>
+  <m id="BR-CO-10">
+    <de>Die Summe der Nettobeträge (BT-106) entspricht nicht der Summe aller Positionsnettobeträge (BT-131).</de>
+  </m>
+  <m id="BR-CO-11">
+    <de>Die Summe der Abschläge (BT-107) entspricht nicht der Summe aller Abschläge auf Dokumentebene (BT-92).</de>
+  </m>
+  <m id="BR-CO-12">
+    <de>Die Summe der Zuschläge (BT-108) entspricht nicht der Summe aller Zuschläge auf Dokumentebene (BT-99).</de>
+  </m>
+  <m id="BR-CO-13">
+    <de>Der Gesamtbetrag ohne USt (BT-109) entspricht nicht Positionssumme minus Abschläge plus Zuschläge.</de>
+  </m>
+  <m id="BR-CO-14">
+    <de>Der USt-Gesamtbetrag (BT-110) entspricht nicht der Summe der Steuerbeträge der Aufschlüsselung (BT-117).</de>
+  </m>
+  <m id="BR-CO-15">
+    <de>Der Gesamtbetrag mit USt (BT-112) entspricht nicht dem Gesamtbetrag ohne USt (BT-109) plus USt-Gesamtbetrag (BT-110).</de>
+  </m>
+  <m id="BR-CO-16">
+    <de>Der fällige Betrag (BT-115) entspricht nicht dem Gesamtbetrag mit USt (BT-112) minus Vorauszahlung (BT-113) plus Rundungsbetrag (BT-114).</de>
+  </m>
+  <m id="BR-CO-17">
+    <de>Der Steuerbetrag (BT-117) entspricht nicht Bemessungsgrundlage (BT-116) mal Steuersatz (BT-119), gerundet auf zwei Nachkommastellen.</de>
+  </m>
+  <m id="BR-CO-18">
+    <de>Die Rechnung hat keine Umsatzsteueraufschlüsselung (BG-23).</de>
+  </m>
+  <m id="BR-CO-19">
+    <de>Der Rechnungszeitraum (BG-14) hat weder Anfangs- (BT-73) noch Enddatum (BT-74).</de>
+  </m>
+  <m id="BR-CO-20">
+    <de>Der Positionszeitraum (BG-26) hat weder Anfangs- (BT-134) noch Enddatum (BT-135).</de>
+  </m>
+  <m id="BR-CO-21">
+    <de>Jeder Nachlass auf Dokumentebene (BG-20) muss einen Grund (BT-97) oder einen Code dafür (BT-98) enthalten, oder beides.</de>
+  </m>
+  <m id="BR-CO-22">
+    <de>Jeder Zuschlag auf Dokumentebene (BG-21) muss einen Grund (BT-104) oder einen Code dafür (BT-105) enthalten, oder beides.</de>
+  </m>
+  <m id="BR-CO-23">
+    <de>Jeder Positionsnachlass (BG-27) muss einen Grund (BT-139) oder einen Code dafür (BT-140) enthalten, oder beides.</de>
+  </m>
+  <m id="BR-CO-24">
+    <de>Jeder Positionszuschlag (BG-28) muss einen Grund (BT-144) oder einen Code dafür (BT-145) enthalten, oder beides.</de>
+  </m>
+  <m id="BR-CO-25">
+    <de>Ein Betrag ist fällig (BT-115), aber weder Fälligkeitsdatum (BT-9) noch Zahlungsbedingungen (BT-20) sind angegeben.</de>
+  </m>
+  <m id="BR-CO-26">
+    <de>Der Verkäufer hat weder Kennung (BT-29) noch Registrierungskennung (BT-30) noch USt-ID (BT-31).</de>
+  </m>
+  <m id="BR-CO-27">
+    <de>Als Kontokennung (BT-84) ist entweder die IBAN oder eine proprietäre Kennung zu verwenden.</de>
+  </m>
+  <m id="BR-DEC-01">
+    <de>Für Document level allowance amount (BT-92) sind höchstens zwei Nachkommastellen erlaubt.</de>
+  </m>
+  <m id="BR-DEC-02">
+    <de>Für Document level allowance base amount (BT-93) sind höchstens zwei Nachkommastellen erlaubt.</de>
+  </m>
+  <m id="BR-DEC-05">
+    <de>Für Document level charge amount (BT-99) sind höchstens zwei Nachkommastellen erlaubt.</de>
+  </m>
+  <m id="BR-DEC-06">
+    <de>Für Document level charge base amount (BT-100) sind höchstens zwei Nachkommastellen erlaubt.</de>
+  </m>
+  <m id="BR-DEC-09">
+    <de>Für Sum of Invoice line net amount (BT-106) sind höchstens zwei Nachkommastellen erlaubt.</de>
+  </m>
+  <m id="BR-DEC-10">
+    <de>Für Sum of allowanced on document level (BT-107) sind höchstens zwei Nachkommastellen erlaubt.</de>
+  </m>
+  <m id="BR-DEC-11">
+    <de>Für Sum of charges on document level (BT-108) sind höchstens zwei Nachkommastellen erlaubt.</de>
+  </m>
+  <m id="BR-DEC-12">
+    <de>Für Invoice total amount without VAT (BT-109) sind höchstens zwei Nachkommastellen erlaubt.</de>
+  </m>
+  <m id="BR-DEC-13">
+    <de>Für Invoice total VAT amount (BT-110) sind höchstens zwei Nachkommastellen erlaubt.</de>
+  </m>
+  <m id="BR-DEC-14">
+    <de>Für Invoice total amount with VAT (BT-112) sind höchstens zwei Nachkommastellen erlaubt.</de>
+  </m>
+  <m id="BR-DEC-15">
+    <de>Für Invoice total VAT amount in accounting currency (BT-111) sind höchstens zwei Nachkommastellen erlaubt.</de>
+  </m>
+  <m id="BR-DEC-16">
+    <de>Für Paid amount (BT-113) sind höchstens zwei Nachkommastellen erlaubt.</de>
+  </m>
+  <m id="BR-DEC-17">
+    <de>Für Rounding amount (BT-114) sind höchstens zwei Nachkommastellen erlaubt.</de>
+  </m>
+  <m id="BR-DEC-18">
+    <de>Für Amount due for payment (BT-115) sind höchstens zwei Nachkommastellen erlaubt.</de>
+  </m>
+  <m id="BR-DEC-19">
+    <de>Für VAT category taxable amount (BT-116) sind höchstens zwei Nachkommastellen erlaubt.</de>
+  </m>
+  <m id="BR-DEC-20">
+    <de>Für VAT category tax amount (BT-117) sind höchstens zwei Nachkommastellen erlaubt.</de>
+  </m>
+  <m id="BR-DEC-23">
+    <de>Für Invoice line net amount (BT-131) sind höchstens zwei Nachkommastellen erlaubt.</de>
+  </m>
+  <m id="BR-DEC-24">
+    <de>Für Invoice line allowance amount (BT-136) sind höchstens zwei Nachkommastellen erlaubt.</de>
+  </m>
+  <m id="BR-DEC-25">
+    <de>Für Invoice line allowance base amount (BT-137) sind höchstens zwei Nachkommastellen erlaubt.</de>
+  </m>
+  <m id="BR-DEC-27">
+    <de>Für Invoice line charge amount (BT-141) sind höchstens zwei Nachkommastellen erlaubt.</de>
+  </m>
+  <m id="BR-DEC-28">
+    <de>Für Invoice line charge base amount (BT-142) sind höchstens zwei Nachkommastellen erlaubt.</de>
+  </m>
+  <m id="BR-E-01">
+    <de>Kategorie steuerbefreit (E) wird verwendet, aber die USt-Aufschlüsselung enthält nicht genau eine Zeile dieser Kategorie.</de>
+  </m>
+  <m id="BR-E-02">
+    <de>Eine Position mit Kategorie steuerbefreit (E) erfordert USt-ID (BT-31) oder Steuernummer (BT-32) des Verkäufers oder USt-ID des Steuervertreters (BT-63).</de>
+  </m>
+  <m id="BR-E-03">
+    <de>Ein Abschlag auf Dokumentebene mit Kategorie steuerbefreit (E) erfordert USt-ID (BT-31) oder Steuernummer (BT-32) des Verkäufers oder USt-ID des Steuervertreters (BT-63).</de>
+  </m>
+  <m id="BR-E-04">
+    <de>Ein Zuschlag auf Dokumentebene mit Kategorie steuerbefreit (E) erfordert USt-ID (BT-31) oder Steuernummer (BT-32) des Verkäufers oder USt-ID des Steuervertreters (BT-63).</de>
+  </m>
+  <m id="BR-E-05">
+    <de>Eine Position mit Kategorie steuerbefreit (E) muss den Steuersatz 0 angeben (BT-152).</de>
+  </m>
+  <m id="BR-E-06">
+    <de>Ein Abschlag auf Dokumentebene mit Kategorie steuerbefreit (E) muss den Steuersatz 0 angeben (BT-96).</de>
+  </m>
+  <m id="BR-E-07">
+    <de>Ein Zuschlag auf Dokumentebene mit Kategorie steuerbefreit (E) muss den Steuersatz 0 angeben (BT-103).</de>
+  </m>
+  <m id="BR-E-08">
+    <de>Die Bemessungsgrundlage (BT-116) für Kategorie steuerbefreit (E) entspricht nicht den Positionsbeträgen plus Zuschlägen minus Abschlägen dieser Kategorie.</de>
+  </m>
+  <m id="BR-E-09">
+    <de>Der Steuerbetrag (BT-117) für Kategorie steuerbefreit (E) ist nicht 0.</de>
+  </m>
+  <m id="BR-E-10">
+    <de>Eine Zeile der USt-Aufschlüsselung mit Kategorie steuerbefreit (E) muss einen Befreiungsgrund (BT-120) oder -code (BT-121) enthalten.</de>
+  </m>
+  <m id="BR-G-01">
+    <de>Kategorie Ausfuhr aus der EU (G) wird verwendet, aber die USt-Aufschlüsselung enthält nicht genau eine Zeile dieser Kategorie.</de>
+  </m>
+  <m id="BR-G-02">
+    <de>Eine Position mit Kategorie Ausfuhr aus der EU (G) erfordert die USt-ID des Verkäufers (BT-31) oder des Steuervertreters (BT-63).</de>
+  </m>
+  <m id="BR-G-03">
+    <de>Ein Abschlag auf Dokumentebene mit Kategorie Ausfuhr aus der EU (G) erfordert die USt-ID des Verkäufers (BT-31) oder des Steuervertreters (BT-63).</de>
+  </m>
+  <m id="BR-G-04">
+    <de>Ein Zuschlag auf Dokumentebene mit Kategorie Ausfuhr aus der EU (G) erfordert die USt-ID des Verkäufers (BT-31) oder des Steuervertreters (BT-63).</de>
+  </m>
+  <m id="BR-G-05">
+    <de>Eine Position mit Kategorie Ausfuhr aus der EU (G) muss den Steuersatz 0 angeben (BT-152).</de>
+  </m>
+  <m id="BR-G-06">
+    <de>Ein Abschlag auf Dokumentebene mit Kategorie Ausfuhr aus der EU (G) muss den Steuersatz 0 angeben (BT-96).</de>
+  </m>
+  <m id="BR-G-07">
+    <de>Ein Zuschlag auf Dokumentebene mit Kategorie Ausfuhr aus der EU (G) muss den Steuersatz 0 angeben (BT-103).</de>
+  </m>
+  <m id="BR-G-08">
+    <de>Die Bemessungsgrundlage (BT-116) für Kategorie Ausfuhr aus der EU (G) entspricht nicht den Positionsbeträgen plus Zuschlägen minus Abschlägen dieser Kategorie.</de>
+  </m>
+  <m id="BR-G-09">
+    <de>Der Steuerbetrag (BT-117) für Kategorie Ausfuhr aus der EU (G) ist nicht 0.</de>
+  </m>
+  <m id="BR-G-10">
+    <de>Eine Zeile der USt-Aufschlüsselung mit Kategorie Ausfuhr aus der EU (G) muss einen Befreiungsgrund (BT-120) oder -code (BT-121) enthalten.</de>
+  </m>
+  <m id="BR-IC-01">
+    <de>Kategorie innergemeinschaftliche Lieferung (K) wird verwendet, aber die USt-Aufschlüsselung enthält nicht genau eine Zeile dieser Kategorie.</de>
+  </m>
+  <m id="BR-IC-02">
+    <de>Eine Position mit Kategorie innergemeinschaftliche Lieferung (K) erfordert die USt-ID des Verkäufers (BT-31) oder des Steuervertreters (BT-63) sowie die USt-ID des Käufers (BT-48).</de>
+  </m>
+  <m id="BR-IC-03">
+    <de>Ein Abschlag auf Dokumentebene mit Kategorie innergemeinschaftliche Lieferung (K) erfordert die USt-ID des Verkäufers (BT-31) oder des Steuervertreters (BT-63) sowie die USt-ID des Käufers (BT-48).</de>
+  </m>
+  <m id="BR-IC-04">
+    <de>Ein Zuschlag auf Dokumentebene mit Kategorie innergemeinschaftliche Lieferung (K) erfordert die USt-ID des Verkäufers (BT-31) oder des Steuervertreters (BT-63) sowie die USt-ID des Käufers (BT-48).</de>
+  </m>
+  <m id="BR-IC-05">
+    <de>Eine Position mit Kategorie innergemeinschaftliche Lieferung (K) muss den Steuersatz 0 angeben (BT-152).</de>
+  </m>
+  <m id="BR-IC-06">
+    <de>Ein Abschlag auf Dokumentebene mit Kategorie innergemeinschaftliche Lieferung (K) muss den Steuersatz 0 angeben (BT-96).</de>
+  </m>
+  <m id="BR-IC-07">
+    <de>Ein Zuschlag auf Dokumentebene mit Kategorie innergemeinschaftliche Lieferung (K) muss den Steuersatz 0 angeben (BT-103).</de>
+  </m>
+  <m id="BR-IC-08">
+    <de>Die Bemessungsgrundlage (BT-116) für Kategorie innergemeinschaftliche Lieferung (K) entspricht nicht den Positionsbeträgen plus Zuschlägen minus Abschlägen dieser Kategorie.</de>
+  </m>
+  <m id="BR-IC-09">
+    <de>Der Steuerbetrag (BT-117) für Kategorie innergemeinschaftliche Lieferung (K) ist nicht 0.</de>
+  </m>
+  <m id="BR-IC-10">
+    <de>Eine Zeile der USt-Aufschlüsselung mit Kategorie innergemeinschaftliche Lieferung (K) muss einen Befreiungsgrund (BT-120) oder -code (BT-121) enthalten.</de>
+  </m>
+  <m id="BR-IC-11">
+    <de>Eine innergemeinschaftliche Lieferung (K) erfordert das tatsächliche Lieferdatum (BT-72) oder den Rechnungszeitraum (BG-14).</de>
+  </m>
+  <m id="BR-IC-12">
+    <de>Eine innergemeinschaftliche Lieferung (K) erfordert das Land der Lieferanschrift (BT-80).</de>
+  </m>
+  <m id="BR-IG-01">
+    <de>Kategorie IGIC (L) wird verwendet, aber die USt-Aufschlüsselung enthält keine Zeile dieser Kategorie.</de>
+  </m>
+  <m id="BR-IG-02">
+    <de>Eine Position mit Kategorie IGIC (L) erfordert die USt-ID des Verkäufers (BT-31), seine Steuernummer (BT-32) oder die USt-ID des Steuervertreters (BT-63).</de>
+  </m>
+  <m id="BR-IG-03">
+    <de>Ein Abschlag auf Dokumentebene mit Kategorie IGIC (L) erfordert die USt-ID des Verkäufers (BT-31), seine Steuernummer (BT-32) oder die USt-ID des Steuervertreters (BT-63).</de>
+  </m>
+  <m id="BR-IG-04">
+    <de>Ein Zuschlag auf Dokumentebene mit Kategorie IGIC (L) erfordert die USt-ID des Verkäufers (BT-31), seine Steuernummer (BT-32) oder die USt-ID des Steuervertreters (BT-63).</de>
+  </m>
+  <m id="BR-IG-05">
+    <de>Eine Position mit Kategorie IGIC (L) muss einen Steuersatz von 0 oder größer (BT-152) enthalten.</de>
+  </m>
+  <m id="BR-IG-06">
+    <de>Ein Abschlag auf Dokumentebene mit Kategorie IGIC (L) muss einen Steuersatz von 0 oder größer (BT-96) enthalten.</de>
+  </m>
+  <m id="BR-IG-07">
+    <de>Ein Zuschlag auf Dokumentebene mit Kategorie IGIC (L) muss einen Steuersatz von 0 oder größer (BT-103) enthalten.</de>
+  </m>
+  <m id="BR-IG-08">
+    <de>Die Bemessungsgrundlage (BT-116) für Kategorie IGIC (L) und diesen Steuersatz (BT-119) entspricht nicht den Positionsbeträgen plus Zuschlägen minus Abschlägen dieser Kategorie und dieses Satzes.</de>
+  </m>
+  <m id="BR-IG-09">
+    <de>Der Steuerbetrag (BT-117) für Kategorie IGIC (L) entspricht nicht Bemessungsgrundlage mal Steuersatz, gerundet auf zwei Nachkommastellen.</de>
+  </m>
+  <m id="BR-IG-10">
+    <de>Eine Zeile der USt-Aufschlüsselung mit Kategorie IGIC (L) darf keinen Befreiungsgrund enthalten (BT-120, BT-121).</de>
+  </m>
+  <m id="BR-IP-01">
+    <de>Kategorie IPSI (M) wird verwendet, aber die USt-Aufschlüsselung enthält keine Zeile dieser Kategorie.</de>
+  </m>
+  <m id="BR-IP-02">
+    <de>Eine Position mit Kategorie IPSI (M) erfordert die USt-ID des Verkäufers (BT-31), seine Steuernummer (BT-32) oder die USt-ID des Steuervertreters (BT-63).</de>
+  </m>
+  <m id="BR-IP-03">
+    <de>Ein Abschlag auf Dokumentebene mit Kategorie IPSI (M) erfordert die USt-ID des Verkäufers (BT-31), seine Steuernummer (BT-32) oder die USt-ID des Steuervertreters (BT-63).</de>
+  </m>
+  <m id="BR-IP-04">
+    <de>Ein Zuschlag auf Dokumentebene mit Kategorie IPSI (M) erfordert die USt-ID des Verkäufers (BT-31), seine Steuernummer (BT-32) oder die USt-ID des Steuervertreters (BT-63).</de>
+  </m>
+  <m id="BR-IP-05">
+    <de>Eine Position mit Kategorie IPSI (M) muss einen Steuersatz von 0 oder größer (BT-152) enthalten.</de>
+  </m>
+  <m id="BR-IP-06">
+    <de>Ein Abschlag auf Dokumentebene mit Kategorie IPSI (M) muss einen Steuersatz von 0 oder größer (BT-96) enthalten.</de>
+  </m>
+  <m id="BR-IP-07">
+    <de>Ein Zuschlag auf Dokumentebene mit Kategorie IPSI (M) muss einen Steuersatz von 0 oder größer (BT-103) enthalten.</de>
+  </m>
+  <m id="BR-IP-08">
+    <de>Die Bemessungsgrundlage (BT-116) für Kategorie IPSI (M) und diesen Steuersatz (BT-119) entspricht nicht den Positionsbeträgen plus Zuschlägen minus Abschlägen dieser Kategorie und dieses Satzes.</de>
+  </m>
+  <m id="BR-IP-09">
+    <de>Der Steuerbetrag (BT-117) für Kategorie IPSI (M) entspricht nicht Bemessungsgrundlage mal Steuersatz, gerundet auf zwei Nachkommastellen.</de>
+  </m>
+  <m id="BR-IP-10">
+    <de>Eine Zeile der USt-Aufschlüsselung mit Kategorie IPSI (M) darf keinen Befreiungsgrund enthalten (BT-120, BT-121).</de>
+  </m>
+  <m id="BR-O-01">
+    <de>Kategorie nicht steuerbar (O) wird verwendet, aber die USt-Aufschlüsselung enthält nicht genau eine Zeile dieser Kategorie.</de>
+  </m>
+  <m id="BR-O-02">
+    <de>Eine Position mit Kategorie nicht steuerbar (O) darf weder mit der USt-ID des Verkäufers (BT-31) noch des Steuervertreters (BT-63) noch des Käufers (BT-48) kombiniert werden.</de>
+  </m>
+  <m id="BR-O-03">
+    <de>Ein Abschlag auf Dokumentebene mit Kategorie nicht steuerbar (O) darf weder mit der USt-ID des Verkäufers (BT-31) noch des Steuervertreters (BT-63) noch des Käufers (BT-48) kombiniert werden.</de>
+  </m>
+  <m id="BR-O-04">
+    <de>Ein Zuschlag auf Dokumentebene mit Kategorie nicht steuerbar (O) darf weder mit der USt-ID des Verkäufers (BT-31) noch des Steuervertreters (BT-63) noch des Käufers (BT-48) kombiniert werden.</de>
+  </m>
+  <m id="BR-O-05">
+    <de>Eine Position mit Kategorie nicht steuerbar (O) darf keinen Steuersatz (BT-152) enthalten.</de>
+  </m>
+  <m id="BR-O-06">
+    <de>Ein Abschlag auf Dokumentebene mit Kategorie nicht steuerbar (O) darf keinen Steuersatz (BT-96) enthalten.</de>
+  </m>
+  <m id="BR-O-07">
+    <de>Ein Zuschlag auf Dokumentebene mit Kategorie nicht steuerbar (O) darf keinen Steuersatz (BT-103) enthalten.</de>
+  </m>
+  <m id="BR-O-08">
+    <de>Die Bemessungsgrundlage (BT-116) für Kategorie nicht steuerbar (O) entspricht nicht den Positionsbeträgen plus Zuschlägen minus Abschlägen dieser Kategorie.</de>
+  </m>
+  <m id="BR-O-09">
+    <de>Der Steuerbetrag (BT-117) für Kategorie nicht steuerbar (O) ist nicht 0.</de>
+  </m>
+  <m id="BR-O-10">
+    <de>Eine Zeile der USt-Aufschlüsselung mit Kategorie nicht steuerbar (O) muss einen Befreiungsgrund (BT-120) oder -code (BT-121) enthalten.</de>
+  </m>
+  <m id="BR-O-11">
+    <de>Ein Dokument mit Kategorie nicht steuerbar (O) in der USt-Aufschlüsselung darf keine weiteren Zeilen der USt-Aufschlüsselung (BG-23) enthalten.</de>
+  </m>
+  <m id="BR-O-12">
+    <de>Ein Dokument mit Kategorie nicht steuerbar (O) in der USt-Aufschlüsselung darf keine Position (BG-25) mit einer anderen Steuerkategorie (BT-151) enthalten.</de>
+  </m>
+  <m id="BR-O-13">
+    <de>Ein Dokument mit Kategorie nicht steuerbar (O) in der USt-Aufschlüsselung darf keinen Abschlag auf Dokumentebene (BG-20) mit einer anderen Steuerkategorie (BT-95) enthalten.</de>
+  </m>
+  <m id="BR-O-14">
+    <de>Ein Dokument mit Kategorie nicht steuerbar (O) in der USt-Aufschlüsselung darf keinen Zuschlag auf Dokumentebene (BG-21) mit einer anderen Steuerkategorie (BT-102) enthalten.</de>
+  </m>
+  <m id="BR-S-01">
+    <de>Kategorie Normalsatz (S) wird verwendet, aber die USt-Aufschlüsselung enthält nicht mindestens eine Zeile dieser Kategorie.</de>
+  </m>
+  <m id="BR-S-02">
+    <de>Eine Position mit Kategorie Normalsatz (S) erfordert USt-ID (BT-31) oder Steuernummer (BT-32) des Verkäufers oder USt-ID des Steuervertreters (BT-63).</de>
+  </m>
+  <m id="BR-S-03">
+    <de>Ein Abschlag auf Dokumentebene mit Kategorie Normalsatz (S) erfordert USt-ID (BT-31) oder Steuernummer (BT-32) des Verkäufers oder USt-ID des Steuervertreters (BT-63).</de>
+  </m>
+  <m id="BR-S-04">
+    <de>Ein Zuschlag auf Dokumentebene mit Kategorie Normalsatz (S) erfordert USt-ID (BT-31) oder Steuernummer (BT-32) des Verkäufers oder USt-ID des Steuervertreters (BT-63).</de>
+  </m>
+  <m id="BR-S-05">
+    <de>Eine Position mit Kategorie Normalsatz (S) muss einen Steuersatz größer 0 angeben (BT-152).</de>
+  </m>
+  <m id="BR-S-06">
+    <de>Ein Abschlag auf Dokumentebene mit Kategorie Normalsatz (S) muss einen Steuersatz größer 0 angeben (BT-96).</de>
+  </m>
+  <m id="BR-S-07">
+    <de>Ein Zuschlag auf Dokumentebene mit Kategorie Normalsatz (S) muss einen Steuersatz größer 0 angeben (BT-103).</de>
+  </m>
+  <m id="BR-S-08">
+    <de>Die Bemessungsgrundlage (BT-116) für Kategorie Normalsatz (S) entspricht nicht den Positionsbeträgen plus Zuschlägen minus Abschlägen dieser Kategorie und demselben Satz.</de>
+  </m>
+  <m id="BR-S-09">
+    <de>Der Steuerbetrag (BT-117) für Kategorie Normalsatz (S) entspricht nicht Bemessungsgrundlage mal Steuersatz, gerundet auf zwei Nachkommastellen.</de>
+  </m>
+  <m id="BR-S-10">
+    <de>Eine Zeile der USt-Aufschlüsselung mit Kategorie Normalsatz (S) darf keinen Befreiungsgrund enthalten (BT-120, BT-121).</de>
+  </m>
+  <m id="BR-Z-01">
+    <de>Kategorie Nullsatz (Z) wird verwendet, aber die USt-Aufschlüsselung enthält nicht genau eine Zeile dieser Kategorie.</de>
+  </m>
+  <m id="BR-Z-02">
+    <de>Eine Position mit Kategorie Nullsatz (Z) erfordert USt-ID (BT-31) oder Steuernummer (BT-32) des Verkäufers oder USt-ID des Steuervertreters (BT-63).</de>
+  </m>
+  <m id="BR-Z-03">
+    <de>Ein Abschlag auf Dokumentebene mit Kategorie Nullsatz (Z) erfordert USt-ID (BT-31) oder Steuernummer (BT-32) des Verkäufers oder USt-ID des Steuervertreters (BT-63).</de>
+  </m>
+  <m id="BR-Z-04">
+    <de>Ein Zuschlag auf Dokumentebene mit Kategorie Nullsatz (Z) erfordert USt-ID (BT-31) oder Steuernummer (BT-32) des Verkäufers oder USt-ID des Steuervertreters (BT-63).</de>
+  </m>
+  <m id="BR-Z-05">
+    <de>Eine Position mit Kategorie Nullsatz (Z) muss den Steuersatz 0 angeben (BT-152).</de>
+  </m>
+  <m id="BR-Z-06">
+    <de>Ein Abschlag auf Dokumentebene mit Kategorie Nullsatz (Z) muss den Steuersatz 0 angeben (BT-96).</de>
+  </m>
+  <m id="BR-Z-07">
+    <de>Ein Zuschlag auf Dokumentebene mit Kategorie Nullsatz (Z) muss den Steuersatz 0 angeben (BT-103).</de>
+  </m>
+  <m id="BR-Z-08">
+    <de>Die Bemessungsgrundlage (BT-116) für Kategorie Nullsatz (Z) entspricht nicht den Positionsbeträgen plus Zuschlägen minus Abschlägen dieser Kategorie.</de>
+  </m>
+  <m id="BR-Z-09">
+    <de>Der Steuerbetrag (BT-117) für Kategorie Nullsatz (Z) ist nicht 0.</de>
+  </m>
+  <m id="BR-Z-10">
+    <de>Eine Zeile der USt-Aufschlüsselung mit Kategorie Nullsatz (Z) darf keinen Befreiungsgrund enthalten (BT-120, BT-121).</de>
+  </m>
+  <m id="CII-DT-001">
+    <de>schemeName sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-002">
+    <de>schemeAgencyName sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-003">
+    <de>schemeDataURI sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-004">
+    <de>schemeURI sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-005">
+    <de>schemeID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-006">
+    <de>schemeAgencyID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-007">
+    <de>schemeVersionID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-008">
+    <de>name sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-009">
+    <de>listURI sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-0010">
+    <de>schemeName sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-010">
+    <de>listID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-011">
+    <de>listAgencyID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-012">
+    <de>listVersionID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-013">
+    <de>languageID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-014">
+    <de>languageLocaleID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-015">
+    <de>URIID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-016">
+    <de>StatusCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-017">
+    <de>CopyIndicator sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-018">
+    <de>TypeCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-019">
+    <de>GlobalID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-0020">
+    <de>schemeAgencyName sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-020">
+    <de>RevisionID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-021">
+    <de>Name sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-022">
+    <de>AttachmentBinaryObject sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-023">
+    <de>Information sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-024">
+    <de>ReferenceTypeCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-025">
+    <de>SectionName sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-026">
+    <de>PreviousRevisionID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-027">
+    <de>FormattedIssueDateTime sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-028">
+    <de>EffectiveSpecifiedPeriod sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-029">
+    <de>IssuerTradeParty sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-0030">
+    <de>schemeDataURI sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-030">
+    <de>AttachedSpecifiedBinaryFile sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-031">
+    <de>currencyID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-032">
+    <de>currencyCodeListVersionID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-033">
+    <de>unitCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-034">
+    <de>unitCodeListID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-035">
+    <de>unitCodeListAgencyID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-036">
+    <de>unitCodeListAgencyName sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-037">
+    <de>TypeCode muss „VAT“ sein.</de>
+  </m>
+  <m id="CII-DT-038">
+    <de>CalculatedRate sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-039">
+    <de>CalculationSequenceNumeric sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-0040">
+    <de>schemeURI sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-040">
+    <de>BasisQuantity sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-041">
+    <de>BasisAmount sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-042">
+    <de>UnitBasisAmount sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-043">
+    <de>LineTotalBasisAmount sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-044">
+    <de>AllowanceChargeBasisAmount sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-045">
+    <de>@listID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-046">
+    <de>@listAgencyID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-047">
+    <de>@listVersionID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-048">
+    <de>@listURI sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-049">
+    <de>CurrencyCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-050">
+    <de>Jurisdiction sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-051">
+    <de>CustomsDutyIndicator sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-052">
+    <de>ExemptionReasonCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-053">
+    <de>TaxBasisAllowanceRate sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-054">
+    <de>TaxPointDate sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-055">
+    <de>Type sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-056">
+    <de>InformationAmount sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-057">
+    <de>CategoryName sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-058">
+    <de>DueDateTypeCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-059">
+    <de>@format sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-060">
+    <de>SpecifiedTradeAccountingAccount sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-061">
+    <de>ServiceSupplyTradeCountry sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-062">
+    <de>BuyerRepayableTaxSpecifiedTradeAccountingAccount sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-063">
+    <de>SellerPayableTaxSpecifiedTradeAccountingAccount sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-064">
+    <de>SellerRefundableTaxSpecifiedTradeAccountingAccount sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-065">
+    <de>BuyerDeductibleTaxSpecifiedTradeAccountingAccount sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-066">
+    <de>BuyerNonDeductibleTaxSpecifiedTradeAccountingAccount sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-067">
+    <de>PlaceApplicableTradeLocation sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-068">
+    <de>DateTime darf nicht verwendet werden.</de>
+  </m>
+  <m id="CII-DT-069">
+    <de>DurationMeasure darf nicht verwendet werden.</de>
+  </m>
+  <m id="CII-DT-070">
+    <de>InclusiveIndicator darf nicht verwendet werden.</de>
+  </m>
+  <m id="CII-DT-071">
+    <de>Description darf nicht verwendet werden.</de>
+  </m>
+  <m id="CII-DT-072">
+    <de>DateTime darf nicht verwendet werden.</de>
+  </m>
+  <m id="CII-DT-073">
+    <de>CompleteDateTime darf nicht verwendet werden.</de>
+  </m>
+  <m id="CII-DT-074">
+    <de>OpenIndicator darf nicht verwendet werden.</de>
+  </m>
+  <m id="CII-DT-075">
+    <de>SeasonCode darf nicht verwendet werden.</de>
+  </m>
+  <m id="CII-DT-076">
+    <de>ID darf nicht verwendet werden.</de>
+  </m>
+  <m id="CII-DT-077">
+    <de>Name darf nicht verwendet werden.</de>
+  </m>
+  <m id="CII-DT-078">
+    <de>SequenceNumeric darf nicht verwendet werden.</de>
+  </m>
+  <m id="CII-DT-079">
+    <de>StartDateFlexibilityCode darf nicht verwendet werden.</de>
+  </m>
+  <m id="CII-DT-080">
+    <de>ContinuousIndicator darf nicht verwendet werden.</de>
+  </m>
+  <m id="CII-DT-081">
+    <de>PurposeCode darf nicht verwendet werden.</de>
+  </m>
+  <m id="CII-DT-082">
+    <de>ID darf nicht verwendet werden.</de>
+  </m>
+  <m id="CII-DT-083">
+    <de>PostOfficeBox darf nicht verwendet werden.</de>
+  </m>
+  <m id="CII-DT-084">
+    <de>BuildingName darf nicht verwendet werden.</de>
+  </m>
+  <m id="CII-DT-086">
+    <de>LineFour darf nicht verwendet werden.</de>
+  </m>
+  <m id="CII-DT-087">
+    <de>LineFive darf nicht verwendet werden.</de>
+  </m>
+  <m id="CII-DT-088">
+    <de>StreetName darf nicht verwendet werden.</de>
+  </m>
+  <m id="CII-DT-089">
+    <de>CitySubDivisionName darf nicht verwendet werden.</de>
+  </m>
+  <m id="CII-DT-090">
+    <de>CountryName darf nicht verwendet werden.</de>
+  </m>
+  <m id="CII-DT-091">
+    <de>CountrySubDivisionID darf nicht verwendet werden.</de>
+  </m>
+  <m id="CII-DT-092">
+    <de>AttentionOf darf nicht verwendet werden.</de>
+  </m>
+  <m id="CII-DT-093">
+    <de>CareOf darf nicht verwendet werden.</de>
+  </m>
+  <m id="CII-DT-094">
+    <de>BuildingNumber darf nicht verwendet werden.</de>
+  </m>
+  <m id="CII-DT-095">
+    <de>DepartmentName darf nicht verwendet werden.</de>
+  </m>
+  <m id="CII-DT-096">
+    <de>AdditionalStreetName darf nicht verwendet werden.</de>
+  </m>
+  <m id="CII-DT-097">
+    <de>Ein Datum mit dem Format 102 muss JJJJMMTT (YYYYMMDD) sein.</de>
+  </m>
+  <m id="CII-DT-098">
+    <de>ExemptionReason sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-101">
+    <de>schemeName sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-102">
+    <de>schemeAgencyName sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-103">
+    <de>schemeDataURI sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-104">
+    <de>schemeURI sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-DT-105">
+    <de>Der MIME-Code eines Anhangs (BT-125-1) muss angegeben sein.</de>
+  </m>
+  <m id="CII-DT-106">
+    <de>Der Dateiname eines Anhangs (BT-125-2) muss angegeben sein.</de>
+  </m>
+  <m id="CII-SR-001">
+    <de>SpecifiedTransactionID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-002">
+    <de>TestIndicator sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-003">
+    <de>BusinessProcessSpecifiedDocumentContextParameter sollte höchstens einmal vorkommen.</de>
+  </m>
+  <m id="CII-SR-04">
+    <de>Value sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-05">
+    <de>SpecifiedDocumentVersion sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-006">
+    <de>BIMSpecifiedDocumentContextParameter sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-007">
+    <de>ScenarioSpecifiedDocumentContextParameter sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-008">
+    <de>ApplicationSpecifiedDocumentContextParameter sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-009">
+    <de>GuidelineSpecifiedDocumentContextParameter muss genau einmal vorkommen.</de>
+  </m>
+  <m id="CII-SR-010">
+    <de>ID muss genau einmal vorkommen.</de>
+  </m>
+  <m id="CII-SR-011">
+    <de>SubsetSpecifiedDocumentContextParameter sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-012">
+    <de>MessageStandardSpecifiedDocumentContextParameter sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-013">
+    <de>Name sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-014">
+    <de>TypeCode muss genau einmal vorkommen.</de>
+  </m>
+  <m id="CII-SR-015">
+    <de>DateTime sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-016">
+    <de>CopyIndicator sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-017">
+    <de>Purpose sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-018">
+    <de>ControlRequirementIndicator sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-019">
+    <de>LanguageID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-020">
+    <de>PurposeCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-021">
+    <de>RevisionDateTime sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-022">
+    <de>VersionID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-023">
+    <de>GlobalID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-024">
+    <de>RevisionID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-025">
+    <de>PreviousRevisionID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-026">
+    <de>CategoryCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-027">
+    <de>Subject sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-028">
+    <de>ContentCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-030">
+    <de>Content sollte höchstens einmal vorkommen.</de>
+  </m>
+  <m id="CII-SR-032">
+    <de>ID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-033">
+    <de>EffectiveSpecifiedPeriod sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-034">
+    <de>IssuerTradeParty sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-035">
+    <de>DescriptionCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-036">
+    <de>ParentLineID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-037">
+    <de>LineStatusCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-038">
+    <de>LineStatusReasonCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-039">
+    <de>IncludedNote sollte höchstens einmal vorkommen.</de>
+  </m>
+  <m id="CII-SR-040">
+    <de>Content sollte höchstens einmal vorkommen.</de>
+  </m>
+  <m id="CII-SR-041">
+    <de>SubjectCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-042">
+    <de>ID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-043">
+    <de>CategoryCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-044">
+    <de>Subject sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-045">
+    <de>ID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-046">
+    <de>schemeID muss angegeben sein, wenn GlobalID vorhanden ist.</de>
+  </m>
+  <m id="CII-SR-048">
+    <de>ManufacturerAssignedID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-049">
+    <de>TradeName sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-050">
+    <de>TypeCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-051">
+    <de>NetWeightMeasure sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-052">
+    <de>GrossWeightMeasure sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-053">
+    <de>ProductGroupID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-054">
+    <de>EndItemTypeCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-055">
+    <de>EndItemName sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-056">
+    <de>AreaDensityMeasure sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-057">
+    <de>UseDescription sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-058">
+    <de>BrandName sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-059">
+    <de>SubBrandName sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-060">
+    <de>DrainedNetWeightMeasure sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-061">
+    <de>VariableMeasureIndicator sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-062">
+    <de>ColourCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-063">
+    <de>ColourDescription sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-064">
+    <de>Designation sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-065">
+    <de>FormattedCancellationAnnouncedLaunchDateTime sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-066">
+    <de>FormattedLatestProductDataChangeDateTime sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-067">
+    <de>ID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-068">
+    <de>TypeCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-069">
+    <de>Description sollte höchstens einmal vorkommen.</de>
+  </m>
+  <m id="CII-SR-070">
+    <de>ValueMeasure sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-071">
+    <de>MeasurementMethodCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-072">
+    <de>Value sollte höchstens einmal vorkommen.</de>
+  </m>
+  <m id="CII-SR-073">
+    <de>ValueCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-074">
+    <de>ValueDateTime sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-075">
+    <de>ValueIndicator sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-076">
+    <de>ContentTypeCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-077">
+    <de>ValueSpecifiedBinaryFile sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-078">
+    <de>ApplicableProductCharacteristicCondition sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-079">
+    <de>ApplicableReferencedStandard sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-080">
+    <de>ApplicableMaterialGoodsCharacteristic sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-081">
+    <de>SystemID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-082">
+    <de>SystemName sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-083">
+    <de>ClassName sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-084">
+    <de>SubClassCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-085">
+    <de>ClassProductCharacteristic sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-086">
+    <de>ApplicableReferencedStandard sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-087">
+    <de>IndividualTradeProductInstance sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-088">
+    <de>CertificationEvidenceReferenceReferencedDocument sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-089">
+    <de>InspectionReferenceReferencedDocument sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-090">
+    <de>ID sollte höchstens einmal vorkommen.</de>
+  </m>
+  <m id="CII-SR-091">
+    <de>Name sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-092">
+    <de>SubordinateTradeCountrySubDivision sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-093">
+    <de>LinearSpatialDimension sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-094">
+    <de>MinimumLinearSpatialDimension sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-095">
+    <de>MaximumLinearSpatialDimension sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-096">
+    <de>ManufacturerTradeParty sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-097">
+    <de>PresentationSpecifiedBinaryFile sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-098">
+    <de>MSDSReferenceReferencedDocument sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-099">
+    <de>AdditionalReferenceReferencedDocument sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-100">
+    <de>LegalRightsOwnerTradeParty sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-101">
+    <de>BrandOwnerTradeParty sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-102">
+    <de>IncludedReferencedProduct sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-103">
+    <de>InformationNote sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-104">
+    <de>BuyerReference sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-105">
+    <de>BuyerRequisitionerTradeParty sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-106">
+    <de>ApplicableTradeDeliveryTerms sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-107">
+    <de>SellerOrderReferencedDocument sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-108">
+    <de>IssuerAssignedID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-109">
+    <de>QuotationReferencedDocument sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-110">
+    <de>ContractReferencedDocument sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-111">
+    <de>DemandForecastReferencedDocument sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-112">
+    <de>PromotionalDealReferencedDocument sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-113">
+    <de>AdditionalReferencedDocument sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-114">
+    <de>TypeCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-115">
+    <de>MinimumQuantity sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-116">
+    <de>MaximumQuantity sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-117">
+    <de>ChangeReason sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-118">
+    <de>OrderUnitConversionFactorNumeric sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-119">
+    <de>Am Preis sollten nur Nachlässe angegeben sein.</de>
+  </m>
+  <m id="CII-SR-120">
+    <de>ID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-121">
+    <de>SequenceNumeric sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-122">
+    <de>CalculationPercent sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-123">
+    <de>BasisAmount sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-124">
+    <de>BasisQuantity sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-125">
+    <de>PrepaidIndicator sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-126">
+    <de>UnitBasisAmount sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-127">
+    <de>ReasonCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-128">
+    <de>Reason sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-129">
+    <de>TypeCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-130">
+    <de>CategoryTradeTax sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-131">
+    <de>ActualTradeCurrencyExchange sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-132">
+    <de>ValiditySpecifiedPeriod sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-133">
+    <de>DeliveryTradeLocation sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-134">
+    <de>TradeComparisonReferencePrice sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-135">
+    <de>AssociatedReferencedDocument sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-136">
+    <de>TypeCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-138">
+    <de>MinimumQuantity sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-139">
+    <de>MaximumQuantity sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-140">
+    <de>ChangeReason sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-141">
+    <de>OrderUnitConversionFactorNumeric sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-142">
+    <de>AppliedTradeAllowanceCharge sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-143">
+    <de>ValiditySpecifiedPeriod sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-144">
+    <de>DeliveryTradeLocation sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-145">
+    <de>TradeComparisonReferencePrice sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-146">
+    <de>AssociatedReferencedDocument sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-147">
+    <de>RequisitionerReferencedDocument sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-148">
+    <de>ItemSellerTradeParty sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-149">
+    <de>ItemBuyerTradeParty sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-150">
+    <de>IncludedSpecifiedMarketplace sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-151">
+    <de>RequestedQuantity sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-152">
+    <de>ReceivedQuantity sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-153">
+    <de>ChargeFreeQuantity sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-154">
+    <de>PackageQuantity sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-155">
+    <de>ProductUnitQuantity sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-156">
+    <de>PerPackageUnitQuantity sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-157">
+    <de>NetWeightMeasure sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-158">
+    <de>GrossWeightMeasure sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-159">
+    <de>TheoreticalWeightMeasure sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-160">
+    <de>DespatchedQuantity sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-161">
+    <de>SpecifiedDeliveryAdjustment sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-162">
+    <de>IncludedSupplyChainPackaging sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-163">
+    <de>RelatedSupplyChainConsignment sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-164">
+    <de>ShipToTradeParty sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-165">
+    <de>UltimateShipToTradeParty sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-166">
+    <de>ShipFromTradeParty sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-167">
+    <de>ActualDespatchSupplyChainEvent sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-168">
+    <de>ActualPickUpSupplyChainEvent sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-169">
+    <de>RequestedDeliverySupplyChainEvent sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-170">
+    <de>ActualDeliverySupplyChainEvent sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-171">
+    <de>ActualReceiptSupplyChainEvent sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-172">
+    <de>AdditionalReferencedDocument sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-173">
+    <de>DespatchAdviceReferencedDocument sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-174">
+    <de>ReceivingAdviceReferencedDocument sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-175">
+    <de>DeliveryNoteReferencedDocument sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-176">
+    <de>ConsumptionReportReferencedDocument sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-177">
+    <de>RequestedQuantity sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-178">
+    <de>PaymentReference sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-179">
+    <de>InvoiceIssuerReference sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-180">
+    <de>TotalAdjustmentAmount sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-181">
+    <de>DiscountIndicator sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-182">
+    <de>CalculatedAmount sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-183">
+    <de>IndicatorString sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-184">
+    <de>ID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-185">
+    <de>SequenceNumeric sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-186">
+    <de>@format sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-187">
+    <de>BasisQuantity sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-188">
+    <de>PrepaidIndicator sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-189">
+    <de>UnitBasisAmount sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-190">
+    <de>TypeCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-191">
+    <de>CategoryTradeTax sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-192">
+    <de>ActualTradeCurrencyExchange sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-193">
+    <de>ID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-194">
+    <de>SubtotalCalculatedTradeTax sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-195">
+    <de>SpecifiedLogisticsServiceCharge sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-196">
+    <de>SpecifiedTradePaymentTerms sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-197">
+    <de>ChargeTotalAmount sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-198">
+    <de>AllowanceTotalAmount sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-199">
+    <de>TaxBasisTotalAmount sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-200">
+    <de>TaxTotalAmount sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-201">
+    <de>GrandTotalAmount sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-202">
+    <de>InformationAmount sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-203">
+    <de>TotalAllowanceChargeAmount sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-204">
+    <de>TotalRetailValueInformationAmount sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-205">
+    <de>GrossLineTotalAmount sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-206">
+    <de>NetLineTotalAmount sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-207">
+    <de>NetIncludingTaxesLineTotalAmount sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-208">
+    <de>ProductWeightLossInformationAmount sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-209">
+    <de>SpecifiedFinancialAdjustment sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-210">
+    <de>InvoiceReferencedDocument sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-212">
+    <de>PayableSpecifiedTradeAccountingAccount sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-213">
+    <de>SetTriggerCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-214">
+    <de>TypeCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-215">
+    <de>AmountTypeCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-216">
+    <de>Name sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-217">
+    <de>CostReferenceDimensionPattern sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-218">
+    <de>PurchaseSpecifiedTradeAccountingAccount sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-219">
+    <de>SalesSpecifiedTradeAccountingAccount sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-220">
+    <de>SpecifiedTradeSettlementFinancialCard sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-221">
+    <de>IncludedSubordinateTradeLineItem sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-222">
+    <de>RoleCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-223">
+    <de>LegalClassificationCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-224">
+    <de>Name sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-225">
+    <de>PostalTradeAddress sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-226">
+    <de>RoleCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-227">
+    <de>ID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-228">
+    <de>TypeCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-229">
+    <de>JobTitle sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-230">
+    <de>Responsibility sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-231">
+    <de>PersonID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-232">
+    <de>URIID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-233">
+    <de>ChannelCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-234">
+    <de>DirectTelephoneUniversalCommunication sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-235">
+    <de>MobileTelephoneUniversalCommunication sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-236">
+    <de>FaxUniversalCommunication sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-237">
+    <de>ChannelCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-238">
+    <de>CompleteNumber sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-239">
+    <de>TelexUniversalCommunication sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-240">
+    <de>VOIPUniversalCommunication sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-241">
+    <de>InstantMessagingUniversalCommunication sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-242">
+    <de>SpecifiedNote sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-243">
+    <de>SpecifiedContactPerson sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-244">
+    <de>ChannelCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-245">
+    <de>CompleteNumber sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-246">
+    <de>AssociatedRegisteredTax sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-247">
+    <de>EndPointURIUniversalCommunication sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-248">
+    <de>LogoAssociatedSpecifiedBinaryFile sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-249">
+    <de>RoleCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-250">
+    <de>Description sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-251">
+    <de>LegalClassificationCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-252">
+    <de>Name sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-254">
+    <de>PostalTradeAddress sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-255">
+    <de>AuthorizedLegalRegistration sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-256">
+    <de>ID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-257">
+    <de>TypeCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-258">
+    <de>JobTitle sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-259">
+    <de>Responsibility sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-260">
+    <de>PersonID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-261">
+    <de>URIID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-262">
+    <de>ChannelCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-263">
+    <de>DirectTelephoneUniversalCommunication sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-264">
+    <de>MobileTelephoneUniversalCommunication sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-265">
+    <de>FaxUniversalCommunication sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-266">
+    <de>ChannelCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-267">
+    <de>CompleteNumber sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-268">
+    <de>TelexUniversalCommunication sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-269">
+    <de>VOIPUniversalCommunication sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-270">
+    <de>InstantMessagingUniversalCommunication sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-271">
+    <de>SpecifiedNote sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-272">
+    <de>SpecifiedContactPerson sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-273">
+    <de>ChannelCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-274">
+    <de>CompleteNumber sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-275">
+    <de>AssociatedRegisteredTax sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-276">
+    <de>EndPointURIUniversalCommunication sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-277">
+    <de>LogoAssociatedSpecifiedBinaryFile sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-278">
+    <de>SalesAgentTradeParty sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-279">
+    <de>BuyerRequisitionerTradeParty sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-280">
+    <de>BuyerAssignedAccountantTradeParty sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-281">
+    <de>SellerAssignedAccountantTradeParty sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-282">
+    <de>BuyerTaxRepresentativeTradeParty sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-283">
+    <de>GlobalID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-284">
+    <de>RoleCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-285">
+    <de>Description sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-286">
+    <de>SpecifiedLegalOrganization sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-287">
+    <de>DefinedTradeContact sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-288">
+    <de>URIUniversalCommunication sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-289">
+    <de>AssociatedRegisteredTax sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-290">
+    <de>EndPointURIUniversalCommunication sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-291">
+    <de>LogoAssociatedSpecifiedBinaryFile sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-292">
+    <de>ProductEndUserTradeParty sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-293">
+    <de>ApplicableTradeDeliveryTerms sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-294">
+    <de>LineID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-295">
+    <de>LineID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-296">
+    <de>QuotationReferencedDocument sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-297">
+    <de>OrderResponseReferencedDocument sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-298">
+    <de>LineID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-299">
+    <de>DemandForecastReferencedDocument sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-300">
+    <de>SupplyInstructionReferencedDocument sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-301">
+    <de>PromotionalDealReferencedDocument sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-302">
+    <de>PriceListReferencedDocument sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-303">
+    <de>LineID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-304">
+    <de>RequisitionerReferencedDocument sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-305">
+    <de>BuyerAgentTradeParty sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-306">
+    <de>PurchaseConditionsReferencedDocument sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-307">
+    <de>Description sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-308">
+    <de>RelatedSupplyChainConsignment sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-309">
+    <de>RoleCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-310">
+    <de>Description sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-311">
+    <de>SpecifiedLegalOrganization sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-312">
+    <de>DefinedTradeContact sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-313">
+    <de>URIUniversalCommunication sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-314">
+    <de>SpecifiedTaxRegistration sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-315">
+    <de>EndPointURIUniversalCommunication sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-316">
+    <de>LogoAssociatedSpecifiedBinaryFile sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-317">
+    <de>UltimateShipToTradeParty sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-318">
+    <de>ShipFromTradeParty sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-319">
+    <de>ActualDespatchSupplyChainEvent sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-320">
+    <de>ActualPickUpSupplyChainEvent sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-321">
+    <de>ID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-322">
+    <de>DateTime sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-323">
+    <de>TypeCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-324">
+    <de>Description sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-325">
+    <de>DescriptionBinaryObject sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-326">
+    <de>UnitQuantity sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-327">
+    <de>LatestOccurrenceDateTime sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-328">
+    <de>EarliestOccurrenceDateTime sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-329">
+    <de>OccurrenceSpecifiedPeriod sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-330">
+    <de>OccurrenceLogisticsLocation sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-331">
+    <de>ActualReceiptSupplyChainEvent sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-332">
+    <de>AdditionalReferencedDocument sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-333">
+    <de>LineID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-334">
+    <de>LineID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-335">
+    <de>DeliveryNoteReferencedDocument sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-336">
+    <de>ConsumptionReportReferencedDocument sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-337">
+    <de>PreviousDeliverySupplyChainEvent sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-338">
+    <de>PackingListReferencedDocument sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-339">
+    <de>DuePayableAmount sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-340">
+    <de>CreditorReferenceTypeCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-341">
+    <de>CreditorReferenceType sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-342">
+    <de>CreditorReferenceIssuerID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-344">
+    <de>PaymentCurrencyCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-345">
+    <de>InvoiceIssuerReference sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-346">
+    <de>InvoiceDateTime sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-347">
+    <de>NextInvoiceDateTime sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-348">
+    <de>CreditReasonCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-349">
+    <de>CreditReason sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-350">
+    <de>InvoicerTradeParty sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-351">
+    <de>InvoiceeTradeParty sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-352">
+    <de>RoleCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-353">
+    <de>Description sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-354">
+    <de>LegalClassificationCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-355">
+    <de>Name sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-356">
+    <de>TradingBusinessName sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-357">
+    <de>PostalTradeAddress sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-358">
+    <de>AuthorizedLegalRegistration sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-359">
+    <de>DefinedTradeContact sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-360">
+    <de>PostalTradeAddress sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-361">
+    <de>URIUniversalCommunication sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-362">
+    <de>SpecifiedTaxRegistration sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-363">
+    <de>EndPointURIUniversalCommunication sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-364">
+    <de>LogoAssociatedSpecifiedBinaryFile sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-365">
+    <de>PayerTradeParty sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-366">
+    <de>TaxApplicableTradeCurrencyExchange sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-367">
+    <de>InvoiceApplicableTradeCurrencyExchange sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-368">
+    <de>PaymentApplicableTradeCurrencyExchange sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-369">
+    <de>PaymentChannelCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-370">
+    <de>GuaranteeMethodCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-371">
+    <de>PaymentMethodCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-372">
+    <de>MicrochipIndicator sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-373">
+    <de>TypeCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-375">
+    <de>ExpiryDate sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-376">
+    <de>VerificationNumeric sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-377">
+    <de>ValidFromDateTime sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-378">
+    <de>CreditLimitAmount sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-379">
+    <de>CreditAvailableAmount sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-380">
+    <de>InterestRatePercent sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-381">
+    <de>Description sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-382">
+    <de>AccountName sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-384">
+    <de>ClearingSystemName sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-385">
+    <de>Name sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-386">
+    <de>LocationFinancialInstitutionAddress sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-388">
+    <de>ID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-389">
+    <de>SequenceNumeric sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-390">
+    <de>BasisQuantity sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-391">
+    <de>PrepaidIndicator sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-392">
+    <de>UnitBasisAmount sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-393">
+    <de>TypeCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-394">
+    <de>ActualTradeCurrencyExchange sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-395">
+    <de>SubtotalCalculatedTradeTax sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-396">
+    <de>SpecifiedLogisticsServiceCharge sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-397">
+    <de>ID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-398">
+    <de>FromEventCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-399">
+    <de>SettlementPeriodMeasure sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-400">
+    <de>DateTime sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-401">
+    <de>TypeCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-402">
+    <de>InstructionTypeCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-404">
+    <de>PartialPaymentPercent sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-405">
+    <de>PaymentMeansID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-406">
+    <de>PartialPaymentAmount sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-407">
+    <de>ApplicableTradePaymentPenaltyTerms sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-408">
+    <de>ApplicableTradePaymentDiscountTerms sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-409">
+    <de>PayeeTradeParty sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-411">
+    <de>InformationAmount sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-412">
+    <de>TotalDiscountAmount sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-413">
+    <de>TotalAllowanceChargeAmount sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-414">
+    <de>RetailValueExcludingTaxInformationAmount sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-415">
+    <de>TotalDepositFeeInformationAmount sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-416">
+    <de>ProductValueExcludingTobaccoTaxInformationAmount sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-417">
+    <de>TotalRetailValueInformationAmount sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-418">
+    <de>GrossLineTotalAmount sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-419">
+    <de>NetLineTotalAmount sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-420">
+    <de>NetIncludingTaxesLineTotalAmount sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-421">
+    <de>SpecifiedFinancialAdjustment sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-422">
+    <de>LineID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-423">
+    <de>ProFormaInvoiceReferencedDocument sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-424">
+    <de>LetterOfCreditReferencedDocument sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-425">
+    <de>FactoringAgreementReferencedDocument sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-426">
+    <de>FactoringListReferencedDocument sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-427">
+    <de>PayableSpecifiedTradeAccountingAccount sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-428">
+    <de>SetTriggerCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-429">
+    <de>TypeCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-430">
+    <de>AmountTypeCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-431">
+    <de>Name sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-432">
+    <de>CostReferenceDimensionPattern sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-433">
+    <de>PurchaseSpecifiedTradeAccountingAccount sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-434">
+    <de>SalesSpecifiedTradeAccountingAccount sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-435">
+    <de>SpecifiedTradeSettlementFinancialCard sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-436">
+    <de>SpecifiedAdvancePayment sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-437">
+    <de>UltimatePayeeTradeParty sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-438">
+    <de>ValuationBreakdownStatement sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-439">
+    <de>ChargeAmount sollte höchstens einmal vorkommen.</de>
+  </m>
+  <m id="CII-SR-440">
+    <de>ActualAmount sollte höchstens einmal vorkommen.</de>
+  </m>
+  <m id="CII-SR-441">
+    <de>ChargeAmount sollte höchstens einmal vorkommen.</de>
+  </m>
+  <m id="CII-SR-442">
+    <de>Reference sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-443">
+    <de>ID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-444">
+    <de>ProprietaryID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-445">
+    <de>IncludedTradeTax sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-446">
+    <de>IncludedTradeTax sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-447">
+    <de>UltimateCustomerOrderReferencedDocument sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-448">
+    <de>UltimateCustomerOrderReferencedDocument sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="CII-SR-449">
+    <de>Es sollte nur eine Kennung des Lieferorts angegeben sein (entweder ID oder GlobalID).</de>
+  </m>
+  <m id="CII-SR-450">
+    <de>Es sollte nur eine Kennung des Erwerbers angegeben sein (entweder ID oder GlobalID).</de>
+  </m>
+  <m id="CII-SR-451">
+    <de>Es sollte nur eine Kennung des Zahlungsempfängers angegeben sein (entweder ID oder GlobalID).</de>
+  </m>
+  <m id="CII-SR-452">
+    <de>Es sollte nur ein SpecifiedTradePaymentTerms angegeben sein.</de>
+  </m>
+  <m id="CII-SR-453">
+    <de>Es sollte nur eine Description in SpecifiedTradePaymentTerms angegeben sein.</de>
+  </m>
+  <m id="CII-SR-454">
+    <de>Es sollte nur ein ApplicableTradeTax angegeben sein.</de>
+  </m>
+  <m id="CII-SR-455">
+    <de>DefinedTradeContact des SellerTradeParty darf höchstens einmal vorkommen.</de>
+  </m>
+  <m id="CII-SR-456">
+    <de>DefinedTradeContact des BuyerTradeParty darf höchstens einmal vorkommen.</de>
+  </m>
+  <m id="CII-SR-457">
+    <de>IssuerAssignedID mit TypeCode 50 sollte höchstens einmal vorkommen.</de>
+  </m>
+  <m id="CII-SR-458">
+    <de>IssuerAssignedID mit TypeCode 130 sollte höchstens einmal vorkommen.</de>
+  </m>
+  <m id="CII-SR-459">
+    <de>URIUniversalCommunication des SellerTradeParty sollte höchstens einmal vorkommen.</de>
+  </m>
+  <m id="CII-SR-460">
+    <de>URIUniversalCommunication des BuyerTradeParty sollte höchstens einmal vorkommen.</de>
+  </m>
+  <m id="CII-SR-461">
+    <de>Es darf nur ein TaxPointDate angegeben sein.</de>
+  </m>
+  <m id="CII-SR-462">
+    <de>Es darf nur ein DueDateTypeCode angegeben sein.</de>
+  </m>
+  <m id="CII-SR-463">
+    <de>Jeder Nachlass oder Zuschlag (BG-20, BG-21) muss einen ChargeIndicator enthalten.</de>
+  </m>
+  <m id="CII-SR-464">
+    <de>PayerSpecifiedDebtorFinancialInstitution sollte nicht verwendet werden.</de>
+  </m>
+  <m id="CII-SR-465">
+    <de>Eine Rechnung darf nur ein Element für BT-41 enthalten.</de>
+  </m>
+  <m id="CII-SR-466">
+    <de>Eine Rechnung darf nur ein Element für BT-56 enthalten.</de>
+  </m>
+  <m id="CII-SR-467">
+    <de>Alle Codes der Zahlungsart (BT-81) müssen in allen SpecifiedTradeSettlementPaymentMeans gleich sein.</de>
+  </m>
+  <m id="CII-SR-468">
+    <de>Alle Texte der Zahlungsart (BT-82) müssen in allen SpecifiedTradeSettlementPaymentMeans gleich sein.</de>
+  </m>
+  <m id="CII-SR-469">
+    <de>Payment reference (BT-83) darf in the document höchstens einmal vorkommen.</de>
+  </m>
+  <m id="CII-SR-470">
+    <de>Als Kontokennung (BT-84) ist entweder die IBAN oder eine proprietäre Kennung zu verwenden.</de>
+  </m>
+  <m id="CII-SR-471">
+    <de>Jeder Nachlass oder Zuschlag (BG-20, BG-21) muss einen Steuerkategoriecode (BT-95) enthalten.</de>
+  </m>
+  <m id="CII-SR-472">
+    <de>CategoryTradeTax darf in a Specified Trade Allowance Charge höchstens einmal vorkommen.</de>
+  </m>
+  <m id="CII-SR-473">
+    <de>ActualAmount sollte höchstens einmal vorkommen.</de>
+  </m>
+  <m id="CII-SR-474">
+    <de>Eine Rechnungsposition darf höchstens ein AdditionalReferencedDocument mit TypeCode 130 enthalten.</de>
+  </m>
+  <m id="CII-SR-475">
+    <de>Ein AdditionalReferencedDocument mit TypeCode 916 darf nur eine Beschreibung (Name, BT-123) haben.</de>
+  </m>
+  <m id="CII-SR-476">
+    <de>Ein AdditionalReferencedDocument mit TypeCode 916 darf nur einen Anhang (AttachmentBinaryObject, BT-125) haben.</de>
+  </m>
+  <m id="CII-SR-477">
+    <de>LineTotalAmount darf in SpecifiedTradeSettlementHeaderMonetarySummation höchstens einmal vorkommen.</de>
+  </m>
+  <m id="CII-SR-478">
+    <de>ChargeTotalAmount darf in SpecifiedTradeSettlementHeaderMonetarySummation höchstens einmal vorkommen.</de>
+  </m>
+  <m id="CII-SR-479">
+    <de>AllowanceTotalAmount darf in SpecifiedTradeSettlementHeaderMonetarySummation höchstens einmal vorkommen.</de>
+  </m>
+  <m id="CII-SR-480">
+    <de>TaxBasisTotalAmount darf in SpecifiedTradeSettlementHeaderMonetarySummation höchstens einmal vorkommen.</de>
+  </m>
+  <m id="CII-SR-481">
+    <de>RoundingAmount darf in SpecifiedTradeSettlementHeaderMonetarySummation höchstens einmal vorkommen.</de>
+  </m>
+  <m id="CII-SR-482">
+    <de>GrandTotalAmount darf in SpecifiedTradeSettlementHeaderMonetarySummation höchstens einmal vorkommen.</de>
+  </m>
+  <m id="CII-SR-483">
+    <de>InformationAmount darf in SpecifiedTradeSettlementHeaderMonetarySummation höchstens einmal vorkommen.</de>
+  </m>
+  <m id="CII-SR-484">
+    <de>TotalPrepaidAmount darf in SpecifiedTradeSettlementHeaderMonetarySummation höchstens einmal vorkommen.</de>
+  </m>
+  <m id="CII-SR-485">
+    <de>TotalDiscountAmount darf in SpecifiedTradeSettlementHeaderMonetarySummation höchstens einmal vorkommen.</de>
+  </m>
+  <m id="CII-SR-486">
+    <de>TotalAllowanceChargeAmount darf in SpecifiedTradeSettlementHeaderMonetarySummation höchstens einmal vorkommen.</de>
+  </m>
+  <m id="CII-SR-487">
+    <de>DuePayableAmount darf in SpecifiedTradeSettlementHeaderMonetarySummation höchstens einmal vorkommen.</de>
+  </m>
+  <m id="CII-SR-488">
+    <de>RetailValueExcludingTaxInformationAmount darf in SpecifiedTradeSettlementHeaderMonetarySummation höchstens einmal vorkommen.</de>
+  </m>
+  <m id="CII-SR-489">
+    <de>TotalDepositFeeInformationAmount darf in SpecifiedTradeSettlementHeaderMonetarySummation höchstens einmal vorkommen.</de>
+  </m>
+  <m id="CII-SR-490">
+    <de>ProductValueExcludingTobaccoTaxInformationAmount darf in SpecifiedTradeSettlementHeaderMonetarySummation höchstens einmal vorkommen.</de>
+  </m>
+  <m id="CII-SR-491">
+    <de>TotalRetailValueInformationAmount darf in SpecifiedTradeSettlementHeaderMonetarySummation höchstens einmal vorkommen.</de>
+  </m>
+  <m id="CII-SR-492">
+    <de>GrossLineTotalAmount darf in SpecifiedTradeSettlementHeaderMonetarySummation höchstens einmal vorkommen.</de>
+  </m>
+  <m id="CII-SR-493">
+    <de>NetLineTotalAmount darf in SpecifiedTradeSettlementHeaderMonetarySummation höchstens einmal vorkommen.</de>
+  </m>
+  <m id="CII-SR-494">
+    <de>NetIncludingTaxesLineTotalAmount darf in SpecifiedTradeSettlementHeaderMonetarySummation höchstens einmal vorkommen.</de>
+  </m>
+  <m id="CII-SR-495">
+    <de>Eine Rechnung darf höchstens eine Zahlungskarte (BG-18) enthalten.</de>
+  </m>
+  <m id="CII-SR-496">
+    <de>Eine Rechnung darf höchstens ein Lastschriftmandat (BG-19) enthalten.</de>
+  </m>
+  <m id="CII-SR-497">
+    <de>Mandate reference identifier (BT-89) darf höchstens einmal vorkommen.</de>
+  </m>
+  <m id="UBL-CR-001">
+    <de>Eine UBL-Rechnung sollte extensions nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-002">
+    <de>Eine UBL-Rechnung sollte UBLVersionID or it should be 2.1 nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-003">
+    <de>Eine UBL-Rechnung sollte ProfileExecutionID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-004">
+    <de>Eine UBL-Rechnung sollte CopyIndicator nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-005">
+    <de>Eine UBL-Rechnung sollte UUID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-006">
+    <de>Eine UBL-Rechnung sollte IssueTime nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-007">
+    <de>Eine UBL-Rechnung sollte PricingCurrencyCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-008">
+    <de>Eine UBL-Rechnung sollte PaymentCurrencyCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-009">
+    <de>Eine UBL-Rechnung sollte PaymentAlternativeCurrencyCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-010">
+    <de>Eine UBL-Rechnung sollte AccountingCostCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-011">
+    <de>Eine UBL-Rechnung sollte LineCountNumeric nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-012">
+    <de>Eine UBL-Rechnung sollte InvoicePeriod StartTime nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-013">
+    <de>Eine UBL-Rechnung sollte InvoicePeriod EndTime nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-014">
+    <de>Eine UBL-Rechnung sollte InvoicePeriod DurationMeasure nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-015">
+    <de>Eine UBL-Rechnung sollte InvoicePeriod Description nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-016">
+    <de>Eine UBL-Rechnung sollte OrderReference CopyIndicator nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-017">
+    <de>Eine UBL-Rechnung sollte OrderReference UUID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-018">
+    <de>Eine UBL-Rechnung sollte OrderReference IssueDate nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-019">
+    <de>Eine UBL-Rechnung sollte OrderReference IssueTime nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-020">
+    <de>Eine UBL-Rechnung sollte OrderReference CustomerReference nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-021">
+    <de>Eine UBL-Rechnung sollte OrderReference OrderTypeCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-022">
+    <de>Eine UBL-Rechnung sollte OrderReference DocumentReference nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-023">
+    <de>Eine UBL-Rechnung sollte BillingReference CopyIndicator nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-024">
+    <de>Eine UBL-Rechnung sollte BillingReference UUID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-025">
+    <de>Eine UBL-Rechnung sollte BillingReference IssueTime nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-026">
+    <de>Eine UBL-Rechnung sollte BillingReference DocumentTypeCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-027">
+    <de>Eine UBL-Rechnung sollte BillingReference DocumentType nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-028">
+    <de>Eine UBL-Rechnung sollte BillingReference Xpath nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-029">
+    <de>Eine UBL-Rechnung sollte BillingReference LanguageID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-030">
+    <de>Eine UBL-Rechnung sollte BillingReference LocaleCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-031">
+    <de>Eine UBL-Rechnung sollte BillingReference VersionID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-032">
+    <de>Eine UBL-Rechnung sollte BillingReference DocumentStatusCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-033">
+    <de>Eine UBL-Rechnung sollte BillingReference DocumenDescription nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-034">
+    <de>Eine UBL-Rechnung sollte BillingReference Attachment nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-035">
+    <de>Eine UBL-Rechnung sollte BillingReference ValidityPeriod nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-036">
+    <de>Eine UBL-Rechnung sollte BillingReference IssuerParty nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-037">
+    <de>Eine UBL-Rechnung sollte BillingReference ResultOfVerification nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-038">
+    <de>Eine UBL-Rechnung sollte BillingReference SelfBilledInvoiceDocumentReference nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-039">
+    <de>Eine UBL-Rechnung sollte BillingReference CreditNoteDocumentReference nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-040">
+    <de>Eine UBL-Rechnung sollte BillingReference SelfBilledCreditNoteDocumentReference nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-041">
+    <de>Eine UBL-Rechnung sollte BillingReference DebitNoteDocumentReference nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-042">
+    <de>Eine UBL-Rechnung sollte BillingReference ReminderDocumentReference nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-043">
+    <de>Eine UBL-Rechnung sollte BillingReference AdditionalDocumentReference nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-044">
+    <de>Eine UBL-Rechnung sollte BillingReference BillingReferenceLine nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-045">
+    <de>Eine UBL-Rechnung sollte DespatchDocumentReference CopyIndicator nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-046">
+    <de>Eine UBL-Rechnung sollte DespatchDocumentReference UUID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-047">
+    <de>Eine UBL-Rechnung sollte DespatchDocumentReference IssueDate nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-048">
+    <de>Eine UBL-Rechnung sollte DespatchDocumentReference IssueTime nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-049">
+    <de>Eine UBL-Rechnung sollte DespatchDocumentReference DocumentTypeCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-050">
+    <de>Eine UBL-Rechnung sollte DespatchDocumentReference DocumentType nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-051">
+    <de>Eine UBL-Rechnung sollte DespatchDocumentReference Xpath nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-052">
+    <de>Eine UBL-Rechnung sollte DespatchDocumentReference LanguageID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-053">
+    <de>Eine UBL-Rechnung sollte DespatchDocumentReference LocaleCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-054">
+    <de>Eine UBL-Rechnung sollte DespatchDocumentReference VersionID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-055">
+    <de>Eine UBL-Rechnung sollte DespatchDocumentReference DocumentStatusCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-056">
+    <de>Eine UBL-Rechnung sollte DespatchDocumentReference DocumentDescription nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-057">
+    <de>Eine UBL-Rechnung sollte DespatchDocumentReference Attachment nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-058">
+    <de>Eine UBL-Rechnung sollte DespatchDocumentReference ValidityPeriod nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-059">
+    <de>Eine UBL-Rechnung sollte DespatchDocumentReference IssuerParty nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-060">
+    <de>Eine UBL-Rechnung sollte DespatchDocumentReference ResultOfVerification nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-061">
+    <de>Eine UBL-Rechnung sollte ReceiptDocumentReference CopyIndicator nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-062">
+    <de>Eine UBL-Rechnung sollte ReceiptDocumentReference UUID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-063">
+    <de>Eine UBL-Rechnung sollte ReceiptDocumentReference IssueDate nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-064">
+    <de>Eine UBL-Rechnung sollte ReceiptDocumentReference IssueTime nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-065">
+    <de>Eine UBL-Rechnung sollte ReceiptDocumentReference DocumentTypeCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-066">
+    <de>Eine UBL-Rechnung sollte ReceiptDocumentReference DocumentType nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-067">
+    <de>Eine UBL-Rechnung sollte ReceiptDocumentReference Xpath nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-068">
+    <de>Eine UBL-Rechnung sollte ReceiptDocumentReference LanguageID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-069">
+    <de>Eine UBL-Rechnung sollte ReceiptDocumentReference LocaleCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-070">
+    <de>Eine UBL-Rechnung sollte ReceiptDocumentReference VersionID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-071">
+    <de>Eine UBL-Rechnung sollte ReceiptDocumentReference DocumentStatusCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-072">
+    <de>Eine UBL-Rechnung sollte ReceiptDocumentReference DocumentDescription nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-073">
+    <de>Eine UBL-Rechnung sollte ReceiptDocumentReference Attachment nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-074">
+    <de>Eine UBL-Rechnung sollte ReceiptDocumentReference ValidityPeriod nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-075">
+    <de>Eine UBL-Rechnung sollte ReceiptDocumentReference IssuerParty nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-076">
+    <de>Eine UBL-Rechnung sollte ReceiptDocumentReference ResultOfVerification nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-077">
+    <de>Eine UBL-Rechnung sollte StatementDocumentReference nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-078">
+    <de>Eine UBL-Rechnung sollte OriginatorDocumentReference CopyIndicator nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-079">
+    <de>Eine UBL-Rechnung sollte OriginatorDocumentReference UUID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-080">
+    <de>Eine UBL-Rechnung sollte OriginatorDocumentReference IssueDate nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-081">
+    <de>Eine UBL-Rechnung sollte OriginatorDocumentReference IssueTime nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-082">
+    <de>Eine UBL-Rechnung sollte OriginatorDocumentReference DocumentTypeCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-083">
+    <de>Eine UBL-Rechnung sollte OriginatorDocumentReference DocumentType nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-084">
+    <de>Eine UBL-Rechnung sollte OriginatorDocumentReference Xpath nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-085">
+    <de>Eine UBL-Rechnung sollte OriginatorDocumentReference LanguageID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-086">
+    <de>Eine UBL-Rechnung sollte OriginatorDocumentReference LocaleCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-087">
+    <de>Eine UBL-Rechnung sollte OriginatorDocumentReference VersionID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-088">
+    <de>Eine UBL-Rechnung sollte OriginatorDocumentReference DocumentStatusCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-089">
+    <de>Eine UBL-Rechnung sollte OriginatorDocumentReference DocumentDescription nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-090">
+    <de>Eine UBL-Rechnung sollte OriginatorDocumentReference Attachment nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-091">
+    <de>Eine UBL-Rechnung sollte OriginatorDocumentReference ValidityPeriod nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-092">
+    <de>Eine UBL-Rechnung sollte OriginatorDocumentReference IssuerParty nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-093">
+    <de>Eine UBL-Rechnung sollte OriginatorDocumentReference ResultOfVerification nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-094">
+    <de>Eine UBL-Rechnung sollte ContractDocumentReference CopyIndicator nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-095">
+    <de>Eine UBL-Rechnung sollte ContractDocumentReference UUID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-096">
+    <de>Eine UBL-Rechnung sollte ContractDocumentReference IssueDate nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-097">
+    <de>Eine UBL-Rechnung sollte ContractDocumentReference IssueTime nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-098">
+    <de>Eine UBL-Rechnung sollte ContractDocumentReference DocumentTypeCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-099">
+    <de>Eine UBL-Rechnung sollte ContractDocumentReference DocumentType nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-100">
+    <de>Eine UBL-Rechnung sollte ContractDocumentReference Xpath nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-101">
+    <de>Eine UBL-Rechnung sollte ContractDocumentReference LanguageID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-102">
+    <de>Eine UBL-Rechnung sollte ContractDocumentReference LocaleCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-103">
+    <de>Eine UBL-Rechnung sollte ContractDocumentReference VersionID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-104">
+    <de>Eine UBL-Rechnung sollte ContractDocumentReference DocumentStatusCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-105">
+    <de>Eine UBL-Rechnung sollte ContractDocumentReference DocumentDescription nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-106">
+    <de>Eine UBL-Rechnung sollte ContractDocumentReference Attachment nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-107">
+    <de>Eine UBL-Rechnung sollte ContractDocumentReference ValidityPeriod nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-108">
+    <de>Eine UBL-Rechnung sollte ContractDocumentReference IssuerParty nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-109">
+    <de>Eine UBL-Rechnung sollte ContractDocumentReference ResultOfVerification nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-110">
+    <de>Eine UBL-Rechnung sollte AdditionalDocumentReference CopyIndicator nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-111">
+    <de>Eine UBL-Rechnung sollte AdditionalDocumentReference UUID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-112">
+    <de>Eine UBL-Rechnung sollte AdditionalDocumentReference IssueDate nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-113">
+    <de>Eine UBL-Rechnung sollte AdditionalDocumentReference IssueTime nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-114">
+    <de>Eine UBL-Rechnung sollte AdditionalDocumentReference DocumentType nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-115">
+    <de>Eine UBL-Rechnung sollte AdditionalDocumentReference Xpath nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-116">
+    <de>Eine UBL-Rechnung sollte AdditionalDocumentReference LanguageID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-117">
+    <de>Eine UBL-Rechnung sollte AdditionalDocumentReference LocaleCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-118">
+    <de>Eine UBL-Rechnung sollte AdditionalDocumentReference VersionID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-119">
+    <de>Eine UBL-Rechnung sollte AdditionalDocumentReference DocumentStatusCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-121">
+    <de>Eine UBL-Rechnung sollte AdditionalDocumentReference Attachment External DocumentHash nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-122">
+    <de>Eine UBL-Rechnung sollte AdditionalDocumentReference Attachment External HashAlgorithmMethod nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-123">
+    <de>Eine UBL-Rechnung sollte AdditionalDocumentReference Attachment External ExpiryDate nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-124">
+    <de>Eine UBL-Rechnung sollte AdditionalDocumentReference Attachment External ExpiryTime nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-125">
+    <de>Eine UBL-Rechnung sollte AdditionalDocumentReference Attachment External MimeCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-126">
+    <de>Eine UBL-Rechnung sollte AdditionalDocumentReference Attachment External FormatCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-127">
+    <de>Eine UBL-Rechnung sollte AdditionalDocumentReference Attachment External EncodingCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-128">
+    <de>Eine UBL-Rechnung sollte AdditionalDocumentReference Attachment External CharacterSetCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-129">
+    <de>Eine UBL-Rechnung sollte AdditionalDocumentReference Attachment External FileName nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-130">
+    <de>Eine UBL-Rechnung sollte AdditionalDocumentReference Attachment External Descriprion nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-131">
+    <de>Eine UBL-Rechnung sollte AdditionalDocumentReference ValidityPeriod nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-132">
+    <de>Eine UBL-Rechnung sollte AdditionalDocumentReference IssuerParty nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-133">
+    <de>Eine UBL-Rechnung sollte AdditionalDocumentReference ResultOfVerification nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-134">
+    <de>Eine UBL-Rechnung sollte ProjectReference UUID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-135">
+    <de>Eine UBL-Rechnung sollte ProjectReference IssueDate nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-136">
+    <de>Eine UBL-Rechnung sollte ProjectReference WorkPhaseReference nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-137">
+    <de>Eine UBL-Rechnung sollte Signature nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-138">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty CustomerAssignedAccountID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-139">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty AdditionalAccountID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-140">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty DataSendingCapability nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-141">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party MarkCareIndicator nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-142">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party MarkAttentionIndicator nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-143">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party WebsiteURI nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-144">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party LogoReferenceID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-145">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party IndustryClassificationCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-146">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party Language nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-147">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party PostalAddress ID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-148">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party PostalAddress AddressTypeCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-149">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party PostalAddress AddressFormatCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-150">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party PostalAddress Postbox nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-151">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party PostalAddress Floor nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-152">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party PostalAddress Room nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-153">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party PostalAddress BlockName nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-154">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party PostalAddress BuildingName nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-155">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party PostalAddress BuildingNumber nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-156">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party PostalAddress InhouseMail nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-157">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party PostalAddress Department nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-158">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party PostalAddress MarkAttention nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-159">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party PostalAddress MarkCare nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-160">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party PostalAddress PlotIdentification nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-161">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party PostalAddress CitySubdivisionName nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-162">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party PostalAddress CountrySubentityCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-163">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party PostalAddress Region nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-164">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party PostalAddress District nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-165">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party PostalAddress TimezoneOffset nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-166">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party PostalAddress Country Name nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-167">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party PostalAddress LocationCoordinate nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-168">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party PhysicalLocation nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-169">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party PartyTaxScheme RegistrationName nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-170">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party PartyTaxScheme TaxLevelCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-171">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party PartyTaxScheme ExemptionReasonCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-172">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party PartyTaxScheme ExemptionReason nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-173">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party PartyTaxScheme RegistrationAddress nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-174">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party PartyTaxScheme TaxScheme Name nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-175">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party PartyTaxScheme TaxScheme TaxTypeCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-176">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party PartyTaxScheme TaxScheme CurrencyCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-177">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party PartyTaxScheme TaxScheme JurisdictionRegionAddress nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-178">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party PartyLegalEntity RegistrationDate nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-179">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party PartyLegalEntity RegistrationExpirationDate nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-180">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party PartyLegalEntity CompanyLegalFormCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-181">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party PartyLegalEntity SoleProprietorshipIndicator nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-182">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party PartyLegalEntity CompanyLiquidationStatusCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-183">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party PartyLegalEntity CorporateStockAmount nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-184">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party PartyLegalEntity FullyPaidSharesIndicator nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-185">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party PartyLegalEntity RegistrationAddress nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-186">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party PartyLegalEntity CorporateRegistrationScheme nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-187">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party PartyLegalEntity HeadOfficeParty nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-188">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party PartyLegalEntity ShareholderParty nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-189">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party Contact ID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-190">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party Contact Telefax nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-191">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party Contact Note nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-192">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party Contact OtherCommunication nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-193">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party Person nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-194">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party AgentParty nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-195">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party ServiceProviderParty nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-196">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party PowerOfAttorney nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-197">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty Party FinancialAccount nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-198">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty DespatchContact nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-199">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty AccountingContact nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-200">
+    <de>Eine UBL-Rechnung sollte AccountingSupplierParty SellerContact nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-201">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty CustomerAssignedAccountID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-202">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty SupplierAssignedAccountID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-203">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty AdditionalAccountID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-204">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party MarkCareIndicator nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-205">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party MarkAttentionIndicator nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-206">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party WebsiteURI nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-207">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party LogoReferenceID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-208">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party IndustryClassificationCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-209">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party Language nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-210">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party PostalAddress ID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-211">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party PostalAddress AddressTypeCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-212">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party PostalAddress AddressFormatCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-213">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party PostalAddress Postbox nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-214">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party PostalAddress Floor nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-215">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party PostalAddress Room nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-216">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party PostalAddress BlockName nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-217">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party PostalAddress BuildingName nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-218">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party PostalAddress BuildingNumber nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-219">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party PostalAddress InhouseMail nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-220">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party PostalAddress Department nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-221">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party PostalAddress MarkAttention nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-222">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party PostalAddress MarkCare nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-223">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party PostalAddress PlotIdentification nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-224">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party PostalAddress CitySubdivisionName nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-225">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party PostalAddress CountrySubentityCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-226">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party PostalAddress Region nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-227">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party PostalAddress District nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-228">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party PostalAddress TimezoneOffset nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-229">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party PostalAddress Country Name nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-230">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party PostalAddress LocationCoordinate nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-231">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party PhysicalLocation nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-232">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party PartyTaxScheme RegistrationName nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-233">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party PartyTaxScheme TaxLevelCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-234">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party PartyTaxScheme ExemptionReasonCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-235">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party PartyTaxScheme ExemptionReason nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-236">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party PartyTaxScheme RegistrationAddress nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-237">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party PartyTaxScheme TaxScheme Name nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-238">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party PartyTaxScheme TaxScheme TaxTypeCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-239">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party PartyTaxScheme TaxScheme CurrencyCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-240">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party PartyTaxScheme TaxScheme JurisdictionRegionAddress nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-241">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party PartyLegalEntity RegistrationDate nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-242">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party PartyLegalEntity RegistrationExpirationDate nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-243">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party PartyLegalEntity CompanyLegalFormCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-244">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party PartyLegalEntity CompanyLegalForm nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-245">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party PartyLegalEntity SoleProprietorshipIndicator nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-246">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party PartyLegalEntity CompanyLiquidationStatusCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-247">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party PartyLegalEntity CorporateStockAmount nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-248">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party PartyLegalEntity FullyPaidSharesIndicator nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-249">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party PartyLegalEntity RegistrationAddress nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-250">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party PartyLegalEntity CorporateRegistrationScheme nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-251">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party PartyLegalEntity HeadOfficeParty nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-252">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party PartyLegalEntity ShareholderParty nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-253">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party Contact ID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-254">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party Contact Telefax nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-255">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party Contact Note nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-256">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party Contact OtherCommunication nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-257">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party Person nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-258">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party AgentParty nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-259">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party ServiceProviderParty nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-260">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party PowerOfAttorney nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-261">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty Party FinancialAccount nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-262">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty DeliveryContact nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-263">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty AccountingContact nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-264">
+    <de>Eine UBL-Rechnung sollte AccountingCustomerParty BuyerContact nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-265">
+    <de>Eine UBL-Rechnung sollte PayeeParty MarkCareIndicator nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-266">
+    <de>Eine UBL-Rechnung sollte PayeeParty MarkAttentionIndicator nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-267">
+    <de>Eine UBL-Rechnung sollte PayeeParty WebsiteURI nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-268">
+    <de>Eine UBL-Rechnung sollte PayeeParty LogoReferenceID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-269">
+    <de>Eine UBL-Rechnung sollte PayeeParty EndpointID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-270">
+    <de>Eine UBL-Rechnung sollte PayeeParty IndustryClassificationCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-271">
+    <de>Eine UBL-Rechnung sollte PayeeParty Language nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-272">
+    <de>Eine UBL-Rechnung sollte PayeeParty PostalAddress nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-273">
+    <de>Eine UBL-Rechnung sollte PayeeParty PhysicalLocation nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-274">
+    <de>Eine UBL-Rechnung sollte PayeeParty PartyTaxScheme nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-275">
+    <de>Eine UBL-Rechnung sollte PayeeParty PartyLegalEntity RegistrationName nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-276">
+    <de>Eine UBL-Rechnung sollte PayeeParty PartyLegalEntity RegistrationDate nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-277">
+    <de>Eine UBL-Rechnung sollte PayeeParty PartyLegalEntity RegistrationExpirationDate nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-278">
+    <de>Eine UBL-Rechnung sollte PayeeParty PartyLegalEntity CompanyLegalFormCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-279">
+    <de>Eine UBL-Rechnung sollte PayeeParty PartyLegalEntity CompanyLegalForm nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-280">
+    <de>Eine UBL-Rechnung sollte PayeeParty PartyLegalEntity SoleProprietorshipIndicator nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-281">
+    <de>Eine UBL-Rechnung sollte PayeeParty PartyLegalEntity CompanyLiquidationStatusCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-282">
+    <de>Eine UBL-Rechnung sollte PayeeParty PartyLegalEntity CorporateStockAmount nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-283">
+    <de>Eine UBL-Rechnung sollte PayeeParty PartyLegalEntity FullyPaidSharesIndicator nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-284">
+    <de>Eine UBL-Rechnung sollte PayeeParty PartyLegalEntity RegistrationAddress nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-285">
+    <de>Eine UBL-Rechnung sollte PayeeParty PartyLegalEntity CorporateRegistrationScheme nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-286">
+    <de>Eine UBL-Rechnung sollte PayeeParty PartyLegalEntity HeadOfficeParty nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-287">
+    <de>Eine UBL-Rechnung sollte PayeeParty PartyLegalEntity ShareholderParty nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-288">
+    <de>Eine UBL-Rechnung sollte PayeeParty Contact nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-289">
+    <de>Eine UBL-Rechnung sollte PayeeParty Person nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-290">
+    <de>Eine UBL-Rechnung sollte PayeeParty AgentParty nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-291">
+    <de>Eine UBL-Rechnung sollte PayeeParty ServiceProviderParty nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-292">
+    <de>Eine UBL-Rechnung sollte PayeeParty PowerOfAttorney nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-293">
+    <de>Eine UBL-Rechnung sollte PayeeParty FinancialAccount nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-294">
+    <de>Eine UBL-Rechnung sollte BuyerCustomerParty nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-295">
+    <de>Eine UBL-Rechnung sollte SellerSupplierParty nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-296">
+    <de>Eine UBL-Rechnung sollte TaxRepresentativeParty MarkCareIndicator nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-297">
+    <de>Eine UBL-Rechnung sollte TaxRepresentativeParty MarkAttentionIndicator nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-298">
+    <de>Eine UBL-Rechnung sollte TaxRepresentativeParty WebsiteURI nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-299">
+    <de>Eine UBL-Rechnung sollte TaxRepresentativeParty LogoReferenceID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-300">
+    <de>Eine UBL-Rechnung sollte TaxRepresentativeParty EndpointID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-301">
+    <de>Eine UBL-Rechnung sollte TaxRepresentativeParty IndustryClassificationCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-302">
+    <de>Eine UBL-Rechnung sollte TaxRepresentativeParty PartyIdentification nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-303">
+    <de>Eine UBL-Rechnung sollte TaxRepresentativeParty Language nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-304">
+    <de>Eine UBL-Rechnung sollte TaxRepresentativeParty PostalAddress ID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-305">
+    <de>Eine UBL-Rechnung sollte TaxRepresentativeParty PostalAddress AddressTypeCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-306">
+    <de>Eine UBL-Rechnung sollte TaxRepresentativeParty PostalAddress AddressFormatCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-307">
+    <de>Eine UBL-Rechnung sollte TaxRepresentativeParty PostalAddress Postbox nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-308">
+    <de>Eine UBL-Rechnung sollte TaxRepresentativeParty PostalAddress Floor nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-309">
+    <de>Eine UBL-Rechnung sollte TaxRepresentativeParty PostalAddress Room nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-310">
+    <de>Eine UBL-Rechnung sollte TaxRepresentativeParty PostalAddress BlockName nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-311">
+    <de>Eine UBL-Rechnung sollte TaxRepresentativeParty PostalAddress BuildingName nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-312">
+    <de>Eine UBL-Rechnung sollte TaxRepresentativeParty PostalAddress BuildingNumber nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-313">
+    <de>Eine UBL-Rechnung sollte TaxRepresentativeParty PostalAddress InhouseMail nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-314">
+    <de>Eine UBL-Rechnung sollte TaxRepresentativeParty PostalAddress Department nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-315">
+    <de>Eine UBL-Rechnung sollte TaxRepresentativeParty PostalAddress MarkAttention nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-316">
+    <de>Eine UBL-Rechnung sollte TaxRepresentativeParty PostalAddress MarkCare nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-317">
+    <de>Eine UBL-Rechnung sollte TaxRepresentativeParty PostalAddress PlotIdentification nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-318">
+    <de>Eine UBL-Rechnung sollte TaxRepresentativeParty PostalAddress CitySubdivisionName nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-319">
+    <de>Eine UBL-Rechnung sollte TaxRepresentativeParty PostalAddress CountrySubentityCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-320">
+    <de>Eine UBL-Rechnung sollte TaxRepresentativeParty PostalAddress Region nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-321">
+    <de>Eine UBL-Rechnung sollte TaxRepresentativeParty PostalAddress District nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-322">
+    <de>Eine UBL-Rechnung sollte TaxRepresentativeParty PostalAddress TimezoneOffset nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-323">
+    <de>Eine UBL-Rechnung sollte TaxRepresentativeParty PostalAddress Country Name nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-324">
+    <de>Eine UBL-Rechnung sollte TaxRepresentativeParty PostalAddress LocationCoordinate nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-325">
+    <de>Eine UBL-Rechnung sollte TaxRepresentativeParty PhysicalLocation nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-326">
+    <de>Eine UBL-Rechnung sollte TaxRepresentativeParty PartyTaxScheme RegistrationName nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-327">
+    <de>Eine UBL-Rechnung sollte TaxRepresentativeParty PartyTaxScheme TaxLevelCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-328">
+    <de>Eine UBL-Rechnung sollte TaxRepresentativeParty PartyTaxScheme ExemptionReasonCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-329">
+    <de>Eine UBL-Rechnung sollte TaxRepresentativeParty PartyTaxScheme ExemptionReason nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-330">
+    <de>Eine UBL-Rechnung sollte TaxRepresentativeParty PartyTaxScheme RegistrationAddress nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-331">
+    <de>Eine UBL-Rechnung sollte TaxRepresentativeParty PartyTaxScheme TaxScheme Name nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-332">
+    <de>Eine UBL-Rechnung sollte TaxRepresentativeParty PartyTaxScheme TaxScheme TaxTypeCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-333">
+    <de>Eine UBL-Rechnung sollte TaxRepresentativeParty PartyTaxScheme TaxScheme CurrencyCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-334">
+    <de>Eine UBL-Rechnung sollte TaxRepresentativeParty PartyTaxScheme TaxScheme JurisdictionRegionAddress nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-335">
+    <de>Eine UBL-Rechnung sollte TaxRepresentativeParty PartyLegalEntity nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-336">
+    <de>Eine UBL-Rechnung sollte TaxRepresentativeParty Contact nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-337">
+    <de>Eine UBL-Rechnung sollte TaxRepresentativeParty Person nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-338">
+    <de>Eine UBL-Rechnung sollte TaxRepresentativeParty AgentParty nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-339">
+    <de>Eine UBL-Rechnung sollte TaxRepresentativeParty ServiceProviderParty nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-340">
+    <de>Eine UBL-Rechnung sollte TaxRepresentativeParty PowerOfAttorney nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-341">
+    <de>Eine UBL-Rechnung sollte TaxRepresentativeParty FinancialAccount nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-342">
+    <de>Eine UBL-Rechnung sollte Delivery ID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-343">
+    <de>Eine UBL-Rechnung sollte Delivery Quantity nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-344">
+    <de>Eine UBL-Rechnung sollte Delivery MinimumQuantity nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-345">
+    <de>Eine UBL-Rechnung sollte Delivery MaximumQuantity nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-346">
+    <de>Eine UBL-Rechnung sollte Delivery ActualDeliveryTime nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-347">
+    <de>Eine UBL-Rechnung sollte Delivery LatestDeliveryDate nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-348">
+    <de>Eine UBL-Rechnung sollte Delivery LatestDeliveryTime nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-349">
+    <de>Eine UBL-Rechnung sollte Delivery ReleaseID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-350">
+    <de>Eine UBL-Rechnung sollte Delivery TrackingID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-351">
+    <de>Eine UBL-Rechnung sollte Delivery DeliveryLocation Description nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-352">
+    <de>Eine UBL-Rechnung sollte Delivery DeliveryLocation Conditions nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-353">
+    <de>Eine UBL-Rechnung sollte Delivery DeliveryLocation CountrySubentity nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-354">
+    <de>Eine UBL-Rechnung sollte Delivery DeliveryLocation CountrySubentityCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-355">
+    <de>Eine UBL-Rechnung sollte Delivery DeliveryLocation LocationTypeCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-356">
+    <de>Eine UBL-Rechnung sollte Delivery DeliveryLocation InformationURI nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-357">
+    <de>Eine UBL-Rechnung sollte Delivery DeliveryLocation Name nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-358">
+    <de>Eine UBL-Rechnung sollte Delivery DeliveryLocation ValidityPeriod nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-359">
+    <de>Eine UBL-Rechnung sollte Delivery DeliveryLocation Address ID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-360">
+    <de>Eine UBL-Rechnung sollte Delivery DeliveryLocation Address AddressTypeCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-361">
+    <de>Eine UBL-Rechnung sollte Delivery DeliveryLocation Address AddressFormatCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-362">
+    <de>Eine UBL-Rechnung sollte Delivery DeliveryLocation Address Postbox nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-363">
+    <de>Eine UBL-Rechnung sollte Delivery DeliveryLocation Address Floor nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-364">
+    <de>Eine UBL-Rechnung sollte Delivery DeliveryLocation Address Room nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-365">
+    <de>Eine UBL-Rechnung sollte Delivery DeliveryLocation Address BlockName nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-366">
+    <de>Eine UBL-Rechnung sollte Delivery DeliveryLocation Address BuildingName nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-367">
+    <de>Eine UBL-Rechnung sollte Delivery DeliveryLocation Address BuildingNumber nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-368">
+    <de>Eine UBL-Rechnung sollte Delivery DeliveryLocation Address InhouseMail nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-369">
+    <de>Eine UBL-Rechnung sollte Delivery DeliveryLocation Address Department nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-370">
+    <de>Eine UBL-Rechnung sollte Delivery DeliveryLocation Address MarkAttention nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-371">
+    <de>Eine UBL-Rechnung sollte Delivery DeliveryLocation Address MarkCare nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-372">
+    <de>Eine UBL-Rechnung sollte Delivery DeliveryLocation Address PlotIdentification nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-373">
+    <de>Eine UBL-Rechnung sollte Delivery DeliveryLocation Address CitySubdivisionName nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-374">
+    <de>Eine UBL-Rechnung sollte Delivery DeliveryLocation Address CountrySubentityCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-375">
+    <de>Eine UBL-Rechnung sollte Delivery DeliveryLocation Address Region nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-376">
+    <de>Eine UBL-Rechnung sollte Delivery DeliveryLocation Address District nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-377">
+    <de>Eine UBL-Rechnung sollte Delivery DeliveryLocation Address TimezoneOffset nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-378">
+    <de>Eine UBL-Rechnung sollte Delivery DeliveryLocation Address Country Name nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-379">
+    <de>Eine UBL-Rechnung sollte Delivery DeliveryLocation Address LocationCoordinate nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-380">
+    <de>Eine UBL-Rechnung sollte Delivery DeliveryLocation SubsidiaryLocation nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-381">
+    <de>Eine UBL-Rechnung sollte Delivery DeliveryLocation LocationCoordinate nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-382">
+    <de>Eine UBL-Rechnung sollte Delivery AlternativeDeliveryLocation nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-383">
+    <de>Eine UBL-Rechnung sollte Delivery RequestedDeliveryPeriod nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-384">
+    <de>Eine UBL-Rechnung sollte Delivery EstimatedDeliveryPeriod nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-385">
+    <de>Eine UBL-Rechnung sollte Delivery CarrierParty nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-386">
+    <de>Eine UBL-Rechnung sollte DeliveryParty MarkCareIndicator nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-387">
+    <de>Eine UBL-Rechnung sollte DeliveryParty MarkAttentionIndicator nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-388">
+    <de>Eine UBL-Rechnung sollte DeliveryParty WebsiteURI nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-389">
+    <de>Eine UBL-Rechnung sollte DeliveryParty LogoReferenceID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-390">
+    <de>Eine UBL-Rechnung sollte DeliveryParty EndpointID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-391">
+    <de>Eine UBL-Rechnung sollte DeliveryParty IndustryClassificationCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-392">
+    <de>Eine UBL-Rechnung sollte DeliveryParty PartyIdentification nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-393">
+    <de>Eine UBL-Rechnung sollte DeliveryParty Language nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-394">
+    <de>Eine UBL-Rechnung sollte DeliveryParty PostalAddress nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-395">
+    <de>Eine UBL-Rechnung sollte DeliveryParty PhysicalLocation nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-396">
+    <de>Eine UBL-Rechnung sollte DeliveryParty PartyTaxScheme nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-397">
+    <de>Eine UBL-Rechnung sollte DeliveryParty PartyLegalEntity nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-398">
+    <de>Eine UBL-Rechnung sollte DeliveryParty Contact nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-399">
+    <de>Eine UBL-Rechnung sollte DeliveryParty Person nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-400">
+    <de>Eine UBL-Rechnung sollte DeliveryParty AgentParty nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-401">
+    <de>Eine UBL-Rechnung sollte DeliveryParty ServiceProviderParty nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-402">
+    <de>Eine UBL-Rechnung sollte DeliveryParty PowerOfAttorney nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-403">
+    <de>Eine UBL-Rechnung sollte DeliveryParty FinancialAccount nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-404">
+    <de>Eine UBL-Rechnung sollte Delivery NotifyParty nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-405">
+    <de>Eine UBL-Rechnung sollte Delivery Despatch nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-406">
+    <de>Eine UBL-Rechnung sollte Delivery DeliveryTerms nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-407">
+    <de>Eine UBL-Rechnung sollte Delivery MinimumDeliveryUnit nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-408">
+    <de>Eine UBL-Rechnung sollte Delivery MaximumDeliveryUnit nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-409">
+    <de>Eine UBL-Rechnung sollte Delivery Shipment nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-410">
+    <de>Eine UBL-Rechnung sollte DeliveryTerms nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-411">
+    <de>Eine UBL-Rechnung sollte PaymentMeans ID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-412">
+    <de>Eine UBL-Rechnung sollte PaymentMeans PaymentDueDate nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-413">
+    <de>Eine UBL-Rechnung sollte PaymentMeans PaymentChannelCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-414">
+    <de>Eine UBL-Rechnung sollte PaymentMeans InstructionID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-415">
+    <de>Eine UBL-Rechnung sollte PaymentMeans CardAccount CardTypeCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-416">
+    <de>Eine UBL-Rechnung sollte PaymentMeans CardAccount ValidityStartDate nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-417">
+    <de>Eine UBL-Rechnung sollte PaymentMeans CardAccount ExpiryDate nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-418">
+    <de>Eine UBL-Rechnung sollte PaymentMeans CardAccount IssuerID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-419">
+    <de>Eine UBL-Rechnung sollte PaymentMeans CardAccount IssueNumberID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-420">
+    <de>Eine UBL-Rechnung sollte PaymentMeans CardAccount CV2ID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-421">
+    <de>Eine UBL-Rechnung sollte PaymentMeans CardAccount CardChipCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-422">
+    <de>Eine UBL-Rechnung sollte PaymentMeans CardAccount ChipApplicationID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-424">
+    <de>Eine UBL-Rechnung sollte PaymentMeans PayeeFinancialAccount AliasName nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-425">
+    <de>Eine UBL-Rechnung sollte PaymentMeans PayeeFinancialAccount AccountTypeCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-426">
+    <de>Eine UBL-Rechnung sollte PaymentMeans PayeeFinancialAccount AccountFormatCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-427">
+    <de>Eine UBL-Rechnung sollte PaymentMeans PayeeFinancialAccount CurrencyCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-428">
+    <de>Eine UBL-Rechnung sollte PaymentMeans PayeeFinancialAccount PaymentNote nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-429">
+    <de>Eine UBL-Rechnung sollte PaymentMeans PayeeFinancialAccount FinancialInstitutionBranch Name nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-430">
+    <de>Eine UBL-Rechnung sollte PaymentMeans PayeeFinancialAccount FinancialInstitutionBranch FinancialInstitution Name nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-431">
+    <de>Eine UBL-Rechnung sollte PaymentMeans PayeeFinancialAccount FinancialInstitutionBranch FinancialInstitution Address nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-432">
+    <de>Eine UBL-Rechnung sollte PaymentMeans PayeeFinancialAccount FinancialInstitutionBranch Address nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-433">
+    <de>Eine UBL-Rechnung sollte PaymentMeans PayeeFinancialAccount Country nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-434">
+    <de>Eine UBL-Rechnung sollte PaymentMeans CreditAccount nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-435">
+    <de>Eine UBL-Rechnung sollte PaymentMeans PaymentMandate MandateTypeCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-436">
+    <de>Eine UBL-Rechnung sollte PaymentMeans PaymentMandate MaximumPaymentInstructionsNumeric nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-437">
+    <de>Eine UBL-Rechnung sollte PaymentMeans PaymentMandate MaximumPaidAmount nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-438">
+    <de>Eine UBL-Rechnung sollte PaymentMeans PaymentMandate SignatureID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-439">
+    <de>Eine UBL-Rechnung sollte PaymentMeans PaymentMandate PayerParty nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-440">
+    <de>Eine UBL-Rechnung sollte PaymentMeans PaymentMandate PayerFinancialAccount Name nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-441">
+    <de>Eine UBL-Rechnung sollte PaymentMeans PaymentMandate PayerFinancialAccount AliasName nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-442">
+    <de>Eine UBL-Rechnung sollte PaymentMeans PaymentMandate PayerFinancialAccount AccountTypeCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-443">
+    <de>Eine UBL-Rechnung sollte PaymentMeans PaymentMandate PayerFinancialAccount AccountFormatCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-444">
+    <de>Eine UBL-Rechnung sollte PaymentMeans PaymentMandate PayerFinancialAccount CurrencyCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-445">
+    <de>Eine UBL-Rechnung sollte PaymentMeans PaymentMandate PayerFinancialAccount PaymentNote nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-446">
+    <de>Eine UBL-Rechnung sollte PaymentMeans PaymentMandate PayerFinancialAccount FinancialInstitutionBranch nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-447">
+    <de>Eine UBL-Rechnung sollte PaymentMeans PaymentMandate PayerFinancialAccount Country nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-448">
+    <de>Eine UBL-Rechnung sollte PaymentMeans PaymentMandate ValidityPeriod nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-449">
+    <de>Eine UBL-Rechnung sollte PaymentMeans PaymentMandate PaymentReversalPeriod nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-450">
+    <de>Eine UBL-Rechnung sollte PaymentMeans PaymentMandate Clause nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-451">
+    <de>Eine UBL-Rechnung sollte PaymentMeans TradeFinancing nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-452">
+    <de>Eine UBL-Rechnung sollte PaymentTerms ID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-453">
+    <de>Eine UBL-Rechnung sollte PaymentTerms PaymentMeansID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-454">
+    <de>Eine UBL-Rechnung sollte PaymentTerms PrepaidPaymentReferenceID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-455">
+    <de>Eine UBL-Rechnung sollte PaymentTerms ReferenceEventCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-456">
+    <de>Eine UBL-Rechnung sollte PaymentTerms SettlementDiscountPercent nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-457">
+    <de>Eine UBL-Rechnung sollte PaymentTerms PenaltySurchargePercent nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-458">
+    <de>Eine UBL-Rechnung sollte PaymentTerms PaymentPercent nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-459">
+    <de>Eine UBL-Rechnung sollte PaymentTerms Amount nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-460">
+    <de>Eine UBL-Rechnung sollte PaymentTerms SettlementDiscountAmount nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-461">
+    <de>Eine UBL-Rechnung sollte PaymentTerms PenaltyAmount nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-462">
+    <de>Eine UBL-Rechnung sollte PaymentTerms PaymentTermsDetailsURI nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-463">
+    <de>Eine UBL-Rechnung sollte PaymentTerms PaymentDueDate nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-464">
+    <de>Eine UBL-Rechnung sollte PaymentTerms InstallmentDueDate nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-465">
+    <de>Eine UBL-Rechnung sollte PaymentTerms InvoicingPartyReference nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-466">
+    <de>Eine UBL-Rechnung sollte PaymentTerms SettlementPeriod nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-467">
+    <de>Eine UBL-Rechnung sollte PaymentTerms PenaltyPeriod nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-468">
+    <de>Eine UBL-Rechnung sollte PaymentTerms ExchangeRate nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-469">
+    <de>Eine UBL-Rechnung sollte PaymentTerms ValidityPeriod nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-470">
+    <de>Eine UBL-Rechnung sollte PrepaidPayment nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-471">
+    <de>Eine UBL-Rechnung sollte AllowanceCharge ID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-472">
+    <de>Eine UBL-Rechnung sollte AllowanceCharge PrepaidIndicator nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-473">
+    <de>Eine UBL-Rechnung sollte AllowanceCharge SequenceNumeric nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-474">
+    <de>Eine UBL-Rechnung sollte AllowanceCharge AccountingCostCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-475">
+    <de>Eine UBL-Rechnung sollte AllowanceCharge AccountingCost nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-476">
+    <de>Eine UBL-Rechnung sollte AllowanceCharge PerUnitAmount nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-477">
+    <de>Eine UBL-Rechnung sollte AllowanceCharge TaxCategory Name nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-478">
+    <de>Eine UBL-Rechnung sollte AllowanceCharge TaxCategory BaseUnitMeasure nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-479">
+    <de>Eine UBL-Rechnung sollte AllowanceCharge TaxCategory PerUnitAmount nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-480">
+    <de>Eine UBL-Rechnung sollte AllowanceCharge TaxCategory TaxExemptionReasonCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-481">
+    <de>Eine UBL-Rechnung sollte AllowanceCharge TaxCategory TaxExemptionReason nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-482">
+    <de>Eine UBL-Rechnung sollte AllowanceCharge TaxCategory TierRange nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-483">
+    <de>Eine UBL-Rechnung sollte AllowanceCharge TaxCategory TierRatePercent nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-484">
+    <de>Eine UBL-Rechnung sollte AllowanceCharge TaxCategory TaxScheme Name nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-485">
+    <de>Eine UBL-Rechnung sollte AllowanceCharge TaxCategory TaxScheme TaxTypeCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-486">
+    <de>Eine UBL-Rechnung sollte AllowanceCharge TaxCategory TaxScheme CurrencyCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-487">
+    <de>Eine UBL-Rechnung sollte AllowanceCharge TaxCategory TaxScheme JurisdictionRegionAddress nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-488">
+    <de>Eine UBL-Rechnung sollte AllowanceCharge TaxTotal nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-489">
+    <de>Eine UBL-Rechnung sollte AllowanceCharge PaymentMeans nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-490">
+    <de>Eine UBL-Rechnung sollte TaxExchangeRate nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-491">
+    <de>Eine UBL-Rechnung sollte PricingExchangeRate nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-492">
+    <de>Eine UBL-Rechnung sollte PaymentExchangeRate nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-493">
+    <de>Eine UBL-Rechnung sollte PaymentAlternativeExchangeRate nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-494">
+    <de>Eine UBL-Rechnung sollte TaxTotal RoundingAmount nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-495">
+    <de>Eine UBL-Rechnung sollte TaxTotal TaxEvidenceIndicator nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-496">
+    <de>Eine UBL-Rechnung sollte TaxTotal TaxIncludedIndicator nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-497">
+    <de>Eine UBL-Rechnung sollte TaxTotal TaxSubtotal CalulationSequenceNumeric nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-498">
+    <de>Eine UBL-Rechnung sollte TaxTotal TaxSubtotal TransactionCurrencyTaxAmount nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-499">
+    <de>Eine UBL-Rechnung sollte TaxTotal TaxSubtotal Percent nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-500">
+    <de>Eine UBL-Rechnung sollte TaxTotal TaxSubtotal BaseUnitMeasure nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-501">
+    <de>Eine UBL-Rechnung sollte TaxTotal TaxSubtotal PerUnitAmount nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-502">
+    <de>Eine UBL-Rechnung sollte TaxTotal TaxSubtotal TierRange nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-503">
+    <de>Eine UBL-Rechnung sollte TaxTotal TaxSubtotal TierRatePercent nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-504">
+    <de>Eine UBL-Rechnung sollte TaxTotal TaxSubtotal TaxCategory Name nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-505">
+    <de>Eine UBL-Rechnung sollte TaxTotal TaxSubtotal TaxCategory BaseUnitMeasure nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-506">
+    <de>Eine UBL-Rechnung sollte TaxTotal TaxSubtotal TaxCategory PerUnitAmount nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-507">
+    <de>Eine UBL-Rechnung sollte TaxTotal TaxSubtotal TaxCategory TierRange nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-508">
+    <de>Eine UBL-Rechnung sollte TaxTotal TaxSubtotal TaxCategory TierRatePercent nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-509">
+    <de>Eine UBL-Rechnung sollte TaxTotal TaxSubtotal TaxCategory TaxScheme Name nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-510">
+    <de>Eine UBL-Rechnung sollte TaxTotal TaxSubtotal TaxCategory TaxScheme TaxTypeCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-511">
+    <de>Eine UBL-Rechnung sollte TaxTotal TaxSubtotal TaxCategory TaxScheme CurrencyCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-512">
+    <de>Eine UBL-Rechnung sollte TaxTotal TaxSubtotal TaxCategory TaxScheme JurisdictionRegionAddress nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-513">
+    <de>Eine UBL-Rechnung sollte WithholdingTaxTotal nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-514">
+    <de>Eine UBL-Rechnung sollte LegalMonetaryTotal PayableAlternativeAmount nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-515">
+    <de>Eine UBL-Rechnung sollte InvoiceLine UUID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-516">
+    <de>Eine UBL-Rechnung sollte InvoiceLine TaxPointDate nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-517">
+    <de>Eine UBL-Rechnung sollte InvoiceLine AccountingCostCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-518">
+    <de>Eine UBL-Rechnung sollte InvoiceLine PaymentPurposeCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-519">
+    <de>Eine UBL-Rechnung sollte InvoiceLine FreeOfChargeIndicator nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-520">
+    <de>Eine UBL-Rechnung sollte InvoiceLine InvoicePeriod StartTime nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-521">
+    <de>Eine UBL-Rechnung sollte InvoiceLine InvoicePeriod EndTime nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-522">
+    <de>Eine UBL-Rechnung sollte InvoiceLine InvoicePeriod DurationMeasure nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-523">
+    <de>Eine UBL-Rechnung sollte InvoiceLine InvoicePeriod DescriptionCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-524">
+    <de>Eine UBL-Rechnung sollte InvoiceLine InvoicePeriod Description nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-525">
+    <de>Eine UBL-Rechnung sollte InvoiceLine OrderLineReference SalesOrderLineID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-526">
+    <de>Eine UBL-Rechnung sollte InvoiceLine OrderLineReference UUID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-527">
+    <de>Eine UBL-Rechnung sollte InvoiceLine OrderLineReference LineStatusCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-528">
+    <de>Eine UBL-Rechnung sollte InvoiceLine OrderLineReference OrderReference nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-529">
+    <de>Eine UBL-Rechnung sollte InvoiceLine DespatchLineReference nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-530">
+    <de>Eine UBL-Rechnung sollte InvoiceLine ReceiptLineReference nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-531">
+    <de>Eine UBL-Rechnung sollte InvoiceLine BillingReference nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-532">
+    <de>Eine UBL-Rechnung sollte InvoiceLine DocumentReference CopyIndicator nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-533">
+    <de>Eine UBL-Rechnung sollte InvoiceLine DocumentReference UUID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-534">
+    <de>Eine UBL-Rechnung sollte InvoiceLine DocumentReference IssueDate nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-535">
+    <de>Eine UBL-Rechnung sollte InvoiceLine DocumentReference IssueTime nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-537">
+    <de>Eine UBL-Rechnung sollte InvoiceLine DocumentReference DocumentType nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-538">
+    <de>Eine UBL-Rechnung sollte InvoiceLine DocumentReference Xpath nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-539">
+    <de>Eine UBL-Rechnung sollte InvoiceLine DocumentReference LanguageID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-540">
+    <de>Eine UBL-Rechnung sollte InvoiceLine DocumentReference LocaleCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-541">
+    <de>Eine UBL-Rechnung sollte InvoiceLine DocumentReference VersionID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-542">
+    <de>Eine UBL-Rechnung sollte InvoiceLine DocumentReference DocumentStatusCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-543">
+    <de>Eine UBL-Rechnung sollte InvoiceLine DocumentReference DocumentDescription nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-544">
+    <de>Eine UBL-Rechnung sollte InvoiceLine DocumentReference Attachment nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-545">
+    <de>Eine UBL-Rechnung sollte InvoiceLine DocumentReference ValidityPeriod nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-546">
+    <de>Eine UBL-Rechnung sollte InvoiceLine DocumentReference IssuerParty nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-547">
+    <de>Eine UBL-Rechnung sollte InvoiceLine DocumentReference ResultOfVerification nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-548">
+    <de>Eine UBL-Rechnung sollte InvoiceLine PricingReference nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-549">
+    <de>Eine UBL-Rechnung sollte InvoiceLine OriginatorParty nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-550">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Delivery nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-551">
+    <de>Eine UBL-Rechnung sollte InvoiceLine PaymentTerms nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-552">
+    <de>Eine UBL-Rechnung sollte InvoiceLine AllowanceCharge ID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-553">
+    <de>Eine UBL-Rechnung sollte InvoiceLine AllowanceCharge PrepaidIndicator nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-554">
+    <de>Eine UBL-Rechnung sollte InvoiceLine AllowanceCharge SequenceNumeric nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-555">
+    <de>Eine UBL-Rechnung sollte InvoiceLine AllowanceCharge AccountingCostCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-556">
+    <de>Eine UBL-Rechnung sollte InvoiceLine AllowanceCharge AccountingCost nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-557">
+    <de>Eine UBL-Rechnung sollte InvoiceLine AllowanceCharge PerUnitAmount nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-558">
+    <de>Eine UBL-Rechnung sollte InvoiceLine AllowanceCharge TaxCategory nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-559">
+    <de>Eine UBL-Rechnung sollte InvoiceLine AllowanceCharge TaxTotal nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-560">
+    <de>Eine UBL-Rechnung sollte InvoiceLine AllowanceCharge PaymentMeans nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-561">
+    <de>Eine UBL-Rechnung sollte InvoiceLine TaxTotal nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-562">
+    <de>Eine UBL-Rechnung sollte InvoiceLine WithholdingTaxTotal nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-563">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item PackQuantity nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-564">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item PackSizeNumeric nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-565">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item CatalogueIndicator nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-566">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item HazardousRiskIndicator nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-567">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item AdditionalInformation nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-568">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item Keyword nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-569">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item BrandName nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-570">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item ModelName nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-571">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item BuyersItemIdentification ExtendedID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-572">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item BuyersItemIdentification BarcodeSymbologyID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-573">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item BuyersItemIdentification PhysicalAttribute nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-574">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item BuyersItemIdentification MeasurementDimension nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-575">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item BuyersItemIdentification IssuerParty nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-576">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item SellersItemIdentification ExtendedID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-577">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item SellersItemIdentification BarcodeSymbologyID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-578">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item SellersItemIdentification PhysicalAttribute nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-579">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item SellersItemIdentification MeasurementDimension nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-580">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item SellersItemIdentification IssuerParty nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-581">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item ManufacturersItemIdentification nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-582">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item StandardItemIdentification ExtendedID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-583">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item StandardItemIdentification BarcodeSymbologyID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-584">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item StandardItemIdentification PhysicalAttribute nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-585">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item StandardItemIdentification MeasurementDimension nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-586">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item StandardItemIdentification IssuerParty nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-587">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item CatalogueItemIdentification nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-588">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item AdditionalItemIdentification nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-589">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item CatalogueDocumentReference nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-590">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item ItemSpecificationDocumentReference nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-591">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item OriginCountry Name nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-592">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item CommodityClassification NatureCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-593">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item CommodityClassification CargoTypeCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-594">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item CommodityClassification CommodityCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-595">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item TransactionConditions nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-596">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item HazardousItem nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-597">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item ClassifiedTaxCategory Name nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-598">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item ClassifiedTaxCategory BaseUnitMeasure nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-599">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item ClassifiedTaxCategory PerUnitAmount nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-600">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item ClassifiedTaxCategory TaxExemptionReasonCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-601">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item ClassifiedTaxCategory TaxExemptionReason nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-602">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item ClassifiedTaxCategory TierRange nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-603">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item ClassifiedTaxCategory TierRatePercent nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-604">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item ClassifiedTaxCategory TaxScheme Name nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-605">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item ClassifiedTaxCategory TaxScheme TaxTypeCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-606">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item ClassifiedTaxCategory TaxScheme CurrencyCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-607">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item ClassifiedTaxCategory TaxScheme JurisdictionRegionAddress nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-608">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item AdditionalItemProperty ID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-609">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item AdditionalItemProperty NameCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-610">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item AdditionalItemProperty TestMethod nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-611">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item AdditionalItemProperty ValueQuantity nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-612">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item AdditionalItemProperty ValueQualifier nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-613">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item AdditionalItemProperty ImportanceCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-614">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item AdditionalItemProperty ListValue nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-615">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item AdditionalItemProperty UsabilityPeriod nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-616">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item AdditionalItemProperty ItemPropertyGroup nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-617">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item AdditionalItemProperty RangeDimension nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-618">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item AdditionalItemProperty ItemPropertyRange nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-619">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item ManufacturerParty nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-620">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item InformationContentProviderParty nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-621">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item OriginAddress nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-622">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item ItemInstance nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-623">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item Certificate nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-624">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item Dimension nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-625">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item Price PriceChangeReason nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-626">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item Price PriceTypeCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-627">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item Price PriceType nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-628">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item Price OrderableUnitFactorRate nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-629">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item Price ValidityPeriod nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-630">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item Price PriceList nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-631">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item Price OrderableUnitFactorRate nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-632">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item Price AllowanceCharge ID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-633">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item Price AllowanceCharge AllowanceChargeReasonCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-634">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item Price AllowanceCharge AllowanceChargeReason nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-635">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item Price AllowanceCharge MultiplierFactorNumeric nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-636">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item Price AllowanceCharge PrepaidIndicator nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-637">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item Price AllowanceCharge SequenceNumeric nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-638">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item Price AllowanceCharge AccountingCostCode nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-639">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item Price AllowanceCharge AccountingCost nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-640">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item Price AllowanceCharge PerUnitAmount nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-641">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item Price AllowanceCharge TaxCategory nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-642">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item Price AllowanceCharge TaxTotal nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-643">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item Price AllowanceCharge PaymentMeans nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-644">
+    <de>Eine UBL-Rechnung sollte InvoiceLine Item Price PricingExchangeRate nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-645">
+    <de>Eine UBL-Rechnung sollte InvoiceLine DeliveryTerms nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-646">
+    <de>Eine UBL-Rechnung sollte InvoiceLine SubInvoiceLine nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-647">
+    <de>Eine UBL-Rechnung sollte InvoiceLine ItemPriceExtension nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-648">
+    <de>Eine UBL-Rechnung sollte CustomizationID scheme identifier nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-649">
+    <de>Eine UBL-Rechnung sollte ProfileID scheme identifier nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-650">
+    <de>Eine UBL-Rechnung darf keine Schemakennung der Rechnungsnummer (Invoice ID scheme identifier) enthalten.</de>
+  </m>
+  <m id="UBL-CR-651">
+    <de>Eine UBL-Rechnung sollte SalesOrderID scheme identifier nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-652">
+    <de>Eine UBL-Rechnung sollte PartyTaxScheme CompanyID scheme identifier nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-653">
+    <de>Eine UBL-Rechnung sollte PaymentID scheme identifier nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-654">
+    <de>Eine UBL-Rechnung sollte PayeeFinancialAccount scheme identifier nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-655">
+    <de>Eine UBL-Rechnung darf keine Schemakennung der FinancialInstitutionBranch-ID enthalten.</de>
+  </m>
+  <m id="UBL-CR-656">
+    <de>Eine UBL-Rechnung sollte InvoiceTypeCode listID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-657">
+    <de>Eine UBL-Rechnung sollte DocumentCurrencyCode listID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-658">
+    <de>Eine UBL-Rechnung sollte TaxCurrencyCode listID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-659">
+    <de>Eine UBL-Rechnung darf keine listID am DocumentTypeCode einer AdditionalDocumentReference enthalten.</de>
+  </m>
+  <m id="UBL-CR-660">
+    <de>Eine UBL-Rechnung sollte Country Identification code listID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-661">
+    <de>Eine UBL-Rechnung sollte PaymentMeansCode listID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-662">
+    <de>Eine UBL-Rechnung sollte AllowanceChargeReasonCode listID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-663">
+    <de>Eine UBL-Rechnung sollte unitCodeListID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-664">
+    <de>Eine UBL-Rechnung sollte FinancialInstitutionBranch FinancialInstitution nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-665">
+    <de>Eine UBL-Rechnung sollte AdditionalDocumentReference ID schemeID unless the DocumentTypeCode equals '130' nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-666">
+    <de>Eine UBL-Rechnung darf keine AdditionalDocumentReference enthalten, die zugleich eine Objektkennung und einen Anhang angibt.</de>
+  </m>
+  <m id="UBL-CR-667">
+    <de>Eine UBL-Rechnung sollte a Buyer Item Identification schemeID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-668">
+    <de>Eine UBL-Rechnung sollte a Sellers Item Identification schemeID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-669">
+    <de>Eine UBL-Rechnung sollte a Price Allowance Reason Code nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-670">
+    <de>Eine UBL-Rechnung sollte a Price Allowance Reason nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-671">
+    <de>Eine UBL-Rechnung sollte a Price Allowance Multiplier Factor nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-672">
+    <de>Eine UBL-Gutschrift sollte keine listID am CreditNoteTypeCode enthalten.</de>
+  </m>
+  <m id="UBL-CR-673">
+    <de>Eine UBL-Rechnung darf keine AdditionalDocumentReference enthalten, die zugleich eine Objektkennung und eine Dokumentbeschreibung angibt.</de>
+  </m>
+  <m id="UBL-CR-674">
+    <de>Eine UBL-Rechnung sollte PrimaryAccountNumberID schemeID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-675">
+    <de>Eine UBL-Rechnung sollte NetworkID schemeID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-676">
+    <de>Eine UBL-Rechnung sollte PaymentMandate/ID schemeID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-677">
+    <de>Eine UBL-Rechnung sollte PayerFinancialAccount/ID schemeID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-678">
+    <de>Eine UBL-Rechnung sollte TaxCategory/ID schemeID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-679">
+    <de>Eine UBL-Rechnung sollte ClassifiedTaxCategory/ID schemeID nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-680">
+    <de>Eine UBL-Rechnung sollte PaymentMeans/PayerFinancialAccount nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-681">
+    <de>Eine UBL-Rechnung sollte PaymentMeans InstructionNote nicht enthalten.</de>
+  </m>
+  <m id="UBL-CR-682">
+    <de>Eine UBL-Rechnung sollte Delivery DeliveryAddress nicht enthalten.</de>
+  </m>
+  <m id="UBL-DT-01">
+    <de>Beträge müssen Dezimalzahlen mit höchstens zwei Nachkommastellen sein.</de>
+  </m>
+  <m id="UBL-DT-06">
+    <de>Binärobjekte müssen das Attribut mimeCode haben.</de>
+  </m>
+  <m id="UBL-DT-07">
+    <de>Binärobjekte müssen das Attribut filename haben.</de>
+  </m>
+  <m id="UBL-DT-08">
+    <de>Das Attribut Scheme name sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="UBL-DT-09">
+    <de>Das Attribut Scheme agency name sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="UBL-DT-10">
+    <de>Das Attribut Scheme data uri sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="UBL-DT-11">
+    <de>Das Attribut Scheme uri sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="UBL-DT-12">
+    <de>Das Attribut Format sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="UBL-DT-13">
+    <de>Das Attribut Unit code list identifier sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="UBL-DT-14">
+    <de>Das Attribut Unit code list agency identifier sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="UBL-DT-15">
+    <de>Das Attribut Unit code list agency name sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="UBL-DT-16">
+    <de>Das Attribut List agency name sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="UBL-DT-17">
+    <de>Das Attribut List name sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="UBL-DT-18">
+    <de>Das Attribut Name sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="UBL-DT-19">
+    <de>Das Attribut Language identifier sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="UBL-DT-20">
+    <de>Das Attribut List uri sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="UBL-DT-21">
+    <de>Das Attribut List scheme uri sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="UBL-DT-22">
+    <de>Das Attribut Language local identifier sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="UBL-DT-23">
+    <de>Das Attribut Uri sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="UBL-DT-24">
+    <de>Currency code list version id sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="UBL-DT-25">
+    <de>Das Attribut CharacterSetCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="UBL-DT-26">
+    <de>Das Attribut EncodingCode sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="UBL-DT-27">
+    <de>Das Attribut Scheme Agency ID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="UBL-DT-28">
+    <de>Das Attribut List Agency ID sollte nicht vorhanden sein.</de>
+  </m>
+  <m id="UBL-SR-01">
+    <de>Contract identifier darf höchstens einmal vorkommen.</de>
+  </m>
+  <m id="UBL-SR-02">
+    <de>Receive advice identifier darf höchstens einmal vorkommen.</de>
+  </m>
+  <m id="UBL-SR-03">
+    <de>Despatch advice identifier darf höchstens einmal vorkommen.</de>
+  </m>
+  <m id="UBL-SR-04">
+    <de>Invoice object identifier darf höchstens einmal vorkommen.</de>
+  </m>
+  <m id="UBL-SR-05">
+    <de>Payment terms darf höchstens einmal vorkommen.</de>
+  </m>
+  <m id="UBL-SR-06">
+    <de>Preceding invoice reference darf höchstens einmal vorkommen.</de>
+  </m>
+  <m id="UBL-SR-07">
+    <de>Ist eine vorausgegangene Rechnung referenziert, muss ihre Nummer angegeben sein.</de>
+  </m>
+  <m id="UBL-SR-08">
+    <de>Invoice period darf höchstens einmal vorkommen.</de>
+  </m>
+  <m id="UBL-SR-09">
+    <de>Seller name darf höchstens einmal vorkommen.</de>
+  </m>
+  <m id="UBL-SR-10">
+    <de>Seller trader name darf höchstens einmal vorkommen.</de>
+  </m>
+  <m id="UBL-SR-11">
+    <de>Seller legal registration identifier darf höchstens einmal vorkommen.</de>
+  </m>
+  <m id="UBL-SR-12">
+    <de>Seller VAT identifier darf höchstens einmal vorkommen.</de>
+  </m>
+  <m id="UBL-SR-13">
+    <de>Seller tax registration darf höchstens einmal vorkommen.</de>
+  </m>
+  <m id="UBL-SR-14">
+    <de>Seller additional legal information darf höchstens einmal vorkommen.</de>
+  </m>
+  <m id="UBL-SR-15">
+    <de>Buyer name darf höchstens einmal vorkommen.</de>
+  </m>
+  <m id="UBL-SR-16">
+    <de>Buyer identifier darf höchstens einmal vorkommen.</de>
+  </m>
+  <m id="UBL-SR-17">
+    <de>Buyer legal registration identifier darf höchstens einmal vorkommen.</de>
+  </m>
+  <m id="UBL-SR-18">
+    <de>Buyer VAT identifier darf höchstens einmal vorkommen.</de>
+  </m>
+  <m id="UBL-SR-19">
+    <de>Der Name des Zahlungsempfängers darf höchstens einmal vorkommen, wenn der Zahlungsempfänger nicht der Verkäufer ist.</de>
+  </m>
+  <m id="UBL-SR-20">
+    <de>Die Kennung des Zahlungsempfängers darf höchstens einmal vorkommen, wenn der Zahlungsempfänger nicht der Verkäufer ist.</de>
+  </m>
+  <m id="UBL-SR-21">
+    <de>Die Registernummer des Zahlungsempfängers darf höchstens einmal vorkommen, wenn der Zahlungsempfänger nicht der Verkäufer ist.</de>
+  </m>
+  <m id="UBL-SR-22">
+    <de>Der Name des Steuervertreters darf höchstens einmal vorkommen, wenn der Verkäufer einen Steuervertreter hat.</de>
+  </m>
+  <m id="UBL-SR-23">
+    <de>Die USt-IdNr. des Steuervertreters darf höchstens einmal vorkommen, wenn der Verkäufer einen Steuervertreter hat.</de>
+  </m>
+  <m id="UBL-SR-24">
+    <de>Deliver to information darf höchstens einmal vorkommen.</de>
+  </m>
+  <m id="UBL-SR-25">
+    <de>Deliver to party name darf höchstens einmal vorkommen.</de>
+  </m>
+  <m id="UBL-SR-26">
+    <de>Payment reference darf höchstens einmal vorkommen.</de>
+  </m>
+  <m id="UBL-SR-27">
+    <de>Payment means text darf höchstens einmal vorkommen.</de>
+  </m>
+  <m id="UBL-SR-28">
+    <de>Mandate reference identifier darf höchstens einmal vorkommen.</de>
+  </m>
+  <m id="UBL-SR-29">
+    <de>Bank creditor reference darf höchstens einmal vorkommen.</de>
+  </m>
+  <m id="UBL-SR-30">
+    <de>Document level allowance reason darf höchstens einmal vorkommen.</de>
+  </m>
+  <m id="UBL-SR-31">
+    <de>Document level charge reason darf höchstens einmal vorkommen.</de>
+  </m>
+  <m id="UBL-SR-32">
+    <de>VAT exemption reason text darf höchstens einmal vorkommen.</de>
+  </m>
+  <m id="UBL-SR-33">
+    <de>Supporting document description darf höchstens einmal vorkommen.</de>
+  </m>
+  <m id="UBL-SR-34">
+    <de>Invoice line note darf höchstens einmal vorkommen.</de>
+  </m>
+  <m id="UBL-SR-35">
+    <de>Referenced purchase order line identifier darf höchstens einmal vorkommen.</de>
+  </m>
+  <m id="UBL-SR-36">
+    <de>Invoice line period darf höchstens einmal vorkommen.</de>
+  </m>
+  <m id="UBL-SR-37">
+    <de>Item price discount darf höchstens einmal vorkommen.</de>
+  </m>
+  <m id="UBL-SR-39">
+    <de>Project reference darf höchstens einmal vorkommen.</de>
+  </m>
+  <m id="UBL-SR-40">
+    <de>Buyer trade name darf höchstens einmal vorkommen.</de>
+  </m>
+  <m id="UBL-SR-42">
+    <de>Party tax scheme darf in accounting supplier party höchstens zweimal vorkommen.</de>
+  </m>
+  <m id="UBL-SR-43">
+    <de>Eine Schemakennung darf nur für ein referenziertes Objekt verwendet werden (Dokumentart 130 oder 50).</de>
+  </m>
+  <m id="UBL-SR-44">
+    <de>Eine Rechnung darf nur eine PaymentID haben; dieselbe PaymentID darf aber in mehreren PaymentMeans stehen.</de>
+  </m>
+  <m id="UBL-SR-45">
+    <de>Due Date darf höchstens einmal vorkommen.</de>
+  </m>
+  <m id="UBL-SR-46">
+    <de>Payment means text darf höchstens einmal vorkommen.</de>
+  </m>
+  <m id="UBL-SR-47">
+    <de>Sind mehrere Codes der Zahlungsart angegeben, müssen sie gleich sein.</de>
+  </m>
+  <m id="UBL-SR-48">
+    <de>Jede Rechnungsposition muss genau eine Steuerkategorie (ClassifiedTaxCategory) haben.</de>
+  </m>
+  <m id="UBL-SR-49">
+    <de>Value tax point date darf höchstens einmal vorkommen.</de>
+  </m>
+  <m id="UBL-SR-50">
+    <de>Item description darf höchstens einmal vorkommen.</de>
+  </m>
+  <m id="UBL-SR-51">
+    <de>Eine Anschrift darf nur eine dritte Zeile haben.</de>
+  </m>
+  <m id="UBL-SR-52">
+    <de>Document reference darf höchstens einmal vorkommen.</de>
+  </m>
+  <m id="UBL-SR-53">
+    <de>Wird PartyTaxScheme/TaxScheme/ID angegeben, muss auch die CompanyID (USt-IdNr.) angegeben sein.</de>
+  </m>
+  <m id="UBL-SR-54">
+    <de>Eine Rechnung darf höchstens eine Zahlungskarte (BG-18) enthalten.</de>
+  </m>
+  <m id="UBL-SR-55">
+    <de>Eine Rechnung darf höchstens ein Lastschriftmandat (BG-19) enthalten.</de>
+  </m>
+  <m id="UBL-SR-56">
+    <de>Eine Rechnung darf höchstens eine Kennung der Ausschreibung oder des Loses (BT-17) enthalten.</de>
+  </m>
+  <m id="UBL-SR-57">
+    <de>PartyLegalEntity darf in einer Party höchstens einmal vorkommen.</de>
+  </m>
+  <m id="UBL-SR-58">
+    <de>Eine FinancialInstitutionBranch muss genau eine Kennung des Zahlungsdienstleisters (BT-86) enthalten.</de>
+  </m>
+  <m id="UBL-SR-59">
+    <de>Eine FinancialInstitutionBranch muss genau eine Kontokennung (BT-84) enthalten.</de>
+  </m>
+</messages>

@@ -99,6 +99,11 @@ func collect() ([]Entry, error) {
 		Name: "invocheck", Kind: "program", License: "Apache-2.0", UsedIn: "CLI, App",
 		Source: "https://github.com/tim-riep/invocheck", Text: string(own),
 	}}
+	cen, err := cenEntries()
+	if err != nil {
+		return nil, err
+	}
+	entries = append(entries, cen...)
 	rules, err := ruleEntries()
 	if err != nil {
 		return nil, err
@@ -107,10 +112,9 @@ func collect() ([]Entry, error) {
 	entries = append(entries, Entry{
 		Name: "EN 16931 code lists", Kind: "code list", License: "see source", UsedIn: "CLI, App",
 		Source: "https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108974/Registry+of+supporting+artefacts+to+implement+EN16931",
-		Note: "The code list checks (schema/en16931-codelists.xsd) and the names of the codes in the report are generated " +
-			"from the genericode files of the code lists of EN 16931 that the European Commission publishes in the Registry " +
-			"of supporting artefacts to implement EN16931. The codes themselves come from ISO, UN/ECE and other bodies. " +
-			"EN 16931 is a standard of CEN; its copyright remains with CEN.",
+		Note: "The names of the codes in the report are generated from the genericode files of the code lists of EN 16931 " +
+			"that the European Commission publishes in the Registry of supporting artefacts to implement EN16931. The codes " +
+			"themselves come from ISO, UN/ECE and other bodies. EN 16931 is a standard of CEN; its copyright remains with CEN.",
 		Text: "",
 	})
 	goEntries, err := moduleEntries()
@@ -118,6 +122,31 @@ func collect() ([]Entry, error) {
 		return nil, err
 	}
 	return append(entries, goEntries...), nil
+}
+
+// cenEntries are the releases of the validation artefacts of CEN in cen/.
+func cenEntries() ([]Entry, error) {
+	lics, err := filepath.Glob("cen/*/LICENSE.txt")
+	if err != nil {
+		return nil, err
+	}
+	sort.Strings(lics)
+	var out []Entry
+	for _, lic := range lics {
+		dir := filepath.Base(filepath.Dir(lic))
+		version := strings.TrimPrefix(dir, "en16931-")
+		text, err := os.ReadFile(lic)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, Entry{
+			Name: "EN 16931 validation artefacts (CEN)", Version: version, Kind: "rules", License: kind(string(text)), UsedIn: "CLI, App",
+			Source: "https://github.com/ConnectingEurope/eInvoicing-EN16931/releases/tag/validation-" + version,
+			Note:   "The compiled Schematron (XSLT) of the rules of EN 16931 for UBL and CII, in cen/" + dir + ", unchanged.",
+			Text:   string(text),
+		})
+	}
+	return out, nil
 }
 
 // ruleEntries are the rules of the CIUS in cius/, each with its licence.
@@ -342,6 +371,8 @@ func licenseText(dir string) (string, error) {
 // kind names the licence of a text by SPDX.
 func kind(text string) string {
 	switch {
+	case strings.Contains(text, "European Union Public Licence") && strings.Contains(text, "1.2"):
+		return "EUPL-1.2"
 	case strings.Contains(text, "Apache License") && strings.Contains(text, "Version 2.0"):
 		return "Apache-2.0"
 	case strings.Contains(text, "Permission is hereby granted, free of charge"):

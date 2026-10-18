@@ -66,6 +66,9 @@ type Checker struct {
 
 	ciusSchemas map[string]string // text of the schema CIISchema of a CIUS
 
+	cen         map[string]*engine.Stylesheet // by the paths UBL and CII of a release of CEN
+	cenMessages ciusMessages                  // German texts of the rules of CEN
+
 	ciusMessages map[string]ciusMessages // by the path Messages of a CIUS
 
 	closeOnce sync.Once
@@ -87,7 +90,7 @@ func New(opts Options) (*Checker, error) {
 	if err != nil {
 		return nil, fmt.Errorf("invocheck: temporary directory: %w", err)
 	}
-	c := &Checker{opts: opts, dir: dir, cius: map[string]*engine.Stylesheet{}, ciusSchemas: map[string]string{}, ciusMessages: map[string]ciusMessages{}}
+	c := &Checker{opts: opts, dir: dir, cius: map[string]*engine.Stylesheet{}, ciusSchemas: map[string]string{}, ciusMessages: map[string]ciusMessages{}, cen: map[string]*engine.Stylesheet{}}
 	if err := extractAssets(dir); err != nil {
 		c.Close()
 		return nil, fmt.Errorf("invocheck: writing the artefacts: %w", err)
@@ -119,6 +122,15 @@ func New(opts Options) (*Checker, error) {
 		dst  **engine.Stylesheet
 		path string
 	}{&c.toCII, ciiDir + "/billing-to-cii.xsl"})
+	cenSheets := make([]*engine.Stylesheet, 2*len(releases))
+	for i := range releases {
+		for k, path := range []string{releases[i].UBL, releases[i].CII} {
+			jobs = append(jobs, struct {
+				dst  **engine.Stylesheet
+				path string
+			}{&cenSheets[2*i+k], path})
+		}
+	}
 	ciusSheets := make([]*engine.Stylesheet, 2*len(cius))
 	for i := range cius {
 		for k, path := range []string{cius[i].UBL, cius[i].CII} {
@@ -144,6 +156,13 @@ func New(opts Options) (*Checker, error) {
 	if err := errors.Join(errs...); err != nil {
 		c.Close()
 		return nil, err
+	}
+	for i := range releases {
+		c.cen[releases[i].UBL], c.cen[releases[i].CII] = cenSheets[2*i], cenSheets[2*i+1]
+	}
+	if c.cenMessages, err = readCIUSMessages(cenDir + "/messages.xml"); err != nil {
+		c.Close()
+		return nil, fmt.Errorf("invocheck: texts of CEN: %w", err)
 	}
 	for i := range cius {
 		c.cius[cius[i].UBL], c.cius[cius[i].CII] = ciusSheets[2*i], ciusSheets[2*i+1]
@@ -265,54 +284,67 @@ func (c *Checker) check(ctx context.Context, data []byte, lang string) (*Report,
 	}
 	format, ierr := detect(data)
 	r.Format = format
+	if ierr == nil && format == BillingDocument {
+		// EN 16931 is checked with the artefacts of CEN, which know UBL and
+		// CII only.
+		ierr = &inputError{key: "billing-not-accepted"}
+	}
 	if ierr != nil {
 		r.Findings = append(r.Findings, Finding{Severity: Fatal, Source: SourceInput, Message: msg(lang, ierr.key, ierr.args...), Line: ierr.line, Col: ierr.col})
 		return finish()
 	}
 	source := string(data)
 
-	// The syntax checks and the mapping.
-	var syn *syntax
-	switch format {
-	case UBLInvoice, UBLCreditNote:
-		syn = &c.ubl
-	case CII:
+	// The syntax checks and the mapping to the BillingDocument of the report.
+	// Their findings are warnings: they say what the report cannot show.
+	syn := &c.ubl
+	if format == CII {
 		syn = &c.cii
 	}
-	if syn == nil {
-		r.BillingDocument = data
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	if out, err := transform(syn.checks, source, nil); err != nil {
+		r.Findings = append(r.Findings, Finding{Severity: Warning, Source: SourceSyntax, Message: msg(lang, "syntaxfailed", err)})
 	} else {
-		if err := ctx.Err(); err != nil {
-			return nil, err
-		}
-		if out, err := transform(syn.checks, source, nil); err != nil {
-			r.Findings = append(r.Findings, Finding{Severity: Fatal, Source: SourceSyntax, Message: msg(lang, "syntaxfailed", err)})
-		} else {
-			fs, err := parseSVRL(out, lang, SourceSyntax)
-			if err != nil {
-				return nil, fmt.Errorf("invocheck: reading the report of the syntax checks: %w", err)
-			}
-			r.Findings = append(r.Findings, fs...)
-		}
-		// The mapping runs even if the checks failed, so that the invoice
-		// can be shown. Their findings stay fatal.
-		if err := ctx.Err(); err != nil {
-			return nil, err
-		}
-		out, err := transform(syn.toBilling, source, nil)
+		fs, err := parseSVRL(out, lang, SourceSyntax)
 		if err != nil {
-			r.Findings = append(r.Findings, Finding{Severity: Fatal, Source: SourceMapping, Message: msg(lang, "mappingfailed", err)})
-		} else {
-			r.BillingDocument = []byte(out)
+			return nil, fmt.Errorf("invocheck: reading the report of the syntax checks: %w", err)
 		}
+		for i := range fs {
+			fs[i].Severity = Warning
+		}
+		r.Findings = append(r.Findings, fs...)
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	if out, err := transform(syn.toBilling, source, nil); err != nil {
+		r.Findings = append(r.Findings, Finding{Severity: Warning, Source: SourceMapping, Message: msg(lang, "mappingfailed", err)})
+	} else {
+		r.BillingDocument = []byte(out)
 	}
 
-	// The validation of the BillingDocument.
+	// EN 16931, with the artefacts of CEN on the invoice itself.
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	en, err := c.checkEN16931(r, data, format, lang)
+	if err != nil {
+		return nil, err
+	}
+	r.Findings = append(r.Findings, en...)
+
+	// The structure of the BillingDocument, the rules of invocheck and the
+	// CIUS.
 	if r.BillingDocument != nil {
 		if err := ctx.Err(); err != nil {
 			return nil, err
 		}
 		found := c.validate(string(r.BillingDocument), lang)
+		for i := range found {
+			found[i].Severity = Warning
+		}
 		// The rules of invocheck, on the same BillingDocument.
 		if out, err := transform(c.rules, string(r.BillingDocument), nil); err != nil {
 			found = append(found, Finding{Severity: Fatal, Source: SourceRules, Message: msg(lang, "rulesfailed", err)})
@@ -344,10 +376,8 @@ func (c *Checker) check(ctx context.Context, data []byte, lang string) (*Report,
 			}
 			view = c.renderView(r.BillingDocument, lang)
 		}
-		placeInSource(found, r.BillingDocument, data, valueTags(view), syn == nil)
-		if syn != nil {
-			r.BillingDocument = withoutSourcePaths(r.BillingDocument)
-		}
+		placeInSource(found, r.BillingDocument, data, valueTags(view), false)
+		r.BillingDocument = withoutSourcePaths(r.BillingDocument)
 		r.Findings = append(r.Findings, found...)
 		r.Findings = append(r.Findings, late...)
 	}
@@ -390,10 +420,8 @@ func (c *Checker) checkCIUS(r *Report, billing, data []byte, format Format, lang
 		sheet, schema = c.cius[ci.CII], c.ciusSchemas[ci.CIISchema]
 	}
 	// A CIUS with the identifier of EN 16931 applies only to an invoice in
-	// its syntax. Its code lists and structure are those of EN 16931: it
-	// is checked only if the invoice conforms to EN 16931, else it would
-	// repeat the errors.
-	if ci.Shared && (sheet == nil || format == BillingDocument || hasFatal(r.Findings) || hasFatal(*found)) {
+	// its syntax.
+	if ci.Shared && sheet == nil {
 		return nil, nil
 	}
 	if sheet == nil {
@@ -433,7 +461,8 @@ func (c *Checker) checkCIUS(r *Report, billing, data []byte, format Format, lang
 	if err != nil {
 		return failed(err)
 	}
-	rules, err := ci.findings(out, lang, c.ciusMessages[ci.Messages])
+	// The rules of EN 16931 in the rules of a CIUS have the texts of CEN.
+	rules, err := ci.findings(out, lang, c.ciusMessages[ci.Messages], c.cenMessages)
 	if err != nil {
 		return nil, fmt.Errorf("invocheck: reading the report of %s: %w", ci.Name, err)
 	}
@@ -457,6 +486,72 @@ func (c *Checker) checkCIUS(r *Report, billing, data []byte, format Format, lang
 	return fs, nil
 }
 
+// checkEN16931 checks EN 16931 with the release of CEN that applies on the
+// issue date, on the invoice itself. An issue date before the first release
+// gives a warning (BR-INVOCHECK-5). The locations are those of the invoice;
+// BillingLocation is found through the source paths of the mapping.
+func (c *Checker) checkEN16931(r *Report, data []byte, format Format, lang string) ([]Finding, error) {
+	issued := issueDate(data, format)
+	rel, applies := releaseFor(issued)
+	var out []Finding
+	if !applies {
+		out = append(out, Finding{
+			Rule: "BR-INVOCHECK-5", Severity: Warning, Source: SourceRules,
+			Message: msg(lang, "en16931-before", formatDate(issued, lang), rel.Name(), rel.ValidFrom.Format(dateLayout(lang))),
+		})
+	}
+	sheet := c.cen[rel.UBL]
+	if format == CII {
+		sheet = c.cen[rel.CII]
+	}
+	report, err := transform(sheet, string(data), nil)
+	if err != nil {
+		return append(out, Finding{Severity: Fatal, Source: SourceEN16931, Message: msg(lang, "en16931failed", rel.Name(), err)}), nil
+	}
+	r.EN16931 = rel.Name()
+	fs, err := parseSVRL(report, lang, SourceEN16931)
+	if err != nil {
+		return nil, fmt.Errorf("invocheck: reading the report of %s: %w", rel.Name(), err)
+	}
+	var billingOf func(string) string
+	if r.BillingDocument != nil {
+		billingOf = invertPaths(sourcePaths(r.BillingDocument))
+	}
+	positions := elementPositions(data)
+	for i := range fs {
+		f := &fs[i]
+		if t, ok := c.cenMessages[f.Rule][lang]; ok {
+			f.Message = t
+		} else {
+			f.Message = idPrefix.ReplaceAllString(f.Message, "")
+		}
+		f.Location = kositLocation(f.Location)
+		if billingOf != nil {
+			f.BillingLocation = billingOf(f.Location)
+		}
+		if p, ok := positions[f.Location]; ok {
+			f.Line, f.Col = p.line, p.col
+		}
+	}
+	for i, f := range out {
+		if f.Rule == "BR-INVOCHECK-5" {
+			out[i].Location = issueLocation(format)
+		}
+	}
+	return append(out, fs...), nil
+}
+
+// issueLocation is the place of the issue date in the syntax.
+func issueLocation(format Format) string {
+	switch format {
+	case CII:
+		return "/rsm:CrossIndustryInvoice[1]/rsm:ExchangedDocument[1]/ram:IssueDateTime[1]/udt:DateTimeString[1]"
+	case UBLCreditNote:
+		return "/CreditNote[1]/cbc:IssueDate[1]"
+	}
+	return "/Invoice[1]/cbc:IssueDate[1]"
+}
+
 // verdict judges a report: the fatal findings of a CIUS do not make an
 // invoice invalid, they make it one to reject.
 func verdict(r *Report) (bool, Verdict) {
@@ -472,7 +567,7 @@ func verdict(r *Report) (bool, Verdict) {
 		}
 	}
 	switch {
-	case r.Format == Unknown:
+	case r.Format == Unknown || r.EN16931 == "":
 		return false, VerdictUnchecked
 	case en > 0:
 		return false, VerdictInvalid

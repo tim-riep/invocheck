@@ -85,7 +85,7 @@ func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.
 	asJSON := fl.Bool("json", false, "print the reports as JSON, without HTML")
 	fl.Usage = func() {
 		fmt.Fprintln(stderr, "usage: invocheck [-lang de|en] [-html out.html] [-json] file...")
-		fmt.Fprintln(stderr, "\nChecks e-invoices (UBL, CII, BillingDocument) against EN 16931.")
+		fmt.Fprintln(stderr, "\nChecks e-invoices (UBL 2.1, UN/CEFACT CII D16B) against EN 16931, with the rules of CEN.")
 		fmt.Fprintln(stderr, "Exit code 0: valid, 1: findings, 2: error.")
 		fmt.Fprintln(stderr)
 		fl.PrintDefaults()
@@ -213,6 +213,9 @@ func printReport(w io.Writer, lang, file string, r *invocheck.Report) {
 	head := file + ": " + strings.ToUpper(verdict)
 	if r.Format != invocheck.Unknown {
 		head := []string{r.Format.Title()}
+		if r.EN16931 != "" {
+			head = append(head, r.EN16931)
+		}
 		if r.CIUS != "" {
 			head = append(head, r.CIUS)
 		}

@@ -31,13 +31,10 @@
     <xs:annotation>
       <xs:documentation xml:lang="en">
         Raw binary content of finite size, for example an embedded
-        attachment. Encoded as Base64 (RFC 2045). At least one byte of
-        content is required.
+        attachment. Encoded as Base64 (RFC 2045).
       </xs:documentation>
     </xs:annotation>
-    <xs:restriction base="xs:base64Binary">
-      <xs:minLength value="1"/>
-    </xs:restriction>
+    <xs:restriction base="xs:base64Binary"/>
   </xs:simpleType>
 
   <!-- Date -->
@@ -71,14 +68,12 @@
   <xs:simpleType name="PrimitiveStringType">
     <xs:annotation>
       <xs:documentation xml:lang="en">
-        A sequence of characters of finite length. No upper length limit
-        is imposed. At least one character is required, since an element
-        without a value is omitted rather than sent empty.
+        A sequence of characters of finite length. No length limit is
+        imposed: whether a value may be empty is a rule of EN 16931, which
+        the artefacts of CEN check.
       </xs:documentation>
     </xs:annotation>
-    <xs:restriction base="xs:string">
-      <xs:minLength value="1"/>
-    </xs:restriction>
+    <xs:restriction base="xs:string"/>
   </xs:simpleType>
 
 </xs:schema>

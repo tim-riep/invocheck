@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- rules: BR-INVOCHECK-2 UBL-MAP-0 BR-CO-10 BR-CO-13 BR-S-8 BT-55 -->
+<!-- rules: BR-CL-14 BR-CO-10 BR-S-08 UBL-MAP-0 -->
 <!--
   Example of an invalid invoice in UBL 2.1, for trying invocheck:
   - cbc:UUID is not provided for by EN 16931 (UBL-MAP-0),

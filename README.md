@@ -3,12 +3,13 @@
 invocheck checks electronic invoices against EN 16931. Give it an invoice as
 XML and it
 
-1. recognises the syntax: UBL 2.1 Invoice or CreditNote, UN/CEFACT CII D16B,
-   or BillingDocument,
-2. checks what the mapping to the core model needs (`UBL-MAP-n`, `CII-MAP-n`),
-3. maps the invoice to the BillingDocument format,
-4. validates it against the XSD 1.1 schema that holds every business rule of
-   EN 16931 as an assertion,
+1. recognises the syntax: UBL 2.1 Invoice or CreditNote, or UN/CEFACT CII
+   D16B,
+2. checks EN 16931 with the official validation artefacts of CEN, the release
+   that applies on the issue date of the invoice, unchanged,
+3. checks the rules of invocheck (BR-INVOCHECK-n) and of the CIUS or profile
+   the invoice names, such as XRechnung or ZUGFeRD,
+4. maps the invoice to the BillingDocument, the format of its view,
 
 and returns the result as data and as one self-contained HTML page: the
 findings on top, the invoice below them, with each finding linked to the value
@@ -16,10 +17,10 @@ it is about.
 
 ![The desktop app with the report of an invalid invoice](docs/app.png)
 
-There is a Go library, a command line tool and a small desktop app. All
-business knowledge lives in the schema and the stylesheets in `schema`,
-`mapping` and `visualization` (see [Layout](#layout)), which are embedded.
-The Go code only
+There is a Go library, a command line tool and a small desktop app. The rules
+are the stylesheets of their publishers in `cen` and `cius`, and those of
+invocheck in `rules`; mapping and view are the stylesheets in `mapping` and
+`visualization` (see [Layout](#layout)). All are embedded. The Go code only
 runs them, with the pure Go XSLT and XSD engine
 [go-xslt](https://github.com/tim-riep/go-xslt). There is no cgo, no Java and
 no network access, and no files are needed at run time.
@@ -108,9 +109,9 @@ func main() {
 }
 ```
 
-- `New` compiles all stylesheets once, in about 20 ms. A `Checker` is safe
-  for concurrent use. A check takes about 10 ms, 25 ms with the HTML report
-  (a small invoice on an Apple M4).
+- `New` compiles all stylesheets once, in about 110 ms. A `Checker` is safe
+  for concurrent use. A check takes about 18 ms, 35 ms with the HTML report
+  (a small invoice on an Apple M4); an invoice with 4000 lines about 6 s.
 - `CheckLanguage` checks in the other language with the same compiled
   stylesheets.
 - `invocheck.Check(ctx, data, opts)` is a shortcut for a single invoice.
@@ -119,45 +120,76 @@ func main() {
   findings. `Check` returns an error only if the context is cancelled.
 - invocheck is made for the receiver of B2B invoices. `Valid` is true if the
   invoice conforms to EN 16931 and is thus acceptable as an e-invoice under
-  § 14 UStG: no fatal finding of the schema, the checks before the mapping
-  (`*-MAP-*`) or the rules of invocheck (`BR-INVOCHECK-1`, `-2`). The errors
-  of a CIUS do not count for it. `Verdict` sums the check up:
+  § 14 UStG: no fatal finding of the rules of CEN (source `en16931`) or of
+  invocheck (`rules`). The errors of a CIUS do not count for it. `Verdict`
+  sums the check up:
 
   | Verdict | Meaning |
   |---|---|
   | `valid` | conforms to EN 16931, and to the CIUS it names, if any |
   | `invalid` | does not conform to EN 16931 |
   | `reject` | conforms to EN 16931 and would be acceptable under § 14 UStG, but breaks the CIUS it declares itself in BT-24, such as XRechnung: rejecting it is recommended |
-  | `unchecked` | no e-invoice invocheck can check |
+  | `unchecked` | no e-invoice invocheck can check: no XML, no UBL or CII (a BillingDocument is not accepted), or the rules of CEN could not run |
 
   `Report.Explanation()` says it in a sentence, the report shows it, with
   the errors of the CIUS in a group of their own.
-- `Location`, `Line` and `Col` always refer to the input, also for the
-  errors of the schema, which is checked on the BillingDocument: the mapping
-  writes the path of the UBL or CII element before every element it creates
-  (`<?src /Invoice[1]/cac:InvoiceLine[2]?>`), and invocheck translates the
-  location with it, for example `/BillingDocument[1]/Line[1]/VATInformation[1]`
-  to `/Invoice[1]/cac:InvoiceLine[1]/cac:Item[1]/cac:ClassifiedTaxCategory[1]`.
-  An element without a counterpart of its own gets the place of the nearest
-  enclosing one. A rule about the whole document, such as a total or a code
-  list, gets the place of the value it is linked to in the report (see
-  below), for BR-CO-10 `/Invoice[1]/cac:LegalMonetaryTotal[1]/cbc:LineExtensionAmount[1]`,
-  else the root. The path in the BillingDocument stays in `BillingLocation`.
-- An empty text, for example `<ram:BuyerReference/>`, is valid: EN 16931
-  sets no minimum length for texts. Only the mandatory names must not be
-  empty, as CEN checks them: seller (BR-6), buyer (BR-7), payee (BR-17), tax
-  representative (BR-18) and item (BR-25). Identifiers, codes, dates and
-  amounts still need a value.
+- `Report.EN16931` names the release of CEN that checked the invoice, for
+  example `CEN 1.3.16`; the report and the command line tool show it.
+- `Location`, `Line` and `Col` always refer to the input: the findings of
+  CEN and of a CIUS have the place their publisher reports, with the
+  prefixes of the syntax (`/Invoice[1]/cac:LegalMonetaryTotal[1]`). The
+  mapping writes the path of the UBL or CII element before every element it
+  creates (`<?src /Invoice[1]/cac:InvoiceLine[2]?>`); with it invocheck finds
+  the place in the BillingDocument, `BillingLocation`, and translates the
+  places of its own rules, which run on the BillingDocument.
+- The checks before the mapping (`UBL-MAP-n`, `CII-MAP-n`) and the schema of
+  the BillingDocument, which describes its structure only, give warnings:
+  they say what the report cannot show, not whether the invoice conforms.
 - `Options.SkipHTML` leaves out the HTML; `Options.MaxInputSize` limits the
   input (64 MiB by default).
+
+### EN 16931
+
+invocheck checks EN 16931 with nothing but the validation artefacts of CEN
+([eInvoicing-EN16931](https://github.com/ConnectingEurope/eInvoicing-EN16931)),
+the compiled Schematron of the rules of EN 16931 and of the syntax bindings
+(BR-n, BR-CO-n, BR-CL-n, UBL-CR-n, CII-SR-n, ...), taken over unchanged in
+`cen/` under the EUPL 1.2. The release that applies on the issue date (BT-2)
+checks the invoice:
+
+| Release | Issue date |
+|---|---|
+| CEN 1.3.13 | up to 14 May 2025 (before 15 November 2024 with a warning, BR-INVOCHECK-5) |
+| CEN 1.3.14.2 | 15 May 2025 to 14 November 2025 |
+| CEN 1.3.15 | 15 November 2025 to 14 May 2026 |
+| CEN 1.3.16 | 15 May 2026 to 14 November 2026 |
+| CEN 1.3.17 | from 15 November 2026 |
+
+CEN gives no dates; a release applies from the date of the code lists of
+EN 16931 it contains, see [cen/README.md](cen/README.md). Rule, severity and
+place of every finding are those of CEN; its rules write the numbers with two
+digits (`BR-06`). Its texts are English only; `cen/messages.xml` holds the
+German for every rule, kept complete by `TestCENMessages`. Where the
+stylesheet of CEN fails on an invoice, for example on a charge indicator
+`no`, invocheck reports that EN 16931 could not be checked.
+
+`TestCENOneToOne` runs the stylesheet of CEN directly on every case of
+`tests/ubl` and `tests/cii` (and on the examples of the releases of CEN,
+with `EN16931_CEN_EXAMPLES`) and compares rule, severity and place with
+invocheck: they agree on all of them.
+
+A new release gets a directory `cen/en16931-<version>` with the two XSLT of
+its ZIPs and the `LICENSE.txt` of the repository at its tag, an entry in
+`en16931.go` (ending the validity of the one before), German texts with
+`go test -run TestCENMessages -update-cen-messages` (and by hand for texts
+of no known form), and new licences with `go run ./tools/licenses`.
 
 ### Rules of invocheck
 
 Besides EN 16931, invocheck has rules of its own, BR-INVOCHECK-n, in
-`rules/invocheck-rules.xsl`. The stylesheet runs after the schema on the
-BillingDocument and reports as SVRL, like the checks of the syntaxes. Its
-findings have the source `rules` and are fatal: an invoice that breaks one
-is invalid.
+`rules/invocheck-rules.xsl`. The stylesheet runs on the BillingDocument and
+reports as SVRL. Its findings have the source `rules`; the errors make an
+invoice invalid.
 
 | Rule | Checks |
 |---|---|
@@ -165,8 +197,9 @@ is invalid.
 | BR-INVOCHECK-2 | Its check digit is right |
 | BR-INVOCHECK-4 | The specification identifier (BT-24) names no profile of ZUGFeRD / Factur-X that is no invoice: MINIMUM and BASIC WL |
 
-BR-INVOCHECK-3, a CIUS named with an issue date outside its validity, is a
-warning of the library (see CIUS).
+BR-INVOCHECK-3, a CIUS named with an issue date outside its validity (see
+CIUS), and BR-INVOCHECK-5, an issue date before the rules of CEN, are
+warnings of the library.
 
 ZUGFeRD and Factur-X are CII in a PDF; for now invocheck checks their XML.
 The profiles MINIMUM (`urn:factur-x.eu:1p0:minimum`) and BASIC WL
@@ -238,29 +271,27 @@ the release. The list is fixed in `cius.go`:
   documents, ...) and as a Schematron with its rules FX-SCH-A-n, which
   reads the code lists of `FACTUR-X_BASIC_codedb.xml`. invocheck validates
   the CII against the schema (findings without rule) and runs the compiled
-  Schematron unchanged; the rules of EN 16931 in it (BR-n, CII-SR-n, R008)
-  are left out, as invocheck checks EN 16931 itself for every invoice. Its
-  reports (`Attribute ... marked as not used`) have no rule and are not
-  reported. The code lists of BASIC are those of EN 16931, so its rules
-  only break together with EN 16931; what BASIC adds is the schema. The
-  texts are English only; `messages.xml` holds the German, written by
-  `TestFeRDMessages` (`-update-ferd-messages`) from the forms of the texts.
+  Schematron unchanged, with all its rules: also those of EN 16931 (BR-n,
+  CII-SR-n) and R008 of Peppol. They appear twice then, from CEN and from
+  FeRD, as FeRD takes over the rules of CEN only with a new release of the
+  profile. Its reports (`Attribute ... marked as not used`) have no rule and
+  are not reported. The code lists of BASIC are those of EN 16931, so its
+  rules FX-SCH-A-n only break together with EN 16931; what BASIC adds is the
+  schema. The texts are English only; `messages.xml` holds the German of the
+  FX rules, written by `TestFeRDMessages` (`-update-ferd-messages`) from the
+  forms of the texts, and the rules of EN 16931 get the German of CEN.
   The validity starts with the effective date of the release, 1 September
   2026. An invoice in BASIC in UBL gets a warning that only EN 16931 is
   checked.
 - The profile EN16931 of ZUGFeRD has the identifier of EN 16931 itself and
-  is built the same way. Its code lists and structure are those of EN
-  16931: on the valid cases of `tests/cii` and the examples of ZUGFeRD it
-  finds nothing invocheck does not, and on an invalid invoice it repeats
-  the errors. So it is checked only on an invoice in CII that conforms to
-  EN 16931 (no error besides those of a CIUS); a UBL invoice, a
-  BillingDocument, an invoice issued before 1 September 2026 or one with
-  errors is checked as EN 16931, without a warning and without a CIUS in
-  the report.
+  is built the same way. So every CII invoice with that identifier issued
+  from 1 September 2026 is checked against it as well, with the rules of
+  EN 16931 of FeRD next to those of CEN. Every CII invoice without delivery
+  gets the warning R008 of FeRD, as CII requires an empty
+  `ram:ApplicableHeaderTradeDelivery` then. A UBL invoice or one issued
+  before 1 September 2026 is checked as EN 16931 alone, without a warning.
 - Findings have the source `cius`; `Report.CIUS` names the release checked,
   and the report and the command line tool show it.
-- A BillingDocument is checked as the UBL the mapping writes from it, its
-  findings are placed back in the BillingDocument.
 - The publisher writes some texts in one language only: KoSIT the Peppol
   rules in English, the German rules in German. `messages.xml` of a release
   holds the other language, invocheck shows the text in the language of the
@@ -352,27 +383,33 @@ go test -race ./...                 # with the race detector
 cd cmd/invocheck-app && go test ./  # the app without its window
 ```
 
-- `tests` checks the schema, the mappings and the HTML view on their own:
-  every case of `tests/cases` against the schema, a round trip through every
-  mapping, and that the view shows every value and its path.
-- All 361 test cases in `tests/cases` through the library: valid
-  cases must be valid, invalid cases must report exactly the rules of their
-  directory and their `rules` comment.
+- `tests` checks the schema of the structure, the mappings and the HTML view
+  on their own: every case of `tests/cases` has the structure, a round trip
+  through every mapping, and that the view shows every value and its path.
+- `tests/cases` holds BillingDocuments, one directory per rule of EN 16931,
+  the source of `tests/ubl` and `tests/cii`, which must be what the mappings
+  write from them (rewrite them with
+  `go test -run TestSyntaxCases -update-cases`; the cases a syntax cannot
+  hold are listed in `syntaxcases_test.go`). The findings of every case in
+  UBL and CII are kept in `testdata/en16931-cases.txt`, rewritten with the
+  same flag; review its diff. A valid case must have no error of CEN, an
+  invalid one an error, except the cases CEN reads otherwise, listed with
+  their reason: five valid CII cases CEN rejects (BR-E-01, and BR-AF-05/06/07
+  for an IGIC rate of zero, although its text allows zero) and sixteen
+  invalid cases CEN accepts (for example a VAT amount off by one, which
+  BR-CO-17 tolerates, or a full card number, a warning in BR-51).
+- `TestCENOneToOne`: invocheck reports exactly what the stylesheet of CEN
+  reports, on all cases.
 - A round trip: every valid case is mapped to UBL and CII, checked by
-  invocheck, and must be valid and come back with the same values.
-- `tests/ubl` and `tests/cii` must be what the mappings write from
-  `tests/cases` (rewrite them with `go test -run TestSyntaxCases -update-cases`),
-  and invocheck must find the same in them as in the BillingDocument. The
-  exceptions are listed with their reason in `syntaxcases_test.go`: cases the
-  syntax cannot express (UBL needs `cbc:InvoicedQuantity` for a unit, so a
-  missing quantity becomes an empty one), and two CII cases with two preceding
-  invoices, which CII cannot hold.
+  invocheck, and must be valid (but for the cases above) and come back with
+  the same values.
 - `tests/invocheck` holds the cases of the rules of invocheck, in UBL and
   CII: for every state a valid VAT identifier, one with a wrong check
   character (BR-INVOCHECK-2) and one with a wrong structure
   (BR-INVOCHECK-1), plus separators, a state outside the EU, the buyer, and
-  an invoice with findings of all stages. Like `tests/cases`, an invalid case
-  must report exactly the rule of its directory and of a `rules` comment.
+  an invoice with findings of all stages. An invalid case must report exactly
+  the rule of its directory and of a `rules` comment (warnings only where
+  expected).
   Most cases are generated, made-up VAT identifiers with the right check
   character; rewrite them with `go test -run TestInvocheckCases -update-invocheck-cases`.
 - Broken input (empty, not well-formed, foreign namespace, too large), a
@@ -380,16 +417,12 @@ cd cmd/invocheck-app && go test ./  # the app without its window
 - The HTML report keeps every value of every test case and links findings
   and values both ways. Golden files in `testdata/golden` are rewritten with
   `go test -run TestGoldenHTML -update-golden`.
-- `EN16931_CEN_EXAMPLES` set to the root of the CEN repository
-  [eInvoicing-EN16931](https://github.com/ConnectingEurope/eInvoicing-EN16931)
-  also checks its example invoices.
 
 | Variable | Effect |
 |---|---|
-| `EN16931_MUTATION=1` | Also validates every invalid case against the schema without the assertions of its rules. |
 | `EN16931_UBL_SCHEMA_DIR` | Validates every UBL document the mapping writes against the UBL 2.1 schemas. |
 | `EN16931_CII_SCHEMA_DIR` | Validates every CII document the mapping writes against `CrossIndustryInvoice_100pD16B.xsd` in that directory. |
-| `EN16931_CEN_EXAMPLES` | Root of eInvoicing-EN16931: checks its example invoices. |
+| `EN16931_CEN_EXAMPLES` | A directory of invoices, for example the `examples` folders of the ZIPs of CEN: `TestCENOneToOne` compares invocheck with CEN on them too. |
 | `MAPGEN_UBL`, `MAPGEN_CII` | Schemas of the syntaxes for the tests of `tools/mapgen`. |
 | `CODELISTGEN_INPUT` | Genericode releases for the tests of `tools/codelistgen`. |
 | `XRECHNUNG_GENERATED` | `generated/` of the release `xrechnung-3.0.2-schematron-2.1.0` of KoSIT: compares invocheck with the Schematron of every release on these documents. |
@@ -446,28 +479,26 @@ build in the matrix.
 
 ## Code lists
 
-The code list checks of the schema (`schema/en16931-codelists.xsd`)
-and the meanings of the codes in the HTML view
-(`visualization/billing-to-html-codes.xsl`) are generated by
-`tools/codelistgen` from every published release of the EN 16931 genericode
-code lists. Which business term is checked against which list is set in
-`tools/codelistgen/bindings.xml`. The releases are published as
+invocheck checks the codes with the rules of CEN (BR-CL-n). The meanings of
+the codes in the HTML view (`visualization/billing-to-html-codes.xsl`) are
+generated by `tools/codelistgen` from every published release of the
+EN 16931 genericode code lists; on request (`-out`) it also writes a schema
+of code list checks, which invocheck no longer uses. Which business term
+uses which list is set in `tools/codelistgen/bindings.xml`. The releases are published as
 "Genericode files" in the
 [Registry of supporting artefacts to implement EN16931](https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108974/Registry+of+supporting+artefacts+to+implement+EN16931);
 the files in this repository are generated from the 9 releases from
 2021-05-17 to 2026-05-15. When a new release comes out, download all
-releases and generate both files again (directories or ZIP archives, nested
-archives included):
+releases and generate the meanings again (directories or ZIP archives,
+nested archives included):
 
 ```bash
-go run ./tools/codelistgen -out schema/en16931-codelists.xsd \
-  -labels visualization/billing-to-html-codes.xsl <releases>...
+go run ./tools/codelistgen -labels visualization/billing-to-html-codes.xsl <releases>...
 CODELISTGEN_INPUT=<releases> go test ./tools/codelistgen
 ```
 
-`TestRealData` validates sample documents against the generated schema, and
-`TestGeneratedUpToDate` makes sure the generated files are not edited by
-hand. Both need `CODELISTGEN_INPUT`.
+`TestGeneratedUpToDate` makes sure the generated file is not edited by hand;
+it needs `CODELISTGEN_INPUT`.
 
 ## Layout
 
@@ -476,8 +507,8 @@ hand. Both need `CODELISTGEN_INPUT`.
 | `*.go` | The library: format detection, pipeline, HTML report |
 | `cmd/invocheck` | Command line tool |
 | `cmd/invocheck-app` | Desktop app, a Go module of its own because of Wails |
-| `schema/` | XSD 1.1 of the EN 16931-1:2017 core model with every business rule. Entry point `en16931-billing-document.xsd`, root element `BillingDocument`. Embedded |
-| `schema/en16931-codelists.xsd` | Code list checks, generated by `tools/codelistgen`. Do not edit |
+| `cen/` | The validation artefacts of CEN for EN 16931, one directory per release, unchanged, EUPL 1.2, with the German texts of their rules (`messages.xml`). Embedded |
+| `schema/` | XSD 1.1 of the structure of the BillingDocument, the format of the view: order, number and types of the business terms, no business rules. Entry point `en16931-billing-document.xsd`. Embedded |
 | `mapping/<syntax>/mapping.xml` | Mapping table between BillingDocument and the syntax (`ubl`, `cii`), maintained by hand |
 | `mapping/<syntax>/handlers.xsl` | Hand-written templates for entries that are not a plain path (UBL: BG-1, BG-16. CII: BG-16) |
 | `mapping/<syntax>/*.xsl` | Generated by `tools/mapgen`: the syntax to BillingDocument and back, and the checks before each way, as SVRL. Embedded |
@@ -517,16 +548,13 @@ purpose.
 
 ## Known limits
 
-- Where invocheck follows the artefacts of CEN, KoSIT or FeRD against our
-  reading of EN 16931, or waits for a publisher, it is listed with a review
-  date in [docs/deviations.md](docs/deviations.md), to check before each
-  release. Now: BR-49 in CII for payment instructions of nothing but BT-83,
-  BT-89 and BT-90 (CEN issue #539).
-
+- invocheck follows the artefacts of CEN 1:1, also where we read EN 16931
+  otherwise; such points are listed with a review date in
+  [docs/deviations.md](docs/deviations.md), to check before each release.
+  Now: BR-49 in CII for payment instructions of nothing but BT-83, BT-89 and
+  BT-90 (CEN issue #539).
 - go-xslt cannot validate against a compiled schema, so every check compiles
-  the schema again (about 8.5 ms).
-- go-xslt explains content model errors in detail for up to about 5000
-  children of one element. Beyond that, for example an invoice with 5000
-  lines and a missing invoice number, it reports one generic error without a
-  rule, listing every child.
+  the schema of the structure again (about 3 ms).
+- The stylesheets of CEN take most of the time of a large invoice: one with
+  4000 lines takes about 6 s.
 - The HTML view takes about 0.2 ms per invoice line.

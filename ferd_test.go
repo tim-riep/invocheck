@@ -59,6 +59,10 @@ func ferdMessages(t *testing.T, ci CIUS, sch string) []byte {
 		de = strings.NewReplacer("&", "&amp;", "<", "&lt;").Replace(de)
 		out.WriteString("  <m id=\"" + id + "\">\n    <de>" + de + "</de>\n  </m>\n")
 	}
+	// The one rule of Peppol in the Schematron of FeRD.
+	if strings.Contains(string(b), `id="PEPPOL-EN16931-R008"`) {
+		out.WriteString("  <m id=\"PEPPOL-EN16931-R008\">\n    <de>Ein Dokument darf keine leeren Elemente enthalten (bei FeRD noch eine Warnung).</de>\n  </m>\n")
+	}
 	out.WriteString("</messages>\n")
 	return out.Bytes()
 }

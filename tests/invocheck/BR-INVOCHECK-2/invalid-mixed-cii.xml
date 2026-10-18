@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- rules: BR-INVOCHECK-2 CII-MAP-0 BR-CO-10 BR-CO-13 BR-S-8 BT-55 -->
+<!-- rules: (structural) BR-CL-14 BR-CO-10 BR-S-08 CII-MAP-0 FX-SCH-A-000568 -->
 <!--
   Example of an invalid invoice in UN/CEFACT CII D16B, for trying invocheck:
   - ram:Name of the document is not provided for by EN 16931 (CII-MAP-0),
