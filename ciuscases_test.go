@@ -25,6 +25,9 @@ var updateCIUSCases = flag.Bool("update-cius-cases", false, "rewrite the generat
 type ciusSuite struct {
 	dir, cius, issued string
 	extra             []ciusCase
+	// expect replaces the expected rules of cases of xrechnungCases, by
+	// rule/name, where the release checks otherwise.
+	expect map[string]map[string][]string
 }
 
 // xrechnungSuites are the releases of XRechnung 3.0.2, tested apart.
@@ -56,13 +59,27 @@ var xrechnungSuites = []ciusSuite{
 			{rule: "BR-INVOCHECK-3", name: "issued-previous", about: "issued the day before the hotfix, so checked with KoSIT release 2.2.0",
 				edits: []edit{issued("2025-05-17", "2025-03-20")}, ciusName: "XRechnung 3.0.2 HF Fall 24"},
 		}, since230...)},
-	{dir: "tests/cius/xrechnung-3.0.2-schematron-2.4.0", cius: "XRechnung 3.0.2 Winter 2025/26 Bugfix", issued: "2026-10-17",
+	{dir: "tests/cius/xrechnung-3.0.2-schematron-2.4.0", cius: "XRechnung 3.0.2 Winter 2025/26 Bugfix", issued: "2026-01-17",
 		extra: append(append([]ciusCase{
 			{rule: "BR-INVOCHECK-3", name: "issued-from", about: "issued on the first day of the bundle Winter 2025/26 Bugfix (KoSIT release 2.4.0)",
-				edits: []edit{issued("2026-10-17", "2025-07-10")}},
+				edits: []edit{issued("2026-01-17", "2025-07-10")}},
+			{rule: "BR-INVOCHECK-3", name: "issued-last", about: "issued on the last day of KoSIT release 2.4.0",
+				edits: []edit{issued("2026-01-17", "2026-08-30")}},
 			{rule: "BR-INVOCHECK-3", name: "issued-previous", about: "issued the day before, so checked with KoSIT release 2.3.0",
-				edits: []edit{issued("2026-10-17", "2025-07-09")}, ciusName: "XRechnung 3.0.2 HF Spring 25"},
+				edits: []edit{issued("2026-01-17", "2025-07-09")}, ciusName: "XRechnung 3.0.2 HF Spring 25"},
 		}, since230...), since240...)},
+	{dir: "tests/cius/xrechnung-3.0.2-schematron-2.6.0", cius: "XRechnung 3.0.2 Summer 2026 Bugfix", issued: "2026-10-17",
+		extra: append(append(append([]ciusCase{
+			{rule: "BR-INVOCHECK-3", name: "issued-from", about: "issued on the first day of the bundle Summer 2026 Bugfix (KoSIT release 2.6.0)",
+				edits: []edit{issued("2026-10-17", "2026-08-31")}},
+			{rule: "BR-INVOCHECK-3", name: "issued-previous", about: "issued the day before, so checked with KoSIT release 2.4.0",
+				edits: []edit{issued("2026-10-17", "2026-08-30")}, ciusName: "XRechnung 3.0.2 Winter 2025/26 Bugfix"},
+		}, since230...), since240...), since260...),
+		// Since KoSIT release 2.5.0 R120 is checked for CII too.
+		expect: map[string]map[string][]string{
+			"PEPPOL-EN16931-R120/net-amount-wrong":  both("PEPPOL-EN16931-R120"),
+			"PEPPOL-EN16931-R043-1/indicator-other": {"cii": {"PEPPOL-EN16931-R043-1", "CII-MAP-0", "CII-MAP-8", "PEPPOL-EN16931-R120"}},
+		}},
 }
 
 // externalDocument adds a supporting document at an external location (BT-124).
@@ -93,6 +110,37 @@ var since240 = []ciusCase{
 		// invocheck has one base quantity for both prices (CII-MAP-1).
 		expect: map[string][]string{"cii": {"BR-TMP-3", "CII-MAP-1"}}},
 }
+
+// since260 are the cases of rules new or changed in KoSIT release 2.6.0.
+var since260 = []ciusCase{
+	{rule: "BR-TMP-4", name: "description", about: "with one description of a supporting document (BT-123)", only: "cii",
+		edits: []edit{supportingDescription}},
+	{rule: "BR-TMP-4", name: "description-twice", about: "with two descriptions of a supporting document (BT-123)", invalid: true, only: "cii",
+		edits: []edit{supportingDescription},
+		cii:   []edit{{"<ram:Name>Stundenzettel</ram:Name>", "<ram:Name>Stundenzettel</ram:Name>\n        <ram:Name>Anlage</ram:Name>"}},
+		// EN 16931 has one description; the schema rejects the second.
+		expect: map[string][]string{"cii": {"BR-TMP-4", "(structural)"}}},
+	{rule: "BR-TMP-5", name: "attachment", about: "with one attached document of a supporting document (BT-125)", only: "cii",
+		edits: []edit{attachments("stunden.pdf")}},
+	{rule: "BR-TMP-5", name: "attachment-twice", about: "with two attached documents of a supporting document (BT-125)", invalid: true, only: "cii",
+		edits:  []edit{attachments("stunden.pdf")},
+		cii:    []edit{{"JVBERi0xLjQK</ram:AttachmentBinaryObject>", `JVBERi0xLjQK</ram:AttachmentBinaryObject>` + "\n        " + `<ram:AttachmentBinaryObject mimeCode="application/pdf" filename="anlage.pdf">JVBERi0xLjQK</ram:AttachmentBinaryObject>`}},
+		expect: map[string][]string{"cii": {"BR-TMP-5", "(structural)"}}},
+	{rule: "BR-TMP-6", name: "date", about: "with dates as YYYY-MM-DD", only: "ubl"},
+	{rule: "BR-TMP-6", name: "date-zone", about: "with a due date (BT-9) with a time zone", invalid: true, only: "ubl",
+		edits: []edit{{"<PaymentDueDate>2026-11-16</PaymentDueDate>", "<PaymentDueDate>2026-11-16+01:00</PaymentDueDate>"}},
+		// The schema allows no time zone in a date either.
+		expect: map[string][]string{"ubl": {"BR-TMP-6", "(structural)"}}},
+	{rule: "BR-TMP-7", name: "date", about: "with dates in format 102", only: "cii"},
+	{rule: "BR-TMP-7", name: "date-format-missing", about: "with a due date (BT-9) without format", invalid: true, only: "cii",
+		cii: []edit{{`<udt:DateTimeString format="102">20261116</udt:DateTimeString>`, `<udt:DateTimeString>20261116</udt:DateTimeString>`}},
+		// The mapping needs format 102 (CII-MAP-7) and so misses the due
+		// date (BR-CO-25).
+		expect: map[string][]string{"cii": {"BR-TMP-7", "CII-MAP-0", "CII-MAP-7", "BR-CO-25"}}},
+}
+
+// supportingDescription adds a supporting document with a description.
+var supportingDescription = edit{"<Line>", "<SupportingDocument><Reference>A-1</Reference><Description>Stundenzettel</Description></SupportingDocument><Line>"}
 
 func issued(from, to string) edit {
 	return edit{"<IssueDate>" + from + "</IssueDate>", "<IssueDate>" + to + "</IssueDate>"}
@@ -279,7 +327,7 @@ var xrechnungCases = []ciusCase{
 
 	{rule: "PEPPOL-EN16931-R120", name: "net-amount", about: "with a line net amount of quantity times price less the allowance",
 		edits: []edit{lineWith("100.00", "", lineAllowance("10.00", "", ""), "<NetPrice>110.00</NetPrice>")}},
-	{rule: "PEPPOL-EN16931-R120", name: "net-amount-wrong", about: "with a line net amount 100.00 for 1 at 90.00; not checked for CII, as at KoSIT", invalid: true,
+	{rule: "PEPPOL-EN16931-R120", name: "net-amount-wrong", about: "with a line net amount 100.00 for 1 at 90.00; not checked for CII up to KoSIT release 2.4.0", invalid: true,
 		edits:  []edit{lineWith("100.00", "", "", "<NetPrice>90.00</NetPrice>")},
 		expect: map[string][]string{"cii": nil}},
 
@@ -605,6 +653,9 @@ func TestCIUSCases(t *testing.T) {
 			}
 		}
 		for _, k := range append(append([]ciusCase(nil), xrechnungCases...), suite.extra...) {
+			if e, ok := suite.expect[k.rule+"/"+k.name]; ok {
+				k.expect = e
+			}
 			for _, syntax := range []string{"ubl", "cii"} {
 				if k.only != "" && k.only != syntax {
 					continue
@@ -677,12 +728,12 @@ func TestCIUSCases(t *testing.T) {
 
 // TestCIUSInReport checks that the report names the CIUS it checked.
 func TestCIUSInReport(t *testing.T) {
-	b, err := os.ReadFile(filepath.Join(xrechnungSuites[3].dir, "PEPPOL-EN16931-R001", "valid-process-ubl.xml"))
+	b, err := os.ReadFile(filepath.Join(xrechnungSuites[4].dir, "PEPPOL-EN16931-R001", "valid-process-ubl.xml"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	r := check(t, shared(t), b)
-	if r.CIUS != "XRechnung 3.0.2 Winter 2025/26 Bugfix" || !r.Valid || !bytes.Contains(r.HTML, []byte("CIUS: XRechnung 3.0.2 Winter 2025/26 Bugfix")) {
+	if r.CIUS != "XRechnung 3.0.2 Summer 2026 Bugfix" || !r.Valid || !bytes.Contains(r.HTML, []byte("CIUS: XRechnung 3.0.2 Summer 2026 Bugfix")) {
 		t.Errorf("CIUS %q valid=%v", r.CIUS, r.Valid)
 	}
 	// Before XRechnung 3.0: a warning that only EN 16931 is checked.
@@ -706,7 +757,7 @@ func TestCIUSMessages(t *testing.T) {
 		{"BR-DE-15/invalid-buyer-reference-missing-cii.xml", "de", "BR-DE-15", `Das Element "Buyer reference" (BT-10) muss übermittelt werden.`},
 		{"BR-DE-15/invalid-buyer-reference-missing-cii.xml", "en", "BR-DE-15", `The element "Buyer reference" (BT-10) must be provided.`},
 	} {
-		b, err := os.ReadFile(filepath.Join(xrechnungSuites[3].dir, tc.file))
+		b, err := os.ReadFile(filepath.Join(xrechnungSuites[4].dir, tc.file))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -723,7 +774,7 @@ func TestCIUSMessages(t *testing.T) {
 // TestVerdictReject checks an invoice that conforms to EN 16931 but breaks
 // the CIUS it declares: valid, with the recommendation to reject it.
 func TestVerdictReject(t *testing.T) {
-	b, err := os.ReadFile(filepath.Join(xrechnungSuites[3].dir, "BR-DE-15", "invalid-buyer-reference-missing-ubl.xml"))
+	b, err := os.ReadFile(filepath.Join(xrechnungSuites[4].dir, "BR-DE-15", "invalid-buyer-reference-missing-ubl.xml"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -731,13 +782,13 @@ func TestVerdictReject(t *testing.T) {
 	if !r.Valid || r.Verdict != VerdictReject {
 		t.Fatalf("valid=%v verdict=%v", r.Valid, r.Verdict)
 	}
-	for _, want := range []string{"Ablehnung empfohlen", "§ 14 UStG", "Verstöße gegen XRechnung 3.0.2 Winter 2025/26 Bugfix", `class="verdict reject"`} {
+	for _, want := range []string{"Ablehnung empfohlen", "§ 14 UStG", "Verstöße gegen XRechnung 3.0.2 Summer 2026 Bugfix", `class="verdict reject"`} {
 		if !bytes.Contains(r.HTML, []byte(want)) {
 			t.Errorf("report without %q", want)
 		}
 	}
 	// An error against EN 16931 as well: invalid.
-	b, err = os.ReadFile(filepath.Join(xrechnungSuites[3].dir, "BR-DE-14", "invalid-vat-rate-missing-ubl.xml"))
+	b, err = os.ReadFile(filepath.Join(xrechnungSuites[4].dir, "BR-DE-14", "invalid-vat-rate-missing-ubl.xml"))
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -179,7 +179,8 @@ the release. The list is fixed in `cius.go`:
 | XRechnung 3.0.2 | `urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0` | 2 July 2024 to 19 November 2024 | Schematron of KoSIT, release 2.1.0, in `cius/xrechnung-3.0.2-schematron-2.1.0` |
 | XRechnung 3.0.2 HF Fall 24 | the same | 20 November 2024 to 20 March 2025 | Schematron of KoSIT, release 2.2.0, in `cius/xrechnung-3.0.2-schematron-2.2.0` |
 | XRechnung 3.0.2 HF Spring 25 | the same | 21 March 2025 to 9 July 2025 | Schematron of KoSIT, release 2.3.0, in `cius/xrechnung-3.0.2-schematron-2.3.0` |
-| XRechnung 3.0.2 Winter 2025/26 Bugfix | the same | from 10 July 2025 | Schematron of KoSIT, release 2.4.0, in `cius/xrechnung-3.0.2-schematron-2.4.0` |
+| XRechnung 3.0.2 Winter 2025/26 Bugfix | the same | 10 July 2025 to 30 August 2026 | Schematron of KoSIT, release 2.4.0, in `cius/xrechnung-3.0.2-schematron-2.4.0` |
+| XRechnung 3.0.2 Summer 2026 Bugfix | the same | from 31 August 2026 | Schematron of KoSIT, release 2.6.0, in `cius/xrechnung-3.0.2-schematron-2.6.0` |
 
 - The rules of a CIUS are the stylesheets of its publisher, taken over
   unchanged with their licence: for XRechnung the compiled Schematron of
@@ -197,7 +198,14 @@ the release. The list is fixed in `cius.go`:
   invoicing period nor a period on every line) and BR-TMP-3 (equal base
   quantities at gross and net price in CII). Its rules of XRechnung CVD
   (BR-DE-CVD-n, BR-TMP-CVD-n) only apply to the identifier of CVD, another
-  CIUS, which comes later.
+  CIUS, which comes later. Release 2.6.0 makes BR-TMP-2 an error and adds
+  the warnings BR-TMP-4 and 5 (one description and one attachment per
+  supporting document in CII), BR-TMP-6 and 7 (the form of dates in UBL and
+  CII) and R120 in CII. Its stylesheets are compiled with SchXslt, which
+  writes locations as EQNames (`/Q{urn:...}Invoice[1]`); invocheck writes
+  them with the usual prefixes. Invoices that break BR-TMP-4, 5 or 6 are
+  already invalid for EN 16931 in invocheck: its schema allows one
+  description, one attachment and dates without time zone.
 - Findings have the source `cius`; `Report.CIUS` names the release checked,
   and the report and the command line tool show it.
 - A BillingDocument is checked as the UBL the mapping writes from it, its

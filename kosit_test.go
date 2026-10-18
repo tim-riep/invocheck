@@ -16,7 +16,6 @@ import (
 var ciusRules = regexp.MustCompile(`^(PEPPOL-EN16931-R|BR-DE-[0-9]|BR-DE-TMP-|BR-DE-CVD-|BR-TMP-)`)
 
 var (
-	kositAssert   = regexp.MustCompile(`(?s)<svrl:failed-assert[^>]*\bid="([^"]+)"[^>]*\bflag="([^"]+)"[^>]*\blocation="([^"]+)"`)
 	ublIssue      = regexp.MustCompile(`(<cbc:IssueDate[^>]*>)[^<]*(</cbc:IssueDate>)`)
 	xrechnungSpec = regexp.MustCompile(`(CustomizationID|ram:ID)[^>]*>\s*urn:cen\.eu:en16931:2017#compliant#urn:xeinkauf\.de:kosit:xrechnung_3\.0\s*<`)
 	ciiIssue      = regexp.MustCompile(`(?s)(<ram:IssueDateTime>\s*<udt:DateTimeString format="102">)[^<]*`)
@@ -95,17 +94,20 @@ func TestXRechnungKoSIT(t *testing.T) {
 					t.Errorf("%s: official: %v", filepath.Base(f), err)
 					continue
 				}
+				kosit, err := parseSVRL(report, "de", SourceCIUS)
+				if err != nil {
+					t.Fatalf("%s: official: %v", filepath.Base(f), err)
+				}
 				want := map[string]bool{}
-				for _, m := range kositAssert.FindAllStringSubmatch(report, -1) {
-					if ciusRules.MatchString(m[1]) {
-						want[m[1]+"/"+m[2]+"@"+kositLocation(m[3])] = true
+				for _, fi := range kosit {
+					if ciusRules.MatchString(fi.Rule) {
+						want[fi.Rule+"/"+fi.Severity.String()+"@"+kositLocation(fi.Location)] = true
 					}
 				}
 				got := map[string]bool{}
 				for _, fi := range r.Findings {
 					if fi.Source == SourceCIUS {
-						sev := map[Severity]string{Fatal: "fatal", Warning: "warning", Info: "information"}[fi.Severity]
-						got[fi.Rule+"/"+sev+"@"+fi.Location] = true
+						got[fi.Rule+"/"+fi.Severity.String()+"@"+fi.Location] = true
 					}
 				}
 				if a, b := keys(want), keys(got); a != b {

@@ -83,9 +83,23 @@ var cius = []CIUS{
 		Name:          "XRechnung 3.0.2 Winter 2025/26 Bugfix",
 		Specification: xrechnung30,
 		ValidFrom:     day(2025, time.July, 10),
+		ValidTo:       day(2026, time.August, 30),
 		UBL:           ciusDir + "/xrechnung-3.0.2-schematron-2.4.0/schematron/ubl/XRechnung-UBL-validation.xsl",
 		CII:           ciusDir + "/xrechnung-3.0.2-schematron-2.4.0/schematron/cii/XRechnung-CII-validation.xsl",
 		Messages:      ciusDir + "/xrechnung-3.0.2-schematron-2.4.0/messages.xml",
+		Skip:          []string{"BR-DEX-"},
+	},
+	{
+		// KoSIT release 2.6.0, XRechnung Bundle 3.0.2 Summer 2026 Bugfix,
+		// compiled with SchXslt: BR-TMP-2 is an error, new are BR-TMP-4 and
+		// 5 (supporting documents in CII), BR-TMP-6 and 7 (form of dates),
+		// R120 in CII; R008 in UBL lets an empty BT-13 pass.
+		Name:          "XRechnung 3.0.2 Summer 2026 Bugfix",
+		Specification: xrechnung30,
+		ValidFrom:     day(2026, time.August, 31),
+		UBL:           ciusDir + "/xrechnung-3.0.2-schematron-2.6.0/schematron/ubl/XRechnung-UBL-validation.xsl",
+		CII:           ciusDir + "/xrechnung-3.0.2-schematron-2.6.0/schematron/cii/XRechnung-CII-validation.xsl",
+		Messages:      ciusDir + "/xrechnung-3.0.2-schematron-2.6.0/messages.xml",
 		Skip:          []string{"BR-DEX-"},
 	},
 }
@@ -215,13 +229,38 @@ func readCIUSMessages(path string) (ciusMessages, error) {
 }
 
 var (
-	idPrefix = regexp.MustCompile(`^\[[^\]]+\]\s*`)
+	idPrefix = regexp.MustCompile(`^\[[^\]]+\]\s*-?\s*`)
 	bareStep = regexp.MustCompile(`(/[^/\[\]@][^/\[\]]*)(/|$)`)
+	eqName   = regexp.MustCompile(`Q\{([^}]*)\}`)
 )
+
+// locationPrefixes are the prefixes of the namespaces in locations; the
+// root of UBL has none.
+var locationPrefixes = map[string]string{
+	"urn:oasis:names:specification:ubl:schema:xsd:Invoice-2":                             "",
+	"urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2":                          "",
+	"urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2":           "cac:",
+	"urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2":               "cbc:",
+	"urn:oasis:names:specification:ubl:schema:xsd:CommonExtensionComponents-2":           "ext:",
+	"urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100":                       "rsm:",
+	"urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100": "ram:",
+	"urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100":                        "udt:",
+	"urn:un:unece:uncefact:data:standard:QualifiedDataType:100":                          "qdt:",
+	"": "",
+}
 
 // kositLocation writes a location of the Schematron of KoSIT, /Invoice/cac:X[1],
 // in the form of invocheck, with a position on every step: /Invoice[1]/cac:X[1].
+// Since release 2.5.0 (SchXslt) the steps are EQNames,
+// /Q{urn:...:Invoice-2}Invoice[1]/Q{urn:...:CommonAggregateComponents-2}X[1],
+// which get the usual prefixes.
 func kositLocation(loc string) string {
+	loc = eqName.ReplaceAllStringFunc(loc, func(q string) string {
+		if p, ok := locationPrefixes[q[2:len(q)-1]]; ok {
+			return p
+		}
+		return q
+	})
 	for {
 		next := bareStep.ReplaceAllString(loc, "$1[1]$2")
 		if next == loc {
