@@ -1,0 +1,79 @@
+package invocheck
+
+import (
+	"bytes"
+	"os"
+	"strings"
+	"testing"
+)
+
+func TestSourcePaths(t *testing.T) {
+	doc := []byte(`<?xml version="1.0"?>
+<?src /Invoice[1]?>
+<BillingDocument xmlns="urn:x">
+  <?src /Invoice[1]/cbc:ID[1]?>
+  <DocumentNumber>1</DocumentNumber>
+  <Note><Content>a</Content></Note>
+  <?src /Invoice[1]/cac:InvoiceLine[2]?>
+  <Line><?src /Invoice[1]/cac:InvoiceLine[2]/cbc:ID[1]?><LineIdentifier>2</LineIdentifier></Line>
+</BillingDocument>`)
+	paths := sourcePaths(doc)
+	for loc, want := range map[string]string{
+		"/BillingDocument[1]":                           "/Invoice[1]",
+		"/BillingDocument[1]/DocumentNumber[1]":         "/Invoice[1]/cbc:ID[1]",
+		"/BillingDocument[1]/Note[1]/Content[1]":        "/Invoice[1]", // no counterpart: the document
+		"/en:BillingDocument[1]/en:Line[1]":             "/Invoice[1]/cac:InvoiceLine[2]",
+		"/BillingDocument[1]/Line[1]/LineIdentifier[1]": "/Invoice[1]/cac:InvoiceLine[2]/cbc:ID[1]",
+	} {
+		if got := sourcePath(paths, loc); got != want {
+			t.Errorf("%s: %q, want %q", loc, got, want)
+		}
+	}
+	if bytes.Contains(withoutSourcePaths(doc), []byte("<?src")) {
+		t.Error("source paths not removed")
+	}
+}
+
+// TestSourceLocations checks that the findings of the schema for a UBL
+// invoice name the place in the UBL document, with its line.
+func TestSourceLocations(t *testing.T) {
+	src, err := os.ReadFile(casesDir + "/BASE/valid-totals-full.xml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ubl, err := transform(compileFile(t, "mapping/ubl/billing-to-ubl.xsl"), string(src), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The line has category S, a rate of 0 breaks BR-S-5 on the line.
+	i := strings.Index(ubl, "<cac:ClassifiedTaxCategory>")
+	j := i + strings.Index(ubl[i:], "<cbc:Percent>19</cbc:Percent>")
+	ubl = ubl[:j] + "<cbc:Percent>0</cbc:Percent>" + ubl[j+len("<cbc:Percent>19</cbc:Percent>"):]
+	r := check(t, shared(t), []byte(ubl))
+	if bytes.Contains(r.BillingDocument, []byte("<?src")) {
+		t.Error("BillingDocument keeps the source paths")
+	}
+	lines := strings.Split(ubl, "\n")
+	found := false
+	for _, f := range r.Findings {
+		if f.Source != SourceSchema {
+			continue
+		}
+		if !strings.HasPrefix(f.Location, "/Invoice[1]") || !strings.HasPrefix(f.BillingLocation, "/BillingDocument[1]") {
+			t.Errorf("%s: location %q, billing location %q", f.Rule, f.Location, f.BillingLocation)
+		}
+		if f.Rule != "BR-S-5" {
+			continue
+		}
+		found = true
+		if f.Location != "/Invoice[1]/cac:InvoiceLine[1]/cac:Item[1]/cac:ClassifiedTaxCategory[1]" {
+			t.Errorf("BR-S-5 at %q", f.Location)
+		}
+		if f.Line < 1 || f.Line > len(lines) || !strings.Contains(lines[f.Line-1], "<cac:ClassifiedTaxCategory>") || f.Col < 1 {
+			t.Errorf("BR-S-5 at line %d col %d", f.Line, f.Col)
+		}
+	}
+	if !found {
+		t.Fatalf("BR-S-5 not reported: %+v", r.Findings)
+	}
+}

@@ -25,6 +25,15 @@ var roots = map[xml.Name]Format{
 	{Space: nsBilling, Local: "BillingDocument"}:  BillingDocument,
 }
 
+// charsetReader decodes documents in other encodings than UTF-8.
+func charsetReader(label string, r io.Reader) (io.Reader, error) {
+	enc, err := ianaindex.IANA.Encoding(label)
+	if err != nil || enc == nil {
+		return nil, fmt.Errorf("unsupported encoding %q", label)
+	}
+	return enc.NewDecoder().Reader(r), nil
+}
+
 // inputError is a problem of the input that stops the check before the
 // mapping. It becomes a finding of SourceInput.
 type inputError struct {
@@ -40,13 +49,7 @@ func detect(data []byte) (Format, *inputError) {
 		return Unknown, &inputError{key: "empty"}
 	}
 	dec := xml.NewDecoder(bytes.NewReader(data))
-	dec.CharsetReader = func(label string, r io.Reader) (io.Reader, error) {
-		enc, err := ianaindex.IANA.Encoding(label)
-		if err != nil || enc == nil {
-			return nil, fmt.Errorf("unsupported encoding %q", label)
-		}
-		return enc.NewDecoder().Reader(r), nil
-	}
+	dec.CharsetReader = charsetReader
 	format := Unknown
 	var root xml.Name
 	seenRoot := false

@@ -1357,6 +1357,7 @@
         </xsl:when>
         <xsl:when test="@kind = 'group'">
           <axsl:for-each select="{$select}">
+            <xsl:call-template name="src"/>
             <xsl:element name="{@ours}" namespace="{$ns('en')}">
               <xsl:call-template name="from-syntax-children">
                 <xsl:with-param name="entries" select="g:entries(m:term | m:group, string(@type), (string(@parent), string(@cn-parent)), ())"/>
@@ -1379,6 +1380,7 @@
         <xsl:otherwise>
           <xsl:variable name="element" select="."/>
           <axsl:for-each select="{$select}">
+            <xsl:call-template name="src"/>
             <xsl:element name="{@ours}" namespace="{$ns('en')}">
               <xsl:call-template name="copy-attributes">
                 <xsl:with-param name="names" select="tokenize(@copied)"/>
@@ -1398,9 +1400,36 @@
     </xsl:for-each>
   </xsl:template>
 
+  <!--
+    Before every element it writes, the mapping writes the path of the
+    element of the syntax it comes from as a processing instruction,
+    <?src /Invoice[1]/cac:InvoiceLine[2]?>, so that an error found in the
+    BillingDocument can be shown at its place in the original document. The
+    schema ignores processing instructions. Elements written by handlers
+    have none and belong to the place of their parent.
+  -->
+  <xsl:template name="src">
+    <axsl:processing-instruction name="src" select="string-join(for $n in ancestor-or-self::* return concat('/', name($n), '[', (key('src-position', generate-id($n), $src-positions)/@n, 1)[1], ']'), '')"/>
+  </xsl:template>
+
   <xsl:template name="from-syntax">
     <xsl:variable name="root-type" select="string($ours/@root)"/>
+    <xsl:comment> The position of every element among its siblings of the same name, computed once for the source paths. </xsl:comment>
+    <axsl:variable name="src-positions">
+      <axsl:for-each select="/descendant-or-self::*">
+        <axsl:for-each-group select="*" group-by="node-name(.)">
+          <axsl:for-each select="current-group()">
+            <xsl:element name="src-position" namespace="{$ns('en')}">
+              <axsl:attribute name="id" select="generate-id()"/>
+              <axsl:attribute name="n" select="position()"/>
+            </xsl:element>
+          </axsl:for-each>
+        </axsl:for-each-group>
+      </axsl:for-each>
+    </axsl:variable>
+    <axsl:key name="src-position" match="en:src-position" use="@id"/>
     <axsl:template match="{string-join($roots ! ('/' || g:root-qname(.)), ' | ')}">
+      <xsl:call-template name="src"/>
       <xsl:element name="BillingDocument" namespace="{$ns('en')}">
         <xsl:call-template name="from-syntax-children">
           <xsl:with-param name="entries" select="g:entries($document/(m:term | m:group), $root-type, $roots ! g:root-type(g:key(.)), ())"/>

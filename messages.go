@@ -62,8 +62,6 @@ var messages = map[string][2]string{
 	"src-schema":   {"EN 16931", "EN 16931"},
 	"no-invoice":   {"Die Rechnung kann nicht angezeigt werden, weil sie nicht gelesen werden konnte.", "The invoice cannot be shown because it could not be read."},
 	"line":         {"Zeile", "line"},
-	"in-original":  {"im Originaldokument", "in the original document"},
-	"in-billing":   {"im BillingDocument", "in the BillingDocument"},
 	"generated-by": {"Erstellt mit invocheck", "Created with invocheck"},
 }
 

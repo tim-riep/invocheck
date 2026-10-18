@@ -1,0 +1,159 @@
+package invocheck
+
+import (
+	"bytes"
+	"encoding/xml"
+	"io"
+	"regexp"
+	"strconv"
+	"strings"
+)
+
+// The mapping writes the path of the element of the syntax every element of
+// the BillingDocument comes from as a processing instruction right before
+// it: <?src /Invoice[1]/cac:InvoiceLine[2]?>. sourcePaths reads them, so
+// that an error of the schema can be shown at its place in the original
+// document.
+
+const srcTarget = "src"
+
+// sourcePaths maps the path of every element of a BillingDocument, by local
+// names (/BillingDocument[1]/Line[2]), to the path in the original document
+// given by the processing instruction before it.
+func sourcePaths(doc []byte) map[string]string {
+	out := map[string]string{}
+	dec := xml.NewDecoder(bytes.NewReader(doc))
+	type frame struct {
+		path   string
+		counts map[string]int
+	}
+	stack := []frame{{counts: map[string]int{}}}
+	pending := ""
+	for {
+		tok, err := dec.Token()
+		if err != nil {
+			return out
+		}
+		switch tok := tok.(type) {
+		case xml.ProcInst:
+			if tok.Target == srcTarget {
+				pending = strings.TrimSpace(string(tok.Inst))
+			}
+		case xml.StartElement:
+			top := &stack[len(stack)-1]
+			top.counts[tok.Name.Local]++
+			p := top.path + "/" + tok.Name.Local + "[" + strconv.Itoa(top.counts[tok.Name.Local]) + "]"
+			if pending != "" {
+				out[p] = pending
+				pending = ""
+			}
+			stack = append(stack, frame{path: p, counts: map[string]int{}})
+		case xml.EndElement:
+			stack = stack[:len(stack)-1]
+			pending = ""
+		case xml.CharData:
+			if len(bytes.TrimSpace(tok)) > 0 {
+				pending = ""
+			}
+		}
+	}
+}
+
+// sourcePath returns the path in the original document of the element at
+// loc in the BillingDocument, or of its nearest ancestor that has one.
+func sourcePath(paths map[string]string, loc string) string {
+	for p := normPath(loc); p != ""; p = p[:strings.LastIndex(p, "/")] {
+		if s, ok := paths[p]; ok {
+			return s
+		}
+	}
+	return ""
+}
+
+var srcInstruction = regexp.MustCompile(`<\?` + srcTarget + `\s[^?]*\?>`)
+
+// withoutSourcePaths removes the processing instructions of the source
+// paths from a BillingDocument.
+func withoutSourcePaths(doc []byte) []byte {
+	return srcInstruction.ReplaceAll(doc, nil)
+}
+
+// position is a place in a file, 1-based.
+type position struct{ line, col int }
+
+// elementPositions maps the path of every element of a document, with the
+// prefixes as written (/Invoice[1]/cac:InvoiceLine[2]), to the place of its
+// start tag. The paths have the form of the source paths of the mapping and
+// of the locations of the syntax checks.
+func elementPositions(doc []byte) map[string]position {
+	out := map[string]position{}
+	dec := xml.NewDecoder(bytes.NewReader(doc))
+	dec.CharsetReader = charsetReader
+	type frame struct {
+		path   string
+		counts map[string]int
+	}
+	stack := []frame{{counts: map[string]int{}}}
+	offset := int64(0)
+	for {
+		offset = dec.InputOffset()
+		tok, err := dec.RawToken()
+		if err == io.EOF || err != nil {
+			return out
+		}
+		switch tok := tok.(type) {
+		case xml.StartElement:
+			name := tok.Name.Local
+			if tok.Name.Space != "" {
+				name = tok.Name.Space + ":" + name
+			}
+			top := &stack[len(stack)-1]
+			top.counts[name]++
+			p := top.path + "/" + name + "[" + strconv.Itoa(top.counts[name]) + "]"
+			out[p] = positionAt(doc, offset)
+			stack = append(stack, frame{path: p, counts: map[string]int{}})
+		case xml.EndElement:
+			if len(stack) > 1 {
+				stack = stack[:len(stack)-1]
+			}
+		}
+	}
+}
+
+// positionAt returns line and column of a byte offset.
+func positionAt(doc []byte, offset int64) position {
+	if offset > int64(len(doc)) {
+		offset = int64(len(doc))
+	}
+	before := doc[:offset]
+	line := bytes.Count(before, []byte("\n")) + 1
+	col := int(offset) - bytes.LastIndexByte(before, '\n')
+	return position{line, col}
+}
+
+// placeInSource moves the findings of the schema from the BillingDocument to
+// the original document: Location becomes the path there, with its line and
+// column, and BillingLocation keeps the path in the BillingDocument.
+func placeInSource(fs []Finding, billing, source []byte) {
+	paths := sourcePaths(billing)
+	var positions map[string]position
+	for i := range fs {
+		f := &fs[i]
+		if f.Source != SourceSchema || f.Location == "" {
+			continue
+		}
+		f.BillingLocation = f.Location
+		src := sourcePath(paths, f.Location)
+		if src == "" {
+			continue
+		}
+		if positions == nil {
+			positions = elementPositions(source)
+		}
+		f.Location = src
+		f.Line, f.Col = 0, 0
+		if p, ok := positions[src]; ok {
+			f.Line, f.Col = p.line, p.col
+		}
+	}
+}

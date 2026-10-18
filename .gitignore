@@ -4,3 +4,4 @@
 /cmd/invocheck-app/build/bin/
 /cmd/invocheck-app/frontend/wailsjs/
 /.claude/
+/syntax-schemas/

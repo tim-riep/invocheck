@@ -186,8 +186,8 @@ func target(f Finding, values []valueTag) *valueTag {
 	if f.Source != SourceSchema {
 		return nil
 	}
-	if f.Location != "" {
-		loc := normPath(f.Location)
+	if f.BillingLocation != "" {
+		loc := normPath(f.BillingLocation)
 		for i := range values {
 			if values[i].path == loc {
 				return &values[i]
@@ -360,13 +360,9 @@ func findingsSection(r *Report, lang string, order []int, targets map[int]string
 			b.WriteString(`</div><p class="finding-text">` + e(f.Message) + `</p><p class="finding-meta">`)
 			b.WriteString(`<span>` + e(msg(lang, "source")) + `: ` + e(f.Source.Title(lang)) + `</span>`)
 			if f.Location != "" {
-				where := "in-original"
-				if f.Source == SourceSchema && r.Format != BillingDocument {
-					where = "in-billing"
-				}
-				b.WriteString(`<span>` + e(msg(lang, "location")) + ` ` + e(msg(lang, where)) + `: <code>` + e(f.Location) + `</code></span>`)
+				b.WriteString(`<span>` + e(msg(lang, "location")) + `: <code>` + e(f.Location) + `</code></span>`)
 			}
-			if f.Line > 0 && (f.Source != SourceSchema || r.Format == BillingDocument) {
+			if f.Line > 0 {
 				b.WriteString(fmt.Sprintf(`<span>%s %d</span>`, e(msg(lang, "line")), f.Line))
 			}
 			if id, ok := targets[i]; ok {

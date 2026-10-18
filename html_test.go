@@ -106,15 +106,15 @@ func TestHTMLLinkByPath(t *testing.T) {
 		f    Finding
 		want string
 	}{
-		{Finding{Source: SourceSchema, Location: "/BillingDocument[1]/Line[2]/NetAmount[1]"}, values[3].path},
-		{Finding{Source: SourceSchema, Location: "/en:BillingDocument[1]/en:Line[2]/en:NetAmount[1]"}, values[3].path},
-		{Finding{Source: SourceSchema, Location: "/BillingDocument[1]/Line[2]"}, values[2].path},
-		{Finding{Source: SourceSchema, Location: "/BillingDocument[1]"}, ""},
-		{Finding{Source: SourceSchema, Location: "/BillingDocument[1]", Rule: "BT-55"}, values[4].path},
-		{Finding{Source: SourceSchema, Location: "/BillingDocument[1]", Rule: "BT-131"}, ""}, // ambiguous
+		{Finding{Source: SourceSchema, BillingLocation: "/BillingDocument[1]/Line[2]/NetAmount[1]"}, values[3].path},
+		{Finding{Source: SourceSchema, BillingLocation: "/en:BillingDocument[1]/en:Line[2]/en:NetAmount[1]"}, values[3].path},
+		{Finding{Source: SourceSchema, BillingLocation: "/BillingDocument[1]/Line[2]"}, values[2].path},
+		{Finding{Source: SourceSchema, BillingLocation: "/BillingDocument[1]"}, ""},
+		{Finding{Source: SourceSchema, BillingLocation: "/BillingDocument[1]", Rule: "BT-55"}, values[4].path},
+		{Finding{Source: SourceSchema, BillingLocation: "/BillingDocument[1]", Rule: "BT-131"}, ""}, // ambiguous
 		// BR-CO-10 is about BT-106 and BT-131. BT-106 is not shown, BT-131 twice.
-		{Finding{Source: SourceSchema, Location: "/BillingDocument[1]", Rule: "BR-CO-10"}, ""},
-		{Finding{Source: SourceSyntax, Location: "/BillingDocument[1]/Seller[1]/Name[1]"}, ""},
+		{Finding{Source: SourceSchema, BillingLocation: "/BillingDocument[1]", Rule: "BR-CO-10"}, ""},
+		{Finding{Source: SourceSyntax, BillingLocation: "/BillingDocument[1]/Seller[1]/Name[1]"}, ""},
 	} {
 		got := ""
 		if v := target(tc.f, values); v != nil {
@@ -140,7 +140,7 @@ func TestTermsOf(t *testing.T) {
 		{path: "/BillingDocument[1]/DocumentTotals[1]/LineNetTotal[1]", term: "BT-106"},
 		{path: "/BillingDocument[1]/Line[1]/NetAmount[1]", term: "BT-131"},
 	}
-	if v := target(Finding{Source: SourceSchema, Location: "/BillingDocument[1]", Rule: "BR-CO-10"}, values); v == nil || v.term != "BT-106" {
+	if v := target(Finding{Source: SourceSchema, BillingLocation: "/BillingDocument[1]", Rule: "BR-CO-10"}, values); v == nil || v.term != "BT-106" {
 		t.Errorf("BR-CO-10 links to %+v", v)
 	}
 }

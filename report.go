@@ -113,8 +113,9 @@ func (s Source) MarshalText() ([]byte, error) { return []byte(s.String()), nil }
 
 // Finding is one problem of a document.
 //
-// Location, Line and Col of findings from SourceSchema refer to
-// Report.BillingDocument, those of all other sources to the input.
+// Location, Line and Col refer to the input, also for findings of the
+// schema, which is checked on the BillingDocument: the mapping records where
+// every element comes from.
 type Finding struct {
 	// Rule is the identifier of the rule, for example BR-2, BT-3 or
 	// CII-MAP-0. It is empty for structural schema errors that no business
@@ -124,9 +125,14 @@ type Finding struct {
 	Source   Source   `json:"source"`
 	// Message is the text of the finding in the language of the check.
 	Message string `json:"message"`
-	// Location is the XPath of the node the finding refers to, for example
-	// /BillingDocument[1]/Line[2]/NetAmount[1].
+	// Location is the XPath of the node of the input the finding refers to,
+	// for example /Invoice[1]/cac:InvoiceLine[2]/cbc:LineExtensionAmount[1].
+	// Where the element has no counterpart of its own in the input, it is
+	// the nearest enclosing one.
 	Location string `json:"location,omitempty"`
+	// BillingLocation is the path in Report.BillingDocument of a finding of
+	// the schema, for example /BillingDocument[1]/Line[2]/NetAmount[1].
+	BillingLocation string `json:"billingLocation,omitempty"`
 	// Line and Col locate the finding where known (1-based, 0 = unknown).
 	Line int `json:"line,omitempty"`
 	Col  int `json:"col,omitempty"`

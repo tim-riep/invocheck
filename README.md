@@ -101,8 +101,15 @@ func main() {
   findings. `Check` returns an error only if the context is cancelled.
 - `Valid` is true if no finding is fatal. Fatal are all schema errors and the
   checks before the mapping (`*-MAP-*`).
-- `Location`, `Line` and `Col` of findings from the schema refer to
-  `Report.BillingDocument`, all others to the input.
+- `Location`, `Line` and `Col` always refer to the input, also for the
+  errors of the schema, which is checked on the BillingDocument: the mapping
+  writes the path of the UBL or CII element before every element it creates
+  (`<?src /Invoice[1]/cac:InvoiceLine[2]?>`), and invocheck translates the
+  location with it, for example `/BillingDocument[1]/Line[1]/VATInformation[1]`
+  to `/Invoice[1]/cac:InvoiceLine[1]/cac:Item[1]/cac:ClassifiedTaxCategory[1]`.
+  An element without a counterpart of its own gets the place of the nearest
+  enclosing one; a rule about the whole document the root. The path in the
+  BillingDocument stays in `BillingLocation`.
 - `Options.SkipHTML` leaves out the HTML; `Options.MaxInputSize` limits the
   input (64 MiB by default).
 
@@ -236,7 +243,8 @@ XSLT 2.0.
 
 After a change of a mapping table, generate the stylesheets again. The
 schemas of the syntaxes are only needed for that and are not part of the
-repository:
+repository: put `xsdrt` of the OASIS `UBL-2.1.zip` and `cii/schema` of
+eInvoicing-EN16931 into `syntax-schemas/`, which git ignores.
 
 ```bash
 go run ./tools/mapgen -mapping mapping/ubl/mapping.xml -schema schema \

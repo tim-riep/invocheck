@@ -265,7 +265,16 @@ func (c *Checker) check(ctx context.Context, data []byte, lang string) (*Report,
 		if err := ctx.Err(); err != nil {
 			return nil, err
 		}
-		r.Findings = append(r.Findings, c.validate(string(r.BillingDocument), lang)...)
+		found := c.validate(string(r.BillingDocument), lang)
+		if syn != nil {
+			placeInSource(found, r.BillingDocument, data)
+			r.BillingDocument = withoutSourcePaths(r.BillingDocument)
+		} else {
+			for i := range found {
+				found[i].BillingLocation = found[i].Location
+			}
+		}
+		r.Findings = append(r.Findings, found...)
 	}
 
 	return finish()
