@@ -216,8 +216,19 @@ func moduleEntries() ([]Entry, error) {
 	var out []Entry
 	for _, p := range paths {
 		m, ok := mods[p]
-		if !ok || m.Dir == "" {
-			return nil, fmt.Errorf("%s: module not downloaded, run go mod download", p)
+		if !ok {
+			return nil, fmt.Errorf("%s: module not found", p)
+		}
+		if m.Dir == "" {
+			// Not in the module cache yet, as a module of another platform
+			// on a fresh machine.
+			js, err := goList("cmd/invocheck-app", "", "", "mod", "download", "-json", m.Path+"@"+m.Version)
+			if err != nil {
+				return nil, err
+			}
+			if err := json.Unmarshal([]byte(js), &m); err != nil || m.Dir == "" {
+				return nil, fmt.Errorf("%s: downloading the module: %v", p, err)
+			}
 		}
 		text, err := licenseText(m.Dir)
 		if err != nil {
