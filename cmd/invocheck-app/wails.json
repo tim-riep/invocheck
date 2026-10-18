@@ -1,0 +1,18 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "invocheck",
+  "outputfilename": "invocheck",
+  "frontend:dir": "frontend",
+  "frontend:install": "",
+  "frontend:build": "",
+  "author": {
+    "name": "Tim Riep"
+  },
+  "info": {
+    "companyName": "Tim Riep",
+    "productName": "invocheck",
+    "productVersion": "0.1.0",
+    "copyright": "Apache License 2.0",
+    "comments": "Checks e-invoices against EN 16931"
+  }
+}

@@ -3,6 +3,7 @@ package invocheck
 import (
 	"bytes"
 	"context"
+	"errors"
 	"os"
 	"strings"
 	"sync"
@@ -244,7 +245,7 @@ func TestCloseRemovesFiles(t *testing.T) {
 }
 
 func TestCENNotFound(t *testing.T) {
-	if _, err := New(Options{CENArtefacts: t.TempDir()}); err == nil {
-		t.Error("no error for a directory without CEN artefacts")
+	if _, err := New(Options{CENArtefacts: t.TempDir()}); !errors.Is(err, ErrCENNotFound) {
+		t.Errorf("error %v, want ErrCENNotFound", err)
 	}
 }

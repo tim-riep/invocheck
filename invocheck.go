@@ -51,6 +51,10 @@ type Options struct {
 
 const defaultMaxInputSize = 64 << 20
 
+// ErrCENNotFound is returned by New if Options.CENArtefacts holds none of
+// the CEN validation artefacts.
+var ErrCENNotFound = errors.New("CEN validation artefacts not found")
+
 // Names of the CEN validation artefacts.
 const (
 	cenUBLFile = "EN16931-UBL-validation.xslt"
@@ -193,7 +197,7 @@ func findCEN(dir string) (ubl, cii string, err error) {
 	}
 	ubl, cii = find(cenUBLFile, "ubl"), find(cenCIIFile, "cii")
 	if ubl == "" && cii == "" {
-		return "", "", fmt.Errorf("invocheck: neither %s nor %s found in %s or its subdirectories ubl/xslt and cii/xslt", cenUBLFile, cenCIIFile, dir)
+		return "", "", fmt.Errorf("invocheck: %w: neither %s nor %s in %s or its subdirectories ubl/xslt and cii/xslt", ErrCENNotFound, cenUBLFile, cenCIIFile, dir)
 	}
 	return ubl, cii, nil
 }

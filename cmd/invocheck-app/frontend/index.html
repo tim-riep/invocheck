@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>invocheck</title>
+  <link rel="stylesheet" href="app.css"/>
+  <style id="report-style"></style>
+</head>
+<body>
+  <header class="ui bar" id="bar" hidden>
+    <nav class="tabs" id="tabs" aria-label="Rechnungen"></nav>
+    <div class="actions">
+      <button type="button" class="btn" id="open" data-t="open"></button>
+      <div class="segmented" role="group" id="lang">
+        <button type="button" data-lang="de" title="Deutsch">DE</button>
+        <button type="button" data-lang="en" title="English">EN</button>
+      </div>
+      <button type="button" class="btn" id="save" data-t="save"></button>
+      <button type="button" class="btn" id="print" data-t="print"></button>
+      <button type="button" class="btn" id="settings" data-t="settings"></button>
+    </div>
+  </header>
+
+  <section class="ui empty" id="empty">
+    <div class="drop">
+      <p class="drop-title" data-t="drop-title"></p>
+      <p class="drop-or"><span data-t="drop-or"></span> <button type="button" class="btn primary" id="open-empty" data-t="open-file"></button></p>
+      <p class="drop-hint" data-t="drop-hint"></p>
+    </div>
+  </section>
+
+  <section class="ui busy" id="busy" hidden><p data-t="checking"></p></section>
+
+  <main id="report"></main>
+
+  <div class="ui toast" id="toast" role="alert" hidden>
+    <p id="toast-text"></p>
+    <button type="button" class="close" id="toast-close" data-t-title="dismiss">×</button>
+  </div>
+
+  <dialog class="ui dialog" id="settings-dialog">
+    <form method="dialog">
+      <h2 data-t="settings"></h2>
+      <fieldset>
+        <legend data-t="language"></legend>
+        <label><input type="radio" name="language" value="de"/> Deutsch</label>
+        <label><input type="radio" name="language" value="en"/> English</label>
+      </fieldset>
+      <fieldset>
+        <legend data-t="cen"></legend>
+        <p class="explain" data-t="cen-explain"></p>
+        <p class="path" id="cen-path"></p>
+        <p class="cen-status" id="cen-status"></p>
+        <p class="problem" id="cen-problem" hidden></p>
+        <p class="row">
+          <button type="button" class="btn" id="cen-choose" data-t="cen-choose"></button>
+          <button type="button" class="btn" id="cen-clear" data-t="cen-clear"></button>
+        </p>
+      </fieldset>
+      <p class="row end"><button class="btn primary" value="close" data-t="close"></button></p>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
