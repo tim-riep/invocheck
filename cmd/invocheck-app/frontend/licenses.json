@@ -133,7 +133,7 @@
   },
   {
     "name": "github.com/tim-riep/go-xslt",
-    "version": "v0.1.2",
+    "version": "v0.1.3",
     "kind": "library",
     "license": "Apache-2.0",
     "usedIn": "CLI, App",
