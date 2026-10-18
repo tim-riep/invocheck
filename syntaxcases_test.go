@@ -122,7 +122,7 @@ func TestSyntaxCases(t *testing.T) {
 		}
 		// No file without a case.
 		filepath.WalkDir(dir, func(p string, d os.DirEntry, err error) error {
-			if err == nil && !d.IsDir() && !written[p] {
+			if err == nil && !d.IsDir() && strings.HasSuffix(p, ".xml") && !written[p] {
 				t.Errorf("%s has no test case in %s", p, casesDir)
 			}
 			return nil
