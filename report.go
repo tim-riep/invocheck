@@ -94,7 +94,8 @@ const (
 	// EN 16931 schema, which holds all business rules.
 	SourceSchema
 	// SourceRules: the rules of invocheck beyond EN 16931, BR-INVOCHECK-n,
-	// checked on the BillingDocument (rules/invocheck-rules.xsl).
+	// checked on the BillingDocument (rules/invocheck-rules.xsl). They are
+	// fatal like the rules of the schema.
 	SourceRules
 )
 

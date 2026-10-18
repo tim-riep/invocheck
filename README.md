@@ -99,8 +99,9 @@ func main() {
 - Every problem of the input is a finding, also a file that is no XML or no
   e-invoice: `Report.Format` is then `Unknown` and the HTML shows only the
   findings. `Check` returns an error only if the context is cancelled.
-- `Valid` is true if no finding is fatal. Fatal are all schema errors and the
-  checks before the mapping (`*-MAP-*`).
+- `Valid` is true if no finding is fatal. Fatal are all schema errors, the
+  checks before the mapping (`*-MAP-*`) and the rules of invocheck
+  (`BR-INVOCHECK-*`).
 - `Location`, `Line` and `Col` always refer to the input, also for the
   errors of the schema, which is checked on the BillingDocument: the mapping
   writes the path of the UBL or CII element before every element it creates
@@ -120,8 +121,8 @@ func main() {
 Besides EN 16931, invocheck has rules of its own, BR-INVOCHECK-n, in
 `rules/invocheck-rules.xsl`. The stylesheet runs after the schema on the
 BillingDocument and reports as SVRL, like the checks of the syntaxes. Its
-findings have the source `rules` and are warnings: they do not make an
-invoice invalid.
+findings have the source `rules` and are fatal: an invoice that breaks one
+is invalid.
 
 | Rule | Checks |
 |---|---|

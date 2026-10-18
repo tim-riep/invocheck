@@ -2,8 +2,8 @@
 <!--
   Rules of invocheck beyond EN 16931, run on a BillingDocument after the
   validation against the schema. The result is an SVRL report, like the
-  checks of the syntaxes. Every rule is a warning: it does not make an
-  invoice invalid.
+  checks of the syntaxes. Every rule is fatal: an invoice that breaks one is
+  invalid.
 
   BR-INVOCHECK-1  A VAT identifier (BT-31, BT-48, BT-63) with the prefix of an
                   EU member state, EL for Greece or XI for Northern Ireland has
@@ -300,13 +300,13 @@
         <xsl:choose>
           <xsl:when test="empty($state)"/>
           <xsl:when test="not(matches($n, $state/@re))">
-            <svrl:failed-assert id="BR-INVOCHECK-1" flag="warning" location="{$location}" test="matches($n, $state/@re)">
+            <svrl:failed-assert id="BR-INVOCHECK-1" flag="fatal" location="{$location}" test="matches($n, $state/@re)">
               <svrl:text xml:lang="en"><xsl:value-of select="concat('The VAT identifier ', ., ' (', $term, ') does not have the structure of ', $state/@en, ': ', $state/@fen, ' after the prefix ', $p, '.')"/></svrl:text>
               <svrl:text xml:lang="de"><xsl:value-of select="concat('Die USt-IdNr. ', ., ' (', $term, ') hat nicht den Aufbau für ', $state/@de, ': ', $state/@fde, ' nach dem Präfix ', $p, '.')"/></svrl:text>
             </svrl:failed-assert>
           </xsl:when>
           <xsl:when test="not(r:check($p, $n))">
-            <svrl:failed-assert id="BR-INVOCHECK-2" flag="warning" location="{$location}" test="r:check($p, $n)">
+            <svrl:failed-assert id="BR-INVOCHECK-2" flag="fatal" location="{$location}" test="r:check($p, $n)">
               <svrl:text xml:lang="en"><xsl:value-of select="concat('The check digit of the VAT identifier ', ., ' (', $term, ') of ', $state/@en, ' is wrong. The number is probably mistyped.')"/></svrl:text>
               <svrl:text xml:lang="de"><xsl:value-of select="concat('Die Prüfziffer der USt-IdNr. ', ., ' (', $term, ') für ', $state/@de, ' stimmt nicht. Vermutlich ist die Nummer falsch geschrieben.')"/></svrl:text>
             </svrl:failed-assert>

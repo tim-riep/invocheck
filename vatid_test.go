@@ -56,7 +56,7 @@ func vatRules(t *testing.T, c *Checker, v string) []string {
 	}
 	var rules []string
 	for _, f := range fs {
-		if f.Severity != Warning || f.Location != "/BillingDocument[1]/Seller[1]/VATIdentifier[1]" || !strings.Contains(f.Message, v) {
+		if f.Severity != Fatal || f.Location != "/BillingDocument[1]/Seller[1]/VATIdentifier[1]" || !strings.Contains(f.Message, v) {
 			t.Errorf("%s: %+v", v, f)
 		}
 		rules = append(rules, f.Rule)
@@ -156,9 +156,9 @@ func TestVATIDs(t *testing.T) {
 	}
 }
 
-// TestVATRuleInReport checks a mistyped VAT identifier in a UBL invoice: a
-// warning at its place in the UBL document, linked to the value in the
-// report, and the invoice stays valid.
+// TestVATRuleInReport checks a mistyped VAT identifier in a UBL invoice: an
+// error at its place in the UBL document, linked to the value in the
+// report, that makes the invoice invalid.
 func TestVATRuleInReport(t *testing.T) {
 	src, err := os.ReadFile("tests/ubl/BASE/valid-totals-full.xml")
 	if err != nil {
@@ -166,11 +166,11 @@ func TestVATRuleInReport(t *testing.T) {
 	}
 	doc := strings.Replace(string(src), "DE123456788", "DE123456789", 1)
 	r := check(t, shared(t), []byte(doc))
-	if !r.Valid || len(r.Findings) != 1 {
+	if r.Valid || len(r.Findings) != 1 {
 		t.Fatalf("valid=%v %+v", r.Valid, r.Findings)
 	}
 	f := r.Findings[0]
-	if f.Rule != "BR-INVOCHECK-2" || f.Source != SourceRules || f.Severity != Warning ||
+	if f.Rule != "BR-INVOCHECK-2" || f.Source != SourceRules || f.Severity != Fatal ||
 		f.Location != "/Invoice[1]/cac:AccountingSupplierParty[1]/cac:Party[1]/cac:PartyTaxScheme[1]/cbc:CompanyID[1]" || f.Line == 0 {
 		t.Errorf("%+v", f)
 	}
