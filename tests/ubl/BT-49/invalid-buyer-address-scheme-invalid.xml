@@ -15,7 +15,7 @@
         </cac:Country>
       </cac:PostalAddress>
       <cac:PartyTaxScheme>
-        <cbc:CompanyID>DE123456789</cbc:CompanyID>
+        <cbc:CompanyID>DE123456788</cbc:CompanyID>
         <cac:TaxScheme>
           <cbc:ID>VAT</cbc:ID>
         </cac:TaxScheme>
@@ -27,14 +27,14 @@
   </cac:AccountingSupplierParty>
   <cac:AccountingCustomerParty>
     <cac:Party>
-      <cbc:EndpointID schemeID="1234">FR12345678901</cbc:EndpointID>
+      <cbc:EndpointID schemeID="1234">FR32123456789</cbc:EndpointID>
       <cac:PostalAddress>
         <cac:Country>
           <cbc:IdentificationCode>FR</cbc:IdentificationCode>
         </cac:Country>
       </cac:PostalAddress>
       <cac:PartyTaxScheme>
-        <cbc:CompanyID>FR12345678901</cbc:CompanyID>
+        <cbc:CompanyID>FR32123456789</cbc:CompanyID>
         <cac:TaxScheme>
           <cbc:ID>VAT</cbc:ID>
         </cac:TaxScheme>

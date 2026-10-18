@@ -58,6 +58,7 @@ type Checker struct {
 	ubl    syntax
 	cii    syntax
 	html   *engine.Stylesheet
+	rules  *engine.Stylesheet
 
 	closeOnce sync.Once
 	closeErr  error
@@ -101,6 +102,7 @@ func New(opts Options) (*Checker, error) {
 		{&c.cii.checks, ciiDir + "/cii-checks.xsl"},
 		{&c.cii.toBilling, ciiDir + "/cii-to-billing.xsl"},
 		{&c.html, visualDir + "/billing-to-html.xsl"},
+		{&c.rules, rulesDir + "/invocheck-rules.xsl"},
 	}
 	errs := make([]error, len(jobs))
 	var wg sync.WaitGroup
@@ -267,6 +269,16 @@ func (c *Checker) check(ctx context.Context, data []byte, lang string) (*Report,
 			return nil, err
 		}
 		found := c.validate(string(r.BillingDocument), lang)
+		// The rules of invocheck, on the same BillingDocument.
+		if out, err := transform(c.rules, string(r.BillingDocument), nil); err != nil {
+			found = append(found, Finding{Severity: Fatal, Source: SourceRules, Message: msg(lang, "rulesfailed", err)})
+		} else {
+			fs, err := parseSVRL(out, lang, SourceRules)
+			if err != nil {
+				return nil, fmt.Errorf("invocheck: reading the report of the rules: %w", err)
+			}
+			found = append(found, fs...)
+		}
 		// The view knows the business term of every value. It is needed
 		// for the report, and to place findings about a business term.
 		if !c.opts.SkipHTML || aboutTerms(found) {

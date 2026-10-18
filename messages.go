@@ -30,6 +30,10 @@ var messages = map[string][2]string{
 		"Die Rechnung konnte nicht in das BillingDocument-Format übertragen werden: %s",
 		"The invoice could not be mapped to the BillingDocument format: %s",
 	},
+	"rulesfailed": {
+		"Die Regeln von invocheck konnten nicht ausgeführt werden: %s",
+		"The rules of invocheck could not be run: %s",
+	},
 	"syntaxfailed": {
 		"Die Prüfung der Syntax konnte nicht ausgeführt werden: %s",
 		"The syntax checks could not be run: %s",
@@ -60,6 +64,7 @@ var messages = map[string][2]string{
 	"src-syntax":   {"Syntaxprüfung", "Syntax check"},
 	"src-mapping":  {"Mapping", "Mapping"},
 	"src-schema":   {"EN 16931", "EN 16931"},
+	"src-rules":    {"invocheck-Regeln", "invocheck rules"},
 	"no-invoice":   {"Die Rechnung kann nicht angezeigt werden, weil sie nicht gelesen werden konnte.", "The invoice cannot be shown because it could not be read."},
 	"line":         {"Zeile", "line"},
 	"generated-by": {"Erstellt mit invocheck", "Created with invocheck"},

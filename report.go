@@ -93,9 +93,12 @@ const (
 	// SourceSchema: the validation of the BillingDocument against the
 	// EN 16931 schema, which holds all business rules.
 	SourceSchema
+	// SourceRules: the rules of invocheck beyond EN 16931, BR-INVOCHECK-n,
+	// checked on the BillingDocument (rules/invocheck-rules.xsl).
+	SourceRules
 )
 
-var sourceNames = [...]string{"input", "syntax", "mapping", "schema"}
+var sourceNames = [...]string{"input", "syntax", "mapping", "schema", "rules"}
 
 // String returns the identifier of the source, for example "schema".
 func (s Source) String() string {
@@ -108,14 +111,18 @@ func (s Source) String() string {
 // Title returns the name of the source for people in lang ("de", "en").
 func (s Source) Title(lang string) string { return msg(lang, "src-"+s.String()) }
 
+// onBilling reports whether the findings of a source are found on the
+// BillingDocument: their locations are paths there at first.
+func onBilling(s Source) bool { return s == SourceSchema || s == SourceRules }
+
 // MarshalText implements encoding.TextMarshaler.
 func (s Source) MarshalText() ([]byte, error) { return []byte(s.String()), nil }
 
 // Finding is one problem of a document.
 //
 // Location, Line and Col refer to the input, also for findings of the
-// schema, which is checked on the BillingDocument: the mapping records where
-// every element comes from.
+// schema and the rules, which are checked on the BillingDocument: the
+// mapping records where every element comes from.
 type Finding struct {
 	// Rule is the identifier of the rule, for example BR-2, BT-3 or
 	// CII-MAP-0. It is empty for structural schema errors that no business
@@ -131,7 +138,7 @@ type Finding struct {
 	// the nearest enclosing one.
 	Location string `json:"location,omitempty"`
 	// BillingLocation is the path in Report.BillingDocument of a finding of
-	// the schema, for example /BillingDocument[1]/Line[2]/NetAmount[1].
+	// the schema or the rules, for example /BillingDocument[1]/Line[2]/NetAmount[1].
 	BillingLocation string `json:"billingLocation,omitempty"`
 	// Line and Col locate the finding where known (1-based, 0 = unknown).
 	Line int `json:"line,omitempty"`

@@ -148,7 +148,7 @@ func placeInSource(fs []Finding, billing, source []byte, values []valueTag, isBi
 	var positions map[string]position
 	for i := range fs {
 		f := &fs[i]
-		if f.Source != SourceSchema || f.Location == "" {
+		if !onBilling(f.Source) || f.Location == "" {
 			continue
 		}
 		f.BillingLocation = f.Location

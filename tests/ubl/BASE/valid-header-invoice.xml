@@ -69,7 +69,7 @@ Second line</cbc:Note>
   </cac:ProjectReference>
   <cac:AccountingSupplierParty>
     <cac:Party>
-      <cbc:EndpointID schemeID="9930">DE123456789</cbc:EndpointID>
+      <cbc:EndpointID schemeID="9930">DE123456788</cbc:EndpointID>
       <cac:PartyIdentification>
         <cbc:ID>S-42</cbc:ID>
       </cac:PartyIdentification>
@@ -93,7 +93,7 @@ Second line</cbc:Note>
         </cac:Country>
       </cac:PostalAddress>
       <cac:PartyTaxScheme>
-        <cbc:CompanyID>DE123456789</cbc:CompanyID>
+        <cbc:CompanyID>DE123456788</cbc:CompanyID>
         <cac:TaxScheme>
           <cbc:ID>VAT</cbc:ID>
         </cac:TaxScheme>
@@ -139,7 +139,7 @@ Second line</cbc:Note>
         </cac:Country>
       </cac:PostalAddress>
       <cac:PartyTaxScheme>
-        <cbc:CompanyID>FR12345678901</cbc:CompanyID>
+        <cbc:CompanyID>FR32123456789</cbc:CompanyID>
         <cac:TaxScheme>
           <cbc:ID>VAT</cbc:ID>
         </cac:TaxScheme>
@@ -187,7 +187,7 @@ Second line</cbc:Note>
       </cac:Country>
     </cac:PostalAddress>
     <cac:PartyTaxScheme>
-      <cbc:CompanyID>DE999999999</cbc:CompanyID>
+      <cbc:CompanyID>DE999999995</cbc:CompanyID>
       <cac:TaxScheme>
         <cbc:ID>VAT</cbc:ID>
       </cac:TaxScheme>

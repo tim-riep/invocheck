@@ -196,7 +196,7 @@ func target(f Finding, values []valueTag) *valueTag {
 // targetByPath returns the value at the location of a finding of the
 // schema, or the first value of the element there.
 func targetByPath(f Finding, values []valueTag) *valueTag {
-	if f.Source != SourceSchema {
+	if !onBilling(f.Source) {
 		return nil
 	}
 	if f.BillingLocation != "" {
@@ -220,7 +220,7 @@ func targetByPath(f Finding, values []valueTag) *valueTag {
 // targetByTerms returns the value of the first business term of the rule of
 // a finding of the schema that occurs exactly once.
 func targetByTerms(f Finding, values []valueTag) *valueTag {
-	if f.Source != SourceSchema {
+	if !onBilling(f.Source) {
 		return nil
 	}
 	for _, term := range termsOf(f.Rule) {

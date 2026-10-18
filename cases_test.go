@@ -31,6 +31,12 @@ func TestCases(t *testing.T) {
 			if rep.Valid != wantValid {
 				t.Fatalf("valid=%v, want %v\n%+v", rep.Valid, wantValid, rep.Findings)
 			}
+			// The VAT identifiers of the cases are right, or of no EU state.
+			for _, f := range rep.Findings {
+				if f.Source == SourceRules {
+					t.Errorf("rule of invocheck: %+v", f)
+				}
+			}
 			if wantValid || rule == "BASE" {
 				return
 			}
@@ -59,6 +65,9 @@ func TestCases(t *testing.T) {
 
 			got := map[string]bool{}
 			for _, f := range rep.Findings {
+				if f.Source == SourceRules {
+					continue
+				}
 				if f.Source != SourceSchema {
 					t.Errorf("finding of source %v: %+v", f.Source, f)
 				}
