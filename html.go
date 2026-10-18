@@ -177,10 +177,11 @@ func valueTags(page string) []valueTag {
 
 // target returns the value a finding refers to, or nil. A finding of the
 // schema refers to the value at its location, or to the first value of the
-// element at its location, but not of the whole document. A finding whose
-// rule is a business term, as the code list rules BT-n, whose assertions
-// stand on the document, refers to the value of that term if there is
-// exactly one.
+// element at its location, but not of the whole document. Otherwise it
+// refers to the value of the first business term of its rule (see termsOf)
+// that occurs exactly once in the invoice: the rules that stand on the
+// whole document, as the totals or the code lists, cannot say which of
+// several values is wrong.
 func target(f Finding, values []valueTag) *valueTag {
 	if f.Source != SourceSchema {
 		return nil
@@ -200,17 +201,18 @@ func target(f Finding, values []valueTag) *valueTag {
 			}
 		}
 	}
-	if termRule.MatchString(f.Rule) {
+	for _, term := range termsOf(f.Rule) {
 		var found *valueTag
+		n := 0
 		for i := range values {
-			if values[i].term == f.Rule {
-				if found != nil {
-					return nil
-				}
+			if values[i].term == term {
+				n++
 				found = &values[i]
 			}
 		}
-		return found
+		if n == 1 {
+			return found
+		}
 	}
 	return nil
 }

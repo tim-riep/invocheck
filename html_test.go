@@ -112,6 +112,8 @@ func TestHTMLLinkByPath(t *testing.T) {
 		{Finding{Source: SourceSchema, Location: "/BillingDocument[1]"}, ""},
 		{Finding{Source: SourceSchema, Location: "/BillingDocument[1]", Rule: "BT-55"}, values[4].path},
 		{Finding{Source: SourceSchema, Location: "/BillingDocument[1]", Rule: "BT-131"}, ""}, // ambiguous
+		// BR-CO-10 is about BT-106 and BT-131. BT-106 is not shown, BT-131 twice.
+		{Finding{Source: SourceSchema, Location: "/BillingDocument[1]", Rule: "BR-CO-10"}, ""},
 		{Finding{Source: SourceSyntax, Location: "/BillingDocument[1]/Seller[1]/Name[1]"}, ""},
 	} {
 		got := ""
@@ -121,6 +123,25 @@ func TestHTMLLinkByPath(t *testing.T) {
 		if got != tc.want {
 			t.Errorf("%+v: %q, want %q", tc.f, got, tc.want)
 		}
+	}
+}
+
+func TestTermsOf(t *testing.T) {
+	if got := strings.Join(termsOf("BR-CO-10"), " "); got != "BT-106 BT-131" {
+		t.Errorf("BR-CO-10: %q", got)
+	}
+	if got := strings.Join(termsOf("BT-55"), " "); got != "BT-55" {
+		t.Errorf("BT-55: %q", got)
+	}
+	if got := termsOf("BR-2"); got != nil {
+		t.Errorf("BR-2: %q", got)
+	}
+	values := []valueTag{
+		{path: "/BillingDocument[1]/DocumentTotals[1]/LineNetTotal[1]", term: "BT-106"},
+		{path: "/BillingDocument[1]/Line[1]/NetAmount[1]", term: "BT-131"},
+	}
+	if v := target(Finding{Source: SourceSchema, Location: "/BillingDocument[1]", Rule: "BR-CO-10"}, values); v == nil || v.term != "BT-106" {
+		t.Errorf("BR-CO-10 links to %+v", v)
 	}
 }
 

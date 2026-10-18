@@ -116,10 +116,12 @@ func main() {
 The invoice view marks every value with the path of its element in
 `data-path`, in the same form as the paths of schema errors. A finding is
 linked to the value at its location, or to the first value of the element at
-its location. A code list rule (`BT-55`) stands on the whole document because
-it needs the issue date, so it is linked to the one value with that business
-term, if there is exactly one. Rules about the whole document, such as the
-totals, are not linked. See [UPSTREAM.md](UPSTREAM.md).
+its location. A rule about the whole document, such as a total or a code list
+rule, which needs the issue date, is linked to the value of the first
+business term it is about that occurs exactly once. The terms come from the
+attribute `terms` of its messages in the schema; a code list rule (`BT-55`)
+is about its own term. Of the errors of the invalid test cases, 223 of 324
+are linked. See [UPSTREAM.md](UPSTREAM.md).
 
 ## Command line
 
@@ -215,4 +217,4 @@ cd en16931-xsd/tests && go test ./... # the artefacts themselves
   children of one element. Beyond that, for example an invoice with 5000
   lines and a missing invoice number, it reports one generic error without a
   rule, listing every child.
-- The HTML view takes about 1 ms per invoice line.
+- The HTML view takes about 0.2 ms per invoice line.
