@@ -668,3 +668,29 @@ func TestCIUSMessages(t *testing.T) {
 		}
 	}
 }
+
+// TestVerdictReject checks an invoice that conforms to EN 16931 but breaks
+// the CIUS it declares: valid, with the recommendation to reject it.
+func TestVerdictReject(t *testing.T) {
+	b, err := os.ReadFile(filepath.Join(xrechnungSuites[1].dir, "BR-DE-15", "invalid-buyer-reference-missing-ubl.xml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	r := check(t, shared(t), b)
+	if !r.Valid || r.Verdict != VerdictReject {
+		t.Fatalf("valid=%v verdict=%v", r.Valid, r.Verdict)
+	}
+	for _, want := range []string{"Ablehnung empfohlen", "§ 14 UStG", "Verstöße gegen XRechnung 3.0.2 HF Fall 24", `class="verdict reject"`} {
+		if !bytes.Contains(r.HTML, []byte(want)) {
+			t.Errorf("report without %q", want)
+		}
+	}
+	// An error against EN 16931 as well: invalid.
+	b, err = os.ReadFile(filepath.Join(xrechnungSuites[1].dir, "BR-DE-14", "invalid-vat-rate-missing-ubl.xml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r := check(t, shared(t), b); r.Valid || r.Verdict != VerdictInvalid {
+		t.Errorf("valid=%v verdict=%v", r.Valid, r.Verdict)
+	}
+}

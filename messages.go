@@ -40,11 +40,18 @@ var messages = map[string][2]string{
 	},
 
 	// The HTML report.
-	"report":        {"Prüfbericht", "Validation report"},
-	"valid":         {"Gültig", "Valid"},
-	"invalid":       {"Ungültig", "Invalid"},
-	"valid-text":    {"Die Rechnung erfüllt EN 16931.", "The invoice conforms to EN 16931."},
-	"invalid-text":  {"Die Rechnung erfüllt EN 16931 nicht.", "The invoice does not conform to EN 16931."},
+	"report":          {"Prüfbericht", "Validation report"},
+	"valid":           {"Gültig", "Valid"},
+	"invalid":         {"Ungültig", "Invalid"},
+	"valid-text":      {"Die Rechnung erfüllt EN 16931.", "The invoice conforms to EN 16931."},
+	"invalid-text":    {"Die Rechnung erfüllt EN 16931 nicht.", "The invoice does not conform to EN 16931."},
+	"valid-cius-text": {"Die Rechnung erfüllt EN 16931 und %s.", "The invoice conforms to EN 16931 and %s."},
+	"reject":          {"Ablehnung empfohlen", "Rejection recommended"},
+	"reject-text": {
+		"Die Rechnung erfüllt EN 16931 und wäre damit nach § 14 UStG akzeptabel. Nach ihrer Selbstdeklaration als %s (BT-24) ist sie aber fehlerhaft. Es wird empfohlen, die E-Rechnung abzulehnen.",
+		"The invoice conforms to EN 16931 and would thus be acceptable under § 14 UStG (German VAT Act). But it declares itself an invoice of %s (BT-24), and as such it is faulty. It is recommended to reject the e-invoice.",
+	},
+	"cius-fatal":    {"Verstöße gegen %s", "Violations of %s"},
 	"unchecked":     {"Nicht geprüft", "Not checked"},
 	"format":        {"Format", "Format"},
 	"checked-at":    {"Geprüft", "Checked"},

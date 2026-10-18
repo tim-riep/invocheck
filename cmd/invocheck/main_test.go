@@ -31,16 +31,18 @@ func TestExitCodes(t *testing.T) {
 		code int
 		out  string
 	}{
-		"valid":             {[]string{valid}, 0, "GÜLTIG (BillingDocument"},
-		"invalid":           {[]string{invalid}, 1, "BR-2: Die Rechnungsnummer"},
-		"english":           {[]string{"-lang", "en", invalid}, 1, "INVALID"},
-		"broken":            {[]string{broken}, 2, "NICHT GEPRÜFT"},
-		"missing file":      {[]string{"does-not-exist.xml"}, 2, ""},
-		"valid and broken":  {[]string{valid, broken}, 2, "GÜLTIG"},
-		"valid and invalid": {[]string{valid, invalid}, 1, "UNGÜLTIG"},
-		"no file":           {nil, 2, ""},
-		"bad language":      {[]string{"-lang", "fr", valid}, 2, ""},
-		"unknown flag":      {[]string{"-cen", t.TempDir(), valid}, 2, ""},
+		"valid":              {[]string{valid}, 0, "GÜLTIG (BillingDocument"},
+		"invalid":            {[]string{invalid}, 1, "BR-2: Die Rechnungsnummer"},
+		"english":            {[]string{"-lang", "en", invalid}, 1, "INVALID"},
+		"broken":             {[]string{broken}, 2, "NICHT GEPRÜFT"},
+		"missing file":       {[]string{"does-not-exist.xml"}, 2, ""},
+		"valid and broken":   {[]string{valid, broken}, 2, "GÜLTIG"},
+		"valid and invalid":  {[]string{valid, invalid}, 1, "UNGÜLTIG"},
+		"reject":             {[]string{"../../tests/cius/xrechnung-3.0.2-schematron-2.2.0/BR-DE-15/invalid-buyer-reference-missing-ubl.xml"}, 3, "ABLEHNUNG EMPFOHLEN"},
+		"reject and invalid": {[]string{"../../tests/cius/xrechnung-3.0.2-schematron-2.2.0/BR-DE-15/invalid-buyer-reference-missing-ubl.xml", invalid}, 1, "UNGÜLTIG"},
+		"no file":            {nil, 2, ""},
+		"bad language":       {[]string{"-lang", "fr", valid}, 2, ""},
+		"unknown flag":       {[]string{"-cen", t.TempDir(), valid}, 2, ""},
 	} {
 		t.Run(name, func(t *testing.T) {
 			code, out, errOut := invoke(t, "", tc.args...)

@@ -32,6 +32,8 @@ const reportCSS = `
 .verdict.invalid { border-left-color: var(--fatal); background: var(--fatal-tint); }
 .verdict-word { font: 600 22px/1.2 var(--serif); color: var(--ledger); }
 .verdict.invalid .verdict-word { color: var(--fatal); }
+.verdict.reject { border-left-color: var(--warning); background: var(--warning-tint); }
+.verdict.reject .verdict-word { color: var(--warning); }
 .verdict-counts { font-variant-numeric: tabular-nums; text-align: right; }
 .verdict-meta { grid-column: 1 / -1; color: var(--ink-soft); font-size: 12.5px; }
 .findings { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
@@ -138,8 +140,35 @@ func displayOrder(fs []Finding) []int {
 	for i := range order {
 		order[i] = i
 	}
-	sort.SliceStable(order, func(a, b int) bool { return fs[order[a]].Severity < fs[order[b]].Severity })
+	sort.SliceStable(order, func(a, b int) bool { return group(fs[order[a]]) < group(fs[order[b]]) })
 	return order
+}
+
+// group is the group of a finding in the report: errors against EN 16931,
+// errors against the CIUS, warnings, notes.
+func group(f Finding) int {
+	switch {
+	case f.Severity == Fatal && f.Source != SourceCIUS:
+		return 0
+	case f.Severity == Fatal:
+		return 1
+	case f.Severity == Warning:
+		return 2
+	}
+	return 3
+}
+
+// groupTitle is the heading of a group.
+func groupTitle(g int, r *Report, lang string) string {
+	switch g {
+	case 0:
+		return msg(lang, "fatal")
+	case 1:
+		return msg(lang, "cius-fatal", r.CIUS)
+	case 2:
+		return msg(lang, "warning")
+	}
+	return msg(lang, "info")
 }
 
 var prefixStep = regexp.MustCompile(`/[^/\[\]:]*:`)
@@ -342,11 +371,14 @@ func findingsSection(r *Report, lang string, order []int, targets map[int]string
 	var b strings.Builder
 	b.WriteString(`<section class="report" id="report"><h1>` + e(msg(lang, "report")) + `</h1>`)
 
-	verdict, cls, text := msg(lang, "valid"), "verdict", msg(lang, "valid-text")
-	if r.Format == Unknown {
-		verdict, cls, text = msg(lang, "unchecked"), "verdict invalid", ""
-	} else if !r.Valid {
-		verdict, cls, text = msg(lang, "invalid"), "verdict invalid", msg(lang, "invalid-text")
+	verdict, cls, text := msg(lang, "valid"), "verdict", r.Explanation()
+	switch r.Verdict {
+	case VerdictUnchecked:
+		verdict, cls = msg(lang, "unchecked"), "verdict invalid"
+	case VerdictInvalid:
+		verdict, cls = msg(lang, "invalid"), "verdict invalid"
+	case VerdictReject:
+		verdict, cls = msg(lang, "reject"), "verdict reject"
 	}
 	b.WriteString(`<div class="` + cls + `"><p><span class="verdict-word">` + e(verdict) + `</span>`)
 	if text != "" {
@@ -373,9 +405,9 @@ func findingsSection(r *Report, lang string, order []int, targets map[int]string
 		b.WriteString(`<p class="none">` + e(msg(lang, "no-findings")) + `</p>`)
 	}
 	for no := 0; no < len(order); {
-		sev := r.Findings[order[no]].Severity
-		b.WriteString(`<h2>` + e(msg(lang, sev.String())) + `</h2><ol class="findings">`)
-		for ; no < len(order) && r.Findings[order[no]].Severity == sev; no++ {
+		g := group(r.Findings[order[no]])
+		b.WriteString(`<h2>` + e(groupTitle(g, r, lang)) + `</h2><ol class="findings">`)
+		for ; no < len(order) && group(r.Findings[order[no]]) == g; no++ {
 			i := order[no]
 			f := r.Findings[i]
 			fmt.Fprintf(&b, `<li class="finding %s" id="finding-%d"><span class="finding-no">%d</span><div class="finding-head">`, f.Severity, no+1, no+1)

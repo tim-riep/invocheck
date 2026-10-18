@@ -226,7 +226,7 @@ func (c *Checker) check(ctx context.Context, data []byte, lang string) (*Report,
 	r := &Report{Language: lang}
 	view := "" // the view of the invoice, once rendered
 	finish := func() (*Report, error) {
-		r.Valid = r.Count(Fatal) == 0
+		r.Valid, r.Verdict = verdict(r)
 		if !c.opts.SkipHTML {
 			if err := ctx.Err(); err != nil {
 				return nil, err
@@ -398,6 +398,31 @@ func (c *Checker) checkCIUS(r *Report, billing, data []byte, format Format, lang
 		}
 	}
 	return fs, nil
+}
+
+// verdict judges a report: the fatal findings of a CIUS do not make an
+// invoice invalid, they make it one to reject.
+func verdict(r *Report) (bool, Verdict) {
+	en, cius := 0, 0
+	for _, f := range r.Findings {
+		if f.Severity != Fatal {
+			continue
+		}
+		if f.Source == SourceCIUS {
+			cius++
+		} else {
+			en++
+		}
+	}
+	switch {
+	case r.Format == Unknown:
+		return false, VerdictUnchecked
+	case en > 0:
+		return false, VerdictInvalid
+	case cius > 0:
+		return true, VerdictReject
+	}
+	return true, VerdictValid
 }
 
 // aboutTerms reports whether a finding of the schema is about business terms.

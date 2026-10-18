@@ -114,9 +114,21 @@ func main() {
 - Every problem of the input is a finding, also a file that is no XML or no
   e-invoice: `Report.Format` is then `Unknown` and the HTML shows only the
   findings. `Check` returns an error only if the context is cancelled.
-- `Valid` is true if no finding is fatal. Fatal are all schema errors, the
-  checks before the mapping (`*-MAP-*`), the rules of invocheck
-  (`BR-INVOCHECK-1`, `-2`) and the rules of a CIUS that are errors there.
+- invocheck is made for the receiver of B2B invoices. `Valid` is true if the
+  invoice conforms to EN 16931 and is thus acceptable as an e-invoice under
+  § 14 UStG: no fatal finding of the schema, the checks before the mapping
+  (`*-MAP-*`) or the rules of invocheck (`BR-INVOCHECK-1`, `-2`). The errors
+  of a CIUS do not count for it. `Verdict` sums the check up:
+
+  | Verdict | Meaning |
+  |---|---|
+  | `valid` | conforms to EN 16931, and to the CIUS it names, if any |
+  | `invalid` | does not conform to EN 16931 |
+  | `reject` | conforms to EN 16931 and would be acceptable under § 14 UStG, but breaks the CIUS it declares itself in BT-24, such as XRechnung: rejecting it is recommended |
+  | `unchecked` | no e-invoice invocheck can check |
+
+  `Report.Explanation()` says it in a sentence, the report shows it, with
+  the errors of the CIUS in a group of their own.
 - `Location`, `Line` and `Col` always refer to the input, also for the
   errors of the schema, which is checked on the BillingDocument: the mapping
   writes the path of the UBL or CII element before every element it creates
@@ -237,9 +249,10 @@ invocheck -json *.xml > reports.json
 - `-html` writes the HTML report. With several files it writes one report per
   file, `out-<name>.html`.
 - `-json` prints the reports as a JSON array, without HTML.
-- Exit code 0 means every invoice is valid, 1 that at least one has fatal
-  findings, 2 that a file could not be checked (not readable, not XML, not an
-  e-invoice) or the arguments are wrong.
+- The exit code is that of the worst file: 2 if a file could not be checked
+  (not readable, not XML, not an e-invoice) or the arguments are wrong, 1 if
+  an invoice does not conform to EN 16931, 3 if it conforms but breaks the
+  CIUS it declares (rejection recommended), 0 if every invoice is valid.
 
 ## Desktop app
 

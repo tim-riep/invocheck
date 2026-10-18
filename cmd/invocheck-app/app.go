@@ -66,10 +66,12 @@ type Result struct {
 	Format      string `json:"format"`
 	FormatTitle string `json:"formatTitle"`
 	Valid       bool   `json:"valid"`
-	Checked     bool   `json:"checked"` // false if the file is no e-invoice
-	Fatal       int    `json:"fatal"`
-	Warnings    int    `json:"warnings"`
-	HTML        string `json:"html"`
+	// Verdict is valid, invalid, reject or unchecked, see invocheck.Verdict.
+	Verdict  string `json:"verdict"`
+	Checked  bool   `json:"checked"` // false if the file is no e-invoice
+	Fatal    int    `json:"fatal"`
+	Warnings int    `json:"warnings"`
+	HTML     string `json:"html"`
 	// Error says what went wrong and what to do, if the file could not be
 	// checked at all.
 	Error string `json:"error"`
@@ -163,6 +165,7 @@ func (c *core) check(ctx context.Context, path string) Result {
 	r.FormatTitle = rep.Format.Title()
 	r.Checked = rep.Format != invocheck.Unknown
 	r.Valid = rep.Valid
+	r.Verdict = rep.Verdict.String()
 	r.Fatal = rep.Count(invocheck.Fatal)
 	r.Warnings = rep.Count(invocheck.Warning)
 	r.HTML = string(rep.HTML)

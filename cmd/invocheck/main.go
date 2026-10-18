@@ -7,9 +7,14 @@
 // -json prints the reports as a JSON array instead, without HTML. A file
 // named "-" is read from standard input.
 //
-// Exit codes: 0 if every invoice is valid, 1 if one has fatal findings, 2 if
-// a file could not be checked (not readable, not XML, not an e-invoice) or
-// the arguments are wrong.
+// Exit codes, for the worst of the files:
+//
+//	2  a file could not be checked (not readable, not XML, not an e-invoice)
+//	   or the arguments are wrong
+//	1  an invoice does not conform to EN 16931
+//	3  an invoice conforms to EN 16931, but breaks the CIUS it declares
+//	   itself (BT-24), such as XRechnung: rejecting it is recommended
+//	0  every invoice is valid
 package main
 
 import (
@@ -31,7 +36,11 @@ const (
 	exitValid   = 0
 	exitInvalid = 1
 	exitError   = 2
+	exitReject  = 3
 )
+
+// rank orders the exit codes from good to bad.
+var rank = map[int]int{exitValid: 0, exitReject: 1, exitInvalid: 2, exitError: 3}
 
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
@@ -44,6 +53,7 @@ func main() {
 var texts = map[string][2]string{
 	"valid":    {"gültig", "valid"},
 	"invalid":  {"ungültig", "invalid"},
+	"reject":   {"Ablehnung empfohlen", "rejection recommended"},
 	"unknown":  {"nicht geprüft", "not checked"},
 	"fatal":    {"Fehler", "errors"},
 	"warning":  {"Warnungen", "warnings"},
@@ -105,7 +115,7 @@ func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.
 
 	code := exitValid
 	worse := func(c int) {
-		if c > code {
+		if rank[c] > rank[code] {
 			code = c
 		}
 	}
@@ -122,11 +132,13 @@ func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.
 			fmt.Fprintf(stderr, "%s: %v\n", file, err)
 			return exitError
 		}
-		switch {
-		case r.Format == invocheck.Unknown:
+		switch r.Verdict {
+		case invocheck.VerdictUnchecked:
 			worse(exitError)
-		case !r.Valid:
+		case invocheck.VerdictInvalid:
 			worse(exitInvalid)
+		case invocheck.VerdictReject:
+			worse(exitReject)
 		}
 		if *asJSON {
 			reports = append(reports, fileReport{file, r})
@@ -180,11 +192,13 @@ func htmlName(out, file string, several bool) string {
 
 func printReport(w io.Writer, lang, file string, r *invocheck.Report) {
 	verdict := text(lang, "valid")
-	switch {
-	case r.Format == invocheck.Unknown:
+	switch r.Verdict {
+	case invocheck.VerdictUnchecked:
 		verdict = text(lang, "unknown")
-	case !r.Valid:
+	case invocheck.VerdictInvalid:
 		verdict = text(lang, "invalid")
+	case invocheck.VerdictReject:
+		verdict = text(lang, "reject")
 	}
 	var counts []string
 	for _, s := range []invocheck.Severity{invocheck.Fatal, invocheck.Warning, invocheck.Info} {
@@ -208,6 +222,9 @@ func printReport(w io.Writer, lang, file string, r *invocheck.Report) {
 		head += " (" + strings.Join(counts, ", ") + ")"
 	}
 	fmt.Fprintln(w, head)
+	if r.Verdict == invocheck.VerdictReject {
+		fmt.Fprintln(w, "  "+r.Explanation())
+	}
 	for _, f := range r.Findings {
 		line := fmt.Sprintf("  %s, %s", f.Severity.Title(lang), f.Source.Title(lang))
 		if f.Rule != "" {

@@ -151,6 +151,36 @@ type Finding struct {
 	Code string `json:"code,omitempty"`
 }
 
+// Verdict is the overall result of a check, for the receiver of an invoice.
+type Verdict int
+
+const (
+	// VerdictUnchecked: the input is no e-invoice invocheck can check.
+	VerdictUnchecked Verdict = iota
+	// VerdictValid: the invoice conforms to EN 16931, and to the CIUS it
+	// names, if any.
+	VerdictValid
+	// VerdictInvalid: the invoice does not conform to EN 16931.
+	VerdictInvalid
+	// VerdictReject: the invoice conforms to EN 16931 and is acceptable
+	// under § 14 UStG, but breaks the rules of the CIUS it declares itself
+	// in BT-24. Rejecting it is recommended.
+	VerdictReject
+)
+
+var verdictNames = [...]string{"unchecked", "valid", "invalid", "reject"}
+
+// String returns "unchecked", "valid", "invalid" or "reject".
+func (v Verdict) String() string {
+	if v < 0 || int(v) >= len(verdictNames) {
+		return fmt.Sprintf("Verdict(%d)", int(v))
+	}
+	return verdictNames[v]
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (v Verdict) MarshalText() ([]byte, error) { return []byte(v.String()), nil }
+
 // Report is the result of a check.
 type Report struct {
 	Format Format `json:"format"`
@@ -160,8 +190,12 @@ type Report struct {
 	// invoice names it in BT-24 and it applies on the issue date, for example
 	// "XRechnung 3.0.2". Empty if none.
 	CIUS string `json:"cius,omitempty"`
-	// Valid is true if no finding is fatal.
-	Valid    bool      `json:"valid"`
+	// Valid is true if the invoice conforms to EN 16931: no finding is
+	// fatal apart from those of a CIUS. Such an invoice is acceptable as an
+	// e-invoice under § 14 UStG.
+	Valid bool `json:"valid"`
+	// Verdict sums the check up, see Verdict.
+	Verdict  Verdict   `json:"verdict"`
 	Findings []Finding `json:"findings"`
 	// BillingDocument is the result of the mapping, or the input itself if
 	// it is a BillingDocument. It is empty if no mapping was possible.
@@ -170,6 +204,23 @@ type Report struct {
 	// Options.SkipHTML is set.
 	HTML     []byte        `json:"-"`
 	Duration time.Duration `json:"duration"`
+}
+
+// Explanation says in a sentence what the verdict means, in the language of
+// the report.
+func (r *Report) Explanation() string {
+	switch r.Verdict {
+	case VerdictInvalid:
+		return msg(r.Language, "invalid-text")
+	case VerdictReject:
+		return msg(r.Language, "reject-text", r.CIUS)
+	case VerdictValid:
+		if r.CIUS != "" {
+			return msg(r.Language, "valid-cius-text", r.CIUS)
+		}
+		return msg(r.Language, "valid-text")
+	}
+	return ""
 }
 
 // Count returns the number of findings of severity s.

@@ -8,7 +8,7 @@ const T = {
     open: 'Öffnen …', 'open-file': 'Datei öffnen …', save: 'Speichern …', print: 'Drucken …',
     'drop-title': 'Rechnung hierher ziehen', 'drop-or': 'oder',
     'drop-hint': 'E-Rechnung als XML: UBL 2.1 Invoice oder CreditNote, UN/CEFACT CII D16B oder BillingDocument. Auch mehrere Dateien.',
-    checking: 'Prüfe …', valid: 'gültig', invalid: 'ungültig', unchecked: 'nicht geprüft', error: 'nicht lesbar',
+    checking: 'Prüfe …', valid: 'gültig', invalid: 'ungültig', reject: 'Ablehnung empfohlen', unchecked: 'nicht geprüft', error: 'nicht lesbar',
     close: 'Schließen', 'close-file': 'Rechnung schließen', dismiss: 'Ausblenden',
     saved: (p) => `Bericht gespeichert: ${p}`,
     unexpected: (e) => `Etwas ist schiefgegangen (${e}). Versuchen Sie es erneut oder starten Sie die App neu.`,
@@ -18,7 +18,7 @@ const T = {
     open: 'Open …', 'open-file': 'Open file …', save: 'Save …', print: 'Print …',
     'drop-title': 'Drop an invoice here', 'drop-or': 'or',
     'drop-hint': 'E-invoice as XML: UBL 2.1 Invoice or CreditNote, UN/CEFACT CII D16B or BillingDocument. Several files are fine.',
-    checking: 'Checking …', valid: 'valid', invalid: 'invalid', unchecked: 'not checked', error: 'not readable',
+    checking: 'Checking …', valid: 'valid', invalid: 'invalid', reject: 'rejection recommended', unchecked: 'not checked', error: 'not readable',
     close: 'Close', 'close-file': 'Close invoice', dismiss: 'Dismiss',
     saved: (p) => `Report saved: ${p}`,
     unexpected: (e) => `Something went wrong (${e}). Try again or restart the app.`,
@@ -128,6 +128,7 @@ function stateOf(r) {
   if (!r) return ['checking', t('checking')];
   if (r.error) return ['error', t('error')];
   if (!r.checked) return ['error', t('unchecked')];
+  if (r.verdict === 'reject') return ['reject', t('reject')];
   if (r.valid) return ['valid', r.warnings ? `${t('valid')} (${r.warnings} ⚠)` : t('valid')];
   return ['invalid', `${t('invalid')} (${r.fatal})`];
 }
