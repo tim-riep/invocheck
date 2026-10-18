@@ -9,6 +9,7 @@
   <cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode>
   <cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode>
   <cbc:TaxCurrencyCode>USD</cbc:TaxCurrencyCode>
+  <cbc:BuyerReference>04011000-12345-34</cbc:BuyerReference>
   <cac:InvoicePeriod>
     <cbc:StartDate>2026-10-01</cbc:StartDate>
     <cbc:EndDate>2026-10-31</cbc:EndDate>
@@ -17,6 +18,9 @@
     <cac:Party>
       <cbc:EndpointID schemeID="EM">invoice@seller.example</cbc:EndpointID>
       <cac:PostalAddress>
+        <cbc:StreetName>Hauptstraße 1</cbc:StreetName>
+        <cbc:CityName>Essen</cbc:CityName>
+        <cbc:PostalZone>45127</cbc:PostalZone>
         <cac:Country>
           <cbc:IdentificationCode>DE</cbc:IdentificationCode>
         </cac:Country>
@@ -30,12 +34,20 @@
       <cac:PartyLegalEntity>
         <cbc:RegistrationName>Seller GmbH</cbc:RegistrationName>
       </cac:PartyLegalEntity>
+      <cac:Contact>
+        <cbc:Name>Erika Mustermann</cbc:Name>
+        <cbc:Telephone>+49 201 1234567</cbc:Telephone>
+        <cbc:ElectronicMail>erika.mustermann@seller.example</cbc:ElectronicMail>
+      </cac:Contact>
     </cac:Party>
   </cac:AccountingSupplierParty>
   <cac:AccountingCustomerParty>
     <cac:Party>
       <cbc:EndpointID schemeID="EM">invoice@buyer.example</cbc:EndpointID>
       <cac:PostalAddress>
+        <cbc:StreetName>1 rue de la Paix</cbc:StreetName>
+        <cbc:CityName>Paris</cbc:CityName>
+        <cbc:PostalZone>75002</cbc:PostalZone>
         <cac:Country>
           <cbc:IdentificationCode>FR</cbc:IdentificationCode>
         </cac:Country>
@@ -51,6 +63,13 @@
       </cac:PartyLegalEntity>
     </cac:Party>
   </cac:AccountingCustomerParty>
+  <cac:PaymentMeans>
+    <cbc:PaymentMeansCode>58</cbc:PaymentMeansCode>
+    <cac:PayeeFinancialAccount>
+      <cbc:ID>DE02120300000000202051</cbc:ID>
+      <cbc:Name>Seller GmbH</cbc:Name>
+    </cac:PayeeFinancialAccount>
+  </cac:PaymentMeans>
   <cac:TaxTotal>
     <cbc:TaxAmount currencyID="EUR">19.00</cbc:TaxAmount>
     <cac:TaxSubtotal>

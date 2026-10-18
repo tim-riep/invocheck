@@ -3,6 +3,7 @@ package invocheck
 import (
 	"bytes"
 	"encoding/xml"
+	"regexp"
 	"strings"
 	"time"
 )
@@ -19,10 +20,16 @@ type CIUS struct {
 	ValidFrom time.Time
 	// ValidTo is the last one, zero if it still applies.
 	ValidTo time.Time
-	// Rules is the stylesheet of its rules in assets. It runs twice: with the
-	// parameter pass="syntax" on the original document, with pass="semantic"
-	// on the BillingDocument, and reports as SVRL.
-	Rules string
+	// UBL and CII are the stylesheets of its rules in assets, compiled from
+	// the Schematron of the publisher and taken over unchanged. They report
+	// as SVRL. A BillingDocument is checked as UBL.
+	UBL, CII string
+	// Messages are the texts of the rules in the language the publisher has
+	// none for, in assets.
+	Messages string
+	// Skip are prefixes of rules of the stylesheets that invocheck does not
+	// report, for example the rules of an extension of the CIUS.
+	Skip []string
 }
 
 func day(y int, m time.Month, d int) time.Time { return time.Date(y, m, d, 0, 0, 0, 0, time.UTC) }
@@ -33,7 +40,11 @@ var cius = []CIUS{
 		Name:          "XRechnung 3.0.2",
 		Specification: "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0",
 		ValidFrom:     day(2024, time.July, 2),
-		Rules:         ciusDir + "/xrechnung-3.0.xsl",
+		UBL:           ciusDir + "/xrechnung-3.0.2/schematron/ubl/XRechnung-UBL-validation.xsl",
+		CII:           ciusDir + "/xrechnung-3.0.2/schematron/cii/XRechnung-CII-validation.xsl",
+		Messages:      ciusDir + "/xrechnung-3.0.2/messages.xml",
+		// The rules of the extension of XRechnung come later.
+		Skip: []string{"BR-DEX-"},
 	},
 }
 
@@ -111,4 +122,80 @@ func ciusFor(doc []byte) (*CIUS, bool) {
 		return &cius[i], err != nil || cius[i].appliesOn(t)
 	}
 	return nil, false
+}
+
+// ciusMessages are the texts of the rules of a CIUS: rule -> language -> text.
+type ciusMessages map[string]map[string]string
+
+func readCIUSMessages(path string) (ciusMessages, error) {
+	b, err := assets.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	var doc struct {
+		M []struct {
+			ID string `xml:"id,attr"`
+			DE string `xml:"de"`
+			EN string `xml:"en"`
+		} `xml:"m"`
+	}
+	if err := xml.Unmarshal(b, &doc); err != nil {
+		return nil, err
+	}
+	out := ciusMessages{}
+	for _, m := range doc.M {
+		out[m.ID] = map[string]string{}
+		if t := strings.Join(strings.Fields(m.DE), " "); t != "" {
+			out[m.ID]["de"] = t
+		}
+		if t := strings.Join(strings.Fields(m.EN), " "); t != "" {
+			out[m.ID]["en"] = t
+		}
+	}
+	return out, nil
+}
+
+var (
+	idPrefix = regexp.MustCompile(`^\[[^\]]+\]\s*`)
+	bareStep = regexp.MustCompile(`(/[^/\[\]@][^/\[\]]*)(/|$)`)
+)
+
+// kositLocation writes a location of the Schematron of KoSIT, /Invoice/cac:X[1],
+// in the form of invocheck, with a position on every step: /Invoice[1]/cac:X[1].
+func kositLocation(loc string) string {
+	for {
+		next := bareStep.ReplaceAllString(loc, "$1[1]$2")
+		if next == loc {
+			return loc
+		}
+		loc = next
+	}
+}
+
+// ciusFindings turns the SVRL report of the rules of a CIUS into findings in
+// lang: the text of the publisher, or of the messages where it has none in
+// lang, without the rule in front.
+func (ci *CIUS) findings(report, lang string, messages ciusMessages) ([]Finding, error) {
+	fs, err := parseSVRL(report, lang, SourceCIUS)
+	if err != nil {
+		return nil, err
+	}
+	out := fs[:0]
+	for _, f := range fs {
+		skip := false
+		for _, p := range ci.Skip {
+			skip = skip || strings.HasPrefix(f.Rule, p)
+		}
+		if skip {
+			continue
+		}
+		if t, ok := messages[f.Rule][lang]; ok {
+			f.Message = t
+		} else {
+			f.Message = idPrefix.ReplaceAllString(f.Message, "")
+		}
+		f.Location = kositLocation(f.Location)
+		out = append(out, f)
+	}
+	return out, nil
 }

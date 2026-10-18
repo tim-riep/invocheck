@@ -59,7 +59,10 @@ type Checker struct {
 	cii    syntax
 	html   *engine.Stylesheet
 	rules  *engine.Stylesheet
-	cius   map[string]*engine.Stylesheet // by the Rules of a CIUS
+	toUBL  *engine.Stylesheet            // BillingDocument to UBL, for the CIUS
+	cius   map[string]*engine.Stylesheet // by the paths UBL and CII of a CIUS
+
+	ciusMessages map[string]ciusMessages // by the path Messages of a CIUS
 
 	closeOnce sync.Once
 	closeErr  error
@@ -80,7 +83,7 @@ func New(opts Options) (*Checker, error) {
 	if err != nil {
 		return nil, fmt.Errorf("invocheck: temporary directory: %w", err)
 	}
-	c := &Checker{opts: opts, dir: dir, cius: map[string]*engine.Stylesheet{}}
+	c := &Checker{opts: opts, dir: dir, cius: map[string]*engine.Stylesheet{}, ciusMessages: map[string]ciusMessages{}}
 	if err := extractAssets(dir); err != nil {
 		c.Close()
 		return nil, fmt.Errorf("invocheck: writing the artefacts: %w", err)
@@ -105,12 +108,18 @@ func New(opts Options) (*Checker, error) {
 		{&c.html, visualDir + "/billing-to-html.xsl"},
 		{&c.rules, rulesDir + "/invocheck-rules.xsl"},
 	}
-	ciusSheets := make([]*engine.Stylesheet, len(cius))
+	jobs = append(jobs, struct {
+		dst  **engine.Stylesheet
+		path string
+	}{&c.toUBL, ublDir + "/billing-to-ubl.xsl"})
+	ciusSheets := make([]*engine.Stylesheet, 2*len(cius))
 	for i := range cius {
-		jobs = append(jobs, struct {
-			dst  **engine.Stylesheet
-			path string
-		}{&ciusSheets[i], cius[i].Rules})
+		for k, path := range []string{cius[i].UBL, cius[i].CII} {
+			jobs = append(jobs, struct {
+				dst  **engine.Stylesheet
+				path string
+			}{&ciusSheets[2*i+k], path})
+		}
 	}
 	errs := make([]error, len(jobs))
 	var wg sync.WaitGroup
@@ -127,7 +136,13 @@ func New(opts Options) (*Checker, error) {
 		return nil, err
 	}
 	for i := range cius {
-		c.cius[cius[i].Rules] = ciusSheets[i]
+		c.cius[cius[i].UBL], c.cius[cius[i].CII] = ciusSheets[2*i], ciusSheets[2*i+1]
+		m, err := readCIUSMessages(cius[i].Messages)
+		if err != nil {
+			c.Close()
+			return nil, fmt.Errorf("invocheck: texts of %s: %w", cius[i].Name, err)
+		}
+		c.ciusMessages[cius[i].Messages] = m
 	}
 	return c, nil
 }
@@ -291,7 +306,7 @@ func (c *Checker) check(ctx context.Context, data []byte, lang string) (*Report,
 			found = append(found, fs...)
 		}
 		// The rules of the CIUS the invoice names.
-		late, err := c.checkCIUS(r, data, format, lang, &found)
+		late, err := c.checkCIUS(r, r.BillingDocument, data, format, lang, &found)
 		if err != nil {
 			return nil, err
 		}
@@ -314,17 +329,20 @@ func (c *Checker) check(ctx context.Context, data []byte, lang string) (*Report,
 	return finish()
 }
 
-// checkCIUS checks the rules of the CIUS the BillingDocument of r names. The
-// findings on the BillingDocument go to found, to be placed in the source
-// with those of the schema; the findings on the original document are
-// returned.
-func (c *Checker) checkCIUS(r *Report, data []byte, format Format, lang string, found *[]Finding) ([]Finding, error) {
-	ci, applies := ciusFor(r.BillingDocument)
+// checkCIUS checks the rules of the CIUS the BillingDocument of r names,
+// with the stylesheets of the publisher on the original document; a
+// BillingDocument is checked as the UBL the mapping writes from it. A CIUS
+// that does not apply on the issue date gives a warning in found. The
+// findings of the CIUS are returned: their locations are paths of the
+// original document already, and BillingLocation is found through the
+// source paths of the mapping.
+func (c *Checker) checkCIUS(r *Report, billing, data []byte, format Format, lang string, found *[]Finding) ([]Finding, error) {
+	ci, applies := ciusFor(billing)
 	if ci == nil {
 		return nil, nil
 	}
 	if !applies {
-		_, issued := billingFacts(r.BillingDocument)
+		_, issued := billingFacts(billing)
 		*found = append(*found, Finding{
 			Rule: "BR-INVOCHECK-3", Severity: Warning, Source: SourceRules,
 			Message:  msg(lang, "cius-out-of-time", ci.Name, ci.period(lang), formatDate(strings.TrimSpace(issued), lang)),
@@ -333,29 +351,53 @@ func (c *Checker) checkCIUS(r *Report, data []byte, format Format, lang string, 
 		return nil, nil
 	}
 	r.CIUS = ci.Name
-	sheet := c.cius[ci.Rules]
-	syntax := map[Format]string{UBLInvoice: "ubl", UBLCreditNote: "ubl", CII: "cii"}[format]
-	if syntax == "" {
-		syntax = "billing"
+	failed := func(err error) ([]Finding, error) {
+		return []Finding{{Severity: Fatal, Source: SourceCIUS, Message: msg(lang, "ciusfailed", ci.Name, err)}}, nil
 	}
-	run := func(doc []byte, pass string) ([]Finding, error) {
-		out, err := transform(sheet, string(doc), map[string]string{"pass": pass, "syntax": syntax})
-		if err != nil {
-			return []Finding{{Severity: Fatal, Source: SourceCIUS, Message: msg(lang, "ciusfailed", ci.Name, err)}}, nil
-		}
-		fs, err := parseSVRL(out, lang, SourceCIUS)
-		if err != nil {
-			return nil, fmt.Errorf("invocheck: reading the report of %s: %w", ci.Name, err)
-		}
-		return fs, nil
+	doc, sheet := data, c.cius[ci.UBL]
+	if format == CII {
+		sheet = c.cius[ci.CII]
 	}
-	semantic, err := run(r.BillingDocument, "semantic")
+	// paths maps every element of a BillingDocument to the path of the
+	// element of the checked document it comes from.
+	paths := sourcePaths(billing)
+	if format == BillingDocument {
+		ubl, err := transform(c.toUBL, string(data), nil)
+		if err != nil {
+			return failed(err)
+		}
+		doc = []byte(ubl)
+		back, err := transform(c.ubl.toBilling, ubl, nil)
+		if err != nil {
+			return failed(err)
+		}
+		paths = sourcePaths([]byte(back))
+	}
+	out, err := transform(sheet, string(doc), nil)
 	if err != nil {
-		return nil, err
+		return failed(err)
 	}
-	*found = append(*found, semantic...)
-	// The syntax pass runs on the original; its locations are paths there.
-	return run(data, "syntax")
+	fs, err := ci.findings(out, lang, c.ciusMessages[ci.Messages])
+	if err != nil {
+		return nil, fmt.Errorf("invocheck: reading the report of %s: %w", ci.Name, err)
+	}
+	billingOf := invertPaths(paths)
+	positions := elementPositions(data)
+	for i := range fs {
+		f := &fs[i]
+		f.BillingLocation = billingOf(f.Location)
+		if format == BillingDocument {
+			// The UBL exists only here: the place is that in the input.
+			f.Location = f.BillingLocation
+			if f.Location == "" {
+				f.Location = "/BillingDocument[1]"
+			}
+		}
+		if p, ok := positions[f.Location]; ok {
+			f.Line, f.Col = p.line, p.col
+		}
+	}
+	return fs, nil
 }
 
 // aboutTerms reports whether a finding of the schema is about business terms.

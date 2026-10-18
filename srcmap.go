@@ -176,3 +176,25 @@ func placeInSource(fs []Finding, billing, source []byte, values []valueTag, isBi
 		}
 	}
 }
+
+// invertPaths turns the source paths of a BillingDocument around: it
+// returns a function from a path of the source to the BillingDocument path
+// of the element that comes from it, or from its nearest ancestor. Where
+// several elements come from one, the shortest path wins, the enclosing
+// element.
+func invertPaths(paths map[string]string) func(string) string {
+	inv := map[string]string{}
+	for b, s := range paths {
+		if old, ok := inv[s]; !ok || len(b) < len(old) || (len(b) == len(old) && b < old) {
+			inv[s] = b
+		}
+	}
+	return func(loc string) string {
+		for p := loc; p != ""; p = p[:strings.LastIndex(p, "/")] {
+			if b, ok := inv[p]; ok {
+				return b
+			}
+		}
+		return ""
+	}
+}
