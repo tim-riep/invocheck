@@ -164,7 +164,7 @@ func TestUnknownListInBindingFails(t *testing.T) {
 // of every real-data sample document.
 const mandatoryTail = `<ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl><Seller><Name>Seller Ltd</Name><VATIdentifier>DE123456789</VATIdentifier><PostalAddress><CountryCode>DE</CountryCode></PostalAddress></Seller><Buyer><Name>Buyer Ltd</Name><PostalAddress><CountryCode>DE</CountryCode></PostalAddress></Buyer><DocumentTotals><LineNetTotal>100.00</LineNetTotal><TotalWithoutVAT>100.00</TotalWithoutVAT><VATTotal>19.00</VATTotal><TotalWithVAT>119.00</TotalWithVAT><AmountDue>119.00</AmountDue></DocumentTotals><VATBreakdown><TaxableAmount>100.00</TaxableAmount><VATAmount>19.00</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown><Line><LineIdentifier>1</LineIdentifier><Quantity>1</Quantity><UnitCode>C62</UnitCode><NetAmount>100.00</NetAmount><PriceDetails><NetPrice>100.00</NetPrice></PriceDetails><VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation><ItemInformation><Name>Item</Name></ItemInformation></Line>`
 
-// artefacts is the copy of en16931-xsd that holds the generated files.
+// artefacts is the folder that holds the generated files.
 const artefacts = "../../en16931-xsd"
 
 // TestRealData validates sample documents against the full schema set built

@@ -1,7 +1,8 @@
 # mapgen
 
 Generates the mapping between the BillingDocument format and a syntax
-binding of EN 16931 from one mapping table. The repository has two:
+binding of EN 16931 from one mapping table. The repository has two, in
+`en16931-xsd/mapping`:
 
 | Mapping | Syntax |
 |---|---|
@@ -9,11 +10,11 @@ binding of EN 16931 from one mapping table. The repository has two:
 | `mapping/cii/mapping.xml` | UN/CEFACT CII D16B CrossIndustryInvoice |
 
 ```sh
-go run . -mapping ../../mapping/ubl/mapping.xml -schema ../../schema \
-  -syntax <UBL-2.1.zip>/xsdrt -out ../../mapping/ubl
-go run . -mapping ../../mapping/cii/mapping.xml -schema ../../schema \
-  -syntax "<CEN artefacts>/cii/schema/D16B SCRDM (Subset)/uncoupled clm/CII/uncefact/data/standard" \
-  -out ../../mapping/cii
+go run . -mapping ../../en16931-xsd/mapping/ubl/mapping.xml -schema ../../en16931-xsd/schema \
+  -syntax <UBL-2.1.zip>/xsdrt -out ../../en16931-xsd/mapping/ubl
+go run . -mapping ../../en16931-xsd/mapping/cii/mapping.xml -schema ../../en16931-xsd/schema \
+  -syntax "<eInvoicing-EN16931>/cii/schema/D16B SCRDM (Subset)/uncoupled clm/CII/uncefact/data/standard" \
+  -out ../../en16931-xsd/mapping/cii
 ```
 
 `-syntax` is the directory against which the schema paths of the root

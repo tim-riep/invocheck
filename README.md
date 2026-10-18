@@ -17,8 +17,9 @@ it is about.
 ![The desktop app with the report of an invalid invoice](docs/app.png)
 
 There is a Go library, a command line tool and a small desktop app. All
-business knowledge lives in [en16931-xsd](en16931-xsd/README.md), which is
-embedded. invocheck only runs it, with the pure Go XSLT and XSD engine
+business knowledge lives in the schema and the stylesheets in
+[en16931-xsd](en16931-xsd/README.md), which are embedded. The Go code only
+runs them, with the pure Go XSLT and XSD engine
 [go-xslt](https://github.com/tim-riep/go-xslt). There is no cgo, no Java and
 no network access, and no files are needed at run time.
 
@@ -114,7 +115,7 @@ rule, which needs the issue date, is linked to the value of the first
 business term it is about that occurs exactly once. The terms come from the
 attribute `terms` of its messages in the schema; a code list rule (`BT-55`)
 is about its own term. Of the errors of the invalid test cases, 223 of 324
-are linked. See [UPSTREAM.md](UPSTREAM.md).
+are linked.
 
 ## Command line
 
@@ -154,17 +155,18 @@ Wails.
 ## Tests
 
 ```bash
-go test ./...                       # library, command line tool, codelistgen
+go test ./...                       # everything but the app
 go test -race ./...                 # with the race detector
 cd cmd/invocheck-app && go test ./  # the app without its window
-cd en16931-xsd/tests && go test ./... # the artefacts themselves
 ```
 
-- All 361 test cases of en16931-xsd: valid cases must be valid, invalid cases
-  must report exactly the rules of their directory and their `rules` comment.
-- A round trip: every valid case is mapped to UBL and CII with the mappings
-  of en16931-xsd, checked by invocheck, and must be valid and come back with
-  the same values.
+- `en16931-xsd/tests` checks the schema, the mappings and the HTML view on
+  their own, see [its README](en16931-xsd/README.md#testing).
+- All 361 test cases in `en16931-xsd/tests/cases` through the library: valid
+  cases must be valid, invalid cases must report exactly the rules of their
+  directory and their `rules` comment.
+- A round trip: every valid case is mapped to UBL and CII, checked by
+  invocheck, and must be valid and come back with the same values.
 - Broken input (empty, not well-formed, foreign namespace, too large), a
   large invoice with 4000 lines, concurrent checks.
 - The HTML report keeps every value of every test case and links findings
@@ -172,7 +174,7 @@ cd en16931-xsd/tests && go test ./... # the artefacts themselves
   `go test -run TestGoldenHTML -update-golden`.
 - `EN16931_CEN_EXAMPLES` set to the root of the CEN repository
   [eInvoicing-EN16931](https://github.com/ConnectingEurope/eInvoicing-EN16931)
-  also checks its example invoices, with the expectations of en16931-xsd.
+  also checks its example invoices.
 
 ## Code lists
 
@@ -193,46 +195,31 @@ archives included):
 go run ./tools/codelistgen -out en16931-xsd/schema/en16931-codelists.xsd \
   -labels en16931-xsd/visualization/billing-to-html-codes.xsl <releases>...
 CODELISTGEN_INPUT=<releases> go test ./tools/codelistgen
-go test -run TestAssets -update-assets
 ```
 
 `TestRealData` validates sample documents against the generated schema, and
 `TestGeneratedUpToDate` makes sure the generated files are not edited by
-hand. Both need `CODELISTGEN_INPUT`. The generated files go to en16931-xsd
-from here (see [UPSTREAM.md](UPSTREAM.md)).
+hand. Both need `CODELISTGEN_INPUT`.
 
-## A new version of en16931-xsd
+## Layout
 
-`en16931-xsd/` is a copy of the project en16931-xsd. Only `schema/*.xsd`,
-`mapping/*/*.xsl` and `visualization/*.xsl` are embedded; its `tests` and
-`tools` are modules of their own and not part of `go test ./...` here. The
-code list files in it are generated here, see above.
+| Path | Content |
+|---|---|
+| `*.go` | The library: format detection, pipeline, HTML report |
+| `cmd/invocheck` | Command line tool |
+| `cmd/invocheck-app` | Desktop app, a Go module of its own because of Wails |
+| `en16931-xsd/schema` | XSD 1.1 of the core model with every business rule, embedded |
+| `en16931-xsd/mapping` | Mapping tables and stylesheets for UBL and CII, embedded |
+| `en16931-xsd/visualization` | Stylesheets of the invoice view, embedded |
+| `en16931-xsd/tests` | Test cases and tests of the artefacts |
+| `tools/mapgen` | Generates the mapping stylesheets from the mapping tables |
+| `tools/codelistgen` | Generates the code list checks and the code meanings |
 
-1. Look at [UPSTREAM.md](UPSTREAM.md): changes listed there must have arrived
-   in the new version, or be made again.
-2. Replace the folder as a whole:
-   ```bash
-   rm -rf en16931-xsd && unzip en16931-xsd.zip
-   ```
-3. If the new version still contains `tools/codelistgen`, delete it: it
-   lives in `tools/codelistgen` of invocheck. If its code list files differ
-   from what codelistgen writes here, find out why before going on
-   (`CODELISTGEN_INPUT=<releases> go test ./tools/codelistgen`).
-4. Run the tests of en16931-xsd and of invocheck:
-   ```bash
-   (cd en16931-xsd/tests && go test ./...)
-   go test ./...
-   ```
-   `TestAssets` fails, because the embedded files changed. That is intended:
-   every new version shows up in the review.
-5. Once everything else passes, write the new checksums and look at the diff
-   of the golden files:
-   ```bash
-   go test -run TestAssets -update-assets
-   go test -run TestGoldenHTML -update-golden
-   git diff ASSETS.sum testdata/golden
-   ```
-6. Rebuild the app.
+After a change of the schema or a mapping table, generate what depends on it
+(`tools/mapgen`, see [its README](tools/mapgen/README.md)), run
+`go test ./...`, and rewrite the golden files with
+`go test -run TestGoldenHTML -update-golden` if the report changes on
+purpose.
 
 ## Known limits
 

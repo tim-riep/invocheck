@@ -13,13 +13,14 @@ import (
 // UBL-2.1.zip, and MAPGEN_CII to the directory of
 // CrossIndustryInvoice_100pD16B.xsd.
 
-// schemaDir is the BillingDocument schema, ../../schema in the repository.
+// schemaDir is the BillingDocument schema, en16931-xsd/schema in the
+// repository.
 // MAPGEN_SCHEMA overrides it.
 func schemaDir() string {
 	if d := os.Getenv("MAPGEN_SCHEMA"); d != "" {
 		return d
 	}
-	return filepath.Join("..", "..", "schema")
+	return filepath.Join("..", "..", "en16931-xsd", "schema")
 }
 
 func syntaxDir(t *testing.T, env string) string {
