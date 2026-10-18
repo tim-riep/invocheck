@@ -353,8 +353,9 @@ func (c *Checker) check(ctx context.Context, data []byte, lang string) (*Report,
 }
 
 // validate validates a BillingDocument against the schema. go-xslt cannot
-// keep a compiled schema for validation, so every call compiles it again
-// (about 40 ms, see BenchmarkSchemaCompile).
+// validate against a compiled schema (package xsd is a read-only view), so
+// every call compiles it again: about 8.5 ms of a validation of 9.5 ms on an
+// Apple M4, see BenchmarkSchemaCompile and BenchmarkValidate.
 func (c *Checker) validate(doc, lang string) []Finding {
 	res := engine.Validate(engine.ValidateRequest{
 		Schemas:  []string{c.schema},
