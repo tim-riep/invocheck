@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Primitive types for an XML representation of the EN 16931-1:2017
+  core invoice model (see clause 6.5.2 of the standard).
+
+  Licensed under the Apache License, Version 2.0 (the "License").
+  You may not use this file except in compliance with the License.
+  You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0
+-->
+<xs:schema
+    xmlns:xs="http://www.w3.org/2001/XMLSchema"
+    xmlns:vc="http://www.w3.org/2007/XMLSchema-versioning"
+    xmlns:en="https://xsd.riep-tech.de/electronic-invoicing/europe"
+    targetNamespace="https://xsd.riep-tech.de/electronic-invoicing/europe"
+    elementFormDefault="qualified"
+    attributeFormDefault="unqualified"
+    vc:minVersion="1.1"
+    version="0.1.0">
+
+  <xs:annotation>
+    <xs:documentation xml:lang="en">
+      The four primitive types on which every semantic data type of the
+      core invoice model is built. Restrictions that only apply to
+      individual semantic data types, such as the number of decimal places
+      of an amount, are not defined here.
+    </xs:documentation>
+  </xs:annotation>
+
+  <!-- Binary -->
+  <xs:simpleType name="PrimitiveBinaryType">
+    <xs:annotation>
+      <xs:documentation xml:lang="en">
+        Raw binary content of finite size, for example an embedded
+        attachment. Encoded as Base64 (RFC 2045). At least one byte of
+        content is required.
+      </xs:documentation>
+    </xs:annotation>
+    <xs:restriction base="xs:base64Binary">
+      <xs:minLength value="1"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Date -->
+  <xs:simpleType name="PrimitiveDateType">
+    <xs:annotation>
+      <xs:documentation xml:lang="en">
+        A single day of the Gregorian calendar as defined by ISO 8601.
+        Written as YYYY-MM-DD with a four-digit year. A time zone offset
+        is not allowed because a calendar day is not tied to a time zone.
+      </xs:documentation>
+    </xs:annotation>
+    <xs:restriction base="xs:date">
+      <xs:pattern value="\d{4}-\d{2}-\d{2}"/>
+      <xs:explicitTimezone value="prohibited"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Decimal -->
+  <xs:simpleType name="PrimitiveDecimalType">
+    <xs:annotation>
+      <xs:documentation xml:lang="en">
+        A number written in decimal notation with an optional sign and an
+        optional fractional part. The full stop is the only decimal
+        separator. Grouping separators and exponents are not allowed.
+      </xs:documentation>
+    </xs:annotation>
+    <xs:restriction base="xs:decimal"/>
+  </xs:simpleType>
+
+  <!-- String -->
+  <xs:simpleType name="PrimitiveStringType">
+    <xs:annotation>
+      <xs:documentation xml:lang="en">
+        A sequence of characters of finite length. No upper length limit
+        is imposed. At least one character is required, since an element
+        without a value is omitted rather than sent empty.
+      </xs:documentation>
+    </xs:annotation>
+    <xs:restriction base="xs:string">
+      <xs:minLength value="1"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+</xs:schema>

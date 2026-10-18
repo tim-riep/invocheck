@@ -1,0 +1,311 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Semantic data types for an XML representation of the EN 16931-1:2017
+  core invoice model (see clause 6.5 of the standard).
+
+  Licensed under the Apache License, Version 2.0 (the "License").
+  You may not use this file except in compliance with the License.
+  You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0
+-->
+<xs:schema
+    xmlns:xs="http://www.w3.org/2001/XMLSchema"
+    xmlns:vc="http://www.w3.org/2007/XMLSchema-versioning"
+    xmlns:msg="https://github.com/tim-riep/go-xslt/xsd/messages"
+    xmlns:en="https://xsd.riep-tech.de/electronic-invoicing/europe"
+    targetNamespace="https://xsd.riep-tech.de/electronic-invoicing/europe"
+    elementFormDefault="qualified"
+    attributeFormDefault="unqualified"
+    vc:minVersion="1.1"
+    version="0.1.0">
+
+  <xs:include schemaLocation="en16931-primitive-types.xsd"/>
+
+  <xs:annotation>
+    <xs:documentation xml:lang="en">
+      Semantic data types used by the business terms of the core invoice
+      model. Each type narrows one of the primitive types to the form a
+      business term actually needs.
+    </xs:documentation>
+  </xs:annotation>
+
+  <!-- Amount -->
+  <xs:simpleType name="AmountType">
+    <xs:annotation>
+      <xs:documentation xml:lang="en">
+        A monetary value in the invoice currency or the VAT accounting
+        currency. The currency itself is not part of the value and follows
+        from the invoice header. Up to two digits after the decimal point
+        are allowed. The value must be written with at least one digit
+        before the decimal point and, if a decimal point is present, at
+        least one digit after it. Trailing zeros beyond the second decimal
+        place are not accepted, so 10.50 is valid while 10.500 is not.
+      </xs:documentation>
+    </xs:annotation>
+    <xs:restriction base="en:PrimitiveDecimalType">
+      <xs:fractionDigits value="2"/>
+      <xs:pattern value="[+\-]?\d+(\.\d{1,2})?"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Unit Price Amount -->
+  <xs:simpleType name="UnitPriceAmountType">
+    <xs:annotation>
+      <xs:documentation xml:lang="en">
+        A monetary value for the price of a single unit of an item. It is
+        written like an amount, but any number of digits after the decimal
+        point is allowed so that very small unit prices can be expressed
+        precisely. The value must be written with at least one digit before
+        the decimal point and, if a decimal point is present, at least one
+        digit after it.
+      </xs:documentation>
+    </xs:annotation>
+    <xs:restriction base="en:PrimitiveDecimalType">
+      <xs:pattern value="[+\-]?\d+(\.\d+)?"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Quantity -->
+  <xs:simpleType name="QuantityType">
+    <xs:annotation>
+      <xs:documentation xml:lang="en">
+        A count or measured amount of items, such as pieces, kilograms or
+        hours. The unit is not part of the value and is given by a separate
+        business term. Any number of digits after the decimal point is
+        allowed so that fractional quantities can be stated exactly. The
+        value must be written with at least one digit before the decimal
+        point and, if a decimal point is present, at least one digit after
+        it.
+      </xs:documentation>
+    </xs:annotation>
+    <xs:restriction base="en:PrimitiveDecimalType">
+      <xs:pattern value="[+\-]?\d+(\.\d+)?"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Percentage -->
+  <xs:simpleType name="PercentageType">
+    <xs:annotation>
+      <xs:documentation xml:lang="en">
+        A rate expressed on a scale of one hundred, so a rate of nineteen
+        percent is written as 19 and a rate of 34.78 percent as 34.78. The
+        percent sign is not part of the value. Any number of digits after
+        the decimal point is allowed. The value must be written with at
+        least one digit before the decimal point and, if a decimal point is
+        present, at least one digit after it.
+      </xs:documentation>
+    </xs:annotation>
+    <xs:restriction base="en:PrimitiveDecimalType">
+      <xs:pattern value="[+\-]?\d+(\.\d+)?"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Identifier -->
+  <xs:complexType name="IdentifierType">
+    <xs:annotation>
+      <xs:documentation xml:lang="en">
+        A key that names a party, an item, a document or another object.
+        It may be assigned by the seller, by the buyer or by an outside
+        body. The optional attributes state which identification scheme
+        the key belongs to and, where relevant, which version of that
+        scheme was used. Whether an attribute is required, allowed or
+        forbidden, and which scheme codes may be used, is decided by each
+        business term, not by this type.
+      </xs:documentation>
+    </xs:annotation>
+    <xs:simpleContent>
+      <xs:extension base="en:PrimitiveStringType">
+        <xs:attribute name="schemeID" type="en:PrimitiveStringType" use="optional">
+          <xs:annotation>
+            <xs:documentation xml:lang="en">
+              Code of the identification scheme the key was issued under,
+              for example an ISO/IEC 6523 international code designator.
+            </xs:documentation>
+          </xs:annotation>
+        </xs:attribute>
+        <xs:attribute name="schemeVersionID" type="en:PrimitiveStringType" use="optional">
+          <xs:annotation>
+            <xs:documentation xml:lang="en">
+              Version of the identification scheme named in schemeID.
+            </xs:documentation>
+          </xs:annotation>
+        </xs:attribute>
+        <xs:assert test="not(@schemeVersionID) or @schemeID">
+          <xs:annotation>
+            <xs:appinfo>
+              <msg:message xml:lang="en">A scheme version (schemeVersionID) is given without a scheme (schemeID).</msg:message>
+              <msg:message xml:lang="de">Eine Schemaversion (schemeVersionID) ist ohne Schema (schemeID) angegeben.</msg:message>
+            </xs:appinfo>
+            <xs:documentation xml:lang="en">
+              A scheme version is only meaningful together with a scheme,
+              so schemeVersionID requires schemeID.
+            </xs:documentation>
+          </xs:annotation>
+        </xs:assert>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <!-- Identifier without scheme -->
+  <xs:complexType name="IdentifierWithoutSchemeType">
+    <xs:annotation>
+      <xs:documentation xml:lang="en">
+        An identifier for business terms where the model foresees no
+        scheme information. Both scheme attributes of the general
+        identifier type are removed.
+      </xs:documentation>
+    </xs:annotation>
+    <xs:simpleContent>
+      <xs:restriction base="en:IdentifierType">
+        <xs:attribute name="schemeID" use="prohibited"/>
+        <xs:attribute name="schemeVersionID" use="prohibited"/>
+      </xs:restriction>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <!-- Identifier without scheme version -->
+  <xs:complexType name="IdentifierWithoutSchemeVersionType">
+    <xs:annotation>
+      <xs:documentation xml:lang="en">
+        An identifier for business terms where the model foresees a scheme
+        but no scheme version. The scheme attribute stays optional, the
+        version attribute is removed.
+      </xs:documentation>
+    </xs:annotation>
+    <xs:simpleContent>
+      <xs:restriction base="en:IdentifierType">
+        <xs:attribute name="schemeVersionID" use="prohibited"/>
+      </xs:restriction>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <!-- Identifier with mandatory scheme -->
+  <xs:complexType name="IdentifierWithMandatorySchemeType">
+    <xs:annotation>
+      <xs:documentation xml:lang="en">
+        An identifier for business terms where the scheme must always be
+        stated and no scheme version is used.
+      </xs:documentation>
+    </xs:annotation>
+    <xs:simpleContent>
+      <xs:restriction base="en:IdentifierType">
+        <xs:attribute name="schemeID" type="en:PrimitiveStringType" use="required"/>
+        <xs:attribute name="schemeVersionID" use="prohibited"/>
+      </xs:restriction>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <!-- Identifier with mandatory scheme and optional version -->
+  <xs:complexType name="IdentifierWithMandatorySchemeOptionalVersionType">
+    <xs:annotation>
+      <xs:documentation xml:lang="en">
+        An identifier for business terms where the scheme must always be
+        stated and a scheme version may be added.
+      </xs:documentation>
+    </xs:annotation>
+    <xs:simpleContent>
+      <xs:restriction base="en:IdentifierType">
+        <xs:attribute name="schemeID" type="en:PrimitiveStringType" use="required"/>
+      </xs:restriction>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <!-- Document Reference -->
+  <xs:simpleType name="DocumentReferenceType">
+    <xs:annotation>
+      <xs:documentation xml:lang="en">
+        A key that points to another document or to a single line within
+        one, such as an order, a contract, a delivery note or an earlier
+        invoice. The key may have been assigned by the buyer, by the seller
+        or by an outside party. A document reference carries no scheme
+        information and therefore has no attributes.
+      </xs:documentation>
+    </xs:annotation>
+    <xs:restriction base="en:PrimitiveStringType"/>
+  </xs:simpleType>
+
+  <!-- Code -->
+  <xs:simpleType name="CodeType">
+    <xs:annotation>
+      <xs:documentation xml:lang="en">
+        A value taken from a published list whose entries have an agreed
+        meaning, for example a currency, a country or a unit of measure.
+        In contrast to an identifier, the receiver can interpret a code
+        without further information because the meaning is defined by the
+        list. The list to use is decided by each business term. Codes are
+        written exactly as they appear in that list, using the most recent
+        version available at the time of the syntax binding. This type
+        carries no attributes and does not restrict the values itself.
+      </xs:documentation>
+    </xs:annotation>
+    <xs:restriction base="en:PrimitiveStringType"/>
+  </xs:simpleType>
+
+  <!-- Date -->
+  <xs:simpleType name="DateType">
+    <xs:annotation>
+      <xs:documentation xml:lang="en">
+        A complete calendar date with year, month and day as described in
+        ISO 8601. A time of day is never part of the value. The standard
+        leaves the written form to each syntax. This schema fixes it to
+        YYYY-MM-DD, so no format attribute is needed.
+      </xs:documentation>
+    </xs:annotation>
+    <xs:restriction base="en:PrimitiveDateType"/>
+  </xs:simpleType>
+
+  <!-- Text -->
+  <xs:simpleType name="TextType">
+    <xs:annotation>
+      <xs:documentation xml:lang="en">
+        Free wording intended to be read by a person, such as a name, an
+        address line or a note. Line breaks inside the value are allowed
+        and are kept as they are, since white space is preserved. This
+        type carries no attributes.
+      </xs:documentation>
+    </xs:annotation>
+    <xs:restriction base="en:PrimitiveStringType"/>
+  </xs:simpleType>
+
+  <!-- Binary Object -->
+  <xs:complexType name="BinaryObjectType">
+    <xs:annotation>
+      <xs:documentation xml:lang="en">
+        A file that travels inside the invoice, such as a timesheet or a
+        drawing that supports the billed items. The content is the file
+        itself in Base64. Two attributes are always required: the media
+        type of the file and the file name chosen by the seller or on the
+        seller's behalf. Every compliant receiver has to be able to handle
+        PDF, PNG, JPEG, CSV, XLSX and ODS files. Other media types are not
+        excluded by this type. Size limits may apply depending on the
+        transmission channel.
+      </xs:documentation>
+    </xs:annotation>
+    <xs:simpleContent>
+      <xs:extension base="en:PrimitiveBinaryType">
+        <xs:attribute name="mimeCode" use="required">
+          <xs:annotation>
+            <xs:documentation xml:lang="en">
+              Media type of the file in the form type/subtype, for example
+              application/pdf. Parameters such as a character set are not
+              allowed.
+            </xs:documentation>
+          </xs:annotation>
+          <xs:simpleType>
+            <xs:restriction base="en:PrimitiveStringType">
+              <xs:pattern value="[A-Za-z0-9][A-Za-z0-9!#$&amp;\-\^_.+]*/[A-Za-z0-9][A-Za-z0-9!#$&amp;\-\^_.+]*"/>
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:attribute>
+        <xs:attribute name="filename" type="en:PrimitiveStringType" use="required">
+          <xs:annotation>
+            <xs:documentation xml:lang="en">
+              Name of the file as provided by the seller, including its
+              extension, for example drawing5.jpg.
+            </xs:documentation>
+          </xs:annotation>
+        </xs:attribute>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+
+</xs:schema>

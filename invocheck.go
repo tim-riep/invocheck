@@ -1,0 +1,407 @@
+// Package invocheck checks electronic invoices against EN 16931.
+//
+// It takes an invoice as XML in one of the syntaxes UBL 2.1 (Invoice,
+// CreditNote), UN/CEFACT CII D16B or BillingDocument, recognises the
+// syntax, checks what the mapping to the core model needs, maps the invoice
+// to the BillingDocument format of en16931-xsd, validates it against the
+// XSD 1.1 schema that holds all business rules of EN 16931, and renders the
+// result as an HTML page with the findings next to the invoice.
+//
+// All business knowledge lives in the embedded artefacts of en16931-xsd.
+// invocheck only runs them, with github.com/tim-riep/go-xslt.
+//
+//	c, err := invocheck.New(invocheck.Options{Language: "en"})
+//	if err != nil { ... }
+//	defer c.Close()
+//	report, err := c.Check(ctx, data)
+package invocheck
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/tim-riep/go-xslt/engine"
+)
+
+// Options configure a Checker.
+type Options struct {
+	// Language of the messages and the HTML report: "de" (default) or "en".
+	Language string
+	// CENArtefacts is an optional directory with the CEN validation
+	// artefacts EN16931-UBL-validation.xslt and EN16931-CII-validation.xslt
+	// (licensed under the EUPL, not part of invocheck). It may be the
+	// directory holding them or the root of the CEN repository
+	// eInvoicing-EN16931 with ubl/xslt and cii/xslt. When set, they are run
+	// on the original document and their failed asserts become findings of
+	// SourceCEN.
+	CENArtefacts string
+	// SkipHTML leaves Report.HTML empty. The HTML report is built by
+	// default.
+	SkipHTML bool
+	// MaxInputSize is the largest input in bytes. 0 means 64 MiB, a
+	// negative value no limit.
+	MaxInputSize int64
+}
+
+const defaultMaxInputSize = 64 << 20
+
+// Names of the CEN validation artefacts.
+const (
+	cenUBLFile = "EN16931-UBL-validation.xslt"
+	cenCIIFile = "EN16931-CII-validation.xslt"
+)
+
+// syntax holds the compiled stylesheets of one syntax.
+type syntax struct {
+	checks, toBilling, cen *engine.Stylesheet
+}
+
+// Checker checks invoices. It compiles all stylesheets once in New and is
+// safe for concurrent use. Close removes its temporary files.
+type Checker struct {
+	opts   Options
+	dir    string // private copy of the artefacts on disk
+	schema string // text of the entry schema
+	ubl    syntax
+	cii    syntax
+	html   *engine.Stylesheet
+
+	closeOnce sync.Once
+	closeErr  error
+}
+
+// New compiles the artefacts and, if configured, the CEN validation
+// artefacts.
+func New(opts Options) (*Checker, error) {
+	lang, err := normLanguage(opts.Language)
+	if err != nil {
+		return nil, err
+	}
+	opts.Language = lang
+	if opts.MaxInputSize == 0 {
+		opts.MaxInputSize = defaultMaxInputSize
+	}
+
+	var cenUBL, cenCII string
+	if opts.CENArtefacts != "" {
+		if cenUBL, cenCII, err = findCEN(opts.CENArtefacts); err != nil {
+			return nil, err
+		}
+	}
+
+	dir, err := os.MkdirTemp("", "invocheck-")
+	if err != nil {
+		return nil, fmt.Errorf("invocheck: temporary directory: %w", err)
+	}
+	c := &Checker{opts: opts, dir: dir}
+	if err := extractAssets(dir); err != nil {
+		c.Close()
+		return nil, fmt.Errorf("invocheck: writing the artefacts: %w", err)
+	}
+	b, err := assets.ReadFile(entrySchema)
+	if err != nil {
+		c.Close()
+		return nil, err
+	}
+	c.schema = string(b)
+
+	// Compiling takes most of the time of New, so all stylesheets compile
+	// at once.
+	jobs := []struct {
+		dst  **engine.Stylesheet
+		path string // embedded asset, or a file on disk if abs
+	}{
+		{&c.ubl.checks, ublDir + "/ubl-checks.xsl"},
+		{&c.ubl.toBilling, ublDir + "/ubl-to-billing.xsl"},
+		{&c.cii.checks, ciiDir + "/cii-checks.xsl"},
+		{&c.cii.toBilling, ciiDir + "/cii-to-billing.xsl"},
+		{&c.html, visualDir + "/billing-to-html.xsl"},
+	}
+	if cenUBL != "" {
+		jobs = append(jobs, struct {
+			dst  **engine.Stylesheet
+			path string
+		}{&c.ubl.cen, cenUBL})
+	}
+	if cenCII != "" {
+		jobs = append(jobs, struct {
+			dst  **engine.Stylesheet
+			path string
+		}{&c.cii.cen, cenCII})
+	}
+	errs := make([]error, len(jobs))
+	var wg sync.WaitGroup
+	for i, j := range jobs {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			*j.dst, errs[i] = c.compile(j.path)
+		}()
+	}
+	wg.Wait()
+	if err := errors.Join(errs...); err != nil {
+		c.Close()
+		return nil, err
+	}
+	return c, nil
+}
+
+// compile compiles an embedded stylesheet from the private copy, so that its
+// includes resolve, or a stylesheet on disk given by an absolute path.
+func (c *Checker) compile(path string) (*engine.Stylesheet, error) {
+	file := path
+	if !filepath.IsAbs(path) {
+		file = filepath.Join(c.dir, filepath.FromSlash(path))
+	}
+	b, err := os.ReadFile(file)
+	if err != nil {
+		return nil, fmt.Errorf("invocheck: %w", err)
+	}
+	sheet, diags := engine.Compile(engine.Request{Stylesheet: string(b), BaseDir: filepath.Dir(file)})
+	if sheet == nil {
+		var msgs []string
+		for _, d := range diags {
+			if d.Severity == engine.SeverityError {
+				msgs = append(msgs, fmt.Sprintf("%d:%d: %s", d.Line, d.Col, d.Message))
+			}
+		}
+		return nil, fmt.Errorf("invocheck: compiling %s: %s", filepath.Base(file), strings.Join(msgs, "; "))
+	}
+	return sheet, nil
+}
+
+// findCEN looks for the CEN validation artefacts in dir itself and in the
+// layout of the CEN repository.
+func findCEN(dir string) (ubl, cii string, err error) {
+	abs, err := filepath.Abs(dir)
+	if err != nil {
+		return "", "", err
+	}
+	find := func(name, sub string) string {
+		for _, p := range []string{filepath.Join(abs, name), filepath.Join(abs, sub, "xslt", name)} {
+			if st, err := os.Stat(p); err == nil && !st.IsDir() {
+				return p
+			}
+		}
+		return ""
+	}
+	ubl, cii = find(cenUBLFile, "ubl"), find(cenCIIFile, "cii")
+	if ubl == "" && cii == "" {
+		return "", "", fmt.Errorf("invocheck: neither %s nor %s found in %s or its subdirectories ubl/xslt and cii/xslt", cenUBLFile, cenCIIFile, dir)
+	}
+	return ubl, cii, nil
+}
+
+// Close removes the temporary files of the Checker. It may be called more
+// than once. The Checker must not be used afterwards.
+func (c *Checker) Close() error {
+	c.closeOnce.Do(func() {
+		if c.dir != "" {
+			c.closeErr = os.RemoveAll(c.dir)
+		}
+	})
+	return c.closeErr
+}
+
+// Options returns the options of the Checker, with defaults filled in.
+func (c *Checker) Options() Options { return c.opts }
+
+// HasCEN reports whether CEN validation artefacts are configured, for UBL
+// and for CII.
+func (c *Checker) HasCEN() (ubl, cii bool) { return c.ubl.cen != nil, c.cii.cen != nil }
+
+func normLanguage(lang string) (string, error) {
+	switch strings.ToLower(strings.TrimSpace(lang)) {
+	case "", "de":
+		return "de", nil
+	case "en":
+		return "en", nil
+	}
+	return "", fmt.Errorf("invocheck: unsupported language %q, use de or en", lang)
+}
+
+// Check checks one invoice in the language of the options. An error is only
+// returned if the check itself could not be done (ctx was cancelled); every
+// problem of the input, including a file that is no XML, is a finding.
+func (c *Checker) Check(ctx context.Context, data []byte) (*Report, error) {
+	return c.check(ctx, data, c.opts.Language)
+}
+
+// CheckLanguage is Check in another language than that of the options. It
+// uses the same compiled stylesheets, so switching the language is cheap.
+func (c *Checker) CheckLanguage(ctx context.Context, data []byte, lang string) (*Report, error) {
+	l, err := normLanguage(lang)
+	if err != nil {
+		return nil, err
+	}
+	return c.check(ctx, data, l)
+}
+
+// Check is a convenience that creates a Checker, checks one invoice and
+// closes it again. Compiling takes far longer than a check, so use a
+// Checker for more than one invoice.
+func Check(ctx context.Context, data []byte, opts Options) (*Report, error) {
+	c, err := New(opts)
+	if err != nil {
+		return nil, err
+	}
+	defer c.Close()
+	return c.Check(ctx, data)
+}
+
+func (c *Checker) check(ctx context.Context, data []byte, lang string) (*Report, error) {
+	start := time.Now()
+	r := &Report{Language: lang}
+	finish := func() (*Report, error) {
+		r.Valid = r.Count(Fatal) == 0
+		if !c.opts.SkipHTML {
+			if err := ctx.Err(); err != nil {
+				return nil, err
+			}
+			r.HTML = c.renderHTML(r, lang)
+		}
+		r.Duration = time.Since(start)
+		return r, nil
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+
+	data = trimBOM(data)
+	if max := c.opts.MaxInputSize; max > 0 && int64(len(data)) > max {
+		r.Findings = append(r.Findings, Finding{Severity: Fatal, Source: SourceInput, Message: msg(lang, "toolarge", len(data), max)})
+		return finish()
+	}
+	format, ierr := detect(data)
+	r.Format = format
+	if ierr != nil {
+		r.Findings = append(r.Findings, Finding{Severity: Fatal, Source: SourceInput, Message: msg(lang, ierr.key, ierr.args...), Line: ierr.line, Col: ierr.col})
+		return finish()
+	}
+	source := string(data)
+
+	// The syntax checks and the mapping.
+	var syn *syntax
+	switch format {
+	case UBLInvoice, UBLCreditNote:
+		syn = &c.ubl
+	case CII:
+		syn = &c.cii
+	}
+	if syn == nil {
+		r.BillingDocument = data
+	} else {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		if out, err := transform(syn.checks, source, nil); err != nil {
+			r.Findings = append(r.Findings, Finding{Severity: Fatal, Source: SourceSyntax, Message: msg(lang, "syntaxfailed", err)})
+		} else {
+			fs, err := parseSVRL(out, lang, SourceSyntax, func(Severity) bool { return true })
+			if err != nil {
+				return nil, fmt.Errorf("invocheck: reading the report of the syntax checks: %w", err)
+			}
+			r.Findings = append(r.Findings, fs...)
+		}
+		// The mapping runs even if the checks failed, so that the invoice
+		// can be shown. Their findings stay fatal.
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		out, err := transform(syn.toBilling, source, nil)
+		if err != nil {
+			r.Findings = append(r.Findings, Finding{Severity: Fatal, Source: SourceMapping, Message: msg(lang, "mappingfailed", err)})
+		} else {
+			r.BillingDocument = []byte(out)
+		}
+	}
+
+	// The validation of the BillingDocument.
+	if r.BillingDocument != nil {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		r.Findings = append(r.Findings, c.validate(string(r.BillingDocument), lang)...)
+	}
+
+	// The CEN validation artefacts, on the original document.
+	if syn != nil && syn.cen != nil {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		if out, err := transform(syn.cen, source, nil); err != nil {
+			r.Findings = append(r.Findings, Finding{Severity: Fatal, Source: SourceCEN, Message: msg(lang, "cenfailed", err)})
+		} else {
+			fs, err := parseSVRL(out, lang, SourceCEN, func(s Severity) bool { return s != Info })
+			if err != nil {
+				return nil, fmt.Errorf("invocheck: reading the report of the CEN artefacts: %w", err)
+			}
+			r.Findings = append(r.Findings, fs...)
+		}
+	}
+	return finish()
+}
+
+// validate validates a BillingDocument against the schema. go-xslt cannot
+// keep a compiled schema for validation, so every call compiles it again
+// (about 40 ms, see BenchmarkSchemaCompile).
+func (c *Checker) validate(doc, lang string) []Finding {
+	res := engine.Validate(engine.ValidateRequest{
+		Schemas:  []string{c.schema},
+		Instance: doc,
+		Version:  engine.XSD11,
+		BaseDir:  filepath.Join(c.dir, filepath.FromSlash(schemaDir)),
+		Language: lang,
+	})
+	var out []Finding
+	for _, d := range res.Diagnostics {
+		sev := Fatal
+		if d.Severity == engine.SeverityWarning {
+			sev = Warning
+		}
+		out = append(out, Finding{
+			Rule:     d.Rule,
+			Severity: sev,
+			Source:   SourceSchema,
+			Message:  d.Message,
+			Location: d.Path,
+			Line:     d.Line,
+			Col:      d.Col,
+			Code:     d.Code,
+		})
+	}
+	return out
+}
+
+// transform runs a stylesheet and returns its output, or the errors it
+// reported.
+func transform(sheet *engine.Stylesheet, source string, params map[string]string) (string, error) {
+	res := sheet.Transform(engine.TransformRequest{Source: source, Params: params})
+	var msgs []string
+	for _, d := range res.Diagnostics {
+		if d.Severity == engine.SeverityError {
+			m := d.Message
+			if d.Line > 0 {
+				m = fmt.Sprintf("%s (%d:%d)", m, d.Line, d.Col)
+			}
+			msgs = append(msgs, m)
+		}
+	}
+	if len(msgs) > 0 {
+		return "", errors.New(strings.Join(msgs, "; "))
+	}
+	return res.Output, nil
+}
+
+func trimBOM(b []byte) []byte {
+	if len(b) >= 3 && b[0] == 0xEF && b[1] == 0xBB && b[2] == 0xBF {
+		return b[3:]
+	}
+	return b
+}

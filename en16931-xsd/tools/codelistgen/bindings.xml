@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Which element of the billing document is checked against which code list.
+
+  targetNamespace  namespace of the generated schema (bound to prefix en)
+  typeName         name of the generated base type carrying the assertions
+  issueDatePath    XPath from the billing document to the issue date
+
+  binding/@term    business term, used in the documentation only
+  binding/@path    XPath from the billing document to the coded element(s)
+  binding/@list    ShortName of the genericode list, for example 1001 or Currency
+  binding/@value   optional XPath over $c giving the value to compare,
+                   default string($c)
+  binding/@additional
+                   optional codes, separated by spaces, accepted in addition
+                   to every version of the list
+  binding/@rule    optional business rule the check implements, named in
+                   the documentation, for example BR-CO-9
+-->
+<codeListBindings
+    targetNamespace="https://xsd.riep-tech.de/electronic-invoicing/europe"
+    typeName="CodeListRulesType"
+    issueDatePath="en:IssueDate">
+
+  <binding term="BT-3"   path="en:DocumentTypeCode"                                              list="1001"/>
+  <binding term="BT-5"   path="en:DocumentCurrencyCode"                                          list="Currency"/>
+  <binding term="BT-6"   path="en:TaxCurrencyCode"                                               list="Currency"/>
+  <binding term="BT-18"  path="en:BilledObjectIdentifier/@schemeID"                              list="1153"/>
+  <binding term="BT-21"  path="en:Note/en:SubjectCode"                                           list="Text"/>
+  <binding term="BT-29"  path="en:Seller/en:Identifier/@schemeID"                                list="ICD"/>
+  <binding term="BT-30"  path="en:Seller/en:LegalRegistrationIdentifier/@schemeID"               list="ICD"/>
+  <binding term="BT-34"  path="en:Seller/en:ElectronicAddress/@schemeID"                         list="EAS"/>
+  <binding term="BT-40"  path="en:Seller/en:PostalAddress/en:CountryCode"                        list="Country"/>
+  <binding term="BT-46"  path="en:Buyer/en:Identifier/@schemeID"                                 list="ICD"/>
+  <binding term="BT-47"  path="en:Buyer/en:LegalRegistrationIdentifier/@schemeID"                list="ICD"/>
+  <binding term="BT-49"  path="en:Buyer/en:ElectronicAddress/@schemeID"                          list="EAS"/>
+  <binding term="BT-55"  path="en:Buyer/en:PostalAddress/en:CountryCode"                         list="Country"/>
+  <binding term="BT-60"  path="en:Payee/en:Identifier/@schemeID"                                 list="ICD"/>
+  <binding term="BT-61"  path="en:Payee/en:LegalRegistrationIdentifier/@schemeID"                list="ICD"/>
+  <binding term="BT-69"  path="en:TaxRepresentative/en:PostalAddress/en:CountryCode"             list="Country"/>
+  <binding term="BT-71"  path="en:Delivery/en:LocationIdentifier/@schemeID"                      list="ICD"/>
+  <binding term="BT-80"  path="en:Delivery/en:Address/en:CountryCode"                            list="Country"/>
+  <binding term="BT-81"  path="en:PaymentInstructions/en:PaymentMeansCode"                       list="Payment"/>
+  <binding term="BT-95"  path="en:DocumentAllowance/en:VATCategoryCode"                          list="5305"/>
+  <binding term="BT-98"  path="en:DocumentAllowance/en:ReasonCode"                               list="Allowance"/>
+  <binding term="BT-102" path="en:DocumentCharge/en:VATCategoryCode"                             list="5305"/>
+  <binding term="BT-105" path="en:DocumentCharge/en:ReasonCode"                                  list="Charge"/>
+  <binding term="BT-118" path="en:VATBreakdown/en:VATCategoryCode"                               list="5305"/>
+  <binding term="BT-121" path="en:VATBreakdown/en:ExemptionReasonCode"                           list="VATEX"/>
+  <binding term="BT-125" path="en:SupportingDocument/en:Attachment/@mimeCode"                    list="MIME"/>
+  <binding term="BT-128" path="en:Line/en:ObjectIdentifier/@schemeID"                            list="1153"/>
+  <binding term="BT-130" path="en:Line/en:UnitCode"                                              list="Unit"/>
+  <binding term="BT-140" path="en:Line/en:Allowance/en:ReasonCode"                               list="Allowance"/>
+  <binding term="BT-145" path="en:Line/en:Charge/en:ReasonCode"                                  list="Charge"/>
+  <binding term="BT-150" path="en:Line/en:PriceDetails/en:BaseQuantityUnitCode"                  list="Unit"/>
+  <binding term="BT-151" path="en:Line/en:VATInformation/en:VATCategoryCode"                     list="5305"/>
+  <binding term="BT-157" path="en:Line/en:ItemInformation/en:StandardIdentifier/@schemeID"       list="ICD"/>
+  <binding term="BT-158" path="en:Line/en:ItemInformation/en:ClassificationIdentifier/@schemeID" list="Item"/>
+  <binding term="BT-159" path="en:Line/en:ItemInformation/en:OriginCountryCode"                  list="Country"/>
+  <binding term="BT-31"  path="en:Seller/en:VATIdentifier"                                       list="Country" value="substring(string($c), 1, 2)" additional="EL" rule="BR-CO-9"/>
+  <binding term="BT-48"  path="en:Buyer/en:VATIdentifier"                                        list="Country" value="substring(string($c), 1, 2)" additional="EL" rule="BR-CO-9"/>
+  <binding term="BT-63"  path="en:TaxRepresentative/en:VATIdentifier"                            list="Country" value="substring(string($c), 1, 2)" additional="EL" rule="BR-CO-9"/>
+
+</codeListBindings>

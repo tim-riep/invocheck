@@ -1,0 +1,6 @@
+.DS_Store
+/invocheck
+/cmd/invocheck/invocheck
+/cmd/invocheck-app/build/bin/
+/cmd/invocheck-app/frontend/node_modules/
+/cmd/invocheck-app/frontend/dist/

@@ -1,0 +1,159 @@
+package invocheck
+
+import (
+	"fmt"
+	"time"
+)
+
+// Format is the syntax of an input document.
+type Format int
+
+const (
+	// Unknown means the input is not well-formed XML or not an e-invoice in
+	// one of the supported syntaxes.
+	Unknown Format = iota
+	// UBLInvoice is an OASIS UBL 2.1 Invoice.
+	UBLInvoice
+	// UBLCreditNote is an OASIS UBL 2.1 CreditNote.
+	UBLCreditNote
+	// CII is a UN/CEFACT Cross Industry Invoice D16B.
+	CII
+	// BillingDocument is the XML form of the EN 16931 core model of
+	// en16931-xsd.
+	BillingDocument
+)
+
+var formatNames = [...]string{"unknown", "ubl-invoice", "ubl-credit-note", "cii", "billing-document"}
+
+// String returns the identifier of the format, for example "ubl-invoice".
+func (f Format) String() string {
+	if f < 0 || int(f) >= len(formatNames) {
+		return fmt.Sprintf("Format(%d)", int(f))
+	}
+	return formatNames[f]
+}
+
+// Title returns the name of the format for people.
+func (f Format) Title() string {
+	switch f {
+	case UBLInvoice:
+		return "UBL 2.1 Invoice"
+	case UBLCreditNote:
+		return "UBL 2.1 CreditNote"
+	case CII:
+		return "UN/CEFACT CII D16B"
+	case BillingDocument:
+		return "BillingDocument (EN 16931)"
+	}
+	return "?"
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (f Format) MarshalText() ([]byte, error) { return []byte(f.String()), nil }
+
+// Severity is the weight of a finding.
+type Severity int
+
+const (
+	// Fatal findings make a document invalid.
+	Fatal Severity = iota
+	// Warning findings should be looked at but do not make it invalid.
+	Warning
+	// Info findings are for information only.
+	Info
+)
+
+var severityNames = [...]string{"fatal", "warning", "info"}
+
+// String returns "fatal", "warning" or "info".
+func (s Severity) String() string {
+	if s < 0 || int(s) >= len(severityNames) {
+		return fmt.Sprintf("Severity(%d)", int(s))
+	}
+	return severityNames[s]
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s Severity) MarshalText() ([]byte, error) { return []byte(s.String()), nil }
+
+// Source is the step of the check a finding comes from.
+type Source int
+
+const (
+	// SourceInput: the input could not be read as an e-invoice.
+	SourceInput Source = iota
+	// SourceSyntax: the checks of the syntax before the mapping
+	// (ubl-checks.xsl, cii-checks.xsl), rules UBL-MAP-n and CII-MAP-n.
+	SourceSyntax
+	// SourceMapping: the mapping to BillingDocument failed.
+	SourceMapping
+	// SourceSchema: the validation of the BillingDocument against the
+	// EN 16931 schema, which holds all business rules.
+	SourceSchema
+	// SourceCEN: the CEN validation artefacts, if configured.
+	SourceCEN
+)
+
+var sourceNames = [...]string{"input", "syntax", "mapping", "schema", "cen"}
+
+// String returns the identifier of the source, for example "schema".
+func (s Source) String() string {
+	if s < 0 || int(s) >= len(sourceNames) {
+		return fmt.Sprintf("Source(%d)", int(s))
+	}
+	return sourceNames[s]
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s Source) MarshalText() ([]byte, error) { return []byte(s.String()), nil }
+
+// Finding is one problem of a document.
+//
+// Location, Line and Col of findings from SourceSchema refer to
+// Report.BillingDocument, those of all other sources to the input.
+type Finding struct {
+	// Rule is the identifier of the rule, for example BR-2, BT-3 or
+	// CII-MAP-0. It is empty for structural schema errors that no business
+	// rule names (a wrong type, an element out of order).
+	Rule     string   `json:"rule,omitempty"`
+	Severity Severity `json:"severity"`
+	Source   Source   `json:"source"`
+	// Message is the text of the finding in the language of the check.
+	Message string `json:"message"`
+	// Location is the XPath of the node the finding refers to, for example
+	// /BillingDocument[1]/Line[2]/NetAmount[1].
+	Location string `json:"location,omitempty"`
+	// Line and Col locate the finding where known (1-based, 0 = unknown).
+	Line int `json:"line,omitempty"`
+	Col  int `json:"col,omitempty"`
+	// Code is the W3C error code of a schema error, where given.
+	Code string `json:"code,omitempty"`
+}
+
+// Report is the result of a check.
+type Report struct {
+	Format Format `json:"format"`
+	// Language is the language of the messages and the HTML, "de" or "en".
+	Language string `json:"language"`
+	// Valid is true if no finding is fatal.
+	Valid    bool      `json:"valid"`
+	Findings []Finding `json:"findings"`
+	// BillingDocument is the result of the mapping, or the input itself if
+	// it is a BillingDocument. It is empty if no mapping was possible.
+	BillingDocument []byte `json:"-"`
+	// HTML is the report as one self-contained HTML page, unless
+	// Options.SkipHTML is set.
+	HTML     []byte        `json:"-"`
+	Duration time.Duration `json:"duration"`
+}
+
+// Count returns the number of findings of severity s.
+func (r *Report) Count(s Severity) int {
+	n := 0
+	for _, f := range r.Findings {
+		if f.Severity == s {
+			n++
+		}
+	}
+	return n
+}

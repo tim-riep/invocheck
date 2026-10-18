@@ -1,0 +1,413 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Mapping between the BillingDocument format and the UBL 2.1 syntax binding
+  of EN 16931 (Invoice and CreditNote). mapgen generates the mapping
+  stylesheets and the checks from this table. The attributes are described
+  in tools/mapgen/README.md.
+
+  Paths are relative to the UBL root, or to the element of the enclosing
+  group. The ubl attribute holds the path for reading, ubl-write the path
+  for writing where it differs, ubl-credit-note the path in a CreditNote
+  where it differs from the Invoice. A document with one of the type codes
+  in the condition of the CreditNote root is written as a CreditNote, every
+  other as an Invoice.
+
+  Licensed under the Apache License, Version 2.0 (the "License").
+  You may not use this file except in compliance with the License.
+  You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0
+-->
+<mapping xmlns="urn:riep-tech:syntax-mapping"
+    xmlns:en="https://xsd.riep-tech.de/electronic-invoicing/europe"
+    xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"
+    xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"
+    syntax="ubl" title="UBL 2.1 Invoice and CreditNote">
+
+  <namespace prefix="cac" uri="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"/>
+  <namespace prefix="cbc" uri="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"/>
+  <root name="Invoice" prefix="inv" uri="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"
+        schema="maindoc/UBL-Invoice-2.1.xsd"/>
+  <root name="CreditNote" prefix="cn" uri="urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"
+        schema="maindoc/UBL-CreditNote-2.1.xsd" paths="credit-note"
+        when="en:DocumentTypeCode = ('81', '83', '381', '396', '532')"/>
+
+  <document ours="en:BillingDocument">
+    <term id="BT-1" ours="en:DocumentNumber" ubl="cbc:ID"/>
+    <term id="BT-2" ours="en:IssueDate" ubl="cbc:IssueDate"/>
+    <term id="BT-3" ours="en:DocumentTypeCode" ubl="cbc:InvoiceTypeCode" ubl-credit-note="cbc:CreditNoteTypeCode"/>
+    <term id="BT-5" ours="en:DocumentCurrencyCode" ubl="cbc:DocumentCurrencyCode"/>
+    <term id="BT-6" ours="en:TaxCurrencyCode" ubl="cbc:TaxCurrencyCode"/>
+    <term id="BT-7" ours="en:TaxPointDate" ubl="cbc:TaxPointDate"/>
+    <term id="BT-8" ours="en:TaxPointDateCode" ubl="cac:InvoicePeriod/cbc:DescriptionCode"/>
+    <!-- In a CreditNote BT-9 is written by the handler of BG-16, into the first cac:PaymentMeans. -->
+    <term id="BT-9" ours="en:PaymentDueDate" ubl="cbc:DueDate" ubl-credit-note="cac:PaymentMeans/cbc:PaymentDueDate"
+          write-in="Invoice"/>
+    <term id="BT-10" ours="en:BuyerReference" ubl="cbc:BuyerReference"/>
+    <term id="BT-11" ours="en:ProjectReference" ubl="cac:ProjectReference/cbc:ID"
+          ubl-credit-note="cac:AdditionalDocumentReference[cbc:DocumentTypeCode = '50']/cbc:ID"/>
+    <term id="BT-12" ours="en:ContractReference" ubl="cac:ContractDocumentReference/cbc:ID"/>
+    <term id="BT-13" ours="en:PurchaseOrderReference" ubl="cac:OrderReference/cbc:ID"/>
+    <term id="BT-14" ours="en:SalesOrderReference" ubl="cac:OrderReference/cbc:SalesOrderID"/>
+    <term id="BT-15" ours="en:ReceivingAdviceReference" ubl="cac:ReceiptDocumentReference/cbc:ID"/>
+    <term id="BT-16" ours="en:DespatchAdviceReference" ubl="cac:DespatchDocumentReference/cbc:ID"/>
+    <term id="BT-17" ours="en:TenderOrLotReference" ubl="cac:OriginatorDocumentReference/cbc:ID"/>
+    <term id="BT-18" ours="en:BilledObjectIdentifier" ubl="cac:AdditionalDocumentReference[cbc:DocumentTypeCode = '130']/cbc:ID"/>
+    <term id="BT-19" ours="en:BuyerAccountingReference" ubl="cbc:AccountingCost"/>
+    <term id="BT-20" ours="en:PaymentTerms" ubl="cac:PaymentTerms/cbc:Note"/>
+    <term id="BG-1" ours="en:Note" ubl="cbc:Note" handler="note"/> <!-- BT-21, BT-22 -->
+    <group id="BG-2" ours="en:ProcessControl">
+      <term id="BT-23" ours="en:BusinessProcess" ubl="cbc:ProfileID"/>
+      <term id="BT-24" ours="en:SpecificationIdentifier" ubl="cbc:CustomizationID"/>
+    </group>
+    <group id="BG-3" ours="en:PrecedingDocument" ubl="cac:BillingReference/cac:InvoiceDocumentReference">
+      <term id="BT-25" ours="en:Reference" ubl="cbc:ID"/>
+      <term id="BT-26" ours="en:IssueDate" ubl="cbc:IssueDate"/>
+    </group>
+    <group id="BG-4" ours="en:Seller" ubl="cac:AccountingSupplierParty">
+      <term id="BT-27" ours="en:Name" ubl="cac:Party/cac:PartyLegalEntity/cbc:RegistrationName"/>
+      <term id="BT-28" ours="en:TradingName" ubl="cac:Party/cac:PartyName/cbc:Name"/>
+      <term id="BT-29" ours="en:Identifier" ubl="cac:Party/cac:PartyIdentification/cbc:ID[not(@schemeID = 'SEPA')]"
+            ubl-write="cac:Party/cac:PartyIdentification/cbc:ID"/>
+      <term id="BT-30" ours="en:LegalRegistrationIdentifier" ubl="cac:Party/cac:PartyLegalEntity/cbc:CompanyID"/>
+      <term id="BT-31" ours="en:VATIdentifier" ubl="cac:Party/cac:PartyTaxScheme[cac:TaxScheme/cbc:ID = 'VAT']/cbc:CompanyID"/>
+      <term id="BT-32" ours="en:TaxRegistrationIdentifier" ubl="cac:Party/cac:PartyTaxScheme[cac:TaxScheme/cbc:ID != 'VAT']/cbc:CompanyID"
+            ubl-write="cac:Party/cac:PartyTaxScheme[cac:TaxScheme/cbc:ID = 'TAX']/cbc:CompanyID"/>
+      <term id="BT-33" ours="en:AdditionalLegalInformation" ubl="cac:Party/cac:PartyLegalEntity/cbc:CompanyLegalForm"/>
+      <term id="BT-34" ours="en:ElectronicAddress" ubl="cac:Party/cbc:EndpointID"/>
+      <term id="BT-90" select="../en:PaymentInstructions/en:DirectDebit/en:CreditorIdentifier[not(../../../en:Payee)]"
+            ubl="cac:Party/cac:PartyIdentification/cbc:ID[@schemeID = 'SEPA']"/>
+      <group id="BG-5" ours="en:PostalAddress" ubl="cac:Party/cac:PostalAddress">
+        <term id="BT-35" ours="en:Line1" ubl="cbc:StreetName"/>
+        <term id="BT-36" ours="en:Line2" ubl="cbc:AdditionalStreetName"/>
+        <term id="BT-162" ours="en:Line3" ubl="cac:AddressLine/cbc:Line"/>
+        <term id="BT-37" ours="en:City" ubl="cbc:CityName"/>
+        <term id="BT-38" ours="en:PostCode" ubl="cbc:PostalZone"/>
+        <term id="BT-39" ours="en:Region" ubl="cbc:CountrySubentity"/>
+        <term id="BT-40" ours="en:CountryCode" ubl="cac:Country/cbc:IdentificationCode"/>
+      </group>
+      <group id="BG-6" ours="en:Contact" ubl="cac:Party/cac:Contact">
+        <term id="BT-41" ours="en:ContactPoint" ubl="cbc:Name"/>
+        <term id="BT-42" ours="en:Telephone" ubl="cbc:Telephone"/>
+        <term id="BT-43" ours="en:Email" ubl="cbc:ElectronicMail"/>
+      </group>
+    </group>
+    <group id="BG-7" ours="en:Buyer" ubl="cac:AccountingCustomerParty">
+      <term id="BT-44" ours="en:Name" ubl="cac:Party/cac:PartyLegalEntity/cbc:RegistrationName"/>
+      <term id="BT-45" ours="en:TradingName" ubl="cac:Party/cac:PartyName/cbc:Name"/>
+      <term id="BT-46" ours="en:Identifier" ubl="cac:Party/cac:PartyIdentification/cbc:ID"/>
+      <term id="BT-47" ours="en:LegalRegistrationIdentifier" ubl="cac:Party/cac:PartyLegalEntity/cbc:CompanyID"/>
+      <term id="BT-48" ours="en:VATIdentifier" ubl="cac:Party/cac:PartyTaxScheme/cbc:CompanyID"
+            ubl-write="cac:Party/cac:PartyTaxScheme[cac:TaxScheme/cbc:ID = 'VAT']/cbc:CompanyID"/>
+      <term id="BT-49" ours="en:ElectronicAddress" ubl="cac:Party/cbc:EndpointID"/>
+      <group id="BG-8" ours="en:PostalAddress" ubl="cac:Party/cac:PostalAddress">
+        <term id="BT-50" ours="en:Line1" ubl="cbc:StreetName"/>
+        <term id="BT-51" ours="en:Line2" ubl="cbc:AdditionalStreetName"/>
+        <term id="BT-163" ours="en:Line3" ubl="cac:AddressLine/cbc:Line"/>
+        <term id="BT-52" ours="en:City" ubl="cbc:CityName"/>
+        <term id="BT-53" ours="en:PostCode" ubl="cbc:PostalZone"/>
+        <term id="BT-54" ours="en:Region" ubl="cbc:CountrySubentity"/>
+        <term id="BT-55" ours="en:CountryCode" ubl="cac:Country/cbc:IdentificationCode"/>
+      </group>
+      <group id="BG-9" ours="en:Contact" ubl="cac:Party/cac:Contact">
+        <term id="BT-56" ours="en:ContactPoint" ubl="cbc:Name"/>
+        <term id="BT-57" ours="en:Telephone" ubl="cbc:Telephone"/>
+        <term id="BT-58" ours="en:Email" ubl="cbc:ElectronicMail"/>
+      </group>
+    </group>
+    <group id="BG-10" ours="en:Payee" ubl="cac:PayeeParty">
+      <term id="BT-59" ours="en:Name" ubl="cac:PartyName/cbc:Name"/>
+      <term id="BT-60" ours="en:Identifier" ubl="cac:PartyIdentification/cbc:ID[not(@schemeID = 'SEPA')]"
+            ubl-write="cac:PartyIdentification/cbc:ID"/>
+      <!-- BT-90 is written for the payee if there is one, otherwise for the seller. It is read in BG-16. -->
+      <term id="BT-90" select="../en:PaymentInstructions/en:DirectDebit/en:CreditorIdentifier"
+            ubl="cac:PartyIdentification/cbc:ID[@schemeID = 'SEPA']"/>
+      <term id="BT-61" ours="en:LegalRegistrationIdentifier" ubl="cac:PartyLegalEntity/cbc:CompanyID"/>
+    </group>
+    <group id="BG-11" ours="en:TaxRepresentative" ubl="cac:TaxRepresentativeParty">
+      <term id="BT-62" ours="en:Name" ubl="cac:PartyName/cbc:Name"/>
+      <term id="BT-63" ours="en:VATIdentifier" ubl="cac:PartyTaxScheme/cbc:CompanyID"
+            ubl-write="cac:PartyTaxScheme[cac:TaxScheme/cbc:ID = 'VAT']/cbc:CompanyID"/>
+      <group id="BG-12" ours="en:PostalAddress" ubl="cac:PostalAddress">
+        <term id="BT-64" ours="en:Line1" ubl="cbc:StreetName"/>
+        <term id="BT-65" ours="en:Line2" ubl="cbc:AdditionalStreetName"/>
+        <term id="BT-164" ours="en:Line3" ubl="cac:AddressLine/cbc:Line"/>
+        <term id="BT-66" ours="en:City" ubl="cbc:CityName"/>
+        <term id="BT-67" ours="en:PostCode" ubl="cbc:PostalZone"/>
+        <term id="BT-68" ours="en:Region" ubl="cbc:CountrySubentity"/>
+        <term id="BT-69" ours="en:CountryCode" ubl="cac:Country/cbc:IdentificationCode"/>
+      </group>
+    </group>
+    <!--
+      BG-13 has no single counterpart in UBL: the billing period (BG-14) is
+      cac:InvoicePeriod of the document, the rest lies in cac:Delivery. Our
+      Delivery is therefore created as soon as one of its values exists.
+    -->
+    <group id="BG-13" ours="en:Delivery">
+      <group ubl="cac:Delivery">
+        <term id="BT-70" ours="en:RecipientName" ubl="cac:DeliveryParty/cac:PartyName/cbc:Name"/>
+        <term id="BT-71" ours="en:LocationIdentifier" ubl="cac:DeliveryLocation/cbc:ID"/>
+        <term id="BT-72" ours="en:ActualDeliveryDate" ubl="cbc:ActualDeliveryDate"/>
+        <group id="BG-15" ours="en:Address" ubl="cac:DeliveryLocation/cac:Address">
+          <term id="BT-75" ours="en:Line1" ubl="cbc:StreetName"/>
+          <term id="BT-76" ours="en:Line2" ubl="cbc:AdditionalStreetName"/>
+          <term id="BT-165" ours="en:Line3" ubl="cac:AddressLine/cbc:Line"/>
+          <term id="BT-77" ours="en:City" ubl="cbc:CityName"/>
+          <term id="BT-78" ours="en:PostCode" ubl="cbc:PostalZone"/>
+          <term id="BT-79" ours="en:Region" ubl="cbc:CountrySubentity"/>
+          <term id="BT-80" ours="en:CountryCode" ubl="cac:Country/cbc:IdentificationCode"/>
+        </group>
+      </group>
+      <!-- Shares cac:InvoicePeriod with BT-8. BillingPeriod only exists with a date. -->
+      <group ubl="cac:InvoicePeriod">
+        <group id="BG-14" ours="en:BillingPeriod">
+          <term id="BT-73" ours="en:StartDate" ubl="cbc:StartDate"/>
+          <term id="BT-74" ours="en:EndDate" ubl="cbc:EndDate"/>
+        </group>
+      </group>
+    </group>
+    <!--
+      BG-16 is converted by hand-written templates, because the structures
+      differ: UBL has one account per cac:PaymentMeans, our format one
+      PaymentInstructions with any number of CreditTransfer. Every credit
+      transfer becomes a cac:PaymentMeans with the same code and remittance
+      information. Text, card and mandate are written into the first only.
+      In a CreditNote the first also carries the payment due date (BT-9).
+      The children below document the paths, the templates implement them.
+    -->
+    <group id="BG-16" ours="en:PaymentInstructions" ubl="cac:PaymentMeans" handler="payment-means" handler-context="parent">
+      <term id="BT-81" ours="en:PaymentMeansCode" ubl="cbc:PaymentMeansCode"/>
+      <term id="BT-82" ours="en:PaymentMeansText" ubl="cbc:PaymentMeansCode/@name"/>
+      <term id="BT-83" ours="en:RemittanceInformation" ubl="cbc:PaymentID"/>
+      <group id="BG-17" ours="en:CreditTransfer" ubl="cac:PayeeFinancialAccount">
+        <term id="BT-84" ours="en:AccountIdentifier" ubl="cbc:ID"/>
+        <term id="BT-85" ours="en:AccountName" ubl="cbc:Name"/>
+        <term id="BT-86" ours="en:ServiceProviderIdentifier" ubl="cac:FinancialInstitutionBranch/cbc:ID"/>
+      </group>
+      <group id="BG-18" ours="en:PaymentCard" ubl="cac:CardAccount">
+        <term id="BT-87" ours="en:PrimaryAccountNumber" ubl="cbc:PrimaryAccountNumberID"/>
+        <term id="BT-88" ours="en:HolderName" ubl="cbc:HolderName"/>
+      </group>
+      <group id="BG-19" ours="en:DirectDebit">
+        <term id="BT-89" ours="en:MandateReference" ubl="cac:PaymentMandate/cbc:ID"/>
+        <term id="BT-90" ours="en:CreditorIdentifier"
+              ubl="/*/cac:AccountingSupplierParty/cac:Party/cac:PartyIdentification/cbc:ID[@schemeID = 'SEPA'] | /*/cac:PayeeParty/cac:PartyIdentification/cbc:ID[@schemeID = 'SEPA']"/>
+        <term id="BT-91" ours="en:DebitedAccountIdentifier" ubl="cac:PaymentMandate/cac:PayerFinancialAccount/cbc:ID"/>
+      </group>
+    </group>
+    <!--
+      cbc:ChargeIndicator is an xs:boolean, so false may also be written as 0,
+      and true as 1, with surrounding white space. Reading accepts every form,
+      writing uses false and true.
+    -->
+    <group id="BG-20" ours="en:DocumentAllowance"
+           ubl="cac:AllowanceCharge[normalize-space(cbc:ChargeIndicator) = ('false', '0')]"
+           ubl-write="cac:AllowanceCharge[cbc:ChargeIndicator = 'false']">
+      <term id="BT-92" ours="en:Amount" ubl="cbc:Amount"/>
+      <term id="BT-93" ours="en:BaseAmount" ubl="cbc:BaseAmount"/>
+      <term id="BT-94" ours="en:Percentage" ubl="cbc:MultiplierFactorNumeric"/>
+      <term id="BT-95" ours="en:VATCategoryCode" ubl="cac:TaxCategory[cac:TaxScheme/cbc:ID = 'VAT']/cbc:ID"/>
+      <term id="BT-96" ours="en:VATRate" ubl="cac:TaxCategory[cac:TaxScheme/cbc:ID = 'VAT']/cbc:Percent"/>
+      <term id="BT-97" ours="en:Reason" ubl="cbc:AllowanceChargeReason"/>
+      <term id="BT-98" ours="en:ReasonCode" ubl="cbc:AllowanceChargeReasonCode"/>
+    </group>
+    <group id="BG-21" ours="en:DocumentCharge"
+           ubl="cac:AllowanceCharge[normalize-space(cbc:ChargeIndicator) = ('true', '1')]"
+           ubl-write="cac:AllowanceCharge[cbc:ChargeIndicator = 'true']">
+      <term id="BT-99" ours="en:Amount" ubl="cbc:Amount"/>
+      <term id="BT-100" ours="en:BaseAmount" ubl="cbc:BaseAmount"/>
+      <term id="BT-101" ours="en:Percentage" ubl="cbc:MultiplierFactorNumeric"/>
+      <term id="BT-102" ours="en:VATCategoryCode" ubl="cac:TaxCategory[cac:TaxScheme/cbc:ID = 'VAT']/cbc:ID"/>
+      <term id="BT-103" ours="en:VATRate" ubl="cac:TaxCategory[cac:TaxScheme/cbc:ID = 'VAT']/cbc:Percent"/>
+      <term id="BT-104" ours="en:Reason" ubl="cbc:AllowanceChargeReason"/>
+      <term id="BT-105" ours="en:ReasonCode" ubl="cbc:AllowanceChargeReasonCode"/>
+    </group>
+    <!--
+      BG-22 has no single counterpart in UBL either: the VAT totals (BT-110,
+      BT-111) are cac:TaxTotal of the document, one per currency, the rest
+      lies in cac:LegalMonetaryTotal. When reading, the currency decides
+      which cac:TaxTotal is which.
+    -->
+    <group id="BG-22" ours="en:DocumentTotals">
+      <group ubl="cac:LegalMonetaryTotal">
+        <term id="BT-106" ours="en:LineNetTotal" ubl="cbc:LineExtensionAmount"/>
+        <term id="BT-107" ours="en:AllowanceTotal" ubl="cbc:AllowanceTotalAmount"/>
+        <term id="BT-108" ours="en:ChargeTotal" ubl="cbc:ChargeTotalAmount"/>
+        <term id="BT-109" ours="en:TotalWithoutVAT" ubl="cbc:TaxExclusiveAmount"/>
+        <term id="BT-112" ours="en:TotalWithVAT" ubl="cbc:TaxInclusiveAmount"/>
+        <term id="BT-113" ours="en:PaidAmount" ubl="cbc:PrepaidAmount"/>
+        <term id="BT-114" ours="en:RoundingAmount" ubl="cbc:PayableRoundingAmount"/>
+        <term id="BT-115" ours="en:AmountDue" ubl="cbc:PayableAmount"/>
+      </group>
+      <term id="BT-110" ours="en:VATTotal"
+            ubl="cac:TaxTotal[cbc:TaxAmount/@currencyID = /*/cbc:DocumentCurrencyCode]/cbc:TaxAmount"
+            ubl-write="cac:TaxTotal/cbc:TaxAmount"/>
+      <term id="BT-111" ours="en:VATTotalInAccountingCurrency" currency="/*/en:TaxCurrencyCode"
+            ubl="cac:TaxTotal[cbc:TaxAmount/@currencyID = /*/cbc:TaxCurrencyCode]/cbc:TaxAmount"
+            ubl-write="cac:TaxTotal/cbc:TaxAmount"/>
+    </group>
+    <!--
+      The VAT breakdown lies in the cac:TaxTotal of the document currency,
+      together with BT-110. cac:TaxScheme is required in UBL: it is written,
+      but not required when reading.
+    -->
+    <group id="BG-23" ours="en:VATBreakdown"
+           ubl="cac:TaxTotal[cbc:TaxAmount/@currencyID = /*/cbc:DocumentCurrencyCode]/cac:TaxSubtotal"
+           ubl-write="cac:TaxTotal/cac:TaxSubtotal">
+      <term id="BT-116" ours="en:TaxableAmount" ubl="cbc:TaxableAmount"/>
+      <term id="BT-117" ours="en:VATAmount" ubl="cbc:TaxAmount"/>
+      <term id="BT-118" ours="en:VATCategoryCode" ubl="cac:TaxCategory/cbc:ID"
+            ubl-write="cac:TaxCategory[cac:TaxScheme/cbc:ID = 'VAT']/cbc:ID"/>
+      <term id="BT-119" ours="en:VATRate" ubl="cac:TaxCategory/cbc:Percent"
+            ubl-write="cac:TaxCategory[cac:TaxScheme/cbc:ID = 'VAT']/cbc:Percent"/>
+      <term id="BT-120" ours="en:ExemptionReason" ubl="cac:TaxCategory/cbc:TaxExemptionReason"
+            ubl-write="cac:TaxCategory[cac:TaxScheme/cbc:ID = 'VAT']/cbc:TaxExemptionReason"/>
+      <term id="BT-121" ours="en:ExemptionReasonCode" ubl="cac:TaxCategory/cbc:TaxExemptionReasonCode"
+            ubl-write="cac:TaxCategory[cac:TaxScheme/cbc:ID = 'VAT']/cbc:TaxExemptionReasonCode"/>
+    </group>
+    <!--
+      cac:AdditionalDocumentReference also carries BT-18 (code 130) and, in a
+      CreditNote, BT-11 (code 50). Those are not supporting documents.
+    -->
+    <group id="BG-24" ours="en:SupportingDocument"
+           ubl="cac:AdditionalDocumentReference[not(cbc:DocumentTypeCode = '130') and not(cbc:DocumentTypeCode = '50' and parent::cn:CreditNote)]"
+           ubl-write="cac:AdditionalDocumentReference">
+      <term id="BT-122" ours="en:Reference" ubl="cbc:ID"/>
+      <term id="BT-123" ours="en:Description" ubl="cbc:DocumentDescription"/>
+      <term id="BT-124" ours="en:ExternalLocation" ubl="cac:Attachment/cac:ExternalReference/cbc:URI"/>
+      <term id="BT-125" ours="en:Attachment" ubl="cac:Attachment/cbc:EmbeddedDocumentBinaryObject"/>
+    </group>
+    <group id="BG-25" ours="en:Line" ubl="cac:InvoiceLine" ubl-credit-note="cac:CreditNoteLine">
+      <term id="BT-126" ours="en:LineIdentifier" ubl="cbc:ID"/>
+      <term id="BT-127" ours="en:Note" ubl="cbc:Note"/>
+      <term id="BT-128" ours="en:ObjectIdentifier" ubl="cac:DocumentReference[cbc:DocumentTypeCode = '130']/cbc:ID"/>
+      <term id="BT-129" ours="en:Quantity" ubl="cbc:InvoicedQuantity" ubl-credit-note="cbc:CreditedQuantity"/>
+      <term id="BT-130" ours="en:UnitCode" ubl="cbc:InvoicedQuantity/@unitCode" ubl-credit-note="cbc:CreditedQuantity/@unitCode"/>
+      <term id="BT-131" ours="en:NetAmount" ubl="cbc:LineExtensionAmount"/>
+      <term id="BT-132" ours="en:PurchaseOrderLineReference" ubl="cac:OrderLineReference/cbc:LineID"/>
+      <term id="BT-133" ours="en:BuyerAccountingReference" ubl="cbc:AccountingCost"/>
+      <group id="BG-26" ours="en:BillingPeriod" ubl="cac:InvoicePeriod">
+        <term id="BT-134" ours="en:StartDate" ubl="cbc:StartDate"/>
+        <term id="BT-135" ours="en:EndDate" ubl="cbc:EndDate"/>
+      </group>
+      <group id="BG-27" ours="en:Allowance"
+             ubl="cac:AllowanceCharge[normalize-space(cbc:ChargeIndicator) = ('false', '0')]"
+             ubl-write="cac:AllowanceCharge[cbc:ChargeIndicator = 'false']">
+        <term id="BT-136" ours="en:Amount" ubl="cbc:Amount"/>
+        <term id="BT-137" ours="en:BaseAmount" ubl="cbc:BaseAmount"/>
+        <term id="BT-138" ours="en:Percentage" ubl="cbc:MultiplierFactorNumeric"/>
+        <term id="BT-139" ours="en:Reason" ubl="cbc:AllowanceChargeReason"/>
+        <term id="BT-140" ours="en:ReasonCode" ubl="cbc:AllowanceChargeReasonCode"/>
+      </group>
+      <group id="BG-28" ours="en:Charge"
+             ubl="cac:AllowanceCharge[normalize-space(cbc:ChargeIndicator) = ('true', '1')]"
+             ubl-write="cac:AllowanceCharge[cbc:ChargeIndicator = 'true']">
+        <term id="BT-141" ours="en:Amount" ubl="cbc:Amount"/>
+        <term id="BT-142" ours="en:BaseAmount" ubl="cbc:BaseAmount"/>
+        <term id="BT-143" ours="en:Percentage" ubl="cbc:MultiplierFactorNumeric"/>
+        <term id="BT-144" ours="en:Reason" ubl="cbc:AllowanceChargeReason"/>
+        <term id="BT-145" ours="en:ReasonCode" ubl="cbc:AllowanceChargeReasonCode"/>
+      </group>
+      <group id="BG-29" ours="en:PriceDetails" ubl="cac:Price">
+        <term id="BT-146" ours="en:NetPrice" ubl="cbc:PriceAmount"/>
+        <!--
+          UBL requires cbc:Amount in cac:AllowanceCharge. A gross price without
+          a discount is therefore written with a discount of 0.00, and a
+          discount of 0 is not read back.
+        -->
+        <term id="BT-147" ours="en:PriceDiscount"
+              ubl="cac:AllowanceCharge[normalize-space(cbc:ChargeIndicator) = ('false', '0')]/cbc:Amount[number(.) != 0]"
+              ubl-write="cac:AllowanceCharge[cbc:ChargeIndicator = 'false']/cbc:Amount"
+              default="0.00" default-if="en:GrossPrice"/>
+        <term id="BT-148" ours="en:GrossPrice"
+              ubl="cac:AllowanceCharge[normalize-space(cbc:ChargeIndicator) = ('false', '0')]/cbc:BaseAmount"
+              ubl-write="cac:AllowanceCharge[cbc:ChargeIndicator = 'false']/cbc:BaseAmount"/>
+        <term id="BT-149" ours="en:BaseQuantity" ubl="cbc:BaseQuantity"/>
+        <term id="BT-150" ours="en:BaseQuantityUnitCode" ubl="cbc:BaseQuantity/@unitCode"/>
+      </group>
+      <group id="BG-30" ours="en:VATInformation" ubl="cac:Item/cac:ClassifiedTaxCategory"
+             ubl-write="cac:Item/cac:ClassifiedTaxCategory[cac:TaxScheme/cbc:ID = 'VAT']">
+        <term id="BT-151" ours="en:VATCategoryCode" ubl="cbc:ID"/>
+        <term id="BT-152" ours="en:VATRate" ubl="cbc:Percent"/>
+      </group>
+      <group id="BG-31" ours="en:ItemInformation" ubl="cac:Item">
+        <term id="BT-153" ours="en:Name" ubl="cbc:Name"/>
+        <term id="BT-154" ours="en:Description" ubl="cbc:Description"/>
+        <term id="BT-155" ours="en:SellerIdentifier" ubl="cac:SellersItemIdentification/cbc:ID"/>
+        <term id="BT-156" ours="en:BuyerIdentifier" ubl="cac:BuyersItemIdentification/cbc:ID"/>
+        <term id="BT-157" ours="en:StandardIdentifier" ubl="cac:StandardItemIdentification/cbc:ID"/>
+        <term id="BT-158" ours="en:ClassificationIdentifier" ubl="cac:CommodityClassification/cbc:ItemClassificationCode"
+              rename="schemeID=listID schemeVersionID=listVersionID"/>
+        <term id="BT-159" ours="en:OriginCountryCode" ubl="cac:OriginCountry/cbc:IdentificationCode"/>
+        <group id="BG-32" ours="en:Attribute" ubl="cac:AdditionalItemProperty">
+          <term id="BT-160" ours="en:Name" ubl="cbc:Name"/>
+          <term id="BT-161" ours="en:Value" ubl="cbc:Value"/>
+        </group>
+      </group>
+    </group>
+  </document>
+
+  <!--
+    Conditions on a UBL document that the mapping relies on. mapgen turns
+    them into ubl-checks.xsl, which reports every failed check as SVRL. The
+    context is the UBL root element.
+  -->
+  <check id="UBL-MAP-1"
+      test="count((cac:AccountingSupplierParty/cac:Party | cac:PayeeParty)/cac:PartyIdentification/cbc:ID[@schemeID = 'SEPA']) le 1">
+    <message xml:lang="en">BT-90: at most one SEPA creditor identifier may be given, either for the seller or for the payee.</message>
+    <message xml:lang="de">BT-90: Es darf höchstens eine SEPA-Gläubiger-ID angegeben sein, entweder beim Verkäufer oder beim Zahlungsempfänger.</message>
+  </check>
+
+  <!--
+    Our format has one payment means code, text and remittance information
+    for all accounts. The code must therefore be the same in every
+    cac:PaymentMeans. Text and remittance information may be missing in
+    some, as in the CEN example ubl-tc434-example1, but where given they
+    must be the same.
+  -->
+  <check id="UBL-MAP-2" test="count(distinct-values(cac:PaymentMeans/cbc:PaymentMeansCode)) le 1">
+    <message xml:lang="en">BT-81: all payment means (cac:PaymentMeans) must have the same payment means code.</message>
+    <message xml:lang="de">BT-81: Alle Zahlungsarten (cac:PaymentMeans) müssen denselben Zahlungsartcode haben.</message>
+  </check>
+  <check id="UBL-MAP-3" test="count(distinct-values(cac:PaymentMeans/cbc:PaymentMeansCode/@name)) le 1">
+    <message xml:lang="en">BT-82: the payment means (cac:PaymentMeans) give different payment means texts.</message>
+    <message xml:lang="de">BT-82: Die Zahlungsarten (cac:PaymentMeans) enthalten unterschiedliche Zahlungsarttexte.</message>
+  </check>
+  <check id="UBL-MAP-4" test="count(distinct-values(cac:PaymentMeans/cbc:PaymentID)) le 1">
+    <message xml:lang="en">BT-83: the payment means (cac:PaymentMeans) give different remittance information.</message>
+    <message xml:lang="de">BT-83: Die Zahlungsarten (cac:PaymentMeans) enthalten unterschiedliche Verwendungszwecke.</message>
+  </check>
+
+  <!--
+    Our amounts have no currency of their own: they are in the document
+    currency (BT-5). Only the VAT total in accounting currency (BT-111) is in
+    the VAT accounting currency (BT-6).
+  -->
+  <check id="UBL-MAP-5"
+      test="every $a in .//@currencyID satisfies ($a = /*/cbc:DocumentCurrencyCode
+            or (exists($a/.. intersect /*/cac:TaxTotal/cbc:TaxAmount) and $a = /*/cbc:TaxCurrencyCode))">
+    <message xml:lang="en">An amount is given in a currency other than the document currency (BT-5). Only the VAT total in accounting currency (BT-111) may use the VAT accounting currency (BT-6).</message>
+    <message xml:lang="de">Ein Betrag ist in einer anderen Währung als der Rechnungswährung (BT-5) angegeben. Nur die Umsatzsteuer in Buchungswährung (BT-111) darf in der Buchungswährung (BT-6) stehen.</message>
+  </check>
+
+  <!--
+    A UBL CreditNote holds the payment due date (BT-9) only in
+    cac:PaymentMeans. Our format has one due date, so only one
+    cac:PaymentMeans may carry it, as the mapping writes it.
+  -->
+  <check id="UBL-MAP-6" test="not(self::cn:CreditNote) or count(cac:PaymentMeans/cbc:PaymentDueDate) le 1">
+    <message xml:lang="en">BT-9: in a credit note only one payment means (cac:PaymentMeans) may give a payment due date.</message>
+    <message xml:lang="de">BT-9: In einer Gutschrift darf nur eine Zahlungsart (cac:PaymentMeans) ein Fälligkeitsdatum enthalten.</message>
+  </check>
+
+  <!--
+    Conditions on a BillingDocument for the way to UBL. mapgen turns them into
+    billing-to-ubl-checks.xsl, together with the places where our format
+    allows more occurrences than UBL (rule UBL-EXP-0). The context is
+    en:BillingDocument.
+  -->
+  <export-check id="UBL-EXP-1"
+      test="not(en:DocumentTypeCode = ('81', '83', '381', '396', '532') and en:PaymentDueDate and not(en:PaymentInstructions))">
+    <message xml:lang="en">BT-9: a UBL CreditNote holds the payment due date only in cac:PaymentMeans, which requires payment instructions (BG-16) with a payment means code (BT-81).</message>
+    <message xml:lang="de">BT-9: Eine UBL-CreditNote kann das Fälligkeitsdatum nur in cac:PaymentMeans aufnehmen, was Zahlungsanweisungen (BG-16) mit einem Zahlungsartcode (BT-81) voraussetzt.</message>
+  </export-check>
+
+</mapping>

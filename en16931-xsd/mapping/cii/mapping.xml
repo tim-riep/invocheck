@@ -1,0 +1,469 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Mapping between the BillingDocument format and the UN/CEFACT CII D16B
+  syntax binding of EN 16931 (CrossIndustryInvoice). mapgen generates the
+  mapping stylesheets and the checks from this table. The attributes are
+  described in tools/mapgen/README.md.
+
+  Paths are relative to rsm:CrossIndustryInvoice, or to the element of the
+  enclosing group. The cii attribute holds the path for reading, cii-write
+  the path for writing where it differs.
+
+  CII writes every date as udt:DateTimeString, udt:DateString or
+  qdt:DateTimeString with format 102 (YYYYMMDD). The conversion date102
+  turns it into the YYYY-MM-DD of our format and back.
+
+  Licensed under the Apache License, Version 2.0 (the "License").
+  You may not use this file except in compliance with the License.
+  You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0
+-->
+<mapping xmlns="urn:riep-tech:syntax-mapping"
+    xmlns:en="https://xsd.riep-tech.de/electronic-invoicing/europe"
+    xmlns:rsm="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100"
+    xmlns:ram="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100"
+    xmlns:udt="urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100"
+    xmlns:qdt="urn:un:unece:uncefact:data:standard:QualifiedDataType:100"
+    syntax="cii" title="UN/CEFACT CII D16B CrossIndustryInvoice">
+
+  <namespace prefix="qdt" uri="urn:un:unece:uncefact:data:standard:QualifiedDataType:100"/>
+  <namespace prefix="ram" uri="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100"/>
+  <namespace prefix="udt" uri="urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100"/>
+  <root name="rsm:CrossIndustryInvoice" prefix="rsm" uri="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100"
+        schema="CrossIndustryInvoice_100pD16B.xsd"/>
+
+  <!-- Dates: YYYY-MM-DD in our format, YYYYMMDD (format 102) in CII. -->
+  <conversion name="date102"
+      write="translate(., '-', '')"
+      read="concat(substring(., 1, 4), '-', substring(., 5, 2), '-', substring(., 7, 2))"/>
+
+  <!--
+    BT-8: our format uses UNTDID 2005 (3 invoice date, 35 delivery date,
+    432 payment date), CII uses UNTDID 2475 (5, 29, 72) for the same dates.
+    Other values are passed on unchanged, so that the validation reports them.
+  -->
+  <conversion name="tax-point-code"
+      write="if (. = '3') then '5' else if (. = '35') then '29' else if (. = '432') then '72' else string(.)"
+      read="if (. = '5') then '3' else if (. = '29') then '35' else if (. = '72') then '432' else string(.)"/>
+
+  <document ours="en:BillingDocument">
+
+    <group cii="rsm:ExchangedDocumentContext">
+      <group id="BG-2" ours="en:ProcessControl">
+        <term id="BT-23" ours="en:BusinessProcess" cii="ram:BusinessProcessSpecifiedDocumentContextParameter/ram:ID"/>
+        <term id="BT-24" ours="en:SpecificationIdentifier" cii="ram:GuidelineSpecifiedDocumentContextParameter/ram:ID"/>
+      </group>
+    </group>
+
+    <group cii="rsm:ExchangedDocument">
+      <term id="BT-1" ours="en:DocumentNumber" cii="ram:ID"/>
+      <term id="BT-3" ours="en:DocumentTypeCode" cii="ram:TypeCode"/>
+      <term id="BT-2" ours="en:IssueDate" cii="ram:IssueDateTime/udt:DateTimeString[@format = '102']" convert="date102"/>
+      <group id="BG-1" ours="en:Note" cii="ram:IncludedNote">
+        <term id="BT-21" ours="en:SubjectCode" cii="ram:SubjectCode"/>
+        <term id="BT-22" ours="en:Content" cii="ram:Content"/>
+      </group>
+    </group>
+
+    <!-- Lines come first in rsm:SupplyChainTradeTransaction. -->
+    <group id="BG-25" ours="en:Line" cii="rsm:SupplyChainTradeTransaction/ram:IncludedSupplyChainTradeLineItem">
+      <term id="BT-126" ours="en:LineIdentifier" cii="ram:AssociatedDocumentLineDocument/ram:LineID"/>
+      <term id="BT-127" ours="en:Note" cii="ram:AssociatedDocumentLineDocument/ram:IncludedNote/ram:Content"/>
+      <group id="BG-31" ours="en:ItemInformation" cii="ram:SpecifiedTradeProduct">
+        <term id="BT-157" ours="en:StandardIdentifier" cii="ram:GlobalID"/>
+        <term id="BT-155" ours="en:SellerIdentifier" cii="ram:SellerAssignedID"/>
+        <term id="BT-156" ours="en:BuyerIdentifier" cii="ram:BuyerAssignedID"/>
+        <term id="BT-153" ours="en:Name" cii="ram:Name"/>
+        <term id="BT-154" ours="en:Description" cii="ram:Description"/>
+        <group id="BG-32" ours="en:Attribute" cii="ram:ApplicableProductCharacteristic">
+          <term id="BT-160" ours="en:Name" cii="ram:Description"/>
+          <term id="BT-161" ours="en:Value" cii="ram:Value"/>
+        </group>
+        <term id="BT-158" ours="en:ClassificationIdentifier" cii="ram:DesignatedProductClassification/ram:ClassCode"
+              rename="schemeID=listID schemeVersionID=listVersionID"/>
+        <term id="BT-159" ours="en:OriginCountryCode" cii="ram:OriginTradeCountry/ram:ID"/>
+      </group>
+      <group cii="ram:SpecifiedLineTradeAgreement">
+        <term id="BT-132" ours="en:PurchaseOrderLineReference" cii="ram:BuyerOrderReferencedDocument/ram:LineID"/>
+        <!--
+          The item price base quantity (BT-149, BT-150) applies to both
+          prices. It is read from the net price. With a gross price it is
+          written there too, and the checks require that both are the same
+          (CII-MAP-1).
+        -->
+        <group id="BG-29" ours="en:PriceDetails">
+          <term id="BT-148" ours="en:GrossPrice" cii="ram:GrossPriceProductTradePrice/ram:ChargeAmount"/>
+          <term id="BT-149" select="en:BaseQuantity[../en:GrossPrice]" read-by="CII-MAP-1"
+                cii="ram:GrossPriceProductTradePrice/ram:BasisQuantity"/>
+          <term id="BT-150" select="en:BaseQuantityUnitCode[../en:GrossPrice]" read-by="CII-MAP-1"
+                cii="ram:GrossPriceProductTradePrice/ram:BasisQuantity/@unitCode"/>
+          <term id="BT-147" ours="en:PriceDiscount"
+                cii="ram:GrossPriceProductTradePrice/ram:AppliedTradeAllowanceCharge[normalize-space(ram:ChargeIndicator/udt:Indicator) = ('false', '0')]/ram:ActualAmount"
+                cii-write="ram:GrossPriceProductTradePrice/ram:AppliedTradeAllowanceCharge[ram:ChargeIndicator/udt:Indicator = 'false']/ram:ActualAmount"/>
+          <term id="BT-146" ours="en:NetPrice" cii="ram:NetPriceProductTradePrice/ram:ChargeAmount"/>
+          <term id="BT-149" ours="en:BaseQuantity" cii="ram:NetPriceProductTradePrice/ram:BasisQuantity"/>
+          <term id="BT-150" ours="en:BaseQuantityUnitCode" cii="ram:NetPriceProductTradePrice/ram:BasisQuantity/@unitCode"/>
+        </group>
+      </group>
+      <group cii="ram:SpecifiedLineTradeDelivery">
+        <term id="BT-129" ours="en:Quantity" cii="ram:BilledQuantity"/>
+        <term id="BT-130" ours="en:UnitCode" cii="ram:BilledQuantity/@unitCode"/>
+      </group>
+      <group cii="ram:SpecifiedLineTradeSettlement">
+        <group id="BG-30" ours="en:VATInformation" cii="ram:ApplicableTradeTax[ram:TypeCode = 'VAT']">
+          <term id="BT-151" ours="en:VATCategoryCode" cii="ram:CategoryCode"/>
+          <term id="BT-152" ours="en:VATRate" cii="ram:RateApplicablePercent"/>
+        </group>
+        <group id="BG-26" ours="en:BillingPeriod" cii="ram:BillingSpecifiedPeriod">
+          <term id="BT-134" ours="en:StartDate" cii="ram:StartDateTime/udt:DateTimeString[@format = '102']" convert="date102"/>
+          <term id="BT-135" ours="en:EndDate" cii="ram:EndDateTime/udt:DateTimeString[@format = '102']" convert="date102"/>
+        </group>
+        <group id="BG-27" ours="en:Allowance"
+               cii="ram:SpecifiedTradeAllowanceCharge[normalize-space(ram:ChargeIndicator/udt:Indicator) = ('false', '0')]"
+               cii-write="ram:SpecifiedTradeAllowanceCharge[ram:ChargeIndicator/udt:Indicator = 'false']">
+          <term id="BT-136" ours="en:Amount" cii="ram:ActualAmount"/>
+          <term id="BT-137" ours="en:BaseAmount" cii="ram:BasisAmount"/>
+          <term id="BT-138" ours="en:Percentage" cii="ram:CalculationPercent"/>
+          <term id="BT-139" ours="en:Reason" cii="ram:Reason"/>
+          <term id="BT-140" ours="en:ReasonCode" cii="ram:ReasonCode"/>
+        </group>
+        <group id="BG-28" ours="en:Charge"
+               cii="ram:SpecifiedTradeAllowanceCharge[normalize-space(ram:ChargeIndicator/udt:Indicator) = ('true', '1')]"
+               cii-write="ram:SpecifiedTradeAllowanceCharge[ram:ChargeIndicator/udt:Indicator = 'true']">
+          <term id="BT-141" ours="en:Amount" cii="ram:ActualAmount"/>
+          <term id="BT-142" ours="en:BaseAmount" cii="ram:BasisAmount"/>
+          <term id="BT-143" ours="en:Percentage" cii="ram:CalculationPercent"/>
+          <term id="BT-144" ours="en:Reason" cii="ram:Reason"/>
+          <term id="BT-145" ours="en:ReasonCode" cii="ram:ReasonCode"/>
+        </group>
+        <term id="BT-131" ours="en:NetAmount" cii="ram:SpecifiedTradeSettlementLineMonetarySummation/ram:LineTotalAmount"/>
+        <!-- The scheme of the object identifier is an element of its own in CII. -->
+        <term id="BT-128" ours="en:ObjectIdentifier"
+              cii="ram:AdditionalReferencedDocument[ram:TypeCode = '130']/ram:IssuerAssignedID"/>
+        <term id="BT-128" ours="en:ObjectIdentifier/@schemeID"
+              cii="ram:AdditionalReferencedDocument[ram:TypeCode = '130']/ram:ReferenceTypeCode"/>
+        <term id="BT-133" ours="en:BuyerAccountingReference" cii="ram:ReceivableSpecifiedTradeAccountingAccount/ram:ID"/>
+      </group>
+    </group>
+
+    <group cii="rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeAgreement">
+      <term id="BT-10" ours="en:BuyerReference" cii="ram:BuyerReference"/>
+      <group id="BG-4" ours="en:Seller" cii="ram:SellerTradeParty">
+        <!-- An identifier with scheme is a ram:GlobalID, one without a ram:ID. -->
+        <term id="BT-29" ours="en:Identifier[not(@schemeID)]" cii="ram:ID"/>
+        <term id="BT-29" ours="en:Identifier[@schemeID]" cii="ram:GlobalID"/>
+        <term id="BT-27" ours="en:Name" cii="ram:Name"/>
+        <term id="BT-33" ours="en:AdditionalLegalInformation" cii="ram:Description"/>
+        <term id="BT-30" ours="en:LegalRegistrationIdentifier" cii="ram:SpecifiedLegalOrganization/ram:ID"/>
+        <term id="BT-28" ours="en:TradingName" cii="ram:SpecifiedLegalOrganization/ram:TradingBusinessName"/>
+        <!-- The contact point may be a person or a department, never both (CII-SR-465). -->
+        <group id="BG-6" ours="en:Contact" cii="ram:DefinedTradeContact">
+          <term id="BT-41" ours="en:ContactPoint" cii="ram:PersonName"/>
+          <term id="BT-41" ours="en:ContactPoint" cii="ram:DepartmentName" write-in="none"/>
+          <term id="BT-42" ours="en:Telephone" cii="ram:TelephoneUniversalCommunication/ram:CompleteNumber"/>
+          <term id="BT-43" ours="en:Email" cii="ram:EmailURIUniversalCommunication/ram:URIID"/>
+        </group>
+        <group id="BG-5" ours="en:PostalAddress" cii="ram:PostalTradeAddress">
+          <term id="BT-38" ours="en:PostCode" cii="ram:PostcodeCode"/>
+          <term id="BT-35" ours="en:Line1" cii="ram:LineOne"/>
+          <term id="BT-36" ours="en:Line2" cii="ram:LineTwo"/>
+          <term id="BT-162" ours="en:Line3" cii="ram:LineThree"/>
+          <term id="BT-37" ours="en:City" cii="ram:CityName"/>
+          <term id="BT-40" ours="en:CountryCode" cii="ram:CountryID"/>
+          <term id="BT-39" ours="en:Region" cii="ram:CountrySubDivisionName"/>
+        </group>
+        <term id="BT-34" ours="en:ElectronicAddress" cii="ram:URIUniversalCommunication/ram:URIID"/>
+        <term id="BT-31" ours="en:VATIdentifier" cii="ram:SpecifiedTaxRegistration/ram:ID[@schemeID = 'VA']"/>
+        <term id="BT-32" ours="en:TaxRegistrationIdentifier" cii="ram:SpecifiedTaxRegistration/ram:ID[@schemeID = 'FC']"/>
+      </group>
+      <group id="BG-7" ours="en:Buyer" cii="ram:BuyerTradeParty">
+        <term id="BT-46" ours="en:Identifier[not(@schemeID)]" cii="ram:ID"/>
+        <term id="BT-46" ours="en:Identifier[@schemeID]" cii="ram:GlobalID"/>
+        <term id="BT-44" ours="en:Name" cii="ram:Name"/>
+        <term id="BT-47" ours="en:LegalRegistrationIdentifier" cii="ram:SpecifiedLegalOrganization/ram:ID"/>
+        <term id="BT-45" ours="en:TradingName" cii="ram:SpecifiedLegalOrganization/ram:TradingBusinessName"/>
+        <group id="BG-9" ours="en:Contact" cii="ram:DefinedTradeContact">
+          <term id="BT-56" ours="en:ContactPoint" cii="ram:PersonName"/>
+          <term id="BT-56" ours="en:ContactPoint" cii="ram:DepartmentName" write-in="none"/>
+          <term id="BT-57" ours="en:Telephone" cii="ram:TelephoneUniversalCommunication/ram:CompleteNumber"/>
+          <term id="BT-58" ours="en:Email" cii="ram:EmailURIUniversalCommunication/ram:URIID"/>
+        </group>
+        <group id="BG-8" ours="en:PostalAddress" cii="ram:PostalTradeAddress">
+          <term id="BT-53" ours="en:PostCode" cii="ram:PostcodeCode"/>
+          <term id="BT-50" ours="en:Line1" cii="ram:LineOne"/>
+          <term id="BT-51" ours="en:Line2" cii="ram:LineTwo"/>
+          <term id="BT-163" ours="en:Line3" cii="ram:LineThree"/>
+          <term id="BT-52" ours="en:City" cii="ram:CityName"/>
+          <term id="BT-55" ours="en:CountryCode" cii="ram:CountryID"/>
+          <term id="BT-54" ours="en:Region" cii="ram:CountrySubDivisionName"/>
+        </group>
+        <term id="BT-49" ours="en:ElectronicAddress" cii="ram:URIUniversalCommunication/ram:URIID"/>
+        <term id="BT-48" ours="en:VATIdentifier" cii="ram:SpecifiedTaxRegistration/ram:ID[@schemeID = 'VA']"/>
+      </group>
+      <group id="BG-11" ours="en:TaxRepresentative" cii="ram:SellerTaxRepresentativeTradeParty">
+        <term id="BT-62" ours="en:Name" cii="ram:Name"/>
+        <group id="BG-12" ours="en:PostalAddress" cii="ram:PostalTradeAddress">
+          <term id="BT-67" ours="en:PostCode" cii="ram:PostcodeCode"/>
+          <term id="BT-64" ours="en:Line1" cii="ram:LineOne"/>
+          <term id="BT-65" ours="en:Line2" cii="ram:LineTwo"/>
+          <term id="BT-164" ours="en:Line3" cii="ram:LineThree"/>
+          <term id="BT-66" ours="en:City" cii="ram:CityName"/>
+          <term id="BT-69" ours="en:CountryCode" cii="ram:CountryID"/>
+          <term id="BT-68" ours="en:Region" cii="ram:CountrySubDivisionName"/>
+        </group>
+        <term id="BT-63" ours="en:VATIdentifier" cii="ram:SpecifiedTaxRegistration/ram:ID[@schemeID = 'VA']"/>
+      </group>
+      <term id="BT-14" ours="en:SalesOrderReference" cii="ram:SellerOrderReferencedDocument/ram:IssuerAssignedID"/>
+      <term id="BT-13" ours="en:PurchaseOrderReference" cii="ram:BuyerOrderReferencedDocument/ram:IssuerAssignedID"/>
+      <term id="BT-12" ours="en:ContractReference" cii="ram:ContractReferencedDocument/ram:IssuerAssignedID"/>
+      <!-- ram:AdditionalReferencedDocument carries BT-17 (code 50), BT-18 (code 130) and BG-24 (code 916). -->
+      <term id="BT-17" ours="en:TenderOrLotReference" cii="ram:AdditionalReferencedDocument[ram:TypeCode = '50']/ram:IssuerAssignedID"/>
+      <term id="BT-18" ours="en:BilledObjectIdentifier" cii="ram:AdditionalReferencedDocument[ram:TypeCode = '130']/ram:IssuerAssignedID"/>
+      <term id="BT-18" ours="en:BilledObjectIdentifier/@schemeID" cii="ram:AdditionalReferencedDocument[ram:TypeCode = '130']/ram:ReferenceTypeCode"/>
+      <group id="BG-24" ours="en:SupportingDocument" cii="ram:AdditionalReferencedDocument[ram:TypeCode = '916']">
+        <term id="BT-122" ours="en:Reference" cii="ram:IssuerAssignedID"/>
+        <term id="BT-124" ours="en:ExternalLocation" cii="ram:URIID"/>
+        <term id="BT-123" ours="en:Description" cii="ram:Name"/>
+        <term id="BT-125" ours="en:Attachment" cii="ram:AttachmentBinaryObject"/>
+      </group>
+      <!-- CII requires a name for the project. It is written as the CEN examples do and not read back. -->
+      <term id="BT-11" ours="en:ProjectReference" cii="ram:SpecifiedProcuringProject/ram:ID"
+            cii-write="ram:SpecifiedProcuringProject[ram:Name = 'Project reference']/ram:ID"/>
+    </group>
+
+    <!-- CII requires ram:ApplicableHeaderTradeDelivery, even if it stays empty. -->
+    <group cii="rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeDelivery" always="true">
+      <term id="BT-16" ours="en:DespatchAdviceReference" cii="ram:DespatchAdviceReferencedDocument/ram:IssuerAssignedID"/>
+      <term id="BT-15" ours="en:ReceivingAdviceReference" cii="ram:ReceivingAdviceReferencedDocument/ram:IssuerAssignedID"/>
+    </group>
+
+    <!--
+      BG-13 has no single counterpart in CII: the billing period (BG-14) lies
+      in the settlement, the rest in the delivery.
+    -->
+    <group id="BG-13" ours="en:Delivery">
+      <group cii="rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeDelivery">
+        <term id="BT-71" ours="en:LocationIdentifier[not(@schemeID)]" cii="ram:ShipToTradeParty/ram:ID"/>
+        <term id="BT-71" ours="en:LocationIdentifier[@schemeID]" cii="ram:ShipToTradeParty/ram:GlobalID"/>
+        <term id="BT-70" ours="en:RecipientName" cii="ram:ShipToTradeParty/ram:Name"/>
+        <group id="BG-15" ours="en:Address" cii="ram:ShipToTradeParty/ram:PostalTradeAddress">
+          <term id="BT-78" ours="en:PostCode" cii="ram:PostcodeCode"/>
+          <term id="BT-75" ours="en:Line1" cii="ram:LineOne"/>
+          <term id="BT-76" ours="en:Line2" cii="ram:LineTwo"/>
+          <term id="BT-165" ours="en:Line3" cii="ram:LineThree"/>
+          <term id="BT-77" ours="en:City" cii="ram:CityName"/>
+          <term id="BT-80" ours="en:CountryCode" cii="ram:CountryID"/>
+          <term id="BT-79" ours="en:Region" cii="ram:CountrySubDivisionName"/>
+        </group>
+        <term id="BT-72" ours="en:ActualDeliveryDate"
+              cii="ram:ActualDeliverySupplyChainEvent/ram:OccurrenceDateTime/udt:DateTimeString[@format = '102']" convert="date102"/>
+      </group>
+      <group cii="rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement">
+        <group id="BG-14" ours="en:BillingPeriod" cii="ram:BillingSpecifiedPeriod">
+          <term id="BT-73" ours="en:StartDate" cii="ram:StartDateTime/udt:DateTimeString[@format = '102']" convert="date102"/>
+          <term id="BT-74" ours="en:EndDate" cii="ram:EndDateTime/udt:DateTimeString[@format = '102']" convert="date102"/>
+        </group>
+      </group>
+    </group>
+
+    <group cii="rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement">
+      <!--
+        Parts of BG-16 lie outside the payment means in CII: the creditor
+        identifier (BT-90), the remittance information (BT-83) and the
+        mandate reference (BT-89, in the payment terms). They are written
+        here and read by the handler of BG-16.
+      -->
+      <term id="BT-90" select="en:PaymentInstructions/en:DirectDebit/en:CreditorIdentifier" read-by="BG-16" cii="ram:CreditorReferenceID"/>
+      <term id="BT-83" select="en:PaymentInstructions/en:RemittanceInformation" read-by="BG-16" cii="ram:PaymentReference"/>
+      <term id="BT-6" ours="en:TaxCurrencyCode" cii="ram:TaxCurrencyCode"/>
+      <term id="BT-5" ours="en:DocumentCurrencyCode" cii="ram:InvoiceCurrencyCode"/>
+      <group id="BG-10" ours="en:Payee" cii="ram:PayeeTradeParty">
+        <term id="BT-60" ours="en:Identifier[not(@schemeID)]" cii="ram:ID"/>
+        <term id="BT-60" ours="en:Identifier[@schemeID]" cii="ram:GlobalID"/>
+        <term id="BT-59" ours="en:Name" cii="ram:Name"/>
+        <term id="BT-61" ours="en:LegalRegistrationIdentifier" cii="ram:SpecifiedLegalOrganization/ram:ID"/>
+      </group>
+      <!--
+        BG-16 is converted by hand-written templates, because the structures
+        differ: CII has one payee account per ram:SpecifiedTradeSettlementPaymentMeans,
+        our format one PaymentInstructions with any number of CreditTransfer.
+        The children below document the paths, the templates implement them.
+      -->
+      <group id="BG-16" ours="en:PaymentInstructions" cii="ram:SpecifiedTradeSettlementPaymentMeans"
+             handler="payment-means" handler-context="parent"
+             present="rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/(ram:SpecifiedTradeSettlementPaymentMeans | ram:PaymentReference | ram:CreditorReferenceID | ram:SpecifiedTradePaymentTerms/ram:DirectDebitMandateID)">
+        <term id="BT-81" ours="en:PaymentMeansCode" cii="ram:TypeCode"/>
+        <term id="BT-82" ours="en:PaymentMeansText" cii="ram:Information"/>
+        <group id="BG-18" ours="en:PaymentCard" cii="ram:ApplicableTradeSettlementFinancialCard">
+          <term id="BT-87" ours="en:PrimaryAccountNumber" cii="ram:ID"/>
+          <term id="BT-88" ours="en:HolderName" cii="ram:CardholderName"/>
+        </group>
+        <group id="BG-19" ours="en:DirectDebit">
+          <term id="BT-91" ours="en:DebitedAccountIdentifier" cii="ram:PayerPartyDebtorFinancialAccount/ram:IBANID"/>
+        </group>
+        <group id="BG-17" ours="en:CreditTransfer">
+          <!-- An IBAN is written as ram:IBANID, any other account identifier as ram:ProprietaryID. -->
+          <term id="BT-84" ours="en:AccountIdentifier" cii="ram:PayeePartyCreditorFinancialAccount/ram:IBANID"/>
+          <term id="BT-84" ours="en:AccountIdentifier" cii="ram:PayeePartyCreditorFinancialAccount/ram:ProprietaryID"/>
+          <term id="BT-85" ours="en:AccountName" cii="ram:PayeePartyCreditorFinancialAccount/ram:AccountName"/>
+          <term id="BT-86" ours="en:ServiceProviderIdentifier" cii="ram:PayeeSpecifiedCreditorFinancialInstitution/ram:BICID"/>
+        </group>
+      </group>
+      <!--
+        The VAT breakdown. CII has the tax point date (BT-7) and its code
+        (BT-8) in every ram:ApplicableTradeTax, but allows the date only
+        once (CII-SR-461). Both are written into the first breakdown and
+        read from wherever they are.
+      -->
+      <group id="BG-23" ours="en:VATBreakdown" cii="ram:ApplicableTradeTax[ram:TypeCode = 'VAT']">
+        <term id="BT-117" ours="en:VATAmount" cii="ram:CalculatedAmount"/>
+        <term id="BT-120" ours="en:ExemptionReason" cii="ram:ExemptionReason"/>
+        <term id="BT-116" ours="en:TaxableAmount" cii="ram:BasisAmount"/>
+        <term id="BT-118" ours="en:VATCategoryCode" cii="ram:CategoryCode"/>
+        <term id="BT-121" ours="en:ExemptionReasonCode" cii="ram:ExemptionReasonCode"/>
+        <term id="BT-7" select="../en:TaxPointDate[not(current()/preceding-sibling::en:VATBreakdown)]"
+              cii="ram:TaxPointDate/udt:DateString[@format = '102']" convert="date102"/>
+        <term id="BT-8" select="../en:TaxPointDateCode[not(current()/preceding-sibling::en:VATBreakdown)]"
+              cii="ram:DueDateTypeCode" convert="tax-point-code"/>
+        <term id="BT-119" ours="en:VATRate" cii="ram:RateApplicablePercent"/>
+      </group>
+      <group id="BG-20" ours="en:DocumentAllowance"
+             cii="ram:SpecifiedTradeAllowanceCharge[normalize-space(ram:ChargeIndicator/udt:Indicator) = ('false', '0')]"
+             cii-write="ram:SpecifiedTradeAllowanceCharge[ram:ChargeIndicator/udt:Indicator = 'false']">
+        <term id="BT-94" ours="en:Percentage" cii="ram:CalculationPercent"/>
+        <term id="BT-93" ours="en:BaseAmount" cii="ram:BasisAmount"/>
+        <term id="BT-92" ours="en:Amount" cii="ram:ActualAmount"/>
+        <term id="BT-98" ours="en:ReasonCode" cii="ram:ReasonCode"/>
+        <term id="BT-97" ours="en:Reason" cii="ram:Reason"/>
+        <term id="BT-95" ours="en:VATCategoryCode" cii="ram:CategoryTradeTax[ram:TypeCode = 'VAT']/ram:CategoryCode"/>
+        <term id="BT-96" ours="en:VATRate" cii="ram:CategoryTradeTax[ram:TypeCode = 'VAT']/ram:RateApplicablePercent"/>
+      </group>
+      <group id="BG-21" ours="en:DocumentCharge"
+             cii="ram:SpecifiedTradeAllowanceCharge[normalize-space(ram:ChargeIndicator/udt:Indicator) = ('true', '1')]"
+             cii-write="ram:SpecifiedTradeAllowanceCharge[ram:ChargeIndicator/udt:Indicator = 'true']">
+        <term id="BT-101" ours="en:Percentage" cii="ram:CalculationPercent"/>
+        <term id="BT-100" ours="en:BaseAmount" cii="ram:BasisAmount"/>
+        <term id="BT-99" ours="en:Amount" cii="ram:ActualAmount"/>
+        <term id="BT-105" ours="en:ReasonCode" cii="ram:ReasonCode"/>
+        <term id="BT-104" ours="en:Reason" cii="ram:Reason"/>
+        <term id="BT-102" ours="en:VATCategoryCode" cii="ram:CategoryTradeTax[ram:TypeCode = 'VAT']/ram:CategoryCode"/>
+        <term id="BT-103" ours="en:VATRate" cii="ram:CategoryTradeTax[ram:TypeCode = 'VAT']/ram:RateApplicablePercent"/>
+      </group>
+      <!-- One ram:SpecifiedTradePaymentTerms (CII-SR-452) holds BT-20, BT-9 and BT-89. -->
+      <term id="BT-20" ours="en:PaymentTerms" cii="ram:SpecifiedTradePaymentTerms/ram:Description"/>
+      <term id="BT-9" ours="en:PaymentDueDate"
+            cii="ram:SpecifiedTradePaymentTerms/ram:DueDateDateTime/udt:DateTimeString[@format = '102']" convert="date102"/>
+      <term id="BT-89" select="en:PaymentInstructions/en:DirectDebit/en:MandateReference" read-by="BG-16"
+            cii="ram:SpecifiedTradePaymentTerms/ram:DirectDebitMandateID"/>
+      <!--
+        Both VAT totals are ram:TaxTotalAmount in the same summation. Their
+        currency tells them apart, so both carry a currencyID, which CII
+        allows on no other amount (CII-DT-031).
+      -->
+      <group id="BG-22" ours="en:DocumentTotals" cii="ram:SpecifiedTradeSettlementHeaderMonetarySummation">
+        <term id="BT-106" ours="en:LineNetTotal" cii="ram:LineTotalAmount"/>
+        <term id="BT-108" ours="en:ChargeTotal" cii="ram:ChargeTotalAmount"/>
+        <term id="BT-107" ours="en:AllowanceTotal" cii="ram:AllowanceTotalAmount"/>
+        <term id="BT-109" ours="en:TotalWithoutVAT" cii="ram:TaxBasisTotalAmount"/>
+        <term id="BT-110" ours="en:VATTotal" currency="/*/en:DocumentCurrencyCode"
+              cii="ram:TaxTotalAmount[@currencyID = /*/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:InvoiceCurrencyCode]"
+              cii-write="ram:TaxTotalAmount"/>
+        <term id="BT-111" ours="en:VATTotalInAccountingCurrency" currency="/*/en:TaxCurrencyCode"
+              cii="ram:TaxTotalAmount[@currencyID = /*/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:TaxCurrencyCode]"
+              cii-write="ram:TaxTotalAmount"/>
+        <term id="BT-114" ours="en:RoundingAmount" cii="ram:RoundingAmount"/>
+        <term id="BT-112" ours="en:TotalWithVAT" cii="ram:GrandTotalAmount"/>
+        <term id="BT-113" ours="en:PaidAmount" cii="ram:TotalPrepaidAmount"/>
+        <term id="BT-115" ours="en:AmountDue" cii="ram:DuePayableAmount"/>
+      </group>
+      <group id="BG-3" ours="en:PrecedingDocument" cii="ram:InvoiceReferencedDocument">
+        <term id="BT-25" ours="en:Reference" cii="ram:IssuerAssignedID"/>
+        <term id="BT-26" ours="en:IssueDate" cii="ram:FormattedIssueDateTime/qdt:DateTimeString[@format = '102']" convert="date102"/>
+      </group>
+      <term id="BT-19" ours="en:BuyerAccountingReference" cii="ram:ReceivableSpecifiedTradeAccountingAccount/ram:ID"/>
+    </group>
+
+    <!-- Read only: written per VAT breakdown, see BG-23. -->
+    <term id="BT-7" ours="en:TaxPointDate" write-in="none" read="first" convert="date102"
+          cii="rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:ApplicableTradeTax[ram:TypeCode = 'VAT']/ram:TaxPointDate/udt:DateString[@format = '102']"/>
+    <term id="BT-8" ours="en:TaxPointDateCode" write-in="none" read="first" convert="tax-point-code"
+          cii="rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:ApplicableTradeTax[ram:TypeCode = 'VAT']/ram:DueDateTypeCode"/>
+  </document>
+
+  <!--
+    Conditions on a CII document that the mapping relies on. mapgen turns
+    them into cii-checks.xsl, which reports every failed check as SVRL. The
+    context is rsm:CrossIndustryInvoice.
+  -->
+  <check id="CII-MAP-1"
+      test="every $a in rsm:SupplyChainTradeTransaction/ram:IncludedSupplyChainTradeLineItem/ram:SpecifiedLineTradeAgreement[ram:GrossPriceProductTradePrice/ram:BasisQuantity]
+            satisfies (number($a/ram:GrossPriceProductTradePrice/ram:BasisQuantity) = number($a/ram:NetPriceProductTradePrice/ram:BasisQuantity)
+                       and string($a/ram:GrossPriceProductTradePrice/ram:BasisQuantity/@unitCode) = string($a/ram:NetPriceProductTradePrice/ram:BasisQuantity/@unitCode))">
+    <message xml:lang="en">BT-149, BT-150: the base quantity of the gross price must be the same as that of the net price. Our format has one base quantity for both prices.</message>
+    <message xml:lang="de">BT-149, BT-150: Die Basismenge des Bruttopreises muss der des Nettopreises entsprechen. Unser Format hat eine Basismenge für beide Preise.</message>
+  </check>
+
+  <!--
+    Our format has one payment means code and text for all accounts. CEN
+    requires the same (CII-SR-467, CII-SR-468), the checks repeat it, so
+    that the mapping does not depend on another validation.
+  -->
+  <check id="CII-MAP-2" test="count(distinct-values(rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:SpecifiedTradeSettlementPaymentMeans/ram:TypeCode/normalize-space(.))) le 1">
+    <message xml:lang="en">BT-81: all payment means (ram:SpecifiedTradeSettlementPaymentMeans) must have the same payment means code.</message>
+    <message xml:lang="de">BT-81: Alle Zahlungsarten (ram:SpecifiedTradeSettlementPaymentMeans) müssen denselben Zahlungsartcode haben.</message>
+  </check>
+  <check id="CII-MAP-3" test="count(distinct-values(rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:SpecifiedTradeSettlementPaymentMeans/ram:Information/normalize-space(.))) le 1">
+    <message xml:lang="en">BT-82: the payment means (ram:SpecifiedTradeSettlementPaymentMeans) give different payment means texts.</message>
+    <message xml:lang="de">BT-82: Die Zahlungsarten (ram:SpecifiedTradeSettlementPaymentMeans) enthalten unterschiedliche Zahlungsarttexte.</message>
+  </check>
+
+  <!-- BT-7 and BT-8 are read from the first VAT breakdown that has them. Others must not differ. -->
+  <check id="CII-MAP-4" test="count(distinct-values(rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:ApplicableTradeTax/ram:TaxPointDate/udt:DateString)) le 1">
+    <message xml:lang="en">BT-7: the VAT breakdowns (ram:ApplicableTradeTax) give different tax point dates.</message>
+    <message xml:lang="de">BT-7: Die Umsatzsteueraufschlüsselungen (ram:ApplicableTradeTax) enthalten unterschiedliche Steuerzeitpunkte.</message>
+  </check>
+  <check id="CII-MAP-5" test="count(distinct-values(rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:ApplicableTradeTax/ram:DueDateTypeCode/normalize-space(.))) le 1">
+    <message xml:lang="en">BT-8: the VAT breakdowns (ram:ApplicableTradeTax) give different codes for the tax point date.</message>
+    <message xml:lang="de">BT-8: Die Umsatzsteueraufschlüsselungen (ram:ApplicableTradeTax) enthalten unterschiedliche Codes für den Steuerzeitpunkt.</message>
+  </check>
+
+  <!--
+    The VAT totals are told apart by their currency. A total in any other
+    currency would be lost.
+  -->
+  <check id="CII-MAP-6"
+      test="every $t in rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:SpecifiedTradeSettlementHeaderMonetarySummation/ram:TaxTotalAmount
+            satisfies $t/@currencyID = rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/(ram:InvoiceCurrencyCode | ram:TaxCurrencyCode)">
+    <message xml:lang="en">BT-110, BT-111: every VAT total (ram:TaxTotalAmount) must name the invoice currency (BT-5) or the VAT accounting currency (BT-6) in currencyID.</message>
+    <message xml:lang="de">BT-110, BT-111: Jede Umsatzsteuersumme (ram:TaxTotalAmount) muss in currencyID die Rechnungswährung (BT-5) oder die Buchungswährung (BT-6) angeben.</message>
+  </check>
+
+  <!-- Dates are only read in format 102. -->
+  <check id="CII-MAP-7" test="every $d in .//(udt:DateTimeString | udt:DateString | qdt:DateTimeString) satisfies $d/@format = '102'">
+    <message xml:lang="en">A date is not given in format 102 (YYYYMMDD).</message>
+    <message xml:lang="de">Ein Datum ist nicht im Format 102 (JJJJMMTT) angegeben.</message>
+  </check>
+
+  <!-- Allowances and charges are told apart by their indicator. Any other form would be lost. -->
+  <check id="CII-MAP-8" test="every $i in .//ram:ChargeIndicator satisfies normalize-space($i/udt:Indicator) = ('true', 'false', '1', '0')">
+    <message xml:lang="en">An allowance or charge indicator (ram:ChargeIndicator) is not given as udt:Indicator with true or false.</message>
+    <message xml:lang="de">Ein Kennzeichen für Abschlag oder Zuschlag (ram:ChargeIndicator) ist nicht als udt:Indicator mit true oder false angegeben.</message>
+  </check>
+
+  <!-- Our format only knows VAT. Every tax must say so, any other tax would be lost. -->
+  <check id="CII-MAP-9" test="every $t in .//(ram:ApplicableTradeTax | ram:CategoryTradeTax) satisfies $t/ram:TypeCode = 'VAT'">
+    <message xml:lang="en">A tax (ram:ApplicableTradeTax or ram:CategoryTradeTax) does not have the type code VAT. Our format only holds value added tax.</message>
+    <message xml:lang="de">Eine Steuer (ram:ApplicableTradeTax oder ram:CategoryTradeTax) hat nicht den Typcode VAT. Unser Format kennt nur die Umsatzsteuer.</message>
+  </check>
+
+  <!--
+    Conditions on a BillingDocument for the way to CII. mapgen turns them into
+    billing-to-cii-checks.xsl, together with the places where our format
+    allows more occurrences than CII (rule CII-EXP-0). The context is
+    en:BillingDocument.
+  -->
+  <export-check id="CII-EXP-1" test="every $p in en:Line/en:PriceDetails[en:PriceDiscount] satisfies $p/en:GrossPrice">
+    <message xml:lang="en">BT-147: CII holds an item price discount only with the gross price (BT-148), as ram:GrossPriceProductTradePrice requires ram:ChargeAmount.</message>
+    <message xml:lang="de">BT-147: CII kann einen Artikelpreisnachlass nur zusammen mit dem Bruttopreis (BT-148) aufnehmen, da ram:GrossPriceProductTradePrice ein ram:ChargeAmount verlangt.</message>
+  </export-check>
+
+</mapping>
