@@ -22,7 +22,12 @@ type Tenant struct {
 	// (ick_<KeyPrefix>_...): 8 random characters [a-z0-9], unique.
 	KeyPrefix string
 	CreatedAt time.Time
-	Settings  Settings
+	// RetentionDays is how long invoices and reports are archived (0:
+	// off); BlobProvider the storage provider of the archive ("": the
+	// configured default). Set by a platform administrator.
+	RetentionDays int
+	BlobProvider  string
+	Settings      Settings
 }
 
 // Settings are the tenant's settings kept in settings_json.
@@ -40,15 +45,23 @@ type Settings struct {
 	BufferTTLMaxText string `json:"buffer_ttl_max,omitempty"`
 	// BufferTTLMax is BufferTTLMaxText parsed (0: none set).
 	BufferTTLMax time.Duration `json:"-"`
+	// PasswordLoginOff turns the password login of the tenant's panel
+	// off (set by a platform administrator; API keys are not affected).
+	PasswordLoginOff bool `json:"password_login_off,omitempty"`
+	// OIDCAllowed lets the tenant's owners configure an OIDC login.
+	OIDCAllowed bool `json:"oidc_allowed,omitempty"`
 }
 
-const tenantCols = `id, slug, name, enabled, language, key_prefix, created_at, settings_json`
+const tenantCols = `id, slug, name, enabled, language, key_prefix, created_at, retention_days, blob_provider, settings_json`
+
+// tenantColsT are tenantCols of the table alias t.
+const tenantColsT = `t.id, t.slug, t.name, t.enabled, t.language, t.key_prefix, t.created_at, t.retention_days, t.blob_provider, t.settings_json`
 
 func scanTenant(row interface{ Scan(...any) error }) (*Tenant, error) {
 	var t Tenant
 	var created int64
 	var settings string
-	err := row.Scan(&t.ID, &t.Slug, &t.Name, &t.Enabled, &t.Language, &t.KeyPrefix, &created, &settings)
+	err := row.Scan(&t.ID, &t.Slug, &t.Name, &t.Enabled, &t.Language, &t.KeyPrefix, &created, &t.RetentionDays, &t.BlobProvider, &settings)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound
 	}
@@ -148,6 +161,40 @@ func (d *DB) Tenants(ctx context.Context) ([]*Tenant, error) {
 func (d *DB) SetTenantEnabled(ctx context.Context, tenantID int64, enabled bool) error {
 	res, err := d.sql.ExecContext(ctx, `UPDATE tenants SET enabled = ? WHERE id = ?`, enabled, tenantID)
 	return affected(res, err)
+}
+
+// TenantAdmin are the settings of a tenant that a platform administrator
+// changes.
+type TenantAdmin struct {
+	Name             string
+	Enabled          bool
+	PasswordLoginOff bool
+	OIDCAllowed      bool
+	// BufferTTLMax caps the buffer TTL (0: the configured cap).
+	BufferTTLMax  time.Duration
+	RetentionDays int
+	BlobProvider  string
+}
+
+// UpdateTenantAdmin stores the administrator's settings of the tenant.
+// The other keys of settings_json are kept.
+func (d *DB) UpdateTenantAdmin(ctx context.Context, tenantID int64, a TenantAdmin) error {
+	settings := `json_set(json_remove(settings_json, '$.buffer_ttl_max'), '$.password_login_off', json(?), '$.oidc_allowed', json(?))`
+	args := []any{a.Name, a.Enabled, a.RetentionDays, a.BlobProvider, jsonBool(a.PasswordLoginOff), jsonBool(a.OIDCAllowed)}
+	if a.BufferTTLMax > 0 {
+		settings = `json_set(` + settings + `, '$.buffer_ttl_max', ?)`
+		args = append(args, a.BufferTTLMax.String())
+	}
+	args = append(args, tenantID)
+	res, err := d.sql.ExecContext(ctx, `UPDATE tenants SET name = ?, enabled = ?, retention_days = ?, blob_provider = ?, settings_json = `+settings+` WHERE id = ?`, args...)
+	return affected(res, err)
+}
+
+func jsonBool(b bool) string {
+	if b {
+		return "true"
+	}
+	return "false"
 }
 
 // SetTenantLanguage sets the tenant's default report language (de or en).

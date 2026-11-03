@@ -307,10 +307,16 @@ func (m *Manager) ttl(ctx context.Context, tenantID int64) (time.Duration, error
 	if err != nil {
 		return 0, fmt.Errorf("jobs: tenant %d: %w", tenantID, err)
 	}
+	ttl := m.o.TTL
 	if t.Settings.BufferTTL > 0 {
-		return t.Settings.BufferTTL, nil
+		ttl = t.Settings.BufferTTL
 	}
-	return m.o.TTL, nil
+	// A cap set by an administrator applies also to a TTL chosen
+	// before it was set.
+	if t.Settings.BufferTTLMax > 0 && ttl > t.Settings.BufferTTLMax {
+		ttl = t.Settings.BufferTTLMax
+	}
+	return ttl, nil
 }
 
 func (m *Manager) runner(ctx context.Context) {
