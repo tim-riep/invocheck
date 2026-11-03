@@ -113,7 +113,8 @@ func main() {
   for concurrent use. A check takes about 18 ms, 35 ms with the HTML report
   (a small invoice on an Apple M4); an invoice with 4000 lines about 6 s.
 - `CheckLanguage` checks in the other language with the same compiled
-  stylesheets.
+  stylesheets; `CheckWith` also chooses per check whether the HTML is
+  built.
 - `invocheck.Check(ctx, data, opts)` is a shortcut for a single invoice.
 - Every problem of the input is a finding, also a file that is no XML or no
   e-invoice: `Report.Format` is then `Unknown` and the HTML shows only the
