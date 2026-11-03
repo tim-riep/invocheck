@@ -174,6 +174,7 @@ func TestPanelLoginFlow(t *testing.T) {
 	resp, body = b.post("/acme/panel/login", url.Values{"email": {"owner@beta.test"}, "password": {testPassword}})
 	wantStatus(t, "user of beta at acme", resp, body, 401)
 
+	loginToken := b.csrf
 	resp, body = b.post("/acme/panel/login", url.Values{"email": {"Owner@Acme.test"}, "password": {testPassword}})
 	wantStatus(t, "login", resp, body, 303)
 	var session *http.Cookie
@@ -187,6 +188,22 @@ func TestPanelLoginFlow(t *testing.T) {
 	}
 	if !session.Secure || !session.HttpOnly || session.SameSite != http.SameSiteLaxMode || session.Path != "/" || session.Domain != "" {
 		t.Errorf("cookie flags: %+v", session)
+	}
+	// A login form opened before the login still works.
+	resp, body = b.post("/acme/panel/login", url.Values{"email": {"owner@acme.test"}, "password": {testPassword}, "csrf": {loginToken}})
+	wantStatus(t, "second login", resp, body, 303)
+	// It replaced the first session (a new id on every login).
+	first := session
+	for _, c := range resp.Cookies() {
+		if c.Name == panel.SessionCookie {
+			session = c
+		}
+	}
+	if session.Value == first.Value {
+		t.Error("the second login kept the session id")
+	}
+	if _, err := f.db.SessionByID(context.Background(), sessionIDOf(first.Value)); err != store.ErrNotFound {
+		t.Errorf("first session after the second login: %v", err)
 	}
 	resp, body = b.get("/acme/panel/")
 	wantStatus(t, "dashboard", resp, body, 200)

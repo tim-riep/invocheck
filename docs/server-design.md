@@ -1048,7 +1048,9 @@ README "Server" complete with a "Known limits" paragraph.
   is 403).
 - **Login CSRF.** The login form has no session yet; it carries a
   double-submit token in a second cookie, `__Host-invocheck_login`
-  (same flags), which is cleared on login.
+  (same flags, no expiry set, so it lives as long as the browser
+  session). It is kept after a login, so a login form opened in another
+  tab still works; the session's own token protects everything else.
 - **Rate limit.** Token buckets in memory: per tenant and e-mail address
   5 attempts and one more per minute (reset on success), per client
   address 20 and one more every 6 seconds; both are charged on every

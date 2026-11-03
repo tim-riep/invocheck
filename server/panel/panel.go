@@ -229,7 +229,8 @@ func (p *Panel) wrap(need role, fn func(http.ResponseWriter, *http.Request, *req
 			p.fail(w, rq, http.StatusForbidden, "error.forbidden")
 			return
 		}
-		if r.Method != http.MethodGet && r.Method != http.MethodHead && rq.session != nil {
+		// The login form carries its own token (checked by login).
+		if r.Method != http.MethodGet && r.Method != http.MethodHead && need >= member {
 			if !sameToken(r.FormValue("csrf"), rq.session.CSRFToken) {
 				p.fail(w, rq, http.StatusForbidden, "error.csrf")
 				return

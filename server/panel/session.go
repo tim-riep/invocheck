@@ -166,7 +166,6 @@ func (p *Panel) login(w http.ResponseWriter, r *http.Request, rq *request) {
 		p.internal(w, rq, err)
 		return
 	}
-	p.setCookie(w, LoginCookie, "", time.Time{})
 	p.o.Log.Info("panel login", "tenant", rq.tenant.Slug, "user_id", u.ID)
 	http.Redirect(w, r, rq.base+"/", http.StatusSeeOther)
 }
