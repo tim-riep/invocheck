@@ -41,13 +41,11 @@ http:
   sync_timeout: 5s
 jobs:
   workers: 3
-tenants: [acme, beta]
 log: {format: text}
 `)
 	c, err := Load(p, env(map[string]string{
 		"INVOCHECK_HTTP_LISTEN":         ":9100",
 		"INVOCHECK_JOBS_WORKERS":        "7",
-		"INVOCHECK_TENANTS":             "gamma, delta",
 		"INVOCHECK_TENANCY_ADDRESSING":  "subdomain",
 		"INVOCHECK_TENANCY_BASE_DOMAIN": "Example.COM.",
 	}))
@@ -62,9 +60,6 @@ log: {format: text}
 	}
 	if c.HTTP.ReadHeaderTimeout.D() != 10*time.Second || c.Log.Level != "info" {
 		t.Errorf("defaults lost: %+v", c)
-	}
-	if !reflect.DeepEqual(c.Tenants, []string{"gamma", "delta"}) {
-		t.Errorf("tenants %q", c.Tenants)
 	}
 	if c.Tenancy.Addressing != "subdomain" || c.Tenancy.BaseDomain != "example.com" {
 		t.Errorf("tenancy %+v", c.Tenancy)
@@ -87,9 +82,7 @@ func TestInvalid(t *testing.T) {
 		{"role: worker\n", "not implemented"},
 		{"role: boss\n", "role"},
 		{"tenancy: {addressing: subdomain}\n", "base_domain"},
-		{"tenants: [admin]\n", "reserved"},
-		{"tenants: [Acme]\n", "lower case"},
-		{"tenants: [a, a]\n", "twice"},
+		{"tenants: [acme]\n", "tenants"}, // tenants live in the database since M2
 		{"http: {max_body: lots}\n", "size"},
 		{"http: {sync_timeout: 0s}\n", "sync_timeout"},
 		{"http: {trust_proxy: [10.0.0.0]}\n", "trust_proxy"},
@@ -103,6 +96,20 @@ func TestInvalid(t *testing.T) {
 	}
 	if _, err := Load("", env(map[string]string{"INVOCHECK_JOBS_WORKERS": "many"})); err == nil {
 		t.Error("INVOCHECK_JOBS_WORKERS=many accepted")
+	}
+}
+
+func TestValidSlug(t *testing.T) {
+	for _, ok := range []string{"acme", "a", "a-1", "0x", strings.Repeat("a", 63)} {
+		if err := ValidSlug(ok); err != nil {
+			t.Errorf("%q: %v", ok, err)
+		}
+	}
+	for bad, want := range map[string]string{"admin": "reserved", "shared": "reserved", "Acme": "lower case", "-a": "lower case",
+		"a-": "lower case", "": "lower case", "a.b": "lower case", strings.Repeat("a", 64): "lower case"} {
+		if err := ValidSlug(bad); err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("%q: %v, want one about %q", bad, err, want)
+		}
 	}
 }
 
@@ -152,7 +159,6 @@ func TestExample(t *testing.T) {
 		t.Fatal(err)
 	}
 	d := Default()
-	d.Tenants = []string{"acme"}
 	b1, _ := c.Print()
 	b2, _ := d.Print()
 	if string(b1) != string(b2) {

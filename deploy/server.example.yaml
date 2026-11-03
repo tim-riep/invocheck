@@ -1,14 +1,15 @@
 # Configuration of the invocheck server (all-in-one role).
 #
 # Every key can be overridden by an environment variable INVOCHECK_ plus
-# the key path in upper case with "_": http.listen is INVOCHECK_HTTP_LISTEN,
-# tenants is INVOCHECK_TENANTS (comma separated). String values may refer
-# to environment variables as ${NAME}.
+# the key path in upper case with "_": http.listen is INVOCHECK_HTTP_LISTEN.
+# String values may refer to environment variables as ${NAME}. Tenants,
+# users and API keys live in the database (data_dir/main.db) and are
+# managed with the subcommands: invocheck-server -config server.yaml tenant create acme
 #
 #   invocheck-server -config server.yaml -print-config   # the effective configuration
 
 role: all-in-one                # gateway, worker and measurement come later
-data_dir: /var/lib/invocheck
+data_dir: /var/lib/invocheck     # main.db (tenants, users, API keys)
 
 http:
   listen: ":8080"
@@ -31,9 +32,3 @@ jobs:
 log:
   level: info                   # debug, info, warn, error
   format: json                  # json or text
-
-# Tenants by slug: lower case letters, digits and hyphens. Temporary: the
-# tenants move into the database with the admin commands, and this list
-# goes away.
-tenants:
-  - acme

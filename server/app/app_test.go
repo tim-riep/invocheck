@@ -11,16 +11,18 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"path/filepath"
 	"strings"
 	"sync"
 	"testing"
 	"time"
 
 	"github.com/tim-riep/invocheck"
+	"github.com/tim-riep/invocheck/server/auth"
 	"github.com/tim-riep/invocheck/server/checker"
 	"github.com/tim-riep/invocheck/server/config"
 	"github.com/tim-riep/invocheck/server/httpx"
-	"github.com/tim-riep/invocheck/server/tenancy"
+	"github.com/tim-riep/invocheck/server/store"
 )
 
 var (
@@ -65,22 +67,58 @@ func read(t *testing.T, path string) []byte {
 
 func testConfig(mod func(*config.Config)) config.Config {
 	c := config.Default()
-	c.Tenants = []string{"acme", "beta"}
 	if mod != nil {
 		mod(&c)
 	}
 	return c
 }
 
-func newServer(t *testing.T, c config.Config, w checker.Worker) *httptest.Server {
+// fixture is a server with the tenants acme and beta in a fresh database,
+// each with one API key.
+type fixture struct {
+	*httptest.Server
+	db   *store.DB
+	keys map[string]string // slug: key
+}
+
+// bearer is the Authorization header with the key of the tenant.
+func (f *fixture) bearer(slug string) string { return "Bearer " + f.keys[slug] }
+
+// testDeps returns the dependencies of New over a fresh database with the
+// tenants acme and beta and a key for each.
+func testDeps(t *testing.T, w checker.Worker) (Deps, *store.DB, map[string]string) {
 	t.Helper()
 	if w == nil {
 		w = local(t)
 	}
+	ctx := context.Background()
+	db, err := store.Open(ctx, filepath.Join(t.TempDir(), "main.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { db.Close() })
+	keys := map[string]string{}
+	for _, slug := range []string{"acme", "beta"} {
+		tn, err := db.CreateTenant(ctx, slug, "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		key, hash, hint := auth.NewAPIKey(tn.KeyPrefix)
+		if _, err := db.CreateAPIKey(ctx, tn.ID, "test", hash, hint, nil); err != nil {
+			t.Fatal(err)
+		}
+		keys[slug] = key
+	}
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
-	s := httptest.NewServer(New(c, w, tenancy.NewStatic(c.Tenants), log))
+	return Deps{Worker: w, Directory: DBDirectory{DB: db, Log: log}, Keys: db, Log: log}, db, keys
+}
+
+func newServer(t *testing.T, c config.Config, w checker.Worker) *fixture {
+	t.Helper()
+	d, db, keys := testDeps(t, w)
+	s := httptest.NewServer(New(c, d))
 	t.Cleanup(s.Close)
-	return s
+	return &fixture{Server: s, db: db, keys: keys}
 }
 
 func post(t *testing.T, url, ctype string, body []byte, hdr ...string) (*http.Response, []byte) {
@@ -136,7 +174,7 @@ func decode(t *testing.T, b []byte) result {
 
 func TestSyncValid(t *testing.T) {
 	s := newServer(t, testConfig(nil), nil)
-	resp, b := post(t, s.URL+"/acme/api/v1/check", "application/xml", read(t, validCase))
+	resp, b := post(t, s.URL+"/acme/api/v1/check", "application/xml", read(t, validCase), "Authorization", s.bearer("acme"))
 	if resp.StatusCode != 200 {
 		t.Fatalf("%s: %s", resp.Status, b)
 	}
@@ -168,7 +206,7 @@ func multipartBody(t *testing.T, fields map[string]string, invoice []byte) (stri
 func TestSyncInvalidMultipart(t *testing.T) {
 	s := newServer(t, testConfig(nil), nil)
 	ct, body := multipartBody(t, map[string]string{"lang": "en", "html": "1", "other": "x"}, read(t, invalidCase))
-	resp, b := post(t, s.URL+"/beta/api/v1/check", ct, body)
+	resp, b := post(t, s.URL+"/beta/api/v1/check", ct, body, "X-API-Key", s.keys["beta"])
 	if resp.StatusCode != 200 {
 		t.Fatalf("%s: %s", resp.Status, b)
 	}
@@ -183,7 +221,7 @@ func TestSyncInvalidMultipart(t *testing.T) {
 
 func TestSyncHTML(t *testing.T) {
 	s := newServer(t, testConfig(nil), nil)
-	resp, b := post(t, s.URL+"/acme/api/v1/check?lang=en", "text/xml", read(t, invalidCase), "Accept", "text/html,application/xhtml+xml,*/*;q=0.8")
+	resp, b := post(t, s.URL+"/acme/api/v1/check?lang=en", "text/xml", read(t, invalidCase), "Accept", "text/html,application/xhtml+xml,*/*;q=0.8", "Authorization", s.bearer("acme"))
 	if resp.StatusCode != 200 || !strings.HasPrefix(resp.Header.Get("Content-Type"), "text/html") {
 		t.Fatalf("%s %s", resp.Status, resp.Header.Get("Content-Type"))
 	}
@@ -216,6 +254,7 @@ func TestErrors(t *testing.T) {
 			ctype, body = multipartBody(t, nil, big)
 		}
 		req, _ := http.NewRequest("POST", s.URL+tc.path, bytes.NewReader(body))
+		req.Header.Set("Authorization", s.bearer("acme"))
 		if ctype != "" {
 			req.Header.Set("Content-Type", ctype)
 		}
@@ -240,6 +279,7 @@ func TestSubdomainAddressing(t *testing.T) {
 	s := newServer(t, c, nil)
 	for host, want := range map[string]int{"acme.example.com": 200, "gamma.example.com": 404, "admin.example.com": 404, "example.com": 404} {
 		req, _ := http.NewRequest("POST", s.URL+"/api/v1/check", bytes.NewReader(read(t, validCase)))
+		req.Header.Set("Authorization", s.bearer("acme"))
 		req.Host = host
 		req.Header.Set("Content-Type", "application/xml")
 		resp, err := http.DefaultClient.Do(req)
@@ -254,6 +294,7 @@ func TestSubdomainAddressing(t *testing.T) {
 	// The path prefix of a tenant means nothing in subdomain mode.
 	req, _ := http.NewRequest("POST", s.URL+"/acme/api/v1/check", bytes.NewReader(read(t, validCase)))
 	req.Host = "beta.example.com"
+	req.Header.Set("Authorization", s.bearer("beta"))
 	req.Header.Set("Content-Type", "application/xml")
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
@@ -267,7 +308,7 @@ func TestSubdomainAddressing(t *testing.T) {
 
 func TestSyncTimeout(t *testing.T) {
 	s := newServer(t, testConfig(func(c *config.Config) { c.HTTP.SyncTimeout = config.Duration(time.Microsecond) }), nil)
-	resp, b := post(t, s.URL+"/acme/api/v1/check", "application/xml", read(t, validCase))
+	resp, b := post(t, s.URL+"/acme/api/v1/check", "application/xml", read(t, validCase), "Authorization", s.bearer("acme"))
 	if resp.StatusCode != 503 || errorCode(t, b) != "sync_timeout" || resp.Header.Get("Retry-After") == "" {
 		t.Errorf("%s %s", resp.Status, b)
 	}
@@ -289,8 +330,8 @@ func (g *gated) Check(ctx context.Context, req checker.Request) (*invocheck.Repo
 func TestGracefulShutdown(t *testing.T) {
 	g := &gated{w: local(t), started: make(chan struct{}), release: make(chan struct{})}
 	c := testConfig(nil)
-	log := slog.New(slog.NewTextHandler(io.Discard, nil))
-	srv := httpx.NewServer(c.HTTP, New(c, g, tenancy.NewStatic(c.Tenants), log), log)
+	d, _, keys := testDeps(t, g)
+	srv := httpx.NewServer(c.HTTP, New(c, d), d.Log)
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		t.Fatal(err)
@@ -306,7 +347,10 @@ func TestGracefulShutdown(t *testing.T) {
 	}
 	got := make(chan answer, 1)
 	go func() {
-		resp, err := http.Post("http://"+ln.Addr().String()+"/acme/api/v1/check", "application/xml", bytes.NewReader(read(t, validCase)))
+		req, _ := http.NewRequest("POST", "http://"+ln.Addr().String()+"/acme/api/v1/check", bytes.NewReader(read(t, validCase)))
+		req.Header.Set("Content-Type", "application/xml")
+		req.Header.Set("Authorization", "Bearer "+keys["acme"])
+		resp, err := http.DefaultClient.Do(req)
 		if err != nil {
 			got <- answer{err: err}
 			return

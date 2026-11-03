@@ -1,0 +1,311 @@
+package main
+
+import (
+	"bufio"
+	"context"
+	"errors"
+	"flag"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"text/tabwriter"
+	"time"
+
+	"github.com/tim-riep/invocheck/server/auth"
+	"github.com/tim-riep/invocheck/server/config"
+	"github.com/tim-riep/invocheck/server/store"
+)
+
+const commandsUsage = `
+commands (they work on data_dir/main.db of the configuration):
+  admin create-admin [-password-stdin] EMAIL
+  tenant create [-name NAME] SLUG
+  tenant disable SLUG | tenant enable SLUG | tenant list
+  user create [-role owner|member] [-password-stdin] SLUG EMAIL
+  apikey create [-name NAME] [-expires DURATION] SLUG
+  apikey list SLUG
+  apikey revoke SLUG ID
+
+Without -password-stdin a random password is generated and printed once.
+An API key is printed once and only its hash is stored.
+`
+
+// openDB opens main.db in the data directory, creating the directory.
+func openDB(ctx context.Context, cfg config.Config) (*store.DB, error) {
+	if err := os.MkdirAll(cfg.DataDir, 0o700); err != nil {
+		return nil, err
+	}
+	return store.Open(ctx, filepath.Join(cfg.DataDir, "main.db"))
+}
+
+// usageError is a wrong command line: exit code 2.
+type usageError string
+
+func (e usageError) Error() string { return string(e) }
+
+// command runs a subcommand and returns the exit code.
+func command(cfg config.Config, args []string, stdin io.Reader, stdout, stderr io.Writer) int {
+	if args[0] == "help" {
+		fmt.Fprint(stdout, strings.TrimPrefix(commandsUsage, "\n"))
+		return 0
+	}
+	ctx := context.Background()
+	db, err := openDB(ctx, cfg)
+	if err != nil {
+		fmt.Fprintln(stderr, "invocheck-server:", err)
+		return 1
+	}
+	defer db.Close()
+	c := &cmd{db: db, stdin: stdin, out: stdout, err: stderr}
+	if err := c.run(ctx, args); err != nil {
+		fmt.Fprintln(stderr, "invocheck-server:", err)
+		var ue usageError
+		if errors.As(err, &ue) {
+			fmt.Fprint(stderr, commandsUsage)
+			return 2
+		}
+		return 1
+	}
+	return 0
+}
+
+type cmd struct {
+	db    *store.DB
+	stdin io.Reader
+	out   io.Writer
+	err   io.Writer
+}
+
+func (c *cmd) run(ctx context.Context, args []string) error {
+	if len(args) < 2 {
+		return usageError(fmt.Sprintf("%q: missing subcommand", strings.Join(args, " ")))
+	}
+	name, rest := args[0]+" "+args[1], args[2:]
+	switch name {
+	case "admin create-admin":
+		return c.createUser(ctx, name, rest, true)
+	case "tenant create":
+		return c.tenantCreate(ctx, rest)
+	case "tenant disable", "tenant enable":
+		return c.tenantEnable(ctx, name, rest, args[1] == "enable")
+	case "tenant list":
+		return c.tenantList(ctx, rest)
+	case "user create":
+		return c.createUser(ctx, name, rest, false)
+	case "apikey create":
+		return c.keyCreate(ctx, rest)
+	case "apikey list":
+		return c.keyList(ctx, rest)
+	case "apikey revoke":
+		return c.keyRevoke(ctx, rest)
+	}
+	return usageError(fmt.Sprintf("unknown command %q", name))
+}
+
+func (c *cmd) flags(name string) *flag.FlagSet {
+	fs := flag.NewFlagSet(name, flag.ContinueOnError)
+	fs.SetOutput(c.err)
+	return fs
+}
+
+func parse(fs *flag.FlagSet, args []string, nargs int, names string) ([]string, error) {
+	if err := fs.Parse(args); err != nil {
+		return nil, usageError(fs.Name() + ": " + err.Error())
+	}
+	if fs.NArg() != nargs {
+		return nil, usageError(fmt.Sprintf("%s: want %s", fs.Name(), names))
+	}
+	return fs.Args(), nil
+}
+
+func (c *cmd) tenant(ctx context.Context, slug string) (*store.Tenant, error) {
+	t, err := c.db.TenantBySlug(ctx, slug)
+	if errors.Is(err, store.ErrNotFound) {
+		return nil, fmt.Errorf("no tenant %q", slug)
+	}
+	return t, err
+}
+
+func (c *cmd) tenantCreate(ctx context.Context, args []string) error {
+	fs := c.flags("tenant create")
+	name := fs.String("name", "", "display name (default: the slug)")
+	a, err := parse(fs, args, 1, "SLUG")
+	if err != nil {
+		return err
+	}
+	if err := config.ValidSlug(a[0]); err != nil {
+		return err
+	}
+	t, err := c.db.CreateTenant(ctx, a[0], *name)
+	if err != nil {
+		return err
+	}
+	fmt.Fprintf(c.out, "tenant %s created (id %d, API key prefix ick_%s_)\n", t.Slug, t.ID, t.KeyPrefix)
+	return nil
+}
+
+func (c *cmd) tenantEnable(ctx context.Context, name string, args []string, enable bool) error {
+	a, err := parse(c.flags(name), args, 1, "SLUG")
+	if err != nil {
+		return err
+	}
+	t, err := c.tenant(ctx, a[0])
+	if err != nil {
+		return err
+	}
+	if err := c.db.SetTenantEnabled(ctx, t.ID, enable); err != nil {
+		return err
+	}
+	fmt.Fprintf(c.out, "tenant %s %sd\n", t.Slug, strings.TrimPrefix(name, "tenant "))
+	return nil
+}
+
+func (c *cmd) tenantList(ctx context.Context, args []string) error {
+	if _, err := parse(c.flags("tenant list"), args, 0, "no arguments"); err != nil {
+		return err
+	}
+	ts, err := c.db.Tenants(ctx)
+	if err != nil {
+		return err
+	}
+	tw := tabwriter.NewWriter(c.out, 0, 0, 2, ' ', 0)
+	fmt.Fprintln(tw, "ID\tSLUG\tNAME\tENABLED\tKEY PREFIX\tCREATED")
+	for _, t := range ts {
+		fmt.Fprintf(tw, "%d\t%s\t%s\t%t\tick_%s_\t%s\n", t.ID, t.Slug, t.Name, t.Enabled, t.KeyPrefix, t.CreatedAt.Format(time.RFC3339))
+	}
+	return tw.Flush()
+}
+
+// createUser is "user create" and, with admin, "admin create-admin".
+func (c *cmd) createUser(ctx context.Context, name string, args []string, admin bool) error {
+	fs := c.flags(name)
+	stdin := fs.Bool("password-stdin", false, "read the password from the first line of standard input")
+	role := store.RoleAdmin
+	nargs, names := 1, "EMAIL"
+	if !admin {
+		fs.StringVar(&role, "role", store.RoleOwner, "owner or member")
+		nargs, names = 2, "SLUG EMAIL"
+	}
+	a, err := parse(fs, args, nargs, names)
+	if err != nil {
+		return err
+	}
+	tenantID, email := store.Platform, a[len(a)-1]
+	if !admin {
+		if role != store.RoleOwner && role != store.RoleMember {
+			return usageError(fmt.Sprintf("-role %q: use owner or member", role))
+		}
+		t, err := c.tenant(ctx, a[0])
+		if err != nil {
+			return err
+		}
+		tenantID = t.ID
+	}
+	if !strings.Contains(email, "@") {
+		return fmt.Errorf("%q is not an e-mail address", email)
+	}
+	password, generated := "", false
+	if *stdin {
+		line, err := bufio.NewReader(c.stdin).ReadString('\n')
+		if err != nil && !errors.Is(err, io.EOF) {
+			return err
+		}
+		password = strings.TrimRight(line, "\r\n")
+		if len(password) < 12 {
+			return errors.New("the password must have at least 12 characters")
+		}
+	} else {
+		password, generated = store.RandomString(20, store.Base62), true
+	}
+	u, err := c.db.CreateUser(ctx, tenantID, email, auth.HashPassword(password, auth.DefaultParams), role)
+	if err != nil {
+		return err
+	}
+	fmt.Fprintf(c.out, "user %s created (id %d, role %s)\n", u.Email, u.ID, u.Role)
+	if generated {
+		fmt.Fprintf(c.out, "password: %s\n", password)
+	}
+	return nil
+}
+
+func (c *cmd) keyCreate(ctx context.Context, args []string) error {
+	fs := c.flags("apikey create")
+	name := fs.String("name", "", "what the key is for")
+	expires := fs.Duration("expires", 0, "lifetime, e.g. 8760h (default: does not expire)")
+	a, err := parse(fs, args, 1, "SLUG")
+	if err != nil {
+		return err
+	}
+	if *expires < 0 {
+		return usageError("-expires must not be negative")
+	}
+	t, err := c.tenant(ctx, a[0])
+	if err != nil {
+		return err
+	}
+	var exp *time.Time
+	if *expires > 0 {
+		e := time.Now().Add(*expires)
+		exp = &e
+	}
+	key, hash, hint := auth.NewAPIKey(t.KeyPrefix)
+	k, err := c.db.CreateAPIKey(ctx, t.ID, *name, hash, hint, exp)
+	if err != nil {
+		return err
+	}
+	fmt.Fprintf(c.err, "API key %d of tenant %s created; it is shown only now:\n", k.ID, t.Slug)
+	fmt.Fprintln(c.out, key)
+	return nil
+}
+
+func (c *cmd) keyList(ctx context.Context, args []string) error {
+	a, err := parse(c.flags("apikey list"), args, 1, "SLUG")
+	if err != nil {
+		return err
+	}
+	t, err := c.tenant(ctx, a[0])
+	if err != nil {
+		return err
+	}
+	ks, err := c.db.APIKeys(ctx, t.ID)
+	if err != nil {
+		return err
+	}
+	tf := func(p *time.Time) string {
+		if p == nil {
+			return "-"
+		}
+		return p.Format(time.RFC3339)
+	}
+	tw := tabwriter.NewWriter(c.out, 0, 0, 2, ' ', 0)
+	fmt.Fprintln(tw, "ID\tNAME\tKEY\tCREATED\tLAST USED\tEXPIRES\tREVOKED")
+	for _, k := range ks {
+		fmt.Fprintf(tw, "%d\t%s\tick_%s_...%s\t%s\t%s\t%s\t%s\n", k.ID, k.Name, t.KeyPrefix, k.Hint, k.CreatedAt.Format(time.RFC3339), tf(k.LastUsedAt), tf(k.ExpiresAt), tf(k.RevokedAt))
+	}
+	return tw.Flush()
+}
+
+func (c *cmd) keyRevoke(ctx context.Context, args []string) error {
+	a, err := parse(c.flags("apikey revoke"), args, 2, "SLUG ID")
+	if err != nil {
+		return err
+	}
+	t, err := c.tenant(ctx, a[0])
+	if err != nil {
+		return err
+	}
+	id, err := strconv.ParseInt(a[1], 10, 64)
+	if err != nil {
+		return usageError(fmt.Sprintf("key id %q is not a number", a[1]))
+	}
+	if err := c.db.RevokeAPIKey(ctx, t.ID, id); errors.Is(err, store.ErrNotFound) {
+		return fmt.Errorf("tenant %s has no API key %d", t.Slug, id)
+	} else if err != nil {
+		return err
+	}
+	fmt.Fprintf(c.out, "API key %d of tenant %s revoked\n", id, t.Slug)
+	return nil
+}

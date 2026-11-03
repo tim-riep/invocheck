@@ -33,15 +33,13 @@ const (
 type Config struct {
 	// Role of the process: all-in-one, gateway, worker or measurement.
 	// Only all-in-one is implemented so far.
-	Role    string  `yaml:"role"`
+	Role string `yaml:"role"`
+	// DataDir holds the databases (main.db) and, later, buffers.
 	DataDir string  `yaml:"data_dir"`
 	HTTP    HTTP    `yaml:"http"`
 	Tenancy Tenancy `yaml:"tenancy"`
 	Jobs    Jobs    `yaml:"jobs"`
 	Log     Log     `yaml:"log"`
-	// Tenants is a temporary list of tenant slugs, until tenants live in
-	// the database.
-	Tenants []string `yaml:"tenants"`
 }
 
 // HTTP configures the public listener.
@@ -308,16 +306,6 @@ func (c *Config) Validate() error {
 	case "json", "text":
 	default:
 		add("log.format %q: use json or text", c.Log.Format)
-	}
-	seen := map[string]bool{}
-	for _, t := range c.Tenants {
-		if err := ValidSlug(t); err != nil {
-			errs = append(errs, err)
-		}
-		if seen[t] {
-			add("tenant slug %q is listed twice", t)
-		}
-		seen[t] = true
 	}
 	if len(errs) > 0 {
 		return fmt.Errorf("config: %w", errors.Join(errs...))

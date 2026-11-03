@@ -17,13 +17,13 @@ import (
 
 func TestPrintConfig(t *testing.T) {
 	p := filepath.Join(t.TempDir(), "server.yaml")
-	os.WriteFile(p, []byte("tenants: [acme]\nhttp: {listen: ':9000'}\n"), 0o600)
+	os.WriteFile(p, []byte("http: {listen: ':9000'}\n"), 0o600)
 	t.Setenv("INVOCHECK_HTTP_MAX_BODY", "1MiB")
 	var out, errb bytes.Buffer
 	if code := run([]string{"-config", p, "-print-config"}, &out, &errb); code != 0 {
 		t.Fatalf("exit %d: %s", code, errb.String())
 	}
-	for _, want := range []string{"listen: :9000", "max_body: 1MiB", "- acme", "role: all-in-one"} {
+	for _, want := range []string{"listen: :9000", "max_body: 1MiB", "role: all-in-one"} {
 		if !strings.Contains(out.String(), want) {
 			t.Errorf("no %q in\n%s", want, out.String())
 		}
@@ -49,7 +49,16 @@ func TestHealthcheckProbeFails(t *testing.T) {
 // a clean stop.
 func TestServe(t *testing.T) {
 	cfg := config.Default()
-	cfg.Tenants = []string{"acme"}
+	cfg.DataDir = t.TempDir()
+	var out, errb bytes.Buffer
+	if code := command(cfg, []string{"tenant", "create", "acme"}, nil, &out, &errb); code != 0 {
+		t.Fatal(errb.String())
+	}
+	out.Reset()
+	if code := command(cfg, []string{"apikey", "create", "acme"}, nil, &out, &errb); code != 0 {
+		t.Fatal(errb.String())
+	}
+	key := strings.TrimSpace(out.String())
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		t.Fatal(err)
@@ -61,7 +70,10 @@ func TestServe(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	resp, err := http.Post("http://"+ln.Addr().String()+"/acme/api/v1/check", "application/xml", bytes.NewReader(b))
+	req, _ := http.NewRequest("POST", "http://"+ln.Addr().String()+"/acme/api/v1/check", bytes.NewReader(b))
+	req.Header.Set("Content-Type", "application/xml")
+	req.Header.Set("Authorization", "Bearer "+key)
+	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
 		t.Fatal(err)
 	}

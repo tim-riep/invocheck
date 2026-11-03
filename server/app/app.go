@@ -7,19 +7,30 @@ import (
 	"net/http"
 
 	"github.com/tim-riep/invocheck/server/api"
+	"github.com/tim-riep/invocheck/server/auth"
 	"github.com/tim-riep/invocheck/server/checker"
 	"github.com/tim-riep/invocheck/server/config"
 	"github.com/tim-riep/invocheck/server/httpx"
 	"github.com/tim-riep/invocheck/server/tenancy"
 )
 
+// Deps are what the handler is built from.
+type Deps struct {
+	Worker    checker.Worker
+	Directory tenancy.Directory
+	Keys      auth.KeyStore
+	// Health is checked by /healthz (nil: always healthy).
+	Health func() error
+	Log    *slog.Logger
+}
+
 // New returns the handler of the all-in-one role: /healthz on every host,
-// and the API of each tenant below the tenant's address. Everything else
-// is 404 for now.
-func New(c config.Config, w checker.Worker, dir tenancy.Directory, log *slog.Logger) http.Handler {
-	res := tenancy.NewResolver(c.Tenancy, c.HTTP.TrustProxy, dir)
-	tenantAPI := api.Handler(api.Options{Worker: w, SyncTimeout: c.HTTP.SyncTimeout.D()})
-	health := httpx.Healthz(nil)
+// and the API of each tenant below the tenant's address, behind the API
+// key middleware. Everything else is 404 for now.
+func New(c config.Config, d Deps) http.Handler {
+	res := tenancy.NewResolver(c.Tenancy, c.HTTP.TrustProxy, d.Directory)
+	tenantAPI := auth.RequireAPIKey(d.Keys, nil)(api.Handler(api.Options{Worker: d.Worker, SyncTimeout: c.HTTP.SyncTimeout.D()}))
+	health := httpx.Healthz(d.Health)
 	root := http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/healthz" {
 			health.ServeHTTP(rw, r)
@@ -38,5 +49,5 @@ func New(c config.Config, w checker.Worker, dir tenancy.Directory, log *slog.Log
 			httpx.Error(rw, http.StatusNotFound, "not_found", "not found")
 		}
 	})
-	return httpx.Middleware(root, log, int64(c.HTTP.MaxBody))
+	return httpx.Middleware(root, d.Log, int64(c.HTTP.MaxBody))
 }

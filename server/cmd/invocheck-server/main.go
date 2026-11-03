@@ -4,6 +4,11 @@
 //	invocheck-server -config /etc/invocheck/server.yaml
 //	invocheck-server -config server.yaml -print-config
 //	invocheck-server -healthcheck http://127.0.0.1:8080/healthz
+//	invocheck-server -config server.yaml tenant create acme
+//
+// The subcommands manage the database (data_dir/main.db): admin
+// create-admin, tenant create|disable|enable|list, user create, apikey
+// create|list|revoke. Run "invocheck-server help" for their flags.
 //
 // Every key of the configuration can be set by an environment variable
 // INVOCHECK_<KEY PATH>, see the package config.
@@ -27,7 +32,6 @@ import (
 	"github.com/tim-riep/invocheck/server/checker"
 	"github.com/tim-riep/invocheck/server/config"
 	"github.com/tim-riep/invocheck/server/httpx"
-	"github.com/tim-riep/invocheck/server/tenancy"
 )
 
 func main() {
@@ -40,6 +44,11 @@ func run(args []string, stdout, stderr io.Writer) int {
 	path := fs.String("config", os.Getenv("INVOCHECK_CONFIG"), "configuration file (YAML); also INVOCHECK_CONFIG")
 	printConfig := fs.Bool("print-config", false, "print the effective configuration, secrets masked, and exit")
 	healthcheck := fs.String("healthcheck", "", "GET this URL and exit 0 if it answers 200 (for container health checks)")
+	fs.Usage = func() {
+		fmt.Fprintln(stderr, "usage: invocheck-server [flags] [command ...]\n\nflags:")
+		fs.PrintDefaults()
+		fmt.Fprint(stderr, commandsUsage)
+	}
 	if err := fs.Parse(args); err != nil {
 		return 2
 	}
@@ -50,6 +59,9 @@ func run(args []string, stdout, stderr io.Writer) int {
 	if err != nil {
 		fmt.Fprintln(stderr, "invocheck-server:", err)
 		return 1
+	}
+	if fs.NArg() > 0 {
+		return command(cfg, fs.Args(), os.Stdin, stdout, stderr)
 	}
 	if *printConfig {
 		b, err := cfg.Print()
@@ -80,17 +92,36 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.List
 	}
 	defer w.Close()
 	log.Info("checker ready", "duration", time.Since(start), "workers", cfg.Jobs.Workers)
-	if len(cfg.Tenants) == 0 {
-		log.Warn("no tenants configured; every API request will be 404")
+	db, err := openDB(ctx, cfg)
+	if err != nil {
+		return err
 	}
-	h := app.New(cfg, w, tenancy.NewStatic(cfg.Tenants), log)
+	defer db.Close()
+	tenants, err := db.Tenants(ctx)
+	if err != nil {
+		return err
+	}
+	if len(tenants) == 0 {
+		log.Warn("no tenants yet; create one with: invocheck-server tenant create SLUG")
+	}
+	h := app.New(cfg, app.Deps{
+		Worker:    w,
+		Directory: app.DBDirectory{DB: db, Log: log},
+		Keys:      db,
+		Health: func() error {
+			ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+			defer cancel()
+			return db.Ping(ctx)
+		},
+		Log: log,
+	})
 	srv := httpx.NewServer(cfg.HTTP, h, log)
 	if ln == nil {
 		if ln, err = net.Listen("tcp", cfg.HTTP.Listen); err != nil {
 			return err
 		}
 	}
-	log.Info("listening", "addr", ln.Addr().String(), "role", cfg.Role, "addressing", cfg.Tenancy.Addressing, "tenants", len(cfg.Tenants))
+	log.Info("listening", "addr", ln.Addr().String(), "role", cfg.Role, "addressing", cfg.Tenancy.Addressing, "tenants", len(tenants))
 	err = httpx.Serve(ctx, srv, ln, cfg.HTTP.ShutdownTimeout.D())
 	log.Info("shut down", "error", errString(err))
 	return err

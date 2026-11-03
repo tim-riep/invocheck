@@ -82,6 +82,9 @@ func (o Options) check(w http.ResponseWriter, r *http.Request) {
 	id := httpx.NewID()
 	if t := tenancy.FromContext(r.Context()); t != nil {
 		httpx.AddLogAttrs(r.Context(), slog.String("tenant", t.Slug))
+		if lang == "" {
+			lang = t.Language
+		}
 	}
 	httpx.AddLogAttrs(r.Context(), slog.String("check_id", id), slog.String("mode", "sync"))
 
