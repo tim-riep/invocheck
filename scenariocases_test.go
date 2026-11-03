@@ -160,6 +160,26 @@ var scenarios = []scenario{
 			edits: []edit{{"<Line>\n    <LineIdentifier>1</LineIdentifier>", "<SupportingDocument><Reference>MELDE-1</Reference><Description>Meldeschein</Description></SupportingDocument><Line>\n    <LineIdentifier>1</LineIdentifier>"}}, expect: rulesFor("(structural)"), only: "cii", reject: true},
 	}},
 	{name: "handwritten-prefixes", handwritten: true, cius: zugferdEN16931, key: "VAT:DE 314 159 262/HW-2026-0001"},
+	{name: "advance-payment", cius: zugferdEN16931, key: "VAT:DE123456788/SC-2026-0950", variants: []scenarioVariant{
+		{name: "line-category", about: "a line without VAT category (BT-151)",
+			edits:  []edit{{"<VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>", ""}},
+			expect: map[string][]string{"ubl": {"BR-CO-04", "BR-S-01", "BR-S-08", "UBL-SR-48"}, "cii": {"BR-CO-04", "BR-S-08", "(structural)", "FX-SCH-A-000278"}}},
+	}},
+	{name: "factoring", cius: zugferdEN16931, key: "VAT:DE271828180/F-2026-3317", variants: []scenarioVariant{
+		{name: "payee-name", about: "a payee (BG-10) without name (BT-59)",
+			edits:  []edit{{"<Name>Ruhr Factoring AG</Name>", ""}},
+			expect: map[string][]string{"ubl": {"BR-17", "UBL-SR-19", "UBL-SR-20", "UBL-SR-21"}, "cii": {"BR-17", "FX-SCH-A-000469"}}},
+	}},
+	// The VAT identifier belongs to the tax representative (BT-63), not to
+	// the seller: the server cannot count the document.
+	{name: "tax-representative", cius: zugferdEN16931, key: "", variants: []scenarioVariant{
+		{name: "representative-vat", about: "a tax representative (BG-11) without VAT identifier (BT-63)",
+			edits:  []edit{{"<VATIdentifier>DE123456788</VATIdentifier>", ""}},
+			expect: map[string][]string{"ubl": {"BR-56", "BR-S-02"}, "cii": {"BR-56", "BR-S-02", "FX-SCH-A-000169"}}},
+		{name: "representative-country", about: "a tax representative without country in the address",
+			edits:  []edit{{"<City>Mainz</City><PostCode>55116</PostCode><CountryCode>DE</CountryCode>", "<City>Mainz</City><PostCode>55116</PostCode>"}},
+			expect: map[string][]string{"ubl": {"BR-20"}, "cii": {"BR-20", "(structural)", "FX-SCH-A-000433"}}},
+	}},
 	{name: "credit-note", cius: zugferdEN16931, key: "VAT:DE123456788/GS-2026-0042", variants: []scenarioVariant{
 		{name: "type-code", about: "a type code (BT-3) of no list",
 			edits: []edit{{"<DocumentTypeCode>381</DocumentTypeCode>", "<DocumentTypeCode>999</DocumentTypeCode>"}}, expect: map[string][]string{"ubl": {"BR-CL-01"}, "cii": {"BR-CL-01", "FX-SCH-A-000555"}}},

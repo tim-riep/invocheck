@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The advance payment invoice (386) SC-2026-0950 that the invoice of the
+     scenario domestic-mixed-rates deducts as prepaid amount: 500.00 with
+     19 % VAT included. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>SC-2026-0950</DocumentNumber>
+  <IssueDate>2026-09-25</IssueDate>
+  <DocumentTypeCode>386</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-10-05</PaymentDueDate>
+  <BuyerReference>Kostenstelle 4410</BuyerReference>
+  <PurchaseOrderReference>B-77812</PurchaseOrderReference>
+  <PaymentTerms>Anzahlung zahlbar bis 05.10.2026.</PaymentTerms>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Bürobedarf Ruhr GmbH</Name>
+    <VATIdentifier>DE123456788</VATIdentifier>
+    <PostalAddress><Line1>Kettwiger Straße 12</Line1><City>Essen</City><PostCode>45127</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Seller>
+  <Buyer>
+    <Name>Stadtwerke Musterstadt GmbH</Name>
+    <VATIdentifier>DE987654328</VATIdentifier>
+    <PostalAddress><Line1>Am Wasserturm 3</Line1><City>Musterstadt</City><PostCode>44135</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>SC-2026-0950</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE02120300000000202051</AccountIdentifier><AccountName>Bürobedarf Ruhr GmbH</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentTotals>
+    <LineNetTotal>420.17</LineNetTotal>
+    <TotalWithoutVAT>420.17</TotalWithoutVAT>
+    <VATTotal>79.83</VATTotal>
+    <TotalWithVAT>500.00</TotalWithVAT>
+    <AmountDue>500.00</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>420.17</TaxableAmount><VATAmount>79.83</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>420.17</NetAmount>
+    <PriceDetails><NetPrice>420.17</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Anzahlung Auftrag B-77812</Name></ItemInformation>
+  </Line>
+</BillingDocument>

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A French seller without a German VAT identifier sells goods within
+     Germany through its German tax representative (BG-11), which holds the
+     VAT identifier for the sale. The seller has only its French register
+     number (BT-30). Neither BT-31 nor BT-32 is there, so the server
+     cannot count it. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>FA-2026-00912</DocumentNumber>
+  <IssueDate>2026-10-31</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-11-30</PaymentDueDate>
+  <PaymentTerms>Paiement à 30 jours.</PaymentTerms>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Vins du Rhône SARL</Name>
+    <LegalRegistrationIdentifier schemeID="0002">123456789</LegalRegistrationIdentifier>
+    <PostalAddress><Line1>12 quai Saint-Antoine</Line1><City>Lyon</City><PostCode>69002</PostCode><CountryCode>FR</CountryCode></PostalAddress>
+  </Seller>
+  <Buyer>
+    <Name>Weinhandel Rheingau GmbH</Name>
+    <VATIdentifier>DE314159262</VATIdentifier>
+    <PostalAddress><Line1>Weinstraße 1</Line1><City>Eltville</City><PostCode>65343</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <TaxRepresentative>
+    <Name>Fiskalvertretung Mainz GmbH</Name>
+    <VATIdentifier>DE123456788</VATIdentifier>
+    <PostalAddress><Line1>Rheinstraße 50</Line1><City>Mainz</City><PostCode>55116</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </TaxRepresentative>
+  <Delivery>
+    <ActualDeliveryDate>2026-10-29</ActualDeliveryDate>
+    <Address><Line1>Weinstraße 1</Line1><City>Eltville</City><PostCode>65343</PostCode><CountryCode>DE</CountryCode></Address>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <CreditTransfer><AccountIdentifier>FR7630006000011234567890189</AccountIdentifier><AccountName>Vins du Rhône SARL</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentTotals>
+    <LineNetTotal>1404.00</LineNetTotal>
+    <TotalWithoutVAT>1404.00</TotalWithoutVAT>
+    <VATTotal>266.76</VATTotal>
+    <TotalWithVAT>1670.76</TotalWithVAT>
+    <AmountDue>1670.76</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>1404.00</TaxableAmount><VATAmount>266.76</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>120</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1404.00</NetAmount>
+    <PriceDetails><NetPrice>70.20</NetPrice><BaseQuantity>6</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Côtes du Rhône rouge 2024, 0,75 l</Name><OriginCountryCode>FR</OriginCountryCode></ItemInformation>
+  </Line>
+</BillingDocument>

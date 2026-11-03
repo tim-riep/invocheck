@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- An invoice whose claim was sold to a factoring company: the payee
+     (BG-10) differs from the seller and receives the payment; the
+     assignment is stated in a note. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>F-2026-3317</DocumentNumber>
+  <IssueDate>2026-10-30</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-29</PaymentDueDate>
+  <PurchaseOrderReference>EK-2026-551</PurchaseOrderReference>
+  <PaymentTerms>Zahlbar innerhalb von 60 Tagen an die Ruhr Factoring AG.</PaymentTerms>
+  <Note><SubjectCode>AAB</SubjectCode><Content>Die Forderung wurde an die Ruhr Factoring AG abgetreten. Zahlungen mit befreiender Wirkung nur an diese.</Content></Note>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Textilveredelung Wupper GmbH</Name>
+    <VATIdentifier>DE271828180</VATIdentifier>
+    <PostalAddress><Line1>Flussufer 2</Line1><City>Wuppertal</City><PostCode>42103</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Seller>
+  <Buyer>
+    <Name>Modehaus Sommer KG</Name>
+    <VATIdentifier>DE161803398</VATIdentifier>
+    <PostalAddress><Line1>Hohe Straße 40</Line1><City>Köln</City><PostCode>50667</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Payee>
+    <Name>Ruhr Factoring AG</Name>
+    <Identifier>RFA-KD-0815</Identifier>
+    <LegalRegistrationIdentifier>HRB 12345</LegalRegistrationIdentifier>
+  </Payee>
+  <Delivery>
+    <ActualDeliveryDate>2026-10-28</ActualDeliveryDate>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>F-2026-3317 / RFA-KD-0815</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE89370400440532013000</AccountIdentifier><AccountName>Ruhr Factoring AG</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentTotals>
+    <LineNetTotal>6480.00</LineNetTotal>
+    <TotalWithoutVAT>6480.00</TotalWithoutVAT>
+    <VATTotal>1231.20</VATTotal>
+    <TotalWithVAT>7711.20</TotalWithVAT>
+    <AmountDue>7711.20</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>6480.00</TaxableAmount><VATAmount>1231.20</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>1200</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>6480.00</NetAmount>
+    <PriceDetails><NetPrice>5.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Baumwollstoff, gefärbt, 150 cm</Name></ItemInformation>
+  </Line>
+</BillingDocument>
