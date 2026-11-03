@@ -43,6 +43,8 @@ func TestExitCodes(t *testing.T) {
 		"no file":            {nil, 2, ""},
 		"bad language":       {[]string{"-lang", "fr", valid}, 2, ""},
 		"unknown flag":       {[]string{"-cen", t.TempDir(), valid}, 2, ""},
+		"enough time":        {[]string{"-timeout", "1m", valid}, 0, "GÜLTIG"},
+		"bad timeout":        {[]string{"-timeout", "soon", valid}, 2, ""},
 	} {
 		t.Run(name, func(t *testing.T) {
 			code, out, errOut := invoke(t, "", tc.args...)
@@ -108,5 +110,38 @@ func TestHTML(t *testing.T) {
 		if _, err := os.Stat(filepath.Join(dir, name)); err != nil {
 			t.Error(err)
 		}
+	}
+}
+
+// TestTimeout checks a large invoice that takes seconds with a timeout far
+// below that: it counts as not checked, and the next file is checked.
+func TestTimeout(t *testing.T) {
+	src, err := os.ReadFile(cases + "/BASE/valid-header-invoice.xml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	start := bytes.Index(src, []byte("<cac:InvoiceLine>"))
+	end := bytes.Index(src, []byte("</cac:InvoiceLine>")) + len("</cac:InvoiceLine>")
+	if start < 0 || end < start {
+		t.Fatal("no invoice line")
+	}
+	var big []byte
+	big = append(big, src[:end]...)
+	big = append(big, bytes.Repeat(src[start:end], 1000)...)
+	big = append(big, src[end:]...)
+	file := filepath.Join(t.TempDir(), "big.xml")
+	if err := os.WriteFile(file, big, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	valid := cases + "/BASE/valid-totals-full.xml"
+	code, out, errOut := invoke(t, "", "-lang", "en", "-timeout", "200ms", file, valid)
+	if code != 2 {
+		t.Errorf("exit %d, want 2\n%s%s", code, out, errOut)
+	}
+	if !strings.Contains(errOut, "big.xml: check stopped after 200ms") {
+		t.Errorf("stderr: %q", errOut)
+	}
+	if !strings.Contains(out, "valid-totals-full.xml") || !strings.Contains(out, "VALID") {
+		t.Errorf("the second file was not checked:\n%s", out)
 	}
 }

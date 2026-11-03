@@ -1,16 +1,17 @@
 // Command invocheck checks electronic invoices against EN 16931.
 //
-//	invocheck [-lang de|en] [-html out.html] [-json] file...
+//	invocheck [-lang de|en] [-html out.html] [-json] [-timeout 30s] file...
 //
 // It prints the findings of every file. -html writes the HTML report, with
 // several files one per file, named after the input (out-<name>.html).
-// -json prints the reports as a JSON array instead, without HTML. A file
-// named "-" is read from standard input.
+// -json prints the reports as a JSON array instead, without HTML. -timeout
+// stops the check of a file that takes longer; it counts as not checked. A
+// file named "-" is read from standard input.
 //
 // Exit codes, for the worst of the files:
 //
-//	2  a file could not be checked (not readable, not XML, not an e-invoice)
-//	   or the arguments are wrong
+//	2  a file could not be checked (not readable, not XML, not an e-invoice,
+//	   timed out) or the arguments are wrong
 //	1  an invoice does not conform to EN 16931
 //	3  an invoice conforms to EN 16931, but breaks the CIUS it declares
 //	   itself (BT-24), such as XRechnung: rejecting it is recommended
@@ -28,6 +29,7 @@ import (
 	"os/signal"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/tim-riep/invocheck"
 )
@@ -63,6 +65,7 @@ var texts = map[string][2]string{
 	"info1":    {"Hinweis", "note"},
 	"html":     {"Bericht", "report"},
 	"readfail": {"%s: kann nicht gelesen werden: %v", "%s: cannot be read: %v"},
+	"timeout":  {"%s: Prüfung nach %v abgebrochen", "%s: check stopped after %v"},
 }
 
 func text(lang, key string) string {
@@ -83,8 +86,9 @@ func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.
 	lang := fl.String("lang", "de", "language of the messages: de or en")
 	htmlOut := fl.String("html", "", "write the HTML report to this file")
 	asJSON := fl.Bool("json", false, "print the reports as JSON, without HTML")
+	timeout := fl.Duration("timeout", 0, "stop the check of a file after this time, such as 30s (0: no limit)")
 	fl.Usage = func() {
-		fmt.Fprintln(stderr, "usage: invocheck [-lang de|en] [-html out.html] [-json] file...")
+		fmt.Fprintln(stderr, "usage: invocheck [-lang de|en] [-html out.html] [-json] [-timeout 30s] file...")
 		fmt.Fprintln(stderr, "\nChecks e-invoices (UBL 2.1, UN/CEFACT CII D16B) against EN 16931, with the rules of CEN.")
 		fmt.Fprintln(stderr, "Exit code 0: valid, 1: findings, 2: error.")
 		fmt.Fprintln(stderr)
@@ -127,8 +131,14 @@ func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.
 			worse(exitError)
 			continue
 		}
-		r, err := c.Check(ctx, data)
+		r, err := checkFile(ctx, c, data, *timeout)
 		if err != nil {
+			if ctx.Err() == nil && errors.Is(err, context.DeadlineExceeded) {
+				// This file took too long; the others are still checked.
+				fmt.Fprintf(stderr, text(l, "timeout")+"\n", file, *timeout)
+				worse(exitError)
+				continue
+			}
 			fmt.Fprintf(stderr, "%s: %v\n", file, err)
 			return exitError
 		}
@@ -167,6 +177,16 @@ func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.
 		}
 	}
 	return code
+}
+
+// checkFile checks data, for at most timeout if it is not 0.
+func checkFile(ctx context.Context, c *invocheck.Checker, data []byte, timeout time.Duration) (*invocheck.Report, error) {
+	if timeout > 0 {
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithTimeout(ctx, timeout)
+		defer cancel()
+	}
+	return c.Check(ctx, data)
 }
 
 func readInput(file string, stdin io.Reader) ([]byte, error) {

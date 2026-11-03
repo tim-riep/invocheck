@@ -341,7 +341,7 @@ are linked.
 ## Command line
 
 ```
-invocheck [-lang de|en] [-html out.html] [-json] file...
+invocheck [-lang de|en] [-html out.html] [-json] [-timeout 30s] file...
 ```
 
 ```bash
@@ -354,10 +354,14 @@ invocheck -json *.xml > reports.json
 - `-html` writes the HTML report. With several files it writes one report per
   file, `out-<name>.html`.
 - `-json` prints the reports as a JSON array, without HTML.
+- `-timeout` stops the check of a file that takes longer, such as a huge
+  invoice; that file counts as not checked (exit code 2), the others are
+  checked.
 - The exit code is that of the worst file: 2 if a file could not be checked
-  (not readable, not XML, not an e-invoice) or the arguments are wrong, 1 if
-  an invoice does not conform to EN 16931, 3 if it conforms but breaks the
-  CIUS it declares (rejection recommended), 0 if every invoice is valid.
+  (not readable, not XML, not an e-invoice, timed out) or the arguments are
+  wrong, 1 if an invoice does not conform to EN 16931, 3 if it conforms but
+  breaks the CIUS it declares (rejection recommended), 0 if every invoice is
+  valid.
 
 ## Desktop app
 
