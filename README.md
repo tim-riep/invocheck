@@ -392,8 +392,9 @@ Wails.
 
 `invocheck-server` checks invoices over HTTP for several tenants. It is
 being built in milestones after [docs/server-design.md](docs/server-design.md);
-so far (milestone M3) it does synchronous checks and asynchronous jobs
-with polling in one process for the tenants of its database,
+so far (milestone M4) it does synchronous checks and asynchronous jobs
+with polling or with a signed callback in one process for the tenants of
+its database,
 authenticated by API keys, and keeps every check with its input and
 reports in a buffer for a while. There is no web panel yet: tenants,
 users and keys are managed with subcommands.
@@ -453,6 +454,11 @@ with their defaults; the main ones:
 | `buffer.ttl` | `24h` | How long a finished job, its input and its reports are kept; per tenant with `tenant set-buffer-ttl` |
 | `buffer.sweep` | `5m` | Interval of the sweeper that removes expired jobs |
 | `buffer.keep_expired` | `168h` | How long an expired job still answers 410 (then 404) |
+| `callback.schedule` | `30s,2m,10m,30m,2h,6h,12h,24h` | Waits before the retries of a callback: one attempt at once, one after each wait (9 in all), then `failed` |
+| `callback.timeout` | `10s` | One callback attempt, connecting included |
+| `callback.concurrency` | `4` | Callback attempts at once |
+| `callback.allow_private` | `false` | Allow callback hosts with loopback, private, link-local or other non-public addresses |
+| `callback.allow_insecure` | `false` | Allow `http://` callback URLs |
 | `log.level`, `log.format` | `info`, `json` | Structured log, one line per request |
 | `data_dir` | `/var/lib/invocheck` | The database `main.db` (tenants, users, API keys, jobs) and the buffer `buffer/{tenant}/{job}/`; created with mode 0700 |
 
@@ -476,6 +482,8 @@ $S tenant list
 $S tenant disable acme                    # every request of acme is 404 until enable
 $S tenant enable acme
 $S tenant set-buffer-ttl acme 72h          # keep acme's jobs 3 days (0: buffer.ttl)
+$S tenant set-callback-secret acme        # prints a new callback secret once (-stdin, -clear)
+$S tenant set-callback-hosts acme hooks.acme.example,.erp.acme.example   # callbacks only there
 $S admin create-admin root@example.com    # platform administrator (for the admin panel)
 $S user create -role owner acme ann@example.com
 printf '%s\n' "$PASSWORD" | $S user create -password-stdin -role member acme bob@example.com
@@ -509,12 +517,12 @@ with the key of another tenant 404, as for an unknown or disabled tenant.
 |---|---|
 | `GET /healthz` | `{"status":"ok"}` on every host; 503 when the database does not answer |
 | `POST /{tenant}/api/v1/check` | Checks the invoice and answers with the report |
-| `POST /{tenant}/api/v1/jobs` | Queues the invoice as a job: 202 `{"id","status":"queued","url"}`, `Location` the job's URL; 429 `queue_full` when the queue is full |
-| `GET /{tenant}/api/v1/jobs/{id}` | The job: `status` (`queued`, `running`, `done`, `failed`), times, summary, links, and when done the `report` (the JSON of `/check`) |
+| `POST /{tenant}/api/v1/jobs` | Queues the invoice as a job: 202 `{"id","status":"queued","url"}`, `Location` the job's URL; 429 `queue_full` when the queue is full. With `callback_url` a callback job |
+| `GET /{tenant}/api/v1/jobs/{id}` | The job: `status` (`queued`, `running`, `done`, `failed`), times, summary, links, the `callback` delivery of a callback job, and when done the `report` (the JSON of `/check`) |
 | `GET /{tenant}/api/v1/jobs/{id}/report.html` | The HTML report (409 `not_done` before; 404 `no_html` with `html=0`) |
 | `GET /{tenant}/api/v1/jobs/{id}/invoice.xml` | The input, as a download |
 | `DELETE /{tenant}/api/v1/jobs/{id}` | Deletes the job and its files: 204 |
-| `GET /{tenant}/api/v1/jobs` | The tenant's jobs, newest first: `{"jobs":[...],"next":"<id>"}`; `limit` (1 to 200, default 50), `before=<next>` for the next page, `mode=sync\|poll`, `state=...` |
+| `GET /{tenant}/api/v1/jobs` | The tenant's jobs, newest first: `{"jobs":[...],"next":"<id>"}`; `limit` (1 to 200, default 50), `before=<next>` for the next page, `mode=sync\|poll\|callback`, `state=...` |
 
 The invoice is the body (`Content-Type: application/xml` or `text/xml`) or
 the field `invoice` of a `multipart/form-data` form. Parameters, in the
@@ -567,15 +575,75 @@ and `report.html` in `data_dir/buffer/{tenant}/{job}/`. A job expires
 URLs answer 410 `expired` and the sweeper deletes its files; after
 `buffer.keep_expired` the row goes too and the answer is 404. The queue is
 in memory and rebuilt from the database on start, so jobs survive a
-restart. A job of another tenant is 404, never 403. Callback jobs
-(`callback_url`) are not built yet and answer 501.
+restart. A job of another tenant is 404, never 403.
+
+#### Callbacks
+
+A job with `callback_url` (in the query, as a form field, or as the header
+`X-Callback-Url`) is a callback job: when it is done or failed, the server
+POSTs the job to that URL, the JSON of `GET /jobs/{id}` with the `report`
+but without `callback`. The tenant needs a callback secret first
+(`tenant set-callback-secret`; without one the answer is 400
+`no_callback_secret`); a URL that is not allowed is 400
+`bad_callback_url`. Each request carries:
+
+```
+Content-Type: application/json
+X-Invocheck-Job: <job id>
+X-Invocheck-Attempt: <1, 2, ...>
+X-Invocheck-Timestamp: <unix seconds>
+X-Invocheck-Signature: v1=<hex HMAC-SHA256 of "<timestamp>.<body>" with the tenant's callback secret>
+```
+
+A 2xx answer within `callback.timeout` delivers it; anything else
+(another status, a redirect, no answer) is retried after the waits of
+`callback.schedule` and then given up as `failed`. Deliveries are rows of
+the database and continue after a restart; the job's files stay until its
+delivery has ended, even past its TTL. `GET /jobs/{id}` shows the
+delivery as `callback`: `state` (`waiting` while the job runs, `pending`,
+`delivered`, `failed`), `attempts`, `max_attempts`, `next_at`, `last_at`,
+`last_status`, `last_error`, `done_at`. The receiver should answer quickly
+and do its work afterwards, and treat a second delivery of the same job
+id as a repeat (an answer lost on the way is retried).
+
+Verify the signature over the raw body before parsing it, and reject old
+timestamps, for example in Go:
+
+```go
+func verify(secret string, r *http.Request, body []byte) bool {
+	ts, err := strconv.ParseInt(r.Header.Get("X-Invocheck-Timestamp"), 10, 64)
+	if err != nil || time.Since(time.Unix(ts, 0)).Abs() > 5*time.Minute {
+		return false
+	}
+	m := hmac.New(sha256.New, []byte(secret))
+	fmt.Fprintf(m, "%d.", ts)
+	m.Write(body)
+	want := "v1=" + hex.EncodeToString(m.Sum(nil))
+	return hmac.Equal([]byte(want), []byte(r.Header.Get("X-Invocheck-Signature")))
+}
+```
+
+or in a shell: `printf '%s.%s' "$TS" "$BODY" | openssl dgst -sha256 -hmac "$SECRET"`.
+
+The server guards against requests into the network it runs in: the URL
+must be `https` (`callback.allow_insecure` allows `http`), without user
+information; the host is resolved before every attempt and every address
+must be public (not loopback, private, link-local such as the cloud
+metadata address, unique-local, multicast, CGNAT, documentation or other
+special ranges) unless `callback.allow_private`; the connection goes to
+the address that was checked; redirects are not followed; no proxy from
+the environment is used; at most 64 KiB of the answer are read. With
+`tenant set-callback-hosts` a tenant's callbacks are restricted to the
+hosts listed (`.example.com` allows its subdomains).
 
 Errors
 are JSON `{"error":{"code","message"}}`: 400 for an empty invoice or a bad
 parameter, 401/403/404 for API keys as above, 404 for an unknown tenant or path, 413 over `http.max_body`,
 415 for another content type, 503 `sync_timeout` (with `Retry-After`)
 when the check takes longer than `http.sync_timeout`, 410 `expired` for an
-expired job, 429 `queue_full` (with `Retry-After`) for a full queue.
+expired job, 429 `queue_full` (with `Retry-After`) for a full queue, 400
+`no_callback_secret` or `bad_callback_url` for a callback job that cannot
+be.
 
 ## Tests
 

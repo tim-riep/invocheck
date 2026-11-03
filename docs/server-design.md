@@ -7,8 +7,8 @@ records the requirements, the architecture, the decisions taken where the
 requirements leave room, and the order in which the server is built.
 
 Status: M1 (server skeleton and synchronous API), M2 (persistence,
-tenants, users, API keys) and M3 (asynchronous jobs with polling) are
-done; M4 is next.
+tenants, users, API keys), M3 (asynchronous jobs with polling) and M4
+(asynchronous jobs with callback) are done; M5 is next.
 Milestones are listed at the end with their status; each milestone
 updates this document where it changes a decision, and section 5 records
 where the build deviates from the design.
@@ -188,8 +188,9 @@ Main database (`main.db`):
   input_size, input_name, created_at, started_at, finished_at,
   expires_at, verdict, valid, format, en16931, cius, duration_ms,
   error, callback_url, result_path)`.
-- `callback_deliveries(id, job_id, attempt, next_at, last_status,
-  last_error, state: pending|delivered|failed, done_at)`.
+- `callback_deliveries(id, tenant_id, job_id UNIQUE, state:
+  pending|delivered|failed, attempts, next_at, last_at, last_status,
+  last_error, created_at, done_at)`.
 - `archives(id, tenant_id, job_id, provider, key_prefix, size_bytes,
   created_at, expires_at)` and `usage(tenant_id PK, bytes, objects,
   updated_at)`.
@@ -243,7 +244,7 @@ Bearer ick_...`) or a panel session (for the panel's upload form).
 | Method and path | Mode | Effect |
 |---|---|---|
 | `POST /api/v1/check` | sync | body: the invoice XML (`application/xml`, or `multipart/form-data` with field `invoice`). Query or header: `lang=de|en`, `html=1`. Response 200 with the JSON report (`invocheck.Report` plus `id`, `verdict`, `explanation`; with `html=1` the HTML is in `html`, or `Accept: text/html` returns the page) |
-| `POST /api/v1/jobs` | poll | same body; 202 with `{id, status: "queued", url}`. Header or query `callback_url` makes it a callback job |
+| `POST /api/v1/jobs` | poll | same body; 202 with `{id, status: "queued", url}`. `callback_url` (query, form field, or header `X-Callback-Url`) makes it a callback job |
 | `GET /api/v1/jobs/{id}` | poll | the job: state, timestamps, and the report when done |
 | `GET /api/v1/jobs/{id}/report.html` | poll | the HTML report |
 | `GET /api/v1/jobs/{id}/invoice.xml` | poll | the input, while buffered |
@@ -293,9 +294,11 @@ client ───────────────▶ queued ─────�
 
 ### 2.7 Callbacks
 
-A callback job, when done or failed, gets a `callback_deliveries` row. The
-delivery loop POSTs the JSON of `GET /jobs/{id}` (without HTML; the HTML
-can be fetched while buffered) to the callback URL with:
+A callback job, when done or failed, gets a `callback_deliveries` row,
+inserted in the transaction that ends the job (so a crash cannot lose
+it). The delivery loop (package `callback`) POSTs the JSON of `GET
+/jobs/{id}` (with the report, without HTML and without the `callback`
+state; the HTML can be fetched while buffered) to the callback URL with:
 
 ```
 Content-Type: application/json
@@ -305,22 +308,34 @@ X-Invocheck-Timestamp: <unix seconds>
 X-Invocheck-Signature: v1=<hex HMAC-SHA256 of "<timestamp>.<body>" with the tenant's callback secret>
 ```
 
-A 2xx within `callback.timeout` (10 s) is delivered. Anything else is
-retried with backoff 30 s, 2 min, 10 min, 30 min, 2 h, 6 h, 12 h, 24 h
-(`callback.schedule`, 8 attempts), then `failed`; the job keeps the last
-status and error, visible in the panel and via GET. Retries survive a
-restart (they are rows). The tenant's secret is set in the tenant panel
-(generated, shown once, replaceable); without a secret, callback jobs are
-refused with 400.
+A 2xx within `callback.timeout` (10 s) is delivered. Anything else (a
+redirect included) is retried: the first attempt is made at once, one
+more after each wait of `callback.schedule` (30 s, 2 min, 10 min, 30 min,
+2 h, 6 h, 12 h, 24 h: 9 attempts over about 45 hours), then the delivery
+is `failed`; the row keeps the last status and error, visible via GET
+(`callback` in the job's JSON) and later in the panel. Retries survive a
+restart (they are rows; the loop polls the table every second and is
+woken when a callback job ends). At most `callback.concurrency` (4)
+attempts run at once. The tenant's secret is set with `tenant
+set-callback-secret` (generated, shown once, replaceable; the tenant panel
+in M5); without a secret, callback jobs are refused with 400.
 
 SSRF guard (`callback.allow_private`, default false): the URL must be
-`https` (`http` only with `callback.allow_insecure`), the host is resolved
-before every attempt and every address must be public (not loopback,
-link-local, private, unique-local, multicast, or the metadata ranges); the
-client dials the resolved address, so DNS cannot change between check and
-connect; redirects are not followed; the response body is read up to 64 KiB
-and discarded. A per-tenant allow list of hosts (`settings.callback_hosts`)
-may be set by the admin to restrict further.
+`https` (`http` only with `callback.allow_insecure`), at most 2048 bytes,
+without user information or fragment; the host is resolved before every
+attempt and every address must be public (not loopback, link-local (the
+metadata services), private, unique-local, multicast, unspecified,
+CGNAT, benchmarking, documentation, reserved, or the IPv6 prefixes that
+embed IPv4 addresses: NAT64, 6to4, Teredo); one non-public address
+refuses the host. The client dials the resolved addresses (in order), so
+DNS cannot change between check and connect, with TLS verified against
+the URL's host; no proxy from the environment; no keep-alive (every
+attempt resolves afresh); redirects are not followed; the response body
+is read up to 64 KiB and discarded. A per-tenant allow list of hosts
+(`settings.callback_hosts`; `.example.com` allows subdomains) restricts
+further; it is set with `tenant set-callback-hosts` until the admin panel
+exists. The URL is checked at submission (scheme, form, allowed hosts, IP
+literals) and again, with resolution, at every attempt.
 
 ### 2.8 Authentication and authorisation
 
@@ -695,7 +710,7 @@ done with a real check, 410 after expiry (short TTL), sweeper removes
 files, restart re-queues a queued job, list is tenant-scoped, ids of
 another tenant 404, queue full gives 429. Docs: README API table.
 
-**M4 Asynchronous jobs with callback.** `callback`: delivery rows, HMAC
+**M4 Asynchronous jobs with callback.** *Done.* `callback`: delivery rows, HMAC
 signature, schedule with backoff, delivery loop, SSRF guard with resolved
 dial, no redirects, body cap; tenant callback secret (CLI `tenant
 set-callback-secret` for now). API: `callback_url` on `POST /jobs`, 400
@@ -971,3 +986,41 @@ README "Server" complete with a "Known limits" paragraph.
 - **Schema.** Migration `0002_jobs.sql`. `jobs` has `html` and
   `attempts` beyond 2.3 and no `result_path` (the path follows from slug
   and id).
+
+### M4
+
+- **Number of attempts.** 2.7 said "8 attempts" for a schedule of eight
+  waits. The schedule lists the waits *between* attempts, so there are
+  `len(callback.schedule) + 1` attempts (9 by default): the first at once,
+  the last 24 hours after the eighth. The tests compress the schedule by
+  moving the database clock.
+- **The job stays while its delivery is pending.** The default schedule
+  (about 45 hours) is longer than the default buffer TTL (24 hours). The
+  sweeper therefore does not expire a job with a pending delivery; its
+  files stay until the delivery is delivered or failed, then the job
+  expires at the next sweep. The API still answers 410 once `expires_at`
+  has passed (the client polls nothing for a callback job anyway).
+- **Body.** The JSON of `GET /jobs/{id}` (links as paths below the
+  tenant's prefix, which the deliverer computes from
+  `tenancy.addressing`), with the report and without the `callback`
+  state, so the body is the same at every attempt; the timestamp and the
+  attempt are headers.
+- **Submission.** `callback_url` from the query, a form field, or the
+  header `X-Callback-Url` (2.5 said "header or query"). The URL is stored
+  as given. Errors: 400 `no_callback_secret`, 400 `bad_callback_url`
+  (with the reason; the reason names only the URL's own host).
+- **Delivery state in the API.** `callback: {url, state, attempts,
+  max_attempts, next_at, last_at, last_status, last_error, done_at}`;
+  `state` is `waiting` before the job has ended (no row yet).
+- **What makes an attempt fail without a request.** A disabled tenant, a
+  removed secret, a URL no longer allowed by the tenant's hosts, or a
+  host that resolves to a non-public address count as failed attempts
+  (with the reason in `last_error`) and are retried on the schedule, so
+  fixing the setting in time still delivers.
+- **Secret.** 43 random characters of `[0-9A-Za-z]` (about 256 bits)
+  when generated; at least 32 characters with `-stdin`. It is stored as
+  is (D7) and never logged.
+- **Shutdown.** Attempts in flight finish (bounded by `callback.timeout`);
+  the loop takes no new delivery once SIGTERM arrives.
+- **Schema.** Migration `0003_callbacks.sql` (`callback_deliveries` as in
+  2.3 with `tenant_id`, `created_at` and `last_at`).
