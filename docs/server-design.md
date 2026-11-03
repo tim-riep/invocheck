@@ -1,0 +1,804 @@
+# invocheck server: design
+
+This document is the design of the invocheck server: an HTTP service that
+checks e-invoices with the invocheck library for several tenants, in three
+processing modes, with web panels, measurements and pluggable storage. It
+records the requirements, the architecture, the decisions taken where the
+requirements leave room, and the order in which the server is built.
+
+Status: design, before implementation. Milestones are listed at the end;
+each milestone updates this document where it changes a decision.
+
+## 1. Requirements
+
+The product owner's wish list, translated from German (the German original
+is authoritative; section 1.2 sums it up in German):
+
+1. **Processing modes.** (a) synchronous: POST an invoice, the result is the
+   response; (b) asynchronous with polling: POST returns a job id, the
+   client fetches status and result later; (c) asynchronous with callback:
+   POST with a callback URL, the server POSTs the result there when done,
+   with retries and backoff, an HMAC signature header and a per-tenant
+   secret.
+2. **Multi-tenancy.** Each tenant is addressed, configurable per
+   deployment, either by a URI path prefix (`/tenantabc/...`) or by a
+   subdomain (`tenantabc.example.com`).
+3. **Buffering.** Calls and results are kept on the server for a
+   configurable time so asynchronous clients can fetch them; expired
+   entries are purged.
+4. **Authentication per tenant.** Username and password (local users,
+   strong hashing), API keys for machine clients, and per tenant optionally
+   OIDC (authorization code with PKCE, discovery, configurable issuer,
+   client id and secret, scopes and claim mapping).
+5. **Tenant panel.** A web panel for the tenant's settings: users, API
+   keys, OIDC configuration, callback secret, defaults, retention view.
+6. **Admin panel.** A web panel to manage tenants: create, edit, disable,
+   addressing, authentication settings, retention.
+7. **Shared mode.** A shared entry point where the tenant is determined
+   from the user's e-mail domain; the admin manages the mapping domain to
+   tenant.
+8. **Statistics.** In the admin panel, per processing mode (sync,
+   async-poll, async-callback), per tenant and over time: the number of
+   documents checked. A document is counted by the key seller identifier
+   (VAT identifier BT-31, or else the tax registration number BT-32) plus
+   invoice number (BT-1). The same key uploaded twice counts once. If the
+   fields are missing the document is "not countable" and is shown as such
+   separately. Also count by verdict where cheap.
+9. **Multi-backend.** Several worker instances do the validation; a main
+   instance acts as reverse proxy and load balancer in front of them
+   (health checks, failover). Roles per process: all-in-one, gateway (proxy,
+   panels, API), worker, measurement. The measurement server can run
+   standalone.
+10. **Batched measurements.** Workers report measurements asynchronously to
+    the measurement server in batches. Delivery is best effort, but unsent
+    batches are kept in a durable local queue on disk and retried, in case
+    it is really a network problem; idempotent batch ids so retries do not
+    double count.
+11. **Retention.** An admin can switch on, per tenant, that invoices and
+    reports are kept for X days. The storage used is shown in the admin
+    panel, per tenant and in total.
+12. **Storage providers.** Pluggable: filesystem, SFTP and S3 (S3
+    compatible, such as MinIO) to start with.
+
+Earlier asks: runs on Linux (systemd unit, static binary) and in Docker
+(hardened multi-stage Dockerfile, non-root, docker-compose example with
+gateway, two workers, measurement, MinIO and an SFTP server); `/healthz`;
+request size limits; timeouts; graceful shutdown; XML security (no entity
+expansion, bounded memory); structured logging; configuration by file and
+environment.
+
+Technical guidance: cgo stays off. Well-known Go dependencies are allowed
+where they save work and risk. The panels are server-rendered
+`html/template` with embedded static assets, no JavaScript build step. The
+server lives in its own package tree so the core library stays light. The
+licences tool keeps `THIRD_PARTY_NOTICES.md` complete. Security: CSRF
+protection, secure cookies, tenant isolation tests, no secrets in logs,
+SSRF safeguards for callback URLs.
+
+### 1.2 Die Wünsche auf Deutsch, zusammengefasst
+
+Der Server prüft Rechnungen synchron (Antwort in der Response), asynchron
+mit Abholen (Job-ID, Status und Ergebnis später abrufen) und asynchron mit
+Rückruf (Callback-URL, signierte Zustellung mit Wiederholung). Er ist
+mandantenfähig; der Mandant steht je nach Installation im Pfad oder in der
+Subdomain. Aufrufe und Ergebnisse werden eine einstellbare Zeit
+vorgehalten und danach gelöscht. Je Mandant gibt es Benutzer mit Passwort,
+API-Schlüssel für Maschinen und wahlweise OIDC. Ein Mandantenportal
+verwaltet die Einstellungen des Mandanten, ein Adminportal die Mandanten.
+Im geteilten Modus bestimmt die E-Mail-Domäne den Mandanten. Das
+Adminportal zeigt Statistiken je Verarbeitungsart, Mandant und Zeitraum:
+gezählt wird je Dokument (USt-IdNr. oder Steuernummer des Verkäufers plus
+Rechnungsnummer, Dopplungen zählen einmal; ohne diese Felder "nicht
+zählbar"). Mehrere Worker prüfen, ein Hauptserver verteilt (Reverse Proxy,
+Health-Checks, Failover); die Rollen sind je Prozess wählbar, der
+Messserver auch allein. Worker melden Messungen gebündelt und asynchron;
+Verluste sind hinnehmbar, aber nicht gesendete Pakete bleiben lokal auf
+Platte und werden wiederholt, mit idempotenten Paket-IDs. Ein Admin kann je
+Mandant einschalten, dass Rechnungen und Berichte X Tage aufbewahrt werden;
+der belegte Speicher wird je Mandant und gesamt angezeigt. Speicher sind
+austauschbar: Dateisystem, SFTP, S3.
+
+## 2. Architecture
+
+### 2.1 Roles
+
+One binary, `invocheck-server`, with the role chosen by configuration
+(`role:` or `INVOCHECK_ROLE`):
+
+| Role | Serves | Holds |
+|---|---|---|
+| `all-in-one` | API, panels, checks in-process, measurement in-process | the main database, the job buffer, the measurement database |
+| `gateway` | API, panels, reverse proxy to workers | the main database, the job buffer, a measurement outbox |
+| `worker` | the internal check endpoint only | a measurement outbox |
+| `measurement` | the measurement ingest API and nothing else | the measurement database |
+
+`all-in-one` is `gateway` with one in-process worker and an in-process
+measurement store: the same code paths, wired without HTTP. It is the
+default and what a single `docker run` or a single systemd unit gives.
+A gateway with an in-process worker and remote workers is allowed too
+(`workers.local: true` next to `workers.remote: [...]`), for small setups
+that grow.
+
+### 2.2 Module and packages
+
+The server is a Go module of its own, `server/`, module path
+`github.com/tim-riep/invocheck/server`, with a `replace` to `..` like the
+desktop app. The root module keeps only go-xslt and x/text; `go get
+github.com/tim-riep/invocheck` pulls none of SQLite, OIDC, SFTP or S3.
+`go test ./...` at the root keeps testing the library; the server is tested
+with `cd server && go test ./...`, and the release pipeline runs both.
+
+```
+server/
+  cmd/invocheck-server/   main: flags, config, role wiring, subcommands
+  config/                 configuration: file (YAML) + environment, validation, defaults
+  httpx/                  shared HTTP plumbing: server with timeouts, middleware
+                          (request id, logging, size limit, recover), /healthz
+  tenancy/                tenant resolution (path, subdomain, shared), context helpers
+  store/                  SQLite (modernc.org/sqlite), embedded migrations, repositories
+  auth/                   password hashing (argon2id), sessions, API keys, CSRF,
+                          OIDC (go-oidc + oauth2), authorisation (roles)
+  api/                    the public JSON API: sync check, jobs, reports
+  jobs/                   job lifecycle, in-process queue, buffer, expiry sweeper
+  callback/               delivery of results to callback URLs: HMAC, retries, SSRF guard
+  checker/                the check itself: library call, document key extraction,
+                          the Worker interface with local and remote implementations
+  proxy/                  gateway side: worker pool, health checks, load balancing
+  workerapi/              worker side: the internal HTTP endpoint
+  measure/                measurement model, key hashing, batches,
+                          outbox (durable queue), client, ingest server, stats queries
+  blob/                   the Store interface and providers: fs, sftp, s3
+  retention/              archiving of invoices and reports, purge, usage
+  panel/                  html/template panels (tenant, admin, shared), embedded
+                          templates and static assets
+  deploy/                 Dockerfile, docker-compose.yml, systemd unit, example config
+```
+
+### 2.3 Data model
+
+All server state lives in SQLite (modernc.org/sqlite, pure Go, WAL mode,
+one writer). The gateway holds `main.db`, the measurement server
+`measure.db`, each worker and gateway an `outbox.db`. Migrations are SQL
+files embedded in `store/migrations`, applied in order on start and
+recorded in `schema_version`.
+
+Main database (`main.db`):
+
+- `tenants(id, slug UNIQUE, name, enabled, language, created_at,
+  retention_days, blob_provider, callback_secret, settings_json)`. The
+  callback secret is stored as is, since the server must use it to sign
+  (decision D7); the database file is protected by its permissions.
+- `tenant_domains(domain UNIQUE, tenant_id)`: the mapping of shared mode.
+- `users(id, tenant_id NULL for platform admins, email UNIQUE per tenant,
+  password_hash, role: owner|member|admin, enabled, oidc_subject,
+  created_at, last_login_at)`.
+- `sessions(id, user_id, tenant_id, csrf_token, created_at, expires_at,
+  last_seen_at, ip, user_agent)`.
+- `api_keys(id, tenant_id, name, prefix, key_hash, created_at,
+  last_used_at, expires_at, revoked_at)`.
+- `oidc_configs(tenant_id PK, enabled, issuer, client_id, client_secret,
+  scopes, email_claim, name_claim, groups_claim, allowed_groups,
+  auto_provision)`.
+- `jobs(id, tenant_id, mode: sync|poll|callback, state, language,
+  input_size, input_name, created_at, started_at, finished_at,
+  expires_at, verdict, valid, format, en16931, cius, duration_ms,
+  error, callback_url, result_path)`.
+- `callback_deliveries(id, job_id, attempt, next_at, last_status,
+  last_error, state: pending|delivered|failed, done_at)`.
+- `archives(id, tenant_id, job_id, provider, key_prefix, size_bytes,
+  created_at, expires_at)` and `usage(tenant_id PK, bytes, objects,
+  updated_at)`.
+
+Measurement database (`measure.db`):
+
+- `batches(id PK, source, received_at, events)`: every batch id seen; a
+  second batch with the same id is acknowledged and ignored.
+- `events(id, batch_id, tenant_id, mode, at, key_hash NULL, countable,
+  verdict, format)`: one row per check.
+- `documents(tenant_id, key_hash, first_at, PRIMARY KEY (tenant_id,
+  key_hash))`: the distinct documents; inserted with `ON CONFLICT DO
+  NOTHING`, so a repeated key counts once.
+- `daily(tenant_id, day, mode, verdict, checks, documents, uncountable)`:
+  a rolled-up table maintained on ingest, the source of the statistics
+  pages. Documents are counted the day the key is first seen.
+
+Outbox database (`outbox.db` in the data directory of the reporting
+process): `outbox_events(id, batch_id NULL, created_at, payload_json)` and
+`outbox_batches(id PK, created_at, attempts, next_at, last_error)`.
+
+### 2.4 Tenant resolution
+
+`config.tenancy.addressing` is `path` (default) or `subdomain`:
+
+- `path`: the first path segment is the tenant slug:
+  `/{slug}/api/v1/...`, `/{slug}/panel/...`. The first segments `admin`,
+  `shared`, `healthz`, `internal`, `measure` and `static` are reserved and
+  no slug may use them.
+- `subdomain`: `config.tenancy.base_domain` is required; the slug is the
+  label before it (`{slug}.example.com`). `admin.example.com` is the admin
+  panel and the bare base domain the shared entry point. The paths below
+  the host are the same as in path mode without the slug. Behind a proxy,
+  the `Host` header is used; `X-Forwarded-Host` only when
+  `http.trust_proxy` names the proxy's network.
+
+A slug is a DNS label, `^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$`, unique,
+immutable once created (the admin can rename the tenant, not the slug;
+decision D2). Resolution puts the tenant into the request context; every
+repository method takes the tenant id and every query is scoped by it.
+A disabled tenant answers 404 to everything but the admin panel.
+
+The admin panel is `/admin/...` (path mode) or `admin.{base}` (subdomain
+mode); the shared entry point `/shared/...` or the base domain.
+
+### 2.5 Public API
+
+All under the tenant prefix. Requests carry an API key (`Authorization:
+Bearer ick_...`) or a panel session (for the panel's upload form).
+
+| Method and path | Mode | Effect |
+|---|---|---|
+| `POST /api/v1/check` | sync | body: the invoice XML (`application/xml`, or `multipart/form-data` with field `invoice`). Query or header: `lang=de|en`, `html=1`. Response 200 with the JSON report (`invocheck.Report` plus `id`, `verdict`, `explanation`; with `html=1` the HTML is in `html`, or `Accept: text/html` returns the page) |
+| `POST /api/v1/jobs` | poll | same body; 202 with `{id, status: "queued", url}`. Header or query `callback_url` makes it a callback job |
+| `GET /api/v1/jobs/{id}` | poll | the job: state, timestamps, and the report when done |
+| `GET /api/v1/jobs/{id}/report.html` | poll | the HTML report |
+| `GET /api/v1/jobs/{id}/invoice.xml` | poll | the input, while buffered |
+| `DELETE /api/v1/jobs/{id}` | poll | drops the job and its buffer |
+| `GET /api/v1/jobs` | poll | the tenant's jobs, newest first, paged |
+
+Sync checks are also recorded as jobs (state `done`, mode `sync`) so the
+buffer and the retention view include them; the response does not wait for
+anything but the check. A sync request that would exceed
+`http.sync_timeout` (default 60 s) answers 503 with a hint to use a job.
+
+Errors are JSON `{error: {code, message}}` with the HTTP status; 413 for a
+body over the limit, 415 for a content type that is not XML, 401/403 for
+auth, 404 for a job of another tenant (never 403: existence is not leaked).
+
+### 2.6 Job lifecycle
+
+```
+          POST /jobs                   worker picks it          check done
+client ───────────────▶ queued ───────────────────▶ running ──────────────▶ done
+                           │                            │                     │
+                           │ worker unreachable, retried│ check error         │ callback mode:
+                           │ (the check is idempotent)  ▼                     ▼
+                           │                          failed            delivering ──▶ delivered
+                           │                                                  │
+                           └────── expires_at passed, any state ──▶ expired ──┴──▶ purged (rows deleted,
+                                                                                        buffer files removed)
+```
+
+- The gateway keeps an in-memory queue fed from the `jobs` table (on start
+  it re-queues every `queued` and `running` job, as a crash may have lost
+  them; checks are pure so a repeat is harmless). Concurrency is bounded:
+  `jobs.workers` in-process slots in all-in-one, and the number of healthy
+  remote workers times `workers.slots_per_worker` with a gateway.
+- The buffer: input and results are files under `data_dir/buffer/{tenant}/
+  {job}/` (`invoice.xml`, `report.json`, `report.html`), the row in `jobs`.
+  `expires_at = finished_at + buffer.ttl` (default 24 h; per-tenant
+  override `settings.buffer_ttl`). A sweeper runs every `buffer.sweep`
+  (default 5 min) and deletes expired rows and files; a GET of an expired
+  job is 410.
+- Job ids are 128-bit random, base32 without padding (26 chars). They are
+  unguessable; the tenant scope is checked anyway.
+- `failed` means the server could not check (the library returned an error:
+  only a cancelled context, or no worker answered within
+  `jobs.max_attempts`). An invalid invoice is `done` with verdict
+  `invalid`, like the CLI.
+
+### 2.7 Callbacks
+
+A callback job, when done or failed, gets a `callback_deliveries` row. The
+delivery loop POSTs the JSON of `GET /jobs/{id}` (without HTML; the HTML
+can be fetched while buffered) to the callback URL with:
+
+```
+Content-Type: application/json
+X-Invocheck-Job: <job id>
+X-Invocheck-Attempt: <n>
+X-Invocheck-Timestamp: <unix seconds>
+X-Invocheck-Signature: v1=<hex HMAC-SHA256 of "<timestamp>.<body>" with the tenant's callback secret>
+```
+
+A 2xx within `callback.timeout` (10 s) is delivered. Anything else is
+retried with backoff 30 s, 2 min, 10 min, 30 min, 2 h, 6 h, 12 h, 24 h
+(`callback.schedule`, 8 attempts), then `failed`; the job keeps the last
+status and error, visible in the panel and via GET. Retries survive a
+restart (they are rows). The tenant's secret is set in the tenant panel
+(generated, shown once, replaceable); without a secret, callback jobs are
+refused with 400.
+
+SSRF guard (`callback.allow_private`, default false): the URL must be
+`https` (`http` only with `callback.allow_insecure`), the host is resolved
+before every attempt and every address must be public (not loopback,
+link-local, private, unique-local, multicast, or the metadata ranges); the
+client dials the resolved address, so DNS cannot change between check and
+connect; redirects are not followed; the response body is read up to 64 KiB
+and discarded. A per-tenant allow list of hosts (`settings.callback_hosts`)
+may be set by the admin to restrict further.
+
+### 2.8 Authentication and authorisation
+
+- **Passwords:** argon2id (`golang.org/x/crypto/argon2`), 64 MiB, 3
+  passes, parallelism 2, 16-byte salt, encoded as the PHC string, with
+  parameters in the hash so they can be raised later. Login is rate limited
+  per user and per IP (token bucket, in memory).
+- **Sessions:** cookie `__Host-invocheck_session` (`Secure`, `HttpOnly`,
+  `SameSite=Lax`, `Path=/`), value a 256-bit random id; the row holds the
+  user, the tenant and a CSRF token. Idle timeout 12 h, absolute 7 days.
+  Behind plain HTTP in development, `http.insecure_cookies: true` drops
+  `Secure` and the `__Host-` prefix, and the log warns on every start.
+- **CSRF:** every form carries the session's CSRF token in a hidden field
+  and every state-changing panel request must send it (synchroniser
+  token). API requests with an API key are not cookie-authenticated and
+  need no token; the API ignores cookies.
+- **API keys:** `ick_<8 char tenant prefix>_<32 random base62>`; shown once
+  at creation; stored as SHA-256; looked up by the hash; `last_used_at`
+  updated at most once a minute. Keys belong to one tenant and can expire
+  and be revoked.
+- **Roles:** per tenant `owner` (manages users, keys, OIDC, secret) and
+  `member` (uploads, reads jobs). Platform `admin` users (tenant NULL) use
+  the admin panel only; they are created with `invocheck-server admin
+  create-admin` and can impersonate no tenant (they see settings and
+  statistics, not invoices; decision D9).
+- **OIDC:** per tenant, `coreos/go-oidc/v3` + `golang.org/x/oauth2`.
+  Discovery from the issuer, authorization code with PKCE (S256) and a
+  state and nonce in a short-lived cookie; redirect URI `{tenant prefix}/
+  panel/oidc/callback`. The ID token's `email_claim` (default `email`) must
+  be present and verified (`email_verified` if present); the user is found
+  by `(tenant, email)` or `(tenant, oidc_subject)`; with `auto_provision`
+  a missing user is created as `member`; `allowed_groups` against
+  `groups_claim` can restrict. Passwords stay possible next to OIDC unless
+  the tenant sets `password_login: false`.
+- **Shared mode:** `/shared/login` asks for the e-mail address, looks the
+  domain up in `tenant_domains`, and redirects to that tenant's login with
+  the address prefilled (OIDC start if the tenant has OIDC, else the
+  password form). An unknown domain gets the same neutral message as a
+  wrong password. `/shared/api/v1/...` accepts API keys: the key names the
+  tenant, so machine clients that do not know the tenant slug can use one
+  URL.
+
+### 2.9 Panels
+
+`html/template` with templates and CSS embedded (`embed.FS`), one
+stylesheet, no JavaScript needed; a little progressive enhancement is
+allowed as plain embedded JS without a build step. Pages, all under the
+tenant prefix `/panel/`:
+
+- Tenant: dashboard (recent jobs, verdicts), upload (sync check in the
+  browser with the HTML report), jobs (the buffer and the retention view,
+  with download of invoice and report while kept), users, API keys, OIDC,
+  callback secret, defaults (language, buffer TTL within the admin's cap).
+- Admin `/admin/`: tenants (create, edit name, enable/disable, retention
+  days and storage provider, auth settings: password login, OIDC allowed,
+  buffer TTL cap), domain mappings, statistics (per mode, per tenant, per
+  day/week/month, countable and not countable, by verdict), storage usage
+  (per tenant and total), workers (health, in-flight), measurement
+  (outbox depth, last delivery).
+
+The language of the panels follows the tenant default and the user's
+`Accept-Language`, German and English, with texts in a map like the CLI.
+
+### 2.10 Gateway, workers, internal protocol
+
+The gateway forwards a check to a worker over HTTP:
+
+```
+POST {worker}/internal/v1/check
+Authorization: Bearer <workers.shared_secret>
+X-Invocheck-Tenant: <tenant id>      (for the measurement)
+X-Invocheck-Mode: sync|poll|callback (for the measurement)
+X-Invocheck-Lang: de|en
+X-Invocheck-HTML: 1|0
+Content-Type: application/xml
+<invoice>
+```
+
+The worker answers 200 with a JSON envelope `{report: <invocheck.Report
+JSON>, html: <base64 or absent>, key: {countable, hash}}` or 5xx. Workers
+have `GET /internal/v1/healthz` (200 when the checker is compiled and
+in-flight checks are below the slot limit) and `GET /internal/v1/stats`.
+
+The pool (`proxy`): the gateway polls every worker's healthz every
+`workers.health_interval` (5 s); three failures mark it down, one success
+up. A check goes to the healthy worker with the fewest in-flight requests
+(ties: round robin). A connection error or a 502/503 before any response
+body is retried on another worker, up to `workers.attempts` (3); a timeout
+(`workers.check_timeout`, default 120 s, so the gateway bounds a 4000-line
+invoice) is not retried and the job fails. The shared secret is required
+in the worker's configuration; the worker listens on a separate port and
+should not be exposed. Workers hold no tenant data, only the outbox.
+
+Measurement happens on the worker (requirement 10): the worker extracts
+the document key from `Report.BillingDocument` after the check and appends
+an event to its outbox, with tenant and mode from the headers. In
+all-in-one and in a gateway with a local worker, the local worker does the
+same; its outbox client talks to the in-process measurement store without
+HTTP.
+
+### 2.11 Measurements: key, batches, durable queue
+
+**Key.** From the BillingDocument (the XML the mapping writes, see
+`schema/`): `/BillingDocument/Seller/VATIdentifier` (BT-31), or else
+`/BillingDocument/Seller/TaxRegistrationIdentifier` (BT-32), and
+`/BillingDocument/DocumentNumber` (BT-1). Values are trimmed, upper-cased,
+and spaces, dots and hyphens are removed from the identifier (the library's
+VAT check accepts them, so `DE 123` and `DE123` are the same seller). The
+key is `sha256(tenant_id + "\x00" + "VAT:" | "TAX:" + identifier + "\x00" +
+number)`, hex. Only the hash leaves the worker: the measurement database
+holds no seller identifier or invoice number. An invoice without both
+identifiers, without a number, or that could not be mapped (no
+BillingDocument, `Format` unknown) is `countable: false`.
+
+**Events** carry: tenant id, mode, time (UTC, truncated to the minute),
+countable, key hash (if countable), verdict, format, worker id.
+
+**Outbox** (`measure/outbox`): an SQLite file in the worker's data
+directory. `Append` inserts the event in its own transaction (durable
+before the check's response is sent, see decision D11). A batcher closes a
+batch when it holds `measure.batch_size` (500) events or
+`measure.batch_interval` (10 s) has passed since the first event: it
+assigns a batch id (UUID v4) to those events and inserts the batch row.
+The sender posts open batches in order: `POST {measurement}/measure/v1/
+batches` with `Authorization: Bearer <measure.shared_secret>` and body
+`{id, source, events: [...]}`. 200 or 409 (already seen) deletes the batch
+and its events. Any other outcome schedules a retry with exponential
+backoff from 5 s to 10 min, with jitter, forever while the batch is younger
+than `measure.max_age` (7 days); older batches are dropped with a warning,
+which is the "best effort". The outbox is capped at `measure.max_events`
+(1 million); beyond it the oldest batches are dropped first. Nothing about
+the outbox blocks a check.
+
+**Ingest** (`measure/server`): checks the bearer, inserts the batch id
+(`INSERT OR IGNORE`); if it was known, answers 409 and does nothing; else
+inserts the events, upserts `documents` and updates `daily` in one
+transaction and answers 200. So a retry of a batch counts nothing twice,
+and a crash between insert and commit counts nothing at all.
+
+**Statistics** come from `daily`, with the measurement store queried by
+the admin panel: in all-in-one directly, with a standalone measurement
+server through `GET /measure/v1/stats?from=&to=&group=mode|tenant|day`
+with the same bearer. Tenant names come from the main database; the
+measurement database knows ids only.
+
+### 2.12 Retention and storage
+
+`blob.Store` is the interface:
+
+```go
+type Store interface {
+    Put(ctx context.Context, key string, r io.Reader, size int64) error
+    Get(ctx context.Context, key string) (io.ReadCloser, int64, error)
+    Delete(ctx context.Context, key string) error
+    List(ctx context.Context, prefix string) iter.Seq2[Object, error] // key, size, modified
+    Close() error
+}
+```
+
+Providers: `fs` (a root directory; keys are cleaned and must not escape
+it), `sftp` (`github.com/pkg/sftp` over `golang.org/x/crypto/ssh`, password
+or key auth, the host key pinned in the configuration, a root directory),
+`s3` (`github.com/minio/minio-go/v7`: endpoint, region, bucket, access
+key, secret, path style for MinIO). Providers are named in the
+configuration (`blob.providers: {name: {type, ...}}`); the admin picks one
+per tenant (`default` if none). Credentials are in the configuration or
+the environment, never in the database or the panels.
+
+Retention: when `retention_days > 0` for a tenant, a finished job's
+`invoice.xml`, `report.json` and `report.html` are copied from the buffer
+to the provider under `{tenant slug}/{yyyy}/{mm}/{dd}/{job id}/...` and an
+`archives` row records the sizes. The retention sweeper (hourly) deletes
+archives past `created_at + retention_days` and updates `usage`. The
+tenant panel lists archives and serves downloads through the gateway; the
+admin panel shows `usage` per tenant and the total, and a "recount" button
+that lists the provider (`List`) to reconcile. When retention is switched
+off, existing archives stay until their date (decision D13).
+
+### 2.13 Configuration
+
+One YAML file (`-config /etc/invocheck/server.yaml`,
+`gopkg.in/yaml.v3`), every key overridable by an environment variable
+`INVOCHECK_` + the path in upper case with `_` (`http.listen` →
+`INVOCHECK_HTTP_LISTEN`). Secrets may be given as `${ENV}` references in
+the file or as `*_file` keys pointing to files (for Docker secrets). The
+server prints the effective configuration on `-print-config` with secrets
+masked. Main keys:
+
+```yaml
+role: all-in-one            # gateway | worker | measurement
+data_dir: /var/lib/invocheck
+http:
+  listen: :8080
+  read_header_timeout: 10s
+  read_timeout: 60s          # body of the largest allowed upload
+  write_timeout: 180s
+  idle_timeout: 120s
+  max_body: 64MiB            # also Options.MaxInputSize of the library
+  sync_timeout: 60s
+  trust_proxy: []            # CIDRs whose X-Forwarded-* are believed
+  insecure_cookies: false
+  public_url: https://invocheck.example.com
+tenancy:
+  addressing: path           # subdomain
+  base_domain: ""
+jobs: {workers: 2, queue: 1000, check_timeout: 120s, max_attempts: 3}
+buffer: {ttl: 24h, sweep: 5m}
+callback: {timeout: 10s, allow_private: false, allow_insecure: false,
+           schedule: [30s, 2m, 10m, 30m, 2h, 6h, 12h, 24h]}
+workers:
+  local: true
+  remote: []                 # ["http://worker1:8081", ...]
+  shared_secret: ${INVOCHECK_WORKERS_SECRET}
+  listen: :8081              # worker role
+  slots: 4                   # worker role: concurrent checks
+  health_interval: 5s
+measurement:
+  url: ""                    # empty: in-process (all-in-one)
+  shared_secret: ${INVOCHECK_MEASURE_SECRET}
+  listen: :8082              # measurement role
+  batch_size: 500
+  batch_interval: 10s
+  max_age: 168h
+blob:
+  providers:
+    default: {type: fs, root: /var/lib/invocheck/archive}
+    minio:   {type: s3, endpoint: minio:9000, bucket: invocheck, access_key: ..., secret_key: ..., path_style: true}
+    sftp:    {type: sftp, host: sftp:22, user: invocheck, key_file: /run/secrets/sftp_key, host_key: "ssh-ed25519 AAAA...", root: /upload}
+log: {level: info, format: json}   # text for development
+```
+
+### 2.14 Logging and observability
+
+`log/slog`, JSON by default, with request id, tenant slug, job id, mode,
+duration, status and bytes per request; no bodies, no headers, no keys,
+no secrets, no e-mail addresses at `info` (user ids instead). Errors from
+the callback target are logged with the status, not the body. `/healthz`
+is 200 when the checker is compiled and the database answers; `/readyz`
+additionally needs at least one healthy worker (gateway). `/internal/v1/
+stats` and the admin panel show queue depth, in-flight checks, outbox
+depth, worker health.
+
+### 2.15 Security summary
+
+- The library already refuses DTD entity references, reads no files and
+  bounds the input (`MaxInputSize`); the server adds `http.max_body`
+  (`http.MaxBytesReader`), the sync timeout and the check timeout, and
+  never parses XML itself except with the library.
+- Tenant isolation: every repository call is scoped by tenant id taken
+  from the request context, not from the request body; job ids of another
+  tenant are 404; a test suite creates two tenants and asserts every
+  endpoint and panel page denies cross access.
+- Cookies as in 2.8; `Content-Security-Policy: default-src 'self'`,
+  `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin`,
+  `X-Frame-Options: DENY` on the panels. The HTML report is served with the
+  same CSP; it is self-contained and uses no scripts the CSP forbids (to be
+  verified in M5; else `sandbox`).
+- Rate limits: login attempts; API requests per key (`http.rate_per_key`,
+  default off).
+- Workers and the measurement server require bearer secrets and should be
+  reachable only from the gateway's network.
+- Docker: multi-stage build with `CGO_ENABLED=0`, `-trimpath`, static
+  binary into a `scratch` (or distroless static) image, non-root user,
+  read-only root filesystem, the data directory as a volume.
+
+## 3. Decisions on ambiguous points
+
+- **D1 Separate module.** `server/` is its own Go module. Pro: the library
+  stays light; the app set the precedent; the licences tool already handles
+  a second module. Con: two `go test` runs, a `replace`. Accepted.
+- **D2 Slugs are immutable.** A tenant's address (slug) cannot change after
+  creation; renaming would break clients' URLs and the archive layout. The
+  display name can change. A migration of a tenant to a new slug is a
+  create + export, out of scope.
+- **D3 Sync checks are jobs too.** They are recorded with mode `sync`, so
+  the buffer, the retention view, retention and measurements treat the
+  three modes the same. Cheap: one row and the files.
+- **D4 Buffer is local, archive is pluggable.** The job buffer (hours) is
+  in `data_dir`; only retention (days) uses the storage providers. A
+  gateway restart keeps the buffer; a second gateway is not supported (one
+  gateway, N workers).
+- **D5 Dedup of documents is per tenant and unbounded.** "Uploaded twice
+  counts once" is read as: once per tenant, ever, within the life of the
+  measurement database. The daily tables count checks and documents, so
+  both numbers are visible. The measurement database is not purged by the
+  buffer TTL.
+- **D6 Hash only.** Seller identifier and invoice number never reach the
+  measurement database; the hash is keyed by tenant so tenants cannot be
+  correlated.
+- **D7 Callback secret stored in clear in the database.** The server must
+  use it to sign; encrypting it at rest with a key from the configuration
+  only moves the problem. `main.db` is mode 0600. Can be revisited when a
+  KMS is wanted.
+- **D8 One shared secret per link.** Gateway to workers and reporter to
+  measurement each use one static bearer secret from the configuration,
+  not mTLS, for now; TLS between instances is the deployment's job
+  (compose example on a private network).
+- **D9 Admins do not see invoices.** Platform admins manage tenants, see
+  statistics and usage, and do not open invoices or reports of a tenant;
+  that is the tenant's data.
+- **D10 Shared entry for the API too.** An API key identifies the tenant,
+  so `/shared/api/v1/...` works with a key; it is the same handler with the
+  tenant taken from the key and checked against the key's tenant.
+- **D11 Measurement before response.** The outbox append happens before
+  the worker answers, so a check is never done without its event; the
+  append is a local SQLite insert, far cheaper than the check.
+- **D12 Worker measures, not the gateway.** Requirement 10 says workers
+  report; and the worker has the BillingDocument in hand. The gateway
+  passes tenant and mode as headers. A gateway with a local worker reports
+  the same way.
+- **D13 Retention off keeps existing archives until their date.** Switching
+  retention off stops new archives; deletion at the recorded expiry avoids
+  surprise data loss. Setting days to a smaller value shortens existing
+  expiries at the next sweep.
+- **D14 YAML configuration.** `gopkg.in/yaml.v3`, with environment
+  overrides; JSON would need no dependency but is hostile to comments.
+- **D15 In-memory job queue over the table.** No message broker; the
+  gateway's queue is in memory and rebuilt from `jobs` at start. Enough
+  for one gateway; a broker can come with a second gateway.
+- **D16 Languages.** API and panels in German and English, like the
+  library; the tenant has a default, a request may override.
+- **D17 Timeouts fail, errors retry.** A worker that does not answer in
+  `check_timeout` is not retried (the invoice may be huge; another worker
+  would time out too), a connection failure is.
+- **D18 Measurement server stands alone or in-process.** With
+  `measurement.url` empty, the store is used in-process; otherwise through
+  HTTP. The `measurement` role runs only the ingest and stats API.
+
+## 4. Milestones
+
+Each milestone is about one engineer-hour, leaves `go vet`, `go test` at
+the root and in `server/`, and `go run ./tools/licenses -check` green,
+updates `README.md` (section "Server") and this document where needed, and
+adds its dependencies to `THIRD_PARTY_NOTICES.md` with the licences tool.
+Commits are small; nothing merges red.
+
+**M1 Server skeleton and synchronous API.** Create the module `server/`
+with `cmd/invocheck-server`; `config` (YAML + env, defaults, validation,
+`-print-config` with masked secrets); `httpx` (server with the timeouts,
+request id, slog request log, recover, `MaxBytesReader`, `/healthz`,
+graceful shutdown on SIGTERM); `tenancy` resolver for path and subdomain
+with tenants from a `tenants:` list in the configuration (slug only, no
+auth yet; replaced in M2); `api` with `POST /{slug}/api/v1/check` (XML or
+multipart, `lang`, `html`, JSON report, `Accept: text/html`); `checker`
+with the local worker (one `invocheck.Checker`, bounded by `jobs.workers`).
+`deploy/Dockerfile` (multi-stage, static, non-root, scratch),
+`deploy/invocheck-server.service`, `deploy/server.example.yaml`. Extend
+`tools/licenses` with the server program on `linux/amd64` and
+`linux/arm64`. Tests: config precedence file < env, path and subdomain
+resolution, sync check of a valid and an invalid case from `tests/`, 413
+over the limit, 415 wrong type, 404 unknown tenant, 503 on sync timeout
+(a tiny timeout), graceful shutdown finishes an in-flight check. Docs:
+README section "Server" (run, config, API), this document's status line.
+
+**M2 Persistence, tenants, users, API keys.** `store` with
+modernc.org/sqlite, WAL, embedded migrations for tenants, users, sessions,
+api_keys; repositories scoped by tenant. `auth`: argon2id, API key
+generation and lookup, bearer middleware for the API. Subcommands
+`invocheck-server admin create-admin`, `tenant create|disable|list`,
+`apikey create|revoke`, `user create` (so the server is usable before the
+panels). Remove the configuration tenant list. Tests: migrations apply
+twice idempotently, hash verify and parameter upgrade, key shown once and
+not stored, API 401 without key, 403 with a revoked key, cross-tenant key
+is 404 on the other tenant's prefix, disabled tenant 404. Docs: README
+(bootstrap, keys), licences.
+
+**M3 Asynchronous jobs with polling.** `jobs`: table, in-memory queue
+rebuilt at start, buffer files, states, expiry sweeper, `DELETE`. API:
+`POST /jobs` 202, `GET /jobs/{id}`, `/report.html`, `/invoice.xml`, list
+with paging; sync checks recorded as jobs (D3). Tests: lifecycle queued →
+done with a real check, 410 after expiry (short TTL), sweeper removes
+files, restart re-queues a queued job, list is tenant-scoped, ids of
+another tenant 404, queue full gives 429. Docs: README API table.
+
+**M4 Asynchronous jobs with callback.** `callback`: delivery rows, HMAC
+signature, schedule with backoff, delivery loop, SSRF guard with resolved
+dial, no redirects, body cap; tenant callback secret (CLI `tenant
+set-callback-secret` for now). API: `callback_url` on `POST /jobs`, 400
+without a secret, delivery state in `GET /jobs/{id}`. Tests with an
+`httptest` receiver: signature verifies, 500 then 200 is delivered on the
+second attempt with the schedule compressed, 8 failures end `failed`, a
+private or loopback URL is refused (and allowed with `allow_private`), a
+redirect is not followed, restart continues pending deliveries. Docs:
+README (verifying a signature, with a snippet), this document 2.7.
+
+**M5 Panel foundation and tenant panel.** `panel`: embedded templates and
+CSS, layout, German and English, sessions with secure cookies, login and
+logout with the rate limit, CSRF tokens on every form, security headers.
+Tenant pages: dashboard, upload (sync check with the HTML report shown),
+jobs (buffer list, download, delete), users (owner: create, disable, reset
+password), API keys (create shows once, revoke), callback secret (generate,
+show once). Tests: login flow with a cookie jar, CSRF missing → 403, member
+cannot open users page, a session of tenant A on tenant B's prefix is
+treated as logged out, every page with a tenant id in the URL denies the
+other tenant, cookie flags. Docs: README (panels).
+
+**M6 Admin panel.** Admin login (tenant NULL users), pages: tenants list,
+create with slug validation and reserved names, edit name and enable,
+auth settings (password login, OIDC allowed), buffer TTL cap, retention
+days and provider (fields ready, retention itself in M12), domain mappings
+(for M8), server status (queue, workers placeholder). Tests: admin cannot
+open a tenant panel and a tenant owner cannot open `/admin`, slug rules,
+disable takes effect immediately on the API, mapping CRUD. Docs: README.
+
+**M7 OIDC per tenant.** `auth/oidc` with go-oidc and oauth2: discovery
+cached, PKCE, state and nonce cookie, callback, claim mapping, groups
+restriction, auto provisioning, the tenant panel's OIDC page (owner),
+login page shows the button when enabled. Tests with a fake provider in
+`httptest` (discovery, JWKS with a generated RSA key, authorize that
+redirects, token endpoint that checks the verifier and issues a signed ID
+token): happy path creates the user, wrong nonce fails, unverified e-mail
+fails, group not allowed fails, discovery failure shows an error and does
+not break password login. Docs: README (OIDC setup with an example for a
+generic provider), licences.
+
+**M8 Shared mode.** `/shared/login` with the e-mail domain lookup and
+redirect, neutral errors, subdomain mode on the base domain,
+`/shared/api/v1/...` with the tenant from the API key (D10), admin page
+for mappings done in M6 gets validation (lower case, one tenant per
+domain). Tests: known domain redirects to the tenant's login (password and
+OIDC variants), unknown domain neutral, API through the shared prefix
+with a key, tenant mismatch between key and explicit slug is 404. Docs.
+
+**M9 Measurement store and statistics.** `measure`: event model, key
+extraction from the BillingDocument with normalisation (unit tests with
+cases from `tests/cases` for BT-31, BT-32 only, neither, missing BT-1,
+unmapped input), hashing, the store (`measure.db`, batches, events,
+documents, daily), ingest API `POST /measure/v1/batches` with bearer and
+409 on a known id, stats query and `GET /measure/v1/stats`; the
+`measurement` role; in all-in-one the local worker calls the store in
+process (direct, synchronous, no outbox yet). Admin statistics page: by
+mode, tenant, day/week/month, countable vs not, by verdict, CSV export.
+Tests: same key twice → 2 checks, 1 document; a second batch with the same
+id changes nothing; daily rollups; stats grouped per mode. Docs.
+
+**M10 Workers and the gateway proxy.** `workerapi` (internal check and
+healthz with the bearer, slots), the `worker` role, `proxy` pool (health
+polling, up/down, least in-flight, failover on connection errors, no
+retry on timeout, D17), the `gateway` role with `workers.remote`, admin
+page "workers". Tests with `httptest` workers: distribution across two
+workers, a down worker is skipped and comes back, failover after a
+connection reset, timeout fails the job once, wrong secret 401, readiness
+with no healthy worker. Docs: README (roles, ports, secrets), compose
+example without measurement yet.
+
+**M11 Durable outbox and batched reporting.** `measure/outbox` (SQLite in
+`data_dir`, append before response, batcher by size and interval, sender
+with backoff, max age, cap), the worker and the local worker report
+through the outbox; the client to a remote measurement server; admin page
+"measurement" with outbox depth. `deploy/docker-compose.yml` with gateway,
+two workers and measurement. Tests: events survive a process restart of
+the outbox (open, append, close, reopen, send), a batch sent twice counts
+once end to end (outbox → ingest), an unreachable server keeps batches and
+delivers them when it returns (fake server flips), max age drops with a
+warning, the check's response does not wait for the send. Docs.
+
+**M12 Retention with the filesystem provider.** `blob` interface and `fs`
+provider (path safety), `retention`: archive on job completion when
+enabled, sweeper, `archives` and `usage`, tenant panel "retention" list
+with downloads, admin usage page with totals and recount. Admin fields
+from M6 become live. Tests: archive written with the expected keys,
+expiry deletes and usage drops, switching off keeps archives (D13),
+shorter days shortens, path traversal in a key is refused, a tenant cannot
+download another's archive. Docs.
+
+**M13 SFTP and S3 providers, compose with MinIO and SFTP.** `sftp`
+provider (pkg/sftp over x/crypto/ssh, host key pinning, key or password)
+and `s3` provider (minio-go, path style); provider configuration and
+selection per tenant in the admin panel; `docker-compose.yml` gains MinIO
+and an SFTP server with example secrets. Tests: a conformance test run
+against every provider; `fs` always, `sftp` against an in-process SFTP
+server built on `pkg/sftp`'s server handlers over an in-memory `ssh`
+listener in the test, `s3` only when `INVOCHECK_TEST_S3_ENDPOINT` is set
+(MinIO from the compose file); wrong host key is refused. Docs: README
+(providers), licences.
+
+**M14 Hardening and release.** Security headers and CSP verified against
+the HTML report, rate limit per API key, login rate limit review, secret
+redaction test on the logger (no key, password, secret or e-mail in
+`info` lines across a full test run), the tenant isolation suite collected
+in one test that walks every route with two tenants, `-race` run in CI,
+`go vet`, `govulncheck` in the release workflow, Linux amd64 and arm64
+static builds of `invocheck-server` in `release.yml` and a Docker image
+build, `deploy/` final review (read-only root filesystem, volumes,
+healthcheck), `docs/server-design.md` brought in line with what was built,
+README "Server" complete with a "Known limits" paragraph.

@@ -536,6 +536,7 @@ it needs `CODELISTGEN_INPUT`.
 | `tools/codelistgen` | Generates the code list checks and the code meanings, see [Code lists](#code-lists) |
 | `tools/licenses` | Writes `THIRD_PARTY_NOTICES.md` and the licences the app shows, see [Licences](#licences) |
 | `.github/workflows/release.yml` | Release pipeline for macOS arm64 and Windows amd64, see [Releases](#releases) |
+| `docs/server-design.md` | Design of the invocheck server (multi-tenant HTTP service, planned): requirements, architecture, decisions and milestones. Not built yet |
 
 The schema needs an XSD 1.1 processor; the generated stylesheets are plain
 XSLT 2.0.
