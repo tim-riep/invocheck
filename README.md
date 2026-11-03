@@ -683,6 +683,25 @@ cd server && go test ./...          # the server, its own module
   expected).
   Most cases are generated, made-up VAT identifiers with the right check
   character; rewrite them with `go test -run TestInvocheckCases -update-invocheck-cases`.
+- `tests/scenarios` holds made-up invoices of whole business cases, one
+  directory each: a domestic invoice with five lines in S 19 %, S 7 %, E and
+  Z, allowances and charges on document and lines, a prepaid amount and
+  rounding; reverse charge (AE); an intra-community supply (K) paid by SEPA
+  direct debit; an export (G) in US dollars with the VAT in euro (BT-6,
+  BT-111) paid by card; a small business with only a tax number (BT-32); an
+  association not subject to VAT (O) with neither VAT identifier nor tax
+  number; IGIC of the Canary Islands (L) at two rates; a credit note; an
+  XRechnung with direct debit and attachments.
+  `billing.xml` is the BillingDocument written by hand, `valid-ubl.xml` and
+  `valid-cii.xml` are written from it by the mappings and must be valid
+  and map back to the same values, and every `invalid-<variant>-<syntax>.xml`
+  breaks it on purpose and must report exactly the rules of its `rules`
+  comment, with the verdict invalid, or reject where only XRechnung breaks.
+  The test also checks the key the server counts a document by (BT-31 or
+  else BT-32, plus BT-1): the UBL and the CII of a scenario have the same
+  key, so they count once; `not-countable` has none. Rewrite the documents
+  with `go test -run TestScenarios -update-scenarios`; `TestCENOneToOne`
+  compares them with CEN too.
 - Broken input (empty, not well-formed, foreign namespace, too large), a
   large invoice with 4000 lines, concurrent checks.
 - The HTML report keeps every value of every test case and links findings
@@ -794,6 +813,7 @@ it needs `CODELISTGEN_INPUT`.
 | `tests/ubl`, `tests/cii` | The same cases in UBL and CII, written by the mappings, to try invocheck on real syntaxes. Do not edit |
 | `tests/invocheck` | Test cases of the rules of invocheck in UBL and CII, one directory per rule |
 | `tests/cius` | Test cases of the rules of the CIUS in UBL and CII, one directory per CIUS and rule |
+| `tests/scenarios` | Made-up invoices of whole business cases in UBL and CII, valid and broken on purpose |
 | `testdata/` | Inputs and golden files of the library tests |
 | `tools/mapgen` | Generates the mapping stylesheets from the mapping tables, see [its README](tools/mapgen/README.md) |
 | `tools/codelistgen` | Generates the code list checks and the code meanings, see [Code lists](#code-lists) |

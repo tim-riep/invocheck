@@ -450,6 +450,11 @@ holds no seller identifier or invoice number. An invoice without both
 identifiers, without a number, or that could not be mapped (no
 BillingDocument, `Format` unknown) is `countable: false`.
 
+Fixtures for the key: the valid documents of `tests/scenarios` in the
+library (see README) have a key of BT-31 (most), of BT-32 only
+(`small-business`) or none (`not-countable`); the UBL and the CII of one
+scenario share a key and are the duplicates that must count once.
+
 **Events** carry: tenant id, mode, time (UTC, truncated to the minute),
 countable, key hash (if countable), verdict, format, worker id.
 
