@@ -24,6 +24,7 @@ commands (they work on data_dir/main.db of the configuration):
   admin create-admin [-password-stdin] EMAIL
   tenant create [-name NAME] SLUG
   tenant disable SLUG | tenant enable SLUG | tenant list
+  tenant set-buffer-ttl SLUG DURATION   (0: the configured buffer.ttl)
   user create [-role owner|member] [-password-stdin] SLUG EMAIL
   apikey create [-name NAME] [-expires DURATION] SLUG
   apikey list SLUG
@@ -93,6 +94,8 @@ func (c *cmd) run(ctx context.Context, args []string) error {
 		return c.tenantEnable(ctx, name, rest, args[1] == "enable")
 	case "tenant list":
 		return c.tenantList(ctx, rest)
+	case "tenant set-buffer-ttl":
+		return c.tenantBufferTTL(ctx, rest)
 	case "user create":
 		return c.createUser(ctx, name, rest, false)
 	case "apikey create":
@@ -163,6 +166,30 @@ func (c *cmd) tenantEnable(ctx context.Context, name string, args []string, enab
 	return nil
 }
 
+func (c *cmd) tenantBufferTTL(ctx context.Context, args []string) error {
+	a, err := parse(c.flags("tenant set-buffer-ttl"), args, 2, "SLUG DURATION")
+	if err != nil {
+		return err
+	}
+	d, err := time.ParseDuration(a[1])
+	if err != nil || d < 0 {
+		return usageError(fmt.Sprintf("tenant set-buffer-ttl: %q is no duration like 48h", a[1]))
+	}
+	t, err := c.tenant(ctx, a[0])
+	if err != nil {
+		return err
+	}
+	if err := c.db.SetTenantBufferTTL(ctx, t.ID, d); err != nil {
+		return err
+	}
+	if d == 0 {
+		fmt.Fprintf(c.out, "tenant %s uses the configured buffer TTL\n", t.Slug)
+	} else {
+		fmt.Fprintf(c.out, "tenant %s keeps jobs for %s\n", t.Slug, d)
+	}
+	return nil
+}
+
 func (c *cmd) tenantList(ctx context.Context, args []string) error {
 	if _, err := parse(c.flags("tenant list"), args, 0, "no arguments"); err != nil {
 		return err
@@ -172,9 +199,13 @@ func (c *cmd) tenantList(ctx context.Context, args []string) error {
 		return err
 	}
 	tw := tabwriter.NewWriter(c.out, 0, 0, 2, ' ', 0)
-	fmt.Fprintln(tw, "ID\tSLUG\tNAME\tENABLED\tKEY PREFIX\tCREATED")
+	fmt.Fprintln(tw, "ID\tSLUG\tNAME\tENABLED\tKEY PREFIX\tBUFFER TTL\tCREATED")
 	for _, t := range ts {
-		fmt.Fprintf(tw, "%d\t%s\t%s\t%t\tick_%s_\t%s\n", t.ID, t.Slug, t.Name, t.Enabled, t.KeyPrefix, t.CreatedAt.Format(time.RFC3339))
+		ttl := "default"
+		if t.Settings.BufferTTL > 0 {
+			ttl = t.Settings.BufferTTL.String()
+		}
+		fmt.Fprintf(tw, "%d\t%s\t%s\t%t\tick_%s_\t%s\t%s\n", t.ID, t.Slug, t.Name, t.Enabled, t.KeyPrefix, ttl, t.CreatedAt.Format(time.RFC3339))
 	}
 	return tw.Flush()
 }

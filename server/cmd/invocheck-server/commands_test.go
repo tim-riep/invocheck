@@ -55,6 +55,13 @@ func TestCommandsRoundTrip(t *testing.T) {
 		t.Errorf("not disabled: %s", out)
 	}
 	mustOK("", "tenant", "enable", "beta")
+	mustOK("", "tenant", "set-buffer-ttl", "beta", "48h")
+	if out := mustOK("", "tenant", "list"); !regexp.MustCompile(`beta\s+beta\s+true\s+ick_[a-z0-9]{8}_\s+48h0m0s`).MatchString(out) {
+		t.Errorf("buffer TTL not set: %s", out)
+	}
+	if code, _, _ := cli(t, dir, "", "tenant", "set-buffer-ttl", "beta", "soon"); code != 2 {
+		t.Errorf("set-buffer-ttl with a bad duration: exit %d", code)
+	}
 
 	// Users: a generated password, and one from standard input.
 	out = mustOK("", "admin", "create-admin", "root@example.com")
