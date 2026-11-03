@@ -12,9 +12,15 @@ import (
 	"github.com/tim-riep/invocheck/server/config"
 )
 
-// Tenant is a customer of the server.
+// Tenant is a customer of the server, as the request handlers see it.
 type Tenant struct {
+	ID   int64
 	Slug string
+	Name string
+	// KeyPrefix is the tenant's part of its API keys.
+	KeyPrefix string
+	// Language is the default report language.
+	Language string
 }
 
 // Kind says what a request addresses.
@@ -46,12 +52,13 @@ type Target struct {
 	Path string
 }
 
-// Directory looks tenants up by slug.
+// Directory looks tenants up by slug. It finds enabled tenants only: a
+// disabled tenant is answered like an unknown one.
 type Directory interface {
 	Lookup(ctx context.Context, slug string) (*Tenant, bool)
 }
 
-// StaticDirectory is a fixed set of tenants, from the configuration.
+// StaticDirectory is a fixed set of tenants, for tests.
 type StaticDirectory map[string]*Tenant
 
 // NewStatic returns a directory of the slugs.
