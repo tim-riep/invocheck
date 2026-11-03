@@ -1,0 +1,13 @@
+{{define "content"}}
+<form class="card" method="post" action="{{.Base}}/settings">
+  <input type="hidden" name="csrf" value="{{.CSRF}}">
+  <label>{{.T "settings.language"}}
+    <select name="language">
+      <option value="de"{{if eq .Data.Language "de"}} selected{{end}}>Deutsch</option>
+      <option value="en"{{if eq .Data.Language "en"}} selected{{end}}>English</option>
+    </select>
+  </label>
+  <label>{{.T "settings.ttl" .Data.Default .Data.Max}} <input name="buffer_ttl" value="{{.Data.TTL}}"></label>
+  <button type="submit">{{.T "settings.save"}}</button>
+</form>
+{{end}}

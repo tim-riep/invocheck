@@ -1,0 +1,26 @@
+{{define "content"}}
+<dl class="facts">
+  <dt>{{.T "col.id"}}</dt><dd><code>{{.Data.ID}}</code></dd>
+  {{if .Data.InputName}}<dt>{{.T "col.file"}}</dt><dd>{{.Data.InputName}}</dd>{{end}}
+  <dt>{{.T "col.created"}}</dt><dd>{{date .Data.CreatedAt}}</dd>
+  <dt>{{.T "col.mode"}}</dt><dd>{{.Data.Mode}}</dd>
+  <dt>{{.T "col.state"}}</dt><dd>{{.T (print "state." .Data.State)}}</dd>
+  {{if .Data.Summary.Verdict}}<dt>{{.T "col.verdict"}}</dt><dd><span class="verdict {{.Data.Summary.Verdict}}">{{.T (print "verdict." .Data.Summary.Verdict)}}</span></dd>{{end}}
+  {{if .Data.Summary.Format}}<dt>{{.T "job.format"}}</dt><dd>{{.Data.Summary.Format}}{{if .Data.Summary.CIUS}} · {{.Data.Summary.CIUS}}{{end}}</dd>{{end}}
+  {{if .Data.Summary.Duration}}<dt>{{.T "job.duration"}}</dt><dd>{{.Data.Summary.Duration}}</dd>{{end}}
+  {{if .Data.Error}}<dt>{{.T "job.error"}}</dt><dd>{{.Data.Error}}</dd>{{end}}
+  <dt>{{.T "col.expires"}}</dt><dd>{{date .Data.ExpiresAt}}</dd>
+</dl>
+<p class="actions">
+  <a class="button" href="{{.Base}}/jobs/{{.Data.ID}}/invoice.xml">{{.T "job.invoice"}}</a>
+  {{if eq .Data.State "done"}}<a class="button" href="{{.Base}}/jobs/{{.Data.ID}}/report.json">{{.T "job.report_json"}}</a>{{end}}
+  {{if and .Data.HTML (eq .Data.State "done")}}<a class="button" href="{{.Base}}/jobs/{{.Data.ID}}/report.html" target="_blank" rel="noopener">{{.T "job.report_html"}}</a>{{end}}
+</p>
+<form method="post" action="{{.Base}}/jobs/{{.Data.ID}}/delete">
+  <input type="hidden" name="csrf" value="{{.CSRF}}">
+  <button class="danger" type="submit">{{.T "job.delete"}}</button>
+</form>
+{{if and .Data.HTML (eq .Data.State "done")}}
+<iframe class="report" src="{{.Base}}/jobs/{{.Data.ID}}/report.html" title="{{.T "job.report_html"}}" sandbox></iframe>
+{{end}}
+{{end}}

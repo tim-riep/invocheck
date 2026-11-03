@@ -1,0 +1,201 @@
+package panel
+
+import (
+	"context"
+	"crypto/rand"
+	"crypto/sha256"
+	"encoding/base64"
+	"encoding/hex"
+	"errors"
+	"net/http"
+	"strings"
+	"time"
+
+	"github.com/tim-riep/invocheck/server/auth"
+	"github.com/tim-riep/invocheck/server/store"
+	"github.com/tim-riep/invocheck/server/tenancy"
+)
+
+// Cookie names: with the __Host- prefix the browser only takes the
+// cookie from a secure origin, for the whole host, without Domain.
+const (
+	SessionCookie = "__Host-invocheck_session"
+	LoginCookie   = "__Host-invocheck_login"
+)
+
+func (p *Panel) cookieName(name string) string {
+	if p.o.InsecureCookies {
+		return strings.TrimPrefix(name, "__Host-")
+	}
+	return name
+}
+
+func (p *Panel) setCookie(w http.ResponseWriter, name, value string, expires time.Time) {
+	c := &http.Cookie{
+		Name: p.cookieName(name), Value: value, Path: "/",
+		Secure: !p.o.InsecureCookies, HttpOnly: true, SameSite: http.SameSiteLaxMode,
+	}
+	if value == "" {
+		c.MaxAge = -1
+	} else if !expires.IsZero() {
+		c.Expires = expires
+	}
+	http.SetCookie(w, c)
+}
+
+// token returns 32 random bytes, base64url.
+func token() string {
+	b := make([]byte, 32)
+	rand.Read(b)
+	return base64.RawURLEncoding.EncodeToString(b)
+}
+
+// sessionID is the stored id of a cookie value: its SHA-256, so that a
+// copy of the database does not hold usable sessions.
+func sessionID(value string) string {
+	h := sha256.Sum256([]byte(value))
+	return hex.EncodeToString(h[:])
+}
+
+func (p *Panel) now() time.Time { return p.o.DB.Now() }
+
+// session returns the valid session of the request for tenant t, or nil.
+// A session of another tenant, of a disabled user, or past its idle or
+// absolute timeout is no session.
+func (p *Panel) session(r *http.Request, t *tenancy.Tenant) *store.Session {
+	c, err := r.Cookie(p.cookieName(SessionCookie))
+	if err != nil || c.Value == "" || len(c.Value) > 100 {
+		return nil
+	}
+	s, err := p.o.DB.SessionByID(r.Context(), sessionID(c.Value))
+	if err != nil {
+		if !errors.Is(err, store.ErrNotFound) {
+			p.o.Log.Error("panel session", "error", err.Error())
+		}
+		return nil
+	}
+	now := p.now()
+	switch {
+	case s.TenantID != t.ID || s.User.TenantID != t.ID, !s.User.Enabled:
+		return nil
+	case !now.Before(s.ExpiresAt), now.Sub(s.LastSeenAt) > IdleTimeout:
+		p.o.DB.DeleteSession(r.Context(), s.ID)
+		return nil
+	}
+	if now.Sub(s.LastSeenAt) > time.Minute {
+		if err := p.o.DB.TouchSession(r.Context(), s.ID); err != nil {
+			p.o.Log.Error("panel session touch", "error", err.Error())
+		}
+	}
+	return s
+}
+
+// startSession creates a session of u and sets its cookie.
+func (p *Panel) startSession(ctx context.Context, w http.ResponseWriter, r *http.Request, u *store.User) error {
+	value := token()
+	s := &store.Session{ID: sessionID(value), TenantID: u.TenantID, CSRFToken: token(),
+		ExpiresAt: p.now().Add(AbsoluteTimeout), User: *u}
+	if err := p.o.DB.CreateSession(ctx, s, clientIP(r), r.UserAgent()); err != nil {
+		return err
+	}
+	p.setCookie(w, SessionCookie, value, s.ExpiresAt)
+	return nil
+}
+
+// loginToken returns the token of the login form: the value of the login
+// cookie (double submit, the form has no session yet), set if missing.
+func (p *Panel) loginToken(w http.ResponseWriter, r *http.Request) string {
+	if c, err := r.Cookie(p.cookieName(LoginCookie)); err == nil && len(c.Value) == 43 {
+		return c.Value
+	}
+	v := token()
+	p.setCookie(w, LoginCookie, v, time.Time{})
+	return v
+}
+
+func (p *Panel) loginPage(w http.ResponseWriter, r *http.Request, rq *request) {
+	if rq.session != nil {
+		http.Redirect(w, r, rq.base+"/", http.StatusSeeOther)
+		return
+	}
+	v := p.view(rq, "login")
+	v.CSRF = p.loginToken(w, r)
+	v.Data = map[string]string{"Email": r.URL.Query().Get("email")}
+	p.render(w, http.StatusOK, "login", v)
+}
+
+func (p *Panel) login(w http.ResponseWriter, r *http.Request, rq *request) {
+	c, err := r.Cookie(p.cookieName(LoginCookie))
+	if err != nil || !sameToken(r.FormValue("csrf"), c.Value) {
+		p.fail(w, rq, http.StatusForbidden, "error.csrf")
+		return
+	}
+	email := store.NormalizeEmail(r.FormValue("email"))
+	again := func(status int, key string) {
+		v := p.view(rq, "login")
+		v.CSRF = c.Value
+		v.Error = v.T(key)
+		v.Data = map[string]string{"Email": email}
+		p.render(w, status, "login", v)
+	}
+	userKey := rq.tenant.Slug + "\x00" + email
+	// Both buckets are charged, so neither a user nor an address can
+	// be tried faster than its limit.
+	okIP, okUser := p.o.IPLimit.Allow(clientIP(r)), p.o.UserLimit.Allow(userKey)
+	if !okIP || !okUser {
+		w.Header().Set("Retry-After", "60")
+		again(http.StatusTooManyRequests, "login.too_many")
+		return
+	}
+	u, err := auth.PasswordLogin(r.Context(), p.o.DB, rq.tenant.ID, email, r.FormValue("password"), p.o.Password)
+	if errors.Is(err, auth.ErrBadCredentials) {
+		again(http.StatusUnauthorized, "login.failed")
+		return
+	}
+	if err != nil {
+		p.internal(w, rq, err)
+		return
+	}
+	p.o.UserLimit.Reset(userKey)
+	// A session the browser had before is ended: a new login gets a
+	// new id (no fixation).
+	if old, err := r.Cookie(p.cookieName(SessionCookie)); err == nil {
+		p.o.DB.DeleteSession(r.Context(), sessionID(old.Value))
+	}
+	if err := p.startSession(r.Context(), w, r, u); err != nil {
+		p.internal(w, rq, err)
+		return
+	}
+	p.setCookie(w, LoginCookie, "", time.Time{})
+	p.o.Log.Info("panel login", "tenant", rq.tenant.Slug, "user_id", u.ID)
+	http.Redirect(w, r, rq.base+"/", http.StatusSeeOther)
+}
+
+func (p *Panel) logout(w http.ResponseWriter, r *http.Request, rq *request) {
+	if err := p.o.DB.DeleteSession(r.Context(), rq.session.ID); err != nil {
+		p.internal(w, rq, err)
+		return
+	}
+	p.setCookie(w, SessionCookie, "", time.Time{})
+	http.Redirect(w, r, rq.base+"/login", http.StatusSeeOther)
+}
+
+// SessionID is the stored id of the session cookie's value.
+func SessionID(value string) string { return sessionID(value) }
+
+// Sweep removes the sessions past their timeouts every interval until ctx
+// is done.
+func (p *Panel) Sweep(ctx context.Context, interval time.Duration) {
+	t := time.NewTicker(interval)
+	defer t.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-t.C:
+			if _, err := p.o.DB.PurgeSessions(ctx, p.now().Add(-IdleTimeout)); err != nil && ctx.Err() == nil {
+				p.o.Log.Error("purging sessions", "error", err.Error())
+			}
+		}
+	}
+}

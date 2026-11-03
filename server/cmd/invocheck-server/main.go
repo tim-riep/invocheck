@@ -100,6 +100,9 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.List
 		return err
 	}
 	defer db.Close()
+	if cfg.HTTP.InsecureCookies {
+		log.Warn("http.insecure_cookies is on: panel cookies are sent without Secure; use this for development over plain HTTP only")
+	}
 	tenants, err := db.Tenants(ctx)
 	if err != nil {
 		return err
@@ -125,12 +128,15 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.List
 		return err
 	}
 	defer jm.Stop(cfg.HTTP.ShutdownTimeout.D())
+	pn := app.NewPanel(cfg, db, w, jm, log)
+	go pn.Sweep(ctx, time.Hour)
 	h := app.New(cfg, app.Deps{
 		Worker:    w,
 		Jobs:      jm,
 		Callbacks: dl,
 		Directory: app.DBDirectory{DB: db, Log: log},
 		Keys:      db,
+		Panel:     pn,
 		Health: func() error {
 			ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 			defer cancel()

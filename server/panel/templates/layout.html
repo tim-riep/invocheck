@@ -1,0 +1,38 @@
+{{define "layout"}}<!doctype html>
+<html lang="{{.Lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}} – {{.Tenant.Name}} – invocheck</title>
+<link rel="stylesheet" href="{{.Base}}/static/panel.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="{{.Base}}/">invocheck <span>{{.Tenant.Name}}</span></a>
+  {{if .User}}
+  <nav>
+    <a href="{{.Base}}/"{{if eq .Nav "dashboard"}} aria-current="page"{{end}}>{{.T "nav.dashboard"}}</a>
+    <a href="{{.Base}}/upload"{{if eq .Nav "upload"}} aria-current="page"{{end}}>{{.T "nav.upload"}}</a>
+    <a href="{{.Base}}/jobs"{{if eq .Nav "jobs"}} aria-current="page"{{end}}>{{.T "nav.jobs"}}</a>
+    {{if .IsOwner}}
+    <a href="{{.Base}}/users"{{if eq .Nav "users"}} aria-current="page"{{end}}>{{.T "nav.users"}}</a>
+    <a href="{{.Base}}/keys"{{if eq .Nav "keys"}} aria-current="page"{{end}}>{{.T "nav.keys"}}</a>
+    <a href="{{.Base}}/secret"{{if eq .Nav "secret"}} aria-current="page"{{end}}>{{.T "nav.secret"}}</a>
+    <a href="{{.Base}}/settings"{{if eq .Nav "settings"}} aria-current="page"{{end}}>{{.T "nav.settings"}}</a>
+    {{end}}
+  </nav>
+  <form class="logout" method="post" action="{{.Base}}/logout">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <span>{{.User.Email}}</span> <button type="submit">{{.T "logout"}}</button>
+  </form>
+  {{end}}
+</header>
+<main>
+<h1>{{.Title}}</h1>
+{{if .Error}}<p class="error" role="alert">{{.Error}}</p>{{end}}
+{{if .Flash}}<p class="flash" role="status">{{.Flash}}</p>{{end}}
+{{if .Secret}}<div class="secret"><code>{{.Secret}}</code><p>{{.T "secret.once"}}</p></div>{{end}}
+{{template "content" .}}
+</main>
+</body>
+</html>{{end}}

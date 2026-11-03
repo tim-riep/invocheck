@@ -15,6 +15,7 @@ import (
 	"github.com/tim-riep/invocheck/server/config"
 	"github.com/tim-riep/invocheck/server/httpx"
 	"github.com/tim-riep/invocheck/server/jobs"
+	"github.com/tim-riep/invocheck/server/panel"
 	"github.com/tim-riep/invocheck/server/store"
 	"github.com/tim-riep/invocheck/server/tenancy"
 )
@@ -28,6 +29,8 @@ type Deps struct {
 	Callbacks *callback.Deliverer
 	Directory tenancy.Directory
 	Keys      auth.KeyStore
+	// Panel serves the tenant panel below /panel (nil: no panel).
+	Panel http.Handler
 	// Health is checked by /healthz (nil: always healthy).
 	Health func() error
 	Log    *slog.Logger
@@ -35,7 +38,8 @@ type Deps struct {
 
 // New returns the handler of the all-in-one role: /healthz on every host,
 // and the API of each tenant below the tenant's address, behind the API
-// key middleware. Everything else is 404 for now.
+// key middleware, and the tenant panel below {tenant}/panel. Everything
+// else is 404 for now.
 func New(c config.Config, d Deps) http.Handler {
 	res := tenancy.NewResolver(c.Tenancy, c.HTTP.TrustProxy, d.Directory)
 	tenantAPI := auth.RequireAPIKey(d.Keys, nil)(api.Handler(api.Options{Worker: d.Worker, Jobs: d.Jobs, Callbacks: d.Callbacks, SyncTimeout: c.HTTP.SyncTimeout.D(), Log: d.Log}))
@@ -52,6 +56,10 @@ func New(c config.Config, d Deps) http.Handler {
 			ctx = tenancy.WithBase(ctx, strings.TrimSuffix(r.URL.Path, t.Path))
 			r2 := r.Clone(ctx)
 			r2.URL.Path, r2.URL.RawPath = t.Path, ""
+			if d.Panel != nil && (t.Path == "/panel" || strings.HasPrefix(t.Path, "/panel/")) {
+				d.Panel.ServeHTTP(rw, r2)
+				return
+			}
 			tenantAPI.ServeHTTP(rw, r2)
 		default:
 			// The admin panel, the shared entry point and the other
@@ -61,6 +69,14 @@ func New(c config.Config, d Deps) http.Handler {
 		}
 	})
 	return httpx.Middleware(root, d.Log, int64(c.HTTP.MaxBody))
+}
+
+// NewPanel returns the tenant panel of the configuration.
+func NewPanel(c config.Config, db *store.DB, w checker.Worker, jm *jobs.Manager, log *slog.Logger) *panel.Panel {
+	return panel.New(panel.Options{
+		DB: db, Worker: w, Jobs: jm, InsecureCookies: c.HTTP.InsecureCookies, SyncTimeout: c.HTTP.SyncTimeout.D(),
+		BufferTTL: c.Buffer.TTL.D(), BufferMaxTTL: c.Buffer.MaxTTL.D(), Log: log,
+	})
 }
 
 // TenantBase returns the prefix of a tenant's paths without a request: /{slug}

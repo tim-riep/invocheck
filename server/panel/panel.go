@@ -1,0 +1,336 @@
+// Package panel is the tenant's web panel: server-rendered html/template
+// pages with embedded templates and one stylesheet, sessions in secure
+// cookies, a synchroniser CSRF token in every form, and German and English
+// texts. It is served below the tenant's prefix at /panel/.
+package panel
+
+import (
+	"bytes"
+	"crypto/subtle"
+	"embed"
+	"errors"
+	"html/template"
+	"io/fs"
+	"log/slog"
+	"net"
+	"net/http"
+	"strings"
+	"time"
+
+	"github.com/tim-riep/invocheck/server/auth"
+	"github.com/tim-riep/invocheck/server/checker"
+	"github.com/tim-riep/invocheck/server/jobs"
+	"github.com/tim-riep/invocheck/server/store"
+	"github.com/tim-riep/invocheck/server/tenancy"
+)
+
+//go:embed templates/*.html static/*
+var assets embed.FS
+
+// Options configure the panel.
+type Options struct {
+	DB     *store.DB
+	Worker checker.Worker
+	Jobs   *jobs.Manager
+	// InsecureCookies drops Secure and the __Host- prefix (development
+	// over plain HTTP only).
+	InsecureCookies bool
+	// SyncTimeout bounds a check of the upload page.
+	SyncTimeout time.Duration
+	// BufferTTL is the configured buffer TTL, BufferMaxTTL the cap of a
+	// tenant's own choice (an administrator may set a lower one).
+	BufferTTL, BufferMaxTTL time.Duration
+	// Password are the parameters of new password hashes (zero:
+	// auth.DefaultParams).
+	Password auth.Params
+	// UserLimit and IPLimit limit login attempts per user and per client
+	// address (nil: 5 at once and one more per minute per user, 20 and
+	// one per 6 seconds per address).
+	UserLimit, IPLimit *auth.Limiter
+	Log                *slog.Logger
+}
+
+// Session lifetimes.
+const (
+	IdleTimeout     = 12 * time.Hour
+	AbsoluteTimeout = 7 * 24 * time.Hour
+)
+
+// Panel serves the tenant panel.
+type Panel struct {
+	o     Options
+	pages map[string]*template.Template
+	mux   *http.ServeMux
+}
+
+// New returns the panel. The handler expects the tenant in the request's
+// context (tenancy.WithTenant) and the path below the tenant's prefix.
+func New(o Options) *Panel {
+	if o.Log == nil {
+		o.Log = slog.Default()
+	}
+	if o.Password == (auth.Params{}) {
+		o.Password = auth.DefaultParams
+	}
+	if o.UserLimit == nil {
+		o.UserLimit = auth.NewLimiter(5, time.Minute)
+	}
+	if o.IPLimit == nil {
+		o.IPLimit = auth.NewLimiter(20, 6*time.Second)
+	}
+	if o.SyncTimeout <= 0 {
+		o.SyncTimeout = time.Minute
+	}
+	p := &Panel{o: o, pages: parsePages()}
+	p.routes()
+	return p
+}
+
+func parsePages() map[string]*template.Template {
+	names, err := fs.Glob(assets, "templates/*.html")
+	if err != nil {
+		panic(err)
+	}
+	pages := map[string]*template.Template{}
+	for _, n := range names {
+		name := strings.TrimSuffix(strings.TrimPrefix(n, "templates/"), ".html")
+		if name == "layout" || strings.HasPrefix(name, "_") {
+			continue
+		}
+		// Every page gets the layout and the partials (_*.html).
+		pages[name] = template.Must(template.New(name).Funcs(funcs).ParseFS(assets, "templates/layout.html", "templates/_*.html", n))
+	}
+	return pages
+}
+
+var funcs = template.FuncMap{
+	"date": func(t any) string {
+		switch v := t.(type) {
+		case time.Time:
+			return v.UTC().Format("2006-01-02 15:04:05")
+		case *time.Time:
+			if v != nil {
+				return v.UTC().Format("2006-01-02 15:04:05")
+			}
+		}
+		return ""
+	},
+}
+
+// ServeHTTP implements http.Handler.
+func (p *Panel) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	h := w.Header()
+	h.Set("Content-Security-Policy", panelCSP)
+	h.Set("X-Content-Type-Options", "nosniff")
+	h.Set("Referrer-Policy", "same-origin")
+	h.Set("X-Frame-Options", "DENY")
+	h.Set("Cache-Control", "no-store")
+	if tenancy.FromContext(r.Context()) == nil {
+		http.NotFound(w, r)
+		return
+	}
+	p.mux.ServeHTTP(w, r)
+}
+
+// panelCSP is the policy of the panel's pages: nothing but the panel's own
+// files, no inline scripts or styles, no framing.
+const panelCSP = "default-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'"
+
+// reportCSP is the policy of an HTML report shown in the panel: the report
+// is self-contained with inline styles, sandboxed, and may only be framed
+// by the panel.
+const reportCSP = "sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'"
+
+// role names who may use a route.
+type role int
+
+const (
+	anyone role = iota // logged out too
+	member             // any user of the tenant
+	owner              // owners only
+)
+
+func (p *Panel) routes() {
+	m := http.NewServeMux()
+	handle := func(pattern string, need role, fn func(http.ResponseWriter, *http.Request, *request)) {
+		m.Handle(pattern, p.wrap(need, fn))
+	}
+	m.HandleFunc("GET /panel", func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, tenancy.Base(r.Context())+"/panel/", http.StatusSeeOther)
+	})
+	static, _ := fs.Sub(assets, "static")
+	m.Handle("GET /panel/static/", http.StripPrefix("/panel/static/", staticHandler(http.FileServerFS(static))))
+	handle("GET /panel/login", anyone, p.loginPage)
+	handle("POST /panel/login", anyone, p.login)
+	handle("POST /panel/logout", member, p.logout)
+	handle("GET /panel/{$}", member, p.dashboard)
+	handle("GET /panel/upload", member, p.uploadPage)
+	handle("POST /panel/upload", member, p.upload)
+	handle("GET /panel/jobs", member, p.jobsPage)
+	handle("GET /panel/jobs/{id}", member, p.jobPage)
+	handle("GET /panel/jobs/{id}/{file}", member, p.jobFile)
+	handle("POST /panel/jobs/{id}/delete", member, p.deleteJob)
+	handle("GET /panel/users", owner, p.usersPage)
+	handle("POST /panel/users", owner, p.createUser)
+	handle("POST /panel/users/{id}/{action}", owner, p.userAction)
+	handle("GET /panel/keys", owner, p.keysPage)
+	handle("POST /panel/keys", owner, p.createKey)
+	handle("POST /panel/keys/{id}/revoke", owner, p.revokeKey)
+	handle("GET /panel/secret", owner, p.secretPage)
+	handle("POST /panel/secret", owner, p.newSecret)
+	handle("GET /panel/settings", owner, p.settingsPage)
+	handle("POST /panel/settings", owner, p.saveSettings)
+	m.Handle("/panel/", p.wrap(anyone, func(w http.ResponseWriter, r *http.Request, rq *request) {
+		p.fail(w, rq, http.StatusNotFound, "error.not_found")
+	}))
+	p.mux = m
+}
+
+func staticHandler(h http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "public, max-age=3600")
+		h.ServeHTTP(w, r)
+	})
+}
+
+// request is what a page handler gets besides the request.
+type request struct {
+	r       *http.Request
+	tenant  *tenancy.Tenant
+	session *store.Session // nil if logged out
+	lang    string
+	base    string // the panel's URL prefix: the tenant's base plus /panel
+}
+
+func (rq *request) user() *store.User {
+	if rq.session == nil {
+		return nil
+	}
+	return &rq.session.User
+}
+
+// wrap resolves the session and the language, enforces the role and, on
+// every state-changing request, the CSRF token.
+func (p *Panel) wrap(need role, fn func(http.ResponseWriter, *http.Request, *request)) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		t := tenancy.FromContext(r.Context())
+		rq := &request{r: r, tenant: t, base: tenancy.Base(r.Context()) + "/panel"}
+		rq.session = p.session(r, t)
+		rq.lang = language(r.Header.Get("Accept-Language"), t.Language)
+		if need >= member && rq.session == nil {
+			if r.Method == http.MethodGet || r.Method == http.MethodHead {
+				http.Redirect(w, r, rq.base+"/login", http.StatusSeeOther)
+				return
+			}
+			p.fail(w, rq, http.StatusForbidden, "error.logged_out")
+			return
+		}
+		if need == owner && rq.session.User.Role != store.RoleOwner {
+			p.fail(w, rq, http.StatusForbidden, "error.forbidden")
+			return
+		}
+		if r.Method != http.MethodGet && r.Method != http.MethodHead && rq.session != nil {
+			if !sameToken(r.FormValue("csrf"), rq.session.CSRFToken) {
+				p.fail(w, rq, http.StatusForbidden, "error.csrf")
+				return
+			}
+		}
+		fn(w, r, rq)
+	})
+}
+
+func sameToken(got, want string) bool {
+	return got != "" && want != "" && subtle.ConstantTimeCompare([]byte(got), []byte(want)) == 1
+}
+
+// language is de or en: the first of them in Accept-Language, else the
+// tenant's default.
+func language(accept, tenantDefault string) string {
+	for _, part := range strings.Split(accept, ",") {
+		tag, _, _ := strings.Cut(strings.TrimSpace(part), ";")
+		primary, _, _ := strings.Cut(strings.ToLower(tag), "-")
+		if primary == "de" || primary == "en" {
+			return primary
+		}
+	}
+	if tenantDefault == "en" {
+		return "en"
+	}
+	return "de"
+}
+
+// view is the data of every template.
+type view struct {
+	Lang   string
+	Base   string
+	Tenant *tenancy.Tenant
+	User   *store.User
+	CSRF   string
+	Nav    string
+	Title  string
+	Flash  string
+	Error  string
+	// Secret is shown once (a new API key, password or callback secret).
+	Secret string
+	Data   any
+}
+
+// T returns the text of key in the page's language, formatted with args.
+func (v *view) T(key string, args ...any) string { return text(v.Lang, key, args...) }
+
+// IsOwner reports whether the user is an owner.
+func (v *view) IsOwner() bool { return v.User != nil && v.User.Role == store.RoleOwner }
+
+func (p *Panel) view(rq *request, nav string) *view {
+	v := &view{Lang: rq.lang, Base: rq.base, Tenant: rq.tenant, User: rq.user(), Nav: nav}
+	if rq.session != nil {
+		v.CSRF = rq.session.CSRFToken
+	}
+	v.Title = v.T("nav." + nav)
+	return v
+}
+
+// render executes the page into a buffer first, so a template error is a
+// clean 500.
+func (p *Panel) render(w http.ResponseWriter, status int, page string, v *view) {
+	var b bytes.Buffer
+	if err := p.pages[page].ExecuteTemplate(&b, "layout", v); err != nil {
+		p.o.Log.Error("panel template", "page", page, "error", err.Error())
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.WriteHeader(status)
+	w.Write(b.Bytes())
+}
+
+// fail answers an error page with the text of key.
+func (p *Panel) fail(w http.ResponseWriter, rq *request, status int, key string) {
+	v := p.view(rq, "error")
+	v.Error = v.T(key)
+	p.render(w, status, "error", v)
+}
+
+// internal logs err and answers 500.
+func (p *Panel) internal(w http.ResponseWriter, rq *request, err error) {
+	p.o.Log.Error("panel", "tenant", rq.tenant.Slug, "path", rq.r.URL.Path, "error", err.Error())
+	p.fail(w, rq, http.StatusInternalServerError, "error.internal")
+}
+
+// notFound answers 404 for errors that mean "not this tenant's object".
+func (p *Panel) notFoundOr(w http.ResponseWriter, rq *request, err error) {
+	if errors.Is(err, store.ErrNotFound) || errors.Is(err, jobs.ErrNotFound) {
+		p.fail(w, rq, http.StatusNotFound, "error.not_found")
+		return
+	}
+	p.internal(w, rq, err)
+}
+
+// clientIP is the address of the client (the direct peer).
+func clientIP(r *http.Request) string {
+	host, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err != nil {
+		return r.RemoteAddr
+	}
+	return host
+}

@@ -191,3 +191,40 @@ func TestRandomString(t *testing.T) {
 		t.Errorf("%d characters, %d distinct", len(s), len(seen))
 	}
 }
+
+func TestSessions(t *testing.T) {
+	ctx := context.Background()
+	d, err := Open(ctx, filepath.Join(t.TempDir(), "main.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer d.Close()
+	a, _ := d.CreateTenant(ctx, "acme", "")
+	b, _ := d.CreateTenant(ctx, "beta", "")
+	u, _ := d.CreateUser(ctx, a.ID, "u@acme.test", "x", RoleOwner)
+	// A session can only be made for the user's own tenant.
+	s := &Session{ID: "s1", TenantID: b.ID, CSRFToken: "c", ExpiresAt: time.Now().Add(time.Hour), User: *u}
+	if err := d.CreateSession(ctx, s, "", ""); err != ErrNotFound {
+		t.Fatalf("session of acme's user in beta: %v", err)
+	}
+	s.TenantID = a.ID
+	if err := d.CreateSession(ctx, s, "127.0.0.1", "test"); err != nil {
+		t.Fatal(err)
+	}
+	got, err := d.SessionByID(ctx, "s1")
+	if err != nil || got.TenantID != a.ID || got.User.Email != "u@acme.test" || got.CSRFToken != "c" {
+		t.Fatalf("%+v %v", got, err)
+	}
+	if n, _ := d.PurgeSessions(ctx, time.Now().Add(-time.Hour)); n != 0 {
+		t.Fatal("a fresh session was purged")
+	}
+	if err := d.SetUserEnabled(ctx, b.ID, u.ID, false); err != ErrNotFound {
+		t.Fatalf("disabling acme's user as beta: %v", err)
+	}
+	if err := d.SetUserEnabled(ctx, a.ID, u.ID, false); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := d.SessionByID(ctx, "s1"); err != ErrNotFound {
+		t.Fatalf("session of a disabled user: %v", err)
+	}
+}

@@ -1,0 +1,8 @@
+{{define "content"}}
+<form class="card" method="post" action="{{.Base}}/login">
+  <input type="hidden" name="csrf" value="{{.CSRF}}">
+  <label>{{.T "login.email"}} <input type="email" name="email" value="{{.Data.Email}}" autocomplete="username" required autofocus></label>
+  <label>{{.T "login.password"}} <input type="password" name="password" autocomplete="current-password" required></label>
+  <button type="submit">{{.T "login.submit"}}</button>
+</form>
+{{end}}

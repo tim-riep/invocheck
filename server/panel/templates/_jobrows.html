@@ -1,0 +1,19 @@
+{{define "jobrows"}}
+<table>
+<thead><tr><th>{{$.T "col.created"}}</th><th>{{$.T "col.file"}}</th><th>{{$.T "col.mode"}}</th><th>{{$.T "col.state"}}</th><th>{{$.T "col.verdict"}}</th><th>{{$.T "col.expires"}}</th></tr></thead>
+<tbody>
+{{range .Data.Jobs}}
+<tr>
+  <td><a href="{{$.Base}}/jobs/{{.ID}}">{{date .CreatedAt}}</a></td>
+  <td>{{if .InputName}}{{.InputName}}{{else}}<code>{{.ID}}</code>{{end}}</td>
+  <td>{{.Mode}}</td>
+  <td>{{$.T (print "state." .State)}}</td>
+  <td>{{if .Summary.Verdict}}<span class="verdict {{.Summary.Verdict}}">{{$.T (print "verdict." .Summary.Verdict)}}</span>{{end}}</td>
+  <td>{{date .ExpiresAt}}</td>
+</tr>
+{{else}}
+<tr><td colspan="6">{{$.T "dash.none"}}</td></tr>
+{{end}}
+</tbody>
+</table>
+{{end}}

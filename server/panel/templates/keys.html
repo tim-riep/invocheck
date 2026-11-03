@@ -1,0 +1,26 @@
+{{define "content"}}
+<p>{{.T "keys.usage"}}</p>
+<table>
+<thead><tr><th>{{.T "col.name"}}</th><th>{{.T "col.key"}}</th><th>{{.T "col.created"}}</th><th>{{.T "col.last_used"}}</th><th>{{.T "col.expires"}}</th><th>{{.T "col.status"}}</th><th></th></tr></thead>
+<tbody>
+{{range .Data}}
+<tr>
+  <td>{{.Name}}</td>
+  <td><code>ick_{{$.Tenant.KeyPrefix}}_…{{.Hint}}</code></td>
+  <td>{{date .CreatedAt}}</td>
+  <td>{{date .LastUsedAt}}</td>
+  <td>{{date .ExpiresAt}}</td>
+  <td>{{if .Usable}}{{$.T "keys.active"}}{{else}}{{$.T "keys.inactive"}}{{end}}</td>
+  <td>{{if .Usable}}<form method="post" action="{{$.Base}}/keys/{{.ID}}/revoke"><input type="hidden" name="csrf" value="{{$.CSRF}}"><button class="danger" type="submit">{{$.T "keys.revoke"}}</button></form>{{end}}</td>
+</tr>
+{{end}}
+</tbody>
+</table>
+<h2>{{.T "keys.add"}}</h2>
+<form class="card" method="post" action="{{.Base}}/keys">
+  <input type="hidden" name="csrf" value="{{.CSRF}}">
+  <label>{{.T "col.name"}} <input name="name" maxlength="100" required></label>
+  <label>{{.T "keys.days"}} <input name="days" inputmode="numeric" pattern="[0-9]*"></label>
+  <button type="submit">{{.T "keys.create"}}</button>
+</form>
+{{end}}

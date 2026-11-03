@@ -1,0 +1,33 @@
+{{define "content"}}
+<table>
+<thead><tr><th>{{.T "col.email"}}</th><th>{{.T "col.role"}}</th><th>{{.T "col.enabled"}}</th><th>{{.T "col.last_login"}}</th><th></th></tr></thead>
+<tbody>
+{{range .Data}}
+<tr>
+  <td>{{.Email}}</td>
+  <td>{{$.T (print "role." .Role)}}</td>
+  <td>{{if .Enabled}}{{$.T "yes"}}{{else}}{{$.T "no"}}{{end}}</td>
+  <td>{{date .LastLoginAt}}</td>
+  <td class="actions">
+    <form method="post" action="{{$.Base}}/users/{{.ID}}/{{if .Enabled}}disable{{else}}enable{{end}}">
+      <input type="hidden" name="csrf" value="{{$.CSRF}}">
+      <button type="submit">{{if .Enabled}}{{$.T "users.disable"}}{{else}}{{$.T "users.enable"}}{{end}}</button>
+    </form>
+    <form method="post" action="{{$.Base}}/users/{{.ID}}/password">
+      <input type="hidden" name="csrf" value="{{$.CSRF}}">
+      <button type="submit">{{$.T "users.reset"}}</button>
+    </form>
+  </td>
+</tr>
+{{end}}
+</tbody>
+</table>
+<h2>{{.T "users.add"}}</h2>
+<form class="card" method="post" action="{{.Base}}/users">
+  <input type="hidden" name="csrf" value="{{.CSRF}}">
+  <label>{{.T "col.email"}} <input type="email" name="email" required></label>
+  <label>{{.T "col.role"}} <select name="role"><option value="member">{{.T "role.member"}}</option><option value="owner">{{.T "role.owner"}}</option></select></label>
+  <label>{{.T "users.password_hint"}} <input type="password" name="password" autocomplete="new-password" minlength="12"></label>
+  <button type="submit">{{.T "users.create"}}</button>
+</form>
+{{end}}

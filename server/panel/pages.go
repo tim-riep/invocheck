@@ -1,0 +1,472 @@
+package panel
+
+import (
+	"context"
+	"errors"
+	"io"
+	"net/http"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/tim-riep/invocheck/server/auth"
+	"github.com/tim-riep/invocheck/server/checker"
+	"github.com/tim-riep/invocheck/server/httpx"
+	"github.com/tim-riep/invocheck/server/jobs"
+	"github.com/tim-riep/invocheck/server/store"
+)
+
+// Verdicts in the order the dashboard shows them.
+var verdicts = []string{"valid", "invalid", "reject", "unchecked"}
+
+func (p *Panel) dashboard(w http.ResponseWriter, r *http.Request, rq *request) {
+	js, err := p.o.Jobs.List(r.Context(), rq.tenant.ID, store.JobFilter{Limit: 10})
+	if err != nil {
+		p.internal(w, rq, err)
+		return
+	}
+	counts, err := p.o.DB.JobCounts(r.Context(), rq.tenant.ID)
+	if err != nil {
+		p.internal(w, rq, err)
+		return
+	}
+	type count struct {
+		Key string
+		N   int
+	}
+	var cs []count
+	for _, s := range []string{store.StateQueued, store.StateRunning, store.StateDone, store.StateFailed} {
+		cs = append(cs, count{"state." + s, counts[s]})
+	}
+	var vs []count
+	for k, n := range counts {
+		if v, ok := strings.CutPrefix(k, "verdict:"); ok {
+			vs = append(vs, count{v, n})
+		}
+	}
+	order := func(s string) int {
+		for i, v := range verdicts {
+			if v == s {
+				return i
+			}
+		}
+		return len(verdicts)
+	}
+	for i := 1; i < len(vs); i++ { // a few entries: insertion sort
+		for j := i; j > 0 && order(vs[j].Key) < order(vs[j-1].Key); j-- {
+			vs[j], vs[j-1] = vs[j-1], vs[j]
+		}
+	}
+	v := p.view(rq, "dashboard")
+	v.Data = map[string]any{"Jobs": js, "States": cs, "Verdicts": vs}
+	p.render(w, http.StatusOK, "dashboard", v)
+}
+
+func (p *Panel) uploadPage(w http.ResponseWriter, r *http.Request, rq *request) {
+	v := p.view(rq, "upload")
+	p.render(w, http.StatusOK, "upload", v)
+}
+
+// upload checks the uploaded invoice synchronously, records it as a sync
+// job with its HTML report, and shows the job.
+func (p *Panel) upload(w http.ResponseWriter, r *http.Request, rq *request) {
+	again := func(status int, key string) {
+		v := p.view(rq, "upload")
+		v.Error = v.T(key)
+		p.render(w, status, "upload", v)
+	}
+	f, fh, err := r.FormFile("invoice")
+	if err != nil {
+		var mbe *http.MaxBytesError
+		if errors.As(err, &mbe) {
+			again(http.StatusRequestEntityTooLarge, "upload.too_large")
+			return
+		}
+		again(http.StatusBadRequest, "upload.no_file")
+		return
+	}
+	data, err := io.ReadAll(f)
+	f.Close()
+	if err != nil || len(data) == 0 {
+		again(http.StatusBadRequest, "upload.no_file")
+		return
+	}
+	lang := r.FormValue("lang")
+	if lang != "de" && lang != "en" {
+		lang = rq.tenant.Language
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), p.o.SyncTimeout)
+	defer cancel()
+	rep, err := p.o.Worker.Check(ctx, checker.Request{Data: data, Language: lang, HTML: true})
+	if err != nil {
+		if errors.Is(err, context.DeadlineExceeded) {
+			again(http.StatusServiceUnavailable, "upload.timeout")
+			return
+		}
+		p.internal(w, rq, err)
+		return
+	}
+	id := httpx.NewID()
+	sub := jobs.Submission{TenantID: rq.tenant.ID, TenantSlug: rq.tenant.Slug, Data: data, Name: fh.Filename, HTML: true}
+	if _, err := p.o.Jobs.RecordSync(context.WithoutCancel(r.Context()), sub, id, rep); err != nil {
+		p.internal(w, rq, err)
+		return
+	}
+	http.Redirect(w, r, rq.base+"/jobs/"+id, http.StatusSeeOther)
+}
+
+func (p *Panel) jobsPage(w http.ResponseWriter, r *http.Request, rq *request) {
+	const page = 50
+	before := r.URL.Query().Get("before")
+	js, err := p.o.Jobs.List(r.Context(), rq.tenant.ID, store.JobFilter{Before: before, Limit: page + 1})
+	if err != nil {
+		p.notFoundOr(w, rq, err)
+		return
+	}
+	next := ""
+	if len(js) > page {
+		js = js[:page]
+		next = js[page-1].ID
+	}
+	t, err := p.o.DB.Tenant(r.Context(), rq.tenant.ID)
+	if err != nil {
+		p.internal(w, rq, err)
+		return
+	}
+	ttl := p.o.BufferTTL
+	if t.Settings.BufferTTL > 0 {
+		ttl = t.Settings.BufferTTL
+	}
+	v := p.view(rq, "jobs")
+	v.Data = map[string]any{"Jobs": js, "Next": next, "TTL": ttl.String()}
+	p.render(w, http.StatusOK, "jobs", v)
+}
+
+// job returns the tenant's job of the path; on an error it has answered.
+func (p *Panel) job(w http.ResponseWriter, r *http.Request, rq *request) (*store.Job, bool) {
+	j, err := p.o.Jobs.Get(r.Context(), rq.tenant.ID, r.PathValue("id"))
+	if errors.Is(err, jobs.ErrExpired) {
+		p.fail(w, rq, http.StatusGone, "error.expired")
+		return nil, false
+	}
+	if err != nil {
+		p.notFoundOr(w, rq, err)
+		return nil, false
+	}
+	return j, true
+}
+
+func (p *Panel) jobPage(w http.ResponseWriter, r *http.Request, rq *request) {
+	j, ok := p.job(w, r, rq)
+	if !ok {
+		return
+	}
+	v := p.view(rq, "jobs")
+	v.Title = v.T("job.title")
+	v.Data = j
+	p.render(w, http.StatusOK, "job", v)
+}
+
+// jobFile serves a file of the job: the input and the JSON report as
+// downloads, the HTML report inline under a sandboxing policy.
+func (p *Panel) jobFile(w http.ResponseWriter, r *http.Request, rq *request) {
+	name := r.PathValue("file")
+	ctype := map[string]string{
+		jobs.InvoiceFile: "application/xml", jobs.ReportFile: "application/json", jobs.ReportHTMLFile: "text/html; charset=utf-8",
+	}[name]
+	if ctype == "" {
+		p.fail(w, rq, http.StatusNotFound, "error.not_found")
+		return
+	}
+	j, ok := p.job(w, r, rq)
+	if !ok {
+		return
+	}
+	f, err := p.o.Jobs.Open(j, name)
+	if err != nil {
+		p.fail(w, rq, http.StatusNotFound, "error.not_found")
+		return
+	}
+	defer f.Close()
+	h := w.Header()
+	h.Set("Content-Type", ctype)
+	if name == jobs.ReportHTMLFile {
+		h.Set("Content-Security-Policy", reportCSP)
+		h.Set("X-Frame-Options", "SAMEORIGIN")
+	} else {
+		h.Set("Content-Disposition", `attachment; filename="`+j.ID+"-"+name+`"`)
+	}
+	io.Copy(w, f)
+}
+
+func (p *Panel) deleteJob(w http.ResponseWriter, r *http.Request, rq *request) {
+	if err := p.o.Jobs.Delete(r.Context(), rq.tenant.ID, r.PathValue("id")); err != nil {
+		p.notFoundOr(w, rq, err)
+		return
+	}
+	http.Redirect(w, r, rq.base+"/jobs", http.StatusSeeOther)
+}
+
+// usersView renders the users page with a message.
+func (p *Panel) usersView(w http.ResponseWriter, rq *request, status int, flash, errKey, secret string) {
+	us, err := p.o.DB.Users(rq.r.Context(), rq.tenant.ID)
+	if err != nil {
+		p.internal(w, rq, err)
+		return
+	}
+	v := p.view(rq, "users")
+	v.Data = us
+	v.Flash, v.Secret = flash, secret
+	if errKey != "" {
+		v.Error = v.T(errKey)
+	}
+	p.render(w, status, "users", v)
+}
+
+func (p *Panel) usersPage(w http.ResponseWriter, r *http.Request, rq *request) {
+	p.usersView(w, rq, http.StatusOK, "", "", "")
+}
+
+// MinPassword is the shortest password the panel accepts.
+const MinPassword = 12
+
+func newPassword() string { return store.RandomString(20, store.Base62) }
+
+func (p *Panel) createUser(w http.ResponseWriter, r *http.Request, rq *request) {
+	email := store.NormalizeEmail(r.FormValue("email"))
+	role := r.FormValue("role")
+	if role != store.RoleOwner && role != store.RoleMember {
+		role = store.RoleMember
+	}
+	if !strings.Contains(email, "@") || len(email) > 254 {
+		p.usersView(w, rq, http.StatusBadRequest, "", "users.bad_email", "")
+		return
+	}
+	password, secret := r.FormValue("password"), ""
+	if password == "" {
+		password = newPassword()
+		secret = password
+	} else if len(password) < MinPassword {
+		p.usersView(w, rq, http.StatusBadRequest, "", "users.short_password", "")
+		return
+	}
+	_, err := p.o.DB.CreateUser(r.Context(), rq.tenant.ID, email, auth.HashPassword(password, p.o.Password), role)
+	if errors.Is(err, store.ErrConflict) {
+		p.usersView(w, rq, http.StatusConflict, "", "users.exists", "")
+		return
+	}
+	if err != nil {
+		p.internal(w, rq, err)
+		return
+	}
+	p.usersView(w, rq, http.StatusOK, text(rq.lang, "users.created", email), "", secret)
+}
+
+// userAction is disable, enable or password (a new random password, shown
+// once; the user's sessions end).
+func (p *Panel) userAction(w http.ResponseWriter, r *http.Request, rq *request) {
+	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	if err != nil {
+		p.fail(w, rq, http.StatusNotFound, "error.not_found")
+		return
+	}
+	u, err := p.o.DB.User(r.Context(), rq.tenant.ID, id)
+	if err != nil {
+		p.notFoundOr(w, rq, err)
+		return
+	}
+	switch r.PathValue("action") {
+	case "disable", "enable":
+		enable := r.PathValue("action") == "enable"
+		if !enable && u.ID == rq.session.User.ID {
+			p.usersView(w, rq, http.StatusBadRequest, "", "users.not_self", "")
+			return
+		}
+		if err := p.o.DB.SetUserEnabled(r.Context(), rq.tenant.ID, u.ID, enable); err != nil {
+			p.internal(w, rq, err)
+			return
+		}
+		http.Redirect(w, r, rq.base+"/users", http.StatusSeeOther)
+	case "password":
+		pw := newPassword()
+		if err := p.o.DB.SetPasswordHash(r.Context(), rq.tenant.ID, u.ID, auth.HashPassword(pw, p.o.Password)); err != nil {
+			p.internal(w, rq, err)
+			return
+		}
+		if u.ID != rq.session.User.ID {
+			if err := p.o.DB.DeleteUserSessions(r.Context(), rq.tenant.ID, u.ID); err != nil {
+				p.internal(w, rq, err)
+				return
+			}
+		}
+		p.usersView(w, rq, http.StatusOK, text(rq.lang, "users.password_set", u.Email), "", pw)
+	default:
+		p.fail(w, rq, http.StatusNotFound, "error.not_found")
+	}
+}
+
+func (p *Panel) keysView(w http.ResponseWriter, rq *request, status int, flash, errKey, secret string) {
+	ks, err := p.o.DB.APIKeys(rq.r.Context(), rq.tenant.ID)
+	if err != nil {
+		p.internal(w, rq, err)
+		return
+	}
+	v := p.view(rq, "keys")
+	now := p.now()
+	type row struct {
+		*store.APIKey
+		Usable bool
+	}
+	rows := make([]row, len(ks))
+	for i, k := range ks {
+		rows[i] = row{k, k.Usable(now)}
+	}
+	v.Data = rows
+	v.Flash, v.Secret = flash, secret
+	if errKey != "" {
+		v.Error = v.T(errKey)
+	}
+	p.render(w, status, "keys", v)
+}
+
+func (p *Panel) keysPage(w http.ResponseWriter, r *http.Request, rq *request) {
+	p.keysView(w, rq, http.StatusOK, "", "", "")
+}
+
+func (p *Panel) createKey(w http.ResponseWriter, r *http.Request, rq *request) {
+	name := strings.TrimSpace(r.FormValue("name"))
+	if name == "" || len(name) > 100 {
+		p.keysView(w, rq, http.StatusBadRequest, "", "keys.bad_name", "")
+		return
+	}
+	var expires *time.Time
+	if d := strings.TrimSpace(r.FormValue("days")); d != "" {
+		n, err := strconv.Atoi(d)
+		if err != nil || n < 1 || n > 3650 {
+			p.keysView(w, rq, http.StatusBadRequest, "", "keys.bad_days", "")
+			return
+		}
+		e := p.now().Add(time.Duration(n) * 24 * time.Hour)
+		expires = &e
+	}
+	key, hash, hint := auth.NewAPIKey(rq.tenant.KeyPrefix)
+	if _, err := p.o.DB.CreateAPIKey(r.Context(), rq.tenant.ID, name, hash, hint, expires); err != nil {
+		p.internal(w, rq, err)
+		return
+	}
+	p.keysView(w, rq, http.StatusOK, text(rq.lang, "keys.created", name), "", key)
+}
+
+func (p *Panel) revokeKey(w http.ResponseWriter, r *http.Request, rq *request) {
+	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	if err != nil {
+		p.fail(w, rq, http.StatusNotFound, "error.not_found")
+		return
+	}
+	if err := p.o.DB.RevokeAPIKey(r.Context(), rq.tenant.ID, id); err != nil {
+		p.notFoundOr(w, rq, err)
+		return
+	}
+	http.Redirect(w, r, rq.base+"/keys", http.StatusSeeOther)
+}
+
+func (p *Panel) secretView(w http.ResponseWriter, rq *request, secret string) {
+	s, err := p.o.DB.TenantCallbackSecret(rq.r.Context(), rq.tenant.ID)
+	if err != nil {
+		p.internal(w, rq, err)
+		return
+	}
+	v := p.view(rq, "secret")
+	v.Data = s != ""
+	v.Secret = secret
+	p.render(w, http.StatusOK, "secret", v)
+}
+
+func (p *Panel) secretPage(w http.ResponseWriter, r *http.Request, rq *request) {
+	p.secretView(w, rq, "")
+}
+
+func (p *Panel) newSecret(w http.ResponseWriter, r *http.Request, rq *request) {
+	s := store.RandomString(43, store.Base62) // about 256 bits, as the CLI
+	if err := p.o.DB.SetTenantCallbackSecret(r.Context(), rq.tenant.ID, s); err != nil {
+		p.internal(w, rq, err)
+		return
+	}
+	p.o.Log.Info("panel callback secret replaced", "tenant", rq.tenant.Slug, "user_id", rq.session.User.ID)
+	p.secretView(w, rq, s)
+}
+
+// maxTTL is the longest buffer TTL the tenant may choose.
+func (p *Panel) maxTTL(t *store.Tenant) time.Duration {
+	m := p.o.BufferMaxTTL
+	if t.Settings.BufferTTLMax > 0 && (m <= 0 || t.Settings.BufferTTLMax < m) {
+		m = t.Settings.BufferTTLMax
+	}
+	return m
+}
+
+// parseTTL reads a duration as Go writes it (36h) or as days (7d).
+func parseTTL(s string) (time.Duration, error) {
+	if n, ok := strings.CutSuffix(s, "d"); ok {
+		d, err := strconv.Atoi(n)
+		if err != nil {
+			return 0, err
+		}
+		return time.Duration(d) * 24 * time.Hour, nil
+	}
+	return time.ParseDuration(s)
+}
+
+func (p *Panel) settingsView(w http.ResponseWriter, rq *request, status int, flash, errText, ttlInput string) {
+	t, err := p.o.DB.Tenant(rq.r.Context(), rq.tenant.ID)
+	if err != nil {
+		p.internal(w, rq, err)
+		return
+	}
+	v := p.view(rq, "settings")
+	if ttlInput == "" && t.Settings.BufferTTL > 0 {
+		ttlInput = t.Settings.BufferTTL.String()
+	}
+	v.Data = map[string]any{"Language": t.Language, "TTL": ttlInput, "Default": p.o.BufferTTL.String(), "Max": p.maxTTL(t).String()}
+	v.Flash, v.Error = flash, errText
+	p.render(w, status, "settings", v)
+}
+
+func (p *Panel) settingsPage(w http.ResponseWriter, r *http.Request, rq *request) {
+	p.settingsView(w, rq, http.StatusOK, "", "", "")
+}
+
+func (p *Panel) saveSettings(w http.ResponseWriter, r *http.Request, rq *request) {
+	t, err := p.o.DB.Tenant(r.Context(), rq.tenant.ID)
+	if err != nil {
+		p.internal(w, rq, err)
+		return
+	}
+	lang := r.FormValue("language")
+	in := strings.TrimSpace(r.FormValue("buffer_ttl"))
+	if lang != "de" && lang != "en" {
+		p.settingsView(w, rq, http.StatusBadRequest, "", text(rq.lang, "settings.bad_language"), in)
+		return
+	}
+	var ttl time.Duration
+	if in != "" {
+		ttl, err = parseTTL(in)
+		if err != nil || ttl < time.Minute {
+			p.settingsView(w, rq, http.StatusBadRequest, "", text(rq.lang, "settings.bad_ttl"), in)
+			return
+		}
+		if m := p.maxTTL(t); m > 0 && ttl > m {
+			p.settingsView(w, rq, http.StatusBadRequest, "", text(rq.lang, "settings.ttl_too_long", m.String()), in)
+			return
+		}
+	}
+	if err := p.o.DB.SetTenantLanguage(r.Context(), t.ID, lang); err != nil {
+		p.internal(w, rq, err)
+		return
+	}
+	if err := p.o.DB.SetTenantBufferTTL(r.Context(), t.ID, ttl); err != nil {
+		p.internal(w, rq, err)
+		return
+	}
+	p.settingsView(w, rq, http.StatusOK, text(rq.lang, "settings.saved"), "", "")
+}

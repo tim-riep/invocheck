@@ -1,0 +1,9 @@
+{{define "content"}}
+<section class="tiles">
+  <div><h2>{{.T "dash.states"}}</h2><dl>{{range .Data.States}}<dt>{{$.T .Key}}</dt><dd>{{.N}}</dd>{{end}}</dl></div>
+  <div><h2>{{.T "dash.verdicts"}}</h2><dl>{{range .Data.Verdicts}}<dt><span class="verdict {{.Key}}">{{$.T (print "verdict." .Key)}}</span></dt><dd>{{.N}}</dd>{{else}}<dt>–</dt><dd>0</dd>{{end}}</dl></div>
+</section>
+<h2>{{.T "dash.recent"}}</h2>
+{{template "jobrows" .}}
+<p><a class="button" href="{{.Base}}/upload">{{.T "nav.upload"}}</a></p>
+{{end}}

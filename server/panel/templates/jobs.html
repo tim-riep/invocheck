@@ -1,0 +1,5 @@
+{{define "content"}}
+<p>{{.T "jobs.buffer" .Data.TTL}}</p>
+{{template "jobrows" .}}
+{{if .Data.Next}}<p><a href="{{.Base}}/jobs?before={{.Data.Next}}">{{.T "jobs.next"}}</a></p>{{end}}
+{{end}}

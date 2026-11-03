@@ -1,0 +1,10 @@
+{{define "content"}}
+<form class="card" method="post" action="{{.Base}}/upload" enctype="multipart/form-data">
+  <input type="hidden" name="csrf" value="{{.CSRF}}">
+  <label>{{.T "upload.file"}} <input type="file" name="invoice" accept=".xml,application/xml,text/xml" required></label>
+  <label>{{.T "upload.language"}}
+    <select name="lang"><option value="">{{.T "upload.default"}}</option><option value="de">Deutsch</option><option value="en">English</option></select>
+  </label>
+  <button type="submit">{{.T "upload.submit"}}</button>
+</form>
+{{end}}
