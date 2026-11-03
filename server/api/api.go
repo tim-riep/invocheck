@@ -93,7 +93,7 @@ func (o Options) check(w http.ResponseWriter, r *http.Request) {
 			lang = t.Language
 		}
 	}
-	httpx.AddLogAttrs(r.Context(), slog.String("check_id", id), slog.String("mode", "sync"))
+	httpx.AddLogAttrs(r.Context(), slog.String("job_id", id), slog.String("mode", "sync"))
 
 	ctx, cancel := context.WithTimeout(r.Context(), o.SyncTimeout)
 	defer cancel()
