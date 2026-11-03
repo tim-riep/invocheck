@@ -203,19 +203,26 @@ func (d *DB) StartJob(ctx context.Context, tenantID int64, id string) error {
 }
 
 // FinishJob moves a running job to done (err empty, with the summary) or
-// failed (with err), and sets its expiry. ErrNotFound: the job was
-// deleted or expired meanwhile.
+// failed (with err), and sets its expiry; a callback job gets its pending
+// delivery. ErrNotFound: the job was deleted or expired meanwhile.
 func (d *DB) FinishJob(ctx context.Context, tenantID int64, id string, s Summary, errText string, expires time.Time) error {
 	state := StateDone
 	if errText != "" {
 		state = StateFailed
 	}
 	valid, dur := summaryArgs(s)
-	res, err := d.sql.ExecContext(ctx, `UPDATE jobs SET state = ?, finished_at = ?, expires_at = ?, verdict = ?,
-		valid = ?, format = ?, en16931 = ?, cius = ?, duration_ms = ?, error = ?
-		WHERE tenant_id = ? AND id = ? AND state = 'running'`,
-		state, d.now(), expires.Unix(), s.Verdict, valid, s.Format, s.EN16931, s.CIUS, dur, errText, tenantID, id)
-	return affected(res, err)
+	return d.tx(ctx, func(tx *sql.Tx) error {
+		res, err := tx.ExecContext(ctx, `UPDATE jobs SET state = ?, finished_at = ?, expires_at = ?, verdict = ?,
+			valid = ?, format = ?, en16931 = ?, cius = ?, duration_ms = ?, error = ?
+			WHERE tenant_id = ? AND id = ? AND state = 'running'`,
+			state, d.now(), expires.Unix(), s.Verdict, valid, s.Format, s.EN16931, s.CIUS, dur, errText, tenantID, id)
+		if err := affected(res, err); err != nil {
+			return err
+		}
+		// A callback job gets its delivery in the same transaction, so a
+		// crash cannot lose it.
+		return d.insertDelivery(ctx, tx, tenantID, id)
+	})
 }
 
 // DeleteJob removes the job's row.
@@ -226,18 +233,22 @@ func (d *DB) DeleteJob(ctx context.Context, tenantID int64, id string) error {
 
 // ExpireJobs moves every job whose expiry has passed, in any state but
 // expired, to expired and returns them (their files are to be removed).
+// A job with a pending callback delivery is kept until the delivery ends,
+// since the delivery sends its report.
 func (d *DB) ExpireJobs(ctx context.Context) ([]*Job, error) {
 	var js []*Job
+	const due = `state != 'expired' AND expires_at <= ? AND NOT EXISTS (SELECT 1 FROM callback_deliveries c
+		WHERE c.job_id = jobs.id AND c.state = 'pending')`
 	err := d.tx(ctx, func(tx *sql.Tx) error {
 		now := d.now()
-		rows, err := tx.QueryContext(ctx, `SELECT `+jobCols+jobFrom+`WHERE j.state != 'expired' AND j.expires_at <= ?`, now)
+		rows, err := tx.QueryContext(ctx, `SELECT `+jobCols+jobFrom+`WHERE j.id IN (SELECT id FROM jobs WHERE `+due+`)`, now)
 		if err != nil {
 			return err
 		}
 		if js, err = collectJobs(rows); err != nil {
 			return err
 		}
-		_, err = tx.ExecContext(ctx, `UPDATE jobs SET state = 'expired' WHERE state != 'expired' AND expires_at <= ?`, now)
+		_, err = tx.ExecContext(ctx, `UPDATE jobs SET state = 'expired' WHERE `+due, now)
 		return err
 	})
 	return js, err

@@ -32,6 +32,9 @@ type Settings struct {
 	BufferTTL time.Duration `json:"-"`
 	// BufferTTLText is BufferTTL as stored.
 	BufferTTLText string `json:"buffer_ttl,omitempty"`
+	// CallbackHosts, if not empty, are the only hosts the tenant's
+	// callback URLs may name.
+	CallbackHosts []string `json:"callback_hosts,omitempty"`
 }
 
 const tenantCols = `id, slug, name, enabled, language, key_prefix, created_at, settings_json`
@@ -65,6 +68,20 @@ func (d *DB) SetTenantBufferTTL(ctx context.Context, tenantID int64, ttl time.Du
 		res, err = d.sql.ExecContext(ctx, `UPDATE tenants SET settings_json = json_remove(settings_json, '$.buffer_ttl') WHERE id = ?`, tenantID)
 	} else {
 		res, err = d.sql.ExecContext(ctx, `UPDATE tenants SET settings_json = json_set(settings_json, '$.buffer_ttl', ?) WHERE id = ?`, ttl.String(), tenantID)
+	}
+	return affected(res, err)
+}
+
+// SetTenantCallbackHosts sets the hosts the tenant's callback URLs may
+// name; an empty list allows any (public) host.
+func (d *DB) SetTenantCallbackHosts(ctx context.Context, tenantID int64, hosts []string) error {
+	var res sql.Result
+	var err error
+	if len(hosts) == 0 {
+		res, err = d.sql.ExecContext(ctx, `UPDATE tenants SET settings_json = json_remove(settings_json, '$.callback_hosts') WHERE id = ?`, tenantID)
+	} else {
+		b, _ := json.Marshal(hosts)
+		res, err = d.sql.ExecContext(ctx, `UPDATE tenants SET settings_json = json_set(settings_json, '$.callback_hosts', json(?)) WHERE id = ?`, string(b), tenantID)
 	}
 	return affected(res, err)
 }

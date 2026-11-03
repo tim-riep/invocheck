@@ -1,0 +1,388 @@
+// Package callback delivers the results of callback jobs: when such a job
+// is done or failed, the store adds a pending row to callback_deliveries
+// (in the transaction that ends the job), and the Deliverer POSTs the
+// job's JSON to the job's callback URL, signed with the tenant's callback
+// secret, until a 2xx answer or the end of the retry schedule. Deliveries
+// are rows, so they survive a restart.
+//
+// Every attempt passes the SSRF guard: the URL's host is resolved before
+// the attempt, every address must be public (unless allowed otherwise),
+// the connection goes to the resolved address, redirects are not
+// followed, no proxy from the environment is used, and at most 64 KiB of
+// the answer is read.
+package callback
+
+import (
+	"bytes"
+	"context"
+	"crypto/hmac"
+	"crypto/sha256"
+	"crypto/tls"
+	"crypto/x509"
+	"encoding/hex"
+	"errors"
+	"fmt"
+	"io"
+	"log/slog"
+	"net"
+	"net/http"
+	"net/netip"
+	"net/url"
+	"strconv"
+	"sync"
+	"time"
+
+	"github.com/tim-riep/invocheck/server/store"
+)
+
+// Headers of a delivery.
+const (
+	HeaderJob       = "X-Invocheck-Job"
+	HeaderAttempt   = "X-Invocheck-Attempt"
+	HeaderTimestamp = "X-Invocheck-Timestamp"
+	HeaderSignature = "X-Invocheck-Signature"
+)
+
+// MaxAnswer is the most of an answer's body that is read.
+const MaxAnswer = 64 << 10
+
+// DefaultSchedule are the waits before the retries: an attempt at once,
+// then one after each wait, then the delivery has failed.
+var DefaultSchedule = []time.Duration{
+	30 * time.Second, 2 * time.Minute, 10 * time.Minute, 30 * time.Minute,
+	2 * time.Hour, 6 * time.Hour, 12 * time.Hour, 24 * time.Hour,
+}
+
+// Sign returns the value of X-Invocheck-Signature: "v1=" and the hex
+// HMAC-SHA256 of "<timestamp>.<body>" with the secret.
+func Sign(secret string, timestamp int64, body []byte) string {
+	m := hmac.New(sha256.New, []byte(secret))
+	m.Write([]byte(strconv.FormatInt(timestamp, 10)))
+	m.Write([]byte("."))
+	m.Write(body)
+	return "v1=" + hex.EncodeToString(m.Sum(nil))
+}
+
+// Verify reports whether signature is the signature of timestamp and body
+// with the secret: what a receiver does (it should also reject old
+// timestamps).
+func Verify(secret string, timestamp int64, body []byte, signature string) bool {
+	return hmac.Equal([]byte(Sign(secret, timestamp, body)), []byte(signature))
+}
+
+// BodyFunc returns the JSON sent for a job.
+type BodyFunc func(ctx context.Context, j *store.Job) ([]byte, error)
+
+// Options configure a Deliverer.
+type Options struct {
+	DB *store.DB
+	// Body renders the job.
+	Body   BodyFunc
+	Policy Policy
+	// Schedule are the waits before the retries (DefaultSchedule if nil).
+	Schedule []time.Duration
+	// Timeout bounds one attempt (10 s if 0).
+	Timeout time.Duration
+	// Concurrency is the most attempts at once (4 if 0).
+	Concurrency int
+	// Poll is how often due deliveries are looked for (1 s if 0).
+	Poll time.Duration
+	// Resolver resolves the hosts (net.DefaultResolver if nil).
+	Resolver Resolver
+	// RootCAs, if set, replaces the system's roots (tests).
+	RootCAs *x509.CertPool
+	Log     *slog.Logger
+}
+
+// Deliverer runs the deliveries.
+type Deliverer struct {
+	o      Options
+	client *http.Client
+	wake   chan struct{}
+	sem    chan struct{}
+
+	mu       sync.Mutex
+	inflight map[int64]bool
+	wg       sync.WaitGroup
+}
+
+type dialKey struct{}
+
+// New returns a Deliverer; Start runs its loop.
+func New(o Options) *Deliverer {
+	if o.Schedule == nil {
+		o.Schedule = DefaultSchedule
+	}
+	if o.Timeout <= 0 {
+		o.Timeout = 10 * time.Second
+	}
+	if o.Concurrency < 1 {
+		o.Concurrency = 4
+	}
+	if o.Poll <= 0 {
+		o.Poll = time.Second
+	}
+	if o.Resolver == nil {
+		o.Resolver = net.DefaultResolver
+	}
+	if o.Log == nil {
+		o.Log = slog.New(slog.DiscardHandler)
+	}
+	d := &Deliverer{o: o, wake: make(chan struct{}, 1), sem: make(chan struct{}, o.Concurrency), inflight: map[int64]bool{}}
+	dialer := &net.Dialer{Timeout: o.Timeout, KeepAlive: -1}
+	tr := &http.Transport{
+		Proxy: nil, // never a proxy from the environment: it would dial on our behalf
+		// The address was resolved and checked; it is dialled as is, so DNS
+		// cannot answer differently between the check and the connection.
+		DialContext: func(ctx context.Context, network, _ string) (net.Conn, error) {
+			addrs, _ := ctx.Value(dialKey{}).([]netip.AddrPort)
+			if len(addrs) == 0 {
+				return nil, errors.New("callback: no checked address to dial")
+			}
+			var errs []error
+			for _, a := range addrs {
+				c, err := dialer.DialContext(ctx, network, a.String())
+				if err == nil {
+					return c, nil
+				}
+				errs = append(errs, err)
+			}
+			return nil, errors.Join(errs...)
+		},
+		TLSClientConfig:        &tls.Config{MinVersion: tls.VersionTLS12, RootCAs: o.RootCAs},
+		TLSHandshakeTimeout:    o.Timeout,
+		ResponseHeaderTimeout:  o.Timeout,
+		DisableKeepAlives:      true, // every attempt resolves and dials afresh
+		MaxResponseHeaderBytes: 16 << 10,
+	}
+	d.client = &http.Client{
+		Transport: tr,
+		Timeout:   o.Timeout,
+		CheckRedirect: func(*http.Request, []*http.Request) error {
+			return http.ErrUseLastResponse // a redirect is an answer that is not 2xx
+		},
+	}
+	return d
+}
+
+// Attempts is the most attempts of a delivery.
+func (d *Deliverer) Attempts() int { return len(d.o.Schedule) + 1 }
+
+// Notify makes the loop look for due deliveries now (a job just ended).
+func (d *Deliverer) Notify() {
+	select {
+	case d.wake <- struct{}{}:
+	default:
+	}
+}
+
+// Start runs the loop until ctx is done; Wait waits for it and the
+// attempts in flight.
+func (d *Deliverer) Start(ctx context.Context) {
+	d.wg.Add(1)
+	go func() {
+		defer d.wg.Done()
+		t := time.NewTicker(d.o.Poll)
+		defer t.Stop()
+		for {
+			d.dispatch(ctx)
+			select {
+			case <-ctx.Done():
+				return
+			case <-t.C:
+			case <-d.wake:
+			}
+		}
+	}()
+}
+
+// Wait waits for the loop and the attempts in flight to end.
+func (d *Deliverer) Wait() { d.wg.Wait() }
+
+// dispatch starts an attempt for every due delivery that is not in flight.
+func (d *Deliverer) dispatch(ctx context.Context) {
+	if ctx.Err() != nil {
+		return
+	}
+	due, err := d.o.DB.DueDeliveries(ctx, 4*d.o.Concurrency)
+	if err != nil {
+		if ctx.Err() == nil {
+			d.o.Log.Error("callback deliveries", "error", err.Error())
+		}
+		return
+	}
+	for _, x := range due {
+		d.mu.Lock()
+		busy := d.inflight[x.ID]
+		if !busy {
+			d.inflight[x.ID] = true
+		}
+		d.mu.Unlock()
+		if busy {
+			continue
+		}
+		select {
+		case d.sem <- struct{}{}:
+		case <-ctx.Done():
+			d.done(x.ID)
+			return
+		}
+		d.wg.Add(1)
+		go func() {
+			defer d.wg.Done()
+			defer func() { <-d.sem }()
+			defer d.done(x.ID)
+			// An attempt that has started finishes even during a shutdown;
+			// it is bounded by the timeout.
+			d.attempt(context.WithoutCancel(ctx), x)
+		}()
+	}
+}
+
+func (d *Deliverer) done(id int64) {
+	d.mu.Lock()
+	delete(d.inflight, id)
+	d.mu.Unlock()
+}
+
+// RunDue makes an attempt for every due delivery and waits for them; for
+// tests and tools, next to the loop.
+func (d *Deliverer) RunDue(ctx context.Context) error {
+	due, err := d.o.DB.DueDeliveries(ctx, 1000)
+	if err != nil {
+		return err
+	}
+	var wg sync.WaitGroup
+	for _, x := range due {
+		d.mu.Lock()
+		busy := d.inflight[x.ID]
+		d.inflight[x.ID] = true
+		d.mu.Unlock()
+		if busy {
+			continue
+		}
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			defer d.done(x.ID)
+			d.attempt(ctx, x)
+		}()
+	}
+	wg.Wait()
+	return nil
+}
+
+// attempt makes one attempt of the delivery x and records it.
+func (d *Deliverer) attempt(ctx context.Context, x *store.Delivery) {
+	log := d.o.Log.With("job_id", x.JobID, "attempt", x.Attempts+1)
+	status, errText := d.send(ctx, x)
+	a := store.Attempt{Status: status, Error: errText, State: store.DeliveryDelivered}
+	n := x.Attempts + 1
+	switch {
+	case errText == "":
+	case n >= d.Attempts():
+		a.State = store.DeliveryFailed
+	default:
+		a.State = store.DeliveryPending
+		a.NextAt = d.o.DB.Now().Add(d.o.Schedule[n-1])
+	}
+	if a.State != store.DeliveryPending {
+		a.NextAt = d.o.DB.Now()
+	}
+	err := d.o.DB.RecordAttempt(context.WithoutCancel(ctx), x.ID, x.Attempts, a)
+	switch {
+	case errors.Is(err, store.ErrNotFound): // the job was deleted meanwhile
+	case err != nil:
+		log.Error("callback record", "error", err.Error())
+	case a.State == store.DeliveryDelivered:
+		log.Info("callback delivered", "status", status)
+	case a.State == store.DeliveryFailed:
+		log.Warn("callback failed for good", "status", status, "error", errText)
+	default:
+		log.Info("callback attempt failed", "status", status, "error", errText, "next_at", a.NextAt)
+	}
+}
+
+// send makes the request of one attempt and returns the HTTP status (0
+// without an answer) and an error text, empty for a 2xx answer.
+func (d *Deliverer) send(ctx context.Context, x *store.Delivery) (int, string) {
+	j, err := d.o.DB.Job(ctx, x.TenantID, x.JobID)
+	if err != nil {
+		return 0, "the job cannot be read"
+	}
+	t, err := d.o.DB.Tenant(ctx, x.TenantID)
+	if err != nil {
+		return 0, "the tenant cannot be read"
+	}
+	if !t.Enabled {
+		return 0, "the tenant is disabled"
+	}
+	secret, err := d.o.DB.TenantCallbackSecret(ctx, x.TenantID)
+	if err != nil || secret == "" {
+		return 0, "the tenant has no callback secret"
+	}
+	u, err := d.o.Policy.CheckURL(j.CallbackURL, t.Settings.CallbackHosts)
+	if err != nil {
+		return 0, err.Error()
+	}
+	body, err := d.o.Body(ctx, j)
+	if err != nil {
+		d.o.Log.Error("callback body", "job_id", j.ID, "error", err.Error())
+		return 0, "the job's report cannot be read"
+	}
+	ctx, cancel := context.WithTimeout(ctx, d.o.Timeout)
+	defer cancel()
+	ips, err := d.o.Policy.resolve(ctx, d.o.Resolver, u.Hostname())
+	if err != nil {
+		return 0, err.Error()
+	}
+	port := u.Port()
+	if port == "" {
+		port = map[string]string{"https": "443", "http": "80"}[u.Scheme]
+	}
+	p, _ := strconv.ParseUint(port, 10, 16)
+	addrs := make([]netip.AddrPort, len(ips))
+	for i, ip := range ips {
+		addrs[i] = netip.AddrPortFrom(ip.Unmap(), uint16(p))
+	}
+	ctx = context.WithValue(ctx, dialKey{}, addrs)
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, u.String(), bytes.NewReader(body))
+	if err != nil {
+		return 0, "the request cannot be built"
+	}
+	ts := d.o.DB.Now().Unix()
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("User-Agent", "invocheck-server callback")
+	req.Header.Set(HeaderJob, j.ID)
+	req.Header.Set(HeaderAttempt, strconv.Itoa(x.Attempts+1))
+	req.Header.Set(HeaderTimestamp, strconv.FormatInt(ts, 10))
+	req.Header.Set(HeaderSignature, Sign(secret, ts, body))
+	resp, err := d.client.Do(req)
+	if err != nil {
+		return 0, transportError(err)
+	}
+	io.Copy(io.Discard, io.LimitReader(resp.Body, MaxAnswer))
+	resp.Body.Close()
+	if resp.StatusCode < 200 || resp.StatusCode > 299 {
+		return resp.StatusCode, fmt.Sprintf("answered %s", resp.Status)
+	}
+	return resp.StatusCode, ""
+}
+
+// transportError is the text of an error of the request, without the URL
+// (it may carry a token of the receiver in its query).
+func transportError(err error) string {
+	var ue *url.Error
+	if errors.As(err, &ue) {
+		err = ue.Err
+	}
+	var ne net.Error
+	if errors.As(err, &ne) && ne.Timeout() {
+		return "no answer in time"
+	}
+	s := err.Error()
+	if len(s) > 300 {
+		s = s[:300]
+	}
+	return s
+}

@@ -1,0 +1,137 @@
+package store
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"time"
+)
+
+// States of a callback delivery.
+const (
+	DeliveryPending   = "pending"
+	DeliveryDelivered = "delivered"
+	DeliveryFailed    = "failed"
+)
+
+// Delivery is a row of callback_deliveries.
+type Delivery struct {
+	ID       int64
+	TenantID int64
+	JobID    string
+	State    string
+	// Attempts is the number of attempts made.
+	Attempts int
+	// NextAt is when the next attempt is due (while pending).
+	NextAt time.Time
+	// LastAt, LastStatus (the HTTP status, 0 if there was no answer) and
+	// LastError describe the last attempt.
+	LastAt     *time.Time
+	LastStatus int
+	LastError  string
+	CreatedAt  time.Time
+	DoneAt     *time.Time
+}
+
+const deliveryCols = `id, tenant_id, job_id, state, attempts, next_at, last_at, last_status, last_error, created_at, done_at`
+
+func scanDelivery(row interface{ Scan(...any) error }) (*Delivery, error) {
+	var d Delivery
+	var next, created int64
+	var last, done, status sql.NullInt64
+	err := row.Scan(&d.ID, &d.TenantID, &d.JobID, &d.State, &d.Attempts, &next, &last, &status, &d.LastError, &created, &done)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, ErrNotFound
+	}
+	if err != nil {
+		return nil, err
+	}
+	d.NextAt, d.CreatedAt = time.Unix(next, 0).UTC(), time.Unix(created, 0).UTC()
+	d.LastAt, d.DoneAt = nullTime(last), nullTime(done)
+	d.LastStatus = int(status.Int64)
+	return &d, nil
+}
+
+// insertDelivery adds the pending delivery of a callback job that has
+// ended, due now; a job of another mode gets none.
+func (d *DB) insertDelivery(ctx context.Context, tx *sql.Tx, tenantID int64, jobID string) error {
+	now := d.now()
+	_, err := tx.ExecContext(ctx, `INSERT INTO callback_deliveries (tenant_id, job_id, next_at, created_at)
+		SELECT tenant_id, id, ?, ? FROM jobs WHERE tenant_id = ? AND id = ? AND mode = 'callback'
+		ON CONFLICT (job_id) DO NOTHING`, now, now, tenantID, jobID)
+	return err
+}
+
+// Delivery returns the delivery of the tenant's job.
+func (d *DB) Delivery(ctx context.Context, tenantID int64, jobID string) (*Delivery, error) {
+	return scanDelivery(d.sql.QueryRowContext(ctx, `SELECT `+deliveryCols+` FROM callback_deliveries
+		WHERE tenant_id = ? AND job_id = ?`, tenantID, jobID))
+}
+
+// DueDeliveries returns at most limit pending deliveries whose next
+// attempt is due, the most overdue first.
+func (d *DB) DueDeliveries(ctx context.Context, limit int) ([]*Delivery, error) {
+	rows, err := d.sql.QueryContext(ctx, `SELECT `+deliveryCols+` FROM callback_deliveries
+		WHERE state = 'pending' AND next_at <= ? ORDER BY next_at, id LIMIT ?`, d.now(), limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var ds []*Delivery
+	for rows.Next() {
+		x, err := scanDelivery(rows)
+		if err != nil {
+			return nil, err
+		}
+		ds = append(ds, x)
+	}
+	return ds, rows.Err()
+}
+
+// Attempt is the outcome of one delivery attempt.
+type Attempt struct {
+	// Status is the HTTP status of the answer, 0 if there was none.
+	Status int
+	// Error describes a failure; empty for a 2xx answer.
+	Error string
+	// State is the state after the attempt.
+	State string
+	// NextAt is the next attempt, while the state stays pending.
+	NextAt time.Time
+}
+
+// RecordAttempt records an attempt of the pending delivery id that had
+// made attempts attempts before. ErrNotFound: it is no longer pending
+// with that count (recorded meanwhile, or its job was deleted).
+func (d *DB) RecordAttempt(ctx context.Context, id int64, attempts int, a Attempt) error {
+	now := d.now()
+	var done any
+	if a.State != DeliveryPending {
+		done = now
+	}
+	var status any
+	if a.Status != 0 {
+		status = a.Status
+	}
+	res, err := d.sql.ExecContext(ctx, `UPDATE callback_deliveries SET state = ?, attempts = attempts + 1, next_at = ?,
+		last_at = ?, last_status = ?, last_error = ?, done_at = ? WHERE id = ? AND state = 'pending' AND attempts = ?`,
+		a.State, a.NextAt.Unix(), now, status, a.Error, done, id, attempts)
+	return affected(res, err)
+}
+
+// TenantCallbackSecret returns the callback secret of the tenant ("" if none).
+func (d *DB) TenantCallbackSecret(ctx context.Context, tenantID int64) (string, error) {
+	var s string
+	err := d.sql.QueryRowContext(ctx, `SELECT callback_secret FROM tenants WHERE id = ?`, tenantID).Scan(&s)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", ErrNotFound
+	}
+	return s, err
+}
+
+// SetTenantCallbackSecret replaces the tenant's callback secret; ""
+// removes it.
+func (d *DB) SetTenantCallbackSecret(ctx context.Context, tenantID int64, secret string) error {
+	res, err := d.sql.ExecContext(ctx, `UPDATE tenants SET callback_secret = ? WHERE id = ?`, secret, tenantID)
+	return affected(res, err)
+}

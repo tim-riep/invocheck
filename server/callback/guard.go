@@ -1,0 +1,149 @@
+package callback
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"net"
+	"net/netip"
+	"net/url"
+	"strings"
+)
+
+// MaxURL is the longest callback URL accepted.
+const MaxURL = 2048
+
+// Policy is what a callback URL may be.
+type Policy struct {
+	// AllowInsecure allows http URLs; otherwise only https.
+	AllowInsecure bool
+	// AllowPrivate allows hosts that resolve to loopback, private,
+	// link-local and other non-public addresses.
+	AllowPrivate bool
+}
+
+// ErrURL is wrapped by the errors of CheckURL.
+var ErrURL = errors.New("callback URL")
+
+// CheckURL checks a callback URL without resolving its host: the scheme,
+// the form, the tenant's allowed hosts (if any) and, for an IP literal,
+// that the address is public. It returns the parsed URL.
+func (p Policy) CheckURL(raw string, hosts []string) (*url.URL, error) {
+	if len(raw) > MaxURL {
+		return nil, fmt.Errorf("%w: longer than %d bytes", ErrURL, MaxURL)
+	}
+	u, err := url.Parse(raw)
+	if err != nil {
+		return nil, fmt.Errorf("%w: not a URL", ErrURL)
+	}
+	switch {
+	case u.Scheme == "https":
+	case u.Scheme == "http" && p.AllowInsecure:
+	case u.Scheme == "http":
+		return nil, fmt.Errorf("%w: use https", ErrURL)
+	default:
+		return nil, fmt.Errorf("%w: use an https URL", ErrURL)
+	}
+	if u.Host == "" || u.Opaque != "" {
+		return nil, fmt.Errorf("%w: no host", ErrURL)
+	}
+	if u.User != nil {
+		return nil, fmt.Errorf("%w: no user information allowed", ErrURL)
+	}
+	if u.Fragment != "" {
+		return nil, fmt.Errorf("%w: no fragment allowed", ErrURL)
+	}
+	host := strings.ToLower(strings.TrimSuffix(u.Hostname(), "."))
+	if host == "" {
+		return nil, fmt.Errorf("%w: no host", ErrURL)
+	}
+	if port := u.Port(); port != "" {
+		if n, err := netip.ParseAddrPort("0.0.0.0:" + port); err != nil || n.Port() == 0 {
+			return nil, fmt.Errorf("%w: bad port", ErrURL)
+		}
+	}
+	if len(hosts) > 0 && !hostAllowed(host, hosts) {
+		return nil, fmt.Errorf("%w: host %s is not among the tenant's callback hosts", ErrURL, host)
+	}
+	if ip, err := netip.ParseAddr(host); err == nil && !p.AllowPrivate && !Public(ip) {
+		return nil, fmt.Errorf("%w: %s is not a public address", ErrURL, host)
+	}
+	return u, nil
+}
+
+// hostAllowed: host is one of hosts, or below an entry ".example.com".
+func hostAllowed(host string, hosts []string) bool {
+	for _, h := range hosts {
+		h = strings.ToLower(strings.TrimSuffix(h, "."))
+		if h == host || (strings.HasPrefix(h, ".") && strings.HasSuffix(host, h)) {
+			return true
+		}
+	}
+	return false
+}
+
+// nonPublic are the ranges beyond what netip.Addr's predicates cover that
+// must not be reached: shared address space, benchmarking, the IETF
+// protocol assignments, documentation, reserved, and the IPv6 translation
+// and tunnel prefixes that can embed any IPv4 address.
+var nonPublic = func() []netip.Prefix {
+	var ps []netip.Prefix
+	for _, s := range []string{
+		"0.0.0.0/8", "100.64.0.0/10", "192.0.0.0/24", "192.0.2.0/24", "198.18.0.0/15", "198.51.100.0/24",
+		"203.0.113.0/24", "240.0.0.0/4", "255.255.255.255/32",
+		"64:ff9b::/96", "64:ff9b:1::/48", "100::/64", "2001::/23", "2001:db8::/32", "2002::/16", "3fff::/20",
+	} {
+		ps = append(ps, netip.MustParsePrefix(s))
+	}
+	return ps
+}()
+
+// Public reports whether ip is a public unicast address: not loopback,
+// private, unique-local, link-local (the cloud metadata services live
+// there), multicast, unspecified, or one of the special ranges.
+func Public(ip netip.Addr) bool {
+	ip = ip.Unmap()
+	if !ip.IsValid() || ip.IsLoopback() || ip.IsPrivate() || ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast() ||
+		ip.IsInterfaceLocalMulticast() || ip.IsMulticast() || ip.IsUnspecified() || !ip.IsGlobalUnicast() {
+		return false
+	}
+	for _, p := range nonPublic {
+		if p.Contains(ip) {
+			return false
+		}
+	}
+	return true
+}
+
+// Resolver resolves host names; *net.Resolver is one.
+type Resolver interface {
+	LookupNetIP(ctx context.Context, network, host string) ([]netip.Addr, error)
+}
+
+// resolve returns the addresses of host (an IP literal is its own
+// address). Unless AllowPrivate, every address must be public: one
+// non-public address refuses the host, so a name cannot mix a public
+// address with an internal one.
+func (p Policy) resolve(ctx context.Context, r Resolver, host string) ([]netip.Addr, error) {
+	var addrs []netip.Addr
+	if ip, err := netip.ParseAddr(host); err == nil {
+		addrs = []netip.Addr{ip}
+	} else {
+		if addrs, err = r.LookupNetIP(ctx, "ip", host); err != nil {
+			return nil, fmt.Errorf("resolving %s: %w", host, err)
+		}
+		if len(addrs) == 0 {
+			return nil, fmt.Errorf("resolving %s: no address", host)
+		}
+	}
+	if !p.AllowPrivate {
+		for _, a := range addrs {
+			if !Public(a) {
+				return nil, fmt.Errorf("%w: %s resolves to %s, not a public address", ErrURL, host, a.Unmap())
+			}
+		}
+	}
+	return addrs, nil
+}
+
+var _ Resolver = (*net.Resolver)(nil)

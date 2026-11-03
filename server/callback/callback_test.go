@@ -1,0 +1,418 @@
+package callback
+
+import (
+	"context"
+	"crypto/x509"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"net/netip"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"testing"
+	"time"
+
+	"github.com/tim-riep/invocheck/server/store"
+)
+
+const secret = "s3cret-of-the-tenant"
+
+type clock struct{ offset atomic.Int64 }
+
+func (c *clock) Now() time.Time          { return time.Now().Add(time.Duration(c.offset.Load())) }
+func (c *clock) Advance(d time.Duration) { c.offset.Add(int64(d)) }
+
+type env struct {
+	db     *store.DB
+	clock  *clock
+	tenant *store.Tenant
+}
+
+func newEnv(t *testing.T) *env {
+	t.Helper()
+	ctx := context.Background()
+	db, err := store.Open(ctx, filepath.Join(t.TempDir(), "main.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { db.Close() })
+	clk := &clock{}
+	db.Now = clk.Now
+	tn, err := db.CreateTenant(ctx, "acme", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SetTenantCallbackSecret(ctx, tn.ID, secret); err != nil {
+		t.Fatal(err)
+	}
+	return &env{db: db, clock: clk, tenant: tn}
+}
+
+var jobN atomic.Int64
+
+// finished adds a callback job to url that has ended, which adds its
+// pending delivery.
+func (e *env) finished(t *testing.T, url string) string {
+	t.Helper()
+	ctx := context.Background()
+	id := fmt.Sprintf("%026d", jobN.Add(1))
+	j := &store.Job{ID: id, TenantID: e.tenant.ID, Mode: store.ModeCallback, State: store.StateQueued,
+		ExpiresAt: e.clock.Now().Add(time.Hour), CallbackURL: url}
+	if err := e.db.CreateJob(ctx, j); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.db.StartJob(ctx, e.tenant.ID, id); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.db.FinishJob(ctx, e.tenant.ID, id, store.Summary{Verdict: "valid"}, "", e.clock.Now().Add(time.Hour)); err != nil {
+		t.Fatal(err)
+	}
+	return id
+}
+
+func (e *env) delivery(t *testing.T, id string) *store.Delivery {
+	t.Helper()
+	d, err := e.db.Delivery(context.Background(), e.tenant.ID, id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return d
+}
+
+func body(_ context.Context, j *store.Job) ([]byte, error) {
+	return json.Marshal(map[string]string{"id": j.ID, "status": j.State})
+}
+
+func (e *env) deliverer(o Options) *Deliverer {
+	o.DB, o.Body = e.db, body
+	return New(o)
+}
+
+var insecureLocal = Policy{AllowInsecure: true, AllowPrivate: true}
+
+// receiver records the requests and answers with the statuses in turn
+// (the last one repeated).
+type receiver struct {
+	*httptest.Server
+	mu       sync.Mutex
+	reqs     []*http.Request
+	bodies   [][]byte
+	statuses []int
+}
+
+func newReceiver(t *testing.T, statuses ...int) *receiver {
+	r := &receiver{statuses: statuses}
+	r.Server = httptest.NewServer(http.HandlerFunc(r.serve))
+	t.Cleanup(r.Close)
+	return r
+}
+
+func (r *receiver) serve(w http.ResponseWriter, req *http.Request) {
+	b, _ := io.ReadAll(req.Body)
+	r.mu.Lock()
+	r.reqs, r.bodies = append(r.reqs, req), append(r.bodies, b)
+	st := r.statuses[min(len(r.reqs), len(r.statuses))-1]
+	r.mu.Unlock()
+	w.WriteHeader(st)
+	io.WriteString(w, strings.Repeat("x", 200<<10)) // more than is read
+}
+
+func (r *receiver) count() int {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return len(r.reqs)
+}
+
+func TestSignatureAndHeaders(t *testing.T) {
+	e := newEnv(t)
+	rc := newReceiver(t, 200)
+	id := e.finished(t, rc.URL+"/hook?token=abc")
+	d := e.deliverer(Options{Policy: insecureLocal})
+	if err := d.RunDue(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if rc.count() != 1 {
+		t.Fatalf("%d requests", rc.count())
+	}
+	req, b := rc.reqs[0], rc.bodies[0]
+	if req.Method != "POST" || req.URL.Path != "/hook" || req.URL.Query().Get("token") != "abc" ||
+		req.Header.Get("Content-Type") != "application/json" || req.Header.Get(HeaderJob) != id || req.Header.Get(HeaderAttempt) != "1" {
+		t.Errorf("request %s %s %v", req.Method, req.URL, req.Header)
+	}
+	ts, err := strconv.ParseInt(req.Header.Get(HeaderTimestamp), 10, 64)
+	if err != nil || time.Since(time.Unix(ts, 0)).Abs() > time.Minute {
+		t.Errorf("timestamp %q", req.Header.Get(HeaderTimestamp))
+	}
+	sig := req.Header.Get(HeaderSignature)
+	if !strings.HasPrefix(sig, "v1=") || !Verify(secret, ts, b, sig) {
+		t.Errorf("signature %q does not verify", sig)
+	}
+	if Verify("other secret", ts, b, sig) || Verify(secret, ts+1, b, sig) || Verify(secret, ts, append(b, ' '), sig) {
+		t.Error("a signature verifies what it does not sign")
+	}
+	var got map[string]string
+	if json.Unmarshal(b, &got) != nil || got["id"] != id {
+		t.Errorf("body %s", b)
+	}
+	x := e.delivery(t, id)
+	if x.State != store.DeliveryDelivered || x.Attempts != 1 || x.LastStatus != 200 || x.LastError != "" || x.DoneAt == nil {
+		t.Errorf("delivery %+v", x)
+	}
+	// Delivered is final.
+	d.RunDue(context.Background())
+	if rc.count() != 1 {
+		t.Errorf("delivered twice")
+	}
+}
+
+func TestRetryThenDelivered(t *testing.T) {
+	e := newEnv(t)
+	rc := newReceiver(t, 500, 200)
+	id := e.finished(t, rc.URL)
+	d := e.deliverer(Options{Policy: insecureLocal, Schedule: []time.Duration{time.Minute, time.Hour}})
+	ctx := context.Background()
+	d.RunDue(ctx)
+	x := e.delivery(t, id)
+	if x.State != store.DeliveryPending || x.Attempts != 1 || x.LastStatus != 500 || !strings.Contains(x.LastError, "500") {
+		t.Fatalf("after the first attempt: %+v", x)
+	}
+	if wait := x.NextAt.Sub(e.clock.Now()); wait < 55*time.Second || wait > 61*time.Second {
+		t.Errorf("next attempt in %s, want a minute", wait)
+	}
+	d.RunDue(ctx) // not due yet
+	if rc.count() != 1 {
+		t.Fatalf("retried before it was due")
+	}
+	e.clock.Advance(time.Minute)
+	d.RunDue(ctx)
+	x = e.delivery(t, id)
+	if x.State != store.DeliveryDelivered || x.Attempts != 2 || x.LastStatus != 200 || rc.reqs[1].Header.Get(HeaderAttempt) != "2" {
+		t.Errorf("after the second attempt: %+v", x)
+	}
+}
+
+func TestFailsAfterSchedule(t *testing.T) {
+	e := newEnv(t)
+	rc := newReceiver(t, 503)
+	id := e.finished(t, rc.URL)
+	sched := make([]time.Duration, 7)
+	for i := range sched {
+		sched[i] = time.Duration(i+1) * time.Second
+	}
+	d := e.deliverer(Options{Policy: insecureLocal, Schedule: sched})
+	if d.Attempts() != 8 {
+		t.Fatalf("Attempts %d", d.Attempts())
+	}
+	for range 10 {
+		d.RunDue(context.Background())
+		e.clock.Advance(time.Minute)
+	}
+	x := e.delivery(t, id)
+	if rc.count() != 8 || x.State != store.DeliveryFailed || x.Attempts != 8 || x.LastStatus != 503 || x.DoneAt == nil {
+		t.Errorf("%d requests, delivery %+v", rc.count(), x)
+	}
+}
+
+type fakeResolver map[string][]netip.Addr
+
+func (f fakeResolver) LookupNetIP(_ context.Context, _, host string) ([]netip.Addr, error) {
+	if a, ok := f[host]; ok {
+		return a, nil
+	}
+	return nil, fmt.Errorf("no such host %s", host)
+}
+
+func TestPrivateRefused(t *testing.T) {
+	e := newEnv(t)
+	rc := newReceiver(t, 200)
+	port := rc.URL[strings.LastIndex(rc.URL, ":"):]
+	res := fakeResolver{
+		"hook.example":  {netip.MustParseAddr("127.0.0.1")},
+		"mixed.example": {netip.MustParseAddr("93.184.215.14"), netip.MustParseAddr("10.0.0.1")},
+	}
+	ids := []string{
+		e.finished(t, rc.URL),
+		e.finished(t, "http://hook.example"+port),
+		e.finished(t, "http://mixed.example"+port),
+	}
+	d := e.deliverer(Options{Policy: Policy{AllowInsecure: true}, Resolver: res})
+	d.RunDue(context.Background())
+	if rc.count() != 0 {
+		t.Fatalf("a private address was called")
+	}
+	for _, id := range ids {
+		x := e.delivery(t, id)
+		if x.State != store.DeliveryPending || x.LastStatus != 0 || !strings.Contains(x.LastError, "not a public address") {
+			t.Errorf("%+v", x)
+		}
+	}
+	// With allow_private, the name is dialled at the resolved address.
+	e.clock.Advance(time.Minute)
+	// (mixed.example now dials an address that does not answer: a short timeout.)
+	d = e.deliverer(Options{Policy: insecureLocal, Resolver: res, Timeout: 300 * time.Millisecond})
+	d.RunDue(context.Background())
+	if x := e.delivery(t, ids[1]); x.State != store.DeliveryDelivered {
+		t.Errorf("with allow_private: %+v", x)
+	}
+	hosts := map[string]bool{}
+	for _, r := range rc.reqs {
+		hosts[r.Host] = true
+	}
+	if !hosts["hook.example"+port] {
+		t.Errorf("Hosts %v", hosts)
+	}
+}
+
+func TestHTTPSRequired(t *testing.T) {
+	e := newEnv(t)
+	rc := newReceiver(t, 200)
+	id := e.finished(t, rc.URL)
+	e.deliverer(Options{Policy: Policy{AllowPrivate: true}}).RunDue(context.Background())
+	if x := e.delivery(t, id); rc.count() != 0 || !strings.Contains(x.LastError, "https") {
+		t.Errorf("%+v", x)
+	}
+}
+
+// The TLS name is the URL's host while the connection goes to the
+// resolved address.
+func TestTLSAtResolvedAddress(t *testing.T) {
+	e := newEnv(t)
+	var hits atomic.Int32
+	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { hits.Add(1) }))
+	t.Cleanup(srv.Close)
+	pool := x509.NewCertPool()
+	pool.AddCert(srv.Certificate())
+	port := srv.URL[strings.LastIndex(srv.URL, ":"):]
+	id := e.finished(t, "https://example.com"+port+"/cb") // the test certificate's name
+	res := fakeResolver{"example.com": {netip.MustParseAddr("127.0.0.1")}}
+	e.deliverer(Options{Policy: Policy{AllowPrivate: true}, Resolver: res, RootCAs: pool}).RunDue(context.Background())
+	if x := e.delivery(t, id); hits.Load() != 1 || x.State != store.DeliveryDelivered {
+		t.Errorf("%d hits, %+v", hits.Load(), x)
+	}
+}
+
+func TestRedirectNotFollowed(t *testing.T) {
+	e := newEnv(t)
+	target := newReceiver(t, 200)
+	redir := httptest.NewServer(http.RedirectHandler(target.URL, http.StatusTemporaryRedirect))
+	t.Cleanup(redir.Close)
+	id := e.finished(t, redir.URL)
+	e.deliverer(Options{Policy: insecureLocal}).RunDue(context.Background())
+	if x := e.delivery(t, id); target.count() != 0 || x.State != store.DeliveryPending || x.LastStatus != 307 {
+		t.Errorf("%d requests at the target, %+v", target.count(), x)
+	}
+}
+
+func TestAllowedHosts(t *testing.T) {
+	e := newEnv(t)
+	rc := newReceiver(t, 200)
+	ctx := context.Background()
+	if err := e.db.SetTenantCallbackHosts(ctx, e.tenant.ID, []string{"hooks.example.org"}); err != nil {
+		t.Fatal(err)
+	}
+	id := e.finished(t, rc.URL)
+	e.deliverer(Options{Policy: insecureLocal}).RunDue(ctx)
+	if x := e.delivery(t, id); rc.count() != 0 || !strings.Contains(x.LastError, "callback hosts") {
+		t.Errorf("%+v", x)
+	}
+}
+
+func TestNoSecretNoDelivery(t *testing.T) {
+	e := newEnv(t)
+	rc := newReceiver(t, 200)
+	id := e.finished(t, rc.URL)
+	e.db.SetTenantCallbackSecret(context.Background(), e.tenant.ID, "")
+	e.deliverer(Options{Policy: insecureLocal}).RunDue(context.Background())
+	if x := e.delivery(t, id); rc.count() != 0 || x.State != store.DeliveryPending || !strings.Contains(x.LastError, "secret") {
+		t.Errorf("%+v", x)
+	}
+}
+
+// A pending delivery is a row: a new Deliverer (a restart) continues it,
+// and the loop finds it by itself.
+func TestRestartContinues(t *testing.T) {
+	e := newEnv(t)
+	rc := newReceiver(t, 502, 204)
+	id := e.finished(t, rc.URL)
+	e.deliverer(Options{Policy: insecureLocal, Schedule: []time.Duration{time.Minute}}).RunDue(context.Background())
+	e.clock.Advance(time.Minute)
+	d := e.deliverer(Options{Policy: insecureLocal, Schedule: []time.Duration{time.Minute}, Poll: 10 * time.Millisecond})
+	ctx, cancel := context.WithCancel(context.Background())
+	d.Start(ctx)
+	deadline := time.Now().Add(5 * time.Second)
+	for e.delivery(t, id).State == store.DeliveryPending && time.Now().Before(deadline) {
+		time.Sleep(10 * time.Millisecond)
+	}
+	cancel()
+	d.Wait()
+	if x := e.delivery(t, id); x.State != store.DeliveryDelivered || x.Attempts != 2 || x.LastStatus != 204 {
+		t.Errorf("%+v", x)
+	}
+}
+
+// A job with a pending delivery stays in the buffer past its expiry.
+func TestPendingDeliveryHoldsExpiry(t *testing.T) {
+	e := newEnv(t)
+	ctx := context.Background()
+	rc := newReceiver(t, 500, 200)
+	id := e.finished(t, rc.URL)
+	e.clock.Advance(2 * time.Hour)
+	if js, err := e.db.ExpireJobs(ctx); err != nil || len(js) != 0 {
+		t.Fatalf("expired %d jobs (%v) while the delivery is pending", len(js), err)
+	}
+	e.deliverer(Options{Policy: insecureLocal}).RunDue(ctx)
+	e.clock.Advance(time.Hour)
+	e.deliverer(Options{Policy: insecureLocal}).RunDue(ctx)
+	if js, err := e.db.ExpireJobs(ctx); err != nil || len(js) != 1 || js[0].ID != id {
+		t.Fatalf("after the delivery: %d jobs expired (%v)", len(js), err)
+	}
+}
+
+func TestPublic(t *testing.T) {
+	for s, want := range map[string]bool{
+		"93.184.215.14": true, "2a00:1450:4001:80b::200e": true,
+		"127.0.0.1": false, "10.1.2.3": false, "172.16.0.1": false, "192.168.1.1": false, "169.254.169.254": false,
+		"100.64.0.1": false, "0.0.0.0": false, "255.255.255.255": false, "224.0.0.1": false, "198.18.0.1": false,
+		"::1": false, "::": false, "fe80::1": false, "fd00:ec2::254": false, "::ffff:127.0.0.1": false,
+		"::ffff:10.0.0.1": false, "64:ff9b::a00:1": false, "2002:a00:1::": false, "2001:db8::1": false, "ff02::1": false,
+	} {
+		if got := Public(netip.MustParseAddr(s)); got != want {
+			t.Errorf("Public(%s) = %t", s, got)
+		}
+	}
+}
+
+func TestCheckURL(t *testing.T) {
+	p := Policy{}
+	for _, bad := range []string{
+		"http://example.com/x", "ftp://example.com", "https://", "https://user:pw@example.com/",
+		"https://127.0.0.1/x", "https://[::1]/x", "https://10.0.0.1/", "https://example.com:0/", "https://example.com:99999/",
+		"https://example.com/#frag", "/relative", "https://" + strings.Repeat("a", MaxURL) + ".com",
+	} {
+		if _, err := p.CheckURL(bad, nil); err == nil {
+			t.Errorf("%q accepted", bad)
+		}
+	}
+	for _, good := range []string{"https://example.com/hook?x=1", "https://93.184.215.14:8443/"} {
+		if _, err := p.CheckURL(good, nil); err != nil {
+			t.Errorf("%q: %v", good, err)
+		}
+	}
+	if _, err := (Policy{AllowInsecure: true, AllowPrivate: true}).CheckURL("http://127.0.0.1:8080/", nil); err != nil {
+		t.Error(err)
+	}
+	hosts := []string{"hooks.example.com", ".corp.example"}
+	for u, ok := range map[string]bool{
+		"https://hooks.example.com/": true, "https://HOOKS.example.com./": true, "https://a.corp.example/": true,
+		"https://example.com/": false, "https://evilcorp.example/": false,
+	} {
+		if _, err := p.CheckURL(u, hosts); (err == nil) != ok {
+			t.Errorf("%s with hosts: %v", u, err)
+		}
+	}
+}
