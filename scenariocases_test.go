@@ -84,7 +84,7 @@ func rulesFor(rules ...string) map[string][]string {
 var zugferdEN16931 = map[string]string{"cii": "ZUGFeRD 2.5.2 EN16931"}
 
 var scenarios = []scenario{
-	{name: "domestic-mixed-rates", cius: zugferdEN16931, key: "VAT:DE123456788/SC-2026-1001", variants: []scenarioVariant{
+	{name: "domestic-mixed-rates", cius: zugferdEN16931, key: vatKey("DE123456788", "SC-2026-1001"), variants: []scenarioVariant{
 		{name: "vat-amount", about: "the VAT of 19 % in the breakdown (BT-117) 9.00 too high, the VAT total (BT-110) unchanged",
 			edits: []edit{{"<VATAmount>212.95</VATAmount>", "<VATAmount>221.95</VATAmount>"}}, expect: rulesFor("BR-CO-14", "BR-CO-17", "BR-S-09")},
 		{name: "line-net-total", about: "a sum of the line net amounts (BT-106) 0.10 too high",
@@ -102,13 +102,13 @@ var scenarios = []scenario{
 		{name: "credit-transfer-account", about: "a SEPA credit transfer without account identifier (BT-84)",
 			edits: []edit{{"<AccountIdentifier>DE02120300000000202051</AccountIdentifier>", ""}}, expect: map[string][]string{"ubl": {"BR-50"}, "cii": {"BR-50", "BR-61", "CII-SR-470"}}},
 	}},
-	{name: "reverse-charge", cius: zugferdEN16931, key: "VAT:DE314159262/RC-2026-0310", variants: []scenarioVariant{
+	{name: "reverse-charge", cius: zugferdEN16931, key: vatKey("DE314159262", "RC-2026-0310"), variants: []scenarioVariant{
 		{name: "buyer-vat", about: "reverse charge without the VAT identifier of the buyer (BT-48)",
 			edits: []edit{{"<VATIdentifier>ATU12345675</VATIdentifier>", ""}}, expect: rulesFor("BR-AE-02", "BR-AE-04")},
 		{name: "line-rate", about: "a line in reverse charge with a VAT rate of 19 %",
 			edits: []edit{{"<NetPrice>65.00</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate>", "<NetPrice>65.00</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>19</VATRate>"}}, expect: rulesFor("BR-AE-05")},
 	}},
-	{name: "intra-community", cius: zugferdEN16931, key: "VAT:DE123456788/IG-2026-0077", variants: []scenarioVariant{
+	{name: "intra-community", cius: zugferdEN16931, key: vatKey("DE123456788", "IG-2026-0077"), variants: []scenarioVariant{
 		{name: "delivery-country", about: "an intra-community supply without the delivery address (BG-15)",
 			edits: []edit{{"<Address><Line1>Industrieweg 9</Line1><City>Nieuwegein</City><PostCode>3433 NM</PostCode><CountryCode>NL</CountryCode></Address>", ""}}, expect: rulesFor("BR-IC-12")},
 		{name: "no-delivery-date", about: "an intra-community supply without delivery date (BT-72) or invoicing period (BG-14)",
@@ -116,7 +116,7 @@ var scenarios = []scenario{
 		{name: "vat-amount", about: "an intra-community supply with VAT in the breakdown, but not in the VAT total",
 			edits: []edit{{"<VATAmount>0.00</VATAmount><VATCategoryCode>K</VATCategoryCode>", "<VATAmount>849.07</VATAmount><VATCategoryCode>K</VATCategoryCode>"}}, expect: rulesFor("BR-CO-14", "BR-CO-17", "BR-IC-09")},
 	}},
-	{name: "export-foreign-currency", cius: zugferdEN16931, key: "VAT:DE987654328/EX-2026-0019", variants: []scenarioVariant{
+	{name: "export-foreign-currency", cius: zugferdEN16931, key: vatKey("DE987654328", "EX-2026-0019"), variants: []scenarioVariant{
 		{name: "accounting-vat", about: "an accounting currency (BT-6) without the VAT total in it (BT-111)",
 			edits: []edit{{"<VATTotalInAccountingCurrency>0.00</VATTotalInAccountingCurrency>", ""}}, expect: map[string][]string{"ubl": {"BR-53"}, "cii": {"BR-53", "BR-DEC-15"}}},
 		{name: "exemption", about: "an export without exemption reason or code",
@@ -128,7 +128,7 @@ var scenarios = []scenario{
 			// In UBL, CEN reports BR-51 as a warning only.
 			only: "cii"},
 	}},
-	{name: "small-business", cius: zugferdEN16931, key: "TAX:201/123/45678/2026-041", variants: []scenarioVariant{
+	{name: "small-business", cius: zugferdEN16931, key: taxKey("201/123/45678", "2026-041"), variants: []scenarioVariant{
 		{name: "no-tax-number", about: "exempt without tax number (BT-32) or VAT identifier of the seller",
 			edits: []edit{{"<TaxRegistrationIdentifier>201/123/45678</TaxRegistrationIdentifier>", ""}}, expect: rulesFor("BR-E-02")},
 		{name: "vat-charged", about: "exempt, but with a VAT rate of 19 % on a line",
@@ -140,7 +140,7 @@ var scenarios = []scenario{
 		{name: "no-seller-identifier", about: "a seller without any identifier",
 			edits: []edit{{"<LegalRegistrationIdentifier>VR 4711</LegalRegistrationIdentifier>", ""}}, expect: rulesFor("BR-CO-26")},
 	}},
-	{name: "canary-islands", cius: zugferdEN16931, key: "VAT:ESA12345674/LP-2026/0457", variants: []scenarioVariant{
+	{name: "canary-islands", cius: zugferdEN16931, key: vatKey("ESA12345674", "LP-2026/0457"), variants: []scenarioVariant{
 		{name: "seller-vat", about: "IGIC without the VAT identifier of the seller, its only identifier",
 			edits: []edit{{"<VATIdentifier>ESA12345674</VATIdentifier>", ""}}, expect: rulesFor("BR-AF-02", "BR-AF-03", "BR-CO-26")},
 		{name: "breakdown-rate", about: "the allowance at 7 % taken from the taxable amount at 3 %",
@@ -151,7 +151,7 @@ var scenarios = []scenario{
 	}},
 	// BASIC is a profile of CII only: the UBL is a plain invoice of EN 16931,
 	// and the variants break only the schema of the profile.
-	{name: "zugferd-basic-hotel", cius: map[string]string{"cii": "ZUGFeRD 2.5.2 BASIC"}, key: "VAT:DE161803398/H-2026-118842", variants: []scenarioVariant{
+	{name: "zugferd-basic-hotel", cius: map[string]string{"cii": "ZUGFeRD 2.5.2 BASIC"}, key: vatKey("DE161803398", "H-2026-118842"), variants: []scenarioVariant{
 		{name: "rounding", about: "a rounding amount (BT-114), which BASIC leaves out",
 			edits: []edit{{"<AmountDue>0.00</AmountDue>", "<RoundingAmount>0.01</RoundingAmount><AmountDue>0.01</AmountDue>"}}, expect: rulesFor("(structural)"), only: "cii", reject: true},
 		{name: "card", about: "payment by card (BG-18), which BASIC leaves out",
@@ -159,13 +159,13 @@ var scenarios = []scenario{
 		{name: "supporting-document", about: "a supporting document (BG-24), which BASIC leaves out",
 			edits: []edit{{"<Line>\n    <LineIdentifier>1</LineIdentifier>", "<SupportingDocument><Reference>MELDE-1</Reference><Description>Meldeschein</Description></SupportingDocument><Line>\n    <LineIdentifier>1</LineIdentifier>"}}, expect: rulesFor("(structural)"), only: "cii", reject: true},
 	}},
-	{name: "handwritten-prefixes", handwritten: true, cius: zugferdEN16931, key: "VAT:DE 314 159 262/HW-2026-0001"},
-	{name: "advance-payment", cius: zugferdEN16931, key: "VAT:DE123456788/SC-2026-0950", variants: []scenarioVariant{
+	{name: "handwritten-prefixes", handwritten: true, cius: zugferdEN16931, key: vatKey("DE 314 159 262", "HW-2026-0001")},
+	{name: "advance-payment", cius: zugferdEN16931, key: vatKey("DE123456788", "SC-2026-0950"), variants: []scenarioVariant{
 		{name: "line-category", about: "a line without VAT category (BT-151)",
 			edits:  []edit{{"<VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>", ""}},
 			expect: map[string][]string{"ubl": {"BR-CO-04", "BR-S-01", "BR-S-08", "UBL-SR-48"}, "cii": {"BR-CO-04", "BR-S-08", "(structural)", "FX-SCH-A-000278"}}},
 	}},
-	{name: "factoring", cius: zugferdEN16931, key: "VAT:DE271828180/F-2026-3317", variants: []scenarioVariant{
+	{name: "factoring", cius: zugferdEN16931, key: vatKey("DE271828180", "F-2026-3317"), variants: []scenarioVariant{
 		{name: "payee-name", about: "a payee (BG-10) without name (BT-59)",
 			edits:  []edit{{"<Name>Ruhr Factoring AG</Name>", ""}},
 			expect: map[string][]string{"ubl": {"BR-17", "UBL-SR-19", "UBL-SR-20", "UBL-SR-21"}, "cii": {"BR-17", "FX-SCH-A-000469"}}},
@@ -180,20 +180,20 @@ var scenarios = []scenario{
 			edits:  []edit{{"<City>Mainz</City><PostCode>55116</PostCode><CountryCode>DE</CountryCode>", "<City>Mainz</City><PostCode>55116</PostCode>"}},
 			expect: map[string][]string{"ubl": {"BR-20"}, "cii": {"BR-20", "(structural)", "FX-SCH-A-000433"}}},
 	}},
-	{name: "ceuta-ipsi", cius: zugferdEN16931, key: "VAT:ESA12345674/CE-2026-0208", variants: []scenarioVariant{
+	{name: "ceuta-ipsi", cius: zugferdEN16931, key: vatKey("ESA12345674", "CE-2026-0208"), variants: []scenarioVariant{
 		{name: "line-without-rate", about: "an IPSI line without VAT rate (BT-152)",
 			edits: []edit{{"<VATInformation><VATCategoryCode>M</VATCategoryCode><VATRate>10</VATRate></VATInformation>", "<VATInformation><VATCategoryCode>M</VATCategoryCode></VATInformation>"}},
 			// The CII Schematron of CEN never reports BR-AG-08 (see
 			// canary-islands).
 			expect: map[string][]string{"ubl": {"BR-AG-05", "BR-AG-08"}, "cii": {"BR-AG-05"}}},
 	}},
-	{name: "xrechnung-credit-note", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: "VAT:DE271828180/XR-GS-2026-0003", variants: []scenarioVariant{
+	{name: "xrechnung-credit-note", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: vatKey("DE271828180", "XR-GS-2026-0003"), variants: []scenarioVariant{
 		{name: "seller-telephone", about: "an XRechnung without the telephone of the seller contact (BT-42)",
 			edits: []edit{{"<Telephone>+49 221 4400100</Telephone>", ""}}, expect: rulesFor("BR-DE-6"), reject: true},
 		{name: "buyer-address", about: "an XRechnung without the post code of the buyer (BT-53)",
 			edits: []edit{{"<City>Köln</City><PostCode>50679</PostCode>", "<City>Köln</City>"}}, expect: rulesFor("BR-DE-9"), reject: true},
 	}},
-	{name: "credit-note", cius: zugferdEN16931, key: "VAT:DE123456788/GS-2026-0042", variants: []scenarioVariant{
+	{name: "credit-note", cius: zugferdEN16931, key: vatKey("DE123456788", "GS-2026-0042"), variants: []scenarioVariant{
 		{name: "type-code", about: "a type code (BT-3) of no list",
 			edits: []edit{{"<DocumentTypeCode>381</DocumentTypeCode>", "<DocumentTypeCode>999</DocumentTypeCode>"}}, expect: map[string][]string{"ubl": {"BR-CL-01"}, "cii": {"BR-CL-01", "FX-SCH-A-000555"}}},
 		{name: "vat-total", about: "a VAT total (BT-110) that misses the VAT of 7 %",
@@ -202,7 +202,7 @@ var scenarios = []scenario{
 			edits:  []edit{{"<Quantity>2</Quantity>\n    <UnitCode>C62</UnitCode>", "<Quantity>2</Quantity>\n    <UnitCode>STUECK</UnitCode>"}},
 			expect: map[string][]string{"ubl": {"BR-CL-23"}, "cii": {"BR-CL-23", "FX-SCH-A-000613"}}},
 	}},
-	{name: "xrechnung-direct-debit", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: "VAT:DE271828180/XR-2026-10-0007", variants: []scenarioVariant{
+	{name: "xrechnung-direct-debit", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: vatKey("DE271828180", "XR-2026-10-0007"), variants: []scenarioVariant{
 		{name: "buyer-reference", about: "an XRechnung without buyer reference (BT-10)",
 			edits: []edit{{"<BuyerReference>05315000-IT-2026-11</BuyerReference>", ""}}, expect: rulesFor("BR-DE-15"), reject: true},
 		{name: "mandate", about: "a direct debit without mandate reference (BT-89)",
@@ -218,9 +218,14 @@ var scenarios = []scenario{
 	}},
 }
 
+// vatKey and taxKey are counting keys: the kind of seller identifier,
+// the identifier and the document number, separated by tabs.
+func vatKey(id, number string) string { return "VAT\t" + id + "\t" + number }
+func taxKey(id, number string) string { return "TAX\t" + id + "\t" + number }
+
 // countKey is the key of a BillingDocument under which the server counts
-// it: VAT:<BT-31> or TAX:<BT-32>, a slash and BT-1; "" without seller
-// identifier or document number.
+// it, see vatKey and taxKey; "" without seller identifier or document
+// number.
 func countKey(t *testing.T, bd []byte) string {
 	t.Helper()
 	var d struct {
@@ -239,9 +244,9 @@ func countKey(t *testing.T, bd []byte) string {
 	case number == "":
 		return ""
 	case vat != "":
-		return "VAT:" + vat + "/" + number
+		return vatKey(vat, number)
 	case tax != "":
-		return "TAX:" + tax + "/" + number
+		return taxKey(tax, number)
 	}
 	return ""
 }
@@ -363,6 +368,33 @@ func TestScenarios(t *testing.T) {
 				write(filepath.Join(dir, "invalid-"+v.name+"-"+syntax+".xml"), doc, expectation{rules: rules, verdict: verdict, cius: s.cius[syntax]})
 			}
 		}
+	}
+
+	// keys.txt lists the counting key of every valid document, "-" for
+	// none, for the tests of the server's measurements.
+	var keys []string
+	for f, e := range want {
+		if e.verdict == VerdictValid {
+			k := e.key
+			if k == "" {
+				k = "-"
+			}
+			keys = append(keys, filepath.ToSlash(strings.TrimPrefix(f, scenariosDir+string(filepath.Separator)))+"\t"+k)
+		}
+	}
+	sort.Strings(keys)
+	keysFile := filepath.Join(scenariosDir, "keys.txt")
+	keysText := "# The key the server counts each valid document by, separated by tabs:\n" +
+		"# the document, VAT and BT-31 or else TAX and BT-32, and BT-1, as written\n" +
+		"# in the document (the server normalises the identifier); - for none.\n" +
+		"# Written by TestScenarios.\n" +
+		strings.Join(keys, "\n") + "\n"
+	if *updateScenarios {
+		if err := os.WriteFile(keysFile, []byte(keysText), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	} else if got, err := os.ReadFile(keysFile); err != nil || string(got) != keysText {
+		t.Errorf("%s is not what TestScenarios writes, rewrite it with -update-scenarios", keysFile)
 	}
 
 	files, _ := filepath.Glob(filepath.Join(scenariosDir, "*", "*.xml"))

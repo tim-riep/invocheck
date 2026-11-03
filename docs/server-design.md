@@ -455,6 +455,8 @@ Fixtures for the key: the valid documents of `tests/scenarios` in the
 library (see README) have a key of BT-31 (most), of BT-32 only
 (`small-business`) or none (`not-countable`); the UBL and the CII of one
 scenario share a key and are the duplicates that must count once.
+`tests/scenarios/keys.txt` lists them (document, VAT or TAX, identifier,
+number, tab-separated; `-` for none) for the measurement tests.
 `handwritten-prefixes` writes the VAT identifier as `DE 314 159 262`: after
 normalisation it is the seller of `reverse-charge` (`DE314159262`), with
 another number.

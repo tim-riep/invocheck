@@ -1,0 +1,36 @@
+# The key the server counts each valid document by, separated by tabs:
+# the document, VAT and BT-31 or else TAX and BT-32, and BT-1, as written
+# in the document (the server normalises the identifier); - for none.
+# Written by TestScenarios.
+advance-payment/valid-cii.xml	VAT	DE123456788	SC-2026-0950
+advance-payment/valid-ubl.xml	VAT	DE123456788	SC-2026-0950
+canary-islands/valid-cii.xml	VAT	ESA12345674	LP-2026/0457
+canary-islands/valid-ubl.xml	VAT	ESA12345674	LP-2026/0457
+ceuta-ipsi/valid-cii.xml	VAT	ESA12345674	CE-2026-0208
+ceuta-ipsi/valid-ubl.xml	VAT	ESA12345674	CE-2026-0208
+credit-note/valid-cii.xml	VAT	DE123456788	GS-2026-0042
+credit-note/valid-ubl.xml	VAT	DE123456788	GS-2026-0042
+domestic-mixed-rates/valid-cii.xml	VAT	DE123456788	SC-2026-1001
+domestic-mixed-rates/valid-ubl.xml	VAT	DE123456788	SC-2026-1001
+export-foreign-currency/valid-cii.xml	VAT	DE987654328	EX-2026-0019
+export-foreign-currency/valid-ubl.xml	VAT	DE987654328	EX-2026-0019
+factoring/valid-cii.xml	VAT	DE271828180	F-2026-3317
+factoring/valid-ubl.xml	VAT	DE271828180	F-2026-3317
+handwritten-prefixes/valid-cii.xml	VAT	DE 314 159 262	HW-2026-0001
+handwritten-prefixes/valid-ubl.xml	VAT	DE 314 159 262	HW-2026-0001
+intra-community/valid-cii.xml	VAT	DE123456788	IG-2026-0077
+intra-community/valid-ubl.xml	VAT	DE123456788	IG-2026-0077
+not-countable/valid-cii.xml	-
+not-countable/valid-ubl.xml	-
+reverse-charge/valid-cii.xml	VAT	DE314159262	RC-2026-0310
+reverse-charge/valid-ubl.xml	VAT	DE314159262	RC-2026-0310
+small-business/valid-cii.xml	TAX	201/123/45678	2026-041
+small-business/valid-ubl.xml	TAX	201/123/45678	2026-041
+tax-representative/valid-cii.xml	-
+tax-representative/valid-ubl.xml	-
+xrechnung-credit-note/valid-cii.xml	VAT	DE271828180	XR-GS-2026-0003
+xrechnung-credit-note/valid-ubl.xml	VAT	DE271828180	XR-GS-2026-0003
+xrechnung-direct-debit/valid-cii.xml	VAT	DE271828180	XR-2026-10-0007
+xrechnung-direct-debit/valid-ubl.xml	VAT	DE271828180	XR-2026-10-0007
+zugferd-basic-hotel/valid-cii.xml	VAT	DE161803398	H-2026-118842
+zugferd-basic-hotel/valid-ubl.xml	VAT	DE161803398	H-2026-118842

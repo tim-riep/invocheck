@@ -748,7 +748,8 @@ cd server && go test ./...          # the server, its own module
   to the same values.
   The test also checks the key the server counts a document by (BT-31 or
   else BT-32, plus BT-1): the UBL and the CII of a scenario have the same
-  key, so they count once; `not-countable` has none. Rewrite the documents
+  key, so they count once; `not-countable` has none. `keys.txt` lists the
+  key of every valid document for the tests of the server. Rewrite the documents
   with `go test -run TestScenarios -update-scenarios`; `TestCENOneToOne`
   compares them with CEN too.
 - Broken input (empty, not well-formed, foreign namespace, too large), a
