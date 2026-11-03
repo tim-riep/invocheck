@@ -118,3 +118,23 @@ func TestTermLocations(t *testing.T) {
 		t.Errorf("not reported: %v", want)
 	}
 }
+
+// TestPositioner compares the positions of positioner with those of
+// positionAt for every offset of a document, also past its end.
+func TestPositioner(t *testing.T) {
+	for _, doc := range []string{"", "a", "\n", "ab\ncd\n\nef", "\n\nx\r\ny\n"} {
+		p := positioner{doc: []byte(doc), line: 1}
+		for o := int64(0); o <= int64(len(doc))+1; o++ {
+			if got, want := p.at(o), positionAt([]byte(doc), o); got != want {
+				t.Errorf("%q at %d: %v, want %v", doc, o, got, want)
+			}
+		}
+		// Every second offset only, as elementPositions asks.
+		p = positioner{doc: []byte(doc), line: 1}
+		for o := int64(0); o <= int64(len(doc)); o += 2 {
+			if got, want := p.at(o), positionAt([]byte(doc), o); got != want {
+				t.Errorf("%q at %d after a gap: %v, want %v", doc, o, got, want)
+			}
+		}
+	}
+}

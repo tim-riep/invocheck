@@ -95,6 +95,7 @@ func elementPositions(doc []byte) map[string]position {
 	}
 	stack := []frame{{counts: map[string]int{}}}
 	offset := int64(0)
+	pos := positioner{doc: doc, line: 1}
 	for {
 		offset = dec.InputOffset()
 		tok, err := dec.RawToken()
@@ -110,7 +111,7 @@ func elementPositions(doc []byte) map[string]position {
 			top := &stack[len(stack)-1]
 			top.counts[name]++
 			p := top.path + "/" + name + "[" + strconv.Itoa(top.counts[name]) + "]"
-			out[p] = positionAt(doc, offset)
+			out[p] = pos.at(offset)
 			stack = append(stack, frame{path: p, counts: map[string]int{}})
 		case xml.EndElement:
 			if len(stack) > 1 {
@@ -160,6 +161,38 @@ func prefixedPaths(doc []byte) map[string]string {
 }
 
 // positionAt returns line and column of a byte offset.
+// positioner finds the positions of increasing offsets in doc, counting
+// the lines only from the previous offset on, so that all elements of a
+// large document are placed in linear time.
+type positioner struct {
+	doc       []byte
+	offset    int // the offset of the previous call
+	line      int // its line
+	lineStart int // the offset of the first byte of that line
+}
+
+// at is positionAt(p.doc, offset) for an offset not before that of the
+// previous call.
+func (p *positioner) at(offset int64) position {
+	o := int(min(offset, int64(len(p.doc))))
+	if o < p.offset {
+		return positionAt(p.doc, offset)
+	}
+	for {
+		i := bytes.IndexByte(p.doc[p.offset:o], '\n')
+		if i < 0 {
+			break
+		}
+		p.line++
+		p.offset += i + 1
+		p.lineStart = p.offset
+	}
+	p.offset = o
+	return position{p.line, o - p.lineStart + 1}
+}
+
+// positionAt is the line and column (in bytes, both from 1) of offset in
+// doc.
 func positionAt(doc []byte, offset int64) position {
 	if offset > int64(len(doc)) {
 		offset = int64(len(doc))
