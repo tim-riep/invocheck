@@ -1,0 +1,62 @@
+# systemd unit of the invocheck server.
+#
+#   install -m 0755 invocheck-server /usr/local/bin/
+#   install -d -m 0750 /etc/invocheck
+#   install -m 0640 deploy/server.example.yaml /etc/invocheck/server.yaml
+#   install -m 0644 deploy/invocheck-server.service /etc/systemd/system/
+#   systemctl daemon-reload && systemctl enable --now invocheck-server
+#
+# Secrets can go into /etc/invocheck/server.env (mode 0600) as
+# INVOCHECK_* variables.
+
+[Unit]
+Description=invocheck server: EN 16931 e-invoice validation
+Documentation=https://github.com/tim-riep/invocheck
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=exec
+ExecStart=/usr/local/bin/invocheck-server -config /etc/invocheck/server.yaml
+EnvironmentFile=-/etc/invocheck/server.env
+Environment=INVOCHECK_DATA_DIR=/var/lib/invocheck
+DynamicUser=yes
+StateDirectory=invocheck
+StateDirectoryMode=0700
+ConfigurationDirectory=invocheck
+PrivateTmp=yes
+Restart=on-failure
+RestartSec=2s
+# Longer than http.shutdown_timeout, so checks in flight can finish.
+TimeoutStopSec=90s
+KillSignal=SIGTERM
+LimitNOFILE=65536
+
+# Hardening
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+ProcSubset=pid
+PrivateDevices=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+CapabilityBoundingSet=
+AmbientCapabilities=
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

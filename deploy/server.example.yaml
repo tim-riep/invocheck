@@ -1,0 +1,39 @@
+# Configuration of the invocheck server (all-in-one role).
+#
+# Every key can be overridden by an environment variable INVOCHECK_ plus
+# the key path in upper case with "_": http.listen is INVOCHECK_HTTP_LISTEN,
+# tenants is INVOCHECK_TENANTS (comma separated). String values may refer
+# to environment variables as ${NAME}.
+#
+#   invocheck-server -config server.yaml -print-config   # the effective configuration
+
+role: all-in-one                # gateway, worker and measurement come later
+data_dir: /var/lib/invocheck
+
+http:
+  listen: ":8080"
+  read_header_timeout: 10s
+  read_timeout: 60s             # time to receive the largest allowed upload
+  write_timeout: 180s
+  idle_timeout: 120s
+  shutdown_timeout: 70s         # on SIGTERM, how long checks in flight may finish
+  max_body: 64MiB               # largest request, also the largest invoice
+  sync_timeout: 60s             # a synchronous check that takes longer answers 503
+  trust_proxy: []               # CIDRs of reverse proxies whose X-Forwarded-Host is believed
+
+tenancy:
+  addressing: path              # path: /{tenant}/api/...; subdomain: {tenant}.{base_domain}
+  base_domain: ""               # required with subdomain, e.g. invocheck.example.com
+
+jobs:
+  workers: 2                    # checks at once in this process
+
+log:
+  level: info                   # debug, info, warn, error
+  format: json                  # json or text
+
+# Tenants by slug: lower case letters, digits and hyphens. Temporary: the
+# tenants move into the database with the admin commands, and this list
+# goes away.
+tenants:
+  - acme

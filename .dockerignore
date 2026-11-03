@@ -1,0 +1,9 @@
+.git
+.github
+.claude
+**/.DS_Store
+cmd/invocheck-app/build
+cmd/invocheck-app/frontend/node_modules
+/invocheck
+/server/invocheck-server
+docs/*.png

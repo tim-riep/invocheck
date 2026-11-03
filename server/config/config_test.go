@@ -144,3 +144,18 @@ func TestPrintMasksSecrets(t *testing.T) {
 		t.Errorf("printed configuration loads as\n%s\nnot\n%s", b2, b)
 	}
 }
+
+// The example of deploy/ stays loadable.
+func TestExample(t *testing.T) {
+	c, err := Load("../../deploy/server.example.yaml", env(nil))
+	if err != nil {
+		t.Fatal(err)
+	}
+	d := Default()
+	d.Tenants = []string{"acme"}
+	b1, _ := c.Print()
+	b2, _ := d.Print()
+	if string(b1) != string(b2) {
+		t.Errorf("the example differs from the defaults:\n%s\nwant\n%s", b1, b2)
+	}
+}
