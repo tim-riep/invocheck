@@ -48,6 +48,9 @@ type Entry struct {
 	Source  string `json:"source,omitempty"` // where it comes from
 	Note    string `json:"note,omitempty"`   // more about it
 	Text    string `json:"text"`             // the licence
+	// Notice is the NOTICE file of an Apache-2.0 module, which section 4(d)
+	// of the licence requires to pass on with the work.
+	Notice string `json:"notice,omitempty"`
 }
 
 const (
@@ -282,9 +285,13 @@ func moduleEntries() ([]Entry, error) {
 				version = strings.Join(l, ", ")
 			}
 		}
+		notice, err := noticeText(m.Dir)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", p, err)
+		}
 		out = append(out, Entry{
 			Name: p, Version: version, Kind: "library", License: kind(text), UsedIn: usedIn(used[p]),
-			Source: "https://" + p, Text: text,
+			Source: "https://" + p, Text: text, Notice: notice,
 		})
 	}
 	goroot, err := goList(".", "", "", "env", "GOROOT")
@@ -368,6 +375,23 @@ func licenseText(dir string) (string, error) {
 	return "", errors.New("no licence file")
 }
 
+var noticeFile = regexp.MustCompile(`(?i)^notice(\.(md|txt))?$`)
+
+// noticeText is the NOTICE file of a module, or "" if it has none.
+func noticeText(dir string) (string, error) {
+	files, err := os.ReadDir(dir)
+	if err != nil {
+		return "", err
+	}
+	for _, f := range files {
+		if !f.IsDir() && noticeFile.MatchString(f.Name()) {
+			b, err := os.ReadFile(filepath.Join(dir, f.Name()))
+			return string(b), err
+		}
+	}
+	return "", nil
+}
+
 // kind names the licence of a text by SPDX.
 func kind(text string) string {
 	switch {
@@ -410,6 +434,9 @@ func markdown(entries []Entry) []byte {
 		fmt.Fprintf(&b, "Licence: %s. Used in: %s.\n", e.License, e.UsedIn)
 		if e.Text != "" {
 			b.WriteString("\n```text\n" + strings.TrimRight(e.Text, "\n") + "\n```\n")
+		}
+		if e.Notice != "" {
+			b.WriteString("\nNOTICE:\n\n```text\n" + strings.TrimRight(e.Notice, "\n") + "\n```\n")
 		}
 	}
 	return b.Bytes()

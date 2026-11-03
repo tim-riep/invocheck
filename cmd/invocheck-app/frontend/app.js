@@ -252,6 +252,12 @@ async function showLicenses() {
       pre.setAttribute('aria-label', t('license-text'));
       d.append(pre);
     }
+    if (l.notice) {
+      const pre = document.createElement('pre');
+      pre.textContent = l.notice;
+      pre.setAttribute('aria-label', 'NOTICE');
+      d.append(pre);
+    }
     list.append(d);
   }
   $('tip').hidden = true;
