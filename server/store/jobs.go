@@ -1,0 +1,253 @@
+package store
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"strings"
+	"time"
+)
+
+// Modes of a job.
+const (
+	ModeSync     = "sync"
+	ModePoll     = "poll"
+	ModeCallback = "callback"
+)
+
+// States of a job.
+const (
+	StateQueued  = "queued"
+	StateRunning = "running"
+	StateDone    = "done"
+	StateFailed  = "failed"
+	StateExpired = "expired"
+)
+
+// Job is a row of jobs, with the slug of its tenant.
+type Job struct {
+	ID         string
+	TenantID   int64
+	TenantSlug string
+	Mode       string
+	State      string
+	Language   string
+	// HTML says the HTML report is (to be) built.
+	HTML        bool
+	InputSize   int64
+	InputName   string
+	Attempts    int
+	CreatedAt   time.Time
+	StartedAt   *time.Time
+	FinishedAt  *time.Time
+	ExpiresAt   time.Time
+	Summary     Summary
+	Error       string
+	CallbackURL string
+}
+
+// Summary is what the jobs table keeps of a report.
+type Summary struct {
+	Verdict  string
+	Valid    *bool
+	Format   string
+	EN16931  string
+	CIUS     string
+	Duration *time.Duration
+}
+
+const jobCols = `j.id, j.tenant_id, t.slug, j.mode, j.state, j.language, j.html, j.input_size, j.input_name,
+	j.attempts, j.created_at, j.started_at, j.finished_at, j.expires_at, j.verdict, j.valid, j.format,
+	j.en16931, j.cius, j.duration_ms, j.error, j.callback_url`
+
+const jobFrom = ` FROM jobs j JOIN tenants t ON t.id = j.tenant_id `
+
+func scanJob(row interface{ Scan(...any) error }) (*Job, error) {
+	var j Job
+	var created, expires int64
+	var started, finished, durMS sql.NullInt64
+	var valid sql.NullBool
+	err := row.Scan(&j.ID, &j.TenantID, &j.TenantSlug, &j.Mode, &j.State, &j.Language, &j.HTML, &j.InputSize,
+		&j.InputName, &j.Attempts, &created, &started, &finished, &expires, &j.Summary.Verdict, &valid,
+		&j.Summary.Format, &j.Summary.EN16931, &j.Summary.CIUS, &durMS, &j.Error, &j.CallbackURL)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, ErrNotFound
+	}
+	if err != nil {
+		return nil, err
+	}
+	j.CreatedAt = time.Unix(created, 0).UTC()
+	j.ExpiresAt = time.Unix(expires, 0).UTC()
+	j.StartedAt, j.FinishedAt = nullTime(started), nullTime(finished)
+	if valid.Valid {
+		j.Summary.Valid = &valid.Bool
+	}
+	if durMS.Valid {
+		d := time.Duration(durMS.Int64) * time.Millisecond
+		j.Summary.Duration = &d
+	}
+	return &j, nil
+}
+
+// CreateJob inserts j as given (id, tenant, mode, state, language, html,
+// input size and name, expiry, callback URL). CreatedAt is set to now. A
+// job in state done also takes FinishedAt and the summary (a sync check).
+func (d *DB) CreateJob(ctx context.Context, j *Job) error {
+	now := d.now()
+	j.CreatedAt = time.Unix(now, 0).UTC()
+	var finished any
+	if j.State == StateDone || j.State == StateFailed {
+		finished, j.StartedAt, j.FinishedAt = now, &j.CreatedAt, &j.CreatedAt
+	}
+	valid, dur := summaryArgs(j.Summary)
+	_, err := d.sql.ExecContext(ctx, `INSERT INTO jobs (id, tenant_id, mode, state, language, html, input_size,
+		input_name, attempts, created_at, started_at, finished_at, expires_at, verdict, valid, format, en16931, cius,
+		duration_ms, error, callback_url) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		j.ID, j.TenantID, j.Mode, j.State, j.Language, j.HTML, j.InputSize, j.InputName, j.Attempts, now, finished,
+		finished, j.ExpiresAt.Unix(), j.Summary.Verdict, valid, j.Summary.Format, j.Summary.EN16931, j.Summary.CIUS,
+		dur, j.Error, j.CallbackURL)
+	if isUnique(err) {
+		return ErrConflict
+	}
+	return err
+}
+
+func summaryArgs(s Summary) (valid, dur any) {
+	if s.Valid != nil {
+		valid = *s.Valid
+	}
+	if s.Duration != nil {
+		dur = s.Duration.Milliseconds()
+	}
+	return valid, dur
+}
+
+// Job returns the job with the id of the tenant.
+func (d *DB) Job(ctx context.Context, tenantID int64, id string) (*Job, error) {
+	return scanJob(d.sql.QueryRowContext(ctx, `SELECT `+jobCols+jobFrom+`WHERE j.tenant_id = ? AND j.id = ?`, tenantID, id))
+}
+
+// JobFilter narrows Jobs.
+type JobFilter struct {
+	// Mode and State, if not empty, must match.
+	Mode, State string
+	// Before is the id of the last job of the previous page: the page
+	// starts after it.
+	Before string
+	// Limit is the size of the page.
+	Limit int
+}
+
+// Jobs lists the jobs of the tenant, newest first.
+func (d *DB) Jobs(ctx context.Context, tenantID int64, f JobFilter) ([]*Job, error) {
+	where := []string{"j.tenant_id = ?"}
+	args := []any{tenantID}
+	if f.Mode != "" {
+		where, args = append(where, "j.mode = ?"), append(args, f.Mode)
+	}
+	if f.State != "" {
+		where, args = append(where, "j.state = ?"), append(args, f.State)
+	}
+	if f.Before != "" {
+		var created int64
+		err := d.sql.QueryRowContext(ctx, `SELECT created_at FROM jobs WHERE tenant_id = ? AND id = ?`, tenantID, f.Before).Scan(&created)
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, ErrNotFound
+		}
+		if err != nil {
+			return nil, err
+		}
+		where = append(where, "(j.created_at < ? OR (j.created_at = ? AND j.id < ?))")
+		args = append(args, created, created, f.Before)
+	}
+	args = append(args, f.Limit)
+	rows, err := d.sql.QueryContext(ctx, `SELECT `+jobCols+jobFrom+`WHERE `+strings.Join(where, " AND ")+
+		` ORDER BY j.created_at DESC, j.id DESC LIMIT ?`, args...)
+	if err != nil {
+		return nil, err
+	}
+	return collectJobs(rows)
+}
+
+func collectJobs(rows *sql.Rows) ([]*Job, error) {
+	defer rows.Close()
+	var js []*Job
+	for rows.Next() {
+		j, err := scanJob(rows)
+		if err != nil {
+			return nil, err
+		}
+		js = append(js, j)
+	}
+	return js, rows.Err()
+}
+
+// PendingJobs returns the queued and running jobs of all tenants, oldest
+// first: the queue to rebuild when the server starts.
+func (d *DB) PendingJobs(ctx context.Context) ([]*Job, error) {
+	rows, err := d.sql.QueryContext(ctx, `SELECT `+jobCols+jobFrom+`WHERE j.state IN ('queued', 'running')
+		ORDER BY j.created_at, j.id`)
+	if err != nil {
+		return nil, err
+	}
+	return collectJobs(rows)
+}
+
+// StartJob moves a queued or running job (a restart) to running and counts
+// the attempt. It returns ErrNotFound if the job is gone or in another
+// state.
+func (d *DB) StartJob(ctx context.Context, tenantID int64, id string) error {
+	res, err := d.sql.ExecContext(ctx, `UPDATE jobs SET state = 'running', started_at = ?, attempts = attempts + 1
+		WHERE tenant_id = ? AND id = ? AND state IN ('queued', 'running')`, d.now(), tenantID, id)
+	return affected(res, err)
+}
+
+// FinishJob moves a running job to done (err empty, with the summary) or
+// failed (with err), and sets its expiry. ErrNotFound: the job was
+// deleted or expired meanwhile.
+func (d *DB) FinishJob(ctx context.Context, tenantID int64, id string, s Summary, errText string, expires time.Time) error {
+	state := StateDone
+	if errText != "" {
+		state = StateFailed
+	}
+	valid, dur := summaryArgs(s)
+	res, err := d.sql.ExecContext(ctx, `UPDATE jobs SET state = ?, finished_at = ?, expires_at = ?, verdict = ?,
+		valid = ?, format = ?, en16931 = ?, cius = ?, duration_ms = ?, error = ?
+		WHERE tenant_id = ? AND id = ? AND state = 'running'`,
+		state, d.now(), expires.Unix(), s.Verdict, valid, s.Format, s.EN16931, s.CIUS, dur, errText, tenantID, id)
+	return affected(res, err)
+}
+
+// DeleteJob removes the job's row.
+func (d *DB) DeleteJob(ctx context.Context, tenantID int64, id string) error {
+	res, err := d.sql.ExecContext(ctx, `DELETE FROM jobs WHERE tenant_id = ? AND id = ?`, tenantID, id)
+	return affected(res, err)
+}
+
+// ExpireJobs moves every job whose expiry has passed, in any state but
+// expired, to expired and returns them (their files are to be removed).
+func (d *DB) ExpireJobs(ctx context.Context) ([]*Job, error) {
+	var js []*Job
+	err := d.tx(ctx, func(tx *sql.Tx) error {
+		now := d.now()
+		rows, err := tx.QueryContext(ctx, `SELECT `+jobCols+jobFrom+`WHERE j.state != 'expired' AND j.expires_at <= ?`, now)
+		if err != nil {
+			return err
+		}
+		if js, err = collectJobs(rows); err != nil {
+			return err
+		}
+		_, err = tx.ExecContext(ctx, `UPDATE jobs SET state = 'expired' WHERE state != 'expired' AND expires_at <= ?`, now)
+		return err
+	})
+	return js, err
+}
+
+// PurgeExpiredJobs deletes the rows of jobs that expired before cutoff.
+func (d *DB) PurgeExpiredJobs(ctx context.Context, cutoff time.Time) (int64, error) {
+	res, err := d.sql.ExecContext(ctx, `DELETE FROM jobs WHERE state = 'expired' AND expires_at <= ?`, cutoff.Unix())
+	if err != nil {
+		return 0, err
+	}
+	return res.RowsAffected()
+}

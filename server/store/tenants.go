@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/rand"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"time"
@@ -21,14 +22,25 @@ type Tenant struct {
 	// (ick_<KeyPrefix>_...): 8 random characters [a-z0-9], unique.
 	KeyPrefix string
 	CreatedAt time.Time
+	Settings  Settings
 }
 
-const tenantCols = `id, slug, name, enabled, language, key_prefix, created_at`
+// Settings are the tenant's settings kept in settings_json.
+type Settings struct {
+	// BufferTTL overrides buffer.ttl for the tenant's jobs; 0 is the
+	// configured one.
+	BufferTTL time.Duration `json:"-"`
+	// BufferTTLText is BufferTTL as stored.
+	BufferTTLText string `json:"buffer_ttl,omitempty"`
+}
+
+const tenantCols = `id, slug, name, enabled, language, key_prefix, created_at, settings_json`
 
 func scanTenant(row interface{ Scan(...any) error }) (*Tenant, error) {
 	var t Tenant
 	var created int64
-	err := row.Scan(&t.ID, &t.Slug, &t.Name, &t.Enabled, &t.Language, &t.KeyPrefix, &created)
+	var settings string
+	err := row.Scan(&t.ID, &t.Slug, &t.Name, &t.Enabled, &t.Language, &t.KeyPrefix, &created, &settings)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound
 	}
@@ -36,7 +48,25 @@ func scanTenant(row interface{ Scan(...any) error }) (*Tenant, error) {
 		return nil, err
 	}
 	t.CreatedAt = time.Unix(created, 0).UTC()
+	// A broken settings value must not lock the tenant out: it is ignored.
+	if json.Unmarshal([]byte(settings), &t.Settings) == nil && t.Settings.BufferTTLText != "" {
+		if d, err := time.ParseDuration(t.Settings.BufferTTLText); err == nil && d > 0 {
+			t.Settings.BufferTTL = d
+		}
+	}
 	return &t, nil
+}
+
+// SetTenantBufferTTL sets the tenant's buffer TTL; 0 removes the override.
+func (d *DB) SetTenantBufferTTL(ctx context.Context, tenantID int64, ttl time.Duration) error {
+	var res sql.Result
+	var err error
+	if ttl <= 0 {
+		res, err = d.sql.ExecContext(ctx, `UPDATE tenants SET settings_json = json_remove(settings_json, '$.buffer_ttl') WHERE id = ?`, tenantID)
+	} else {
+		res, err = d.sql.ExecContext(ctx, `UPDATE tenants SET settings_json = json_set(settings_json, '$.buffer_ttl', ?) WHERE id = ?`, ttl.String(), tenantID)
+	}
+	return affected(res, err)
 }
 
 // CreateTenant adds an enabled tenant. The slug must be valid (the caller

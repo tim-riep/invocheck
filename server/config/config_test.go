@@ -87,6 +87,9 @@ func TestInvalid(t *testing.T) {
 		{"http: {sync_timeout: 0s}\n", "sync_timeout"},
 		{"http: {trust_proxy: [10.0.0.0]}\n", "trust_proxy"},
 		{"jobs: {workers: 0}\n", "jobs.workers"},
+		{"jobs: {queue: 0}\n", "jobs.queue"},
+		{"buffer: {ttl: 0s}\n", "buffer.ttl"},
+		{"jobs: {max_attempts: 0}\n", "jobs.max_attempts"},
 		{"htp: {}\n", "htp"},
 		{"log: {level: loud}\n", "log.level"},
 	} {

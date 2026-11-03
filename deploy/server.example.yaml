@@ -28,6 +28,14 @@ tenancy:
 
 jobs:
   workers: 2                    # checks at once in this process
+  queue: 1000                   # asynchronous jobs waiting; beyond it POST /jobs answers 429
+  check_timeout: 120s           # an asynchronous check that takes longer fails
+  max_attempts: 3               # starts of a job (a restart re-queues running jobs) before it fails
+
+buffer:
+  ttl: 24h                      # finished jobs, inputs and reports are kept this long (per tenant: tenant set-buffer-ttl)
+  sweep: 5m                     # how often expired jobs are removed
+  keep_expired: 168h            # an expired job answers 410 for this long, then 404
 
 log:
   level: info                   # debug, info, warn, error

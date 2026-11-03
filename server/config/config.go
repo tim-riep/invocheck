@@ -39,6 +39,7 @@ type Config struct {
 	HTTP    HTTP    `yaml:"http"`
 	Tenancy Tenancy `yaml:"tenancy"`
 	Jobs    Jobs    `yaml:"jobs"`
+	Buffer  Buffer  `yaml:"buffer"`
 	Log     Log     `yaml:"log"`
 }
 
@@ -70,6 +71,25 @@ type Tenancy struct {
 type Jobs struct {
 	// Workers is the number of checks that run at once in this process.
 	Workers int `yaml:"workers"`
+	// Queue is the most asynchronous jobs that wait for a worker; a POST
+	// beyond it is answered 429.
+	Queue int `yaml:"queue"`
+	// CheckTimeout bounds the check of one asynchronous job.
+	CheckTimeout Duration `yaml:"check_timeout"`
+	// MaxAttempts is how often a job is started before it fails; a job
+	// that was running when the server stopped is started again.
+	MaxAttempts int `yaml:"max_attempts"`
+}
+
+// Buffer configures how long jobs, their input and their reports are kept.
+type Buffer struct {
+	// TTL is the time a finished job is kept; a tenant may override it.
+	TTL Duration `yaml:"ttl"`
+	// Sweep is the interval of the expiry sweeper.
+	Sweep Duration `yaml:"sweep"`
+	// KeepExpired is how long the row of an expired job is kept after its
+	// files are gone, so that a GET answers 410 instead of 404.
+	KeepExpired Duration `yaml:"keep_expired"`
 }
 
 // Log configures the structured log.
@@ -94,7 +114,8 @@ func Default() Config {
 			SyncTimeout:       Duration(60 * time.Second),
 		},
 		Tenancy: Tenancy{Addressing: "path"},
-		Jobs:    Jobs{Workers: 2},
+		Jobs:    Jobs{Workers: 2, Queue: 1000, CheckTimeout: Duration(120 * time.Second), MaxAttempts: 3},
+		Buffer:  Buffer{TTL: Duration(24 * time.Hour), Sweep: Duration(5 * time.Minute), KeepExpired: Duration(7 * 24 * time.Hour)},
 		Log:     Log{Level: "info", Format: "json"},
 	}
 }
@@ -271,6 +292,7 @@ func (c *Config) Validate() error {
 		"http.read_header_timeout": c.HTTP.ReadHeaderTimeout, "http.read_timeout": c.HTTP.ReadTimeout,
 		"http.write_timeout": c.HTTP.WriteTimeout, "http.idle_timeout": c.HTTP.IdleTimeout,
 		"http.shutdown_timeout": c.HTTP.ShutdownTimeout, "http.sync_timeout": c.HTTP.SyncTimeout,
+		"jobs.check_timeout": c.Jobs.CheckTimeout, "buffer.ttl": c.Buffer.TTL, "buffer.sweep": c.Buffer.Sweep,
 	} {
 		if d <= 0 {
 			add("%s must be positive", key)
@@ -296,6 +318,15 @@ func (c *Config) Validate() error {
 	c.Tenancy.BaseDomain = strings.ToLower(strings.Trim(c.Tenancy.BaseDomain, "."))
 	if c.Jobs.Workers < 1 {
 		add("jobs.workers must be at least 1")
+	}
+	if c.Jobs.Queue < 1 {
+		add("jobs.queue must be at least 1")
+	}
+	if c.Jobs.MaxAttempts < 1 {
+		add("jobs.max_attempts must be at least 1")
+	}
+	if c.Buffer.KeepExpired < 0 {
+		add("buffer.keep_expired must not be negative")
 	}
 	switch c.Log.Level {
 	case "debug", "info", "warn", "error":
