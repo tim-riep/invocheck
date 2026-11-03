@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- An intra-community supply of goods from Germany to the Netherlands
+     (category K), paid by SEPA direct debit, with the delivery address in
+     the Netherlands and a document allowance. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>IG-2026-0077</DocumentNumber>
+  <IssueDate>2026-10-22</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-11-05</PaymentDueDate>
+  <PurchaseOrderReference>PO-NL-5521</PurchaseOrderReference>
+  <DespatchAdviceReference>LS-2026-0412</DespatchAdviceReference>
+  <PaymentTerms>Der Betrag wird am 05.11.2026 per SEPA-Lastschrift eingezogen.</PaymentTerms>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Holzwerk Sauerland GmbH</Name>
+    <VATIdentifier>DE123456788</VATIdentifier>
+    <PostalAddress><Line1>Am Sägewerk 1</Line1><City>Meschede</City><PostCode>59872</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Seller>
+  <Buyer>
+    <Name>Bouwmarkt Van Dijk B.V.</Name>
+    <VATIdentifier>NL123456782B01</VATIdentifier>
+    <PostalAddress><Line1>Havenstraat 22</Line1><City>Utrecht</City><PostCode>3511 AB</PostCode><CountryCode>NL</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <RecipientName>Bouwmarkt Van Dijk, magazijn</RecipientName>
+    <ActualDeliveryDate>2026-10-19</ActualDeliveryDate>
+    <Address><Line1>Industrieweg 9</Line1><City>Nieuwegein</City><PostCode>3433 NM</PostCode><CountryCode>NL</CountryCode></Address>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>59</PaymentMeansCode>
+    <RemittanceInformation>IG-2026-0077</RemittanceInformation>
+    <DirectDebit><MandateReference>MNDT-NL-0042</MandateReference><CreditorIdentifier>DE98ZZZ09999999999</CreditorIdentifier><DebitedAccountIdentifier>NL91ABNA0417164300</DebitedAccountIdentifier></DirectDebit>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>91.20</Amount><BaseAmount>4560.00</BaseAmount><Percentage>2</Percentage><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate><Reason>Vorauszahlungsrabatt</Reason><ReasonCode>95</ReasonCode></DocumentAllowance>
+  <DocumentTotals>
+    <LineNetTotal>4560.00</LineNetTotal>
+    <AllowanceTotal>91.20</AllowanceTotal>
+    <TotalWithoutVAT>4468.80</TotalWithoutVAT>
+    <VATTotal>0.00</VATTotal>
+    <TotalWithVAT>4468.80</TotalWithVAT>
+    <AmountDue>4468.80</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>4468.80</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Intra-community supply</ExemptionReason><ExemptionReasonCode>VATEX-EU-IC</ExemptionReasonCode></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>12.5</Quantity>
+    <UnitCode>MTQ</UnitCode>
+    <NetAmount>3600.00</NetAmount>
+    <PriceDetails><NetPrice>288.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Konstruktionsvollholz Fichte, 60 x 120 mm</Name><ClassificationIdentifier schemeID="HS">44071190</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>24</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>960.00</NetAmount>
+    <PriceDetails><NetPrice>40.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Europalette</Name></ItemInformation>
+  </Line>
+</BillingDocument>

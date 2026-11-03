@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A credit note (381) for goods returned from the invoice SC-2026-1001
+     of the scenario domestic-mixed-rates: two chairs at 19 % and a book at
+     7 %, refunded by credit transfer. Same seller, another number: the
+     server counts it as a document of its own. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>GS-2026-0042</DocumentNumber>
+  <IssueDate>2026-10-27</IssueDate>
+  <DocumentTypeCode>381</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <BuyerReference>Kostenstelle 4410</BuyerReference>
+  <PaymentTerms>Der Betrag wird innerhalb von 7 Tagen erstattet.</PaymentTerms>
+  <Note><SubjectCode>ACB</SubjectCode><Content>Rücksendung vom 25.10.2026, Retourenschein R-1188</Content></Note>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <PrecedingDocument><Reference>SC-2026-1001</Reference><IssueDate>2026-10-20</IssueDate></PrecedingDocument>
+  <Seller>
+    <Name>Bürobedarf Ruhr GmbH</Name>
+    <VATIdentifier>DE123456788</VATIdentifier>
+    <TaxRegistrationIdentifier>112/5720/0815</TaxRegistrationIdentifier>
+    <PostalAddress><Line1>Kettwiger Straße 12</Line1><City>Essen</City><PostCode>45127</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Seller>
+  <Buyer>
+    <Name>Stadtwerke Musterstadt GmbH</Name>
+    <VATIdentifier>DE987654328</VATIdentifier>
+    <PostalAddress><Line1>Am Wasserturm 3</Line1><City>Musterstadt</City><PostCode>44135</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <ActualDeliveryDate>2026-10-14</ActualDeliveryDate>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>30</PaymentMeansCode>
+    <RemittanceInformation>GS-2026-0042</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE89370400440532013000</AccountIdentifier><AccountName>Stadtwerke Musterstadt GmbH</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentTotals>
+    <LineNetTotal>267.90</LineNetTotal>
+    <TotalWithoutVAT>267.90</TotalWithoutVAT>
+    <VATTotal>46.11</VATTotal>
+    <TotalWithVAT>314.01</TotalWithVAT>
+    <AmountDue>314.01</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>228.00</TaxableAmount><VATAmount>43.32</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>39.90</TaxableAmount><VATAmount>2.79</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>228.00</NetAmount>
+    <PriceDetails><NetPrice>114.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bürodrehstuhl Ergo 3</Name><SellerIdentifier>BS-3003</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>39.90</NetAmount>
+    <PriceDetails><NetPrice>39.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Fachbuch Elektronische Rechnung</Name></ItemInformation>
+  </Line>
+</BillingDocument>

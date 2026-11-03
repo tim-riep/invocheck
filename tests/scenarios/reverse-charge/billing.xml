@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Construction services of a German seller to an Austrian business: the
+     buyer owes the VAT (reverse charge, category AE). Hours, material with a
+     line allowance and a travel charge on the document. Made up for
+     invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>RC-2026-0310</DocumentNumber>
+  <IssueDate>2026-10-21</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-11-04</PaymentDueDate>
+  <ContractReference>WV-2026-17</ContractReference>
+  <PaymentTerms>Zahlbar innerhalb von 14 Tagen.</PaymentTerms>
+  <Note><SubjectCode>AAK</SubjectCode><Content>Steuerschuldnerschaft des Leistungsempfängers / Reverse Charge</Content></Note>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Montagebau Weber GmbH</Name>
+    <VATIdentifier>DE314159262</VATIdentifier>
+    <PostalAddress><Line1>Rheinallee 5</Line1><City>Düsseldorf</City><PostCode>40213</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Seller>
+  <Buyer>
+    <Name>Alpenhof Hotelbetriebs GmbH</Name>
+    <VATIdentifier>ATU12345675</VATIdentifier>
+    <PostalAddress><Line1>Dorfstraße 8</Line1><City>Innsbruck</City><PostCode>6020</PostCode><CountryCode>AT</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <BillingPeriod><StartDate>2026-10-05</StartDate><EndDate>2026-10-09</EndDate></BillingPeriod>
+    <Address><Line1>Dorfstraße 8</Line1><City>Innsbruck</City><PostCode>6020</PostCode><CountryCode>AT</CountryCode></Address>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>30</PaymentMeansCode>
+    <CreditTransfer><AccountIdentifier>DE02500105170137075030</AccountIdentifier><AccountName>Montagebau Weber GmbH</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentCharge><Amount>120.00</Amount><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate><Reason>Anfahrtspauschale</Reason></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>4000.00</LineNetTotal>
+    <ChargeTotal>120.00</ChargeTotal>
+    <TotalWithoutVAT>4120.00</TotalWithoutVAT>
+    <VATTotal>0.00</VATTotal>
+    <TotalWithVAT>4120.00</TotalWithVAT>
+    <AmountDue>4120.00</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>4120.00</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Reverse charge</ExemptionReason><ExemptionReasonCode>VATEX-EU-AE</ExemptionReasonCode></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>40</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>2600.00</NetAmount>
+    <BillingPeriod><StartDate>2026-10-05</StartDate><EndDate>2026-10-09</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>65.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Montage Küchenlüftung</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1400.00</NetAmount>
+    <Allowance><Amount>80.00</Amount><Reason>Sonderrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>1480.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Abluftanlage KL-400</Name><ClassificationIdentifier schemeID="HS">84146000</ClassificationIdentifier></ItemInformation>
+  </Line>
+</BillingDocument>

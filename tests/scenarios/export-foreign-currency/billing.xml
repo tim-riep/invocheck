@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- An export to the United States (category G) invoiced in US dollars,
+     with the VAT total in euro, the accounting currency (BT-6, BT-111),
+     paid by card. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>EX-2026-0019</DocumentNumber>
+  <IssueDate>2026-10-23</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>USD</DocumentCurrencyCode>
+  <TaxCurrencyCode>EUR</TaxCurrencyCode>
+  <PaymentDueDate>2026-10-23</PaymentDueDate>
+  <PurchaseOrderReference>US-PO-88123</PurchaseOrderReference>
+  <PaymentTerms>Paid by credit card.</PaymentTerms>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Feinmechanik Neckar GmbH</Name>
+    <VATIdentifier>DE987654328</VATIdentifier>
+    <PostalAddress><Line1>Uferweg 3</Line1><City>Heilbronn</City><PostCode>74072</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Seller>
+  <Buyer>
+    <Name>Precision Parts Inc.</Name>
+    <PostalAddress><Line1>400 Lake Street</Line1><City>Chicago</City><PostCode>60601</PostCode><Region>IL</Region><CountryCode>US</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <ActualDeliveryDate>2026-10-16</ActualDeliveryDate>
+    <Address><Line1>1200 Harbor Drive</Line1><City>Chicago</City><PostCode>60607</PostCode><CountryCode>US</CountryCode></Address>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>54</PaymentMeansCode>
+    <PaymentCard><PrimaryAccountNumber>4242</PrimaryAccountNumber><HolderName>Precision Parts Inc.</HolderName></PaymentCard>
+  </PaymentInstructions>
+  <DocumentCharge><Amount>250.00</Amount><VATCategoryCode>G</VATCategoryCode><VATRate>0</VATRate><Reason>Air freight</Reason><ReasonCode>FC</ReasonCode></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>8775.00</LineNetTotal>
+    <ChargeTotal>250.00</ChargeTotal>
+    <TotalWithoutVAT>9025.00</TotalWithoutVAT>
+    <VATTotal>0.00</VATTotal>
+    <VATTotalInAccountingCurrency>0.00</VATTotalInAccountingCurrency>
+    <TotalWithVAT>9025.00</TotalWithVAT>
+    <PaidAmount>9025.00</PaidAmount>
+    <AmountDue>0.00</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>9025.00</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>G</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Export outside the EU</ExemptionReason><ExemptionReasonCode>VATEX-EU-G</ExemptionReasonCode></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>150</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>6975.00</NetAmount>
+    <PriceDetails><NetPrice>46.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>G</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Precision bearing PB-12</Name><SellerIdentifier>PB-12</SellerIdentifier><BuyerIdentifier>PPI-77310</BuyerIdentifier><ClassificationIdentifier schemeID="HS">84821010</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>1000</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1800.00</NetAmount>
+    <PriceDetails><NetPrice>180.00</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>G</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Shim ring S-5</Name><SellerIdentifier>S-5</SellerIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+</BillingDocument>

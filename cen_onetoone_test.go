@@ -10,13 +10,16 @@ import (
 // TestCENOneToOne checks that invocheck reports exactly what the artefacts
 // of CEN report, run directly: for every invoice the release that applies on
 // its issue date, the same rules with the same severity at the same place.
-// The invoices are the cases of tests/ubl and tests/cii and, with
+// The invoices are the cases of tests/ubl and tests/cii, the documents of
+// tests/scenarios and, with
 // EN16931_CEN_EXAMPLES set to a directory, every XML file below it, for
 // example the folders examples/ of the releases of CEN.
 func TestCENOneToOne(t *testing.T) {
 	files, _ := filepath.Glob("tests/ubl/*/*.xml")
 	cii, _ := filepath.Glob("tests/cii/*/*.xml")
 	files = append(files, cii...)
+	scenarios, _ := filepath.Glob(scenariosDir + "/*/*valid-*.xml")
+	files = append(files, scenarios...)
 	if dir := os.Getenv("EN16931_CEN_EXAMPLES"); dir != "" {
 		filepath.WalkDir(dir, func(p string, d os.DirEntry, err error) error {
 			if err == nil && !d.IsDir() && strings.HasSuffix(p, ".xml") {

@@ -1,0 +1,329 @@
+package invocheck
+
+import (
+	"bytes"
+	"encoding/xml"
+	"flag"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+	"testing"
+)
+
+var updateScenarios = flag.Bool("update-scenarios", false, "rewrite the generated documents in tests/scenarios")
+
+// tests/scenarios holds made-up invoices of whole business cases, more
+// complex than the cases of a single rule: several lines and VAT categories,
+// allowances and charges, credit notes, foreign currencies, payment means and
+// profiles. Each scenario is a directory:
+//
+//	tests/scenarios/<scenario>/billing.xml          the BillingDocument, written by hand
+//	tests/scenarios/<scenario>/valid-ubl.xml        written from it by the mappings
+//	tests/scenarios/<scenario>/valid-cii.xml
+//	tests/scenarios/<scenario>/invalid-<variant>-<syntax>.xml
+//	                                                a variant that breaks the rules of
+//	                                                its comment <!-- rules: ... -->
+//
+// The valid documents must be valid in both syntaxes and map back to the
+// values of billing.xml, so UBL and CII hold the same business content. An
+// invalid variant must report exactly the rules of its comment (warnings
+// only where expected). TestScenarios writes the documents with
+// -update-scenarios. The key under which the server counts a document,
+// seller VAT identifier (BT-31) or else tax registration (BT-32) plus the
+// document number (BT-1), is checked on the BillingDocument of every valid
+// document.
+
+const scenariosDir = "tests/scenarios"
+
+// scenario is one business case and its invalid variants.
+type scenario struct {
+	name string
+	// cius is the CIUS that applies to the valid documents per syntax, ""
+	// for none.
+	cius map[string]string
+	// key is the counting key, "" if the document cannot be counted.
+	key      string
+	variants []scenarioVariant
+}
+
+// scenarioVariant breaks a scenario by edits of its BillingDocument and
+// reports the rules of expect, per syntax ("" for both).
+type scenarioVariant struct {
+	name, about string
+	edits       []edit
+	expect      map[string][]string
+	// only names the one syntax of a variant, if not both.
+	only string
+	// reject: only rules of the CIUS break, so the invoice is valid under
+	// EN 16931 and the verdict is reject.
+	reject bool
+}
+
+func (v scenarioVariant) rules(syntax string) []string {
+	if r, ok := v.expect[syntax]; ok {
+		return r
+	}
+	return v.expect[""]
+}
+
+// rulesFor are the same rules in both syntaxes.
+func rulesFor(rules ...string) map[string][]string {
+	return map[string][]string{"": rules}
+}
+
+var zugferdEN16931 = map[string]string{"cii": "ZUGFeRD 2.5.2 EN16931"}
+
+var scenarios = []scenario{
+	{name: "domestic-mixed-rates", cius: zugferdEN16931, key: "VAT:DE123456788/SC-2026-1001", variants: []scenarioVariant{
+		{name: "vat-amount", about: "the VAT of 19 % in the breakdown (BT-117) 9.00 too high, the VAT total (BT-110) unchanged",
+			edits: []edit{{"<VATAmount>212.95</VATAmount>", "<VATAmount>221.95</VATAmount>"}}, expect: rulesFor("BR-CO-14", "BR-CO-17", "BR-S-09")},
+		{name: "line-net-total", about: "a sum of the line net amounts (BT-106) 0.10 too high",
+			edits: []edit{{"<LineNetTotal>1833.20</LineNetTotal>", "<LineNetTotal>1833.30</LineNetTotal>"}}, expect: rulesFor("BR-CO-10", "BR-CO-13")},
+		{name: "exemption-reason", about: "no exemption reason for the category E",
+			edits: []edit{{"<ExemptionReason>Steuerfrei nach § 4 Nr. 21 UStG</ExemptionReason>", ""}}, expect: rulesFor("BR-E-10")},
+		{name: "allowance-category", about: "a document level allowance without VAT category (BT-95)",
+			edits: []edit{{"<Percentage>3</Percentage><VATCategoryCode>S</VATCategoryCode>", "<Percentage>3</Percentage>"}},
+			// The schema of the profile and FeRD require the category in CII.
+			expect: map[string][]string{"ubl": {"BR-32", "BR-S-08"}, "cii": {"BR-32", "BR-S-08", "(structural)", "FX-SCH-A-000474"}}},
+		{name: "amount-due", about: "a prepaid amount (BT-113) the amount due (BT-115) does not account for",
+			edits: []edit{{"<PaidAmount>500.00</PaidAmount>", "<PaidAmount>600.00</PaidAmount>"}}, expect: rulesFor("BR-CO-16")},
+	}},
+	{name: "reverse-charge", cius: zugferdEN16931, key: "VAT:DE314159262/RC-2026-0310", variants: []scenarioVariant{
+		{name: "buyer-vat", about: "reverse charge without the VAT identifier of the buyer (BT-48)",
+			edits: []edit{{"<VATIdentifier>ATU12345675</VATIdentifier>", ""}}, expect: rulesFor("BR-AE-02", "BR-AE-04")},
+		{name: "line-rate", about: "a line in reverse charge with a VAT rate of 19 %",
+			edits: []edit{{"<NetPrice>65.00</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate>", "<NetPrice>65.00</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>19</VATRate>"}}, expect: rulesFor("BR-AE-05")},
+	}},
+	{name: "intra-community", cius: zugferdEN16931, key: "VAT:DE123456788/IG-2026-0077", variants: []scenarioVariant{
+		{name: "delivery-country", about: "an intra-community supply without the delivery address (BG-15)",
+			edits: []edit{{"<Address><Line1>Industrieweg 9</Line1><City>Nieuwegein</City><PostCode>3433 NM</PostCode><CountryCode>NL</CountryCode></Address>", ""}}, expect: rulesFor("BR-IC-12")},
+		{name: "no-delivery-date", about: "an intra-community supply without delivery date (BT-72) or invoicing period (BG-14)",
+			edits: []edit{{"<ActualDeliveryDate>2026-10-19</ActualDeliveryDate>", ""}}, expect: rulesFor("BR-IC-11")},
+		{name: "vat-amount", about: "an intra-community supply with VAT in the breakdown, but not in the VAT total",
+			edits: []edit{{"<VATAmount>0.00</VATAmount><VATCategoryCode>K</VATCategoryCode>", "<VATAmount>849.07</VATAmount><VATCategoryCode>K</VATCategoryCode>"}}, expect: rulesFor("BR-CO-14", "BR-CO-17", "BR-IC-09")},
+	}},
+	{name: "export-foreign-currency", cius: zugferdEN16931, key: "VAT:DE987654328/EX-2026-0019", variants: []scenarioVariant{
+		{name: "accounting-vat", about: "an accounting currency (BT-6) without the VAT total in it (BT-111)",
+			edits: []edit{{"<VATTotalInAccountingCurrency>0.00</VATTotalInAccountingCurrency>", ""}}, expect: map[string][]string{"ubl": {"BR-53"}, "cii": {"BR-53", "BR-DEC-15"}}},
+		{name: "exemption", about: "an export without exemption reason or code",
+			edits: []edit{{"<ExemptionReason>Export outside the EU</ExemptionReason><ExemptionReasonCode>VATEX-EU-G</ExemptionReasonCode>", ""}}, expect: rulesFor("BR-G-10")},
+		{name: "currency-code", about: "a document currency (BT-5) of no list",
+			edits: []edit{{"<DocumentCurrencyCode>USD</DocumentCurrencyCode>", "<DocumentCurrencyCode>USX</DocumentCurrencyCode>"}}, expect: map[string][]string{"ubl": {"BR-CL-03", "BR-CL-04"}, "cii": {"BR-CL-03", "BR-CL-04", "FX-SCH-A-000595", "FX-SCH-A-000606"}}},
+	}},
+	{name: "small-business", cius: zugferdEN16931, key: "TAX:201/123/45678/2026-041", variants: []scenarioVariant{
+		{name: "no-tax-number", about: "exempt without tax number (BT-32) or VAT identifier of the seller",
+			edits: []edit{{"<TaxRegistrationIdentifier>201/123/45678</TaxRegistrationIdentifier>", ""}}, expect: rulesFor("BR-E-02")},
+		{name: "vat-charged", about: "exempt, but with a VAT rate of 19 % on a line",
+			edits: []edit{{"<VATInformation><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate></VATInformation>\n    <ItemInformation><Name>Logo", "<VATInformation><VATCategoryCode>E</VATCategoryCode><VATRate>19</VATRate></VATInformation>\n    <ItemInformation><Name>Logo"}}, expect: rulesFor("BR-E-05")},
+	}},
+	{name: "not-countable", cius: zugferdEN16931, key: "", variants: []scenarioVariant{
+		{name: "seller-vat", about: "not subject to VAT, but with a VAT identifier of the seller",
+			edits: []edit{{"<LegalRegistrationIdentifier>VR 4711</LegalRegistrationIdentifier>", "<LegalRegistrationIdentifier>VR 4711</LegalRegistrationIdentifier><VATIdentifier>DE123456788</VATIdentifier>"}}, expect: rulesFor("BR-O-02")},
+		{name: "no-seller-identifier", about: "a seller without any identifier",
+			edits: []edit{{"<LegalRegistrationIdentifier>VR 4711</LegalRegistrationIdentifier>", ""}}, expect: rulesFor("BR-CO-26")},
+	}},
+	{name: "canary-islands", cius: zugferdEN16931, key: "VAT:ESA12345674/LP-2026/0457", variants: []scenarioVariant{
+		{name: "seller-vat", about: "IGIC without the VAT identifier of the seller, its only identifier",
+			edits: []edit{{"<VATIdentifier>ESA12345674</VATIdentifier>", ""}}, expect: rulesFor("BR-AF-02", "BR-AF-03", "BR-CO-26")},
+		{name: "breakdown-rate", about: "the allowance at 7 % taken from the taxable amount at 3 %",
+			edits: []edit{{"<TaxableAmount>855.00</TaxableAmount><VATAmount>59.85</VATAmount>", "<TaxableAmount>900.00</TaxableAmount><VATAmount>63.00</VATAmount>"}, {"<TaxableAmount>120.00</TaxableAmount><VATAmount>3.60</VATAmount>", "<TaxableAmount>75.00</TaxableAmount><VATAmount>2.25</VATAmount>"}, {"<VATTotal>63.45</VATTotal>", "<VATTotal>65.25</VATTotal>"}, {"<TotalWithVAT>1038.45</TotalWithVAT>", "<TotalWithVAT>1040.25</TotalWithVAT>"}, {"<AmountDue>1038.45</AmountDue>", "<AmountDue>1040.25</AmountDue>"}}, expect: rulesFor("BR-AF-08"),
+			// The CII Schematron of CEN never reports BR-AF-08: it reads the
+			// rate from the parent of the breakdown (see cenLaxer).
+			only: "ubl"},
+	}},
+	{name: "credit-note", cius: zugferdEN16931, key: "VAT:DE123456788/GS-2026-0042", variants: []scenarioVariant{
+		{name: "type-code", about: "a type code (BT-3) of no list",
+			edits: []edit{{"<DocumentTypeCode>381</DocumentTypeCode>", "<DocumentTypeCode>999</DocumentTypeCode>"}}, expect: map[string][]string{"ubl": {"BR-CL-01"}, "cii": {"BR-CL-01", "FX-SCH-A-000555"}}},
+		{name: "vat-total", about: "a VAT total (BT-110) that misses the VAT of 7 %",
+			edits: []edit{{"<VATTotal>46.11</VATTotal>", "<VATTotal>43.32</VATTotal>"}, {"<TotalWithVAT>314.01</TotalWithVAT>", "<TotalWithVAT>311.22</TotalWithVAT>"}, {"<AmountDue>314.01</AmountDue>", "<AmountDue>311.22</AmountDue>"}}, expect: rulesFor("BR-CO-14")},
+	}},
+	{name: "xrechnung-direct-debit", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: "VAT:DE271828180/XR-2026-10-0007", variants: []scenarioVariant{
+		{name: "buyer-reference", about: "an XRechnung without buyer reference (BT-10)",
+			edits: []edit{{"<BuyerReference>05315000-IT-2026-11</BuyerReference>", ""}}, expect: rulesFor("BR-DE-15"), reject: true},
+		{name: "mandate", about: "a direct debit without mandate reference (BT-89)",
+			edits: []edit{{"<MandateReference>RZW-MANDAT-0031</MandateReference>", ""}}, expect: rulesFor("PEPPOL-EN16931-R061"), reject: true},
+		{name: "seller-contact", about: "an XRechnung without the e-mail of the seller contact (BT-43)",
+			edits: []edit{{"<Email>buchhaltung@rz-west.example</Email>", ""}}, expect: rulesFor("BR-DE-7"), reject: true},
+		{name: "attachment-mime", about: "an attachment of a media type XRechnung does not allow",
+			edits: []edit{{`mimeCode="text/csv"`, `mimeCode="application/zip"`}}, expect: rulesFor("BR-CL-24")},
+	}},
+}
+
+// countKey is the key of a BillingDocument under which the server counts
+// it: VAT:<BT-31> or TAX:<BT-32>, a slash and BT-1; "" without seller
+// identifier or document number.
+func countKey(t *testing.T, bd []byte) string {
+	t.Helper()
+	var d struct {
+		Number string `xml:"DocumentNumber"`
+		Seller struct {
+			VAT string `xml:"VATIdentifier"`
+			Tax string `xml:"TaxRegistrationIdentifier"`
+		} `xml:"Seller"`
+	}
+	if err := xml.Unmarshal(bd, &d); err != nil {
+		t.Fatal(err)
+	}
+	number := strings.TrimSpace(d.Number)
+	vat, tax := strings.TrimSpace(d.Seller.VAT), strings.TrimSpace(d.Seller.Tax)
+	switch {
+	case number == "":
+		return ""
+	case vat != "":
+		return "VAT:" + vat + "/" + number
+	case tax != "":
+		return "TAX:" + tax + "/" + number
+	}
+	return ""
+}
+
+// TestScenarios keeps the documents of tests/scenarios current and checks
+// them.
+func TestScenarios(t *testing.T) {
+	c := shared(t)
+	sheets := map[string]func(string) string{}
+	for _, syntax := range []string{"ubl", "cii"} {
+		sheet := compileFile(t, "mapping/"+syntax+"/billing-to-"+syntax+".xsl")
+		sheets[syntax] = func(doc string) string {
+			out, err := transform(sheet, doc, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			return out
+		}
+	}
+	type expectation struct {
+		rules   []string
+		verdict Verdict
+		cius    string
+		key     string
+		src     string // the BillingDocument a valid document must map back to
+	}
+	want := map[string]expectation{}
+	write := func(file, doc string, e expectation) {
+		want[file] = e
+		if *updateScenarios {
+			if err := os.WriteFile(file, []byte(doc), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		} else if got, err := os.ReadFile(file); err != nil || !bytes.Equal(got, []byte(doc)) {
+			t.Errorf("%s is not what TestScenarios writes, rewrite it with -update-scenarios", file)
+		}
+	}
+	header := func(doc, about string, rules []string) string {
+		if !strings.HasPrefix(doc, xmlDecl) {
+			t.Fatalf("no XML declaration: %.80s", doc)
+		}
+		head := "<!-- Generated by TestScenarios from billing.xml: " + about + ". -->"
+		if len(rules) > 0 {
+			head = "<!-- rules: " + strings.Join(rules, " ") + " -->\n" + head
+		}
+		return xmlDecl + "\n" + head + "\n" + strings.TrimPrefix(doc, xmlDecl)
+	}
+	for _, s := range scenarios {
+		dir := filepath.Join(scenariosDir, s.name)
+		b, err := os.ReadFile(filepath.Join(dir, "billing.xml"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		src := string(b)
+		if *updateScenarios {
+			old, _ := filepath.Glob(filepath.Join(dir, "*valid-*.xml"))
+			for _, f := range old {
+				os.Remove(f)
+			}
+		}
+		for _, syntax := range []string{"ubl", "cii"} {
+			write(filepath.Join(dir, "valid-"+syntax+".xml"), header(sheets[syntax](src), "the scenario", nil),
+				expectation{verdict: VerdictValid, cius: s.cius[syntax], key: s.key, src: src})
+			for _, v := range s.variants {
+				if v.only != "" && v.only != syntax {
+					continue
+				}
+				rules := append([]string(nil), v.rules(syntax)...)
+				if len(rules) == 0 {
+					t.Fatalf("%s/%s: no rules for %s", s.name, v.name, syntax)
+				}
+				sort.Strings(rules)
+				doc := header(sheets[syntax](apply(t, src, v.edits)), v.about, rules)
+				verdict := VerdictInvalid
+				if v.reject {
+					verdict = VerdictReject
+				}
+				write(filepath.Join(dir, "invalid-"+v.name+"-"+syntax+".xml"), doc, expectation{rules: rules, verdict: verdict, cius: s.cius[syntax]})
+			}
+		}
+	}
+
+	files, _ := filepath.Glob(filepath.Join(scenariosDir, "*", "*.xml"))
+	if len(files) == 0 {
+		t.Fatal("no documents in " + scenariosDir)
+	}
+	sort.Strings(files)
+	for _, f := range files {
+		if filepath.Base(f) == "billing.xml" {
+			continue // a BillingDocument is no input of invocheck
+		}
+		e, ok := want[f]
+		if !ok {
+			t.Errorf("%s is no document of a scenario: delete it", f)
+			continue
+		}
+		t.Run(strings.TrimPrefix(filepath.ToSlash(f), scenariosDir+"/"), func(t *testing.T) {
+			t.Parallel()
+			b, err := os.ReadFile(f)
+			if err != nil {
+				t.Fatal(err)
+			}
+			r := check(t, c, b)
+			wanted := map[string]bool{}
+			for _, w := range e.rules {
+				wanted[w] = true
+			}
+			seen := map[string]bool{}
+			var got []string
+			for _, fi := range r.Findings {
+				// Warnings count only where expected.
+				if fi.Severity != Fatal && !wanted[fi.Rule] {
+					continue
+				}
+				rule := fi.Rule
+				if rule == "" {
+					rule = "(structural)"
+				}
+				if !seen[rule] {
+					seen[rule] = true
+					got = append(got, rule)
+				}
+			}
+			sort.Strings(got)
+			if strings.Join(got, " ") != strings.Join(e.rules, " ") {
+				t.Fatalf("%v, want %v\n%+v", got, e.rules, r.Findings)
+			}
+			if r.Verdict != e.verdict || r.Valid != (e.verdict != VerdictInvalid) {
+				t.Errorf("verdict %v, valid=%v, want %v", r.Verdict, r.Valid, e.verdict)
+			}
+			if r.CIUS != e.cius {
+				t.Errorf("CIUS %q, want %q", r.CIUS, e.cius)
+			}
+			if e.src == "" {
+				return
+			}
+			if k := countKey(t, r.BillingDocument); k != e.key {
+				t.Errorf("counting key %q, want %q", k, e.key)
+			}
+			a, err := leaves(e.src)
+			if err != nil {
+				t.Fatal(err)
+			}
+			g, err := leaves(string(r.BillingDocument))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if x, y := renderLeaves(a), renderLeaves(g); x != y {
+				t.Errorf("values differ from billing.xml\nwant:\n%s\ngot:\n%s", x, y)
+			}
+		})
+	}
+}

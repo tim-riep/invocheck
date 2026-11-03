@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- An invoice within the Canary Islands with the general indirect tax of
+     the islands (IGIC, category L) at two rates, 7 % and 3 %, and a
+     document allowance at 7 %. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>LP-2026/0457</DocumentNumber>
+  <IssueDate>2026-10-28</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-11-27</PaymentDueDate>
+  <PaymentTerms>Pago a 30 días.</PaymentTerms>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Suministros Atlántico S.L.</Name>
+    <VATIdentifier>ESA12345674</VATIdentifier>
+    <PostalAddress><Line1>Calle Triana 20</Line1><City>Las Palmas de Gran Canaria</City><PostCode>35002</PostCode><Region>Las Palmas</Region><CountryCode>ES</CountryCode></PostalAddress>
+  </Seller>
+  <Buyer>
+    <Name>Hotel Dunas del Sur S.A.</Name>
+    <PostalAddress><Line1>Avenida del Mar 4</Line1><City>Maspalomas</City><PostCode>35100</PostCode><Region>Las Palmas</Region><CountryCode>ES</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <ActualDeliveryDate>2026-10-26</ActualDeliveryDate>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <CreditTransfer><AccountIdentifier>ES9121000418450200051332</AccountIdentifier><AccountName>Suministros Atlántico S.L.</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>45.00</Amount><BaseAmount>900.00</BaseAmount><Percentage>5</Percentage><VATCategoryCode>L</VATCategoryCode><VATRate>7</VATRate><Reason>Descuento por volumen</Reason><ReasonCode>95</ReasonCode></DocumentAllowance>
+  <DocumentTotals>
+    <LineNetTotal>1020.00</LineNetTotal>
+    <AllowanceTotal>45.00</AllowanceTotal>
+    <TotalWithoutVAT>975.00</TotalWithoutVAT>
+    <VATTotal>63.45</VATTotal>
+    <TotalWithVAT>1038.45</TotalWithVAT>
+    <AmountDue>1038.45</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>855.00</TaxableAmount><VATAmount>59.85</VATAmount><VATCategoryCode>L</VATCategoryCode><VATRate>7</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>120.00</TaxableAmount><VATAmount>3.60</VATAmount><VATCategoryCode>L</VATCategoryCode><VATRate>3</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>900.00</NetAmount>
+    <PriceDetails><NetPrice>450.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>L</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Frigorífico de bar 60 l</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>40</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>120.00</NetAmount>
+    <PriceDetails><NetPrice>3.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>L</VATCategoryCode><VATRate>3</VATRate></VATInformation>
+    <ItemInformation><Name>Detergente industrial</Name></ItemInformation>
+  </Line>
+</BillingDocument>

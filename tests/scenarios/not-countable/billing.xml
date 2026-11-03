@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Membership fees of a registered association, not subject to VAT
+     (category O). The seller has neither a VAT identifier (BT-31) nor a tax
+     number (BT-32), only its register number (BT-30), so the server cannot
+     count it by seller and number. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>MB-2027-0815</DocumentNumber>
+  <IssueDate>2026-10-26</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2027-01-31</PaymentDueDate>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Verband der Ruhrgebietsimker e. V.</Name>
+    <LegalRegistrationIdentifier>VR 4711</LegalRegistrationIdentifier>
+    <PostalAddress><Line1>Heideweg 12</Line1><City>Dortmund</City><PostCode>44135</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Seller>
+  <Buyer>
+    <Name>Imkerei Lindenblüte GbR</Name>
+    <PostalAddress><Line1>Feldstraße 4</Line1><City>Unna</City><PostCode>59423</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <BillingPeriod><StartDate>2027-01-01</StartDate><EndDate>2027-12-31</EndDate></BillingPeriod>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>Mitglied 0815</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE02120300000000202051</AccountIdentifier></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentTotals>
+    <LineNetTotal>180.00</LineNetTotal>
+    <TotalWithoutVAT>180.00</TotalWithoutVAT>
+    <VATTotal>0.00</VATTotal>
+    <TotalWithVAT>180.00</TotalWithVAT>
+    <AmountDue>180.00</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>180.00</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>O</VATCategoryCode><ExemptionReason>Nicht steuerbarer Mitgliedsbeitrag</ExemptionReason><ExemptionReasonCode>VATEX-EU-O</ExemptionReasonCode></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>ANN</UnitCode>
+    <NetAmount>120.00</NetAmount>
+    <PriceDetails><NetPrice>120.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Mitgliedsbeitrag 2027</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>ANN</UnitCode>
+    <NetAmount>60.00</NetAmount>
+    <PriceDetails><NetPrice>60.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Umlage Seuchenkasse 2027</Name></ItemInformation>
+  </Line>
+</BillingDocument>

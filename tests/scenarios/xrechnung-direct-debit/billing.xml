@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- An XRechnung to a German public authority (Leitweg-ID as buyer
+     reference) for a monthly service, paid by SEPA direct debit, with
+     periods per line, two attachments (a PDF timesheet and a CSV) and an
+     external document. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>XR-2026-10-0007</DocumentNumber>
+  <IssueDate>2026-11-02</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-11-16</PaymentDueDate>
+  <BuyerReference>05315000-IT-2026-11</BuyerReference>
+  <ContractReference>VG-2025-0331</ContractReference>
+  <PaymentTerms>Der Betrag wird am 16.11.2026 per SEPA-Lastschrift eingezogen.</PaymentTerms>
+  <ProcessControl><BusinessProcess>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</BusinessProcess><SpecificationIdentifier>urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Rechenzentrum West GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 88412</LegalRegistrationIdentifier>
+    <VATIdentifier>DE271828180</VATIdentifier>
+    <ElectronicAddress schemeID="EM">rechnung@rz-west.example</ElectronicAddress>
+    <PostalAddress><Line1>Technologiepark 4</Line1><City>Köln</City><PostCode>50667</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Buchhaltung</ContactPoint><Telephone>+49 221 4400100</Telephone><Email>buchhaltung@rz-west.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Stadt Köln, Amt für Informationsverarbeitung</Name>
+    <ElectronicAddress schemeID="0204">05315000-IT-2026-11</ElectronicAddress>
+    <PostalAddress><Line1>Willy-Brandt-Platz 2</Line1><City>Köln</City><PostCode>50679</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Frau Yilmaz</ContactPoint><Email>it-rechnungen@stadt.example</Email></Contact>
+  </Buyer>
+  <Delivery>
+    <BillingPeriod><StartDate>2026-10-01</StartDate><EndDate>2026-10-31</EndDate></BillingPeriod>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>59</PaymentMeansCode>
+    <RemittanceInformation>XR-2026-10-0007</RemittanceInformation>
+    <DirectDebit><MandateReference>RZW-MANDAT-0031</MandateReference><CreditorIdentifier>DE98ZZZ09999999999</CreditorIdentifier><DebitedAccountIdentifier>DE89370400440532013000</DebitedAccountIdentifier></DirectDebit>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>150.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Gutschrift Ausfallzeit 08.10.2026</Reason></DocumentAllowance>
+  <DocumentTotals>
+    <LineNetTotal>3870.00</LineNetTotal>
+    <AllowanceTotal>150.00</AllowanceTotal>
+    <TotalWithoutVAT>3720.00</TotalWithoutVAT>
+    <VATTotal>706.80</VATTotal>
+    <TotalWithVAT>4426.80</TotalWithVAT>
+    <AmountDue>4426.80</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>3720.00</TaxableAmount><VATAmount>706.80</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <SupportingDocument><Reference>STD-2026-10</Reference><Description>Stundennachweis Oktober 2026</Description><Attachment mimeCode="application/pdf" filename="stundennachweis-2026-10.pdf">JVBERi0xLjQKJcOkw7zDtsOfCjEgMCBvYmoKPDwvVHlwZS9DYXRhbG9nPj4KZW5kb2JqCnRyYWlsZXIKPDwvUm9vdCAxIDAgUj4+CiUlRU9GCg==</Attachment></SupportingDocument>
+  <SupportingDocument><Reference>VERBR-2026-10</Reference><Description>Verbrauchsdaten Speicher</Description><Attachment mimeCode="text/csv" filename="speicher-2026-10.csv">ZGF0dW07dGJ5dGUKMjAyNi0xMC0zMTs0Mi41Cg==</Attachment></SupportingDocument>
+  <SupportingDocument><Reference>SLA-2025</Reference><Description>Leistungsbeschreibung</Description><ExternalLocation>https://rz-west.example/sla/2025.pdf</ExternalLocation></SupportingDocument>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>MON</UnitCode>
+    <NetAmount>2400.00</NetAmount>
+    <BillingPeriod><StartDate>2026-10-01</StartDate><EndDate>2026-10-31</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>2400.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Betrieb Fachverfahren, Pauschale</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>42.5</Quantity>
+    <UnitCode>E34</UnitCode>
+    <NetAmount>510.00</NetAmount>
+    <BillingPeriod><StartDate>2026-10-01</StartDate><EndDate>2026-10-31</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>12.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Speicherplatz, je GB</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>960.00</NetAmount>
+    <BillingPeriod><StartDate>2026-10-06</StartDate><EndDate>2026-10-23</EndDate></BillingPeriod>
+    <Charge><Amount>60.00</Amount><Reason>Zuschlag Rufbereitschaft</Reason></Charge>
+    <PriceDetails><NetPrice>75.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wartungsarbeiten außerhalb der Servicezeit</Name></ItemInformation>
+  </Line>
+</BillingDocument>

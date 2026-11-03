@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A domestic German invoice with five lines in four VAT categories and
+     rates (S 19 %, S 7 %, E, Z), allowances and charges on the document and
+     on lines, a gross price with discount, a base quantity, a prepaid amount
+     from an advance invoice and a rounding amount. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>SC-2026-1001</DocumentNumber>
+  <IssueDate>2026-10-20</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-11-19</PaymentDueDate>
+  <BuyerReference>Kostenstelle 4410</BuyerReference>
+  <PurchaseOrderReference>B-77812</PurchaseOrderReference>
+  <PaymentTerms>Zahlbar innerhalb von 30 Tagen ohne Abzug.</PaymentTerms>
+  <Note><SubjectCode>AAI</SubjectCode><Content>Die Schulung fand am 14.10.2026 in Essen statt.</Content></Note>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <PrecedingDocument><Reference>SC-2026-0950</Reference><IssueDate>2026-09-25</IssueDate></PrecedingDocument>
+  <Seller>
+    <Name>Bürobedarf Ruhr GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 30851</LegalRegistrationIdentifier>
+    <VATIdentifier>DE123456788</VATIdentifier>
+    <TaxRegistrationIdentifier>112/5720/0815</TaxRegistrationIdentifier>
+    <AdditionalLegalInformation>Sitz Essen, Amtsgericht Essen HRB 30851</AdditionalLegalInformation>
+    <PostalAddress><Line1>Kettwiger Straße 12</Line1><City>Essen</City><PostCode>45127</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Vertrieb</ContactPoint><Telephone>+49 201 555010</Telephone><Email>vertrieb@buerobedarf-ruhr.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Stadtwerke Musterstadt GmbH</Name>
+    <VATIdentifier>DE987654328</VATIdentifier>
+    <PostalAddress><Line1>Am Wasserturm 3</Line1><City>Musterstadt</City><PostCode>44135</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <RecipientName>Stadtwerke Musterstadt, Lager Nord</RecipientName>
+    <ActualDeliveryDate>2026-10-14</ActualDeliveryDate>
+    <Address><Line1>Industriestraße 40</Line1><City>Musterstadt</City><PostCode>44147</PostCode><CountryCode>DE</CountryCode></Address>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>SC-2026-1001</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE02120300000000202051</AccountIdentifier><AccountName>Bürobedarf Ruhr GmbH</AccountName><ServiceProviderIdentifier>BYLADEM1001</ServiceProviderIdentifier></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>34.20</Amount><BaseAmount>1140.00</BaseAmount><Percentage>3</Percentage><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Treuerabatt</Reason><ReasonCode>95</ReasonCode></DocumentAllowance>
+  <DocumentCharge><Amount>15.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Fracht</Reason><ReasonCode>FC</ReasonCode></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>1833.20</LineNetTotal>
+    <AllowanceTotal>34.20</AllowanceTotal>
+    <ChargeTotal>15.00</ChargeTotal>
+    <TotalWithoutVAT>1814.00</TotalWithoutVAT>
+    <VATTotal>224.72</VATTotal>
+    <TotalWithVAT>2038.72</TotalWithVAT>
+    <PaidAmount>500.00</PaidAmount>
+    <RoundingAmount>0.28</RoundingAmount>
+    <AmountDue>1539.00</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>1120.80</TaxableAmount><VATAmount>212.95</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>168.20</TaxableAmount><VATAmount>11.77</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>500.00</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Steuerfrei nach § 4 Nr. 21 UStG</ExemptionReason></VATBreakdown>
+  <VATBreakdown><TaxableAmount>25.00</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1140.00</NetAmount>
+    <PurchaseOrderLineReference>10</PurchaseOrderLineReference>
+    <Allowance><Amount>60.00</Amount><BaseAmount>1200.00</BaseAmount><Percentage>5</Percentage><Reason>Mengenrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>120.00</NetPrice><PriceDiscount>30.00</PriceDiscount><GrossPrice>150.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bürodrehstuhl Ergo 3</Name><SellerIdentifier>BS-3003</SellerIdentifier><StandardIdentifier schemeID="0160">4012345000016</StandardIdentifier><Attribute><Name>Farbe</Name><Value>Anthrazit</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>122.20</NetAmount>
+    <PurchaseOrderLineReference>20</PurchaseOrderLineReference>
+    <Charge><Amount>2.50</Amount><Reason>Verpackung</Reason><ReasonCode>ABL</ReasonCode></Charge>
+    <PriceDetails><NetPrice>39.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Fachbuch Elektronische Rechnung</Name><StandardIdentifier schemeID="0160">9783000000002</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>2.5</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>46.00</NetAmount>
+    <PriceDetails><NetPrice>9.20</NetPrice><BaseQuantity>0.5</BaseQuantity><BaseQuantityUnitCode>KGM</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kaffeebohnen, gemahlen</Name><OriginCountryCode>CO</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Note>Schulung am 14.10.2026</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>500.00</NetAmount>
+    <PriceDetails><NetPrice>500.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Schulung Ablage und Archiv</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>25.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Spende Wiederaufforstung</Name></ItemInformation>
+  </Line>
+</BillingDocument>
