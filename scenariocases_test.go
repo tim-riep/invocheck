@@ -140,6 +140,16 @@ var scenarios = []scenario{
 			// rate from the parent of the breakdown (see cenLaxer).
 			only: "ubl"},
 	}},
+	// BASIC is a profile of CII only: the UBL is a plain invoice of EN 16931,
+	// and the variants break only the schema of the profile.
+	{name: "zugferd-basic-hotel", cius: map[string]string{"cii": "ZUGFeRD 2.5.2 BASIC"}, key: "VAT:DE161803398/H-2026-118842", variants: []scenarioVariant{
+		{name: "rounding", about: "a rounding amount (BT-114), which BASIC leaves out",
+			edits: []edit{{"<AmountDue>0.00</AmountDue>", "<RoundingAmount>0.01</RoundingAmount><AmountDue>0.01</AmountDue>"}}, expect: rulesFor("(structural)"), only: "cii", reject: true},
+		{name: "card", about: "payment by card (BG-18), which BASIC leaves out",
+			edits: []edit{{"<PaymentMeansCode>10</PaymentMeansCode>", "<PaymentMeansCode>54</PaymentMeansCode><PaymentCard><PrimaryAccountNumber>5100</PrimaryAccountNumber></PaymentCard>"}}, expect: rulesFor("(structural)"), only: "cii", reject: true},
+		{name: "supporting-document", about: "a supporting document (BG-24), which BASIC leaves out",
+			edits: []edit{{"<Line>\n    <LineIdentifier>1</LineIdentifier>", "<SupportingDocument><Reference>MELDE-1</Reference><Description>Meldeschein</Description></SupportingDocument><Line>\n    <LineIdentifier>1</LineIdentifier>"}}, expect: rulesFor("(structural)"), only: "cii", reject: true},
+	}},
 	{name: "credit-note", cius: zugferdEN16931, key: "VAT:DE123456788/GS-2026-0042", variants: []scenarioVariant{
 		{name: "type-code", about: "a type code (BT-3) of no list",
 			edits: []edit{{"<DocumentTypeCode>381</DocumentTypeCode>", "<DocumentTypeCode>999</DocumentTypeCode>"}}, expect: map[string][]string{"ubl": {"BR-CL-01"}, "cii": {"BR-CL-01", "FX-SCH-A-000555"}}},
