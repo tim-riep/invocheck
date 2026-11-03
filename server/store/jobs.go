@@ -262,3 +262,28 @@ func (d *DB) PurgeExpiredJobs(ctx context.Context, cutoff time.Time) (int64, err
 	}
 	return res.RowsAffected()
 }
+
+// JobCounts counts the tenant's buffered jobs (not expired) by state and,
+// for the done ones, by verdict: keys are states, and "verdict:" plus the
+// verdict.
+func (d *DB) JobCounts(ctx context.Context, tenantID int64) (map[string]int, error) {
+	rows, err := d.sql.QueryContext(ctx, `SELECT state, verdict, count(*) FROM jobs WHERE tenant_id = ? AND state <> ?
+		GROUP BY state, verdict`, tenantID, StateExpired)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	counts := map[string]int{}
+	for rows.Next() {
+		var state, verdict string
+		var n int
+		if err := rows.Scan(&state, &verdict, &n); err != nil {
+			return nil, err
+		}
+		counts[state] += n
+		if state == StateDone && verdict != "" {
+			counts["verdict:"+verdict] += n
+		}
+	}
+	return counts, rows.Err()
+}

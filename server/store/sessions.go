@@ -1,0 +1,88 @@
+package store
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"time"
+)
+
+// Session is a row of sessions with the user it belongs to. ID is the
+// SHA-256 of the cookie value (hex); the value itself is not stored.
+type Session struct {
+	ID         string
+	TenantID   int64 // Platform for administrators
+	CSRFToken  string
+	CreatedAt  time.Time
+	ExpiresAt  time.Time
+	LastSeenAt time.Time
+	User       User
+}
+
+// CreateSession records a session of the user; s.ID, s.CSRFToken and
+// s.ExpiresAt are set by the caller. The user must belong to s.TenantID.
+func (d *DB) CreateSession(ctx context.Context, s *Session, ip, userAgent string) error {
+	now := d.now()
+	s.CreatedAt = time.Unix(now, 0).UTC()
+	s.LastSeenAt = s.CreatedAt
+	if len(userAgent) > 200 {
+		userAgent = userAgent[:200]
+	}
+	res, err := d.sql.ExecContext(ctx, `INSERT INTO sessions (id, user_id, tenant_id, csrf_token, created_at, expires_at, last_seen_at, ip, user_agent)
+		SELECT ?, u.id, u.tenant_id, ?, ?, ?, ?, ?, ? FROM users u WHERE u.id = ? AND ifnull(u.tenant_id, 0) = ?`,
+		s.ID, s.CSRFToken, now, s.ExpiresAt.Unix(), now, ip, userAgent, s.User.ID, s.TenantID)
+	return affected(res, err)
+}
+
+// SessionByID returns the session with the (hashed) id and its user,
+// whatever the tenant; the caller compares the tenant and the times.
+func (d *DB) SessionByID(ctx context.Context, id string) (*Session, error) {
+	var s Session
+	var created, expires, seen int64
+	row := d.sql.QueryRowContext(ctx, `SELECT s.id, ifnull(s.tenant_id, 0), s.csrf_token, s.created_at, s.expires_at, s.last_seen_at,
+		u.id, ifnull(u.tenant_id, 0), u.email, u.password_hash, u.role, u.enabled, u.created_at, u.last_login_at
+		FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id = ?`, id)
+	var uc int64
+	var last sql.NullInt64
+	err := row.Scan(&s.ID, &s.TenantID, &s.CSRFToken, &created, &expires, &seen,
+		&s.User.ID, &s.User.TenantID, &s.User.Email, &s.User.PasswordHash, &s.User.Role, &s.User.Enabled, &uc, &last)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, ErrNotFound
+	}
+	if err != nil {
+		return nil, err
+	}
+	s.CreatedAt, s.ExpiresAt, s.LastSeenAt = time.Unix(created, 0).UTC(), time.Unix(expires, 0).UTC(), time.Unix(seen, 0).UTC()
+	s.User.CreatedAt = time.Unix(uc, 0).UTC()
+	s.User.LastLoginAt = nullTime(last)
+	return &s, nil
+}
+
+// TouchSession records a use of the session.
+func (d *DB) TouchSession(ctx context.Context, id string) error {
+	_, err := d.sql.ExecContext(ctx, `UPDATE sessions SET last_seen_at = ? WHERE id = ?`, d.now(), id)
+	return err
+}
+
+// DeleteSession removes the session (logout).
+func (d *DB) DeleteSession(ctx context.Context, id string) error {
+	_, err := d.sql.ExecContext(ctx, `DELETE FROM sessions WHERE id = ?`, id)
+	return err
+}
+
+// DeleteUserSessions removes the sessions of the tenant's user, after the
+// user was disabled or got a new password.
+func (d *DB) DeleteUserSessions(ctx context.Context, tenantID, userID int64) error {
+	_, err := d.sql.ExecContext(ctx, `DELETE FROM sessions WHERE user_id = ? AND ifnull(tenant_id, 0) = ?`, userID, tenantID)
+	return err
+}
+
+// PurgeSessions removes the sessions past their absolute expiry or idle
+// since before idleCutoff.
+func (d *DB) PurgeSessions(ctx context.Context, idleCutoff time.Time) (int64, error) {
+	res, err := d.sql.ExecContext(ctx, `DELETE FROM sessions WHERE expires_at <= ? OR last_seen_at < ?`, d.now(), idleCutoff.Unix())
+	if err != nil {
+		return 0, err
+	}
+	return res.RowsAffected()
+}

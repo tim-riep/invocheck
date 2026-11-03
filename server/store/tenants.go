@@ -35,6 +35,11 @@ type Settings struct {
 	// CallbackHosts, if not empty, are the only hosts the tenant's
 	// callback URLs may name.
 	CallbackHosts []string `json:"callback_hosts,omitempty"`
+	// BufferTTLMaxText caps the buffer TTL the tenant may choose (set by
+	// a platform administrator; "" is the configured buffer.max_ttl).
+	BufferTTLMaxText string `json:"buffer_ttl_max,omitempty"`
+	// BufferTTLMax is BufferTTLMaxText parsed (0: none set).
+	BufferTTLMax time.Duration `json:"-"`
 }
 
 const tenantCols = `id, slug, name, enabled, language, key_prefix, created_at, settings_json`
@@ -56,6 +61,9 @@ func scanTenant(row interface{ Scan(...any) error }) (*Tenant, error) {
 		if d, err := time.ParseDuration(t.Settings.BufferTTLText); err == nil && d > 0 {
 			t.Settings.BufferTTL = d
 		}
+	}
+	if d, err := time.ParseDuration(t.Settings.BufferTTLMaxText); err == nil && d > 0 {
+		t.Settings.BufferTTLMax = d
 	}
 	return &t, nil
 }
@@ -139,6 +147,15 @@ func (d *DB) Tenants(ctx context.Context) ([]*Tenant, error) {
 // SetTenantEnabled enables or disables the tenant.
 func (d *DB) SetTenantEnabled(ctx context.Context, tenantID int64, enabled bool) error {
 	res, err := d.sql.ExecContext(ctx, `UPDATE tenants SET enabled = ? WHERE id = ?`, enabled, tenantID)
+	return affected(res, err)
+}
+
+// SetTenantLanguage sets the tenant's default report language (de or en).
+func (d *DB) SetTenantLanguage(ctx context.Context, tenantID int64, lang string) error {
+	if lang != "de" && lang != "en" {
+		return fmt.Errorf("store: language %q: use de or en", lang)
+	}
+	res, err := d.sql.ExecContext(ctx, `UPDATE tenants SET language = ? WHERE id = ?`, lang, tenantID)
 	return affected(res, err)
 }
 

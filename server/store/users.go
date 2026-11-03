@@ -111,3 +111,24 @@ func (d *DB) TouchLogin(ctx context.Context, tenantID, userID int64) error {
 	res, err := d.sql.ExecContext(ctx, `UPDATE users SET last_login_at = ? WHERE id = ? AND ifnull(tenant_id, 0) = ?`, d.now(), userID, tenantID)
 	return affected(res, err)
 }
+
+// User returns the tenant's user with the id.
+func (d *DB) User(ctx context.Context, tenantID, userID int64) (*User, error) {
+	return scanUser(d.sql.QueryRowContext(ctx, `SELECT `+userCols+` FROM users WHERE id = ? AND ifnull(tenant_id, 0) = ?`, userID, tenantID))
+}
+
+// SetUserEnabled enables or disables the tenant's user; disabling also
+// ends the user's sessions.
+func (d *DB) SetUserEnabled(ctx context.Context, tenantID, userID int64, enabled bool) error {
+	return d.tx(ctx, func(tx *sql.Tx) error {
+		res, err := tx.ExecContext(ctx, `UPDATE users SET enabled = ? WHERE id = ? AND ifnull(tenant_id, 0) = ?`, enabled, userID, tenantID)
+		if err := affected(res, err); err != nil {
+			return err
+		}
+		if enabled {
+			return nil
+		}
+		_, err = tx.ExecContext(ctx, `DELETE FROM sessions WHERE user_id = ?`, userID)
+		return err
+	})
+}

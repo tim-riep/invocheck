@@ -21,6 +21,7 @@ http:
   max_body: 64MiB               # largest request, also the largest invoice
   sync_timeout: 60s             # a synchronous check that takes longer answers 503
   trust_proxy: []               # CIDRs of reverse proxies whose X-Forwarded-Host is believed
+  insecure_cookies: false       # true only for development over plain http (panel cookies without Secure)
 
 tenancy:
   addressing: path              # path: /{tenant}/api/...; subdomain: {tenant}.{base_domain}
@@ -36,6 +37,7 @@ buffer:
   ttl: 24h                      # finished jobs, inputs and reports are kept this long (per tenant: tenant set-buffer-ttl)
   sweep: 5m                     # how often expired jobs are removed
   keep_expired: 168h            # an expired job answers 410 for this long, then 404
+  max_ttl: 720h                 # the longest buffer TTL a tenant may choose in its panel
 
 callback:                       # callback jobs (POST /jobs with callback_url)
   schedule: [30s, 2m, 10m, 30m, 2h, 6h, 12h, 24h]   # waits before the retries; then the delivery has failed

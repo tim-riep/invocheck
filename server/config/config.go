@@ -59,6 +59,9 @@ type HTTP struct {
 	// TrustProxy lists the networks (CIDRs) whose X-Forwarded-Host is
 	// believed.
 	TrustProxy []string `yaml:"trust_proxy"`
+	// InsecureCookies drops Secure and the __Host- prefix of the panel's
+	// cookies, for development over plain HTTP; the log warns on start.
+	InsecureCookies bool `yaml:"insecure_cookies"`
 }
 
 // Tenancy configures how a request finds its tenant.
@@ -91,6 +94,9 @@ type Buffer struct {
 	// KeepExpired is how long the row of an expired job is kept after its
 	// files are gone, so that a GET answers 410 instead of 404.
 	KeepExpired Duration `yaml:"keep_expired"`
+	// MaxTTL caps the buffer TTL a tenant may choose in its panel; an
+	// administrator may set a lower cap per tenant.
+	MaxTTL Duration `yaml:"max_ttl"`
 }
 
 // Callback configures the delivery of callback jobs.
@@ -132,7 +138,7 @@ func Default() Config {
 		},
 		Tenancy: Tenancy{Addressing: "path"},
 		Jobs:    Jobs{Workers: 2, Queue: 1000, CheckTimeout: Duration(120 * time.Second), MaxAttempts: 3},
-		Buffer:  Buffer{TTL: Duration(24 * time.Hour), Sweep: Duration(5 * time.Minute), KeepExpired: Duration(7 * 24 * time.Hour)},
+		Buffer:  Buffer{TTL: Duration(24 * time.Hour), Sweep: Duration(5 * time.Minute), KeepExpired: Duration(7 * 24 * time.Hour), MaxTTL: Duration(30 * 24 * time.Hour)},
 		Callback: Callback{
 			Schedule: []Duration{
 				Duration(30 * time.Second), Duration(2 * time.Minute), Duration(10 * time.Minute), Duration(30 * time.Minute),
@@ -322,6 +328,7 @@ func (c *Config) Validate() error {
 		"http.write_timeout": c.HTTP.WriteTimeout, "http.idle_timeout": c.HTTP.IdleTimeout,
 		"http.shutdown_timeout": c.HTTP.ShutdownTimeout, "http.sync_timeout": c.HTTP.SyncTimeout,
 		"jobs.check_timeout": c.Jobs.CheckTimeout, "buffer.ttl": c.Buffer.TTL, "buffer.sweep": c.Buffer.Sweep,
+		"buffer.max_ttl": c.Buffer.MaxTTL,
 	} {
 		if d <= 0 {
 			add("%s must be positive", key)
