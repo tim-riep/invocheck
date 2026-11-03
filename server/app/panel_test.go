@@ -33,12 +33,15 @@ type panelFixture struct {
 	jobs  *jobs.Manager
 	keys  map[string]string
 	users map[string]*store.User // by e-mail address
+	clock *clock
 }
 
 func newPanelServer(t *testing.T, mod func(*config.Config), tls bool) *panelFixture {
 	t.Helper()
 	c := testConfig(mod)
 	d, db, keys := testDeps(t, c, nil)
+	clk := &clock{}
+	db.Now = clk.Now
 	d.Panel = panel.New(panel.Options{
 		DB: db, Worker: d.Worker, Jobs: d.Jobs, InsecureCookies: c.HTTP.InsecureCookies, SyncTimeout: c.HTTP.SyncTimeout.D(),
 		BufferTTL: c.Buffer.TTL.D(), BufferMaxTTL: c.Buffer.MaxTTL.D(), Password: cheap, Log: d.Log,
@@ -50,7 +53,7 @@ func newPanelServer(t *testing.T, mod func(*config.Config), tls bool) *panelFixt
 		s = httptest.NewServer(New(c, d))
 	}
 	t.Cleanup(s.Close)
-	f := &panelFixture{Server: s, db: db, jobs: d.Jobs, keys: keys, users: map[string]*store.User{}}
+	f := &panelFixture{Server: s, db: db, jobs: d.Jobs, keys: keys, users: map[string]*store.User{}, clock: clk}
 	ctx := context.Background()
 	for _, u := range []struct{ slug, email, role string }{
 		{"acme", "owner@acme.test", store.RoleOwner},
@@ -73,6 +76,7 @@ type browser struct {
 	f    *panelFixture
 	c    *http.Client
 	csrf string // the token of the last page with a form
+	host string // if set, the Host of every request
 }
 
 func (f *panelFixture) browser(t *testing.T) *browser {
@@ -87,6 +91,9 @@ var csrfField = regexp.MustCompile(`name="csrf" value="([^"]+)"`)
 
 func (b *browser) do(req *http.Request) (*http.Response, string) {
 	b.t.Helper()
+	if b.host != "" {
+		req.Host = b.host
+	}
 	resp, err := b.c.Do(req)
 	if err != nil {
 		b.t.Fatal(err)
@@ -554,5 +561,75 @@ func TestPanelLanguage(t *testing.T) {
 	_, body = b.get("/acme/panel/login")
 	if !strings.Contains(body, "Passwort") {
 		t.Error("not German by the tenant default")
+	}
+}
+
+func TestPanelSessionTimeouts(t *testing.T) {
+	f := newPanelServer(t, nil, true)
+	b := f.browser(t)
+	b.login("acme", "owner@acme.test")
+	// Used every 11 hours, the session lives on...
+	for range 3 {
+		f.clock.Advance(11 * time.Hour)
+		if resp, body := b.get("/acme/panel/"); resp.StatusCode != 200 {
+			t.Fatalf("active session: %s %.200s", resp.Status, body)
+		}
+	}
+	// ...but not after 13 idle hours.
+	f.clock.Advance(13 * time.Hour)
+	if resp, _ := b.get("/acme/panel/"); resp.StatusCode != http.StatusSeeOther {
+		t.Errorf("idle session: %s", resp.Status)
+	}
+	// And never longer than 7 days.
+	b.login("acme", "owner@acme.test")
+	for range 16 {
+		f.clock.Advance(11 * time.Hour)
+		b.get("/acme/panel/")
+	}
+	if resp, _ := b.get("/acme/panel/"); resp.StatusCode != http.StatusSeeOther {
+		t.Errorf("session older than 7 days: %s", resp.Status)
+	}
+}
+
+func TestPanelDisabledTenant(t *testing.T) {
+	f := newPanelServer(t, nil, true)
+	ctx := context.Background()
+	acme, _ := f.db.TenantBySlug(ctx, "acme")
+	b := f.browser(t)
+	b.login("acme", "owner@acme.test")
+	f.db.SetTenantEnabled(ctx, acme.ID, false)
+	for _, path := range []string{"/acme/panel/", "/acme/panel/login"} {
+		resp, body := b.get(path)
+		wantStatus(t, "disabled tenant "+path, resp, body, 404)
+	}
+	f.db.SetTenantEnabled(ctx, acme.ID, true)
+	resp, body := b.get("/acme/panel/")
+	wantStatus(t, "enabled again", resp, body, 200)
+}
+
+func TestPanelSubdomain(t *testing.T) {
+	f := newPanelServer(t, func(c *config.Config) {
+		c.Tenancy = config.Tenancy{Addressing: "subdomain", BaseDomain: "example.com"}
+	}, true)
+	b := f.browser(t)
+	b.host = "acme.example.com"
+	resp, _ := b.get("/panel/")
+	if resp.StatusCode != http.StatusSeeOther || resp.Header.Get("Location") != "/panel/login" {
+		t.Fatalf("logged out: %s %s", resp.Status, resp.Header.Get("Location"))
+	}
+	b.get("/panel/login")
+	resp, body := b.post("/panel/login", url.Values{"email": {"owner@acme.test"}, "password": {testPassword}})
+	if resp.StatusCode != http.StatusSeeOther || resp.Header.Get("Location") != "/panel/" {
+		t.Fatalf("login: %s %s %.300s", resp.Status, resp.Header.Get("Location"), body)
+	}
+	resp, body = b.get("/panel/keys")
+	wantStatus(t, "keys", resp, body, 200)
+	if !strings.Contains(body, `action="/panel/keys"`) || !strings.Contains(body, `href="/panel/static/panel.css"`) {
+		t.Errorf("links in subdomain mode: %.600s", body)
+	}
+	// The same cookie on beta's host is no session of beta.
+	b.host = "beta.example.com"
+	if resp, _ = b.get("/panel/"); resp.StatusCode != http.StatusSeeOther {
+		t.Errorf("acme's session on beta's host: %s", resp.Status)
 	}
 }
