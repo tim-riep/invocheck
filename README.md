@@ -149,6 +149,11 @@ func main() {
   they say what the report cannot show, not whether the invoice conforms.
 - `Options.SkipHTML` leaves out the HTML; `Options.MaxInputSize` limits the
   input (64 MiB by default).
+- Invoices may come from anyone: a DTD in an invoice cannot make invocheck
+  read files or expand entities (an entity reference makes the input not
+  well-formed), the stylesheets and schemas read no files outside the
+  embedded artefacts and nothing from the network, and a deadline on the
+  context bounds the time of a check.
 
 ### EN 16931
 
