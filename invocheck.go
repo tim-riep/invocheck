@@ -233,7 +233,7 @@ func normLanguage(lang string) (string, error) {
 // returned if the check itself could not be done (ctx was cancelled); every
 // problem of the input, including a file that is no XML, is a finding.
 func (c *Checker) Check(ctx context.Context, data []byte) (*Report, error) {
-	return c.check(ctx, data, c.opts.Language)
+	return c.check(ctx, data, c.opts.Language, c.opts.SkipHTML)
 }
 
 // CheckLanguage is Check in another language than that of the options. It
@@ -243,7 +243,19 @@ func (c *Checker) CheckLanguage(ctx context.Context, data []byte, lang string) (
 	if err != nil {
 		return nil, err
 	}
-	return c.check(ctx, data, l)
+	return c.check(ctx, data, l, c.opts.SkipHTML)
+}
+
+// CheckWith is Check with the Language and SkipHTML of o instead of those
+// of the Checker's options; the other fields of o are ignored. It uses the
+// same compiled stylesheets, so a server can build the HTML report for some
+// requests only.
+func (c *Checker) CheckWith(ctx context.Context, data []byte, o Options) (*Report, error) {
+	l, err := normLanguage(o.Language)
+	if err != nil {
+		return nil, err
+	}
+	return c.check(ctx, data, l, o.SkipHTML)
 }
 
 // Check is a convenience that creates a Checker, checks one invoice and
@@ -258,7 +270,7 @@ func Check(ctx context.Context, data []byte, opts Options) (*Report, error) {
 	return c.Check(ctx, data)
 }
 
-func (c *Checker) check(ctx context.Context, data []byte, lang string) (*Report, error) {
+func (c *Checker) check(ctx context.Context, data []byte, lang string, skipHTML bool) (*Report, error) {
 	start := time.Now()
 	r := &Report{Language: lang}
 	view := "" // the view of the invoice, once rendered
@@ -269,7 +281,7 @@ func (c *Checker) check(ctx context.Context, data []byte, lang string) (*Report,
 			return nil, err
 		}
 		r.Valid, r.Verdict = verdict(r)
-		if !c.opts.SkipHTML {
+		if !skipHTML {
 			r.HTML = c.renderHTML(r, lang, view)
 		}
 		r.Duration = time.Since(start)
@@ -372,7 +384,7 @@ func (c *Checker) check(ctx context.Context, data []byte, lang string) (*Report,
 		}
 		// The view knows the business term of every value. It is needed
 		// for the report, and to place findings about a business term.
-		if !c.opts.SkipHTML || aboutTerms(found) {
+		if !skipHTML || aboutTerms(found) {
 			if err := ctx.Err(); err != nil {
 				return nil, err
 			}

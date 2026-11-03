@@ -308,3 +308,25 @@ func TestCloseRemovesFiles(t *testing.T) {
 		t.Errorf("%s still exists", dir)
 	}
 }
+
+func TestCheckWith(t *testing.T) {
+	c := shared(t)
+	_, b := syntaxCase(t, casesDir+"/BR-2/invalid-number-missing.xml")
+	r, err := c.CheckWith(context.Background(), b, Options{Language: "en", SkipHTML: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r.Language != "en" || len(r.HTML) != 0 || r.Findings[0].Rule != "BR-02" {
+		t.Errorf("SkipHTML: language %q, %d bytes of HTML, %+v", r.Language, len(r.HTML), r.Findings)
+	}
+	r, err = c.CheckWith(context.Background(), b, Options{Language: "de"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r.Language != "de" || len(r.HTML) == 0 {
+		t.Errorf("with HTML: language %q, %d bytes of HTML", r.Language, len(r.HTML))
+	}
+	if _, err := c.CheckWith(context.Background(), b, Options{Language: "fr"}); err == nil {
+		t.Error("language fr accepted")
+	}
+}
