@@ -3,10 +3,12 @@ package invocheck
 import (
 	"bytes"
 	"context"
+	"errors"
 	"os"
 	"strings"
 	"sync"
 	"testing"
+	"time"
 )
 
 func TestDetect(t *testing.T) {
@@ -192,6 +194,62 @@ func TestCancelled(t *testing.T) {
 	cancel()
 	if _, err := shared(t).Check(ctx, []byte("<x/>")); err == nil {
 		t.Error("no error for a cancelled context")
+	}
+}
+
+// manyLines is the UBL invoice valid-header-invoice.xml with its invoice
+// line repeated n more times.
+func manyLines(t *testing.T, n int) []byte {
+	t.Helper()
+	src, err := os.ReadFile("tests/ubl/BASE/valid-header-invoice.xml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	start := bytes.Index(src, []byte("<cac:InvoiceLine>"))
+	end := bytes.Index(src, []byte("</cac:InvoiceLine>"))
+	if start < 0 || end < 0 {
+		t.Fatal("no invoice line")
+	}
+	end += len("</cac:InvoiceLine>")
+	var big []byte
+	big = append(big, src[:end]...)
+	big = append(big, bytes.Repeat(src[start:end], n)...)
+	return append(big, src[end:]...)
+}
+
+// TestCancelledWhileRunning cancels a check of a large invoice while it
+// runs: the check returns the error of ctx instead of a report with failed
+// stages.
+func TestCancelledWhileRunning(t *testing.T) {
+	big := manyLines(t, 1000)
+	ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
+	defer cancel()
+	r, err := shared(t).Check(ctx, big)
+	if err == nil {
+		t.Fatalf("no error, report with %d findings", len(r.Findings))
+	}
+	if !errors.Is(err, context.DeadlineExceeded) {
+		t.Errorf("err = %v, want context.DeadlineExceeded", err)
+	}
+}
+
+// TestCancelledInsideStylesheet cancels the stylesheet of CEN, the longest
+// stage of a check, while it runs: it stops within a fraction of the
+// seconds it takes on 1000 lines.
+func TestCancelledInsideStylesheet(t *testing.T) {
+	big := manyLines(t, 1000)
+	c := shared(t)
+	rel, _ := releaseFor(issueDate(big, UBLInvoice))
+	ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
+	defer cancel()
+	began := time.Now()
+	_, err := transformContext(ctx, c.cen[rel.UBL], string(big), nil)
+	took := time.Since(began)
+	if err == nil {
+		t.Fatal("no error for a cancelled run")
+	}
+	if took > 2*time.Second {
+		t.Errorf("the run took %v after a deadline of 100ms", took)
 	}
 }
 

@@ -1,6 +1,7 @@
 package invocheck
 
 import (
+	"context"
 	"fmt"
 	"html"
 	"regexp"
@@ -96,8 +97,8 @@ func invoiceCSS() string {
 
 // renderView renders a BillingDocument with billing-to-html.xsl, or returns
 // "" if that fails.
-func (c *Checker) renderView(doc []byte, lang string) string {
-	out, err := transform(c.html, string(doc), map[string]string{"lang": lang})
+func (c *Checker) renderView(ctx context.Context, doc []byte, lang string) string {
+	out, err := transformContext(ctx, c.html, string(doc), map[string]string{"lang": lang})
 	if err != nil || !strings.Contains(out, "<body") {
 		return ""
 	}

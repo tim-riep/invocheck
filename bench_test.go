@@ -47,7 +47,7 @@ func BenchmarkSchemaCompile(b *testing.B) {
 func BenchmarkValidate(b *testing.B) {
 	c, doc := shared(b), string(benchBilling(b))
 	for b.Loop() {
-		c.validate(doc, "de")
+		c.validate(b.Context(), doc, "de")
 	}
 }
 

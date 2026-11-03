@@ -117,7 +117,9 @@ func main() {
 - `invocheck.Check(ctx, data, opts)` is a shortcut for a single invoice.
 - Every problem of the input is a finding, also a file that is no XML or no
   e-invoice: `Report.Format` is then `Unknown` and the HTML shows only the
-  findings. `Check` returns an error only if the context is cancelled.
+  findings. `Check` returns an error only if the context is cancelled or
+  its deadline passes; that also stops a stylesheet or validation in the
+  middle of its run, so a deadline bounds the time of a large invoice.
 - invocheck is made for the receiver of B2B invoices. `Valid` is true if the
   invoice conforms to EN 16931 and is thus acceptable as an e-invoice under
   § 14 UStG: no fatal finding of the rules of CEN (source `en16931`) or of

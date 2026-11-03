@@ -263,11 +263,13 @@ func (c *Checker) check(ctx context.Context, data []byte, lang string) (*Report,
 	r := &Report{Language: lang}
 	view := "" // the view of the invoice, once rendered
 	finish := func() (*Report, error) {
+		// A run stopped by ctx reports an error as a finding; the check
+		// as a whole is not done then.
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
 		r.Valid, r.Verdict = verdict(r)
 		if !c.opts.SkipHTML {
-			if err := ctx.Err(); err != nil {
-				return nil, err
-			}
 			r.HTML = c.renderHTML(r, lang, view)
 		}
 		r.Duration = time.Since(start)
@@ -304,7 +306,7 @@ func (c *Checker) check(ctx context.Context, data []byte, lang string) (*Report,
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
-	if out, err := transform(syn.checks, source, nil); err != nil {
+	if out, err := transformContext(ctx, syn.checks, source, nil); err != nil {
 		r.Findings = append(r.Findings, Finding{Severity: Warning, Source: SourceSyntax, Message: msg(lang, "syntaxfailed", err)})
 	} else {
 		fs, err := parseSVRL(out, lang, SourceSyntax)
@@ -319,7 +321,7 @@ func (c *Checker) check(ctx context.Context, data []byte, lang string) (*Report,
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
-	if out, err := transform(syn.toBilling, source, nil); err != nil {
+	if out, err := transformContext(ctx, syn.toBilling, source, nil); err != nil {
 		r.Findings = append(r.Findings, Finding{Severity: Warning, Source: SourceMapping, Message: msg(lang, "mappingfailed", err)})
 	} else {
 		r.BillingDocument = []byte(out)
@@ -329,7 +331,7 @@ func (c *Checker) check(ctx context.Context, data []byte, lang string) (*Report,
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
-	en, err := c.checkEN16931(r, data, format, lang)
+	en, err := c.checkEN16931(ctx, r, data, format, lang)
 	if err != nil {
 		return nil, err
 	}
@@ -341,12 +343,12 @@ func (c *Checker) check(ctx context.Context, data []byte, lang string) (*Report,
 		if err := ctx.Err(); err != nil {
 			return nil, err
 		}
-		found := c.validate(string(r.BillingDocument), lang)
+		found := c.validate(ctx, string(r.BillingDocument), lang)
 		for i := range found {
 			found[i].Severity = Warning
 		}
 		// The rules of invocheck, on the same BillingDocument.
-		if out, err := transform(c.rules, string(r.BillingDocument), nil); err != nil {
+		if out, err := transformContext(ctx, c.rules, string(r.BillingDocument), nil); err != nil {
 			found = append(found, Finding{Severity: Fatal, Source: SourceRules, Message: msg(lang, "rulesfailed", err)})
 		} else {
 			fs, err := parseSVRL(out, lang, SourceRules)
@@ -364,7 +366,7 @@ func (c *Checker) check(ctx context.Context, data []byte, lang string) (*Report,
 			}
 		}
 		// The rules of the CIUS the invoice names.
-		late, err := c.checkCIUS(r, r.BillingDocument, data, format, lang, &found)
+		late, err := c.checkCIUS(ctx, r, r.BillingDocument, data, format, lang, &found)
 		if err != nil {
 			return nil, err
 		}
@@ -374,7 +376,7 @@ func (c *Checker) check(ctx context.Context, data []byte, lang string) (*Report,
 			if err := ctx.Err(); err != nil {
 				return nil, err
 			}
-			view = c.renderView(r.BillingDocument, lang)
+			view = c.renderView(ctx, r.BillingDocument, lang)
 		}
 		placeInSource(found, r.BillingDocument, data, valueTags(view), false)
 		r.BillingDocument = withoutSourcePaths(r.BillingDocument)
@@ -392,7 +394,7 @@ func (c *Checker) check(ctx context.Context, data []byte, lang string) (*Report,
 // findings of the CIUS are returned: their locations are paths of the
 // original document already, and BillingLocation is found through the
 // source paths of the mapping.
-func (c *Checker) checkCIUS(r *Report, billing, data []byte, format Format, lang string, found *[]Finding) ([]Finding, error) {
+func (c *Checker) checkCIUS(ctx context.Context, r *Report, billing, data []byte, format Format, lang string, found *[]Finding) ([]Finding, error) {
 	ci, applies := ciusFor(billing)
 	if ci == nil {
 		return nil, nil
@@ -442,12 +444,12 @@ func (c *Checker) checkCIUS(r *Report, billing, data []byte, format Format, lang
 		if asCII {
 			to, back = c.toCII, c.cii.toBilling
 		}
-		written, err := transform(to, string(data), nil)
+		written, err := transformContext(ctx, to, string(data), nil)
 		if err != nil {
 			return failed(err)
 		}
 		doc = []byte(written)
-		again, err := transform(back, written, nil)
+		again, err := transformContext(ctx, back, written, nil)
 		if err != nil {
 			return failed(err)
 		}
@@ -455,9 +457,9 @@ func (c *Checker) checkCIUS(r *Report, billing, data []byte, format Format, lang
 	}
 	var fs []Finding
 	if schema != "" {
-		fs = c.validateCIUS(ci, schema, doc, lang)
+		fs = c.validateCIUS(ctx, ci, schema, doc, lang)
 	}
-	out, err := transform(sheet, string(doc), nil)
+	out, err := transformContext(ctx, sheet, string(doc), nil)
 	if err != nil {
 		return failed(err)
 	}
@@ -490,7 +492,7 @@ func (c *Checker) checkCIUS(r *Report, billing, data []byte, format Format, lang
 // issue date, on the invoice itself. An issue date before the first release
 // gives a warning (BR-INVOCHECK-5). The locations are those of the invoice;
 // BillingLocation is found through the source paths of the mapping.
-func (c *Checker) checkEN16931(r *Report, data []byte, format Format, lang string) ([]Finding, error) {
+func (c *Checker) checkEN16931(ctx context.Context, r *Report, data []byte, format Format, lang string) ([]Finding, error) {
 	issued := issueDate(data, format)
 	rel, applies := releaseFor(issued)
 	var out []Finding
@@ -504,7 +506,7 @@ func (c *Checker) checkEN16931(r *Report, data []byte, format Format, lang strin
 	if format == CII {
 		sheet = c.cen[rel.CII]
 	}
-	report, err := transform(sheet, string(data), nil)
+	report, err := transformContext(ctx, sheet, string(data), nil)
 	if err != nil {
 		return append(out, Finding{Severity: Fatal, Source: SourceEN16931, Message: msg(lang, "en16931failed", rel.Name(), err)}), nil
 	}
@@ -591,8 +593,8 @@ func aboutTerms(fs []Finding) bool {
 // validate against a compiled schema (package xsd is a read-only view), so
 // every call compiles it again: about 8.5 ms of a validation of 9.5 ms on an
 // Apple M4, see BenchmarkSchemaCompile and BenchmarkValidate.
-func (c *Checker) validate(doc, lang string) []Finding {
-	res := engine.Validate(engine.ValidateRequest{
+func (c *Checker) validate(ctx context.Context, doc, lang string) []Finding {
+	res := engine.ValidateContext(ctx, engine.ValidateRequest{
 		Schemas:  []string{c.schema},
 		Instance: doc,
 		Version:  engine.XSD11,
@@ -632,8 +634,8 @@ func hasFatal(fs []Finding) bool {
 // validateCIUS validates a document against the schema of a CIUS that
 // restricts its syntax. The findings have no rule; their places are those of
 // the document.
-func (c *Checker) validateCIUS(ci *CIUS, schema string, doc []byte, lang string) []Finding {
-	res := engine.Validate(engine.ValidateRequest{
+func (c *Checker) validateCIUS(ctx context.Context, ci *CIUS, schema string, doc []byte, lang string) []Finding {
+	res := engine.ValidateContext(ctx, engine.ValidateRequest{
 		Schemas:  []string{schema},
 		Instance: string(doc),
 		Version:  engine.XSD11,
@@ -659,7 +661,13 @@ func (c *Checker) validateCIUS(ci *CIUS, schema string, doc []byte, lang string)
 // transform runs a stylesheet and returns its output, or the errors it
 // reported.
 func transform(sheet *engine.Stylesheet, source string, params map[string]string) (string, error) {
-	res := sheet.Transform(engine.TransformRequest{Source: source, Params: params})
+	return transformContext(context.Background(), sheet, source, params)
+}
+
+// transformContext is transform that stops when ctx is done; the error then
+// names ctx.Err().
+func transformContext(ctx context.Context, sheet *engine.Stylesheet, source string, params map[string]string) (string, error) {
+	res := sheet.TransformContext(ctx, engine.TransformRequest{Source: source, Params: params})
 	var msgs []string
 	for _, d := range res.Diagnostics {
 		if d.Severity == engine.SeverityError {
