@@ -180,6 +180,19 @@ var scenarios = []scenario{
 			edits:  []edit{{"<City>Mainz</City><PostCode>55116</PostCode><CountryCode>DE</CountryCode>", "<City>Mainz</City><PostCode>55116</PostCode>"}},
 			expect: map[string][]string{"ubl": {"BR-20"}, "cii": {"BR-20", "(structural)", "FX-SCH-A-000433"}}},
 	}},
+	{name: "ceuta-ipsi", cius: zugferdEN16931, key: "VAT:ESA12345674/CE-2026-0208", variants: []scenarioVariant{
+		{name: "line-without-rate", about: "an IPSI line without VAT rate (BT-152)",
+			edits: []edit{{"<VATInformation><VATCategoryCode>M</VATCategoryCode><VATRate>10</VATRate></VATInformation>", "<VATInformation><VATCategoryCode>M</VATCategoryCode></VATInformation>"}},
+			// The CII Schematron of CEN never reports BR-AG-08 (see
+			// canary-islands).
+			expect: map[string][]string{"ubl": {"BR-AG-05", "BR-AG-08"}, "cii": {"BR-AG-05"}}},
+	}},
+	{name: "xrechnung-credit-note", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: "VAT:DE271828180/XR-GS-2026-0003", variants: []scenarioVariant{
+		{name: "seller-telephone", about: "an XRechnung without the telephone of the seller contact (BT-42)",
+			edits: []edit{{"<Telephone>+49 221 4400100</Telephone>", ""}}, expect: rulesFor("BR-DE-6"), reject: true},
+		{name: "buyer-address", about: "an XRechnung without the post code of the buyer (BT-53)",
+			edits: []edit{{"<City>Köln</City><PostCode>50679</PostCode>", "<City>Köln</City>"}}, expect: rulesFor("BR-DE-9"), reject: true},
+	}},
 	{name: "credit-note", cius: zugferdEN16931, key: "VAT:DE123456788/GS-2026-0042", variants: []scenarioVariant{
 		{name: "type-code", about: "a type code (BT-3) of no list",
 			edits: []edit{{"<DocumentTypeCode>381</DocumentTypeCode>", "<DocumentTypeCode>999</DocumentTypeCode>"}}, expect: map[string][]string{"ubl": {"BR-CL-01"}, "cii": {"BR-CL-01", "FX-SCH-A-000555"}}},

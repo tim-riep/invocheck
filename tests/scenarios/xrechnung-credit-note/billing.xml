@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- An XRechnung credit note (381) to a public authority: the downtime of
+     October credited against the invoice XR-2026-10-0007 of the scenario
+     xrechnung-direct-debit, refunded by credit transfer. Made up for
+     invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>XR-GS-2026-0003</DocumentNumber>
+  <IssueDate>2026-11-03</IssueDate>
+  <DocumentTypeCode>381</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <BuyerReference>05315000-IT-2026-11</BuyerReference>
+  <ContractReference>VG-2025-0331</ContractReference>
+  <PaymentTerms>Der Betrag wird innerhalb von 10 Tagen erstattet.</PaymentTerms>
+  <Note><SubjectCode>ACB</SubjectCode><Content>Gutschrift für die Ausfallzeit vom 08.10.2026 über die vereinbarte Pauschale hinaus.</Content></Note>
+  <ProcessControl><BusinessProcess>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</BusinessProcess><SpecificationIdentifier>urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</SpecificationIdentifier></ProcessControl>
+  <PrecedingDocument><Reference>XR-2026-10-0007</Reference><IssueDate>2026-11-02</IssueDate></PrecedingDocument>
+  <Seller>
+    <Name>Rechenzentrum West GmbH</Name>
+    <VATIdentifier>DE271828180</VATIdentifier>
+    <ElectronicAddress schemeID="EM">rechnung@rz-west.example</ElectronicAddress>
+    <PostalAddress><Line1>Technologiepark 4</Line1><City>Köln</City><PostCode>50667</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Buchhaltung</ContactPoint><Telephone>+49 221 4400100</Telephone><Email>buchhaltung@rz-west.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Stadt Köln, Amt für Informationsverarbeitung</Name>
+    <ElectronicAddress schemeID="0204">05315000-IT-2026-11</ElectronicAddress>
+    <PostalAddress><Line1>Willy-Brandt-Platz 2</Line1><City>Köln</City><PostCode>50679</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <ActualDeliveryDate>2026-10-08</ActualDeliveryDate>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>XR-GS-2026-0003</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE89370400440532013000</AccountIdentifier><AccountName>Stadtkasse Köln</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentTotals>
+    <LineNetTotal>320.00</LineNetTotal>
+    <TotalWithoutVAT>320.00</TotalWithoutVAT>
+    <VATTotal>60.80</VATTotal>
+    <TotalWithVAT>380.80</TotalWithVAT>
+    <AmountDue>380.80</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>320.00</TaxableAmount><VATAmount>60.80</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>320.00</NetAmount>
+    <PriceDetails><NetPrice>80.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gutschrift Ausfallstunden Fachverfahren</Name></ItemInformation>
+  </Line>
+</BillingDocument>

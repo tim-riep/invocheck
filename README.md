@@ -732,12 +732,12 @@ cd server && go test ./...          # the server, its own module
   direct debit; an export (G) in US dollars with the VAT in euro (BT-6,
   BT-111) paid by card; a small business with only a tax number (BT-32); an
   association not subject to VAT (O) with neither VAT identifier nor tax
-  number; IGIC of the Canary Islands (L) at two rates; a hotel bill in the
-  profile BASIC of ZUGFeRD (CII); a credit note; the advance payment
+  number; IGIC of the Canary Islands (L) at two rates; IPSI of Ceuta (M);
+  a hotel bill in the profile BASIC of ZUGFeRD (CII); a credit note; the advance payment
   invoice (386) the domestic invoice deducts; a claim sold to a factoring
   company (payee, BG-10); a foreign seller with a tax representative
   (BG-11), which the server cannot count; an XRechnung with direct debit
-  and attachments.
+  and attachments, and an XRechnung credit note.
   `billing.xml` is the BillingDocument written by hand, `valid-ubl.xml` and
   `valid-cii.xml` are written from it by the mappings and must be valid
   and map back to the same values, and every `invalid-<variant>-<syntax>.xml`

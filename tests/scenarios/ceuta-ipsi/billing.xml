@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- An invoice within Ceuta with the tax on production, services and
+     imports of Ceuta and Melilla (IPSI, category M) at 4 % and a service at
+     10 %, with a charge for transport at 4 %. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>CE-2026-0208</DocumentNumber>
+  <IssueDate>2026-10-30</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-11-29</PaymentDueDate>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Distribuciones del Estrecho S.L.</Name>
+    <VATIdentifier>ESA12345674</VATIdentifier>
+    <PostalAddress><Line1>Paseo del Revellín 9</Line1><City>Ceuta</City><PostCode>51001</PostCode><CountryCode>ES</CountryCode></PostalAddress>
+  </Seller>
+  <Buyer>
+    <Name>Restaurante La Muralla S.L.</Name>
+    <PostalAddress><Line1>Calle Real 30</Line1><City>Ceuta</City><PostCode>51001</PostCode><CountryCode>ES</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <ActualDeliveryDate>2026-10-28</ActualDeliveryDate>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <CreditTransfer><AccountIdentifier>ES9121000418450200051332</AccountIdentifier></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentCharge><Amount>30.00</Amount><VATCategoryCode>M</VATCategoryCode><VATRate>4</VATRate><Reason>Transporte</Reason><ReasonCode>FC</ReasonCode></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>770.00</LineNetTotal>
+    <ChargeTotal>30.00</ChargeTotal>
+    <TotalWithoutVAT>800.00</TotalWithoutVAT>
+    <VATTotal>40.40</VATTotal>
+    <TotalWithVAT>840.40</TotalWithVAT>
+    <AmountDue>840.40</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>660.00</TaxableAmount><VATAmount>26.40</VATAmount><VATCategoryCode>M</VATCategoryCode><VATRate>4</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>140.00</TaxableAmount><VATAmount>14.00</VATAmount><VATCategoryCode>M</VATCategoryCode><VATRate>10</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>60</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>630.00</NetAmount>
+    <PriceDetails><NetPrice>10.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>M</VATCategoryCode><VATRate>4</VATRate></VATInformation>
+    <ItemInformation><Name>Aceite de oliva virgen extra</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>140.00</NetAmount>
+    <PriceDetails><NetPrice>70.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>M</VATCategoryCode><VATRate>10</VATRate></VATInformation>
+    <ItemInformation><Name>Mantenimiento cámara frigorífica</Name></ItemInformation>
+  </Line>
+</BillingDocument>
