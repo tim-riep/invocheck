@@ -2,10 +2,17 @@ package main
 
 import (
 	"bytes"
+	"context"
+	"io"
+	"log/slog"
+	"net"
+	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/tim-riep/invocheck/server/config"
 )
 
 func TestPrintConfig(t *testing.T) {
@@ -35,5 +42,36 @@ func TestHealthcheckProbeFails(t *testing.T) {
 	var out, errb bytes.Buffer
 	if code := run([]string{"-healthcheck", "http://127.0.0.1:1/healthz"}, &out, &errb); code != 1 {
 		t.Errorf("exit %d", code)
+	}
+}
+
+// serve wires the all-in-one role: a check through the real listener, then
+// a clean stop.
+func TestServe(t *testing.T) {
+	cfg := config.Default()
+	cfg.Tenants = []string{"acme"}
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, stop := context.WithCancel(context.Background())
+	done := make(chan error, 1)
+	go func() { done <- serve(ctx, cfg, slog.New(slog.NewTextHandler(io.Discard, nil)), ln) }()
+	b, err := os.ReadFile("../../../tests/ubl/BASE/valid-header-invoice.xml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp, err := http.Post("http://"+ln.Addr().String()+"/acme/api/v1/check", "application/xml", bytes.NewReader(b))
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, _ := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	if resp.StatusCode != 200 || !strings.Contains(string(body), `"verdict":"valid"`) {
+		t.Errorf("%s %s", resp.Status, body)
+	}
+	stop()
+	if err := <-done; err != nil {
+		t.Errorf("serve: %v", err)
 	}
 }
