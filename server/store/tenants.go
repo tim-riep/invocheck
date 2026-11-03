@@ -1,0 +1,136 @@
+package store
+
+import (
+	"context"
+	"crypto/rand"
+	"database/sql"
+	"errors"
+	"fmt"
+	"time"
+)
+
+// Tenant is a row of tenants.
+type Tenant struct {
+	ID      int64
+	Slug    string
+	Name    string
+	Enabled bool
+	// Language is the default report language, de or en.
+	Language string
+	// KeyPrefix is the tenant's part of its API keys
+	// (ick_<KeyPrefix>_...): 8 random characters [a-z0-9], unique.
+	KeyPrefix string
+	CreatedAt time.Time
+}
+
+const tenantCols = `id, slug, name, enabled, language, key_prefix, created_at`
+
+func scanTenant(row interface{ Scan(...any) error }) (*Tenant, error) {
+	var t Tenant
+	var created int64
+	err := row.Scan(&t.ID, &t.Slug, &t.Name, &t.Enabled, &t.Language, &t.KeyPrefix, &created)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, ErrNotFound
+	}
+	if err != nil {
+		return nil, err
+	}
+	t.CreatedAt = time.Unix(created, 0).UTC()
+	return &t, nil
+}
+
+// CreateTenant adds an enabled tenant. The slug must be valid (the caller
+// checks it); a taken slug is ErrConflict. Name defaults to the slug.
+func (d *DB) CreateTenant(ctx context.Context, slug, name string) (*Tenant, error) {
+	if name == "" {
+		name = slug
+	}
+	for range 5 { // a new key prefix if the random one is taken
+		prefix := randomString(8, lowerAlnum)
+		row := d.sql.QueryRowContext(ctx, `INSERT INTO tenants (slug, name, key_prefix, created_at) VALUES (?, ?, ?, ?)
+			RETURNING `+tenantCols, slug, name, prefix, d.now())
+		t, err := scanTenant(row)
+		if isUnique(err) {
+			if _, err2 := d.TenantBySlug(ctx, slug); err2 == nil {
+				return nil, fmt.Errorf("tenant %q: %w", slug, ErrConflict)
+			}
+			continue
+		}
+		return t, err
+	}
+	return nil, errors.New("store: no free API key prefix")
+}
+
+// TenantBySlug returns the tenant with the slug, enabled or not.
+func (d *DB) TenantBySlug(ctx context.Context, slug string) (*Tenant, error) {
+	return scanTenant(d.sql.QueryRowContext(ctx, `SELECT `+tenantCols+` FROM tenants WHERE slug = ?`, slug))
+}
+
+// Tenant returns the tenant with the id, enabled or not.
+func (d *DB) Tenant(ctx context.Context, id int64) (*Tenant, error) {
+	return scanTenant(d.sql.QueryRowContext(ctx, `SELECT `+tenantCols+` FROM tenants WHERE id = ?`, id))
+}
+
+// Tenants lists all tenants by slug.
+func (d *DB) Tenants(ctx context.Context) ([]*Tenant, error) {
+	rows, err := d.sql.QueryContext(ctx, `SELECT `+tenantCols+` FROM tenants ORDER BY slug`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var ts []*Tenant
+	for rows.Next() {
+		t, err := scanTenant(rows)
+		if err != nil {
+			return nil, err
+		}
+		ts = append(ts, t)
+	}
+	return ts, rows.Err()
+}
+
+// SetTenantEnabled enables or disables the tenant.
+func (d *DB) SetTenantEnabled(ctx context.Context, tenantID int64, enabled bool) error {
+	res, err := d.sql.ExecContext(ctx, `UPDATE tenants SET enabled = ? WHERE id = ?`, enabled, tenantID)
+	return affected(res, err)
+}
+
+func affected(res sql.Result, err error) error {
+	if err != nil {
+		return err
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if n == 0 {
+		return ErrNotFound
+	}
+	return nil
+}
+
+const (
+	lowerAlnum = "abcdefghijklmnopqrstuvwxyz0123456789"
+	// Base62 is the alphabet of the secret part of API keys.
+	Base62 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+)
+
+// randomString returns n characters of alphabet from crypto/rand, without
+// modulo bias.
+func randomString(n int, alphabet string) string {
+	out := make([]byte, 0, n)
+	limit := 256 - 256%len(alphabet)
+	buf := make([]byte, 2*n)
+	for len(out) < n {
+		rand.Read(buf)
+		for _, b := range buf {
+			if int(b) < limit && len(out) < n {
+				out = append(out, alphabet[int(b)%len(alphabet)])
+			}
+		}
+	}
+	return string(out)
+}
+
+// RandomString is randomString for the auth package.
+func RandomString(n int, alphabet string) string { return randomString(n, alphabet) }

@@ -1,0 +1,113 @@
+package store
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"fmt"
+	"strings"
+	"time"
+)
+
+// Roles of users.
+const (
+	RoleOwner  = "owner"  // manages the tenant's users, keys and settings
+	RoleMember = "member" // checks invoices, reads jobs
+	RoleAdmin  = "admin"  // platform administrator, no tenant
+)
+
+// Platform is the tenant id of platform administrators (stored as NULL).
+const Platform int64 = 0
+
+// User is a row of users.
+type User struct {
+	ID           int64
+	TenantID     int64 // Platform for administrators
+	Email        string
+	PasswordHash string
+	Role         string
+	Enabled      bool
+	CreatedAt    time.Time
+	LastLoginAt  *time.Time
+}
+
+const userCols = `id, ifnull(tenant_id, 0), email, password_hash, role, enabled, created_at, last_login_at`
+
+func scanUser(row interface{ Scan(...any) error }) (*User, error) {
+	var u User
+	var created int64
+	var last sql.NullInt64
+	err := row.Scan(&u.ID, &u.TenantID, &u.Email, &u.PasswordHash, &u.Role, &u.Enabled, &created, &last)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, ErrNotFound
+	}
+	if err != nil {
+		return nil, err
+	}
+	u.CreatedAt = time.Unix(created, 0).UTC()
+	u.LastLoginAt = nullTime(last)
+	return &u, nil
+}
+
+func tenantArg(tenantID int64) any {
+	if tenantID == Platform {
+		return nil
+	}
+	return tenantID
+}
+
+// NormalizeEmail is the form e-mail addresses are stored and looked up in.
+func NormalizeEmail(s string) string { return strings.ToLower(strings.TrimSpace(s)) }
+
+// CreateUser adds a user to the tenant (Platform with role admin for a
+// platform administrator). The e-mail address is unique per tenant.
+func (d *DB) CreateUser(ctx context.Context, tenantID int64, email, passwordHash, role string) (*User, error) {
+	if (tenantID == Platform) != (role == RoleAdmin) {
+		return nil, fmt.Errorf("store: role %q does not fit tenant %d", role, tenantID)
+	}
+	email = NormalizeEmail(email)
+	row := d.sql.QueryRowContext(ctx, `INSERT INTO users (tenant_id, email, password_hash, role, created_at) VALUES (?, ?, ?, ?, ?)
+		RETURNING `+userCols, tenantArg(tenantID), email, passwordHash, role, d.now())
+	u, err := scanUser(row)
+	if isUnique(err) {
+		return nil, fmt.Errorf("user %q: %w", email, ErrConflict)
+	}
+	return u, err
+}
+
+// UserByEmail returns the tenant's user with the address.
+func (d *DB) UserByEmail(ctx context.Context, tenantID int64, email string) (*User, error) {
+	return scanUser(d.sql.QueryRowContext(ctx, `SELECT `+userCols+` FROM users WHERE ifnull(tenant_id, 0) = ? AND email = ?`,
+		tenantID, NormalizeEmail(email)))
+}
+
+// Users lists the tenant's users by e-mail address.
+func (d *DB) Users(ctx context.Context, tenantID int64) ([]*User, error) {
+	rows, err := d.sql.QueryContext(ctx, `SELECT `+userCols+` FROM users WHERE ifnull(tenant_id, 0) = ? ORDER BY email`, tenantID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var us []*User
+	for rows.Next() {
+		u, err := scanUser(rows)
+		if err != nil {
+			return nil, err
+		}
+		us = append(us, u)
+	}
+	return us, rows.Err()
+}
+
+// SetPasswordHash replaces the password hash of the tenant's user, after a
+// password change or a parameter upgrade on login.
+func (d *DB) SetPasswordHash(ctx context.Context, tenantID, userID int64, hash string) error {
+	res, err := d.sql.ExecContext(ctx, `UPDATE users SET password_hash = ? WHERE id = ? AND ifnull(tenant_id, 0) = ?`, hash, userID, tenantID)
+	return affected(res, err)
+}
+
+// TouchLogin records a login of the tenant's user.
+func (d *DB) TouchLogin(ctx context.Context, tenantID, userID int64) error {
+	res, err := d.sql.ExecContext(ctx, `UPDATE users SET last_login_at = ? WHERE id = ? AND ifnull(tenant_id, 0) = ?`, d.now(), userID, tenantID)
+	return affected(res, err)
+}

@@ -1,0 +1,193 @@
+package store
+
+import (
+	"context"
+	"errors"
+	"path/filepath"
+	"testing"
+	"time"
+)
+
+func open(t *testing.T) *DB {
+	t.Helper()
+	d, err := Open(context.Background(), filepath.Join(t.TempDir(), "main.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { d.Close() })
+	return d
+}
+
+func TestMigrateTwice(t *testing.T) {
+	ctx := context.Background()
+	path := filepath.Join(t.TempDir(), "main.db")
+	d, err := Open(ctx, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := d.Migrate(ctx); err != nil {
+		t.Fatalf("second migrate: %v", err)
+	}
+	if _, err := d.CreateTenant(ctx, "acme", ""); err != nil {
+		t.Fatal(err)
+	}
+	d.Close()
+	d, err = Open(ctx, path) // a restart migrates again
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer d.Close()
+	ms, _ := Migrations()
+	v, err := d.SchemaVersion(ctx)
+	if err != nil || v != ms[len(ms)-1].Version {
+		t.Errorf("version %d, %v", v, err)
+	}
+	var n int
+	d.sql.QueryRow(`SELECT count(*) FROM schema_version`).Scan(&n)
+	if n != len(ms) {
+		t.Errorf("%d rows in schema_version for %d migrations", n, len(ms))
+	}
+	if _, err := d.TenantBySlug(ctx, "acme"); err != nil {
+		t.Errorf("data lost: %v", err)
+	}
+	var mode string
+	d.sql.QueryRow(`PRAGMA journal_mode`).Scan(&mode)
+	if mode != "wal" {
+		t.Errorf("journal mode %q", mode)
+	}
+}
+
+func TestTenants(t *testing.T) {
+	ctx := context.Background()
+	d := open(t)
+	a, err := d.CreateTenant(ctx, "acme", "Acme GmbH")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !a.Enabled || a.Name != "Acme GmbH" || len(a.KeyPrefix) != 8 || a.Language != "de" {
+		t.Errorf("%+v", a)
+	}
+	if _, err := d.CreateTenant(ctx, "acme", ""); !errors.Is(err, ErrConflict) {
+		t.Errorf("duplicate slug: %v", err)
+	}
+	b, _ := d.CreateTenant(ctx, "beta", "")
+	if b.Name != "beta" || b.KeyPrefix == a.KeyPrefix {
+		t.Errorf("%+v", b)
+	}
+	if err := d.SetTenantEnabled(ctx, a.ID, false); err != nil {
+		t.Fatal(err)
+	}
+	got, _ := d.TenantBySlug(ctx, "acme")
+	if got.Enabled {
+		t.Error("still enabled")
+	}
+	ts, _ := d.Tenants(ctx)
+	if len(ts) != 2 || ts[0].Slug != "acme" {
+		t.Errorf("%v", ts)
+	}
+	if _, err := d.TenantBySlug(ctx, "gamma"); !errors.Is(err, ErrNotFound) {
+		t.Errorf("unknown: %v", err)
+	}
+	if err := d.SetTenantEnabled(ctx, 999, true); !errors.Is(err, ErrNotFound) {
+		t.Errorf("unknown id: %v", err)
+	}
+}
+
+func TestUsersScopedByTenant(t *testing.T) {
+	ctx := context.Background()
+	d := open(t)
+	a, _ := d.CreateTenant(ctx, "acme", "")
+	b, _ := d.CreateTenant(ctx, "beta", "")
+	u, err := d.CreateUser(ctx, a.ID, " Ann@Example.com ", "h1", RoleOwner)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if u.Email != "ann@example.com" || u.TenantID != a.ID {
+		t.Errorf("%+v", u)
+	}
+	if _, err := d.CreateUser(ctx, a.ID, "ann@example.com", "h", RoleMember); !errors.Is(err, ErrConflict) {
+		t.Errorf("duplicate: %v", err)
+	}
+	// The same address in another tenant and as administrator is another user.
+	if _, err := d.CreateUser(ctx, b.ID, "ann@example.com", "h", RoleMember); err != nil {
+		t.Error(err)
+	}
+	adm, err := d.CreateUser(ctx, Platform, "ann@example.com", "h", RoleAdmin)
+	if err != nil || adm.TenantID != Platform {
+		t.Errorf("%+v %v", adm, err)
+	}
+	if _, err := d.CreateUser(ctx, Platform, "x@example.com", "h", RoleOwner); err == nil {
+		t.Error("owner without tenant")
+	}
+	if _, err := d.CreateUser(ctx, a.ID, "x@example.com", "h", RoleAdmin); err == nil {
+		t.Error("admin in a tenant")
+	}
+	if err := d.SetPasswordHash(ctx, b.ID, u.ID, "h2"); !errors.Is(err, ErrNotFound) {
+		t.Errorf("tenant b changed a user of a: %v", err)
+	}
+	if err := d.SetPasswordHash(ctx, a.ID, u.ID, "h2"); err != nil {
+		t.Error(err)
+	}
+	got, _ := d.UserByEmail(ctx, a.ID, "ANN@example.com")
+	if got.PasswordHash != "h2" {
+		t.Errorf("%+v", got)
+	}
+	if err := d.TouchLogin(ctx, a.ID, u.ID); err != nil {
+		t.Error(err)
+	}
+	us, _ := d.Users(ctx, a.ID)
+	if len(us) != 1 || us[0].LastLoginAt == nil {
+		t.Errorf("%v", us)
+	}
+}
+
+func TestAPIKeysScopedByTenant(t *testing.T) {
+	ctx := context.Background()
+	d := open(t)
+	now := time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
+	d.Now = func() time.Time { return now }
+	a, _ := d.CreateTenant(ctx, "acme", "")
+	b, _ := d.CreateTenant(ctx, "beta", "")
+	exp := now.Add(time.Hour)
+	k, err := d.CreateAPIKey(ctx, a.ID, "ci", "hash1", "abcd", &exp)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !k.Usable(now) || k.Usable(exp) {
+		t.Errorf("usable: %+v", k)
+	}
+	if _, err := d.APIKeyByHash(ctx, b.ID, "hash1"); !errors.Is(err, ErrNotFound) {
+		t.Errorf("tenant b found a's key: %v", err)
+	}
+	if err := d.RevokeAPIKey(ctx, b.ID, k.ID); !errors.Is(err, ErrNotFound) {
+		t.Errorf("tenant b revoked a's key: %v", err)
+	}
+	if err := d.TouchAPIKey(ctx, a.ID, k.ID); err != nil {
+		t.Error(err)
+	}
+	if err := d.RevokeAPIKey(ctx, a.ID, k.ID); err != nil {
+		t.Error(err)
+	}
+	got, err := d.APIKeyByHash(ctx, a.ID, "hash1")
+	if err != nil || got.RevokedAt == nil || got.LastUsedAt == nil || got.Usable(now) || got.ExpiresAt == nil || !got.ExpiresAt.Equal(exp) {
+		t.Errorf("%+v %v", got, err)
+	}
+	ks, _ := d.APIKeys(ctx, a.ID)
+	if len(ks) != 1 {
+		t.Errorf("%v", ks)
+	}
+	if ks, _ := d.APIKeys(ctx, b.ID); len(ks) != 0 {
+		t.Errorf("tenant b lists %v", ks)
+	}
+}
+
+func TestRandomString(t *testing.T) {
+	s := randomString(1000, Base62)
+	seen := map[rune]bool{}
+	for _, r := range s {
+		seen[r] = true
+	}
+	if len(s) != 1000 || len(seen) < 60 {
+		t.Errorf("%d characters, %d distinct", len(s), len(seen))
+	}
+}
