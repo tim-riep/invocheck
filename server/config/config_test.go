@@ -1,0 +1,146 @@
+package config
+
+import (
+	"os"
+	"path/filepath"
+	"reflect"
+	"strings"
+	"testing"
+	"time"
+)
+
+func env(m map[string]string) func(string) (string, bool) {
+	return func(k string) (string, bool) { v, ok := m[k]; return v, ok }
+}
+
+func write(t *testing.T, text string) string {
+	t.Helper()
+	p := filepath.Join(t.TempDir(), "server.yaml")
+	if err := os.WriteFile(p, []byte(text), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	return p
+}
+
+func TestDefaults(t *testing.T) {
+	c, err := Load("", env(nil))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(c, Default()) {
+		t.Errorf("Load without file and environment:\n%+v\nwant\n%+v", c, Default())
+	}
+}
+
+// The file overrides the defaults, the environment overrides the file.
+func TestPrecedence(t *testing.T) {
+	p := write(t, `
+http:
+  listen: ":9000"
+  max_body: 10MiB
+  sync_timeout: 5s
+jobs:
+  workers: 3
+tenants: [acme, beta]
+log: {format: text}
+`)
+	c, err := Load(p, env(map[string]string{
+		"INVOCHECK_HTTP_LISTEN":         ":9100",
+		"INVOCHECK_JOBS_WORKERS":        "7",
+		"INVOCHECK_TENANTS":             "gamma, delta",
+		"INVOCHECK_TENANCY_ADDRESSING":  "subdomain",
+		"INVOCHECK_TENANCY_BASE_DOMAIN": "Example.COM.",
+	}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.HTTP.Listen != ":9100" || c.Jobs.Workers != 7 {
+		t.Errorf("environment does not override the file: listen %q, workers %d", c.HTTP.Listen, c.Jobs.Workers)
+	}
+	if c.HTTP.MaxBody != 10<<20 || c.HTTP.SyncTimeout.D() != 5*time.Second || c.Log.Format != "text" {
+		t.Errorf("file does not override the defaults: %+v", c.HTTP)
+	}
+	if c.HTTP.ReadHeaderTimeout.D() != 10*time.Second || c.Log.Level != "info" {
+		t.Errorf("defaults lost: %+v", c)
+	}
+	if !reflect.DeepEqual(c.Tenants, []string{"gamma", "delta"}) {
+		t.Errorf("tenants %q", c.Tenants)
+	}
+	if c.Tenancy.Addressing != "subdomain" || c.Tenancy.BaseDomain != "example.com" {
+		t.Errorf("tenancy %+v", c.Tenancy)
+	}
+}
+
+func TestEnvReference(t *testing.T) {
+	p := write(t, "data_dir: ${DATA}/x\n")
+	c, err := Load(p, env(map[string]string{"DATA": "/srv"}))
+	if err != nil || c.DataDir != "/srv/x" {
+		t.Errorf("data_dir %q, %v", c.DataDir, err)
+	}
+	if _, err := Load(p, env(nil)); err == nil || !strings.Contains(err.Error(), "DATA") {
+		t.Errorf("unset variable: %v", err)
+	}
+}
+
+func TestInvalid(t *testing.T) {
+	for _, tc := range []struct{ file, want string }{
+		{"role: worker\n", "not implemented"},
+		{"role: boss\n", "role"},
+		{"tenancy: {addressing: subdomain}\n", "base_domain"},
+		{"tenants: [admin]\n", "reserved"},
+		{"tenants: [Acme]\n", "lower case"},
+		{"tenants: [a, a]\n", "twice"},
+		{"http: {max_body: lots}\n", "size"},
+		{"http: {sync_timeout: 0s}\n", "sync_timeout"},
+		{"http: {trust_proxy: [10.0.0.0]}\n", "trust_proxy"},
+		{"jobs: {workers: 0}\n", "jobs.workers"},
+		{"htp: {}\n", "htp"},
+		{"log: {level: loud}\n", "log.level"},
+	} {
+		if _, err := Load(write(t, tc.file), env(nil)); err == nil || !strings.Contains(err.Error(), tc.want) {
+			t.Errorf("%q: error %v, want one about %q", tc.file, err, tc.want)
+		}
+	}
+	if _, err := Load("", env(map[string]string{"INVOCHECK_JOBS_WORKERS": "many"})); err == nil {
+		t.Error("INVOCHECK_JOBS_WORKERS=many accepted")
+	}
+}
+
+func TestSize(t *testing.T) {
+	for in, want := range map[string]Size{"1024": 1024, "512KiB": 512 << 10, "64MiB": 64 << 20, "2GiB": 2 << 30, "10MB": 10e6, "3 B": 3} {
+		var s Size
+		if err := s.UnmarshalText([]byte(in)); err != nil || s != want {
+			t.Errorf("%q: %d, %v", in, s, err)
+		}
+	}
+	if Size(64<<20).String() != "64MiB" || Size(1000).String() != "1000" {
+		t.Error(Size(64<<20).String(), Size(1000).String())
+	}
+}
+
+func TestPrintMasksSecrets(t *testing.T) {
+	type inner struct {
+		Secret string `yaml:"secret" secret:"true"`
+		Empty  string `yaml:"empty" secret:"true"`
+		Plain  string `yaml:"plain"`
+	}
+	v := struct {
+		In inner `yaml:"in"`
+	}{inner{Secret: "hunter2", Plain: "visible"}}
+	mask(reflect.ValueOf(&v).Elem())
+	if v.In.Secret != Masked || v.In.Empty != "" || v.In.Plain != "visible" {
+		t.Errorf("%+v", v)
+	}
+	b, err := Default().Print()
+	if err != nil || !strings.Contains(string(b), "max_body: 64MiB") || !strings.Contains(string(b), "sync_timeout: 1m0s") {
+		t.Errorf("%s %v", b, err)
+	}
+	// What Print writes loads again.
+	c, err := Load(write(t, string(b)), env(nil))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if b2, _ := c.Print(); string(b2) != string(b) {
+		t.Errorf("printed configuration loads as\n%s\nnot\n%s", b2, b)
+	}
+}

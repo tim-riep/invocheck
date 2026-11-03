@@ -5,3 +5,5 @@
 /cmd/invocheck-app/frontend/wailsjs/
 /.claude/
 /syntax-schemas/
+/server/invocheck-server
+/server/cmd/invocheck-server/invocheck-server

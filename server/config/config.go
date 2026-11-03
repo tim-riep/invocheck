@@ -1,0 +1,350 @@
+// Package config loads the configuration of the invocheck server: defaults,
+// then a YAML file, then environment variables INVOCHECK_<PATH>, where PATH
+// is the key path in upper case joined by "_" (http.listen is
+// INVOCHECK_HTTP_LISTEN). String values in the file may refer to
+// environment variables as ${NAME}.
+package config
+
+import (
+	"bytes"
+	"errors"
+	"fmt"
+	"io"
+	"net"
+	"os"
+	"reflect"
+	"regexp"
+	"strconv"
+	"strings"
+	"time"
+
+	"gopkg.in/yaml.v3"
+)
+
+// Roles a process can take.
+const (
+	RoleAllInOne    = "all-in-one"
+	RoleGateway     = "gateway"
+	RoleWorker      = "worker"
+	RoleMeasurement = "measurement"
+)
+
+// Config is the whole configuration.
+type Config struct {
+	// Role of the process: all-in-one, gateway, worker or measurement.
+	// Only all-in-one is implemented so far.
+	Role    string  `yaml:"role"`
+	DataDir string  `yaml:"data_dir"`
+	HTTP    HTTP    `yaml:"http"`
+	Tenancy Tenancy `yaml:"tenancy"`
+	Jobs    Jobs    `yaml:"jobs"`
+	Log     Log     `yaml:"log"`
+	// Tenants is a temporary list of tenant slugs, until tenants live in
+	// the database.
+	Tenants []string `yaml:"tenants"`
+}
+
+// HTTP configures the public listener.
+type HTTP struct {
+	Listen            string   `yaml:"listen"`
+	ReadHeaderTimeout Duration `yaml:"read_header_timeout"`
+	ReadTimeout       Duration `yaml:"read_timeout"`
+	WriteTimeout      Duration `yaml:"write_timeout"`
+	IdleTimeout       Duration `yaml:"idle_timeout"`
+	ShutdownTimeout   Duration `yaml:"shutdown_timeout"`
+	// MaxBody is the largest request body, and the MaxInputSize of the
+	// library.
+	MaxBody     Size     `yaml:"max_body"`
+	SyncTimeout Duration `yaml:"sync_timeout"`
+	// TrustProxy lists the networks (CIDRs) whose X-Forwarded-Host is
+	// believed.
+	TrustProxy []string `yaml:"trust_proxy"`
+}
+
+// Tenancy configures how a request finds its tenant.
+type Tenancy struct {
+	// Addressing is "path" (/{slug}/...) or "subdomain" ({slug}.{base}).
+	Addressing string `yaml:"addressing"`
+	BaseDomain string `yaml:"base_domain"`
+}
+
+// Jobs configures the checks.
+type Jobs struct {
+	// Workers is the number of checks that run at once in this process.
+	Workers int `yaml:"workers"`
+}
+
+// Log configures the structured log.
+type Log struct {
+	Level  string `yaml:"level"`  // debug, info, warn, error
+	Format string `yaml:"format"` // json, text
+}
+
+// Default returns the configuration without a file or environment.
+func Default() Config {
+	return Config{
+		Role:    RoleAllInOne,
+		DataDir: "/var/lib/invocheck",
+		HTTP: HTTP{
+			Listen:            ":8080",
+			ReadHeaderTimeout: Duration(10 * time.Second),
+			ReadTimeout:       Duration(60 * time.Second),
+			WriteTimeout:      Duration(180 * time.Second),
+			IdleTimeout:       Duration(120 * time.Second),
+			ShutdownTimeout:   Duration(70 * time.Second),
+			MaxBody:           64 << 20,
+			SyncTimeout:       Duration(60 * time.Second),
+		},
+		Tenancy: Tenancy{Addressing: "path"},
+		Jobs:    Jobs{Workers: 2},
+		Log:     Log{Level: "info", Format: "json"},
+	}
+}
+
+// EnvPrefix starts every environment variable of the configuration.
+const EnvPrefix = "INVOCHECK_"
+
+// Load returns the defaults, overridden by the file at path (if path is not
+// empty) and then by the environment as lookup reports it (os.LookupEnv if
+// nil). The result is validated.
+func Load(path string, lookup func(string) (string, bool)) (Config, error) {
+	if lookup == nil {
+		lookup = os.LookupEnv
+	}
+	c := Default()
+	if path != "" {
+		b, err := os.ReadFile(path)
+		if err != nil {
+			return c, fmt.Errorf("config: %w", err)
+		}
+		dec := yaml.NewDecoder(bytes.NewReader(b))
+		dec.KnownFields(true)
+		if err := dec.Decode(&c); err != nil && !errors.Is(err, io.EOF) { // io.EOF: an empty file
+			return c, fmt.Errorf("config: %s: %w", path, err)
+		}
+		if err := expand(reflect.ValueOf(&c).Elem(), lookup); err != nil {
+			return c, fmt.Errorf("config: %s: %w", path, err)
+		}
+	}
+	if err := fromEnv(reflect.ValueOf(&c).Elem(), lookup); err != nil {
+		return c, fmt.Errorf("config: %w", err)
+	}
+	if err := c.Validate(); err != nil {
+		return c, err
+	}
+	return c, nil
+}
+
+var envRef = regexp.MustCompile(`\$\{([A-Za-z_][A-Za-z0-9_]*)\}`)
+
+// expand replaces ${NAME} in the string values of v.
+func expand(v reflect.Value, lookup func(string) (string, bool)) error {
+	var err error
+	walk(v, "", func(f reflect.Value, key string) {
+		if f.Kind() != reflect.String || err != nil {
+			return
+		}
+		f.SetString(envRef.ReplaceAllStringFunc(f.String(), func(ref string) string {
+			name := envRef.FindStringSubmatch(ref)[1]
+			val, ok := lookup(name)
+			if !ok {
+				err = fmt.Errorf("%s: environment variable %s is not set", key, name)
+			}
+			return val
+		}))
+	})
+	return err
+}
+
+// walk calls fn for every leaf of the struct v with its key path ("http.listen").
+func walk(v reflect.Value, prefix string, fn func(f reflect.Value, key string)) {
+	t := v.Type()
+	for i := range t.NumField() {
+		sf := t.Field(i)
+		name, _, _ := strings.Cut(sf.Tag.Get("yaml"), ",")
+		if name == "" || name == "-" {
+			continue
+		}
+		key := name
+		if prefix != "" {
+			key = prefix + "." + name
+		}
+		f := v.Field(i)
+		if f.Kind() == reflect.Struct {
+			walk(f, key, fn)
+			continue
+		}
+		fn(f, key)
+	}
+}
+
+// EnvName is the environment variable of a key path.
+func EnvName(key string) string {
+	return EnvPrefix + strings.ToUpper(strings.NewReplacer(".", "_", "-", "_").Replace(key))
+}
+
+func fromEnv(v reflect.Value, lookup func(string) (string, bool)) error {
+	var errs []error
+	walk(v, "", func(f reflect.Value, key string) {
+		s, ok := lookup(EnvName(key))
+		if !ok {
+			return
+		}
+		if err := setString(f, s); err != nil {
+			errs = append(errs, fmt.Errorf("%s: %w", EnvName(key), err))
+		}
+	})
+	return errors.Join(errs...)
+}
+
+// setString sets a leaf from the text of an environment variable. A list is
+// separated by commas.
+func setString(f reflect.Value, s string) error {
+	if u, ok := f.Addr().Interface().(interface{ UnmarshalText([]byte) error }); ok {
+		return u.UnmarshalText([]byte(s))
+	}
+	switch f.Kind() {
+	case reflect.String:
+		f.SetString(s)
+	case reflect.Bool:
+		b, err := strconv.ParseBool(s)
+		if err != nil {
+			return err
+		}
+		f.SetBool(b)
+	case reflect.Int, reflect.Int64:
+		n, err := strconv.ParseInt(strings.TrimSpace(s), 10, 64)
+		if err != nil {
+			return err
+		}
+		f.SetInt(n)
+	case reflect.Slice:
+		if f.Type().Elem().Kind() != reflect.String {
+			return fmt.Errorf("cannot be set from the environment")
+		}
+		var l []string
+		for _, p := range strings.Split(s, ",") {
+			if p = strings.TrimSpace(p); p != "" {
+				l = append(l, p)
+			}
+		}
+		f.Set(reflect.ValueOf(l))
+	default:
+		return fmt.Errorf("cannot be set from the environment")
+	}
+	return nil
+}
+
+// slug is a DNS label.
+var slug = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$`)
+
+// Reserved are the first path segments (and subdomain labels) that are no
+// tenant.
+var Reserved = []string{"admin", "shared", "healthz", "internal", "measure", "static"}
+
+// ValidSlug reports why s cannot be the slug of a tenant, or nil.
+func ValidSlug(s string) error {
+	if !slug.MatchString(s) {
+		return fmt.Errorf("tenant slug %q: use lower case letters, digits and hyphens, 1 to 63 characters, no hyphen at either end", s)
+	}
+	for _, r := range Reserved {
+		if s == r {
+			return fmt.Errorf("tenant slug %q is reserved", s)
+		}
+	}
+	return nil
+}
+
+// Validate checks the configuration.
+func (c *Config) Validate() error {
+	var errs []error
+	add := func(format string, a ...any) { errs = append(errs, fmt.Errorf(format, a...)) }
+	switch c.Role {
+	case RoleAllInOne:
+	case RoleGateway, RoleWorker, RoleMeasurement:
+		add("role %q is not implemented yet, use %s", c.Role, RoleAllInOne)
+	default:
+		add("role %q: use %s, %s, %s or %s", c.Role, RoleAllInOne, RoleGateway, RoleWorker, RoleMeasurement)
+	}
+	if c.HTTP.Listen == "" {
+		add("http.listen is empty")
+	}
+	for key, d := range map[string]Duration{
+		"http.read_header_timeout": c.HTTP.ReadHeaderTimeout, "http.read_timeout": c.HTTP.ReadTimeout,
+		"http.write_timeout": c.HTTP.WriteTimeout, "http.idle_timeout": c.HTTP.IdleTimeout,
+		"http.shutdown_timeout": c.HTTP.ShutdownTimeout, "http.sync_timeout": c.HTTP.SyncTimeout,
+	} {
+		if d <= 0 {
+			add("%s must be positive", key)
+		}
+	}
+	if c.HTTP.MaxBody <= 0 {
+		add("http.max_body must be positive")
+	}
+	for _, n := range c.HTTP.TrustProxy {
+		if _, _, err := net.ParseCIDR(n); err != nil {
+			add("http.trust_proxy: %v", err)
+		}
+	}
+	switch c.Tenancy.Addressing {
+	case "path":
+	case "subdomain":
+		if c.Tenancy.BaseDomain == "" {
+			add("tenancy.base_domain is required with tenancy.addressing subdomain")
+		}
+	default:
+		add("tenancy.addressing %q: use path or subdomain", c.Tenancy.Addressing)
+	}
+	c.Tenancy.BaseDomain = strings.ToLower(strings.Trim(c.Tenancy.BaseDomain, "."))
+	if c.Jobs.Workers < 1 {
+		add("jobs.workers must be at least 1")
+	}
+	switch c.Log.Level {
+	case "debug", "info", "warn", "error":
+	default:
+		add("log.level %q: use debug, info, warn or error", c.Log.Level)
+	}
+	switch c.Log.Format {
+	case "json", "text":
+	default:
+		add("log.format %q: use json or text", c.Log.Format)
+	}
+	seen := map[string]bool{}
+	for _, t := range c.Tenants {
+		if err := ValidSlug(t); err != nil {
+			errs = append(errs, err)
+		}
+		if seen[t] {
+			add("tenant slug %q is listed twice", t)
+		}
+		seen[t] = true
+	}
+	if len(errs) > 0 {
+		return fmt.Errorf("config: %w", errors.Join(errs...))
+	}
+	return nil
+}
+
+// Masked is shown instead of a secret.
+const Masked = "*****"
+
+// Print writes the configuration as YAML, with every field tagged
+// `secret:"true"` that is not empty replaced by Masked.
+func (c Config) Print() ([]byte, error) {
+	mask(reflect.ValueOf(&c).Elem())
+	return yaml.Marshal(c)
+}
+
+// mask replaces the non-empty string fields tagged secret in v, a struct.
+func mask(v reflect.Value) {
+	t := v.Type()
+	for i := range t.NumField() {
+		f := v.Field(i)
+		switch {
+		case f.Kind() == reflect.Struct:
+			mask(f)
+		case t.Field(i).Tag.Get("secret") == "true" && f.Kind() == reflect.String && f.String() != "":
+			f.SetString(Masked)
+		}
+	}
+}

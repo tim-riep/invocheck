@@ -1,0 +1,130 @@
+// Command invocheck-server is the HTTP server of invocheck: it checks
+// e-invoices for several tenants.
+//
+//	invocheck-server -config /etc/invocheck/server.yaml
+//	invocheck-server -config server.yaml -print-config
+//	invocheck-server -healthcheck http://127.0.0.1:8080/healthz
+//
+// Every key of the configuration can be set by an environment variable
+// INVOCHECK_<KEY PATH>, see the package config.
+package main
+
+import (
+	"context"
+	"flag"
+	"fmt"
+	"io"
+	"log/slog"
+	"net"
+	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+
+	"github.com/tim-riep/invocheck"
+	"github.com/tim-riep/invocheck/server/app"
+	"github.com/tim-riep/invocheck/server/checker"
+	"github.com/tim-riep/invocheck/server/config"
+	"github.com/tim-riep/invocheck/server/httpx"
+	"github.com/tim-riep/invocheck/server/tenancy"
+)
+
+func main() {
+	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
+}
+
+func run(args []string, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet("invocheck-server", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	path := fs.String("config", os.Getenv("INVOCHECK_CONFIG"), "configuration file (YAML); also INVOCHECK_CONFIG")
+	printConfig := fs.Bool("print-config", false, "print the effective configuration, secrets masked, and exit")
+	healthcheck := fs.String("healthcheck", "", "GET this URL and exit 0 if it answers 200 (for container health checks)")
+	if err := fs.Parse(args); err != nil {
+		return 2
+	}
+	if *healthcheck != "" {
+		return probe(*healthcheck, stderr)
+	}
+	cfg, err := config.Load(*path, nil)
+	if err != nil {
+		fmt.Fprintln(stderr, "invocheck-server:", err)
+		return 1
+	}
+	if *printConfig {
+		b, err := cfg.Print()
+		if err != nil {
+			fmt.Fprintln(stderr, "invocheck-server:", err)
+			return 1
+		}
+		stdout.Write(b)
+		return 0
+	}
+	log := newLogger(cfg.Log, stderr)
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGTERM, os.Interrupt)
+	defer stop()
+	if err := serve(ctx, cfg, log, nil); err != nil {
+		log.Error("server stopped", "error", err.Error())
+		return 1
+	}
+	return 0
+}
+
+// serve runs the all-in-one role until ctx is done. If ln is nil it
+// listens on cfg.HTTP.Listen.
+func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.Listener) error {
+	start := time.Now()
+	w, err := checker.NewLocal(invocheck.Options{MaxInputSize: int64(cfg.HTTP.MaxBody), SkipHTML: true}, cfg.Jobs.Workers)
+	if err != nil {
+		return err
+	}
+	defer w.Close()
+	log.Info("checker ready", "duration", time.Since(start), "workers", cfg.Jobs.Workers)
+	if len(cfg.Tenants) == 0 {
+		log.Warn("no tenants configured; every API request will be 404")
+	}
+	h := app.New(cfg, w, tenancy.NewStatic(cfg.Tenants), log)
+	srv := httpx.NewServer(cfg.HTTP, h, log)
+	if ln == nil {
+		if ln, err = net.Listen("tcp", cfg.HTTP.Listen); err != nil {
+			return err
+		}
+	}
+	log.Info("listening", "addr", ln.Addr().String(), "role", cfg.Role, "addressing", cfg.Tenancy.Addressing, "tenants", len(cfg.Tenants))
+	err = httpx.Serve(ctx, srv, ln, cfg.HTTP.ShutdownTimeout.D())
+	log.Info("shut down", "error", errString(err))
+	return err
+}
+
+func errString(err error) string {
+	if err == nil {
+		return ""
+	}
+	return err.Error()
+}
+
+func newLogger(c config.Log, w io.Writer) *slog.Logger {
+	var level slog.Level
+	level.UnmarshalText([]byte(c.Level))
+	opts := &slog.HandlerOptions{Level: level}
+	if c.Format == "text" {
+		return slog.New(slog.NewTextHandler(w, opts))
+	}
+	return slog.New(slog.NewJSONHandler(w, opts))
+}
+
+// probe is the health check of a container image without a shell.
+func probe(url string, stderr io.Writer) int {
+	client := &http.Client{Timeout: 5 * time.Second}
+	resp, err := client.Get(url)
+	if err != nil {
+		fmt.Fprintln(stderr, "healthcheck:", err)
+		return 1
+	}
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		fmt.Fprintln(stderr, "healthcheck:", resp.Status)
+		return 1
+	}
+	return 0
+}
