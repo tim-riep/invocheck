@@ -560,7 +560,8 @@ purpose.
   Now: BR-49 in CII for payment instructions of nothing but BT-83, BT-89 and
   BT-90 (CEN issue #539).
 - go-xslt cannot validate against a compiled schema, so every check compiles
-  the schema of the structure again (about 3 ms).
+  the schema of the structure again (a few milliseconds, nearly all the time
+  of its validation).
 - The stylesheets of CEN take most of the time of a large invoice: one with
   4000 lines takes about 6 s.
 - The HTML view takes about 0.2 ms per invoice line.

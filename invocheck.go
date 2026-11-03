@@ -591,8 +591,8 @@ func aboutTerms(fs []Finding) bool {
 
 // validate validates a BillingDocument against the schema. go-xslt cannot
 // validate against a compiled schema (package xsd is a read-only view), so
-// every call compiles it again: about 8.5 ms of a validation of 9.5 ms on an
-// Apple M4, see BenchmarkSchemaCompile and BenchmarkValidate.
+// every call compiles it again, which is nearly all the time a validation
+// takes: see BenchmarkSchemaCompile and BenchmarkValidate.
 func (c *Checker) validate(ctx context.Context, doc, lang string) []Finding {
 	res := engine.ValidateContext(ctx, engine.ValidateRequest{
 		Schemas:  []string{c.schema},
