@@ -6,7 +6,8 @@ processing modes, with web panels, measurements and pluggable storage. It
 records the requirements, the architecture, the decisions taken where the
 requirements leave room, and the order in which the server is built.
 
-Status: M1 (server skeleton and synchronous API) is done; M2 is next.
+Status: M1 (server skeleton and synchronous API) and M2 (persistence,
+tenants, users, API keys) are done; M3 is next.
 Milestones are listed at the end with their status; each milestone
 updates this document where it changes a decision, and section 5 records
 where the build deviates from the design.
@@ -166,7 +167,7 @@ recorded in `schema_version`.
 
 Main database (`main.db`):
 
-- `tenants(id, slug UNIQUE, name, enabled, language, created_at,
+- `tenants(id, slug UNIQUE, name, enabled, language, key_prefix UNIQUE, created_at,
   retention_days, blob_provider, callback_secret, settings_json)`. The
   callback secret is stored as is, since the server must use it to sign
   (decision D7); the database file is protected by its permissions.
@@ -176,8 +177,9 @@ Main database (`main.db`):
   created_at, last_login_at)`.
 - `sessions(id, user_id, tenant_id, csrf_token, created_at, expires_at,
   last_seen_at, ip, user_agent)`.
-- `api_keys(id, tenant_id, name, prefix, key_hash, created_at,
-  last_used_at, expires_at, revoked_at)`.
+- `api_keys(id, tenant_id, name, key_hash UNIQUE, hint, created_at,
+  last_used_at, expires_at, revoked_at)`; the key prefix is the tenant's
+  (`tenants.key_prefix`), `hint` the last four characters of the key.
 - `oidc_configs(tenant_id PK, enabled, issuer, client_id, client_secret,
   scopes, email_claim, name_claim, groups_claim, allowed_groups,
   auto_provision)`.
@@ -672,7 +674,7 @@ over the limit, 415 wrong type, 404 unknown tenant, 503 on sync timeout
 (a tiny timeout), graceful shutdown finishes an in-flight check. Docs:
 README section "Server" (run, config, API), this document's status line.
 
-**M2 Persistence, tenants, users, API keys.** `store` with
+**M2 Persistence, tenants, users, API keys.** *Done.* `store` with
 modernc.org/sqlite, WAL, embedded migrations for tenants, users, sessions,
 api_keys; repositories scoped by tenant. `auth`: argon2id, API key
 generation and lookup, bearer middleware for the API. Subcommands
@@ -859,3 +861,55 @@ README "Server" complete with a "Known limits" paragraph.
 - **`deploy/`** is at the root of the repository, not in `server/`, next to
   the `.dockerignore` of the build context.
 - **CI.** The test job of `release.yml` also vets and tests `server/`.
+
+### M2
+
+- **Key prefix per tenant.** The 8 characters of `ick_<prefix>_...` are
+  a random `[a-z0-9]` string per tenant (`tenants.key_prefix`, unique),
+  not derived from the slug (slugs are longer and not unique when cut).
+  The middleware compares the key's prefix with the tenant of the URL
+  before any lookup: a key of another tenant is 404 without a database
+  query, and the shared API (D10) can find the tenant from the key alone.
+  `api_keys` therefore has no `prefix` column, but a `hint` (the last four
+  characters) to tell keys apart in lists.
+- **Status codes of the API key middleware.** No key, a malformed key and
+  an unknown key of the right tenant are 401 with `WWW-Authenticate:
+  Bearer`; a revoked or expired key is 403 (`key_unusable`); a key of
+  another tenant 404. `Authorization: Bearer` wins over `X-API-Key`; the
+  scheme is case-insensitive; cookies are ignored. `last_used_at` is
+  written when the stored value is older than a minute, so the throttle
+  holds across processes.
+- **Store.** One `*store.DB` with methods per table (no separate
+  repository types); every method on tenant data takes the tenant id and
+  has it in its `WHERE`. Platform administrators have `tenant_id` NULL;
+  the methods take `store.Platform` (0) for them, and the unique index is
+  on `(ifnull(tenant_id, 0), email)`. E-mail addresses are stored in lower
+  case. Times are Unix seconds. The DSN sets `busy_timeout(10000)`,
+  `journal_mode(WAL)`, `foreign_keys(1)`, `synchronous(NORMAL)` and
+  `_txlock=immediate`; at most 8 connections. Migrations are
+  `store/migrations/NNNN_name.sql`, each applied in a transaction with its
+  row in `schema_version`. Of the tables of 2.3, M2 creates `tenants`,
+  `users`, `sessions` and `api_keys`; `sessions` has no repository methods
+  until the panels (M4/M5) use it.
+- **Password login.** `auth.PasswordLogin` verifies, rehashes when the
+  stored parameters differ from the current ones (also weaker ones, so
+  lowering the parameters is possible too), records the login, and spends
+  one verification for an unknown user. The argon2id parameters are not
+  configurable yet (`auth.DefaultParams`); a hash that asks for more than
+  4 GiB or 64 passes is rejected as malformed.
+- **Subcommands.** `invocheck-server [-config FILE] COMMAND ...` with the
+  commands of section 4 plus `tenant enable` and `apikey list`. Passwords
+  come from the first line of standard input with `-password-stdin`
+  (at least 12 characters), else a random 20-character password is
+  printed once. `apikey create` writes the key alone to standard output
+  and the notice to standard error, so it can be captured. Usage errors
+  exit 2, other errors 1.
+- **Configuration.** `tenants:` is gone (an old file with it fails as an
+  unknown key). `data_dir` is created with mode 0700 and holds `main.db`.
+  `/healthz` pings the database.
+- **Tenant language.** A check without `lang` uses the tenant's
+  `language` (default `de`); there is no way to change it before the
+  panels.
+- **Dependencies.** modernc.org/sqlite v1.58.0 and golang.org/x/crypto
+  v0.53.0: the newest versions that still build with Go 1.25, the Go
+  version of the module (newer ones require Go 1.26).

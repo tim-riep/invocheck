@@ -392,9 +392,9 @@ Wails.
 
 `invocheck-server` checks invoices over HTTP for several tenants. It is
 being built in milestones after [docs/server-design.md](docs/server-design.md);
-so far (milestone M1) it does synchronous checks in one process, with the
-tenants listed in the configuration and no authentication yet. Do not
-expose it to the internet before API keys arrive (M2).
+so far (milestone M2) it does synchronous checks in one process for the
+tenants of its database, authenticated by API keys. There is no web panel
+yet: tenants, users and keys are managed with subcommands.
 
 The server is a Go module of its own, `server/`, so that the library does
 not depend on what the server needs.
@@ -409,8 +409,11 @@ CGO_ENABLED=0 go build -trimpath -o invocheck-server ./cmd/invocheck-server
 
 # Docker, from the root of the repository
 docker build -f deploy/Dockerfile -t invocheck-server .
+docker volume create invocheck
+docker run --rm -v invocheck:/var/lib/invocheck invocheck-server tenant create acme
+docker run --rm -v invocheck:/var/lib/invocheck invocheck-server apikey create acme
 docker run --rm -p 8080:8080 --read-only --tmpfs /tmp \
-  -e INVOCHECK_TENANTS=acme invocheck-server
+  -v invocheck:/var/lib/invocheck invocheck-server
 ```
 
 `deploy/invocheck-server.service` is a hardened systemd unit for the
@@ -424,7 +427,7 @@ check is `invocheck-server -healthcheck http://127.0.0.1:8080/healthz`.
 A YAML file (`-config`, or `INVOCHECK_CONFIG`), every key overridable by
 an environment variable `INVOCHECK_` plus the key path in upper case
 (`http.max_body` is `INVOCHECK_HTTP_MAX_BODY`; lists are comma separated:
-`INVOCHECK_TENANTS=acme,beta`). The environment wins over the file, the
+`INVOCHECK_HTTP_TRUST_PROXY=10.0.0.0/8,192.168.0.0/16`). The environment wins over the file, the
 file over the defaults. String values in the file may refer to the
 environment as `${NAME}`. `-print-config` prints the effective
 configuration, with secrets masked. Unknown keys are errors.
@@ -443,7 +446,7 @@ with their defaults; the main ones:
 | `tenancy.base_domain` | | Required with `subdomain` |
 | `jobs.workers` | `2` | Checks at once; more wait for a free slot |
 | `log.level`, `log.format` | `info`, `json` | Structured log, one line per request |
-| `tenants` | none | Slugs of the tenants (temporary, until tenants live in the database) |
+| `data_dir` | `/var/lib/invocheck` | The database `main.db` (tenants, users, API keys); created with mode 0700 |
 
 A tenant slug is a DNS label (lower case letters, digits, hyphens); the
 names `admin`, `shared`, `healthz`, `internal`, `measure` and `static` are
@@ -451,23 +454,64 @@ reserved. The log has one line per request with request id, method, path,
 status, bytes, duration, tenant, check id and verdict; never bodies,
 queries or headers.
 
+### Tenants, users and API keys
+
+Tenants, users and API keys live in the SQLite database `main.db` in
+`data_dir` (pure Go, WAL mode; the schema is migrated on start). Until the
+panels exist, the subcommands manage them; they take the same `-config`
+and environment as the server and can run while it runs:
+
+```bash
+S="invocheck-server -config /etc/invocheck/server.yaml"
+$S tenant create -name "Acme GmbH" acme   # slug acme: /acme/api/... or acme.{base_domain}
+$S tenant list
+$S tenant disable acme                    # every request of acme is 404 until enable
+$S tenant enable acme
+$S admin create-admin root@example.com    # platform administrator (for the admin panel)
+$S user create -role owner acme ann@example.com
+printf '%s\n' "$PASSWORD" | $S user create -password-stdin -role member acme bob@example.com
+$S apikey create -name ci -expires 8760h acme   # prints the key once
+$S apikey list acme
+$S apikey revoke acme 3
+```
+
+With the systemd unit, run them as the service's dynamic user so that the
+database keeps its owner (the command is in the comment of
+`deploy/invocheck-server.service`); with Docker, run them in a container
+on the same volume. Without `-password-stdin` a random password is
+generated and printed once. Passwords are stored as argon2id hashes (64 MiB, 3 passes,
+parallelism 2) in the PHC format; a hash with older parameters is replaced
+on the next successful login.
+
+An API key looks like `ick_k3x9q0ab_` plus 32 random letters and digits;
+the middle part is the tenant's key prefix (shown by `tenant list`). The
+key is printed once on creation and only its SHA-256 is stored, so a lost
+key cannot be shown again: revoke it and create a new one. Keys can expire
+(`-expires`) and be revoked; the time of last use is kept (to the minute).
+
 ### API
+
+Every request to a tenant's API needs an API key of that tenant, as
+`Authorization: Bearer ick_...` or `X-API-Key: ick_...`. Without a key, or
+with an unknown one, the answer is 401; with a revoked or expired key 403;
+with the key of another tenant 404, as for an unknown or disabled tenant.
 
 | Method and path | Effect |
 |---|---|
-| `GET /healthz` | `{"status":"ok"}`, on every host |
+| `GET /healthz` | `{"status":"ok"}` on every host; 503 when the database does not answer |
 | `POST /{tenant}/api/v1/check` | Checks the invoice and answers with the report |
 
 The invoice is the body (`Content-Type: application/xml` or `text/xml`) or
 the field `invoice` of a `multipart/form-data` form. Parameters, in the
-query or as form fields: `lang=de|en` (default `de`), `html=1` to add the
+query or as form fields: `lang=de|en` (default: the tenant's language,
+`de` unless changed), `html=1` to add the
 HTML report to the JSON as `html`. With `Accept: text/html` the answer is
 the HTML report itself.
 
 ```bash
-curl -H 'Content-Type: application/xml' --data-binary @invoice.xml \
-  'http://localhost:8080/acme/api/v1/check?lang=en'
-curl -F invoice=@invoice.xml -H 'Accept: text/html' \
+curl -H "Authorization: Bearer $KEY" -H 'Content-Type: application/xml' \
+  --data-binary @invoice.xml 'http://localhost:8080/acme/api/v1/check?lang=en'
+curl -H "Authorization: Bearer $KEY" -F invoice=@invoice.xml -H 'Accept: text/html' \
   http://localhost:8080/acme/api/v1/check > report.html
 ```
 
@@ -486,7 +530,7 @@ and the explanation of the verdict; the headers `X-Invocheck-Id` and
 
 An invalid invoice is a 200 with the verdict `invalid`, as the CLI. Errors
 are JSON `{"error":{"code","message"}}`: 400 for an empty invoice or a bad
-parameter, 404 for an unknown tenant or path, 413 over `http.max_body`,
+parameter, 401/403/404 for API keys as above, 404 for an unknown tenant or path, 413 over `http.max_body`,
 415 for another content type, 503 `sync_timeout` (with `Retry-After`)
 when the check takes longer than `http.sync_timeout`.
 

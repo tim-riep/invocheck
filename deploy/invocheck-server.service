@@ -6,6 +6,13 @@
 #   install -m 0644 deploy/invocheck-server.service /etc/systemd/system/
 #   systemctl daemon-reload && systemctl enable --now invocheck-server
 #
+# Tenants, users and API keys are managed with the subcommands; run them
+# as the service's dynamic user, so the database keeps its owner:
+#
+#   systemd-run --wait --pipe -p DynamicUser=yes -p User=invocheck-server \
+#     -p StateDirectory=invocheck -p Environment=INVOCHECK_DATA_DIR=/var/lib/invocheck \
+#     /usr/local/bin/invocheck-server -config /etc/invocheck/server.yaml tenant create acme
+#
 # Secrets can go into /etc/invocheck/server.env (mode 0600) as
 # INVOCHECK_* variables.
 
