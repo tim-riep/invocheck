@@ -17,7 +17,8 @@ it is about.
 
 ![The desktop app with the report of an invalid invoice](docs/app.png)
 
-There is a Go library, a command line tool and a small desktop app. The rules
+There is a Go library, a command line tool, a small desktop app and an HTTP
+server for several tenants (being built, see [Server](#server)). The rules
 are the stylesheets of their publishers in `cen` and `cius`, and those of
 invocheck in `rules`; mapping and view are the stylesheets in `mapping` and
 `visualization` (see [Layout](#layout)). All are embedded. The Go code only
@@ -387,12 +388,115 @@ page the library writes, in the web view of the system, and stays a small Go
 program. The app is its own Go module, so that the library does not depend on
 Wails.
 
+## Server
+
+`invocheck-server` checks invoices over HTTP for several tenants. It is
+being built in milestones after [docs/server-design.md](docs/server-design.md);
+so far (milestone M1) it does synchronous checks in one process, with the
+tenants listed in the configuration and no authentication yet. Do not
+expose it to the internet before API keys arrive (M2).
+
+The server is a Go module of its own, `server/`, so that the library does
+not depend on what the server needs.
+
+```bash
+cd server
+go run ./cmd/invocheck-server -config ../deploy/server.example.yaml
+go test ./...
+
+# static binary, as in the image
+CGO_ENABLED=0 go build -trimpath -o invocheck-server ./cmd/invocheck-server
+
+# Docker, from the root of the repository
+docker build -f deploy/Dockerfile -t invocheck-server .
+docker run --rm -p 8080:8080 --read-only --tmpfs /tmp \
+  -e INVOCHECK_TENANTS=acme invocheck-server
+```
+
+`deploy/invocheck-server.service` is a hardened systemd unit for the
+static binary (dynamic user, state in `/var/lib/invocheck`, configuration
+in `/etc/invocheck/server.yaml`, secrets in `/etc/invocheck/server.env`).
+The image is `scratch` with the binary, running as user 65532; its health
+check is `invocheck-server -healthcheck http://127.0.0.1:8080/healthz`.
+
+### Configuration
+
+A YAML file (`-config`, or `INVOCHECK_CONFIG`), every key overridable by
+an environment variable `INVOCHECK_` plus the key path in upper case
+(`http.max_body` is `INVOCHECK_HTTP_MAX_BODY`; lists are comma separated:
+`INVOCHECK_TENANTS=acme,beta`). The environment wins over the file, the
+file over the defaults. String values in the file may refer to the
+environment as `${NAME}`. `-print-config` prints the effective
+configuration, with secrets masked. Unknown keys are errors.
+[deploy/server.example.yaml](deploy/server.example.yaml) lists all keys
+with their defaults; the main ones:
+
+| Key | Default | Meaning |
+|---|---|---|
+| `http.listen` | `:8080` | Address of the listener |
+| `http.max_body` | `64MiB` | Largest request; larger is 413. Also the largest invoice |
+| `http.sync_timeout` | `60s` | A synchronous check that takes longer, waiting included, is 503 |
+| `http.read_header_timeout`, `read_timeout`, `write_timeout`, `idle_timeout` | 10s, 60s, 180s, 120s | Timeouts of the HTTP server |
+| `http.shutdown_timeout` | `70s` | On SIGTERM or SIGINT, how long checks in flight may finish |
+| `http.trust_proxy` | none | CIDRs of proxies whose `X-Forwarded-Host` is believed |
+| `tenancy.addressing` | `path` | `path`: `/{tenant}/api/...`; `subdomain`: `{tenant}.{base_domain}/api/...` |
+| `tenancy.base_domain` | | Required with `subdomain` |
+| `jobs.workers` | `2` | Checks at once; more wait for a free slot |
+| `log.level`, `log.format` | `info`, `json` | Structured log, one line per request |
+| `tenants` | none | Slugs of the tenants (temporary, until tenants live in the database) |
+
+A tenant slug is a DNS label (lower case letters, digits, hyphens); the
+names `admin`, `shared`, `healthz`, `internal`, `measure` and `static` are
+reserved. The log has one line per request with request id, method, path,
+status, bytes, duration, tenant, check id and verdict; never bodies,
+queries or headers.
+
+### API
+
+| Method and path | Effect |
+|---|---|
+| `GET /healthz` | `{"status":"ok"}`, on every host |
+| `POST /{tenant}/api/v1/check` | Checks the invoice and answers with the report |
+
+The invoice is the body (`Content-Type: application/xml` or `text/xml`) or
+the field `invoice` of a `multipart/form-data` form. Parameters, in the
+query or as form fields: `lang=de|en` (default `de`), `html=1` to add the
+HTML report to the JSON as `html`. With `Accept: text/html` the answer is
+the HTML report itself.
+
+```bash
+curl -H 'Content-Type: application/xml' --data-binary @invoice.xml \
+  'http://localhost:8080/acme/api/v1/check?lang=en'
+curl -F invoice=@invoice.xml -H 'Accept: text/html' \
+  http://localhost:8080/acme/api/v1/check > report.html
+```
+
+The answer is the `Report` of the library as JSON plus the id of the check
+and the explanation of the verdict; the headers `X-Invocheck-Id` and
+`X-Invocheck-Verdict` repeat them:
+
+```json
+{"id":"gfb2p2vsgudl2cv5nw5hpjwofm","format":"ubl-invoice","language":"en",
+ "en16931":"CEN 1.3.16","valid":false,"verdict":"invalid",
+ "findings":[{"rule":"BR-02","severity":"fatal","source":"en16931",
+   "message":"An Invoice shall have an Invoice number (BT-1).",
+   "location":"/Invoice[1]","billingLocation":"/BillingDocument[1]","line":3,"col":1}],
+ "duration":17475173,"explanation":"The invoice does not conform to EN 16931."}
+```
+
+An invalid invoice is a 200 with the verdict `invalid`, as the CLI. Errors
+are JSON `{"error":{"code","message"}}`: 400 for an empty invoice or a bad
+parameter, 404 for an unknown tenant or path, 413 over `http.max_body`,
+415 for another content type, 503 `sync_timeout` (with `Retry-After`)
+when the check takes longer than `http.sync_timeout`.
+
 ## Tests
 
 ```bash
 go test ./...                       # everything but the app
 go test -race ./...                 # with the race detector
 cd cmd/invocheck-app && go test ./  # the app without its window
+cd server && go test ./...          # the server, its own module
 ```
 
 - `tests` checks the schema of the structure, the mappings and the HTML view
@@ -520,6 +624,8 @@ it needs `CODELISTGEN_INPUT`.
 | `*.go` | The library: format detection, pipeline, HTML report |
 | `cmd/invocheck` | Command line tool |
 | `cmd/invocheck-app` | Desktop app, a Go module of its own because of Wails |
+| `server/` | The HTTP server, a Go module of its own, see [Server](#server) |
+| `deploy/` | Dockerfile, systemd unit and example configuration of the server |
 | `cen/` | The validation artefacts of CEN for EN 16931, one directory per release, unchanged, EUPL 1.2, with the German texts of their rules (`messages.xml`). Embedded |
 | `schema/` | XSD 1.1 of the structure of the BillingDocument, the format of the view: order, number and types of the business terms, no business rules. Entry point `en16931-billing-document.xsd`. Embedded |
 | `mapping/<syntax>/mapping.xml` | Mapping table between BillingDocument and the syntax (`ubl`, `cii`), maintained by hand |
@@ -538,7 +644,7 @@ it needs `CODELISTGEN_INPUT`.
 | `tools/codelistgen` | Generates the code list checks and the code meanings, see [Code lists](#code-lists) |
 | `tools/licenses` | Writes `THIRD_PARTY_NOTICES.md` and the licences the app shows, see [Licences](#licences) |
 | `.github/workflows/release.yml` | Release pipeline for macOS arm64 and Windows amd64, see [Releases](#releases) |
-| `docs/server-design.md` | Design of the invocheck server (multi-tenant HTTP service, planned): requirements, architecture, decisions and milestones. Not built yet |
+| `docs/server-design.md` | Design of the invocheck server (multi-tenant HTTP service): requirements, architecture, decisions and milestones, with the status of each |
 
 The schema needs an XSD 1.1 processor; the generated stylesheets are plain
 XSLT 2.0.

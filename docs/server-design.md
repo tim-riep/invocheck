@@ -6,8 +6,10 @@ processing modes, with web panels, measurements and pluggable storage. It
 records the requirements, the architecture, the decisions taken where the
 requirements leave room, and the order in which the server is built.
 
-Status: design, before implementation. Milestones are listed at the end;
-each milestone updates this document where it changes a decision.
+Status: M1 (server skeleton and synchronous API) is done; M2 is next.
+Milestones are listed at the end with their status; each milestone
+updates this document where it changes a decision, and section 5 records
+where the build deviates from the design.
 
 ## 1. Requirements
 
@@ -652,7 +654,7 @@ updates `README.md` (section "Server") and this document where needed, and
 adds its dependencies to `THIRD_PARTY_NOTICES.md` with the licences tool.
 Commits are small; nothing merges red.
 
-**M1 Server skeleton and synchronous API.** Create the module `server/`
+**M1 Server skeleton and synchronous API.** *Done.* Create the module `server/`
 with `cmd/invocheck-server`; `config` (YAML + env, defaults, validation,
 `-print-config` with masked secrets); `httpx` (server with the timeouts,
 request id, slog request log, recover, `MaxBytesReader`, `/healthz`,
@@ -802,3 +804,58 @@ static builds of `invocheck-server` in `release.yml` and a Docker image
 build, `deploy/` final review (read-only root filesystem, volumes,
 healthcheck), `docs/server-design.md` brought in line with what was built,
 README "Server" complete with a "Known limits" paragraph.
+
+## 5. Deviations and additions, by milestone
+
+### M1
+
+- **Per-check HTML in the library.** `invocheck.Checker.CheckWith` takes
+  the language and `SkipHTML` per check, so the server compiles one
+  Checker and builds the HTML only when a request asks for it (`html=1`
+  or `Accept: text/html`). The alternative, two Checkers, would have
+  doubled memory and start time.
+- **Package `app`.** The wiring of resolver, API and middleware into one
+  handler is the package `server/app`, so that the whole stack is tested
+  with `httptest` without `main`.
+- **`http.shutdown_timeout`** (default 70 s, longer than
+  `http.sync_timeout`) bounds the graceful shutdown; the systemd unit's
+  `TimeoutStopSec` is 90 s.
+- **`tenants:`** is a list of slugs (`[acme, beta]`, or
+  `INVOCHECK_TENANTS=acme,beta`); it goes away in M2.
+- **Configuration.** Unknown keys in the file are errors. `${NAME}`
+  references are expanded in string values of the file only (not in the
+  environment), and an unset variable is an error. `*_file` keys for
+  secrets are not built yet: M1 has no secret; they come with the first
+  one (M2/M4). Masking in `-print-config` is by the struct tag
+  `secret:"true"`. Sizes are written `64MiB` (also `kB`, `MB`, `GB` and
+  plain bytes).
+- **Roles.** Only `all-in-one` runs; the other roles are rejected by the
+  validation with "not implemented yet" until M9 and M10.
+- **Response details.** The JSON is `invocheck.Report` (with `findings`
+  always a list) plus `id` and `explanation`, and `html` with `html=1`;
+  the headers `X-Invocheck-Id` and `X-Invocheck-Verdict` repeat id and
+  verdict. Parameters `lang` and `html` come from the query, else from
+  form fields of a multipart request. `Accept: text/html` (as the first of
+  `text/html` and `application/json`) returns the HTML report with
+  `Content-Security-Policy: default-src 'none'; style-src
+  'unsafe-inline'; img-src data:` (the report has no scripts and no
+  external resources). The sync timeout includes the wait for a free slot;
+  the 503 carries `Retry-After: 60`. A client that goes away is logged as
+  499. The check id is not stored anywhere yet (jobs come in M3).
+- **Request ids.** An incoming `X-Request-Id` of 1 to 64 characters of
+  `[A-Za-z0-9._-]` is kept, anything else replaced; the id is echoed in the
+  response.
+- **Subdomain mode.** The bare base domain is the shared entry point and
+  `admin.{base}` the admin panel (both 404 until M6 and M8); every other
+  reserved label, `shared.{base}` included, is 404. The path prefix of a
+  tenant means nothing in subdomain mode. `/healthz` answers on every host.
+- **Container.** The image is `scratch` with the CA certificates, user
+  65532, `/var/lib/invocheck` as a volume and `/tmp` writable (the Checker
+  unpacks its stylesheets there at start; with `--read-only` mount a
+  tmpfs). There is no shell for a health check, so the binary has
+  `-healthcheck URL`. The build context is the repository root (the
+  server module replaces the library with `..`); `.dockerignore` keeps
+  the build context small.
+- **`deploy/`** is at the root of the repository, not in `server/`, next to
+  the `.dockerignore` of the build context.
+- **CI.** The test job of `release.yml` also vets and tests `server/`.

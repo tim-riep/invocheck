@@ -35,10 +35,14 @@ jobs:
           cache-dependency-path: |
             go.sum
             cmd/invocheck-app/go.sum
+            server/go.sum
       - name: Vet
         run: go vet ./...
       - name: Test
         run: go test ./...
+      - name: Vet and test the server
+        working-directory: server
+        run: go vet ./... && go test ./...
       - name: Licences are current
         run: go run ./tools/licenses -check
 
