@@ -1,0 +1,201 @@
+package jobs
+
+import (
+	"context"
+	"errors"
+	"os"
+	"path/filepath"
+	"sync/atomic"
+	"testing"
+	"time"
+
+	"github.com/tim-riep/invocheck"
+	"github.com/tim-riep/invocheck/server/checker"
+	"github.com/tim-riep/invocheck/server/store"
+)
+
+// fake is a worker that answers a fixed report, or blocks while block is
+// set.
+type fake struct {
+	calls atomic.Int32
+	block chan struct{}
+}
+
+func (f *fake) Check(ctx context.Context, req checker.Request) (*invocheck.Report, error) {
+	f.calls.Add(1)
+	if f.block != nil {
+		select {
+		case <-f.block:
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		}
+	}
+	rep := &invocheck.Report{Verdict: invocheck.VerdictValid, Valid: true, Language: req.Language, Duration: time.Millisecond}
+	if req.HTML {
+		rep.HTML = []byte("<html></html>")
+	}
+	return rep, nil
+}
+
+func setup(t *testing.T) (*store.DB, *store.Tenant, string) {
+	t.Helper()
+	dir := t.TempDir()
+	db, err := store.Open(context.Background(), filepath.Join(dir, "main.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { db.Close() })
+	tn, err := db.CreateTenant(context.Background(), "acme", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return db, tn, filepath.Join(dir, "buffer")
+}
+
+func manager(db *store.DB, w checker.Worker, dir string) *Manager {
+	return New(Options{DB: db, Worker: w, Dir: dir, Runners: 1, Queue: 10, CheckTimeout: time.Minute,
+		MaxAttempts: 2, TTL: time.Hour, KeepExpired: time.Hour})
+}
+
+func waitState(t *testing.T, db *store.DB, tenantID int64, id, state string) *store.Job {
+	t.Helper()
+	for range 500 {
+		j, err := db.Job(context.Background(), tenantID, id)
+		if err == nil && j.State == state {
+			return j
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	j, err := db.Job(context.Background(), tenantID, id)
+	t.Fatalf("job %s: %+v %v, want %s", id, j, err, state)
+	return nil
+}
+
+// A job queued before a stop, and one cut off while running, are checked
+// after the next start.
+func TestRestartRequeues(t *testing.T) {
+	ctx := context.Background()
+	db, tn, dir := setup(t)
+	sub := Submission{TenantID: tn.ID, TenantSlug: tn.Slug, Data: []byte("<x/>"), HTML: true}
+
+	// The first life: one job runs and is cut off, one waits.
+	blocked := &fake{block: make(chan struct{})}
+	m1 := manager(db, blocked, dir)
+	ctx1, stop1 := context.WithCancel(ctx)
+	if err := m1.Start(ctx1); err != nil {
+		t.Fatal(err)
+	}
+	running, err := m1.Submit(ctx, sub)
+	if err != nil {
+		t.Fatal(err)
+	}
+	waitState(t, db, tn.ID, running.ID, store.StateRunning)
+	queued, err := m1.Submit(ctx, sub)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stop1()
+	m1.Stop(10 * time.Millisecond)
+	if j, _ := db.Job(ctx, tn.ID, queued.ID); j.State != store.StateQueued {
+		t.Fatalf("queued job after stop: %s", j.State)
+	}
+	if j, _ := db.Job(ctx, tn.ID, running.ID); j.State != store.StateRunning {
+		t.Fatalf("running job after stop: %s", j.State)
+	}
+
+	// The second life checks both.
+	w := &fake{}
+	m2 := manager(db, w, dir)
+	ctx2, stop2 := context.WithCancel(ctx)
+	defer func() { stop2(); m2.Stop(time.Second) }()
+	if err := m2.Start(ctx2); err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []string{running.ID, queued.ID} {
+		j := waitState(t, db, tn.ID, id, store.StateDone)
+		if j.Summary.Verdict != "valid" {
+			t.Errorf("job %s: %+v", id, j.Summary)
+		}
+		if _, err := os.Stat(filepath.Join(dir, "acme", id, ReportHTMLFile)); err != nil {
+			t.Error(err)
+		}
+	}
+	if j, _ := db.Job(ctx, tn.ID, running.ID); j.Attempts != 2 {
+		t.Errorf("the cut-off job has %d attempts, want 2", j.Attempts)
+	}
+}
+
+// A job that has been started MaxAttempts times fails at the next start
+// instead of being checked again.
+func TestMaxAttempts(t *testing.T) {
+	ctx := context.Background()
+	db, tn, dir := setup(t)
+	m := manager(db, &fake{}, dir)
+	j, err := m.Submit(ctx, Submission{TenantID: tn.ID, TenantSlug: tn.Slug, Data: []byte("<x/>")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for range 2 { // two lives that died during the check
+		if err := db.StartJob(ctx, tn.ID, j.ID); err != nil {
+			t.Fatal(err)
+		}
+	}
+	w := &fake{}
+	m2 := manager(db, w, dir)
+	c, stop := context.WithCancel(ctx)
+	defer func() { stop(); m2.Stop(time.Second) }()
+	m2.Start(c)
+	got := waitState(t, db, tn.ID, j.ID, store.StateFailed)
+	if got.Error == "" || w.calls.Load() != 0 {
+		t.Errorf("job %+v, %d checks", got, w.calls.Load())
+	}
+}
+
+// A job deleted while it runs leaves no files when the check ends.
+func TestDeleteWhileRunning(t *testing.T) {
+	ctx := context.Background()
+	db, tn, dir := setup(t)
+	w := &fake{block: make(chan struct{})}
+	m := manager(db, w, dir)
+	c, stop := context.WithCancel(ctx)
+	defer func() { stop(); m.Stop(time.Second) }()
+	m.Start(c)
+	j, err := m.Submit(ctx, Submission{TenantID: tn.ID, TenantSlug: tn.Slug, Data: []byte("<x/>"), HTML: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	waitState(t, db, tn.ID, j.ID, store.StateRunning)
+	if err := m.Delete(ctx, tn.ID, j.ID); err != nil {
+		t.Fatal(err)
+	}
+	close(w.block)
+	for range 200 {
+		if m.Depth() == 0 && w.calls.Load() == 1 {
+			break
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+	stop()
+	m.Stop(time.Second)
+	if _, err := os.Stat(filepath.Join(dir, "acme", j.ID)); !os.IsNotExist(err) {
+		t.Errorf("buffer of the deleted job: %v", err)
+	}
+	if _, err := m.Get(ctx, tn.ID, j.ID); !errors.Is(err, ErrNotFound) {
+		t.Errorf("Get: %v", err)
+	}
+}
+
+func TestCleanName(t *testing.T) {
+	for in, want := range map[string]string{
+		"":                             "",
+		"a.xml":                        "a.xml",
+		`C:\Users\x\b.xml`:             "b.xml",
+		"../../etc/passwd":             "passwd",
+		"dir/":                         "",
+		string([]byte{0xff}) + "c.xml": "c.xml",
+	} {
+		if got := cleanName(in); got != want {
+			t.Errorf("cleanName(%q) = %q, want %q", in, got, want)
+		}
+	}
+}

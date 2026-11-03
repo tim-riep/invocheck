@@ -1,0 +1,513 @@
+// Package jobs runs the checks of the server as jobs: every check, sync
+// or asynchronous, is a row of the jobs table and a directory in the
+// buffer, data_dir/buffer/{tenant slug}/{job id}/, with the input
+// (invoice.xml) and the reports (report.json, report.html).
+//
+// Asynchronous jobs wait in a bounded in-memory queue that is rebuilt from
+// the table when the server starts, and a fixed number of runners checks
+// them. A sweeper expires finished jobs after the buffer TTL (per tenant
+// overridable), removes their files, and later deletes their rows.
+package jobs
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"log/slog"
+	"os"
+	"path/filepath"
+	"regexp"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/tim-riep/invocheck"
+	"github.com/tim-riep/invocheck/server/checker"
+	"github.com/tim-riep/invocheck/server/httpx"
+	"github.com/tim-riep/invocheck/server/store"
+)
+
+// Files of a job in the buffer.
+const (
+	InvoiceFile    = "invoice.xml"
+	ReportFile     = "report.json"
+	ReportHTMLFile = "report.html"
+)
+
+var (
+	// ErrQueueFull: the queue holds Options.Queue jobs already.
+	ErrQueueFull = errors.New("jobs: the queue is full")
+	// ErrNotFound: no such job of the tenant.
+	ErrNotFound = errors.New("jobs: not found")
+	// ErrExpired: the job is past its expiry; its files are gone or about
+	// to go.
+	ErrExpired = errors.New("jobs: expired")
+)
+
+// Options configure a Manager.
+type Options struct {
+	DB     *store.DB
+	Worker checker.Worker
+	// Dir is the root of the buffer, data_dir/buffer.
+	Dir string
+	// Runners is the number of asynchronous jobs checked at once.
+	Runners int
+	// Queue is the most jobs waiting.
+	Queue        int
+	CheckTimeout time.Duration
+	MaxAttempts  int
+	// TTL is the default buffer TTL; a tenant's setting overrides it.
+	TTL         time.Duration
+	Sweep       time.Duration
+	KeepExpired time.Duration
+	Log         *slog.Logger
+}
+
+// Manager owns the jobs.
+type Manager struct {
+	o Options
+
+	mu       sync.Mutex
+	queue    []ref
+	reserved int // places taken by submissions being written
+	wake     chan struct{}
+
+	wg       sync.WaitGroup
+	checkCtx context.Context // the checks run under it; cancelled by Stop
+	cancel   context.CancelFunc
+}
+
+// ref is a job in the queue.
+type ref struct {
+	tenantID int64
+	slug, id string
+}
+
+// New returns a Manager; Start starts its runners and its sweeper.
+func New(o Options) *Manager {
+	if o.Runners < 1 {
+		o.Runners = 1
+	}
+	if o.MaxAttempts < 1 {
+		o.MaxAttempts = 1
+	}
+	if o.Log == nil {
+		o.Log = slog.New(slog.DiscardHandler)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	return &Manager{o: o, wake: make(chan struct{}, o.Runners), checkCtx: ctx, cancel: cancel}
+}
+
+// Start re-queues the queued and running jobs of the table (a running job
+// was cut off by a stop) and starts the runners and, if Options.Sweep is
+// positive, the sweeper. They take no new work once ctx is done; Stop
+// waits for them.
+func (m *Manager) Start(ctx context.Context) error {
+	pending, err := m.o.DB.PendingJobs(ctx)
+	if err != nil {
+		return fmt.Errorf("jobs: %w", err)
+	}
+	m.mu.Lock()
+	for _, j := range pending {
+		m.queue = append(m.queue, ref{j.TenantID, j.TenantSlug, j.ID})
+	}
+	m.mu.Unlock()
+	if len(pending) > 0 {
+		m.o.Log.Info("jobs re-queued", "count", len(pending))
+	}
+	for range m.o.Runners {
+		m.wg.Add(1)
+		go m.runner(ctx)
+	}
+	if m.o.Sweep > 0 {
+		m.wg.Add(1)
+		go m.sweeper(ctx)
+	}
+	return nil
+}
+
+// Stop waits for the runners until grace has passed, then cancels the
+// checks in flight; their jobs stay running and are re-queued at the next
+// start. The context given to Start must be done before.
+func (m *Manager) Stop(grace time.Duration) {
+	done := make(chan struct{})
+	go func() { m.wg.Wait(); close(done) }()
+	select {
+	case <-done:
+	case <-time.After(grace):
+		m.cancel()
+		<-done
+	}
+	m.cancel()
+}
+
+// Depth is the number of jobs waiting.
+func (m *Manager) Depth() int {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return len(m.queue)
+}
+
+// Submission is an invoice to check as a job.
+type Submission struct {
+	TenantID   int64
+	TenantSlug string
+	Data       []byte
+	// Name is the file name the client gave, if any.
+	Name     string
+	Language string
+	HTML     bool
+}
+
+// Submit records a poll job, writes its input to the buffer and queues
+// it. ErrQueueFull if the queue is full.
+func (m *Manager) Submit(ctx context.Context, s Submission) (*store.Job, error) {
+	m.mu.Lock()
+	if len(m.queue)+m.reserved >= m.o.Queue {
+		m.mu.Unlock()
+		return nil, ErrQueueFull
+	}
+	m.reserved++
+	m.mu.Unlock()
+	defer func() {
+		m.mu.Lock()
+		m.reserved--
+		m.mu.Unlock()
+	}()
+	ttl, err := m.ttl(ctx, s.TenantID)
+	if err != nil {
+		return nil, err
+	}
+	j := &store.Job{
+		ID: httpx.NewID(), TenantID: s.TenantID, TenantSlug: s.TenantSlug, Mode: store.ModePoll,
+		State: store.StateQueued, Language: s.Language, HTML: s.HTML, InputSize: int64(len(s.Data)),
+		InputName: cleanName(s.Name),
+		// A job that never finishes still leaves the buffer.
+		ExpiresAt: m.o.DB.Now().Add(ttl),
+	}
+	dir := m.dir(s.TenantSlug, j.ID)
+	if err := writeFiles(dir, map[string][]byte{InvoiceFile: s.Data}); err != nil {
+		os.RemoveAll(dir)
+		return nil, err
+	}
+	if err := m.o.DB.CreateJob(ctx, j); err != nil {
+		os.RemoveAll(dir)
+		return nil, err
+	}
+	m.mu.Lock()
+	m.queue = append(m.queue, ref{j.TenantID, j.TenantSlug, j.ID})
+	m.mu.Unlock()
+	select {
+	case m.wake <- struct{}{}:
+	default: // every runner has a wake-up pending already
+	}
+	return j, nil
+}
+
+// RecordSync records a sync check that is done: its row (state done) and
+// its files. id is the id the check was answered with.
+func (m *Manager) RecordSync(ctx context.Context, s Submission, id string, rep *invocheck.Report) (*store.Job, error) {
+	ttl, err := m.ttl(ctx, s.TenantID)
+	if err != nil {
+		return nil, err
+	}
+	files, err := reportFiles(id, rep, s.HTML)
+	if err != nil {
+		return nil, err
+	}
+	files[InvoiceFile] = s.Data
+	dir := m.dir(s.TenantSlug, id)
+	if err := writeFiles(dir, files); err != nil {
+		os.RemoveAll(dir)
+		return nil, err
+	}
+	j := &store.Job{
+		ID: id, TenantID: s.TenantID, TenantSlug: s.TenantSlug, Mode: store.ModeSync, State: store.StateDone,
+		Language: rep.Language, HTML: s.HTML && rep.HTML != nil, InputSize: int64(len(s.Data)),
+		InputName: cleanName(s.Name), Attempts: 1, ExpiresAt: m.o.DB.Now().Add(ttl), Summary: summary(rep),
+	}
+	if err := m.o.DB.CreateJob(ctx, j); err != nil {
+		os.RemoveAll(dir)
+		return nil, err
+	}
+	return j, nil
+}
+
+var validID = regexp.MustCompile(`^[a-z2-7]{26}$`)
+
+// Get returns the tenant's job. ErrNotFound if there is none, ErrExpired
+// (with the job) if it is past its expiry.
+func (m *Manager) Get(ctx context.Context, tenantID int64, id string) (*store.Job, error) {
+	if !validID.MatchString(id) {
+		return nil, ErrNotFound
+	}
+	j, err := m.o.DB.Job(ctx, tenantID, id)
+	if errors.Is(err, store.ErrNotFound) {
+		return nil, ErrNotFound
+	}
+	if err != nil {
+		return nil, err
+	}
+	if j.State == store.StateExpired || !m.o.DB.Now().Before(j.ExpiresAt) {
+		return j, ErrExpired
+	}
+	return j, nil
+}
+
+// List lists the tenant's jobs, newest first. ErrNotFound if f.Before is
+// not a job of the tenant.
+func (m *Manager) List(ctx context.Context, tenantID int64, f store.JobFilter) ([]*store.Job, error) {
+	js, err := m.o.DB.Jobs(ctx, tenantID, f)
+	if errors.Is(err, store.ErrNotFound) {
+		return nil, ErrNotFound
+	}
+	return js, err
+}
+
+// Delete removes the tenant's job, its row and its files, in any state.
+// A queued job is skipped by the runners; a running one is dropped when
+// its check ends.
+func (m *Manager) Delete(ctx context.Context, tenantID int64, id string) error {
+	j, err := m.Get(ctx, tenantID, id)
+	if err != nil && !errors.Is(err, ErrExpired) {
+		return err
+	}
+	if err := m.o.DB.DeleteJob(ctx, tenantID, id); err != nil {
+		if errors.Is(err, store.ErrNotFound) {
+			return ErrNotFound
+		}
+		return err
+	}
+	return os.RemoveAll(m.dir(j.TenantSlug, j.ID))
+}
+
+// Open opens a file of the job (InvoiceFile, ReportFile, ReportHTMLFile).
+func (m *Manager) Open(j *store.Job, name string) (*os.File, error) {
+	return os.Open(filepath.Join(m.dir(j.TenantSlug, j.ID), name))
+}
+
+// dir is the buffer directory of a job. Slugs and ids are checked when
+// they are made (and ids again in Get), so they are single path elements.
+func (m *Manager) dir(slug, id string) string { return filepath.Join(m.o.Dir, slug, id) }
+
+// ttl is the buffer TTL of the tenant.
+func (m *Manager) ttl(ctx context.Context, tenantID int64) (time.Duration, error) {
+	t, err := m.o.DB.Tenant(ctx, tenantID)
+	if err != nil {
+		return 0, fmt.Errorf("jobs: tenant %d: %w", tenantID, err)
+	}
+	if t.Settings.BufferTTL > 0 {
+		return t.Settings.BufferTTL, nil
+	}
+	return m.o.TTL, nil
+}
+
+func (m *Manager) runner(ctx context.Context) {
+	defer m.wg.Done()
+	for {
+		m.mu.Lock()
+		if len(m.queue) > 0 {
+			r := m.queue[0]
+			m.queue = m.queue[1:]
+			m.mu.Unlock()
+			m.run(r)
+			if ctx.Err() != nil {
+				return
+			}
+			continue
+		}
+		m.mu.Unlock()
+		select {
+		case <-m.wake:
+		case <-ctx.Done():
+			return
+		}
+	}
+}
+
+// run checks one job of the queue.
+func (m *Manager) run(r ref) {
+	ctx := m.checkCtx
+	log := m.o.Log.With("tenant", r.slug, "job_id", r.id, "mode", store.ModePoll)
+	if err := m.o.DB.StartJob(ctx, r.tenantID, r.id); err != nil {
+		if !errors.Is(err, store.ErrNotFound) { // deleted or expired meanwhile: nothing to do
+			log.Error("job start", "error", err.Error())
+		}
+		return
+	}
+	j, err := m.o.DB.Job(ctx, r.tenantID, r.id)
+	if err != nil {
+		log.Error("job read", "error", err.Error())
+		return
+	}
+	dir := m.dir(r.slug, r.id)
+	if j.Attempts > m.o.MaxAttempts {
+		m.finish(log, j, nil, nil, fmt.Sprintf("gave up after %d attempts", m.o.MaxAttempts))
+		return
+	}
+	data, err := os.ReadFile(filepath.Join(dir, InvoiceFile))
+	if err != nil {
+		m.finish(log, j, nil, nil, "the input is missing from the buffer")
+		return
+	}
+	cctx, cancel := context.WithTimeout(ctx, m.o.CheckTimeout)
+	rep, err := m.o.Worker.Check(cctx, checker.Request{Data: data, Language: j.Language, HTML: j.HTML})
+	cancel()
+	if err != nil {
+		switch {
+		case ctx.Err() != nil:
+			log.Warn("job cut off by the shutdown; it is re-queued at the next start")
+		case errors.Is(err, context.DeadlineExceeded):
+			m.finish(log, j, nil, nil, fmt.Sprintf("the check did not finish within %s", m.o.CheckTimeout))
+		default:
+			log.Error("job check", "error", err.Error())
+			m.finish(log, j, nil, nil, "the check could not be done")
+		}
+		return
+	}
+	files, err := reportFiles(j.ID, rep, j.HTML)
+	if err == nil {
+		err = writeFiles(dir, files)
+	}
+	if err != nil {
+		log.Error("job report", "error", err.Error())
+		m.finish(log, j, nil, nil, "the report could not be stored")
+		return
+	}
+	s := summary(rep)
+	m.finish(log, j, rep, &s, "")
+}
+
+// finish records the end of a job: done with the summary, or failed with
+// errText.
+func (m *Manager) finish(log *slog.Logger, j *store.Job, rep *invocheck.Report, s *store.Summary, errText string) {
+	ctx := context.WithoutCancel(m.checkCtx)
+	ttl, err := m.ttl(ctx, j.TenantID)
+	if err != nil {
+		ttl = m.o.TTL
+	}
+	var sum store.Summary
+	if s != nil {
+		sum = *s
+	}
+	err = m.o.DB.FinishJob(ctx, j.TenantID, j.ID, sum, errText, m.o.DB.Now().Add(ttl))
+	switch {
+	case errors.Is(err, store.ErrNotFound):
+		// Deleted or expired while it ran: its files go too.
+		os.RemoveAll(m.dir(j.TenantSlug, j.ID))
+	case err != nil:
+		log.Error("job finish", "error", err.Error())
+	case errText != "":
+		log.Warn("job failed", "error", errText)
+	default:
+		log.Info("job done", "verdict", rep.Verdict.String(), "duration", rep.Duration)
+	}
+}
+
+func (m *Manager) sweeper(ctx context.Context) {
+	defer m.wg.Done()
+	t := time.NewTicker(m.o.Sweep)
+	defer t.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-t.C:
+			if err := m.SweepNow(ctx); err != nil {
+				m.o.Log.Error("buffer sweep", "error", err.Error())
+			}
+		}
+	}
+}
+
+// SweepNow expires the jobs past their expiry and removes their files,
+// and deletes the rows of jobs expired longer than KeepExpired ago.
+func (m *Manager) SweepNow(ctx context.Context) error {
+	expired, err := m.o.DB.ExpireJobs(ctx)
+	if err != nil {
+		return err
+	}
+	var errs []error
+	for _, j := range expired {
+		if err := os.RemoveAll(m.dir(j.TenantSlug, j.ID)); err != nil {
+			errs = append(errs, err)
+		}
+	}
+	purged, err := m.o.DB.PurgeExpiredJobs(ctx, m.o.DB.Now().Add(-m.o.KeepExpired))
+	if err != nil {
+		errs = append(errs, err)
+	}
+	if len(expired) > 0 || purged > 0 {
+		m.o.Log.Info("buffer swept", "expired", len(expired), "purged", purged)
+	}
+	return errors.Join(errs...)
+}
+
+// Result is the JSON of a report: the report of the library with the id
+// of the check and the explanation of the verdict. HTML holds the HTML
+// report when it is asked for inline.
+type Result struct {
+	ID string `json:"id"`
+	*invocheck.Report
+	Explanation string `json:"explanation"`
+	HTML        string `json:"html,omitempty"`
+}
+
+// NewResult returns the Result of rep, with an empty list of findings
+// rather than null.
+func NewResult(id string, rep *invocheck.Report) Result {
+	if rep.Findings == nil {
+		rep.Findings = []invocheck.Finding{}
+	}
+	return Result{ID: id, Report: rep, Explanation: rep.Explanation()}
+}
+
+// reportFiles returns report.json and, if withHTML and built, report.html.
+func reportFiles(id string, rep *invocheck.Report, withHTML bool) (map[string][]byte, error) {
+	b, err := json.Marshal(NewResult(id, rep))
+	if err != nil {
+		return nil, err
+	}
+	files := map[string][]byte{ReportFile: b}
+	if withHTML && rep.HTML != nil {
+		files[ReportHTMLFile] = rep.HTML
+	}
+	return files, nil
+}
+
+func summary(rep *invocheck.Report) store.Summary {
+	valid, dur := rep.Valid, rep.Duration
+	return store.Summary{
+		Verdict: rep.Verdict.String(), Valid: &valid, Format: rep.Format.String(),
+		EN16931: rep.EN16931, CIUS: rep.CIUS, Duration: &dur,
+	}
+}
+
+// writeFiles writes files into dir, created with mode 0700.
+func writeFiles(dir string, files map[string][]byte) error {
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return err
+	}
+	for name, b := range files {
+		if err := os.WriteFile(filepath.Join(dir, name), b, 0o600); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// cleanName keeps the base of a client's file name, at most 200 bytes of
+// it; it is only shown, never used as a path.
+func cleanName(s string) string {
+	if i := strings.LastIndexAny(s, `/\`); i >= 0 {
+		s = s[i+1:]
+	}
+	if len(s) > 200 {
+		s = s[:200]
+	}
+	return strings.ToValidUTF8(s, "")
+}
+
+// Dir is the root of the buffer.
+func (m *Manager) Dir() string { return m.o.Dir }
