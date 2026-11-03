@@ -1,0 +1,288 @@
+package api
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"io"
+	"log/slog"
+	"net/http"
+	"os"
+	"strconv"
+	"time"
+
+	"github.com/tim-riep/invocheck/server/httpx"
+	"github.com/tim-riep/invocheck/server/jobs"
+	"github.com/tim-riep/invocheck/server/store"
+	"github.com/tim-riep/invocheck/server/tenancy"
+)
+
+// JobResponse is the JSON of a job. Report is the JSON report (as of
+// POST /check) once the job is done, in GET /jobs/{id} only.
+type JobResponse struct {
+	ID         string            `json:"id"`
+	Mode       string            `json:"mode"`
+	Status     string            `json:"status"`
+	URL        string            `json:"url"`
+	Language   string            `json:"language,omitempty"`
+	HTML       bool              `json:"html"`
+	InputName  string            `json:"input_name,omitempty"`
+	InputSize  int64             `json:"input_size"`
+	Attempts   int               `json:"attempts"`
+	CreatedAt  time.Time         `json:"created_at"`
+	StartedAt  *time.Time        `json:"started_at,omitempty"`
+	FinishedAt *time.Time        `json:"finished_at,omitempty"`
+	ExpiresAt  time.Time         `json:"expires_at"`
+	Verdict    string            `json:"verdict,omitempty"`
+	Valid      *bool             `json:"valid,omitempty"`
+	Format     string            `json:"format,omitempty"`
+	EN16931    string            `json:"en16931,omitempty"`
+	CIUS       string            `json:"cius,omitempty"`
+	DurationMS *int64            `json:"duration_ms,omitempty"`
+	Error      string            `json:"error,omitempty"`
+	Links      map[string]string `json:"links,omitempty"`
+	Report     json.RawMessage   `json:"report,omitempty"`
+}
+
+// ListResponse is a page of jobs; Next, if set, is the before= of the
+// next page.
+type ListResponse struct {
+	Jobs []JobResponse `json:"jobs"`
+	Next string        `json:"next,omitempty"`
+}
+
+func jobResponse(ctx context.Context, j *store.Job) JobResponse {
+	self := tenancy.Base(ctx) + "/api/v1/jobs/" + j.ID
+	r := JobResponse{
+		ID: j.ID, Mode: j.Mode, Status: j.State, URL: self, Language: j.Language, HTML: j.HTML,
+		InputName: j.InputName, InputSize: j.InputSize, Attempts: j.Attempts, CreatedAt: j.CreatedAt,
+		StartedAt: j.StartedAt, FinishedAt: j.FinishedAt, ExpiresAt: j.ExpiresAt, Verdict: j.Summary.Verdict,
+		Valid: j.Summary.Valid, Format: j.Summary.Format, EN16931: j.Summary.EN16931, CIUS: j.Summary.CIUS,
+		Error: j.Error,
+	}
+	if d := j.Summary.Duration; d != nil {
+		ms := d.Milliseconds()
+		r.DurationMS = &ms
+	}
+	if j.State != store.StateExpired {
+		r.Links = map[string]string{"invoice_xml": self + "/invoice.xml"}
+		if j.State == store.StateDone && j.HTML {
+			r.Links["report_html"] = self + "/report.html"
+		}
+	}
+	return r
+}
+
+// submit is POST /jobs: the invoice is queued and the answer is 202.
+func (o Options) submit(w http.ResponseWriter, r *http.Request) {
+	t := tenancy.FromContext(r.Context())
+	data, params, status, err := readInvoice(r)
+	if err != nil {
+		readError(w, status, err)
+		return
+	}
+	if params("callback_url") != "" || r.Header.Get("X-Callback-Url") != "" {
+		httpx.Error(w, http.StatusNotImplemented, "not_implemented", "callback jobs are not available yet; poll the job")
+		return
+	}
+	lang := params("lang")
+	switch lang {
+	case "":
+		lang = t.Language
+	case "de", "en":
+	default:
+		httpx.Error(w, http.StatusBadRequest, "bad_request", "lang: use de or en")
+		return
+	}
+	withHTML := true
+	if h := params("html"); h != "" {
+		if withHTML, err = strconv.ParseBool(h); err != nil {
+			httpx.Error(w, http.StatusBadRequest, "bad_request", "html: use 1 or 0")
+			return
+		}
+	}
+	j, err := o.Jobs.Submit(r.Context(), jobs.Submission{
+		TenantID: t.ID, TenantSlug: t.Slug, Data: data, Name: params("name"), Language: lang, HTML: withHTML,
+	})
+	if errors.Is(err, jobs.ErrQueueFull) {
+		w.Header().Set("Retry-After", "30")
+		httpx.Error(w, http.StatusTooManyRequests, "queue_full", "too many jobs are waiting; try again later")
+		return
+	}
+	if err != nil {
+		o.Log.Error("submitting a job", "tenant", t.Slug, "error", err.Error())
+		httpx.Error(w, http.StatusInternalServerError, "internal", "the job could not be stored")
+		return
+	}
+	httpx.AddLogAttrs(r.Context(), slog.String("tenant", t.Slug), slog.String("job_id", j.ID), slog.String("mode", j.Mode))
+	resp := jobResponse(r.Context(), j)
+	w.Header().Set("Location", resp.URL)
+	httpx.JSON(w, http.StatusAccepted, struct {
+		ID     string `json:"id"`
+		Status string `json:"status"`
+		URL    string `json:"url"`
+	}{j.ID, j.State, resp.URL})
+}
+
+// getJob finds the job of the path for the tenant and answers 404 or 410
+// if it cannot be served.
+func (o Options) getJob(w http.ResponseWriter, r *http.Request) *store.Job {
+	t := tenancy.FromContext(r.Context())
+	j, err := o.Jobs.Get(r.Context(), t.ID, r.PathValue("id"))
+	switch {
+	case err == nil:
+		httpx.AddLogAttrs(r.Context(), slog.String("tenant", t.Slug), slog.String("job_id", j.ID))
+		return j
+	case errors.Is(err, jobs.ErrNotFound):
+		httpx.Error(w, http.StatusNotFound, "not_found", "no such job")
+	case errors.Is(err, jobs.ErrExpired):
+		httpx.Error(w, http.StatusGone, "expired", "the job has expired and its files are deleted")
+	default:
+		o.Log.Error("reading a job", "tenant", t.Slug, "error", err.Error())
+		httpx.Error(w, http.StatusInternalServerError, "internal", "the job could not be read")
+	}
+	return nil
+}
+
+// job is GET /jobs/{id}.
+func (o Options) job(w http.ResponseWriter, r *http.Request) {
+	j := o.getJob(w, r)
+	if j == nil {
+		return
+	}
+	resp := jobResponse(r.Context(), j)
+	if j.State == store.StateDone {
+		f, err := o.Jobs.Open(j, jobs.ReportFile)
+		if err == nil {
+			resp.Report, err = io.ReadAll(f)
+			f.Close()
+		}
+		if err != nil {
+			o.Log.Error("reading a report", "job_id", j.ID, "error", err.Error())
+			httpx.Error(w, http.StatusInternalServerError, "internal", "the report could not be read")
+			return
+		}
+	}
+	httpx.JSON(w, http.StatusOK, resp)
+}
+
+// jobFile serves a file of the buffer: the input or the HTML report.
+func (o Options) jobFile(name string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		j := o.getJob(w, r)
+		if j == nil {
+			return
+		}
+		if name == jobs.ReportHTMLFile {
+			switch {
+			case j.State == store.StateQueued || j.State == store.StateRunning:
+				w.Header().Set("Retry-After", "5")
+				httpx.Error(w, http.StatusConflict, "not_done", "the job is not done yet")
+				return
+			case j.State != store.StateDone || !j.HTML:
+				httpx.Error(w, http.StatusNotFound, "no_html", "the job has no HTML report (it failed, or html=0)")
+				return
+			}
+		}
+		f, err := o.Jobs.Open(j, name)
+		if err != nil {
+			if errors.Is(err, os.ErrNotExist) {
+				httpx.Error(w, http.StatusNotFound, "not_found", "the file is not in the buffer")
+				return
+			}
+			o.Log.Error("opening a job file", "job_id", j.ID, "error", err.Error())
+			httpx.Error(w, http.StatusInternalServerError, "internal", "the file could not be read")
+			return
+		}
+		defer f.Close()
+		h := w.Header()
+		h.Set("X-Content-Type-Options", "nosniff")
+		h.Set("Referrer-Policy", "no-referrer")
+		h.Set("Cache-Control", "private, no-store")
+		if name == jobs.ReportHTMLFile {
+			h.Set("Content-Type", "text/html; charset=utf-8")
+			h.Set("Content-Security-Policy", htmlCSP)
+		} else {
+			// The input is the client's own data; it is downloaded, never
+			// rendered in the server's origin.
+			h.Set("Content-Type", "application/xml")
+			h.Set("Content-Disposition", `attachment; filename="`+j.ID+`.xml"`)
+			h.Set("Content-Security-Policy", "default-src 'none'; sandbox")
+		}
+		if fi, err := f.Stat(); err == nil {
+			h.Set("Content-Length", strconv.FormatInt(fi.Size(), 10))
+		}
+		w.WriteHeader(http.StatusOK)
+		if r.Method != http.MethodHead {
+			io.Copy(w, f)
+		}
+	}
+}
+
+// deleteJob is DELETE /jobs/{id}: 204, also for an expired job.
+func (o Options) deleteJob(w http.ResponseWriter, r *http.Request) {
+	t := tenancy.FromContext(r.Context())
+	err := o.Jobs.Delete(r.Context(), t.ID, r.PathValue("id"))
+	switch {
+	case err == nil:
+		w.WriteHeader(http.StatusNoContent)
+	case errors.Is(err, jobs.ErrNotFound):
+		httpx.Error(w, http.StatusNotFound, "not_found", "no such job")
+	default:
+		o.Log.Error("deleting a job", "tenant", t.Slug, "error", err.Error())
+		httpx.Error(w, http.StatusInternalServerError, "internal", "the job could not be deleted")
+	}
+}
+
+const (
+	defaultPage = 50
+	maxPage     = 200
+)
+
+// list is GET /jobs?limit=&before=&mode=&state=.
+func (o Options) list(w http.ResponseWriter, r *http.Request) {
+	t := tenancy.FromContext(r.Context())
+	q := r.URL.Query()
+	f := store.JobFilter{Mode: q.Get("mode"), State: q.Get("state"), Before: q.Get("before"), Limit: defaultPage}
+	if s := q.Get("limit"); s != "" {
+		n, err := strconv.Atoi(s)
+		if err != nil || n < 1 || n > maxPage {
+			httpx.Error(w, http.StatusBadRequest, "bad_request", "limit: use 1 to "+strconv.Itoa(maxPage))
+			return
+		}
+		f.Limit = n
+	}
+	switch f.Mode {
+	case "", store.ModeSync, store.ModePoll, store.ModeCallback:
+	default:
+		httpx.Error(w, http.StatusBadRequest, "bad_request", "mode: use sync, poll or callback")
+		return
+	}
+	switch f.State {
+	case "", store.StateQueued, store.StateRunning, store.StateDone, store.StateFailed, store.StateExpired:
+	default:
+		httpx.Error(w, http.StatusBadRequest, "bad_request", "state: use queued, running, done, failed or expired")
+		return
+	}
+	// One more than the page tells whether there is a next page.
+	f.Limit++
+	js, err := o.Jobs.List(r.Context(), t.ID, f)
+	if errors.Is(err, jobs.ErrNotFound) {
+		httpx.Error(w, http.StatusBadRequest, "bad_request", "before: no such job")
+		return
+	}
+	if err != nil {
+		o.Log.Error("listing jobs", "tenant", t.Slug, "error", err.Error())
+		httpx.Error(w, http.StatusInternalServerError, "internal", "the jobs could not be listed")
+		return
+	}
+	resp := ListResponse{Jobs: []JobResponse{}}
+	for i, j := range js {
+		if i == f.Limit-1 {
+			resp.Next = js[i-1].ID
+			break
+		}
+		resp.Jobs = append(resp.Jobs, jobResponse(r.Context(), j))
+	}
+	httpx.JSON(w, http.StatusOK, resp)
+}

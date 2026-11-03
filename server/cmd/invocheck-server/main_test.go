@@ -82,6 +82,21 @@ func TestServe(t *testing.T) {
 	if resp.StatusCode != 200 || !strings.Contains(string(body), `"verdict":"valid"`) {
 		t.Errorf("%s %s", resp.Status, body)
 	}
+	// The check is a job in data_dir/buffer.
+	id := resp.Header.Get("X-Invocheck-Id")
+	if _, err := os.Stat(filepath.Join(cfg.DataDir, "buffer", "acme", id, "report.json")); err != nil {
+		t.Error(err)
+	}
+	req, _ = http.NewRequest("GET", "http://"+ln.Addr().String()+"/acme/api/v1/jobs/"+id, nil)
+	req.Header.Set("Authorization", "Bearer "+key)
+	if resp, err = http.DefaultClient.Do(req); err != nil {
+		t.Fatal(err)
+	}
+	body, _ = io.ReadAll(resp.Body)
+	resp.Body.Close()
+	if resp.StatusCode != 200 || !strings.Contains(string(body), `"mode":"sync"`) {
+		t.Errorf("GET job: %s %s", resp.Status, body)
+	}
 	stop()
 	if err := <-done; err != nil {
 		t.Errorf("serve: %v", err)

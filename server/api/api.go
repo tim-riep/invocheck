@@ -14,24 +14,41 @@ import (
 	"strings"
 	"time"
 
-	"github.com/tim-riep/invocheck"
 	"github.com/tim-riep/invocheck/server/checker"
 	"github.com/tim-riep/invocheck/server/httpx"
+	"github.com/tim-riep/invocheck/server/jobs"
 	"github.com/tim-riep/invocheck/server/tenancy"
 )
 
 // Options configure the API.
 type Options struct {
 	Worker checker.Worker
+	// Jobs records the checks (sync ones too) and runs the asynchronous
+	// ones. Without it there is no jobs API and sync checks are not
+	// recorded.
+	Jobs *jobs.Manager
 	// SyncTimeout bounds a synchronous check, waiting for a slot included.
 	SyncTimeout time.Duration
+	// Log gets the errors that are not answered (nil: slog.Default).
+	Log *slog.Logger
 }
 
 // Handler serves the API of one tenant; the tenant is in the context of
 // the request and the path is below the tenant's prefix.
 func Handler(o Options) http.Handler {
+	if o.Log == nil {
+		o.Log = slog.Default()
+	}
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /api/v1/check", o.check)
+	if o.Jobs != nil {
+		mux.HandleFunc("POST /api/v1/jobs", o.submit)
+		mux.HandleFunc("GET /api/v1/jobs", o.list)
+		mux.HandleFunc("GET /api/v1/jobs/{id}", o.job)
+		mux.HandleFunc("DELETE /api/v1/jobs/{id}", o.deleteJob)
+		mux.HandleFunc("GET /api/v1/jobs/{id}/report.html", o.jobFile(jobs.ReportHTMLFile))
+		mux.HandleFunc("GET /api/v1/jobs/{id}/invoice.xml", o.jobFile(jobs.InvoiceFile))
+	}
 	mux.HandleFunc("/api/", func(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusNotFound, "not_found", "no such endpoint")
 	})
@@ -41,12 +58,7 @@ func Handler(o Options) http.Handler {
 // CheckResponse is the JSON answer of a check: the report of the library
 // with the id of the check and the explanation of the verdict. HTML holds
 // the HTML report if it was asked for with html=1.
-type CheckResponse struct {
-	ID string `json:"id"`
-	*invocheck.Report
-	Explanation string `json:"explanation"`
-	HTML        string `json:"html,omitempty"`
-}
+type CheckResponse = jobs.Result
 
 // htmlCSP is the policy of the HTML report: it is self-contained, with
 // inline styles and no scripts.
@@ -55,13 +67,7 @@ const htmlCSP = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; b
 func (o Options) check(w http.ResponseWriter, r *http.Request) {
 	data, params, status, err := readInvoice(r)
 	if err != nil {
-		code := map[int]string{
-			http.StatusRequestEntityTooLarge: "too_large", http.StatusUnsupportedMediaType: "unsupported_media_type",
-		}[status]
-		if code == "" {
-			code = "bad_request"
-		}
-		httpx.Error(w, status, code, err.Error())
+		readError(w, status, err)
 		return
 	}
 	lang := params("lang")
@@ -80,7 +86,8 @@ func (o Options) check(w http.ResponseWriter, r *http.Request) {
 		withHTML = withHTML || b
 	}
 	id := httpx.NewID()
-	if t := tenancy.FromContext(r.Context()); t != nil {
+	t := tenancy.FromContext(r.Context())
+	if t != nil {
 		httpx.AddLogAttrs(r.Context(), slog.String("tenant", t.Slug))
 		if lang == "" {
 			lang = t.Language
@@ -106,6 +113,14 @@ func (o Options) check(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	httpx.AddLogAttrs(r.Context(), slog.String("verdict", rep.Verdict.String()))
+	if o.Jobs != nil && t != nil {
+		// The check is done whatever happens to its record: a failure to
+		// record it is logged, not answered.
+		sub := jobs.Submission{TenantID: t.ID, TenantSlug: t.Slug, Data: data, Name: params("name"), HTML: withHTML}
+		if _, err := o.Jobs.RecordSync(context.WithoutCancel(r.Context()), sub, id, rep); err != nil {
+			o.Log.Error("recording a sync check", "tenant", t.Slug, "job_id", id, "error", err.Error())
+		}
+	}
 	w.Header().Set("X-Invocheck-Id", id)
 	w.Header().Set("X-Invocheck-Verdict", rep.Verdict.String())
 	if asHTML {
@@ -118,14 +133,22 @@ func (o Options) check(w http.ResponseWriter, r *http.Request) {
 		w.Write(rep.HTML)
 		return
 	}
-	if rep.Findings == nil {
-		rep.Findings = []invocheck.Finding{}
-	}
-	resp := CheckResponse{ID: id, Report: rep, Explanation: rep.Explanation()}
+	resp := jobs.NewResult(id, rep)
 	if withHTML {
 		resp.HTML = string(rep.HTML)
 	}
 	httpx.JSON(w, http.StatusOK, resp)
+}
+
+// readError answers the error of readInvoice.
+func readError(w http.ResponseWriter, status int, err error) {
+	code := map[int]string{
+		http.StatusRequestEntityTooLarge: "too_large", http.StatusUnsupportedMediaType: "unsupported_media_type",
+	}[status]
+	if code == "" {
+		code = "bad_request"
+	}
+	httpx.Error(w, status, code, err.Error())
 }
 
 // wantsHTML reports whether text/html is the first type of an Accept header
@@ -188,7 +211,8 @@ func readInvoice(r *http.Request) (data []byte, params func(string) string, stat
 }
 
 // readMultipart reads the parts of a form: the file of "invoice", and the
-// small fields lang and html into form. Other parts are skipped.
+// small fields lang and html into form, and the file name of "invoice"
+// as form["name"]. Other parts are skipped.
 func readMultipart(r *http.Request, form map[string]string) ([]byte, error) {
 	mr, err := r.MultipartReader()
 	if err != nil {
@@ -211,6 +235,7 @@ func readMultipart(r *http.Request, form map[string]string) ([]byte, error) {
 			if data, err = io.ReadAll(p); err != nil {
 				return nil, err
 			}
+			form["name"] = p.FileName()
 			if data == nil {
 				data = []byte{}
 			}

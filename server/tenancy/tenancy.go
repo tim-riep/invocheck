@@ -198,3 +198,17 @@ func FromContext(ctx context.Context) *Tenant {
 	t, _ := ctx.Value(ctxKey{}).(*Tenant)
 	return t
 }
+
+type baseKey struct{}
+
+// WithBase returns ctx with the path prefix of the tenant's address
+// ("/acme" in path mode, "" in subdomain mode), for links in responses.
+func WithBase(ctx context.Context, base string) context.Context {
+	return context.WithValue(ctx, baseKey{}, base)
+}
+
+// Base returns the path prefix of WithBase, or "".
+func Base(ctx context.Context) string {
+	s, _ := ctx.Value(baseKey{}).(string)
+	return s
+}

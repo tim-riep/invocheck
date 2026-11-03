@@ -14,6 +14,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -22,6 +23,7 @@ import (
 	"github.com/tim-riep/invocheck/server/checker"
 	"github.com/tim-riep/invocheck/server/config"
 	"github.com/tim-riep/invocheck/server/httpx"
+	"github.com/tim-riep/invocheck/server/jobs"
 	"github.com/tim-riep/invocheck/server/store"
 )
 
@@ -77,16 +79,25 @@ func testConfig(mod func(*config.Config)) config.Config {
 // each with one API key.
 type fixture struct {
 	*httptest.Server
-	db   *store.DB
-	keys map[string]string // slug: key
+	db    *store.DB
+	jobs  *jobs.Manager
+	clock *clock
+	keys  map[string]string // slug: key
 }
+
+// clock is the time of the database in the tests: now plus an offset
+// that a test can move forward.
+type clock struct{ offset atomic.Int64 }
+
+func (c *clock) Now() time.Time          { return time.Now().Add(time.Duration(c.offset.Load())) }
+func (c *clock) Advance(d time.Duration) { c.offset.Add(int64(d)) }
 
 // bearer is the Authorization header with the key of the tenant.
 func (f *fixture) bearer(slug string) string { return "Bearer " + f.keys[slug] }
 
 // testDeps returns the dependencies of New over a fresh database with the
 // tenants acme and beta and a key for each.
-func testDeps(t *testing.T, w checker.Worker) (Deps, *store.DB, map[string]string) {
+func testDeps(t *testing.T, c config.Config, w checker.Worker) (Deps, *store.DB, map[string]string) {
 	t.Helper()
 	if w == nil {
 		w = local(t)
@@ -110,15 +121,35 @@ func testDeps(t *testing.T, w checker.Worker) (Deps, *store.DB, map[string]strin
 		keys[slug] = key
 	}
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
-	return Deps{Worker: w, Directory: DBDirectory{DB: db, Log: log}, Keys: db, Log: log}, db, keys
+	jm := newJobs(t, c, db, w, filepath.Join(t.TempDir(), "buffer"))
+	return Deps{Worker: w, Jobs: jm, Directory: DBDirectory{DB: db, Log: log}, Keys: db, Log: log}, db, keys
+}
+
+// newJobs starts a jobs manager for the test, with the sweeper off (tests
+// call SweepNow).
+func newJobs(t *testing.T, c config.Config, db *store.DB, w checker.Worker, dir string) *jobs.Manager {
+	t.Helper()
+	jm := jobs.New(jobs.Options{
+		DB: db, Worker: w, Dir: dir, Runners: c.Jobs.Workers, Queue: c.Jobs.Queue,
+		CheckTimeout: c.Jobs.CheckTimeout.D(), MaxAttempts: c.Jobs.MaxAttempts, TTL: c.Buffer.TTL.D(),
+		KeepExpired: c.Buffer.KeepExpired.D(),
+	})
+	ctx, cancel := context.WithCancel(context.Background())
+	if err := jm.Start(ctx); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { cancel(); jm.Stop(5 * time.Second) })
+	return jm
 }
 
 func newServer(t *testing.T, c config.Config, w checker.Worker) *fixture {
 	t.Helper()
-	d, db, keys := testDeps(t, w)
+	d, db, keys := testDeps(t, c, w)
+	clk := &clock{}
+	db.Now = clk.Now
 	s := httptest.NewServer(New(c, d))
 	t.Cleanup(s.Close)
-	return &fixture{Server: s, db: db, keys: keys}
+	return &fixture{Server: s, db: db, jobs: d.Jobs, clock: clk, keys: keys}
 }
 
 func post(t *testing.T, url, ctype string, body []byte, hdr ...string) (*http.Response, []byte) {
@@ -330,7 +361,7 @@ func (g *gated) Check(ctx context.Context, req checker.Request) (*invocheck.Repo
 func TestGracefulShutdown(t *testing.T) {
 	g := &gated{w: local(t), started: make(chan struct{}), release: make(chan struct{})}
 	c := testConfig(nil)
-	d, _, keys := testDeps(t, g)
+	d, _, keys := testDeps(t, c, g)
 	srv := httpx.NewServer(c.HTTP, New(c, d), d.Log)
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {

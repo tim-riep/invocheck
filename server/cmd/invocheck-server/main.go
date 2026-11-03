@@ -24,6 +24,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"syscall"
 	"time"
 
@@ -32,6 +33,7 @@ import (
 	"github.com/tim-riep/invocheck/server/checker"
 	"github.com/tim-riep/invocheck/server/config"
 	"github.com/tim-riep/invocheck/server/httpx"
+	"github.com/tim-riep/invocheck/server/jobs"
 )
 
 func main() {
@@ -104,8 +106,20 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.List
 	if len(tenants) == 0 {
 		log.Warn("no tenants yet; create one with: invocheck-server tenant create SLUG")
 	}
+	jm := jobs.New(jobs.Options{
+		DB: db, Worker: w, Dir: filepath.Join(cfg.DataDir, "buffer"), Runners: cfg.Jobs.Workers,
+		Queue: cfg.Jobs.Queue, CheckTimeout: cfg.Jobs.CheckTimeout.D(), MaxAttempts: cfg.Jobs.MaxAttempts,
+		TTL: cfg.Buffer.TTL.D(), Sweep: cfg.Buffer.Sweep.D(), KeepExpired: cfg.Buffer.KeepExpired.D(), Log: log,
+	})
+	// The runners take no new job once ctx is done; the HTTP shutdown and
+	// the jobs in flight share the grace period.
+	if err := jm.Start(ctx); err != nil {
+		return err
+	}
+	defer jm.Stop(cfg.HTTP.ShutdownTimeout.D())
 	h := app.New(cfg, app.Deps{
 		Worker:    w,
+		Jobs:      jm,
 		Directory: app.DBDirectory{DB: db, Log: log},
 		Keys:      db,
 		Health: func() error {
