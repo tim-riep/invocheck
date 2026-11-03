@@ -392,9 +392,11 @@ Wails.
 
 `invocheck-server` checks invoices over HTTP for several tenants. It is
 being built in milestones after [docs/server-design.md](docs/server-design.md);
-so far (milestone M2) it does synchronous checks in one process for the
-tenants of its database, authenticated by API keys. There is no web panel
-yet: tenants, users and keys are managed with subcommands.
+so far (milestone M3) it does synchronous checks and asynchronous jobs
+with polling in one process for the tenants of its database,
+authenticated by API keys, and keeps every check with its input and
+reports in a buffer for a while. There is no web panel yet: tenants,
+users and keys are managed with subcommands.
 
 The server is a Go module of its own, `server/`, so that the library does
 not depend on what the server needs.
@@ -445,13 +447,19 @@ with their defaults; the main ones:
 | `tenancy.addressing` | `path` | `path`: `/{tenant}/api/...`; `subdomain`: `{tenant}.{base_domain}/api/...` |
 | `tenancy.base_domain` | | Required with `subdomain` |
 | `jobs.workers` | `2` | Checks at once; more wait for a free slot |
+| `jobs.queue` | `1000` | Asynchronous jobs waiting; beyond it `POST /jobs` is 429 |
+| `jobs.check_timeout` | `120s` | An asynchronous check that takes longer fails |
+| `jobs.max_attempts` | `3` | Starts of a job (a restart re-queues the jobs that were running) before it fails |
+| `buffer.ttl` | `24h` | How long a finished job, its input and its reports are kept; per tenant with `tenant set-buffer-ttl` |
+| `buffer.sweep` | `5m` | Interval of the sweeper that removes expired jobs |
+| `buffer.keep_expired` | `168h` | How long an expired job still answers 410 (then 404) |
 | `log.level`, `log.format` | `info`, `json` | Structured log, one line per request |
-| `data_dir` | `/var/lib/invocheck` | The database `main.db` (tenants, users, API keys); created with mode 0700 |
+| `data_dir` | `/var/lib/invocheck` | The database `main.db` (tenants, users, API keys, jobs) and the buffer `buffer/{tenant}/{job}/`; created with mode 0700 |
 
 A tenant slug is a DNS label (lower case letters, digits, hyphens); the
 names `admin`, `shared`, `healthz`, `internal`, `measure` and `static` are
 reserved. The log has one line per request with request id, method, path,
-status, bytes, duration, tenant, check id and verdict; never bodies,
+status, bytes, duration, tenant, job id, mode and verdict; never bodies,
 queries or headers.
 
 ### Tenants, users and API keys
@@ -467,6 +475,7 @@ $S tenant create -name "Acme GmbH" acme   # slug acme: /acme/api/... or acme.{ba
 $S tenant list
 $S tenant disable acme                    # every request of acme is 404 until enable
 $S tenant enable acme
+$S tenant set-buffer-ttl acme 72h          # keep acme's jobs 3 days (0: buffer.ttl)
 $S admin create-admin root@example.com    # platform administrator (for the admin panel)
 $S user create -role owner acme ann@example.com
 printf '%s\n' "$PASSWORD" | $S user create -password-stdin -role member acme bob@example.com
@@ -500,6 +509,12 @@ with the key of another tenant 404, as for an unknown or disabled tenant.
 |---|---|
 | `GET /healthz` | `{"status":"ok"}` on every host; 503 when the database does not answer |
 | `POST /{tenant}/api/v1/check` | Checks the invoice and answers with the report |
+| `POST /{tenant}/api/v1/jobs` | Queues the invoice as a job: 202 `{"id","status":"queued","url"}`, `Location` the job's URL; 429 `queue_full` when the queue is full |
+| `GET /{tenant}/api/v1/jobs/{id}` | The job: `status` (`queued`, `running`, `done`, `failed`), times, summary, links, and when done the `report` (the JSON of `/check`) |
+| `GET /{tenant}/api/v1/jobs/{id}/report.html` | The HTML report (409 `not_done` before; 404 `no_html` with `html=0`) |
+| `GET /{tenant}/api/v1/jobs/{id}/invoice.xml` | The input, as a download |
+| `DELETE /{tenant}/api/v1/jobs/{id}` | Deletes the job and its files: 204 |
+| `GET /{tenant}/api/v1/jobs` | The tenant's jobs, newest first: `{"jobs":[...],"next":"<id>"}`; `limit` (1 to 200, default 50), `before=<next>` for the next page, `mode=sync\|poll`, `state=...` |
 
 The invoice is the body (`Content-Type: application/xml` or `text/xml`) or
 the field `invoice` of a `multipart/form-data` form. Parameters, in the
@@ -528,11 +543,39 @@ and the explanation of the verdict; the headers `X-Invocheck-Id` and
  "duration":17475173,"explanation":"The invoice does not conform to EN 16931."}
 ```
 
-An invalid invoice is a 200 with the verdict `invalid`, as the CLI. Errors
+An invalid invoice is a 200 with the verdict `invalid`, as the CLI.
+
+Asynchronous jobs take the same body and parameters; `html` defaults to
+1 for a job (the HTML report is built for `report.html`), `html=0` saves
+the time. `name=` (or the file name of the multipart field) is kept as the
+job's `input_name`. Poll the job's URL until `status` is `done` (or
+`failed`: the server could not check, for example after
+`jobs.check_timeout`; an invalid invoice is `done` with the verdict
+`invalid`):
+
+```bash
+URL=$(curl -s -H "Authorization: Bearer $KEY" -H 'Content-Type: application/xml' \
+  --data-binary @invoice.xml http://localhost:8080/acme/api/v1/jobs | jq -r .url)
+curl -s -H "Authorization: Bearer $KEY" http://localhost:8080$URL | jq .status,.verdict
+curl -s -H "Authorization: Bearer $KEY" http://localhost:8080$URL/report.html > report.html
+```
+
+Every check, synchronous ones too (`mode` `sync`, id = `X-Invocheck-Id`),
+is a job: a row in `main.db` and the files `invoice.xml`, `report.json`
+and `report.html` in `data_dir/buffer/{tenant}/{job}/`. A job expires
+`buffer.ttl` (or the tenant's TTL) after it finished; from then on its
+URLs answer 410 `expired` and the sweeper deletes its files; after
+`buffer.keep_expired` the row goes too and the answer is 404. The queue is
+in memory and rebuilt from the database on start, so jobs survive a
+restart. A job of another tenant is 404, never 403. Callback jobs
+(`callback_url`) are not built yet and answer 501.
+
+Errors
 are JSON `{"error":{"code","message"}}`: 400 for an empty invoice or a bad
 parameter, 401/403/404 for API keys as above, 404 for an unknown tenant or path, 413 over `http.max_body`,
 415 for another content type, 503 `sync_timeout` (with `Retry-After`)
-when the check takes longer than `http.sync_timeout`.
+when the check takes longer than `http.sync_timeout`, 410 `expired` for an
+expired job, 429 `queue_full` (with `Retry-After`) for a full queue.
 
 ## Tests
 

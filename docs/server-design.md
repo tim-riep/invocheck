@@ -6,8 +6,9 @@ processing modes, with web panels, measurements and pluggable storage. It
 records the requirements, the architecture, the decisions taken where the
 requirements leave room, and the order in which the server is built.
 
-Status: M1 (server skeleton and synchronous API) and M2 (persistence,
-tenants, users, API keys) are done; M3 is next.
+Status: M1 (server skeleton and synchronous API), M2 (persistence,
+tenants, users, API keys) and M3 (asynchronous jobs with polling) are
+done; M4 is next.
 Milestones are listed at the end with their status; each milestone
 updates this document where it changes a decision, and section 5 records
 where the build deviates from the design.
@@ -686,7 +687,7 @@ not stored, API 401 without key, 403 with a revoked key, cross-tenant key
 is 404 on the other tenant's prefix, disabled tenant 404. Docs: README
 (bootstrap, keys), licences.
 
-**M3 Asynchronous jobs with polling.** `jobs`: table, in-memory queue
+**M3 Asynchronous jobs with polling.** *Done.* `jobs`: table, in-memory queue
 rebuilt at start, buffer files, states, expiry sweeper, `DELETE`. API:
 `POST /jobs` 202, `GET /jobs/{id}`, `/report.html`, `/invoice.xml`, list
 with paging; sync checks recorded as jobs (D3). Tests: lifecycle queued →
@@ -913,3 +914,60 @@ README "Server" complete with a "Known limits" paragraph.
 - **Dependencies.** modernc.org/sqlite v1.58.0 and golang.org/x/crypto
   v0.53.0: the newest versions that still build with Go 1.25, the Go
   version of the module (newer ones require Go 1.26).
+
+### M3
+
+- **Expired rows are kept a while.** The diagram of 2.6 deletes the row
+  of an expired job together with its files; then a GET could only answer
+  404, not the 410 the milestone asks for. The sweeper therefore marks the
+  row `expired` and deletes the files, and deletes the row after
+  `buffer.keep_expired` (default 7 days; 0 deletes it at the next sweep).
+  A GET of a job past `expires_at` is 410 even before the sweeper ran.
+- **Expiry of unfinished jobs.** A job gets `expires_at = created_at +
+  TTL` when it is queued, replaced by `finished_at + TTL` when it ends, so
+  a job that never ends still leaves the buffer. The runner moves a job
+  to `running` and back to `done` or `failed` only from the state it
+  expects; a job deleted or expired meanwhile is dropped with its files.
+- **Attempts.** `jobs.attempts` counts the starts of a job. A restart
+  re-queues `queued` and `running` jobs; a job started
+  `jobs.max_attempts` times (an invoice that kills the process, say) fails
+  with "gave up after N attempts" instead of looping. With the in-process
+  worker a check error other than the timeout cannot happen; the retry of
+  unreachable remote workers (D17) comes with M9.
+- **Queue.** The in-memory queue is a FIFO across tenants (no fairness
+  between tenants yet). The limit `jobs.queue` applies to API submissions;
+  the rebuild at start takes every pending job even beyond it. Asynchronous
+  jobs run on `jobs.workers` runners and share the worker's
+  `jobs.workers` slots with synchronous checks.
+- **Shutdown.** The runners take no new job once SIGTERM arrives; checks
+  in flight get `http.shutdown_timeout` after the HTTP shutdown and are
+  then cancelled. A cancelled job stays `running` and is re-queued at the
+  next start.
+- **Buffer layout.** `data_dir/buffer/{tenant slug}/{job id}/` with
+  directories 0700 and files 0600. Slugs are validated on creation and job
+  ids from URLs must match `^[a-z2-7]{26}$` before they reach the file
+  system. `report.json` is the JSON answer of `/check` (`jobs.Result`);
+  `report.html` exists only when the HTML was built.
+- **HTML by default for jobs.** A poll job builds the HTML report unless
+  `html=0` (the endpoint `report.html` exists for it); a sync check keeps
+  its behaviour (HTML only with `html=1` or `Accept: text/html`) and its
+  job has a `report.html` only then.
+- **Sync checks as jobs (D3).** The row and the files are written after
+  the check and before the answer; if that fails, the failure is logged
+  and the check is still answered. The id in `X-Invocheck-Id` is the job
+  id.
+- **API details.** `url` and `Location` are paths (`/acme/api/v1/jobs/...`
+  in path mode, `/api/v1/jobs/...` in subdomain mode), not absolute URLs.
+  The list is paged by `before=<id of the last job of the page>` (the
+  answer's `next`), ordered by `created_at` (seconds) and id; filters
+  `mode` and `state`. `invoice.xml` is served as a download with
+  `Content-Disposition: attachment` and a sandboxing CSP. `name=` or the
+  multipart file name is stored as `input_name` (base name, at most 200
+  bytes, only shown). A `callback_url` answers 501 until M4.
+- **Per-tenant TTL.** `settings_json.buffer_ttl` (a Go duration), set with
+  `invocheck-server tenant set-buffer-ttl SLUG DURATION` until the panels
+  exist; `tenant list` shows it. The admin's cap on it comes with the
+  admin panel.
+- **Schema.** Migration `0002_jobs.sql`. `jobs` has `html` and
+  `attempts` beyond 2.3 and no `result_path` (the path follows from slug
+  and id).
