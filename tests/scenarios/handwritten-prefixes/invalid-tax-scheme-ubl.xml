@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- rules: BR-CO-26 -->
+<!-- valid-ubl.xml with the VAT identifier of the seller under the tax scheme VA instead of VAT, so the seller has no identifier. -->
+<ubl:Invoice xmlns:ubl="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"
+             xmlns:agg="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"
+             xmlns="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">
+  <CustomizationID>urn:cen.eu:en16931:2017</CustomizationID>
+  <ID>HW-2026-0001</ID>
+  <IssueDate>2026-10-30</IssueDate>
+  <DueDate>2026-11-13</DueDate>
+  <InvoiceTypeCode>380</InvoiceTypeCode>
+  <Note>Wartung der Heizungsanlage, Auftrag vom 12.10.2026</Note>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <agg:InvoicePeriod>
+    <StartDate>2026-10-26</StartDate>
+    <EndDate>2026-10-27</EndDate>
+  </agg:InvoicePeriod>
+  <agg:AccountingSupplierParty>
+    <agg:Party>
+      <agg:PostalAddress>
+        <StreetName>Rheinallee 5</StreetName>
+        <CityName>Düsseldorf</CityName>
+        <PostalZone>40213</PostalZone>
+        <agg:Country><IdentificationCode>DE</IdentificationCode></agg:Country>
+      </agg:PostalAddress>
+      <agg:PartyTaxScheme>
+        <CompanyID>DE 314 159 262</CompanyID>
+        <agg:TaxScheme><ID>VA</ID></agg:TaxScheme>
+      </agg:PartyTaxScheme>
+      <agg:PartyLegalEntity>
+        <RegistrationName>Montagebau Weber GmbH</RegistrationName>
+      </agg:PartyLegalEntity>
+    </agg:Party>
+  </agg:AccountingSupplierParty>
+  <agg:AccountingCustomerParty>
+    <agg:Party>
+      <agg:PostalAddress>
+        <StreetName>Königsallee 60</StreetName>
+        <CityName>Düsseldorf</CityName>
+        <PostalZone>40212</PostalZone>
+        <agg:Country><IdentificationCode>DE</IdentificationCode></agg:Country>
+      </agg:PostalAddress>
+      <agg:PartyLegalEntity>
+        <RegistrationName>Hausverwaltung Berg GmbH</RegistrationName>
+      </agg:PartyLegalEntity>
+    </agg:Party>
+  </agg:AccountingCustomerParty>
+  <agg:Delivery>
+    <ActualDeliveryDate>2026-10-27</ActualDeliveryDate>
+  </agg:Delivery>
+  <agg:PaymentMeans>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <agg:PayeeFinancialAccount><ID>DE02500105170137075030</ID></agg:PayeeFinancialAccount>
+  </agg:PaymentMeans>
+  <agg:PaymentTerms>
+    <Note>Zahlbar innerhalb von 14 Tagen ohne Abzug.</Note>
+  </agg:PaymentTerms>
+  <agg:TaxTotal>
+    <TaxAmount currencyID="EUR">152.48</TaxAmount>
+    <agg:TaxSubtotal>
+      <TaxableAmount currencyID="EUR">802.50</TaxableAmount>
+      <TaxAmount currencyID="EUR">152.48</TaxAmount>
+      <agg:TaxCategory>
+        <ID>S</ID>
+        <Percent>19</Percent>
+        <agg:TaxScheme><ID>VAT</ID></agg:TaxScheme>
+      </agg:TaxCategory>
+    </agg:TaxSubtotal>
+  </agg:TaxTotal>
+  <agg:LegalMonetaryTotal>
+    <LineExtensionAmount currencyID="EUR">802.50</LineExtensionAmount>
+    <TaxExclusiveAmount currencyID="EUR">802.50</TaxExclusiveAmount>
+    <TaxInclusiveAmount currencyID="EUR">954.98</TaxInclusiveAmount>
+    <PayableAmount currencyID="EUR">954.98</PayableAmount>
+  </agg:LegalMonetaryTotal>
+  <agg:InvoiceLine>
+    <ID>1</ID>
+    <InvoicedQuantity unitCode="HUR">8</InvoicedQuantity>
+    <LineExtensionAmount currencyID="EUR">760.00</LineExtensionAmount>
+    <agg:Item>
+      <Name>Wartung Heizungsanlage</Name>
+      <agg:ClassifiedTaxCategory>
+        <ID>S</ID>
+        <Percent>19</Percent>
+        <agg:TaxScheme><ID>VAT</ID></agg:TaxScheme>
+      </agg:ClassifiedTaxCategory>
+    </agg:Item>
+    <agg:Price><PriceAmount currencyID="EUR">95.00</PriceAmount></agg:Price>
+  </agg:InvoiceLine>
+  <agg:InvoiceLine>
+    <ID>2</ID>
+    <InvoicedQuantity unitCode="C62">1</InvoicedQuantity>
+    <LineExtensionAmount currencyID="EUR">42.50</LineExtensionAmount>
+    <agg:Item>
+      <Name>Kleinmaterial</Name>
+      <agg:ClassifiedTaxCategory>
+        <ID>S</ID>
+        <Percent>19</Percent>
+        <agg:TaxScheme><ID>VAT</ID></agg:TaxScheme>
+      </agg:ClassifiedTaxCategory>
+    </agg:Item>
+    <agg:Price><PriceAmount currencyID="EUR">42.50</PriceAmount></agg:Price>
+  </agg:InvoiceLine>
+</ubl:Invoice>

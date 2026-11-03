@@ -25,6 +25,11 @@ var updateScenarios = flag.Bool("update-scenarios", false, "rewrite the generate
 //	                                                a variant that breaks the rules of
 //	                                                its comment <!-- rules: ... -->
 //
+// A scenario marked handwritten has no billing.xml: its documents are
+// written by hand, to try what the mappings never write (other prefixes,
+// separators in identifiers), and valid-ubl.xml and valid-cii.xml must map
+// to the same values.
+//
 // The valid documents must be valid in both syntaxes and map back to the
 // values of billing.xml, so UBL and CII hold the same business content. An
 // invalid variant must report exactly the rules of its comment (warnings
@@ -45,6 +50,10 @@ type scenario struct {
 	// key is the counting key, "" if the document cannot be counted.
 	key      string
 	variants []scenarioVariant
+	// handwritten: the documents are written by hand, not generated from
+	// a billing.xml; an invalid one names its rules in a rules comment.
+	// valid-ubl.xml and valid-cii.xml must hold the same values.
+	handwritten bool
 }
 
 // scenarioVariant breaks a scenario by edits of its BillingDocument and
@@ -150,6 +159,7 @@ var scenarios = []scenario{
 		{name: "supporting-document", about: "a supporting document (BG-24), which BASIC leaves out",
 			edits: []edit{{"<Line>\n    <LineIdentifier>1</LineIdentifier>", "<SupportingDocument><Reference>MELDE-1</Reference><Description>Meldeschein</Description></SupportingDocument><Line>\n    <LineIdentifier>1</LineIdentifier>"}}, expect: rulesFor("(structural)"), only: "cii", reject: true},
 	}},
+	{name: "handwritten-prefixes", handwritten: true, cius: zugferdEN16931, key: "VAT:DE 314 159 262/HW-2026-0001"},
 	{name: "credit-note", cius: zugferdEN16931, key: "VAT:DE123456788/GS-2026-0042", variants: []scenarioVariant{
 		{name: "type-code", about: "a type code (BT-3) of no list",
 			edits: []edit{{"<DocumentTypeCode>381</DocumentTypeCode>", "<DocumentTypeCode>999</DocumentTypeCode>"}}, expect: map[string][]string{"ubl": {"BR-CL-01"}, "cii": {"BR-CL-01", "FX-SCH-A-000555"}}},
@@ -248,6 +258,47 @@ func TestScenarios(t *testing.T) {
 	}
 	for _, s := range scenarios {
 		dir := filepath.Join(scenariosDir, s.name)
+		if s.handwritten {
+			docs, _ := filepath.Glob(filepath.Join(dir, "*.xml"))
+			for _, f := range docs {
+				name := filepath.Base(f)
+				syntax := strings.TrimSuffix(name[strings.LastIndex(name, "-")+1:], ".xml")
+				switch {
+				case strings.HasPrefix(name, "valid-"):
+					want[f] = expectation{verdict: VerdictValid, cius: s.cius[syntax], key: s.key}
+				case strings.HasPrefix(name, "invalid-"):
+					b, err := os.ReadFile(f)
+					if err != nil {
+						t.Fatal(err)
+					}
+					m := rulesNote.FindStringSubmatch(string(b))
+					if m == nil {
+						t.Fatalf("%s: no rules comment", f)
+					}
+					rules := strings.Fields(m[1])
+					sort.Strings(rules)
+					want[f] = expectation{rules: rules, verdict: VerdictInvalid, cius: s.cius[syntax]}
+				}
+			}
+			t.Run(s.name+"/same-values", func(t *testing.T) {
+				var got []string
+				for _, syntax := range []string{"ubl", "cii"} {
+					b, err := os.ReadFile(filepath.Join(dir, "valid-"+syntax+".xml"))
+					if err != nil {
+						t.Fatal(err)
+					}
+					l, err := leaves(string(check(t, c, b).BillingDocument))
+					if err != nil {
+						t.Fatal(err)
+					}
+					got = append(got, renderLeaves(l))
+				}
+				if got[0] != got[1] {
+					t.Errorf("UBL and CII differ\nUBL:\n%s\nCII:\n%s", got[0], got[1])
+				}
+			})
+			continue
+		}
 		b, err := os.ReadFile(filepath.Join(dir, "billing.xml"))
 		if err != nil {
 			t.Fatal(err)
@@ -332,11 +383,13 @@ func TestScenarios(t *testing.T) {
 			if r.CIUS != e.cius {
 				t.Errorf("CIUS %q, want %q", r.CIUS, e.cius)
 			}
+			if e.verdict == VerdictValid {
+				if k := countKey(t, r.BillingDocument); k != e.key {
+					t.Errorf("counting key %q, want %q", k, e.key)
+				}
+			}
 			if e.src == "" {
 				return
-			}
-			if k := countKey(t, r.BillingDocument); k != e.key {
-				t.Errorf("counting key %q, want %q", k, e.key)
 			}
 			a, err := leaves(e.src)
 			if err != nil {

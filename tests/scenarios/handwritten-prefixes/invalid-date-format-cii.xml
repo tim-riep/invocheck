@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- rules: CII-DT-097 -->
+<!-- valid-cii.xml with the issue date (BT-2) as 2026-10-30, not in the format 102. -->
+<inv:CrossIndustryInvoice xmlns:inv="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100"
+                          xmlns:bie="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100"
+                          xmlns:dt="urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100">
+  <inv:ExchangedDocumentContext>
+    <bie:GuidelineSpecifiedDocumentContextParameter><bie:ID>urn:cen.eu:en16931:2017</bie:ID></bie:GuidelineSpecifiedDocumentContextParameter>
+  </inv:ExchangedDocumentContext>
+  <inv:ExchangedDocument>
+    <bie:ID>HW-2026-0001</bie:ID>
+    <bie:TypeCode>380</bie:TypeCode>
+    <bie:IssueDateTime><dt:DateTimeString format="102">2026-10-30</dt:DateTimeString></bie:IssueDateTime>
+    <bie:IncludedNote><bie:Content>Wartung der Heizungsanlage, Auftrag vom 12.10.2026</bie:Content></bie:IncludedNote>
+  </inv:ExchangedDocument>
+  <inv:SupplyChainTradeTransaction>
+    <bie:IncludedSupplyChainTradeLineItem>
+      <bie:AssociatedDocumentLineDocument><bie:LineID>1</bie:LineID></bie:AssociatedDocumentLineDocument>
+      <bie:SpecifiedTradeProduct><bie:Name>Wartung Heizungsanlage</bie:Name></bie:SpecifiedTradeProduct>
+      <bie:SpecifiedLineTradeAgreement>
+        <bie:NetPriceProductTradePrice><bie:ChargeAmount>95.00</bie:ChargeAmount></bie:NetPriceProductTradePrice>
+      </bie:SpecifiedLineTradeAgreement>
+      <bie:SpecifiedLineTradeDelivery><bie:BilledQuantity unitCode="HUR">8</bie:BilledQuantity></bie:SpecifiedLineTradeDelivery>
+      <bie:SpecifiedLineTradeSettlement>
+        <bie:ApplicableTradeTax><bie:TypeCode>VAT</bie:TypeCode><bie:CategoryCode>S</bie:CategoryCode><bie:RateApplicablePercent>19</bie:RateApplicablePercent></bie:ApplicableTradeTax>
+        <bie:SpecifiedTradeSettlementLineMonetarySummation><bie:LineTotalAmount>760.00</bie:LineTotalAmount></bie:SpecifiedTradeSettlementLineMonetarySummation>
+      </bie:SpecifiedLineTradeSettlement>
+    </bie:IncludedSupplyChainTradeLineItem>
+    <bie:IncludedSupplyChainTradeLineItem>
+      <bie:AssociatedDocumentLineDocument><bie:LineID>2</bie:LineID></bie:AssociatedDocumentLineDocument>
+      <bie:SpecifiedTradeProduct><bie:Name>Kleinmaterial</bie:Name></bie:SpecifiedTradeProduct>
+      <bie:SpecifiedLineTradeAgreement>
+        <bie:NetPriceProductTradePrice><bie:ChargeAmount>42.50</bie:ChargeAmount></bie:NetPriceProductTradePrice>
+      </bie:SpecifiedLineTradeAgreement>
+      <bie:SpecifiedLineTradeDelivery><bie:BilledQuantity unitCode="C62">1</bie:BilledQuantity></bie:SpecifiedLineTradeDelivery>
+      <bie:SpecifiedLineTradeSettlement>
+        <bie:ApplicableTradeTax><bie:TypeCode>VAT</bie:TypeCode><bie:CategoryCode>S</bie:CategoryCode><bie:RateApplicablePercent>19</bie:RateApplicablePercent></bie:ApplicableTradeTax>
+        <bie:SpecifiedTradeSettlementLineMonetarySummation><bie:LineTotalAmount>42.50</bie:LineTotalAmount></bie:SpecifiedTradeSettlementLineMonetarySummation>
+      </bie:SpecifiedLineTradeSettlement>
+    </bie:IncludedSupplyChainTradeLineItem>
+    <bie:ApplicableHeaderTradeAgreement>
+      <bie:SellerTradeParty>
+        <bie:Name>Montagebau Weber GmbH</bie:Name>
+        <bie:PostalTradeAddress><bie:PostcodeCode>40213</bie:PostcodeCode><bie:LineOne>Rheinallee 5</bie:LineOne><bie:CityName>Düsseldorf</bie:CityName><bie:CountryID>DE</bie:CountryID></bie:PostalTradeAddress>
+        <bie:SpecifiedTaxRegistration><bie:ID schemeID="VA">DE 314 159 262</bie:ID></bie:SpecifiedTaxRegistration>
+      </bie:SellerTradeParty>
+      <bie:BuyerTradeParty>
+        <bie:Name>Hausverwaltung Berg GmbH</bie:Name>
+        <bie:PostalTradeAddress><bie:PostcodeCode>40212</bie:PostcodeCode><bie:LineOne>Königsallee 60</bie:LineOne><bie:CityName>Düsseldorf</bie:CityName><bie:CountryID>DE</bie:CountryID></bie:PostalTradeAddress>
+      </bie:BuyerTradeParty>
+    </bie:ApplicableHeaderTradeAgreement>
+    <bie:ApplicableHeaderTradeDelivery>
+      <bie:ActualDeliverySupplyChainEvent><bie:OccurrenceDateTime><dt:DateTimeString format="102">20261027</dt:DateTimeString></bie:OccurrenceDateTime></bie:ActualDeliverySupplyChainEvent>
+    </bie:ApplicableHeaderTradeDelivery>
+    <bie:ApplicableHeaderTradeSettlement>
+      <bie:InvoiceCurrencyCode>EUR</bie:InvoiceCurrencyCode>
+      <bie:SpecifiedTradeSettlementPaymentMeans>
+        <bie:TypeCode>58</bie:TypeCode>
+        <bie:PayeePartyCreditorFinancialAccount><bie:IBANID>DE02500105170137075030</bie:IBANID></bie:PayeePartyCreditorFinancialAccount>
+      </bie:SpecifiedTradeSettlementPaymentMeans>
+      <bie:ApplicableTradeTax>
+        <bie:CalculatedAmount>152.48</bie:CalculatedAmount>
+        <bie:TypeCode>VAT</bie:TypeCode>
+        <bie:BasisAmount>802.50</bie:BasisAmount>
+        <bie:CategoryCode>S</bie:CategoryCode>
+        <bie:RateApplicablePercent>19</bie:RateApplicablePercent>
+      </bie:ApplicableTradeTax>
+      <bie:BillingSpecifiedPeriod>
+        <bie:StartDateTime><dt:DateTimeString format="102">20261026</dt:DateTimeString></bie:StartDateTime>
+        <bie:EndDateTime><dt:DateTimeString format="102">20261027</dt:DateTimeString></bie:EndDateTime>
+      </bie:BillingSpecifiedPeriod>
+      <bie:SpecifiedTradePaymentTerms>
+        <bie:Description>Zahlbar innerhalb von 14 Tagen ohne Abzug.</bie:Description>
+        <bie:DueDateDateTime><dt:DateTimeString format="102">20261113</dt:DateTimeString></bie:DueDateDateTime>
+      </bie:SpecifiedTradePaymentTerms>
+      <bie:SpecifiedTradeSettlementHeaderMonetarySummation>
+        <bie:LineTotalAmount>802.50</bie:LineTotalAmount>
+        <bie:TaxBasisTotalAmount>802.50</bie:TaxBasisTotalAmount>
+        <bie:TaxTotalAmount currencyID="EUR">152.48</bie:TaxTotalAmount>
+        <bie:GrandTotalAmount>954.98</bie:GrandTotalAmount>
+        <bie:DuePayableAmount>954.98</bie:DuePayableAmount>
+      </bie:SpecifiedTradeSettlementHeaderMonetarySummation>
+    </bie:ApplicableHeaderTradeSettlement>
+  </inv:SupplyChainTradeTransaction>
+</inv:CrossIndustryInvoice>

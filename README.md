@@ -739,7 +739,10 @@ cd server && go test ./...          # the server, its own module
   `valid-cii.xml` are written from it by the mappings and must be valid
   and map back to the same values, and every `invalid-<variant>-<syntax>.xml`
   breaks it on purpose and must report exactly the rules of its `rules`
-  comment, with the verdict invalid, or reject where only XRechnung breaks.
+  comment, with the verdict invalid, or reject where only the CIUS breaks.
+  `handwritten-prefixes` is written by hand instead, in UBL and CII with
+  unusual namespace prefixes and a VAT identifier with spaces; both must map
+  to the same values.
   The test also checks the key the server counts a document by (BT-31 or
   else BT-32, plus BT-1): the UBL and the CII of a scenario have the same
   key, so they count once; `not-countable` has none. Rewrite the documents
