@@ -7,8 +7,9 @@ records the requirements, the architecture, the decisions taken where the
 requirements leave room, and the order in which the server is built.
 
 Status: M1 (server skeleton and synchronous API), M2 (persistence,
-tenants, users, API keys), M3 (asynchronous jobs with polling) and M4
-(asynchronous jobs with callback) are done; M5 is next.
+tenants, users, API keys), M3 (asynchronous jobs with polling), M4
+(asynchronous jobs with callback) and M5 (panel foundation and tenant
+panel) are done; M6 is next.
 Milestones are listed at the end with their status; each milestone
 updates this document where it changes a decision, and section 5 records
 where the build deviates from the design.
@@ -726,7 +727,7 @@ private or loopback URL is refused (and allowed with `allow_private`), a
 redirect is not followed, restart continues pending deliveries. Docs:
 README (verifying a signature, with a snippet), this document 2.7.
 
-**M5 Panel foundation and tenant panel.** `panel`: embedded templates and
+**M5 Panel foundation and tenant panel.** *Done.* `panel`: embedded templates and
 CSS, layout, German and English, sessions with secure cookies, login and
 logout with the rate limit, CSRF tokens on every form, security headers.
 Tenant pages: dashboard, upload (sync check with the HTML report shown),
@@ -1029,3 +1030,52 @@ README "Server" complete with a "Known limits" paragraph.
   the loop takes no new delivery once SIGTERM arrives.
 - **Schema.** Migration `0003_callbacks.sql` (`callback_deliveries` as in
   2.3 with `tenant_id`, `created_at` and `last_at`).
+
+### M5
+
+- **Session ids are stored hashed.** 2.8 said the cookie value is a
+  256-bit random id; the `sessions.id` column holds its SHA-256 (hex),
+  so a copy of `main.db` holds no usable session. The CSRF token is
+  stored as is (it is useless without the cookie).
+- **One session cookie per host.** In path mode all tenants share the
+  host, and `__Host-` cookies have `Path=/`, so a browser holds one panel
+  session at a time: logging in to tenant B ends the browser's session
+  of tenant A (its row is deleted on the new login). A session of A on
+  B's prefix is treated as logged out (GET redirects to B's login, POST
+  is 403).
+- **Login CSRF.** The login form has no session yet; it carries a
+  double-submit token in a second cookie, `__Host-invocheck_login`
+  (same flags), which is cleared on login.
+- **Rate limit.** Token buckets in memory: per tenant and e-mail address
+  5 attempts and one more per minute (reset on success), per client
+  address 20 and one more every 6 seconds; both are charged on every
+  attempt. The client address is the TCP peer: behind a reverse proxy
+  all clients share the proxy's bucket. Using `X-Forwarded-For` from
+  `http.trust_proxy` networks is left for the gateway milestone.
+- **Roles.** Owners see every page; members see the overview, the upload
+  and the jobs (and may delete jobs). Owner-only pages answer 403 to
+  members. An owner cannot disable themselves. Disabling a user or
+  setting a new password ends the user's sessions (not the own session of
+  an owner who resets their own password).
+- **Passwords from the panel.** At least 12 characters, or empty to
+  generate 20 random letters and digits, shown once. "Reset password"
+  generates a new one and shows it once; there is no e-mail.
+- **Upload.** The upload is a sync check with HTML, recorded as a sync
+  job (D3), then the browser is redirected to the job's page (no resubmit
+  on reload). The language is chosen in the form or the tenant default.
+- **HTML report under the CSP.** The library's report is self-contained
+  but uses inline styles, which `default-src 'self'` forbids. It is
+  therefore served at `/panel/jobs/{id}/report.html` with
+  `sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src
+  data:; frame-ancestors 'self'` and `X-Frame-Options: SAMEORIGIN`, and
+  shown in an `<iframe sandbox>` on the job page. A test asserts the
+  report has no scripts and loads nothing from outside.
+- **Buffer TTL cap.** New key `buffer.max_ttl` (default 30 days) caps
+  what an owner may set; the tenant settings take an optional lower cap
+  `buffer_ttl_max` that the admin panel (M6) will set. TTLs accept Go
+  durations and whole days (`7d`).
+- **Language.** The panel uses the first of de and en in
+  `Accept-Language`, else the tenant's default report language.
+- **Session sweep.** Expired and idle sessions are removed hourly.
+- **Not yet in the panel.** The OIDC page (M7) and the retention view
+  (M11); the jobs page shows the buffer TTL and each job's expiry.

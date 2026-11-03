@@ -392,12 +392,13 @@ Wails.
 
 `invocheck-server` checks invoices over HTTP for several tenants. It is
 being built in milestones after [docs/server-design.md](docs/server-design.md);
-so far (milestone M4) it does synchronous checks and asynchronous jobs
+so far (milestone M5) it does synchronous checks and asynchronous jobs
 with polling or with a signed callback in one process for the tenants of
 its database,
 authenticated by API keys, and keeps every check with its input and
-reports in a buffer for a while. There is no web panel yet: tenants,
-users and keys are managed with subcommands.
+reports in a buffer for a while. Each tenant has a web panel (below);
+there is no admin panel yet: tenants and the first owner of a tenant are
+created with subcommands.
 
 The server is a Go module of its own, `server/`, so that the library does
 not depend on what the server needs.
@@ -445,6 +446,7 @@ with their defaults; the main ones:
 | `http.read_header_timeout`, `read_timeout`, `write_timeout`, `idle_timeout` | 10s, 60s, 180s, 120s | Timeouts of the HTTP server |
 | `http.shutdown_timeout` | `70s` | On SIGTERM or SIGINT, how long checks in flight may finish |
 | `http.trust_proxy` | none | CIDRs of proxies whose `X-Forwarded-Host` is believed |
+| `http.insecure_cookies` | `false` | Panel cookies without `Secure` and without the `__Host-` prefix, for development over plain HTTP only (the log warns on start) |
 | `tenancy.addressing` | `path` | `path`: `/{tenant}/api/...`; `subdomain`: `{tenant}.{base_domain}/api/...` |
 | `tenancy.base_domain` | | Required with `subdomain` |
 | `jobs.workers` | `2` | Checks at once; more wait for a free slot |
@@ -454,6 +456,7 @@ with their defaults; the main ones:
 | `buffer.ttl` | `24h` | How long a finished job, its input and its reports are kept; per tenant with `tenant set-buffer-ttl` |
 | `buffer.sweep` | `5m` | Interval of the sweeper that removes expired jobs |
 | `buffer.keep_expired` | `168h` | How long an expired job still answers 410 (then 404) |
+| `buffer.max_ttl` | `720h` | The longest buffer TTL a tenant's owner may set in the panel |
 | `callback.schedule` | `30s,2m,10m,30m,2h,6h,12h,24h` | Waits before the retries of a callback: one attempt at once, one after each wait (9 in all), then `failed` |
 | `callback.timeout` | `10s` | One callback attempt, connecting included |
 | `callback.concurrency` | `4` | Callback attempts at once |
@@ -505,6 +508,45 @@ the middle part is the tenant's key prefix (shown by `tenant list`). The
 key is printed once on creation and only its SHA-256 is stored, so a lost
 key cannot be shown again: revoke it and create a new one. Keys can expire
 (`-expires`) and be revoked; the time of last use is kept (to the minute).
+
+### Tenant panel
+
+Every tenant has a web panel at `/{tenant}/panel/` (subdomain mode:
+`{tenant}.{base_domain}/panel/`). Users log in with their e-mail address
+and password; create the first owner with `user create -role owner`.
+Pages:
+
+| Page | Who | What |
+|---|---|---|
+| Overview | everyone | buffered checks by state and verdict, the last ten checks |
+| Check an invoice | everyone | upload an XML invoice; it is checked at once (as a sync job) and its page shows the HTML report |
+| Checks | everyone | the buffer with paging: each check's facts, download of the invoice and the JSON report, the HTML report, delete |
+| Users | owners | add users (owner or member; a password is generated and shown once if none is given), disable and enable, set a new random password (shown once; the user's sessions end) |
+| API keys | owners | create a key (with an optional validity in days; shown once), revoke |
+| Callback secret | owners | whether one is set; generate a new one (shown once; it replaces the old one at once) |
+| Settings | owners | default report language; buffer TTL (`48h`, `7d`; empty is `buffer.ttl`; at most `buffer.max_ttl`) |
+
+The panel is German or English: the first of the two in the browser's
+`Accept-Language`, else the tenant's default language. It is server
+rendered (`html/template`, templates and one stylesheet embedded in the
+binary, no JavaScript).
+
+Security: the session cookie is `__Host-invocheck_session` (`Secure`,
+`HttpOnly`, `SameSite=Lax`, `Path=/`), a 256-bit random value of which
+only the SHA-256 is stored; a session ends after 12 hours idle or 7 days,
+on logout, and when the user is disabled or gets a new password. A
+session belongs to one tenant and counts as logged out on any other
+tenant's prefix. Every form carries a synchroniser CSRF token (the login
+form a double-submit token in the cookie `__Host-invocheck_login`), and
+every POST without the right token is 403. Logins are limited to 5
+attempts per user (one more per minute) and 20 per client address (one
+more every 6 seconds); beyond that the answer is 429. Pages are sent with
+`Content-Security-Policy: default-src 'self'; frame-ancestors 'none'`
+(and more), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`,
+`Referrer-Policy: same-origin` and `Cache-Control: no-store`. The HTML
+report, which uses inline styles, is served on its own URL with a
+`sandbox` policy that allows only inline styles and data images, and
+shown in a sandboxed frame.
 
 ### API
 
