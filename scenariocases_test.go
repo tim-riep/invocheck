@@ -88,6 +88,10 @@ var scenarios = []scenario{
 			expect: map[string][]string{"ubl": {"BR-32", "BR-S-08"}, "cii": {"BR-32", "BR-S-08", "(structural)", "FX-SCH-A-000474"}}},
 		{name: "amount-due", about: "a prepaid amount (BT-113) the amount due (BT-115) does not account for",
 			edits: []edit{{"<PaidAmount>500.00</PaidAmount>", "<PaidAmount>600.00</PaidAmount>"}}, expect: rulesFor("BR-CO-16")},
+		{name: "line-period", about: "a line invoicing period that ends before it starts",
+			edits: []edit{{"<NetAmount>500.00</NetAmount>", "<NetAmount>500.00</NetAmount><BillingPeriod><StartDate>2026-10-14</StartDate><EndDate>2026-10-13</EndDate></BillingPeriod>"}}, expect: rulesFor("BR-30")},
+		{name: "credit-transfer-account", about: "a SEPA credit transfer without account identifier (BT-84)",
+			edits: []edit{{"<AccountIdentifier>DE02120300000000202051</AccountIdentifier>", ""}}, expect: map[string][]string{"ubl": {"BR-50"}, "cii": {"BR-50", "BR-61", "CII-SR-470"}}},
 	}},
 	{name: "reverse-charge", cius: zugferdEN16931, key: "VAT:DE314159262/RC-2026-0310", variants: []scenarioVariant{
 		{name: "buyer-vat", about: "reverse charge without the VAT identifier of the buyer (BT-48)",
@@ -110,6 +114,10 @@ var scenarios = []scenario{
 			edits: []edit{{"<ExemptionReason>Export outside the EU</ExemptionReason><ExemptionReasonCode>VATEX-EU-G</ExemptionReasonCode>", ""}}, expect: rulesFor("BR-G-10")},
 		{name: "currency-code", about: "a document currency (BT-5) of no list",
 			edits: []edit{{"<DocumentCurrencyCode>USD</DocumentCurrencyCode>", "<DocumentCurrencyCode>USX</DocumentCurrencyCode>"}}, expect: map[string][]string{"ubl": {"BR-CL-03", "BR-CL-04"}, "cii": {"BR-CL-03", "BR-CL-04", "FX-SCH-A-000595", "FX-SCH-A-000606"}}},
+		{name: "card-number", about: "the full card number (BT-87) instead of its last digits",
+			edits: []edit{{"<PrimaryAccountNumber>4242</PrimaryAccountNumber>", "<PrimaryAccountNumber>4242424242424242</PrimaryAccountNumber>"}}, expect: rulesFor("BR-51"),
+			// In UBL, CEN reports BR-51 as a warning only.
+			only: "cii"},
 	}},
 	{name: "small-business", cius: zugferdEN16931, key: "TAX:201/123/45678/2026-041", variants: []scenarioVariant{
 		{name: "no-tax-number", about: "exempt without tax number (BT-32) or VAT identifier of the seller",
@@ -137,6 +145,9 @@ var scenarios = []scenario{
 			edits: []edit{{"<DocumentTypeCode>381</DocumentTypeCode>", "<DocumentTypeCode>999</DocumentTypeCode>"}}, expect: map[string][]string{"ubl": {"BR-CL-01"}, "cii": {"BR-CL-01", "FX-SCH-A-000555"}}},
 		{name: "vat-total", about: "a VAT total (BT-110) that misses the VAT of 7 %",
 			edits: []edit{{"<VATTotal>46.11</VATTotal>", "<VATTotal>43.32</VATTotal>"}, {"<TotalWithVAT>314.01</TotalWithVAT>", "<TotalWithVAT>311.22</TotalWithVAT>"}, {"<AmountDue>314.01</AmountDue>", "<AmountDue>311.22</AmountDue>"}}, expect: rulesFor("BR-CO-14")},
+		{name: "unit-code", about: "a unit of measure (BT-130) of no list",
+			edits:  []edit{{"<Quantity>2</Quantity>\n    <UnitCode>C62</UnitCode>", "<Quantity>2</Quantity>\n    <UnitCode>STUECK</UnitCode>"}},
+			expect: map[string][]string{"ubl": {"BR-CL-23"}, "cii": {"BR-CL-23", "FX-SCH-A-000613"}}},
 	}},
 	{name: "xrechnung-direct-debit", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: "VAT:DE271828180/XR-2026-10-0007", variants: []scenarioVariant{
 		{name: "buyer-reference", about: "an XRechnung without buyer reference (BT-10)",
@@ -147,6 +158,10 @@ var scenarios = []scenario{
 			edits: []edit{{"<Email>buchhaltung@rz-west.example</Email>", ""}}, expect: rulesFor("BR-DE-7"), reject: true},
 		{name: "attachment-mime", about: "an attachment of a media type XRechnung does not allow",
 			edits: []edit{{`mimeCode="text/csv"`, `mimeCode="application/zip"`}}, expect: rulesFor("BR-CL-24")},
+		{name: "attachment-names", about: "two attachments with the same file name",
+			edits: []edit{{`filename="speicher-2026-10.csv"`, `filename="stundennachweis-2026-10.pdf"`}}, expect: rulesFor("BR-DE-22"), reject: true},
+		{name: "seller-city", about: "an XRechnung without the city of the seller (BT-37)",
+			edits: []edit{{"<City>Köln</City><PostCode>50667</PostCode>", "<PostCode>50667</PostCode>"}}, expect: rulesFor("BR-DE-3"), reject: true},
 	}},
 }
 
