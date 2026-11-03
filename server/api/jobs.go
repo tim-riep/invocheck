@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/tim-riep/invocheck/server/callback"
 	"github.com/tim-riep/invocheck/server/httpx"
 	"github.com/tim-riep/invocheck/server/jobs"
 	"github.com/tim-riep/invocheck/server/store"
@@ -41,7 +42,23 @@ type JobResponse struct {
 	DurationMS *int64            `json:"duration_ms,omitempty"`
 	Error      string            `json:"error,omitempty"`
 	Links      map[string]string `json:"links,omitempty"`
+	Callback   *CallbackState    `json:"callback,omitempty"`
 	Report     json.RawMessage   `json:"report,omitempty"`
+}
+
+// CallbackState is the delivery of a callback job, in GET /jobs/{id}.
+type CallbackState struct {
+	URL string `json:"url"`
+	// State is waiting (the job has not ended), pending, delivered or
+	// failed.
+	State       string     `json:"state"`
+	Attempts    int        `json:"attempts"`
+	MaxAttempts int        `json:"max_attempts"`
+	NextAt      *time.Time `json:"next_at,omitempty"`
+	LastAt      *time.Time `json:"last_at,omitempty"`
+	LastStatus  int        `json:"last_status,omitempty"`
+	LastError   string     `json:"last_error,omitempty"`
+	DoneAt      *time.Time `json:"done_at,omitempty"`
 }
 
 // ListResponse is a page of jobs; Next, if set, is the before= of the
@@ -52,7 +69,13 @@ type ListResponse struct {
 }
 
 func jobResponse(ctx context.Context, j *store.Job) JobResponse {
-	self := tenancy.Base(ctx) + "/api/v1/jobs/" + j.ID
+	return baseJobResponse(tenancy.Base(ctx), j)
+}
+
+// baseJobResponse is the JSON of the job of a tenant whose API is below
+// base.
+func baseJobResponse(base string, j *store.Job) JobResponse {
+	self := base + "/api/v1/jobs/" + j.ID
 	r := JobResponse{
 		ID: j.ID, Mode: j.Mode, Status: j.State, URL: self, Language: j.Language, HTML: j.HTML,
 		InputName: j.InputName, InputSize: j.InputSize, Attempts: j.Attempts, CreatedAt: j.CreatedAt,
@@ -81,9 +104,28 @@ func (o Options) submit(w http.ResponseWriter, r *http.Request) {
 		readError(w, status, err)
 		return
 	}
-	if params("callback_url") != "" || r.Header.Get("X-Callback-Url") != "" {
-		httpx.Error(w, http.StatusNotImplemented, "not_implemented", "callback jobs are not available yet; poll the job")
-		return
+	cb := params("callback_url")
+	if cb == "" {
+		cb = r.Header.Get("X-Callback-Url")
+	}
+	if cb != "" {
+		if o.Callbacks == nil {
+			httpx.Error(w, http.StatusNotImplemented, "not_implemented", "callback jobs are not available; poll the job")
+			return
+		}
+		err := o.Callbacks.CheckSubmission(r.Context(), t.ID, cb)
+		switch {
+		case errors.Is(err, callback.ErrNoSecret):
+			httpx.Error(w, http.StatusBadRequest, "no_callback_secret", "the tenant has no callback secret; set one before using callback_url")
+			return
+		case errors.Is(err, callback.ErrURL):
+			httpx.Error(w, http.StatusBadRequest, "bad_callback_url", err.Error())
+			return
+		case err != nil:
+			o.Log.Error("checking a callback URL", "tenant", t.Slug, "error", err.Error())
+			httpx.Error(w, http.StatusInternalServerError, "internal", "the callback could not be checked")
+			return
+		}
 	}
 	lang := params("lang")
 	switch lang {
@@ -103,6 +145,7 @@ func (o Options) submit(w http.ResponseWriter, r *http.Request) {
 	}
 	j, err := o.Jobs.Submit(r.Context(), jobs.Submission{
 		TenantID: t.ID, TenantSlug: t.Slug, Data: data, Name: params("name"), Language: lang, HTML: withHTML,
+		CallbackURL: cb,
 	})
 	if errors.Is(err, jobs.ErrQueueFull) {
 		w.Header().Set("Retry-After", "30")
@@ -151,6 +194,20 @@ func (o Options) job(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	resp := jobResponse(r.Context(), j)
+	if j.Mode == store.ModeCallback && o.Callbacks != nil {
+		resp.Callback = &CallbackState{URL: j.CallbackURL, State: "waiting", MaxAttempts: o.Callbacks.Attempts()}
+		x, err := o.Callbacks.Delivery(r.Context(), j.TenantID, j.ID)
+		switch {
+		case err == nil:
+			c := resp.Callback
+			c.State, c.Attempts, c.LastAt, c.LastStatus, c.LastError, c.DoneAt = x.State, x.Attempts, x.LastAt, x.LastStatus, x.LastError, x.DoneAt
+			if x.State == store.DeliveryPending {
+				c.NextAt = &x.NextAt
+			}
+		case !errors.Is(err, store.ErrNotFound):
+			o.Log.Error("reading a callback delivery", "job_id", j.ID, "error", err.Error())
+		}
+	}
 	if j.State == store.StateDone {
 		f, err := o.Jobs.Open(j, jobs.ReportFile)
 		if err == nil {
@@ -285,4 +342,24 @@ func (o Options) list(w http.ResponseWriter, r *http.Request) {
 		resp.Jobs = append(resp.Jobs, jobResponse(r.Context(), j))
 	}
 	httpx.JSON(w, http.StatusOK, resp)
+}
+
+// CallbackBody returns the body of the deliveries: the JSON of GET
+// /jobs/{id} without the callback state, with the report of a job that is
+// done. base gives the prefix of a tenant's API.
+func CallbackBody(jm *jobs.Manager, base func(slug string) string) callback.BodyFunc {
+	return func(ctx context.Context, j *store.Job) ([]byte, error) {
+		resp := baseJobResponse(base(j.TenantSlug), j)
+		if j.State == store.StateDone {
+			f, err := jm.Open(j, jobs.ReportFile)
+			if err != nil {
+				return nil, err
+			}
+			defer f.Close()
+			if resp.Report, err = io.ReadAll(f); err != nil {
+				return nil, err
+			}
+		}
+		return json.Marshal(resp)
+	}
 }

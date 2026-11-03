@@ -63,6 +63,24 @@ func TestCommandsRoundTrip(t *testing.T) {
 		t.Errorf("set-buffer-ttl with a bad duration: exit %d", code)
 	}
 
+	// Callback secret: generated and printed alone, or from standard input.
+	code, out, errs := cli(t, dir, "", "tenant", "set-callback-secret", "beta")
+	if code != 0 || !regexp.MustCompile(`^[0-9A-Za-z]{43}\n$`).MatchString(out) || !strings.Contains(errs, "shown only now") {
+		t.Errorf("set-callback-secret: exit %d, %q, %q", code, out, errs)
+	}
+	if code, _, _ := cli(t, dir, "too short\n", "tenant", "set-callback-secret", "-stdin", "beta"); code != 1 {
+		t.Errorf("a short secret: exit %d", code)
+	}
+	mustOK(strings.Repeat("k", 40)+"\n", "tenant", "set-callback-secret", "-stdin", "beta")
+	mustOK("", "tenant", "set-callback-secret", "-clear", "beta")
+	if out := mustOK("", "tenant", "set-callback-hosts", "beta", "hooks.example.com, .corp.example"); !strings.Contains(out, "hooks.example.com, .corp.example") {
+		t.Errorf("%q", out)
+	}
+	if code, _, _ := cli(t, dir, "", "tenant", "set-callback-hosts", "beta", "https://x"); code != 2 {
+		t.Errorf("a URL as host: exit %d", code)
+	}
+	mustOK("", "tenant", "set-callback-hosts", "beta")
+
 	// Users: a generated password, and one from standard input.
 	out = mustOK("", "admin", "create-admin", "root@example.com")
 	m := regexp.MustCompile(`password: ([0-9A-Za-z]{20})`).FindStringSubmatch(out)

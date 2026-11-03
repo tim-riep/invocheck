@@ -61,7 +61,10 @@ type Options struct {
 	TTL         time.Duration
 	Sweep       time.Duration
 	KeepExpired time.Duration
-	Log         *slog.Logger
+	// Ended, if set, is called when a callback job has ended (its
+	// delivery is due).
+	Ended func()
+	Log   *slog.Logger
 }
 
 // Manager owns the jobs.
@@ -158,6 +161,9 @@ type Submission struct {
 	Name     string
 	Language string
 	HTML     bool
+	// CallbackURL, if set, makes the job a callback job; the caller has
+	// checked it.
+	CallbackURL string
 }
 
 // Submit records a poll job, writes its input to the buffer and queues
@@ -179,8 +185,12 @@ func (m *Manager) Submit(ctx context.Context, s Submission) (*store.Job, error) 
 	if err != nil {
 		return nil, err
 	}
+	mode := store.ModePoll
+	if s.CallbackURL != "" {
+		mode = store.ModeCallback
+	}
 	j := &store.Job{
-		ID: httpx.NewID(), TenantID: s.TenantID, TenantSlug: s.TenantSlug, Mode: store.ModePoll,
+		ID: httpx.NewID(), TenantID: s.TenantID, TenantSlug: s.TenantSlug, Mode: mode, CallbackURL: s.CallbackURL,
 		State: store.StateQueued, Language: s.Language, HTML: s.HTML, InputSize: int64(len(s.Data)),
 		InputName: cleanName(s.Name),
 		// A job that never finishes still leaves the buffer.
@@ -329,7 +339,7 @@ func (m *Manager) runner(ctx context.Context) {
 // run checks one job of the queue.
 func (m *Manager) run(r ref) {
 	ctx := m.checkCtx
-	log := m.o.Log.With("tenant", r.slug, "job_id", r.id, "mode", store.ModePoll)
+	log := m.o.Log.With("tenant", r.slug, "job_id", r.id)
 	if err := m.o.DB.StartJob(ctx, r.tenantID, r.id); err != nil {
 		if !errors.Is(err, store.ErrNotFound) { // deleted or expired meanwhile: nothing to do
 			log.Error("job start", "error", err.Error())
@@ -341,6 +351,7 @@ func (m *Manager) run(r ref) {
 		log.Error("job read", "error", err.Error())
 		return
 	}
+	log = log.With("mode", j.Mode)
 	dir := m.dir(r.slug, r.id)
 	if j.Attempts > m.o.MaxAttempts {
 		m.finish(log, j, nil, nil, fmt.Sprintf("gave up after %d attempts", m.o.MaxAttempts))
@@ -402,6 +413,9 @@ func (m *Manager) finish(log *slog.Logger, j *store.Job, rep *invocheck.Report, 
 		log.Warn("job failed", "error", errText)
 	default:
 		log.Info("job done", "verdict", rep.Verdict.String(), "duration", rep.Duration)
+	}
+	if err == nil && j.Mode == store.ModeCallback && m.o.Ended != nil {
+		m.o.Ended()
 	}
 }
 

@@ -168,3 +168,25 @@ func TestExample(t *testing.T) {
 		t.Errorf("the example differs from the defaults:\n%s\nwant\n%s", b1, b2)
 	}
 }
+
+func TestCallbackConfig(t *testing.T) {
+	c, err := Load("", env(map[string]string{"INVOCHECK_CALLBACK_SCHEDULE": "1s, 1m", "INVOCHECK_CALLBACK_ALLOW_PRIVATE": "true"}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(c.Callback.Schedule) != 2 || c.Callback.Schedule[1].D() != time.Minute || !c.Callback.AllowPrivate || c.Callback.AllowInsecure {
+		t.Errorf("%+v", c.Callback)
+	}
+	if d := Default(); len(d.Callback.Schedule) != 8 || d.Callback.Schedule[7].D() != 24*time.Hour {
+		t.Errorf("default schedule %v", d.Callback.Schedule)
+	}
+	for _, s := range []string{"1s,soon", "1s,-1s"} {
+		if _, err := Load("", env(map[string]string{"INVOCHECK_CALLBACK_SCHEDULE": s})); err == nil {
+			t.Errorf("schedule %q accepted", s)
+		}
+	}
+	c, err = Load(write(t, "callback:\n  schedule: [5s, 10s]\n  allow_insecure: true\n"), env(nil))
+	if err != nil || len(c.Callback.Schedule) != 2 || !c.Callback.AllowInsecure {
+		t.Errorf("%+v %v", c.Callback, err)
+	}
+}

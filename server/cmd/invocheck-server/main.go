@@ -30,6 +30,7 @@ import (
 
 	"github.com/tim-riep/invocheck"
 	"github.com/tim-riep/invocheck/server/app"
+	"github.com/tim-riep/invocheck/server/callback"
 	"github.com/tim-riep/invocheck/server/checker"
 	"github.com/tim-riep/invocheck/server/config"
 	"github.com/tim-riep/invocheck/server/httpx"
@@ -106,11 +107,18 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.List
 	if len(tenants) == 0 {
 		log.Warn("no tenants yet; create one with: invocheck-server tenant create SLUG")
 	}
+	var dl *callback.Deliverer
 	jm := jobs.New(jobs.Options{
 		DB: db, Worker: w, Dir: filepath.Join(cfg.DataDir, "buffer"), Runners: cfg.Jobs.Workers,
 		Queue: cfg.Jobs.Queue, CheckTimeout: cfg.Jobs.CheckTimeout.D(), MaxAttempts: cfg.Jobs.MaxAttempts,
-		TTL: cfg.Buffer.TTL.D(), Sweep: cfg.Buffer.Sweep.D(), KeepExpired: cfg.Buffer.KeepExpired.D(), Log: log,
+		TTL: cfg.Buffer.TTL.D(), Sweep: cfg.Buffer.Sweep.D(), KeepExpired: cfg.Buffer.KeepExpired.D(),
+		Ended: func() { dl.Notify() }, Log: log,
 	})
+	dl = app.NewDeliverer(cfg, db, jm, log)
+	// Attempts in flight finish (bounded by callback.timeout); the rest
+	// waits in the table for the next start.
+	dl.Start(ctx)
+	defer dl.Wait()
 	// The runners take no new job once ctx is done; the HTTP shutdown and
 	// the jobs in flight share the grace period.
 	if err := jm.Start(ctx); err != nil {
@@ -120,6 +128,7 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.List
 	h := app.New(cfg, app.Deps{
 		Worker:    w,
 		Jobs:      jm,
+		Callbacks: dl,
 		Directory: app.DBDirectory{DB: db, Log: log},
 		Keys:      db,
 		Health: func() error {

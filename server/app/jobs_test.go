@@ -351,12 +351,3 @@ func TestJobQueueFull(t *testing.T) {
 		t.Errorf("acme has %d jobs: %s", n, b)
 	}
 }
-
-// A callback URL is refused until callbacks exist.
-func TestJobCallbackNotYet(t *testing.T) {
-	s := newServer(t, testConfig(nil), nil)
-	resp, b := post(t, s.URL+"/acme/api/v1/jobs?callback_url=https://example.com/x", "application/xml", read(t, validCase), "Authorization", s.bearer("acme"))
-	if resp.StatusCode != 501 {
-		t.Errorf("%s %s", resp.Status, b)
-	}
-}

@@ -35,12 +35,13 @@ type Config struct {
 	// Only all-in-one is implemented so far.
 	Role string `yaml:"role"`
 	// DataDir holds the databases (main.db) and, later, buffers.
-	DataDir string  `yaml:"data_dir"`
-	HTTP    HTTP    `yaml:"http"`
-	Tenancy Tenancy `yaml:"tenancy"`
-	Jobs    Jobs    `yaml:"jobs"`
-	Buffer  Buffer  `yaml:"buffer"`
-	Log     Log     `yaml:"log"`
+	DataDir  string   `yaml:"data_dir"`
+	HTTP     HTTP     `yaml:"http"`
+	Tenancy  Tenancy  `yaml:"tenancy"`
+	Jobs     Jobs     `yaml:"jobs"`
+	Buffer   Buffer   `yaml:"buffer"`
+	Callback Callback `yaml:"callback"`
+	Log      Log      `yaml:"log"`
 }
 
 // HTTP configures the public listener.
@@ -92,6 +93,22 @@ type Buffer struct {
 	KeepExpired Duration `yaml:"keep_expired"`
 }
 
+// Callback configures the delivery of callback jobs.
+type Callback struct {
+	// Schedule are the waits before the retries of a delivery: one
+	// attempt at once, one after each wait, then the delivery has failed.
+	Schedule []Duration `yaml:"schedule"`
+	// Timeout bounds one attempt.
+	Timeout Duration `yaml:"timeout"`
+	// Concurrency is the most attempts at once.
+	Concurrency int `yaml:"concurrency"`
+	// AllowPrivate allows callback hosts with loopback, private,
+	// link-local and other non-public addresses.
+	AllowPrivate bool `yaml:"allow_private"`
+	// AllowInsecure allows http callback URLs.
+	AllowInsecure bool `yaml:"allow_insecure"`
+}
+
 // Log configures the structured log.
 type Log struct {
 	Level  string `yaml:"level"`  // debug, info, warn, error
@@ -116,7 +133,14 @@ func Default() Config {
 		Tenancy: Tenancy{Addressing: "path"},
 		Jobs:    Jobs{Workers: 2, Queue: 1000, CheckTimeout: Duration(120 * time.Second), MaxAttempts: 3},
 		Buffer:  Buffer{TTL: Duration(24 * time.Hour), Sweep: Duration(5 * time.Minute), KeepExpired: Duration(7 * 24 * time.Hour)},
-		Log:     Log{Level: "info", Format: "json"},
+		Callback: Callback{
+			Schedule: []Duration{
+				Duration(30 * time.Second), Duration(2 * time.Minute), Duration(10 * time.Minute), Duration(30 * time.Minute),
+				Duration(2 * time.Hour), Duration(6 * time.Hour), Duration(12 * time.Hour), Duration(24 * time.Hour),
+			},
+			Timeout: Duration(10 * time.Second), Concurrency: 4,
+		},
+		Log: Log{Level: "info", Format: "json"},
 	}
 }
 
@@ -238,16 +262,21 @@ func setString(f reflect.Value, s string) error {
 		}
 		f.SetInt(n)
 	case reflect.Slice:
-		if f.Type().Elem().Kind() != reflect.String {
-			return fmt.Errorf("cannot be set from the environment")
-		}
-		var l []string
+		l := reflect.MakeSlice(f.Type(), 0, 0)
 		for _, p := range strings.Split(s, ",") {
-			if p = strings.TrimSpace(p); p != "" {
-				l = append(l, p)
+			if p = strings.TrimSpace(p); p == "" {
+				continue
 			}
+			e := reflect.New(f.Type().Elem()).Elem()
+			if e.Kind() != reflect.String && !e.Addr().Type().Implements(reflect.TypeFor[interface{ UnmarshalText([]byte) error }]()) {
+				return fmt.Errorf("cannot be set from the environment")
+			}
+			if err := setString(e, p); err != nil {
+				return err
+			}
+			l = reflect.Append(l, e)
 		}
-		f.Set(reflect.ValueOf(l))
+		f.Set(l)
 	default:
 		return fmt.Errorf("cannot be set from the environment")
 	}
@@ -324,6 +353,21 @@ func (c *Config) Validate() error {
 	}
 	if c.Jobs.MaxAttempts < 1 {
 		add("jobs.max_attempts must be at least 1")
+	}
+	if len(c.Callback.Schedule) == 0 {
+		add("callback.schedule needs at least one wait")
+	}
+	for _, d := range c.Callback.Schedule {
+		if d <= 0 {
+			add("callback.schedule: every wait must be positive")
+			break
+		}
+	}
+	if c.Callback.Timeout <= 0 {
+		add("callback.timeout must be positive")
+	}
+	if c.Callback.Concurrency < 1 {
+		add("callback.concurrency must be at least 1")
 	}
 	if c.Buffer.KeepExpired < 0 {
 		add("buffer.keep_expired must not be negative")

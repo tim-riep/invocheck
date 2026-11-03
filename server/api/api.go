@@ -14,6 +14,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/tim-riep/invocheck/server/callback"
 	"github.com/tim-riep/invocheck/server/checker"
 	"github.com/tim-riep/invocheck/server/httpx"
 	"github.com/tim-riep/invocheck/server/jobs"
@@ -27,6 +28,8 @@ type Options struct {
 	// ones. Without it there is no jobs API and sync checks are not
 	// recorded.
 	Jobs *jobs.Manager
+	// Callbacks, if set, allows callback jobs.
+	Callbacks *callback.Deliverer
 	// SyncTimeout bounds a synchronous check, waiting for a slot included.
 	SyncTimeout time.Duration
 	// Log gets the errors that are not answered (nil: slog.Default).
@@ -239,8 +242,12 @@ func readMultipart(r *http.Request, form map[string]string) ([]byte, error) {
 			if data == nil {
 				data = []byte{}
 			}
-		case "lang", "html":
-			b, err := io.ReadAll(io.LimitReader(p, 16))
+		case "lang", "html", "callback_url":
+			limit := int64(16)
+			if name == "callback_url" {
+				limit = callback.MaxURL + 1 // longer is refused, not cut
+			}
+			b, err := io.ReadAll(io.LimitReader(p, limit))
 			if err != nil {
 				return nil, err
 			}

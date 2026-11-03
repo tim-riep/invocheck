@@ -37,6 +37,13 @@ buffer:
   sweep: 5m                     # how often expired jobs are removed
   keep_expired: 168h            # an expired job answers 410 for this long, then 404
 
+callback:                       # callback jobs (POST /jobs with callback_url)
+  schedule: [30s, 2m, 10m, 30m, 2h, 6h, 12h, 24h]   # waits before the retries; then the delivery has failed
+  timeout: 10s                  # one attempt
+  concurrency: 4                # attempts at once
+  allow_private: false          # true allows loopback, private and link-local addresses (SSRF guard)
+  allow_insecure: false         # true allows http:// callback URLs
+
 log:
   level: info                   # debug, info, warn, error
   format: json                  # json or text

@@ -25,13 +25,16 @@ commands (they work on data_dir/main.db of the configuration):
   tenant create [-name NAME] SLUG
   tenant disable SLUG | tenant enable SLUG | tenant list
   tenant set-buffer-ttl SLUG DURATION   (0: the configured buffer.ttl)
+  tenant set-callback-secret [-stdin | -clear] SLUG
+  tenant set-callback-hosts SLUG [HOST,...]   (none: any public host)
   user create [-role owner|member] [-password-stdin] SLUG EMAIL
   apikey create [-name NAME] [-expires DURATION] SLUG
   apikey list SLUG
   apikey revoke SLUG ID
 
 Without -password-stdin a random password is generated and printed once.
-An API key is printed once and only its hash is stored.
+An API key is printed once and only its hash is stored. A generated
+callback secret is printed once.
 `
 
 // openDB opens main.db in the data directory, creating the directory.
@@ -96,6 +99,10 @@ func (c *cmd) run(ctx context.Context, args []string) error {
 		return c.tenantList(ctx, rest)
 	case "tenant set-buffer-ttl":
 		return c.tenantBufferTTL(ctx, rest)
+	case "tenant set-callback-secret":
+		return c.tenantCallbackSecret(ctx, rest)
+	case "tenant set-callback-hosts":
+		return c.tenantCallbackHosts(ctx, rest)
 	case "user create":
 		return c.createUser(ctx, name, rest, false)
 	case "apikey create":
@@ -186,6 +193,88 @@ func (c *cmd) tenantBufferTTL(ctx context.Context, args []string) error {
 		fmt.Fprintf(c.out, "tenant %s uses the configured buffer TTL\n", t.Slug)
 	} else {
 		fmt.Fprintf(c.out, "tenant %s keeps jobs for %s\n", t.Slug, d)
+	}
+	return nil
+}
+
+// tenantCallbackSecret generates (or reads, or clears) the tenant's
+// callback secret; a generated one is printed once, alone on standard
+// output.
+func (c *cmd) tenantCallbackSecret(ctx context.Context, args []string) error {
+	fs := c.flags("tenant set-callback-secret")
+	stdin := fs.Bool("stdin", false, "read the secret from the first line of standard input")
+	clear := fs.Bool("clear", false, "remove the secret (callback jobs are refused then)")
+	a, err := parse(fs, args, 1, "SLUG")
+	if err != nil {
+		return err
+	}
+	if *stdin && *clear {
+		return usageError("tenant set-callback-secret: -stdin or -clear, not both")
+	}
+	t, err := c.tenant(ctx, a[0])
+	if err != nil {
+		return err
+	}
+	secret := ""
+	switch {
+	case *clear:
+	case *stdin:
+		line, err := bufio.NewReader(c.stdin).ReadString('\n')
+		if err != nil && !errors.Is(err, io.EOF) {
+			return err
+		}
+		if secret = strings.TrimRight(line, "\r\n"); len(secret) < 32 {
+			return errors.New("the callback secret must have at least 32 characters")
+		}
+	default:
+		secret = store.RandomString(43, store.Base62) // about 256 bits
+	}
+	if err := c.db.SetTenantCallbackSecret(ctx, t.ID, secret); err != nil {
+		return err
+	}
+	switch {
+	case *clear:
+		fmt.Fprintf(c.out, "tenant %s has no callback secret now\n", t.Slug)
+	case *stdin:
+		fmt.Fprintf(c.out, "tenant %s has a new callback secret\n", t.Slug)
+	default:
+		fmt.Fprintln(c.out, secret)
+		fmt.Fprintf(c.err, "tenant %s has a new callback secret; it is shown only now\n", t.Slug)
+	}
+	return nil
+}
+
+// tenantCallbackHosts sets the hosts the tenant's callback URLs may name.
+func (c *cmd) tenantCallbackHosts(ctx context.Context, args []string) error {
+	fs := c.flags("tenant set-callback-hosts")
+	if err := fs.Parse(args); err != nil {
+		return usageError(fs.Name() + ": " + err.Error())
+	}
+	if fs.NArg() < 1 || fs.NArg() > 2 {
+		return usageError("tenant set-callback-hosts: want SLUG [HOST,...]")
+	}
+	t, err := c.tenant(ctx, fs.Arg(0))
+	if err != nil {
+		return err
+	}
+	var hosts []string
+	for _, h := range strings.Split(fs.Arg(1), ",") {
+		h = strings.ToLower(strings.TrimSpace(h))
+		if h == "" {
+			continue
+		}
+		if strings.ContainsAny(h, "/:@ ") {
+			return usageError(fmt.Sprintf("tenant set-callback-hosts: %q is not a host name (use example.com or .example.com)", h))
+		}
+		hosts = append(hosts, h)
+	}
+	if err := c.db.SetTenantCallbackHosts(ctx, t.ID, hosts); err != nil {
+		return err
+	}
+	if len(hosts) == 0 {
+		fmt.Fprintf(c.out, "tenant %s may call back any public host\n", t.Slug)
+	} else {
+		fmt.Fprintf(c.out, "tenant %s may call back %s\n", t.Slug, strings.Join(hosts, ", "))
 	}
 	return nil
 }

@@ -20,6 +20,7 @@ import (
 
 	"github.com/tim-riep/invocheck"
 	"github.com/tim-riep/invocheck/server/auth"
+	"github.com/tim-riep/invocheck/server/callback"
 	"github.com/tim-riep/invocheck/server/checker"
 	"github.com/tim-riep/invocheck/server/config"
 	"github.com/tim-riep/invocheck/server/httpx"
@@ -81,6 +82,7 @@ type fixture struct {
 	*httptest.Server
 	db    *store.DB
 	jobs  *jobs.Manager
+	cb    *callback.Deliverer
 	clock *clock
 	keys  map[string]string // slug: key
 }
@@ -122,7 +124,9 @@ func testDeps(t *testing.T, c config.Config, w checker.Worker) (Deps, *store.DB,
 	}
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
 	jm := newJobs(t, c, db, w, filepath.Join(t.TempDir(), "buffer"))
-	return Deps{Worker: w, Jobs: jm, Directory: DBDirectory{DB: db, Log: log}, Keys: db, Log: log}, db, keys
+	// The deliverer's loop is not started: tests call RunDue.
+	cb := NewDeliverer(c, db, jm, log)
+	return Deps{Worker: w, Jobs: jm, Callbacks: cb, Directory: DBDirectory{DB: db, Log: log}, Keys: db, Log: log}, db, keys
 }
 
 // newJobs starts a jobs manager for the test, with the sweeper off (tests
@@ -149,7 +153,7 @@ func newServer(t *testing.T, c config.Config, w checker.Worker) *fixture {
 	db.Now = clk.Now
 	s := httptest.NewServer(New(c, d))
 	t.Cleanup(s.Close)
-	return &fixture{Server: s, db: db, jobs: d.Jobs, clock: clk, keys: keys}
+	return &fixture{Server: s, db: db, jobs: d.Jobs, cb: d.Callbacks, clock: clk, keys: keys}
 }
 
 func post(t *testing.T, url, ctype string, body []byte, hdr ...string) (*http.Response, []byte) {

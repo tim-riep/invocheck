@@ -6,13 +6,16 @@ import (
 	"log/slog"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/tim-riep/invocheck/server/api"
 	"github.com/tim-riep/invocheck/server/auth"
+	"github.com/tim-riep/invocheck/server/callback"
 	"github.com/tim-riep/invocheck/server/checker"
 	"github.com/tim-riep/invocheck/server/config"
 	"github.com/tim-riep/invocheck/server/httpx"
 	"github.com/tim-riep/invocheck/server/jobs"
+	"github.com/tim-riep/invocheck/server/store"
 	"github.com/tim-riep/invocheck/server/tenancy"
 )
 
@@ -20,7 +23,9 @@ import (
 type Deps struct {
 	Worker checker.Worker
 	// Jobs records the checks and runs the asynchronous ones.
-	Jobs      *jobs.Manager
+	Jobs *jobs.Manager
+	// Callbacks delivers callback jobs; nil refuses them.
+	Callbacks *callback.Deliverer
 	Directory tenancy.Directory
 	Keys      auth.KeyStore
 	// Health is checked by /healthz (nil: always healthy).
@@ -33,7 +38,7 @@ type Deps struct {
 // key middleware. Everything else is 404 for now.
 func New(c config.Config, d Deps) http.Handler {
 	res := tenancy.NewResolver(c.Tenancy, c.HTTP.TrustProxy, d.Directory)
-	tenantAPI := auth.RequireAPIKey(d.Keys, nil)(api.Handler(api.Options{Worker: d.Worker, Jobs: d.Jobs, SyncTimeout: c.HTTP.SyncTimeout.D(), Log: d.Log}))
+	tenantAPI := auth.RequireAPIKey(d.Keys, nil)(api.Handler(api.Options{Worker: d.Worker, Jobs: d.Jobs, Callbacks: d.Callbacks, SyncTimeout: c.HTTP.SyncTimeout.D(), Log: d.Log}))
 	health := httpx.Healthz(d.Health)
 	root := http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/healthz" {
@@ -56,4 +61,29 @@ func New(c config.Config, d Deps) http.Handler {
 		}
 	})
 	return httpx.Middleware(root, d.Log, int64(c.HTTP.MaxBody))
+}
+
+// TenantBase returns the prefix of a tenant's paths without a request: /{slug}
+// in path mode, nothing in subdomain mode. The callback bodies use it for
+// the links of a job.
+func TenantBase(c config.Tenancy) func(slug string) string {
+	return func(slug string) string {
+		if c.Addressing == "subdomain" {
+			return ""
+		}
+		return "/" + slug
+	}
+}
+
+// NewDeliverer returns the callback deliverer of the configuration.
+func NewDeliverer(c config.Config, db *store.DB, jm *jobs.Manager, log *slog.Logger) *callback.Deliverer {
+	sched := make([]time.Duration, len(c.Callback.Schedule))
+	for i, d := range c.Callback.Schedule {
+		sched[i] = d.D()
+	}
+	return callback.New(callback.Options{
+		DB: db, Body: api.CallbackBody(jm, TenantBase(c.Tenancy)),
+		Policy:   callback.Policy{AllowPrivate: c.Callback.AllowPrivate, AllowInsecure: c.Callback.AllowInsecure},
+		Schedule: sched, Timeout: c.Callback.Timeout.D(), Concurrency: c.Callback.Concurrency, Log: log,
+	})
 }

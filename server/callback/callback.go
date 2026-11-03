@@ -386,3 +386,33 @@ func transportError(err error) string {
 	}
 	return s
 }
+
+// ErrNoSecret: the tenant has no callback secret, so it cannot have
+// callback jobs.
+var ErrNoSecret = errors.New("the tenant has no callback secret")
+
+// CheckSubmission checks that the tenant can have a callback job to the
+// URL: it has a secret, and the URL passes CheckURL with the tenant's
+// hosts. The host is resolved at every attempt, not here. The error wraps
+// ErrNoSecret or ErrURL, or is one of the store.
+func (d *Deliverer) CheckSubmission(ctx context.Context, tenantID int64, raw string) error {
+	secret, err := d.o.DB.TenantCallbackSecret(ctx, tenantID)
+	if err != nil {
+		return err
+	}
+	if secret == "" {
+		return ErrNoSecret
+	}
+	t, err := d.o.DB.Tenant(ctx, tenantID)
+	if err != nil {
+		return err
+	}
+	_, err = d.o.Policy.CheckURL(raw, t.Settings.CallbackHosts)
+	return err
+}
+
+// Delivery returns the delivery of the tenant's job (store.ErrNotFound
+// while the job has not ended).
+func (d *Deliverer) Delivery(ctx context.Context, tenantID int64, jobID string) (*store.Delivery, error) {
+	return d.o.DB.Delivery(ctx, tenantID, jobID)
+}
