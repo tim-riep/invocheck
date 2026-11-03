@@ -25,11 +25,11 @@ invocheck is licensed under the Apache License 2.0. It embeds rules and code lis
 | github.com/leaanthony/u | v1.1.1 | library | MIT | App |
 | github.com/pkg/errors | v0.9.1 | library | BSD-2-Clause | App |
 | github.com/rivo/uniseg | v0.4.7 | library | MIT | App |
-| github.com/tim-riep/go-xslt | v0.1.3 | library | Apache-2.0 | CLI, App |
+| github.com/tim-riep/go-xslt | v0.4.1 | library | Apache-2.0 | CLI, App |
 | github.com/wailsapp/go-webview2 | v1.0.22 | library | MIT | App (Windows) |
 | github.com/wailsapp/wails/v2 | v2.17.0 | library | MIT | App |
 | golang.org/x/sys | v0.46.0 | library | BSD-3-Clause | App (Windows) |
-| golang.org/x/text | v0.38.0 (CLI), v0.39.0 (App) | library | BSD-3-Clause | CLI, App |
+| golang.org/x/text | v0.39.0 | library | BSD-3-Clause | CLI, App |
 | Go |  | library | BSD-3-Clause | CLI, App |
 
 ## invocheck
@@ -2901,7 +2901,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## github.com/tim-riep/go-xslt v0.1.3
+## github.com/tim-riep/go-xslt v0.4.1
 
 Source: https://github.com/tim-riep/go-xslt
 
@@ -3208,7 +3208,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
-## golang.org/x/text v0.38.0 (CLI), v0.39.0 (App)
+## golang.org/x/text v0.39.0
 
 Source: https://golang.org/x/text
 

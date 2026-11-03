@@ -183,7 +183,7 @@
   },
   {
     "name": "github.com/tim-riep/go-xslt",
-    "version": "v0.1.3",
+    "version": "v0.4.1",
     "kind": "library",
     "license": "Apache-2.0",
     "usedIn": "CLI, App",
@@ -219,7 +219,7 @@
   },
   {
     "name": "golang.org/x/text",
-    "version": "v0.38.0 (CLI), v0.39.0 (App)",
+    "version": "v0.39.0",
     "kind": "library",
     "license": "BSD-3-Clause",
     "usedIn": "CLI, App",
