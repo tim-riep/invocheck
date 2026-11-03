@@ -172,7 +172,10 @@ func requiredAttributes(t xsd.TypeDefinition) []string {
 	return out
 }
 
-func compile(files []string, baseDir string, v xsd.Version) (*xsd.Schema, error) {
+// compile compiles the schema documents files. Their includes and imports
+// are resolved against baseDir and may read files under root (go-xslt reads
+// nothing outside the directories it is given).
+func compile(files []string, baseDir, root string, v xsd.Version) (*xsd.Schema, error) {
 	var docs []string
 	for _, f := range files {
 		b, err := os.ReadFile(f)
@@ -181,7 +184,7 @@ func compile(files []string, baseDir string, v xsd.Version) (*xsd.Schema, error)
 		}
 		docs = append(docs, string(b))
 	}
-	schema, diags := xsd.Compile(xsd.Request{Schemas: docs, BaseDir: baseDir, Version: v})
+	schema, diags := xsd.Compile(xsd.Request{Schemas: docs, BaseDir: baseDir, Version: v, Security: xsd.Security{AllowedDirs: []string{root}}})
 	var msgs []string
 	for _, d := range diags {
 		if d.Severity == engine.SeverityError {
@@ -190,6 +193,11 @@ func compile(files []string, baseDir string, v xsd.Version) (*xsd.Schema, error)
 	}
 	if schema == nil || len(msgs) > 0 {
 		return nil, fmt.Errorf("compile %s: %s", files[0], strings.Join(msgs, "; "))
+	}
+	// A type that is not defined, often of a schema that could not be
+	// read, would make its elements empty in the catalog.
+	if u := schema.Unresolved(); len(u) > 0 {
+		return nil, fmt.Errorf("compile %s: undefined types %s", files[0], strings.Join(u, ", "))
 	}
 	return schema, nil
 }
@@ -264,7 +272,7 @@ func syntaxCatalog(h header, syntaxDir string) (string, error) {
 	}
 	for _, r := range h.Roots {
 		file := filepath.Join(syntaxDir, filepath.FromSlash(r.Schema))
-		s, err := compile([]string{file}, filepath.Dir(file), xsd.V10)
+		s, err := compile([]string{file}, filepath.Dir(file), syntaxDir, xsd.V10)
 		if err != nil {
 			return "", err
 		}
@@ -288,7 +296,7 @@ func syntaxCatalog(h header, syntaxDir string) (string, error) {
 // children and attributes.
 func oursCatalog(schemaDir string) (string, error) {
 	entry := filepath.Join(schemaDir, "en16931-billing-document.xsd")
-	s, err := compile([]string{entry}, schemaDir, xsd.V11)
+	s, err := compile([]string{entry}, schemaDir, schemaDir, xsd.V11)
 	if err != nil {
 		return "", err
 	}
