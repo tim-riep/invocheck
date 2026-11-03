@@ -28,15 +28,28 @@ import (
 	"strings"
 )
 
-// platforms are those of a release.
-var platforms = []string{"darwin/arm64", "windows/amd64"}
+// desktop are the platforms of a release of the CLI and the app, server
+// those of the server.
+var (
+	desktop = []string{"darwin/arm64", "windows/amd64"}
+	server  = []string{"linux/amd64", "linux/arm64"}
+)
 
 // programs are the binaries of a release: the directory of their module and
-// the package, relative to the root.
-var programs = []struct{ name, dir, pkg string }{
-	{"CLI", ".", "./cmd/invocheck"},
-	{"App", "cmd/invocheck-app", "."},
+// the package, relative to the root, the platforms they are built for and
+// whether they are built with cgo.
+var programs = []struct {
+	name, dir, pkg string
+	platforms      []string
+	cgo            bool
+}{
+	{"CLI", ".", "./cmd/invocheck", desktop, true},
+	{"App", "cmd/invocheck-app", ".", desktop, true},
+	{"Server", "server", "./cmd/invocheck-server", server, false},
 }
+
+// everywhere is the UsedIn of a part that every program includes.
+const everywhere = "CLI, App, Server"
 
 // Entry is one licensed part.
 type Entry struct {
@@ -67,7 +80,14 @@ func main() {
 		os.Exit(1)
 	}
 	md := markdown(entries)
-	js, err := json.MarshalIndent(entries, "", "  ")
+	// The app lists what it includes, not what only the server does.
+	var inApp []Entry
+	for _, e := range entries {
+		if strings.Contains(e.UsedIn, "App") {
+			inApp = append(inApp, e)
+		}
+	}
+	js, err := json.MarshalIndent(inApp, "", "  ")
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "licenses:", err)
 		os.Exit(1)
@@ -99,7 +119,7 @@ func collect() ([]Entry, error) {
 		return nil, err
 	}
 	entries := []Entry{{
-		Name: "invocheck", Kind: "program", License: "Apache-2.0", UsedIn: "CLI, App",
+		Name: "invocheck", Kind: "program", License: "Apache-2.0", UsedIn: everywhere,
 		Source: "https://github.com/tim-riep/invocheck", Text: string(own),
 	}}
 	cen, err := cenEntries()
@@ -113,7 +133,7 @@ func collect() ([]Entry, error) {
 	}
 	entries = append(entries, rules...)
 	entries = append(entries, Entry{
-		Name: "EN 16931 code lists", Kind: "code list", License: "see source", UsedIn: "CLI, App",
+		Name: "EN 16931 code lists", Kind: "code list", License: "see source", UsedIn: everywhere,
 		Source: "https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467108974/Registry+of+supporting+artefacts+to+implement+EN16931",
 		Note: "The names of the codes in the report are generated from the genericode files of the code lists of EN 16931 " +
 			"that the European Commission publishes in the Registry of supporting artefacts to implement EN16931. The codes " +
@@ -143,7 +163,7 @@ func cenEntries() ([]Entry, error) {
 			return nil, err
 		}
 		out = append(out, Entry{
-			Name: "EN 16931 validation artefacts (CEN)", Version: version, Kind: "rules", License: kind(string(text)), UsedIn: "CLI, App",
+			Name: "EN 16931 validation artefacts (CEN)", Version: version, Kind: "rules", License: kind(string(text)), UsedIn: everywhere,
 			Source: "https://github.com/ConnectingEurope/eInvoicing-EN16931/releases/tag/validation-" + version,
 			Note:   "The compiled Schematron (XSLT) of the rules of EN 16931 for UBL and CII, in cen/" + dir + ", unchanged.",
 			Text:   string(text),
@@ -166,7 +186,7 @@ func ruleEntries() ([]Entry, error) {
 		if err != nil {
 			return nil, err
 		}
-		e := Entry{Kind: "rules", License: kind(string(text)), UsedIn: "CLI, App", Text: string(text)}
+		e := Entry{Kind: "rules", License: kind(string(text)), UsedIn: everywhere, Text: string(text)}
 		switch {
 		case strings.HasPrefix(dir, "xrechnung-"):
 			release := strings.TrimPrefix(dir, "xrechnung-3.0.2-schematron-")
@@ -203,10 +223,11 @@ func moduleEntries() ([]Entry, error) {
 	mods := map[string]module{}              // module path -> the first seen
 	versions := map[string]map[string]bool{} // module path -> its versions
 
+	modDir := map[string]string{} // module path -> the directory of a module that uses it
 	for _, p := range programs {
-		for _, pl := range platforms {
+		for _, pl := range p.platforms {
 			goos, goarch, _ := strings.Cut(pl, "/")
-			list, err := goList(p.dir, goos, goarch, "list", "-deps", "-f", "{{if .Module}}{{.Module.Path}}@{{.Module.Version}}{{end}}", p.pkg)
+			list, err := goList(p.dir, goos, goarch, p.cgo, "list", "-deps", "-f", "{{if .Module}}{{.Module.Path}}@{{.Module.Version}}{{end}}", p.pkg)
 			if err != nil {
 				return nil, err
 			}
@@ -219,12 +240,15 @@ func moduleEntries() ([]Entry, error) {
 					used[path] = map[string]bool{}
 				}
 				used[path][p.name+" ("+platformName(pl)+")"] = true
+				if modDir[path] == "" {
+					modDir[path] = p.dir
+				}
 				if versions[path] == nil {
 					versions[path] = map[string]bool{}
 				}
 				versions[path][version+" ("+p.name+")"] = true
 			}
-			js, err := goList(p.dir, goos, goarch, "list", "-m", "-json", "all")
+			js, err := goList(p.dir, goos, goarch, p.cgo, "list", "-m", "-json", "all")
 			if err != nil {
 				return nil, err
 			}
@@ -254,7 +278,7 @@ func moduleEntries() ([]Entry, error) {
 		if m.Dir == "" {
 			// Not in the module cache yet, as a module of another platform
 			// on a fresh machine.
-			js, err := goList("cmd/invocheck-app", "", "", "mod", "download", "-json", m.Path+"@"+m.Version)
+			js, err := goList(modDir[p], "", "", true, "mod", "download", "-json", m.Path+"@"+m.Version)
 			if err != nil {
 				return nil, err
 			}
@@ -294,7 +318,7 @@ func moduleEntries() ([]Entry, error) {
 			Source: "https://" + p, Text: text, Notice: notice,
 		})
 	}
-	goroot, err := goList(".", "", "", "env", "GOROOT")
+	goroot, err := goList(".", "", "", true, "env", "GOROOT")
 	if err != nil {
 		return nil, err
 	}
@@ -309,16 +333,19 @@ func moduleEntries() ([]Entry, error) {
 		return nil, fmt.Errorf("the licence of Go: %w", err)
 	}
 	out = append(out, Entry{
-		Name: "Go", Kind: "library", License: kind(string(text)), UsedIn: "CLI, App",
+		Name: "Go", Kind: "library", License: kind(string(text)), UsedIn: everywhere,
 		Source: "https://go.dev", Note: "The runtime and standard library of Go, linked into every program.", Text: string(text),
 	})
 	return out, nil
 }
 
-func goList(dir, goos, goarch string, args ...string) (string, error) {
+func goList(dir, goos, goarch string, cgo bool, args ...string) (string, error) {
 	cmd := exec.Command("go", args...)
 	cmd.Dir = dir
-	cmd.Env = append(os.Environ(), "CGO_ENABLED=1")
+	cmd.Env = append(os.Environ(), "CGO_ENABLED=0")
+	if cgo {
+		cmd.Env = append(cmd.Env, "CGO_ENABLED=1")
+	}
 	if goos != "" {
 		cmd.Env = append(cmd.Env, "GOOS="+goos, "GOARCH="+goarch)
 	}
@@ -332,31 +359,31 @@ func goList(dir, goos, goarch string, args ...string) (string, error) {
 }
 
 func platformName(pl string) string {
-	return map[string]string{"darwin/arm64": "macOS", "windows/amd64": "Windows"}[pl]
+	return map[string]string{"darwin/arm64": "macOS", "windows/amd64": "Windows", "linux/amd64": "Linux x86-64", "linux/arm64": "Linux ARM64"}[pl]
 }
 
 // usedIn says which programs include a module, shortly where it is all.
 func usedIn(set map[string]bool) string {
-	all := true
+	// A program that includes the module on all its platforms is named
+	// alone, else with the platforms: "App (Windows), Server".
+	var l []string
 	for _, p := range programs {
-		for _, pl := range platforms {
-			all = all && set[p.name+" ("+platformName(pl)+")"]
+		var on []string
+		for _, pl := range p.platforms {
+			if k := p.name + " (" + platformName(pl) + ")"; set[k] {
+				on = append(on, k)
+			}
+		}
+		switch len(on) {
+		case 0:
+		case len(p.platforms):
+			l = append(l, p.name)
+		default:
+			sort.Strings(on)
+			l = append(l, on...)
 		}
 	}
-	if all {
-		return "CLI, App"
-	}
-	var l []string
-	for k := range set {
-		l = append(l, k)
-	}
-	sort.Strings(l)
-	// App (macOS), App (Windows) -> App
-	joined := strings.Join(l, ", ")
-	if joined == "App (Windows), App (macOS)" {
-		return "App"
-	}
-	return joined
+	return strings.Join(l, ", ")
 }
 
 var licenseFile = regexp.MustCompile(`(?i)^(licen[cs]e|copying)(\.(md|txt))?$`)
@@ -414,7 +441,7 @@ func markdown(entries []Entry) []byte {
 	b.WriteString("# Third-party notices\n\n")
 	b.WriteString("GENERATED FILE, DO NOT EDIT. Written by `go run ./tools/licenses`.\n\n")
 	b.WriteString("invocheck is licensed under the Apache License 2.0. It embeds rules and code lists of others, and its programs " +
-		"link Go modules of others. The desktop app shows this list under \"Licences\".\n\n")
+		"link Go modules of others. The desktop app shows the parts it includes under \"Licences\".\n\n")
 	b.WriteString("| Part | Version | Kind | Licence | Used in |\n|---|---|---|---|---|\n")
 	for _, e := range entries {
 		fmt.Fprintf(&b, "| %s | %s | %s | %s | %s |\n", e.Name, e.Version, e.Kind, e.License, e.UsedIn)

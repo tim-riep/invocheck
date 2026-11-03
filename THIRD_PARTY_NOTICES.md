@@ -2,41 +2,42 @@
 
 GENERATED FILE, DO NOT EDIT. Written by `go run ./tools/licenses`.
 
-invocheck is licensed under the Apache License 2.0. It embeds rules and code lists of others, and its programs link Go modules of others. The desktop app shows this list under "Licences".
+invocheck is licensed under the Apache License 2.0. It embeds rules and code lists of others, and its programs link Go modules of others. The desktop app shows the parts it includes under "Licences".
 
 | Part | Version | Kind | Licence | Used in |
 |---|---|---|---|---|
-| invocheck |  | program | Apache-2.0 | CLI, App |
-| EN 16931 validation artefacts (CEN) | 1.3.13 | rules | EUPL-1.2 | CLI, App |
-| EN 16931 validation artefacts (CEN) | 1.3.14.2 | rules | EUPL-1.2 | CLI, App |
-| EN 16931 validation artefacts (CEN) | 1.3.15 | rules | EUPL-1.2 | CLI, App |
-| EN 16931 validation artefacts (CEN) | 1.3.16 | rules | EUPL-1.2 | CLI, App |
-| EN 16931 validation artefacts (CEN) | 1.3.17 | rules | EUPL-1.2 | CLI, App |
-| XRechnung Schematron (KoSIT) | 2.1.0 | rules | Apache-2.0 | CLI, App |
-| XRechnung Schematron (KoSIT) | 2.2.0 | rules | Apache-2.0 | CLI, App |
-| XRechnung Schematron (KoSIT) | 2.3.0 | rules | Apache-2.0 | CLI, App |
-| XRechnung Schematron (KoSIT) | 2.4.0 | rules | Apache-2.0 | CLI, App |
-| XRechnung Schematron (KoSIT) | 2.6.0 | rules | Apache-2.0 | CLI, App |
-| ZUGFeRD / Factur-X BASIC (FeRD) | 2.5.2 | rules | Apache-2.0 | CLI, App |
-| ZUGFeRD / Factur-X EN16931 (FeRD) | 2.5.2 | rules | Apache-2.0 | CLI, App |
-| EN 16931 code lists |  | code list | see source | CLI, App |
+| invocheck |  | program | Apache-2.0 | CLI, App, Server |
+| EN 16931 validation artefacts (CEN) | 1.3.13 | rules | EUPL-1.2 | CLI, App, Server |
+| EN 16931 validation artefacts (CEN) | 1.3.14.2 | rules | EUPL-1.2 | CLI, App, Server |
+| EN 16931 validation artefacts (CEN) | 1.3.15 | rules | EUPL-1.2 | CLI, App, Server |
+| EN 16931 validation artefacts (CEN) | 1.3.16 | rules | EUPL-1.2 | CLI, App, Server |
+| EN 16931 validation artefacts (CEN) | 1.3.17 | rules | EUPL-1.2 | CLI, App, Server |
+| XRechnung Schematron (KoSIT) | 2.1.0 | rules | Apache-2.0 | CLI, App, Server |
+| XRechnung Schematron (KoSIT) | 2.2.0 | rules | Apache-2.0 | CLI, App, Server |
+| XRechnung Schematron (KoSIT) | 2.3.0 | rules | Apache-2.0 | CLI, App, Server |
+| XRechnung Schematron (KoSIT) | 2.4.0 | rules | Apache-2.0 | CLI, App, Server |
+| XRechnung Schematron (KoSIT) | 2.6.0 | rules | Apache-2.0 | CLI, App, Server |
+| ZUGFeRD / Factur-X BASIC (FeRD) | 2.5.2 | rules | Apache-2.0 | CLI, App, Server |
+| ZUGFeRD / Factur-X EN16931 (FeRD) | 2.5.2 | rules | Apache-2.0 | CLI, App, Server |
+| EN 16931 code lists |  | code list | see source | CLI, App, Server |
 | github.com/leaanthony/go-ansi-parser | v1.6.1 | library | MIT | App |
 | github.com/leaanthony/slicer | v1.6.0 | library | MIT | App |
 | github.com/leaanthony/u | v1.1.1 | library | MIT | App |
 | github.com/pkg/errors | v0.9.1 | library | BSD-2-Clause | App |
 | github.com/rivo/uniseg | v0.4.7 | library | MIT | App |
-| github.com/tim-riep/go-xslt | v0.4.1 | library | Apache-2.0 | CLI, App |
+| github.com/tim-riep/go-xslt | v0.4.1 | library | Apache-2.0 | CLI, App, Server |
 | github.com/wailsapp/go-webview2 | v1.0.22 | library | MIT | App (Windows) |
 | github.com/wailsapp/wails/v2 | v2.17.0 | library | MIT | App |
 | golang.org/x/sys | v0.46.0 | library | BSD-3-Clause | App (Windows) |
-| golang.org/x/text | v0.39.0 | library | BSD-3-Clause | CLI, App |
-| Go |  | library | BSD-3-Clause | CLI, App |
+| golang.org/x/text | v0.39.0 | library | BSD-3-Clause | CLI, App, Server |
+| gopkg.in/yaml.v3 | v3.0.1 | library | Apache-2.0 | Server |
+| Go |  | library | BSD-3-Clause | CLI, App, Server |
 
 ## invocheck
 
 Source: https://github.com/tim-riep/invocheck
 
-Licence: Apache-2.0. Used in: CLI, App.
+Licence: Apache-2.0. Used in: CLI, App, Server.
 
 ```text
                                  Apache License
@@ -248,7 +249,7 @@ Source: https://github.com/ConnectingEurope/eInvoicing-EN16931/releases/tag/vali
 
 The compiled Schematron (XSLT) of the rules of EN 16931 for UBL and CII, in cen/en16931-1.3.13, unchanged.
 
-Licence: EUPL-1.2. Used in: CLI, App.
+Licence: EUPL-1.2. Used in: CLI, App, Server.
 
 ```text
 ====
@@ -453,7 +454,7 @@ Source: https://github.com/ConnectingEurope/eInvoicing-EN16931/releases/tag/vali
 
 The compiled Schematron (XSLT) of the rules of EN 16931 for UBL and CII, in cen/en16931-1.3.14.2, unchanged.
 
-Licence: EUPL-1.2. Used in: CLI, App.
+Licence: EUPL-1.2. Used in: CLI, App, Server.
 
 ```text
 ====
@@ -658,7 +659,7 @@ Source: https://github.com/ConnectingEurope/eInvoicing-EN16931/releases/tag/vali
 
 The compiled Schematron (XSLT) of the rules of EN 16931 for UBL and CII, in cen/en16931-1.3.15, unchanged.
 
-Licence: EUPL-1.2. Used in: CLI, App.
+Licence: EUPL-1.2. Used in: CLI, App, Server.
 
 ```text
 ====
@@ -863,7 +864,7 @@ Source: https://github.com/ConnectingEurope/eInvoicing-EN16931/releases/tag/vali
 
 The compiled Schematron (XSLT) of the rules of EN 16931 for UBL and CII, in cen/en16931-1.3.16, unchanged.
 
-Licence: EUPL-1.2. Used in: CLI, App.
+Licence: EUPL-1.2. Used in: CLI, App, Server.
 
 ```text
 ====
@@ -1068,7 +1069,7 @@ Source: https://github.com/ConnectingEurope/eInvoicing-EN16931/releases/tag/vali
 
 The compiled Schematron (XSLT) of the rules of EN 16931 for UBL and CII, in cen/en16931-1.3.17, unchanged.
 
-Licence: EUPL-1.2. Used in: CLI, App.
+Licence: EUPL-1.2. Used in: CLI, App, Server.
 
 ```text
 ====
@@ -1273,7 +1274,7 @@ Source: https://github.com/itplr-kosit/xrechnung-schematron/releases/tag/release
 
 Schematron of XRechnung 3.0.2 by KoSIT (Koordinierungsstelle für IT-Standards), in cius/xrechnung-3.0.2-schematron-2.1.0, unchanged.
 
-Licence: Apache-2.0. Used in: CLI, App.
+Licence: Apache-2.0. Used in: CLI, App, Server.
 
 ```text
                                  Apache License
@@ -1493,7 +1494,7 @@ Source: https://github.com/itplr-kosit/xrechnung-schematron/releases/tag/release
 
 Schematron of XRechnung 3.0.2 by KoSIT (Koordinierungsstelle für IT-Standards), in cius/xrechnung-3.0.2-schematron-2.2.0, unchanged.
 
-Licence: Apache-2.0. Used in: CLI, App.
+Licence: Apache-2.0. Used in: CLI, App, Server.
 
 ```text
                                  Apache License
@@ -1713,7 +1714,7 @@ Source: https://github.com/itplr-kosit/xrechnung-schematron/releases/tag/release
 
 Schematron of XRechnung 3.0.2 by KoSIT (Koordinierungsstelle für IT-Standards), in cius/xrechnung-3.0.2-schematron-2.3.0, unchanged.
 
-Licence: Apache-2.0. Used in: CLI, App.
+Licence: Apache-2.0. Used in: CLI, App, Server.
 
 ```text
                                  Apache License
@@ -1933,7 +1934,7 @@ Source: https://github.com/itplr-kosit/xrechnung-schematron/releases/tag/release
 
 Schematron of XRechnung 3.0.2 by KoSIT (Koordinierungsstelle für IT-Standards), in cius/xrechnung-3.0.2-schematron-2.4.0, unchanged.
 
-Licence: Apache-2.0. Used in: CLI, App.
+Licence: Apache-2.0. Used in: CLI, App, Server.
 
 ```text
                                  Apache License
@@ -2153,7 +2154,7 @@ Source: https://github.com/itplr-kosit/xrechnung-schematron/releases/tag/v2.6.0
 
 Schematron of XRechnung 3.0.2 by KoSIT (Koordinierungsstelle für IT-Standards), in cius/xrechnung-3.0.2-schematron-2.6.0, unchanged.
 
-Licence: Apache-2.0. Used in: CLI, App.
+Licence: Apache-2.0. Used in: CLI, App, Server.
 
 ```text
                                  Apache License
@@ -2373,7 +2374,7 @@ Source: https://www.ferd-net.de
 
 Schema, Schematron and code lists of the profile BASIC of ZUGFeRD 2.5.2 / Factur-X 1.09.2 by FeRD (Forum elektronische Rechnung Deutschland), in cius/zugferd-2.5.2-basic, unchanged. The specification declares them free of copyright, provided as is under the Apache License 2.0.
 
-Licence: Apache-2.0. Used in: CLI, App.
+Licence: Apache-2.0. Used in: CLI, App, Server.
 
 ```text
                                  Apache License
@@ -2560,7 +2561,7 @@ Source: https://www.ferd-net.de
 
 Schema, Schematron and code lists of the profile EN16931 of ZUGFeRD 2.5.2 / Factur-X 1.09.2 by FeRD (Forum elektronische Rechnung Deutschland), in cius/zugferd-2.5.2-en16931, unchanged. The specification declares them free of copyright, provided as is under the Apache License 2.0.
 
-Licence: Apache-2.0. Used in: CLI, App.
+Licence: Apache-2.0. Used in: CLI, App, Server.
 
 ```text
                                  Apache License
@@ -2747,7 +2748,7 @@ Source: https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/
 
 The names of the codes in the report are generated from the genericode files of the code lists of EN 16931 that the European Commission publishes in the Registry of supporting artefacts to implement EN16931. The codes themselves come from ISO, UN/ECE and other bodies. EN 16931 is a standard of CEN; its copyright remains with CEN.
 
-Licence: see source. Used in: CLI, App.
+Licence: see source. Used in: CLI, App, Server.
 
 ## github.com/leaanthony/go-ansi-parser v1.6.1
 
@@ -2905,7 +2906,7 @@ SOFTWARE.
 
 Source: https://github.com/tim-riep/go-xslt
 
-Licence: Apache-2.0. Used in: CLI, App.
+Licence: Apache-2.0. Used in: CLI, App, Server.
 
 ```text
                                  Apache License
@@ -3377,7 +3378,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 Source: https://golang.org/x/text
 
-Licence: BSD-3-Clause. Used in: CLI, App.
+Licence: BSD-3-Clause. Used in: CLI, App, Server.
 
 ```text
 Copyright 2009 The Go Authors.
@@ -3409,13 +3410,90 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
+## gopkg.in/yaml.v3 v3.0.1
+
+Source: https://gopkg.in/yaml.v3
+
+Licence: Apache-2.0. Used in: Server.
+
+```text
+
+This project is covered by two different licenses: MIT and Apache.
+
+#### MIT License ####
+
+The following files were ported to Go from C files of libyaml, and thus
+are still covered by their original MIT license, with the additional
+copyright staring in 2011 when the project was ported over:
+
+    apic.go emitterc.go parserc.go readerc.go scannerc.go
+    writerc.go yamlh.go yamlprivateh.go
+
+Copyright (c) 2006-2010 Kirill Simonov
+Copyright (c) 2006-2011 Kirill Simonov
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
+of the Software, and to permit persons to whom the Software is furnished to do
+so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+### Apache License ###
+
+All the remaining project files are covered by the Apache license:
+
+Copyright (c) 2011-2019 Canonical Ltd
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+```
+
+NOTICE:
+
+```text
+Copyright 2011-2016 Canonical Ltd.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+```
+
 ## Go
 
 Source: https://go.dev
 
 The runtime and standard library of Go, linked into every program.
 
-Licence: BSD-3-Clause. Used in: CLI, App.
+Licence: BSD-3-Clause. Used in: CLI, App, Server.
 
 ```text
 Copyright 2009 The Go Authors.
