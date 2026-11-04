@@ -77,6 +77,14 @@ func (d *DB) DeleteUserSessions(ctx context.Context, tenantID, userID int64) err
 	return err
 }
 
+// DeleteOtherSessions removes the sessions of the tenant's user but the
+// one with the id keep: the user set a new password of their own, and
+// a session elsewhere (a forgotten browser, a stolen cookie) ends.
+func (d *DB) DeleteOtherSessions(ctx context.Context, tenantID, userID int64, keep string) error {
+	_, err := d.sql.ExecContext(ctx, `DELETE FROM sessions WHERE user_id = ? AND ifnull(tenant_id, 0) = ? AND id <> ?`, userID, tenantID, keep)
+	return err
+}
+
 // PurgeSessions removes the sessions past their absolute expiry or idle
 // since before idleCutoff.
 func (d *DB) PurgeSessions(ctx context.Context, idleCutoff time.Time) (int64, error) {

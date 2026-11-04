@@ -1165,8 +1165,8 @@ README "Server" complete with a "Known limits" paragraph.
 - **Roles.** Owners see every page; members see the overview, the upload
   and the jobs (and may delete jobs). Owner-only pages answer 403 to
   members. An owner cannot disable themselves. Disabling a user or
-  setting a new password ends the user's sessions (not the own session of
-  an owner who resets their own password).
+  setting a new password ends the user's sessions (of an owner who resets
+  their own password, all but the session that did it; fifth review, W2).
 - **Passwords from the panel.** At least 12 characters, or empty to
   generate 20 random letters and digits, shown once. "Reset password"
   generates a new one and shows it once; there is no e-mail.

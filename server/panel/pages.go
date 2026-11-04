@@ -297,11 +297,17 @@ func (p *Panel) userAction(w http.ResponseWriter, r *http.Request, rq *request) 
 			p.internal(w, rq, err)
 			return
 		}
-		if u.ID != rq.session.User.ID {
-			if err := p.o.DB.DeleteUserSessions(r.Context(), rq.tenant.ID, u.ID); err != nil {
-				p.internal(w, rq, err)
-				return
-			}
+		// The user's sessions end; for an owner's own password, all but
+		// the session of this request.
+		var end error
+		if u.ID == rq.session.User.ID {
+			end = p.o.DB.DeleteOtherSessions(r.Context(), rq.tenant.ID, u.ID, rq.session.ID)
+		} else {
+			end = p.o.DB.DeleteUserSessions(r.Context(), rq.tenant.ID, u.ID)
+		}
+		if end != nil {
+			p.internal(w, rq, end)
+			return
 		}
 		p.usersView(w, rq, http.StatusOK, text(rq.lang, "users.password_set", u.Email), "", pw)
 	case "unlink":

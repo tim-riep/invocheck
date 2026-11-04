@@ -559,6 +559,20 @@ func TestPanelUsers(t *testing.T) {
 	if resp.StatusCode != http.StatusSeeOther {
 		t.Errorf("member's session after reset: %s", resp.Status)
 	}
+
+	// An owner's new password of their own ends their other sessions,
+	// not the one that set it.
+	ob := f.browser(t)
+	ob.login("acme", "owner@acme.test")
+	b.get("/acme/panel/users")
+	resp, body = b.post("/acme/panel/users/"+strconv.FormatInt(f.users["owner@acme.test"].ID, 10)+"/password", nil)
+	wantStatus(t, "own reset", resp, body, 200)
+	if resp, _ = ob.get("/acme/panel/"); resp.StatusCode != http.StatusSeeOther {
+		t.Errorf("owner's other session after their own reset: %s", resp.Status)
+	}
+	if resp, _ = b.get("/acme/panel/"); resp.StatusCode != http.StatusOK {
+		t.Errorf("owner's session that reset the password: %s", resp.Status)
+	}
 }
 
 func TestPanelSecretAndSettings(t *testing.T) {

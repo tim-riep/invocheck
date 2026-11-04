@@ -633,7 +633,8 @@ binary, no JavaScript).
 Security: the session cookie is `__Host-invocheck_session` (`Secure`,
 `HttpOnly`, `SameSite=Lax`, `Path=/`), a 256-bit random value of which
 only the SHA-256 is stored; a session ends after 12 hours idle or 7 days,
-on logout, and when the user is disabled or gets a new password. A
+on logout, and when the user is disabled or gets a new password (an
+owner who sets their own keeps only the session that set it). A
 session belongs to one tenant and counts as logged out on any other
 tenant's prefix. Every form carries a synchroniser CSRF token (the login
 form a double-submit token in the cookie `__Host-invocheck_login`), and
