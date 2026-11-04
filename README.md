@@ -1164,7 +1164,9 @@ and e-mail addresses, and fails the run if it finds one.
   document for the server); a wholesale invoice with prices of four
   decimals, a returned item (negative quantity) and rounding to five cents;
   a French invoice at 20 %, 10 % and 5.5 % paid by card in advance, so
-  nothing is due.
+  nothing is due; an XRechnung partial invoice (326) of a construction
+  firm with tender, project and billed object references and the first
+  partial invoice as preceding invoice.
   `billing.xml` is the BillingDocument written by hand, `valid-ubl.xml` and
   `valid-cii.xml` are written from it by the mappings and must be valid
   and map back to the same values, and every `invalid-<variant>-<syntax>.xml`

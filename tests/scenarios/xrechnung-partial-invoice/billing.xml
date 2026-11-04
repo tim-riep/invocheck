@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- An XRechnung partial invoice (type code 326, "Abschlagsrechnung") of a
+     construction firm to a county for the second stage of a school roof,
+     with tender reference (BT-17), project reference (BT-11), billed
+     object (BT-18, with scheme), contract reference, the first partial
+     invoice as preceding invoice (BG-3), invoicing periods per line and a
+     SEPA credit transfer. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>AR-2026-0312-02</DocumentNumber>
+  <IssueDate>2026-11-02</IssueDate>
+  <DocumentTypeCode>326</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-02</PaymentDueDate>
+  <BuyerReference>08115000-HB-2026-017</BuyerReference>
+  <ProjectReference>Dachsanierung Gymnasium Nord</ProjectReference>
+  <ContractReference>BV-2026-017</ContractReference>
+  <TenderOrLotReference>VOB-2026-017-LOS2</TenderOrLotReference>
+  <BilledObjectIdentifier schemeID="AAQ">GYM-NORD-DACH</BilledObjectIdentifier>
+  <PaymentTerms>Zahlbar innerhalb von 30 Tagen nach Zugang ohne Abzug.</PaymentTerms>
+  <Note><SubjectCode>AAI</SubjectCode><Content>2. Abschlagsrechnung nach § 16 Abs. 1 VOB/B, Leistungsstand 31.10.2026.</Content></Note>
+  <ProcessControl><BusinessProcess>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</BusinessProcess><SpecificationIdentifier>urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</SpecificationIdentifier></ProcessControl>
+  <PrecedingDocument><Reference>AR-2026-0312-01</Reference><IssueDate>2026-09-01</IssueDate></PrecedingDocument>
+  <Seller>
+    <Name>Holzbau und Bedachung Krämer GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 731204</LegalRegistrationIdentifier>
+    <VATIdentifier>DE135792460</VATIdentifier>
+    <ElectronicAddress schemeID="EM">rechnung@kraemer-bedachung.example</ElectronicAddress>
+    <PostalAddress><Line1>Sägewerkstraße 9</Line1><City>Böblingen</City><PostCode>71032</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Bauleitung, Herr Krämer</ContactPoint><Telephone>+49 7031 66120</Telephone><Email>bauleitung@kraemer-bedachung.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Landratsamt Böblingen, Amt für Hochbau</Name>
+    <ElectronicAddress schemeID="0204">08115000-HB-2026-017</ElectronicAddress>
+    <PostalAddress><Line1>Parkstraße 16</Line1><City>Böblingen</City><PostCode>71034</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <BillingPeriod><StartDate>2026-09-01</StartDate><EndDate>2026-10-31</EndDate></BillingPeriod>
+    <Address><Line1>Schulstraße 30</Line1><City>Böblingen</City><PostCode>71034</PostCode><CountryCode>DE</CountryCode></Address>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>AR-2026-0312-02</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE89370400440532013000</AccountIdentifier><AccountName>Holzbau und Bedachung Krämer GmbH</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentTotals>
+    <LineNetTotal>55500.00</LineNetTotal>
+    <TotalWithoutVAT>55500.00</TotalWithoutVAT>
+    <VATTotal>10545.00</VATTotal>
+    <TotalWithVAT>66045.00</TotalWithVAT>
+    <AmountDue>66045.00</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>55500.00</TaxableAmount><VATAmount>10545.00</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>01.02</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>LS</UnitCode>
+    <NetAmount>48000.00</NetAmount>
+    <BillingPeriod><StartDate>2026-09-01</StartDate><EndDate>2026-10-31</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>48000.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bauabschnitt 2: Dachabdichtung Trakt B</Name><Description>Leistungsstand 60 % laut Aufmaß vom 31.10.2026</Description></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>02.01</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>WEE</UnitCode>
+    <NetAmount>5100.00</NetAmount>
+    <BillingPeriod><StartDate>2026-09-21</StartDate><EndDate>2026-10-31</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>850.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gerüstvorhaltung</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>N-03</LineIdentifier>
+    <Quantity>37.5</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>2400.00</NetAmount>
+    <PriceDetails><NetPrice>64.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Nachtrag 3: Austausch Dämmung</Name></ItemInformation>
+  </Line>
+</BillingDocument>

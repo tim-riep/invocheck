@@ -216,6 +216,16 @@ var scenarios = []scenario{
 		{name: "seller-city", about: "an XRechnung without the city of the seller (BT-37)",
 			edits: []edit{{"<City>Köln</City><PostCode>50667</PostCode>", "<PostCode>50667</PostCode>"}}, expect: rulesFor("BR-DE-3"), reject: true},
 	}},
+	// A corrected invoice (384) without BG-3 breaks only BR-DE-26, a
+	// warning: no variant.
+	{name: "xrechnung-partial-invoice", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: vatKey("DE135792460", "AR-2026-0312-02"), variants: []scenarioVariant{
+		{name: "object-scheme", about: "a billed object (BT-18) of a scheme of no list",
+			edits: []edit{{`schemeID="AAQ"`, `schemeID="OBJEKT"`}}, expect: rulesFor("BR-CL-07")},
+		{name: "line-period", about: "a line period (BG-26) that ends before it starts",
+			edits: []edit{{"<StartDate>2026-09-21</StartDate><EndDate>2026-10-31</EndDate>", "<StartDate>2026-10-31</StartDate><EndDate>2026-09-21</EndDate>"}}, expect: rulesFor("BR-30")},
+		{name: "unit", about: "a unit of measure (BT-130) of no list",
+			edits: []edit{{"<UnitCode>LS</UnitCode>", "<UnitCode>PAUSCH</UnitCode>"}}, expect: rulesFor("BR-CL-23")},
+	}},
 	{name: "factur-x-paid", cius: zugferdEN16931, key: vatKey("FR32123456789", "FA-2026-11-0093"), variants: []scenarioVariant{
 		{name: "amount-due", about: "paid by card, but the amount due (BT-115) left at the total",
 			edits: []edit{{"<AmountDue>0.00</AmountDue>", "<AmountDue>1009.19</AmountDue>"}}, expect: rulesFor("BR-CO-16")},
