@@ -283,3 +283,46 @@ func LimitKey(addr string) string {
 	p, _ := a.Prefix(64)
 	return p.String()
 }
+
+// SmallBody is the largest declared body LimitUploads lets pass without a
+// slot: the forms of the panels and the small JSON requests.
+const SmallBody = 64 << 10
+
+// LimitUploads lets at most n requests with a large body (POST, PUT or
+// PATCH with a Content-Length over SmallBody, or none) be served at once,
+// so the memory of the bodies read and waiting for a check stays bounded
+// by about n times the largest body. A request beyond the limit is not
+// queued: it gets 503 "busy" with Retry-After at once and its body is
+// not read. n <= 0 returns h unchanged.
+func LimitUploads(n int) func(http.Handler) http.Handler {
+	if n <= 0 {
+		return func(h http.Handler) http.Handler { return h }
+	}
+	slots := make(chan struct{}, n)
+	return func(h http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			switch r.Method {
+			case http.MethodPost, http.MethodPut, http.MethodPatch:
+			default:
+				h.ServeHTTP(w, r)
+				return
+			}
+			if r.ContentLength >= 0 && r.ContentLength <= SmallBody {
+				h.ServeHTTP(w, r)
+				return
+			}
+			select {
+			case slots <- struct{}{}:
+			default:
+				AddLogAttrs(r.Context(), slog.Bool("busy", true))
+				w.Header().Set("Retry-After", "5")
+				w.Header().Set("Connection", "close")
+				Error(w, http.StatusServiceUnavailable, "busy",
+					"too many uploads at once; try again in a few seconds")
+				return
+			}
+			defer func() { <-slots }()
+			h.ServeHTTP(w, r)
+		})
+	}
+}

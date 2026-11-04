@@ -585,6 +585,7 @@ http:
   write_timeout: 180s
   idle_timeout: 120s
   max_body: 64MiB            # also Options.MaxInputSize of the library
+  max_uploads: 32            # large bodies at once; beyond 503 busy (review R2)
   sync_timeout: 60s
   trust_proxy: []            # CIDRs whose X-Forwarded-* are believed
   insecure_cookies: false
@@ -633,7 +634,10 @@ depth, worker health.
 
 - The library already refuses DTD entity references, reads no files and
   bounds the input (`MaxInputSize`); the server adds `http.max_body`
-  (`http.MaxBytesReader`), the sync timeout and the check timeout, and
+  (`http.MaxBytesReader`), `http.max_uploads` (at most that many large
+  bodies, over 64 KiB or chunked, are held at once; beyond, 503 `busy` at
+  once without reading the body, so the bodies waiting for a check slot
+  cannot exhaust the memory), the sync timeout and the check timeout, and
   never parses XML itself except with the library.
 - Tenant isolation: every repository call is scoped by tenant id taken
   from the request context, not from the request body; job ids of another

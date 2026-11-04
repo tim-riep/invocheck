@@ -24,6 +24,7 @@ http:
   insecure_cookies: false       # true only for development over plain http (panel cookies without Secure)
   public_url: ""                # e.g. https://invocheck.example.com; the OIDC redirect URI is built from it (empty: from the request)
   rate_per_key: 0               # API requests per minute and API key (burst as many); beyond: 429. 0 is off
+  max_uploads: 32               # large request bodies (invoices) served at once; beyond: 503 busy. Memory about max_uploads x max_body. 0 is off
 
 tenancy:
   addressing: path              # path: /{tenant}/api/...; subdomain: {tenant}.{base_domain}

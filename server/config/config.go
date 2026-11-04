@@ -178,6 +178,10 @@ type HTTP struct {
 	// a burst of as many at once; beyond it the API answers 429. 0 is
 	// off.
 	RatePerKey int `yaml:"rate_per_key"`
+	// MaxUploads is the most requests with a large body (an invoice) the
+	// process serves at once; beyond, 503 "busy" at once. It bounds the
+	// memory of the bodies to about MaxUploads times MaxBody. 0 is off.
+	MaxUploads int `yaml:"max_uploads"`
 }
 
 // Tenancy configures how a request finds its tenant.
@@ -287,6 +291,7 @@ func Default() Config {
 			ShutdownTimeout:   Duration(70 * time.Second),
 			MaxBody:           64 << 20,
 			SyncTimeout:       Duration(60 * time.Second),
+			MaxUploads:        32,
 		},
 		Tenancy: Tenancy{Addressing: "path"},
 		Jobs:    Jobs{Workers: 2, Queue: 1000, CheckTimeout: Duration(120 * time.Second), MaxAttempts: 3},
@@ -565,6 +570,9 @@ func (c *Config) Validate() error {
 	}
 	if c.HTTP.MaxBody <= 0 {
 		add("http.max_body must be positive")
+	}
+	if c.HTTP.MaxUploads < 0 {
+		add("http.max_uploads must not be negative (0 is off)")
 	}
 	if c.HTTP.RatePerKey < 0 {
 		add("http.rate_per_key must not be negative (0 is off)")

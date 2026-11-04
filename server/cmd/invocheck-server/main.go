@@ -257,7 +257,7 @@ func serveWorker(ctx context.Context, cfg config.Config, log *slog.Logger, ln ne
 			httpx.Error(rw, http.StatusNotFound, "not_found", "not found")
 		}
 	})
-	srv := httpx.NewServer(cfg.HTTP, httpx.Middleware(root, log, int64(cfg.HTTP.MaxBody)), log)
+	srv := httpx.NewServer(cfg.HTTP, httpx.Middleware(httpx.LimitUploads(cfg.HTTP.MaxUploads)(root), log, int64(cfg.HTTP.MaxBody)), log)
 	if ln == nil {
 		if ln, err = net.Listen("tcp", cfg.Workers.Listen); err != nil {
 			return err

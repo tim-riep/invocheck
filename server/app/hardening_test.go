@@ -236,3 +236,43 @@ func TestLoginLimitBehindProxy(t *testing.T) {
 		t.Errorf("untrusted: limited after %d attempts, the other \"client\" gets %d", n, other)
 	}
 }
+
+// http.max_uploads: while one invoice of unknown length is being checked,
+// a second is refused at once with 503 busy; a small body still passes.
+func TestMaxUploads(t *testing.T) {
+	g := &gated{w: local(t), started: make(chan struct{}), release: make(chan struct{})}
+	f := newServer(t, testConfig(func(c *config.Config) { c.HTTP.MaxUploads = 1 }), g)
+	invoice := read(t, validCase)
+	chunked := func() (*http.Response, []byte) {
+		t.Helper()
+		// A reader of unknown length: the body goes chunked, without a
+		// Content-Length.
+		req, _ := http.NewRequest("POST", f.URL+"/acme/api/v1/check", io.MultiReader(bytes.NewReader(invoice)))
+		req.Header.Set("Content-Type", "application/xml")
+		req.Header.Set("Authorization", f.bearer("acme"))
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer resp.Body.Close()
+		b, _ := io.ReadAll(resp.Body)
+		return resp, b
+	}
+	first := make(chan int, 1)
+	go func() {
+		resp, _ := chunked()
+		first <- resp.StatusCode
+	}()
+	<-g.started
+	resp, b := chunked()
+	if resp.StatusCode != http.StatusServiceUnavailable || errorCode(t, b) != "busy" || resp.Header.Get("Retry-After") == "" {
+		t.Errorf("second upload: %s %s", resp.Status, b)
+	}
+	if resp, b := f.do(t, "GET", "acme", "/api/v1/jobs"); resp.StatusCode != http.StatusOK {
+		t.Errorf("a GET while busy: %s %s", resp.Status, b)
+	}
+	close(g.release)
+	if code := <-first; code != http.StatusOK {
+		t.Errorf("first upload: %d", code)
+	}
+}

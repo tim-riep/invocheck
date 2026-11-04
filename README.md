@@ -459,6 +459,7 @@ with their defaults; the main ones:
 | `http.read_header_timeout`, `read_timeout`, `write_timeout`, `idle_timeout` | 10s, 60s, 180s, 120s | Timeouts of the HTTP server |
 | `http.shutdown_timeout` | `70s` | On SIGTERM or SIGINT, how long checks in flight may finish |
 | `http.trust_proxy` | none | CIDRs of reverse proxies whose `X-Forwarded-Host` (the tenant in subdomain mode) and `X-Forwarded-For` (the client address of the login limits, sessions and the log) are believed |
+| `http.max_uploads` | `32` | Most requests with a large body (over 64 KiB or of unknown length: invoices) served at once; beyond, 503 `busy` with `Retry-After` at once. Bounds the memory of the bodies to about `max_uploads` × `max_body`; 0 is off |
 | `http.rate_per_key` | `0` (off) | Most API requests per minute and API key, with a burst of as many; beyond, 429 `rate_limited` with `Retry-After`. Counted in each process |
 | `http.insecure_cookies` | `false` | Panel cookies without `Secure` and without the `__Host-` prefix, for development over plain HTTP only (the log warns on start) |
 | `http.public_url` | | `https://invocheck.example.com`: the origin browsers use; the OIDC redirect URI is built from it (subdomain mode: its scheme and port). Empty: https (http with insecure cookies) and the request's host. Set it behind a reverse proxy |
@@ -966,7 +967,8 @@ Errors
 are JSON `{"error":{"code","message"}}`: 400 for an empty invoice or a bad
 parameter, 401/403/404 for API keys as above, 404 for an unknown tenant or path, 413 over `http.max_body`,
 415 for another content type, 503 `sync_timeout` (with `Retry-After`)
-when the check takes longer than `http.sync_timeout`, 410 `expired` for an
+when the check takes longer than `http.sync_timeout`, 503 `busy` (with
+`Retry-After`) beyond `http.max_uploads` uploads at once, 410 `expired` for an
 expired job, 429 `queue_full` (with `Retry-After`) for a full queue, 400
 `no_callback_secret` or `bad_callback_url` for a callback job that cannot
 be.
@@ -975,6 +977,8 @@ be.
 
 - **Input.** The library refuses DTDs and entity references, reads no
   files and bounds the input (`http.max_body`, also the largest invoice);
+  at most `http.max_uploads` large bodies are held at once (503 `busy`
+  beyond), so their memory stays below about `max_uploads` × `max_body`;
   checks are bounded by `http.sync_timeout` and `jobs.check_timeout`.
 - **Tenants.** Every query is scoped by the tenant of the address (path or
   subdomain), never by an id from the request; another tenant's job,

@@ -108,3 +108,60 @@ func TestLimitKey(t *testing.T) {
 		}
 	}
 }
+
+// Beyond n large uploads at once the next one is refused with 503 at
+// once; small bodies and GETs pass; a slot is free again after the
+// request.
+func TestLimitUploads(t *testing.T) {
+	entered, release := make(chan struct{}), make(chan struct{})
+	h := LimitUploads(1)(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/block" {
+			entered <- struct{}{}
+			<-release
+		}
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	big := strings.Repeat("x", SmallBody+1)
+	done := make(chan int)
+	go func() {
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, httptest.NewRequest("POST", "/block", strings.NewReader(big)))
+		done <- rec.Code
+	}()
+	<-entered
+	for _, c := range []struct {
+		method, body string
+		chunked      bool
+		want         int
+	}{
+		{"POST", big, false, http.StatusServiceUnavailable},
+		{"PUT", "small", true, http.StatusServiceUnavailable}, // no Content-Length
+		{"POST", "small", false, http.StatusNoContent},
+		{"GET", "", false, http.StatusNoContent},
+	} {
+		req := httptest.NewRequest(c.method, "/", strings.NewReader(c.body))
+		if c.chunked {
+			req.ContentLength = -1
+		}
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		if rec.Code != c.want {
+			t.Errorf("%s %d bytes chunked=%v: %d, want %d", c.method, len(c.body), c.chunked, rec.Code, c.want)
+		}
+		if c.want == http.StatusServiceUnavailable && (rec.Header().Get("Retry-After") == "" || !strings.Contains(rec.Body.String(), `"busy"`)) {
+			t.Errorf("503 without Retry-After or code: %v %s", rec.Header(), rec.Body.String())
+		}
+	}
+	close(release)
+	if code := <-done; code != http.StatusNoContent {
+		t.Fatalf("blocked request: %d", code)
+	}
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest("POST", "/", strings.NewReader(big)))
+	if rec.Code != http.StatusNoContent {
+		t.Errorf("after release: %d", rec.Code)
+	}
+	if LimitUploads(0)(http.NotFoundHandler()) == nil {
+		t.Error("off must pass the handler through")
+	}
+}
