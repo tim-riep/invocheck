@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"net/netip"
@@ -420,6 +421,28 @@ func TestCheckURL(t *testing.T) {
 	} {
 		if _, err := p.CheckURL(u, hosts); (err == nil) != ok {
 			t.Errorf("%s with hosts: %v", u, err)
+		}
+	}
+}
+
+// dnsResolver fails every lookup like the system resolver does, naming
+// the DNS server.
+type dnsResolver struct{ notFound bool }
+
+func (r dnsResolver) LookupNetIP(_ context.Context, _, host string) ([]netip.Addr, error) {
+	return nil, &net.DNSError{Err: "server misbehaving", Name: host, Server: "10.9.8.7:53", IsNotFound: r.notFound}
+}
+
+// A failed lookup does not name the server's internal DNS server: the
+// error reaches the tenant in GET /jobs/{id}.
+func TestLookupErrorWithoutDNSServer(t *testing.T) {
+	for _, notFound := range []bool{false, true} {
+		e := newEnv(t)
+		id := e.finished(t, "https://hook.example/cb")
+		e.deliverer(Options{Resolver: dnsResolver{notFound}}).RunDue(context.Background())
+		x := e.delivery(t, id)
+		if x.State != store.DeliveryPending || !strings.Contains(x.LastError, "hook.example") || strings.Contains(x.LastError, "10.9.8.7") {
+			t.Errorf("not found %v: %+v", notFound, x)
 		}
 	}
 }

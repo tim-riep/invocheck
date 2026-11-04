@@ -132,7 +132,7 @@ func (p Policy) resolve(ctx context.Context, r Resolver, host string) ([]netip.A
 		addrs = []netip.Addr{ip}
 	} else {
 		if addrs, err = r.LookupNetIP(ctx, "ip", host); err != nil {
-			return nil, fmt.Errorf("resolving %s: %w", host, err)
+			return nil, fmt.Errorf("resolving %s: %s", host, lookupError(err))
 		}
 		if len(addrs) == 0 {
 			return nil, fmt.Errorf("resolving %s: no address", host)
@@ -149,6 +149,24 @@ func (p Policy) resolve(ctx context.Context, r Resolver, host string) ([]netip.A
 		}
 	}
 	return addrs, nil
+}
+
+// lookupError is the text of a failed lookup without the address of the
+// DNS server that answered: net.DNSError names it ("lookup x on
+// 10.0.0.2:53: ..."), and the error reaches the tenant (GET /jobs/{id}).
+func lookupError(err error) string {
+	var de *net.DNSError
+	switch {
+	case !errors.As(err, &de):
+		return err.Error()
+	case de.IsNotFound:
+		return "no such host"
+	case de.IsTimeout:
+		return "no answer in time"
+	case de.Err != "":
+		return de.Err
+	}
+	return "the lookup failed"
 }
 
 var _ Resolver = (*net.Resolver)(nil)
