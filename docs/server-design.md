@@ -953,8 +953,8 @@ build, `deploy/` final review (read-only root filesystem, volumes,
 healthcheck), `docs/server-design.md` brought in line with what was built,
 README "Server" complete with a "Known limits" paragraph.
 
-**Reviews after M14.** Eleven review rounds so far (R, S, T, U/V, W, X/Y,
-Z, Q, P, O, N), each recorded in section 5 with its findings; every finding was
+**Reviews after M14.** Twelve review rounds so far (R, S, T, U/V, W, X/Y,
+Z, Q, P, O, N, L), each recorded in section 5 with its findings; every finding was
 fixed with a test or is listed there as reviewed and left as it is.
 
 ## 5. Deviations and additions, by milestone
@@ -2500,3 +2500,30 @@ Found and fixed:
   and the TTL and retention validation of both panels. `go test -race
   ./...` in `server/` passed on the final state, and the server tests
   passed twice in shuffled order (before N2 and N3).
+
+### Twelfth review after M14
+
+A twelfth pass over the commits since the eleventh review, mostly N3 (the
+lowered `buffer.max_ttl`) and what it touches. Its findings are named L,
+skipping M so they are not taken for milestones. `go test -race ./...`
+in `server/` passed before the changes. Found and fixed:
+
+- **L1 The settings forms refused themselves after N3.** Both panels
+  showed a TTL as stored: the owner's choice in the tenant panel, the
+  per-tenant cap in the admin panel. Stored before `buffer.max_ttl` was
+  lowered, it is above the cap, so saving the form as shown was refused
+  as too long; an owner could not change the report language, and an
+  administrator could not even disable the tenant, without shortening the
+  TTL first. Both forms now show the value capped, as it applies
+  (`TestPanelSecretAndSettings`, `TestAdminTenantSettings`).
+- **L2 `buffer.ttl` above `buffer.max_ttl`.** The tenant panel shows the
+  server's default capped by `buffer.max_ttl`, while the jobs use
+  `buffer.ttl` as configured, so a default above the cap kept invoices
+  longer than the panel said. The configuration now refuses it.
+- **L3 The CLI's `tenant set-buffer-ttl`** took any positive duration;
+  it now asks for at least a minute, as the panel does. It does not know
+  the configuration, so it does not refuse a TTL above `buffer.max_ttl`;
+  the jobs cap it (N3) and the README says so.
+- Held: the TTL caps in the jobs (N3), the recount lock (N1), the
+  limiter (N2). `go test -race ./...` in `server/` passed on the final
+  state; gofmt and `go vet` are clean. No dependencies were added.
