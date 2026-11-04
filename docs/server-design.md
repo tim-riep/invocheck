@@ -14,8 +14,8 @@ panel), M6 (admin panel), M7 (OIDC per tenant), M8 (shared mode), M9
 (durable outbox), M12 (retention, filesystem provider), M13 (SFTP and
 S3 providers) and M14 (hardening and release) are done. A review after
 M14 fixed the findings R1 to R6, a second review S1 to S6, a third
-T1 to T3, a fourth U1 to U4 and a second lane beside it V1 to V6, and
-a fifth W1 to W6 (all at the end of section 5).
+T1 to T3, a fourth U1 to U4 and a second lane beside it V1 to V6, a
+fifth W1 to W6, and a sixth X1 to X4 (all at the end of section 5).
 Milestones are listed at the end with their status; each milestone
 updates this document where it changes a decision, and section 5 records
 where the build deviates from the design.
@@ -659,7 +659,9 @@ depth, worker health.
 ### 2.15 Security summary
 
 - The library already refuses DTD entity references, reads no files and
-  bounds the input (`MaxInputSize`); the server adds `http.max_body`
+  bounds the input (`MaxInputSize`), its nesting (10,000 levels), its
+  nodes (`MaxNodes`, `http.max_nodes`: the tree a check holds) and the
+  attributes of one element (10,000); the server adds `http.max_body`
   (`http.MaxBytesReader`), `http.max_uploads` (at most that many large
   bodies, over 64 KiB or chunked, are held at once; beyond, 503 `busy` at
   once without reading the body, so the bodies waiting for a check slot
@@ -2086,3 +2088,60 @@ Reviewed and left as they are:
   neutral answers and delay, the tenant scoping of every store query that
   takes an id, the measurement batch ids, the gateway's validation of
   `measurement.url`, and `go test -race ./...` in `server/`.
+
+### Sixth review after M14
+
+A sixth pass (X for its findings) over the whole server with the input
+limits, the downloads of the panels and the statistics export in
+focus. Found and fixed:
+
+- **X1 The memory of a check had no bound but the bytes.** The engine
+  holds the whole input as a tree: measured about 250 bytes per node of
+  an empty element and up to about 1 KB per node of a real invoice while
+  its rules run (a 1000-line invoice of 3.4 MB, 200,000 nodes, took
+  180 MB). `http.max_body` bounds the bytes, not the nodes: 64 MiB of
+  `<x/>` are 16 million nodes, about 4 GB, twice the `MemoryMax` of the
+  unit, from one authenticated request. The library's detection, which
+  reads every token anyway, now counts the nodes (elements, attributes,
+  texts, comments, processing instructions; not end tags) and refuses
+  more than `Options.MaxNodes` (default 4,000,000) as a finding of the
+  input; the server passes `http.max_nodes` (default 1,000,000, about
+  5000 invoice lines with all details; 0 the library's default,
+  negative no limit), so a check of nothing but empty elements stays
+  near 250 MB. The default is a compromise: real invoices of more lines
+  take more than a second per thousand lines anyway and belong in an
+  asynchronous job, and an operator with more memory raises it.
+- **X2 One start tag of millions of attributes was read whole.**
+  `encoding/xml` returns a start tag with all its attributes at once
+  (about a hundred bytes each), so counting nodes after the token could
+  not stop it: 8 MB of ` a=""` took some hundred MB before the first
+  token. A scan of the raw bytes before the decoder (no allocation;
+  comments, CDATA, processing instructions, declarations and quoted
+  values skipped) refuses a start tag of more than 10,000 attributes.
+  Input in UTF-16 or UTF-32 is not scanned (its bytes are no
+  characters); the node limit still holds for it after the tag.
+- **X3 The panels' downloads ran under the panel's policy.** The input
+  and the JSON report (from the buffer and from the archives) were served
+  with `default-src 'self'` like a page of the panel, while the API sends
+  them with `default-src 'none'; sandbox`; with `Content-Disposition:
+  attachment` and `nosniff` no browser rendered them, but the client's
+  own XML should never be a page of the panel's origin. The panels send
+  the API's policy now.
+- **X4 The statistics CSV guarded only the tenant's name** against
+  formulas; the mode and the verdict come from the reporting workers and
+  the measurement server checks only their length. All three are guarded
+  now.
+
+Reviewed and left as they are:
+
+- **The node limit refuses, it does not queue.** An invoice over
+  `http.max_nodes` gets a fatal finding of the input (verdict `unchecked`,
+  counted as not countable), in every mode alike; its client learns the
+  limit from the message and can ask the operator to raise it.
+- Held: the measurement path (outbox order, batch ids kept longer than
+  `measurement.max_age`, rollups and first-seen documents), the jobs'
+  queue accounting with deletes, expiry and the no-worker wait, the
+  retention claims and the recount, the OIDC flow cookie and its tenant,
+  the API key and shared API checks, the callback guard, and
+  `go test -race ./...` in `server/`.
+
