@@ -13,8 +13,8 @@ panel), M6 (admin panel), M7 (OIDC per tenant), M8 (shared mode), M9
 (measurement store and statistics), M10 (workers and the gateway), M11
 (durable outbox), M12 (retention, filesystem provider), M13 (SFTP and
 S3 providers) and M14 (hardening and release) are done. A review after
-M14 fixed the findings R1 to R6, a second review S1 to S6 and a third
-T1 to T3 (all at the end of section 5).
+M14 fixed the findings R1 to R6, a second review S1 to S6, a third
+T1 to T3 and a fourth U1 to U4 (all at the end of section 5).
 Milestones are listed at the end with their status; each milestone
 updates this document where it changes a decision, and section 5 records
 where the build deviates from the design.
@@ -1878,3 +1878,64 @@ Reviewed and left as they are:
   is recorded, with the same rules, so a batch of a reporter of the same
   version cannot hold one; S1 covers newer reporters' extra fields.
 
+### Fourth review after M14
+
+A fourth pass, over the whole server again with the storage providers,
+retention and the job lifecycle in particular. Found and fixed:
+
+- **U1 A hanging SFTP server held its callers for good.** pkg/sftp's
+  requests take no context and wait for the server's answer without a
+  bound, and the connection's deadline was cleared before the SFTP
+  subsystem had even answered (with the provider's lock held). A server
+  that accepted the connection and then stopped answering (or a
+  connection that died silently behind a firewall) blocked the retention
+  sweep, and with its lock the admin's recount, and every archive
+  download, for good; R5 only helps when the provider fails. Every
+  request now runs under a watchdog that drops the connection when there
+  is no progress for the provider's `timeout` (a transfer touches it with
+  every read; reads and the close of a download are bounded the same
+  way), and the deadline covers the start of the SFTP subsystem. Tested
+  with a test server that stops answering.
+- **U2 The background archiver and the sweep could archive one job at
+  once.** A job that finished while a sweep ran was taken by both; the
+  keys are the same, and the one that failed deleted the objects it had
+  written, which could be the objects of the archive the other had just
+  recorded. A job is now archived by one goroutine at a time; the other
+  leaves it (the sweep counts it as not archived; the next sweep finds the
+  archive or archives it).
+- **U3 A new OIDC issuer got the stored client secret.** The secret is
+  kept when the field is left empty; an owner who changed the issuer
+  without entering a secret had the stored one sent to the new issuer's
+  token endpoint at the next login. A change of the issuer now asks for
+  the secret again (or to clear it).
+- **U4 A job still queued at its expiry ended without an answer.** The
+  sweeper expired a job in any state; a job that waited for a worker (up
+  to `jobs.no_worker_wait`) or behind a long queue longer than a short
+  tenant TTL (the minimum is a minute) became `expired`: the poller got
+  410, and a callback job never called back, against requirement 1c. Such
+  a job is now failed with an error that says so and a new expiry, and a
+  callback job gets its delivery. Running jobs are not expired (they end
+  within the check timeout and get their expiry then; a restart queues
+  them again).
+
+Reviewed and left as they are:
+
+- **S3 reads after the answer's headers.** minio-go bounds the dial, the
+  TLS handshake and the wait for the headers (one minute) and retries; a
+  body that stalls mid-way has no bound but the caller's context. Unlike
+  U1 this needs a server that answers the headers and then stops sending
+  while it keeps the connection open (a dead peer is found by the TCP
+  keep-alive of minio-go's dialer); a download of an archive and a
+  listing (the recount) read such bodies.
+- **A document key with BT-31 once and BT-32 once.** The key carries its
+  scheme (VAT or TAX), so the same invoice sent once with the VAT
+  identifier and once with only the tax number counts as two documents.
+  Requirement 8 names the VAT identifier first and the tax number only
+  as the fallback; a document is expected to carry the same fields when
+  it is sent again.
+- Held: the callback guard (IPv6 forms since S2, user information and
+  fragments refused, the resolved addresses dialled), the API key and
+  session checks against the tenant of the address, the measurement
+  batch ids with `keep_events` (since T3), the outbox's order and drops,
+  the login limits per tenant and address, and `go test -race ./...` in
+  `server/`.
