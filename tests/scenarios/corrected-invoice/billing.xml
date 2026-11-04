@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A corrected invoice (type code 384) of a gardening firm that replaces
+     an earlier invoice (BG-3), for a month of work: the tax point given as a
+     code (BT-8) with an invoicing period instead of a date, a project
+     reference, an allowance in percent on a line, a charge on a line and a
+     charge on the document, a gross price with discount and items with a
+     GTIN and a customs tariff number. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>KR-2026-0815</DocumentNumber>
+  <IssueDate>2026-10-28</IssueDate>
+  <DocumentTypeCode>384</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <TaxPointDateCode>35</TaxPointDateCode>
+  <PaymentDueDate>2026-11-27</PaymentDueDate>
+  <BuyerReference>Grünflächenamt</BuyerReference>
+  <ProjectReference>PRJ-PARK-NORD</ProjectReference>
+  <PaymentTerms>Zahlbar innerhalb von 30 Tagen ohne Abzug.</PaymentTerms>
+  <Note><SubjectCode>AAI</SubjectCode><Content>Diese Rechnung ersetzt die Rechnung R-2026-0790 vom 02.10.2026, in der die Pflanzen mit 19 % berechnet waren.</Content></Note>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <PrecedingDocument><Reference>R-2026-0790</Reference><IssueDate>2026-10-02</IssueDate></PrecedingDocument>
+  <Seller>
+    <Name>Gartenbau Lindner GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 12007</LegalRegistrationIdentifier>
+    <VATIdentifier>DE314159262</VATIdentifier>
+    <PostalAddress><Line1>Am Gärtnerhof 7</Line1><City>Bielefeld</City><PostCode>33602</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Frau Lindner</ContactPoint><Telephone>+49 521 330770</Telephone><Email>buero@gartenbau-lindner.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Wohnbau Teutoburg eG</Name>
+    <VATIdentifier>DE123456788</VATIdentifier>
+    <PostalAddress><Line1>Herforder Straße 120</Line1><City>Bielefeld</City><PostCode>33609</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <BillingPeriod><StartDate>2026-09-01</StartDate><EndDate>2026-09-30</EndDate></BillingPeriod>
+    <Address><Line1>Parkanlage Nord, Am Johannisbach</Line1><City>Bielefeld</City><PostCode>33611</PostCode><CountryCode>DE</CountryCode></Address>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>KR-2026-0815</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE75512108001245126199</AccountIdentifier><AccountName>Gartenbau Lindner GmbH</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentCharge><Amount>35.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Anfahrtspauschale</Reason></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>909.20</LineNetTotal>
+    <ChargeTotal>35.00</ChargeTotal>
+    <TotalWithoutVAT>944.20</TotalWithoutVAT>
+    <VATTotal>148.20</VATTotal>
+    <TotalWithVAT>1092.40</TotalWithVAT>
+    <AmountDue>1092.40</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>684.20</TaxableAmount><VATAmount>130.00</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>260.00</TaxableAmount><VATAmount>18.20</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>547.20</NetAmount>
+    <Allowance><Amount>28.80</Amount><BaseAmount>576.00</BaseAmount><Percentage>5</Percentage><Reason>Stammkundenrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>48.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Pflege der Rasenflächen</Name><Description>Mähen, Vertikutieren, Kanten stechen</Description></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>40</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>260.00</NetAmount>
+    <PriceDetails><NetPrice>6.50</NetPrice><PriceDiscount>0.50</PriceDiscount><GrossPrice>7.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Hainbuche, Heckenpflanze 80-100 cm</Name><SellerIdentifier>HB-80</SellerIdentifier><StandardIdentifier schemeID="0160">4012345000016</StandardIdentifier><ClassificationIdentifier schemeID="HS">06029050</ClassificationIdentifier><OriginCountryCode>NL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>1.5</Quantity>
+    <UnitCode>MTQ</UnitCode>
+    <NetAmount>102.00</NetAmount>
+    <Charge><Amount>12.00</Amount><Reason>Lieferung mit Kipper</Reason></Charge>
+    <PriceDetails><NetPrice>60.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Rindenmulch, gesiebt</Name><Attribute><Name>Körnung</Name><Value>10-40 mm</Value></Attribute></ItemInformation>
+  </Line>
+</BillingDocument>

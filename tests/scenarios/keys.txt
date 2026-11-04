@@ -8,6 +8,8 @@ canary-islands/valid-cii.xml	VAT	ESA12345674	LP-2026/0457
 canary-islands/valid-ubl.xml	VAT	ESA12345674	LP-2026/0457
 ceuta-ipsi/valid-cii.xml	VAT	ESA12345674	CE-2026-0208
 ceuta-ipsi/valid-ubl.xml	VAT	ESA12345674	CE-2026-0208
+corrected-invoice/valid-cii.xml	VAT	DE314159262	KR-2026-0815
+corrected-invoice/valid-ubl.xml	VAT	DE314159262	KR-2026-0815
 credit-note/valid-cii.xml	VAT	DE123456788	GS-2026-0042
 credit-note/valid-ubl.xml	VAT	DE123456788	GS-2026-0042
 domestic-mixed-rates/valid-cii.xml	VAT	DE123456788	SC-2026-1001
@@ -24,6 +26,8 @@ not-countable/valid-cii.xml	-
 not-countable/valid-ubl.xml	-
 reverse-charge/valid-cii.xml	VAT	DE314159262	RC-2026-0310
 reverse-charge/valid-ubl.xml	VAT	DE314159262	RC-2026-0310
+self-billing/valid-cii.xml	TAX	231/250/30417	GU-2026-10-117
+self-billing/valid-ubl.xml	TAX	231/250/30417	GU-2026-10-117
 small-business/valid-cii.xml	TAX	201/123/45678	2026-041
 small-business/valid-ubl.xml	TAX	201/123/45678	2026-041
 tax-representative/valid-cii.xml	-

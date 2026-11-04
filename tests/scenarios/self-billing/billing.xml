@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A self-billed invoice (type code 389, a "Gutschrift" under § 14 (2)
+     UStG): the agency, the buyer, issues it for a freelance translator, the
+     seller, who has a tax number (BT-32) and the supplier number the agency
+     gave her (BT-29) but no VAT identifier, so the server counts it by the
+     tax number. Paid by credit transfer to the seller's account, for an
+     invoicing period. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>GU-2026-10-117</DocumentNumber>
+  <IssueDate>2026-11-02</IssueDate>
+  <DocumentTypeCode>389</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-11-09</PaymentDueDate>
+  <BuyerReference>Auftrag 2026-4471</BuyerReference>
+  <PaymentTerms>Die Gutschrift wird binnen 7 Tagen überwiesen.</PaymentTerms>
+  <Note><SubjectCode>AAI</SubjectCode><Content>Gutschrift</Content></Note>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Ana Kovač Übersetzungen</Name>
+    <Identifier>LIEF-30417</Identifier>
+    <TaxRegistrationIdentifier>231/250/30417</TaxRegistrationIdentifier>
+    <PostalAddress><Line1>Karl-Liebknecht-Straße 54</Line1><City>Leipzig</City><PostCode>04275</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><Email>ana.kovac@uebersetzung.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Lingua Media GmbH</Name>
+    <VATIdentifier>DE987654328</VATIdentifier>
+    <PostalAddress><Line1>Brühl 33</Line1><City>Leipzig</City><PostCode>04109</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Abrechnung Freie</ContactPoint><Email>freie@lingua-media.example</Email></Contact>
+  </Buyer>
+  <Delivery>
+    <BillingPeriod><StartDate>2026-10-01</StartDate><EndDate>2026-10-31</EndDate></BillingPeriod>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>GU-2026-10-117</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE89370400440532013000</AccountIdentifier><AccountName>Ana Kovač</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentTotals>
+    <LineNetTotal>917.50</LineNetTotal>
+    <TotalWithoutVAT>917.50</TotalWithoutVAT>
+    <VATTotal>174.33</VATTotal>
+    <TotalWithVAT>1091.83</TotalWithVAT>
+    <AmountDue>1091.83</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>917.50</TaxableAmount><VATAmount>174.33</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>14.5</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>797.50</NetAmount>
+    <PriceDetails><NetPrice>55.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Fachübersetzung Kroatisch-Deutsch</Name><Description>Bedienungsanleitung Pumpensteuerung, 42 Seiten</Description><BuyerIdentifier>UEB-HR-DE</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>120.00</NetAmount>
+    <PriceDetails><NetPrice>120.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Lektorat, pauschal</Name><BuyerIdentifier>LEK-PAU</BuyerIdentifier></ItemInformation>
+  </Line>
+</BillingDocument>

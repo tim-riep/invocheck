@@ -216,6 +216,34 @@ var scenarios = []scenario{
 		{name: "seller-city", about: "an XRechnung without the city of the seller (BT-37)",
 			edits: []edit{{"<City>Köln</City><PostCode>50667</PostCode>", "<PostCode>50667</PostCode>"}}, expect: rulesFor("BR-DE-3"), reject: true},
 	}},
+	// The buyer issues the invoice for a seller with only a tax number and
+	// an identifier the buyer gave it (BT-29).
+	{name: "self-billing", cius: zugferdEN16931, key: taxKey("231/250/30417", "GU-2026-10-117"), variants: []scenarioVariant{
+		{name: "no-seller-identifier", about: "a self-billed invoice without the tax number of the seller (BT-32)",
+			edits: []edit{{"<TaxRegistrationIdentifier>231/250/30417</TaxRegistrationIdentifier>", ""}}, expect: rulesFor("BR-S-02")},
+		{name: "period", about: "an invoicing period (BG-14) that ends before it starts",
+			edits: []edit{{"<StartDate>2026-10-01</StartDate><EndDate>2026-10-31</EndDate>", "<StartDate>2026-10-31</StartDate><EndDate>2026-10-01</EndDate>"}}, expect: rulesFor("BR-29")},
+		{name: "seller-country", about: "a seller address without country (BT-40)",
+			edits: []edit{{"<City>Leipzig</City><PostCode>04275</PostCode><CountryCode>DE</CountryCode>", "<City>Leipzig</City><PostCode>04275</PostCode>"}}, expect: map[string][]string{"ubl": {"BR-09"}, "cii": {"BR-09", "(structural)", "FX-SCH-A-000035"}}},
+		{name: "payment-means", about: "a payment means code (BT-81) of no list",
+			edits: []edit{{"<PaymentMeansCode>58</PaymentMeansCode>", "<PaymentMeansCode>99</PaymentMeansCode>"}}, expect: map[string][]string{"ubl": {"BR-CL-16"}, "cii": {"BR-CL-16", "FX-SCH-A-000609"}}},
+	}},
+	{name: "corrected-invoice", cius: zugferdEN16931, key: vatKey("DE314159262", "KR-2026-0815"), variants: []scenarioVariant{
+		{name: "tax-point-date", about: "a tax point date (BT-7) besides the tax point code (BT-8)",
+			edits: []edit{{"<TaxPointDateCode>35</TaxPointDateCode>", "<TaxPointDate>2026-09-30</TaxPointDate><TaxPointDateCode>35</TaxPointDateCode>"}}, expect: rulesFor("BR-CO-03")},
+		{name: "classification-scheme", about: "an item classification (BT-158) without scheme",
+			edits: []edit{{`<ClassificationIdentifier schemeID="HS">`, "<ClassificationIdentifier>"}}, expect: map[string][]string{"ubl": {"BR-65"}, "cii": {"BR-65", "FX-SCH-A-000296"}}},
+		{name: "gtin-scheme", about: "an item standard identifier (BT-157) without scheme",
+			edits: []edit{{`<StandardIdentifier schemeID="0160">`, "<StandardIdentifier>"}}, expect: map[string][]string{"ubl": {"BR-64"}, "cii": {"BR-64", "CII-SR-046", "FX-SCH-A-000551"}}},
+		{name: "line-charge-reason", about: "a line charge without reason (BT-144) or reason code (BT-145)",
+			edits: []edit{{"<Reason>Lieferung mit Kipper</Reason>", ""}}, expect: rulesFor("BR-44", "BR-CO-24")},
+		// EN 16931 checks no line net amount against its price and
+		// quantity, only the sums it goes into.
+		{name: "line-net-amount", about: "a line net amount (BT-131) that leaves out the allowance of the line",
+			edits: []edit{{"<NetAmount>547.20</NetAmount>", "<NetAmount>576.00</NetAmount>"}}, expect: rulesFor("BR-CO-10", "BR-S-08")},
+		{name: "preceding-reference", about: "a corrected invoice whose preceding invoice (BG-3) has no number (BT-25)",
+			edits: []edit{{"<Reference>R-2026-0790</Reference>", ""}}, expect: map[string][]string{"ubl": {"BR-55", "UBL-SR-07"}, "cii": {"BR-55", "FX-SCH-A-000415"}}},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,
