@@ -399,7 +399,9 @@ authenticated by API keys, and keeps every check with its input and
 reports in a buffer for a while. Each tenant has a web panel, and the
 platform administrators have an admin panel to manage the tenants (both
 below); the first administrator and the first owner of a tenant are
-created with subcommands.
+created with subcommands. Every check is counted for the statistics of
+the admin panel ([Measurements](#measurements)), in this process or at a
+separate measurement server.
 
 The server is a Go module of its own, `server/`, so that the library does
 not depend on what the server needs.
@@ -463,8 +465,12 @@ with their defaults; the main ones:
 | `callback.concurrency` | `4` | Callback attempts at once |
 | `callback.allow_private` | `false` | Allow callback hosts with loopback, private, link-local or other non-public addresses |
 | `callback.allow_insecure` | `false` | Allow `http://` callback URLs |
+| `role` | `all-in-one` | `all-in-one`, or `measurement` for a measurement server (gateway and worker come later) |
+| `measurement.url` | | Empty: checks are counted in `data_dir/measure.db` of this process; else the base URL of the measurement server they are sent to |
+| `measurement.shared_secret` | | Bearer secret of the measurement API, at least 16 characters; required by the measurement role and with `measurement.url` |
+| `measurement.listen` | `:8082` | Address of the measurement role |
 | `log.level`, `log.format` | `info`, `json` | Structured log, one line per request |
-| `data_dir` | `/var/lib/invocheck` | The database `main.db` (tenants, users, API keys, jobs) and the buffer `buffer/{tenant}/{job}/`; created with mode 0700 |
+| `data_dir` | `/var/lib/invocheck` | The database `main.db` (tenants, users, API keys, jobs), the measurement database `measure.db` and the buffer `buffer/{tenant}/{job}/`; created with mode 0700 |
 
 A tenant slug is a DNS label (lower case letters, digits, hyphens); the
 names `admin`, `shared`, `healthz`, `internal`, `measure` and `static` are
@@ -564,6 +570,7 @@ owner manages the tenant's other users in the tenant panel. Pages:
 | Server | tenants (total, enabled), the job queue (waiting / places), checks running in the local worker (running / places); remote workers come with the gateway role |
 | Tenants | the list with enable and disable buttons; create a tenant with its slug (a DNS label, not a reserved name, and fixed for good) and name |
 | Tenant | add an owner (password shown once); facts (slug, address, API key prefix, users, buffered checks by state, mapped domains) and the settings: name; enabled; login with password on or off (off: the tenant panel shows no password form and refuses password logins; API keys still work); OIDC allowed (used from milestone M7); the cap of the buffer TTL the owners may choose (at most `buffer.max_ttl`; it also shortens a TTL chosen before); retention days and storage provider (stored now, archiving comes with milestone M12) |
+| Statistics | checks and documents by processing mode, tenant and verdict, per day, week or month or for the whole range, countable and not countable; CSV export (see [Measurements](#measurements)) |
 | Domains | the e-mail domain → tenant mappings of the shared entry point (milestone M8): add, remove; a domain belongs to one tenant |
 
 Disabling a tenant takes effect with the next request: its API and panel
@@ -573,6 +580,50 @@ the tenant panel; an administrator's session is no session on a tenant's
 panel and an owner's session none on the admin panel. Path mode has one
 session cookie per host, so a browser is logged in either to the admin
 panel or to one tenant panel at a time.
+
+### Measurements
+
+Every check (synchronous, asynchronous with polling, asynchronous with
+callback, and an upload in the tenant panel, which counts as synchronous)
+is recorded as an event: tenant id, mode, minute (UTC), verdict, input
+format, the worker's name, whether it is countable and, if so, the hash
+of its document key. The key is the seller's VAT identifier (BT-31), or
+else its tax registration identifier, the Steuernummer (BT-32), and the
+invoice number (BT-1), read from the BillingDocument of the report. The
+identifier is trimmed, upper-cased and stripped of spaces, dots and
+hyphens (`DE 314.159-262` is `DE314159262`), the number trimmed and
+upper-cased. A check whose input could not be mapped, or whose
+BillingDocument lacks both identifiers or the number, is *not countable*
+and is shown apart.
+
+A document counts once per tenant, ever: the second check of the same key
+is a second check but no new document; it is counted on the day, and in
+the mode and verdict, of its first check. Per tenant and day, mode and
+verdict the database keeps the checks, the new documents and the
+checks that are not countable; the statistics page and the API sum these
+up.
+
+Privacy: the measurement database stores neither the identifier nor the
+number, only `sha256(tenant id, scheme, identifier, invoice number)` in
+hex; the tenant id in the hash keeps the documents of two tenants from
+being correlated. The hash of a guessed key can be computed by whoever
+has the database, so treat `measure.db` as confidential like `main.db`.
+Nothing else of the invoice is kept for the statistics.
+
+In the all-in-one role the events go into `data_dir/measure.db` of the
+process. A separate measurement server is `role: measurement` with
+`measurement.shared_secret`; it serves only `/healthz` and, with
+`Authorization: Bearer <secret>`:
+
+| Request | What |
+|---|---|
+| `POST /measure/v1/batches` | Store a batch `{"id", "source", "events": [...]}` (at most 10000 events, 16 MiB): 200, or 409 and no change for an id seen before, so a retry counts nothing twice; 400 for a bad batch, which stores nothing |
+| `GET /measure/v1/stats?from=&to=&group=&tenant=` | Rows `{tenant, mode, verdict, period, checks, countable, uncountable, documents}`; `from` and `to` are days (UTC, inclusive), `group` a comma-separated list of `tenant`, `mode`, `verdict` and one of `day`, `week` (ISO, `2026-W45`), `month`; `tenant` an id |
+
+A process with `measurement.url` sends each event to that server in the
+background and takes the admin panel's statistics from it; an event that
+cannot be sent is logged and lost. The durable outbox with batches and
+retries is milestone M11.
 
 ### API
 

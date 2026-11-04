@@ -9,7 +9,8 @@ requirements leave room, and the order in which the server is built.
 Status: M1 (server skeleton and synchronous API), M2 (persistence,
 tenants, users, API keys), M3 (asynchronous jobs with polling), M4
 (asynchronous jobs with callback), M5 (panel foundation and tenant
-panel) and M6 (admin panel) are done; M7 is next.
+panel), M6 (admin panel) and M9 (measurement store and statistics) are
+done; M7 is next.
 Milestones are listed at the end with their status; each milestone
 updates this document where it changes a decision, and section 5 records
 where the build deviates from the design.
@@ -462,7 +463,13 @@ normalisation it is the seller of `reverse-charge` (`DE314159262`), with
 another number.
 
 **Events** carry: tenant id, mode, time (UTC, truncated to the minute),
-countable, key hash (if countable), verdict, format, worker id.
+countable, key hash (if countable), verdict, format, worker id. As JSON
+(`measure.Event`): `{"tenant", "mode", "at" (Unix seconds), "countable",
+"key" (64 lower-case hex digits, only if countable), "verdict", "format",
+"worker"}`. The tenant id enters the hash as its decimal digits, the
+parts are separated by NUL bytes; the number keeps its inner characters
+(`2026-041` and `2026041` may be two invoices), only the identifier loses
+spaces, dots and hyphens.
 
 **Outbox** (`measure/outbox`): an SQLite file in the worker's data
 directory. `Append` inserts the event in its own transaction (durable
@@ -770,7 +777,7 @@ domain). Tests: known domain redirects to the tenant's login (password and
 OIDC variants), unknown domain neutral, API through the shared prefix
 with a key, tenant mismatch between key and explicit slug is 404. Docs.
 
-**M9 Measurement store and statistics.** `measure`: event model, key
+**M9 Measurement store and statistics.** *Done.* `measure`: event model, key
 extraction from the BillingDocument with normalisation (unit tests with
 cases from `tests/cases` for BT-31, BT-32 only, neither, missing BT-1,
 unmapped input), hashing, the store (`measure.db`, batches, events,
@@ -1130,3 +1137,56 @@ README "Server" complete with a "Known limits" paragraph.
 - **Status page.** The role, queue depth and size, checks in flight and
   places of the local worker, tenant counts; the workers tile is a
   placeholder until M10.
+
+### M9
+
+- **Where the event is made.** `checker.Request` carries the tenant id
+  and the mode; `checker.LocalWorker.Measure` gives the worker a
+  `measure.Recorder`, and the worker records an event after every check
+  that has both (D12). The API's sync check, the panel's upload (mode
+  `sync`, D3) and the job runners fill them in. A job that is started a
+  second time after a crash is measured twice; that is rare and accepted.
+  A failure to record is logged and does not fail the check.
+- **In process.** With `measurement.url` empty the recorder is the
+  measurement store itself (`Store.Record`): one transaction per event,
+  without a batch row (`events.batch_id` is NULL). The admin panel reads
+  the same store.
+- **Remote without outbox (stand-in until M11).** With `measurement.url`
+  set, `measure.Sender` posts each event as a batch of its own (random
+  id) in the background, at most 16 at once; an event that finds no place
+  or whose send fails is logged and lost. The admin panel then reads the
+  statistics with `measure.Client` from `GET /measure/v1/stats`. M11
+  replaces the sender with the durable outbox.
+- **Schema.** `measure.db` is created by idempotent `CREATE ... IF NOT
+  EXISTS` statements and `PRAGMA user_version = 1`, not with the
+  migration list of `main.db`; later changes check `user_version`.
+  `events` also has `worker`; `daily` has the primary key `(tenant_id,
+  day, mode, verdict)`. Events are kept for good like the documents (D5);
+  only `daily` is read by the statistics.
+- **Validation.** A batch is refused whole (400, nothing stored, its id
+  stays free) if its id is not 8 to 128 characters `[A-Za-z0-9_.:-]`, it
+  has more than 10000 events or 16 MiB, or an event has a tenant id below
+  1, a mode other than sync, poll or callback, no time, a countable event
+  without a 64-hex key or an uncountable one with a key. Unknown JSON
+  fields are refused too.
+- **Statistics query.** `group` is a comma-separated list (`tenant`,
+  `mode`, `verdict`, and at most one of `day`, `week`, `month`), wider
+  than the `mode|tenant|day` of the plan, and `tenant` filters by id. The
+  daily rows of the range are summed in Go, so week (ISO 8601) and month
+  need no SQL date functions. Every row has `checks`, `countable`,
+  `uncountable` and `documents`; summing the documents of the groups
+  gives the distinct documents, since each is counted in the group of its
+  first check only.
+- **Measurement role.** `role: measurement` is implemented: it needs
+  `measurement.shared_secret` (16 characters or more), listens on
+  `measurement.listen` (`:8082`), opens `data_dir/measure.db` and serves
+  `/healthz` and `/measure/v1/...` only; everything else is 404. The
+  bearer is compared in constant time; an empty secret refuses all.
+- **Admin page "Statistics"** (`/admin/stats`): from, to (default the
+  last 30 days, UTC), period (whole range, day, week, month), tenant (all
+  or one), group by tenant, mode and verdict (default: by day and mode); a
+  table by processing mode with totals and the detail table; CSV export
+  of the detail table (`format=csv`, cells that a spreadsheet would read
+  as a formula are prefixed with `'`). Tenant names come from `main.db`;
+  an id without a tenant is shown as unknown. Without a measurement
+  source the page says so. Its texts live in `panel/admin_stats.go`.
