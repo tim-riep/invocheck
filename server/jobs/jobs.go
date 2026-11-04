@@ -64,7 +64,11 @@ type Options struct {
 	// Ended, if set, is called when a callback job has ended (its
 	// delivery is due).
 	Ended func()
-	Log   *slog.Logger
+	// Done, if set, is called when a job is done (not failed), sync or
+	// asynchronous; it must not block (retention archives in the
+	// background).
+	Done func(j *store.Job)
+	Log  *slog.Logger
 }
 
 // Manager owns the jobs.
@@ -240,6 +244,9 @@ func (m *Manager) RecordSync(ctx context.Context, s Submission, id string, rep *
 	if err := m.o.DB.CreateJob(ctx, j); err != nil {
 		os.RemoveAll(dir)
 		return nil, err
+	}
+	if m.o.Done != nil {
+		m.o.Done(j)
 	}
 	return j, nil
 }
@@ -419,6 +426,9 @@ func (m *Manager) finish(log *slog.Logger, j *store.Job, rep *invocheck.Report, 
 		log.Warn("job failed", "error", errText)
 	default:
 		log.Info("job done", "verdict", rep.Verdict.String(), "duration", rep.Duration)
+	}
+	if err == nil && errText == "" && m.o.Done != nil {
+		m.o.Done(j)
 	}
 	if err == nil && j.Mode == store.ModeCallback && m.o.Ended != nil {
 		m.o.Ended()

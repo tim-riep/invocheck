@@ -1,0 +1,276 @@
+package retention_test
+
+import (
+	"context"
+	"errors"
+	"io"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/tim-riep/invocheck/server/blob"
+	"github.com/tim-riep/invocheck/server/retention"
+	"github.com/tim-riep/invocheck/server/store"
+)
+
+type env struct {
+	t      *testing.T
+	db     *store.DB
+	m      *retention.Manager
+	fs     *blob.FS
+	buffer string
+	now    time.Time
+}
+
+func setup(t *testing.T) *env {
+	t.Helper()
+	ctx := context.Background()
+	dir := t.TempDir()
+	db, err := store.Open(ctx, filepath.Join(dir, "main.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { db.Close() })
+	e := &env{t: t, db: db, buffer: filepath.Join(dir, "buffer"), now: time.Date(2026, 11, 4, 10, 0, 0, 0, time.UTC)}
+	db.Now = func() time.Time { return e.now }
+	if e.fs, err = blob.NewFS(filepath.Join(dir, "archive")); err != nil {
+		t.Fatal(err)
+	}
+	reg, _ := blob.NewRegistry(map[string]blob.Store{"default": e.fs}, "default")
+	t.Cleanup(func() { reg.Close() })
+	e.m = retention.New(retention.Options{DB: db, Blobs: reg, BufferDir: e.buffer})
+	return e
+}
+
+func (e *env) tenant(slug string, days int) *store.Tenant {
+	ctx := context.Background()
+	t, err := e.db.CreateTenant(ctx, slug, slug)
+	if err != nil {
+		e.t.Fatal(err)
+	}
+	e.setDays(t, days)
+	return t
+}
+
+func (e *env) setDays(t *store.Tenant, days int) {
+	if err := e.db.UpdateTenantAdmin(context.Background(), t.ID, store.TenantAdmin{Name: t.Name, Enabled: true, RetentionDays: days}); err != nil {
+		e.t.Fatal(err)
+	}
+}
+
+// job records a done job with its files in the buffer.
+func (e *env) job(t *store.Tenant, id string, html bool) *store.Job {
+	e.t.Helper()
+	files := map[string]string{"invoice.xml": "<Invoice/>", "report.json": `{"valid":true}`}
+	if html {
+		files["report.html"] = "<html></html>"
+	}
+	dir := filepath.Join(e.buffer, t.Slug, id)
+	os.MkdirAll(dir, 0o700)
+	for n, b := range files {
+		os.WriteFile(filepath.Join(dir, n), []byte(b), 0o600)
+	}
+	j := &store.Job{ID: id, TenantID: t.ID, TenantSlug: t.Slug, Mode: store.ModeSync, State: store.StateDone,
+		ExpiresAt: e.now.Add(time.Hour), InputName: "in.xml", Summary: store.Summary{Verdict: "valid"}}
+	if err := e.db.CreateJob(context.Background(), j); err != nil {
+		e.t.Fatal(err)
+	}
+	return j
+}
+
+func (e *env) keys(prefix string) []string {
+	var ks []string
+	for o, err := range e.fs.List(context.Background(), prefix) {
+		if err != nil {
+			e.t.Fatal(err)
+		}
+		ks = append(ks, o.Key)
+	}
+	return ks
+}
+
+func (e *env) usage(slug string) store.Usage {
+	us, err := e.db.Usages(context.Background())
+	if err != nil {
+		e.t.Fatal(err)
+	}
+	for _, u := range us {
+		if u.TenantSlug == slug {
+			return u
+		}
+	}
+	e.t.Fatalf("no usage of %s", slug)
+	return store.Usage{}
+}
+
+func TestArchiveKeysAndExpiry(t *testing.T) {
+	e := setup(t)
+	ctx := context.Background()
+	acme := e.tenant("acme", 10)
+	j := e.job(acme, "aaaaaaaaaaaaaaaaaaaaaaaaaa", true)
+	if err := e.m.Archive(ctx, j); err != nil {
+		t.Fatal(err)
+	}
+	// Twice is once.
+	if err := e.m.Archive(ctx, j); err != nil {
+		t.Fatal(err)
+	}
+	want := []string{
+		"acme/2026/11/04/aaaaaaaaaaaaaaaaaaaaaaaaaa/invoice.xml",
+		"acme/2026/11/04/aaaaaaaaaaaaaaaaaaaaaaaaaa/report.html",
+		"acme/2026/11/04/aaaaaaaaaaaaaaaaaaaaaaaaaa/report.json",
+	}
+	if got := e.keys(""); len(got) != 3 || got[0] != want[0] || got[1] != want[1] || got[2] != want[2] {
+		t.Fatalf("keys %v", got)
+	}
+	as, _ := e.db.Archives(ctx, acme.ID, 10, 0)
+	if len(as) != 1 || as[0].Size != int64(len("<Invoice/>")+len(`{"valid":true}`)+len("<html></html>")) ||
+		as[0].Objects != 3 || as[0].Verdict != "valid" || !as[0].ExpiresAt.Equal(e.now.Add(240*time.Hour)) {
+		t.Fatalf("archive %+v", as)
+	}
+	u := e.usage("acme")
+	if u.Bytes != as[0].Size || u.Objects != 3 {
+		t.Fatalf("usage %+v", u)
+	}
+	// Not due yet.
+	if res, err := e.m.SweepNow(ctx); err != nil || res.Deleted != 0 {
+		t.Fatalf("sweep %+v %v", res, err)
+	}
+	e.now = e.now.Add(241 * time.Hour)
+	if res, err := e.m.SweepNow(ctx); err != nil || res.Deleted != 1 {
+		t.Fatalf("sweep %+v %v", res, err)
+	}
+	if got := e.keys(""); len(got) != 0 {
+		t.Fatalf("keys after expiry %v", got)
+	}
+	if u := e.usage("acme"); u.Bytes != 0 || u.Objects != 0 || u.Archives != 0 {
+		t.Fatalf("usage after expiry %+v", u)
+	}
+	// The job is not archived again by the sweep (it finished longer
+	// ago than the retention).
+	if res, _ := e.m.SweepNow(ctx); res.Archived != 0 {
+		t.Fatalf("re-archived %+v", res)
+	}
+}
+
+func TestRetentionOffArchivesNothing(t *testing.T) {
+	e := setup(t)
+	ctx := context.Background()
+	acme := e.tenant("acme", 0)
+	j := e.job(acme, "aaaaaaaaaaaaaaaaaaaaaaaaaa", false)
+	if err := e.m.Archive(ctx, j); err != nil {
+		t.Fatal(err)
+	}
+	if res, _ := e.m.SweepNow(ctx); res.Archived != 0 || len(e.keys("")) != 0 {
+		t.Fatalf("archived with retention off: %+v", res)
+	}
+}
+
+func TestSwitchOffKeepsAndShorterShortens(t *testing.T) {
+	e := setup(t)
+	ctx := context.Background()
+	acme := e.tenant("acme", 30)
+	beta := e.tenant("beta", 30)
+	e.m.Archive(ctx, e.job(acme, "aaaaaaaaaaaaaaaaaaaaaaaaaa", false))
+	e.m.Archive(ctx, e.job(beta, "bbbbbbbbbbbbbbbbbbbbbbbbbb", false))
+	e.setDays(acme, 0) // off: kept until the date
+	e.setDays(beta, 5) // shorter: shortened
+	e.now = e.now.Add(6 * 24 * time.Hour)
+	res, err := e.m.SweepNow(ctx)
+	if err != nil || res.Shortened != 1 || res.Deleted != 1 {
+		t.Fatalf("sweep %+v %v", res, err)
+	}
+	if got := e.keys("beta/"); len(got) != 0 {
+		t.Fatalf("beta kept %v", got)
+	}
+	if got := e.keys("acme/"); len(got) != 2 {
+		t.Fatalf("acme lost its archive: %v", got)
+	}
+	e.now = e.now.Add(25 * 24 * time.Hour)
+	if res, _ := e.m.SweepNow(ctx); res.Deleted != 1 || len(e.keys("")) != 0 {
+		t.Fatalf("acme not deleted at its date: %+v", res)
+	}
+}
+
+func TestSweepArchivesMissedJobs(t *testing.T) {
+	e := setup(t)
+	ctx := context.Background()
+	acme := e.tenant("acme", 3)
+	e.job(acme, "aaaaaaaaaaaaaaaaaaaaaaaaaa", false)
+	res, err := e.m.SweepNow(ctx)
+	if err != nil || res.Archived != 1 || len(e.keys("acme/")) != 2 {
+		t.Fatalf("%+v %v", res, err)
+	}
+}
+
+func TestOpenIsTenantScoped(t *testing.T) {
+	e := setup(t)
+	ctx := context.Background()
+	acme := e.tenant("acme", 3)
+	beta := e.tenant("beta", 3)
+	e.m.Archive(ctx, e.job(acme, "aaaaaaaaaaaaaaaaaaaaaaaaaa", false))
+	as, _ := e.db.Archives(ctx, acme.ID, 1, 0)
+	rc, n, _, err := e.m.Open(ctx, acme.ID, as[0].ID, "invoice.xml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, _ := io.ReadAll(rc)
+	rc.Close()
+	if string(b) != "<Invoice/>" || n != int64(len(b)) {
+		t.Fatalf("%q %d", b, n)
+	}
+	if _, _, _, err := e.m.Open(ctx, beta.ID, as[0].ID, "invoice.xml"); !errors.Is(err, store.ErrNotFound) {
+		t.Fatalf("beta opened acme's archive: %v", err)
+	}
+	for _, f := range []string{"report.html", "../../beta/x", "main.db"} {
+		if _, _, _, err := e.m.Open(ctx, acme.ID, as[0].ID, f); !errors.Is(err, retention.ErrNoFile) {
+			t.Fatalf("Open %q: %v", f, err)
+		}
+	}
+}
+
+func TestRecount(t *testing.T) {
+	e := setup(t)
+	ctx := context.Background()
+	acme := e.tenant("acme", 3)
+	beta := e.tenant("beta", 3)
+	e.m.Archive(ctx, e.job(acme, "aaaaaaaaaaaaaaaaaaaaaaaaaa", true))
+	e.m.Archive(ctx, e.job(beta, "bbbbbbbbbbbbbbbbbbbbbbbbbb", false))
+	want := map[string]store.Usage{"acme": e.usage("acme"), "beta": e.usage("beta")}
+	// Drift: an object the database does not know, and a wrong count.
+	e.fs.Put(ctx, "acme/stray", strings.NewReader("12345"), 5)
+	e.db.SetUsage(ctx, beta.ID, 999, 9)
+	us, err := e.m.Recount(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, u := range us {
+		w := want[u.TenantSlug]
+		if u.TenantSlug == "acme" {
+			w.Bytes += 5
+			w.Objects++
+		}
+		if u.Bytes != w.Bytes || u.Objects != w.Objects {
+			t.Errorf("%s: recount %d/%d, want %d/%d", u.TenantSlug, u.Bytes, u.Objects, w.Bytes, w.Objects)
+		}
+	}
+}
+
+func TestBackground(t *testing.T) {
+	e := setup(t)
+	acme := e.tenant("acme", 3)
+	ctx, cancel := context.WithCancel(context.Background())
+	e.m.Start(ctx)
+	e.m.Enqueue(e.job(acme, "aaaaaaaaaaaaaaaaaaaaaaaaaa", false))
+	deadline := time.Now().Add(5 * time.Second)
+	for len(e.keys("acme/")) < 2 && time.Now().Before(deadline) {
+		time.Sleep(10 * time.Millisecond)
+	}
+	cancel()
+	e.m.Wait()
+	if got := e.keys("acme/"); len(got) != 2 {
+		t.Fatalf("keys %v", got)
+	}
+}

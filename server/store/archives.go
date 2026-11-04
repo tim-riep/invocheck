@@ -202,3 +202,19 @@ func (d *DB) SetUsage(ctx context.Context, tenantID, bytes, objects int64) error
 		tenantID, bytes, objects, d.now())
 	return err
 }
+
+// UnarchivedJobs returns at most limit done jobs of tenants with retention
+// on that have no archive and finished less than the tenant's retention
+// days ago, oldest first: the jobs whose archiving was missed (a stop, a
+// failed provider) or that were in the buffer when retention was switched
+// on.
+func (d *DB) UnarchivedJobs(ctx context.Context, limit int) ([]*Job, error) {
+	rows, err := d.sql.QueryContext(ctx, `SELECT `+jobCols+jobFrom+`WHERE j.state = 'done' AND t.retention_days > 0
+		AND j.finished_at > ? - t.retention_days * 86400
+		AND NOT EXISTS (SELECT 1 FROM archives a WHERE a.tenant_id = j.tenant_id AND a.job_id = j.id)
+		ORDER BY j.finished_at, j.id LIMIT ?`, d.now(), limit)
+	if err != nil {
+		return nil, err
+	}
+	return collectJobs(rows)
+}

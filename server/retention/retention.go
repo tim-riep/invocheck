@@ -1,0 +1,372 @@
+// Package retention archives the input and the reports of finished jobs
+// for the tenants that have retention on (retention_days > 0), in the
+// tenant's storage provider under {slug}/{yyyy}/{mm}/{dd}/{job id}/, and
+// deletes the archives when they expire.
+//
+// A job is archived when it is done (Archive, called in the background
+// through Enqueue); the hourly sweep archives the done jobs whose
+// archiving was missed, applies a shorter retention to the existing
+// archives, deletes the expired archives and keeps the usage of each
+// tenant (bytes and objects) up to date. Switching retention off stops new
+// archives; the existing ones stay until their expiry (decision D13).
+package retention
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"io/fs"
+	"log/slog"
+	"os"
+	"path/filepath"
+	"slices"
+	"sync"
+	"time"
+
+	"github.com/tim-riep/invocheck/server/blob"
+	"github.com/tim-riep/invocheck/server/store"
+)
+
+// Files are the files of a job that are archived, if the buffer has them
+// (the HTML report only exists when it was asked for).
+var Files = []string{"invoice.xml", "report.json", "report.html"}
+
+// Options configure a Manager.
+type Options struct {
+	DB    *store.DB
+	Blobs *blob.Registry
+	// BufferDir is the root of the job buffer, data_dir/buffer.
+	BufferDir string
+	// Sweep is the interval of the sweeper (default an hour).
+	Sweep time.Duration
+	// Concurrency is the most archivings at once in the background
+	// (default 2); Queue the most waiting (default 1000; beyond it a job
+	// is left to the next sweep).
+	Concurrency, Queue int
+	Log                *slog.Logger
+}
+
+// Manager archives jobs and sweeps the archives.
+type Manager struct {
+	o     Options
+	queue chan *store.Job
+	wg    sync.WaitGroup
+	// sweepMu keeps two sweeps (the timer and a recount) apart.
+	sweepMu sync.Mutex
+}
+
+// New returns a Manager; Start starts its background work.
+func New(o Options) *Manager {
+	if o.Sweep <= 0 {
+		o.Sweep = time.Hour
+	}
+	if o.Concurrency < 1 {
+		o.Concurrency = 2
+	}
+	if o.Queue < 1 {
+		o.Queue = 1000
+	}
+	if o.Log == nil {
+		o.Log = slog.New(slog.DiscardHandler)
+	}
+	return &Manager{o: o, queue: make(chan *store.Job, o.Queue)}
+}
+
+// Start starts the archivers and the sweeper (the first sweep at once).
+// They stop when ctx is done; Wait waits for them.
+func (m *Manager) Start(ctx context.Context) {
+	for range m.o.Concurrency {
+		m.wg.Add(1)
+		go func() {
+			defer m.wg.Done()
+			for {
+				select {
+				case <-ctx.Done():
+					return
+				case j := <-m.queue:
+					if err := m.Archive(ctx, j); err != nil && ctx.Err() == nil {
+						m.o.Log.Error("archive", "tenant", j.TenantSlug, "job_id", j.ID, "error", err.Error())
+					}
+				}
+			}
+		}()
+	}
+	m.wg.Add(1)
+	go func() {
+		defer m.wg.Done()
+		t := time.NewTicker(m.o.Sweep)
+		defer t.Stop()
+		for {
+			if _, err := m.SweepNow(ctx); err != nil && ctx.Err() == nil {
+				m.o.Log.Error("retention sweep", "error", err.Error())
+			}
+			select {
+			case <-ctx.Done():
+				return
+			case <-t.C:
+			}
+		}
+	}()
+}
+
+// Wait waits for the background work after the context of Start is done.
+func (m *Manager) Wait() { m.wg.Wait() }
+
+// Enqueue archives the job in the background if its tenant has retention
+// on. It does not block: with the queue full, the next sweep archives the
+// job.
+func (m *Manager) Enqueue(j *store.Job) {
+	select {
+	case m.queue <- j:
+	default:
+		m.o.Log.Warn("archive queue full; the job is archived by the next sweep", "tenant", j.TenantSlug, "job_id", j.ID)
+	}
+}
+
+// Prefix is the key prefix of a job's archive.
+func Prefix(slug string, finished time.Time, jobID string) string {
+	f := finished.UTC()
+	return fmt.Sprintf("%s/%04d/%02d/%02d/%s/", slug, f.Year(), int(f.Month()), f.Day(), jobID)
+}
+
+// Archive copies the files of the done job from the buffer to its
+// tenant's provider and records the archive, if the tenant has retention
+// on; otherwise it does nothing. A job archived already is left as it is.
+func (m *Manager) Archive(ctx context.Context, job *store.Job) error {
+	t, err := m.o.DB.Tenant(ctx, job.TenantID)
+	if err != nil {
+		return err
+	}
+	if t.RetentionDays <= 0 {
+		return nil
+	}
+	// The row as it is now: the state and the summary of the finished job.
+	j, err := m.o.DB.Job(ctx, job.TenantID, job.ID)
+	if errors.Is(err, store.ErrNotFound) {
+		return nil // deleted meanwhile
+	}
+	if err != nil {
+		return err
+	}
+	if j.State != store.StateDone {
+		return nil
+	}
+	if _, err := m.o.DB.ArchiveOfJob(ctx, j.TenantID, j.ID); err == nil {
+		return nil
+	} else if !errors.Is(err, store.ErrNotFound) {
+		return err
+	}
+	bs, provider, err := m.o.Blobs.Get(t.BlobProvider)
+	if err != nil {
+		return err
+	}
+	finished := m.o.DB.Now()
+	if j.FinishedAt != nil {
+		finished = *j.FinishedAt
+	}
+	prefix := Prefix(t.Slug, finished, j.ID)
+	dir := filepath.Join(m.o.BufferDir, t.Slug, j.ID)
+	var files []string
+	var size int64
+	for _, name := range Files {
+		n, err := put(ctx, bs, filepath.Join(dir, name), prefix+name)
+		if errors.Is(err, fs.ErrNotExist) {
+			if name == "report.html" {
+				continue
+			}
+			err = fmt.Errorf("%s is not in the buffer", name)
+		}
+		if err != nil {
+			for _, f := range files {
+				bs.Delete(context.WithoutCancel(ctx), prefix+f)
+			}
+			return fmt.Errorf("retention: %s: %w", j.ID, err)
+		}
+		files = append(files, name)
+		size += n
+	}
+	a := &store.Archive{
+		TenantID: t.ID, JobID: j.ID, Provider: provider, KeyPrefix: prefix, Files: files, Objects: len(files),
+		Size: size, Mode: j.Mode, InputName: j.InputName, Verdict: j.Summary.Verdict,
+		CreatedAt: m.o.DB.Now().UTC().Truncate(time.Second),
+	}
+	a.ExpiresAt = a.CreatedAt.Add(time.Duration(t.RetentionDays) * 24 * time.Hour)
+	err = m.o.DB.CreateArchive(ctx, a)
+	if errors.Is(err, store.ErrConflict) {
+		// Archived at the same time by the sweep: the same keys, the
+		// same content.
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	m.o.Log.Info("job archived", "tenant", t.Slug, "job_id", j.ID, "provider", provider, "bytes", size, "expires_at", a.ExpiresAt)
+	return nil
+}
+
+func put(ctx context.Context, bs blob.Store, path, key string) (int64, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return 0, err
+	}
+	defer f.Close()
+	st, err := f.Stat()
+	if err != nil {
+		return 0, err
+	}
+	return st.Size(), bs.Put(ctx, key, f, st.Size())
+}
+
+// SweepResult is what a sweep did.
+type SweepResult struct {
+	Archived, Shortened, Deleted int
+}
+
+// SweepNow archives the jobs whose archiving was missed, shortens the
+// expiry of archives to the tenant's current retention days, and deletes
+// the expired archives.
+func (m *Manager) SweepNow(ctx context.Context) (SweepResult, error) {
+	m.sweepMu.Lock()
+	defer m.sweepMu.Unlock()
+	var res SweepResult
+	var errs []error
+	missed, err := m.o.DB.UnarchivedJobs(ctx, 1000)
+	if err != nil {
+		return res, err
+	}
+	for _, j := range missed {
+		if err := m.Archive(ctx, j); err != nil {
+			errs = append(errs, err)
+			continue
+		}
+		res.Archived++
+	}
+	tenants, err := m.o.DB.Tenants(ctx)
+	if err != nil {
+		return res, err
+	}
+	for _, t := range tenants {
+		// Off (0) keeps the archives until their date (D13); fewer days
+		// shorten them.
+		if t.RetentionDays <= 0 {
+			continue
+		}
+		n, err := m.o.DB.ShortenArchives(ctx, t.ID, t.RetentionDays)
+		if err != nil {
+			errs = append(errs, err)
+		}
+		res.Shortened += int(n)
+	}
+	for {
+		due, err := m.o.DB.DueArchives(ctx, 100)
+		if err != nil {
+			errs = append(errs, err)
+			break
+		}
+		progress := false
+		for _, a := range due {
+			if err := m.delete(ctx, a); err != nil {
+				errs = append(errs, err)
+				continue
+			}
+			res.Deleted++
+			progress = true
+		}
+		if len(due) < 100 || !progress || ctx.Err() != nil {
+			break
+		}
+	}
+	if res != (SweepResult{}) {
+		m.o.Log.Info("retention swept", "archived", res.Archived, "shortened", res.Shortened, "deleted", res.Deleted)
+	}
+	return res, errors.Join(errs...)
+}
+
+// delete removes the objects of an archive, and then its row.
+func (m *Manager) delete(ctx context.Context, a *store.Archive) error {
+	bs, _, err := m.o.Blobs.Get(a.Provider)
+	if err != nil {
+		return fmt.Errorf("retention: archive %d: %w", a.ID, err)
+	}
+	keys := map[string]bool{}
+	for _, f := range a.Files {
+		keys[a.KeyPrefix+f] = true
+	}
+	// Objects a failed Put may have left with the prefix go too.
+	for o, err := range bs.List(ctx, a.KeyPrefix) {
+		if err != nil {
+			return fmt.Errorf("retention: archive %d: %w", a.ID, err)
+		}
+		keys[o.Key] = true
+	}
+	for k := range keys {
+		if err := bs.Delete(ctx, k); err != nil {
+			return fmt.Errorf("retention: archive %d: %w", a.ID, err)
+		}
+	}
+	if err := m.o.DB.DeleteArchive(ctx, a.TenantID, a.ID); err != nil && !errors.Is(err, store.ErrNotFound) {
+		return err
+	}
+	return nil
+}
+
+// ErrNoFile: the archive has no such file.
+var ErrNoFile = errors.New("retention: no such file in the archive")
+
+// Open opens a file of the tenant's archive. ErrNoFile (or
+// store.ErrNotFound for the archive) if there is none; an archive of
+// another tenant is not found.
+func (m *Manager) Open(ctx context.Context, tenantID, archiveID int64, file string) (io.ReadCloser, int64, *store.Archive, error) {
+	a, err := m.o.DB.Archive(ctx, tenantID, archiveID)
+	if err != nil {
+		return nil, 0, nil, err
+	}
+	if !slices.Contains(a.Files, file) {
+		return nil, 0, a, ErrNoFile
+	}
+	bs, _, err := m.o.Blobs.Get(a.Provider)
+	if err != nil {
+		return nil, 0, a, err
+	}
+	rc, n, err := bs.Get(ctx, a.KeyPrefix+file)
+	if errors.Is(err, blob.ErrNotFound) {
+		return nil, 0, a, ErrNoFile
+	}
+	return rc, n, a, err
+}
+
+// Recount lists every provider below each tenant's slug and sets the
+// tenant's usage to what it holds, then returns the usages.
+func (m *Manager) Recount(ctx context.Context) ([]store.Usage, error) {
+	m.sweepMu.Lock()
+	defer m.sweepMu.Unlock()
+	tenants, err := m.o.DB.Tenants(ctx)
+	if err != nil {
+		return nil, err
+	}
+	for _, t := range tenants {
+		var bytes, objects int64
+		for _, name := range m.o.Blobs.Names() {
+			bs, _, _ := m.o.Blobs.Get(name)
+			for o, err := range bs.List(ctx, t.Slug+"/") {
+				if err != nil {
+					return nil, fmt.Errorf("retention: recount %s in %s: %w", t.Slug, name, err)
+				}
+				bytes += o.Size
+				objects++
+			}
+		}
+		if err := m.o.DB.SetUsage(ctx, t.ID, bytes, objects); err != nil {
+			return nil, err
+		}
+	}
+	m.o.Log.Info("usage recounted", "tenants", len(tenants))
+	return m.o.DB.Usages(ctx)
+}
+
+// Usages returns the usage of every tenant as recorded.
+func (m *Manager) Usages(ctx context.Context) ([]store.Usage, error) { return m.o.DB.Usages(ctx) }
+
+// Providers are the names of the configured providers.
+func (m *Manager) Providers() []string { return m.o.Blobs.Names() }
