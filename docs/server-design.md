@@ -15,7 +15,7 @@ panel), M6 (admin panel), M7 (OIDC per tenant), M8 (shared mode), M9
 S3 providers) and M14 (hardening and release) are done. A review after
 M14 fixed the findings R1 to R6, a second review S1 to S6, a third
 T1 to T3, a fourth U1 to U4 and a second lane beside it V1 to V6, a
-fifth W1 to W6, a sixth X1 to X5 with a second lane Y1 to Y4, and a
+fifth W1 to W6, a sixth X1 to X5 with a second lane Y1 to Y5, and a
 seventh Z1 to Z5 (all at the end of section 5).
 Milestones are listed at the end with their status; each milestone
 updates this document where it changes a decision, and section 5 records
