@@ -146,6 +146,19 @@ func TestAttributeLimit(t *testing.T) {
 	if _, within := attrsWithin([]byte(dtd+root+"/>"), maxAttrs); !within {
 		t.Error("a subset with quotes and comments refused")
 	}
+	// encoding/xml takes the first byte after <! as it is, without
+	// reading it as a quote, a nesting < or the start of a comment; the
+	// scan must too, or <!"> leaves it in quotes for the rest of the input
+	// while the decoder reads the next start tag whole.
+	for name, decl := range map[string]string{"quote": `<!">`, "apostrophe": `<!'>`, "nesting": `<!<>`, "comment": `<!<!-- > -->`} {
+		doc := []byte(root + ">" + decl + "\n<x" + attrs(maxAttrs+1) + "/></Invoice>")
+		if line, within := attrsWithin(doc, maxAttrs); within || line != 2 {
+			t.Errorf("%s: within=%v at line %d", name, within, line)
+		}
+		if _, err := detect(doc, 0); err == nil || err.key != "toomanyattrs" {
+			t.Errorf("%s: %+v", name, err)
+		}
+	}
 	// UTF-16 is not scanned byte by byte.
 	if _, within := attrsWithin(append([]byte{0xff, 0xfe, '<', 0}, bad...), maxAttrs); !within {
 		t.Error("UTF-16 input scanned")
