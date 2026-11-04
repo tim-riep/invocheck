@@ -2336,7 +2336,7 @@ retention and the measurement ingest in focus. `go test -race ./...` in
   archive until the hourly sweep had deleted it, and for as long as its
   provider refused the delete. `retention.Manager.Open` answers not
   found from the archive's expiry on, as the jobs' URLs answer 410 from
-  theirs; the archive page still lists it until it is deleted.
+  theirs, and the archive page no longer lists it.
 - **Q4 The ingest decoded a whole batch before counting it.** 16 MiB of
   `{},` are about five million events, half a gigabyte of memory, from
   one request of a reporter (or of anyone with the measurement secret)

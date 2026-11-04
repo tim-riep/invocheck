@@ -9,6 +9,7 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/tim-riep/invocheck/server/auth"
 	"github.com/tim-riep/invocheck/server/blob"
@@ -174,4 +175,17 @@ func TestRetentionPanelAndUsage(t *testing.T) {
 	if resp.StatusCode == http.StatusOK {
 		t.Fatal("a tenant user sees the storage page")
 	}
+
+	// Past its 7 days, before a sweep has deleted it, the archive is
+	// neither listed nor served.
+	f.clock.Advance(7*24*time.Hour + time.Minute)
+	m = f.english(t)
+	m.login("acme", "member@acme.test")
+	resp, body = m.get("/acme/panel/retention")
+	wantStatus(t, "archive page after the expiry", resp, body, 200)
+	if archiveLink.MatchString(body) {
+		t.Fatalf("an expired archive is listed:\n%.3000s", body)
+	}
+	resp, body = m.get(match[1])
+	wantStatus(t, "download after the expiry", resp, body, 404)
 }
