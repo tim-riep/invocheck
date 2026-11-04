@@ -1254,7 +1254,10 @@ and e-mail addresses, and fails the run if it finds one.
   Austria as an intra-community supply (K) and its installation there under
   reverse charge (AE) in one invoice, with a gross price and price
   discount, a classified item with its country of origin and an advance
-  payment deducted.
+  payment deducted; the yearly settlement of a municipal utility for a
+  household, electricity at 19 % with a price per 100 kWh (base quantity)
+  and water at 7 %, whose monthly deposits collected by direct debit exceed
+  the total, so the amount due is negative (a refund).
   `billing.xml` is the BillingDocument written by hand, `valid-ubl.xml` and
   `valid-cii.xml` are written from it by the mappings and must be valid
   and map back to the same values, and every `invalid-<variant>-<syntax>.xml`

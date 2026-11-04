@@ -447,6 +447,19 @@ var scenarios = []scenario{
 		{name: "freight-category", about: "the freight charged under reverse charge (AE), but counted in the taxable amount of the supply (K)",
 			edits: []edit{{"<Amount>850.00</Amount><VATCategoryCode>K</VATCategoryCode>", "<Amount>850.00</Amount><VATCategoryCode>AE</VATCategoryCode>"}}, expect: rulesFor("BR-AE-08", "BR-IC-08")},
 	}},
+	// A negative amount due is a refund. VAT cut off instead of rounded
+	// (20.10 for 20.1096) breaks no rule of CEN: no variant. Amounts of
+	// three decimals that add up break BR-CO-16 in UBL, but not in CII.
+	{name: "utility-settlement-refund", cius: zugferdEN16931, key: vatKey("DE147258365", "JA-2026-00481516"), variants: []scenarioVariant{
+		{name: "paid-decimals", about: "deposits (BT-113) of three decimals",
+			edits: []edit{{"<PaidAmount>1860.00</PaidAmount>", "<PaidAmount>1860.004</PaidAmount>"}, {"<AmountDue>-111.60</AmountDue>", "<AmountDue>-111.604</AmountDue>"}}, expect: map[string][]string{"ubl": {"BR-CO-16", "BR-DEC-16", "BR-DEC-18", "UBL-DT-01"}, "cii": {"BR-DEC-16", "BR-DEC-18"}}},
+		{name: "refund-sign", about: "the refund as a positive amount due (BT-115)",
+			edits: []edit{{"<AmountDue>-111.60</AmountDue>", "<AmountDue>111.60</AmountDue>"}}, expect: rulesFor("BR-CO-16")},
+		{name: "base-quantity-unit", about: "a base quantity (BT-149) whose unit (BT-150) is of no list",
+			edits: []edit{{"<BaseQuantityUnitCode>KWH</BaseQuantityUnitCode>", "<BaseQuantityUnitCode>KWX</BaseQuantityUnitCode>"}}, expect: map[string][]string{"ubl": {"BR-CL-23"}, "cii": {"BR-CL-23", "FX-SCH-A-000612"}}},
+		{name: "no-buyer-address", about: "a buyer without country (BT-55)",
+			edits: []edit{{"<Line1>Lindenweg 7</Line1><City>Talheim</City><PostCode>74388</PostCode><CountryCode>DE</CountryCode></PostalAddress>", "<Line1>Lindenweg 7</Line1><City>Talheim</City><PostCode>74388</PostCode></PostalAddress>"}}, expect: map[string][]string{"ubl": {"BR-11"}, "cii": {"BR-11", "(structural)", "FX-SCH-A-000422"}}},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

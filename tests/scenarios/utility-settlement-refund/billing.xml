@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The yearly settlement of a municipal utility for a household:
+     electricity at 19 % with a working price per 100 kWh (base quantity)
+     and a standing charge, water at 7 %, periods per line, and twelve
+     monthly deposits collected by SEPA direct debit that exceed the total,
+     so the amount due (BT-115) is negative: a refund. Made up for
+     invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>JA-2026-00481516</DocumentNumber>
+  <IssueDate>2026-11-09</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <BuyerReference>Vertragskonto 4000815162</BuyerReference>
+  <PaymentTerms>Das Guthaben von 111,60 EUR erstatten wir bis zum 23.11.2026 auf das Konto, von dem die Abschläge eingezogen wurden.</PaymentTerms>
+  <Note><SubjectCode>AAI</SubjectCode><Content>Zählernummer Strom 1ESY1160481516, Wasser 23-889104.</Content></Note>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Stadtwerke Talheim GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 1207</LegalRegistrationIdentifier>
+    <VATIdentifier>DE147258365</VATIdentifier>
+    <PostalAddress><Line1>Werkstraße 1</Line1><City>Talheim</City><PostCode>74388</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Kundenservice</ContactPoint><Telephone>+49 7133 9800</Telephone><Email>service@stadtwerke-talheim.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Familie Okonkwo-Bauer</Name>
+    <PostalAddress><Line1>Lindenweg 7</Line1><City>Talheim</City><PostCode>74388</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <BillingPeriod><StartDate>2025-11-01</StartDate><EndDate>2026-10-31</EndDate></BillingPeriod>
+    <Address><Line1>Lindenweg 7</Line1><City>Talheim</City><PostCode>74388</PostCode><CountryCode>DE</CountryCode></Address>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>59</PaymentMeansCode>
+    <RemittanceInformation>JA-2026-00481516</RemittanceInformation>
+    <DirectDebit><MandateReference>SWT-4000815162</MandateReference><CreditorIdentifier>DE98ZZZ09999999999</CreditorIdentifier><DebitedAccountIdentifier>DE12500105170648489890</DebitedAccountIdentifier></DirectDebit>
+  </PaymentInstructions>
+  <DocumentTotals>
+    <LineNetTotal>1498.21</LineNetTotal>
+    <TotalWithoutVAT>1498.21</TotalWithoutVAT>
+    <VATTotal>250.19</VATTotal>
+    <TotalWithVAT>1748.40</TotalWithVAT>
+    <PaidAmount>1860.00</PaidAmount>
+    <AmountDue>-111.60</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>1210.93</TaxableAmount><VATAmount>230.08</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>287.28</TaxableAmount><VATAmount>20.11</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>3418</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>1068.13</NetAmount>
+    <BillingPeriod><StartDate>2025-11-01</StartDate><EndDate>2026-10-31</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>31.25</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>KWH</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Strom Arbeitspreis, Tarif Talheim Basis</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>MON</UnitCode>
+    <NetAmount>142.80</NetAmount>
+    <BillingPeriod><StartDate>2025-11-01</StartDate><EndDate>2026-10-31</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>11.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Strom Grundpreis</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>96</Quantity>
+    <UnitCode>MTQ</UnitCode>
+    <NetAmount>209.28</NetAmount>
+    <BillingPeriod><StartDate>2025-11-01</StartDate><EndDate>2026-10-31</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>2.18</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Trinkwasser Verbrauchspreis</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>MON</UnitCode>
+    <NetAmount>78.00</NetAmount>
+    <BillingPeriod><StartDate>2025-11-01</StartDate><EndDate>2026-10-31</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>6.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Trinkwasser Grundgebühr, Zähler Qn 2,5</Name></ItemInformation>
+  </Line>
+</BillingDocument>
