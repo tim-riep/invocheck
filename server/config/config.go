@@ -86,7 +86,8 @@ type BlobProvider struct {
 	// authorized_keys ("ssh-ed25519 AAAA...") or its SHA256 fingerprint
 	// ("SHA256:..."). Required; any other key is refused.
 	HostKey string `yaml:"host_key,omitempty"`
-	// Timeout of the sftp connection (default 15s).
+	// Timeout of the sftp connection (default 15s); for s3 the longest
+	// a connection may make no progress (default 1m).
 	Timeout Duration `yaml:"timeout,omitempty"`
 
 	// Endpoint is the s3 host[:port], without a scheme.
@@ -720,6 +721,9 @@ func (c *Config) Validate() error {
 			}
 			both("access_key", p.AccessKey, p.AccessKeyFile)
 			both("secret_key", p.SecretKey, p.SecretKeyFile)
+			if p.Timeout < 0 {
+				add("blob.providers.%s: timeout must not be negative", name)
+			}
 			if p.Prefix != "" {
 				if _, err := cleanPrefix(p.Prefix); err != nil {
 					add("blob.providers.%s: prefix %q: %v", name, p.Prefix, err)

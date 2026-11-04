@@ -1931,7 +1931,8 @@ retention and the job lifecycle in particular. Found and fixed:
 
 Reviewed and left as they are:
 
-- **S3 reads after the answer's headers.** minio-go bounds the dial, the
+- **S3 reads after the answer's headers** (fixed in the fifth review,
+  W5). minio-go bounds the dial, the
   TLS handshake and the wait for the headers (one minute) and retries; a
   body that stalls mid-way has no bound but the caller's context. Unlike
   U1 this needs a server that answers the headers and then stops sending

@@ -80,5 +80,5 @@ func openS3(p config.BlobProvider) (*S3, error) {
 	}
 	secure := p.Secure == nil || *p.Secure
 	return NewS3(S3Options{Endpoint: p.Endpoint, Region: p.Region, Bucket: p.Bucket, AccessKey: access, SecretKey: secret,
-		Prefix: p.Prefix, PathStyle: p.PathStyle, Secure: secure})
+		Prefix: p.Prefix, PathStyle: p.PathStyle, Secure: secure, Timeout: p.Timeout.D()})
 }

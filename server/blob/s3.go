@@ -6,8 +6,10 @@ import (
 	"fmt"
 	"io"
 	"iter"
+	"net"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/minio/minio-go/v7"
 	"github.com/minio/minio-go/v7/pkg/credentials"
@@ -29,6 +31,53 @@ type S3Options struct {
 	Secure bool
 	// Transport replaces the HTTP transport (tests).
 	Transport http.RoundTripper
+	// Timeout is the longest a connection may make no progress, in
+	// either direction, before it is dropped (default DefaultS3Timeout).
+	// minio-go bounds the wait for an answer's headers but not a body
+	// that stalls mid-way, which would hold an archive download or the
+	// recount for good. Ignored with Transport.
+	Timeout time.Duration
+}
+
+// DefaultS3Timeout is the default of S3Options.Timeout: minio-go's own
+// wait for the headers of an answer.
+const DefaultS3Timeout = time.Minute
+
+// idleConn is a connection whose reads and writes fail once it has made
+// no progress for d: every read or write moves the deadline of both, so
+// a long upload does not run out while the answer is awaited, and a
+// pending read gets the new deadline too.
+type idleConn struct {
+	net.Conn
+	d time.Duration
+}
+
+func (c *idleConn) Read(p []byte) (int, error) {
+	c.Conn.SetDeadline(time.Now().Add(c.d))
+	return c.Conn.Read(p)
+}
+
+func (c *idleConn) Write(p []byte) (int, error) {
+	c.Conn.SetDeadline(time.Now().Add(c.d))
+	return c.Conn.Write(p)
+}
+
+// s3Transport is minio-go's default transport whose connections are
+// dropped after d without progress.
+func s3Transport(secure bool, d time.Duration) (http.RoundTripper, error) {
+	tr, err := minio.DefaultTransport(secure)
+	if err != nil {
+		return nil, err
+	}
+	dial := tr.DialContext
+	tr.DialContext = func(ctx context.Context, network, addr string) (net.Conn, error) {
+		c, err := dial(ctx, network, addr)
+		if err != nil {
+			return nil, err
+		}
+		return &idleConn{Conn: c, d: d}, nil
+	}
+	return tr, nil
 }
 
 // S3 is the provider for S3 and S3-compatible servers (MinIO). The bucket
@@ -46,6 +95,16 @@ func NewS3(o S3Options) (*S3, error) {
 	}
 	if o.AccessKey == "" || o.SecretKey == "" {
 		return nil, errors.New("blob: s3: access_key and secret_key are required")
+	}
+	if o.Transport == nil {
+		if o.Timeout <= 0 {
+			o.Timeout = DefaultS3Timeout
+		}
+		tr, err := s3Transport(o.Secure, o.Timeout)
+		if err != nil {
+			return nil, fmt.Errorf("blob: s3: %w", err)
+		}
+		o.Transport = tr
 	}
 	lookup := minio.BucketLookupAuto
 	if o.PathStyle {

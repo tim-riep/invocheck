@@ -253,3 +253,54 @@ func TestS3FakeForeignObjects(t *testing.T) {
 		}
 	}
 }
+
+// A body that stalls after its headers does not hold the reader for
+// good: the connection is dropped after the timeout without progress.
+func TestS3StalledBody(t *testing.T) {
+	release := make(chan struct{})
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if !strings.HasSuffix(r.URL.Path, "/obj") {
+			s3Error(w, http.StatusNotFound, "NoSuchKey")
+			return
+		}
+		h := w.Header()
+		h.Set("Content-Length", "1000")
+		h.Set("ETag", `"x"`)
+		h.Set("Last-Modified", time.Now().UTC().Format(http.TimeFormat))
+		h.Set("Content-Type", "application/octet-stream")
+		w.WriteHeader(http.StatusOK)
+		if r.Method == http.MethodHead {
+			return
+		}
+		w.Write(make([]byte, 10))
+		w.(http.Flusher).Flush()
+		select { // the rest never comes
+		case <-release:
+		case <-r.Context().Done():
+		}
+	}))
+	t.Cleanup(srv.Close)
+	t.Cleanup(func() { close(release) })
+	s, err := blob.NewS3(blob.S3Options{Endpoint: strings.TrimPrefix(srv.URL, "http://"), Region: "us-east-1",
+		Bucket: "invocheck", AccessKey: "access", SecretKey: "secret-key", PathStyle: true, Timeout: 300 * time.Millisecond})
+	if err != nil {
+		t.Fatal(err)
+	}
+	done := make(chan error, 1)
+	go func() {
+		rc, _, err := s.Get(context.Background(), "obj")
+		if err == nil {
+			_, err = io.ReadAll(rc)
+			rc.Close()
+		}
+		done <- err
+	}()
+	select {
+	case err := <-done:
+		if err == nil {
+			t.Error("a stalled body was read without an error")
+		}
+	case <-time.After(10 * time.Second):
+		t.Fatal("the read of a stalled body did not end")
+	}
+}
