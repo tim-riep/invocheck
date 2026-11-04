@@ -1189,7 +1189,16 @@ and e-mail addresses, and fails the run if it finds one.
   a French invoice at 20 %, 10 % and 5.5 % paid by card in advance, so
   nothing is due; an XRechnung partial invoice (326) of a construction
   firm with tender, project and billed object references and the first
-  partial invoice as preceding invoice.
+  partial invoice as preceding invoice; an invoice of an electrical
+  wholesaler that names every reference of the order (BT-13 to BT-16,
+  BT-19, per line BT-132, BT-133 and an object identifier BT-128), with a
+  seller with both VAT identifier and tax number, a price per 100 metres
+  and the document number of the domestic invoice from another seller (a
+  key of its own); an Irish invoice with zero-rated goods (Z) besides 23 %
+  and 13.5 %, item attributes and a deposit paid in advance; a credit note
+  in Polish zloty under reverse charge (AE) with the VAT total in euro and
+  a Polish buyer, whose VAT identifier with a wrong check digit breaks
+  BR-INVOCHECK-2.
   `billing.xml` is the BillingDocument written by hand, `valid-ubl.xml` and
   `valid-cii.xml` are written from it by the mappings and must be valid
   and map back to the same values, and every `invalid-<variant>-<syntax>.xml`

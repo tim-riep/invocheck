@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- An invoice of an electrical wholesaler that names every document of
+     the order: contract, purchase order, sales order, despatch advice,
+     receiving advice and the buyer's cost centre, per line the order line
+     and an account. The seller has a trading name, a VAT identifier and a
+     tax number (the server counts by the VAT identifier); the delivery goes
+     to a building site with a GLN. A price per 100 metres with a gross
+     price and discount, an allowance in percent and a charge with a reason
+     code on lines, an allowance and a freight charge on the document, a
+     rented device billed by its serial number (BT-128) and a book at 7 %.
+     The document number is the one of domestic-mixed-rates, from another
+     seller: a key of its own. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>SC-2026-1001</DocumentNumber>
+  <IssueDate>2026-11-03</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-03</PaymentDueDate>
+  <BuyerReference>Baustelle Hafenquartier</BuyerReference>
+  <ContractReference>RV-2025-118</ContractReference>
+  <PurchaseOrderReference>BE-77812</PurchaseOrderReference>
+  <SalesOrderReference>AB-2026-04417</SalesOrderReference>
+  <ReceivingAdviceReference>WE-2026-1093</ReceivingAdviceReference>
+  <DespatchAdviceReference>LS-2026-08812</DespatchAdviceReference>
+  <BuyerAccountingReference>Kostenstelle 4410</BuyerAccountingReference>
+  <PaymentTerms>Zahlbar bis 03.12.2026 ohne Abzug, bis 13.11.2026 mit 2 % Skonto.</PaymentTerms>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Elektro Brandt GmbH &amp; Co. KG</Name>
+    <TradingName>Brandt Elektrogroßhandel</TradingName>
+    <LegalRegistrationIdentifier>HRA 20931</LegalRegistrationIdentifier>
+    <VATIdentifier>DE577553312</VATIdentifier>
+    <TaxRegistrationIdentifier>48/123/04417</TaxRegistrationIdentifier>
+    <PostalAddress><Line1>Großmarktstraße 21</Line1><City>Bremen</City><PostCode>28197</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Vertrieb Innendienst</ContactPoint><Telephone>+49 421 5550210</Telephone><Email>innendienst@elektro-brandt.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Nordlicht Elektroinstallation GmbH</Name>
+    <TradingName>Nordlicht Elektro</TradingName>
+    <Identifier>KD-58120</Identifier>
+    <LegalRegistrationIdentifier>HRB 30177</LegalRegistrationIdentifier>
+    <VATIdentifier>DE424242423</VATIdentifier>
+    <PostalAddress><Line1>Am Deich 3</Line1><City>Bremerhaven</City><PostCode>27568</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <RecipientName>Baustelle Hafenquartier, Haus C</RecipientName>
+    <LocationIdentifier schemeID="0088">4012345000047</LocationIdentifier>
+    <ActualDeliveryDate>2026-10-29</ActualDeliveryDate>
+    <Address><Line1>Kaje 7</Line1><City>Bremerhaven</City><PostCode>27568</PostCode><CountryCode>DE</CountryCode></Address>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>SC-2026-1001 KD-58120</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE44290501010001234567</AccountIdentifier><AccountName>Elektro Brandt GmbH &amp; Co. KG</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>20.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Aktionsrabatt Herbst</Reason><ReasonCode>95</ReasonCode></DocumentAllowance>
+  <DocumentCharge><Amount>25.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Fracht</Reason><ReasonCode>FC</ReasonCode></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>1530.80</LineNetTotal>
+    <AllowanceTotal>20.00</AllowanceTotal>
+    <ChargeTotal>25.00</ChargeTotal>
+    <TotalWithoutVAT>1535.80</TotalWithoutVAT>
+    <VATTotal>283.64</VATTotal>
+    <TotalWithVAT>1819.44</TotalWithVAT>
+    <AmountDue>1819.44</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>1467.80</TaxableAmount><VATAmount>278.88</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>68.00</TaxableAmount><VATAmount>4.76</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>300</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>228.00</NetAmount>
+    <PurchaseOrderLineReference>10</PurchaseOrderLineReference>
+    <BuyerAccountingReference>4410-Kabel</BuyerAccountingReference>
+    <PriceDetails><NetPrice>76.00</NetPrice><PriceDiscount>19.00</PriceDiscount><GrossPrice>95.00</GrossPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>MTR</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Mantelleitung NYM-J 3x1,5 mm²</Name><SellerIdentifier>NYM-3-15</SellerIdentifier><BuyerIdentifier>K-0315</BuyerIdentifier><StandardIdentifier schemeID="0160">4012345000054</StandardIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>24</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>877.80</NetAmount>
+    <PurchaseOrderLineReference>20</PurchaseOrderLineReference>
+    <BuyerAccountingReference>4410-Leuchten</BuyerAccountingReference>
+    <Allowance><Amount>46.20</Amount><BaseAmount>924.00</BaseAmount><Percentage>5</Percentage><Reason>Projektrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>38.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>LED-Panel 620 x 620 mm, 4000 K</Name><SellerIdentifier>LP-6262-40</SellerIdentifier><Attribute><Name>Lichtstrom</Name><Value>3600 lm</Value></Attribute><Attribute><Name>Farbtemperatur</Name><Value>4000 K</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>60</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>267.00</NetAmount>
+    <PurchaseOrderLineReference>30</PurchaseOrderLineReference>
+    <Charge><Amount>15.00</Amount><Reason>Sonderverpackung</Reason><ReasonCode>ABL</ReasonCode></Charge>
+    <PriceDetails><NetPrice>4.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Leitungsschutzschalter B16, 1-polig</Name><SellerIdentifier>LS-B16-1</SellerIdentifier><StandardIdentifier schemeID="0160">4012345000061</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Note>Mietzeitraum laut Übergabeprotokoll</Note>
+    <ObjectIdentifier schemeID="AAQ">IMG-2024-0193</ObjectIdentifier>
+    <Quantity>5</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>90.00</NetAmount>
+    <BillingPeriod><StartDate>2026-10-26</StartDate><EndDate>2026-10-30</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>18.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Miete Isolationsmessgerät</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>68.00</NetAmount>
+    <PriceDetails><NetPrice>34.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Fachbuch Elektroinstallation in Wohngebäuden</Name><StandardIdentifier schemeID="0160">9783000000010</StandardIdentifier></ItemInformation>
+  </Line>
+</BillingDocument>

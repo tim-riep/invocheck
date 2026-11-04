@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A credit note (381) in Polish zloty of a German software firm to a
+     customer in Poland: licences given back and a service credit for an
+     outage, under reverse charge (AE) with exemption reason and code, the
+     VAT total in euro (BT-6, BT-111), the invoice it credits (BG-3), an
+     invoicing period and the refund by credit transfer to the buyer's
+     account. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>CN-2026-PL-0007</DocumentNumber>
+  <IssueDate>2026-10-30</IssueDate>
+  <DocumentTypeCode>381</DocumentTypeCode>
+  <DocumentCurrencyCode>PLN</DocumentCurrencyCode>
+  <TaxCurrencyCode>EUR</TaxCurrencyCode>
+  <BuyerReference>ZAM/2026/0412</BuyerReference>
+  <ContractReference>SaaS-PL-2025-03</ContractReference>
+  <PaymentTerms>The amount is refunded to your account within 14 days.</PaymentTerms>
+  <Note><SubjectCode>AAI</SubjectCode><Content>Service credit for the outage of 17 September 2026 (SLA 99.9 %).</Content></Note>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <PrecedingDocument><Reference>INV-2026-PL-0093</Reference><IssueDate>2026-09-01</IssueDate></PrecedingDocument>
+  <Seller>
+    <Name>Wolkenwerk Software GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 99120</LegalRegistrationIdentifier>
+    <VATIdentifier>DE864209750</VATIdentifier>
+    <PostalAddress><Line1>Speicherstadt 11</Line1><City>Hamburg</City><PostCode>20457</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Billing</ContactPoint><Email>billing@wolkenwerk.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Bursztyn Logistyka sp. z o.o.</Name>
+    <VATIdentifier>PL5261048273</VATIdentifier>
+    <PostalAddress><Line1>ul. Portowa 8</Line1><City>Gdańsk</City><PostCode>80-601</PostCode><CountryCode>PL</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <BillingPeriod><StartDate>2026-09-01</StartDate><EndDate>2026-09-30</EndDate></BillingPeriod>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>30</PaymentMeansCode>
+    <RemittanceInformation>CN-2026-PL-0007</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>PL61109010140000071219812874</AccountIdentifier><AccountName>Bursztyn Logistyka sp. z o.o.</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentTotals>
+    <LineNetTotal>2450.00</LineNetTotal>
+    <TotalWithoutVAT>2450.00</TotalWithoutVAT>
+    <VATTotal>0.00</VATTotal>
+    <VATTotalInAccountingCurrency>0.00</VATTotalInAccountingCurrency>
+    <TotalWithVAT>2450.00</TotalWithVAT>
+    <AmountDue>2450.00</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>2450.00</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Reverse charge</ExemptionReason><ExemptionReasonCode>VATEX-EU-AE</ExemptionReasonCode></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>5</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2100.00</NetAmount>
+    <BillingPeriod><StartDate>2026-09-01</StartDate><EndDate>2026-09-30</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>420.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Licence returned, fleet planner, one user, September</Name><SellerIdentifier>FP-USER-M</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>350.00</NetAmount>
+    <PriceDetails><NetPrice>350.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Service credit, outage of 17 September 2026</Name></ItemInformation>
+  </Line>
+</BillingDocument>

@@ -297,6 +297,57 @@ var scenarios = []scenario{
 		{name: "preceding-reference", about: "a corrected invoice whose preceding invoice (BG-3) has no number (BT-25)",
 			edits: []edit{{"<Reference>R-2026-0790</Reference>", ""}}, expect: map[string][]string{"ubl": {"BR-55", "UBL-SR-07"}, "cii": {"BR-55", "FX-SCH-A-000415"}}},
 	}},
+	// The seller has a VAT identifier and a tax number: the server counts
+	// by the VAT identifier. The number is the one of domestic-mixed-rates,
+	// from another seller.
+	{name: "wholesale-references", cius: zugferdEN16931, key: vatKey("DE577553312", "SC-2026-1001"), variants: []scenarioVariant{
+		{name: "allowance-reason-code", about: "a document level allowance with a reason code (BT-98) of no list",
+			edits: []edit{{"<Reason>Aktionsrabatt Herbst</Reason><ReasonCode>95</ReasonCode>", "<Reason>Aktionsrabatt Herbst</Reason><ReasonCode>999</ReasonCode>"}}, expect: map[string][]string{"ubl": {"BR-CL-19"}, "cii": {"BR-CL-19", "FX-SCH-A-000601"}}},
+		{name: "line-charge-reason-code", about: "a line charge with a reason code (BT-145) of no list",
+			edits: []edit{{"<ReasonCode>ABL</ReasonCode>", "<ReasonCode>XYZ</ReasonCode>"}}, expect: map[string][]string{"ubl": {"BR-CL-20"}, "cii": {"BR-CL-20", "FX-SCH-A-000624"}}},
+		{name: "location-scheme", about: "a delivery location (BT-71) of a scheme of no list",
+			edits: []edit{{`<LocationIdentifier schemeID="0088">`, `<LocationIdentifier schemeID="GLN">`}}, expect: map[string][]string{"ubl": {"BR-CL-26"}, "cii": {"BR-CL-26", "FX-SCH-A-000585"}}},
+		{name: "negative-gross-price", about: "a negative gross price (BT-148)",
+			edits: []edit{{"<GrossPrice>95.00</GrossPrice>", "<GrossPrice>-95.00</GrossPrice>"}}, expect: rulesFor("BR-28")},
+		{name: "line-allowance-reason", about: "a line allowance without reason (BT-139) or reason code (BT-140)",
+			edits: []edit{{"<Reason>Projektrabatt</Reason><ReasonCode>95</ReasonCode>", ""}}, expect: rulesFor("BR-42", "BR-CO-23")},
+		{name: "charge-total", about: "a sum of the charges (BT-108) that leaves out the freight",
+			edits: []edit{{"<ChargeTotal>25.00</ChargeTotal>", "<ChargeTotal>0.00</ChargeTotal>"}}, expect: rulesFor("BR-CO-12", "BR-CO-13")},
+	}},
+	// Zero-rated (Z) besides two rates of standard VAT, outside Germany.
+	{name: "zero-rated-ireland", cius: zugferdEN16931, key: vatKey("IE9876543H", "INV-IE-2026-3301"), variants: []scenarioVariant{
+		{name: "zero-line-rate", about: "a zero-rated line with a VAT rate of 23 %",
+			edits: []edit{{"<VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>\n    <ItemInformation><Name>Irish reader", "<VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>23</VATRate></VATInformation>\n    <ItemInformation><Name>Irish reader"}}, expect: rulesFor("BR-Z-05")},
+		{name: "zero-exemption", about: "a zero-rated breakdown with an exemption reason (BT-120)",
+			edits: []edit{{"<VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATBreakdown>", "<VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Zero-rated goods</ExemptionReason></VATBreakdown>"}}, expect: rulesFor("BR-Z-10")},
+		{name: "zero-taxable", about: "a zero-rated taxable amount (BT-116) that misses the books",
+			edits: []edit{{"<TaxableAmount>324.90</TaxableAmount>", "<TaxableAmount>195.00</TaxableAmount>"}}, expect: rulesFor("BR-Z-08")},
+		{name: "attribute-value", about: "an item attribute (BG-32) without value (BT-161)",
+			edits:  []edit{{"<Value>EU 33</Value>", ""}},
+			expect: map[string][]string{"ubl": {"BR-54"}, "cii": {"BR-54", "(structural)", "CII-SR-072", "FX-SCH-A-000295"}}},
+		{name: "origin-country", about: "a country of origin (BT-159) of no list",
+			edits: []edit{{"<OriginCountryCode>PT</OriginCountryCode>", "<OriginCountryCode>PO</OriginCountryCode>"}}, expect: map[string][]string{"ubl": {"BR-CL-15"}, "cii": {"BR-CL-15", "FX-SCH-A-000628"}}},
+		{name: "paid-amount", about: "a deposit (BT-113) the amount due (BT-115) leaves out",
+			edits: []edit{{"<AmountDue>572.33</AmountDue>", "<AmountDue>672.33</AmountDue>"}}, expect: rulesFor("BR-CO-16")},
+	}},
+	// A credit note under reverse charge in a currency other than euro.
+	{name: "credit-note-reverse-charge-pln", cius: zugferdEN16931, key: vatKey("DE864209750", "CN-2026-PL-0007"), variants: []scenarioVariant{
+		{name: "buyer-vat-check-digit", about: "a VAT identifier of the buyer (BT-48) with a wrong check digit",
+			edits: []edit{{"<VATIdentifier>PL5261048273</VATIdentifier>", "<VATIdentifier>PL5261048274</VATIdentifier>"}}, expect: rulesFor("BR-INVOCHECK-2")},
+		{name: "exemption", about: "reverse charge without exemption reason (BT-120) or code (BT-121)",
+			edits: []edit{{"<ExemptionReason>Reverse charge</ExemptionReason><ExemptionReasonCode>VATEX-EU-AE</ExemptionReasonCode>", ""}}, expect: rulesFor("BR-AE-10")},
+		// EN 16931 does not check that the exemption code fits the
+		// category (VATEX-EU-IC for AE passes), and a preceding invoice
+		// issued on 31 September is only a warning of the schema of the
+		// BillingDocument: no variants.
+		//
+		// UBL then has two VAT totals in zloty, which CEN cannot take as one
+		// for BR-CO-15; CII has two in one currency where BR-53 wants one in
+		// the accounting currency.
+		{name: "same-currency", about: "the accounting currency (BT-6) the same as the document currency (BT-5)",
+			edits:  []edit{{"<TaxCurrencyCode>EUR</TaxCurrencyCode>", "<TaxCurrencyCode>PLN</TaxCurrencyCode>"}},
+			expect: map[string][]string{"ubl": {"BR-CO-15"}, "cii": {"BR-53", "FX-SCH-A-000042", "FX-SCH-A-000192"}}},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

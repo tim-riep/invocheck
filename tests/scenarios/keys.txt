@@ -10,6 +10,8 @@ ceuta-ipsi/valid-cii.xml	VAT	ESA12345674	CE-2026-0208
 ceuta-ipsi/valid-ubl.xml	VAT	ESA12345674	CE-2026-0208
 corrected-invoice/valid-cii.xml	VAT	DE314159262	KR-2026-0815
 corrected-invoice/valid-ubl.xml	VAT	DE314159262	KR-2026-0815
+credit-note-reverse-charge-pln/valid-cii.xml	VAT	DE864209750	CN-2026-PL-0007
+credit-note-reverse-charge-pln/valid-ubl.xml	VAT	DE864209750	CN-2026-PL-0007
 credit-note/valid-cii.xml	VAT	DE123456788	GS-2026-0042
 credit-note/valid-ubl.xml	VAT	DE123456788	GS-2026-0042
 domestic-mixed-rates/valid-cii.xml	VAT	DE123456788	SC-2026-1001
@@ -40,6 +42,8 @@ small-business/valid-cii.xml	TAX	201/123/45678	2026-041
 small-business/valid-ubl.xml	TAX	201/123/45678	2026-041
 tax-representative/valid-cii.xml	-
 tax-representative/valid-ubl.xml	-
+wholesale-references/valid-cii.xml	VAT	DE577553312	SC-2026-1001
+wholesale-references/valid-ubl.xml	VAT	DE577553312	SC-2026-1001
 xrechnung-credit-note/valid-cii.xml	VAT	DE271828180	XR-GS-2026-0003
 xrechnung-credit-note/valid-ubl.xml	VAT	DE271828180	XR-GS-2026-0003
 xrechnung-direct-debit/valid-cii.xml	VAT	DE271828180	XR-2026-10-0007
@@ -48,5 +52,7 @@ xrechnung-partial-invoice/valid-cii.xml	VAT	DE135792460	AR-2026-0312-02
 xrechnung-partial-invoice/valid-ubl.xml	VAT	DE135792460	AR-2026-0312-02
 xrechnung-skonto/valid-cii.xml	VAT	DE161803398	2026-T-00412
 xrechnung-skonto/valid-ubl.xml	VAT	DE161803398	2026-T-00412
+zero-rated-ireland/valid-cii.xml	VAT	IE9876543H	INV-IE-2026-3301
+zero-rated-ireland/valid-ubl.xml	VAT	IE9876543H	INV-IE-2026-3301
 zugferd-basic-hotel/valid-cii.xml	VAT	DE161803398	H-2026-118842
 zugferd-basic-hotel/valid-ubl.xml	VAT	DE161803398	H-2026-118842

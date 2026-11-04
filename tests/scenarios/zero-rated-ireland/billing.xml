@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- An Irish shop invoices a school: children's shoes and books
+     zero-rated (Z), a repair at the reduced rate of 13.5 % and a jacket at
+     the standard rate of 23 % with an allowance on the line, a delivery
+     charge, a deposit paid in advance (BT-113) and the rest due by credit
+     transfer with a BIC. Sizes as item attributes, the shoes priced per
+     pair. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>INV-IE-2026-3301</DocumentNumber>
+  <IssueDate>2026-11-02</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-11-30</PaymentDueDate>
+  <BuyerReference>PO 2026/77</BuyerReference>
+  <PurchaseOrderReference>2026/77</PurchaseOrderReference>
+  <PaymentTerms>Balance due within 28 days. Deposit of EUR 100.00 received on 20 October 2026.</PaymentTerms>
+  <Note><Content>Thank you for your order.</Content></Note>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Clarke &amp; Daughters Outfitters Ltd</Name>
+    <LegalRegistrationIdentifier>612345</LegalRegistrationIdentifier>
+    <VATIdentifier>IE9876543H</VATIdentifier>
+    <PostalAddress><Line1>14 Shop Street</Line1><City>Galway</City><PostCode>H91 X2K7</PostCode><Region>Co. Galway</Region><CountryCode>IE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Accounts</ContactPoint><Telephone>+353 91 555 0142</Telephone><Email>accounts@clarke-outfitters.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>St Brendan's National School</Name>
+    <PostalAddress><Line1>Church Road</Line1><City>Oranmore</City><PostCode>H91 P6C3</PostCode><Region>Co. Galway</Region><CountryCode>IE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>School Secretary</ContactPoint><Email>office@stbrendans.example</Email></Contact>
+  </Buyer>
+  <Delivery>
+    <ActualDeliveryDate>2026-10-30</ActualDeliveryDate>
+    <Address><Line1>Church Road</Line1><City>Oranmore</City><PostCode>H91 P6C3</PostCode><CountryCode>IE</CountryCode></Address>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>INV-IE-2026-3301</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>IE64IRCE92050112345678</AccountIdentifier><AccountName>Clarke &amp; Daughters Outfitters Ltd</AccountName><ServiceProviderIdentifier>IRCEIE2D</ServiceProviderIdentifier></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentCharge><Amount>9.95</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>23</VATRate><Reason>Delivery</Reason></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>609.00</LineNetTotal>
+    <ChargeTotal>9.95</ChargeTotal>
+    <TotalWithoutVAT>618.95</TotalWithoutVAT>
+    <VATTotal>53.38</VATTotal>
+    <TotalWithVAT>672.33</TotalWithVAT>
+    <PaidAmount>100.00</PaidAmount>
+    <AmountDue>572.33</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>144.05</TaxableAmount><VATAmount>33.13</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>23</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>150.00</TaxableAmount><VATAmount>20.25</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>13.5</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>324.90</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>195.00</NetAmount>
+    <PriceDetails><NetPrice>32.50</NetPrice><BaseQuantity>1</BaseQuantity><BaseQuantityUnitCode>PR</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>School shoes, black leather</Name><SellerIdentifier>SH-KIDS-BLK</SellerIdentifier><OriginCountryCode>PT</OriginCountryCode><Attribute><Name>Size</Name><Value>EU 33</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>129.90</NetAmount>
+    <PriceDetails><NetPrice>12.99</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Irish reader, 4th class</Name><StandardIdentifier schemeID="0160">9781000000009</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>2.5</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>150.00</NetAmount>
+    <PriceDetails><NetPrice>60.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>13.5</VATRate></VATInformation>
+    <ItemInformation><Name>Repair of stage curtains</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>134.10</NetAmount>
+    <Allowance><Amount>14.90</Amount><BaseAmount>149.00</BaseAmount><Percentage>10</Percentage><Reason>Schools discount</Reason></Allowance>
+    <PriceDetails><NetPrice>149.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>23</VATRate></VATInformation>
+    <ItemInformation><Name>Rain jacket, adult</Name><Attribute><Name>Size</Name><Value>L</Value></Attribute></ItemInformation>
+  </Line>
+</BillingDocument>
