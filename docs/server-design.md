@@ -1681,8 +1681,7 @@ README "Server" complete with a "Known limits" paragraph.
 ### Review after M14
 
 A review of the commits since the start of the server, M8 to M14 in
-particular, against this document and the requirements. Found and fixed
-(R6, a busy worker marked down, is described with R2):
+particular, against this document and the requirements. Found and fixed:
 
 - **R1 A rejected batch blocked the outbox.** The sender retried every
   failure, also a 400 or 413 of the measurement server (a version skew,
@@ -1723,6 +1722,11 @@ particular, against this document and the requirements. Found and fixed
   the provider (`retention.ProviderError`, as opposed to a problem with
   the job's files) now skips the provider's other jobs for the rest of
   the sweep; other providers go on.
+- **R6 The outbox counted its backlog on every event.** Each recorded
+  event wakes the outbox loop, and each round counted all events for
+  `measurement.max_events`; with a large backlog (the measurement server
+  down) and steady checks that kept a core busy. The loop checks the cap
+  at most once a tick now.
 
 Reviewed and left as they are, with the reason:
 
