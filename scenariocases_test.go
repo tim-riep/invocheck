@@ -348,6 +348,23 @@ var scenarios = []scenario{
 			edits:  []edit{{"<TaxCurrencyCode>EUR</TaxCurrencyCode>", "<TaxCurrencyCode>PLN</TaxCurrencyCode>"}},
 			expect: map[string][]string{"ubl": {"BR-CO-15"}, "cii": {"BR-53", "FX-SCH-A-000042", "FX-SCH-A-000192"}}},
 	}},
+	// The seller has only a tax number: counted by BT-32.
+	{name: "xrechnung-exempt-card", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: taxKey("14/215/09876", "LAB-26-004711"), variants: []scenarioVariant{
+		{name: "exempt-rate", about: "an exempt line with a VAT rate of 7 %",
+			edits: []edit{{"<VATInformation><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate></VATInformation>", "<VATInformation><VATCategoryCode>E</VATCategoryCode><VATRate>7</VATRate></VATInformation>"}}, expect: rulesFor("BR-E-05")},
+		{name: "exempt-taxable", about: "an exempt taxable amount (BT-116) that does not match the exempt line",
+			edits: []edit{{"<TaxableAmount>1108.80</TaxableAmount>", "<TaxableAmount>1100.00</TaxableAmount>"}}, expect: rulesFor("BR-E-08")},
+		{name: "card-number", about: "the full card number (BT-87) instead of its last digits",
+			edits: []edit{{"<PrimaryAccountNumber>8823</PrimaryAccountNumber>", "<PrimaryAccountNumber>4111111111118823</PrimaryAccountNumber>"}}, expect: rulesFor("BR-51"),
+			// In UBL, CEN reports BR-51 as a warning only.
+			only: "cii"},
+		{name: "no-card", about: "payment by card (code 54) without card details (BG-18)",
+			edits: []edit{{"<PaymentCard><PrimaryAccountNumber>8823</PrimaryAccountNumber><HolderName>Landkreis Kassel</HolderName></PaymentCard>", ""}}, expect: rulesFor("BR-DE-24-a"), reject: true},
+		{name: "seller-email", about: "an XRechnung without electronic address of the seller (BT-34)",
+			edits: []edit{{`<ElectronicAddress schemeID="EM">rechnung@labor-albers.example</ElectronicAddress>`, ""}}, expect: rulesFor("PEPPOL-EN16931-R020"), reject: true},
+		{name: "charge-category", about: "the shipping charge exempt (E), but left in the taxable amount at 19 %",
+			edits: []edit{{"<Amount>12.50</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate>", "<Amount>12.50</Amount><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate>"}}, expect: rulesFor("BR-E-08", "BR-S-08")},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,
