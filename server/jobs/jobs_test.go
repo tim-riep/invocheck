@@ -441,3 +441,44 @@ func TestBrokenWorkersCountAttempts(t *testing.T) {
 		t.Errorf("calls %d, error %q: want 2 calls, then given up", w.calls.Load(), got.Error)
 	}
 }
+
+// A TTL the tenant chose is capped by MaxTTL (buffer.max_ttl lowered after
+// it was chosen), and by the administrator's cap; the configured default
+// is not the tenant's choice and is left as it is.
+func TestTTLCaps(t *testing.T) {
+	ctx := context.Background()
+	db, tn, dir := setup(t)
+	m := New(Options{DB: db, Worker: &fake{}, Dir: dir, Runners: 1, Queue: 10, CheckTimeout: time.Minute,
+		MaxAttempts: 2, TTL: 48 * time.Hour, MaxTTL: 7 * 24 * time.Hour, KeepExpired: time.Hour})
+	want := func(what string, d time.Duration) {
+		t.Helper()
+		got, err := m.TTL(ctx, tn.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got != d {
+			t.Errorf("%s: TTL %s, want %s", what, got, d)
+		}
+	}
+	want("default", 48*time.Hour)
+	if err := db.SetTenantBufferTTL(ctx, tn.ID, 3*24*time.Hour); err != nil {
+		t.Fatal(err)
+	}
+	want("own choice below the cap", 3*24*time.Hour)
+	// Chosen while buffer.max_ttl was 30 days.
+	if err := db.SetTenantBufferTTL(ctx, tn.ID, 30*24*time.Hour); err != nil {
+		t.Fatal(err)
+	}
+	want("own choice above buffer.max_ttl", 7*24*time.Hour)
+	if err := db.UpdateTenantAdmin(ctx, tn.ID, store.TenantAdmin{Name: tn.Name, Enabled: true, BufferTTLMax: 24 * time.Hour}); err != nil {
+		t.Fatal(err)
+	}
+	want("the administrator's cap", 24*time.Hour)
+	j, err := m.Submit(ctx, Submission{TenantID: tn.ID, TenantSlug: tn.Slug, Data: []byte("<x/>")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if d := j.ExpiresAt.Sub(db.Now()); d > 24*time.Hour {
+		t.Errorf("a job expires in %s, want at most 24h", d)
+	}
+}

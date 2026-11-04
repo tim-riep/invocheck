@@ -2485,3 +2485,11 @@ Found and fixed:
   first attempt, or one after a pause) lost it from the map and the
   attempt was charged to a bucket no longer kept. The clean-up now runs
   before the bucket is taken; `TestLimiterForget` covers it.
+- **N3 A lower `buffer.max_ttl` did not shorten the TTLs chosen before.**
+  The panel refuses an owner's buffer TTL above `buffer.max_ttl`, but
+  the jobs used the stored choice as it was: an operator who lowered the
+  cap (from 30 days to 7, say) kept the invoices of tenants that had
+  chosen 30 days for 30 days, unlike the administrator's per-tenant cap,
+  which applies to earlier choices too. `jobs.Options.MaxTTL` now caps a
+  tenant's own choice; the configured default `buffer.ttl` is the
+  operator's and is left as it is.

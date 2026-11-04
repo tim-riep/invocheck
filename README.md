@@ -499,7 +499,7 @@ with their defaults; the main ones:
 | `buffer.ttl` | `24h` | How long a finished job, its input and its reports are kept; per tenant with `tenant set-buffer-ttl` |
 | `buffer.sweep` | `5m` | Interval of the sweeper that removes expired jobs |
 | `buffer.keep_expired` | `168h` | How long an expired job still answers 410 (then 404) |
-| `buffer.max_ttl` | `720h` | The longest buffer TTL a tenant's owner may set in the panel; the admin panel can set a lower cap per tenant |
+| `buffer.max_ttl` | `720h` | The longest buffer TTL a tenant's owner may set in the panel; lowered later, it also shortens the TTLs owners chose before; the admin panel can set a lower cap per tenant |
 | `callback.schedule` | `30s,2m,10m,30m,2h,6h,12h,24h` | Waits before the retries of a callback: one attempt at once, one after each wait (9 in all), then `failed` |
 | `callback.timeout` | `10s` | One callback attempt, connecting included |
 | `callback.concurrency` | `4` | Callback attempts at once; while other tenants' callbacks wait, one tenant gets half of them (at least one) |
