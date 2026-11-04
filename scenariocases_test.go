@@ -484,6 +484,20 @@ var scenarios = []scenario{
 		{name: "charge-decimals", about: "a shipping charge (BT-99) of three decimals",
 			edits: []edit{{"<Amount>3.61</Amount>", "<Amount>3.612</Amount>"}}, expect: map[string][]string{"ubl": {"BR-DEC-05", "UBL-DT-01"}, "cii": {"BR-DEC-05"}}},
 	}},
+	// A credit note in BASIC (CII); the UBL is a plain credit note of
+	// EN 16931.
+	{name: "zugferd-basic-credit-note", cius: map[string]string{"cii": "ZUGFeRD 2.5.2 BASIC"}, key: vatKey("DE192837463", "GC-GS-2026-0117"), variants: []scenarioVariant{
+		{name: "item-attribute", about: "an item attribute (BG-32), which BASIC leaves out",
+			edits: []edit{{"<Name>Gartenschere, Bypass</Name>", "<Name>Gartenschere, Bypass</Name><Attribute><Name>Klingenlänge</Name><Value>22 mm</Value></Attribute>"}}, expect: rulesFor("(structural)"), only: "cii", reject: true},
+		{name: "item-description", about: "an item description (BT-154), which BASIC leaves out",
+			edits: []edit{{"<Name>Terrakotta-Topf 30 cm</Name>", "<Name>Terrakotta-Topf 30 cm</Name><Description>frostfest, mit Abzugsloch</Description>"}}, expect: rulesFor("(structural)"), only: "cii", reject: true},
+		{name: "seller-contact", about: "a seller contact (BG-6), which BASIC leaves out",
+			edits: []edit{{"<CountryCode>DE</CountryCode></PostalAddress>\n  </Seller>", "<CountryCode>DE</CountryCode></PostalAddress>\n    <Contact><ContactPoint>Kasse</ContactPoint><Telephone>+49 7261 4040</Telephone></Contact>\n  </Seller>"}}, expect: rulesFor("(structural)"), only: "cii", reject: true},
+		{name: "account-name", about: "the name of the payment account (BT-85), which BASIC leaves out",
+			edits: []edit{{"<AccountIdentifier>DE02600501010002034304</AccountIdentifier>", "<AccountIdentifier>DE02600501010002034304</AccountIdentifier><AccountName>Garten- und Landschaftsbau Kühne</AccountName>"}}, expect: rulesFor("(structural)"), only: "cii", reject: true},
+		{name: "allowance-total", about: "the restocking fee missing from the sum of allowances (BT-107)",
+			edits: []edit{{"<AllowanceTotal>5.00</AllowanceTotal>", "<AllowanceTotal>0.00</AllowanceTotal>"}}, expect: rulesFor("BR-CO-11", "BR-CO-13")},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,
