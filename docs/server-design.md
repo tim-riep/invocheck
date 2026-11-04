@@ -2176,6 +2176,15 @@ findings, as the first lane numbers on with X). Found and fixed:
   the scan took it as an open quote, found no end, gave up as "not
   well-formed" and let the decoder read a root of 20,000 attributes
   after it. Both scans skip that byte now, as the decoder does.
+- **Y4 Attribute defaults of a DTD multiplied the nodes.** The XSLT
+  engine applies the `<!ATTLIST` defaults of an internal subset to every
+  element they name, after the detection counted the nodes: 200 defaults
+  on 20,000 empty elements, an input of 80 KB, ran for minutes and took
+  1.5 GB before it was stopped. The engine also finds a DOCTYPE anywhere
+  in the raw text, in a comment or a CDATA section of the body too. The
+  detection refuses any `<!ATTLIST` in the raw bytes as a fatal finding
+  of the input (outside markup a `<` is always escaped, so no invoice
+  text is hit); no e-invoice declares attributes in a DTD.
 - **Y3 The hanging-SFTP test missed a handshake under load.** After the
   read timeout the store connects anew with the test's 300 ms timeout,
   which `go test -race ./...` on a loaded machine missed now and then;
