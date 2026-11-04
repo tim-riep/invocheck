@@ -155,11 +155,11 @@ func main() {
   as a tree, some hundred bytes per node, so the count of nodes bounds its
   memory better than the bytes: 64 MiB of empty elements are 16 million
   nodes, an invoice line with all its details about 200.
-- Invoices may come from anyone: a DTD in an invoice cannot make invocheck
-  read files or expand entities (a reference to any but the five predefined
-  entities is refused as not well-formed) or add attribute defaults (an
-  `<!ATTLIST` anywhere in the input is refused, since the engine would
-  add its defaults to every element it names), elements nested more than
+- Invoices may come from anyone: an input with a DTD (`<!DOCTYPE`
+  anywhere in it, in a comment or CDATA too, since the engine finds it
+  there) is refused, so no DTD can make invocheck read files, expand
+  entities or add attribute defaults; a reference to any but the five
+  predefined entities is refused as not well-formed; elements nested more than
   10,000 levels deep, more than `MaxNodes` nodes and elements of more than
   10,000 attributes (in any declared encoding, EBCDIC too) are refused
   before they take memory, the stylesheets
@@ -1048,9 +1048,7 @@ be.
 
 ### Security
 
-- **Input.** The library refuses DTDs and entity references, attribute
-  declarations (`<!ATTLIST`, whose defaults the engine adds to every
-  element),
+- **Input.** The library refuses DTDs (any `<!DOCTYPE`) and entity references,
   elements nested more than 10,000 levels deep and elements of more than
   10,000 attributes, reads no
   files and bounds the input (`http.max_body`, also the largest invoice)

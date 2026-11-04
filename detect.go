@@ -60,15 +60,17 @@ func detect(data []byte, maxNodes int) (Format, *inputError) {
 	if line, ok := attrsWithin(data, maxAttrs); !ok {
 		return Unknown, &inputError{key: "toomanyattrs", args: []any{line, maxAttrs}, line: line}
 	}
-	// The XSLT engine adds the attribute defaults of an ATTLIST in a
-	// DTD to every element it names: some hundred defaults on a few ten
-	// thousand empty elements, 80 KB, are millions of nodes the count
-	// below never sees. The engine looks for a DOCTYPE anywhere in the
-	// raw text, in a comment or a CDATA section too, so the raw bytes
-	// are searched; outside markup a < is always escaped.
-	if i := bytes.Index(data, []byte("<!ATTLIST")); i >= 0 {
+	// The XSLT engine reads a DTD by the text: it looks for a DOCTYPE
+	// anywhere in the raw input, in a comment or a CDATA section of the
+	// body too, adds the defaults of its ATTLISTs to every element they
+	// name and splices entities that hold markup into the text, in a
+	// CDATA section too, where encoding/xml never sees the reference.
+	// Either makes millions of nodes the count below never sees from a
+	// few kilobytes, so any DOCTYPE is refused; no e-invoice has one.
+	// Outside markup a < is always escaped, so no invoice text is hit.
+	if i := bytes.Index(data, []byte("<!DOCTYPE")); i >= 0 {
 		line := 1 + bytes.Count(data[:i], []byte("\n"))
-		return Unknown, &inputError{key: "attlist", args: []any{line}, line: line}
+		return Unknown, &inputError{key: "doctype", args: []any{line}, line: line}
 	}
 	dec := xml.NewDecoder(bytes.NewReader(data))
 	// The raw scan reads the bytes as ASCII. A declared encoding that is

@@ -91,12 +91,14 @@ func TestEntityExpansion(t *testing.T) {
 	}
 }
 
-// TestAttributeDefaults checks an invoice whose DTD declares attribute
-// defaults: the XSLT engine would add them to every element it names, so
-// some hundred defaults on many empty elements took minutes and gigabytes
-// from a few ten kilobytes. Such a declaration is refused as input, also
-// in a comment or a CDATA section, where the engine finds it too.
-func TestAttributeDefaults(t *testing.T) {
+// TestDTD checks invoices with a DTD that the XSLT engine would amplify:
+// attribute defaults it adds to every element they name (200 defaults on
+// 20,000 empty elements, 80 KB, took minutes and gigabytes), and an
+// entity of markup it splices into a CDATA section, where encoding/xml
+// sees no reference (14 KB became 4 million elements). Any DOCTYPE is
+// refused as input, also in a comment or a CDATA section, where the
+// engine finds it too.
+func TestDTD(t *testing.T) {
 	var attlist strings.Builder
 	attlist.WriteString(`<!ATTLIST x`)
 	for i := range 200 {
@@ -104,16 +106,19 @@ func TestAttributeDefaults(t *testing.T) {
 	}
 	attlist.WriteString(`>`)
 	body := strings.Repeat("<x/>", 20000)
+	entity := `<!ENTITY e "]]>` + strings.Repeat("<x/>", 2000) + `<![CDATA[">`
+	refs := `<y><![CDATA[` + strings.Repeat("&e;", 1900) + `]]></y>`
 	c := shared(t)
 	for name, doc := range map[string]string{
-		"internal subset": `<?xml version="1.0"?>` + "\n<!DOCTYPE Invoice [" + attlist.String() + "]>" + ublRoot + body + `</Invoice>`,
-		"in a comment":    ublRoot + "\n<!-- <!DOCTYPE Invoice [" + attlist.String() + "]> -->" + body + `</Invoice>`,
-		"in CDATA":        ublRoot + "\n<x><![CDATA[<!DOCTYPE Invoice [" + attlist.String() + "]>]]></x>" + body + `</Invoice>`,
+		"attribute defaults":    `<?xml version="1.0"?>` + "\n<!DOCTYPE Invoice [" + attlist.String() + "]>" + ublRoot + body + `</Invoice>`,
+		"defaults in a comment": ublRoot + "\n<!-- <!DOCTYPE Invoice [" + attlist.String() + "]> -->" + body + `</Invoice>`,
+		"defaults in CDATA":     ublRoot + "\n<x><![CDATA[<!DOCTYPE Invoice [" + attlist.String() + "]>]]></x>" + body + `</Invoice>`,
+		"markup in CDATA":       `<?xml version="1.0"?>` + "\n<!DOCTYPE Invoice [" + entity + "]>" + ublRoot + refs + `</Invoice>`,
 	} {
 		t.Run(name, func(t *testing.T) {
 			start := time.Now()
 			r := check(t, c, []byte(doc))
-			if r.Verdict != VerdictUnchecked || len(r.Findings) != 1 || !strings.Contains(r.Findings[0].Message, "ATTLIST, Zeile 2") {
+			if r.Verdict != VerdictUnchecked || len(r.Findings) != 1 || !strings.Contains(r.Findings[0].Message, "DOCTYPE, Zeile 2") {
 				t.Errorf("verdict %q, findings %+v", r.Verdict, r.Findings)
 			}
 			if d := time.Since(start); d > 10*time.Second {

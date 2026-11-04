@@ -22,9 +22,9 @@ var messages = map[string][2]string{
 		"Die Datei hat mehr als %[2]d Knoten (Elemente, Attribute, Texte; Zeile %[1]d). Das ist mehr, als eine Prüfung im Speicher halten darf; die Datei wird nicht geprüft.",
 		"The file has more than %[2]d nodes (elements, attributes, texts; line %[1]d). That is more than one check may hold in memory; the file is not checked.",
 	},
-	"attlist": {
-		"Die Datei deklariert Attribute in einer DTD (<!ATTLIST, Zeile %[1]d). Eine E-Rechnung braucht keine DTD; die Datei wird nicht geprüft.",
-		"The file declares attributes in a DTD (<!ATTLIST, line %[1]d). An e-invoice needs no DTD; the file is not checked.",
+	"doctype": {
+		"Die Datei hat eine DTD (<!DOCTYPE, Zeile %[1]d). Eine E-Rechnung braucht keine DTD; die Datei wird nicht geprüft.",
+		"The file has a DTD (<!DOCTYPE, line %[1]d). An e-invoice needs no DTD; the file is not checked.",
 	},
 	"toomanyattrs": {
 		"Ein Element der Datei hat mehr als %[2]d Attribute (Zeile %[1]d). So viele hat keine E-Rechnung; die Datei wird nicht geprüft.",
