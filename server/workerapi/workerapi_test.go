@@ -118,3 +118,29 @@ func TestHealthAndStats(t *testing.T) {
 		}
 	}
 }
+
+// The upload slots (Options.Uploads) are taken after the secret is
+// checked: a request without the secret is refused with 401 even when
+// every slot is taken, and an authorised one gets the limiter's answer.
+func TestUploadSlotsAfterSecret(t *testing.T) {
+	var wrapped int
+	full := func(http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			wrapped++
+			w.WriteHeader(http.StatusServiceUnavailable)
+		})
+	}
+	h := Handler(Options{Worker: &fake{}, Secret: secret, MaxBody: 1 << 20, Uploads: full})
+	if w := post(t, h, "Bearer wrong", nil); w.Code != http.StatusUnauthorized || wrapped != 0 {
+		t.Errorf("without the secret: status %d, limiter reached %d times", w.Code, wrapped)
+	}
+	if w := post(t, h, "Bearer "+secret, nil); w.Code != http.StatusServiceUnavailable || wrapped != 1 {
+		t.Errorf("with the secret: status %d, limiter reached %d times", w.Code, wrapped)
+	}
+	w := httptest.NewRecorder()
+	r := httptest.NewRequest(http.MethodGet, HealthPath, nil)
+	r.Header.Set("Authorization", "Bearer "+secret)
+	if h.ServeHTTP(w, r); w.Code != http.StatusOK || wrapped != 1 {
+		t.Errorf("health: status %d, limiter reached %d times", w.Code, wrapped)
+	}
+}

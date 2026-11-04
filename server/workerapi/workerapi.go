@@ -72,6 +72,10 @@ type Options struct {
 	Slots int
 	// MaxBody is the largest invoice.
 	MaxBody int64
+	// Uploads, if set, wraps the check endpoint after the secret is
+	// checked (httpx.LimitUploads), so a client without the secret
+	// cannot hold the upload slots.
+	Uploads func(http.Handler) http.Handler
 	Log     *slog.Logger
 }
 
@@ -88,7 +92,11 @@ func Handler(o Options) http.Handler {
 	}
 	h := &handler{o: o, started: time.Now().UTC()}
 	mux := http.NewServeMux()
-	mux.HandleFunc("POST "+CheckPath, h.check)
+	var check http.Handler = http.HandlerFunc(h.check)
+	if o.Uploads != nil {
+		check = o.Uploads(check)
+	}
+	mux.Handle("POST "+CheckPath, check)
 	mux.HandleFunc("GET "+HealthPath, h.health)
 	mux.HandleFunc("GET "+StatsPath, h.stats)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

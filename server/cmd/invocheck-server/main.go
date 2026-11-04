@@ -245,7 +245,9 @@ func serveWorker(ctx context.Context, cfg config.Config, log *slog.Logger, ln ne
 		return err
 	}
 	defer closeMeasure()
-	api := workerapi.Handler(workerapi.Options{Worker: lw, Secret: cfg.Workers.SharedSecret, Slots: cfg.Workers.Slots, MaxBody: int64(cfg.HTTP.MaxBody), Log: log})
+	api := workerapi.Handler(workerapi.Options{Worker: lw, Secret: cfg.Workers.SharedSecret, Slots: cfg.Workers.Slots, MaxBody: int64(cfg.HTTP.MaxBody),
+		// The upload slots are taken after the secret is checked.
+		Uploads: httpx.LimitUploads(cfg.HTTP.MaxUploads), Log: log})
 	health := httpx.Healthz(nil)
 	root := http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
 		switch {
@@ -257,7 +259,7 @@ func serveWorker(ctx context.Context, cfg config.Config, log *slog.Logger, ln ne
 			httpx.Error(rw, http.StatusNotFound, "not_found", "not found")
 		}
 	})
-	srv := httpx.NewServer(cfg.HTTP, httpx.Middleware(httpx.LimitUploads(cfg.HTTP.MaxUploads)(root), log, int64(cfg.HTTP.MaxBody)), log)
+	srv := httpx.NewServer(cfg.HTTP, httpx.Middleware(root, log, int64(cfg.HTTP.MaxBody)), log)
 	if ln == nil {
 		if ln, err = net.Listen("tcp", cfg.Workers.Listen); err != nil {
 			return err
