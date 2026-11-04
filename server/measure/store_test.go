@@ -210,3 +210,44 @@ func TestReopenKeepsData(t *testing.T) {
 		t.Errorf("totals = %+v", tot)
 	}
 }
+
+// Prune deletes the old events and batch ids but keeps the statistics
+// and the documents: a key seen again after the prune still counts once,
+// and a batch received after the horizon is still known.
+func TestPruneKeepsStatistics(t *testing.T) {
+	s := openStore(t)
+	ctx := context.Background()
+	now := day1
+	s.Now = func() time.Time { return now }
+	if err := s.Ingest(ctx, Batch{ID: "batch-old-1", Events: []Event{ev(1, ModePoll, day1, "A", "valid"), ev(1, ModePoll, day1, "", "invalid")}}); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Record(ctx, ev(1, ModeSync, day1, "B", "valid")); err != nil {
+		t.Fatal(err)
+	}
+	now = day2
+	if err := s.Ingest(ctx, Batch{ID: "batch-new-1", Events: []Event{ev(1, ModePoll, day2, "C", "valid")}}); err != nil {
+		t.Fatal(err)
+	}
+	before := total(t, s, Query{})
+	evs, bs, err := s.Prune(ctx, day2.Add(-time.Hour))
+	if err != nil || evs != 3 || bs != 1 {
+		t.Fatalf("pruned %d events, %d batches (%v), want 3 and 1", evs, bs, err)
+	}
+	if after := total(t, s, Query{}); after != before {
+		t.Errorf("statistics changed by the prune: %+v, before %+v", after, before)
+	}
+	tot, err := s.Totals(ctx)
+	if err != nil || tot.Events != 1 || tot.Batches != 1 || tot.Documents != 3 {
+		t.Errorf("totals after the prune %+v (%v)", tot, err)
+	}
+	if err := s.Ingest(ctx, Batch{ID: "batch-new-1", Events: []Event{ev(1, ModePoll, day2, "C", "valid")}}); !errors.Is(err, ErrKnownBatch) {
+		t.Errorf("a resent batch after the prune: %v", err)
+	}
+	if err := s.Record(ctx, ev(1, ModeSync, day2, "A", "valid")); err != nil {
+		t.Fatal(err)
+	}
+	if got := total(t, s, Query{}); got.Documents != before.Documents || got.Checks != before.Checks+1 {
+		t.Errorf("a key seen before the prune counted again: %+v, before %+v", got, before)
+	}
+}

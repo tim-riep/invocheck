@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"log/slog"
 	"net/url"
 	"time"
 
@@ -33,6 +34,9 @@ CREATE TABLE IF NOT EXISTS events (
 	worker    TEXT NOT NULL DEFAULT ''
 );
 CREATE INDEX IF NOT EXISTS events_tenant_at ON events (tenant_id, at);
+CREATE INDEX IF NOT EXISTS events_at ON events (at);
+CREATE INDEX IF NOT EXISTS events_batch ON events (batch_id);
+CREATE INDEX IF NOT EXISTS batches_received ON batches (received_at);
 CREATE TABLE IF NOT EXISTS documents (
 	tenant_id INTEGER NOT NULL,
 	key_hash  TEXT NOT NULL,
@@ -172,6 +176,55 @@ func (s *Store) tx(ctx context.Context, fn func(*sql.Tx) error) error {
 		return fmt.Errorf("measure: %w", err)
 	}
 	return nil
+}
+
+// Prune deletes the events of the checks before before, and the batch
+// ids received before it with their events. The statistics (daily) and
+// the distinct documents stay: a key seen again later still counts once.
+// A batch id is only needed while a reporter may resend it, so before
+// must be older than the reporters' measurement.max_age.
+func (s *Store) Prune(ctx context.Context, before time.Time) (events, batches int64, err error) {
+	at := before.Unix()
+	err = s.tx(ctx, func(tx *sql.Tx) error {
+		res, err := tx.ExecContext(ctx, `DELETE FROM events WHERE at < ? OR batch_id IN (SELECT id FROM batches WHERE received_at < ?)`, at, at)
+		if err != nil {
+			return err
+		}
+		events, _ = res.RowsAffected()
+		res, err = tx.ExecContext(ctx, `DELETE FROM batches WHERE received_at < ? AND NOT EXISTS (SELECT 1 FROM events e WHERE e.batch_id = batches.id)`, at)
+		if err != nil {
+			return err
+		}
+		batches, _ = res.RowsAffected()
+		return nil
+	})
+	return events, batches, err
+}
+
+// KeepEvents runs Prune with the time keep ago now and then every
+// interval until ctx is done; errors go to log.
+func (s *Store) KeepEvents(ctx context.Context, keep, interval time.Duration, log *slog.Logger) {
+	if keep <= 0 {
+		return
+	}
+	go func() {
+		t := time.NewTicker(interval)
+		defer t.Stop()
+		for {
+			ev, b, err := s.Prune(ctx, s.Now().Add(-keep))
+			switch {
+			case err != nil && ctx.Err() == nil:
+				log.Error("measurement: pruning old events", "error", err.Error())
+			case ev > 0 || b > 0:
+				log.Info("measurement: old events pruned", "events", ev, "batches", b)
+			}
+			select {
+			case <-ctx.Done():
+				return
+			case <-t.C:
+			}
+		}
+	}()
 }
 
 // Totals are the counters of the database as a whole, for the overview.

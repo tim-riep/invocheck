@@ -231,8 +231,13 @@ func TestMeasurementConfig(t *testing.T) {
 		t.Error("the shared secret is printed")
 	}
 	m := c.Measurement
-	if m.BatchSize != 500 || m.BatchInterval.D() != 10*time.Second || m.MaxAge.D() != 7*24*time.Hour || m.MaxEvents != 1_000_000 {
+	if m.BatchSize != 500 || m.BatchInterval.D() != 10*time.Second || m.MaxAge.D() != 7*24*time.Hour || m.MaxEvents != 1_000_000 || m.KeepEvents.D() != 90*24*time.Hour {
 		t.Errorf("outbox defaults %+v", m)
+	}
+	for _, text := range []string{"measurement: {keep_events: 0s}\n", "measurement: {keep_events: 192h}\n"} {
+		if _, err := Load(write(t, text), env(nil)); err != nil {
+			t.Errorf("%q: %v", text, err)
+		}
 	}
 	c, err = Load(write(t, "measurement: {batch_size: 50, batch_interval: 2s, max_age: 24h}\n"),
 		env(map[string]string{"INVOCHECK_MEASUREMENT_MAX_EVENTS": "1000"}))
@@ -245,6 +250,7 @@ func TestMeasurementConfig(t *testing.T) {
 	for _, text := range []string{
 		"measurement: {batch_size: 0}\n", "measurement: {batch_size: 20000}\n", "measurement: {batch_interval: 1ms}\n",
 		"measurement: {max_age: 1s}\n", "measurement: {batch_size: 100, max_events: 10}\n",
+		"measurement: {keep_events: 168h}\n", "measurement: {max_age: 720h, keep_events: 720h}\n",
 	} {
 		if _, err := Load(write(t, text), env(nil)); err == nil {
 			t.Errorf("accepted %q", text)

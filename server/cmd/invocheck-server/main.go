@@ -293,6 +293,7 @@ func measurement(ctx context.Context, cfg config.Config, w *checker.LocalWorker,
 		if err != nil {
 			return nil, nil, nil, err
 		}
+		ms.KeepEvents(ctx, cfg.Measurement.KeepEvents.D(), time.Hour, log)
 		src, sink, closeStore = ms, outbox.SinkFunc(ms.Ingest), func() { ms.Close() }
 	}
 	m := cfg.Measurement
@@ -328,6 +329,9 @@ func serveMeasurement(ctx context.Context, cfg config.Config, log *slog.Logger, 
 		return err
 	}
 	defer ms.Close()
+	pctx, stopPrune := context.WithCancel(ctx)
+	defer stopPrune()
+	ms.KeepEvents(pctx, cfg.Measurement.KeepEvents.D(), time.Hour, log)
 	api := measure.Handler(ms, cfg.Measurement.SharedSecret, log)
 	health := httpx.Healthz(func() error {
 		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)

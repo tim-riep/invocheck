@@ -503,6 +503,7 @@ with their defaults; the main ones:
 | `measurement.batch_interval` | `10s` | ... or this long after its first event |
 | `measurement.max_age` | `168h` | An undelivered batch older than this is dropped with a warning |
 | `measurement.max_events` | `1000000` | Cap of the outbox; beyond, the oldest batches are dropped |
+| `measurement.keep_events` | `2160h` | How long `measure.db` keeps the event of each check and each batch id (hourly pruning); the statistics and the distinct documents stay for good, so a key seen again later still counts once. 0 keeps the events for good; else at least `max_age` plus 24h, so a resent batch is still known (set it so on the measurement server too, above the workers' `max_age`) |
 | `oidc.allow_private` | `false` | Allow OIDC providers on loopback, private, link-local or other non-public addresses (an IdP in the internal network) |
 | `oidc.allow_insecure` | `false` | Allow `http://` issuers (development only) |
 | `oidc.timeout` | `10s` | One request to an OIDC provider |

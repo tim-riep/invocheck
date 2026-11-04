@@ -231,7 +231,10 @@ Measurement database (`measure.db`):
 - `batches(id PK, source, received_at, events)`: every batch id seen; a
   second batch with the same id is acknowledged and ignored.
 - `events(id, batch_id, tenant_id, mode, at, key_hash NULL, countable,
-  verdict, format)`: one row per check.
+  verdict, format)`: one row per check. Events and batch ids older than
+  `measurement.keep_events` (90 days; 0 keeps them) are deleted hourly;
+  `documents` and `daily` stay, so the statistics and the "counts once"
+  of a key are not affected (review T3).
 - `documents(tenant_id, key_hash, first_at, PRIMARY KEY (tenant_id,
   key_hash))`: the distinct documents; inserted with `ON CONFLICT DO
   NOTHING`, so a repeated key counts once.
@@ -621,6 +624,7 @@ measurement:
   batch_size: 500
   batch_interval: 10s
   max_age: 168h
+  keep_events: 2160h         # events and batch ids in measure.db (review T3)
 blob:
   providers:
     default: {type: fs, root: /var/lib/invocheck/archive}

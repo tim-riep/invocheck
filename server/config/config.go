@@ -148,6 +148,11 @@ type Measurement struct {
 	MaxAge Duration `yaml:"max_age"`
 	// MaxEvents caps the outbox; beyond, the oldest batches are dropped.
 	MaxEvents int `yaml:"max_events"`
+	// KeepEvents is how long the measurement database keeps the event of
+	// each check and each batch id; the daily statistics and the distinct
+	// documents are kept for good. 0 keeps the events for good too. It
+	// must exceed max_age by a day, so a resent batch is still known.
+	KeepEvents Duration `yaml:"keep_events"`
 }
 
 // HTTP configures the public listener.
@@ -314,7 +319,7 @@ func Default() Config {
 		},
 		Measurement: Measurement{
 			Listen: ":8082", BatchSize: 500, BatchInterval: Duration(10 * time.Second),
-			MaxAge: Duration(7 * 24 * time.Hour), MaxEvents: 1_000_000,
+			MaxAge: Duration(7 * 24 * time.Hour), MaxEvents: 1_000_000, KeepEvents: Duration(90 * 24 * time.Hour),
 		},
 		Blob: Blob{Default: DefaultBlobProvider, Providers: map[string]BlobProvider{DefaultBlobProvider: {Type: "fs"}}},
 		OIDC: OIDC{Timeout: Duration(10 * time.Second)},
@@ -558,6 +563,9 @@ func (c *Config) Validate() error {
 	}
 	if c.Measurement.MaxEvents < c.Measurement.BatchSize {
 		add("measurement.max_events must be at least measurement.batch_size")
+	}
+	if k := c.Measurement.KeepEvents.D(); k != 0 && k < c.Measurement.MaxAge.D()+24*time.Hour {
+		add("measurement.keep_events must be 0 (for good) or at least measurement.max_age plus 24h")
 	}
 	if c.HTTP.Listen == "" {
 		add("http.listen is empty")

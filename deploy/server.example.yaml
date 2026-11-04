@@ -68,6 +68,7 @@ measurement:                    # counting of checks and documents (statistics i
   batch_interval: 10s           # ... or this long after its first event
   max_age: 168h                 # an undelivered batch older than this is dropped with a warning
   max_events: 1000000           # cap of the outbox; beyond, the oldest batches are dropped
+  keep_events: 2160h            # measure.db keeps the event of each check and the batch ids this long (0: for good); the statistics stay
 
 blob:                           # storage providers of the archive (retention, per tenant in the admin panel)
   default: default              # the provider of a tenant without one
