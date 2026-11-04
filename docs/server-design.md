@@ -9,8 +9,9 @@ requirements leave room, and the order in which the server is built.
 Status: M1 (server skeleton and synchronous API), M2 (persistence,
 tenants, users, API keys), M3 (asynchronous jobs with polling), M4
 (asynchronous jobs with callback), M5 (panel foundation and tenant
-panel), M6 (admin panel), M7 (OIDC per tenant) and M9 (measurement
-store and statistics) are done; M8 is next.
+panel), M6 (admin panel), M7 (OIDC per tenant), M8 (shared mode), M9
+(measurement store and statistics) and M12 (retention, filesystem
+provider) are done.
 Milestones are listed at the end with their status; each milestone
 updates this document where it changes a decision, and section 5 records
 where the build deviates from the design.
@@ -770,7 +771,7 @@ fails, group not allowed fails, discovery failure shows an error and does
 not break password login. Docs: README (OIDC setup with an example for a
 generic provider), licences.
 
-**M8 Shared mode.** `/shared/login` with the e-mail domain lookup and
+**M8 Shared mode.** *Done.* `/shared/login` with the e-mail domain lookup and
 redirect, neutral errors, subdomain mode on the base domain,
 `/shared/api/v1/...` with the tenant from the API key (D10), admin page
 for mappings done in M6 gets validation (lower case, one tenant per
@@ -883,7 +884,7 @@ README "Server" complete with a "Known limits" paragraph.
   `[A-Za-z0-9._-]` is kept, anything else replaced; the id is echoed in the
   response.
 - **Subdomain mode.** The bare base domain is the shared entry point and
-  `admin.{base}` the admin panel (both 404 until M6 and M8); every other
+  `admin.{base}` the admin panel (since M6 and M8); every other
   reserved label, `shared.{base}` included, is 404. The path prefix of a
   tenant means nothing in subdomain mode. `/healthz` answers on every host.
 - **Container.** The image is `scratch` with the CA certificates, user
@@ -1204,6 +1205,45 @@ README "Server" complete with a "Known limits" paragraph.
 - **Client secret** stored as is in `oidc_configs` (like the callback
   secret, D7), write-only in the form: empty keeps it, a tick box clears
   it (a public client then relies on PKCE alone).
+
+### M8
+
+- **Exact domains.** The e-mail domain is the part after the last `@`,
+  normalised like the admin page's mappings (lower case, no trailing
+  dot, the same syntax check). Only the exact domain is looked up;
+  `sub.acme.example` does not fall back to `acme.example` (an
+  administrator maps each domain that is meant).
+- **Neutral answer.** An unknown domain, a disabled tenant and an address
+  without a valid domain get 401 with the tenant login's "wrong e-mail
+  address or password" text, and every submitted address (known or not)
+  takes at least a fixed 300 ms (`panel.DefaultSharedDelay`), longer than
+  the lookup, so the time of the answer does not tell the cases apart. A
+  known domain still redirects, which by design reveals that the domain is
+  mapped. The login limit per client IP applies; there is no per-address
+  bucket, since no password is checked here. The address is not logged.
+- **Redirect target.** Path mode: `/{slug}/panel/login?email=...` (or
+  `/panel/oidc/start?email=...` when the tenant's OIDC login is usable:
+  allowed by the administrator, enabled and configured); subdomain mode:
+  the tenant's origin (`app.Origin`, so `http.public_url`'s scheme and
+  port) plus the same path. A tenant whose password login is off and
+  that has no OIDC login gets the password form, which says so.
+- **Shared pages.** Their own small layout (no navigation) at `/shared/`
+  or on the base domain: `/` redirects to `/login`, `/static/` serves the
+  panel's stylesheet, everything else is 404. The login token is the
+  double-submit cookie of the tenant login.
+- **Shared API.** `auth.SharedAPIKey` takes the tenant from the key's
+  prefix (`store.TenantByKeyPrefix`, through `tenancy.KeyDirectory`,
+  enabled tenants only) and then runs the normal `RequireAPIKey`, so the
+  status codes are those of the tenant API, except that a prefix of no
+  (enabled) tenant is 401 like an unknown key: there is no tenant in the
+  URL whose existence could leak. An explicit slug (`X-Invocheck-Tenant`
+  header or `tenant` query; both must agree) that is not the key's
+  tenant is 404. The base of the job links is the shared prefix
+  (`/shared/api/v1/jobs/{id}`, or `/api/v1/...` on the base domain), so
+  pollers stay on the URL they used.
+- **Admin page.** The mapping validation (lower case, domain syntax, one
+  tenant per domain by primary key) was already done in M6; M8 adds
+  nothing there.
 
 ### M9
 

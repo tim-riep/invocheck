@@ -392,7 +392,7 @@ Wails.
 
 `invocheck-server` checks invoices over HTTP for several tenants. It is
 being built in milestones after [docs/server-design.md](docs/server-design.md);
-so far (milestones M1 to M7, M9 and M12) it does synchronous checks and asynchronous jobs
+so far (milestones M1 to M9 and M12) it does synchronous checks and asynchronous jobs
 with polling or with a signed callback in one process for the tenants of
 its database,
 authenticated by API keys, and keeps every check with its input and
@@ -403,7 +403,8 @@ created with subcommands. Per tenant, an administrator can switch on
 retention: the invoices and reports are archived for a number of days in
 a storage provider ([Retention](#retention)). Every check is counted for the statistics of
 the admin panel ([Measurements](#measurements)), in this process or at a
-separate measurement server.
+separate measurement server. A shared entry point finds the tenant from
+the user's e-mail domain or from the API key ([Shared mode](#shared-mode)).
 
 The server is a Go module of its own, `server/`, so that the library does
 not depend on what the server needs.
@@ -625,7 +626,7 @@ owner manages the tenant's other users in the tenant panel. Pages:
 | Tenant | add an owner (password shown once); facts (slug, address, API key prefix, users, buffered checks by state, OIDC login state and issuer, mapped domains) and the settings: name; enabled; login with password on or off (off: the tenant panel shows no password form and refuses password logins; API keys still work); OIDC allowed (lets the owners set up an OIDC login); the cap of the buffer TTL the owners may choose (at most `buffer.max_ttl`; it also shortens a TTL chosen before); retention days (0 or empty: off) and storage provider (one of `blob.providers`; empty: `blob.default`), see [Retention](#retention) |
 | Statistics | checks and documents by processing mode, tenant and verdict, per day, week or month or for the whole range, countable and not countable; CSV export (see [Measurements](#measurements)) |
 | Storage | the storage each tenant's archive uses (archives, objects, bytes), its retention days and provider, and the total; "Recount" lists the providers and corrects the numbers |
-| Domains | the e-mail domain → tenant mappings of the shared entry point (milestone M8): add, remove; a domain belongs to one tenant |
+| Domains | the e-mail domain → tenant mappings of the [shared entry point](#shared-mode): add, remove; a domain is stored in lower case and belongs to one tenant |
 
 Disabling a tenant takes effect with the next request: its API and panel
 answer 404 and the sessions of its users end. The admin panel uses the
@@ -634,6 +635,36 @@ the tenant panel; an administrator's session is no session on a tenant's
 panel and an owner's session none on the admin panel. Path mode has one
 session cookie per host, so a browser is logged in either to the admin
 panel or to one tenant panel at a time.
+
+### Shared mode
+
+Users and machine clients that do not know their tenant's address use the
+shared entry point: `/shared/` in path mode, the bare base domain
+(`{base_domain}/`) in subdomain mode.
+
+- **Login.** `/shared/login` asks for the e-mail address only. Its
+  domain (the part after the last `@`, exactly; subdomains are not
+  matched) is looked up in the mappings of the admin panel's Domains page,
+  and the browser goes on to that tenant's login with the address
+  prefilled: the OIDC start if the tenant's OIDC login is on, else the
+  password form (`/{tenant}/panel/login?email=...`, in subdomain mode
+  `https://{tenant}.{base_domain}/panel/login?email=...`). An unknown
+  domain, a disabled tenant or a malformed address gets the same message
+  as a wrong password, and every answer takes at least 300 ms, so the time
+  does not tell them apart. The form has a CSRF token and the login limit
+  per client IP address; the e-mail address is not logged.
+- **API.** `/shared/api/v1/...` (subdomain mode: `{base_domain}/api/v1/...`)
+  is the tenant [API](#api), with the tenant taken from the API key (its
+  prefix names the tenant). A client may name the
+  tenant too, with the header `X-Invocheck-Tenant: acme` or the query
+  `tenant=acme`; if that is not the key's tenant the answer is 404. A key
+  of an unknown or disabled tenant is 401, like an unknown key. Job URLs
+  in the answers stay below the shared prefix (`/shared/api/v1/jobs/{id}`).
+
+```bash
+curl -H "Authorization: Bearer $KEY" -H 'Content-Type: application/xml' \
+  --data-binary @invoice.xml http://localhost:8080/shared/api/v1/check
+```
 
 ### Retention
 
