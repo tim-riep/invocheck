@@ -25,6 +25,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"strings"
 	"syscall"
 	"time"
 
@@ -35,6 +36,7 @@ import (
 	"github.com/tim-riep/invocheck/server/config"
 	"github.com/tim-riep/invocheck/server/httpx"
 	"github.com/tim-riep/invocheck/server/jobs"
+	"github.com/tim-riep/invocheck/server/measure"
 )
 
 func main() {
@@ -88,6 +90,9 @@ func run(args []string, stdout, stderr io.Writer) int {
 // serve runs the all-in-one role until ctx is done. If ln is nil it
 // listens on cfg.HTTP.Listen.
 func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.Listener) error {
+	if cfg.Role == config.RoleMeasurement {
+		return serveMeasurement(ctx, cfg, log, ln)
+	}
 	start := time.Now()
 	w, err := checker.NewLocal(invocheck.Options{MaxInputSize: int64(cfg.HTTP.MaxBody), SkipHTML: true}, cfg.Jobs.Workers)
 	if err != nil {
@@ -95,6 +100,11 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.List
 	}
 	defer w.Close()
 	log.Info("checker ready", "duration", time.Since(start), "workers", cfg.Jobs.Workers)
+	stats, closeMeasure, err := measurement(ctx, cfg, w, log)
+	if err != nil {
+		return err
+	}
+	defer closeMeasure()
 	db, err := openDB(ctx, cfg)
 	if err != nil {
 		return err
@@ -130,6 +140,8 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.List
 	defer jm.Stop(cfg.HTTP.ShutdownTimeout.D())
 	pn := app.NewPanel(cfg, db, w, jm, log)
 	go pn.Sweep(ctx, time.Hour)
+	adm := app.NewAdmin(cfg, pn, w, jm)
+	adm.SetStats(stats)
 	h := app.New(cfg, app.Deps{
 		Worker:    w,
 		Jobs:      jm,
@@ -137,7 +149,7 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.List
 		Directory: app.DBDirectory{DB: db, Log: log},
 		Keys:      db,
 		Panel:     pn,
-		Admin:     app.NewAdmin(cfg, pn, w, jm),
+		Admin:     adm,
 		Health: func() error {
 			ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 			defer cancel()
@@ -152,6 +164,68 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.List
 		}
 	}
 	log.Info("listening", "addr", ln.Addr().String(), "role", cfg.Role, "addressing", cfg.Tenancy.Addressing, "tenants", len(tenants))
+	err = httpx.Serve(ctx, srv, ln, cfg.HTTP.ShutdownTimeout.D())
+	log.Info("shut down", "error", errString(err))
+	return err
+}
+
+// measurement makes the local worker record its checks: in the
+// measurement database of this process, or, with measurement.url, at the
+// measurement server. It returns the source of the admin panel's
+// statistics and a function that closes what it opened.
+func measurement(ctx context.Context, cfg config.Config, w *checker.LocalWorker, log *slog.Logger) (measure.Source, func(), error) {
+	name, _ := os.Hostname()
+	if cfg.Measurement.URL != "" {
+		c := &measure.Client{URL: cfg.Measurement.URL, Secret: cfg.Measurement.SharedSecret}
+		snd := measure.NewSender(c, 16, log)
+		w.Measure(snd, name, log)
+		return c, snd.Wait, nil
+	}
+	if err := os.MkdirAll(cfg.DataDir, 0o700); err != nil {
+		return nil, nil, err
+	}
+	ms, err := measure.Open(ctx, filepath.Join(cfg.DataDir, "measure.db"))
+	if err != nil {
+		return nil, nil, err
+	}
+	w.Measure(ms, name, log)
+	return ms, func() { ms.Close() }, nil
+}
+
+// serveMeasurement runs the measurement role: the ingest and statistics
+// API and /healthz on measurement.listen (or ln), nothing else.
+func serveMeasurement(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.Listener) error {
+	if err := os.MkdirAll(cfg.DataDir, 0o700); err != nil {
+		return err
+	}
+	ms, err := measure.Open(ctx, filepath.Join(cfg.DataDir, "measure.db"))
+	if err != nil {
+		return err
+	}
+	defer ms.Close()
+	api := measure.Handler(ms, cfg.Measurement.SharedSecret, log)
+	health := httpx.Healthz(func() error {
+		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+		defer cancel()
+		return ms.Ping(ctx)
+	})
+	root := http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.URL.Path == "/healthz":
+			health.ServeHTTP(rw, r)
+		case strings.HasPrefix(r.URL.Path, "/measure/"):
+			api.ServeHTTP(rw, r)
+		default:
+			httpx.Error(rw, http.StatusNotFound, "not_found", "not found")
+		}
+	})
+	srv := httpx.NewServer(cfg.HTTP, httpx.Middleware(root, log, measure.MaxBatchBytes), log)
+	if ln == nil {
+		if ln, err = net.Listen("tcp", cfg.Measurement.Listen); err != nil {
+			return err
+		}
+	}
+	log.Info("listening", "addr", ln.Addr().String(), "role", cfg.Role)
 	err = httpx.Serve(ctx, srv, ln, cfg.HTTP.ShutdownTimeout.D())
 	log.Info("shut down", "error", errString(err))
 	return err

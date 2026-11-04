@@ -1,0 +1,60 @@
+{{define "content"}}
+{{if .Data.Available}}{{$f := .Data.Form}}
+<form class="card" method="get" action="{{.Base}}/stats">
+  <label>{{.T "stats.from"}} <input type="date" name="from" value="{{$f.From}}" required></label>
+  <label>{{.T "stats.to"}} <input type="date" name="to" value="{{$f.To}}" required></label>
+  <label>{{.T "stats.period"}}
+    <select name="period">
+      {{range .Data.Periods}}<option value="{{.}}"{{if eq . $f.Period}} selected{{end}}>{{$.T (printf "stats.period.%s" .)}}</option>{{end}}
+    </select>
+  </label>
+  <label>{{.T "admin.tenant_filtered"}}
+    <select name="tenant">
+      <option value="">{{.T "stats.all_tenants"}}</option>
+      {{range .Data.Tenants}}<option value="{{.Slug}}"{{if eq .Slug $f.Tenant}} selected{{end}}>{{.Slug}}</option>{{end}}
+    </select>
+  </label>
+  <fieldset><legend>{{.T "stats.by"}}</legend>
+    {{range .Data.Dims}}<label><input type="checkbox" name="by" value="{{.}}"{{if index $f.By .}} checked{{end}}> {{$.T (printf "col.%s" .)}}</label> {{end}}
+  </fieldset>
+  <button type="submit">{{.T "stats.show"}}</button>
+  <a href="{{.Base}}/stats?{{.Data.CSV}}">{{.T "stats.csv"}}</a>
+</form>
+
+<h2>{{.T "stats.by_mode"}}</h2>
+<table>
+<thead><tr><th>{{.T "col.mode"}}</th><th>{{.T "stats.checks"}}</th><th>{{.T "stats.countable"}}</th><th>{{.T "stats.uncountable"}}</th><th>{{.T "stats.documents"}}</th></tr></thead>
+<tbody>
+{{range .Data.Modes}}
+<tr><td>{{$.T (printf "mode.%s" .Mode)}}</td><td>{{.Checks}}</td><td>{{.Countable}}</td><td>{{.Uncountable}}</td><td>{{.Documents}}</td></tr>
+{{end}}
+{{with .Data.Total}}<tr><th>{{$.T "stats.total"}}</th><th>{{.Checks}}</th><th>{{.Countable}}</th><th>{{.Uncountable}}</th><th>{{.Documents}}</th></tr>{{end}}
+</tbody>
+</table>
+
+<h2>{{.T "stats.table"}}</h2>
+<table>
+<thead><tr>
+  {{if .Data.HasPeriod}}<th>{{.T (printf "stats.period.%s" $f.Period)}}</th>{{end}}
+  {{if index $f.By "tenant"}}<th>{{.T "col.tenant"}}</th>{{end}}
+  {{if index $f.By "mode"}}<th>{{.T "col.mode"}}</th>{{end}}
+  {{if index $f.By "verdict"}}<th>{{.T "col.verdict"}}</th>{{end}}
+  <th>{{.T "stats.checks"}}</th><th>{{.T "stats.countable"}}</th><th>{{.T "stats.uncountable"}}</th><th>{{.T "stats.documents"}}</th>
+</tr></thead>
+<tbody>
+{{range .Data.Rows}}
+<tr>
+  {{if $.Data.HasPeriod}}<td>{{.Period}}</td>{{end}}
+  {{if index $f.By "tenant"}}<td>{{.Tenant}}</td>{{end}}
+  {{if index $f.By "mode"}}<td>{{$.T (printf "mode.%s" .Mode)}}</td>{{end}}
+  {{if index $f.By "verdict"}}<td>{{$.T (printf "verdict.%s" .Verdict)}}</td>{{end}}
+  <td>{{.Checks}}</td><td>{{.Countable}}</td><td>{{.Uncountable}}</td><td>{{.Documents}}</td>
+</tr>
+{{else}}
+<tr><td colspan="8">{{.T "stats.empty"}}</td></tr>
+{{end}}
+</tbody>
+</table>
+<p class="note">{{.T "stats.note"}}</p>
+{{end}}
+{{end}}

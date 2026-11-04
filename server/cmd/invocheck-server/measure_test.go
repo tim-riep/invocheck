@@ -1,0 +1,142 @@
+package main
+
+import (
+	"bytes"
+	"context"
+	"errors"
+	"io"
+	"log/slog"
+	"net"
+	"net/http"
+	"os"
+	"path/filepath"
+	"testing"
+	"time"
+
+	"github.com/tim-riep/invocheck/server/config"
+	"github.com/tim-riep/invocheck/server/measure"
+)
+
+// The measurement role serves the ingest and statistics API and /healthz,
+// with the bearer, and nothing else; an all-in-one process reports to it
+// with measurement.url.
+func TestServeMeasurement(t *testing.T) {
+	const secret = "0123456789abcdef-secret"
+	cfg := config.Default()
+	cfg.Role = config.RoleMeasurement
+	cfg.DataDir = t.TempDir()
+	cfg.Measurement.SharedSecret = secret
+	if err := cfg.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, stop := context.WithCancel(context.Background())
+	done := make(chan error, 1)
+	log := slog.New(slog.NewTextHandler(io.Discard, nil))
+	go func() { done <- serve(ctx, cfg, log, ln) }()
+	base := "http://" + ln.Addr().String()
+
+	for path, want := range map[string]int{"/healthz": 200, "/acme/api/v1/check": 404, "/admin/": 404, measure.StatsPath: 401} {
+		resp, err := http.Get(base + path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+		if resp.StatusCode != want {
+			t.Errorf("GET %s: %d, want %d", path, resp.StatusCode, want)
+		}
+	}
+	c := &measure.Client{URL: base, Secret: secret}
+	e := measure.Event{TenantID: 3, Mode: measure.ModeCallback, At: measure.Minute(time.Now()), Verdict: "valid", Format: "cii",
+		Countable: true, KeyHash: measure.Key{Scheme: "VAT", Identifier: "DE1", Number: "1"}.Hash(3)}
+	b := measure.Batch{ID: "batch-serve-1", Source: "test", Events: []measure.Event{e, e}}
+	if err := c.Send(ctx, b); err != nil {
+		t.Fatal(err)
+	}
+	if err := c.Send(ctx, b); !errors.Is(err, measure.ErrKnownBatch) {
+		t.Errorf("resend: %v", err)
+	}
+	// An all-in-one process sends its checks there.
+	snd := measure.NewSender(c, 2, log)
+	e.Mode = measure.ModeSync
+	if err := snd.Record(ctx, e); err != nil {
+		t.Fatal(err)
+	}
+	snd.Wait()
+	rows, err := c.Stats(ctx, measure.Query{Group: []string{measure.ByMode}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rows) != 2 || rows[0] != (measure.Row{Mode: "callback", Checks: 2, Countable: 2, Documents: 1}) ||
+		rows[1] != (measure.Row{Mode: "sync", Checks: 1, Countable: 1}) {
+		t.Errorf("rows %+v", rows)
+	}
+	stop()
+	if err := <-done; err != nil {
+		t.Errorf("serve: %v", err)
+	}
+}
+
+// The all-in-one role measures its checks in data_dir/measure.db.
+func TestServeMeasures(t *testing.T) {
+	cfg := config.Default()
+	cfg.DataDir = t.TempDir()
+	var out, errb bytes.Buffer
+	if code := command(cfg, []string{"tenant", "create", "acme"}, nil, &out, &errb); code != 0 {
+		t.Fatal(errb.String())
+	}
+	out.Reset()
+	if code := command(cfg, []string{"apikey", "create", "acme"}, nil, &out, &errb); code != 0 {
+		t.Fatal(errb.String())
+	}
+	key := string(bytes.TrimSpace(out.Bytes()))
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, stop := context.WithCancel(context.Background())
+	done := make(chan error, 1)
+	go func() { done <- serve(ctx, cfg, slog.New(slog.NewTextHandler(io.Discard, nil)), ln) }()
+	invoice := readFile(t, "../../../tests/ubl/BASE/valid-header-invoice.xml")
+	for range 2 {
+		req, _ := http.NewRequest("POST", "http://"+ln.Addr().String()+"/acme/api/v1/check", bytes.NewReader(invoice))
+		req.Header.Set("Content-Type", "application/xml")
+		req.Header.Set("Authorization", "Bearer "+key)
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+		if resp.StatusCode != 200 {
+			t.Fatal(resp.Status)
+		}
+	}
+	stop()
+	if err := <-done; err != nil {
+		t.Errorf("serve: %v", err)
+	}
+	ms, err := measure.Open(context.Background(), filepath.Join(cfg.DataDir, "measure.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer ms.Close()
+	rows, err := ms.Stats(context.Background(), measure.Query{Group: []string{measure.ByMode}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rows) != 1 || rows[0] != (measure.Row{Mode: "sync", Checks: 2, Countable: 2, Documents: 1}) {
+		t.Errorf("rows %+v", rows)
+	}
+}
+
+func readFile(t *testing.T, path string) []byte {
+	t.Helper()
+	b, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return b
+}

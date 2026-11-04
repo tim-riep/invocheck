@@ -14,6 +14,7 @@ import (
 
 	"github.com/tim-riep/invocheck/server/auth"
 	"github.com/tim-riep/invocheck/server/config"
+	"github.com/tim-riep/invocheck/server/measure"
 	"github.com/tim-riep/invocheck/server/store"
 	"github.com/tim-riep/invocheck/server/tenancy"
 )
@@ -39,6 +40,8 @@ type AdminOptions struct {
 	// Address returns where a tenant's panel and API are, for display
 	// (nil: not shown).
 	Address func(slug string) string
+	// Stats answers the statistics page (nil: not shown); see SetStats.
+	Stats measure.Source
 }
 
 // Admin serves the platform administrators' panel: tenants, their
@@ -113,6 +116,7 @@ func (a *Admin) routes() {
 	handle("POST /tenants/{slug}", owner, a.saveTenant)
 	handle("POST /tenants/{slug}/owners", owner, a.createOwner)
 	handle("POST /tenants/{slug}/{action}", owner, a.tenantAction)
+	handle("GET /stats", owner, a.statsPage)
 	handle("GET /domains", owner, a.domainsPage)
 	handle("POST /domains", owner, a.addDomain)
 	handle("POST /domains/{domain}/delete", owner, a.deleteDomain)
