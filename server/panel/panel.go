@@ -73,7 +73,14 @@ type Panel struct {
 	o     Options
 	pages map[string]*template.Template
 	mux   *http.ServeMux
+	// patterns are the routes of the pages, for Routes.
+	patterns []string
 }
+
+// Routes returns the patterns of the panel's pages ("GET /panel/jobs/{id}"),
+// without the static files and the fallback; the tenant isolation test
+// walks them.
+func (p *Panel) Routes() []string { return append([]string(nil), p.patterns...) }
 
 // New returns the panel. The handler expects the tenant in the request's
 // context (tenancy.WithTenant) and the path below the tenant's prefix.
@@ -166,6 +173,7 @@ func (p *Panel) routes() {
 	m := http.NewServeMux()
 	handle := func(pattern string, need role, fn func(http.ResponseWriter, *http.Request, *request)) {
 		m.Handle(pattern, p.wrap(need, fn))
+		p.patterns = append(p.patterns, pattern)
 	}
 	m.HandleFunc("GET /panel", func(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, tenancy.Base(r.Context())+"/panel/", http.StatusSeeOther)

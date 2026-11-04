@@ -44,19 +44,43 @@ func Handler(o Options) http.Handler {
 		o.Log = slog.Default()
 	}
 	mux := http.NewServeMux()
-	mux.HandleFunc("POST /api/v1/check", o.check)
-	if o.Jobs != nil {
-		mux.HandleFunc("POST /api/v1/jobs", o.submit)
-		mux.HandleFunc("GET /api/v1/jobs", o.list)
-		mux.HandleFunc("GET /api/v1/jobs/{id}", o.job)
-		mux.HandleFunc("DELETE /api/v1/jobs/{id}", o.deleteJob)
-		mux.HandleFunc("GET /api/v1/jobs/{id}/report.html", o.jobFile(jobs.ReportHTMLFile))
-		mux.HandleFunc("GET /api/v1/jobs/{id}/invoice.xml", o.jobFile(jobs.InvoiceFile))
+	for _, rt := range o.routes() {
+		mux.HandleFunc(rt.pattern, rt.fn)
 	}
 	mux.HandleFunc("/api/", func(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusNotFound, "not_found", "no such endpoint")
 	})
 	return mux
+}
+
+type route struct {
+	pattern string
+	fn      http.HandlerFunc
+}
+
+func (o Options) routes() []route {
+	rs := []route{{"POST /api/v1/check", o.check}}
+	if o.Jobs != nil {
+		rs = append(rs,
+			route{"POST /api/v1/jobs", o.submit},
+			route{"GET /api/v1/jobs", o.list},
+			route{"GET /api/v1/jobs/{id}", o.job},
+			route{"DELETE /api/v1/jobs/{id}", o.deleteJob},
+			route{"GET /api/v1/jobs/{id}/report.html", o.jobFile(jobs.ReportHTMLFile)},
+			route{"GET /api/v1/jobs/{id}/invoice.xml", o.jobFile(jobs.InvoiceFile)},
+		)
+	}
+	return rs
+}
+
+// Routes returns the patterns of the API with the options ("GET
+// /api/v1/jobs/{id}"); the tenant isolation test walks them.
+func Routes(o Options) []string {
+	var ps []string
+	for _, rt := range o.routes() {
+		ps = append(ps, rt.pattern)
+	}
+	return ps
 }
 
 // CheckResponse is the JSON answer of a check: the report of the library

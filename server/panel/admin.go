@@ -54,7 +54,13 @@ type Admin struct {
 	mux   *http.ServeMux
 	// outbox is the measurement outbox of this process (nil: none).
 	outbox OutboxStatus
+	// patterns are the routes of the pages, for Routes.
+	patterns []string
 }
+
+// Routes returns the patterns of the admin panel's pages ("GET
+// /tenants/{slug}"), without the static files and the fallback.
+func (a *Admin) Routes() []string { return append([]string(nil), a.patterns...) }
 
 // DefaultProviders are the storage providers of the admin panel.
 var DefaultProviders = []string{"fs", "sftp", "s3"}
@@ -108,6 +114,7 @@ func (a *Admin) routes() {
 	m := http.NewServeMux()
 	handle := func(pattern string, need role, fn func(http.ResponseWriter, *http.Request, *request)) {
 		m.Handle(pattern, a.wrap(need, fn))
+		a.patterns = append(a.patterns, pattern)
 	}
 	static, _ := fs.Sub(assets, "static")
 	m.Handle("GET /static/", http.StripPrefix("/static/", staticHandler(http.FileServerFS(static))))

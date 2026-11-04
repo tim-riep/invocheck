@@ -38,6 +38,8 @@ type panelFixture struct {
 	users map[string]*store.User // by e-mail address
 	clock *clock
 	logs  *syncBuffer // the server's log
+	pn    *panel.Panel
+	admin *panel.Admin
 }
 
 // syncBuffer is a bytes.Buffer safe for concurrent writes.
@@ -81,7 +83,8 @@ func newPanelServer(t *testing.T, mod func(*config.Config), tls bool) *panelFixt
 		s = httptest.NewServer(New(c, d))
 	}
 	t.Cleanup(s.Close)
-	f := &panelFixture{Server: s, db: db, jobs: d.Jobs, keys: keys, users: map[string]*store.User{}, clock: clk, logs: logs}
+	f := &panelFixture{Server: s, db: db, jobs: d.Jobs, keys: keys, users: map[string]*store.User{}, clock: clk, logs: logs,
+		pn: pn, admin: d.Admin.(*panel.Admin)}
 	ctx := context.Background()
 	for _, u := range []struct{ slug, email, role string }{
 		{"acme", "owner@acme.test", store.RoleOwner},

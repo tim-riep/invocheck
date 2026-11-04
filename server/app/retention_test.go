@@ -43,7 +43,8 @@ func newRetentionServer(t *testing.T) (*panelFixture, *retention.Manager, *blob.
 	d.Admin = NewAdmin(c, pn, d.Worker, d.Jobs)
 	s := httptest.NewTLSServer(New(c, d))
 	t.Cleanup(s.Close)
-	f := &panelFixture{Server: s, db: db, jobs: d.Jobs, keys: keys, users: map[string]*store.User{}, clock: clk}
+	f := &panelFixture{Server: s, db: db, jobs: d.Jobs, keys: keys, users: map[string]*store.User{}, clock: clk,
+		pn: pn, admin: d.Admin.(*panel.Admin)}
 	ctx := context.Background()
 	for _, u := range []struct{ slug, email, role string }{
 		{"acme", "member@acme.test", store.RoleMember},
