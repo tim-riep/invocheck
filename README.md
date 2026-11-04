@@ -433,7 +433,9 @@ measurement server (`MEASUREMENT_SECRET` and `WORKERS_SECRET` must be
 set, 16 characters or more): the gateway forwards the checks to the
 workers, the workers' checks go through their outboxes to the measurement
 server; only the gateway is published. All invocheck containers have a
-read-only root filesystem, no capabilities and `no-new-privileges`. The
+read-only root filesystem, no capabilities and `no-new-privileges`, and
+a memory limit with `http.max_uploads` lowered to fit it (3 uploads on the
+gateway, 4 on each worker; the default 32 times `max_body` is 2 GiB). The
 file also runs MinIO (with `minio-init`, which makes the bucket
 `invocheck`) and an SFTP server (`atmoz/sftp`), and the gateway reads
 `deploy/compose-server.yaml`, which names the storage providers

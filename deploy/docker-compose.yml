@@ -48,6 +48,10 @@ services:
       INVOCHECK_MEASUREMENT_SHARED_SECRET: ${MEASUREMENT_SECRET:?set MEASUREMENT_SECRET to 16 or more characters}
       # Plain HTTP for a local try-out; put a TLS proxy in front otherwise.
       INVOCHECK_HTTP_INSECURE_COOKIES: "true"
+      # Each upload holds its body (up to http.max_body, 64 MiB) and the
+      # worker's answer; the default of 32 at once would not fit the
+      # mem_limit below. Beyond: 503 busy.
+      INVOCHECK_HTTP_MAX_UPLOADS: "3"
       INVOCHECK_CONFIG: /etc/invocheck/server.yaml
     ports: ["8080:8080"]
     volumes:
@@ -73,6 +77,9 @@ services:
       INVOCHECK_ROLE: worker
       INVOCHECK_WORKERS_SHARED_SECRET: ${WORKERS_SECRET:?set WORKERS_SECRET to 16 or more characters}
       INVOCHECK_WORKERS_SLOTS: "2"
+      # Bodies held at once: the two in checks and two waiting for a slot
+      # (the gateway tries the other worker on 503 busy).
+      INVOCHECK_HTTP_MAX_UPLOADS: "4"
       INVOCHECK_MEASUREMENT_URL: http://measurement:8082
       INVOCHECK_MEASUREMENT_SHARED_SECRET: ${MEASUREMENT_SECRET:?set MEASUREMENT_SECRET to 16 or more characters}
     # Not published: only the gateway reaches it.
