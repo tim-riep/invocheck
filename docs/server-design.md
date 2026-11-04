@@ -329,7 +329,8 @@ client ───────────────▶ queued ─────�
   unguessable; the tenant scope is checked anyway.
 - `failed` means the server could not check (the library returned an error:
   only a cancelled context, or no worker answered within
-  `jobs.max_attempts`). An invalid invoice is `done` with verdict
+  `jobs.max_attempts`), or that the job was still queued at its expiry
+  (U4 in section 5). An invalid invoice is `done` with verdict
   `invalid`, like the CLI.
 
 ### 2.7 Callbacks
@@ -1933,6 +1934,12 @@ Reviewed and left as they are:
   Requirement 8 names the VAT identifier first and the tax number only
   as the fallback; a document is expected to carry the same fields when
   it is sent again.
+- **The recount beside an archiving.** The admin's recount lists the
+  providers and sets each tenant's usage to what it found; an archive
+  written while the listing ran may be listed and then added again when
+  it is recorded. The usage is then too high by that archive until the
+  next recount; the recount is a repair tool, and serialising it with
+  every archiving is not worth it.
 - Held: the callback guard (IPv6 forms since S2, user information and
   fragments refused, the resolved addresses dialled), the API key and
   session checks against the tenant of the address, the measurement
