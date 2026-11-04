@@ -1,0 +1,210 @@
+package blob_test
+
+import (
+	"bytes"
+	"context"
+	"errors"
+	"io"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/tim-riep/invocheck/server/blob"
+	"github.com/tim-riep/invocheck/server/config"
+)
+
+func TestCleanKey(t *testing.T) {
+	good := []string{"a", "acme/2026/11/04/abc/report.json", "a b/c-d_e.f"}
+	for _, k := range good {
+		if _, err := blob.CleanKey(k); err != nil {
+			t.Errorf("CleanKey(%q): %v", k, err)
+		}
+	}
+	bad := []string{"", "/etc/passwd", "../x", "a/../../x", "a/..", "a/./b", "a//b", "a/", ".hidden", "a/.tmp-1",
+		`a\..\b`, "c:/x", "a\x00b", "a\nb", strings.Repeat("a", blob.MaxKey+1), "\xff"}
+	for _, k := range bad {
+		if _, err := blob.CleanKey(k); !errors.Is(err, blob.ErrBadKey) {
+			t.Errorf("CleanKey(%q) = %v, want ErrBadKey", k, err)
+		}
+	}
+}
+
+// conformance runs the behaviour every provider must have.
+func conformance(t *testing.T, s blob.Store) {
+	ctx := context.Background()
+	put := func(key, body string) {
+		t.Helper()
+		if err := s.Put(ctx, key, strings.NewReader(body), int64(len(body))); err != nil {
+			t.Fatalf("Put %s: %v", key, err)
+		}
+	}
+	put("acme/2026/11/04/j1/invoice.xml", "<x/>")
+	put("acme/2026/11/04/j1/report.json", "{}")
+	put("acme/2026/11/05/j2/report.json", "{\"a\":1}")
+	put("acmex/2026/11/04/j3/report.json", "[]")
+	put("other/x", "1")
+	// Replace.
+	put("other/x", "22")
+
+	rc, n, err := s.Get(ctx, "other/x")
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, _ := io.ReadAll(rc)
+	rc.Close()
+	if string(b) != "22" || n != 2 {
+		t.Fatalf("Get = %q, %d", b, n)
+	}
+	if _, _, err := s.Get(ctx, "nope/x"); !errors.Is(err, blob.ErrNotFound) {
+		t.Fatalf("Get missing: %v", err)
+	}
+	list := func(prefix string) []string {
+		t.Helper()
+		var keys []string
+		for o, err := range s.List(ctx, prefix) {
+			if err != nil {
+				t.Fatalf("List %q: %v", prefix, err)
+			}
+			keys = append(keys, o.Key)
+		}
+		return keys
+	}
+	if got := strings.Join(list("acme/"), ","); got != "acme/2026/11/04/j1/invoice.xml,acme/2026/11/04/j1/report.json,acme/2026/11/05/j2/report.json" {
+		t.Fatalf("List acme/ = %s", got)
+	}
+	if got := strings.Join(list("acme/2026/11/0"), ","); got != "acme/2026/11/04/j1/invoice.xml,acme/2026/11/04/j1/report.json,acme/2026/11/05/j2/report.json" {
+		t.Fatalf("List partial = %s", got)
+	}
+	if got := len(list("")); got != 5 {
+		t.Fatalf("List all = %d objects", got)
+	}
+	if got := list("missing/"); len(got) != 0 {
+		t.Fatalf("List missing = %v", got)
+	}
+	var size int64
+	for o, err := range s.List(ctx, "acme/2026/11/04/j1/") {
+		if err != nil {
+			t.Fatal(err)
+		}
+		size += o.Size
+	}
+	if size != 6 {
+		t.Fatalf("size = %d", size)
+	}
+	if err := s.Delete(ctx, "acme/2026/11/04/j1/invoice.xml"); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Delete(ctx, "acme/2026/11/04/j1/invoice.xml"); err != nil {
+		t.Fatalf("second delete: %v", err)
+	}
+	if got := len(list("acme/")); got != 2 {
+		t.Fatalf("after delete: %d", got)
+	}
+	// A short reader fails and leaves nothing.
+	if err := s.Put(ctx, "short/x", strings.NewReader("ab"), 5); err == nil {
+		t.Fatal("short Put succeeded")
+	}
+	if _, _, err := s.Get(ctx, "short/x"); !errors.Is(err, blob.ErrNotFound) {
+		t.Fatalf("short Put left an object: %v", err)
+	}
+	// Bad keys are refused by every method.
+	for _, k := range []string{"../escape", "/abs", "a/../../b"} {
+		if err := s.Put(ctx, k, bytes.NewReader(nil), 0); !errors.Is(err, blob.ErrBadKey) {
+			t.Errorf("Put %q: %v", k, err)
+		}
+		if _, _, err := s.Get(ctx, k); !errors.Is(err, blob.ErrBadKey) {
+			t.Errorf("Get %q: %v", k, err)
+		}
+		if err := s.Delete(ctx, k); !errors.Is(err, blob.ErrBadKey) {
+			t.Errorf("Delete %q: %v", k, err)
+		}
+	}
+	for _, err := range s.List(ctx, "../") {
+		if !errors.Is(err, blob.ErrBadKey) {
+			t.Errorf("List ../: %v", err)
+		}
+	}
+}
+
+func TestFS(t *testing.T) {
+	dir := t.TempDir()
+	s, err := blob.NewFS(filepath.Join(dir, "root"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	conformance(t, s)
+	// Nothing was written outside the root.
+	entries, _ := os.ReadDir(dir)
+	if len(entries) != 1 {
+		t.Fatalf("entries next to the root: %v", entries)
+	}
+	// The directories of deleted objects go.
+	ctx := context.Background()
+	s.Delete(ctx, "acme/2026/11/05/j2/report.json")
+	if _, err := os.Stat(filepath.Join(dir, "root", "acme", "2026", "11", "05")); !os.IsNotExist(err) {
+		t.Fatalf("empty directory left: %v", err)
+	}
+}
+
+func TestFSSymlinkOutside(t *testing.T) {
+	dir := t.TempDir()
+	outside := filepath.Join(dir, "outside")
+	os.MkdirAll(outside, 0o700)
+	os.WriteFile(filepath.Join(outside, "secret"), []byte("s"), 0o600)
+	s, err := blob.NewFS(filepath.Join(dir, "root"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	if err := os.Symlink(outside, filepath.Join(dir, "root", "link")); err != nil {
+		t.Skip(err)
+	}
+	ctx := context.Background()
+	if _, _, err := s.Get(ctx, "link/secret"); err == nil {
+		t.Fatal("Get through a symlink out of the root succeeded")
+	}
+	if err := s.Put(ctx, "link/new", strings.NewReader("x"), 1); err == nil {
+		t.Fatal("Put through a symlink out of the root succeeded")
+	}
+	if _, err := os.Stat(filepath.Join(outside, "new")); !os.IsNotExist(err) {
+		t.Fatal("a file was written outside the root")
+	}
+	for o := range s.List(ctx, "") {
+		if strings.HasPrefix(o.Key, "link") {
+			t.Fatalf("List followed the link: %s", o.Key)
+		}
+	}
+}
+
+func TestRegistry(t *testing.T) {
+	s, _ := blob.NewFS(t.TempDir())
+	if _, err := blob.NewRegistry(map[string]blob.Store{"a": s}, "b"); err == nil {
+		t.Fatal("missing default accepted")
+	}
+	r, err := blob.NewRegistry(map[string]blob.Store{"a": s}, "a")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, name, err := r.Get(""); err != nil || name != "a" {
+		t.Fatalf("Get default: %s %v", name, err)
+	}
+	if _, _, err := r.Get("x"); err == nil {
+		t.Fatal("unknown provider found")
+	}
+	r.Close()
+}
+
+func TestOpen(t *testing.T) {
+	dir := t.TempDir()
+	r, err := blob.Open(config.Blob{Default: "default", Providers: map[string]config.BlobProvider{"default": {Type: "fs"}}}, dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer r.Close()
+	s, _, _ := r.Get("")
+	if s.(*blob.FS).Dir() != filepath.Join(dir, "archive") {
+		t.Fatalf("root %s", s.(*blob.FS).Dir())
+	}
+}

@@ -44,8 +44,32 @@ type Config struct {
 	Callback Callback `yaml:"callback"`
 	// Measurement configures the counting of checks.
 	Measurement Measurement `yaml:"measurement"`
-	Log         Log         `yaml:"log"`
+	// Blob configures the storage providers of the archive (retention).
+	Blob Blob `yaml:"blob"`
+	Log  Log  `yaml:"log"`
 }
+
+// Blob configures the storage providers.
+type Blob struct {
+	// Default names the provider of a tenant without one.
+	Default string `yaml:"default"`
+	// Providers by name. Without any, there is one provider "default"
+	// of type fs in data_dir/archive.
+	Providers map[string]BlobProvider `yaml:"providers"`
+}
+
+// BlobProvider is one storage provider.
+type BlobProvider struct {
+	// Type is fs.
+	Type string `yaml:"type"`
+	// Root is the directory of an fs provider (default
+	// data_dir/archive).
+	Root string `yaml:"root"`
+}
+
+// DefaultBlobProvider is the name of the provider used when blob.providers
+// is empty.
+const DefaultBlobProvider = "default"
 
 // Measurement configures where the events of the checks go and the
 // measurement role.
@@ -163,6 +187,7 @@ func Default() Config {
 			Timeout: Duration(10 * time.Second), Concurrency: 4,
 		},
 		Measurement: Measurement{Listen: ":8082"},
+		Blob:        Blob{Default: DefaultBlobProvider, Providers: map[string]BlobProvider{DefaultBlobProvider: {Type: "fs"}}},
 		Log:         Log{Level: "info", Format: "json"},
 	}
 }
@@ -179,6 +204,9 @@ func Load(path string, lookup func(string) (string, bool)) (Config, error) {
 	}
 	c := Default()
 	if path != "" {
+		// The file's providers replace the default provider rather than
+		// join it; Validate puts it back if the file names none.
+		c.Blob.Providers = nil
 		b, err := os.ReadFile(path)
 		if err != nil {
 			return c, fmt.Errorf("config: %w", err)
@@ -207,6 +235,19 @@ var envRef = regexp.MustCompile(`\$\{([A-Za-z_][A-Za-z0-9_]*)\}`)
 func expand(v reflect.Value, lookup func(string) (string, bool)) error {
 	var err error
 	walk(v, "", func(f reflect.Value, key string) {
+		if f.Kind() == reflect.Map && f.Type().Elem().Kind() == reflect.Struct && err == nil {
+			// A map of structs (blob.providers): expand each value.
+			for _, k := range f.MapKeys() {
+				e := reflect.New(f.Type().Elem()).Elem()
+				e.Set(f.MapIndex(k))
+				if err = expand(e, lookup); err != nil {
+					err = fmt.Errorf("%s.%v: %w", key, k, err)
+					return
+				}
+				f.SetMapIndex(k, e)
+			}
+			return
+		}
 		if f.Kind() != reflect.String || err != nil {
 			return
 		}
@@ -421,11 +462,32 @@ func (c *Config) Validate() error {
 	default:
 		add("log.format %q: use json or text", c.Log.Format)
 	}
+	if len(c.Blob.Providers) == 0 {
+		c.Blob.Providers = map[string]BlobProvider{DefaultBlobProvider: {Type: "fs"}}
+	}
+	if c.Blob.Default == "" {
+		c.Blob.Default = DefaultBlobProvider
+	}
+	if _, ok := c.Blob.Providers[c.Blob.Default]; !ok {
+		add("blob.default %q is not one of blob.providers", c.Blob.Default)
+	}
+	for name, p := range c.Blob.Providers {
+		if !blobName.MatchString(name) {
+			add("blob.providers: name %q: use 1 to 32 letters, digits, hyphens or underscores", name)
+		}
+		switch p.Type {
+		case "fs":
+		default:
+			add("blob.providers.%s: type %q: use fs", name, p.Type)
+		}
+	}
 	if len(errs) > 0 {
 		return fmt.Errorf("config: %w", errors.Join(errs...))
 	}
 	return nil
 }
+
+var blobName = regexp.MustCompile(`^[A-Za-z0-9_-]{1,32}$`)
 
 // Masked is shown instead of a secret.
 const Masked = "*****"
@@ -445,6 +507,16 @@ func mask(v reflect.Value) {
 		switch {
 		case f.Kind() == reflect.Struct:
 			mask(f)
+		case f.Kind() == reflect.Map && f.Type().Elem().Kind() == reflect.Struct:
+			// Copy the map, so that masking does not change the caller's.
+			m := reflect.MakeMap(f.Type())
+			for _, k := range f.MapKeys() {
+				e := reflect.New(f.Type().Elem()).Elem()
+				e.Set(f.MapIndex(k))
+				mask(e)
+				m.SetMapIndex(k, e)
+			}
+			f.Set(m)
 		case t.Field(i).Tag.Get("secret") == "true" && f.Kind() == reflect.String && f.String() != "":
 			f.SetString(Masked)
 		}

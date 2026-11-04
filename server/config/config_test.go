@@ -208,3 +208,29 @@ func TestMeasurementConfig(t *testing.T) {
 		t.Error("the shared secret is printed")
 	}
 }
+
+func TestBlobConfig(t *testing.T) {
+	c, err := Load("", env(nil))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.Blob.Default != "default" || c.Blob.Providers["default"].Type != "fs" {
+		t.Errorf("%+v", c.Blob)
+	}
+	c, err = Load(write(t, "blob:\n  default: arch\n  providers:\n    arch: {type: fs, root: \"${ARCH}\"}\n"), env(map[string]string{"ARCH": "/srv/arch"}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(c.Blob.Providers) != 1 || c.Blob.Providers["arch"].Root != "/srv/arch" {
+		t.Errorf("%+v", c.Blob)
+	}
+	for _, text := range []string{
+		"blob:\n  default: nope\n",
+		"blob:\n  providers:\n    default: {type: ftp}\n",
+		"blob:\n  default: 'a b'\n  providers:\n    'a b': {type: fs}\n",
+	} {
+		if _, err := Load(write(t, text), env(nil)); err == nil {
+			t.Errorf("accepted:\n%s", text)
+		}
+	}
+}

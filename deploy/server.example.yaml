@@ -51,6 +51,11 @@ measurement:                    # counting of checks and documents (statistics i
   shared_secret: ""             # bearer secret of the measurement API, at least 16 characters (or INVOCHECK_MEASUREMENT_SHARED_SECRET)
   listen: :8082                 # role measurement: the ingest and statistics API
 
+blob:                           # storage providers of the archive (retention, per tenant in the admin panel)
+  default: default              # the provider of a tenant without one
+  providers:
+    default: {type: fs, root: ""}   # fs: a directory; root empty: data_dir/archive
+
 log:
   level: info                   # debug, info, warn, error
   format: json                  # json or text
