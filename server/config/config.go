@@ -585,6 +585,19 @@ func (c *Config) Validate() error {
 			add("%s must be positive", key)
 		}
 	}
+	// The answer of a check is written after it: a write timeout that
+	// ends first cuts the answer off (the sync API and the panel's upload
+	// wait up to sync_timeout, a worker up to workers.check_timeout, and
+	// a worker cut off looks unreachable to the gateway, which tries
+	// another and counts the check twice).
+	if w := c.HTTP.WriteTimeout; w > 0 {
+		if c.Role == RoleWorker && w <= c.Workers.CheckTimeout {
+			add("http.write_timeout must be longer than workers.check_timeout")
+		}
+		if (c.Role == RoleAllInOne || c.Role == RoleGateway) && w <= c.HTTP.SyncTimeout {
+			add("http.write_timeout must be longer than http.sync_timeout")
+		}
+	}
 	if c.HTTP.MaxBody <= 0 {
 		add("http.max_body must be positive")
 	}

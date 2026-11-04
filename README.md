@@ -468,7 +468,7 @@ with their defaults; the main ones:
 | `http.listen` | `:8080` | Address of the listener |
 | `http.max_body` | `64MiB` | Largest request; larger is 413. Also the largest invoice |
 | `http.sync_timeout` | `60s` | A synchronous check that takes longer, waiting included, is 503 |
-| `http.read_header_timeout`, `read_timeout`, `write_timeout`, `idle_timeout` | 10s, 60s, 180s, 120s | Timeouts of the HTTP server |
+| `http.read_header_timeout`, `read_timeout`, `write_timeout`, `idle_timeout` | 10s, 60s, 180s, 120s | Timeouts of the HTTP server; `write_timeout` must be longer than `sync_timeout` (on a worker, than `workers.check_timeout`), since the answer of a check is written after it |
 | `http.shutdown_timeout` | `70s` | On SIGTERM or SIGINT, how long checks in flight may finish |
 | `http.trust_proxy` | none | CIDRs of reverse proxies whose `X-Forwarded-Host` (the tenant in subdomain mode) and `X-Forwarded-For` (the client address of the login limits, sessions and the log) are believed |
 | `http.max_uploads` | `32` | Most requests with a large body (over 64 KiB or of unknown length: invoices) served at once; beyond, 503 `busy` with `Retry-After` at once. Shared by the API and the panel's upload, and taken only after the API key or the session is checked (on a worker, after the workers' secret); the login forms read at most 64 KiB. Bounds the memory of the bodies to about `max_uploads` × `max_body`; 0 is off |

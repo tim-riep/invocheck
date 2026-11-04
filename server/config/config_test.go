@@ -90,6 +90,8 @@ func TestInvalid(t *testing.T) {
 		{"tenants: [acme]\n", "tenants"}, // tenants live in the database since M2
 		{"http: {max_body: lots}\n", "size"},
 		{"http: {sync_timeout: 0s}\n", "sync_timeout"},
+		{"http: {sync_timeout: 5m}\n", "write_timeout must be longer than http.sync_timeout"},
+		{"role: worker\nworkers: {shared_secret: 0123456789abcdef, check_timeout: 3m}\nmeasurement: {url: 'http://m:8082', shared_secret: 0123456789abcdef}\n", "write_timeout must be longer than workers.check_timeout"},
 		{"http: {rate_per_key: -1}\n", "rate_per_key"},
 		{"http: {max_uploads: -1}\n", "max_uploads"},
 		{"jobs: {no_worker_wait: -1s}\n", "no_worker_wait"},
