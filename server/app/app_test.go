@@ -151,7 +151,7 @@ func testDeps(t *testing.T, c config.Config, w checker.Worker) (Deps, *store.DB,
 func newJobs(t *testing.T, c config.Config, db *store.DB, w checker.Worker, dir string) *jobs.Manager {
 	t.Helper()
 	jm := jobs.New(jobs.Options{
-		DB: db, Worker: w, Dir: dir, Runners: c.Jobs.Workers, Queue: c.Jobs.Queue,
+		DB: db, Worker: w, Dir: dir, Runners: c.Jobs.Workers, Queue: c.Jobs.Queue, TenantQueue: c.Jobs.TenantQueue,
 		CheckTimeout: c.Jobs.CheckTimeout.D(), MaxAttempts: c.Jobs.MaxAttempts, TTL: c.Buffer.TTL.D(),
 		KeepExpired: c.Buffer.KeepExpired.D(),
 	})

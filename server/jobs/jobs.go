@@ -38,6 +38,9 @@ const (
 var (
 	// ErrQueueFull: the queue holds Options.Queue jobs already.
 	ErrQueueFull = errors.New("jobs: the queue is full")
+	// ErrTenantQueueFull: the queue holds Options.TenantQueue jobs of the
+	// tenant already.
+	ErrTenantQueueFull = errors.New("jobs: the tenant's share of the queue is full")
 	// ErrNotFound: no such job of the tenant.
 	ErrNotFound = errors.New("jobs: not found")
 	// ErrExpired: the job is past its expiry; its files are gone or about
@@ -54,7 +57,10 @@ type Options struct {
 	// Runners is the number of asynchronous jobs checked at once.
 	Runners int
 	// Queue is the most jobs waiting.
-	Queue        int
+	Queue int
+	// TenantQueue is the most jobs of one tenant waiting (0: Queue), so
+	// one tenant cannot take the whole queue.
+	TenantQueue  int
 	CheckTimeout time.Duration
 	MaxAttempts  int
 	// NoWorkerWait is how long after its submission a job whose check
@@ -86,7 +92,10 @@ type Manager struct {
 	queue    []ref
 	reserved int // places taken by submissions being written
 	waiting  int // jobs waiting for a healthy worker (later)
-	wake     chan struct{}
+	// pending counts the places of each tenant: in queue, reserved and
+	// waiting.
+	pending map[int64]int
+	wake    chan struct{}
 
 	wg       sync.WaitGroup
 	runCtx   context.Context // the context of Start: done, no new work
@@ -115,7 +124,7 @@ func New(o Options) *Manager {
 		o.NoWorkerRetry = 5 * time.Second
 	}
 	ctx, cancel := context.WithCancel(context.Background())
-	return &Manager{o: o, wake: make(chan struct{}, o.Runners), checkCtx: ctx, cancel: cancel}
+	return &Manager{o: o, wake: make(chan struct{}, o.Runners), checkCtx: ctx, cancel: cancel, pending: map[int64]int{}}
 }
 
 // Start re-queues the queued and running jobs of the table (a running job
@@ -131,6 +140,7 @@ func (m *Manager) Start(ctx context.Context) error {
 	m.runCtx = ctx
 	for _, j := range pending {
 		m.queue = append(m.queue, ref{j.TenantID, j.TenantSlug, j.ID})
+		m.pending[j.TenantID]++
 	}
 	m.mu.Unlock()
 	if len(pending) > 0 {
@@ -160,6 +170,13 @@ func (m *Manager) Stop(grace time.Duration) {
 		<-done
 	}
 	m.cancel()
+}
+
+// unpend gives a place of the tenant back; m.mu is held.
+func (m *Manager) unpend(tenantID int64) {
+	if m.pending[tenantID]--; m.pending[tenantID] <= 0 {
+		delete(m.pending, tenantID)
+	}
 }
 
 // Depth is the number of jobs waiting, for a runner or for a healthy
@@ -192,11 +209,20 @@ func (m *Manager) Submit(ctx context.Context, s Submission) (*store.Job, error) 
 		m.mu.Unlock()
 		return nil, ErrQueueFull
 	}
+	if m.o.TenantQueue > 0 && m.pending[s.TenantID] >= m.o.TenantQueue {
+		m.mu.Unlock()
+		return nil, ErrTenantQueueFull
+	}
 	m.reserved++
+	m.pending[s.TenantID]++
 	m.mu.Unlock()
+	queued := false
 	defer func() {
 		m.mu.Lock()
 		m.reserved--
+		if !queued {
+			m.unpend(s.TenantID)
+		}
 		m.mu.Unlock()
 	}()
 	ttl, err := m.ttl(ctx, s.TenantID)
@@ -226,6 +252,7 @@ func (m *Manager) Submit(ctx context.Context, s Submission) (*store.Job, error) 
 	}
 	m.mu.Lock()
 	m.queue = append(m.queue, ref{j.TenantID, j.TenantSlug, j.ID})
+	queued = true
 	m.mu.Unlock()
 	select {
 	case m.wake <- struct{}{}:
@@ -357,6 +384,7 @@ func (m *Manager) runner(ctx context.Context) {
 		if len(m.queue) > 0 {
 			r := m.queue[0]
 			m.queue = m.queue[1:]
+			m.unpend(r.tenantID)
 			m.mu.Unlock()
 			m.run(r)
 			if ctx.Err() != nil {
@@ -443,6 +471,7 @@ func (m *Manager) later(r ref) {
 	m.mu.Lock()
 	stop := m.runCtx
 	m.waiting++
+	m.pending[r.tenantID]++
 	m.mu.Unlock()
 	if stop == nil {
 		stop = m.checkCtx
@@ -454,6 +483,7 @@ func (m *Manager) later(r ref) {
 		case <-stop.Done():
 			m.mu.Lock()
 			m.waiting--
+			m.unpend(r.tenantID)
 			m.mu.Unlock()
 			return
 		case <-t.C:

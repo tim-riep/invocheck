@@ -1056,8 +1056,12 @@ README "Server" complete with a "Known limits" paragraph.
   with "gave up after N attempts" instead of looping. With the in-process
   worker a check error other than the timeout cannot happen; the retry of
   unreachable remote workers (D17) comes with M9.
-- **Queue.** The in-memory queue is a FIFO across tenants (no fairness
-  between tenants yet). The limit `jobs.queue` applies to API submissions;
+- **Queue.** The in-memory queue is a FIFO across tenants. Since the
+  fourth review (U4) `jobs.tenant_queue` caps the places of one tenant
+  (queued, being submitted and waiting for a worker); beyond it `POST
+  /jobs` answers 429 `tenant_queue_full`. It is 0 (= `jobs.queue`, no
+  separate cap) by default, so a single-tenant deployment keeps the whole
+  queue; a shared deployment sets it to a share such as a quarter. The limit `jobs.queue` applies to API submissions;
   the rebuild at start takes every pending job even beyond it. Asynchronous
   jobs run on `jobs.workers` runners and share the worker's
   `jobs.workers` slots with synchronous checks.

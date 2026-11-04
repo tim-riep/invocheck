@@ -203,6 +203,10 @@ type Jobs struct {
 	// Queue is the most asynchronous jobs that wait for a worker; a POST
 	// beyond it is answered 429.
 	Queue int `yaml:"queue"`
+	// TenantQueue is the most of those jobs of one tenant (0: queue), so
+	// one tenant cannot fill the queue for all; beyond it a POST is
+	// answered 429 too.
+	TenantQueue int `yaml:"tenant_queue"`
 	// CheckTimeout bounds the check of one asynchronous job.
 	CheckTimeout Duration `yaml:"check_timeout"`
 	// MaxAttempts is how often a job is started before it fails; a job
@@ -618,6 +622,9 @@ func (c *Config) Validate() error {
 	}
 	if c.Jobs.Queue < 1 {
 		add("jobs.queue must be at least 1")
+	}
+	if c.Jobs.TenantQueue < 0 {
+		add("jobs.tenant_queue must not be negative (0: jobs.queue)")
 	}
 	if c.Jobs.NoWorkerWait < 0 {
 		add("jobs.no_worker_wait must not be negative (0 fails at once)")

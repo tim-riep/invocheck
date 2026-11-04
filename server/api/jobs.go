@@ -152,6 +152,11 @@ func (o Options) submit(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusTooManyRequests, "queue_full", "too many jobs are waiting; try again later")
 		return
 	}
+	if errors.Is(err, jobs.ErrTenantQueueFull) {
+		w.Header().Set("Retry-After", "30")
+		httpx.Error(w, http.StatusTooManyRequests, "tenant_queue_full", "too many of your jobs are waiting; try again later")
+		return
+	}
 	if err != nil {
 		o.Log.Error("submitting a job", "tenant", t.Slug, "error", err.Error())
 		httpx.Error(w, http.StatusInternalServerError, "internal", "the job could not be stored")

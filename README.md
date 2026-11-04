@@ -475,6 +475,7 @@ with their defaults; the main ones:
 | `tenancy.base_domain` | | Required with `subdomain` |
 | `jobs.workers` | `2` | Checks at once; more wait for a free slot |
 | `jobs.queue` | `1000` | Asynchronous jobs waiting; beyond it `POST /jobs` is 429 |
+| `jobs.tenant_queue` | `0` (= `jobs.queue`) | Of those, the most of one tenant, so one tenant cannot fill the queue for all; beyond it `POST /jobs` is 429 `tenant_queue_full` |
 | `jobs.check_timeout` | `120s` | An asynchronous check that takes longer fails |
 | `jobs.no_worker_wait` | `10m` | How long after its submission an asynchronous job waits for a healthy worker (gateway) before it fails; tried again every 5 s meanwhile. 0 fails at once |
 | `jobs.max_attempts` | `3` | Starts of a job (a restart re-queues the jobs that were running) before it fails |
@@ -891,7 +892,7 @@ with the key of another tenant 404, as for an unknown or disabled tenant.
 |---|---|
 | `GET /healthz` | `{"status":"ok"}` on every host; 503 when the database does not answer |
 | `POST /{tenant}/api/v1/check` | Checks the invoice and answers with the report |
-| `POST /{tenant}/api/v1/jobs` | Queues the invoice as a job: 202 `{"id","status":"queued","url"}`, `Location` the job's URL; 429 `queue_full` when the queue is full. With `callback_url` a callback job |
+| `POST /{tenant}/api/v1/jobs` | Queues the invoice as a job: 202 `{"id","status":"queued","url"}`, `Location` the job's URL; 429 `queue_full` when the queue is full, 429 `tenant_queue_full` when the tenant has `jobs.tenant_queue` jobs waiting. With `callback_url` a callback job |
 | `GET /{tenant}/api/v1/jobs/{id}` | The job: `status` (`queued`, `running`, `done`, `failed`), times, summary, links, the `callback` delivery of a callback job, and when done the `report` (the JSON of `/check`) |
 | `GET /{tenant}/api/v1/jobs/{id}/report.html` | The HTML report (409 `not_done` before; 404 `no_html` with `html=0`) |
 | `GET /{tenant}/api/v1/jobs/{id}/invoice.xml` | The input, as a download |
@@ -1019,7 +1020,7 @@ parameter, 401/403/404 for API keys as above, 404 for an unknown tenant or path,
 415 for another content type, 503 `sync_timeout` (with `Retry-After`)
 when the check takes longer than `http.sync_timeout`, 503 `busy` (with
 `Retry-After`) beyond `http.max_uploads` uploads at once, 410 `expired` for an
-expired job, 429 `queue_full` (with `Retry-After`) for a full queue, 400
+expired job, 429 `queue_full` or `tenant_queue_full` (with `Retry-After`) for a full queue or a full share of the tenant, 400
 `no_callback_secret` or `bad_callback_url` for a callback job that cannot
 be.
 

@@ -353,6 +353,38 @@ func TestJobQueueFull(t *testing.T) {
 	}
 }
 
+// jobs.tenant_queue keeps one tenant from filling the queue for all: its
+// jobs beyond the share answer 429 tenant_queue_full while another tenant
+// still gets its job in, and its share is free again once its jobs ran.
+func TestJobTenantQueueFull(t *testing.T) {
+	g := newGate(t)
+	s := newServer(t, testConfig(func(c *config.Config) { c.Jobs.Workers = 1; c.Jobs.Queue = 10; c.Jobs.TenantQueue = 2 }), g)
+	released := false
+	defer func() {
+		if !released {
+			close(g.release)
+		}
+	}()
+	first := s.submit(t, "acme", read(t, validCase), "")
+	<-g.started // running: no longer in the queue
+	ids := []string{first, s.submit(t, "acme", read(t, validCase), ""), s.submit(t, "acme", read(t, validCase), "")}
+	resp, b := post(t, s.URL+"/acme/api/v1/jobs", "application/xml", read(t, validCase), "Authorization", s.bearer("acme"))
+	if resp.StatusCode != 429 || errorCode(t, b) != "tenant_queue_full" || resp.Header.Get("Retry-After") == "" {
+		t.Errorf("acme's fourth job: %s %s", resp.Status, b)
+	}
+	ids = append(ids, s.submit(t, "beta", read(t, validCase), ""))
+	close(g.release)
+	released = true
+	for i, id := range ids {
+		slug := "acme"
+		if i == 3 {
+			slug = "beta"
+		}
+		s.wait(t, slug, id)
+	}
+	s.wait(t, "acme", s.submit(t, "acme", read(t, validCase), ""))
+}
+
 // An administrator's cap shortens the buffer TTL, also the default one.
 func TestJobTTLCap(t *testing.T) {
 	ctx := context.Background()

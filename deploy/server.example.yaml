@@ -33,6 +33,7 @@ tenancy:
 jobs:
   workers: 2                    # checks at once in this process
   queue: 1000                   # asynchronous jobs waiting; beyond it POST /jobs answers 429
+  tenant_queue: 0               # of those, the most of one tenant (0: queue); beyond it 429 tenant_queue_full
   check_timeout: 120s           # an asynchronous check that takes longer fails
   max_attempts: 3               # starts of a job (a restart re-queues running jobs) before it fails
   no_worker_wait: 10m           # a job that finds no healthy worker waits this long after submission (0: fails at once)
