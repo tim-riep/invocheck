@@ -496,3 +496,48 @@ func TestSlowTenantDoesNotHoldEverySlot(t *testing.T) {
 		time.Sleep(10 * time.Millisecond)
 	}
 }
+
+// A tenant alone uses every slot: the share only holds when others wait.
+func TestTenantAloneUsesEverySlot(t *testing.T) {
+	e := newEnv(t)
+	ctx := context.Background()
+	release := make(chan struct{})
+	var inFlight, most atomic.Int64
+	slow := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		n := inFlight.Add(1)
+		for {
+			m := most.Load()
+			if n <= m || most.CompareAndSwap(m, n) {
+				break
+			}
+		}
+		select {
+		case <-release:
+		case <-r.Context().Done():
+		}
+		inFlight.Add(-1)
+	}))
+	defer slow.Close()
+	for range 3 {
+		e.finished(t, slow.URL)
+	}
+	d := e.deliverer(Options{Policy: insecureLocal, Concurrency: 2, Timeout: time.Minute, Poll: 10 * time.Millisecond})
+	cctx, cancel := context.WithCancel(ctx)
+	d.Start(cctx)
+	defer func() {
+		cancel()
+		close(release)
+		d.Wait()
+	}()
+	deadline := time.Now().Add(5 * time.Second)
+	for most.Load() < 2 {
+		if time.Now().After(deadline) {
+			t.Fatalf("at most %d attempts at once, want both slots", most.Load())
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	time.Sleep(50 * time.Millisecond)
+	if m := most.Load(); m != 2 {
+		t.Fatalf("%d attempts at once with 2 slots", m)
+	}
+}

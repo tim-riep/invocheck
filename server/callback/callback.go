@@ -104,8 +104,9 @@ type Deliverer struct {
 	mu       sync.Mutex
 	inflight map[int64]bool
 	// tenants counts the attempts in flight of each tenant; the loop
-	// starts at most tenantMax of one tenant, so a tenant whose receiver
-	// is slow or does not answer cannot take every slot.
+	// gives each tenant up to tenantMax slots first and the free ones
+	// beyond, so a tenant whose receiver is slow or does not answer
+	// cannot hold every slot while others wait.
 	tenants   map[int64]int
 	tenantMax int
 	wg        sync.WaitGroup
@@ -210,22 +211,31 @@ func (d *Deliverer) dispatch(ctx context.Context) {
 	if ctx.Err() != nil {
 		return
 	}
-	due, err := d.o.DB.DueDeliveries(ctx, 4*d.o.Concurrency, d.tenantMax)
+	due, err := d.o.DB.DueDeliveries(ctx, 4*d.o.Concurrency, d.o.Concurrency)
 	if err != nil {
 		if ctx.Err() == nil {
 			d.o.Log.Error("callback deliveries", "error", err.Error())
 		}
 		return
 	}
+	// First each tenant up to its share (tenantMax), waiting for a slot;
+	// then the deliveries beyond a share take the slots that are free,
+	// without waiting. So a tenant alone uses every slot, and another
+	// tenant's delivery waits at most for one attempt to end.
+	var over []*store.Delivery
 	for _, x := range due {
 		d.mu.Lock()
-		busy := d.inflight[x.ID] || d.tenants[x.TenantID] >= d.tenantMax
-		if !busy {
+		busy, full := d.inflight[x.ID], d.tenants[x.TenantID] >= d.tenantMax
+		if !busy && !full {
 			d.inflight[x.ID] = true
 			d.tenants[x.TenantID]++
 		}
 		d.mu.Unlock()
 		if busy {
+			continue
+		}
+		if full {
+			over = append(over, x)
 			continue
 		}
 		select {
@@ -234,16 +244,40 @@ func (d *Deliverer) dispatch(ctx context.Context) {
 			d.done(x)
 			return
 		}
-		d.wg.Add(1)
-		go func() {
-			defer d.wg.Done()
-			defer func() { <-d.sem }()
-			defer d.done(x)
-			// An attempt that has started finishes even during a shutdown;
-			// it is bounded by the timeout.
-			d.attempt(context.WithoutCancel(ctx), x)
-		}()
+		d.start(ctx, x)
 	}
+	for _, x := range over {
+		select {
+		case d.sem <- struct{}{}:
+		default:
+			return
+		}
+		d.mu.Lock()
+		busy := d.inflight[x.ID]
+		if !busy {
+			d.inflight[x.ID] = true
+			d.tenants[x.TenantID]++
+		}
+		d.mu.Unlock()
+		if busy {
+			<-d.sem
+			continue
+		}
+		d.start(ctx, x)
+	}
+}
+
+// start runs the attempt of x, which holds a slot, in the background.
+func (d *Deliverer) start(ctx context.Context, x *store.Delivery) {
+	d.wg.Add(1)
+	go func() {
+		defer d.wg.Done()
+		defer func() { <-d.sem }()
+		defer d.done(x)
+		// An attempt that has started finishes even during a shutdown;
+		// it is bounded by the timeout.
+		d.attempt(context.WithoutCancel(ctx), x)
+	}()
 }
 
 func (d *Deliverer) done(x *store.Delivery) {

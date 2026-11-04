@@ -487,7 +487,7 @@ with their defaults; the main ones:
 | `buffer.max_ttl` | `720h` | The longest buffer TTL a tenant's owner may set in the panel; the admin panel can set a lower cap per tenant |
 | `callback.schedule` | `30s,2m,10m,30m,2h,6h,12h,24h` | Waits before the retries of a callback: one attempt at once, one after each wait (9 in all), then `failed` |
 | `callback.timeout` | `10s` | One callback attempt, connecting included |
-| `callback.concurrency` | `4` | Callback attempts at once; one tenant gets at most half of them (at least one) |
+| `callback.concurrency` | `4` | Callback attempts at once; while other tenants' callbacks wait, one tenant gets half of them (at least one) |
 | `callback.allow_private` | `false` | Allow callback hosts with loopback, private, link-local or other non-public addresses |
 | `callback.allow_insecure` | `false` | Allow `http://` callback URLs |
 | `role` | `all-in-one` | `all-in-one`, `gateway`, `worker` or `measurement`, see [Roles](#roles) |
@@ -1087,8 +1087,8 @@ be.
 - **Shared capacity.** Tenants share the check slots, the queue and the
   callback slots. One tenant is held back by the rate per API key
   (`http.rate_per_key`, off by default), its share of the queue (`jobs.tenant_queue`, off
-  by default) and half the callback slots, but jobs run first in, first
-  out, without weights per tenant.
+  by default) and half the callback slots while others wait, but jobs run
+  first in, first out, without weights per tenant.
 - **Best-effort measurements.** Counted checks go through a durable outbox
   and batches with idempotent ids, but a batch older than
   `measurement.max_age` or beyond `measurement.max_events` is dropped

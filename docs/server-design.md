@@ -358,9 +358,11 @@ is `failed`; the row keeps the last status and error, visible via GET
 (`callback` in the job's JSON) and later in the panel. Retries survive a
 restart (they are rows; the loop polls the table every second and is
 woken when a callback job ends). At most `callback.concurrency` (4)
-attempts run at once, and at most half of them (at least one) for one
-tenant (V5), so a tenant whose receiver hangs until the timeout does not
-hold back the others' deliveries. The tenant's secret is set with `tenant
+attempts run at once. Each tenant first gets up to half of them (at
+least one); deliveries beyond a tenant's half take only slots that are
+free (V5). So a tenant alone uses every slot, and a tenant whose receiver
+hangs until the timeout makes another tenant's delivery wait at most for
+one attempt to end, not for its whole backlog. The tenant's secret is set with `tenant
 set-callback-secret` (generated, shown once, replaceable; the tenant panel
 in M5); without a secret, callback jobs are refused with 400.
 
@@ -2000,9 +2002,10 @@ fixed:
   `callback.concurrency` (4) slots; a tenant with a backlog of callbacks
   to a receiver that does not answer took all of them for the
   `callback.timeout` of each attempt, and every other tenant's callback
-  waited behind it. One tenant now gets at most half the slots (at least
-  one), and the due deliveries are read with at most that many per
-  tenant, so the others' are seen.
+  waited behind it. Each tenant now gets up to half the slots (at least
+  one) first, and only free slots beyond that, so a tenant alone still
+  uses all of them; the due deliveries are read with at most
+  `callback.concurrency` per tenant, so the others' are seen.
 - **V6 The prune of `measure.db` ran in one transaction.** The first
   prune after an upgrade to T3 deletes up to 90 days of events at once,
   holding the write lock, and with it every ingest, for all of them
