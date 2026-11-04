@@ -179,8 +179,10 @@ func (c *cmd) tenantBufferTTL(ctx context.Context, args []string) error {
 		return err
 	}
 	d, err := time.ParseDuration(a[1])
-	if err != nil || d < 0 {
-		return usageError(fmt.Sprintf("tenant set-buffer-ttl: %q is no duration like 48h", a[1]))
+	// At least a minute, as the panel asks: a shorter TTL ends a job
+	// before an asynchronous client can fetch it.
+	if err != nil || d < 0 || (d > 0 && d < time.Minute) {
+		return usageError(fmt.Sprintf("tenant set-buffer-ttl: %q is no duration like 48h (0 or at least 1m)", a[1]))
 	}
 	t, err := c.tenant(ctx, a[0])
 	if err != nil {

@@ -602,7 +602,7 @@ $S tenant create -name "Acme GmbH" acme   # slug acme: /acme/api/... or acme.{ba
 $S tenant list
 $S tenant disable acme                    # every request of acme is 404 until enable
 $S tenant enable acme
-$S tenant set-buffer-ttl acme 72h          # keep acme's jobs 3 days (0: buffer.ttl)
+$S tenant set-buffer-ttl acme 72h          # keep acme's jobs 3 days (0: buffer.ttl; at least 1m; buffer.max_ttl caps it)
 $S tenant set-callback-secret acme        # prints a new callback secret once (-stdin, -clear)
 $S tenant set-callback-hosts acme hooks.acme.example,.erp.acme.example   # callbacks only there
 $S admin create-admin root@example.com    # platform administrator (for the admin panel)
