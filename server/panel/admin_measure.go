@@ -22,7 +22,7 @@ var measureTexts = map[string]map[string]string{
 	"en": {
 		"admin.nav.measurement":   "Measurement",
 		"measurement.none":        "This process has no measurement outbox.",
-		"measurement.note":        "Every check appends an event to the outbox (outbox.db in the data directory) before it answers. Events are sent in batches; a batch that cannot be delivered is retried with growing delays and dropped after measurement.max_age. Counts are of this process since its start, except the waiting events and batches.",
+		"measurement.note":        "Every check appends an event to the outbox (outbox.db in the data directory) before it answers. Events are sent in batches; a batch that cannot be delivered is retried with growing delays and dropped after measurement.max_age; one the measurement server refuses for its content is dropped at once. Counts are of this process since its start, except the waiting events and batches.",
 		"measurement.sink":        "Delivered to",
 		"measurement.sink.local":  "the measurement database of this process",
 		"measurement.sink.remote": "the measurement server",
@@ -39,7 +39,7 @@ var measureTexts = map[string]map[string]string{
 	"de": {
 		"admin.nav.measurement":   "Messung",
 		"measurement.none":        "Dieser Prozess hat keinen Messungs-Ausgang.",
-		"measurement.note":        "Jede Prüfung legt vor ihrer Antwort ein Ereignis im Ausgang ab (outbox.db im Datenverzeichnis). Ereignisse werden in Paketen gesendet; ein Paket, das nicht zugestellt werden kann, wird mit wachsenden Abständen erneut versucht und nach measurement.max_age verworfen. Die Zähler gelten für diesen Prozess seit seinem Start, außer den wartenden Ereignissen und Paketen.",
+		"measurement.note":        "Jede Prüfung legt vor ihrer Antwort ein Ereignis im Ausgang ab (outbox.db im Datenverzeichnis). Ereignisse werden in Paketen gesendet; ein Paket, das nicht zugestellt werden kann, wird mit wachsenden Abständen erneut versucht und nach measurement.max_age verworfen; eines, das der Mess-Server wegen seines Inhalts ablehnt, sofort. Die Zähler gelten für diesen Prozess seit seinem Start, außer den wartenden Ereignissen und Paketen.",
 		"measurement.sink":        "Zugestellt an",
 		"measurement.sink.local":  "die Messdatenbank dieses Prozesses",
 		"measurement.sink.remote": "den Mess-Server",
