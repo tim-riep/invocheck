@@ -64,8 +64,9 @@ type Manager struct {
 	// their first object to the change of the usage, a recount holds it
 	// exclusively from listing a tenant's objects to setting its usage.
 	// Otherwise an archive put after the listing and added before the
-	// recount's SetUsage would be lost from the usage (and an archive
-	// deleted in between counted on).
+	// recount's SetUsage would be lost from the usage. (Deletions run in
+	// the sweep, which sweepMu keeps from a recount already; they take
+	// the lock so that this holds wherever they are called from.)
 	countMu sync.RWMutex
 }
 
