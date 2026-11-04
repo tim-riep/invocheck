@@ -1239,7 +1239,10 @@ and e-mail addresses, and fails the run if it finds one.
   only a register number, with an advance payment deducted; a cancellation
   written as an invoice (380) with negative quantities and totals; an
   XRechnung of a caterer at 19 % and 7 % paid to a payee (BG-10) other than
-  the seller, delivered to a named place with a location identifier.
+  the seller, delivered to a named place with a location identifier; an
+  Italian invoice to a municipality under split payment (B) at 22 % and
+  4 %, written for Peppol BIS because the profiles of ZUGFeRD do not allow
+  the category B.
   `billing.xml` is the BillingDocument written by hand, `valid-ubl.xml` and
   `valid-cii.xml` are written from it by the mappings and must be valid
   and map back to the same values, and every `invalid-<variant>-<syntax>.xml`

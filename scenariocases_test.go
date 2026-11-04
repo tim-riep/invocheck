@@ -406,6 +406,17 @@ var scenarios = []scenario{
 		{name: "line-vat-mismatch", about: "a line at 19 % counted in the taxable amount at 7 %",
 			edits: []edit{{"<TaxableAmount>1468.00</TaxableAmount><VATAmount>278.92</VATAmount>", "<TaxableAmount>828.00</TaxableAmount><VATAmount>157.32</VATAmount>"}, {"<TaxableAmount>2538.00</TaxableAmount><VATAmount>177.66</VATAmount>", "<TaxableAmount>3178.00</TaxableAmount><VATAmount>222.46</VATAmount>"}, {"<VATTotal>456.58</VATTotal>", "<VATTotal>379.78</VATTotal>"}, {"<TotalWithVAT>4462.58</TotalWithVAT>", "<TotalWithVAT>4385.78</TotalWithVAT>"}, {"<AmountDue>4462.58</AmountDue>", "<AmountDue>4385.78</AmountDue>"}}, expect: rulesFor("BR-S-08")},
 	}},
+	// Split payment (B) is Italian only: seller, buyer and delivery in Italy.
+	// The profiles of ZUGFeRD do not allow the category B, so the invoice
+	// follows Peppol BIS, for which invocheck has no CIUS.
+	{name: "italy-split-payment", key: vatKey("IT00142370378", "2026/PA/0187"), variants: []scenarioVariant{
+		{name: "buyer-country", about: "split payment to a buyer in Austria",
+			edits: []edit{{"<PostCode>40124</PostCode><Region>BO</Region><CountryCode>IT</CountryCode>", "<PostCode>1010</PostCode><CountryCode>AT</CountryCode>"}}, expect: rulesFor("BR-B-01")},
+		{name: "standard-line", about: "the paper at 22 % in the category S besides split payment",
+			edits: []edit{{"<VATInformation><VATCategoryCode>B</VATCategoryCode><VATRate>22</VATRate></VATInformation>\n    <ItemInformation><Name>Carta", "<VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>22</VATRate></VATInformation>\n    <ItemInformation><Name>Carta"}, {"<VATBreakdown><TaxableAmount>3610.00</TaxableAmount><VATAmount>794.20</VATAmount>", "<VATBreakdown><TaxableAmount>510.00</TaxableAmount><VATAmount>112.20</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>22</VATRate></VATBreakdown>\n  <VATBreakdown><TaxableAmount>3100.00</TaxableAmount><VATAmount>682.00</VATAmount>"}}, expect: rulesFor("BR-B-02")},
+		{name: "allowance-reason", about: "a document level allowance with neither reason (BT-97) nor reason code (BT-98)",
+			edits: []edit{{"<Reason>Sconto contrattuale</Reason><ReasonCode>95</ReasonCode>", ""}}, expect: rulesFor("BR-33", "BR-CO-21")},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

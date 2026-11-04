@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- An Italian invoice to a municipality under split payment (scissione dei
+     pagamenti, art. 17-ter DPR 633/1972, VAT category B): the buyer pays the
+     VAT to the treasury itself. Cleaning service and paper at 22 %, school
+     books at 4 %, a contractual discount on the document, delivery to a
+     school and payment by SEPA credit transfer. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>2026/PA/0187</DocumentNumber>
+  <IssueDate>2026-11-03</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-03</PaymentDueDate>
+  <BuyerReference>UFE4KQ</BuyerReference>
+  <ContractReference>CIG 9A1B2C3D4E</ContractReference>
+  <PaymentTerms>Pagamento a 30 giorni data fattura.</PaymentTerms>
+  <Note><SubjectCode>AAI</SubjectCode><Content>Scissione dei pagamenti ai sensi dell'art. 17-ter DPR 633/1972.</Content></Note>
+  <ProcessControl><BusinessProcess>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</BusinessProcess><SpecificationIdentifier>urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Servizi Integrati Lombardia S.r.l.</Name>
+    <LegalRegistrationIdentifier>MI-1823456</LegalRegistrationIdentifier>
+    <VATIdentifier>IT00142370378</VATIdentifier>
+    <PostalAddress><Line1>Via Lorenteggio 120</Line1><City>Milano</City><PostCode>20146</PostCode><Region>MI</Region><CountryCode>IT</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Amministrazione</ContactPoint><Telephone>+39 02 4800 1200</Telephone><Email>amministrazione@sil.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Comune di Bologna, Settore Istruzione</Name>
+    <VATIdentifier>IT01208760049</VATIdentifier>
+    <PostalAddress><Line1>Piazza Maggiore 6</Line1><City>Bologna</City><PostCode>40124</PostCode><Region>BO</Region><CountryCode>IT</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <RecipientName>Scuola primaria Carducci</RecipientName>
+    <ActualDeliveryDate>2026-10-30</ActualDeliveryDate>
+    <Address><Line1>Via Dante 14</Line1><City>Bologna</City><PostCode>40125</PostCode><CountryCode>IT</CountryCode></Address>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>Fattura 2026/PA/0187</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>IT60X0542811101000000123456</AccountIdentifier><AccountName>Servizi Integrati Lombardia S.r.l.</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>100.00</Amount><VATCategoryCode>B</VATCategoryCode><VATRate>22</VATRate><Reason>Sconto contrattuale</Reason><ReasonCode>95</ReasonCode></DocumentAllowance>
+  <DocumentTotals>
+    <LineNetTotal>4250.00</LineNetTotal>
+    <AllowanceTotal>100.00</AllowanceTotal>
+    <TotalWithoutVAT>4150.00</TotalWithoutVAT>
+    <VATTotal>815.80</VATTotal>
+    <TotalWithVAT>4965.80</TotalWithVAT>
+    <AmountDue>4965.80</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>3610.00</TaxableAmount><VATAmount>794.20</VATAmount><VATCategoryCode>B</VATCategoryCode><VATRate>22</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>540.00</TaxableAmount><VATAmount>21.60</VATAmount><VATCategoryCode>B</VATCategoryCode><VATRate>4</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>MON</UnitCode>
+    <NetAmount>3200.00</NetAmount>
+    <BillingPeriod><StartDate>2026-10-01</StartDate><EndDate>2026-10-31</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>3200.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>B</VATCategoryCode><VATRate>22</VATRate></VATInformation>
+    <ItemInformation><Name>Servizio di pulizia locali scolastici</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>120</Quantity>
+    <UnitCode>RM</UnitCode>
+    <NetAmount>510.00</NetAmount>
+    <PriceDetails><NetPrice>4.25</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>B</VATCategoryCode><VATRate>22</VATRate></VATInformation>
+    <ItemInformation><Name>Carta per fotocopie A4, risma da 500 fogli</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>30</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>540.00</NetAmount>
+    <PriceDetails><NetPrice>18.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>B</VATCategoryCode><VATRate>4</VATRate></VATInformation>
+    <ItemInformation><Name>Libro di testo, classe quarta</Name></ItemInformation>
+  </Line>
+</BillingDocument>
