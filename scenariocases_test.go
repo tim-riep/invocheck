@@ -498,6 +498,18 @@ var scenarios = []scenario{
 		{name: "allowance-total", about: "the restocking fee missing from the sum of allowances (BT-107)",
 			edits: []edit{{"<AllowanceTotal>5.00</AllowanceTotal>", "<AllowanceTotal>0.00</AllowanceTotal>"}}, expect: rulesFor("BR-CO-11", "BR-CO-13")},
 	}},
+	{name: "dutch-identifier-schemes", cius: zugferdEN16931, key: vatKey("NL812345678B01", "2026-NL-004417"), variants: []scenarioVariant{
+		{name: "seller-identifier-scheme", about: "a seller identifier (BT-29) of a scheme of no list",
+			edits: []edit{{`<Identifier schemeID="0088">8712345000011</Identifier>`, `<Identifier schemeID="0999">8712345000011</Identifier>`}}, expect: map[string][]string{"ubl": {"BR-CL-10"}, "cii": {"BR-CL-10", "FX-SCH-A-000579"}}},
+		{name: "item-identifier-scheme", about: "an item standard identifier (BT-157) of a scheme of no list",
+			edits: []edit{{`<StandardIdentifier schemeID="0160">8712345000035</StandardIdentifier>`, `<StandardIdentifier schemeID="0999">8712345000035</StandardIdentifier>`}}, expect: map[string][]string{"ubl": {"BR-CL-21"}, "cii": {"BR-CL-21", "FX-SCH-A-000626"}}},
+		{name: "classification-scheme", about: "an item classification (BT-158) of a scheme of no list",
+			edits: []edit{{`<ClassificationIdentifier schemeID="HS">851671</ClassificationIdentifier>`, `<ClassificationIdentifier schemeID="XX">851671</ClassificationIdentifier>`}}, expect: map[string][]string{"ubl": {"BR-CL-13"}, "cii": {"BR-CL-13", "FX-SCH-A-000297"}}},
+		{name: "delivery-country", about: "a delivery address with a country code (BT-80) of no list",
+			edits: []edit{{"<PostCode>3511 CE</PostCode><CountryCode>NL</CountryCode>", "<PostCode>3511 CE</PostCode><CountryCode>NX</CountryCode>"}}, expect: map[string][]string{"ubl": {"BR-CL-14"}, "cii": {"BR-CL-14", "FX-SCH-A-000586"}}},
+		{name: "seller-vat-check-digit", about: "a VAT identifier of the seller (BT-31) with a wrong check digit",
+			edits: []edit{{"<VATIdentifier>NL812345678B01</VATIdentifier>", "<VATIdentifier>NL812345679B01</VATIdentifier>"}}, expect: rulesFor("BR-INVOCHECK-2")},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

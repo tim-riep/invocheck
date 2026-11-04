@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A Dutch wholesale invoice to a café chain at 21 % and 9 % that names
+     every party and item by a scheme: seller and buyer by GLN (0088),
+     the seller registered with the Chamber of Commerce (KvK, 0106),
+     electronic addresses by KvK and by Dutch VAT number (9944), items by
+     GTIN (0160) and HS code, and the delivery location by GLN. Made up for
+     invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>2026-NL-004417</DocumentNumber>
+  <IssueDate>2026-11-04</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-11-18</PaymentDueDate>
+  <BuyerReference>Filiaal 07 Utrecht</BuyerReference>
+  <PurchaseOrderReference>OB-26-3391</PurchaseOrderReference>
+  <PaymentTerms>Betaling binnen 14 dagen.</PaymentTerms>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Koffiegroothandel De Brander B.V.</Name>
+    <Identifier schemeID="0088">8712345000011</Identifier>
+    <LegalRegistrationIdentifier schemeID="0106">12345678</LegalRegistrationIdentifier>
+    <VATIdentifier>NL812345678B01</VATIdentifier>
+    <ElectronicAddress schemeID="0106">12345678</ElectronicAddress>
+    <PostalAddress><Line1>Kanaalweg 44</Line1><City>Amersfoort</City><PostCode>3826 AL</PostCode><CountryCode>NL</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Debiteurenbeheer</ContactPoint><Telephone>+31 33 460 2200</Telephone><Email>facturen@debrander.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Café Keten Stroopwafel B.V.</Name>
+    <Identifier schemeID="0088">8712345000189</Identifier>
+    <VATIdentifier>NL804612031B01</VATIdentifier>
+    <ElectronicAddress schemeID="9944">NL804612031B01</ElectronicAddress>
+    <PostalAddress><Line1>Oudegracht 120</Line1><City>Utrecht</City><PostCode>3511 AZ</PostCode><CountryCode>NL</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <RecipientName>Stroopwafel Utrecht Centraal</RecipientName>
+    <LocationIdentifier schemeID="0088">8712345000042</LocationIdentifier>
+    <ActualDeliveryDate>2026-11-02</ActualDeliveryDate>
+    <Address><Line1>Stationshal 12</Line1><City>Utrecht</City><PostCode>3511 CE</PostCode><CountryCode>NL</CountryCode></Address>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>2026-NL-004417</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>NL91ABNA0417164300</AccountIdentifier><AccountName>Koffiegroothandel De Brander B.V.</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentCharge><Amount>35.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>21</VATRate><Reason>Bezorgkosten</Reason><ReasonCode>FC</ReasonCode></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>3405.20</LineNetTotal>
+    <ChargeTotal>35.00</ChargeTotal>
+    <TotalWithoutVAT>3440.20</TotalWithoutVAT>
+    <VATTotal>613.58</VATTotal>
+    <TotalWithVAT>4053.78</TotalWithVAT>
+    <AmountDue>4053.78</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>2533.00</TaxableAmount><VATAmount>531.93</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>21</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>907.20</TaxableAmount><VATAmount>81.65</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>9</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>60</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>885.00</NetAmount>
+    <PriceDetails><NetPrice>14.75</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>9</VATRate></VATInformation>
+    <ItemInformation><Name>Koffiebonen Huismelange, gebrand</Name><StandardIdentifier schemeID="0160">8712345000028</StandardIdentifier><ClassificationIdentifier schemeID="HS">090121</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2498.00</NetAmount>
+    <PriceDetails><NetPrice>1249.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>21</VATRate></VATInformation>
+    <ItemInformation><Name>Espressomachine, twee groepen</Name><StandardIdentifier schemeID="0160">8712345000035</StandardIdentifier><ClassificationIdentifier schemeID="HS">851671</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>22.20</NetAmount>
+    <PriceDetails><NetPrice>1.85</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>9</VATRate></VATInformation>
+    <ItemInformation><Name>Barista-melk, houdbaar</Name></ItemInformation>
+  </Line>
+</BillingDocument>

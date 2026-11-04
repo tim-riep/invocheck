@@ -1270,7 +1270,11 @@ and e-mail addresses, and fails the run if it finds one.
   online payment service (68), with the shipping split between 19 % and 7 %
   as two document level charges and delivery to a parcel locker; a
   credit note in the profile BASIC (CII) for returned goods at 19 % and 7 %
-  with a restocking fee deducted.
+  with a restocking fee deducted; a Dutch wholesale invoice at 21 % and
+  9 % that names parties, items and the delivery location by schemes (GLN,
+  KvK, Dutch VAT number, GTIN, HS), whose variants use schemes and a
+  country code of no list and a Dutch VAT identifier with a wrong check
+  digit.
   `billing.xml` is the BillingDocument written by hand, `valid-ubl.xml` and
   `valid-cii.xml` are written from it by the mappings and must be valid
   and map back to the same values, and every `invalid-<variant>-<syntax>.xml`
