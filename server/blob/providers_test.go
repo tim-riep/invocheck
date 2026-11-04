@@ -88,7 +88,9 @@ func sftpStore(t *testing.T, srv *sftptest.Server, o blob.SFTPOptions) *blob.SFT
 	if o.Root == "" {
 		o.Root = filepath.ToSlash(filepath.Join(srv.Dir, "archive"))
 	}
-	o.Timeout = 5 * time.Second
+	if o.Timeout == 0 {
+		o.Timeout = 5 * time.Second
+	}
 	s, err := blob.NewSFTP(o)
 	if err != nil {
 		t.Fatal(err)
@@ -185,6 +187,89 @@ func TestSFTPReconnects(t *testing.T) {
 	s.DropConnection()
 	if _, _, err := s.Get(ctx, "a/b"); err != nil {
 		t.Fatalf("Get after a broken connection: %v", err)
+	}
+}
+
+// TestSFTPServerHangs: a server that stops answering on an open
+// connection fails every operation after the timeout instead of holding
+// the caller (the retention sweep, a download) for good, and the
+// provider works again once the server does.
+func TestSFTPServerHangs(t *testing.T) {
+	srv := sftptest.New(t)
+	const timeout = 300 * time.Millisecond
+	s := sftpStore(t, srv, blob.SFTPOptions{Password: srv.Password, Timeout: timeout})
+	ctx := context.Background()
+	body := bytes.Repeat([]byte("x"), 200<<10)
+	if err := s.Put(ctx, "a/b", bytes.NewReader(body), int64(len(body))); err != nil {
+		t.Fatal(err)
+	}
+	bounded := func(name string, f func() error) {
+		t.Helper()
+		done := make(chan error, 1)
+		start := time.Now()
+		go func() { done <- f() }()
+		select {
+		case err := <-done:
+			if err == nil {
+				t.Errorf("%s on a hanging server: no error", name)
+			}
+			if d := time.Since(start); d < timeout {
+				t.Errorf("%s failed after %v, before the timeout: %v", name, d, err)
+			}
+		case <-time.After(20 * timeout):
+			t.Fatalf("%s on a hanging server did not return", name)
+		}
+	}
+	// Each operation on an open connection to a server that then hangs.
+	open := func() io.ReadCloser {
+		t.Helper()
+		srv.Thaw()
+		rc, _, err := s.Get(ctx, "a/b")
+		if err != nil {
+			t.Fatal(err)
+		}
+		return rc
+	}
+	rc := open()
+	srv.Freeze()
+	bounded("Read", func() error { _, err := io.ReadAll(rc); return err })
+	rc = open()
+	srv.Freeze()
+	bounded("Close", rc.Close)
+	for _, op := range []struct {
+		name string
+		f    func() error
+	}{
+		{"Put", func() error { return s.Put(ctx, "a/c", bytes.NewReader(body), int64(len(body))) }},
+		{"Get", func() error { _, _, err := s.Get(ctx, "a/b"); return err }},
+		{"Delete", func() error { return s.Delete(ctx, "a/gone") }},
+		{"List", func() error {
+			for _, err := range s.List(ctx, "a/") {
+				if err != nil {
+					return err
+				}
+			}
+			return nil
+		}},
+	} {
+		if err := open().Close(); err != nil {
+			t.Fatal(err)
+		}
+		srv.Freeze()
+		bounded(op.name, op.f)
+	}
+	// A new connection whose SFTP subsystem does not answer.
+	s.DropConnection()
+	bounded("Get on a new connection", func() error { _, _, err := s.Get(ctx, "a/b"); return err })
+	srv.Thaw()
+	rc, _, err := s.Get(ctx, "a/b")
+	if err != nil {
+		t.Fatalf("Get after the server answers again: %v", err)
+	}
+	got, err := io.ReadAll(rc)
+	rc.Close()
+	if err != nil || !bytes.Equal(got, body) {
+		t.Fatalf("read after the server answers again: %d bytes, %v", len(got), err)
 	}
 }
 

@@ -33,6 +33,50 @@ type Server struct {
 
 	ln net.Listener
 	wg sync.WaitGroup
+
+	mu     sync.Mutex
+	frozen chan struct{} // closed by Thaw; nil while answering
+}
+
+// Freeze makes the server stop answering: requests are read and held
+// without an answer, as by a server that hangs, until Thaw.
+func (s *Server) Freeze() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.frozen == nil {
+		s.frozen = make(chan struct{})
+	}
+}
+
+// Thaw lets a frozen server answer again.
+func (s *Server) Thaw() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.frozen != nil {
+		close(s.frozen)
+		s.frozen = nil
+	}
+}
+
+func (s *Server) hold() {
+	s.mu.Lock()
+	f := s.frozen
+	s.mu.Unlock()
+	if f != nil {
+		<-f
+	}
+}
+
+// gate holds what the server reads while it is frozen.
+type gate struct {
+	ssh.Channel
+	s *Server
+}
+
+func (g gate) Read(p []byte) (int, error) {
+	n, err := g.Channel.Read(p)
+	g.s.hold()
+	return n, err
 }
 
 // New starts a server that is stopped when the test ends.
@@ -91,8 +135,12 @@ func New(t testing.TB) *Server {
 	return s
 }
 
-// Close stops the listener (open connections end with the test).
-func (s *Server) Close() { s.ln.Close() }
+// Close stops the listener (open connections end with the test) and
+// thaws the server.
+func (s *Server) Close() {
+	s.ln.Close()
+	s.Thaw()
+}
 
 func (s *Server) serve(nc net.Conn, cfg *ssh.ServerConfig) {
 	defer nc.Close()
@@ -116,7 +164,7 @@ func (s *Server) serve(nc net.Conn, cfg *ssh.ServerConfig) {
 				ok := req.Type == "subsystem" && len(req.Payload) > 4 && string(req.Payload[4:]) == "sftp"
 				req.Reply(ok, nil)
 				if ok {
-					srv, err := sftp.NewServer(ch, sftp.WithServerWorkingDirectory(s.Dir))
+					srv, err := sftp.NewServer(gate{ch, s}, sftp.WithServerWorkingDirectory(s.Dir))
 					if err != nil {
 						ch.Close()
 						return

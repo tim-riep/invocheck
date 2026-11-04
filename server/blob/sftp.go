@@ -37,7 +37,10 @@ type SFTPOptions struct {
 	// Root is the remote directory of the objects; "" is the login
 	// directory.
 	Root string
-	// Timeout of the connection (default 15s).
+	// Timeout bounds the connection and every wait for the server: an
+	// operation, or a transfer, that makes no progress for this long
+	// drops the connection, so a server that stops answering cannot hold
+	// a caller (default 15s).
 	Timeout time.Duration
 }
 
@@ -154,13 +157,16 @@ func (s *SFTP) get(ctx context.Context) (*sftp.Client, error) {
 		}
 		return nil, fmt.Errorf("blob: sftp: %w", err)
 	}
-	nc.SetDeadline(time.Time{})
 	conn := ssh.NewClient(c, chans, reqs)
+	// The deadline also bounds the start of the SFTP subsystem: the
+	// lock is held meanwhile, so a server that hangs there would block
+	// every caller.
 	client, err := sftp.NewClient(conn)
 	if err != nil {
 		conn.Close()
 		return nil, fmt.Errorf("blob: sftp: %w", err)
 	}
+	nc.SetDeadline(time.Time{})
 	s.conn, s.client = conn, client
 	go func() {
 		// Forget the connection when it breaks, so the next call dials.
@@ -175,15 +181,37 @@ func (s *SFTP) get(ctx context.Context) (*sftp.Client, error) {
 	return client, nil
 }
 
-// do runs op with a client; a broken connection is dialled again and op
-// retried once if retry is set.
-func (s *SFTP) do(ctx context.Context, retry bool, op func(*sftp.Client) error) error {
+// watchdog drops the connection of a client when it is not touched for
+// the provider's timeout: the requests of pkg/sftp take no context and
+// wait for the server's answer without a bound, so a server that stops
+// answering (or a connection that silently died) would block forever.
+// Dropping the connection makes the waiting requests fail.
+type watchdog struct {
+	t *time.Timer
+	d time.Duration
+}
+
+func (s *SFTP) watch(c *sftp.Client) *watchdog {
+	return &watchdog{t: time.AfterFunc(s.o.Timeout, func() { s.drop(c) }), d: s.o.Timeout}
+}
+
+// touch records progress: the timeout starts again.
+func (w *watchdog) touch() { w.t.Reset(w.d) }
+
+func (w *watchdog) stop() { w.t.Stop() }
+
+// do runs op with a client, under a watchdog that op touches when it
+// makes progress; a broken connection is dialled again and op retried
+// once if retry is set.
+func (s *SFTP) do(ctx context.Context, retry bool, op func(*sftp.Client, *watchdog) error) error {
 	for attempt := 0; ; attempt++ {
 		c, err := s.get(ctx)
 		if err != nil {
 			return err
 		}
-		err = op(c)
+		wd := s.watch(c)
+		err = op(c, wd)
+		wd.stop()
 		if err == nil || !lostConn(err) {
 			return err
 		}
@@ -201,7 +229,7 @@ func lostConn(err error) bool {
 func (s *SFTP) drop(c *sftp.Client) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if s.client == c {
+	if s.client == c && c != nil {
 		s.conn.Close()
 		s.conn, s.client = nil, nil
 	}
@@ -216,7 +244,7 @@ func (s *SFTP) Put(ctx context.Context, key string, r io.Reader, size int64) err
 	if err != nil {
 		return err
 	}
-	return s.do(ctx, false, func(c *sftp.Client) error {
+	return s.do(ctx, false, func(c *sftp.Client, wd *watchdog) error {
 		p := s.path(key)
 		dir := path.Dir(p)
 		if err := c.MkdirAll(dir); err != nil {
@@ -227,7 +255,10 @@ func (s *SFTP) Put(ctx context.Context, key string, r io.Reader, size int64) err
 		if err != nil {
 			return fmt.Errorf("blob: sftp: %w", err)
 		}
-		n, err := w.ReadFrom(ctxReader{ctx, r})
+		// The writes are pipelined: the input is read as the server
+		// acknowledges, so reading is the progress of the transfer.
+		n, err := w.ReadFrom(touchReader{ctxReader{ctx, r}, wd})
+		wd.touch()
 		if err == nil && size >= 0 && n != size {
 			err = fmt.Errorf("blob: sftp: %s: wrote %d bytes, expected %d", key, n, size)
 		}
@@ -235,6 +266,7 @@ func (s *SFTP) Put(ctx context.Context, key string, r io.Reader, size int64) err
 			err = cerr
 		}
 		if err == nil {
+			wd.touch()
 			err = s.rename(c, tmp, p)
 		}
 		if err != nil {
@@ -271,8 +303,10 @@ func (s *SFTP) Get(ctx context.Context, key string) (io.ReadCloser, int64, error
 	}
 	var f *sftp.File
 	var size int64
-	err = s.do(ctx, true, func(c *sftp.Client) error {
+	var client *sftp.Client
+	err = s.do(ctx, true, func(c *sftp.Client, _ *watchdog) error {
 		var err error
+		client = c
 		f, err = c.Open(s.path(key))
 		if errors.Is(err, fs.ErrNotExist) {
 			return ErrNotFound
@@ -297,7 +331,40 @@ func (s *SFTP) Get(ctx context.Context, key string) (io.ReadCloser, int64, error
 		}
 		return nil, 0, fmt.Errorf("blob: sftp: %w", err)
 	}
-	return f, size, nil
+	return &sftpFile{f: f, wd: s.watch(client)}, size, nil
+}
+
+// sftpFile is an object being read: a read that waits longer than the
+// timeout for the server drops the connection and fails.
+type sftpFile struct {
+	f  *sftp.File
+	wd *watchdog
+}
+
+func (f *sftpFile) Read(p []byte) (int, error) {
+	f.wd.touch()
+	n, err := f.f.Read(p)
+	f.wd.stop()
+	return n, err
+}
+
+// Close waits for the server too, so it is bounded the same way.
+func (f *sftpFile) Close() error {
+	f.wd.touch()
+	err := f.f.Close()
+	f.wd.stop()
+	return err
+}
+
+// touchReader touches a watchdog on every read.
+type touchReader struct {
+	r  io.Reader
+	wd *watchdog
+}
+
+func (t touchReader) Read(p []byte) (int, error) {
+	t.wd.touch()
+	return t.r.Read(p)
 }
 
 // Delete removes the file and the directories it leaves empty, up to the
@@ -307,7 +374,7 @@ func (s *SFTP) Delete(ctx context.Context, key string) error {
 	if err != nil {
 		return err
 	}
-	return s.do(ctx, true, func(c *sftp.Client) error {
+	return s.do(ctx, true, func(c *sftp.Client, _ *watchdog) error {
 		if err := c.Remove(s.path(key)); err != nil && !errors.Is(err, fs.ErrNotExist) {
 			if lostConn(err) {
 				return err
@@ -338,13 +405,14 @@ func (s *SFTP) List(ctx context.Context, prefix string) iter.Seq2[Object, error]
 			start = prefix[:i]
 		}
 		var objs []Object
-		err = s.do(ctx, true, func(c *sftp.Client) error {
+		err = s.do(ctx, true, func(c *sftp.Client, wd *watchdog) error {
 			objs = objs[:0]
 			var walk func(dir string) error
 			walk = func(dir string) error {
 				if err := ctx.Err(); err != nil {
 					return err
 				}
+				wd.touch() // each directory is a request of its own
 				entries, err := c.ReadDir(s.path(dir))
 				if err != nil {
 					if errors.Is(err, fs.ErrNotExist) {
