@@ -3,6 +3,7 @@ package measure
 import (
 	"context"
 	"errors"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"reflect"
@@ -134,5 +135,52 @@ func TestHTTPIngestIgnoresUnknownFields(t *testing.T) {
 	}
 	if tot, _ := s.Totals(context.Background()); tot.Events != 1 {
 		t.Errorf("totals = %+v, want 1 event", tot)
+	}
+}
+
+// endless yields `{},` without end and fails past limit bytes.
+type endless struct{ n, limit int }
+
+func (e *endless) Read(p []byte) (int, error) {
+	if e.n > e.limit {
+		return 0, errors.New("read past the events a batch may have")
+	}
+	for i := range p {
+		p[i] = "{},"[(e.n+i)%3]
+	}
+	e.n += len(p)
+	return len(p), nil
+}
+
+// A batch is read event by event and refused at the first event beyond
+// MaxBatchEvents, not decoded whole: MaxBatchBytes of "{}," would be
+// millions of events in memory before they were counted.
+func TestDecodeBatchStopsAtMaxEvents(t *testing.T) {
+	r := io.MultiReader(strings.NewReader(`{"id":"batch-0001","events":[`), &endless{limit: 1 << 20})
+	if _, err := decodeBatch(r); !errors.Is(err, errTooManyEvents) {
+		t.Fatalf("err = %v, want errTooManyEvents", err)
+	}
+	b, err := decodeBatch(strings.NewReader(`{"id":"a","x":{"y":[1,2]},"id":"batch-0002","source":"w","events":null}`))
+	if err != nil || b.ID != "batch-0002" || b.Source != "w" || b.Events != nil {
+		t.Fatalf("%+v, %v", b, err)
+	}
+	for _, bad := range []string{`[]`, `{"events":{}}`, `{"id":1}`, `{"id":"batch-0003"`, `{"events":[{},]}`} {
+		if _, err := decodeBatch(strings.NewReader(bad)); err == nil {
+			t.Errorf("%s decoded", bad)
+		}
+	}
+	s := openStore(t)
+	srv := httptest.NewServer(Handler(s, "s3cret-s3cret", nil))
+	defer srv.Close()
+	body := `{"id":"batch-many","events":[` + strings.Repeat(`{},`, MaxBatchEvents) + `{}]}`
+	req, _ := http.NewRequest(http.MethodPost, srv.URL+BatchesPath, strings.NewReader(body))
+	req.Header.Set("Authorization", "Bearer s3cret-s3cret")
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusBadRequest {
+		t.Fatalf("status %d, want 400", resp.StatusCode)
 	}
 }

@@ -35,12 +35,11 @@ func Handler(store *Store, secret string, log *slog.Logger) http.Handler {
 	}
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST "+BatchesPath, func(w http.ResponseWriter, r *http.Request) {
-		var b Batch
 		// Unknown fields are ignored, not refused: a batch of a newer
 		// worker must count on an older measurement server, since a
 		// refused batch is dropped by the outbox (ErrRejected).
-		dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, MaxBatchBytes))
-		if err := dec.Decode(&b); err != nil {
+		b, err := decodeBatch(http.MaxBytesReader(w, r.Body, MaxBatchBytes))
+		if err != nil {
 			var mbe *http.MaxBytesError
 			if errors.As(err, &mbe) {
 				jsonError(w, http.StatusRequestEntityTooLarge, "the batch is too large")
@@ -88,6 +87,79 @@ func Handler(store *Store, secret string, log *slog.Logger) http.Handler {
 		}
 		mux.ServeHTTP(w, r)
 	})
+}
+
+// errTooManyEvents: a batch with more than MaxBatchEvents events.
+var errTooManyEvents = fmt.Errorf("more than %d events", MaxBatchEvents)
+
+// decodeBatch reads a batch event by event and stops at the first event
+// beyond MaxBatchEvents: decoded at once, MaxBatchBytes of "{}," would
+// be millions of events, hundreds of megabytes, before Validate counted
+// them. Unknown fields are skipped; the last of a repeated field wins.
+func decodeBatch(r io.Reader) (Batch, error) {
+	var b Batch
+	dec := json.NewDecoder(r)
+	if err := expectDelim(dec, '{'); err != nil {
+		return b, err
+	}
+	for dec.More() {
+		tok, err := dec.Token()
+		if err != nil {
+			return b, err
+		}
+		key, _ := tok.(string)
+		switch key {
+		case "id":
+			b.ID = ""
+			err = dec.Decode(&b.ID)
+		case "source":
+			b.Source = ""
+			err = dec.Decode(&b.Source)
+		case "events":
+			b.Events, err = decodeEvents(dec)
+		default:
+			var skip json.RawMessage
+			err = dec.Decode(&skip)
+		}
+		if err != nil {
+			return b, err
+		}
+	}
+	return b, expectDelim(dec, '}')
+}
+
+// decodeEvents reads the array of events (or null) at the decoder.
+func decodeEvents(dec *json.Decoder) ([]Event, error) {
+	tok, err := dec.Token()
+	if err != nil || tok == nil {
+		return nil, err
+	}
+	if d, ok := tok.(json.Delim); !ok || d != '[' {
+		return nil, errors.New("events is not an array")
+	}
+	evs := []Event{}
+	for dec.More() {
+		if len(evs) == MaxBatchEvents {
+			return nil, errTooManyEvents
+		}
+		var e Event
+		if err := dec.Decode(&e); err != nil {
+			return nil, err
+		}
+		evs = append(evs, e)
+	}
+	return evs, expectDelim(dec, ']')
+}
+
+func expectDelim(dec *json.Decoder, want json.Delim) error {
+	tok, err := dec.Token()
+	if err != nil {
+		return err
+	}
+	if d, ok := tok.(json.Delim); !ok || d != want {
+		return fmt.Errorf("expected %q", want)
+	}
+	return nil
 }
 
 // ParseQuery reads from, to (YYYY-MM-DD, inclusive), tenant (an id) and
