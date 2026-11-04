@@ -404,8 +404,8 @@ Wails.
 ## Server
 
 `invocheck-server` checks invoices over HTTP for several tenants. It is
-being built in milestones after [docs/server-design.md](docs/server-design.md);
-so far (milestones M1 to M12) it does synchronous checks and asynchronous jobs
+built in milestones after [docs/server-design.md](docs/server-design.md);
+with all milestones (M1 to M14) done, it does synchronous checks and asynchronous jobs
 with polling or with a signed callback for the tenants of its database,
 in one process or on worker processes behind a gateway ([Roles](#roles)),
 authenticated by API keys, and keeps every check with its input and
