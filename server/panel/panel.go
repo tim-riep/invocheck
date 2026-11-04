@@ -21,6 +21,7 @@ import (
 	"github.com/tim-riep/invocheck/server/auth/oidc"
 	"github.com/tim-riep/invocheck/server/checker"
 	"github.com/tim-riep/invocheck/server/jobs"
+	"github.com/tim-riep/invocheck/server/retention"
 	"github.com/tim-riep/invocheck/server/store"
 	"github.com/tim-riep/invocheck/server/tenancy"
 )
@@ -55,7 +56,10 @@ type Options struct {
 	// at, for the OIDC redirect URI (nil: https, or http with
 	// InsecureCookies, and the request's host).
 	Origin func(r *http.Request, slug string) string
-	Log    *slog.Logger
+	// Retention serves the archive page and its downloads, and the
+	// admin's storage page (nil: retention is not available).
+	Retention *retention.Manager
+	Log       *slog.Logger
 }
 
 // Session lifetimes.
@@ -178,6 +182,8 @@ func (p *Panel) routes() {
 	handle("GET /panel/jobs/{id}", member, p.jobPage)
 	handle("GET /panel/jobs/{id}/{file}", member, p.jobFile)
 	handle("POST /panel/jobs/{id}/delete", member, p.deleteJob)
+	handle("GET /panel/retention", member, p.retentionPage)
+	handle("GET /panel/retention/{id}/{file}", member, p.retentionFile)
 	handle("GET /panel/users", owner, p.usersPage)
 	handle("POST /panel/users", owner, p.createUser)
 	handle("POST /panel/users/{id}/{action}", owner, p.userAction)

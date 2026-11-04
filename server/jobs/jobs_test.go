@@ -199,3 +199,34 @@ func TestCleanName(t *testing.T) {
 		}
 	}
 }
+
+// Done is called for every job that is done, sync or asynchronous, and
+// not for a failed one.
+func TestDoneHook(t *testing.T) {
+	ctx := context.Background()
+	db, tn, dir := setup(t)
+	done := make(chan string, 4)
+	m := New(Options{DB: db, Worker: &fake{}, Dir: dir, Runners: 1, Queue: 10, CheckTimeout: time.Minute,
+		MaxAttempts: 2, TTL: time.Hour, KeepExpired: time.Hour, Done: func(j *store.Job) { done <- j.ID }})
+	cctx, cancel := context.WithCancel(ctx)
+	if err := m.Start(cctx); err != nil {
+		t.Fatal(err)
+	}
+	defer func() { cancel(); m.Stop(time.Second) }()
+	sub := Submission{TenantID: tn.ID, TenantSlug: tn.Slug, Data: []byte("<x/>")}
+	j, err := m.Submit(ctx, sub)
+	if err != nil {
+		t.Fatal(err)
+	}
+	waitState(t, db, tn.ID, j.ID, store.StateDone)
+	if got := <-done; got != j.ID {
+		t.Fatalf("done %s, want %s", got, j.ID)
+	}
+	s, err := m.RecordSync(ctx, sub, "abcdefghijklmnopqrstuvwxyz", &invocheck.Report{Verdict: invocheck.VerdictValid, Valid: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := <-done; got != s.ID {
+		t.Fatalf("done %s, want %s", got, s.ID)
+	}
+}

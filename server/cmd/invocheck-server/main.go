@@ -120,12 +120,23 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.List
 	if len(tenants) == 0 {
 		log.Warn("no tenants yet; create one with: invocheck-server tenant create SLUG")
 	}
+	rm, blobs, err := app.NewRetention(cfg, db, log)
+	if err != nil {
+		return err
+	}
+	defer blobs.Close()
+	// Archivings in flight finish; the next start's sweep archives the
+	// jobs that were waiting.
+	rctx, rcancel := context.WithCancel(ctx)
+	defer rm.Wait()
+	defer rcancel()
+	rm.Start(rctx)
 	var dl *callback.Deliverer
 	jm := jobs.New(jobs.Options{
 		DB: db, Worker: w, Dir: filepath.Join(cfg.DataDir, "buffer"), Runners: cfg.Jobs.Workers,
 		Queue: cfg.Jobs.Queue, CheckTimeout: cfg.Jobs.CheckTimeout.D(), MaxAttempts: cfg.Jobs.MaxAttempts,
 		TTL: cfg.Buffer.TTL.D(), Sweep: cfg.Buffer.Sweep.D(), KeepExpired: cfg.Buffer.KeepExpired.D(),
-		Ended: func() { dl.Notify() }, Log: log,
+		Ended: func() { dl.Notify() }, Done: rm.Enqueue, Log: log,
 	})
 	dl = app.NewDeliverer(cfg, db, jm, log)
 	// Attempts in flight finish (bounded by callback.timeout); the rest
@@ -138,7 +149,7 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.List
 		return err
 	}
 	defer jm.Stop(cfg.HTTP.ShutdownTimeout.D())
-	pn := app.NewPanel(cfg, db, w, jm, log)
+	pn := app.NewPanel(cfg, db, w, jm, rm, log)
 	go pn.Sweep(ctx, time.Hour)
 	adm := app.NewAdmin(cfg, pn, w, jm)
 	adm.SetStats(stats)

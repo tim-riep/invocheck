@@ -347,8 +347,13 @@ func (m *Manager) Recount(ctx context.Context) ([]store.Usage, error) {
 	}
 	for _, t := range tenants {
 		var bytes, objects int64
+		seen := map[blob.Store]bool{} // two names for one provider count once
 		for _, name := range m.o.Blobs.Names() {
 			bs, _, _ := m.o.Blobs.Get(name)
+			if seen[bs] {
+				continue
+			}
+			seen[bs] = true
 			for o, err := range bs.List(ctx, t.Slug+"/") {
 				if err != nil {
 					return nil, fmt.Errorf("retention: recount %s in %s: %w", t.Slug, name, err)

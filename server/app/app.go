@@ -8,18 +8,21 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"path/filepath"
 	"strings"
 	"time"
 
 	"github.com/tim-riep/invocheck/server/api"
 	"github.com/tim-riep/invocheck/server/auth"
 	"github.com/tim-riep/invocheck/server/auth/oidc"
+	"github.com/tim-riep/invocheck/server/blob"
 	"github.com/tim-riep/invocheck/server/callback"
 	"github.com/tim-riep/invocheck/server/checker"
 	"github.com/tim-riep/invocheck/server/config"
 	"github.com/tim-riep/invocheck/server/httpx"
 	"github.com/tim-riep/invocheck/server/jobs"
 	"github.com/tim-riep/invocheck/server/panel"
+	"github.com/tim-riep/invocheck/server/retention"
 	"github.com/tim-riep/invocheck/server/store"
 	"github.com/tim-riep/invocheck/server/tenancy"
 )
@@ -87,11 +90,12 @@ func New(c config.Config, d Deps) http.Handler {
 	return httpx.Middleware(root, d.Log, int64(c.HTTP.MaxBody))
 }
 
-// NewPanel returns the tenant panel of the configuration.
-func NewPanel(c config.Config, db *store.DB, w checker.Worker, jm *jobs.Manager, log *slog.Logger) *panel.Panel {
+// NewPanel returns the tenant panel of the configuration; rm (may be nil)
+// serves the archive pages.
+func NewPanel(c config.Config, db *store.DB, w checker.Worker, jm *jobs.Manager, rm *retention.Manager, log *slog.Logger) *panel.Panel {
 	return panel.New(panel.Options{
 		DB: db, Worker: w, Jobs: jm, InsecureCookies: c.HTTP.InsecureCookies, SyncTimeout: c.HTTP.SyncTimeout.D(),
-		BufferTTL: c.Buffer.TTL.D(), BufferMaxTTL: c.Buffer.MaxTTL.D(), Log: log,
+		BufferTTL: c.Buffer.TTL.D(), BufferMaxTTL: c.Buffer.MaxTTL.D(), Retention: rm, Log: log,
 		OIDC: NewOIDC(c, db, log), Origin: Origin(c),
 	})
 }
@@ -128,6 +132,17 @@ func Origin(c config.Config) func(r *http.Request, slug string) string {
 			return scheme + "://" + r.Host
 		}
 	}
+}
+
+// NewRetention opens the storage providers of the configuration and
+// returns the retention manager over them; the registry is to be closed
+// after the manager has stopped.
+func NewRetention(c config.Config, db *store.DB, log *slog.Logger) (*retention.Manager, *blob.Registry, error) {
+	reg, err := blob.Open(c.Blob, c.DataDir)
+	if err != nil {
+		return nil, nil, err
+	}
+	return retention.New(retention.Options{DB: db, Blobs: reg, BufferDir: filepath.Join(c.DataDir, "buffer"), Log: log}), reg, nil
 }
 
 // NewAdmin returns the admin panel of the configuration, with the state of

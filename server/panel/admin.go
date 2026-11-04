@@ -61,6 +61,9 @@ var DefaultProviders = []string{"fs", "sftp", "s3"}
 // login limits. The handler expects the path below the admin prefix and
 // the prefix in tenancy.Base.
 func (p *Panel) Admin(o AdminOptions) *Admin {
+	if o.Providers == nil && p.o.Retention != nil {
+		o.Providers = p.o.Retention.Providers()
+	}
 	if o.Providers == nil {
 		o.Providers = DefaultProviders
 	}
@@ -117,6 +120,8 @@ func (a *Admin) routes() {
 	handle("POST /tenants/{slug}/owners", owner, a.createOwner)
 	handle("POST /tenants/{slug}/{action}", owner, a.tenantAction)
 	handle("GET /stats", owner, a.statsPage)
+	handle("GET /usage", owner, a.usagePage)
+	handle("POST /usage/recount", owner, a.recount)
 	handle("GET /domains", owner, a.domainsPage)
 	handle("POST /domains", owner, a.addDomain)
 	handle("POST /domains/{domain}/delete", owner, a.deleteDomain)

@@ -14,6 +14,7 @@
     <a href="{{.Base}}/"{{if eq .Nav "status"}} aria-current="page"{{end}}>{{.T "admin.nav.status"}}</a>
     <a href="{{.Base}}/tenants"{{if or (eq .Nav "tenants") (eq .Nav "tenant")}} aria-current="page"{{end}}>{{.T "admin.nav.tenants"}}</a>
     <a href="{{.Base}}/stats"{{if eq .Nav "stats"}} aria-current="page"{{end}}>{{.T "admin.nav.stats"}}</a>
+    <a href="{{.Base}}/usage"{{if eq .Nav "usage"}} aria-current="page"{{end}}>{{.T "admin.nav.usage"}}</a>
     <a href="{{.Base}}/domains"{{if eq .Nav "domains"}} aria-current="page"{{end}}>{{.T "admin.nav.domains"}}</a>
   </nav>
   <form class="logout" method="post" action="{{.Base}}/logout">

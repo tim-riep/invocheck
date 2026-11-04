@@ -1,0 +1,22 @@
+{{define "content"}}
+{{if gt (or .Data.Days 0) 0}}<p>{{.T "retention.on" .Data.Days}}</p>{{else}}<p>{{.T "retention.off"}}</p>{{end}}
+<table>
+<thead><tr><th>{{.T "col.archived"}}</th><th>{{.T "col.file"}}</th><th>{{.T "col.mode"}}</th><th>{{.T "col.verdict"}}</th><th>{{.T "col.size"}}</th><th>{{.T "col.expires"}}</th><th>{{.T "col.files"}}</th></tr></thead>
+<tbody>
+{{range .Data.Archives}}
+<tr>
+  <td>{{date .CreatedAt}}</td>
+  <td>{{if .InputName}}{{.InputName}}{{else}}<code>{{.JobID}}</code>{{end}}</td>
+  <td>{{.Mode}}</td>
+  <td>{{if .Verdict}}<span class="verdict {{.Verdict}}">{{$.T (print "verdict." .Verdict)}}</span>{{end}}</td>
+  <td>{{size .Size}}</td>
+  <td>{{date .ExpiresAt}}</td>
+  <td>{{$id := .ID}}{{range .Files}}<a href="{{$.Base}}/retention/{{$id}}/{{.}}">{{.}}</a> {{end}}</td>
+</tr>
+{{else}}
+<tr><td colspan="7">{{.T "retention.none"}}</td></tr>
+{{end}}
+</tbody>
+</table>
+{{if .Data.Next}}<p><a href="{{.Base}}/retention?before={{.Data.Next}}">{{.T "retention.next"}}</a></p>{{end}}
+{{end}}
