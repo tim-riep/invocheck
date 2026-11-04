@@ -298,17 +298,25 @@ func (p *Panel) saveOIDC(w http.ResponseWriter, r *http.Request, rq *request) {
 		EmailClaim: trim("email_claim"), NameClaim: trim("name_claim"), GroupsClaim: trim("groups_claim"),
 		AllowedGroups: trim("allowed_groups")}
 	secret := strings.TrimSpace(r.FormValue("client_secret"))
-	if secret == "" {
+	// The stored secret goes to the provider it was given for only: the
+	// token request sends it to the issuer's token endpoint, so a new
+	// issuer without a new secret would get it.
+	moved := secret == "" && old.ClientSecret != "" && f.Issuer != old.Issuer
+	if secret == "" && !moved {
 		secret = old.ClientSecret
 	}
-	if r.FormValue("clear_secret") != "" {
+	cleared := r.FormValue("clear_secret") != ""
+	if cleared {
 		secret = ""
 	}
-	f.SecretSet = secret != ""
+	f.SecretSet = secret != "" || moved
 	bad := func(key string, args ...any) {
 		p.oidcView(w, rq, http.StatusBadRequest, "", text(rq.lang, key, args...), f)
 	}
 	switch {
+	case moved && !cleared:
+		bad("oidc.secret_again")
+		return
 	case f.Issuer != "" && p.o.OIDC.CheckIssuer(f.Issuer) != nil:
 		bad("oidc.bad_issuer", p.o.OIDC.CheckIssuer(f.Issuer).Error())
 		return

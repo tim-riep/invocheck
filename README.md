@@ -691,7 +691,9 @@ non-public addresses unless `oidc.allow_private` (checked on every
 connection, after DNS), and issuers must be https unless
 `oidc.allow_insecure`. The client secret is stored in `main.db` (like the
 callback secret), never shown again and never logged; codes and tokens
-are not logged either.
+are not logged either. Changing the issuer asks for the client secret
+again (or to clear it): the stored secret is only sent to the issuer it
+was entered for.
 
 ### Admin panel
 

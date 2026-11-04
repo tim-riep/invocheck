@@ -365,7 +365,32 @@ func TestOIDCSettingsPage(t *testing.T) {
 	if c, _ = f.db.OIDCConfig(ctx, acme.ID); c.ClientSecret != clientSecret {
 		t.Error("empty secret field replaced the secret")
 	}
+	// A new issuer does not get the stored secret: it must be entered
+	// again (or cleared).
+	moved := url.Values{}
+	for k, v := range form {
+		moved[k] = v
+	}
+	moved.Set("issuer", "https://127.0.0.2:1/realms/other")
+	resp, body = b.post("/acme/panel/oidc", moved)
+	wantStatus(t, "new issuer without a secret", resp, body, 400)
+	if !strings.Contains(body, `name="clear_secret"`) {
+		t.Error("the form after a new issuer offers no way to clear the secret")
+	}
+	if c, _ = f.db.OIDCConfig(ctx, acme.ID); c.Issuer != "https://127.0.0.1:1/realms/acme" || c.ClientSecret != clientSecret {
+		t.Errorf("a new issuer without a secret was saved: %q", c.Issuer)
+	}
+	moved.Set("client_secret", "another-secret-for-the-new-issuer")
+	resp, body = b.post("/acme/panel/oidc", moved)
+	wantStatus(t, "new issuer with a secret", resp, body, 200)
+	if c, _ = f.db.OIDCConfig(ctx, acme.ID); c.ClientSecret != "another-secret-for-the-new-issuer" {
+		t.Error("the new secret was not saved")
+	}
+	form.Set("client_secret", clientSecret)
+	resp, body = b.post("/acme/panel/oidc", form) // back, with the first secret
+	wantStatus(t, "back to the first issuer", resp, body, 200)
 	form.Set("clear_secret", "on")
+	form.Del("client_secret")
 	b.post("/acme/panel/oidc", form)
 	if c, _ = f.db.OIDCConfig(ctx, acme.ID); c.ClientSecret != "" {
 		t.Error("secret not removed")
