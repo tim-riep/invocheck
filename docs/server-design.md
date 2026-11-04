@@ -937,6 +937,10 @@ build, `deploy/` final review (read-only root filesystem, volumes,
 healthcheck), `docs/server-design.md` brought in line with what was built,
 README "Server" complete with a "Known limits" paragraph.
 
+**Reviews after M14.** Seven review rounds so far (R, S, T, U/V, W, X/Y,
+Z), each recorded in section 5 with its findings; every finding was
+fixed with a test or is listed there as reviewed and left as it is.
+
 ## 5. Deviations and additions, by milestone
 
 ### M1
@@ -2198,3 +2202,52 @@ Reviewed and left as they are:
   for the decoder too, which then refuses it before the tag: an end tag
   with more than a name, a `<!-` or `<![` that starts neither a comment
   nor CDATA.
+
+### Seventh review after M14
+
+A seventh pass (Z for its findings) with the retention sweep, the buffer
+and their failure modes in focus; the input limits were looked at again
+in parallel with the second lane of the sixth review (Y2 there is the
+same finding; only its further test cases are from here). Found and
+fixed:
+
+- **Z1 Expired archives behind a failing provider were never deleted.**
+  The sweep deleted the due archives 100 at a time, oldest expiry first,
+  and stopped when none of a page could go: 100 expired archives of a
+  provider that was down kept every later expired archive of every other
+  provider past its date (invoices kept longer than the administrator
+  set), and each of the 100 waited for the provider's timeout. The sweep
+  pages on past what it could not delete (`DueArchivesAfter`, a cursor of
+  expiry and id) and tries a provider that failed (a `ProviderError` from
+  its list or delete) once per sweep. A provider that failed to take the
+  new archives of the same sweep is still asked to delete: a full quota
+  refuses writes, not deletes.
+- **Z2 Missed jobs behind a failing provider were never archived.** The
+  same with the archiving half: the sweep read the first 1000 unarchived
+  jobs, oldest first, and a provider down long enough to hold 1000 of
+  them kept every missed job of the other providers (a full background
+  queue, a stop) from its archive until the buffer expired it. The sweep
+  pages on (`UnarchivedJobsAfter`) and returns the first 20 errors with a
+  count of the rest, so a sweep over thousands of jobs whose files are
+  gone does not log one line of all of them.
+- **Z3 The buffer expired jobs that were not archived yet.** The jobs'
+  sweeper removed the files of a done job at its buffer TTL whether or not
+  the retention had copied them: with the provider down for longer than
+  the TTL (24 h by default, as short as a minute per tenant), or the job
+  left to the hourly retention sweep by a full queue with a TTL under an
+  hour, the invoice was gone before it was archived, and retention was on.
+  `ExpireJobs` now keeps a done job of a tenant with retention on and
+  without an archive, as it keeps one with a pending callback, until it
+  is archived or its retention days have passed (after which its archive
+  would be due anyway). Its URLs answer 410 by its date all the same; the
+  buffer grows while the provider is down, which is the price of keeping
+  what the administrator asked to keep.
+
+Reviewed and left as they are:
+
+- Held: the gateway pool's failover and health accounting, the worker
+  API's secret and limits, the measurement ingest and its rollups, the
+  panels' CSRF wrapping and role checks, the session and login limits,
+  the OIDC user mapping (subject first, a different subject refused), the
+  callback guard and its pinned dial, the API key check, the jobs' paging
+  by tenant, and `go test -race ./...` in `server/`.
