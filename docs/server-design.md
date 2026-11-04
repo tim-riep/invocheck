@@ -149,8 +149,8 @@ that grow.
         +-------------+  +------------+   +--------------------+
 ```
 
-The workers (M10) are not built yet: today the checks run in the
-all-in-one process, which reports through its own outbox.
+Until the gateway and worker roles of M10 are complete, the checks run
+in the all-in-one process, which reports through its own outbox.
 
 ### 2.2 Module and packages
 

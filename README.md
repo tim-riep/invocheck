@@ -1015,7 +1015,8 @@ be.
   jobs in an in-memory queue; it cannot run twice behind a load balancer.
   After a restart the queued and running jobs are re-queued from the
   database (up to `jobs.max_attempts`), but nothing is shared between two
-  such processes. The rate limits are in memory of that process, too.
+  such processes. Workers can be added; a second gateway cannot. The
+  rate limits are in memory of that process, too.
 - **No worker, no job.** When a gateway has no healthy worker, an
   asynchronous job fails at once ("the check could not be done") instead
   of waiting for a worker to return; the client submits it again.

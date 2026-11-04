@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/tim-riep/invocheck/server/api"
+	"github.com/tim-riep/invocheck/server/config"
 )
 
 // TestTenantIsolation walks every registered route of the API, the tenant
@@ -196,4 +197,105 @@ func TestTenantIsolation(t *testing.T) {
 	if tn, _ := f.db.TenantBySlug(ctx, "acme"); tn == nil || !tn.Enabled {
 		t.Errorf("acme after beta's admin requests: %+v", tn)
 	}
+}
+
+// TestTenantIsolationSubdomain walks the tenant panel's routes in
+// subdomain mode, where the test's cookie jar sends beta's session to
+// acme's host too (it keys cookies by the listener's address): the server
+// itself must refuse it.
+func TestTenantIsolationSubdomain(t *testing.T) {
+	f := newPanelServer(t, func(c *config.Config) {
+		c.Tenancy = config.Tenancy{Addressing: "subdomain", BaseDomain: "example.com"}
+	}, true)
+	ctx := context.Background()
+	acme, _ := f.db.TenantBySlug(ctx, "acme")
+	keys, _ := f.db.APIKeys(ctx, acme.ID)
+
+	am := f.english(t)
+	am.host = "acme.example.com"
+	am.get("/panel/login")
+	if resp, body := am.post("/panel/login", url.Values{"email": {"member@acme.test"}, "password": {testPassword}}); resp.StatusCode != http.StatusSeeOther {
+		t.Fatalf("acme login: %s %.300s", resp.Status, body)
+	}
+	am.get("/panel/")
+	jobID := uploadInvoiceAt(t, am, "")
+
+	bb := f.english(t)
+	bb.host = "beta.example.com"
+	bb.get("/panel/login")
+	if resp, body := bb.post("/panel/login", url.Values{"email": {"owner@beta.test"}, "password": {testPassword}}); resp.StatusCode != http.StatusSeeOther {
+		t.Fatalf("beta login: %s %.300s", resp.Status, body)
+	}
+	if resp, body := bb.get("/panel/jobs"); resp.StatusCode != http.StatusOK || strings.Contains(body, jobID) {
+		t.Fatalf("beta's own jobs page: %s", resp.Status)
+	}
+	ids := map[string]string{"{action}": "disable", "{file}": "invoice.xml"}
+	open := map[string]bool{"/panel/login": true, "/panel/oidc/start": true, "/panel/oidc/callback": true}
+	for _, rt := range f.pn.Routes() {
+		method, path, _ := strings.Cut(rt, " ")
+		path = strings.TrimSuffix(path, "{$}")
+		switch {
+		case strings.HasPrefix(path, "/panel/users/"):
+			ids["{id}"] = strconv.FormatInt(f.users["member@acme.test"].ID, 10)
+		case strings.HasPrefix(path, "/panel/keys/"):
+			ids["{id}"] = strconv.FormatInt(keys[0].ID, 10)
+		case strings.HasPrefix(path, "/panel/retention/"):
+			ids["{id}"] = "1"
+		default:
+			ids["{id}"] = jobID
+		}
+		for w, id := range ids {
+			path = strings.ReplaceAll(path, w, id)
+		}
+		if strings.Contains(path, "{") {
+			t.Fatalf("route %q has a wildcard the isolation test does not know: add it", rt)
+		}
+		if path == "/panel/logout" {
+			continue
+		}
+		for _, host := range []string{"beta.example.com", "acme.example.com"} {
+			bb.host = host
+			var resp *http.Response
+			var body string
+			if method == "POST" {
+				bb.host = "beta.example.com"
+				bb.get("/panel/") // a token of beta's session
+				bb.host = host
+				resp, body = bb.post(path, nil)
+			} else {
+				resp, body = bb.get(path)
+			}
+			if strings.Contains(body, jobID) || strings.Contains(body, "member@acme.test") {
+				t.Errorf("beta's session at %s %s shows acme's data", host, rt)
+			}
+			hasID := strings.Contains(strings.TrimSuffix(rt, "{$}"), "{")
+			switch {
+			case host == "beta.example.com" && hasID && resp.StatusCode != http.StatusNotFound:
+				t.Errorf("beta at %s with acme's ids: %s, want 404", rt, resp.Status)
+			case host == "acme.example.com" && !open[path] && resp.StatusCode < 300:
+				t.Errorf("beta's session at acme's %s: %s", rt, resp.Status)
+			}
+		}
+	}
+	if u, err := f.db.User(ctx, acme.ID, f.users["member@acme.test"].ID); err != nil || !u.Enabled {
+		t.Errorf("acme's user after beta's requests: %+v %v", u, err)
+	}
+	if _, err := f.db.Job(ctx, acme.ID, jobID); err != nil {
+		t.Errorf("acme's job after beta's requests: %v", err)
+	}
+}
+
+// uploadInvoiceAt is uploadInvoice below base ("" in subdomain mode).
+func uploadInvoiceAt(t *testing.T, b *browser, base string) string {
+	t.Helper()
+	b.get(base + "/panel/upload")
+	ct, body := multipartBody(t, map[string]string{"csrf": b.csrf, "lang": "en"}, read(t, validCase))
+	req, _ := http.NewRequest("POST", b.f.URL+base+"/panel/upload", strings.NewReader(string(body)))
+	req.Header.Set("Content-Type", ct)
+	resp, rb := b.do(req)
+	loc := resp.Header.Get("Location")
+	if resp.StatusCode != http.StatusSeeOther || !strings.HasPrefix(loc, base+"/panel/jobs/") {
+		t.Fatalf("upload: %s %s %.400s", resp.Status, loc, rb)
+	}
+	return strings.TrimPrefix(loc, base+"/panel/jobs/")
 }
