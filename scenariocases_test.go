@@ -565,6 +565,19 @@ var scenarios = []scenario{
 		{name: "charge-standard", about: "the return freight at 19 % (S) in a credit note without a breakdown for it",
 			edits: []edit{{"<VATCategoryCode>G</VATCategoryCode><VATRate>0</VATRate><Reason>Return freight refunded</Reason>", "<VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Return freight refunded</Reason>"}}, expect: rulesFor("BR-G-08", "BR-S-01")},
 	}},
+	// BASIC is a profile of CII only, see zugferd-basic-hotel.
+	{name: "zugferd-basic-craftsman", cius: map[string]string{"cii": "ZUGFeRD 2.5.2 BASIC"}, key: taxKey("21/815/08150", "2026-0587"), variants: []scenarioVariant{
+		{name: "item-attribute", about: "an item attribute (BG-32), which BASIC leaves out",
+			edits: []edit{{"<Name>Thermostatventil</Name>", "<Name>Thermostatventil</Name><Attribute><Name>Anschluss</Name><Value>M30 x 1,5</Value></Attribute>"}}, expect: rulesFor("(structural)"), only: "cii", reject: true},
+		{name: "seller-item-id", about: "the seller's item identifier (BT-155), which BASIC leaves out",
+			edits: []edit{{"<Name>Thermostatventil</Name>", "<Name>Thermostatventil</Name><SellerIdentifier>TV-200</SellerIdentifier>"}}, expect: rulesFor("(structural)"), only: "cii", reject: true},
+		{name: "account-name", about: "the name of the payment account (BT-85), which BASIC leaves out",
+			edits: []edit{{"<AccountIdentifier>DE75512108001245126199</AccountIdentifier>", "<AccountIdentifier>DE75512108001245126199</AccountIdentifier><AccountName>Sanitär Hoffmann e.K.</AccountName>"}}, expect: rulesFor("(structural)"), only: "cii", reject: true},
+		{name: "seller-tax-number", about: "a seller with neither tax number (BT-32) nor VAT identifier",
+			edits: []edit{{"<TaxRegistrationIdentifier>21/815/08150</TaxRegistrationIdentifier>", ""}}, expect: rulesFor("BR-S-02", "BR-S-03")},
+		{name: "allowance-total", about: "a sum of allowances (BT-107) that is not the goodwill allowance",
+			edits: []edit{{"<AllowanceTotal>10.00</AllowanceTotal>", "<AllowanceTotal>12.00</AllowanceTotal>"}}, expect: rulesFor("BR-CO-11", "BR-CO-13")},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

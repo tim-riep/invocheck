@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A plumber's invoice to a private household in the profile BASIC of
+     ZUGFeRD / Factur-X, from a seller with only a tax number (BT-32):
+     working hours, a call-out fee and material at 19 %, a goodwill
+     allowance on the document, the labour costs for § 35a EStG in a note,
+     the place of work as delivery address and a SEPA credit transfer
+     without account name, which BASIC leaves out.
+     Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>2026-0587</DocumentNumber>
+  <IssueDate>2026-11-02</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-11-16</PaymentDueDate>
+  <PaymentTerms>Zahlbar innerhalb von 14 Tagen ohne Abzug.</PaymentTerms>
+  <Note><SubjectCode>AAI</SubjectCode><Content>Im Rechnungsbetrag enthaltene Arbeitskosten nach § 35a EStG: 438,00 EUR netto, 521,22 EUR brutto.</Content></Note>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017#compliant#urn:factur-x.eu:1p0:basic</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Sanitär Hoffmann e.K.</Name>
+    <LegalRegistrationIdentifier>HRA 4412</LegalRegistrationIdentifier>
+    <TaxRegistrationIdentifier>21/815/08150</TaxRegistrationIdentifier>
+    <PostalAddress><Line1>Bachstraße 4</Line1><City>Würzburg</City><PostCode>97070</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Seller>
+  <Buyer>
+    <Name>Familie Brandt</Name>
+    <PostalAddress><Line1>Rosenweg 17</Line1><City>Würzburg</City><PostCode>97082</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <ActualDeliveryDate>2026-10-28</ActualDeliveryDate>
+    <Address><Line1>Rosenweg 17</Line1><City>Würzburg</City><PostCode>97082</PostCode><CountryCode>DE</CountryCode></Address>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>2026-0587</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE75512108001245126199</AccountIdentifier></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>10.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Kulanz Wartezeit</Reason></DocumentAllowance>
+  <DocumentTotals>
+    <LineNetTotal>525.40</LineNetTotal>
+    <AllowanceTotal>10.00</AllowanceTotal>
+    <TotalWithoutVAT>515.40</TotalWithoutVAT>
+    <VATTotal>97.93</VATTotal>
+    <TotalWithVAT>613.33</TotalWithVAT>
+    <AmountDue>613.33</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>515.40</TaxableAmount><VATAmount>97.93</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>6.5</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>403.00</NetAmount>
+    <PriceDetails><NetPrice>62.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Arbeitszeit Monteur</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>35.00</NetAmount>
+    <PriceDetails><NetPrice>35.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Anfahrtspauschale</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>75.00</NetAmount>
+    <PriceDetails><NetPrice>18.75</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Thermostatventil</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>LS</UnitCode>
+    <NetAmount>12.40</NetAmount>
+    <PriceDetails><NetPrice>12.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kleinmaterial</Name></ItemInformation>
+  </Line>
+</BillingDocument>

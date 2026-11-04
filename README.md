@@ -1286,7 +1286,11 @@ and e-mail addresses, and fails the run if it finds one.
   level charge and allowance and register numbers of the scheme 0208; a
   credit note in pounds sterling for exported goods sent back from the
   United Kingdom (G), with the VAT total in euro and the refund by a
-  transfer outside SEPA (30) to the buyer's account.
+  transfer outside SEPA (30) to the buyer's account; a plumber's invoice
+  to a household in the profile BASIC from a seller with only a tax
+  number and a register number, with the labour costs for § 35a EStG in a
+  note, whose CII variants use what BASIC leaves out (item attributes, the
+  seller's item identifier, the account name).
   `billing.xml` is the BillingDocument written by hand, `valid-ubl.xml` and
   `valid-cii.xml` are written from it by the mappings and must be valid
   and map back to the same values, and every `invalid-<variant>-<syntax>.xml`
