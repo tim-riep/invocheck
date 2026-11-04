@@ -115,6 +115,7 @@ func TestInvalid(t *testing.T) {
 		{"jobs: {queue: 0}\n", "jobs.queue"},
 		{"jobs: {tenant_queue: -1}\n", "jobs.tenant_queue"},
 		{"buffer: {ttl: 0s}\n", "buffer.ttl"},
+		{"buffer: {ttl: 72h, max_ttl: 48h}\n", "buffer.ttl must not be longer than buffer.max_ttl"},
 		{"jobs: {max_attempts: 0}\n", "jobs.max_attempts"},
 		{"htp: {}\n", "htp"},
 		{"log: {level: loud}\n", "log.level"},

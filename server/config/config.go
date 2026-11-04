@@ -603,6 +603,12 @@ func (c *Config) Validate() error {
 			add("%s must be positive", key)
 		}
 	}
+	// The default TTL is shown in the tenant panel as the server's
+	// default, at most buffer.max_ttl; one longer than the cap would keep
+	// the invoices longer than the panel says.
+	if c.Buffer.MaxTTL > 0 && c.Buffer.TTL > c.Buffer.MaxTTL {
+		add("buffer.ttl must not be longer than buffer.max_ttl")
+	}
 	// The answer of a check is written after it: a write timeout that
 	// ends first cuts the answer off (the sync API and the panel's upload
 	// wait up to sync_timeout, a worker up to workers.check_timeout, and

@@ -496,7 +496,7 @@ with their defaults; the main ones:
 | `jobs.check_timeout` | `120s` | An asynchronous check that takes longer fails |
 | `jobs.no_worker_wait` | `10m` | How long after its submission an asynchronous job waits for a healthy worker (gateway) before it fails; tried again every 5 s meanwhile. 0 fails at once |
 | `jobs.max_attempts` | `3` | Starts of a job (a restart re-queues the jobs that were running; a check whose workers broke the connection counts too) before it fails |
-| `buffer.ttl` | `24h` | How long a finished job, its input and its reports are kept; per tenant with `tenant set-buffer-ttl` |
+| `buffer.ttl` | `24h` | How long a finished job, its input and its reports are kept; per tenant with `tenant set-buffer-ttl`; at most `buffer.max_ttl` |
 | `buffer.sweep` | `5m` | Interval of the sweeper that removes expired jobs |
 | `buffer.keep_expired` | `168h` | How long an expired job still answers 410 (then 404) |
 | `buffer.max_ttl` | `720h` | The longest buffer TTL a tenant's owner may set in the panel; lowered later, it also shortens the TTLs owners chose before; the admin panel can set a lower cap per tenant |
