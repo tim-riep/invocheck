@@ -426,6 +426,12 @@ docker run --rm -p 8080:8080 --read-only --tmpfs /tmp \
   -v invocheck:/var/lib/invocheck invocheck-server
 ```
 
+`deploy/docker-compose.yml` runs the all-in-one server with a separate
+measurement server (`MEASUREMENT_SECRET` must be set, 16 characters or
+more): the server's checks go through its outbox to the measurement
+server, which is not published. Both containers have a read-only root
+filesystem, no capabilities and `no-new-privileges`.
+
 `deploy/invocheck-server.service` is a hardened systemd unit for the
 static binary (dynamic user, state in `/var/lib/invocheck`, configuration
 in `/etc/invocheck/server.yaml`, secrets in `/etc/invocheck/server.env`).

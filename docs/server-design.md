@@ -473,8 +473,9 @@ parts are separated by NUL bytes; the number keeps its inner characters
 (`2026-041` and `2026041` may be two invoices), only the identifier loses
 spaces, dots and hyphens.
 
-**Outbox** (`measure/outbox`): an SQLite file in the worker's data
-directory. `Append` inserts the event in its own transaction (durable
+**Outbox** (`measure/outbox`): an SQLite file `outbox.db` in the data
+directory of the process that checks (a worker, or all-in-one, where the
+sink is the measurement store of the same process). `Append` inserts the event in its own transaction (durable
 before the check's response is sent, see decision D11). A batcher closes a
 batch when it holds `measure.batch_size` (500) events or
 `measure.batch_interval` (10 s) has passed since the first event: it
