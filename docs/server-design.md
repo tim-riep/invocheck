@@ -1183,7 +1183,8 @@ README "Server" complete with a "Known limits" paragraph.
   index on `(tenant_id, oidc_subject)` keeps a subject to one user). A
   user linked to another subject is refused ("this address belongs to
   another single sign-on account"): an address can move between accounts
-  at the provider, and the owner should decide. A user found by subject
+  at the provider, and the owner decides with "Unlink single sign-on" on
+  the users page (the next login links the new subject). A user found by subject
   logs in even when the address at the provider changed (the stored
   address stays). Auto-provisioned users are members with an empty
   password hash (no password login until an owner sets one). Platform
@@ -1197,6 +1198,8 @@ README "Server" complete with a "Known limits" paragraph.
   every address it connects to (after DNS) with the callback package's
   `Public`, unless `oidc.allow_private`; issuers must be https unless
   `oidc.allow_insecure`. No proxy from the environment is used.
+- **Admin panel.** The tenant page shows the OIDC state (not set up, set
+  up and off, on) and the issuer; never the client secret.
 - **Client secret** stored as is in `oidc_configs` (like the callback
   secret, D7), write-only in the form: empty keeps it, a tick box clears
   it (a public client then relies on PKCE alone).

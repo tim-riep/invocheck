@@ -533,7 +533,7 @@ Pages:
 | Overview | everyone | buffered checks by state and verdict, the last ten checks |
 | Check an invoice | everyone | upload an XML invoice; it is checked at once (as a sync job) and its page shows the HTML report |
 | Checks | everyone | the buffer with paging: each check's facts, download of the invoice and the JSON report, the HTML report, delete |
-| Users | owners | add users (owner or member; a password is generated and shown once if none is given), disable and enable, set a new random password (shown once; the user's sessions end) |
+| Users | owners | add users (owner or member; a password is generated and shown once if none is given), disable and enable, set a new random password (shown once; the user's sessions end); how each logs in (password, single sign-on) and unlink a single sign-on account (the next single sign-on login with the address links it anew) |
 | API keys | owners | create a key (with an optional validity in days; shown once), revoke |
 | Callback secret | owners | whether one is set; generate a new one (shown once; it replaces the old one at once) |
 | OIDC login | owners | the redirect URI to register; on/off, issuer, client ID and secret (write only), scopes, e-mail/name/groups claims, allowed groups, auto provisioning (only if an administrator allows OIDC for the tenant) |
@@ -618,7 +618,7 @@ owner manages the tenant's other users in the tenant panel. Pages:
 |---|---|
 | Server | tenants (total, enabled), the job queue (waiting / places), checks running in the local worker (running / places); remote workers come with the gateway role |
 | Tenants | the list with enable and disable buttons; create a tenant with its slug (a DNS label, not a reserved name, and fixed for good) and name |
-| Tenant | add an owner (password shown once); facts (slug, address, API key prefix, users, buffered checks by state, mapped domains) and the settings: name; enabled; login with password on or off (off: the tenant panel shows no password form and refuses password logins; API keys still work); OIDC allowed (lets the owners set up an OIDC login); the cap of the buffer TTL the owners may choose (at most `buffer.max_ttl`; it also shortens a TTL chosen before); retention days and storage provider (stored now, archiving comes with milestone M12) |
+| Tenant | add an owner (password shown once); facts (slug, address, API key prefix, users, buffered checks by state, OIDC login state and issuer, mapped domains) and the settings: name; enabled; login with password on or off (off: the tenant panel shows no password form and refuses password logins; API keys still work); OIDC allowed (lets the owners set up an OIDC login); the cap of the buffer TTL the owners may choose (at most `buffer.max_ttl`; it also shortens a TTL chosen before); retention days and storage provider (stored now, archiving comes with milestone M12) |
 | Statistics | checks and documents by processing mode, tenant and verdict, per day, week or month or for the whole range, countable and not countable; CSV export (see [Measurements](#measurements)) |
 | Domains | the e-mail domain → tenant mappings of the shared entry point (milestone M8): add, remove; a domain belongs to one tenant |
 
