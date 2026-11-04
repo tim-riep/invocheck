@@ -783,7 +783,13 @@ UTC) and kept for that many days after archiving. The copy runs in the
 background right after the check; an hourly sweep archives what was
 missed (a stop, a provider that was down, checks still in the buffer
 when retention was switched on), deletes the archives past their expiry
-and updates each tenant's usage. Switching retention off stops new
+and updates each tenant's usage. A done check that is not archived yet
+keeps its files in the buffer past the buffer TTL (its URLs answer 410
+all the same) until it is archived or the retention days have passed,
+so a provider that is down for longer than the buffer TTL loses nothing;
+the buffer grows meanwhile. A provider that fails is tried once per
+sweep, and its checks and archives do not hold back those of the other
+providers. Switching retention off stops new
 archives and keeps the existing ones until their date; fewer days shorten
 the existing archives at the next sweep. The tenant panel's archive page
 lists them and serves the files through the server (the provider is

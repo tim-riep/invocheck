@@ -276,18 +276,25 @@ func (d *DB) FailQueuedJob(ctx context.Context, tenantID int64, id, errText stri
 // sends its report.
 func (d *DB) ExpireJobs(ctx context.Context) ([]*Job, error) {
 	var js []*Job
+	// A job waits for its callback, and a done job of a tenant with
+	// retention on for its archive (UnarchivedJobs) while it is younger
+	// than the retention: its files are what the sweep of the retention
+	// copies, and a provider that is down must not lose them.
 	const due = `state IN ('done', 'failed') AND expires_at <= ? AND NOT EXISTS (SELECT 1 FROM callback_deliveries c
-		WHERE c.job_id = jobs.id AND c.state = 'pending')`
+		WHERE c.job_id = jobs.id AND c.state = 'pending')
+		AND NOT (state = 'done' AND EXISTS (SELECT 1 FROM tenants t WHERE t.id = jobs.tenant_id AND t.retention_days > 0
+			AND jobs.finished_at > ? - t.retention_days * 86400)
+			AND NOT EXISTS (SELECT 1 FROM archives a WHERE a.tenant_id = jobs.tenant_id AND a.job_id = jobs.id))`
 	err := d.tx(ctx, func(tx *sql.Tx) error {
 		now := d.now()
-		rows, err := tx.QueryContext(ctx, `SELECT `+jobCols+jobFrom+`WHERE j.id IN (SELECT id FROM jobs WHERE `+due+`)`, now)
+		rows, err := tx.QueryContext(ctx, `SELECT `+jobCols+jobFrom+`WHERE j.id IN (SELECT id FROM jobs WHERE `+due+`)`, now, now)
 		if err != nil {
 			return err
 		}
 		if js, err = collectJobs(rows); err != nil {
 			return err
 		}
-		_, err = tx.ExecContext(ctx, `UPDATE jobs SET state = 'expired' WHERE `+due, now)
+		_, err = tx.ExecContext(ctx, `UPDATE jobs SET state = 'expired' WHERE `+due, now, now)
 		return err
 	})
 	return js, err

@@ -471,3 +471,36 @@ func TestSweepArchivesPastAProviderThatFailed(t *testing.T) {
 		t.Fatalf("archived %d, acme has %v, %d puts on the failed provider", res.Archived, e.keys("acme/"), down.puts)
 	}
 }
+
+// A done job of a tenant with retention on keeps its files in the buffer
+// past its expiry until it is archived, so a provider that is down for
+// longer than the buffer TTL loses nothing; a job older than the
+// retention, or of a tenant without, expires as before.
+func TestBufferKeepsJobsUntilArchived(t *testing.T) {
+	e := setup(t)
+	ctx := context.Background()
+	acme, beta := e.tenant("acme", 3), e.tenant("beta", 0)
+	j := e.job(acme, "aaaaaaaaaaaaaaaaaaaaaaaaaa", false)
+	e.job(beta, "bbbbbbbbbbbbbbbbbbbbbbbbbb", false)
+	e.now = e.now.Add(2 * time.Hour)
+	expired, err := e.db.ExpireJobs(ctx)
+	if err != nil || len(expired) != 1 || expired[0].TenantID != beta.ID {
+		t.Fatalf("expired %v %v: want beta's job only", expired, err)
+	}
+	if err := e.m.Archive(ctx, j); err != nil {
+		t.Fatal(err)
+	}
+	if expired, err := e.db.ExpireJobs(ctx); err != nil || len(expired) != 1 || expired[0].ID != j.ID {
+		t.Fatalf("after the archive: %v %v", expired, err)
+	}
+	// Never archived: kept for the retention, not longer.
+	k := e.job(acme, "cccccccccccccccccccccccccc", false)
+	e.now = e.now.Add(2 * time.Hour)
+	if expired, _ := e.db.ExpireJobs(ctx); len(expired) != 0 {
+		t.Fatalf("expired %v before the retention", expired)
+	}
+	e.now = e.now.Add(3 * 24 * time.Hour)
+	if expired, _ := e.db.ExpireJobs(ctx); len(expired) != 1 || expired[0].ID != k.ID {
+		t.Fatalf("expired %v after the retention", expired)
+	}
+}
