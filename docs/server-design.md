@@ -2153,3 +2153,39 @@ Reviewed and left as they are:
   the API key and shared API checks, the callback guard, and
   `go test -race ./...` in `server/`.
 
+
+### Sixth review after M14, second lane
+
+A second pass over the input limits of the sixth review (Y for its
+findings, as the first lane numbers on with X). Found and fixed:
+
+- **Y1 The attribute scan read every encoding as ASCII.** A document
+  declared in an encoding that is not ASCII compatible (EBCDIC,
+  `encoding="IBM037"`, which `ianaindex` decodes: `<` is the byte 0x4C)
+  shows the raw scan no start tag, so 200,000 attributes in one tag
+  passed X2 and were read whole. The detection now wraps the reader its
+  `CharsetReader` returns in a streaming scan of the decoded characters
+  (the same rules as the raw scan, its state kept across reads), which
+  fails the decoder at the 10,001st attribute; the decoder reads behind
+  the scan by at most its buffer, so it never holds more than about
+  `maxAttrs` attributes. UTF-8 and a declared UTF-8 have no charset
+  reader and keep the raw scan alone.
+- **Y2 A quote right after `<!` desynchronised the raw scan.**
+  `encoding/xml` takes the first byte of a declaration as it is, so in
+  `<!'x>` the quote opens nothing and the declaration ends at the `>`;
+  the scan took it as an open quote, found no end, gave up as "not
+  well-formed" and let the decoder read a root of 20,000 attributes
+  after it. Both scans skip that byte now, as the decoder does.
+- **Y3 The hanging-SFTP test missed a handshake under load.** After the
+  read timeout the store connects anew with the test's 300 ms timeout,
+  which `go test -race ./...` on a loaded machine missed now and then;
+  the test tries the reconnect a few times (what it tests, the bound on
+  a hanging server, is unchanged).
+
+Reviewed and left as they are:
+
+- **The scans mirror the decoder, they do not parse.** Where the scan
+  and `encoding/xml` could still disagree, the input is not well-formed
+  for the decoder too, which then refuses it before the tag: an end tag
+  with more than a name, a `<!-` or `<![` that starts neither a comment
+  nor CDATA.
