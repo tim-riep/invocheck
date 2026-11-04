@@ -1708,7 +1708,9 @@ particular, against this document and the requirements. Found and fixed
   every asynchronous job taken from the queue meanwhile. Such a job now
   goes back to `queued` without being charged an attempt and is tried
   again every 5 s, for at most `jobs.no_worker_wait` (10 min) after its
-  submission.
+  submission. Such a job keeps its place in `jobs.queue`, so a long
+  outage of the workers still ends in 429 `queue_full`, not in an
+  unbounded buffer.
 
 - **R5 A provider that is down stalled the retention sweep.** The sweep
   archives up to 1000 missed jobs one after the other; with their
