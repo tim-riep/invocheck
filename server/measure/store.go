@@ -54,8 +54,48 @@ CREATE TABLE IF NOT EXISTS daily (
 	PRIMARY KEY (tenant_id, day, mode, verdict)
 ) WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS daily_day ON daily (day);
-PRAGMA user_version = 1;
 `
+
+// migrate brings a database of an earlier version up to date: version 2
+// adds the check id of an event (events.check_id), unique per tenant, so
+// a check reported twice counts once.
+func migrate(ctx context.Context, db *sql.DB) error {
+	var v int
+	if err := db.QueryRowContext(ctx, `PRAGMA user_version`).Scan(&v); err != nil {
+		return err
+	}
+	if v >= 2 {
+		return nil
+	}
+	conn, err := db.Conn(ctx)
+	if err != nil {
+		return err
+	}
+	defer conn.Close()
+	tx, err := conn.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	var has int
+	if err := tx.QueryRowContext(ctx, `SELECT count(*) FROM pragma_table_info('events') WHERE name = 'check_id'`).Scan(&has); err != nil {
+		return err
+	}
+	if has == 0 {
+		if _, err := tx.ExecContext(ctx, `ALTER TABLE events ADD COLUMN check_id TEXT`); err != nil {
+			return err
+		}
+	}
+	for _, q := range []string{
+		`CREATE UNIQUE INDEX IF NOT EXISTS events_check ON events (tenant_id, check_id) WHERE check_id IS NOT NULL`,
+		`PRAGMA user_version = 2`,
+	} {
+		if _, err := tx.ExecContext(ctx, q); err != nil {
+			return err
+		}
+	}
+	return tx.Commit()
+}
 
 // Store is the measurement database, measure.db.
 type Store struct {
@@ -79,6 +119,10 @@ func Open(ctx context.Context, path string) (*Store, error) {
 	if _, err := db.ExecContext(ctx, schema); err != nil {
 		db.Close()
 		return nil, fmt.Errorf("measure: schema: %w", err)
+	}
+	if err := migrate(ctx, db); err != nil {
+		db.Close()
+		return nil, fmt.Errorf("measure: migration: %w", err)
 	}
 	return &Store{db: db, Now: time.Now}, nil
 }
@@ -128,13 +172,22 @@ func addEvents(ctx context.Context, tx *sql.Tx, batch string, evs []Event) error
 		bid = batch
 	}
 	for _, e := range evs {
-		var key any
+		var key, check any
 		if e.Countable {
 			key = e.KeyHash
 		}
-		if _, err := tx.ExecContext(ctx, `INSERT INTO events (batch_id, tenant_id, mode, at, key_hash, countable, verdict, format, worker)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`, bid, e.TenantID, e.Mode, e.At, key, e.Countable, e.Verdict, e.Format, e.Worker); err != nil {
+		if e.Check != "" {
+			check = e.Check
+		}
+		// A check id known already (of the tenant) is the same check
+		// reported again: it changes nothing.
+		res, err := tx.ExecContext(ctx, `INSERT INTO events (batch_id, tenant_id, mode, at, key_hash, countable, verdict, format, worker, check_id)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`, bid, e.TenantID, e.Mode, e.At, key, e.Countable, e.Verdict, e.Format, e.Worker, check)
+		if err != nil {
 			return err
+		}
+		if n, _ := res.RowsAffected(); n == 0 {
+			continue
 		}
 		newDoc, uncountable := 0, 1
 		if e.Countable {

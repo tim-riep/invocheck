@@ -69,6 +69,9 @@ func (w *RemoteWorker) Check(ctx context.Context, req checker.Request) (*invoche
 	if req.Mode != "" {
 		hr.Header.Set(workerapi.HeaderMode, req.Mode)
 	}
+	if req.ID != "" {
+		hr.Header.Set(workerapi.HeaderCheck, req.ID)
+	}
 	if req.Language != "" {
 		hr.Header.Set(workerapi.HeaderLang, req.Language)
 	}

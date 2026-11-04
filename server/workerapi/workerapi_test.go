@@ -53,11 +53,11 @@ func TestCheck(t *testing.T) {
 	}
 	f := &fake{bd: bd}
 	h := Handler(Options{Worker: f, Secret: secret, Slots: 2, MaxBody: 1 << 20})
-	w := post(t, h, "Bearer "+secret, map[string]string{HeaderTenant: "7", HeaderMode: "poll", HeaderLang: "en", HeaderHTML: "1"})
+	w := post(t, h, "Bearer "+secret, map[string]string{HeaderTenant: "7", HeaderMode: "poll", HeaderLang: "en", HeaderHTML: "1", HeaderCheck: "abcdefghijklmnopqrstuvwxyz"})
 	if w.Code != http.StatusOK {
 		t.Fatalf("status %d: %s", w.Code, w.Body)
 	}
-	if f.got.TenantID != 7 || f.got.Mode != "poll" || f.got.Language != "en" || !f.got.HTML || string(f.got.Data) != "<Invoice/>" {
+	if f.got.TenantID != 7 || f.got.Mode != "poll" || f.got.ID != "abcdefghijklmnopqrstuvwxyz" || f.got.Language != "en" || !f.got.HTML || string(f.got.Data) != "<Invoice/>" {
 		t.Errorf("request %+v", f.got)
 	}
 	var env Envelope
@@ -86,7 +86,7 @@ func TestAuthAndHeaders(t *testing.T) {
 			t.Errorf("%s without the secret: %d", p, w.Code)
 		}
 	}
-	for _, hdr := range []map[string]string{{HeaderTenant: "x"}, {HeaderTenant: "-1"}, {HeaderMode: "batch"}, {HeaderLang: "fr"}} {
+	for _, hdr := range []map[string]string{{HeaderTenant: "x"}, {HeaderTenant: "-1"}, {HeaderMode: "batch"}, {HeaderLang: "fr"}, {HeaderCheck: "a b"}} {
 		if w := post(t, Handler(Options{Worker: &fake{}, Secret: secret, MaxBody: 1 << 20}), "Bearer "+secret, hdr); w.Code != http.StatusBadRequest {
 			t.Errorf("%v: status %d", hdr, w.Code)
 		}

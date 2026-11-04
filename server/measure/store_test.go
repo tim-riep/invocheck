@@ -2,10 +2,12 @@ package measure
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 	"time"
 )
@@ -307,5 +309,82 @@ func TestEventTimeBounds(t *testing.T) {
 		if _, err := s.Stats(ctx, Query{Group: []string{g}}); err != nil {
 			t.Errorf("group %s: %v", g, err)
 		}
+	}
+}
+
+// A check reported twice with its id (two workers after a failover, two
+// batches) counts once; the same id in another tenant is another check,
+// and events without an id are never merged.
+func TestSameCheckTwice(t *testing.T) {
+	s := openStore(t)
+	ctx := context.Background()
+	a := ev(1, ModePoll, day1, "", "invalid")
+	a.Check = "aaaaaaaaaaaaaaaaaaaaaaaaaa"
+	b := a
+	b.Worker = "worker2"
+	if err := s.Ingest(ctx, Batch{ID: "batch-0001", Events: []Event{a}}); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Ingest(ctx, Batch{ID: "batch-0002", Events: []Event{b, b}}); err != nil {
+		t.Fatal(err)
+	}
+	if got, want := total(t, s, Query{}), (Row{Checks: 1, Uncountable: 1}); got != want {
+		t.Errorf("total = %+v, want %+v", got, want)
+	}
+	other := a
+	other.TenantID = 2
+	plain := ev(1, ModePoll, day1, "", "invalid")
+	for _, e := range []Event{other, plain, plain} {
+		if err := s.Record(ctx, e); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got, want := total(t, s, Query{}), (Row{Checks: 4, Uncountable: 4}); got != want {
+		t.Errorf("total = %+v, want %+v", got, want)
+	}
+	bad := a
+	bad.Check = "no spaces"
+	if err := bad.Validate(); err == nil {
+		t.Error("a check id with a space validated")
+	}
+}
+
+// A database of version 1 (without events.check_id) is migrated when it
+// is opened, keeping its data.
+func TestMigrateVersion1(t *testing.T) {
+	ctx := context.Background()
+	path := filepath.Join(t.TempDir(), "measure.db")
+	old, err := sql.Open("sqlite", "file:"+path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	v1 := strings.Replace(schema, "\n`", "", 1) + "\nPRAGMA user_version = 1;"
+	if _, err := old.ExecContext(ctx, v1); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := old.ExecContext(ctx, `INSERT INTO daily (tenant_id, day, mode, verdict, checks, documents, uncountable)
+		VALUES (1, '2026-11-02', 'sync', 'valid', 3, 0, 3)`); err != nil {
+		t.Fatal(err)
+	}
+	old.Close()
+	for range 2 { // and opened again, already migrated
+		s, err := Open(ctx, path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		e := ev(1, ModeSync, day1, "", "valid")
+		e.Check = "c1"
+		if err := s.Record(ctx, e); err != nil {
+			t.Fatal(err)
+		}
+		if got := total(t, s, Query{}); got.Checks != 4 {
+			t.Errorf("checks = %d, want 4", got.Checks)
+		}
+		var v int
+		s.db.QueryRowContext(ctx, `PRAGMA user_version`).Scan(&v)
+		if v != 2 {
+			t.Errorf("user_version = %d", v)
+		}
+		s.Close()
 	}
 }

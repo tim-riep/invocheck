@@ -125,7 +125,7 @@ func (o Options) check(w http.ResponseWriter, r *http.Request) {
 
 	ctx, cancel := context.WithTimeout(r.Context(), o.SyncTimeout)
 	defer cancel()
-	creq := checker.Request{Data: data, Language: lang, HTML: withHTML, Mode: store.ModeSync}
+	creq := checker.Request{Data: data, Language: lang, HTML: withHTML, Mode: store.ModeSync, ID: id}
 	if t != nil {
 		creq.TenantID = t.ID
 	}

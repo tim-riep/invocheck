@@ -428,7 +428,7 @@ func (m *Manager) run(r ref) {
 		return
 	}
 	cctx, cancel := context.WithTimeout(ctx, m.o.CheckTimeout)
-	rep, err := m.o.Worker.Check(cctx, checker.Request{Data: data, Language: j.Language, HTML: j.HTML, TenantID: j.TenantID, Mode: j.Mode})
+	rep, err := m.o.Worker.Check(cctx, checker.Request{Data: data, Language: j.Language, HTML: j.HTML, TenantID: j.TenantID, Mode: j.Mode, ID: j.ID})
 	cancel()
 	if err != nil {
 		switch {

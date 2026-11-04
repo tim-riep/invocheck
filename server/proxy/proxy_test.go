@@ -256,7 +256,7 @@ func TestOtherErrorsAreNotRetried(t *testing.T) {
 func TestHeadersForwarded(t *testing.T) {
 	a := newWorker(t, "a")
 	p := newPool(t, Options{}, a.remote())
-	rep, err := p.Check(context.Background(), checker.Request{Data: []byte("<Invoice/>"), Language: "en", HTML: true, TenantID: 42, Mode: "callback"})
+	rep, err := p.Check(context.Background(), checker.Request{Data: []byte("<Invoice/>"), Language: "en", HTML: true, TenantID: 42, Mode: "callback", ID: "abcdefghijklmnopqrstuvwxyz"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -264,7 +264,7 @@ func TestHeadersForwarded(t *testing.T) {
 		t.Errorf("report %+v", rep)
 	}
 	got := a.c.last
-	if got.TenantID != 42 || got.Mode != "callback" || got.Language != "en" || !got.HTML || string(got.Data) != "<Invoice/>" {
+	if got.TenantID != 42 || got.Mode != "callback" || got.ID != "abcdefghijklmnopqrstuvwxyz" || got.Language != "en" || !got.HTML || string(got.Data) != "<Invoice/>" {
 		t.Errorf("request %+v", got)
 	}
 }

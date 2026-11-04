@@ -95,9 +95,10 @@ func (p *Panel) upload(w http.ResponseWriter, r *http.Request, rq *request) {
 	if lang != "de" && lang != "en" {
 		lang = rq.tenant.Language
 	}
+	id := httpx.NewID()
 	ctx, cancel := context.WithTimeout(r.Context(), p.o.SyncTimeout)
 	defer cancel()
-	rep, err := p.o.Worker.Check(ctx, checker.Request{Data: data, Language: lang, HTML: true, TenantID: rq.tenant.ID, Mode: store.ModeSync})
+	rep, err := p.o.Worker.Check(ctx, checker.Request{Data: data, Language: lang, HTML: true, TenantID: rq.tenant.ID, Mode: store.ModeSync, ID: id})
 	if err != nil {
 		switch {
 		case errors.Is(err, context.DeadlineExceeded):
@@ -113,7 +114,6 @@ func (p *Panel) upload(w http.ResponseWriter, r *http.Request, rq *request) {
 		p.internal(w, rq, err)
 		return
 	}
-	id := httpx.NewID()
 	sub := jobs.Submission{TenantID: rq.tenant.ID, TenantSlug: rq.tenant.Slug, Data: data, Name: fh.Filename, HTML: true}
 	if _, err := p.o.Jobs.RecordSync(context.WithoutCancel(r.Context()), sub, id, rep); err != nil {
 		p.internal(w, rq, err)

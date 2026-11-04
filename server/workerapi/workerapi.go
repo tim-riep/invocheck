@@ -30,6 +30,9 @@ const (
 	HeaderMode   = "X-Invocheck-Mode"
 	HeaderLang   = "X-Invocheck-Lang"
 	HeaderHTML   = "X-Invocheck-HTML"
+	// HeaderCheck is the id of the check (the job id), recorded with its
+	// measurement so a check that two workers did counts once.
+	HeaderCheck = "X-Invocheck-Check"
 )
 
 // Envelope is the answer of a check.
@@ -139,6 +142,13 @@ func (h *handler) check(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		req.TenantID = id
+	}
+	if s := r.Header.Get(HeaderCheck); s != "" {
+		if !measure.ValidCheckID(s) {
+			httpx.Error(w, http.StatusBadRequest, "bad_header", HeaderCheck+": 1 to 64 letters, digits, _ and -")
+			return
+		}
+		req.ID = s
 	}
 	data, err := io.ReadAll(http.MaxBytesReader(w, r.Body, h.o.MaxBody))
 	if err != nil {

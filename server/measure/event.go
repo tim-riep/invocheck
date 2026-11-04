@@ -29,12 +29,23 @@ type Event struct {
 	Format string `json:"format"`
 	// Worker names the process that did the check.
 	Worker string `json:"worker,omitempty"`
+	// Check is the id of the check (the job id), if the reporter knows
+	// it: the store counts one check once, also when two workers
+	// report it (a gateway failover after the first had checked it) or
+	// a job is checked again after a crash.
+	Check string `json:"check,omitempty"`
 }
 
 // Minute truncates t to the minute in Unix seconds, the At of an event.
 func Minute(t time.Time) int64 { return t.UTC().Truncate(time.Minute).Unix() }
 
 var hexHash = regexp.MustCompile(`^[0-9a-f]{64}$`)
+
+// checkID is the form of Event.Check.
+var checkID = regexp.MustCompile(`^[A-Za-z0-9_-]{1,64}$`)
+
+// ValidCheckID reports whether s can be the Check of an event.
+func ValidCheckID(s string) bool { return checkID.MatchString(s) }
 
 // Validate checks the fields an ingest relies on.
 func (e Event) Validate() error {
@@ -55,6 +66,8 @@ func (e Event) Validate() error {
 		return errors.New("verdict is empty or too long")
 	case len(e.Format) > 32 || len(e.Worker) > 128:
 		return errors.New("format or worker too long")
+	case e.Check != "" && !checkID.MatchString(e.Check):
+		return errors.New("check: 1 to 64 letters, digits, _ and -")
 	}
 	return nil
 }

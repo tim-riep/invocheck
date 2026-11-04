@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -20,10 +22,15 @@ import (
 type fake struct {
 	calls atomic.Int32
 	block chan struct{}
+	mu    sync.Mutex
+	ids   []string // the ids of the checks
 }
 
 func (f *fake) Check(ctx context.Context, req checker.Request) (*invocheck.Report, error) {
 	f.calls.Add(1)
+	f.mu.Lock()
+	f.ids = append(f.ids, req.ID)
+	f.mu.Unlock()
 	if f.block != nil {
 		select {
 		case <-f.block:
@@ -123,6 +130,13 @@ func TestRestartRequeues(t *testing.T) {
 	}
 	if j, _ := db.Job(ctx, tn.ID, running.ID); j.Attempts != 2 {
 		t.Errorf("the cut-off job has %d attempts, want 2", j.Attempts)
+	}
+	// Each check carries its job's id, in both lives, so the measurement
+	// of a check done again after the cut-off counts once.
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if !slices.Contains(w.ids, running.ID) || !slices.Contains(w.ids, queued.ID) || blocked.ids[0] != running.ID {
+		t.Errorf("check ids %v, then %v; want the job ids", blocked.ids, w.ids)
 	}
 }
 

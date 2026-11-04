@@ -23,6 +23,9 @@ type Request struct {
 	// measured by; a check without them is not measured.
 	TenantID int64
 	Mode     string
+	// ID is the id of the check (the job id), recorded with its event so
+	// a check reported twice counts once; empty if there is none.
+	ID string
 }
 
 // ErrNoWorker is returned by a Worker that has no healthy worker to run a
@@ -86,6 +89,9 @@ func (w *LocalWorker) Check(ctx context.Context, req Request) (*invocheck.Report
 	if err == nil && w.rec != nil && req.TenantID > 0 && req.Mode != "" {
 		ev := measure.FromReport(req.TenantID, req.Mode, rep)
 		ev.At, ev.Worker = measure.Minute(time.Now()), w.name
+		if measure.ValidCheckID(req.ID) {
+			ev.Check = req.ID
+		}
 		// The check is done: its event is recorded even if the client
 		// has gone meanwhile (D11).
 		if err := w.rec.Record(context.WithoutCancel(ctx), ev); err != nil {
