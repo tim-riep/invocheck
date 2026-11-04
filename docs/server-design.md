@@ -15,7 +15,7 @@ panel), M6 (admin panel), M7 (OIDC per tenant), M8 (shared mode), M9
 S3 providers) and M14 (hardening and release) are done. A review after
 M14 fixed the findings R1 to R6, a second review S1 to S6, a third
 T1 to T3, a fourth U1 to U4 and a second lane beside it V1 to V6, a
-fifth W1 to W6, and a sixth X1 to X4 (all at the end of section 5).
+fifth W1 to W6, and a sixth X1 to X5 (all at the end of section 5).
 Milestones are listed at the end with their status; each milestone
 updates this document where it changes a decision, and section 5 records
 where the build deviates from the design.
@@ -2134,6 +2134,11 @@ focus. Found and fixed:
   formulas; the mode and the verdict come from the reporting workers and
   the measurement server checks only their length. All three are guarded
   now.
+- **X5 A TTL in days wrapped around.** The panels read "7d" as days times
+  24 hours in a `time.Duration`, which holds some 106,000 days: an
+  administrator's cap of "213504d", meant as for good, came out as 25
+  minutes. More than 36,500 days are refused now (the buffer TTL of the
+  tenant panel and the cap of the admin panel).
 
 Reviewed and left as they are:
 
