@@ -30,6 +30,8 @@ resend-duplicate/valid-cii.xml	VAT	DE 987 654 328	usd-2026-0042
 resend-duplicate/valid-ubl.xml	VAT	DE 987 654 328	usd-2026-0042
 reverse-charge/valid-cii.xml	VAT	DE314159262	RC-2026-0310
 reverse-charge/valid-ubl.xml	VAT	DE314159262	RC-2026-0310
+rounding-many-lines/valid-cii.xml	VAT	DE246813573	FG-2026-005512
+rounding-many-lines/valid-ubl.xml	VAT	DE246813573	FG-2026-005512
 self-billing/valid-cii.xml	TAX	231/250/30417	GU-2026-10-117
 self-billing/valid-ubl.xml	TAX	231/250/30417	GU-2026-10-117
 small-business/valid-cii.xml	TAX	201/123/45678	2026-041

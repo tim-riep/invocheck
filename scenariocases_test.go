@@ -216,6 +216,15 @@ var scenarios = []scenario{
 		{name: "seller-city", about: "an XRechnung without the city of the seller (BT-37)",
 			edits: []edit{{"<City>Köln</City><PostCode>50667</PostCode>", "<PostCode>50667</PostCode>"}}, expect: rulesFor("BR-DE-3"), reject: true},
 	}},
+	{name: "rounding-many-lines", cius: zugferdEN16931, key: vatKey("DE246813573", "FG-2026-005512"), variants: []scenarioVariant{
+		{name: "line-decimals", about: "a line net amount (BT-131) of three decimals",
+			edits:  []edit{{"<NetAmount>52.38</NetAmount>", "<NetAmount>52.375</NetAmount>"}, {"<LineNetTotal>140.92</LineNetTotal>", "<LineNetTotal>140.915</LineNetTotal>"}},
+			expect: map[string][]string{"ubl": {"BR-CO-10", "BR-CO-13", "BR-DEC-09", "BR-DEC-23", "UBL-DT-01"}, "cii": {"BR-CO-10", "BR-DEC-09", "BR-DEC-23"}}},
+		{name: "rounding", about: "an amount due (BT-115) rounded without a rounding amount (BT-114)",
+			edits: []edit{{"<RoundingAmount>0.01</RoundingAmount>", ""}}, expect: rulesFor("BR-CO-16")},
+		{name: "tax-point-and-code", about: "a tax point code (BT-8) besides the tax point date (BT-7)",
+			edits: []edit{{"<TaxPointDate>2026-11-03</TaxPointDate>", "<TaxPointDate>2026-11-03</TaxPointDate><TaxPointDateCode>3</TaxPointDateCode>"}}, expect: rulesFor("BR-CO-03")},
+	}},
 	{name: "foreign-currency-vat", cius: zugferdEN16931, key: vatKey("DE987654328", "USD-2026-0042"), variants: []scenarioVariant{
 		{name: "tax-currency", about: "an accounting currency (BT-6) of no list",
 			edits:  []edit{{"<TaxCurrencyCode>EUR</TaxCurrencyCode>", "<TaxCurrencyCode>EURO</TaxCurrencyCode>"}},
