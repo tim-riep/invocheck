@@ -8,8 +8,8 @@ requirements leave room, and the order in which the server is built.
 
 Status: M1 (server skeleton and synchronous API), M2 (persistence,
 tenants, users, API keys), M3 (asynchronous jobs with polling), M4
-(asynchronous jobs with callback) and M5 (panel foundation and tenant
-panel) are done; M6 is next.
+(asynchronous jobs with callback), M5 (panel foundation and tenant
+panel) and M6 (admin panel) are done; M7 is next.
 Milestones are listed at the end with their status; each milestone
 updates this document where it changes a decision, and section 5 records
 where the build deviates from the design.
@@ -173,7 +173,7 @@ Main database (`main.db`):
   retention_days, blob_provider, callback_secret, settings_json)`. The
   callback secret is stored as is, since the server must use it to sign
   (decision D7); the database file is protected by its permissions.
-- `tenant_domains(domain UNIQUE, tenant_id)`: the mapping of shared mode.
+- `tenant_domains(domain PK, tenant_id, created_at)`: the mapping of shared mode.
 - `users(id, tenant_id NULL for platform admins, email UNIQUE per tenant,
   password_hash, role: owner|member|admin, enabled, oidc_subject,
   created_at, last_login_at)`.
@@ -743,7 +743,7 @@ cannot open users page, a session of tenant A on tenant B's prefix is
 treated as logged out, every page with a tenant id in the URL denies the
 other tenant, cookie flags. Docs: README (panels).
 
-**M6 Admin panel.** Admin login (tenant NULL users), pages: tenants list,
+**M6 Admin panel.** *Done.* Admin login (tenant NULL users), pages: tenants list,
 create with slug validation and reserved names, edit name and enable,
 auth settings (password login, OIDC allowed), buffer TTL cap, retention
 days and provider (fields ready, retention itself in M12), domain mappings
@@ -1086,3 +1086,46 @@ README "Server" complete with a "Known limits" paragraph.
 - **Session sweep.** Expired and idle sessions are removed hourly.
 - **Not yet in the panel.** The OIDC page (M7) and the retention view
   (M11); the jobs page shows the buffer TTL and each job's expiry.
+
+### M6
+
+- **One package for both panels.** The admin panel is `panel.Admin`,
+  built from the tenant panel (`Panel.Admin`), so it shares the session
+  store, cookies, login limits, texts, stylesheet and security headers;
+  its pages are `templates/admin/*.html` with their own layout (the login
+  and error pages are the tenant panel's content in the admin layout).
+  An administrator's session is a session with tenant `NULL` of a user
+  with role `admin`; the tenant panel compares the session's tenant with
+  the tenant of the URL, the admin panel requires the platform, so neither
+  session is valid on the other panel.
+- **Admin settings in `settings_json`.** Password login on/off and OIDC
+  allowed are `password_login_off` and `oidc_allowed` in
+  `tenants.settings_json` (default: password login on, OIDC not allowed);
+  the buffer TTL cap is `buffer_ttl_max` as planned in M5. Retention days
+  and the storage provider use the columns `retention_days` and
+  `blob_provider` that M2 created; the provider is one of `fs`, `sftp`,
+  `s3` or empty (the configured default) and nothing reads it before M12.
+- **Password login off.** The tenant panel's login page shows a notice
+  instead of the form and the login POST is 403. Nothing else changes:
+  sessions that exist go on until they end, API keys keep working. With
+  no OIDC yet (M7), turning it off locks the panel; that is the
+  administrator's choice.
+- **The TTL cap is a cap.** The jobs manager applies `buffer_ttl_max`
+  to the effective TTL, so lowering the cap also shortens a TTL the owner
+  chose before and the configured default. The admin form refuses a cap
+  above `buffer.max_ttl`.
+- **Disable.** Disabling (from the list or the edit form) also deletes
+  the sessions of the tenant's users; enabling again needs a new login.
+  API and panel answer 404 from the next request, since the directory
+  reads the database on every request (no cache).
+- **Domains.** Stored lower case without a leading `@` or a trailing dot;
+  at least two DNS labels, the last starting with a letter (so no IP
+  addresses). The domain is the primary key, so one domain belongs to one
+  tenant (409 on a second mapping). `store.TenantByDomain` is ready for M8.
+- **No user management in the admin panel.** The admin panel creates and
+  configures tenants; the first owner of a new tenant is still created
+  with `user create -role owner`. An "invite first owner" page could come
+  with M8 or later.
+- **Status page.** The role, queue depth and size, checks in flight and
+  places of the local worker, tenant counts; the workers tile is a
+  placeholder until M10.

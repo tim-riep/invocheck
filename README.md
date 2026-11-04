@@ -392,12 +392,13 @@ Wails.
 
 `invocheck-server` checks invoices over HTTP for several tenants. It is
 being built in milestones after [docs/server-design.md](docs/server-design.md);
-so far (milestone M5) it does synchronous checks and asynchronous jobs
+so far (milestone M6) it does synchronous checks and asynchronous jobs
 with polling or with a signed callback in one process for the tenants of
 its database,
 authenticated by API keys, and keeps every check with its input and
-reports in a buffer for a while. Each tenant has a web panel (below);
-there is no admin panel yet: tenants and the first owner of a tenant are
+reports in a buffer for a while. Each tenant has a web panel, and the
+platform administrators have an admin panel to manage the tenants (both
+below); the first administrator and the first owner of a tenant are
 created with subcommands.
 
 The server is a Go module of its own, `server/`, so that the library does
@@ -456,7 +457,7 @@ with their defaults; the main ones:
 | `buffer.ttl` | `24h` | How long a finished job, its input and its reports are kept; per tenant with `tenant set-buffer-ttl` |
 | `buffer.sweep` | `5m` | Interval of the sweeper that removes expired jobs |
 | `buffer.keep_expired` | `168h` | How long an expired job still answers 410 (then 404) |
-| `buffer.max_ttl` | `720h` | The longest buffer TTL a tenant's owner may set in the panel |
+| `buffer.max_ttl` | `720h` | The longest buffer TTL a tenant's owner may set in the panel; the admin panel can set a lower cap per tenant |
 | `callback.schedule` | `30s,2m,10m,30m,2h,6h,12h,24h` | Waits before the retries of a callback: one attempt at once, one after each wait (9 in all), then `failed` |
 | `callback.timeout` | `10s` | One callback attempt, connecting included |
 | `callback.concurrency` | `4` | Callback attempts at once |
@@ -474,8 +475,8 @@ queries or headers.
 ### Tenants, users and API keys
 
 Tenants, users and API keys live in the SQLite database `main.db` in
-`data_dir` (pure Go, WAL mode; the schema is migrated on start). Until the
-panels exist, the subcommands manage them; they take the same `-config`
+`data_dir` (pure Go, WAL mode; the schema is migrated on start). Besides the
+panels, the subcommands manage them; they take the same `-config`
 and environment as the server and can run while it runs:
 
 ```bash
@@ -547,6 +548,31 @@ more every 6 seconds); beyond that the answer is 429. Pages are sent with
 report, which uses inline styles, is served on its own URL with a
 `sandbox` policy that allows only inline styles and data images, and
 shown in a sandboxed frame.
+
+### Admin panel
+
+Platform administrators (users without a tenant) have their own panel at
+`/admin/` (subdomain mode: `admin.{base_domain}/`). Bootstrap: create the
+first administrator with `invocheck-server admin create-admin
+root@example.com` (the password is printed once, or read with
+`-password-stdin`), log in at `/admin/login`, create a tenant, then its
+first owner with `user create -role owner` (the admin panel does not
+manage a tenant's users; that is the owners' job). Pages:
+
+| Page | What |
+|---|---|
+| Server | tenants (total, enabled), the job queue (waiting / places), checks running in the local worker (running / places); remote workers come with the gateway role |
+| Tenants | the list with enable and disable buttons; create a tenant with its slug (a DNS label, not a reserved name, and fixed for good) and name |
+| Tenant | facts (slug, API key prefix, users, buffered checks by state, mapped domains) and the settings: name; enabled; login with password on or off (off: the tenant panel shows no password form and refuses password logins; API keys still work); OIDC allowed (used from milestone M7); the cap of the buffer TTL the owners may choose (at most `buffer.max_ttl`; it also shortens a TTL chosen before); retention days and storage provider (stored now, archiving comes with milestone M12) |
+| Domains | the e-mail domain → tenant mappings of the shared entry point (milestone M8): add, remove; a domain belongs to one tenant |
+
+Disabling a tenant takes effect with the next request: its API and panel
+answer 404 and the sessions of its users end. The admin panel uses the
+same session cookie, CSRF tokens, login limits and security headers as
+the tenant panel; an administrator's session is no session on a tenant's
+panel and an owner's session none on the admin panel. Path mode has one
+session cookie per host, so a browser is logged in either to the admin
+panel or to one tenant panel at a time.
 
 ### API
 
