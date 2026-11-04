@@ -286,11 +286,14 @@ func (a *Admin) statsCSV(w http.ResponseWriter, v *view, q measure.Query, rows [
 		if has[measure.ByTenant] {
 			rec = append(rec, strconv.FormatInt(r.TenantID, 10), csvSafe(r.Tenant))
 		}
+		// Mode and verdict come from the reporting workers (the
+		// measurement server checks only their length), so they are
+		// guarded like the tenant's name.
 		if has[measure.ByMode] {
-			rec = append(rec, r.Mode)
+			rec = append(rec, csvSafe(r.Mode))
 		}
 		if has[measure.ByVerdict] {
-			rec = append(rec, r.Verdict)
+			rec = append(rec, csvSafe(r.Verdict))
 		}
 		for _, n := range []int64{r.Checks, r.Countable, r.Uncountable, r.Documents} {
 			rec = append(rec, strconv.FormatInt(n, 10))
