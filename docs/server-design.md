@@ -953,8 +953,8 @@ build, `deploy/` final review (read-only root filesystem, volumes,
 healthcheck), `docs/server-design.md` brought in line with what was built,
 README "Server" complete with a "Known limits" paragraph.
 
-**Reviews after M14.** Ten review rounds so far (R, S, T, U/V, W, X/Y,
-Z, Q, P, O), each recorded in section 5 with its findings; every finding was
+**Reviews after M14.** Eleven review rounds so far (R, S, T, U/V, W, X/Y,
+Z, Q, P, O, N), each recorded in section 5 with its findings; every finding was
 fixed with a test or is listed there as reviewed and left as it is.
 
 ## 5. Deviations and additions, by milestone
@@ -1975,7 +1975,9 @@ Reviewed and left as they are:
   written while the listing ran may be listed and then added again when
   it is recorded. The usage is then too high by that archive until the
   next recount; the recount is a repair tool, and serialising it with
-  every archiving is not worth it.
+  every archiving is not worth it. (Revised in the eleventh review, N1:
+  the other order lost an archive from the usage, so they are serialised
+  per tenant now.)
 - Held: the callback guard (IPv6 forms since S2, user information and
   fragments refused, the resolved addresses dialled), the API key and
   session checks against the tenant of the address, the measurement
@@ -2456,3 +2458,23 @@ changes. Found and fixed:
   proxy between gateway and worker that answers 502 for a worker that
   died in a check hides the break; the workers are meant to be reached
   directly.)
+
+### Eleventh review after M14
+
+An eleventh pass (N for its findings) over the commits since the tenth
+review and over the paths where background work meets an administrator's
+action. `go test -race ./...` in `server/` passed before the changes.
+Found and fixed:
+
+- **N1 A recount could lose an archive from the usage.** The fourth
+  review left the recount beside a background archiving as accepted,
+  thinking only of the archive listed and then added again (too high).
+  The other order is worse: the recount lists a tenant's objects, an
+  archiver puts an archive and adds it to `usage`, and then the recount
+  sets the usage to its older listing, so the archive is missing from the
+  usage (shown in the admin portal, requirement 11) until the next
+  recount, and its later deletion subtracts it below the truth. Archivings
+  and deletions of archives now hold a shared lock (`retention.Manager`
+  `countMu`) from their first object to the change of the usage; the
+  recount holds it exclusively per tenant, from the listing to
+  `SetUsage`, so an archiver waits at most for the listing of one tenant.
