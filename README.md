@@ -676,7 +676,10 @@ expiry, nonce); it must carry an e-mail address in the e-mail claim
 (default `email`), and if it has `email_verified`, that must be true. The
 user is found by the token's subject, else by the e-mail address (and
 then linked to the subject; an address linked to another subject is
-refused); a disabled user is refused. With auto provisioning an unknown
+refused); a disabled user is refused. Saving another issuer removes all
+links of the tenant's users, since a subject is only unique at its
+issuer; each user is linked again at the next login with a verified
+address. With auto provisioning an unknown
 address becomes a member without a password; without it, an owner adds
 users first. With allowed groups, the groups claim (a list or one string)
 must name one of them. Discovery is cached per tenant for an hour and

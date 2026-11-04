@@ -1272,7 +1272,9 @@ README "Server" complete with a "Known limits" paragraph.
   at the provider, and the owner decides with "Unlink single sign-on" on
   the users page (the next login links the new subject). A user found by subject
   logs in even when the address at the provider changed (the stored
-  address stays). Auto-provisioned users are members with an empty
+  address stays). Saving another issuer removes the links of all the
+  tenant's users in the same transaction (fourth review, U3): a subject is
+  unique only at its issuer. Auto-provisioned users are members with an empty
   password hash (no password login until an owner sets one). Platform
   administrators never log in with OIDC.
 - **Limits and logs.** The callback is charged to the per-address login

@@ -47,17 +47,34 @@ func (d *DB) OIDCConfig(ctx context.Context, tenantID int64) (*OIDCConfig, error
 	return &c, nil
 }
 
-// SetOIDCConfig creates or replaces the tenant's OIDC configuration.
+// SetOIDCConfig creates or replaces the tenant's OIDC configuration. If
+// the issuer changes, the users' links to OIDC subjects are removed in the
+// same transaction: a subject is only unique at its issuer, so the new
+// provider's subject "42" may be another person than the old one's. Each
+// user links again on the next login with a verified address.
 func (d *DB) SetOIDCConfig(ctx context.Context, c *OIDCConfig) error {
-	_, err := d.sql.ExecContext(ctx, `INSERT INTO oidc_configs (tenant_id, enabled, issuer, client_id, client_secret, scopes,
+	return d.tx(ctx, func(tx *sql.Tx) error {
+		var old string
+		err := tx.QueryRowContext(ctx, `SELECT issuer FROM oidc_configs WHERE tenant_id = ?`, c.TenantID).Scan(&old)
+		if err != nil && !errors.Is(err, sql.ErrNoRows) {
+			return err
+		}
+		if _, err := tx.ExecContext(ctx, `INSERT INTO oidc_configs (tenant_id, enabled, issuer, client_id, client_secret, scopes,
 		email_claim, name_claim, groups_claim, allowed_groups, auto_provision, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 		ON CONFLICT (tenant_id) DO UPDATE SET enabled = excluded.enabled, issuer = excluded.issuer, client_id = excluded.client_id,
 		client_secret = excluded.client_secret, scopes = excluded.scopes, email_claim = excluded.email_claim,
 		name_claim = excluded.name_claim, groups_claim = excluded.groups_claim, allowed_groups = excluded.allowed_groups,
 		auto_provision = excluded.auto_provision, updated_at = excluded.updated_at`,
-		c.TenantID, c.Enabled, c.Issuer, c.ClientID, c.ClientSecret, strings.Join(c.Scopes, " "), c.EmailClaim,
-		c.NameClaim, c.GroupsClaim, strings.Join(c.AllowedGroups, " "), c.AutoProvision, d.now())
-	return err
+			c.TenantID, c.Enabled, c.Issuer, c.ClientID, c.ClientSecret, strings.Join(c.Scopes, " "), c.EmailClaim,
+			c.NameClaim, c.GroupsClaim, strings.Join(c.AllowedGroups, " "), c.AutoProvision, d.now()); err != nil {
+			return err
+		}
+		if old == c.Issuer {
+			return nil
+		}
+		_, err = tx.ExecContext(ctx, `UPDATE users SET oidc_subject = NULL WHERE tenant_id = ? AND oidc_subject IS NOT NULL`, c.TenantID)
+		return err
+	})
 }
 
 // UserByOIDCSubject returns the tenant's user with the OIDC subject.

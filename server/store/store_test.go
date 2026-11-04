@@ -228,3 +228,43 @@ func TestSessions(t *testing.T) {
 		t.Fatalf("session of a disabled user: %v", err)
 	}
 }
+
+// A new issuer unlinks the tenant's users from their OIDC subjects: a
+// subject is unique only at its issuer, so the new provider's "42" may be
+// another person than the old one's. The same issuer keeps the links, and
+// other tenants are not touched.
+func TestOIDCIssuerChangeUnlinksSubjects(t *testing.T) {
+	ctx := context.Background()
+	d := open(t)
+	a, _ := d.CreateTenant(ctx, "acme", "")
+	b, _ := d.CreateTenant(ctx, "beta", "")
+	ua, _ := d.CreateUser(ctx, a.ID, "owner@acme.test", "", RoleOwner)
+	ub, _ := d.CreateUser(ctx, b.ID, "owner@beta.test", "", RoleOwner)
+	for _, x := range []struct{ tenant, user int64 }{{a.ID, ua.ID}, {b.ID, ub.ID}} {
+		if err := d.SetOIDCConfig(ctx, &OIDCConfig{TenantID: x.tenant, Enabled: true, Issuer: "https://old.example", ClientID: "c"}); err != nil {
+			t.Fatal(err)
+		}
+		if err := d.SetOIDCSubject(ctx, x.tenant, x.user, "42"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// The same issuer with other settings: the link stays.
+	if err := d.SetOIDCConfig(ctx, &OIDCConfig{TenantID: a.ID, Enabled: true, Issuer: "https://old.example", ClientID: "other"}); err != nil {
+		t.Fatal(err)
+	}
+	if u, err := d.UserByOIDCSubject(ctx, a.ID, "42"); err != nil || u.ID != ua.ID {
+		t.Fatalf("same issuer: %v %v", u, err)
+	}
+	if err := d.SetOIDCConfig(ctx, &OIDCConfig{TenantID: a.ID, Enabled: true, Issuer: "https://new.example", ClientID: "c"}); err != nil {
+		t.Fatal(err)
+	}
+	if u, err := d.UserByOIDCSubject(ctx, a.ID, "42"); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("new issuer: the old subject still finds %v (%v)", u, err)
+	}
+	if u, err := d.User(ctx, a.ID, ua.ID); err != nil || u.OIDCSubject != "" {
+		t.Fatalf("new issuer: %+v %v", u, err)
+	}
+	if u, err := d.UserByOIDCSubject(ctx, b.ID, "42"); err != nil || u.ID != ub.ID {
+		t.Fatalf("other tenant: %v %v", u, err)
+	}
+}

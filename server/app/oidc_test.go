@@ -379,3 +379,37 @@ func TestOIDCSettingsPage(t *testing.T) {
 		t.Error("beta has a configuration")
 	}
 }
+
+// When the owners switch to another issuer, a subject linked at the old
+// issuer no longer logs in: subjects are unique only at their issuer, and
+// the new provider's account with the same subject may be anyone's.
+func TestOIDCNewIssuerDoesNotReuseSubjects(t *testing.T) {
+	f, old := newOIDCServer(t, nil)
+	old.Claims = map[string]any{"email": "owner@acme.test", "email_verified": true}
+	b := f.browser(t)
+	resp, body := b.oidcLogin("acme", nil)
+	wantStatus(t, "owner at the old issuer", resp, body, 303)
+	if u, err := f.db.User(context.Background(), f.users["owner@acme.test"].TenantID, f.users["owner@acme.test"].ID); err != nil || u.OIDCSubject != old.Subject {
+		t.Fatalf("owner not linked: %+v %v", u, err)
+	}
+
+	// The new provider has an account with the same subject, of someone
+	// else.
+	p := oidctest.New("invocheck", clientSecret)
+	t.Cleanup(p.Close)
+	p.Subject = old.Subject
+	p.Claims = map[string]any{"email": "mallory@acme.test", "email_verified": true}
+	ob := f.browser(t)
+	ob.login("acme", "owner@acme.test")
+	ob.get("/acme/panel/oidc")
+	resp, body = ob.post("/acme/panel/oidc", url.Values{"enabled": {"on"}, "auto_provision": {"on"},
+		"issuer": {p.Issuer()}, "client_id": {"invocheck"}, "client_secret": {clientSecret}})
+	wantStatus(t, "switch issuer", resp, body, 200)
+
+	m := f.browser(t)
+	resp, body = m.oidcLogin("acme", nil)
+	wantStatus(t, "same subject at the new issuer", resp, body, 303)
+	m.get("/acme/panel/")
+	resp, body = m.get("/acme/panel/users")
+	wantStatus(t, "the new issuer's user is a new member, not the owner", resp, body, 403)
+}
