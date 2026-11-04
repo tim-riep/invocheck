@@ -152,8 +152,19 @@ func attrsWithin(data []byte, max int) (int, bool) {
 			end = []byte("]]>")
 		case rest[0] == '?':
 			end = []byte("?>")
-		case rest[0] == '!' || rest[0] == '/':
+		case rest[0] == '/':
 			end = []byte(">")
+		case rest[0] == '!':
+			// A declaration (DOCTYPE) as encoding/xml reads it: up to the
+			// > that closes it outside quotes, nested declarations and
+			// comments of an internal subset included.
+			j, ok := declEnd(rest)
+			if !ok {
+				return line, true // not well-formed: the decoder says so
+			}
+			line += bytes.Count(rest[:j], []byte("\n"))
+			i += j
+			continue
 		}
 		if end != nil {
 			j := bytes.Index(rest, end)
@@ -188,4 +199,35 @@ func attrsWithin(data []byte, max int) (int, bool) {
 		}
 	}
 	return line, true
+}
+
+// declEnd returns the index of the > that ends the declaration at the
+// start of rest ("!DOCTYPE ..." after its <), the way encoding/xml finds
+// it: quotes are skipped, < and > nest, and comments are skipped whole.
+func declEnd(rest []byte) (int, bool) {
+	depth, quote := 1, byte(0)
+	for j := 1; j < len(rest); j++ {
+		c := rest[j]
+		switch {
+		case quote != 0:
+			if c == quote {
+				quote = 0
+			}
+		case c == '"' || c == '\'':
+			quote = c
+		case c == '<' && bytes.HasPrefix(rest[j:], []byte("<!--")):
+			k := bytes.Index(rest[j+4:], []byte("-->"))
+			if k < 0 {
+				return 0, false
+			}
+			j += 4 + k + 2
+		case c == '<':
+			depth++
+		case c == '>':
+			if depth--; depth == 0 {
+				return j, true
+			}
+		}
+	}
+	return 0, false
 }

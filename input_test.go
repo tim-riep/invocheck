@@ -122,6 +122,22 @@ func TestAttributeLimit(t *testing.T) {
 	if allocs > 100 {
 		t.Errorf("%.0f allocations before the refusal", allocs)
 	}
+	// A declaration is skipped as encoding/xml reads it: quotes, nested
+	// declarations and comments in an internal subset do not end it
+	// early, so a > in an entity value cannot make the scan take the
+	// rest of the subset for text and a comment in it hide the root.
+	dtd := `<!DOCTYPE Invoice [<!ENTITY a "x>y<!--"><!-- ' --><!ENTITY b '>'>]>` + "\n"
+	for name, doc := range map[string][]byte{
+		"start tag after a subset": []byte(`<!DOCTYPE Invoice [<!ENTITY a "x>y<!--">]>` + "\n" + root + attrs(maxAttrs+1) + "/><!-- -->"),
+		"element in an entity":     []byte(`<!DOCTYPE Invoice [<!ENTITY e "<x` + strings.Repeat(` a=''`, 5) + `>">]>` + "\n" + root + attrs(maxAttrs+1) + "/>"),
+	} {
+		if line, within := attrsWithin(doc, maxAttrs); within || line != 2 {
+			t.Errorf("%s: within=%v at line %d", name, within, line)
+		}
+	}
+	if _, within := attrsWithin([]byte(dtd+root+"/>"), maxAttrs); !within {
+		t.Error("a subset with quotes and comments refused")
+	}
 	// UTF-16 is not scanned byte by byte.
 	if _, within := attrsWithin(append([]byte{0xff, 0xfe, '<', 0}, bad...), maxAttrs); !within {
 		t.Error("UTF-16 input scanned")
