@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/x509"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net"
@@ -539,5 +540,45 @@ func TestTenantAloneUsesEverySlot(t *testing.T) {
 	time.Sleep(50 * time.Millisecond)
 	if m := most.Load(); m != 2 {
 		t.Fatalf("%d attempts at once with 2 slots", m)
+	}
+}
+
+// callback.allow_networks opens single internal networks without
+// allow_private, and callback.deny_networks closes networks also with
+// allow_private; a deny wins over an allow.
+func TestAllowAndDenyNetworks(t *testing.T) {
+	allow, err := ParseNetworks([]string{"10.20.0.0/16", "fd00:1::/32"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	deny, _ := ParseNetworks([]string{"10.20.9.0/24", "93.184.215.0/24", "169.254.169.254/32"})
+	if _, err := ParseNetworks([]string{"10.0.0.1"}); err == nil {
+		t.Error("an address without length accepted")
+	}
+	p := Policy{Allow: allow, Deny: deny}
+	for ip, want := range map[string]bool{
+		"10.20.1.2": true, "::ffff:10.20.1.2": true, "fd00:1::5": true, "10.21.0.1": false, "127.0.0.1": false,
+		"10.20.9.1": false, "93.184.215.14": false, "93.184.216.34": true,
+	} {
+		if got := p.allowed(netip.MustParseAddr(ip)); got != want {
+			t.Errorf("%s: allowed %v, want %v", ip, got, want)
+		}
+	}
+	all := Policy{AllowPrivate: true, Deny: deny}
+	if all.allowed(netip.MustParseAddr("169.254.169.254")) || !all.allowed(netip.MustParseAddr("192.168.1.1")) {
+		t.Error("deny_networks does not hold with allow_private")
+	}
+	if _, err := p.CheckURL("https://10.20.1.2/hook", nil); err != nil {
+		t.Errorf("allowed network refused: %v", err)
+	}
+	if _, err := p.CheckURL("https://10.20.9.1/hook", nil); err == nil {
+		t.Error("denied network accepted")
+	}
+	res := fakeResolver{"in.example": {netip.MustParseAddr("10.20.1.2")}, "out.example": {netip.MustParseAddr("93.184.215.14")}}
+	if _, err := p.resolve(context.Background(), res, "in.example"); err != nil {
+		t.Errorf("a name in an allowed network: %v", err)
+	}
+	if _, err := p.resolve(context.Background(), res, "out.example"); !errors.Is(err, ErrURL) {
+		t.Errorf("a name in a denied network: %v", err)
 	}
 }

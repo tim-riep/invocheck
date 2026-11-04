@@ -16,7 +16,7 @@ S3 providers) and M14 (hardening and release) are done. A review after
 M14 fixed the findings R1 to R6, a second review S1 to S6, a third
 T1 to T3, a fourth U1 to U4 and a second lane beside it V1 to V6, a
 fifth W1 to W6, a sixth X1 to X5 with a second lane Y1 to Y4, and a
-seventh Z1 to Z3 (all at the end of section 5).
+seventh Z1 to Z4 (all at the end of section 5).
 Milestones are listed at the end with their status; each milestone
 updates this document where it changes a decision, and section 5 records
 where the build deviates from the design.
@@ -375,7 +375,9 @@ metadata services), private, unique-local, multicast, unspecified,
 CGNAT, benchmarking, documentation, reserved, or the IPv6 prefixes that
 embed IPv4 addresses: NAT64, 6to4, Teredo, the IPv4-compatible and
 SIIT forms in `::/8`, and the old site-local `fec0::/10`); one non-public address
-refuses the host. The client dials the resolved addresses (in order), so
+refuses the host. `callback.allow_networks` (CIDRs) allows single
+internal networks without `allow_private`, and `callback.deny_networks`
+refuses networks also with either; a deny wins. The client dials the resolved addresses (in order), so
 DNS cannot change between check and connect, with TLS verified against
 the URL's host; no proxy from the environment; no keep-alive (every
 attempt resolves afresh); redirects are not followed; the response body
@@ -2269,3 +2271,16 @@ Reviewed and left as they are:
   the OIDC user mapping (subject first, a different subject refused), the
   callback guard and its pinned dial, the API key check, the jobs' paging
   by tenant, and `go test -race ./...` in `server/`.
+
+Added in the same round, for the requirement's "configurable allow/deny
+of private ranges" that `callback.allow_private` met only as all or
+nothing:
+
+- **Z4 Callback networks to allow and to deny.** `callback.allow_networks`
+  lets callbacks reach single internal networks (a receiver in the
+  company network) without opening every private address, and
+  `callback.deny_networks` closes networks also with `allow_private` or
+  an allowed network (the server's own public addresses, a metadata
+  address). Both are CIDRs, checked by the configuration, applied to IP
+  literals at submission and to every resolved address at each attempt;
+  a deny wins over an allow.

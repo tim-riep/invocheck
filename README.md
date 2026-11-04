@@ -501,6 +501,8 @@ with their defaults; the main ones:
 | `callback.timeout` | `10s` | One callback attempt, connecting included |
 | `callback.concurrency` | `4` | Callback attempts at once; while other tenants' callbacks wait, one tenant gets half of them (at least one) |
 | `callback.allow_private` | `false` | Allow callback hosts with loopback, private, link-local or other non-public addresses |
+| `callback.allow_networks` | none | CIDRs a callback may reach although they are not public (a receiver in the internal network), without `callback.allow_private` opening every private address |
+| `callback.deny_networks` | none | CIDRs a callback never reaches, also with `callback.allow_private` or `callback.allow_networks` (for example the server's own public addresses) |
 | `callback.allow_insecure` | `false` | Allow `http://` callback URLs |
 | `role` | `all-in-one` | `all-in-one`, `gateway`, `worker` or `measurement`, see [Roles](#roles) |
 | `workers.remote` | none | Gateway: base URLs of the workers (`http://worker1:8081`; comma separated in the environment) |
@@ -1030,7 +1032,8 @@ must be `https` (`callback.allow_insecure` allows `http`), without user
 information; the host is resolved before every attempt and every address
 must be public (not loopback, private, link-local such as the cloud
 metadata address, unique-local, multicast, CGNAT, documentation or other
-special ranges) unless `callback.allow_private`; the connection goes to
+special ranges) unless `callback.allow_private` or the address is in
+`callback.allow_networks`, and never in `callback.deny_networks`; the connection goes to
 the address that was checked; redirects are not followed; no proxy from
 the environment is used; at most 64 KiB of the answer are read. With
 `tenant set-callback-hosts` a tenant's callbacks are restricted to the

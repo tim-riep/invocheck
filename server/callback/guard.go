@@ -20,6 +20,44 @@ type Policy struct {
 	// AllowPrivate allows hosts that resolve to loopback, private,
 	// link-local and other non-public addresses.
 	AllowPrivate bool
+	// Allow are networks allowed although they are not public.
+	Allow []netip.Prefix
+	// Deny are networks never allowed, also with AllowPrivate or Allow.
+	Deny []netip.Prefix
+}
+
+// ParseNetworks parses CIDRs (validated by the configuration); an invalid
+// one is an error.
+func ParseNetworks(cidrs []string) ([]netip.Prefix, error) {
+	var ps []netip.Prefix
+	for _, c := range cidrs {
+		p, err := netip.ParsePrefix(c)
+		if err != nil {
+			return nil, err
+		}
+		ps = append(ps, p.Masked())
+	}
+	return ps, nil
+}
+
+// allowed reports whether a callback may reach ip: not in Deny, and
+// public, in Allow, or any address with AllowPrivate.
+func (p Policy) allowed(ip netip.Addr) bool {
+	ip = ip.Unmap()
+	for _, n := range p.Deny {
+		if n.Contains(ip) {
+			return false
+		}
+	}
+	if p.AllowPrivate || Public(ip) {
+		return true
+	}
+	for _, n := range p.Allow {
+		if n.Contains(ip) {
+			return true
+		}
+	}
+	return false
 }
 
 // ErrURL is wrapped by the errors of CheckURL.
@@ -65,7 +103,7 @@ func (p Policy) CheckURL(raw string, hosts []string) (*url.URL, error) {
 	if len(hosts) > 0 && !hostAllowed(host, hosts) {
 		return nil, fmt.Errorf("%w: host %s is not among the tenant's callback hosts", ErrURL, host)
 	}
-	if ip, err := netip.ParseAddr(host); err == nil && !p.AllowPrivate && !Public(ip) {
+	if ip, err := netip.ParseAddr(host); err == nil && !p.allowed(ip) {
 		return nil, fmt.Errorf("%w: %s is not a public address", ErrURL, host)
 	}
 	return u, nil
@@ -123,9 +161,9 @@ type Resolver interface {
 }
 
 // resolve returns the addresses of host (an IP literal is its own
-// address). Unless AllowPrivate, every address must be public: one
-// non-public address refuses the host, so a name cannot mix a public
-// address with an internal one.
+// address). Every address must be allowed (public, in Allow or any with
+// AllowPrivate, and never in Deny): one address that is not refuses the
+// host, so a name cannot mix a public address with an internal one.
 func (p Policy) resolve(ctx context.Context, r Resolver, host string) ([]netip.Addr, error) {
 	var addrs []netip.Addr
 	if ip, err := netip.ParseAddr(host); err == nil {
@@ -138,14 +176,12 @@ func (p Policy) resolve(ctx context.Context, r Resolver, host string) ([]netip.A
 			return nil, fmt.Errorf("resolving %s: no address", host)
 		}
 	}
-	if !p.AllowPrivate {
-		for _, a := range addrs {
-			if !Public(a) {
-				// The address is not named: the error reaches the tenant
-				// (GET /jobs/{id}), and the internal DNS is none of its
-				// business.
-				return nil, fmt.Errorf("%w: %s resolves to an address that is not a public address", ErrURL, host)
-			}
+	for _, a := range addrs {
+		if !p.allowed(a) {
+			// The address is not named: the error reaches the tenant
+			// (GET /jobs/{id}), and the internal DNS is none of its
+			// business.
+			return nil, fmt.Errorf("%w: %s resolves to an address that is not a public address", ErrURL, host)
 		}
 	}
 	return addrs, nil

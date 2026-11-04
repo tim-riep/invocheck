@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"io"
 	"net"
+	"net/netip"
 	"net/url"
 	"os"
 	"reflect"
@@ -280,6 +281,13 @@ type Callback struct {
 	AllowPrivate bool `yaml:"allow_private"`
 	// AllowInsecure allows http callback URLs.
 	AllowInsecure bool `yaml:"allow_insecure"`
+	// AllowNetworks are networks (CIDRs) a callback may reach although
+	// they are not public (a receiver in the internal network), without
+	// allowing every private address as AllowPrivate does.
+	AllowNetworks []string `yaml:"allow_networks"`
+	// DenyNetworks are networks a callback never reaches, also with
+	// AllowPrivate or AllowNetworks (the server's own public addresses).
+	DenyNetworks []string `yaml:"deny_networks"`
 }
 
 // OIDC configures the requests to the tenants' OIDC providers.
@@ -668,6 +676,16 @@ func (c *Config) Validate() error {
 	}
 	if c.Callback.Concurrency < 1 {
 		add("callback.concurrency must be at least 1")
+	}
+	for _, l := range []struct {
+		name string
+		nets []string
+	}{{"callback.allow_networks", c.Callback.AllowNetworks}, {"callback.deny_networks", c.Callback.DenyNetworks}} {
+		for _, n := range l.nets {
+			if _, err := netip.ParsePrefix(n); err != nil {
+				add("%s: %v", l.name, err)
+			}
+		}
 	}
 	if c.Buffer.KeepExpired < 0 {
 		add("buffer.keep_expired must not be negative")

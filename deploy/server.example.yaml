@@ -50,6 +50,8 @@ callback:                       # callback jobs (POST /jobs with callback_url)
   timeout: 10s                  # one attempt
   concurrency: 4                # attempts at once
   allow_private: false          # true allows loopback, private and link-local addresses (SSRF guard)
+  allow_networks: []            # CIDRs allowed although not public, e.g. [10.20.0.0/16]
+  deny_networks: []             # CIDRs never allowed, also with allow_private or allow_networks
   allow_insecure: false         # true allows http:// callback URLs
 
 workers:                        # roles gateway and worker

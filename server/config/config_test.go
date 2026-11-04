@@ -109,6 +109,8 @@ func TestInvalid(t *testing.T) {
 		{"http: {max_uploads: -1}\n", "max_uploads"},
 		{"jobs: {no_worker_wait: -1s}\n", "no_worker_wait"},
 		{"http: {trust_proxy: [10.0.0.0]}\n", "trust_proxy"},
+		{"callback: {allow_networks: [10.0.0.1]}\n", "callback.allow_networks"},
+		{"callback: {deny_networks: [nonsense]}\n", "callback.deny_networks"},
 		{"jobs: {workers: 0}\n", "jobs.workers"},
 		{"jobs: {queue: 0}\n", "jobs.queue"},
 		{"jobs: {tenant_queue: -1}\n", "jobs.tenant_queue"},

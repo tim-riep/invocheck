@@ -263,9 +263,13 @@ func NewDeliverer(c config.Config, db *store.DB, jm *jobs.Manager, log *slog.Log
 	for i, d := range c.Callback.Schedule {
 		sched[i] = d.D()
 	}
+	// The networks are validated with the configuration.
+	allow, _ := callback.ParseNetworks(c.Callback.AllowNetworks)
+	deny, _ := callback.ParseNetworks(c.Callback.DenyNetworks)
 	return callback.New(callback.Options{
 		DB: db, Body: api.CallbackBody(jm, TenantBase(c.Tenancy)),
-		Policy:   callback.Policy{AllowPrivate: c.Callback.AllowPrivate, AllowInsecure: c.Callback.AllowInsecure},
+		Policy: callback.Policy{AllowPrivate: c.Callback.AllowPrivate, AllowInsecure: c.Callback.AllowInsecure,
+			Allow: allow, Deny: deny},
 		Schedule: sched, Timeout: c.Callback.Timeout.D(), Concurrency: c.Callback.Concurrency, Log: log,
 	})
 }
