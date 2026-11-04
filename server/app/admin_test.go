@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/tim-riep/invocheck/server/config"
+	"github.com/tim-riep/invocheck/server/panel"
 	"github.com/tim-riep/invocheck/server/store"
 )
 
@@ -384,4 +385,54 @@ func TestAdminCreateOwner(t *testing.T) {
 	o.get("/acme/panel/login")
 	resp, body = o.post("/acme/panel/login", url.Values{"email": {"ann@gamma.test"}, "password": {m[1]}})
 	wantStatus(t, "gamma's owner at acme", resp, body, 401)
+}
+
+// The administrator's logout needs the token, removes the session row and
+// clears the cookie; a copy of the old cookie opens nothing.
+func TestAdminLogout(t *testing.T) {
+	f := newPanelServer(t, nil, true)
+	b := f.english(t)
+	b.get("/admin/login")
+	resp, body := b.post("/admin/login", url.Values{"email": {"admin@platform.test"}, "password": {testPassword}})
+	wantStatus(t, "admin login", resp, body, 303)
+	var session *http.Cookie
+	for _, c := range resp.Cookies() {
+		if c.Name == panel.SessionCookie {
+			session = c
+		}
+	}
+	if session == nil {
+		t.Fatalf("no session cookie: %v", resp.Header["Set-Cookie"])
+	}
+	b.get("/admin/") // for the token
+	id := sessionIDOf(session.Value)
+	if _, err := f.db.SessionByID(context.Background(), id); err != nil {
+		t.Fatalf("session row: %v", err)
+	}
+	resp, body = b.post("/admin/logout", url.Values{"csrf": {"-"}})
+	wantStatus(t, "logout without token", resp, body, 403)
+	resp, body = b.post("/admin/logout", nil)
+	wantStatus(t, "logout", resp, body, 303)
+	if loc := resp.Header.Get("Location"); loc != "/admin/login" {
+		t.Errorf("logout redirects to %q", loc)
+	}
+	cleared := false
+	for _, c := range resp.Cookies() {
+		cleared = cleared || (c.Name == panel.SessionCookie && c.Value == "" && c.MaxAge < 0)
+	}
+	if !cleared {
+		t.Errorf("the session cookie is not cleared: %v", resp.Header["Set-Cookie"])
+	}
+	if _, err := f.db.SessionByID(context.Background(), id); err != store.ErrNotFound {
+		t.Errorf("session row after logout: %v", err)
+	}
+	if resp, _ = b.get("/admin/"); resp.StatusCode != http.StatusSeeOther {
+		t.Errorf("after logout: %s", resp.Status)
+	}
+	b2 := f.browser(t)
+	u, _ := url.Parse(f.URL)
+	b2.c.Jar.SetCookies(u, []*http.Cookie{{Name: panel.SessionCookie, Value: session.Value, Path: "/", Secure: true}})
+	if resp, _ = b2.get("/admin/"); resp.StatusCode != http.StatusSeeOther || resp.Header.Get("Location") != "/admin/login" {
+		t.Errorf("old cookie after logout: %s %s", resp.Status, resp.Header.Get("Location"))
+	}
 }
