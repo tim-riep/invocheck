@@ -126,7 +126,8 @@ func TestRetentionPanelAndUsage(t *testing.T) {
 	resp, body = m.get(match[1])
 	wantStatus(t, "download", resp, body, 200)
 	if !strings.Contains(body, "Invoice") || resp.Header.Get("Content-Type") != "application/xml" ||
-		!strings.Contains(resp.Header.Get("Content-Disposition"), "attachment") {
+		!strings.Contains(resp.Header.Get("Content-Disposition"), "attachment") ||
+		!strings.Contains(resp.Header.Get("Content-Security-Policy"), "sandbox") {
 		t.Fatalf("download: %v %.200s", resp.Header, body)
 	}
 	resp, body = m.get("/acme/panel/retention/" + match[2] + "/main.db")

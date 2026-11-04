@@ -156,6 +156,7 @@ func (p *Panel) retentionFile(w http.ResponseWriter, r *http.Request, rq *reques
 		h.Set("X-Frame-Options", "SAMEORIGIN")
 	} else {
 		h.Set("Content-Disposition", `attachment; filename="`+a.JobID+"-"+name+`"`)
+		h.Set("Content-Security-Policy", downloadCSP)
 	}
 	io.Copy(w, rc)
 }

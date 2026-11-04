@@ -493,6 +493,10 @@ func TestPanelUploadAndJobs(t *testing.T) {
 	if !strings.HasPrefix(resp.Header.Get("Content-Disposition"), "attachment") || body != string(read(t, validCase)) {
 		t.Errorf("invoice download: %q", resp.Header.Get("Content-Disposition"))
 	}
+	// The client's own XML is never a page of the panel's origin.
+	if csp := resp.Header.Get("Content-Security-Policy"); !strings.Contains(csp, "sandbox") || !strings.Contains(csp, "default-src 'none'") {
+		t.Errorf("invoice download CSP: %q", csp)
+	}
 	resp, body = b.get("/acme/panel/jobs")
 	if !strings.Contains(body, id) {
 		t.Errorf("jobs list without the job: %.600s", body)

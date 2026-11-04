@@ -180,6 +180,12 @@ const panelCSP = "default-src 'self'; base-uri 'none'; form-action 'self'; frame
 // by the panel.
 const reportCSP = "sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'"
 
+// downloadCSP is the policy of the files the panels hand out as downloads
+// (the input, the JSON report): the client's own data, never rendered as
+// a page of the panel's origin even by a browser that shows it instead
+// of saving it.
+const downloadCSP = "default-src 'none'; sandbox"
+
 // role names who may use a route.
 type role int
 
