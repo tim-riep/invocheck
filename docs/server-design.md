@@ -1282,9 +1282,10 @@ README "Server" complete with a "Known limits" paragraph.
   at the provider, and the owner decides with "Unlink single sign-on" on
   the users page (the next login links the new subject). A user found by subject
   logs in even when the address at the provider changed (the stored
-  address stays). Saving another issuer removes the links of all the
-  tenant's users in the same transaction (fourth review, V3): a subject is
-  unique only at its issuer. Auto-provisioned users are members with an empty
+  address stays). Saving another issuer or client id removes the links of
+  all the tenant's users in the same transaction (fourth review, V3): a
+  subject is unique only at its issuer, and differs per client with
+  pairwise subjects. Auto-provisioned users are members with an empty
   password hash (no password login until an owner sets one). Platform
   administrators never log in with OIDC.
 - **Limits and logs.** The callback is charged to the per-address login
@@ -1983,7 +1984,10 @@ fixed:
   numbers are common) logged in as that user, an owner too. Saving
   another issuer now removes the links of all the tenant's users in the
   same transaction (`store.SetOIDCConfig`); each user links again at the
-  next login with a verified address, and the page says so. Tested end to
+  next login with a verified address, and the page says so. Another
+  client id does the same: a provider with pairwise subjects gives a new
+  client other subjects, and every linked user would be refused as
+  "linked to another account" until an owner unlinked each. Tested end to
   end with two fake providers.
 - **V4 One tenant could fill the queue for all.** `jobs.queue` was one
   pool; a tenant submitting in bulk got every other tenant 429 until its

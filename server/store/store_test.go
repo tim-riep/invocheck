@@ -248,12 +248,23 @@ func TestOIDCIssuerChangeUnlinksSubjects(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	// The same issuer with other settings: the link stays.
-	if err := d.SetOIDCConfig(ctx, &OIDCConfig{TenantID: a.ID, Enabled: true, Issuer: "https://old.example", ClientID: "other"}); err != nil {
+	// The same issuer and client with other settings: the link stays.
+	if err := d.SetOIDCConfig(ctx, &OIDCConfig{TenantID: a.ID, Enabled: false, Issuer: "https://old.example", ClientID: "c", Scopes: []string{"openid"}}); err != nil {
 		t.Fatal(err)
 	}
 	if u, err := d.UserByOIDCSubject(ctx, a.ID, "42"); err != nil || u.ID != ua.ID {
 		t.Fatalf("same issuer: %v %v", u, err)
+	}
+	// Another client at the same issuer (pairwise subjects differ per
+	// client): unlinked.
+	if err := d.SetOIDCConfig(ctx, &OIDCConfig{TenantID: b.ID, Enabled: true, Issuer: "https://old.example", ClientID: "other"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := d.UserByOIDCSubject(ctx, b.ID, "42"); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("new client: the old subject still finds a user (%v)", err)
+	}
+	if err := d.SetOIDCSubject(ctx, b.ID, ub.ID, "42"); err != nil {
+		t.Fatal(err)
 	}
 	if err := d.SetOIDCConfig(ctx, &OIDCConfig{TenantID: a.ID, Enabled: true, Issuer: "https://new.example", ClientID: "c"}); err != nil {
 		t.Fatal(err)

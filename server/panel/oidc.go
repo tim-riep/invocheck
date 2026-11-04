@@ -341,12 +341,12 @@ func (p *Panel) saveOIDC(w http.ResponseWriter, r *http.Request, rq *request) {
 		return
 	}
 	p.o.OIDC.Forget(rq.tenant.ID)
-	// A new issuer removed the users' links to the old one's subjects
-	// (store.SetOIDCConfig).
-	newIssuer := old.Issuer != c.Issuer
-	p.o.Log.Info("panel oidc config saved", "tenant", rq.tenant.Slug, "user_id", rq.session.User.ID, "enabled", c.Enabled, "issuer_changed", newIssuer)
+	// A new issuer or client removed the users' links to the old
+	// subjects (store.SetOIDCConfig).
+	relink := old.Issuer != c.Issuer || old.ClientID != c.ClientID
+	p.o.Log.Info("panel oidc config saved", "tenant", rq.tenant.Slug, "user_id", rq.session.User.ID, "enabled", c.Enabled, "unlinked", relink)
 	flash := text(rq.lang, "oidc.saved")
-	if newIssuer && old.Issuer != "" {
+	if relink && old.Issuer != "" {
 		flash += " " + text(rq.lang, "oidc.unlinked")
 	}
 	errText := ""
