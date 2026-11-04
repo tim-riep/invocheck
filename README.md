@@ -1033,7 +1033,8 @@ be.
 
 ### Security
 
-- **Input.** The library refuses DTDs and entity references, reads no
+- **Input.** The library refuses DTDs and entity references and
+  elements nested more than 10,000 levels deep, reads no
   files and bounds the input (`http.max_body`, also the largest invoice);
   at most `http.max_uploads` large bodies of authenticated requests are
   held at once (503 `busy` beyond), so their memory stays below about
