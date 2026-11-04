@@ -392,14 +392,16 @@ Wails.
 
 `invocheck-server` checks invoices over HTTP for several tenants. It is
 being built in milestones after [docs/server-design.md](docs/server-design.md);
-so far (milestones M1 to M7 and M9) it does synchronous checks and asynchronous jobs
+so far (milestones M1 to M7, M9 and M12) it does synchronous checks and asynchronous jobs
 with polling or with a signed callback in one process for the tenants of
 its database,
 authenticated by API keys, and keeps every check with its input and
 reports in a buffer for a while. Each tenant has a web panel, and the
 platform administrators have an admin panel to manage the tenants (both
 below); the first administrator and the first owner of a tenant are
-created with subcommands. Every check is counted for the statistics of
+created with subcommands. Per tenant, an administrator can switch on
+retention: the invoices and reports are archived for a number of days in
+a storage provider ([Retention](#retention)). Every check is counted for the statistics of
 the admin panel ([Measurements](#measurements)), in this process or at a
 separate measurement server.
 
@@ -473,8 +475,9 @@ with their defaults; the main ones:
 | `oidc.allow_private` | `false` | Allow OIDC providers on loopback, private, link-local or other non-public addresses (an IdP in the internal network) |
 | `oidc.allow_insecure` | `false` | Allow `http://` issuers (development only) |
 | `oidc.timeout` | `10s` | One request to an OIDC provider |
+| `blob.default`, `blob.providers` | `default`, one `fs` provider in `data_dir/archive` | Storage providers of the archive, by name; see [Retention](#retention) |
 | `log.level`, `log.format` | `info`, `json` | Structured log, one line per request |
-| `data_dir` | `/var/lib/invocheck` | The database `main.db` (tenants, users, API keys, jobs), the measurement database `measure.db` and the buffer `buffer/{tenant}/{job}/`; created with mode 0700 |
+| `data_dir` | `/var/lib/invocheck` | The database `main.db` (tenants, users, API keys, jobs), the measurement database `measure.db`, the buffer `buffer/{tenant}/{job}/` and the default archive `archive/`; created with mode 0700 |
 
 A tenant slug is a DNS label (lower case letters, digits, hyphens); the
 names `admin`, `shared`, `healthz`, `internal`, `measure` and `static` are
@@ -533,6 +536,7 @@ Pages:
 | Overview | everyone | buffered checks by state and verdict, the last ten checks |
 | Check an invoice | everyone | upload an XML invoice; it is checked at once (as a sync job) and its page shows the HTML report |
 | Checks | everyone | the buffer with paging: each check's facts, download of the invoice and the JSON report, the HTML report, delete |
+| Archive | everyone | whether retention is on and for how many days; the archived checks with paging (archived, file, mode, verdict, size, expiry) and the download of each archived file through the panel (see [Retention](#retention)) |
 | Users | owners | add users (owner or member; a password is generated and shown once if none is given), disable and enable, set a new random password (shown once; the user's sessions end); how each logs in (password, single sign-on) and unlink a single sign-on account (the next single sign-on login with the address links it anew) |
 | API keys | owners | create a key (with an optional validity in days; shown once), revoke |
 | Callback secret | owners | whether one is set; generate a new one (shown once; it replaces the old one at once) |
@@ -618,8 +622,9 @@ owner manages the tenant's other users in the tenant panel. Pages:
 |---|---|
 | Server | tenants (total, enabled), the job queue (waiting / places), checks running in the local worker (running / places); remote workers come with the gateway role |
 | Tenants | the list with enable and disable buttons; create a tenant with its slug (a DNS label, not a reserved name, and fixed for good) and name |
-| Tenant | add an owner (password shown once); facts (slug, address, API key prefix, users, buffered checks by state, OIDC login state and issuer, mapped domains) and the settings: name; enabled; login with password on or off (off: the tenant panel shows no password form and refuses password logins; API keys still work); OIDC allowed (lets the owners set up an OIDC login); the cap of the buffer TTL the owners may choose (at most `buffer.max_ttl`; it also shortens a TTL chosen before); retention days and storage provider (stored now, archiving comes with milestone M12) |
+| Tenant | add an owner (password shown once); facts (slug, address, API key prefix, users, buffered checks by state, OIDC login state and issuer, mapped domains) and the settings: name; enabled; login with password on or off (off: the tenant panel shows no password form and refuses password logins; API keys still work); OIDC allowed (lets the owners set up an OIDC login); the cap of the buffer TTL the owners may choose (at most `buffer.max_ttl`; it also shortens a TTL chosen before); retention days (0 or empty: off) and storage provider (one of `blob.providers`; empty: `blob.default`), see [Retention](#retention) |
 | Statistics | checks and documents by processing mode, tenant and verdict, per day, week or month or for the whole range, countable and not countable; CSV export (see [Measurements](#measurements)) |
+| Storage | the storage each tenant's archive uses (archives, objects, bytes), its retention days and provider, and the total; "Recount" lists the providers and corrects the numbers |
 | Domains | the e-mail domain → tenant mappings of the shared entry point (milestone M8): add, remove; a domain belongs to one tenant |
 
 Disabling a tenant takes effect with the next request: its API and panel
@@ -629,6 +634,42 @@ the tenant panel; an administrator's session is no session on a tenant's
 panel and an owner's session none on the admin panel. Path mode has one
 session cookie per host, so a browser is logged in either to the admin
 panel or to one tenant panel at a time.
+
+### Retention
+
+An administrator can switch on retention per tenant (admin panel, tenant
+page: days, 1 to 3650, and storage provider). While it is on, the input
+and the reports of every check that is done (`invoice.xml`,
+`report.json`, `report.html` if it was built; failed checks are not
+archived) are copied from the buffer to the tenant's storage provider
+under `{tenant}/{yyyy}/{mm}/{dd}/{job id}/` (the day the check finished,
+UTC) and kept for that many days after archiving. The copy runs in the
+background right after the check; an hourly sweep archives what was
+missed (a stop, a provider that was down, checks still in the buffer
+when retention was switched on), deletes the archives past their expiry
+and updates each tenant's usage. Switching retention off stops new
+archives and keeps the existing ones until their date; fewer days shorten
+the existing archives at the next sweep. The tenant panel's archive page
+lists them and serves the files through the server (the provider is
+never exposed); the admin panel's storage page shows the usage per
+tenant and in total.
+
+Storage providers are named in the configuration; a tenant without one
+uses `blob.default`:
+
+```yaml
+blob:
+  default: default
+  providers:
+    default: {type: fs, root: /var/lib/invocheck/archive}   # root empty: data_dir/archive
+```
+
+`fs` keeps objects as files below its root (directories 0700, files
+0600, written to a temporary file and renamed). Keys are checked
+(relative, no `..`, `.`, empty or dot-prefixed segments, no backslash,
+colon or control characters) and every access goes through an `os.Root`,
+so neither a key nor a symbolic link leads outside the root. SFTP and S3
+providers come with milestone M13.
 
 ### Measurements
 

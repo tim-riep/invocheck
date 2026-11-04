@@ -193,8 +193,9 @@ Main database (`main.db`):
 - `callback_deliveries(id, tenant_id, job_id UNIQUE, state:
   pending|delivered|failed, attempts, next_at, last_at, last_status,
   last_error, created_at, done_at)`.
-- `archives(id, tenant_id, job_id, provider, key_prefix, size_bytes,
-  created_at, expires_at)` and `usage(tenant_id PK, bytes, objects,
+- `archives(id, tenant_id, job_id, provider, key_prefix, files, objects,
+  size_bytes, mode, input_name, verdict, created_at, expires_at,
+  UNIQUE (tenant_id, job_id))` and `usage(tenant_id PK, bytes, objects,
   updated_at)`.
 
 Measurement database (`measure.db`):
@@ -810,7 +811,7 @@ once end to end (outbox → ingest), an unreachable server keeps batches and
 delivers them when it returns (fake server flips), max age drops with a
 warning, the check's response does not wait for the send. Docs.
 
-**M12 Retention with the filesystem provider.** `blob` interface and `fs`
+**M12 Retention with the filesystem provider.** *Done.* `blob` interface and `fs`
 provider (path safety), `retention`: archive on job completion when
 enabled, sweeper, `archives` and `usage`, tenant panel "retention" list
 with downloads, admin usage page with totals and recount. Admin fields
@@ -1256,3 +1257,60 @@ README "Server" complete with a "Known limits" paragraph.
   as a formula are prefixed with `'`). Tenant names come from `main.db`;
   an id without a tenant is shown as unknown. Without a measurement
   source the page says so. Its texts live in `panel/admin_stats.go`.
+
+### M12
+
+- **Packages.** `blob` (the `Store` interface as planned, `CleanKey`, the
+  `fs` provider and a `Registry` of the configured providers by name) and
+  `retention` (`Manager`: archive, sweep, open, recount). Migration
+  `0006_archives.sql` creates `archives` and `usage`.
+- **Keys.** A key is refused (not repaired) if it is empty, longer than
+  1024 bytes, not UTF-8, absolute, or has an empty, `.`, `..` or
+  dot-prefixed segment, a backslash, a colon or a control character. The
+  `fs` provider also opens every path through an `os.Root`, so a symbolic
+  link below the root does not lead out of it either. Its temporary files
+  start with `.tmp-` and are never listed.
+- **Configuration.** `blob.default` (default `default`) and
+  `blob.providers` (a map of name → `{type, root}`; names are 1 to 32
+  letters, digits, `-`, `_`). Without providers, `default` is an `fs`
+  provider in `data_dir/archive`; the providers of a file replace that
+  default rather than join it. `${NAME}` references are expanded in the
+  map's values and secret fields are masked by `-print-config`, ready for
+  M13's credentials. Environment variables cannot set the map.
+- **Provider names, not types.** The admin form's provider list is now
+  the configured names (M6 offered the types `fs`, `sftp`, `s3`); a
+  stored name that is no longer configured makes archiving fail with a
+  logged error, and the form refuses it.
+- **What is archived.** Done jobs of every mode (sync, poll, callback and
+  panel uploads), not failed ones: `invoice.xml`, `report.json` and
+  `report.html` when it was built. The date in the key is the day the job
+  finished (UTC), so the background copy and the sweep write the same
+  keys; the expiry is counted from the archiving. The archive row also
+  keeps the mode, file name and verdict for the list, so the archive page
+  does not depend on the buffer.
+- **When.** `jobs.Options.Done` is called for a done job; the retention
+  manager queues it (1000 places, two copies at once) and copies in the
+  background, so neither the sync response nor the job runners wait for
+  the provider. A full queue, a stop or a failed provider leave the job
+  to the hourly sweep, which archives every done job of a tenant with
+  retention on that has no archive and finished less than the retention
+  ago; that includes jobs still in the buffer when retention is switched
+  on. A failed copy deletes the objects it wrote.
+- **Sweep (hourly, and at start).** Archives missed jobs, shortens the
+  expiry of each tenant with retention on to `created_at + days` (D13: a
+  tenant with retention off keeps its expiries), deletes due archives
+  (the listed files, then whatever else the provider lists under the
+  prefix, then the row) and lowers the usage in the same transaction as
+  the row.
+- **Usage.** Maintained incrementally on archive and delete. Recount
+  lists every configured provider (each store once, even under two
+  names) under `{slug}/` and sets bytes and objects per tenant; objects
+  the database does not know (left by a crash) are counted, not deleted.
+- **Pages.** Tenant panel "Archive" (`/panel/retention`, every user of
+  the tenant, since members see the checks anyway): retention on/off and
+  days, the archives with paging, downloads at
+  `/panel/retention/{archive id}/{file}` through the server (the archive
+  is looked up with the session's tenant, so another tenant's id is 404;
+  the file must be one of the archive's files). Admin panel "Storage"
+  (`/admin/usage`): per tenant and total, with a recount button (POST,
+  CSRF). There is no JSON API for usage yet.
