@@ -227,3 +227,22 @@ func (d *DB) UnarchivedJobs(ctx context.Context, limit int) ([]*Job, error) {
 	}
 	return collectJobs(rows)
 }
+
+// UnarchivedJobsAfter is UnarchivedJobs from after the job after (in the
+// order of UnarchivedJobs), so a caller can page past jobs it could not
+// archive.
+func (d *DB) UnarchivedJobsAfter(ctx context.Context, after *Job, limit int) ([]*Job, error) {
+	var fin int64
+	if after.FinishedAt != nil {
+		fin = after.FinishedAt.Unix()
+	}
+	rows, err := d.sql.QueryContext(ctx, `SELECT `+jobCols+jobFrom+`WHERE j.state = 'done' AND t.retention_days > 0
+		AND j.finished_at > ? - t.retention_days * 86400
+		AND NOT EXISTS (SELECT 1 FROM archives a WHERE a.tenant_id = j.tenant_id AND a.job_id = j.id)
+		AND (j.finished_at > ? OR (j.finished_at = ? AND j.id > ?))
+		ORDER BY j.finished_at, j.id LIMIT ?`, d.now(), fin, fin, after.ID, limit)
+	if err != nil {
+		return nil, err
+	}
+	return collectJobs(rows)
+}

@@ -444,3 +444,30 @@ func TestSweepDeletesPastAProviderThatFailed(t *testing.T) {
 		t.Fatalf("%d calls to the failed provider, want 1", down.calls)
 	}
 }
+
+// Done jobs of a provider that fails, more than one page of them, do not
+// keep the missed jobs of other providers from being archived by the
+// sweep.
+func TestSweepArchivesPastAProviderThatFailed(t *testing.T) {
+	e := setup(t)
+	ctx := context.Background()
+	down := &downStore{Store: e.fs}
+	reg, _ := blob.NewRegistry(map[string]blob.Store{"default": e.fs, "remote": down}, "default")
+	e.m = retention.New(retention.Options{DB: e.db, Blobs: reg, BufferDir: e.buffer})
+	acme, beta := e.tenant("acme", 3), e.tenant("beta", 3)
+	if err := e.db.UpdateTenantAdmin(ctx, beta.ID, store.TenantAdmin{Name: "beta", Enabled: true, RetentionDays: 3, BlobProvider: "remote"}); err != nil {
+		t.Fatal(err)
+	}
+	for i := range 1001 {
+		e.job(beta, fmt.Sprintf("b%025d", i), false)
+	}
+	e.now = e.now.Add(time.Minute)
+	e.job(acme, "aaaaaaaaaaaaaaaaaaaaaaaaaa", false)
+	res, err := e.m.SweepNow(ctx)
+	if err == nil {
+		t.Fatal("no error of the failed provider")
+	}
+	if res.Archived != 1 || len(e.keys("acme/")) != 2 || down.puts != 1 {
+		t.Fatalf("archived %d, acme has %v, %d puts on the failed provider", res.Archived, e.keys("acme/"), down.puts)
+	}
+}

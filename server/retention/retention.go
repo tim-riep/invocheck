@@ -276,6 +276,9 @@ func put(ctx context.Context, bs blob.Store, path, key, provider string) (int64,
 	return st.Size(), nil
 }
 
+// maxSweepErrors is the most errors a sweep returns one by one.
+const maxSweepErrors = 20
+
 // SweepResult is what a sweep did.
 type SweepResult struct {
 	Archived, Shortened, Deleted int
@@ -288,33 +291,58 @@ func (m *Manager) SweepNow(ctx context.Context) (SweepResult, error) {
 	m.sweepMu.Lock()
 	defer m.sweepMu.Unlock()
 	var res SweepResult
+	// The first errors are returned, the rest counted: a sweep may meet
+	// thousands of jobs whose files are gone.
 	var errs []error
-	missed, err := m.o.DB.UnarchivedJobs(ctx, 1000)
-	if err != nil {
-		return res, err
+	more := 0
+	addErr := func(err error) {
+		if len(errs) < maxSweepErrors {
+			errs = append(errs, err)
+		} else {
+			more++
+		}
 	}
 	// A provider that fails is not tried again in this sweep: when it is
-	// down, each of up to 1000 jobs would wait for its timeout, and the
-	// deletions below would wait for all of them.
+	// down, each of its jobs would wait for its timeout, and the
+	// deletions below would wait for all of them. The jobs are read page
+	// by page past those that could not be archived, so a page of them
+	// does not keep the jobs of other providers from their archive.
 	down := map[string]bool{}
 	skipped := 0
-	for _, j := range missed {
-		err := m.archive(ctx, j, down)
-		var pe *ProviderError
-		switch {
-		case errors.Is(err, errSkipped):
-			skipped++
-			continue
-		case errors.Is(err, errBusy):
-			continue
-		case errors.As(err, &pe):
-			down[pe.Provider] = true
+	var lastJob *store.Job
+	for ctx.Err() == nil {
+		var missed []*store.Job
+		var err error
+		if lastJob == nil {
+			missed, err = m.o.DB.UnarchivedJobs(ctx, 1000)
+		} else {
+			missed, err = m.o.DB.UnarchivedJobsAfter(ctx, lastJob, 1000)
 		}
 		if err != nil {
-			errs = append(errs, err)
-			continue
+			return res, err
 		}
-		res.Archived++
+		for _, j := range missed {
+			err := m.archive(ctx, j, down)
+			var pe *ProviderError
+			switch {
+			case errors.Is(err, errSkipped):
+				skipped++
+				continue
+			case errors.Is(err, errBusy):
+				continue
+			case errors.As(err, &pe):
+				down[pe.Provider] = true
+			}
+			if err != nil {
+				addErr(err)
+				continue
+			}
+			res.Archived++
+		}
+		if len(missed) < 1000 {
+			break
+		}
+		lastJob = missed[len(missed)-1]
 	}
 	if skipped > 0 {
 		m.o.Log.Warn("retention: jobs left for the next sweep, their provider failed", "jobs", skipped)
@@ -331,7 +359,7 @@ func (m *Manager) SweepNow(ctx context.Context) (SweepResult, error) {
 		}
 		n, err := m.o.DB.ShortenArchives(ctx, t.ID, t.RetentionDays)
 		if err != nil {
-			errs = append(errs, err)
+			addErr(err)
 		}
 		res.Shortened += int(n)
 	}
@@ -351,7 +379,7 @@ func (m *Manager) SweepNow(ctx context.Context) (SweepResult, error) {
 			due, err = m.o.DB.DueArchivesAfter(ctx, last, 100)
 		}
 		if err != nil {
-			errs = append(errs, err)
+			addErr(err)
 			break
 		}
 		for _, a := range due {
@@ -364,7 +392,7 @@ func (m *Manager) SweepNow(ctx context.Context) (SweepResult, error) {
 				if errors.As(err, &pe) {
 					down[pe.Provider] = true
 				}
-				errs = append(errs, err)
+				addErr(err)
 				continue
 			}
 			res.Deleted++
@@ -379,6 +407,9 @@ func (m *Manager) SweepNow(ctx context.Context) (SweepResult, error) {
 	}
 	if res != (SweepResult{}) {
 		m.o.Log.Info("retention swept", "archived", res.Archived, "shortened", res.Shortened, "deleted", res.Deleted)
+	}
+	if more > 0 {
+		errs = append(errs, fmt.Errorf("retention: and %d more errors", more))
 	}
 	return res, errors.Join(errs...)
 }
