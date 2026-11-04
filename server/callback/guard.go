@@ -27,13 +27,18 @@ type Policy struct {
 }
 
 // ParseNetworks parses CIDRs (validated by the configuration); an invalid
-// one is an error.
+// one is an error. An IPv4-mapped network (::ffff:10.0.0.0/104) becomes
+// its IPv4 network: the addresses are unmapped before they are checked,
+// and a mapped deny would otherwise never match.
 func ParseNetworks(cidrs []string) ([]netip.Prefix, error) {
 	var ps []netip.Prefix
 	for _, c := range cidrs {
 		p, err := netip.ParsePrefix(c)
 		if err != nil {
 			return nil, err
+		}
+		if p.Addr().Is4In6() && p.Bits() >= 96 {
+			p = netip.PrefixFrom(p.Addr().Unmap(), p.Bits()-96)
 		}
 		ps = append(ps, p.Masked())
 	}

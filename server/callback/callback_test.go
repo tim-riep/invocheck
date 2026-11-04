@@ -564,6 +564,10 @@ func TestAllowAndDenyNetworks(t *testing.T) {
 			t.Errorf("%s: allowed %v, want %v", ip, got, want)
 		}
 	}
+	mapped, _ := ParseNetworks([]string{"::ffff:10.30.0.0/112"})
+	if (Policy{AllowPrivate: true, Deny: mapped}).allowed(netip.MustParseAddr("10.30.0.7")) {
+		t.Error("a deny written as an IPv4-mapped network does not hold")
+	}
 	all := Policy{AllowPrivate: true, Deny: deny}
 	if all.allowed(netip.MustParseAddr("169.254.169.254")) || !all.allowed(netip.MustParseAddr("192.168.1.1")) {
 		t.Error("deny_networks does not hold with allow_private")
