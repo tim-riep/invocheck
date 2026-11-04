@@ -14,8 +14,8 @@ panel), M6 (admin panel), M7 (OIDC per tenant), M8 (shared mode), M9
 (durable outbox), M12 (retention, filesystem provider), M13 (SFTP and
 S3 providers) and M14 (hardening and release) are done. A review after
 M14 fixed the findings R1 to R6, a second review S1 to S6, a third
-T1 to T3, a fourth U1 to U4 and a second lane beside it V1 to V6
-(all at the end of section 5).
+T1 to T3, a fourth U1 to U4 and a second lane beside it V1 to V6, and
+a fifth W1 to W6 (all at the end of section 5).
 Milestones are listed at the end with their status; each milestone
 updates this document where it changes a decision, and section 5 records
 where the build deviates from the design.
@@ -2027,3 +2027,62 @@ Reviewed and left as they are:
 - **A disabled tenant's queued jobs run** and its callbacks fail with
   "the tenant is disabled": the jobs were accepted while it was enabled, and
   the delivery state tells the tenant why once it is enabled again.
+
+### Fifth review after M14
+
+A fifth pass (W for its findings), run beside the second lane above,
+over the whole server with the paths the earlier passes named as left
+as they are, the deployment files and the limits of the input. Found
+and fixed:
+
+- **W1 A failed callback lookup named the server's DNS server.** The
+  delivery error, which the tenant reads in `GET /jobs/{id}`, carried the
+  text of `net.DNSError` ("lookup hook.example on 10.0.0.2:53: ..."),
+  the internal address of the resolver, as S3 did for the resolved
+  addresses. It now says only that the host was not found, did not
+  answer in time, or the resolver's short reason.
+- **W2 An owner's own new password kept their other sessions.** Setting
+  a new password ends the user's sessions, but for an owner who set
+  their own, none ended, so a session elsewhere (a forgotten browser, a
+  stolen cookie) stayed valid. All but the session that set it end now
+  (`store.DeleteOtherSessions`).
+- **W3 Deeply nested input took many times its size in memory.** The
+  XSLT engine stops beyond 10,000 levels, but the library's detection of
+  the format read the whole document with `encoding/xml` first, which
+  keeps a record of every open element: 14 MB of nothing but start tags
+  took about 375 MB before the engine refused them, a 64 MiB body over
+  1.5 GB. The detection now refuses more than 10,000 levels itself
+  (`maxNesting`, a finding of the input like a document that is not
+  well-formed), with a test that counts the allocations.
+- **W4 The default upload limit did not fit the memory limits.**
+  `http.max_uploads` (32) times `http.max_body` (64 MiB) is 2 GiB of
+  bodies, the whole `MemoryMax` of the systemd unit before any check, and
+  four times the gateway's `mem_limit` in the compose file. The default
+  is 8 now (512 MiB; a test keeps the product of the defaults at most
+  that), and the compose file sets 3 on the gateway and 4 on each worker.
+- **W5 An S3 answer that stalled after its headers held its reader for
+  good** (left as it was in the fourth review). The s3 provider's
+  connections now drop after `timeout` (default 1m, minio-go's wait for
+  headers) without progress in either direction; an upload's writes
+  move the deadline, so a long transfer is not cut. Tested with a server
+  that sends the headers and ten bytes, then nothing.
+- **W6 A write timeout shorter than the check cut its answer off.**
+  `http.write_timeout` counts from the request's headers; set below
+  `http.sync_timeout` a slow sync check was recorded as done while the
+  client got a broken connection, and on a worker below
+  `workers.check_timeout` the gateway saw the worker as unreachable, tried
+  another and counted the check twice. The configuration refuses both.
+
+Reviewed and left as they are:
+
+- **Wide documents take long.** 14 MB of empty elements in one note of an
+  invoice ran for more than five minutes in the engine (the check timeout
+  ends it: `http.sync_timeout`, `jobs.check_timeout`). Real invoices of
+  thousands of lines take seconds; making the engine's cost of such input
+  linear is a matter of the library's dependency, not of the server.
+- Held: the callback guard and its errors (beyond W1), session checks
+  against the tenant of the address and of the user, the CSRF check of
+  every form (multipart ones within the upload slots), the shared entry's
+  neutral answers and delay, the tenant scoping of every store query that
+  takes an id, the measurement batch ids, the gateway's validation of
+  `measurement.url`, and `go test -race ./...` in `server/`.
