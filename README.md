@@ -1123,6 +1123,12 @@ be.
   are lost. A check whose answer is lost after the worker recorded it is
   retried on another worker and counted as two checks (still one
   document). The statistics are for an overview, not for billing.
+- **Time of a check.** Some rules of the CEN artefacts take time
+  quadratic in the number of repeated elements: 8000 notes in one invoice
+  (190 KB) take about 4 seconds, and an input within `http.max_nodes`
+  can take far longer. `http.sync_timeout` and `jobs.check_timeout` stop
+  such a check (the engine honours the deadline while the rules run), so
+  it holds one check slot for at most that long.
 - **Retention** archives a job when it is done; a provider that is down at
   that moment is retried by the sweeper (once per sweep: after its first
   failure the sweep leaves its other jobs for the next one), but there is no replication and

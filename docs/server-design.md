@@ -2222,6 +2222,15 @@ fixed:
 
 Reviewed and left as they are:
 
+- **Rules quadratic in repeated elements.** The engine's matching of
+  the CEN patterns grows with the square of repeated elements: 2000
+  notes take half a second, 8000 four seconds, 2000 tax subtotals twelve.
+  This is the engine, not the detection; the deadline of the check
+  (`http.sync_timeout`, `jobs.check_timeout`) stops it within
+  milliseconds while the rules run (measured: 20.04 s for a deadline of
+  20 s), so one such input holds one slot for at most that long. The
+  parse before the rules, where the deadline is not looked at, is linear
+  in the input since Y4 and Y5. README "Known limits" says so.
 - **The scans mirror the decoder, they do not parse.** Where the scan
   and `encoding/xml` could still disagree, the input is not well-formed
   for the decoder too, which then refuses it before the tag: an end tag
