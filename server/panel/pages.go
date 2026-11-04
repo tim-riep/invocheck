@@ -300,6 +300,12 @@ func (p *Panel) userAction(w http.ResponseWriter, r *http.Request, rq *request) 
 			}
 		}
 		p.usersView(w, rq, http.StatusOK, text(rq.lang, "users.password_set", u.Email), "", pw)
+	case "unlink":
+		if err := p.o.DB.ClearOIDCSubject(r.Context(), rq.tenant.ID, u.ID); err != nil {
+			p.internal(w, rq, err)
+			return
+		}
+		p.usersView(w, rq, http.StatusOK, text(rq.lang, "users.unlinked", u.Email), "", "")
 	default:
 		p.fail(w, rq, http.StatusNotFound, "error.not_found")
 	}

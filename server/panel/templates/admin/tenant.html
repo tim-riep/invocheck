@@ -8,6 +8,7 @@
     <dt>{{$.T "col.created"}}</dt><dd>{{date .CreatedAt}}</dd>
     <dt>{{$.T "nav.users"}}</dt><dd>{{$.Data.Users}}</dd>
     <dt>{{$.T "admin.buffered"}}</dt><dd>{{$.Data.Buffered}}{{range $s, $n := $.Data.Counts}} · {{$.T (print "state." $s)}} {{$n}}{{end}}</dd>
+    <dt>{{$.T "nav.oidc"}}</dt><dd>{{$.Data.OIDC}}</dd>
     <dt>{{$.T "admin.nav.domains"}}</dt><dd>{{range $.Data.Domains}}{{.}} {{else}}–{{end}}</dd>
   </dl></div>
 </div>

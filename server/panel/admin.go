@@ -374,6 +374,21 @@ func (a *Admin) tenantViewSecret(w http.ResponseWriter, rq *request, status int,
 			domains = append(domains, m.Domain)
 		}
 	}
+	// The OIDC login as the owners set it up (the issuer only; the
+	// client secret never leaves the tenant's page).
+	oidcState := "admin.oidc_none"
+	if oc, err := a.p.o.DB.OIDCConfig(ctx, t.ID); err == nil && oc.Issuer != "" {
+		oidcState = "admin.oidc_off"
+		if oc.Enabled {
+			oidcState = "admin.oidc_on"
+		}
+		oidcState = text(rq.lang, oidcState) + " · " + oc.Issuer
+	} else if err != nil && !errors.Is(err, store.ErrNotFound) {
+		a.internal(w, rq, err)
+		return
+	} else {
+		oidcState = text(rq.lang, oidcState)
+	}
 	buffered := 0
 	for _, n := range counts {
 		buffered += n
@@ -388,6 +403,7 @@ func (a *Admin) tenantViewSecret(w http.ResponseWriter, rq *request, status int,
 	v.Data = map[string]any{
 		"Tenant": t, "Address": address, "Form": f, "Providers": a.o.Providers, "MaxTTL": a.p.o.BufferMaxTTL.String(),
 		"Counts": counts, "Buffered": buffered, "Users": len(users), "Domains": domains,
+		"OIDC": oidcState,
 	}
 	a.render(w, status, "tenant", v)
 }

@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -154,6 +155,26 @@ func TestOIDCLinksExistingUser(t *testing.T) {
 	p.Set(func(p *oidctest.Provider) { p.Subject = "someone-else" })
 	resp, body = f.browser(t).oidcLogin("acme", nil)
 	wantStatus(t, "other subject", resp, body, 403)
+	// The owner unlinks the account; then the other subject logs in and
+	// is linked.
+	b.lang = "en"
+	_, body = b.get("/acme/panel/users")
+	if !strings.Contains(body, "password, single sign-on") || !strings.Contains(body, "/unlink") {
+		t.Errorf("users page:\n%s", body)
+	}
+	owner := f.users["owner@acme.test"]
+	resp, body = b.post("/acme/panel/users/"+strconv.FormatInt(owner.ID, 10)+"/unlink", nil)
+	wantStatus(t, "unlink", resp, body, 200)
+	resp, body = f.browser(t).oidcLogin("acme", nil)
+	wantStatus(t, "other subject after unlink", resp, body, http.StatusSeeOther)
+	if u, _ = f.db.User(context.Background(), owner.TenantID, owner.ID); u.OIDCSubject != "someone-else" {
+		t.Errorf("subject after unlink %q", u.OIDCSubject)
+	}
+	// Beta's owner cannot unlink acme's users.
+	bb := f.browser(t)
+	bb.login("beta", "owner@beta.test")
+	resp, body = bb.post("/beta/panel/users/"+strconv.FormatInt(owner.ID, 10)+"/unlink", nil)
+	wantStatus(t, "unlink across tenants", resp, body, 404)
 
 	// Without auto provisioning an unknown address is refused.
 	p.Set(func(p *oidctest.Provider) { p.Subject, p.Claims["email"] = "sub-3", "stranger@acme.test" })
@@ -274,6 +295,18 @@ func TestOIDCOffAndPasswordOff(t *testing.T) {
 	// Beta has no OIDC.
 	resp, body = b.get("/beta/panel/oidc/start")
 	wantStatus(t, "beta start", resp, body, 404)
+	// The admin panel shows the state and the issuer, never the secret.
+	ab := f.browser(t)
+	ab.lang = "en"
+	ab.adminLogin()
+	_, body = ab.get("/admin/tenants/acme")
+	if !strings.Contains(body, "on · http://127.0.0.1") || strings.Contains(body, clientSecret) {
+		t.Errorf("admin tenant page:\n%s", body)
+	}
+	_, body = ab.get("/admin/tenants/beta")
+	if !strings.Contains(body, "not set up") {
+		t.Errorf("admin page of beta:\n%s", body)
+	}
 }
 
 func TestOIDCSettingsPage(t *testing.T) {

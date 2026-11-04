@@ -68,6 +68,13 @@ func (d *DB) UserByOIDCSubject(ctx context.Context, tenantID int64, subject stri
 	return scanUser(d.sql.QueryRowContext(ctx, `SELECT `+userCols+` FROM users WHERE tenant_id = ? AND oidc_subject = ?`, tenantID, subject))
 }
 
+// ClearOIDCSubject unlinks the tenant's user from its OIDC subject; the
+// next OIDC login with the user's address links the new subject.
+func (d *DB) ClearOIDCSubject(ctx context.Context, tenantID, userID int64) error {
+	res, err := d.sql.ExecContext(ctx, `UPDATE users SET oidc_subject = NULL WHERE id = ? AND tenant_id = ?`, userID, tenantID)
+	return affected(res, err)
+}
+
 // SetOIDCSubject links the tenant's user to an OIDC subject. A subject
 // linked to another user of the tenant is ErrConflict.
 func (d *DB) SetOIDCSubject(ctx context.Context, tenantID, userID int64, subject string) error {
