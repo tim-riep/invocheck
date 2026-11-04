@@ -105,8 +105,9 @@ type HTTP struct {
 	// library.
 	MaxBody     Size     `yaml:"max_body"`
 	SyncTimeout Duration `yaml:"sync_timeout"`
-	// TrustProxy lists the networks (CIDRs) whose X-Forwarded-Host is
-	// believed.
+	// TrustProxy lists the networks (CIDRs) of reverse proxies whose
+	// X-Forwarded-Host (tenant resolution) and X-Forwarded-For (the
+	// client address of the login limits and sessions) are believed.
 	TrustProxy []string `yaml:"trust_proxy"`
 	// InsecureCookies drops Secure and the __Host- prefix of the panel's
 	// cookies, for development over plain HTTP; the log warns on start.

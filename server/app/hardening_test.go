@@ -4,7 +4,9 @@ import (
 	"bytes"
 	"io"
 	"net/http"
+	"net/url"
 	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -195,5 +197,41 @@ func TestReportCSP(t *testing.T) {
 	a.adminLogin()
 	for _, p := range []string{"/admin/", "/admin/tenants", "/admin/tenants/acme", "/admin/stats", "/admin/usage", "/admin/domains"} {
 		panelCheck(a, p)
+	}
+}
+
+// TestLoginLimitBehindProxy: the login limit per address counts the
+// client that a trusted proxy forwards, not the proxy, and believes no
+// X-Forwarded-For from anyone else.
+func TestLoginLimitBehindProxy(t *testing.T) {
+	attempt := func(f *panelFixture, b *browser, i int, xff string) int {
+		t.Helper()
+		form := url.Values{"email": {"nobody" + strconv.Itoa(i) + "@acme.test"}, "password": {"wrong"}, "csrf": {b.csrf}}
+		req, _ := http.NewRequest("POST", f.URL+"/acme/panel/login", strings.NewReader(form.Encode()))
+		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		req.Header.Set("X-Forwarded-For", xff)
+		resp, _ := b.do(req)
+		return resp.StatusCode
+	}
+	run := func(trust []string) (first429 int, otherClient int) {
+		f := newPanelServer(t, func(c *config.Config) { c.HTTP.TrustProxy = trust }, true)
+		b := f.browser(t)
+		b.get("/acme/panel/login")
+		for i := range 30 {
+			if s := attempt(f, b, i, "198.51.100.7"); s == http.StatusTooManyRequests {
+				first429 = i
+				break
+			}
+		}
+		return first429, attempt(f, b, 99, "198.51.100.8")
+	}
+	// Behind a trusted proxy: 198.51.100.7 is limited after its burst,
+	// 198.51.100.8 is not.
+	if n, other := run([]string{"127.0.0.0/8", "::1/128"}); n != 20 || other != http.StatusUnauthorized {
+		t.Errorf("trusted proxy: limited after %d attempts, the other client gets %d", n, other)
+	}
+	// Without trust, the header is ignored: both are the one peer.
+	if n, other := run(nil); n != 20 || other != http.StatusTooManyRequests {
+		t.Errorf("untrusted: limited after %d attempts, the other \"client\" gets %d", n, other)
 	}
 }

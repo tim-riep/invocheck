@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/tim-riep/invocheck/server/auth/oidc"
+	"github.com/tim-riep/invocheck/server/httpx"
 	"github.com/tim-riep/invocheck/server/store"
 )
 
@@ -129,7 +130,7 @@ func (p *Panel) oidcCallback(w http.ResponseWriter, r *http.Request, rq *request
 		p.fail(w, rq, http.StatusNotFound, "oidc.off")
 		return
 	}
-	if !p.o.IPLimit.Allow(clientIP(r)) {
+	if !p.o.IPLimit.Allow(httpx.LimitKey(clientIP(r))) {
 		w.Header().Set("Retry-After", "60")
 		p.loginError(w, r, rq, http.StatusTooManyRequests, "login.too_many")
 		return

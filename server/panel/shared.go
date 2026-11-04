@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/tim-riep/invocheck/server/httpx"
 	"github.com/tim-riep/invocheck/server/store"
 	"github.com/tim-riep/invocheck/server/tenancy"
 )
@@ -156,7 +157,7 @@ func (s *Shared) login(w http.ResponseWriter, r *http.Request) {
 	if len(email) > 254 {
 		email = ""
 	}
-	if !p.o.IPLimit.Allow(clientIP(r)) {
+	if !p.o.IPLimit.Allow(httpx.LimitKey(clientIP(r))) {
 		w.Header().Set("Retry-After", "60")
 		s.loginView(w, r, http.StatusTooManyRequests, c.Value, "login.too_many", email)
 		return

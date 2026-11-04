@@ -66,3 +66,45 @@ func TestNewID(t *testing.T) {
 		t.Errorf("%q %q", a, b)
 	}
 }
+
+func TestRealClient(t *testing.T) {
+	h := RealClient([]string{"10.0.0.0/8", "fd00::/8"})(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Write([]byte(ClientAddr(r)))
+	}))
+	for _, c := range []struct{ remote, xff, want string }{
+		{"203.0.113.5:1234", "", "203.0.113.5"},
+		{"203.0.113.5:1234", "198.51.100.1", "203.0.113.5"}, // not a trusted peer: the header is ignored
+		{"10.1.2.3:1234", "198.51.100.1", "198.51.100.1"},
+		{"10.1.2.3:1234", "1.2.3.4, 198.51.100.1, 10.9.9.9", "198.51.100.1"}, // the client cannot spoof left of the proxy
+		{"10.1.2.3:1234", "", "10.1.2.3"},
+		{"10.1.2.3:1234", "garbage, 10.9.9.9", "10.1.2.3"},
+		{"[fd00::1]:1234", "2001:db8::7", "2001:db8::7"},
+	} {
+		rec := httptest.NewRecorder()
+		req := httptest.NewRequest("GET", "/", nil)
+		req.RemoteAddr = c.remote
+		if c.xff != "" {
+			req.Header.Set("X-Forwarded-For", c.xff)
+		}
+		h.ServeHTTP(rec, req)
+		if rec.Body.String() != c.want {
+			t.Errorf("%s via %q: %q, want %q", c.remote, c.xff, rec.Body.String(), c.want)
+		}
+	}
+	req := httptest.NewRequest("GET", "/", nil)
+	req.RemoteAddr = "192.0.2.1:9"
+	if ClientAddr(req) != "192.0.2.1" {
+		t.Errorf("without the middleware: %q", ClientAddr(req))
+	}
+}
+
+func TestLimitKey(t *testing.T) {
+	for in, want := range map[string]string{
+		"192.0.2.1": "192.0.2.1", "::ffff:192.0.2.1": "192.0.2.1",
+		"2001:db8:1:2:3:4:5:6": "2001:db8:1:2::/64", "x": "x",
+	} {
+		if got := LimitKey(in); got != want {
+			t.Errorf("%s: %s, want %s", in, got, want)
+		}
+	}
+}

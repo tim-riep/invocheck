@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/tim-riep/invocheck/server/auth"
+	"github.com/tim-riep/invocheck/server/httpx"
 	"github.com/tim-riep/invocheck/server/store"
 )
 
@@ -182,7 +183,7 @@ func (p *Panel) login(w http.ResponseWriter, r *http.Request, rq *request) {
 	userKey := rq.tenant.Slug + "\x00" + email
 	// Both buckets are charged, so neither a user nor an address can
 	// be tried faster than its limit.
-	okIP, okUser := p.o.IPLimit.Allow(clientIP(r)), p.o.UserLimit.Allow(userKey)
+	okIP, okUser := p.o.IPLimit.Allow(httpx.LimitKey(clientIP(r))), p.o.UserLimit.Allow(userKey)
 	if !okIP || !okUser {
 		w.Header().Set("Retry-After", "60")
 		again(http.StatusTooManyRequests, "login.too_many")

@@ -107,7 +107,7 @@ func New(c config.Config, d Deps) http.Handler {
 			httpx.Error(rw, http.StatusNotFound, "not_found", "not found")
 		}
 	})
-	return httpx.Middleware(root, d.Log, int64(c.HTTP.MaxBody))
+	return httpx.Middleware(httpx.RealClient(c.HTTP.TrustProxy)(root), d.Log, int64(c.HTTP.MaxBody))
 }
 
 // NewPanel returns the tenant panel of the configuration; rm (may be nil)

@@ -12,7 +12,6 @@ import (
 	"html/template"
 	"io/fs"
 	"log/slog"
-	"net"
 	"net/http"
 	"strings"
 	"time"
@@ -20,6 +19,7 @@ import (
 	"github.com/tim-riep/invocheck/server/auth"
 	"github.com/tim-riep/invocheck/server/auth/oidc"
 	"github.com/tim-riep/invocheck/server/checker"
+	"github.com/tim-riep/invocheck/server/httpx"
 	"github.com/tim-riep/invocheck/server/jobs"
 	"github.com/tim-riep/invocheck/server/retention"
 	"github.com/tim-riep/invocheck/server/store"
@@ -353,11 +353,6 @@ func (p *Panel) notFoundOr(w http.ResponseWriter, rq *request, err error) {
 	p.internal(w, rq, err)
 }
 
-// clientIP is the address of the client (the direct peer).
-func clientIP(r *http.Request) string {
-	host, _, err := net.SplitHostPort(r.RemoteAddr)
-	if err != nil {
-		return r.RemoteAddr
-	}
-	return host
-}
+// clientIP is the address of the client: the direct peer, or behind a
+// trusted proxy the address it forwarded (httpx.RealClient).
+func clientIP(r *http.Request) string { return httpx.ClientAddr(r) }

@@ -12,8 +12,10 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
+	"net/netip"
 	"regexp"
 	"runtime/debug"
+	"strings"
 	"time"
 
 	"github.com/tim-riep/invocheck/server/config"
@@ -200,4 +202,84 @@ func Healthz(ok func() error) http.Handler {
 		}
 		JSON(w, http.StatusOK, map[string]string{"status": "ok"})
 	})
+}
+
+type clientKey struct{}
+
+// ClientAddr returns the address of the client of the request as
+// RealClient found it, else the host of RemoteAddr.
+func ClientAddr(r *http.Request) string {
+	if s, ok := r.Context().Value(clientKey{}).(string); ok {
+		return s
+	}
+	if host, _, err := net.SplitHostPort(r.RemoteAddr); err == nil {
+		return host
+	}
+	return r.RemoteAddr
+}
+
+// RealClient finds the address of the client of each request for
+// ClientAddr: the direct peer, unless the peer is in one of the trusted
+// networks (http.trust_proxy); then X-Forwarded-For is read from the
+// right, skipping trusted addresses, and the first other address is the
+// client. A request through a trusted proxy that leaves no other address
+// is the proxy's. The address is added to the request's log line as
+// "client" when it differs from the peer.
+func RealClient(trust []string) func(http.Handler) http.Handler {
+	var nets []netip.Prefix
+	for _, s := range trust {
+		if p, err := netip.ParsePrefix(s); err == nil {
+			nets = append(nets, p.Masked())
+		}
+	}
+	trusted := func(a netip.Addr) bool {
+		a = a.Unmap()
+		for _, p := range nets {
+			if p.Contains(a) {
+				return true
+			}
+		}
+		return false
+	}
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			peer := r.RemoteAddr
+			if host, _, err := net.SplitHostPort(peer); err == nil {
+				peer = host
+			}
+			client := peer
+			if a, err := netip.ParseAddr(peer); err == nil && len(nets) > 0 && trusted(a) {
+				hops := strings.Split(strings.Join(r.Header.Values("X-Forwarded-For"), ","), ",")
+				for i := len(hops) - 1; i >= 0; i-- {
+					h, err := netip.ParseAddr(strings.TrimSpace(hops[i]))
+					if err != nil {
+						break // a malformed hop: trust nothing left of it
+					}
+					if !trusted(h) {
+						client = h.Unmap().String()
+						break
+					}
+				}
+			}
+			if client != peer {
+				AddLogAttrs(r.Context(), slog.String("client", client))
+			}
+			next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), clientKey{}, client)))
+		})
+	}
+}
+
+// LimitKey is the key of an address for rate limits: an IPv4 address
+// itself, an IPv6 address by its /64, which one client usually has whole.
+func LimitKey(addr string) string {
+	a, err := netip.ParseAddr(addr)
+	if err != nil {
+		return addr
+	}
+	a = a.Unmap()
+	if a.Is4() {
+		return a.String()
+	}
+	p, _ := a.Prefix(64)
+	return p.String()
 }
