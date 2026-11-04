@@ -2332,11 +2332,6 @@ retention and the measurement ingest in focus. `go test -race ./...` in
   `allow_private` on no deny matched it. An address with a zone is never
   allowed (a callback has no use for one), at submission and for
   resolved addresses.
-- **Q5 0.0.0.0 and :: passed a deny of the loopback.** With
-  `allow_private` on and `deny_networks: [127.0.0.0/8, ::1/128]` (private
-  networks yes, the server itself no), `https://0.0.0.0:8080/` passed:
-  Linux dials an unspecified address as the loopback. An unspecified
-  address and all of `0.0.0.0/8` are never allowed.
 - **Q3 An archive past its date was served.** The tenant panel served an
   archive until the hourly sweep had deleted it, and for as long as its
   provider refused the delete. `retention.Manager.Open` answers not
@@ -2348,6 +2343,11 @@ retention and the measurement ingest in focus. `go test -race ./...` in
   before `Validate` refused more than 10,000. The batch is now read event
   by event and refused (400) at the first event beyond the limit;
   unknown fields are still skipped.
+- **Q5 0.0.0.0 and :: passed a deny of the loopback.** With
+  `allow_private` on and `deny_networks: [127.0.0.0/8, ::1/128]` (private
+  networks yes, the server itself no), `https://0.0.0.0:8080/` passed:
+  Linux dials an unspecified address as the loopback. An unspecified
+  address and all of `0.0.0.0/8` are never allowed.
 
 Reviewed and left as they are:
 

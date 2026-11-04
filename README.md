@@ -1039,7 +1039,9 @@ information; the host is resolved before every attempt and every address
 must be public (not loopback, private, link-local such as the cloud
 metadata address, unique-local, multicast, CGNAT, documentation or other
 special ranges) unless `callback.allow_private` or the address is in
-`callback.allow_networks`, and never in `callback.deny_networks`; the connection goes to
+`callback.allow_networks`, and never in `callback.deny_networks` (an
+IPv4-mapped network there counts as its IPv4 network); `0.0.0.0/8`, `::`
+and addresses with an IPv6 zone are refused in every case; the connection goes to
 the address that was checked; redirects are not followed; no proxy from
 the environment is used; at most 64 KiB of the answer are read. With
 `tenant set-callback-hosts` a tenant's callbacks are restricted to the
