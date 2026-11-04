@@ -36,5 +36,7 @@ xrechnung-credit-note/valid-cii.xml	VAT	DE271828180	XR-GS-2026-0003
 xrechnung-credit-note/valid-ubl.xml	VAT	DE271828180	XR-GS-2026-0003
 xrechnung-direct-debit/valid-cii.xml	VAT	DE271828180	XR-2026-10-0007
 xrechnung-direct-debit/valid-ubl.xml	VAT	DE271828180	XR-2026-10-0007
+xrechnung-skonto/valid-cii.xml	VAT	DE161803398	2026-T-00412
+xrechnung-skonto/valid-ubl.xml	VAT	DE161803398	2026-T-00412
 zugferd-basic-hotel/valid-cii.xml	VAT	DE161803398	H-2026-118842
 zugferd-basic-hotel/valid-ubl.xml	VAT	DE161803398	H-2026-118842

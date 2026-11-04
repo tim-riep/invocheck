@@ -216,6 +216,16 @@ var scenarios = []scenario{
 		{name: "seller-city", about: "an XRechnung without the city of the seller (BT-37)",
 			edits: []edit{{"<City>Köln</City><PostCode>50667</PostCode>", "<PostCode>50667</PostCode>"}}, expect: rulesFor("BR-DE-3"), reject: true},
 	}},
+	{name: "xrechnung-skonto", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: vatKey("DE161803398", "2026-T-00412"), variants: []scenarioVariant{
+		{name: "skonto-format", about: "a cash discount in the payment terms with a comma as decimal separator",
+			edits: []edit{{"#PROZENT=2.00#", "#PROZENT=2,00#"}}, expect: rulesFor("BR-DE-18"), reject: true},
+		{name: "skonto-line-end", about: "a cash discount without the line break XRechnung asks for at its end",
+			edits: []edit{{"#PROZENT=2.00#\n</PaymentTerms>", "#PROZENT=2.00#</PaymentTerms>"}}, expect: rulesFor("BR-DE-18"), reject: true},
+		{name: "buyer-address", about: "an electronic address of the buyer (BT-49) without scheme",
+			edits: []edit{{`<ElectronicAddress schemeID="0204">`, "<ElectronicAddress>"}}, expect: rulesFor("BR-63")},
+		{name: "delivery-country", about: "a delivery address (BG-15) without country (BT-80)",
+			edits: []edit{{"<PostCode>79100</PostCode><CountryCode>DE</CountryCode>", "<PostCode>79100</PostCode>"}}, expect: rulesFor("BR-57")},
+	}},
 	// The buyer issues the invoice for a seller with only a tax number and
 	// an identifier the buyer gave it (BT-29).
 	{name: "self-billing", cius: zugferdEN16931, key: taxKey("231/250/30417", "GU-2026-10-117"), variants: []scenarioVariant{

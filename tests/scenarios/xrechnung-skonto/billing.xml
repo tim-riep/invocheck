@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- An XRechnung of a craft business to a school authority, paid by SEPA
+     credit transfer, with a cash discount (Skonto) in the structured form
+     of XRechnung in the payment terms, lines at 19 % and 7 %, a line
+     allowance without percentage, a delivery location identifier and an
+     order reference with order line references. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>2026-T-00412</DocumentNumber>
+  <IssueDate>2026-10-30</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-11-29</PaymentDueDate>
+  <BuyerReference>991-33012-58</BuyerReference>
+  <PurchaseOrderReference>SV-BEST-2026-0981</PurchaseOrderReference>
+  <PaymentTerms>#SKONTO#TAGE=10#PROZENT=2.00#
+</PaymentTerms>
+  <ProcessControl><BusinessProcess>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</BusinessProcess><SpecificationIdentifier>urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Tischlerei Hoffmann e. K.</Name>
+    <LegalRegistrationIdentifier>HRA 5517</LegalRegistrationIdentifier>
+    <VATIdentifier>DE161803398</VATIdentifier>
+    <ElectronicAddress schemeID="EM">rechnung@tischlerei-hoffmann.example</ElectronicAddress>
+    <PostalAddress><Line1>Werkstattweg 3</Line1><City>Freiburg im Breisgau</City><PostCode>79108</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Jonas Hoffmann</ContactPoint><Telephone>+49 761 8812340</Telephone><Email>info@tischlerei-hoffmann.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Stadt Freiburg, Amt für Schule und Bildung</Name>
+    <ElectronicAddress schemeID="0204">991-33012-58</ElectronicAddress>
+    <PostalAddress><Line1>Rathausplatz 2-4</Line1><City>Freiburg im Breisgau</City><PostCode>79098</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <RecipientName>Lessing-Realschule</RecipientName>
+    <LocationIdentifier>SCHULE-0417</LocationIdentifier>
+    <ActualDeliveryDate>2026-10-23</ActualDeliveryDate>
+    <Address><Line1>Lessingstraße 16</Line1><City>Freiburg im Breisgau</City><PostCode>79100</PostCode><CountryCode>DE</CountryCode></Address>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>2026-T-00412</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE23680900000012345678</AccountIdentifier><AccountName>Tischlerei Hoffmann e. K.</AccountName><ServiceProviderIdentifier>GENODE61FR1</ServiceProviderIdentifier></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentTotals>
+    <LineNetTotal>4087.50</LineNetTotal>
+    <TotalWithoutVAT>4087.50</TotalWithoutVAT>
+    <VATTotal>760.13</VATTotal>
+    <TotalWithVAT>4847.63</TotalWithVAT>
+    <AmountDue>4847.63</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>3950.00</TaxableAmount><VATAmount>750.50</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>137.50</TaxableAmount><VATAmount>9.63</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>3150.00</NetAmount>
+    <PurchaseOrderLineReference>1</PurchaseOrderLineReference>
+    <Allowance><Amount>150.00</Amount><Reason>Nachlass Sammelbestellung</Reason></Allowance>
+    <PriceDetails><NetPrice>550.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bücherregal Eiche, 2,20 m, nach Maß</Name><SellerIdentifier>REG-EI-220</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>16</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>800.00</NetAmount>
+    <PurchaseOrderLineReference>2</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>50.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Montage vor Ort</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>5</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>137.50</NetAmount>
+    <PriceDetails><NetPrice>27.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Pflegeset Holzöl mit Ratgeber</Name></ItemInformation>
+  </Line>
+</BillingDocument>
