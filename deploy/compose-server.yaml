@@ -1,0 +1,29 @@
+# The gateway's configuration file in deploy/docker-compose.yml. Everything
+# else is set by environment variables there; the storage providers are a
+# map, which only a file can set. The credentials are files from
+# deploy/example-secrets/, mounted at /run/secrets/.
+blob:
+  # Tenants without a provider of their own archive in the gateway's
+  # volume; the administrator picks minio or sftp per tenant.
+  default: default
+  providers:
+    default: {type: fs}
+    minio:
+      type: s3
+      endpoint: "minio:9000"
+      bucket: invocheck
+      access_key_file: /run/secrets/s3_access_key
+      secret_key_file: /run/secrets/s3_secret_key
+      path_style: true
+      # Plain HTTP on the compose network; true (the default) for TLS.
+      secure: false
+    sftp:
+      type: sftp
+      host: "sftp:22"
+      user: invocheck
+      key_file: /run/secrets/sftp_key
+      # The SFTP server's public host key; any other key is refused.
+      host_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK7MLEFQe9J9mgKMtQKYke5A6rCPaZjd66yR061aHdBq"
+      # atmoz/sftp locks the user into /home/invocheck; upload/ is its
+      # writable directory.
+      root: /upload

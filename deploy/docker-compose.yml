@@ -14,8 +14,15 @@
 # (measure.db) for the admin panel. If the measurement server is down, the
 # batches wait in the outboxes and are sent when it is back. Only the
 # gateway's port is published; workers and measurement are reached on the
-# compose network only. The MinIO and SFTP storage providers (milestone
-# M13) join this file when they exist.
+# compose network only.
+#
+# Storage providers for retention: the gateway's configuration file
+# (deploy/compose-server.yaml) names three, "default" (its volume),
+# "minio" (S3 in the minio service, bucket "invocheck" made by
+# minio-init) and "sftp" (the sftp service, host key pinned). The
+# administrator picks one per tenant. The credentials are the PUBLIC
+# example files in deploy/example-secrets/: replace them (see the README
+# there) before this file holds anything that matters.
 
 x-hardening: &hardening
   read_only: true
@@ -41,13 +48,22 @@ services:
       INVOCHECK_MEASUREMENT_SHARED_SECRET: ${MEASUREMENT_SECRET:?set MEASUREMENT_SECRET to 16 or more characters}
       # Plain HTTP for a local try-out; put a TLS proxy in front otherwise.
       INVOCHECK_HTTP_INSECURE_COOKIES: "true"
+      INVOCHECK_CONFIG: /etc/invocheck/server.yaml
     ports: ["8080:8080"]
-    volumes: ["server-data:/var/lib/invocheck"]
-    # The gateway checks nothing itself: the database, the panels and the
-    # buffer only.
+    volumes:
+      - server-data:/var/lib/invocheck
+      - ./compose-server.yaml:/etc/invocheck/server.yaml:ro
+    secrets: [s3_access_key, s3_secret_key, sftp_key]
+    # The gateway checks nothing itself: the database, the panels, the
+    # buffer and the archive copies only.
     mem_limit: 512m
     cpus: 1
-    depends_on: [measurement, worker1, worker2]
+    depends_on:
+      measurement: {condition: service_started}
+      worker1: {condition: service_started}
+      worker2: {condition: service_started}
+      minio-init: {condition: service_completed_successfully}
+      sftp: {condition: service_started}
 
   worker1: &worker
     <<: *hardening
@@ -95,8 +111,65 @@ services:
       timeout: 6s
       start_period: 10s
 
+  # S3-compatible storage. Pin a release (minio/minio:RELEASE...) in
+  # production. Not published; the console is not exposed either.
+  minio:
+    image: minio/minio
+    command: ["server", "/data"]
+    environment:
+      MINIO_ROOT_USER_FILE: s3_access_key
+      MINIO_ROOT_PASSWORD_FILE: s3_secret_key
+    secrets: [s3_access_key, s3_secret_key]
+    expose: ["9000"]
+    volumes: ["minio-data:/data"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    mem_limit: 512m
+
+  # Makes the bucket once MinIO answers, then exits.
+  minio-init:
+    image: minio/mc
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        until mc alias set local http://minio:9000 "$$(cat /run/secrets/s3_access_key)" "$$(cat /run/secrets/s3_secret_key)" >/dev/null; do sleep 1; done
+        mc mb --ignore-existing local/invocheck
+    secrets: [s3_access_key, s3_secret_key]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on: [minio]
+    restart: "no"
+
+  # SFTP server: user "invocheck" (uid 1001) with the example key, locked
+  # into /home/invocheck with the writable directory upload/. sshd needs
+  # root, chroot and setuid, so it does not get the hardening anchor.
+  # hostkey.sh installs the pinned host key before sshd starts.
+  sftp:
+    image: atmoz/sftp
+    command: ["invocheck::1001:1001:upload"]
+    volumes:
+      - sftp-data:/home/invocheck/upload
+      - ./example-secrets/sftp_key.pub:/home/invocheck/.ssh/keys/gateway.pub:ro
+      - ./sftp/hostkey.sh:/etc/sftp.d/hostkey.sh:ro
+    secrets: [sftp_host_ed25519_key, sftp_host_ed25519_key.pub]
+    expose: ["22"]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    mem_limit: 256m
+
+secrets:
+  s3_access_key: {file: ./example-secrets/s3_access_key}
+  s3_secret_key: {file: ./example-secrets/s3_secret_key}
+  sftp_key: {file: ./example-secrets/sftp_key}
+  sftp_host_ed25519_key: {file: ./example-secrets/sftp_host_ed25519_key}
+  sftp_host_ed25519_key.pub: {file: ./example-secrets/sftp_host_ed25519_key.pub}
+
 volumes:
   server-data:
   worker1-data:
   worker2-data:
   measurement-data:
+  minio-data:
+  sftp-data:
