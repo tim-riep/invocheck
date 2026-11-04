@@ -564,7 +564,11 @@ health check of a TLS proxy in front.
 With no healthy worker a synchronous check answers 503 `no_worker`; an
 asynchronous job stays `queued` and is tried again every 5 s until a
 worker is back, for at most `jobs.no_worker_wait` (10 min) after its
-submission; then it fails.
+submission; then it fails. If the workers it was sent to broke the
+connection after taking it (the invoice may be what made them fail),
+that start counts towards `jobs.max_attempts`, so such an invoice is
+given up after three tries instead of being sent to the workers every
+5 s.
 
 Internal API of a worker, every request with `Authorization: Bearer
 <workers.shared_secret>` (401 otherwise):

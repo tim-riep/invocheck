@@ -16,7 +16,8 @@ S3 providers) and M14 (hardening and release) are done. A review after
 M14 fixed the findings R1 to R6, a second review S1 to S6, a third
 T1 to T3, a fourth U1 to U4 and a second lane beside it V1 to V6, a
 fifth W1 to W6, a sixth X1 to X5 with a second lane Y1 to Y5, a
-seventh Z1 to Z5, and an eighth Q1 to Q5 (all at the end of section 5).
+seventh Z1 to Z5, an eighth Q1 to Q5, a ninth P1 to P4 and a tenth
+O1 and on (all at the end of section 5).
 Milestones are listed at the end with their status; each milestone
 updates this document where it changes a decision, and section 5 records
 where the build deviates from the design.
@@ -2425,3 +2426,24 @@ the changes. Found and fixed:
   counts once (P2), such a broken answer (an I/O error, not a syntax
   error, below the envelope limit) is `ErrUnavailable` too: another
   worker is tried and the failure counts towards marking the worker down.
+
+### Tenth review after M14
+
+A tenth pass (O for its findings) over the commits since the ninth
+review, with the failover of P4 and what a job does when its workers
+fail in focus. `go test -race ./...` in `server/` passed before the
+changes. Found and fixed:
+
+- **O1 An invoice that kills its workers was sent to them for ten
+  minutes.** A job whose check finds no healthy worker waits for one
+  (`jobs.no_worker_wait`) and its start does not count as an attempt.
+  But the pool answered `ErrNoWorker` also when every worker it tried
+  broke the connection after the check was sent (a reset, or since P4 an
+  answer cut off), so an invoice that crashes a worker (out of memory)
+  was sent to up to `workers.attempts` workers every 5 s until the wait
+  ended, taking them down again and again. Such an error now also wraps
+  `checker.ErrWorkersFailed` (the pool sets it when a connection broke
+  after it was made, `errBroken` of the `RemoteWorker`), and the job
+  counts that start towards `jobs.max_attempts`, so it fails after three.
+  A connection that could not be made, a 502 or 503 and busy workers
+  did not begin the check: the job still waits without counting.
