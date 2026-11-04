@@ -113,7 +113,8 @@ func TestFromReportUnmapped(t *testing.T) {
 // UBL and the CII of a scenario must share a key. It then records every
 // check in a store: the documents counted are the distinct keys once
 // normalised (resend-duplicate is foreign-currency-vat written
-// differently), the documents without key are counted apart.
+// differently, wholesale-references has the number of domestic-mixed-rates
+// from another seller), the documents without key are counted apart.
 func TestKeysOfScenarios(t *testing.T) {
 	if testing.Short() {
 		t.Skip("compiles a checker")
@@ -171,6 +172,11 @@ func TestKeysOfScenarios(t *testing.T) {
 	}
 	if byScenario["resend-duplicate"] == "" || byScenario["resend-duplicate"] != byScenario["foreign-currency-vat"] {
 		t.Errorf("resend-duplicate and foreign-currency-vat have different keys")
+	}
+	// The same document number (BT-1) from another seller is another
+	// document.
+	if byScenario["wholesale-references"] == "" || byScenario["wholesale-references"] == byScenario["domestic-mixed-rates"] {
+		t.Errorf("wholesale-references and domestic-mixed-rates share a key")
 	}
 	if err := store.Ingest(context.Background(), Batch{ID: "scenarios-0001", Source: "test", Events: events}); err != nil {
 		t.Fatal(err)
