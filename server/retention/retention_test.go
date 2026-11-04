@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -316,5 +317,75 @@ func TestSweepSkipsAProviderThatFailed(t *testing.T) {
 	e.m = retention.New(retention.Options{DB: e.db, Blobs: reg2, BufferDir: e.buffer})
 	if res, err := e.m.SweepNow(ctx); err != nil || res.Archived != 3 {
 		t.Fatalf("after the provider is back: %+v %v", res, err)
+	}
+}
+
+// stallStore is a provider whose first Put waits for release and then
+// fails, as a transfer cut off by the network.
+type stallStore struct {
+	blob.Store
+	once             sync.Once
+	stalled, release chan struct{}
+}
+
+func (s *stallStore) Put(ctx context.Context, key string, r io.Reader, size int64) error {
+	first := false
+	s.once.Do(func() { first = true })
+	if first {
+		close(s.stalled)
+		<-s.release
+		return errors.New("connection reset")
+	}
+	return s.Store.Put(ctx, key, r, size)
+}
+
+// A job archived in the background while the sweep comes along is
+// archived by one of them: the sweep does not archive it a second time,
+// so the background's failure cannot delete the objects of an archive
+// the sweep recorded.
+func TestArchiveAndSweepOfOneJob(t *testing.T) {
+	e := setup(t)
+	ctx := context.Background()
+	st := &stallStore{Store: e.fs, stalled: make(chan struct{}), release: make(chan struct{})}
+	reg, _ := blob.NewRegistry(map[string]blob.Store{"default": st}, "default")
+	e.m = retention.New(retention.Options{DB: e.db, Blobs: reg, BufferDir: e.buffer})
+	acme := e.tenant("acme", 3)
+	j := e.job(acme, "aaaaaaaaaaaaaaaaaaaaaaaaaa", false)
+	done := make(chan error, 1)
+	go func() { done <- e.m.Archive(ctx, j) }()
+	<-st.stalled
+	res, err := e.m.SweepNow(ctx)
+	if err != nil || res.Archived != 0 {
+		t.Fatalf("sweep during the archiving: %+v %v", res, err)
+	}
+	close(st.release)
+	if err := <-done; err == nil {
+		t.Fatal("the stalled archiving did not fail")
+	}
+	check := func() {
+		t.Helper()
+		a, err := e.db.ArchiveOfJob(ctx, acme.ID, j.ID)
+		if errors.Is(err, store.ErrNotFound) {
+			return
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, f := range a.Files {
+			if rc, _, err := e.fs.Get(ctx, a.KeyPrefix+f); err != nil {
+				t.Errorf("archive recorded, but %s is gone: %v", f, err)
+			} else {
+				rc.Close()
+			}
+		}
+	}
+	check()
+	// The next sweep archives it.
+	if res, err := e.m.SweepNow(ctx); err != nil || res.Archived != 1 {
+		t.Fatalf("next sweep: %+v %v", res, err)
+	}
+	check()
+	if _, err := e.db.ArchiveOfJob(ctx, acme.ID, j.ID); err != nil {
+		t.Fatal(err)
 	}
 }

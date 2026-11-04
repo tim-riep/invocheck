@@ -54,6 +54,11 @@ type Manager struct {
 	wg    sync.WaitGroup
 	// sweepMu keeps two sweeps (the timer and a recount) apart.
 	sweepMu sync.Mutex
+	// busy are the jobs being archived: the background archivers and the
+	// sweep may take the same job, and the one that fails would delete
+	// the objects of the one that succeeded (the keys are the same).
+	busyMu sync.Mutex
+	busy   map[string]bool
 }
 
 // New returns a Manager; Start starts its background work.
@@ -70,7 +75,7 @@ func New(o Options) *Manager {
 	if o.Log == nil {
 		o.Log = slog.New(slog.DiscardHandler)
 	}
-	return &Manager{o: o, queue: make(chan *store.Job, o.Queue)}
+	return &Manager{o: o, queue: make(chan *store.Job, o.Queue), busy: map[string]bool{}}
 }
 
 // Start starts the archivers and the sweeper (the first sweep at once).
@@ -134,7 +139,10 @@ func Prefix(slug string, finished time.Time, jobID string) string {
 // tenant's provider and records the archive, if the tenant has retention
 // on; otherwise it does nothing. A job archived already is left as it is.
 func (m *Manager) Archive(ctx context.Context, job *store.Job) error {
-	return m.archive(ctx, job, nil)
+	if err := m.archive(ctx, job, nil); !errors.Is(err, errBusy) {
+		return err
+	}
+	return nil // the other archiving records it, or the next sweep
 }
 
 // ProviderError is the failure of a storage provider to take an object
@@ -149,6 +157,26 @@ func (e *ProviderError) Unwrap() error { return e.Err }
 
 // errSkipped: the job's provider failed earlier in the same sweep.
 var errSkipped = errors.New("retention: provider failed earlier in this sweep")
+
+// errBusy: the job is being archived by another goroutine.
+var errBusy = errors.New("retention: the job is being archived already")
+
+// claim marks the job as being archived; false if it is already.
+func (m *Manager) claim(id string) bool {
+	m.busyMu.Lock()
+	defer m.busyMu.Unlock()
+	if m.busy[id] {
+		return false
+	}
+	m.busy[id] = true
+	return true
+}
+
+func (m *Manager) release(id string) {
+	m.busyMu.Lock()
+	delete(m.busy, id)
+	m.busyMu.Unlock()
+}
 
 // archive is Archive; a job whose provider is in skip is not tried.
 func (m *Manager) archive(ctx context.Context, job *store.Job, skip map[string]bool) error {
@@ -170,6 +198,10 @@ func (m *Manager) archive(ctx context.Context, job *store.Job, skip map[string]b
 	if j.State != store.StateDone {
 		return nil
 	}
+	if !m.claim(j.ID) {
+		return errBusy
+	}
+	defer m.release(j.ID)
 	if _, err := m.o.DB.ArchiveOfJob(ctx, j.TenantID, j.ID); err == nil {
 		return nil
 	} else if !errors.Is(err, store.ErrNotFound) {
@@ -272,6 +304,8 @@ func (m *Manager) SweepNow(ctx context.Context) (SweepResult, error) {
 		switch {
 		case errors.Is(err, errSkipped):
 			skipped++
+			continue
+		case errors.Is(err, errBusy):
 			continue
 		case errors.As(err, &pe):
 			down[pe.Provider] = true
