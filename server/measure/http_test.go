@@ -86,7 +86,6 @@ func TestHTTPIngestAndStats(t *testing.T) {
 		{"GET", StatsPath + "?tenant=-1", "", 400},
 		{"POST", BatchesPath, `{"id":"x"}`, 400},
 		{"POST", BatchesPath, `{"id":"batch-0009","events":[{"tenant":1,"mode":"sync","at":1,"verdict":"valid","countable":true,"key":"nothex"}]}`, 400},
-		{"POST", BatchesPath, `{"id":"batch-0009","extra":1}`, 400},
 		{"POST", BatchesPath, `not json`, 400},
 		{"PUT", BatchesPath, ``, 405},
 	} {
@@ -112,5 +111,28 @@ func TestQueryValuesRoundTrip(t *testing.T) {
 	}
 	if !reflect.DeepEqual(got, q) {
 		t.Errorf("%+v, want %+v", got, q)
+	}
+}
+
+// A batch with fields this server does not know (a newer worker) is
+// stored, not refused: a refused batch is dropped by the outbox.
+func TestHTTPIngestIgnoresUnknownFields(t *testing.T) {
+	s := openStore(t)
+	srv := httptest.NewServer(Handler(s, "s3cret-s3cret", nil))
+	defer srv.Close()
+	body := `{"id":"batch-unknown-1","source":"w","future":1,"events":[` +
+		`{"tenant":1,"mode":"sync","at":1767225600,"countable":false,"verdict":"valid","format":"ubl-invoice","new_field":"x"}]}`
+	req, _ := http.NewRequest(http.MethodPost, srv.URL+BatchesPath, strings.NewReader(body))
+	req.Header.Set("Authorization", "Bearer s3cret-s3cret")
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("status %d, want 200", resp.StatusCode)
+	}
+	if tot, _ := s.Totals(context.Background()); tot.Events != 1 {
+		t.Errorf("totals = %+v, want 1 event", tot)
 	}
 }

@@ -36,8 +36,10 @@ func Handler(store *Store, secret string, log *slog.Logger) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST "+BatchesPath, func(w http.ResponseWriter, r *http.Request) {
 		var b Batch
+		// Unknown fields are ignored, not refused: a batch of a newer
+		// worker must count on an older measurement server, since a
+		// refused batch is dropped by the outbox (ErrRejected).
 		dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, MaxBatchBytes))
-		dec.DisallowUnknownFields()
 		if err := dec.Decode(&b); err != nil {
 			var mbe *http.MaxBytesError
 			if errors.As(err, &mbe) {
