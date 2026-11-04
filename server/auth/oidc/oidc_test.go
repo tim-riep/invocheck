@@ -4,8 +4,10 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
+	"net/http/httptest"
 	"net/url"
 	"strings"
 	"testing"
@@ -191,5 +193,29 @@ func TestMapClaims(t *testing.T) {
 	}
 	if _, err := oidc.MapClaims(cfg, "s", map[string]any{"mail": "b@x.de"}); !errors.Is(err, oidc.ErrGroup) {
 		t.Error("missing groups accepted")
+	}
+}
+
+// A provider's answer is read up to oidc.MaxResponse: a discovery
+// document padded beyond it fails, the same document without the
+// padding is discovered.
+func TestDiscoveryAnswerBounded(t *testing.T) {
+	var pad int
+	var srv *httptest.Server
+	srv = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		fmt.Fprintf(w, `{%s"issuer":%q,"authorization_endpoint":%q,"token_endpoint":%q,"jwks_uri":%q}`,
+			strings.Repeat(" ", pad), srv.URL, srv.URL+"/auth", srv.URL+"/token", srv.URL+"/jwks")
+	}))
+	defer srv.Close()
+	c := oidc.New(oidc.Options{AllowPrivate: true, AllowInsecure: true})
+	cfg := &store.OIDCConfig{TenantID: 7, Enabled: true, Issuer: srv.URL, ClientID: "c"}
+	if err := c.Discover(context.Background(), cfg); err != nil {
+		t.Fatalf("small document: %v", err)
+	}
+	c.Forget(7)
+	pad = oidc.MaxResponse
+	if err := c.Discover(context.Background(), cfg); !errors.Is(err, oidc.ErrDiscovery) {
+		t.Fatalf("padded document: %v, want ErrDiscovery", err)
 	}
 }

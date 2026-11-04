@@ -13,6 +13,7 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
+	"io"
 	"log/slog"
 	"net"
 	"net/http"
@@ -134,8 +135,43 @@ func guardedClient(timeout time.Duration, allowPrivate bool) *http.Client {
 		MaxIdleConnsPerHost:    2,
 		IdleConnTimeout:        time.Minute,
 	}
-	return &http.Client{Transport: tr, Timeout: timeout}
+	return &http.Client{Transport: limitBody{tr}, Timeout: timeout}
 }
+
+// MaxResponse is the most of a provider's answer that is read: a
+// discovery document, a key set or a token answer is a few KiB; the
+// library reads them whole, so a provider must not make it hold more.
+const MaxResponse = 1 << 20
+
+// limitBody fails the read of an answer's body beyond MaxResponse.
+type limitBody struct{ rt http.RoundTripper }
+
+func (l limitBody) RoundTrip(r *http.Request) (*http.Response, error) {
+	resp, err := l.rt.RoundTrip(r)
+	if err == nil {
+		resp.Body = &limitedBody{rc: resp.Body, left: MaxResponse}
+	}
+	return resp, err
+}
+
+type limitedBody struct {
+	rc   io.ReadCloser
+	left int64
+}
+
+func (b *limitedBody) Read(p []byte) (int, error) {
+	if b.left <= 0 {
+		return 0, fmt.Errorf("oidc: the provider's answer is larger than %d bytes", MaxResponse)
+	}
+	if int64(len(p)) > b.left {
+		p = p[:b.left]
+	}
+	n, err := b.rc.Read(p)
+	b.left -= int64(n)
+	return n, err
+}
+
+func (b *limitedBody) Close() error { return b.rc.Close() }
 
 // CheckIssuer checks the form of an issuer URL: https (http only with
 // AllowInsecure), a host, no user information, query or fragment.

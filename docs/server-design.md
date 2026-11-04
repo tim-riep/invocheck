@@ -1270,7 +1270,10 @@ README "Server" complete with a "Known limits" paragraph.
 - **SSRF.** Requests to providers go through a client whose dialer checks
   every address it connects to (after DNS) with the callback package's
   `Public`, unless `oidc.allow_private`; issuers must be https unless
-  `oidc.allow_insecure`. No proxy from the environment is used.
+  `oidc.allow_insecure`. No proxy from the environment is used. An
+  answer is read up to 1 MiB (`oidc.MaxResponse`; go-oidc reads it whole),
+  so a tenant owner cannot point the server at an issuer that fills its
+  memory (review round 2).
 - **Admin panel.** The tenant page shows the OIDC state (not set up, set
   up and off, on) and the issuer; never the client secret.
 - **Client secret** stored as is in `oidc_configs` (like the callback
