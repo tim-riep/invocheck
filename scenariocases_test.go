@@ -525,6 +525,18 @@ var scenarios = []scenario{
 		{name: "taxable", about: "a taxable amount (BT-116) that leaves out the dunning fee",
 			edits: []edit{{"<TaxableAmount>168.91</TaxableAmount>", "<TaxableAmount>128.91</TaxableAmount>"}}, expect: rulesFor("BR-O-08")},
 	}},
+	// The Bankgiro number is no IBAN: the CII writes it as ProprietaryID,
+	// after the account name.
+	{name: "swedish-conference-exempt", cius: zugferdEN16931, key: vatKey("SE556677889901", "KG-260981"), variants: []scenarioVariant{
+		{name: "exemption-code", about: "an exemption reason code (BT-121) of no list",
+			edits: []edit{{"VATEX-EU-132-1I", "VATEX-EU-132-9Z"}}, expect: map[string][]string{"ubl": {"BR-CL-22"}, "cii": {"BR-CL-22", "FX-SCH-A-000589"}}},
+		{name: "exempt-vat", about: "VAT in the breakdown of the exempt course (BT-117)",
+			edits: []edit{{"<TaxableAmount>9800.00</TaxableAmount><VATAmount>0.00</VATAmount>", "<TaxableAmount>9800.00</TaxableAmount><VATAmount>2450.00</VATAmount>"}, {"<VATTotal>7450.60</VATTotal>", "<VATTotal>9900.60</VATTotal>"}, {"<TotalWithVAT>59210.60</TotalWithVAT>", "<TotalWithVAT>61660.60</TotalWithVAT>"}, {"<AmountDue>59210.60</AmountDue>", "<AmountDue>61660.60</AmountDue>"}}, expect: rulesFor("BR-CO-17", "BR-E-09")},
+		{name: "seller-vat-suffix", about: "a Swedish VAT identifier (BT-31) without the suffix 01",
+			edits: []edit{{"<VATIdentifier>SE556677889901</VATIdentifier>", "<VATIdentifier>SE5566778899</VATIdentifier>"}}, expect: rulesFor("BR-INVOCHECK-1")},
+		{name: "rate-of-line", about: "the wine at 12 % in a breakdown that counts it at 25 %",
+			edits: []edit{{"<NetPrice>310.00</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>25</VATRate>", "<NetPrice>310.00</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>12</VATRate>"}}, expect: rulesFor("BR-S-08")},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

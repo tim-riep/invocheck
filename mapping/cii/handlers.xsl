@@ -77,18 +77,16 @@
           </xsl:if>
           <xsl:for-each select="self::en:CreditTransfer">
             <ram:PayeePartyCreditorFinancialAccount>
-              <xsl:for-each select="en:AccountIdentifier">
-                <xsl:choose>
-                  <xsl:when test="matches(., '^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$')">
-                    <ram:IBANID><xsl:value-of select="."/></ram:IBANID>
-                  </xsl:when>
-                  <xsl:otherwise>
-                    <ram:ProprietaryID><xsl:value-of select="."/></ram:ProprietaryID>
-                  </xsl:otherwise>
-                </xsl:choose>
+              <!-- The schema orders IBANID, AccountName, ProprietaryID. -->
+              <xsl:variable name="iban" select="en:AccountIdentifier[matches(., '^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$')]"/>
+              <xsl:for-each select="$iban">
+                <ram:IBANID><xsl:value-of select="."/></ram:IBANID>
               </xsl:for-each>
               <xsl:for-each select="en:AccountName">
                 <ram:AccountName><xsl:value-of select="."/></ram:AccountName>
+              </xsl:for-each>
+              <xsl:for-each select="en:AccountIdentifier except $iban">
+                <ram:ProprietaryID><xsl:value-of select="."/></ram:ProprietaryID>
               </xsl:for-each>
             </ram:PayeePartyCreditorFinancialAccount>
             <xsl:for-each select="en:ServiceProviderIdentifier">
