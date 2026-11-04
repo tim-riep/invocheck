@@ -125,11 +125,15 @@ func (d *DB) ArchiveOfJob(ctx context.Context, tenantID int64, jobID string) (*A
 	return scanArchive(d.sql.QueryRowContext(ctx, `SELECT `+archiveCols+archiveFrom+`WHERE a.tenant_id = ? AND a.job_id = ?`, tenantID, jobID))
 }
 
-// Archives lists the tenant's archives, newest first, at most limit of
-// them, after the archive with id before (0: from the newest).
+// Archives lists the tenant's archives that are not past their expiry,
+// newest first, at most limit of them, after the archive with id before
+// (0: from the newest). An archive past its expiry is not served
+// (retention.Manager.Open), so it is not listed either, though the sweep
+// has not deleted it yet; leaving it out here rather than after the
+// query keeps every page full.
 func (d *DB) Archives(ctx context.Context, tenantID int64, limit int, before int64) ([]*Archive, error) {
-	q := `SELECT ` + archiveCols + archiveFrom + `WHERE a.tenant_id = ?`
-	args := []any{tenantID}
+	q := `SELECT ` + archiveCols + archiveFrom + `WHERE a.tenant_id = ? AND a.expires_at > ?`
+	args := []any{tenantID, d.now()}
 	if before > 0 {
 		q += ` AND a.id < ?`
 		args = append(args, before)

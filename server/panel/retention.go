@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"slices"
 	"strconv"
 
 	"github.com/tim-riep/invocheck/server/retention"
@@ -119,10 +118,6 @@ func (p *Panel) retentionPage(w http.ResponseWriter, r *http.Request, rq *reques
 		as = as[:page]
 		next = as[page-1].ID
 	}
-	// An archive past its date is not served (retention.Manager.Open)
-	// and not listed, though the sweep has not deleted it yet.
-	now := p.now()
-	as = slices.DeleteFunc(as, func(a *store.Archive) bool { return !now.Before(a.ExpiresAt) })
 	t, err := p.o.DB.Tenant(ctx, rq.tenant.ID)
 	if err != nil {
 		p.internal(w, rq, err)

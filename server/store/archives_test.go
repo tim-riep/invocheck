@@ -72,3 +72,33 @@ func TestArchives(t *testing.T) {
 		t.Fatalf("set usage %+v", us[0])
 	}
 }
+
+// An archive past its expiry is left out of the list by the query, so a
+// page holds limit archives that can be served, also behind a run of
+// expired ones the sweep has not deleted yet (their provider failed).
+func TestArchivesLeaveOutExpired(t *testing.T) {
+	ctx := context.Background()
+	d := open(t)
+	now := time.Date(2026, 11, 4, 10, 0, 0, 0, time.UTC)
+	d.Now = func() time.Time { return now }
+	a1, _ := d.CreateTenant(ctx, "acme", "Acme")
+	mk := func(job string, exp time.Time) *Archive {
+		a := &Archive{TenantID: a1.ID, JobID: job, Provider: "default", KeyPrefix: "x/" + job + "/",
+			Files: []string{"invoice.xml"}, Objects: 1, Size: 1, Mode: ModeSync, ExpiresAt: exp}
+		if err := d.CreateArchive(ctx, a); err != nil {
+			t.Fatal(err)
+		}
+		return a
+	}
+	live := mk("j1", now.Add(time.Hour))
+	mk("j2", now.Add(-time.Hour))
+	mk("j3", now) // expires now: not served any more
+	as, err := d.Archives(ctx, a1.ID, 1, 0)
+	if err != nil || len(as) != 1 || as[0].ID != live.ID {
+		t.Fatalf("list %+v %v", as, err)
+	}
+	now = now.Add(time.Hour)
+	if as, _ := d.Archives(ctx, a1.ID, 10, 0); len(as) != 0 {
+		t.Fatalf("expired listed: %+v", as)
+	}
+}
