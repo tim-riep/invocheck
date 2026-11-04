@@ -13,7 +13,8 @@ panel), M6 (admin panel), M7 (OIDC per tenant), M8 (shared mode), M9
 (measurement store and statistics), M10 (workers and the gateway), M11
 (durable outbox), M12 (retention, filesystem provider), M13 (SFTP and
 S3 providers) and M14 (hardening and release) are done. A review after
-M14 fixed the findings R1 to R6 (at the end of section 5).
+M14 fixed the findings R1 to R6, a second review S1 to S6 (both at the
+end of section 5).
 Milestones are listed at the end with their status; each milestone
 updates this document where it changes a decision, and section 5 records
 where the build deviates from the design.
@@ -1754,3 +1755,64 @@ Reviewed and left as they are, with the reason:
   in the router of each panel), the CSV export against formulas, the
   `os.Root` of the filesystem provider, constant-time bearer checks of
   the internal and measurement APIs, `-print-config` masking.
+
+### Second review after M14
+
+A second pass over the same ground, run beside the first one (whose
+findings are R1 to R6 above), with the security paths in particular.
+Found and fixed (S for this pass, so the numbers do not clash):
+
+- **S1 A newer worker's batch was refused by an older measurement
+  server.** The ingest API refused unknown JSON fields with 400, and
+  since R1 the outbox drops a refused batch: a rolling upgrade that
+  updated the workers first would have lost their measurements. Unknown
+  fields are now ignored; the batch is validated as before.
+- **S2 The callback guard let some IPv6 forms of internal addresses
+  through.** IPv4-compatible (`::127.0.0.1`) and SIIT
+  (`::ffff:0:10.0.0.1`) addresses and the deprecated site-local
+  `fec0::/10` counted as public. `::/8` (the IPv4-mapped form is unmapped
+  before the check) and `fec0::/10` are non-public now; the OIDC client's
+  dial guard uses the same check.
+- **S3 A refused callback host named its internal address.** The
+  delivery error, which the tenant reads in `GET /jobs/{id}`, said which
+  non-public address the host resolved to, a probe into the server's
+  internal DNS. It now only says that the host resolves to a non-public
+  address (an IP literal the tenant gave is still named).
+- **S4 Answers of an OIDC provider had no size bound.** go-oidc and
+  oauth2 read the discovery document, the key set and the token answer
+  whole; an issuer set by a tenant owner could make the server hold an
+  answer of any size until the timeout. The transport fails a body over
+  1 MiB.
+- **S5 Password hashing had no memory bound.** Every verification takes
+  64 MiB; the login limits are per address, so a burst from many
+  addresses could take any amount of memory. At most four argon2id
+  computations run at once (`auth.HashSlots`), the others wait.
+- **S6 A user without a password answered a password login at once.**
+  Users signed up by OIDC have no password hash; a password login for
+  them returned without a verification, so its time told such accounts
+  from the others. It now spends one verification, as for an unknown
+  user.
+- Found here too and fixed by the first pass at the same time: jobs
+  waiting for a worker kept no place in the queue (R4 above).
+
+Reviewed and left as they are:
+
+- **The busy answer of the sync API.** When every worker is at its
+  upload limit, a sync check answers 503 `no_worker` (with
+  `Retry-After`), not `busy`: the gateway cannot tell the client more
+  than that no worker took the check.
+- **Account linking by e-mail.** An OIDC login with a verified address
+  that matches a password user links that user to the subject. That is
+  the documented behaviour (M7 in this section): the provider vouches for the address,
+  and a tenant that does not trust its provider for that leaves OIDC off.
+- **OIDC sign-up without a domain restriction.** Auto provisioning is
+  off by default and can be bound to groups; a restriction by e-mail
+  domain would be an addition, not a fix.
+- Held: path and subdomain resolution (reserved names, trusted
+  `X-Forwarded-Host` only), the shared API's tenant from the key with
+  an explicit slug cross-checked, the session check against the tenant
+  of the address, the order of the shutdown (jobs in flight finish and
+  record before the outbox's last batch), the batch id making a resend
+  count once (`INSERT OR IGNORE` in the same transaction as the events),
+  the XML input (DTDs refused by the library, tested at the root and in
+  `workerapi`), and `go test -race ./...` in `server/`.
