@@ -4,8 +4,10 @@
 # Build from the root of the repository:
 #
 #   docker build -f deploy/Dockerfile -t invocheck-server .
-#   docker run --rm -p 8080:8080 --read-only --tmpfs /tmp \
-#     -e INVOCHECK_TENANTS=acme invocheck-server
+#   docker run -d --name invocheck -p 8080:8080 --read-only --tmpfs /tmp \
+#     --cap-drop ALL --security-opt no-new-privileges \
+#     -v invocheck-data:/var/lib/invocheck invocheck-server
+#   docker exec invocheck /invocheck-server tenant create acme
 #
 # The checker unpacks its stylesheets to a temporary directory at start,
 # so /tmp must be writable (a tmpfs with a read-only root filesystem).
