@@ -38,6 +38,8 @@ import (
 	"github.com/tim-riep/invocheck/server/jobs"
 	"github.com/tim-riep/invocheck/server/measure"
 	"github.com/tim-riep/invocheck/server/measure/outbox"
+	"github.com/tim-riep/invocheck/server/proxy"
+	"github.com/tim-riep/invocheck/server/workerapi"
 )
 
 func main() {
@@ -88,20 +90,37 @@ func run(args []string, stdout, stderr io.Writer) int {
 	return 0
 }
 
-// serve runs the all-in-one role until ctx is done. If ln is nil it
-// listens on cfg.HTTP.Listen.
+// serve runs the role of cfg until ctx is done: all-in-one and gateway
+// here, the others in serveMeasurement and serveWorker. If ln is nil it
+// listens on the role's address.
 func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.Listener) error {
-	if cfg.Role == config.RoleMeasurement {
+	switch cfg.Role {
+	case config.RoleMeasurement:
 		return serveMeasurement(ctx, cfg, log, ln)
+	case config.RoleWorker:
+		return serveWorker(ctx, cfg, log, ln)
 	}
-	start := time.Now()
-	w, err := checker.NewLocal(invocheck.Options{MaxInputSize: int64(cfg.HTTP.MaxBody), SkipHTML: true}, cfg.Jobs.Workers)
-	if err != nil {
-		return err
+	// The local worker: always in all-in-one, with workers.local in a
+	// gateway.
+	var lw *checker.LocalWorker
+	if cfg.Role == config.RoleAllInOne || cfg.Workers.Local {
+		start := time.Now()
+		var err error
+		lw, err = checker.NewLocal(invocheck.Options{MaxInputSize: int64(cfg.HTTP.MaxBody), SkipHTML: true}, cfg.Jobs.Workers)
+		if err != nil {
+			return err
+		}
+		defer lw.Close()
+		log.Info("checker ready", "duration", time.Since(start), "workers", cfg.Jobs.Workers)
 	}
-	defer w.Close()
-	log.Info("checker ready", "duration", time.Since(start), "workers", cfg.Jobs.Workers)
-	stats, ob, closeMeasure, err := measurement(ctx, cfg, w, log)
+	var w checker.Worker = lw
+	var pool *proxy.Pool
+	if cfg.Role == config.RoleGateway {
+		pool = newPool(cfg, lw, log)
+		pool.Start(ctx)
+		w = pool
+	}
+	stats, ob, closeMeasure, err := measurement(ctx, cfg, lw, log)
 	if err != nil {
 		return err
 	}
@@ -155,6 +174,10 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.List
 	adm := app.NewAdmin(cfg, pn, w, jm)
 	adm.SetStats(stats)
 	adm.SetOutbox(ob)
+	var ready func() error
+	if pool != nil {
+		ready = pool.Ready
+	}
 	h := app.New(cfg, app.Deps{
 		Worker:    w,
 		Jobs:      jm,
@@ -169,7 +192,8 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.List
 			defer cancel()
 			return db.Ping(ctx)
 		},
-		Log: log,
+		Ready: ready,
+		Log:   log,
 	})
 	srv := httpx.NewServer(cfg.HTTP, h, log)
 	if ln == nil {
@@ -178,6 +202,68 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.List
 		}
 	}
 	log.Info("listening", "addr", ln.Addr().String(), "role", cfg.Role, "addressing", cfg.Tenancy.Addressing, "tenants", len(tenants))
+	err = httpx.Serve(ctx, srv, ln, cfg.HTTP.ShutdownTimeout.D())
+	log.Info("shut down", "error", errString(err))
+	return err
+}
+
+// newPool returns the gateway's worker pool: the remote workers of
+// workers.remote and, if lw is not nil, the local worker.
+func newPool(cfg config.Config, lw *checker.LocalWorker, log *slog.Logger) *proxy.Pool {
+	var ms []proxy.Member
+	if lw != nil {
+		ms = append(ms, proxy.Local{Worker: lw})
+	}
+	client := &http.Client{Transport: &http.Transport{
+		Proxy: nil, MaxIdleConnsPerHost: 32, IdleConnTimeout: 90 * time.Second,
+		DialContext:         (&net.Dialer{Timeout: 5 * time.Second, KeepAlive: 30 * time.Second}).DialContext,
+		TLSHandshakeTimeout: 5 * time.Second, ResponseHeaderTimeout: cfg.Workers.CheckTimeout.D() + 5*time.Second,
+	}}
+	for _, u := range cfg.Workers.Remote {
+		ms = append(ms, &proxy.RemoteWorker{URL: strings.TrimSuffix(u, "/"), Secret: cfg.Workers.SharedSecret, Client: client})
+	}
+	log.Info("worker pool", "remote", len(cfg.Workers.Remote), "local", lw != nil, "attempts", cfg.Workers.Attempts)
+	return proxy.New(proxy.Options{
+		Members: ms, Interval: cfg.Workers.HealthInterval.D(), Attempts: cfg.Workers.Attempts,
+		Timeout: cfg.Workers.CheckTimeout.D(), Log: log,
+	})
+}
+
+// serveWorker runs the worker role: the internal API on workers.listen
+// (or ln) and a plain /healthz; the checks are reported through the
+// outbox to measurement.url.
+func serveWorker(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.Listener) error {
+	start := time.Now()
+	lw, err := checker.NewLocal(invocheck.Options{MaxInputSize: int64(cfg.HTTP.MaxBody), SkipHTML: true}, cfg.Workers.Slots)
+	if err != nil {
+		return err
+	}
+	defer lw.Close()
+	log.Info("checker ready", "duration", time.Since(start), "slots", cfg.Workers.Slots)
+	_, _, closeMeasure, err := measurement(ctx, cfg, lw, log)
+	if err != nil {
+		return err
+	}
+	defer closeMeasure()
+	api := workerapi.Handler(workerapi.Options{Worker: lw, Secret: cfg.Workers.SharedSecret, Slots: cfg.Workers.Slots, MaxBody: int64(cfg.HTTP.MaxBody), Log: log})
+	health := httpx.Healthz(nil)
+	root := http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.URL.Path == "/healthz":
+			health.ServeHTTP(rw, r)
+		case strings.HasPrefix(r.URL.Path, "/internal/"):
+			api.ServeHTTP(rw, r)
+		default:
+			httpx.Error(rw, http.StatusNotFound, "not_found", "not found")
+		}
+	})
+	srv := httpx.NewServer(cfg.HTTP, httpx.Middleware(root, log, int64(cfg.HTTP.MaxBody)), log)
+	if ln == nil {
+		if ln, err = net.Listen("tcp", cfg.Workers.Listen); err != nil {
+			return err
+		}
+	}
+	log.Info("listening", "addr", ln.Addr().String(), "role", cfg.Role, "slots", cfg.Workers.Slots)
 	err = httpx.Serve(ctx, srv, ln, cfg.HTTP.ShutdownTimeout.D())
 	log.Info("shut down", "error", errString(err))
 	return err
@@ -215,7 +301,9 @@ func measurement(ctx context.Context, cfg config.Config, w *checker.LocalWorker,
 		closeStore()
 		return nil, nil, nil, err
 	}
-	w.Measure(ob, name, log)
+	if w != nil {
+		w.Measure(ob, name, log)
+	}
 	ob.Start(ctx)
 	return src, ob, func() {
 		// A last batch of what is open, sent if the sink answers soon;
