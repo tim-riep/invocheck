@@ -422,12 +422,17 @@ func (p *Panel) maxTTL(t *store.Tenant) time.Duration {
 	return m
 }
 
-// parseTTL reads a duration as Go writes it (36h) or as days (7d).
+// parseTTL reads a duration as Go writes it (36h) or as days (7d), at
+// most 36500 days: more days would wrap around in a time.Duration (some
+// 106,000 days) and come out as any other duration.
 func parseTTL(s string) (time.Duration, error) {
 	if n, ok := strings.CutSuffix(s, "d"); ok {
 		d, err := strconv.Atoi(n)
 		if err != nil {
 			return 0, err
+		}
+		if d > 36500 || d < -36500 {
+			return 0, errors.New("more than 36500 days")
 		}
 		return time.Duration(d) * 24 * time.Hour, nil
 	}

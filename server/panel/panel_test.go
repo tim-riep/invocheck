@@ -26,7 +26,8 @@ func TestParseTTL(t *testing.T) {
 			t.Errorf("parseTTL(%q) = %v, %v", in, got, err)
 		}
 	}
-	for _, in := range []string{"x", "d", "1.5d"} {
+	// 213504 days wrap around to 25 minutes in a time.Duration.
+	for _, in := range []string{"x", "d", "1.5d", "36501d", "213504d"} {
 		if _, err := parseTTL(in); err == nil {
 			t.Errorf("parseTTL(%q) accepted", in)
 		}
