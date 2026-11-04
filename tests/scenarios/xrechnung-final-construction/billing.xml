@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- An XRechnung final construction invoice (type code 877,
+     "Schlussrechnung") of a construction firm to a county for a school
+     roof, with the last partial invoice as preceding invoice (BG-3, which
+     CII holds once only), the payments of both partial invoices as prepaid
+     amount (BT-113), a document level allowance of
+     3 % agreed in the contract, hours on time and material besides lump
+     sums and a supplement, tender, project and contract references and a
+     SEPA credit transfer. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>SR-2026-0312</DocumentNumber>
+  <IssueDate>2026-12-14</IssueDate>
+  <DocumentTypeCode>877</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2027-01-13</PaymentDueDate>
+  <BuyerReference>08115000-HB-2026-017</BuyerReference>
+  <ProjectReference>Dachsanierung Gymnasium Nord</ProjectReference>
+  <ContractReference>BV-2026-017</ContractReference>
+  <TenderOrLotReference>VOB-2026-017-LOS2</TenderOrLotReference>
+  <BilledObjectIdentifier schemeID="AAQ">GYM-NORD-DACH</BilledObjectIdentifier>
+  <PaymentTerms>Zahlbar innerhalb von 30 Tagen nach Zugang ohne Abzug.</PaymentTerms>
+  <Note><SubjectCode>AAI</SubjectCode><Content>Schlussrechnung nach § 16 Abs. 3 VOB/B, Abnahme am 30.11.2026.</Content></Note>
+  <ProcessControl><BusinessProcess>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</BusinessProcess><SpecificationIdentifier>urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</SpecificationIdentifier></ProcessControl>
+  <PrecedingDocument><Reference>AR-2026-0312-02</Reference><IssueDate>2026-11-02</IssueDate></PrecedingDocument>
+  <Seller>
+    <Name>Holzbau und Bedachung Krämer GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 731204</LegalRegistrationIdentifier>
+    <VATIdentifier>DE135792460</VATIdentifier>
+    <ElectronicAddress schemeID="EM">rechnung@kraemer-bedachung.example</ElectronicAddress>
+    <PostalAddress><Line1>Sägewerkstraße 9</Line1><City>Böblingen</City><PostCode>71032</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Bauleitung, Herr Krämer</ContactPoint><Telephone>+49 7031 66120</Telephone><Email>bauleitung@kraemer-bedachung.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Landratsamt Böblingen, Amt für Hochbau</Name>
+    <ElectronicAddress schemeID="0204">08115000-HB-2026-017</ElectronicAddress>
+    <PostalAddress><Line1>Parkstraße 16</Line1><City>Böblingen</City><PostCode>71034</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <BillingPeriod><StartDate>2026-07-01</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+    <Address><Line1>Schulstraße 30</Line1><City>Böblingen</City><PostCode>71034</PostCode><CountryCode>DE</CountryCode></Address>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>SR-2026-0312</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE89370400440532013000</AccountIdentifier><AccountName>Holzbau und Bedachung Krämer GmbH</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>3488.64</Amount><BaseAmount>116288.00</BaseAmount><Percentage>3</Percentage><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Nachlass laut Bauvertrag</Reason><ReasonCode>95</ReasonCode></DocumentAllowance>
+  <DocumentTotals>
+    <LineNetTotal>116288.00</LineNetTotal>
+    <AllowanceTotal>3488.64</AllowanceTotal>
+    <TotalWithoutVAT>112799.36</TotalWithoutVAT>
+    <VATTotal>21431.88</VATTotal>
+    <TotalWithVAT>134231.24</TotalWithVAT>
+    <PaidAmount>113645.00</PaidAmount>
+    <AmountDue>20586.24</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>112799.36</TaxableAmount><VATAmount>21431.88</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>01.01</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>LS</UnitCode>
+    <NetAmount>62000.00</NetAmount>
+    <PriceDetails><NetPrice>62000.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Dachabdichtung Flachdach, komplett</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>01.02</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>LS</UnitCode>
+    <NetAmount>48000.00</NetAmount>
+    <PriceDetails><NetPrice>48000.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Zimmerarbeiten Dachstuhl</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>02.01</LineIdentifier>
+    <Note>Stundenzettel vom 12.10. bis 20.11.2026</Note>
+    <Quantity>36</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>2088.00</NetAmount>
+    <BillingPeriod><StartDate>2026-10-12</StartDate><EndDate>2026-11-20</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>58.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Stundenlohnarbeiten Facharbeiter</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>N1</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>LS</UnitCode>
+    <NetAmount>4200.00</NetAmount>
+    <PriceDetails><NetPrice>4200.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Nachtrag 1: Blitzschutzanlage</Name></ItemInformation>
+  </Line>
+</BillingDocument>

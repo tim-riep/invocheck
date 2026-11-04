@@ -1278,7 +1278,10 @@ and e-mail addresses, and fails the run if it finds one.
   subject to VAT (O), from a seller that gives only its tax number there; a
   Swedish conference centre in kronor with lodging at 12 %, the room and
   wine at 25 % and the course exempt as education (E) with an exemption
-  code, paid to a Bankgiro account (no IBAN).
+  code, paid to a Bankgiro account (no IBAN); the XRechnung final
+  construction invoice (877) after the partial invoice, with a contractual
+  allowance of 3 % and the payments of both partial invoices as prepaid
+  amount.
   `billing.xml` is the BillingDocument written by hand, `valid-ubl.xml` and
   `valid-cii.xml` are written from it by the mappings and must be valid
   and map back to the same values, and every `invalid-<variant>-<syntax>.xml`

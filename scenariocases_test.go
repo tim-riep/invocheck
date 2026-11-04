@@ -537,6 +537,16 @@ var scenarios = []scenario{
 		{name: "rate-of-line", about: "the wine at 12 % in a breakdown that counts it at 25 %",
 			edits: []edit{{"<NetPrice>310.00</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>25</VATRate>", "<NetPrice>310.00</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>12</VATRate>"}}, expect: rulesFor("BR-S-08")},
 	}},
+	{name: "xrechnung-final-construction", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: vatKey("DE135792460", "SR-2026-0312"), variants: []scenarioVariant{
+		{name: "paid-amount", about: "the payments of both partial invoices (BT-113) 9.00 higher, the amount due (BT-115) unchanged",
+			edits: []edit{{"<PaidAmount>113645.00</PaidAmount>", "<PaidAmount>113654.00</PaidAmount>"}}, expect: rulesFor("BR-CO-16")},
+		{name: "allowance-reason", about: "the allowance of the contract without reason (BT-97) or reason code (BT-98)",
+			edits: []edit{{"<Reason>Nachlass laut Bauvertrag</Reason><ReasonCode>95</ReasonCode>", ""}}, expect: rulesFor("BR-33", "BR-CO-21")},
+		{name: "buyer-reference", about: "an XRechnung without the Leitweg-ID as buyer reference (BT-10)",
+			edits: []edit{{"<BuyerReference>08115000-HB-2026-017</BuyerReference>", ""}}, expect: rulesFor("BR-DE-15"), reject: true},
+		{name: "vat-total", about: "the VAT total (BT-110) without rounding to cents, 21431.8784",
+			edits: []edit{{"<VATTotal>21431.88</VATTotal>", "<VATTotal>21431.8784</VATTotal>"}}, expect: map[string][]string{"ubl": {"BR-CO-14", "UBL-DT-01"}, "cii": {"BR-CO-14", "BR-DEC-13"}}},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,
