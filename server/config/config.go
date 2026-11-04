@@ -116,6 +116,10 @@ type HTTP struct {
 	// redirect URI. In subdomain mode only its scheme and port are used.
 	// Empty: taken from the request (https unless insecure_cookies).
 	PublicURL string `yaml:"public_url"`
+	// RatePerKey is the most API requests per minute of one API key, with
+	// a burst of as many at once; beyond it the API answers 429. 0 is
+	// off.
+	RatePerKey int `yaml:"rate_per_key"`
 }
 
 // Tenancy configures how a request finds its tenant.
@@ -447,6 +451,9 @@ func (c *Config) Validate() error {
 	}
 	if c.HTTP.MaxBody <= 0 {
 		add("http.max_body must be positive")
+	}
+	if c.HTTP.RatePerKey < 0 {
+		add("http.rate_per_key must not be negative (0 is off)")
 	}
 	for _, n := range c.HTTP.TrustProxy {
 		if _, _, err := net.ParseCIDR(n); err != nil {

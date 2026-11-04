@@ -1,8 +1,13 @@
 package auth
 
 import (
+	"log/slog"
+	"net/http"
+	"strconv"
 	"sync"
 	"time"
+
+	"github.com/tim-riep/invocheck/server/httpx"
 )
 
 // Limiter is a set of token buckets by key, in memory: each key may do
@@ -84,5 +89,31 @@ func (l *Limiter) forget(now time.Time) {
 		if b.tokens >= float64(l.Burst) {
 			delete(l.buckets, k)
 		}
+	}
+}
+
+// LimitPerKey answers 429 with Retry-After to the requests of an API key
+// (as RequireAPIKey put it into the context) beyond perMinute a minute,
+// with a burst of perMinute at once. Buckets are by key id, in memory of
+// this process. perMinute <= 0 returns next unchanged; requests without a
+// key in the context pass.
+func LimitPerKey(perMinute int, now func() time.Time) func(http.Handler) http.Handler {
+	if perMinute <= 0 {
+		return func(next http.Handler) http.Handler { return next }
+	}
+	l := NewLimiter(perMinute, time.Minute/time.Duration(perMinute))
+	l.Now = now
+	retry := strconv.Itoa(max(1, int((time.Minute/time.Duration(perMinute)+time.Second-1)/time.Second)))
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if k := KeyFromContext(r.Context()); k != nil && !l.Allow(strconv.FormatInt(k.ID, 10)) {
+				httpx.AddLogAttrs(r.Context(), slog.Bool("rate_limited", true))
+				w.Header().Set("Retry-After", retry)
+				httpx.Error(w, http.StatusTooManyRequests, "rate_limited",
+					"too many requests with this API key: at most "+strconv.Itoa(perMinute)+" a minute")
+				return
+			}
+			next.ServeHTTP(w, r)
+		})
 	}
 }

@@ -23,6 +23,7 @@ http:
   trust_proxy: []               # CIDRs of reverse proxies whose X-Forwarded-Host is believed
   insecure_cookies: false       # true only for development over plain http (panel cookies without Secure)
   public_url: ""                # e.g. https://invocheck.example.com; the OIDC redirect URI is built from it (empty: from the request)
+  rate_per_key: 0               # API requests per minute and API key (burst as many); beyond: 429. 0 is off
 
 tenancy:
   addressing: path              # path: /{tenant}/api/...; subdomain: {tenant}.{base_domain}

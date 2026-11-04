@@ -85,6 +85,7 @@ func TestInvalid(t *testing.T) {
 		{"tenants: [acme]\n", "tenants"}, // tenants live in the database since M2
 		{"http: {max_body: lots}\n", "size"},
 		{"http: {sync_timeout: 0s}\n", "sync_timeout"},
+		{"http: {rate_per_key: -1}\n", "rate_per_key"},
 		{"http: {trust_proxy: [10.0.0.0]}\n", "trust_proxy"},
 		{"jobs: {workers: 0}\n", "jobs.workers"},
 		{"jobs: {queue: 0}\n", "jobs.queue"},
