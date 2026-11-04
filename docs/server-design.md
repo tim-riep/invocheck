@@ -14,7 +14,8 @@ panel), M6 (admin panel), M7 (OIDC per tenant), M8 (shared mode), M9
 (durable outbox), M12 (retention, filesystem provider), M13 (SFTP and
 S3 providers) and M14 (hardening and release) are done. A review after
 M14 fixed the findings R1 to R6, a second review S1 to S6, a third
-T1 to T3 and a fourth U1 to U4 (all at the end of section 5).
+T1 to T3, a fourth U1 to U4 and a second lane beside it V1 to V4
+(all at the end of section 5).
 Milestones are listed at the end with their status; each milestone
 updates this document where it changes a decision, and section 5 records
 where the build deviates from the design.
@@ -1057,7 +1058,7 @@ README "Server" complete with a "Known limits" paragraph.
   worker a check error other than the timeout cannot happen; the retry of
   unreachable remote workers (D17) comes with M9.
 - **Queue.** The in-memory queue is a FIFO across tenants. Since the
-  fourth review (U4) `jobs.tenant_queue` caps the places of one tenant
+  fourth review (V4) `jobs.tenant_queue` caps the places of one tenant
   (queued, being submitted and waiting for a worker); beyond it `POST
   /jobs` answers 429 `tenant_queue_full`. It is 0 (= `jobs.queue`, no
   separate cap) by default, so a single-tenant deployment keeps the whole
@@ -1280,7 +1281,7 @@ README "Server" complete with a "Known limits" paragraph.
   the users page (the next login links the new subject). A user found by subject
   logs in even when the address at the provider changed (the stored
   address stays). Saving another issuer removes the links of all the
-  tenant's users in the same transaction (fourth review, U3): a subject is
+  tenant's users in the same transaction (fourth review, V3): a subject is
   unique only at its issuer. Auto-provisioned users are members with an empty
   password hash (no password login until an owner sets one). Platform
   administrators never log in with OIDC.
@@ -1950,3 +1951,55 @@ Reviewed and left as they are:
   batch ids with `keep_events` (since T3), the outbox's order and drops,
   the login limits per tenant and address, and `go test -race ./...` in
   `server/`.
+
+
+### Fourth review after M14, second lane
+
+A pass run beside the fourth review above (whose findings are U1 to U4;
+V for this one), over the logins, the OIDC links, the panels and the
+queue. U2 was found here too; the first lane's fix was kept. Found and
+fixed:
+
+- **V1 A login refused for its address still charged the user's
+  bucket.** Both login buckets were charged on every attempt. A client
+  over its address's limit could thus drain any user's attempts at any
+  rate (locking the user out), and made a bucket for every address it
+  named, keyed by the address as sent (up to the 64 KiB of the form) and
+  kept for about a minute, so memory grew with the rate of such
+  requests. The user's bucket is now charged only when the address has
+  attempts left, and an e-mail address longer than 254 bytes is no
+  user's (`panel.MaxEmail`).
+- **V2 The panel named the buffer TTL without the administrator's cap.**
+  The jobs page and the default on the settings page showed the
+  configured or the tenant's TTL, while the jobs get it capped by
+  `buffer_ttl_max` of the tenant (M6). Both show the TTL as it applies
+  (`jobs.Manager.TTL`).
+- **V3 A new OIDC issuer logged its users in as the old issuer's.**
+  Users were found by their stored OIDC subject alone, but a subject is
+  only unique at its issuer: after the owners switched providers, an
+  account at the new one with a subject linked at the old one (small
+  numbers are common) logged in as that user, an owner too. Saving
+  another issuer now removes the links of all the tenant's users in the
+  same transaction (`store.SetOIDCConfig`); each user links again at the
+  next login with a verified address, and the page says so. Tested end to
+  end with two fake providers.
+- **V4 One tenant could fill the queue for all.** `jobs.queue` was one
+  pool; a tenant submitting in bulk got every other tenant 429 until its
+  jobs ran. `jobs.tenant_queue` caps the places of one tenant (queued,
+  being submitted, waiting for a worker), 429 `tenant_queue_full` beyond.
+  The default 0 keeps the old behaviour (a single tenant may use the
+  whole queue); a shared deployment should set a share.
+
+Reviewed and left as they are:
+
+- **The OIDC redirect URI without `http.public_url`.** In path mode it
+  is built from the request's `Host`; a forged `Host` only produces a
+  redirect URI the provider does not have registered. Deployments behind
+  a proxy should set `http.public_url` (README).
+- **The document key is a plain hash.** It is keyed by the tenant id but
+  not by a secret, so whoever holds `measure.db` can test a guessed seller
+  and invoice number (README, known limits). A secret pepper would have to
+  be shared by every worker, and changing it would split the counts.
+- **A disabled tenant's queued jobs run** and its callbacks fail with
+  "the tenant is disabled": the jobs were accepted while it was enabled, and
+  the delivery state tells the tenant why once it is enabled again.
