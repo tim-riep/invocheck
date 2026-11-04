@@ -2499,4 +2499,4 @@ Found and fixed:
   measurement key, ingest and outbox, the archive pages and downloads,
   and the TTL and retention validation of both panels. `go test -race
   ./...` in `server/` passed on the final state, and the server tests
-  passed twice in shuffled order.
+  passed twice in shuffled order (before N2 and N3).
