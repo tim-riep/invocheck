@@ -129,3 +129,29 @@ func TestDTD(t *testing.T) {
 }
 
 const ublRoot = `<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2">`
+
+// TestNamespaceCopies checks an invoice of many namespace prefixes on the
+// root and a new one on each of many children: the engine copies the
+// bindings in scope for each child, 460 KB took 48 GB of allocations in a
+// minute. It is refused as input; declaring the same few prefixes again
+// on every element, as some writers do, is not.
+func TestNamespaceCopies(t *testing.T) {
+	var b strings.Builder
+	b.WriteString(ublRoot[:len(ublRoot)-1])
+	for i := range 9000 {
+		fmt.Fprintf(&b, ` xmlns:p%d="u"`, i)
+	}
+	b.WriteString(">" + strings.Repeat(`<x xmlns:q="u"/>`, 20000) + "</Invoice>")
+	start := time.Now()
+	r := check(t, shared(t), []byte(b.String()))
+	if r.Verdict != VerdictUnchecked || len(r.Findings) != 1 || !strings.Contains(r.Findings[0].Message, "zu viele Namensräume") {
+		t.Errorf("verdict %q, findings %+v", r.Verdict, r.Findings)
+	}
+	if d := time.Since(start); d > 10*time.Second {
+		t.Errorf("took %v", d)
+	}
+	again := ublRoot + strings.Repeat(`<x xmlns:a="a" xmlns:b="b" xmlns:c="c" xmlns:d="d" xmlns:e="e" xmlns:f="f" xmlns:g="g" xmlns:h="h" xmlns:i="i"/>`, 200000) + "</Invoice>"
+	if _, err := detect([]byte(again), -1); err != nil {
+		t.Errorf("the same prefixes on every element: %+v", err)
+	}
+}

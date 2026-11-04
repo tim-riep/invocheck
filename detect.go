@@ -89,6 +89,12 @@ func detect(data []byte, maxNodes int) (Format, *inputError) {
 	var root xml.Name
 	seenRoot := false
 	depth, nodes := 0, 0
+	// The namespace declarations in scope, those of each open element,
+	// and the bindings the engine copies: it copies the bindings in
+	// scope for every element that declares one.
+	bound := map[string]int{} // prefix ("" the default) -> declarations open
+	nsCopies := 0
+	var declared [][]string
 	for {
 		tok, err := dec.Token()
 		if err == io.EOF {
@@ -123,6 +129,25 @@ func detect(data []byte, maxNodes int) (Format, *inputError) {
 				line, _ := dec.InputPos()
 				return Unknown, &inputError{key: "toodeep", args: []any{line, maxNesting}, line: line}
 			}
+			var prefixes []string
+			for _, a := range t.Attr {
+				switch {
+				case a.Name.Space == "xmlns":
+					prefixes = append(prefixes, a.Name.Local)
+				case a.Name.Space == "" && a.Name.Local == "xmlns":
+					prefixes = append(prefixes, "")
+				}
+			}
+			if len(prefixes) > 0 {
+				for _, p := range prefixes {
+					bound[p]++
+				}
+				if nsCopies += len(bound); nsCopies > maxNSCopies {
+					line, _ := dec.InputPos()
+					return Unknown, &inputError{key: "toomanyns", args: []any{line}, line: line}
+				}
+			}
+			declared = append(declared, prefixes)
 			if !seenRoot {
 				seenRoot = true
 				root = t.Name
@@ -130,6 +155,14 @@ func detect(data []byte, maxNodes int) (Format, *inputError) {
 			}
 		case xml.EndElement:
 			depth--
+			if k := len(declared) - 1; k >= 0 {
+				for _, p := range declared[k] {
+					if bound[p]--; bound[p] == 0 {
+						delete(bound, p)
+					}
+				}
+				declared = declared[:k]
+			}
 		}
 	}
 	if !seenRoot {
@@ -144,6 +177,15 @@ func detect(data []byte, maxNodes int) (Format, *inputError) {
 	}
 	return format, nil
 }
+
+// maxNSCopies is the most namespace bindings the XSLT engine may copy
+// while it reads an input: it copies the bindings in scope (one per
+// prefix) for every element that declares a namespace, so 9000 prefixes
+// on the root and 20,000 children with one more each, 460 KB, were 180
+// million copies, 48 GB of allocations in a minute. An invoice that
+// declares its ten prefixes again on each of half a million elements
+// copies 5 million.
+const maxNSCopies = 8_000_000
 
 // maxAttrs is the most attributes of one element. encoding/xml reads a
 // start tag with all its attributes at once, about a hundred bytes of
