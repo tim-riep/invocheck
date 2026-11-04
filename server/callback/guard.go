@@ -84,14 +84,16 @@ func hostAllowed(host string, hosts []string) bool {
 
 // nonPublic are the ranges beyond what netip.Addr's predicates cover that
 // must not be reached: shared address space, benchmarking, the IETF
-// protocol assignments, documentation, reserved, and the IPv6 translation
-// and tunnel prefixes that can embed any IPv4 address.
+// protocol assignments, documentation, reserved, the IPv6 translation
+// and tunnel prefixes that can embed any IPv4 address, the reserved ::/8
+// (IPv4-compatible ::a.b.c.d and SIIT ::ffff:0:a.b.c.d; the IPv4-mapped
+// form is unmapped before) and the deprecated site-local fec0::/10.
 var nonPublic = func() []netip.Prefix {
 	var ps []netip.Prefix
 	for _, s := range []string{
 		"0.0.0.0/8", "100.64.0.0/10", "192.0.0.0/24", "192.0.2.0/24", "198.18.0.0/15", "198.51.100.0/24",
 		"203.0.113.0/24", "240.0.0.0/4", "255.255.255.255/32",
-		"64:ff9b::/96", "64:ff9b:1::/48", "100::/64", "2001::/23", "2001:db8::/32", "2002::/16", "3fff::/20",
+		"::/8", "fec0::/10", "64:ff9b::/96", "64:ff9b:1::/48", "100::/64", "2001::/23", "2001:db8::/32", "2002::/16", "3fff::/20",
 	} {
 		ps = append(ps, netip.MustParsePrefix(s))
 	}

@@ -380,6 +380,9 @@ func TestPublic(t *testing.T) {
 		"100.64.0.1": false, "0.0.0.0": false, "255.255.255.255": false, "224.0.0.1": false, "198.18.0.1": false,
 		"::1": false, "::": false, "fe80::1": false, "fd00:ec2::254": false, "::ffff:127.0.0.1": false,
 		"::ffff:10.0.0.1": false, "64:ff9b::a00:1": false, "2002:a00:1::": false, "2001:db8::1": false, "ff02::1": false,
+		// IPv4-compatible and IPv4-translated (SIIT) forms of internal
+		// addresses, and the deprecated site-local prefix.
+		"::7f00:1": false, "::a9fe:a9fe": false, "::ffff:0:a00:1": false, "fec0::1": false,
 	} {
 		if got := Public(netip.MustParseAddr(s)); got != want {
 			t.Errorf("Public(%s) = %t", s, got)

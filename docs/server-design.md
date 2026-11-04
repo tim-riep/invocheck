@@ -360,7 +360,8 @@ without user information or fragment; the host is resolved before every
 attempt and every address must be public (not loopback, link-local (the
 metadata services), private, unique-local, multicast, unspecified,
 CGNAT, benchmarking, documentation, reserved, or the IPv6 prefixes that
-embed IPv4 addresses: NAT64, 6to4, Teredo); one non-public address
+embed IPv4 addresses: NAT64, 6to4, Teredo, the IPv4-compatible and
+SIIT forms in `::/8`, and the old site-local `fec0::/10`); one non-public address
 refuses the host. The client dials the resolved addresses (in order), so
 DNS cannot change between check and connect, with TLS verified against
 the URL's host; no proxy from the environment; no keep-alive (every
