@@ -50,15 +50,18 @@ func (l *Limiter) Allow(key string) bool {
 	if l.buckets == nil {
 		l.buckets = map[string]*bucket{}
 	}
+	// The clean-up runs before the key's bucket is taken: run after, it
+	// could forget that bucket (full before this attempt) and the
+	// attempt would be charged to a bucket no longer in the map.
+	if l.seen++; l.seen%1024 == 0 {
+		l.forget(now)
+	}
 	b := l.buckets[key]
 	if b == nil {
 		b = &bucket{tokens: float64(l.Burst), at: now}
 		l.buckets[key] = b
 	}
 	l.refill(b, now)
-	if l.seen++; l.seen%1024 == 0 {
-		l.forget(now)
-	}
 	if b.tokens < 1 {
 		return false
 	}

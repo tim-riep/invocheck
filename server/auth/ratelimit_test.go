@@ -2,6 +2,7 @@ package auth
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"reflect"
@@ -34,6 +35,42 @@ func TestLimiter(t *testing.T) {
 	l.Reset("a")
 	if !l.Allow("a") {
 		t.Fatal("reset did not refill")
+	}
+}
+
+// The periodic clean-up forgets the full buckets, but not the one of the
+// attempt it runs in: a key's attempt that falls on it is charged like any
+// other, and the buckets in use are kept.
+func TestLimiterForget(t *testing.T) {
+	now := time.Unix(1000, 0)
+	l := NewLimiter(1, time.Hour)
+	l.Now = func() time.Time { return now }
+	for i := range 1023 {
+		if !l.Allow(fmt.Sprint("k", i)) {
+			t.Fatalf("first attempt of k%d refused", i)
+		}
+	}
+	// The 1024th attempt runs the clean-up.
+	if !l.Allow("x") {
+		t.Fatal("first attempt of x refused")
+	}
+	if l.Allow("x") {
+		t.Fatal("second attempt of x allowed: the clean-up forgot the bucket of its own attempt")
+	}
+	if l.Allow("k0") {
+		t.Fatal("a spent bucket was forgotten")
+	}
+	// An hour later every bucket is full again and the next clean-up
+	// forgets them.
+	now = now.Add(time.Hour)
+	for i := range 1024 {
+		l.Allow(fmt.Sprint("y", i%2))
+	}
+	l.mu.Lock()
+	n := len(l.buckets)
+	l.mu.Unlock()
+	if n > 2 {
+		t.Fatalf("%d buckets kept after the clean-up, want at most 2", n)
 	}
 }
 
