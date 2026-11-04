@@ -2493,3 +2493,10 @@ Found and fixed:
   which applies to earlier choices too. `jobs.Options.MaxTTL` now caps a
   tenant's own choice; the configured default `buffer.ttl` is the
   operator's and is left as it is.
+- Held: the O1 and P4 failover paths, the callback guard and its dialer,
+  the OIDC flow binding and guarded client, the API key and session
+  checks against the tenant of the address, the shared entry point, the
+  measurement key, ingest and outbox, the archive pages and downloads,
+  and the TTL and retention validation of both panels. `go test -race
+  ./...` in `server/` passed on the final state, and the server tests
+  passed twice in shuffled order.
