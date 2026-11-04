@@ -355,11 +355,18 @@ type tenantForm struct {
 	Enabled, PasswordLogin, OIDCAllowed bool
 }
 
-func formOf(t *store.Tenant) tenantForm {
+// formOf is the form of the tenant as stored. A cap set while
+// buffer.max_ttl was longer is shown as it applies (buffer.max_ttl caps
+// it), so saving the form unchanged, say to disable the tenant, is not
+// refused as too long.
+func (a *Admin) formOf(t *store.Tenant) tenantForm {
 	f := tenantForm{Name: t.Name, Provider: t.BlobProvider, Enabled: t.Enabled,
 		PasswordLogin: !t.Settings.PasswordLoginOff, OIDCAllowed: t.Settings.OIDCAllowed}
-	if t.Settings.BufferTTLMax > 0 {
-		f.TTLMax = t.Settings.BufferTTLMax.String()
+	if d := t.Settings.BufferTTLMax; d > 0 {
+		if m := a.p.o.BufferMaxTTL; m > 0 && d > m {
+			d = m
+		}
+		f.TTLMax = d.String()
 	}
 	if t.RetentionDays > 0 {
 		f.Retention = strconv.Itoa(t.RetentionDays)
@@ -445,7 +452,7 @@ func (a *Admin) tenant(w http.ResponseWriter, rq *request) *store.Tenant {
 
 func (a *Admin) tenantPage(w http.ResponseWriter, r *http.Request, rq *request) {
 	if t := a.tenant(w, rq); t != nil {
-		a.tenantView(w, rq, http.StatusOK, t, formOf(t), "", "")
+		a.tenantView(w, rq, http.StatusOK, t, a.formOf(t), "", "")
 	}
 }
 
@@ -505,7 +512,7 @@ func (a *Admin) saveTenant(w http.ResponseWriter, r *http.Request, rq *request) 
 		a.internal(w, rq, err)
 		return
 	}
-	a.tenantView(w, rq, http.StatusOK, t, formOf(t), text(rq.lang, "settings.saved"), "")
+	a.tenantView(w, rq, http.StatusOK, t, a.formOf(t), text(rq.lang, "settings.saved"), "")
 }
 
 // createOwner adds an owner to the tenant with a random password, shown
@@ -518,13 +525,13 @@ func (a *Admin) createOwner(w http.ResponseWriter, r *http.Request, rq *request)
 	}
 	email := store.NormalizeEmail(r.FormValue("email"))
 	if !strings.Contains(email, "@") || len(email) > 254 {
-		a.tenantView(w, rq, http.StatusBadRequest, t, formOf(t), "", text(rq.lang, "users.bad_email"))
+		a.tenantView(w, rq, http.StatusBadRequest, t, a.formOf(t), "", text(rq.lang, "users.bad_email"))
 		return
 	}
 	password := newPassword()
 	u, err := a.p.o.DB.CreateUser(r.Context(), t.ID, email, auth.HashPassword(password, a.p.o.Password), store.RoleOwner)
 	if errors.Is(err, store.ErrConflict) {
-		a.tenantView(w, rq, http.StatusConflict, t, formOf(t), "", text(rq.lang, "users.exists"))
+		a.tenantView(w, rq, http.StatusConflict, t, a.formOf(t), "", text(rq.lang, "users.exists"))
 		return
 	}
 	if err != nil {
@@ -532,7 +539,7 @@ func (a *Admin) createOwner(w http.ResponseWriter, r *http.Request, rq *request)
 		return
 	}
 	a.p.o.Log.Info("admin owner created", "tenant", t.Slug, "new_user_id", u.ID, "user_id", rq.session.User.ID)
-	a.tenantViewSecret(w, rq, http.StatusOK, t, formOf(t), text(rq.lang, "users.created", email), "", password)
+	a.tenantViewSecret(w, rq, http.StatusOK, t, a.formOf(t), text(rq.lang, "users.created", email), "", password)
 }
 
 // disabled ends the sessions of a tenant that was disabled; its API keys

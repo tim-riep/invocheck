@@ -267,6 +267,21 @@ func TestAdminTenantSettings(t *testing.T) {
 	o2.login("acme", "owner@acme.test")
 	resp, body = o2.post("/acme/panel/settings", url.Values{"language": {"en"}, "buffer_ttl": {"3d"}})
 	wantStatus(t, "owner above the cap", resp, body, 400)
+
+	// A cap set while buffer.max_ttl was longer is shown as it applies,
+	// so the form saved as shown is accepted.
+	if err := f.db.UpdateTenantAdmin(ctx, acme.ID, store.TenantAdmin{Name: "Acme", Enabled: true, BufferTTLMax: 30 * 24 * time.Hour}); err != nil {
+		t.Fatal(err)
+	}
+	_, body = b.get("/admin/tenants/acme")
+	if !strings.Contains(body, `name="buffer_ttl_max" value="240h0m0s"`) {
+		t.Fatalf("cap above buffer.max_ttl shown: %.3000s", body)
+	}
+	resp, body = b.post("/admin/tenants/acme", url.Values{"name": {"Acme"}, "password_login": {"on"}, "buffer_ttl_max": {"240h0m0s"}})
+	wantStatus(t, "disable with the form as shown", resp, body, 200)
+	if acme, _ = f.db.TenantBySlug(ctx, "acme"); acme.Enabled {
+		t.Error("tenant still enabled")
+	}
 }
 
 func TestAdminDomains(t *testing.T) {
