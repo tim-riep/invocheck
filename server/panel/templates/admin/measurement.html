@@ -1,0 +1,17 @@
+{{define "content"}}
+{{if .Data.Available}}{{with .Data.Status}}
+<p>{{$.T "measurement.note"}}</p>
+<table>
+<tbody>
+<tr><th>{{$.T "measurement.sink"}}</th><td>{{if .Remote}}{{$.T "measurement.sink.remote"}}{{else}}{{$.T "measurement.sink.local"}}{{end}}</td></tr>
+<tr><th>{{$.T "measurement.events"}}</th><td>{{.Events}}</td></tr>
+<tr><th>{{$.T "measurement.batches"}}</th><td>{{.Batches}}</td></tr>
+<tr><th>{{$.T "measurement.oldest"}}</th><td>{{if .Oldest.IsZero}}–{{else}}{{date .Oldest}}{{end}}</td></tr>
+<tr><th>{{$.T "measurement.last"}}</th><td>{{if .LastDelivery.IsZero}}{{$.T "measurement.never"}}{{else}}{{date .LastDelivery}}{{end}}</td></tr>
+<tr><th>{{$.T "measurement.delivered"}}</th><td>{{.Delivered}}</td></tr>
+<tr><th>{{$.T "measurement.last_error"}}</th><td>{{if .LastError}}{{date .LastErrorAt}}: {{.LastError}}{{else}}–{{end}}</td></tr>
+<tr><th>{{$.T "measurement.dropped"}}</th><td>{{.Dropped}}</td></tr>
+</tbody>
+</table>
+{{end}}{{end}}
+{{end}}

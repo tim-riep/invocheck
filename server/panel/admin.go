@@ -52,6 +52,8 @@ type Admin struct {
 	o     AdminOptions
 	pages map[string]*template.Template
 	mux   *http.ServeMux
+	// outbox is the measurement outbox of this process (nil: none).
+	outbox OutboxStatus
 }
 
 // DefaultProviders are the storage providers of the admin panel.
@@ -120,6 +122,7 @@ func (a *Admin) routes() {
 	handle("POST /tenants/{slug}/owners", owner, a.createOwner)
 	handle("POST /tenants/{slug}/{action}", owner, a.tenantAction)
 	handle("GET /stats", owner, a.statsPage)
+	handle("GET /measurement", owner, a.measurementPage)
 	handle("GET /usage", owner, a.usagePage)
 	handle("POST /usage/recount", owner, a.recount)
 	handle("GET /domains", owner, a.domainsPage)
