@@ -60,6 +60,26 @@ type Options struct {
 	// admin's storage page (nil: retention is not available).
 	Retention *retention.Manager
 	Log       *slog.Logger
+	// Uploads, if set, wraps the requests of logged-in users that carry
+	// a body (httpx.LimitUploads): taken after the session check, so a
+	// client without a session cannot hold the upload slots.
+	Uploads func(http.Handler) http.Handler
+}
+
+// SetUploads sets Options.Uploads; call it before the panel serves.
+func (p *Panel) SetUploads(f func(http.Handler) http.Handler) { p.o.Uploads = f }
+
+// MaxAnonymousBody bounds the body of a request without a session (the
+// login forms): they are small, and their body is read before any
+// credential is checked.
+const MaxAnonymousBody = 64 << 10
+
+// capAnonymous bounds the body of r for a handler that reads it before a
+// session is known.
+func capAnonymous(w http.ResponseWriter, r *http.Request) {
+	if r.Body != nil && r.Method != http.MethodGet && r.Method != http.MethodHead {
+		r.Body = http.MaxBytesReader(w, r.Body, MaxAnonymousBody)
+	}
 }
 
 // Session lifetimes.
@@ -255,14 +275,24 @@ func (p *Panel) wrap(need role, fn func(http.ResponseWriter, *http.Request, *req
 			p.fail(w, rq, http.StatusForbidden, "error.forbidden")
 			return
 		}
-		// The login form carries its own token (checked by login).
-		if r.Method != http.MethodGet && r.Method != http.MethodHead && need >= member {
-			if !sameToken(r.FormValue("csrf"), rq.session.CSRFToken) {
-				p.fail(w, rq, http.StatusForbidden, "error.csrf")
-				return
-			}
+		if need < member {
+			capAnonymous(w, r)
 		}
-		fn(w, r, rq)
+		h := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			// The login form carries its own token (checked by login).
+			if r.Method != http.MethodGet && r.Method != http.MethodHead && need >= member {
+				if !sameToken(r.FormValue("csrf"), rq.session.CSRFToken) {
+					p.fail(w, rq, http.StatusForbidden, "error.csrf")
+					return
+				}
+			}
+			fn(w, r, rq)
+		})
+		if need >= member && p.o.Uploads != nil {
+			p.o.Uploads(h).ServeHTTP(w, r)
+			return
+		}
+		h(w, r)
 	})
 }
 

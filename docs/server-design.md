@@ -1701,7 +1701,11 @@ particular, against this document and the requirements. Found and fixed:
   up to `http.max_body` (64 MiB) had no memory bound. `http.max_uploads`
   (32) bounds the requests with a body over 64 KiB or without a
   Content-Length served at once; beyond, 503 `busy` with `Retry-After` at
-  once, without reading the body. The worker role has the same limit; the
+  once, without reading the body. The slots are shared by the API and the
+  panel's upload and taken after the API key or the session is checked,
+  so clients without credentials cannot hold them; the forms read before
+  any credential (the logins of the panels and the shared entry) are
+  capped at 64 KiB (`panel.MaxAnonymousBody`). The worker role has the same limit; the
   gateway tries another worker on its 503 `busy` but, unlike other 502 and
   503 answers, does not count it towards marking the worker down
   (`proxy.ErrBusy`), so a load peak does not take healthy workers out.

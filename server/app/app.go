@@ -61,7 +61,16 @@ type Deps struct {
 // else is 404 for now.
 func New(c config.Config, d Deps) http.Handler {
 	res := tenancy.NewResolver(c.Tenancy, c.HTTP.TrustProxy, d.Directory)
-	tenantAPI := auth.RequireAPIKey(d.Keys, nil)(auth.LimitPerKey(c.HTTP.RatePerKey, nil)(api.Handler(api.Options{Worker: d.Worker, Jobs: d.Jobs, Callbacks: d.Callbacks, SyncTimeout: c.HTTP.SyncTimeout.D(), Log: d.Log})))
+	// The upload slots (http.max_uploads) are shared by the API and the
+	// panel, and taken after the key or the session is checked, so a
+	// client without either cannot hold them.
+	uploads := httpx.LimitUploads(c.HTTP.MaxUploads)
+	if p, ok := d.Panel.(interface {
+		SetUploads(func(http.Handler) http.Handler)
+	}); ok {
+		p.SetUploads(uploads)
+	}
+	tenantAPI := auth.RequireAPIKey(d.Keys, nil)(auth.LimitPerKey(c.HTTP.RatePerKey, nil)(uploads(api.Handler(api.Options{Worker: d.Worker, Jobs: d.Jobs, Callbacks: d.Callbacks, SyncTimeout: c.HTTP.SyncTimeout.D(), Log: d.Log}))))
 	var sharedAPI http.Handler
 	if kd, ok := d.Directory.(tenancy.KeyDirectory); ok {
 		sharedAPI = auth.SharedAPIKey(kd)(tenantAPI)
@@ -133,7 +142,7 @@ func New(c config.Config, d Deps) http.Handler {
 			httpx.Error(rw, http.StatusNotFound, "not_found", "not found")
 		}
 	})
-	return httpx.Middleware(httpx.RealClient(c.HTTP.TrustProxy)(httpx.LimitUploads(c.HTTP.MaxUploads)(root)), d.Log, int64(c.HTTP.MaxBody))
+	return httpx.Middleware(httpx.RealClient(c.HTTP.TrustProxy)(root), d.Log, int64(c.HTTP.MaxBody))
 }
 
 // cleanPath is p without dot segments and doubled slashes, rooted, with

@@ -139,6 +139,7 @@ func (s *Shared) loginPage(w http.ResponseWriter, r *http.Request) {
 // address without a valid domain get the message of a wrong password.
 // Every answer takes at least the configured delay.
 func (s *Shared) login(w http.ResponseWriter, r *http.Request) {
+	capAnonymous(w, r)
 	p := s.p
 	c, err := r.Cookie(p.cookieName(LoginCookie))
 	if err != nil || !sameToken(r.FormValue("csrf"), c.Value) {

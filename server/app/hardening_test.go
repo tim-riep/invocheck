@@ -276,3 +276,68 @@ func TestMaxUploads(t *testing.T) {
 		t.Errorf("first upload: %d", code)
 	}
 }
+
+// The upload slots are shared by the API and the panel and taken only
+// after the key or the session is checked: a client without either gets
+// 401 or 403, not a slot; a logged-in upload waits behind an API upload.
+// The login forms read at most panel.MaxAnonymousBody.
+func TestUploadSlotsAfterAuth(t *testing.T) {
+	g := &gated{w: local(t), started: make(chan struct{}), release: make(chan struct{})}
+	f := newPanelServerWith(t, func(c *config.Config) { c.HTTP.MaxUploads = 1 }, true, g)
+	b := f.browser(t)
+	b.login("acme", "owner@acme.test")
+	invoice := read(t, validCase)
+	chunkedAs := func(b *browser, path, ctype string, body []byte, hdr ...string) (*http.Response, string) {
+		t.Helper()
+		// A reader of unknown length: sent chunked, so it needs a slot.
+		req, _ := http.NewRequest("POST", f.URL+path, io.MultiReader(bytes.NewReader(body)))
+		req.Header.Set("Content-Type", ctype)
+		for i := 0; i+1 < len(hdr); i += 2 {
+			req.Header.Set(hdr[i], hdr[i+1])
+		}
+		return b.do(req)
+	}
+	chunked := func(path, ctype string, body []byte, hdr ...string) (*http.Response, string) {
+		t.Helper()
+		return chunkedAs(b, path, ctype, body, hdr...)
+	}
+	first := make(chan int, 1)
+	go func() {
+		req, _ := http.NewRequest("POST", f.URL+"/acme/api/v1/check", io.MultiReader(bytes.NewReader(invoice)))
+		req.Header.Set("Content-Type", "application/xml")
+		req.Header.Set("Authorization", "Bearer "+f.keys["acme"])
+		resp, err := f.Client().Do(req)
+		if err != nil {
+			first <- 0
+			return
+		}
+		resp.Body.Close()
+		first <- resp.StatusCode
+	}()
+	<-g.started
+
+	resp, body := chunked("/acme/api/v1/check", "application/xml", invoice)
+	wantStatus(t, "API upload without a key", resp, body, http.StatusUnauthorized)
+	resp, body = chunked("/acme/api/v1/check", "application/xml", invoice, "Authorization", "Bearer "+f.keys["acme"])
+	wantStatus(t, "second API upload", resp, body, http.StatusServiceUnavailable)
+	ct, form := multipartBody(t, map[string]string{"csrf": b.csrf, "lang": "en"}, invoice)
+	resp, body = chunked("/acme/panel/upload", ct, form)
+	wantStatus(t, "panel upload while the slot is taken", resp, body, http.StatusServiceUnavailable)
+	resp, body = chunkedAs(f.browser(t), "/acme/panel/upload", ct, form)
+	wantStatus(t, "panel upload without a session", resp, body, http.StatusForbidden)
+	close(g.release)
+	if code := <-first; code != http.StatusOK {
+		t.Fatalf("first upload: %d", code)
+	}
+
+	// A login form beyond the cap is not read: its token at the end is
+	// missing (403), where a small one is a wrong password (401).
+	lb := f.browser(t)
+	lb.get("/acme/panel/login")
+	pad := strings.Repeat("x", 70<<10)
+	// Keys are encoded in order: the padding "a" comes before "csrf".
+	resp, body = lb.post("/acme/panel/login", url.Values{"a": {pad}, "email": {"owner@acme.test"}, "password": {"wrong"}})
+	wantStatus(t, "large login form", resp, body, http.StatusForbidden)
+	resp, body = lb.post("/acme/panel/login", url.Values{"email": {"owner@acme.test"}, "password": {"wrong"}})
+	wantStatus(t, "small login form", resp, body, http.StatusUnauthorized)
+}

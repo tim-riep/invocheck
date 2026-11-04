@@ -165,6 +165,9 @@ func (a *Admin) wrap(need role, fn func(http.ResponseWriter, *http.Request, *req
 			a.fail(w, rq, http.StatusForbidden, "error.logged_out")
 			return
 		}
+		if need < member {
+			capAnonymous(w, r)
+		}
 		if r.Method != http.MethodGet && r.Method != http.MethodHead && need >= member {
 			if !sameToken(r.FormValue("csrf"), rq.session.CSRFToken) {
 				a.fail(w, rq, http.StatusForbidden, "error.csrf")
