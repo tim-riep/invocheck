@@ -1,0 +1,13 @@
+{{define "content"}}
+{{if .Data.Available}}
+<p>{{.T "workers.note"}}</p>
+<table>
+<thead><tr><th>{{.T "workers.name"}}</th><th>{{.T "workers.state"}}</th><th>{{.T "workers.in_flight"}}</th><th>{{.T "workers.checks"}}</th><th>{{.T "workers.failures"}}</th><th>{{.T "workers.last_check"}}</th><th>{{.T "workers.last_error"}}</th></tr></thead>
+<tbody>
+{{range .Data.Workers}}
+<tr><td>{{if .Local}}{{$.T "workers.local"}}{{else}}{{.Name}}{{end}}</td><td>{{if .Up}}{{$.T "workers.up"}}{{else}}<strong>{{$.T "workers.down"}}</strong>{{end}}</td><td>{{.InFlight}}</td><td>{{.Checks}}</td><td>{{.Failures}}</td><td>{{if .LastCheck.IsZero}}–{{else}}{{date .LastCheck}}{{end}}</td><td>{{if .LastError}}{{.LastError}}{{else}}–{{end}}</td></tr>
+{{end}}
+</tbody>
+</table>
+{{end}}
+{{end}}

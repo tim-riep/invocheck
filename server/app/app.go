@@ -48,7 +48,10 @@ type Deps struct {
 	Shared http.Handler
 	// Health is checked by /healthz (nil: always healthy).
 	Health func() error
-	Log    *slog.Logger
+	// Ready is checked by /readyz after Health: a gateway needs a healthy
+	// worker (nil: ready when healthy).
+	Ready func() error
+	Log   *slog.Logger
 }
 
 // New returns the handler of the all-in-one role: /healthz on every host,
@@ -63,9 +66,24 @@ func New(c config.Config, d Deps) http.Handler {
 		sharedAPI = auth.SharedAPIKey(kd)(tenantAPI)
 	}
 	health := httpx.Healthz(d.Health)
+	ready := httpx.Healthz(func() error {
+		if d.Health != nil {
+			if err := d.Health(); err != nil {
+				return err
+			}
+		}
+		if d.Ready != nil {
+			return d.Ready()
+		}
+		return nil
+	})
 	root := http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == "/healthz" {
+		switch r.URL.Path {
+		case "/healthz":
 			health.ServeHTTP(rw, r)
+			return
+		case "/readyz":
+			ready.ServeHTTP(rw, r)
 			return
 		}
 		t := res.Resolve(r)
@@ -166,8 +184,17 @@ func NewRetention(c config.Config, db *store.DB, log *slog.Logger) (*retention.M
 }
 
 // NewAdmin returns the admin panel of the configuration, with the state of
-// the job queue and of the local worker on its status page.
+// the job queue and of the worker on its status page, and the workers page
+// if w is a worker pool.
 func NewAdmin(c config.Config, pn *panel.Panel, w checker.Worker, jm *jobs.Manager) *panel.Admin {
+	a := newAdmin(c, pn, w, jm)
+	if ws, ok := w.(panel.WorkersStatus); ok {
+		a.SetWorkers(ws)
+	}
+	return a
+}
+
+func newAdmin(c config.Config, pn *panel.Panel, w checker.Worker, jm *jobs.Manager) *panel.Admin {
 	return pn.Admin(panel.AdminOptions{Address: func(slug string) string {
 		if c.Tenancy.Addressing == "subdomain" {
 			return slug + "." + c.Tenancy.BaseDomain

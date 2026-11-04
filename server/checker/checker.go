@@ -4,6 +4,7 @@ package checker
 
 import (
 	"context"
+	"errors"
 	"log/slog"
 	"time"
 
@@ -23,6 +24,10 @@ type Request struct {
 	TenantID int64
 	Mode     string
 }
+
+// ErrNoWorker is returned by a Worker that has no healthy worker to run a
+// check on (a gateway whose workers are all down).
+var ErrNoWorker = errors.New("no healthy worker")
 
 // Worker checks invoices. Check returns an error only if the check could
 // not be done (ctx was done, no capacity); a bad invoice is a report.

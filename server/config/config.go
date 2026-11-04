@@ -416,7 +416,7 @@ var slug = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$`)
 
 // Reserved are the first path segments (and subdomain labels) that are no
 // tenant.
-var Reserved = []string{"admin", "shared", "healthz", "internal", "measure", "static"}
+var Reserved = []string{"admin", "shared", "healthz", "readyz", "internal", "measure", "static"}
 
 // ValidSlug reports why s cannot be the slug of a tenant, or nil.
 func ValidSlug(s string) error {

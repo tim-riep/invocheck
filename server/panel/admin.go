@@ -57,6 +57,8 @@ type Admin struct {
 	outbox OutboxStatus
 	// patterns are the routes of the pages, for Routes.
 	patterns []string
+	// workers is the worker pool of a gateway (nil: none).
+	workers WorkersStatus
 }
 
 // Routes returns the patterns of the admin panel's pages ("GET
@@ -131,6 +133,7 @@ func (a *Admin) routes() {
 	handle("POST /tenants/{slug}/{action}", owner, a.tenantAction)
 	handle("GET /stats", owner, a.statsPage)
 	handle("GET /measurement", owner, a.measurementPage)
+	handle("GET /workers", owner, a.workersPage)
 	handle("GET /usage", owner, a.usagePage)
 	handle("POST /usage/recount", owner, a.recount)
 	handle("GET /domains", owner, a.domainsPage)

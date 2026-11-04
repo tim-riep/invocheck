@@ -139,6 +139,9 @@ func (o Options) check(w http.ResponseWriter, r *http.Request) {
 		case r.Context().Err() != nil:
 			// The client is gone; nobody reads the answer.
 			httpx.Error(w, 499, "cancelled", "request cancelled")
+		case errors.Is(err, checker.ErrNoWorker):
+			w.Header().Set("Retry-After", "30")
+			httpx.Error(w, http.StatusServiceUnavailable, "no_worker", "no worker is available; try again later")
 		default:
 			httpx.Error(w, http.StatusInternalServerError, "check_failed", "the check could not be done")
 		}

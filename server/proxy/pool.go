@@ -36,7 +36,7 @@ func (Local) Name() string { return "local" }
 func (Local) Health(context.Context) error { return nil }
 
 // ErrNoWorker is returned when no healthy worker is left to try.
-var ErrNoWorker = errors.New("no healthy worker")
+var ErrNoWorker = checker.ErrNoWorker
 
 // DownAfter is the number of failures in a row that mark a worker down;
 // one success marks it up.

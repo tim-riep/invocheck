@@ -3,6 +3,7 @@ package app
 import (
 	"bytes"
 	"context"
+	"github.com/tim-riep/invocheck/server/checker"
 	"io"
 	"net/http"
 	"net/http/cookiejar"
@@ -61,8 +62,15 @@ func (s *syncBuffer) String() string {
 
 func newPanelServer(t *testing.T, mod func(*config.Config), tls bool) *panelFixture {
 	t.Helper()
+	return newPanelServerWith(t, mod, tls, nil)
+}
+
+// newPanelServerWith is newPanelServer with the worker w (nil: the local
+// worker).
+func newPanelServerWith(t *testing.T, mod func(*config.Config), tls bool, w checker.Worker) *panelFixture {
+	t.Helper()
 	c := testConfig(mod)
-	d, db, keys := testDeps(t, c, nil)
+	d, db, keys := testDeps(t, c, w)
 	clk := &clock{}
 	db.Now = clk.Now
 	logs := &syncBuffer{}
