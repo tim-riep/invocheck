@@ -2354,6 +2354,13 @@ Reviewed and left as they are:
   twice. Telling the two apart would need a check id the measurement
   store deduplicates, for a rare case; as with the job started again
   after a crash (M9), it is accepted.
+- **A provider removed from the configuration holds the buffer.** Since
+  Z3 a done job waits in the buffer for its archive; a tenant whose
+  stored provider is no longer configured never gets one, so its checks
+  stay until its retention days have passed (each sweep logs the
+  provider as not configured). The store does not know the configured
+  providers, and dropping the hold for them would lose invoices the
+  administrator asked to keep; README says to move the tenants first.
 - Held: the shared entry point's neutral answers and delay, the panels'
   CSRF wrapping and the login double-submit cookie, the OIDC flow's
   binding to the tenant and its guarded client with a body limit, the

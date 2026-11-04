@@ -792,7 +792,10 @@ and updates each tenant's usage. A done check that is not archived yet
 keeps its files in the buffer past the buffer TTL (its URLs answer 410
 all the same) until it is archived or the retention days have passed,
 so a provider that is down for longer than the buffer TTL loses nothing;
-the buffer grows meanwhile. A provider that fails is tried once per
+the buffer grows meanwhile. The same holds for a provider removed from
+the configuration while tenants still name it (each sweep logs that it
+is not configured): move those tenants to another provider in the admin
+panel first. A provider that fails is tried once per
 sweep, and its checks and archives do not hold back those of the other
 providers. Switching retention off stops new
 archives and keeps the existing ones until their date; fewer days shorten
