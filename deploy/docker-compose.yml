@@ -18,6 +18,10 @@ x-hardening: &hardening
   cap_drop: [ALL]
   security_opt: ["no-new-privileges:true"]
   restart: unless-stopped
+  pids_limit: 256
+  # Longer than http.shutdown_timeout (70s), so checks in flight finish
+  # (Docker's default is 10s).
+  stop_grace_period: 80s
 
 services:
   server:
@@ -32,6 +36,10 @@ services:
       INVOCHECK_HTTP_INSECURE_COOKIES: "true"
     ports: ["8080:8080"]
     volumes: ["server-data:/var/lib/invocheck"]
+    # A check of a large invoice takes some hundred MB; size it with
+    # jobs.workers (2 by default).
+    mem_limit: 2g
+    cpus: 2
     depends_on: [measurement]
 
   measurement:
@@ -44,6 +52,8 @@ services:
     # Not published: only the other services reach it.
     expose: ["8082"]
     volumes: ["measurement-data:/var/lib/invocheck"]
+    mem_limit: 256m
+    cpus: 0.5
     healthcheck:
       test: ["CMD", "/invocheck-server", "-healthcheck", "http://127.0.0.1:8082/healthz"]
       interval: 30s

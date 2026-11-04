@@ -38,6 +38,10 @@ RestartSec=2s
 TimeoutStopSec=90s
 KillSignal=SIGTERM
 LimitNOFILE=65536
+# Resource limits; a check of a large invoice takes some hundred MB, size
+# MemoryMax with jobs.workers (2 by default).
+MemoryMax=2G
+TasksMax=512
 
 # Hardening
 NoNewPrivileges=yes
@@ -61,6 +65,9 @@ MemoryDenyWriteExecute=yes
 SystemCallArchitectures=native
 SystemCallFilter=@system-service
 SystemCallFilter=~@privileged @resources
+# A call outside the filter fails with EPERM instead of killing the
+# process, so a new runtime call degrades instead of crashing the service.
+SystemCallErrorNumber=EPERM
 CapabilityBoundingSet=
 AmbientCapabilities=
 UMask=0077
