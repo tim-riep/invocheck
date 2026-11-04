@@ -3,6 +3,7 @@
 <div class="tiles facts">
   <div><dl>
     <dt>{{$.T "admin.slug"}}</dt><dd><code>{{.Slug}}</code> ({{$.T "admin.slug_fixed"}})</dd>
+    {{if $.Data.Address}}<dt>{{$.T "admin.address"}}</dt><dd><code>{{$.Data.Address}}</code></dd>{{end}}
     <dt>{{$.T "admin.key_prefix"}}</dt><dd><code>ick_{{.KeyPrefix}}_…</code></dd>
     <dt>{{$.T "col.created"}}</dt><dd>{{date .CreatedAt}}</dd>
     <dt>{{$.T "nav.users"}}</dt><dd>{{$.Data.Users}}</dd>
@@ -32,5 +33,12 @@
   </label>
   {{end}}
   <button type="submit">{{.T "settings.save"}}</button>
+</form>
+<h2>{{.T "admin.add_owner"}}</h2>
+<form class="card" method="post" action="{{.Base}}/tenants/{{.Data.Tenant.Slug}}/owners">
+  <input type="hidden" name="csrf" value="{{.CSRF}}">
+  <p>{{.T "admin.add_owner_note"}}</p>
+  <label>{{.T "col.email"}} <input type="email" name="email" required></label>
+  <button type="submit">{{.T "users.create"}}</button>
 </form>
 {{end}}

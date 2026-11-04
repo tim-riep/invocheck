@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/url"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -351,4 +352,36 @@ func TestAdminStatusAndSubdomain(t *testing.T) {
 	if resp.StatusCode == http.StatusOK {
 		t.Errorf("/admin/ on a tenant host: %s", resp.Status)
 	}
+}
+
+func TestAdminCreateOwner(t *testing.T) {
+	f := newPanelServer(t, nil, true)
+	b := f.english(t)
+	b.adminLogin()
+	b.post("/admin/tenants", url.Values{"slug": {"gamma"}})
+	resp, body := b.get("/admin/tenants/gamma")
+	if !strings.Contains(body, "<code>/gamma/</code>") {
+		t.Errorf("no address: %.1500s", body)
+	}
+	resp, body = b.post("/admin/tenants/gamma/owners", url.Values{"email": {"no address"}})
+	wantStatus(t, "bad e-mail", resp, body, 400)
+	resp, body = b.post("/admin/tenants/gamma/owners", url.Values{"email": {"Ann@Gamma.test"}})
+	wantStatus(t, "owner", resp, body, 200)
+	m := regexp.MustCompile(`<div class="secret"><code>([A-Za-z0-9]{20})</code>`).FindStringSubmatch(body)
+	if m == nil {
+		t.Fatalf("no password shown: %.1500s", body)
+	}
+	resp, body = b.post("/admin/tenants/gamma/owners", url.Values{"email": {"ann@gamma.test"}})
+	wantStatus(t, "owner twice", resp, body, 409)
+
+	// The owner logs in to gamma's panel with it, and only there.
+	o := f.english(t)
+	o.get("/gamma/panel/login")
+	resp, body = o.post("/gamma/panel/login", url.Values{"email": {"ann@gamma.test"}, "password": {m[1]}})
+	wantStatus(t, "owner's login", resp, body, 303)
+	resp, body = o.get("/gamma/panel/users")
+	wantStatus(t, "owner's users page", resp, body, 200)
+	o.get("/acme/panel/login")
+	resp, body = o.post("/acme/panel/login", url.Values{"email": {"ann@gamma.test"}, "password": {m[1]}})
+	wantStatus(t, "gamma's owner at acme", resp, body, 401)
 }

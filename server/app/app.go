@@ -95,7 +95,12 @@ func NewPanel(c config.Config, db *store.DB, w checker.Worker, jm *jobs.Manager,
 // NewAdmin returns the admin panel of the configuration, with the state of
 // the job queue and of the local worker on its status page.
 func NewAdmin(c config.Config, pn *panel.Panel, w checker.Worker, jm *jobs.Manager) *panel.Admin {
-	return pn.Admin(panel.AdminOptions{Status: func(context.Context) panel.Status {
+	return pn.Admin(panel.AdminOptions{Address: func(slug string) string {
+		if c.Tenancy.Addressing == "subdomain" {
+			return slug + "." + c.Tenancy.BaseDomain
+		}
+		return "/" + slug + "/"
+	}, Status: func(context.Context) panel.Status {
 		s := panel.Status{Role: c.Role, QueueCap: c.Jobs.Queue, Slots: c.Jobs.Workers}
 		if jm != nil {
 			s.QueueDepth = jm.Depth()

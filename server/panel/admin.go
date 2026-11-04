@@ -36,6 +36,9 @@ type AdminOptions struct {
 	// Providers are the storage providers an administrator may choose
 	// for a tenant's archive.
 	Providers []string
+	// Address returns where a tenant's panel and API are, for display
+	// (nil: not shown).
+	Address func(slug string) string
 }
 
 // Admin serves the platform administrators' panel: tenants, their
@@ -108,6 +111,7 @@ func (a *Admin) routes() {
 	handle("POST /tenants", owner, a.createTenant)
 	handle("GET /tenants/{slug}", owner, a.tenantPage)
 	handle("POST /tenants/{slug}", owner, a.saveTenant)
+	handle("POST /tenants/{slug}/owners", owner, a.createOwner)
 	handle("POST /tenants/{slug}/{action}", owner, a.tenantAction)
 	handle("GET /domains", owner, a.domainsPage)
 	handle("POST /domains", owner, a.addDomain)
@@ -340,6 +344,10 @@ func formOf(t *store.Tenant) tenantForm {
 }
 
 func (a *Admin) tenantView(w http.ResponseWriter, rq *request, status int, t *store.Tenant, f tenantForm, flash, errText string) {
+	a.tenantViewSecret(w, rq, status, t, f, flash, errText, "")
+}
+
+func (a *Admin) tenantViewSecret(w http.ResponseWriter, rq *request, status int, t *store.Tenant, f tenantForm, flash, errText, secret string) {
 	ctx := rq.r.Context()
 	counts, err := a.p.o.DB.JobCounts(ctx, t.ID)
 	if err != nil {
@@ -368,9 +376,13 @@ func (a *Admin) tenantView(w http.ResponseWriter, rq *request, status int, t *st
 	}
 	v := a.view(rq, "tenant")
 	v.Title = v.T("admin.nav.tenant", t.Slug)
-	v.Flash, v.Error = flash, errText
+	v.Flash, v.Error, v.Secret = flash, errText, secret
+	address := ""
+	if a.o.Address != nil {
+		address = a.o.Address(t.Slug)
+	}
 	v.Data = map[string]any{
-		"Tenant": t, "Form": f, "Providers": a.o.Providers, "MaxTTL": a.p.o.BufferMaxTTL.String(),
+		"Tenant": t, "Address": address, "Form": f, "Providers": a.o.Providers, "MaxTTL": a.p.o.BufferMaxTTL.String(),
 		"Counts": counts, "Buffered": buffered, "Users": len(users), "Domains": domains,
 	}
 	a.render(w, status, "tenant", v)
@@ -448,6 +460,33 @@ func (a *Admin) saveTenant(w http.ResponseWriter, r *http.Request, rq *request) 
 		return
 	}
 	a.tenantView(w, rq, http.StatusOK, t, formOf(t), text(rq.lang, "settings.saved"), "")
+}
+
+// createOwner adds an owner to the tenant with a random password, shown
+// once: the first owner of a new tenant, or a new one if the owners are
+// locked out.
+func (a *Admin) createOwner(w http.ResponseWriter, r *http.Request, rq *request) {
+	t := a.tenant(w, rq)
+	if t == nil {
+		return
+	}
+	email := store.NormalizeEmail(r.FormValue("email"))
+	if !strings.Contains(email, "@") || len(email) > 254 {
+		a.tenantView(w, rq, http.StatusBadRequest, t, formOf(t), "", text(rq.lang, "users.bad_email"))
+		return
+	}
+	password := newPassword()
+	u, err := a.p.o.DB.CreateUser(r.Context(), t.ID, email, auth.HashPassword(password, a.p.o.Password), store.RoleOwner)
+	if errors.Is(err, store.ErrConflict) {
+		a.tenantView(w, rq, http.StatusConflict, t, formOf(t), "", text(rq.lang, "users.exists"))
+		return
+	}
+	if err != nil {
+		a.internal(w, rq, err)
+		return
+	}
+	a.p.o.Log.Info("admin owner created", "tenant", t.Slug, "new_user_id", u.ID, "user_id", rq.session.User.ID)
+	a.tenantViewSecret(w, rq, http.StatusOK, t, formOf(t), text(rq.lang, "users.created", email), "", password)
 }
 
 // disabled ends the sessions of a tenant that was disabled; its API keys
