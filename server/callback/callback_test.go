@@ -572,6 +572,12 @@ func TestAllowAndDenyNetworks(t *testing.T) {
 	if _, err := zoned.CheckURL("https://[fe80::1%25eth0]/hook", nil); err == nil {
 		t.Error("an address with a zone passed a deny of its network")
 	}
+	noLoop := Policy{AllowPrivate: true, Deny: []netip.Prefix{netip.MustParsePrefix("127.0.0.0/8"), netip.MustParsePrefix("::1/128")}}
+	for _, u := range []string{"https://0.0.0.0/hook", "https://[::]/hook", "https://[::ffff:0.0.0.0]/hook", "https://0.1.2.3/hook"} {
+		if _, err := noLoop.CheckURL(u, nil); err == nil {
+			t.Errorf("%s passed a deny of the loopback", u)
+		}
+	}
 	all := Policy{AllowPrivate: true, Deny: deny}
 	if all.allowed(netip.MustParseAddr("169.254.169.254")) || !all.allowed(netip.MustParseAddr("192.168.1.1")) {
 		t.Error("deny_networks does not hold with allow_private")

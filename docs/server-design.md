@@ -16,7 +16,7 @@ S3 providers) and M14 (hardening and release) are done. A review after
 M14 fixed the findings R1 to R6, a second review S1 to S6, a third
 T1 to T3, a fourth U1 to U4 and a second lane beside it V1 to V6, a
 fifth W1 to W6, a sixth X1 to X5 with a second lane Y1 to Y5, a
-seventh Z1 to Z5, and an eighth Q1 to Q4 (all at the end of section 5).
+seventh Z1 to Z5, and an eighth Q1 to Q5 (all at the end of section 5).
 Milestones are listed at the end with their status; each milestone
 updates this document where it changes a decision, and section 5 records
 where the build deviates from the design.
@@ -2332,6 +2332,11 @@ retention and the measurement ingest in focus. `go test -race ./...` in
   `allow_private` on no deny matched it. An address with a zone is never
   allowed (a callback has no use for one), at submission and for
   resolved addresses.
+- **Q5 0.0.0.0 and :: passed a deny of the loopback.** With
+  `allow_private` on and `deny_networks: [127.0.0.0/8, ::1/128]` (private
+  networks yes, the server itself no), `https://0.0.0.0:8080/` passed:
+  Linux dials an unspecified address as the loopback. An unspecified
+  address and all of `0.0.0.0/8` are never allowed.
 - **Q3 An archive past its date was served.** The tenant panel served an
   archive until the hourly sweep had deleted it, and for as long as its
   provider refused the delete. `retention.Manager.Open` answers not
