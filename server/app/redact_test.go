@@ -67,7 +67,7 @@ func (f fanout) WithGroup(name string) slog.Handler {
 var (
 	testSecrets = []string{testPassword, clientSecret, "a-callback-secret-of-acme", "Bearer "}
 	leakPattern = []*regexp.Regexp{
-		regexp.MustCompile(`ick_[a-z0-9]{8}_[A-Za-z0-9]+`),             // API keys
+		regexp.MustCompile(`ick_[a-z0-9]{8}_[A-Za-z0-9]+`),                // API keys
 		regexp.MustCompile(`[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z.]+`), // e-mail addresses
 		regexp.MustCompile(`(?i)\b(password|passwd|secret|client_secret|token|session|cookie|authorization|code_verifier)=`),
 	}
