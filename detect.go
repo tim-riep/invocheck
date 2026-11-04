@@ -60,6 +60,16 @@ func detect(data []byte, maxNodes int) (Format, *inputError) {
 	if line, ok := attrsWithin(data, maxAttrs); !ok {
 		return Unknown, &inputError{key: "toomanyattrs", args: []any{line, maxAttrs}, line: line}
 	}
+	// The XSLT engine adds the attribute defaults of an ATTLIST in a
+	// DTD to every element it names: some hundred defaults on a few ten
+	// thousand empty elements, 80 KB, are millions of nodes the count
+	// below never sees. The engine looks for a DOCTYPE anywhere in the
+	// raw text, in a comment or a CDATA section too, so the raw bytes
+	// are searched; outside markup a < is always escaped.
+	if i := bytes.Index(data, []byte("<!ATTLIST")); i >= 0 {
+		line := 1 + bytes.Count(data[:i], []byte("\n"))
+		return Unknown, &inputError{key: "attlist", args: []any{line}, line: line}
+	}
 	dec := xml.NewDecoder(bytes.NewReader(data))
 	// The raw scan reads the bytes as ASCII. A declared encoding that is
 	// not ASCII compatible (EBCDIC: < is 0x4C) hides its start tags from

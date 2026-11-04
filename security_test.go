@@ -2,10 +2,12 @@ package invocheck
 
 import (
 	"bytes"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 // secretFile writes a file outside the artefacts of the Checker whose
@@ -88,3 +90,37 @@ func TestEntityExpansion(t *testing.T) {
 		t.Errorf("the report has %d bytes", len(r.HTML))
 	}
 }
+
+// TestAttributeDefaults checks an invoice whose DTD declares attribute
+// defaults: the XSLT engine would add them to every element it names, so
+// some hundred defaults on many empty elements took minutes and gigabytes
+// from a few ten kilobytes. Such a declaration is refused as input, also
+// in a comment or a CDATA section, where the engine finds it too.
+func TestAttributeDefaults(t *testing.T) {
+	var attlist strings.Builder
+	attlist.WriteString(`<!ATTLIST x`)
+	for i := range 200 {
+		fmt.Fprintf(&attlist, ` a%d CDATA "v"`, i)
+	}
+	attlist.WriteString(`>`)
+	body := strings.Repeat("<x/>", 20000)
+	c := shared(t)
+	for name, doc := range map[string]string{
+		"internal subset": `<?xml version="1.0"?>` + "\n<!DOCTYPE Invoice [" + attlist.String() + "]>" + ublRoot + body + `</Invoice>`,
+		"in a comment":    ublRoot + "\n<!-- <!DOCTYPE Invoice [" + attlist.String() + "]> -->" + body + `</Invoice>`,
+		"in CDATA":        ublRoot + "\n<x><![CDATA[<!DOCTYPE Invoice [" + attlist.String() + "]>]]></x>" + body + `</Invoice>`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			start := time.Now()
+			r := check(t, c, []byte(doc))
+			if r.Verdict != VerdictUnchecked || len(r.Findings) != 1 || !strings.Contains(r.Findings[0].Message, "ATTLIST, Zeile 2") {
+				t.Errorf("verdict %q, findings %+v", r.Verdict, r.Findings)
+			}
+			if d := time.Since(start); d > 10*time.Second {
+				t.Errorf("took %v", d)
+			}
+		})
+	}
+}
+
+const ublRoot = `<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2">`
