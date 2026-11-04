@@ -14,7 +14,7 @@ panel), M6 (admin panel), M7 (OIDC per tenant), M8 (shared mode), M9
 (durable outbox), M12 (retention, filesystem provider), M13 (SFTP and
 S3 providers) and M14 (hardening and release) are done. A review after
 M14 fixed the findings R1 to R6, a second review S1 to S6, a third
-T1 to T3, a fourth U1 to U4 and a second lane beside it V1 to V5
+T1 to T3, a fourth U1 to U4 and a second lane beside it V1 to V6
 (all at the end of section 5).
 Milestones are listed at the end with their status; each milestone
 updates this document where it changes a decision, and section 5 records
@@ -1999,6 +1999,12 @@ fixed:
   waited behind it. One tenant now gets at most half the slots (at least
   one), and the due deliveries are read with at most that many per
   tenant, so the others' are seen.
+- **V6 The prune of `measure.db` ran in one transaction.** The first
+  prune after an upgrade to T3 deletes up to 90 days of events at once,
+  holding the write lock, and with it every ingest, for all of them
+  (the reporters retry, so nothing was lost, but the measurements
+  stalled). It now deletes in chunks of 5000 rows, each its own
+  transaction.
 
 Reviewed and left as they are:
 

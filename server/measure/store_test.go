@@ -3,6 +3,7 @@ package measure
 import (
 	"context"
 	"errors"
+	"fmt"
 	"path/filepath"
 	"reflect"
 	"testing"
@@ -249,5 +250,34 @@ func TestPruneKeepsStatistics(t *testing.T) {
 	}
 	if got := total(t, s, Query{}); got.Documents != before.Documents || got.Checks != before.Checks+1 {
 		t.Errorf("a key seen before the prune counted again: %+v, before %+v", got, before)
+	}
+}
+
+// Prune deletes in chunks of pruneChunk rows, each its own transaction,
+// until nothing old is left.
+func TestPruneInChunks(t *testing.T) {
+	defer func(n int) { pruneChunk = n }(pruneChunk)
+	pruneChunk = 2
+	s := openStore(t)
+	ctx := context.Background()
+	now := day1
+	s.Now = func() time.Time { return now }
+	for i := range 5 {
+		b := Batch{ID: fmt.Sprintf("batch-old-%d", i), Events: []Event{
+			ev(1, ModePoll, day1, fmt.Sprintf("K%d", i), "valid"), ev(1, ModePoll, day1, "", "invalid"), ev(2, ModeSync, day1, "X", "valid")}}
+		if err := s.Ingest(ctx, b); err != nil {
+			t.Fatal(err)
+		}
+	}
+	now = day2
+	if err := s.Ingest(ctx, Batch{ID: "batch-new", Events: []Event{ev(1, ModePoll, day2, "N", "valid")}}); err != nil {
+		t.Fatal(err)
+	}
+	evs, bs, err := s.Prune(ctx, day2.Add(-time.Hour))
+	if err != nil || evs != 15 || bs != 5 {
+		t.Fatalf("pruned %d events, %d batches (%v), want 15 and 5", evs, bs, err)
+	}
+	if tot, err := s.Totals(ctx); err != nil || tot.Events != 1 || tot.Batches != 1 {
+		t.Errorf("totals after the prune %+v (%v)", tot, err)
 	}
 }

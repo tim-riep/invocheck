@@ -185,21 +185,39 @@ func (s *Store) tx(ctx context.Context, fn func(*sql.Tx) error) error {
 // must be older than the reporters' measurement.max_age.
 func (s *Store) Prune(ctx context.Context, before time.Time) (events, batches int64, err error) {
 	at := before.Unix()
-	err = s.tx(ctx, func(tx *sql.Tx) error {
-		res, err := tx.ExecContext(ctx, `DELETE FROM events WHERE at < ? OR batch_id IN (SELECT id FROM batches WHERE received_at < ?)`, at, at)
-		if err != nil {
-			return err
+	// In chunks, each its own transaction: the first prune after an
+	// upgrade may delete millions of rows, and one transaction would hold
+	// the write lock (and the ingest of batches) for all of them.
+	chunk := func(q string, args ...any) (int64, error) {
+		var total int64
+		for {
+			var n int64
+			err := s.tx(ctx, func(tx *sql.Tx) error {
+				res, err := tx.ExecContext(ctx, q, append(args, pruneChunk)...)
+				if err != nil {
+					return err
+				}
+				n, _ = res.RowsAffected()
+				return nil
+			})
+			total += n
+			if err != nil || n < int64(pruneChunk) {
+				return total, err
+			}
 		}
-		events, _ = res.RowsAffected()
-		res, err = tx.ExecContext(ctx, `DELETE FROM batches WHERE received_at < ? AND NOT EXISTS (SELECT 1 FROM events e WHERE e.batch_id = batches.id)`, at)
-		if err != nil {
-			return err
-		}
-		batches, _ = res.RowsAffected()
-		return nil
-	})
+	}
+	events, err = chunk(`DELETE FROM events WHERE id IN (SELECT id FROM events
+		WHERE at < ? OR batch_id IN (SELECT id FROM batches WHERE received_at < ?) LIMIT ?)`, at, at)
+	if err != nil {
+		return events, 0, err
+	}
+	batches, err = chunk(`DELETE FROM batches WHERE id IN (SELECT id FROM batches b WHERE received_at < ?
+		AND NOT EXISTS (SELECT 1 FROM events e WHERE e.batch_id = b.id) LIMIT ?)`, at)
 	return events, batches, err
 }
+
+// pruneChunk is the most rows Prune deletes in one transaction.
+var pruneChunk = 5000
 
 // KeepEvents runs Prune with the time keep ago now and then every
 // interval until ctx is done; errors go to log.
