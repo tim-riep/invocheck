@@ -103,7 +103,12 @@ type Deliverer struct {
 
 	mu       sync.Mutex
 	inflight map[int64]bool
-	wg       sync.WaitGroup
+	// tenants counts the attempts in flight of each tenant; the loop
+	// starts at most tenantMax of one tenant, so a tenant whose receiver
+	// is slow or does not answer cannot take every slot.
+	tenants   map[int64]int
+	tenantMax int
+	wg        sync.WaitGroup
 }
 
 type dialKey struct{}
@@ -128,7 +133,8 @@ func New(o Options) *Deliverer {
 	if o.Log == nil {
 		o.Log = slog.New(slog.DiscardHandler)
 	}
-	d := &Deliverer{o: o, wake: make(chan struct{}, 1), sem: make(chan struct{}, o.Concurrency), inflight: map[int64]bool{}}
+	d := &Deliverer{o: o, wake: make(chan struct{}, 1), sem: make(chan struct{}, o.Concurrency), inflight: map[int64]bool{},
+		tenants: map[int64]int{}, tenantMax: max(1, o.Concurrency/2)}
 	dialer := &net.Dialer{Timeout: o.Timeout, KeepAlive: -1}
 	tr := &http.Transport{
 		Proxy: nil, // never a proxy from the environment: it would dial on our behalf
@@ -204,7 +210,7 @@ func (d *Deliverer) dispatch(ctx context.Context) {
 	if ctx.Err() != nil {
 		return
 	}
-	due, err := d.o.DB.DueDeliveries(ctx, 4*d.o.Concurrency)
+	due, err := d.o.DB.DueDeliveries(ctx, 4*d.o.Concurrency, d.tenantMax)
 	if err != nil {
 		if ctx.Err() == nil {
 			d.o.Log.Error("callback deliveries", "error", err.Error())
@@ -213,9 +219,10 @@ func (d *Deliverer) dispatch(ctx context.Context) {
 	}
 	for _, x := range due {
 		d.mu.Lock()
-		busy := d.inflight[x.ID]
+		busy := d.inflight[x.ID] || d.tenants[x.TenantID] >= d.tenantMax
 		if !busy {
 			d.inflight[x.ID] = true
+			d.tenants[x.TenantID]++
 		}
 		d.mu.Unlock()
 		if busy {
@@ -224,14 +231,14 @@ func (d *Deliverer) dispatch(ctx context.Context) {
 		select {
 		case d.sem <- struct{}{}:
 		case <-ctx.Done():
-			d.done(x.ID)
+			d.done(x)
 			return
 		}
 		d.wg.Add(1)
 		go func() {
 			defer d.wg.Done()
 			defer func() { <-d.sem }()
-			defer d.done(x.ID)
+			defer d.done(x)
 			// An attempt that has started finishes even during a shutdown;
 			// it is bounded by the timeout.
 			d.attempt(context.WithoutCancel(ctx), x)
@@ -239,16 +246,19 @@ func (d *Deliverer) dispatch(ctx context.Context) {
 	}
 }
 
-func (d *Deliverer) done(id int64) {
+func (d *Deliverer) done(x *store.Delivery) {
 	d.mu.Lock()
-	delete(d.inflight, id)
+	delete(d.inflight, x.ID)
+	if d.tenants[x.TenantID]--; d.tenants[x.TenantID] <= 0 {
+		delete(d.tenants, x.TenantID)
+	}
 	d.mu.Unlock()
 }
 
 // RunDue makes an attempt for every due delivery and waits for them; for
 // tests and tools, next to the loop.
 func (d *Deliverer) RunDue(ctx context.Context) error {
-	due, err := d.o.DB.DueDeliveries(ctx, 1000)
+	due, err := d.o.DB.DueDeliveries(ctx, 1000, 0)
 	if err != nil {
 		return err
 	}
@@ -256,7 +266,10 @@ func (d *Deliverer) RunDue(ctx context.Context) error {
 	for _, x := range due {
 		d.mu.Lock()
 		busy := d.inflight[x.ID]
-		d.inflight[x.ID] = true
+		if !busy {
+			d.inflight[x.ID] = true
+			d.tenants[x.TenantID]++
+		}
 		d.mu.Unlock()
 		if busy {
 			continue
@@ -264,7 +277,7 @@ func (d *Deliverer) RunDue(ctx context.Context) error {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			defer d.done(x.ID)
+			defer d.done(x)
 			d.attempt(ctx, x)
 		}()
 	}

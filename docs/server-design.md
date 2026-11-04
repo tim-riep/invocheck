@@ -14,7 +14,7 @@ panel), M6 (admin panel), M7 (OIDC per tenant), M8 (shared mode), M9
 (durable outbox), M12 (retention, filesystem provider), M13 (SFTP and
 S3 providers) and M14 (hardening and release) are done. A review after
 M14 fixed the findings R1 to R6, a second review S1 to S6, a third
-T1 to T3, a fourth U1 to U4 and a second lane beside it V1 to V4
+T1 to T3, a fourth U1 to U4 and a second lane beside it V1 to V5
 (all at the end of section 5).
 Milestones are listed at the end with their status; each milestone
 updates this document where it changes a decision, and section 5 records
@@ -358,7 +358,9 @@ is `failed`; the row keeps the last status and error, visible via GET
 (`callback` in the job's JSON) and later in the panel. Retries survive a
 restart (they are rows; the loop polls the table every second and is
 woken when a callback job ends). At most `callback.concurrency` (4)
-attempts run at once. The tenant's secret is set with `tenant
+attempts run at once, and at most half of them (at least one) for one
+tenant (V5), so a tenant whose receiver hangs until the timeout does not
+hold back the others' deliveries. The tenant's secret is set with `tenant
 set-callback-secret` (generated, shown once, replaceable; the tenant panel
 in M5); without a secret, callback jobs are refused with 400.
 
@@ -1989,6 +1991,14 @@ fixed:
   being submitted, waiting for a worker), 429 `tenant_queue_full` beyond.
   The default 0 keeps the old behaviour (a single tenant may use the
   whole queue); a shared deployment should set a share.
+- **V5 One tenant's slow receiver held every callback slot.** The
+  delivery loop took the due deliveries oldest first into
+  `callback.concurrency` (4) slots; a tenant with a backlog of callbacks
+  to a receiver that does not answer took all of them for the
+  `callback.timeout` of each attempt, and every other tenant's callback
+  waited behind it. One tenant now gets at most half the slots (at least
+  one), and the due deliveries are read with at most that many per
+  tenant, so the others' are seen.
 
 Reviewed and left as they are:
 

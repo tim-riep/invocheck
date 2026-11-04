@@ -69,10 +69,15 @@ func (d *DB) Delivery(ctx context.Context, tenantID int64, jobID string) (*Deliv
 }
 
 // DueDeliveries returns at most limit pending deliveries whose next
-// attempt is due, the most overdue first.
-func (d *DB) DueDeliveries(ctx context.Context, limit int) ([]*Delivery, error) {
-	rows, err := d.sql.QueryContext(ctx, `SELECT `+deliveryCols+` FROM callback_deliveries
-		WHERE state = 'pending' AND next_at <= ? ORDER BY next_at, id LIMIT ?`, d.now(), limit)
+// attempt is due, the most overdue first; with perTenant > 0 at most
+// perTenant of each tenant, so the backlog of one tenant does not hide the
+// others' deliveries.
+func (d *DB) DueDeliveries(ctx context.Context, limit, perTenant int) ([]*Delivery, error) {
+	if perTenant <= 0 {
+		perTenant = limit
+	}
+	rows, err := d.sql.QueryContext(ctx, `SELECT `+deliveryCols+` FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY tenant_id ORDER BY next_at, id) AS n
+		FROM callback_deliveries WHERE state = 'pending' AND next_at <= ?) WHERE n <= ? ORDER BY next_at, id LIMIT ?`, d.now(), perTenant, limit)
 	if err != nil {
 		return nil, err
 	}

@@ -485,7 +485,7 @@ with their defaults; the main ones:
 | `buffer.max_ttl` | `720h` | The longest buffer TTL a tenant's owner may set in the panel; the admin panel can set a lower cap per tenant |
 | `callback.schedule` | `30s,2m,10m,30m,2h,6h,12h,24h` | Waits before the retries of a callback: one attempt at once, one after each wait (9 in all), then `failed` |
 | `callback.timeout` | `10s` | One callback attempt, connecting included |
-| `callback.concurrency` | `4` | Callback attempts at once |
+| `callback.concurrency` | `4` | Callback attempts at once; one tenant gets at most half of them (at least one) |
 | `callback.allow_private` | `false` | Allow callback hosts with loopback, private, link-local or other non-public addresses |
 | `callback.allow_insecure` | `false` | Allow `http://` callback URLs |
 | `role` | `all-in-one` | `all-in-one`, `gateway`, `worker` or `measurement`, see [Roles](#roles) |

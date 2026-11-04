@@ -446,3 +446,53 @@ func TestLookupErrorWithoutDNSServer(t *testing.T) {
 		}
 	}
 }
+
+// A tenant whose receiver does not answer takes at most half the slots:
+// another tenant's delivery goes out meanwhile instead of waiting behind
+// the backlog until the attempts time out.
+func TestSlowTenantDoesNotHoldEverySlot(t *testing.T) {
+	e := newEnv(t)
+	ctx := context.Background()
+	release := make(chan struct{})
+	slow := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		select {
+		case <-release:
+		case <-r.Context().Done():
+		}
+	}))
+	defer slow.Close()
+	fast := newReceiver(t, 200)
+	for range 3 {
+		e.finished(t, slow.URL)
+	}
+	beta, err := e.db.CreateTenant(ctx, "beta", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := e.db.SetTenantCallbackSecret(ctx, beta.ID, secret); err != nil {
+		t.Fatal(err)
+	}
+	eb := &env{db: e.db, clock: e.clock, tenant: beta}
+	id := eb.finished(t, fast.URL)
+	d := e.deliverer(Options{Policy: insecureLocal, Concurrency: 2, Timeout: time.Minute, Poll: 10 * time.Millisecond})
+	cctx, cancel := context.WithCancel(ctx)
+	d.Start(cctx)
+	defer func() {
+		cancel()
+		close(release)
+		d.Wait()
+	}()
+	deadline := time.Now().Add(5 * time.Second)
+	for fast.count() == 0 {
+		if time.Now().After(deadline) {
+			t.Fatal("beta's delivery waited behind acme's receiver that does not answer")
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	for eb.delivery(t, id).State != store.DeliveryDelivered {
+		if time.Now().After(deadline) {
+			t.Fatalf("beta's delivery: %+v", eb.delivery(t, id))
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+}
