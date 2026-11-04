@@ -221,14 +221,21 @@ func TestSFTPServerHangs(t *testing.T) {
 		}
 	}
 	// Each operation on an open connection to a server that then hangs.
+	// The connection is new after a timeout: its handshake has the short
+	// timeout too, which a loaded machine (go test -race ./...) can miss,
+	// so a few tries.
 	open := func() io.ReadCloser {
 		t.Helper()
 		srv.Thaw()
-		rc, _, err := s.Get(ctx, "a/b")
-		if err != nil {
-			t.Fatal(err)
+		var err error
+		for range 5 {
+			var rc io.ReadCloser
+			if rc, _, err = s.Get(ctx, "a/b"); err == nil {
+				return rc
+			}
 		}
-		return rc
+		t.Fatal(err)
+		return nil
 	}
 	rc := open()
 	srv.Freeze()
