@@ -2478,3 +2478,10 @@ Found and fixed:
   `countMu`) from their first object to the change of the usage; the
   recount holds it exclusively per tenant, from the listing to
   `SetUsage`, so an archiver waits at most for the listing of one tenant.
+- **N2 The limiter's clean-up let an attempt go free.** Every 1024th
+  attempt `auth.Limiter` forgets the buckets that are full (the login
+  limits per address and per user, the API key rate). It ran after the
+  bucket of that attempt was taken, so a key whose bucket was full (its
+  first attempt, or one after a pause) lost it from the map and the
+  attempt was charged to a bucket no longer kept. The clean-up now runs
+  before the bucket is taken; `TestLimiterForget` covers it.
