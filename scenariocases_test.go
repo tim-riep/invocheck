@@ -510,6 +510,21 @@ var scenarios = []scenario{
 		{name: "seller-vat-check-digit", about: "a VAT identifier of the seller (BT-31) with a wrong check digit",
 			edits: []edit{{"<VATIdentifier>NL812345678B01</VATIdentifier>", "<VATIdentifier>NL812345679B01</VATIdentifier>"}}, expect: rulesFor("BR-INVOCHECK-2")},
 	}},
+	// Default interest is not subject to VAT (O): a seller that writes its
+	// VAT identifier on its invoices gives only its tax number here, so the
+	// server counts its debit notes under BT-32.
+	{name: "debit-note-interest", cius: zugferdEN16931, key: taxKey("26/672/10394", "MZ-2026-0219"), variants: []scenarioVariant{
+		{name: "buyer-vat", about: "not subject to VAT, but with the VAT identifier of the buyer (BT-48)",
+			edits: []edit{{"<Name>Weingut Hofmann OHG</Name>", "<Name>Weingut Hofmann OHG</Name>\n    <VATIdentifier>DE147258365</VATIdentifier>"}}, expect: rulesFor("BR-O-02", "BR-O-04")},
+		{name: "line-rate", about: "the interest not subject to VAT, but with a VAT rate of 0 %",
+			edits: []edit{{"<VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>", "<VATInformation><VATCategoryCode>O</VATCategoryCode><VATRate>0</VATRate></VATInformation>"}}, expect: rulesFor("BR-O-05")},
+		{name: "charge-rate", about: "the dunning fee not subject to VAT, but with a VAT rate of 0 %",
+			edits: []edit{{"<VATCategoryCode>O</VATCategoryCode><Reason>", "<VATCategoryCode>O</VATCategoryCode><VATRate>0</VATRate><Reason>"}}, expect: rulesFor("BR-O-07")},
+		{name: "exemption", about: "not subject to VAT without exemption reason (BT-120) or code (BT-121)",
+			edits: []edit{{"<ExemptionReason>Nicht steuerbarer Schadensersatz</ExemptionReason>", ""}}, expect: rulesFor("BR-O-10")},
+		{name: "taxable", about: "a taxable amount (BT-116) that leaves out the dunning fee",
+			edits: []edit{{"<TaxableAmount>168.91</TaxableAmount>", "<TaxableAmount>128.91</TaxableAmount>"}}, expect: rulesFor("BR-O-08")},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

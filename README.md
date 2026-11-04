@@ -1274,7 +1274,8 @@ and e-mail addresses, and fails the run if it finds one.
   9 % that names parties, items and the delivery location by schemes (GLN,
   KvK, Dutch VAT number, GTIN, HS), whose variants use schemes and a
   country code of no list and a Dutch VAT identifier with a wrong check
-  digit.
+  digit; a debit note (383) for default interest and a dunning fee, not
+  subject to VAT (O), from a seller that gives only its tax number there.
   `billing.xml` is the BillingDocument written by hand, `valid-ubl.xml` and
   `valid-cii.xml` are written from it by the mappings and must be valid
   and map back to the same values, and every `invalid-<variant>-<syntax>.xml`

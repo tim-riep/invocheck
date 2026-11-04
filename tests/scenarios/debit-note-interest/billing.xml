@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A debit note (383) for default interest and a dunning fee on an invoice
+     paid late: damages, not subject to VAT (O), so the seller gives its tax
+     number (BT-32) and no VAT identifier, and the server counts it under
+     the tax number, not under the VAT identifier of the seller's invoices.
+     The late invoice as preceding invoice (BG-3). Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>MZ-2026-0219</DocumentNumber>
+  <IssueDate>2026-11-04</IssueDate>
+  <DocumentTypeCode>383</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-11-18</PaymentDueDate>
+  <BuyerReference>Kundennummer 10772</BuyerReference>
+  <PaymentTerms>Zahlbar innerhalb von 14 Tagen ohne Abzug.</PaymentTerms>
+  <Note><SubjectCode>AAI</SubjectCode><Content>Verzugszinsen nach § 288 Abs. 2 BGB, 9 Prozentpunkte über dem Basiszinssatz von 1,27 %.</Content></Note>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <PrecedingDocument><Reference>SC-2026-0815</Reference><IssueDate>2026-08-03</IssueDate></PrecedingDocument>
+  <Seller>
+    <Name>Metallbau Rheinhessen GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 40917</LegalRegistrationIdentifier>
+    <TaxRegistrationIdentifier>26/672/10394</TaxRegistrationIdentifier>
+    <PostalAddress><Line1>Am Kreuzhof 5</Line1><City>Alzey</City><PostCode>55232</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Forderungsmanagement</ContactPoint><Telephone>+49 6731 99120</Telephone><Email>forderungen@metallbau-rh.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Weingut Hofmann OHG</Name>
+    <PostalAddress><Line1>Weinstraße 31</Line1><City>Nierstein</City><PostCode>55283</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>MZ-2026-0219</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE89370400440532013000</AccountIdentifier><AccountName>Metallbau Rheinhessen GmbH</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentCharge><Amount>40.00</Amount><VATCategoryCode>O</VATCategoryCode><Reason>Verzugspauschale nach § 288 Abs. 5 BGB</Reason></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>128.91</LineNetTotal>
+    <ChargeTotal>40.00</ChargeTotal>
+    <TotalWithoutVAT>168.91</TotalWithoutVAT>
+    <VATTotal>0.00</VATTotal>
+    <TotalWithVAT>168.91</TotalWithVAT>
+    <AmountDue>168.91</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>168.91</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>O</VATCategoryCode><ExemptionReason>Nicht steuerbarer Schadensersatz</ExemptionReason></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>128.91</NetAmount>
+    <BillingPeriod><StartDate>2026-09-02</StartDate><EndDate>2026-10-21</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>128.91</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Verzugszinsen 10,27 % p. a. auf 9.350,00 EUR für 49 Tage</Name></ItemInformation>
+  </Line>
+</BillingDocument>

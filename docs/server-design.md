@@ -520,7 +520,13 @@ another number. `resend-duplicate` is `foreign-currency-vat` sent again with
 `DE 987 654 328` and the number in lower case: after normalisation it has
 the same key, and `TestKeysOfScenarios` records all valid scenario checks
 in a store and expects one document per normalised key. `self-billing`
-is a second document counted by BT-32 only.
+is a second document counted by BT-32 only. `debit-note-interest` shows a
+limit of the key: a debit note not subject to VAT (O) must not carry the
+seller's VAT identifier (BR-O-02), so its key is built from the tax
+number, while the seller's invoices are keyed by the VAT identifier. That
+counts nothing twice (the debit note has a number of its own), but the
+key does not identify a seller across documents; the server never groups
+by seller, so the key stays as specified (BT-31, else BT-32).
 
 **Events** carry: tenant id, mode, time (UTC, truncated to the minute),
 countable, key hash (if countable), verdict, format, worker id. As JSON
