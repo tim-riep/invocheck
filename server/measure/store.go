@@ -1,0 +1,192 @@
+package measure
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"fmt"
+	"net/url"
+	"time"
+
+	_ "modernc.org/sqlite" // the database/sql driver "sqlite"
+)
+
+// schema is the measurement database. Each statement is idempotent;
+// user_version records the version for later migrations.
+const schema = `
+CREATE TABLE IF NOT EXISTS batches (
+	id          TEXT PRIMARY KEY,
+	source      TEXT NOT NULL,
+	received_at INTEGER NOT NULL,
+	events      INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS events (
+	id        INTEGER PRIMARY KEY,
+	batch_id  TEXT REFERENCES batches(id),
+	tenant_id INTEGER NOT NULL,
+	mode      TEXT NOT NULL,
+	at        INTEGER NOT NULL,
+	key_hash  TEXT,
+	countable INTEGER NOT NULL,
+	verdict   TEXT NOT NULL,
+	format    TEXT NOT NULL,
+	worker    TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS events_tenant_at ON events (tenant_id, at);
+CREATE TABLE IF NOT EXISTS documents (
+	tenant_id INTEGER NOT NULL,
+	key_hash  TEXT NOT NULL,
+	first_at  INTEGER NOT NULL,
+	PRIMARY KEY (tenant_id, key_hash)
+) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS daily (
+	tenant_id   INTEGER NOT NULL,
+	day         TEXT NOT NULL,
+	mode        TEXT NOT NULL,
+	verdict     TEXT NOT NULL,
+	checks      INTEGER NOT NULL DEFAULT 0,
+	documents   INTEGER NOT NULL DEFAULT 0,
+	uncountable INTEGER NOT NULL DEFAULT 0,
+	PRIMARY KEY (tenant_id, day, mode, verdict)
+) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS daily_day ON daily (day);
+PRAGMA user_version = 1;
+`
+
+// Store is the measurement database, measure.db.
+type Store struct {
+	db *sql.DB
+	// Now is the clock of received_at; tests replace it.
+	Now func() time.Time
+}
+
+// Open opens (and creates) the measurement database at path.
+func Open(ctx context.Context, path string) (*Store, error) {
+	q := url.Values{}
+	for _, p := range []string{"busy_timeout(10000)", "journal_mode(WAL)", "foreign_keys(1)", "synchronous(NORMAL)"} {
+		q.Add("_pragma", p)
+	}
+	q.Set("_txlock", "immediate")
+	db, err := sql.Open("sqlite", "file:"+path+"?"+q.Encode())
+	if err != nil {
+		return nil, fmt.Errorf("measure: %w", err)
+	}
+	db.SetMaxOpenConns(4)
+	if _, err := db.ExecContext(ctx, schema); err != nil {
+		db.Close()
+		return nil, fmt.Errorf("measure: schema: %w", err)
+	}
+	return &Store{db: db, Now: time.Now}, nil
+}
+
+// Close closes the database.
+func (s *Store) Close() error { return s.db.Close() }
+
+// Ping checks the database answers.
+func (s *Store) Ping(ctx context.Context) error { return s.db.PingContext(ctx) }
+
+// ErrKnownBatch is returned by Ingest for a batch id seen before.
+var ErrKnownBatch = errors.New("measure: batch already received")
+
+// Ingest stores a batch: the batch id, its events, the new documents and
+// the daily rollups, in one transaction. A batch id seen before changes
+// nothing and returns ErrKnownBatch, so a retry counts nothing twice.
+func (s *Store) Ingest(ctx context.Context, b Batch) error {
+	if err := b.Validate(); err != nil {
+		return fmt.Errorf("measure: batch: %w", err)
+	}
+	return s.tx(ctx, func(tx *sql.Tx) error {
+		res, err := tx.ExecContext(ctx, `INSERT OR IGNORE INTO batches (id, source, received_at, events) VALUES (?, ?, ?, ?)`,
+			b.ID, b.Source, s.Now().Unix(), len(b.Events))
+		if err != nil {
+			return err
+		}
+		if n, _ := res.RowsAffected(); n == 0 {
+			return ErrKnownBatch
+		}
+		return addEvents(ctx, tx, b.ID, b.Events)
+	})
+}
+
+// Record stores one event without a batch: the in-process recorder of
+// the all-in-one role.
+func (s *Store) Record(ctx context.Context, e Event) error {
+	if err := e.Validate(); err != nil {
+		return fmt.Errorf("measure: event: %w", err)
+	}
+	return s.tx(ctx, func(tx *sql.Tx) error { return addEvents(ctx, tx, "", []Event{e}) })
+}
+
+func addEvents(ctx context.Context, tx *sql.Tx, batch string, evs []Event) error {
+	var bid any
+	if batch != "" {
+		bid = batch
+	}
+	for _, e := range evs {
+		var key any
+		if e.Countable {
+			key = e.KeyHash
+		}
+		if _, err := tx.ExecContext(ctx, `INSERT INTO events (batch_id, tenant_id, mode, at, key_hash, countable, verdict, format, worker)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`, bid, e.TenantID, e.Mode, e.At, key, e.Countable, e.Verdict, e.Format, e.Worker); err != nil {
+			return err
+		}
+		newDoc, uncountable := 0, 1
+		if e.Countable {
+			uncountable = 0
+			res, err := tx.ExecContext(ctx, `INSERT INTO documents (tenant_id, key_hash, first_at) VALUES (?, ?, ?)
+				ON CONFLICT DO NOTHING`, e.TenantID, e.KeyHash, e.At)
+			if err != nil {
+				return err
+			}
+			if n, _ := res.RowsAffected(); n > 0 {
+				newDoc = 1
+			}
+		}
+		day := time.Unix(e.At, 0).UTC().Format(time.DateOnly)
+		if _, err := tx.ExecContext(ctx, `INSERT INTO daily (tenant_id, day, mode, verdict, checks, documents, uncountable)
+			VALUES (?, ?, ?, ?, 1, ?, ?)
+			ON CONFLICT (tenant_id, day, mode, verdict) DO UPDATE SET
+				checks = checks + 1, documents = documents + excluded.documents, uncountable = uncountable + excluded.uncountable`,
+			e.TenantID, day, e.Mode, e.Verdict, newDoc, uncountable); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (s *Store) tx(ctx context.Context, fn func(*sql.Tx) error) error {
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("measure: %w", err)
+	}
+	if err := fn(tx); err != nil {
+		tx.Rollback()
+		if errors.Is(err, ErrKnownBatch) {
+			return err
+		}
+		return fmt.Errorf("measure: %w", err)
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("measure: %w", err)
+	}
+	return nil
+}
+
+// Totals are the counters of the database as a whole, for the overview.
+type Totals struct {
+	Batches   int64 `json:"batches"`
+	Events    int64 `json:"events"`
+	Documents int64 `json:"documents"`
+}
+
+// Totals counts batches, events and documents.
+func (s *Store) Totals(ctx context.Context) (Totals, error) {
+	var t Totals
+	err := s.db.QueryRowContext(ctx, `SELECT (SELECT count(*) FROM batches), (SELECT count(*) FROM events), (SELECT count(*) FROM documents)`).
+		Scan(&t.Batches, &t.Events, &t.Documents)
+	if err != nil {
+		return t, fmt.Errorf("measure: %w", err)
+	}
+	return t, nil
+}

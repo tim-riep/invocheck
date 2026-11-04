@@ -1,0 +1,96 @@
+package measure
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"regexp"
+	"time"
+)
+
+// Modes of a check, the same words as the modes of a job.
+const (
+	ModeSync     = "sync"
+	ModePoll     = "poll"
+	ModeCallback = "callback"
+)
+
+// Event is one check.
+type Event struct {
+	TenantID int64  `json:"tenant"`
+	Mode     string `json:"mode"`
+	// At is the time of the check in Unix seconds, truncated to the minute.
+	At        int64  `json:"at"`
+	Countable bool   `json:"countable"`
+	KeyHash   string `json:"key,omitempty"`
+	// Verdict is "valid", "invalid", "reject" or "unchecked".
+	Verdict string `json:"verdict"`
+	// Format is the input format, for example "ubl-invoice", or "unknown".
+	Format string `json:"format"`
+	// Worker names the process that did the check.
+	Worker string `json:"worker,omitempty"`
+}
+
+// Minute truncates t to the minute in Unix seconds, the At of an event.
+func Minute(t time.Time) int64 { return t.UTC().Truncate(time.Minute).Unix() }
+
+var hexHash = regexp.MustCompile(`^[0-9a-f]{64}$`)
+
+// Validate checks the fields an ingest relies on.
+func (e Event) Validate() error {
+	switch {
+	case e.TenantID <= 0:
+		return errors.New("tenant must be positive")
+	case e.Mode != ModeSync && e.Mode != ModePoll && e.Mode != ModeCallback:
+		return fmt.Errorf("mode %q: use sync, poll or callback", e.Mode)
+	case e.At <= 0:
+		return errors.New("at must be positive")
+	case e.Countable && !hexHash.MatchString(e.KeyHash):
+		return errors.New("a countable event needs a key of 64 lower case hex digits")
+	case !e.Countable && e.KeyHash != "":
+		return errors.New("an event that is not countable has no key")
+	case e.Verdict == "" || len(e.Verdict) > 32:
+		return errors.New("verdict is empty or too long")
+	case len(e.Format) > 32 || len(e.Worker) > 128:
+		return errors.New("format or worker too long")
+	}
+	return nil
+}
+
+// Batch is a package of events a reporter sends at once. Its id is chosen
+// by the reporter and makes a retry idempotent.
+type Batch struct {
+	ID     string  `json:"id"`
+	Source string  `json:"source"`
+	Events []Event `json:"events"`
+}
+
+// MaxBatchEvents is the most events in one batch.
+const MaxBatchEvents = 10000
+
+var batchID = regexp.MustCompile(`^[A-Za-z0-9_.:-]{8,128}$`)
+
+// Validate checks the id and every event.
+func (b Batch) Validate() error {
+	if !batchID.MatchString(b.ID) {
+		return errors.New("id: 8 to 128 letters, digits and _.:-")
+	}
+	if len(b.Source) > 128 {
+		return errors.New("source too long")
+	}
+	if len(b.Events) > MaxBatchEvents {
+		return fmt.Errorf("more than %d events", MaxBatchEvents)
+	}
+	for i, e := range b.Events {
+		if err := e.Validate(); err != nil {
+			return fmt.Errorf("event %d: %w", i, err)
+		}
+	}
+	return nil
+}
+
+// Recorder takes the event of each check. The in-process measurement
+// store is one; the outbox of a worker will be another.
+type Recorder interface {
+	Record(ctx context.Context, e Event) error
+}

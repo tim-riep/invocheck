@@ -1,0 +1,163 @@
+package measure
+
+import (
+	"bufio"
+	"context"
+	"errors"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/tim-riep/invocheck"
+)
+
+func readCase(t *testing.T, path string) []byte {
+	t.Helper()
+	b, err := os.ReadFile(filepath.Join("..", "..", "tests", path))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return b
+}
+
+func TestExtractKeyCases(t *testing.T) {
+	for _, tc := range []struct {
+		file string
+		want Key
+		err  error
+	}{
+		// BT-31 and BT-32: BT-31 wins.
+		{"cases/BASE/valid-header-invoice.xml", Key{"VAT", "DE123456788", "RE-2026-0001"}, nil},
+		// BT-32 only.
+		{"cases/BR-IC-2/invalid-seller-tax-number-only.xml", Key{"TAX", "1", "RE-2026-0001"}, nil},
+		{"scenarios/small-business/billing.xml", Key{"TAX", "201/123/45678", "2026-041"}, nil},
+		// Neither BT-31 nor BT-32.
+		{"cases/BR-CO-26/invalid-seller-without-identifier.xml", Key{}, ErrNoKey},
+		// The buyer and the tax representative have VAT identifiers, the
+		// seller has none: they must not be taken.
+		{"scenarios/tax-representative/billing.xml", Key{}, ErrNoKey},
+		// BT-1 missing.
+		{"cases/BR-2/invalid-number-missing.xml", Key{}, ErrNoKey},
+	} {
+		t.Run(tc.file, func(t *testing.T) {
+			k, err := ExtractKey(readCase(t, tc.file))
+			if !errors.Is(err, tc.err) {
+				t.Fatalf("err = %v, want %v", err, tc.err)
+			}
+			if k != tc.want {
+				t.Errorf("key = %+v, want %+v", k, tc.want)
+			}
+		})
+	}
+}
+
+func TestExtractKeyNotBillingDocument(t *testing.T) {
+	for _, in := range []string{
+		``, `not xml`, `<Invoice><DocumentNumber>1</DocumentNumber></Invoice>`,
+		`<!DOCTYPE x [<!ENTITY a "b">]><BillingDocument><DocumentNumber>&a;</DocumentNumber></BillingDocument>`,
+	} {
+		if _, err := ExtractKey([]byte(in)); err == nil || errors.Is(err, ErrNoKey) {
+			t.Errorf("%q: err = %v, want a parse error", in, err)
+		}
+	}
+}
+
+func TestNormalise(t *testing.T) {
+	for in, want := range map[string]string{
+		" de 314 159 262 ": "DE314159262",
+		"DE-314.159.262":   "DE314159262",
+		"201/123/45678":    "201/123/45678",
+		" atu12345678":     "ATU12345678",
+	} {
+		if got := NormaliseIdentifier(in); got != want {
+			t.Errorf("NormaliseIdentifier(%q) = %q, want %q", in, got, want)
+		}
+	}
+	if got := NormaliseNumber(" re-2026/1 "); got != "RE-2026/1" {
+		t.Errorf("NormaliseNumber = %q", got)
+	}
+}
+
+func TestHashKeyedByTenant(t *testing.T) {
+	k := Key{"VAT", "DE123456788", "1"}
+	if k.Hash(1) == k.Hash(2) {
+		t.Error("two tenants have the same hash")
+	}
+	if k.Hash(1) == (Key{"TAX", "DE123456788", "1"}).Hash(1) {
+		t.Error("VAT and TAX have the same hash")
+	}
+	if !hexHash.MatchString(k.Hash(1)) {
+		t.Error("hash is not 64 lower case hex digits")
+	}
+	// The NUL separators keep the parts apart.
+	if (Key{"VAT", "DE1", "23"}).Hash(1) == (Key{"VAT", "DE12", "3"}).Hash(1) {
+		t.Error("parts run into each other")
+	}
+}
+
+func TestFromReportUnmapped(t *testing.T) {
+	ev := FromReport(7, ModeSync, &invocheck.Report{Format: invocheck.Unknown, Verdict: invocheck.VerdictInvalid})
+	if ev.Countable || ev.KeyHash != "" || ev.Format != "unknown" || ev.Verdict != "invalid" || ev.TenantID != 7 || ev.Mode != ModeSync {
+		t.Errorf("event = %+v", ev)
+	}
+	// A format but no BillingDocument: not countable either.
+	ev = FromReport(7, ModePoll, &invocheck.Report{Format: invocheck.CII})
+	if ev.Countable {
+		t.Errorf("event = %+v", ev)
+	}
+}
+
+// TestKeysOfScenarios checks the documents of tests/scenarios/keys.txt
+// with the library and compares the key of the report with the list; the
+// UBL and the CII of a scenario must share a key.
+func TestKeysOfScenarios(t *testing.T) {
+	if testing.Short() {
+		t.Skip("compiles a checker")
+	}
+	c, err := invocheck.New(invocheck.Options{SkipHTML: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Close()
+	f, err := os.Open("../../tests/scenarios/keys.txt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	byScenario := map[string]string{}
+	sc := bufio.NewScanner(f)
+	n := 0
+	for sc.Scan() {
+		line := sc.Text()
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		fields := strings.Split(line, "\t")
+		doc := fields[0]
+		rep, err := c.Check(context.Background(), readCase(t, "scenarios/"+doc))
+		if err != nil {
+			t.Fatal(doc, err)
+		}
+		ev := FromReport(1, ModeSync, rep)
+		if fields[1] == "-" {
+			if ev.Countable {
+				t.Errorf("%s: countable, want not", doc)
+			}
+			continue
+		}
+		want := Key{fields[1], NormaliseIdentifier(fields[2]), NormaliseNumber(fields[3])}
+		if !ev.Countable || ev.KeyHash != want.Hash(1) {
+			t.Errorf("%s: event %+v, want key %+v", doc, ev, want)
+		}
+		scen := filepath.Dir(doc)
+		if h, ok := byScenario[scen]; ok && h != ev.KeyHash {
+			t.Errorf("%s: UBL and CII have different keys", scen)
+		}
+		byScenario[scen] = ev.KeyHash
+		n++
+	}
+	if n < 10 {
+		t.Errorf("only %d countable documents in keys.txt", n)
+	}
+}

@@ -1,0 +1,212 @@
+package measure
+
+import (
+	"context"
+	"errors"
+	"path/filepath"
+	"reflect"
+	"testing"
+	"time"
+)
+
+func openStore(t *testing.T) *Store {
+	t.Helper()
+	s, err := Open(context.Background(), filepath.Join(t.TempDir(), "measure.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { s.Close() })
+	return s
+}
+
+var day1 = time.Date(2026, 11, 2, 10, 15, 0, 0, time.UTC) // Monday, week 45
+var day2 = time.Date(2026, 11, 3, 23, 59, 0, 0, time.UTC)
+
+func ev(tenant int64, mode string, at time.Time, key string, verdict string) Event {
+	e := Event{TenantID: tenant, Mode: mode, At: Minute(at), Verdict: verdict, Format: "ubl-invoice"}
+	if key != "" {
+		e.Countable, e.KeyHash = true, Key{"VAT", "DE123456788", key}.Hash(tenant)
+	}
+	return e
+}
+
+func total(t *testing.T, s *Store, q Query) Row {
+	t.Helper()
+	rows, err := s.Stats(context.Background(), q)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rows) != 1 {
+		t.Fatalf("rows = %+v, want one", rows)
+	}
+	return rows[0]
+}
+
+func TestSameKeyTwice(t *testing.T) {
+	s := openStore(t)
+	ctx := context.Background()
+	for _, e := range []Event{ev(1, ModeSync, day1, "A", "valid"), ev(1, ModeSync, day1, "A", "valid")} {
+		if err := s.Record(ctx, e); err != nil {
+			t.Fatal(err)
+		}
+	}
+	got := total(t, s, Query{})
+	want := Row{Checks: 2, Countable: 2, Documents: 1}
+	if got != want {
+		t.Errorf("total = %+v, want %+v", got, want)
+	}
+	// The same key in another tenant is another document.
+	if err := s.Record(ctx, ev(2, ModeSync, day1, "A", "valid")); err != nil {
+		t.Fatal(err)
+	}
+	if got := total(t, s, Query{}); got.Documents != 2 || got.Checks != 3 {
+		t.Errorf("total = %+v", got)
+	}
+}
+
+func TestBatchTwiceChangesNothing(t *testing.T) {
+	s := openStore(t)
+	ctx := context.Background()
+	b := Batch{ID: "batch-0001", Source: "worker-1", Events: []Event{
+		ev(1, ModePoll, day1, "A", "valid"), ev(1, ModePoll, day1, "", "invalid"),
+	}}
+	if err := s.Ingest(ctx, b); err != nil {
+		t.Fatal(err)
+	}
+	before := total(t, s, Query{})
+	tot1, _ := s.Totals(ctx)
+	b.Events = append(b.Events, ev(1, ModePoll, day1, "B", "valid"))
+	if err := s.Ingest(ctx, b); !errors.Is(err, ErrKnownBatch) {
+		t.Fatalf("second ingest: %v, want ErrKnownBatch", err)
+	}
+	if after := total(t, s, Query{}); after != before {
+		t.Errorf("after = %+v, before = %+v", after, before)
+	}
+	if tot2, _ := s.Totals(ctx); tot2 != tot1 || tot1 != (Totals{Batches: 1, Events: 2, Documents: 1}) {
+		t.Errorf("totals %+v then %+v", tot1, tot2)
+	}
+	want := Row{Checks: 2, Countable: 1, Uncountable: 1, Documents: 1}
+	if before != want {
+		t.Errorf("total = %+v, want %+v", before, want)
+	}
+}
+
+func TestIngestRejectsBadBatchAtomically(t *testing.T) {
+	s := openStore(t)
+	ctx := context.Background()
+	bad := ev(1, "upload", day1, "A", "valid")
+	if err := s.Ingest(ctx, Batch{ID: "batch-0002", Events: []Event{ev(1, ModeSync, day1, "A", "valid"), bad}}); err == nil {
+		t.Fatal("a batch with a bad mode was taken")
+	}
+	if tot, _ := s.Totals(ctx); tot != (Totals{}) {
+		t.Errorf("totals = %+v, want nothing", tot)
+	}
+	// The id of the refused batch is still free.
+	if err := s.Ingest(ctx, Batch{ID: "batch-0002", Events: []Event{ev(1, ModeSync, day1, "A", "valid")}}); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestRollupsAndGroups(t *testing.T) {
+	s := openStore(t)
+	ctx := context.Background()
+	evs := []Event{
+		ev(1, ModeSync, day1, "A", "valid"),
+		ev(1, ModeSync, day1, "", "invalid"),
+		ev(1, ModePoll, day1, "B", "invalid"),
+		ev(1, ModeCallback, day2, "A", "valid"), // a document seen on day 1
+		ev(2, ModeSync, day2, "A", "reject"),
+		ev(2, ModePoll, day2, "C", "valid"),
+	}
+	if err := s.Ingest(ctx, Batch{ID: "batch-rollups", Events: evs}); err != nil {
+		t.Fatal(err)
+	}
+	q := func(group string, mod func(*Query)) []Row {
+		t.Helper()
+		g, err := ParseGroup(group)
+		if err != nil {
+			t.Fatal(err)
+		}
+		qq := Query{Group: g}
+		if mod != nil {
+			mod(&qq)
+		}
+		rows, err := s.Stats(ctx, qq)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return rows
+	}
+	check := func(name string, got, want []Row) {
+		t.Helper()
+		if !reflect.DeepEqual(got, want) {
+			t.Errorf("%s:\n got %+v\nwant %+v", name, got, want)
+		}
+	}
+	check("day", q("day", nil), []Row{
+		{Period: "2026-11-02", Checks: 3, Countable: 2, Uncountable: 1, Documents: 2},
+		{Period: "2026-11-03", Checks: 3, Countable: 3, Documents: 2},
+	})
+	check("mode", q("mode", nil), []Row{
+		{Mode: "callback", Checks: 1, Countable: 1},
+		{Mode: "poll", Checks: 2, Countable: 2, Documents: 2},
+		{Mode: "sync", Checks: 3, Countable: 2, Uncountable: 1, Documents: 2},
+	})
+	check("tenant", q("tenant", nil), []Row{
+		{TenantID: 1, Checks: 4, Countable: 3, Uncountable: 1, Documents: 2},
+		{TenantID: 2, Checks: 2, Countable: 2, Documents: 2},
+	})
+	check("verdict", q("verdict", nil), []Row{
+		{Verdict: "invalid", Checks: 2, Countable: 1, Uncountable: 1, Documents: 1},
+		{Verdict: "reject", Checks: 1, Countable: 1, Documents: 1},
+		{Verdict: "valid", Checks: 3, Countable: 3, Documents: 2},
+	})
+	check("week", q("week", nil), []Row{{Period: "2026-W45", Checks: 6, Countable: 5, Uncountable: 1, Documents: 4}})
+	check("month,tenant", q("month,tenant", nil), []Row{
+		{TenantID: 1, Period: "2026-11", Checks: 4, Countable: 3, Uncountable: 1, Documents: 2},
+		{TenantID: 2, Period: "2026-11", Checks: 2, Countable: 2, Documents: 2},
+	})
+	check("tenant filter", q("mode", func(q *Query) { q.TenantID = 2 }), []Row{
+		{Mode: "poll", Checks: 1, Countable: 1, Documents: 1},
+		{Mode: "sync", Checks: 1, Countable: 1, Documents: 1},
+	})
+	check("from", q("", func(q *Query) { q.From = day2 }), []Row{{Checks: 3, Countable: 3, Documents: 2}})
+	check("to", q("", func(q *Query) { q.To = day1 }), []Row{{Checks: 3, Countable: 2, Uncountable: 1, Documents: 2}})
+	check("empty", q("", func(q *Query) { q.From = day2.AddDate(0, 0, 1) }), []Row{})
+}
+
+func TestParseGroup(t *testing.T) {
+	for _, bad := range []string{"day,week", "year", "tenant,month,day"} {
+		if _, err := ParseGroup(bad); err == nil {
+			t.Errorf("%q accepted", bad)
+		}
+	}
+	g, err := ParseGroup(" mode, tenant,mode,")
+	if err != nil || !reflect.DeepEqual(g, []string{"mode", "tenant"}) {
+		t.Errorf("group = %v, %v", g, err)
+	}
+}
+
+func TestReopenKeepsData(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "measure.db")
+	ctx := context.Background()
+	s, err := Open(ctx, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Record(ctx, ev(1, ModeSync, day1, "A", "valid")); err != nil {
+		t.Fatal(err)
+	}
+	s.Close()
+	s, err = Open(ctx, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	if err := s.Record(ctx, ev(1, ModeSync, day1, "A", "valid")); err != nil {
+		t.Fatal(err)
+	}
+	if tot, _ := s.Totals(ctx); tot.Events != 2 || tot.Documents != 1 {
+		t.Errorf("totals = %+v", tot)
+	}
+}
