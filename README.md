@@ -798,7 +798,7 @@ providers. Switching retention off stops new
 archives and keeps the existing ones until their date; fewer days shorten
 the existing archives at the next sweep. The tenant panel's archive page
 lists them and serves the files through the server (the provider is
-never exposed); the admin panel's storage page shows the usage per
+never exposed), none past its date even before the sweep has deleted it; the admin panel's storage page shows the usage per
 tenant and in total.
 
 Storage providers are named in the configuration (only the file can set
