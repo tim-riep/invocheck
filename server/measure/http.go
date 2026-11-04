@@ -159,6 +159,11 @@ type Client struct {
 // ErrStatus is wrapped by Client errors for an answer that is not 200.
 var ErrStatus = errors.New("measure: unexpected status")
 
+// ErrRejected is wrapped by errors of a batch the measurement server (or
+// store) refused for its content (400, 413, 422): sending it again cannot
+// succeed, so a sender gives it up instead of retrying it.
+var ErrRejected = errors.New("measure: batch rejected")
+
 func (c *Client) do(ctx context.Context, method, path string, body []byte) (*http.Response, error) {
 	var rd io.Reader
 	if body != nil {
@@ -197,6 +202,8 @@ func (c *Client) Send(ctx context.Context, b Batch) error {
 		return nil
 	case http.StatusConflict:
 		return ErrKnownBatch
+	case http.StatusBadRequest, http.StatusRequestEntityTooLarge, http.StatusUnprocessableEntity:
+		return fmt.Errorf("%w: %w: %s", ErrRejected, ErrStatus, resp.Status)
 	}
 	return fmt.Errorf("%w: %s", ErrStatus, resp.Status)
 }

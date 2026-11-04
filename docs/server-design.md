@@ -509,7 +509,11 @@ assigns a batch id (UUID v4) to those events and inserts the batch row.
 The sender posts open batches in order: `POST {measurement}/measure/v1/
 batches` with `Authorization: Bearer <measure.shared_secret>` and body
 `{id, source, events: [...]}`. 200 or 409 (already seen) deletes the batch
-and its events. Any other outcome schedules a retry with exponential
+and its events. 400, 413 or 422 (the server refuses the content, for
+example after a version skew) drops the batch at once with an error in the
+log and in the dropped count: a retry cannot succeed, and keeping it would
+hold every later batch back for `max_age` (review R1). Any other outcome
+(a network error, 401, 5xx) schedules a retry with exponential
 backoff from 5 s to 10 min, with jitter, forever while the batch is younger
 than `measure.max_age` (7 days); older batches are dropped with a warning,
 which is the "best effort". The outbox is capped at `measure.max_events`

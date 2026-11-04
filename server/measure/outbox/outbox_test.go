@@ -3,6 +3,7 @@ package outbox
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"log/slog"
 	"net/http"
@@ -471,5 +472,68 @@ func TestRecordRefusesBadEvent(t *testing.T) {
 	defer ob.Close(time.Second)
 	if err := ob.Record(context.Background(), measure.Event{}); err == nil {
 		t.Error("an empty event was taken")
+	}
+}
+
+// A batch the measurement server refuses for its content (400) is
+// dropped at once instead of holding the later batches back until
+// MaxAge; a 500 is still retried.
+func TestRejectedBatchDoesNotBlock(t *testing.T) {
+	var calls atomic.Int64
+	var mu sync.Mutex
+	var stored []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch calls.Add(1) {
+		case 1:
+			http.Error(w, `{"error":"event 0: bad"}`, http.StatusBadRequest)
+		case 2:
+			http.Error(w, "busy", http.StatusInternalServerError)
+		default:
+			var b measure.Batch
+			if err := json.NewDecoder(r.Body).Decode(&b); err != nil {
+				t.Error(err)
+			}
+			mu.Lock()
+			stored = append(stored, b.ID)
+			mu.Unlock()
+			w.Write([]byte(`{}`))
+		}
+	}))
+	defer srv.Close()
+	c := &clock{t: time.Date(2026, 11, 4, 10, 0, 0, 0, time.UTC)}
+	var logs bytes.Buffer
+	ob := open(t, filepath.Join(t.TempDir(), "outbox.db"), &measure.Client{URL: srv.URL, Secret: "s"},
+		Options{BatchSize: 1, MinBackoff: time.Second, Now: c.Now, Log: slog.New(slog.NewTextHandler(&logs, nil))})
+	defer ob.Close(time.Second)
+	ctx := context.Background()
+	record(t, ob, event(1, 0), event(1, 1))
+	ob.Step(ctx, false) // first: 400, dropped; second: 500, kept
+	st := status(t, ob)
+	if st.Batches != 1 || st.Dropped != 1 || !strings.Contains(st.LastError, "500") {
+		t.Fatalf("after the rejection %+v", st)
+	}
+	if !strings.Contains(logs.String(), "level=ERROR") || !strings.Contains(logs.String(), "rejected") {
+		t.Errorf("no error logged: %s", logs.String())
+	}
+	c.Add(time.Minute)
+	ob.Step(ctx, false)
+	if st := status(t, ob); st.Batches != 0 || st.Events != 0 || st.Delivered != 1 {
+		t.Fatalf("after the retry %+v", st)
+	}
+	if len(stored) != 1 {
+		t.Fatalf("stored %v", stored)
+	}
+}
+
+// The in-process store rejects an invalid batch with measure.ErrRejected.
+func TestStoreRejects(t *testing.T) {
+	st, err := measure.Open(context.Background(), filepath.Join(t.TempDir(), "measure.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer st.Close()
+	err = st.Ingest(context.Background(), measure.Batch{ID: "short"})
+	if !errors.Is(err, measure.ErrRejected) {
+		t.Fatalf("got %v", err)
 	}
 }

@@ -90,10 +90,11 @@ var ErrKnownBatch = errors.New("measure: batch already received")
 
 // Ingest stores a batch: the batch id, its events, the new documents and
 // the daily rollups, in one transaction. A batch id seen before changes
-// nothing and returns ErrKnownBatch, so a retry counts nothing twice.
+// nothing and returns ErrKnownBatch, so a retry counts nothing twice. A
+// batch that does not validate returns an error wrapping ErrRejected.
 func (s *Store) Ingest(ctx context.Context, b Batch) error {
 	if err := b.Validate(); err != nil {
-		return fmt.Errorf("measure: batch: %w", err)
+		return fmt.Errorf("%w: %w", ErrRejected, err)
 	}
 	return s.tx(ctx, func(tx *sql.Tx) error {
 		res, err := tx.ExecContext(ctx, `INSERT OR IGNORE INTO batches (id, source, received_at, events) VALUES (?, ?, ?, ?)`,

@@ -9,7 +9,9 @@
 // server's client, or the measurement store of this process. A batch is
 // deleted when the sink took it or knew it already; otherwise it is
 // retried with exponential backoff and jitter until it is older than
-// MaxAge, when it is dropped with a warning. The outbox holds at most
+// MaxAge, when it is dropped with a warning. A batch the sink rejects for
+// its content (measure.ErrRejected: 400, 413, 422) is dropped at once
+// with an error, so it does not hold the later batches back. The outbox holds at most
 // MaxEvents events; beyond, the oldest batches are dropped first. That is
 // the best effort of requirement 10: nothing about delivery blocks a
 // check, and what cannot be delivered within MaxAge is given up.
@@ -401,6 +403,13 @@ func (o *Outbox) send(ctx context.Context) error {
 		if err != nil {
 			return err
 		}
+		if len(evs) == 0 {
+			// Nothing readable left in it: nothing to send.
+			if err := o.dropBatch(ctx, id); err != nil {
+				return err
+			}
+			continue
+		}
 		sctx, cancel := context.WithTimeout(ctx, o.o.SendTimeout)
 		err = o.sink.Send(sctx, measure.Batch{ID: id, Source: o.o.Source, Events: evs})
 		cancel()
@@ -417,6 +426,21 @@ func (o *Outbox) send(ctx context.Context) error {
 		if ctx.Err() != nil {
 			// Stopping: the attempt does not count.
 			return nil
+		}
+		if errors.Is(err, measure.ErrRejected) {
+			// The server refused the content: a retry cannot succeed,
+			// and keeping it would hold every later batch back until
+			// MaxAge. It is given up like a batch that is too old.
+			if err := o.dropBatch(ctx, id); err != nil {
+				return err
+			}
+			o.o.Log.Error("measurement batch dropped: rejected by the measurement server", "batch", id,
+				"events", len(evs), "attempts", attempts+1, "error", err.Error())
+			o.dropped(int64(len(evs)))
+			o.mu.Lock()
+			o.st.LastError, o.st.LastErrorAt = err.Error(), now
+			o.mu.Unlock()
+			continue
 		}
 		attempts++
 		delay := o.backoff(attempts)

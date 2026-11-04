@@ -810,7 +810,9 @@ measurement server is down, a network problem) stays in `outbox.db`, also
 across restarts, and is retried with exponential backoff from 5 s to
 10 min with jitter; one older than `measurement.max_age` (7 days) is
 dropped with a warning in the log, and above `measurement.max_events`
-(1 million) events the oldest batches are dropped. The server knows the
+(1 million) events the oldest batches are dropped. A batch the server
+refuses for its content (400, 413 or 422) is dropped at once with an
+error in the log, so it does not hold the later ones back. The server knows the
 batch ids, so a batch sent twice (its answer was lost) counts once. On
 shutdown the open events are closed into a batch and sent if the server
 answers within 10 s; the rest waits for the next start. The admin panel's
