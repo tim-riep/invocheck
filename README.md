@@ -430,8 +430,16 @@ docker run --rm -p 8080:8080 --read-only --tmpfs /tmp \
 measurement server (`MEASUREMENT_SECRET` and `WORKERS_SECRET` must be
 set, 16 characters or more): the gateway forwards the checks to the
 workers, the workers' checks go through their outboxes to the measurement
-server; only the gateway is published. All containers have a read-only
-root filesystem, no capabilities and `no-new-privileges`.
+server; only the gateway is published. All invocheck containers have a
+read-only root filesystem, no capabilities and `no-new-privileges`. The
+file also runs MinIO (with `minio-init`, which makes the bucket
+`invocheck`) and an SFTP server (`atmoz/sftp`), and the gateway reads
+`deploy/compose-server.yaml`, which names the storage providers
+`default` (fs), `minio` (s3) and `sftp` for [Retention](#retention). Their
+credentials are the public example files in `deploy/example-secrets/`;
+replace them before the setup holds anything that matters (the README
+there says how, including the pinned host key). The SFTP server runs as
+root (sshd needs it for its chroot) and is not published.
 
 `deploy/invocheck-server.service` is a hardened systemd unit for the
 static binary (dynamic user, state in `/var/lib/invocheck`, configuration
@@ -752,22 +760,48 @@ lists them and serves the files through the server (the provider is
 never exposed); the admin panel's storage page shows the usage per
 tenant and in total.
 
-Storage providers are named in the configuration; a tenant without one
-uses `blob.default`:
+Storage providers are named in the configuration (only the file can set
+the map, environment variables cannot); a tenant without one uses
+`blob.default`, and the admin panel offers the configured names:
 
 ```yaml
 blob:
   default: default
   providers:
     default: {type: fs, root: /var/lib/invocheck/archive}   # root empty: data_dir/archive
+    archive-sftp:
+      type: sftp
+      host: sftp.example.com:22
+      user: invocheck
+      key_file: /run/secrets/sftp_key          # or key, password, password_file
+      host_key: "ssh-ed25519 AAAAC3Nz..."       # or "SHA256:..." (ssh-keygen -lf)
+      root: /upload
+    archive-s3:
+      type: s3
+      endpoint: s3.eu-central-1.amazonaws.com   # host[:port], no scheme
+      region: eu-central-1
+      bucket: invocheck-archive                 # must exist
+      prefix: prod/                             # optional
+      access_key_file: /run/secrets/s3_access_key
+      secret_key_file: /run/secrets/s3_secret_key
+      path_style: false                         # true for MinIO
+      secure: true                              # false: plain HTTP
 ```
 
-`fs` keeps objects as files below its root (directories 0700, files
-0600, written to a temporary file and renamed). Keys are checked
-(relative, no `..`, `.`, empty or dot-prefixed segments, no backslash,
-colon or control characters) and every access goes through an `os.Root`,
-so neither a key nor a symbolic link leads outside the root. SFTP and S3
-providers come with milestone M13.
+| Type | Keys | Notes |
+|---|---|---|
+| `fs` | `root` | Objects are files below the root (directories 0700, files 0600, written to a temporary file and renamed). Every access goes through an `os.Root`, so a symbolic link does not lead outside the root either. |
+| `sftp` | `host` (port 22 if missing), `user`, `password` / `password_file` and/or `key` / `key_file` (unencrypted OpenSSH or PEM private key, tried first), `host_key` (required), `root` (default: the login directory), `timeout` (15s) | The server's host key must be the pinned one (its `authorized_keys` line or its SHA256 fingerprint); any other is refused before logging in. Directories are made as needed; an object is written to a `.tmp-` file and renamed in place (POSIX rename where the server offers it); deleting the last object of a directory removes the empty directories up to the root. One SSH connection, dialled on first use and again after it broke. |
+| `s3` | `endpoint`, `region` (default: asked from the server), `bucket`, `prefix`, `access_key` / `access_key_file`, `secret_key` / `secret_key_file`, `path_style`, `secure` (default `true`) | AWS S3 and compatible servers (MinIO: `path_style: true`). Nothing is created: the bucket must exist. |
+
+Credentials can be written inline, as `${NAME}` references to environment
+variables, or as `*_file` keys naming a file whose content (trimmed) is
+the value (Docker secrets); a value and its `_file` together are refused.
+`-print-config` masks the inline credentials. The providers do not
+connect at start, so a provider that is down only delays its archives to
+the next sweep. Keys are checked by every provider (relative, no `..`,
+`.`, empty or dot-prefixed segments, no backslash, colon or control
+characters), so no key leads outside a provider's root or prefix.
 
 ### Measurements
 
@@ -1043,6 +1077,15 @@ go test -race ./...                 # with the race detector
 cd cmd/invocheck-app && go test ./  # the app without its window
 cd server && go test -race ./...    # the server, its own module
 ```
+
+The storage providers' conformance suite runs against `fs` and an
+in-process SFTP server every time, and against S3 when
+`INVOCHECK_TEST_S3_ENDPOINT` is set, for example against the MinIO of the
+compose file published on a local port:
+`INVOCHECK_TEST_S3_ENDPOINT=127.0.0.1:9000 INVOCHECK_TEST_S3_ACCESS_KEY=...
+INVOCHECK_TEST_S3_SECRET_KEY=... go test ./blob` in `server/` (bucket
+`INVOCHECK_TEST_S3_BUCKET`, default `invocheck`; `INVOCHECK_TEST_S3_SECURE=true`
+for TLS). The test writes below a fresh prefix and deletes what it wrote.
 
 The server's tests (`server/app`) include three that guard properties
 rather than features: `TestTenantIsolation` walks every route the API,

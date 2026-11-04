@@ -11,9 +11,8 @@ tenants, users, API keys), M3 (asynchronous jobs with polling), M4
 (asynchronous jobs with callback), M5 (panel foundation and tenant
 panel), M6 (admin panel), M7 (OIDC per tenant), M8 (shared mode), M9
 (measurement store and statistics), M10 (workers and the gateway), M11
-(durable outbox), M12 (retention, filesystem provider) and M14
-(hardening and release, for what exists; see its entry) are done. M13
-(SFTP and S3) is open.
+(durable outbox), M12 (retention, filesystem provider), M13 (SFTP and
+S3 providers) and M14 (hardening and release) are done.
 Milestones are listed at the end with their status; each milestone
 updates this document where it changes a decision, and section 5 records
 where the build deviates from the design.
@@ -886,7 +885,7 @@ expiry deletes and usage drops, switching off keeps archives (D13),
 shorter days shortens, path traversal in a key is refused, a tenant cannot
 download another's archive. Docs.
 
-**M13 SFTP and S3 providers, compose with MinIO and SFTP.** `sftp`
+**M13 SFTP and S3 providers, compose with MinIO and SFTP.** *Done.* `sftp`
 provider (pkg/sftp over x/crypto/ssh, host key pinning, key or password)
 and `s3` provider (minio-go, path style); provider configuration and
 selection per tenant in the admin panel; `docker-compose.yml` gains MinIO
@@ -897,8 +896,8 @@ listener in the test, `s3` only when `INVOCHECK_TEST_S3_ENDPOINT` is set
 (MinIO from the compose file); wrong host key is refused. Docs: README
 (providers), licences.
 
-**M14 Hardening and release.** *Done* (the compose services of M13 get
-the same hardening anchor and limits when they are added). Security headers and CSP verified against
+**M14 Hardening and release.** *Done* (the compose services of M13 got
+what hardening their images allow, see M13 in section 5). Security headers and CSP verified against
 the HTML report, rate limit per API key, login rate limit review, secret
 redaction test on the logger (no key, password, secret or e-mail in
 `info` lines across a full test run), the tenant isolation suite collected
@@ -1539,6 +1538,85 @@ README "Server" complete with a "Known limits" paragraph.
   the file must be one of the archive's files). Admin panel "Storage"
   (`/admin/usage`): per tenant and total, with a recount button (POST,
   CSRF). There is no JSON API for usage yet.
+
+### M13
+
+- **Dependencies.** `github.com/pkg/sftp` v1.13 and
+  `github.com/minio/minio-go/v7` v7.3 (the newest minor release that
+  builds with the Go 1.25 of `go.mod`; v7.4 needs Go 1.26), with their
+  indirect modules (klauspost, minio md5-simd and crc64nvme, xxhash,
+  msgp, xid, ini); `golang.org/x/crypto`, `x/net` and `x/text` moved up a
+  few minor versions for them. The library's own `go.mod` is unchanged,
+  so the server's `x/text` is newer than the CLI's; the licences tool
+  lists both versions.
+- **Configuration.** `blob.providers.{name}` gained the keys of the two
+  types (`host`, `user`, `password`, `key`, `host_key`, `timeout`;
+  `endpoint`, `region`, `bucket`, `prefix`, `access_key`, `secret_key`,
+  `path_style`, `secure`). Every credential also has a `*_file` key (read
+  when the provider opens, trimmed; a value and its file together are
+  refused): the general `*_file` mechanism of section 2.13 exists for
+  these keys only so far. `secure` defaults to true; an endpoint with a
+  scheme is refused so that `secure: false` is the only way to plain
+  HTTP.
+- **Host key pinning (sftp).** `host_key` is required (there is no
+  "accept any key" switch): an `authorized_keys` line, compared byte for
+  byte and offered to the server as the only host key algorithm (RSA:
+  the three RSA algorithms), or a `SHA256:` fingerprint compared in
+  constant time. A mismatch fails the handshake before authentication
+  with `blob.ErrHostKey`. Encrypted private keys are not supported (the
+  key comes from a secret file anyway).
+- **Connections.** No provider connects when it is opened, so the server
+  starts while MinIO or the SFTP server is down; the archives wait for
+  the sweep. sftp keeps one SSH connection (pkg/sftp multiplexes
+  requests over it), forgets it when it breaks and dials on the next
+  call; idempotent calls (get, delete, list) are retried once on a
+  broken connection, a put is not (its reader is consumed).
+- **Writes.** sftp writes `.tmp-{pid}-{n}` next to the object and renames
+  it (`posix-rename@openssh.com` where offered, else remove and rename,
+  which leaves a short gap without the object). s3 puts the object in one
+  request (or multipart for an unknown size); a reader that ends early
+  fails the put; S3 replaces atomically.
+- **s3 specifics.** The bucket is not created (an operator decision:
+  policies, versioning, encryption); the compose file's `minio-init`
+  makes it. `prefix` puts all keys of the provider below a path in the
+  bucket; keys listed under the prefix that are not clean keys are
+  skipped.
+- **Admin panel.** The tenant form already offered the configured
+  provider names since M12, and the save refuses any other; nothing new
+  was needed. Credentials never reach the panel or the database.
+- **Tests.** `blob` runs one conformance suite (put, replace, get,
+  missing key, list by prefix in key order, delete twice, a short reader
+  leaves nothing, bad keys refused by every method) plus a size suite
+  (0, 1, 32 KiB + 7 and 1 MiB + 3 bytes with an unknown size, nested
+  keys) against `fs` always, `sftp` always (an in-process server,
+  `blob/sftptest`: `pkg/sftp`'s server over `x/crypto/ssh` on a loopback
+  port rather than an in-memory listener, which needs no extra code and
+  tests the dialer too; password and key login), and `s3` when
+  `INVOCHECK_TEST_S3_ENDPOINT` is set (with `INVOCHECK_TEST_S3_BUCKET`,
+  `_ACCESS_KEY`, `_SECRET_KEY`, `_SECURE`; MinIO of the compose file
+  works). Further: a wrong host key (as key and as fingerprint) is
+  refused and nothing is written, a wrong password fails without the
+  password in the error, a dropped connection is dialled again,
+  `blob.Open` with `*_file` credentials, and `app.TestRetentionSFTP`
+  (retention end to end over sftp: archive, download through the panel,
+  another tenant gets 404, recount, expiry removes the files and their
+  directories on the server, usage back to zero).
+- **Compose.** `deploy/docker-compose.yml` adds `minio`, `minio-init`
+  (makes the bucket, then exits; the gateway waits for it) and `sftp`
+  (`atmoz/sftp`, user `invocheck` locked into its home with `upload/`).
+  The gateway reads `deploy/compose-server.yaml`, since only a file can
+  set the provider map. The example credentials, SSH keys included, are
+  committed in `deploy/example-secrets/` and are public by design; its
+  README says how to replace them. The SFTP server's pinned host key is
+  installed by `deploy/sftp/hostkey.sh` (an `/etc/sftp.d` hook of the
+  image) because Compose mounts secrets with the repository's file
+  modes, which sshd refuses for a host key. MinIO and `minio-init` get no
+  capabilities and `no-new-privileges`; the SFTP server needs root for
+  sshd and only gets `no-new-privileges`. The images of MinIO, mc and
+  atmoz/sftp are not pinned to a release in the example (the comment
+  says to pin them). The compose file was checked with
+  `docker compose config`; it was not started in the build environment,
+  which cannot pull images.
 
 ### M14
 
