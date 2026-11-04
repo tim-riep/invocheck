@@ -392,7 +392,7 @@ Wails.
 
 `invocheck-server` checks invoices over HTTP for several tenants. It is
 being built in milestones after [docs/server-design.md](docs/server-design.md);
-so far (milestone M6) it does synchronous checks and asynchronous jobs
+so far (milestones M1 to M7 and M9) it does synchronous checks and asynchronous jobs
 with polling or with a signed callback in one process for the tenants of
 its database,
 authenticated by API keys, and keeps every check with its input and
@@ -450,6 +450,7 @@ with their defaults; the main ones:
 | `http.shutdown_timeout` | `70s` | On SIGTERM or SIGINT, how long checks in flight may finish |
 | `http.trust_proxy` | none | CIDRs of proxies whose `X-Forwarded-Host` is believed |
 | `http.insecure_cookies` | `false` | Panel cookies without `Secure` and without the `__Host-` prefix, for development over plain HTTP only (the log warns on start) |
+| `http.public_url` | | `https://invocheck.example.com`: the origin browsers use; the OIDC redirect URI is built from it (subdomain mode: its scheme and port). Empty: https (http with insecure cookies) and the request's host. Set it behind a reverse proxy |
 | `tenancy.addressing` | `path` | `path`: `/{tenant}/api/...`; `subdomain`: `{tenant}.{base_domain}/api/...` |
 | `tenancy.base_domain` | | Required with `subdomain` |
 | `jobs.workers` | `2` | Checks at once; more wait for a free slot |
@@ -469,6 +470,9 @@ with their defaults; the main ones:
 | `measurement.url` | | Empty: checks are counted in `data_dir/measure.db` of this process; else the base URL of the measurement server they are sent to |
 | `measurement.shared_secret` | | Bearer secret of the measurement API, at least 16 characters; required by the measurement role and with `measurement.url` |
 | `measurement.listen` | `:8082` | Address of the measurement role |
+| `oidc.allow_private` | `false` | Allow OIDC providers on loopback, private, link-local or other non-public addresses (an IdP in the internal network) |
+| `oidc.allow_insecure` | `false` | Allow `http://` issuers (development only) |
+| `oidc.timeout` | `10s` | One request to an OIDC provider |
 | `log.level`, `log.format` | `info`, `json` | Structured log, one line per request |
 | `data_dir` | `/var/lib/invocheck` | The database `main.db` (tenants, users, API keys, jobs), the measurement database `measure.db` and the buffer `buffer/{tenant}/{job}/`; created with mode 0700 |
 
@@ -520,7 +524,8 @@ key cannot be shown again: revoke it and create a new one. Keys can expire
 
 Every tenant has a web panel at `/{tenant}/panel/` (subdomain mode:
 `{tenant}.{base_domain}/panel/`). Users log in with their e-mail address
-and password; create the first owner with `user create -role owner`.
+and password, or with single sign-on at the tenant's OIDC provider (see
+below); create the first owner with `user create -role owner`.
 Pages:
 
 | Page | Who | What |
@@ -531,6 +536,7 @@ Pages:
 | Users | owners | add users (owner or member; a password is generated and shown once if none is given), disable and enable, set a new random password (shown once; the user's sessions end) |
 | API keys | owners | create a key (with an optional validity in days; shown once), revoke |
 | Callback secret | owners | whether one is set; generate a new one (shown once; it replaces the old one at once) |
+| OIDC login | owners | the redirect URI to register; on/off, issuer, client ID and secret (write only), scopes, e-mail/name/groups claims, allowed groups, auto provisioning (only if an administrator allows OIDC for the tenant) |
 | Settings | owners | default report language; buffer TTL (`48h`, `7d`; empty is `buffer.ttl`; at most `buffer.max_ttl`) |
 
 The panel is German or English: the first of the two in the browser's
@@ -555,6 +561,49 @@ report, which uses inline styles, is served on its own URL with a
 `sandbox` policy that allows only inline styles and data images, and
 shown in a sandboxed frame.
 
+#### OIDC login
+
+A tenant can log its users in with its own OpenID Connect provider
+(Keycloak, Entra ID, Okta, Authentik, Google, ...). The server uses the
+authorization code flow with PKCE (S256), a state and a nonce; they live
+in the cookie `__Host-invocheck_oidc` for 10 minutes and are used once.
+Setup:
+
+1. An administrator ticks "OIDC allowed" on the tenant's page in the
+   admin panel.
+2. At the provider, register a confidential web client with the redirect
+   URI the tenant panel's OIDC page shows:
+   `{public_url}/{tenant}/panel/oidc/callback` in path mode,
+   `https://{tenant}.{base_domain}/panel/oidc/callback` in subdomain mode.
+   Grant type authorization code; PKCE S256 allowed; scopes `openid
+   email profile` (add the scope that carries groups, if you restrict by
+   group).
+3. An owner opens OIDC login in the tenant panel and enters the issuer
+   URL (the URL before `/.well-known/openid-configuration`, e.g.
+   `https://idp.example.com/realms/acme`), the client ID and secret,
+   turns it on and saves; the page reports at once if the discovery
+   document cannot be read.
+
+The login page then shows "Log in with single sign-on". The ID token is
+verified (signature against the provider's keys, issuer, audience,
+expiry, nonce); it must carry an e-mail address in the e-mail claim
+(default `email`), and if it has `email_verified`, that must be true. The
+user is found by the token's subject, else by the e-mail address (and
+then linked to the subject; an address linked to another subject is
+refused); a disabled user is refused. With auto provisioning an unknown
+address becomes a member without a password; without it, an owner adds
+users first. With allowed groups, the groups claim (a list or one string)
+must name one of them. Discovery is cached per tenant for an hour and
+fetched again after a failed login; if the provider cannot be reached,
+the login page says so and the password login still works. An
+administrator can turn password login off; the login page then shows
+only the single sign-on button. Requests to providers are refused for
+non-public addresses unless `oidc.allow_private` (checked on every
+connection, after DNS), and issuers must be https unless
+`oidc.allow_insecure`. The client secret is stored in `main.db` (like the
+callback secret), never shown again and never logged; codes and tokens
+are not logged either.
+
 ### Admin panel
 
 Platform administrators (users without a tenant) have their own panel at
@@ -569,7 +618,7 @@ owner manages the tenant's other users in the tenant panel. Pages:
 |---|---|
 | Server | tenants (total, enabled), the job queue (waiting / places), checks running in the local worker (running / places); remote workers come with the gateway role |
 | Tenants | the list with enable and disable buttons; create a tenant with its slug (a DNS label, not a reserved name, and fixed for good) and name |
-| Tenant | add an owner (password shown once); facts (slug, address, API key prefix, users, buffered checks by state, mapped domains) and the settings: name; enabled; login with password on or off (off: the tenant panel shows no password form and refuses password logins; API keys still work); OIDC allowed (used from milestone M7); the cap of the buffer TTL the owners may choose (at most `buffer.max_ttl`; it also shortens a TTL chosen before); retention days and storage provider (stored now, archiving comes with milestone M12) |
+| Tenant | add an owner (password shown once); facts (slug, address, API key prefix, users, buffered checks by state, mapped domains) and the settings: name; enabled; login with password on or off (off: the tenant panel shows no password form and refuses password logins; API keys still work); OIDC allowed (lets the owners set up an OIDC login); the cap of the buffer TTL the owners may choose (at most `buffer.max_ttl`; it also shortens a TTL chosen before); retention days and storage provider (stored now, archiving comes with milestone M12) |
 | Statistics | checks and documents by processing mode, tenant and verdict, per day, week or month or for the whole range, countable and not countable; CSV export (see [Measurements](#measurements)) |
 | Domains | the e-mail domain → tenant mappings of the shared entry point (milestone M8): add, remove; a domain belongs to one tenant |
 

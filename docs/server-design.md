@@ -9,8 +9,8 @@ requirements leave room, and the order in which the server is built.
 Status: M1 (server skeleton and synchronous API), M2 (persistence,
 tenants, users, API keys), M3 (asynchronous jobs with polling), M4
 (asynchronous jobs with callback), M5 (panel foundation and tenant
-panel), M6 (admin panel) and M9 (measurement store and statistics) are
-done; M7 is next.
+panel), M6 (admin panel), M7 (OIDC per tenant) and M9 (measurement
+store and statistics) are done; M8 is next.
 Milestones are listed at the end with their status; each milestone
 updates this document where it changes a decision, and section 5 records
 where the build deviates from the design.
@@ -758,7 +758,7 @@ days and provider (fields ready, retention itself in M12), domain mappings
 open a tenant panel and a tenant owner cannot open `/admin`, slug rules,
 disable takes effect immediately on the API, mapping CRUD. Docs: README.
 
-**M7 OIDC per tenant.** `auth/oidc` with go-oidc and oauth2: discovery
+**M7 OIDC per tenant.** *Done.* `auth/oidc` with go-oidc and oauth2: discovery
 cached, PKCE, state and nonce cookie, callback, claim mapping, groups
 restriction, auto provisioning, the tenant panel's OIDC page (owner),
 login page shows the button when enabled. Tests with a fake provider in
@@ -1115,7 +1115,7 @@ README "Server" complete with a "Known limits" paragraph.
 - **Password login off.** The tenant panel's login page shows a notice
   instead of the form and the login POST is 403. Nothing else changes:
   sessions that exist go on until they end, API keys keep working. With
-  no OIDC yet (M7), turning it off locks the panel; that is the
+  no OIDC set up for the tenant, turning it off locks the panel; that is the
   administrator's choice.
 - **The TTL cap is a cap.** The jobs manager applies `buffer_ttl_max`
   to the effective TTL, so lowering the cap also shortens a TTL the owner
@@ -1137,6 +1137,69 @@ README "Server" complete with a "Known limits" paragraph.
 - **Status page.** The role, queue depth and size, checks in flight and
   places of the local worker, tenant counts; the workers tile is a
   placeholder until M10.
+
+### M7
+
+- **Where the pieces live.** `auth/oidc` knows providers, flows and
+  claims (no users, no sessions); `panel/oidc.go` keeps the flow in the
+  cookie, maps the identity to a user and starts the session.
+  `auth/oidc/oidctest` is the fake provider of the tests (discovery,
+  JWKS with a generated RSA key, authorize that redirects at once, token
+  endpoint that checks the client secret, the redirect URI and the PKCE
+  verifier and signs an RS256 ID token).
+- **When OIDC is usable.** A tenant's OIDC login is on when an
+  administrator allows OIDC (`oidc_allowed`) and an owner enabled a
+  configuration with an issuer and a client ID. The owner's page is in
+  the tenant panel's navigation for owners and explains when OIDC is not
+  allowed; saving is 403 then. Withdrawing the permission keeps the
+  configuration but turns the login off.
+- **Redirect URI.** New key `http.public_url` (optional): path mode uses
+  its origin, subdomain mode `{slug}.{base_domain}` with its scheme and
+  port. Without it, https (http with `insecure_cookies`) and the request's
+  `Host`. The owner's page shows the URI to register.
+- **The flow cookie.** `__Host-invocheck_oidc` holds `v1.{tenant
+  id}.{unix time}.{state}.{nonce}.{verifier}` (32 random bytes each,
+  base64url; the verifier from `oauth2.GenerateVerifier`), `HttpOnly`,
+  `Secure`, `SameSite=Lax` (the provider's redirect is a top-level GET,
+  which Lax allows), `Max-Age` 10 minutes; the callback deletes it before
+  anything else, so a flow is used once. The tenant id in the cookie must
+  be the tenant of the callback's URL and the time at most 10 minutes
+  old. The cookie is not signed: all of it is random or checked, and with
+  the `__Host-` prefix a sibling host cannot plant one.
+- **Discovery cache.** One provider (discovery document and key set) per
+  tenant, for an hour or until the issuer changes, the owner saves, or a
+  login fails in the exchange or the token verification (then the next
+  login discovers again: "refresh on failure"). A failed discovery is not
+  cached. The login page then shows an error with status 502 and the
+  password form.
+- **Claims.** The e-mail claim (default `email`) is required; it must be
+  in the ID token (the userinfo endpoint is not asked). `email_verified`
+  is honoured where present (false or anything but `true`/`"true"`
+  refuses); providers that omit it are trusted for their addresses. The
+  groups claim may be a list of strings or one string; with allowed
+  groups but no groups claim configured the form refuses to save.
+- **Users.** Lookup by `(tenant, oidc_subject)` first, then by `(tenant,
+  email)`; a user found by address is linked to the subject (a unique
+  index on `(tenant_id, oidc_subject)` keeps a subject to one user). A
+  user linked to another subject is refused ("this address belongs to
+  another single sign-on account"): an address can move between accounts
+  at the provider, and the owner should decide. A user found by subject
+  logs in even when the address at the provider changed (the stored
+  address stays). Auto-provisioned users are members with an empty
+  password hash (no password login until an owner sets one). Platform
+  administrators never log in with OIDC.
+- **Limits and logs.** The callback is charged to the per-address login
+  bucket. The log has the tenant, the user id and `method=oidc` of a
+  login, the reason of a refusal, the provider's short `error` code and
+  the status of a failed token request, never the client secret, code,
+  tokens, nonce, verifier or the provider's error description.
+- **SSRF.** Requests to providers go through a client whose dialer checks
+  every address it connects to (after DNS) with the callback package's
+  `Public`, unless `oidc.allow_private`; issuers must be https unless
+  `oidc.allow_insecure`. No proxy from the environment is used.
+- **Client secret** stored as is in `oidc_configs` (like the callback
+  secret, D7), write-only in the form: empty keeps it, a tick box clears
+  it (a public client then relies on PKCE alone).
 
 ### M9
 
