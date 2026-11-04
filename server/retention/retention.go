@@ -335,24 +335,47 @@ func (m *Manager) SweepNow(ctx context.Context) (SweepResult, error) {
 		}
 		res.Shortened += int(n)
 	}
-	for {
-		due, err := m.o.DB.DueArchives(ctx, 100)
+	// The expired archives, page by page past those that could not be
+	// deleted: a provider that fails is not tried again in this sweep
+	// (each of its archives would wait for its timeout), and its archives
+	// do not keep the later ones of other providers beyond their date.
+	// A provider that failed to take objects above may still delete
+	// them (a full quota): it is tried again here.
+	var last *store.Archive
+	skipped, down = 0, map[string]bool{}
+	for ctx.Err() == nil {
+		var due []*store.Archive
+		if last == nil {
+			due, err = m.o.DB.DueArchives(ctx, 100)
+		} else {
+			due, err = m.o.DB.DueArchivesAfter(ctx, last, 100)
+		}
 		if err != nil {
 			errs = append(errs, err)
 			break
 		}
-		progress := false
 		for _, a := range due {
+			if down[a.Provider] {
+				skipped++
+				continue
+			}
 			if err := m.delete(ctx, a); err != nil {
+				var pe *ProviderError
+				if errors.As(err, &pe) {
+					down[pe.Provider] = true
+				}
 				errs = append(errs, err)
 				continue
 			}
 			res.Deleted++
-			progress = true
 		}
-		if len(due) < 100 || !progress || ctx.Err() != nil {
+		if len(due) < 100 {
 			break
 		}
+		last = due[len(due)-1]
+	}
+	if skipped > 0 {
+		m.o.Log.Warn("retention: expired archives left for the next sweep, their provider failed", "archives", skipped)
 	}
 	if res != (SweepResult{}) {
 		m.o.Log.Info("retention swept", "archived", res.Archived, "shortened", res.Shortened, "deleted", res.Deleted)
@@ -360,11 +383,15 @@ func (m *Manager) SweepNow(ctx context.Context) (SweepResult, error) {
 	return res, errors.Join(errs...)
 }
 
-// delete removes the objects of an archive, and then its row.
+// delete removes the objects of an archive, and then its row. A failure
+// of the provider is a *ProviderError.
 func (m *Manager) delete(ctx context.Context, a *store.Archive) error {
 	bs, _, err := m.o.Blobs.Get(a.Provider)
 	if err != nil {
 		return fmt.Errorf("retention: archive %d: %w", a.ID, err)
+	}
+	perr := func(err error) error {
+		return fmt.Errorf("retention: archive %d: %w", a.ID, &ProviderError{Provider: a.Provider, Err: err})
 	}
 	keys := map[string]bool{}
 	for _, f := range a.Files {
@@ -373,13 +400,13 @@ func (m *Manager) delete(ctx context.Context, a *store.Archive) error {
 	// Objects a failed Put may have left with the prefix go too.
 	for o, err := range bs.List(ctx, a.KeyPrefix) {
 		if err != nil {
-			return fmt.Errorf("retention: archive %d: %w", a.ID, err)
+			return perr(err)
 		}
 		keys[o.Key] = true
 	}
 	for k := range keys {
 		if err := bs.Delete(ctx, k); err != nil {
-			return fmt.Errorf("retention: archive %d: %w", a.ID, err)
+			return perr(err)
 		}
 	}
 	if err := m.o.DB.DeleteArchive(ctx, a.TenantID, a.ID); err != nil && !errors.Is(err, store.ErrNotFound) {

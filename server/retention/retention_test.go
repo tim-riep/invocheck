@@ -3,7 +3,9 @@ package retention_test
 import (
 	"context"
 	"errors"
+	"fmt"
 	"io"
+	"iter"
 	"os"
 	"path/filepath"
 	"strings"
@@ -387,5 +389,58 @@ func TestArchiveAndSweepOfOneJob(t *testing.T) {
 	check()
 	if _, err := e.db.ArchiveOfJob(ctx, acme.ID, j.ID); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// failDeleteStore is a provider that can no longer list or delete.
+type failDeleteStore struct {
+	blob.Store
+	calls int
+}
+
+func (d *failDeleteStore) List(ctx context.Context, prefix string) iter.Seq2[blob.Object, error] {
+	return func(yield func(blob.Object, error) bool) {
+		d.calls++
+		yield(blob.Object{}, errors.New("connection refused"))
+	}
+}
+
+func (d *failDeleteStore) Delete(context.Context, string) error {
+	d.calls++
+	return errors.New("connection refused")
+}
+
+// Expired archives of a provider that fails do not keep the expired
+// archives of another provider, due later, from being deleted, however
+// many there are; the failed provider is tried once per sweep.
+func TestSweepDeletesPastAProviderThatFailed(t *testing.T) {
+	e := setup(t)
+	ctx := context.Background()
+	down := &failDeleteStore{Store: e.fs}
+	reg, _ := blob.NewRegistry(map[string]blob.Store{"default": e.fs, "remote": down}, "default")
+	e.m = retention.New(retention.Options{DB: e.db, Blobs: reg, BufferDir: e.buffer})
+	acme, beta := e.tenant("acme", 3), e.tenant("beta", 3)
+	for i := range 150 {
+		a := &store.Archive{TenantID: beta.ID, JobID: fmt.Sprintf("b%025d", i), Provider: "remote",
+			KeyPrefix: fmt.Sprintf("beta/2026/11/04/b%025d/", i), Files: []string{"invoice.xml"}, Objects: 1, Size: 1,
+			CreatedAt: e.now, ExpiresAt: e.now.Add(time.Hour)}
+		if err := e.db.CreateArchive(ctx, a); err != nil {
+			t.Fatal(err)
+		}
+	}
+	j := e.job(acme, "aaaaaaaaaaaaaaaaaaaaaaaaaa", false)
+	if err := e.m.Archive(ctx, j); err != nil {
+		t.Fatal(err)
+	}
+	e.now = e.now.Add(4 * 24 * time.Hour)
+	res, err := e.m.SweepNow(ctx)
+	if err == nil {
+		t.Fatal("no error of the failed provider")
+	}
+	if res.Deleted != 1 || len(e.keys("acme/")) != 0 {
+		t.Fatalf("deleted %d, acme keeps %v", res.Deleted, e.keys("acme/"))
+	}
+	if down.calls != 1 {
+		t.Fatalf("%d calls to the failed provider, want 1", down.calls)
 	}
 }

@@ -156,6 +156,15 @@ func (d *DB) DueArchives(ctx context.Context, limit int) ([]*Archive, error) {
 	return scanArchives(d.sql.QueryContext(ctx, `SELECT `+archiveCols+archiveFrom+`WHERE a.expires_at <= ? ORDER BY a.expires_at, a.id LIMIT ?`, d.now(), limit))
 }
 
+// DueArchivesAfter is DueArchives from after the archive after (in the
+// order of DueArchives), so a caller can page past archives it could not
+// delete.
+func (d *DB) DueArchivesAfter(ctx context.Context, after *Archive, limit int) ([]*Archive, error) {
+	exp := after.ExpiresAt.Unix()
+	return scanArchives(d.sql.QueryContext(ctx, `SELECT `+archiveCols+archiveFrom+`WHERE a.expires_at <= ?
+		AND (a.expires_at > ? OR (a.expires_at = ? AND a.id > ?)) ORDER BY a.expires_at, a.id LIMIT ?`, d.now(), exp, exp, after.ID, limit))
+}
+
 // DeleteArchive deletes the tenant's archive row and takes its size off
 // the tenant's usage.
 func (d *DB) DeleteArchive(ctx context.Context, tenantID, id int64) error {
