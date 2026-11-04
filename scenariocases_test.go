@@ -432,6 +432,21 @@ var scenarios = []scenario{
 		{name: "line-period-outside", about: "the workshop of December 2026 with a line period (BG-26) outside the invoicing period (BG-14) of 2027",
 			edits: []edit{{"<NetAmount>1450.00</NetAmount>", "<NetAmount>1450.00</NetAmount>\n    <BillingPeriod><StartDate>2026-12-10</StartDate><EndDate>2026-12-10</EndDate></BillingPeriod>"}}, expect: rulesFor("PEPPOL-EN16931-R110"), reject: true},
 	}},
+	// Goods as an intra-community supply (K) and their installation under
+	// reverse charge (AE) in one invoice. A gross price (BT-148) that is
+	// not the net price plus the discount breaks no rule: no variant.
+	{name: "machine-supply-austria", cius: zugferdEN16931, key: vatKey("DE293847560", "MB-2026-0731"), variants: []scenarioVariant{
+		{name: "seller-vat-prefix", about: "a VAT identifier of the seller (BT-31) without a country code as prefix",
+			edits: []edit{{"<VATIdentifier>DE293847560</VATIdentifier>", "<VATIdentifier>293847560</VATIdentifier>"}}, expect: rulesFor("BR-CO-09")},
+		{name: "supply-rate", about: "the spare parts of the intra-community supply with a VAT rate of 19 %",
+			edits: []edit{{"<NetPrice>420.00</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate>", "<NetPrice>420.00</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>19</VATRate>"}}, expect: rulesFor("BR-IC-05")},
+		{name: "supply-exemption", about: "an intra-community supply without exemption reason (BT-120) or code (BT-121)",
+			edits: []edit{{"<ExemptionReason>Steuerfreie innergemeinschaftliche Lieferung</ExemptionReason><ExemptionReasonCode>VATEX-EU-IC</ExemptionReasonCode>", ""}}, expect: rulesFor("BR-IC-10")},
+		{name: "reverse-charge-taxable", about: "a taxable amount in reverse charge (BT-116) that leaves out the travel expenses",
+			edits: []edit{{"<TaxableAmount>2920.00</TaxableAmount>", "<TaxableAmount>2280.00</TaxableAmount>"}}, expect: rulesFor("BR-AE-08")},
+		{name: "freight-category", about: "the freight charged under reverse charge (AE), but counted in the taxable amount of the supply (K)",
+			edits: []edit{{"<Amount>850.00</Amount><VATCategoryCode>K</VATCategoryCode>", "<Amount>850.00</Amount><VATCategoryCode>AE</VATCategoryCode>"}}, expect: rulesFor("BR-AE-08", "BR-IC-08")},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

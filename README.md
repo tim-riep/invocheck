@@ -1247,7 +1247,11 @@ and e-mail addresses, and fails the run if it finds one.
   document allowance and charge with percentages and reason codes, whose
   variants break rules of Peppol that XRechnung takes over (an allowance
   amount that is not its percentage of its base, a line period outside
-  the invoicing period).
+  the invoicing period); a press, spare parts and freight delivered to
+  Austria as an intra-community supply (K) and its installation there under
+  reverse charge (AE) in one invoice, with a gross price and price
+  discount, a classified item with its country of origin and an advance
+  payment deducted.
   `billing.xml` is the BillingDocument written by hand, `valid-ubl.xml` and
   `valid-cii.xml` are written from it by the mappings and must be valid
   and map back to the same values, and every `invalid-<variant>-<syntax>.xml`
