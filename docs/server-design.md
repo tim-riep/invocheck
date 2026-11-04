@@ -2116,8 +2116,11 @@ focus. Found and fixed:
   (about a hundred bytes each), so counting nodes after the token could
   not stop it: 8 MB of ` a=""` took some hundred MB before the first
   token. A scan of the raw bytes before the decoder (no allocation;
-  comments, CDATA, processing instructions, declarations and quoted
-  values skipped) refuses a start tag of more than 10,000 attributes.
+  comments, CDATA, processing instructions and quoted values skipped,
+  and a declaration up to its end as `encoding/xml` finds it, with the
+  quotes, nested declarations and comments of an internal subset, so a
+  `>` in an entity value cannot end it early and let a comment hide the
+  root) refuses a start tag of more than 10,000 attributes.
   Input in UTF-16 or UTF-32 is not scanned (its bytes are no
   characters); the node limit still holds for it after the tag.
 - **X3 The panels' downloads ran under the panel's policy.** The input
