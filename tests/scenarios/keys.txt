@@ -6,6 +6,8 @@ advance-payment/valid-cii.xml	VAT	DE123456788	SC-2026-0950
 advance-payment/valid-ubl.xml	VAT	DE123456788	SC-2026-0950
 canary-islands/valid-cii.xml	VAT	ESA12345674	LP-2026/0457
 canary-islands/valid-ubl.xml	VAT	ESA12345674	LP-2026/0457
+cancellation-negative/valid-cii.xml	VAT	DE314159279	ST-2026-0031
+cancellation-negative/valid-ubl.xml	VAT	DE314159279	ST-2026-0031
 ceuta-ipsi/valid-cii.xml	VAT	ESA12345674	CE-2026-0208
 ceuta-ipsi/valid-ubl.xml	VAT	ESA12345674	CE-2026-0208
 construction-13b/valid-cii.xml	TAX	27/840/11223	TB-2026/118

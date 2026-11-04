@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A cancellation of an invoice written as an invoice (380) with
+     negative quantities, as many German firms do instead of a credit
+     note: every line of the cancelled invoice once more with a negative
+     quantity, at 19 % and 7 %, and the freight charged then taken back
+     as a document allowance. The totals and the amount due are negative; the cancelled invoice is the preceding
+     invoice (BG-3). Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>ST-2026-0031</DocumentNumber>
+  <IssueDate>2026-11-03</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-11-17</PaymentDueDate>
+  <BuyerReference>Einkauf Filiale 12</BuyerReference>
+  <PaymentTerms>Der Betrag wird Ihrem Konto innerhalb von 14 Tagen gutgeschrieben.</PaymentTerms>
+  <Note><SubjectCode>AAI</SubjectCode><Content>Storno der Rechnung RE-2026-0874 vom 27.10.2026 wegen doppelter Lieferung.</Content></Note>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <PrecedingDocument><Reference>RE-2026-0874</Reference><IssueDate>2026-10-27</IssueDate></PrecedingDocument>
+  <Seller>
+    <Name>Feinkost Hanse GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 140021</LegalRegistrationIdentifier>
+    <VATIdentifier>DE314159279</VATIdentifier>
+    <PostalAddress><Line1>Fleetstraße 3</Line1><City>Hamburg</City><PostCode>20459</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Seller>
+  <Buyer>
+    <Name>Markthalle Süd KG</Name>
+    <VATIdentifier>DE424242423</VATIdentifier>
+    <PostalAddress><Line1>Marktplatz 1</Line1><City>Lüneburg</City><PostCode>21335</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <ActualDeliveryDate>2026-10-26</ActualDeliveryDate>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>30</PaymentMeansCode>
+    <RemittanceInformation>ST-2026-0031</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE02200505501015871393</AccountIdentifier><AccountName>Markthalle Süd KG</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>18.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Storno Frachtkosten</Reason></DocumentAllowance>
+  <DocumentTotals>
+    <LineNetTotal>-612.40</LineNetTotal>
+    <AllowanceTotal>18.00</AllowanceTotal>
+    <TotalWithoutVAT>-630.40</TotalWithoutVAT>
+    <VATTotal>-72.93</VATTotal>
+    <TotalWithVAT>-703.33</TotalWithVAT>
+    <AmountDue>-703.33</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>-240.00</TaxableAmount><VATAmount>-45.60</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>-390.40</TaxableAmount><VATAmount>-27.33</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>-24</Quantity>
+    <UnitCode>XBO</UnitCode>
+    <NetAmount>-222.00</NetAmount>
+    <PriceDetails><NetPrice>9.25</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Riesling trocken, 0,75 l</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>-16</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>-390.40</NetAmount>
+    <PriceDetails><NetPrice>24.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Bergkäse, 12 Monate gereift</Name></ItemInformation>
+  </Line>
+</BillingDocument>

@@ -1202,7 +1202,8 @@ and e-mail addresses, and fails the run if it finds one.
   from VAT (E) besides goods at 19 %, paid by credit card, from a seller
   with only a tax number; construction work under domestic reverse charge
   (§ 13b UStG, AE) from a seller with only a tax number to a buyer with
-  only a register number, with an advance payment deducted.
+  only a register number, with an advance payment deducted; a cancellation
+  written as an invoice (380) with negative quantities and totals.
   `billing.xml` is the BillingDocument written by hand, `valid-ubl.xml` and
   `valid-cii.xml` are written from it by the mappings and must be valid
   and map back to the same values, and every `invalid-<variant>-<syntax>.xml`

@@ -380,6 +380,17 @@ var scenarios = []scenario{
 		{name: "amount-due", about: "an advance payment (BT-113) the amount due (BT-115) leaves out",
 			edits: []edit{{"<AmountDue>6412.00</AmountDue>", "<AmountDue>14412.00</AmountDue>"}}, expect: rulesFor("BR-CO-16")},
 	}},
+	// A cancellation as an invoice with negative quantities and totals.
+	{name: "cancellation-negative", cius: zugferdEN16931, key: vatKey("DE314159279", "ST-2026-0031"), variants: []scenarioVariant{
+		{name: "negative-price", about: "the sign on the price (BT-146) instead of the quantity",
+			edits: []edit{{"<Quantity>-16</Quantity>", "<Quantity>16</Quantity>"}, {"<NetPrice>24.40</NetPrice>", "<NetPrice>-24.40</NetPrice>"}}, expect: rulesFor("BR-27")},
+		// BR-S-09 compares the absolute amounts: only the VAT total
+		// (BR-CO-14) sees the sign.
+		{name: "positive-vat", about: "the VAT at 7 % in the breakdown (BT-117) without its minus sign",
+			edits: []edit{{"<VATAmount>-27.33</VATAmount>", "<VATAmount>27.33</VATAmount>"}}, expect: rulesFor("BR-CO-14")},
+		{name: "allowance-total", about: "the cancelled freight as a negative allowance total (BT-107)",
+			edits: []edit{{"<AllowanceTotal>18.00</AllowanceTotal>", "<AllowanceTotal>-18.00</AllowanceTotal>"}}, expect: rulesFor("BR-CO-11", "BR-CO-13")},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,
