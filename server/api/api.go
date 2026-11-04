@@ -18,6 +18,7 @@ import (
 	"github.com/tim-riep/invocheck/server/checker"
 	"github.com/tim-riep/invocheck/server/httpx"
 	"github.com/tim-riep/invocheck/server/jobs"
+	"github.com/tim-riep/invocheck/server/store"
 	"github.com/tim-riep/invocheck/server/tenancy"
 )
 
@@ -100,7 +101,11 @@ func (o Options) check(w http.ResponseWriter, r *http.Request) {
 
 	ctx, cancel := context.WithTimeout(r.Context(), o.SyncTimeout)
 	defer cancel()
-	rep, err := o.Worker.Check(ctx, checker.Request{Data: data, Language: lang, HTML: withHTML})
+	creq := checker.Request{Data: data, Language: lang, HTML: withHTML, Mode: store.ModeSync}
+	if t != nil {
+		creq.TenantID = t.ID
+	}
+	rep, err := o.Worker.Check(ctx, creq)
 	if err != nil {
 		switch {
 		case errors.Is(err, context.DeadlineExceeded) && r.Context().Err() == nil:

@@ -92,6 +92,10 @@ func TestInvalid(t *testing.T) {
 		{"jobs: {max_attempts: 0}\n", "jobs.max_attempts"},
 		{"htp: {}\n", "htp"},
 		{"log: {level: loud}\n", "log.level"},
+		{"role: measurement\n", "measurement.shared_secret"},
+		{"role: measurement\nmeasurement: {shared_secret: 0123456789abcdef, url: 'http://m:8082'}\n", "measurement.url"},
+		{"measurement: {url: 'ftp://m', shared_secret: 0123456789abcdef}\n", "measurement.url"},
+		{"measurement: {url: 'http://m:8082', shared_secret: short}\n", "measurement.shared_secret"},
 	} {
 		if _, err := Load(write(t, tc.file), env(nil)); err == nil || !strings.Contains(err.Error(), tc.want) {
 			t.Errorf("%q: error %v, want one about %q", tc.file, err, tc.want)
@@ -188,5 +192,19 @@ func TestCallbackConfig(t *testing.T) {
 	c, err = Load(write(t, "callback:\n  schedule: [5s, 10s]\n  allow_insecure: true\n"), env(nil))
 	if err != nil || len(c.Callback.Schedule) != 2 || !c.Callback.AllowInsecure {
 		t.Errorf("%+v %v", c.Callback, err)
+	}
+}
+
+func TestMeasurementConfig(t *testing.T) {
+	c, err := Load(write(t, "role: measurement\nmeasurement: {listen: ':9000'}\n"),
+		env(map[string]string{"INVOCHECK_MEASUREMENT_SHARED_SECRET": "0123456789abcdef"}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.Role != RoleMeasurement || c.Measurement.Listen != ":9000" || c.Measurement.SharedSecret != "0123456789abcdef" {
+		t.Errorf("%+v", c.Measurement)
+	}
+	if b, _ := c.Print(); strings.Contains(string(b), "0123456789abcdef") {
+		t.Error("the shared secret is printed")
 	}
 }

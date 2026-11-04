@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"io"
 	"net"
+	"net/url"
 	"os"
 	"reflect"
 	"regexp"
@@ -41,7 +42,22 @@ type Config struct {
 	Jobs     Jobs     `yaml:"jobs"`
 	Buffer   Buffer   `yaml:"buffer"`
 	Callback Callback `yaml:"callback"`
-	Log      Log      `yaml:"log"`
+	// Measurement configures the counting of checks.
+	Measurement Measurement `yaml:"measurement"`
+	Log         Log         `yaml:"log"`
+}
+
+// Measurement configures where the events of the checks go and the
+// measurement role.
+type Measurement struct {
+	// URL is the measurement server's base URL; empty keeps the
+	// measurement database (data_dir/measure.db) in this process.
+	URL string `yaml:"url"`
+	// SharedSecret is the bearer secret of the measurement API: required
+	// by the measurement role and to talk to a measurement server.
+	SharedSecret string `yaml:"shared_secret" secret:"true"`
+	// Listen is the address of the measurement role.
+	Listen string `yaml:"listen"`
 }
 
 // HTTP configures the public listener.
@@ -146,7 +162,8 @@ func Default() Config {
 			},
 			Timeout: Duration(10 * time.Second), Concurrency: 4,
 		},
-		Log: Log{Level: "info", Format: "json"},
+		Measurement: Measurement{Listen: ":8082"},
+		Log:         Log{Level: "info", Format: "json"},
 	}
 }
 
@@ -315,10 +332,25 @@ func (c *Config) Validate() error {
 	add := func(format string, a ...any) { errs = append(errs, fmt.Errorf(format, a...)) }
 	switch c.Role {
 	case RoleAllInOne:
-	case RoleGateway, RoleWorker, RoleMeasurement:
+	case RoleMeasurement:
+		if c.Measurement.Listen == "" {
+			add("measurement.listen is empty")
+		}
+		if c.Measurement.URL != "" {
+			add("measurement.url is for the processes that report, not for the measurement role")
+		}
+	case RoleGateway, RoleWorker:
 		add("role %q is not implemented yet, use %s", c.Role, RoleAllInOne)
 	default:
 		add("role %q: use %s, %s, %s or %s", c.Role, RoleAllInOne, RoleGateway, RoleWorker, RoleMeasurement)
+	}
+	if (c.Role == RoleMeasurement || c.Measurement.URL != "") && len(c.Measurement.SharedSecret) < 16 {
+		add("measurement.shared_secret must have at least 16 characters")
+	}
+	if c.Measurement.URL != "" {
+		if u, err := url.Parse(c.Measurement.URL); err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+			add("measurement.url %q: use http(s)://host[:port]", c.Measurement.URL)
+		}
 	}
 	if c.HTTP.Listen == "" {
 		add("http.listen is empty")

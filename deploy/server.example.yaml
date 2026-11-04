@@ -46,6 +46,11 @@ callback:                       # callback jobs (POST /jobs with callback_url)
   allow_private: false          # true allows loopback, private and link-local addresses (SSRF guard)
   allow_insecure: false         # true allows http:// callback URLs
 
+measurement:                    # counting of checks and documents (statistics in the admin panel)
+  url: ""                       # empty: measure.db in data_dir of this process; else the measurement server
+  shared_secret: ""             # bearer secret of the measurement API, at least 16 characters (or INVOCHECK_MEASUREMENT_SHARED_SECRET)
+  listen: :8082                 # role measurement: the ingest and statistics API
+
 log:
   level: info                   # debug, info, warn, error
   format: json                  # json or text

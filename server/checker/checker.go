@@ -4,8 +4,11 @@ package checker
 
 import (
 	"context"
+	"log/slog"
+	"time"
 
 	"github.com/tim-riep/invocheck"
+	"github.com/tim-riep/invocheck/server/measure"
 )
 
 // Request is one invoice to check.
@@ -15,6 +18,10 @@ type Request struct {
 	Language string
 	// HTML builds the HTML report too.
 	HTML bool
+	// TenantID and Mode (sync, poll or callback) are what the check is
+	// measured by; a check without them is not measured.
+	TenantID int64
+	Mode     string
 }
 
 // Worker checks invoices. Check returns an error only if the check could
@@ -29,6 +36,21 @@ type Worker interface {
 type LocalWorker struct {
 	c     *invocheck.Checker
 	slots chan struct{}
+
+	rec  measure.Recorder
+	name string
+	log  *slog.Logger
+}
+
+// Measure makes the worker record an event of every check of a request
+// with a tenant and a mode in rec, under the worker name name. A failure
+// to record is logged and does not fail the check. Call it before the
+// first check.
+func (w *LocalWorker) Measure(rec measure.Recorder, name string, log *slog.Logger) {
+	if log == nil {
+		log = slog.New(slog.DiscardHandler)
+	}
+	w.rec, w.name, w.log = rec, name, log
 }
 
 // NewLocal compiles a Checker with opts and allows slots checks at once.
@@ -55,7 +77,17 @@ func (w *LocalWorker) Check(ctx context.Context, req Request) (*invocheck.Report
 	if lang == "" {
 		lang = w.c.Options().Language
 	}
-	return w.c.CheckWith(ctx, req.Data, invocheck.Options{Language: lang, SkipHTML: !req.HTML})
+	rep, err := w.c.CheckWith(ctx, req.Data, invocheck.Options{Language: lang, SkipHTML: !req.HTML})
+	if err == nil && w.rec != nil && req.TenantID > 0 && req.Mode != "" {
+		ev := measure.FromReport(req.TenantID, req.Mode, rep)
+		ev.At, ev.Worker = measure.Minute(time.Now()), w.name
+		// The check is done: its event is recorded even if the client
+		// has gone meanwhile (D11).
+		if err := w.rec.Record(context.WithoutCancel(ctx), ev); err != nil {
+			w.log.Error("recording a measurement", "tenant_id", req.TenantID, "mode", req.Mode, "error", err.Error())
+		}
+	}
+	return rep, err
 }
 
 // InFlight is the number of checks running now.

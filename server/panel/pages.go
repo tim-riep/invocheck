@@ -97,7 +97,7 @@ func (p *Panel) upload(w http.ResponseWriter, r *http.Request, rq *request) {
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), p.o.SyncTimeout)
 	defer cancel()
-	rep, err := p.o.Worker.Check(ctx, checker.Request{Data: data, Language: lang, HTML: true})
+	rep, err := p.o.Worker.Check(ctx, checker.Request{Data: data, Language: lang, HTML: true, TenantID: rq.tenant.ID, Mode: store.ModeSync})
 	if err != nil {
 		if errors.Is(err, context.DeadlineExceeded) {
 			again(http.StatusServiceUnavailable, "upload.timeout")

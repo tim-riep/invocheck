@@ -3,7 +3,9 @@ package measure
 import (
 	"bytes"
 	"context"
+	"crypto/rand"
 	"crypto/subtle"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -13,6 +15,7 @@ import (
 	"net/url"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -218,4 +221,59 @@ func (c *Client) Stats(ctx context.Context, q Query) ([]Row, error) {
 		return nil, fmt.Errorf("measure: stats: %w", err)
 	}
 	return out.Rows, nil
+}
+
+// Sender records events by sending each as a batch of its own to a
+// measurement server, in the background and at most Concurrency at once;
+// an event that finds no free place, or whose send fails, is logged and
+// lost. It stands in for the durable outbox of a later milestone.
+type Sender struct {
+	c   *Client
+	log *slog.Logger
+	sem chan struct{}
+	wg  sync.WaitGroup
+}
+
+// NewSender returns a Sender to the server of c.
+func NewSender(c *Client, concurrency int, log *slog.Logger) *Sender {
+	if concurrency < 1 {
+		concurrency = 1
+	}
+	if log == nil {
+		log = slog.New(slog.DiscardHandler)
+	}
+	return &Sender{c: c, log: log, sem: make(chan struct{}, concurrency)}
+}
+
+// Record implements Recorder; it does not wait for the send.
+func (s *Sender) Record(ctx context.Context, e Event) error {
+	if err := e.Validate(); err != nil {
+		return fmt.Errorf("measure: event: %w", err)
+	}
+	select {
+	case s.sem <- struct{}{}:
+	default:
+		s.log.Warn("measurement dropped: too many sends at once", "tenant_id", e.TenantID)
+		return nil
+	}
+	s.wg.Add(1)
+	go func() {
+		defer func() { <-s.sem; s.wg.Done() }()
+		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+		defer cancel()
+		b := Batch{ID: "ev-" + randomID(), Source: e.Worker, Events: []Event{e}}
+		if err := s.c.Send(ctx, b); err != nil && !errors.Is(err, ErrKnownBatch) {
+			s.log.Warn("measurement lost", "tenant_id", e.TenantID, "error", err.Error())
+		}
+	}()
+	return nil
+}
+
+// Wait waits for the sends in flight.
+func (s *Sender) Wait() { s.wg.Wait() }
+
+func randomID() string {
+	var b [16]byte
+	rand.Read(b[:])
+	return hex.EncodeToString(b[:])
 }
