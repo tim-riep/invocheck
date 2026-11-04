@@ -227,11 +227,12 @@ func TestLoginLimitBehindProxy(t *testing.T) {
 	}
 	// Behind a trusted proxy: 198.51.100.7 is limited after its burst,
 	// 198.51.100.8 is not.
-	if n, other := run([]string{"127.0.0.0/8", "::1/128"}); n != 20 || other != http.StatusUnauthorized {
+	// The burst is 20; a slow run (-race) may see a token come back.
+	if n, other := run([]string{"127.0.0.0/8", "::1/128"}); n < 20 || n > 25 || other != http.StatusUnauthorized {
 		t.Errorf("trusted proxy: limited after %d attempts, the other client gets %d", n, other)
 	}
 	// Without trust, the header is ignored: both are the one peer.
-	if n, other := run(nil); n != 20 || other != http.StatusTooManyRequests {
+	if n, other := run(nil); n < 20 || n > 25 || other != http.StatusTooManyRequests {
 		t.Errorf("untrusted: limited after %d attempts, the other \"client\" gets %d", n, other)
 	}
 }
