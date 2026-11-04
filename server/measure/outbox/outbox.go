@@ -220,8 +220,16 @@ func (o *Outbox) loop(ctx context.Context) {
 	defer close(o.done)
 	t := time.NewTicker(o.o.Tick)
 	defer t.Stop()
+	var pruned time.Time
 	for {
-		if err := o.Step(ctx, false); err != nil && ctx.Err() == nil {
+		// A wake-up comes with every recorded event; the cap is checked
+		// at most once a tick, since counting a large backlog is not
+		// free.
+		prune := time.Since(pruned) >= o.o.Tick
+		if prune {
+			pruned = time.Now()
+		}
+		if err := o.step(ctx, false, prune); err != nil && ctx.Err() == nil {
 			o.o.Log.Error("measurement outbox", "error", err.Error())
 		}
 		select {
@@ -256,12 +264,16 @@ func (o *Outbox) Close(timeout time.Duration) error {
 // drop what is too old or over the cap, and send the due batches in
 // order until one fails. The loop calls it; tests may call it directly
 // instead of Start.
-func (o *Outbox) Step(ctx context.Context, force bool) error {
+func (o *Outbox) Step(ctx context.Context, force bool) error { return o.step(ctx, force, true) }
+
+func (o *Outbox) step(ctx context.Context, force, prune bool) error {
 	if err := o.batch(ctx, force); err != nil {
 		return err
 	}
-	if err := o.prune(ctx); err != nil {
-		return err
+	if prune {
+		if err := o.prune(ctx); err != nil {
+			return err
+		}
 	}
 	return o.send(ctx)
 }
