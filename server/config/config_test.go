@@ -96,6 +96,7 @@ func TestInvalid(t *testing.T) {
 		{"http: {trust_proxy: [10.0.0.0]}\n", "trust_proxy"},
 		{"jobs: {workers: 0}\n", "jobs.workers"},
 		{"jobs: {queue: 0}\n", "jobs.queue"},
+		{"jobs: {tenant_queue: -1}\n", "jobs.tenant_queue"},
 		{"buffer: {ttl: 0s}\n", "buffer.ttl"},
 		{"jobs: {max_attempts: 0}\n", "jobs.max_attempts"},
 		{"htp: {}\n", "htp"},
