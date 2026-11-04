@@ -102,3 +102,14 @@ func TestServe(t *testing.T) {
 		t.Errorf("serve: %v", err)
 	}
 }
+
+// TestCheckerOptions: the library gets the input limits of the
+// configuration, the node limit too, in every role that checks.
+func TestCheckerOptions(t *testing.T) {
+	cfg := config.Default()
+	cfg.HTTP.MaxBody, cfg.HTTP.MaxNodes = 1<<20, 1234
+	o := checkerOptions(cfg)
+	if o.MaxInputSize != 1<<20 || o.MaxNodes != 1234 || !o.SkipHTML {
+		t.Errorf("%+v", o)
+	}
+}

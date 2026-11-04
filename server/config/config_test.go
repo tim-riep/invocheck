@@ -35,6 +35,14 @@ func TestDefaults(t *testing.T) {
 	if b := int64(c.HTTP.MaxUploads) * int64(c.HTTP.MaxBody); b > 512<<20 {
 		t.Errorf("max_uploads x max_body is %d MiB by default", b>>20)
 	}
+	// And so do the trees of the checks: some hundred bytes per node.
+	if n := c.HTTP.MaxNodes; n <= 0 || n > 1_000_000 {
+		t.Errorf("http.max_nodes is %d by default", n)
+	}
+	c, err = Load("", env(map[string]string{"INVOCHECK_HTTP_MAX_NODES": "-1"}))
+	if err != nil || c.HTTP.MaxNodes != -1 {
+		t.Errorf("INVOCHECK_HTTP_MAX_NODES: %d %v", c.HTTP.MaxNodes, err)
+	}
 }
 
 // The file overrides the defaults, the environment overrides the file.

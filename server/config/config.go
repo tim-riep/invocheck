@@ -166,7 +166,14 @@ type HTTP struct {
 	ShutdownTimeout   Duration `yaml:"shutdown_timeout"`
 	// MaxBody is the largest request body, and the MaxInputSize of the
 	// library.
-	MaxBody     Size     `yaml:"max_body"`
+	MaxBody Size `yaml:"max_body"`
+	// MaxNodes is the most nodes (elements, attributes, texts) of an
+	// invoice, the MaxNodes of the library; 0 is the library's default
+	// (4,000,000), negative no limit. A check
+	// holds its input as a tree of some hundred bytes per node, so this
+	// bounds the memory of one check, which max_body does not: 64 MiB of
+	// empty elements are 16 million nodes.
+	MaxNodes    int      `yaml:"max_nodes"`
 	SyncTimeout Duration `yaml:"sync_timeout"`
 	// TrustProxy lists the networks (CIDRs) of reverse proxies whose
 	// X-Forwarded-Host (tenant resolution) and X-Forwarded-For (the
@@ -305,6 +312,7 @@ func Default() Config {
 			IdleTimeout:       Duration(120 * time.Second),
 			ShutdownTimeout:   Duration(70 * time.Second),
 			MaxBody:           64 << 20,
+			MaxNodes:          1_000_000,
 			SyncTimeout:       Duration(60 * time.Second),
 			MaxUploads:        8,
 		},

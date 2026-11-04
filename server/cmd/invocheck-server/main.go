@@ -106,7 +106,7 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.List
 	if cfg.Role == config.RoleAllInOne || cfg.Workers.Local {
 		start := time.Now()
 		var err error
-		lw, err = checker.NewLocal(invocheck.Options{MaxInputSize: int64(cfg.HTTP.MaxBody), SkipHTML: true}, cfg.Jobs.Workers)
+		lw, err = checker.NewLocal(checkerOptions(cfg), cfg.Jobs.Workers)
 		if err != nil {
 			return err
 		}
@@ -207,6 +207,13 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.List
 	return err
 }
 
+// checkerOptions are the options of the library for the checks of this
+// process: the input limits of http.max_body and http.max_nodes; the HTML
+// report is built per request.
+func checkerOptions(cfg config.Config) invocheck.Options {
+	return invocheck.Options{MaxInputSize: int64(cfg.HTTP.MaxBody), MaxNodes: cfg.HTTP.MaxNodes, SkipHTML: true}
+}
+
 // newPool returns the gateway's worker pool: the remote workers of
 // workers.remote and, if lw is not nil, the local worker.
 func newPool(cfg config.Config, lw *checker.LocalWorker, log *slog.Logger) *proxy.Pool {
@@ -234,7 +241,7 @@ func newPool(cfg config.Config, lw *checker.LocalWorker, log *slog.Logger) *prox
 // outbox to measurement.url.
 func serveWorker(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.Listener) error {
 	start := time.Now()
-	lw, err := checker.NewLocal(invocheck.Options{MaxInputSize: int64(cfg.HTTP.MaxBody), SkipHTML: true}, cfg.Workers.Slots)
+	lw, err := checker.NewLocal(checkerOptions(cfg), cfg.Workers.Slots)
 	if err != nil {
 		return err
 	}

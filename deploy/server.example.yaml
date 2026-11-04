@@ -19,6 +19,7 @@ http:
   idle_timeout: 120s
   shutdown_timeout: 70s         # on SIGTERM, how long checks in flight may finish
   max_body: 64MiB               # largest request, also the largest invoice
+  max_nodes: 1000000            # most nodes (elements, attributes, texts) of an invoice; a check holds them as a tree of some hundred bytes each. 0: 4,000,000; negative: no limit
   sync_timeout: 60s             # a synchronous check that takes longer answers 503
   trust_proxy: []               # CIDRs of reverse proxies whose X-Forwarded-Host is believed
   insecure_cookies: false       # true only for development over plain http (panel cookies without Secure)

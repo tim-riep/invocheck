@@ -150,11 +150,16 @@ func main() {
   the BillingDocument, which describes its structure only, give warnings:
   they say what the report cannot show, not whether the invoice conforms.
 - `Options.SkipHTML` leaves out the HTML; `Options.MaxInputSize` limits the
-  input (64 MiB by default).
+  input (64 MiB by default), `Options.MaxNodes` its nodes (elements,
+  attributes, texts; 4,000,000 by default). A check holds the whole input
+  as a tree, some hundred bytes per node, so the count of nodes bounds its
+  memory better than the bytes: 64 MiB of empty elements are 16 million
+  nodes, an invoice line with all its details about 200.
 - Invoices may come from anyone: a DTD in an invoice cannot make invocheck
   read files or expand entities (a reference to any but the five predefined
   entities is refused as not well-formed), elements nested more than
-  10,000 levels deep are refused before they take memory, the stylesheets
+  10,000 levels deep, more than `MaxNodes` nodes and elements of more than
+  10,000 attributes are refused before they take memory, the stylesheets
   and schemas read no files outside the
   embedded artefacts and nothing from the network, and a deadline on the
   context bounds the time of a check.
@@ -468,6 +473,7 @@ with their defaults; the main ones:
 |---|---|---|
 | `http.listen` | `:8080` | Address of the listener |
 | `http.max_body` | `64MiB` | Largest request; larger is 413. Also the largest invoice |
+| `http.max_nodes` | `1000000` | Most nodes (elements, attributes, texts) of an invoice; more is a fatal finding of the input. A check holds the invoice as a tree, about 250 bytes per node of an empty element and up to about 1 KB per node of a real invoice while its rules run, so this bounds the memory of one check, which `max_body` does not (64 MiB of empty elements are 16 million nodes); an invoice line with all its details has about 200 nodes. 0 is the library's 4,000,000, negative no limit |
 | `http.sync_timeout` | `60s` | A synchronous check that takes longer, waiting included, is 503 |
 | `http.read_header_timeout`, `read_timeout`, `write_timeout`, `idle_timeout` | 10s, 60s, 180s, 120s | Timeouts of the HTTP server; `write_timeout` must be longer than `sync_timeout` (on a worker, than `workers.check_timeout`), since the answer of a check is written after it |
 | `http.shutdown_timeout` | `70s` | On SIGTERM or SIGINT, how long checks in flight may finish |
@@ -1033,9 +1039,11 @@ be.
 
 ### Security
 
-- **Input.** The library refuses DTDs and entity references and
-  elements nested more than 10,000 levels deep, reads no
-  files and bounds the input (`http.max_body`, also the largest invoice);
+- **Input.** The library refuses DTDs and entity references,
+  elements nested more than 10,000 levels deep and elements of more than
+  10,000 attributes, reads no
+  files and bounds the input (`http.max_body`, also the largest invoice)
+  and its nodes (`http.max_nodes`, which bound the tree a check holds);
   at most `http.max_uploads` large bodies of authenticated requests are
   held at once (503 `busy` beyond), so their memory stays below about
   `max_uploads` × `max_body`, and a form read before any login is capped
