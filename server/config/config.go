@@ -83,6 +83,14 @@ type Measurement struct {
 	SharedSecret string `yaml:"shared_secret" secret:"true"`
 	// Listen is the address of the measurement role.
 	Listen string `yaml:"listen"`
+	// BatchSize closes a batch of the outbox (data_dir/outbox.db) at this
+	// many events, BatchInterval this long after its first event.
+	BatchSize     int      `yaml:"batch_size"`
+	BatchInterval Duration `yaml:"batch_interval"`
+	// MaxAge drops an undelivered batch older than this, with a warning.
+	MaxAge Duration `yaml:"max_age"`
+	// MaxEvents caps the outbox; beyond, the oldest batches are dropped.
+	MaxEvents int `yaml:"max_events"`
 }
 
 // HTTP configures the public listener.
@@ -203,10 +211,13 @@ func Default() Config {
 			},
 			Timeout: Duration(10 * time.Second), Concurrency: 4,
 		},
-		Measurement: Measurement{Listen: ":8082"},
-		Blob:        Blob{Default: DefaultBlobProvider, Providers: map[string]BlobProvider{DefaultBlobProvider: {Type: "fs"}}},
-		OIDC:        OIDC{Timeout: Duration(10 * time.Second)},
-		Log:         Log{Level: "info", Format: "json"},
+		Measurement: Measurement{
+			Listen: ":8082", BatchSize: 500, BatchInterval: Duration(10 * time.Second),
+			MaxAge: Duration(7 * 24 * time.Hour), MaxEvents: 1_000_000,
+		},
+		Blob: Blob{Default: DefaultBlobProvider, Providers: map[string]BlobProvider{DefaultBlobProvider: {Type: "fs"}}},
+		OIDC: OIDC{Timeout: Duration(10 * time.Second)},
+		Log:  Log{Level: "info", Format: "json"},
 	}
 }
 
@@ -410,6 +421,15 @@ func (c *Config) Validate() error {
 		if u, err := url.Parse(c.Measurement.URL); err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
 			add("measurement.url %q: use http(s)://host[:port]", c.Measurement.URL)
 		}
+	}
+	if c.Measurement.BatchSize < 1 || c.Measurement.BatchSize > 10000 {
+		add("measurement.batch_size %d: use 1 to 10000", c.Measurement.BatchSize)
+	}
+	if c.Measurement.BatchInterval.D() < 100*time.Millisecond || c.Measurement.MaxAge.D() < time.Minute {
+		add("measurement.batch_interval must be at least 100ms and measurement.max_age at least 1m")
+	}
+	if c.Measurement.MaxEvents < c.Measurement.BatchSize {
+		add("measurement.max_events must be at least measurement.batch_size")
 	}
 	if c.HTTP.Listen == "" {
 		add("http.listen is empty")

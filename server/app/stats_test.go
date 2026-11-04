@@ -8,19 +8,23 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/tim-riep/invocheck"
 	"github.com/tim-riep/invocheck/server/auth"
 	"github.com/tim-riep/invocheck/server/checker"
 	"github.com/tim-riep/invocheck/server/config"
 	"github.com/tim-riep/invocheck/server/measure"
+	"github.com/tim-riep/invocheck/server/measure/outbox"
 	"github.com/tim-riep/invocheck/server/panel"
 	"github.com/tim-riep/invocheck/server/store"
 )
 
 // measuredServer is a plain-HTTP server whose local worker records its
-// checks in a measurement store, with the admin panel's statistics on it.
-func measuredServer(t *testing.T) (*fixture, *panelFixture, *measure.Store) {
+// checks through an outbox into a measurement store (in-process delivery
+// as in all-in-one), with the admin panel's statistics and measurement
+// page on it. The outbox is not started: a test delivers with Step.
+func measuredServer(t *testing.T) (*fixture, *panelFixture, *measure.Store, *outbox.Outbox) {
 	t.Helper()
 	ms, err := measure.Open(context.Background(), filepath.Join(t.TempDir(), "measure.db"))
 	if err != nil {
@@ -32,7 +36,12 @@ func measuredServer(t *testing.T) (*fixture, *panelFixture, *measure.Store) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { w.Close() })
-	w.Measure(ms, "test-worker", nil)
+	ob, err := outbox.Open(context.Background(), filepath.Join(t.TempDir(), "outbox.db"), outbox.SinkFunc(ms.Ingest), outbox.Options{Source: "test-worker"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { ob.Close(time.Second) })
+	w.Measure(ob, "test-worker", nil)
 	c := testConfig(func(c *config.Config) { c.HTTP.InsecureCookies = true })
 	d, db, keys := testDeps(t, c, w)
 	pn := panel.New(panel.Options{
@@ -41,6 +50,7 @@ func measuredServer(t *testing.T) (*fixture, *panelFixture, *measure.Store) {
 	})
 	adm := NewAdmin(c, pn, w, d.Jobs)
 	adm.SetStats(ms)
+	adm.SetOutbox(ob)
 	d.Panel, d.Admin = pn, adm
 	s := httptest.NewServer(New(c, d))
 	t.Cleanup(s.Close)
@@ -61,7 +71,7 @@ func measuredServer(t *testing.T) (*fixture, *panelFixture, *measure.Store) {
 			t.Fatal(err)
 		}
 	}
-	return &fixture{Server: s, db: db, jobs: d.Jobs, cb: d.Callbacks, clock: &clock{}, keys: keys}, pf, ms
+	return &fixture{Server: s, db: db, jobs: d.Jobs, cb: d.Callbacks, clock: &clock{}, keys: keys}, pf, ms, ob
 }
 
 func mustTenant(t *testing.T, db *store.DB, slug string) *store.Tenant {
@@ -77,7 +87,7 @@ func mustTenant(t *testing.T, db *store.DB, slug string) *store.Tenant {
 // document twice is two checks and one document; an input without a key
 // is not countable; the admin panel shows it all and exports CSV.
 func TestMeasuredChecks(t *testing.T) {
-	f, pf, ms := measuredServer(t)
+	f, pf, ms, ob := measuredServer(t)
 	valid := read(t, validCase)
 	sync := func(slug string, body []byte) {
 		t.Helper()
@@ -93,6 +103,27 @@ func TestMeasuredChecks(t *testing.T) {
 	sync("beta", valid)
 
 	ctx := context.Background()
+	// The events wait in the outbox until a batch is sent.
+	b := pf.english(t)
+	b.adminLogin()
+	resp, body := b.get("/admin/measurement")
+	wantStatus(t, "measurement page", resp, body, 200)
+	for _, s := range []string{`href="/admin/measurement"`, "Events waiting", "<td>5</td>", "the measurement database of this process", "never"} {
+		if !strings.Contains(body, s) {
+			t.Errorf("measurement page has no %q: %.2000s", s, body)
+		}
+	}
+	if rows, _ := ms.Stats(ctx, measure.Query{}); len(rows) != 0 {
+		t.Fatalf("measured before the outbox sent: %+v", rows)
+	}
+	if err := ob.Step(ctx, true); err != nil {
+		t.Fatal(err)
+	}
+	resp, body = b.get("/admin/measurement?format=json")
+	wantStatus(t, "measurement json", resp, body, 200)
+	if !strings.Contains(body, `"events":0`) || !strings.Contains(body, `"delivered_batches":1`) {
+		t.Errorf("measurement json %s", body)
+	}
 	acme, beta := mustTenant(t, f.db, "acme"), mustTenant(t, f.db, "beta")
 	rows, err := ms.Stats(ctx, measure.Query{Group: []string{measure.ByTenant, measure.ByMode}})
 	if err != nil {
@@ -113,9 +144,7 @@ func TestMeasuredChecks(t *testing.T) {
 	}
 
 	// The admin panel.
-	b := pf.english(t)
-	b.adminLogin()
-	resp, body := b.get("/admin/stats")
+	resp, body = b.get("/admin/stats")
 	wantStatus(t, "stats page", resp, body, 200)
 	for _, s := range []string{`href="/admin/stats"`, "By processing mode", "asynchronous (polling)", "Not countable", `name="period"`} {
 		if !strings.Contains(body, s) {
@@ -149,9 +178,11 @@ func TestMeasuredChecks(t *testing.T) {
 	// A tenant's owner is no administrator.
 	o := pf.english(t)
 	o.login("acme", "owner@acme.test")
-	resp, _ = o.get("/admin/stats")
-	if resp.StatusCode != http.StatusSeeOther {
-		t.Errorf("an owner at /admin/stats: %s", resp.Status)
+	for _, p := range []string{"/admin/stats", "/admin/measurement"} {
+		resp, _ = o.get(p)
+		if resp.StatusCode != http.StatusSeeOther {
+			t.Errorf("an owner at %s: %s", p, resp.Status)
+		}
 	}
 }
 
@@ -164,6 +195,11 @@ func TestAdminStatsNotConfigured(t *testing.T) {
 	resp, body := b.get("/admin/stats")
 	wantStatus(t, "stats page", resp, body, 200)
 	if !strings.Contains(body, "measurement is not configured") {
+		t.Errorf("no note: %.800s", body)
+	}
+	resp, body = b.get("/admin/measurement")
+	wantStatus(t, "measurement page", resp, body, 200)
+	if !strings.Contains(body, "no measurement outbox") {
 		t.Errorf("no note: %.800s", body)
 	}
 }

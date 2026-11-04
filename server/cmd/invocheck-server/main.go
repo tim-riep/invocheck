@@ -37,6 +37,7 @@ import (
 	"github.com/tim-riep/invocheck/server/httpx"
 	"github.com/tim-riep/invocheck/server/jobs"
 	"github.com/tim-riep/invocheck/server/measure"
+	"github.com/tim-riep/invocheck/server/measure/outbox"
 )
 
 func main() {
@@ -100,7 +101,7 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.List
 	}
 	defer w.Close()
 	log.Info("checker ready", "duration", time.Since(start), "workers", cfg.Jobs.Workers)
-	stats, closeMeasure, err := measurement(ctx, cfg, w, log)
+	stats, ob, closeMeasure, err := measurement(ctx, cfg, w, log)
 	if err != nil {
 		return err
 	}
@@ -153,6 +154,7 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.List
 	go pn.Sweep(ctx, time.Hour)
 	adm := app.NewAdmin(cfg, pn, w, jm)
 	adm.SetStats(stats)
+	adm.SetOutbox(ob)
 	h := app.New(cfg, app.Deps{
 		Worker:    w,
 		Jobs:      jm,
@@ -181,27 +183,48 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.List
 	return err
 }
 
-// measurement makes the local worker record its checks: in the
-// measurement database of this process, or, with measurement.url, at the
+// measurement makes the local worker record its checks through the
+// outbox (data_dir/outbox.db), which delivers them in batches to the
+// measurement database of this process or, with measurement.url, to the
 // measurement server. It returns the source of the admin panel's
-// statistics and a function that closes what it opened.
-func measurement(ctx context.Context, cfg config.Config, w *checker.LocalWorker, log *slog.Logger) (measure.Source, func(), error) {
+// statistics, the outbox for its measurement page and a function that
+// closes what it opened.
+func measurement(ctx context.Context, cfg config.Config, w *checker.LocalWorker, log *slog.Logger) (measure.Source, *outbox.Outbox, func(), error) {
 	name, _ := os.Hostname()
+	if err := os.MkdirAll(cfg.DataDir, 0o700); err != nil {
+		return nil, nil, nil, err
+	}
+	var src measure.Source
+	var sink outbox.Sink
+	closeStore := func() {}
 	if cfg.Measurement.URL != "" {
 		c := &measure.Client{URL: cfg.Measurement.URL, Secret: cfg.Measurement.SharedSecret}
-		snd := measure.NewSender(c, 16, log)
-		w.Measure(snd, name, log)
-		return c, snd.Wait, nil
+		src, sink = c, c
+	} else {
+		ms, err := measure.Open(ctx, filepath.Join(cfg.DataDir, "measure.db"))
+		if err != nil {
+			return nil, nil, nil, err
+		}
+		src, sink, closeStore = ms, outbox.SinkFunc(ms.Ingest), func() { ms.Close() }
 	}
-	if err := os.MkdirAll(cfg.DataDir, 0o700); err != nil {
-		return nil, nil, err
-	}
-	ms, err := measure.Open(ctx, filepath.Join(cfg.DataDir, "measure.db"))
+	m := cfg.Measurement
+	ob, err := outbox.Open(ctx, filepath.Join(cfg.DataDir, "outbox.db"), sink, outbox.Options{
+		Source: name, BatchSize: m.BatchSize, Interval: m.BatchInterval.D(), MaxAge: m.MaxAge.D(), MaxEvents: m.MaxEvents, Log: log,
+	})
 	if err != nil {
-		return nil, nil, err
+		closeStore()
+		return nil, nil, nil, err
 	}
-	w.Measure(ms, name, log)
-	return ms, func() { ms.Close() }, nil
+	w.Measure(ob, name, log)
+	ob.Start(ctx)
+	return src, ob, func() {
+		// A last batch of what is open, sent if the sink answers soon;
+		// the rest waits in outbox.db for the next start.
+		if err := ob.Close(10 * time.Second); err != nil {
+			log.Error("closing the measurement outbox", "error", err.Error())
+		}
+		closeStore()
+	}, nil
 }
 
 // serveMeasurement runs the measurement role: the ingest and statistics

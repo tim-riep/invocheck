@@ -15,6 +15,7 @@ import (
 
 	"github.com/tim-riep/invocheck/server/config"
 	"github.com/tim-riep/invocheck/server/measure"
+	"github.com/tim-riep/invocheck/server/measure/outbox"
 )
 
 // The measurement role serves the ingest and statistics API and /healthz,
@@ -60,12 +61,17 @@ func TestServeMeasurement(t *testing.T) {
 		t.Errorf("resend: %v", err)
 	}
 	// An all-in-one process sends its checks there.
-	snd := measure.NewSender(c, 2, log)
-	e.Mode = measure.ModeSync
-	if err := snd.Record(ctx, e); err != nil {
+	ob, err := outbox.Open(ctx, filepath.Join(t.TempDir(), "outbox.db"), c, outbox.Options{Log: log})
+	if err != nil {
 		t.Fatal(err)
 	}
-	snd.Wait()
+	e.Mode = measure.ModeSync
+	if err := ob.Record(ctx, e); err != nil {
+		t.Fatal(err)
+	}
+	if err := ob.Close(5 * time.Second); err != nil {
+		t.Fatal(err)
+	}
 	rows, err := c.Stats(ctx, measure.Query{Group: []string{measure.ByMode}})
 	if err != nil {
 		t.Fatal(err)

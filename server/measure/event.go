@@ -90,7 +90,7 @@ func (b Batch) Validate() error {
 }
 
 // Recorder takes the event of each check. The in-process measurement
-// store is one; the outbox of a worker will be another.
+// store is one (tests use it), the outbox (measure/outbox) the other.
 type Recorder interface {
 	Record(ctx context.Context, e Event) error
 }
