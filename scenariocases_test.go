@@ -578,6 +578,14 @@ var scenarios = []scenario{
 		{name: "allowance-total", about: "a sum of allowances (BT-107) that is not the goodwill allowance",
 			edits: []edit{{"<AllowanceTotal>10.00</AllowanceTotal>", "<AllowanceTotal>12.00</AllowanceTotal>"}}, expect: rulesFor("BR-CO-11", "BR-CO-13")},
 	}},
+	{name: "austria-garden-centre", cius: zugferdEN16931, key: vatKey("ATU76543215", "RE-2026-11-0233"), variants: []scenarioVariant{
+		{name: "vat-amount", about: "the VAT at 13 % (BT-117) 2.00 too high and the totals with it",
+			edits: []edit{{"<VATAmount>18.42</VATAmount>", "<VATAmount>20.42</VATAmount>"}, {"<VATTotal>41.20</VATTotal>", "<VATTotal>43.20</VATTotal>"}, {"<TotalWithVAT>331.00</TotalWithVAT>", "<TotalWithVAT>333.00</TotalWithVAT>"}, {"<AmountDue>331.00</AmountDue>", "<AmountDue>333.00</AmountDue>"}}, expect: rulesFor("BR-CO-17", "BR-S-09")},
+		{name: "charge-total", about: "a sum of charges (BT-108) that is not the delivery charge",
+			edits: []edit{{"<ChargeTotal>9.90</ChargeTotal>", "<ChargeTotal>9.00</ChargeTotal>"}}, expect: rulesFor("BR-CO-12", "BR-CO-13")},
+		{name: "seller-vat-check", about: "an Austrian VAT identifier of the seller with a wrong check digit",
+			edits: []edit{{"<VATIdentifier>ATU76543215</VATIdentifier>", "<VATIdentifier>ATU76543216</VATIdentifier>"}}, expect: rulesFor("BR-INVOCHECK-2")},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

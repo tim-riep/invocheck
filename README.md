@@ -1290,7 +1290,9 @@ and e-mail addresses, and fails the run if it finds one.
   to a household in the profile BASIC from a seller with only a tax
   number and a register number, with the labour costs for § 35a EStG in a
   note, whose CII variants use what BASIC leaves out (item attributes, the
-  seller's item identifier, the account name).
+  seller's item identifier, the account name); a domestic Austrian invoice
+  of a garden centre at 20 %, 13 % and 10 % with a line allowance and a
+  delivery charge.
   `billing.xml` is the BillingDocument written by hand, `valid-ubl.xml` and
   `valid-cii.xml` are written from it by the mappings and must be valid
   and map back to the same values, and every `invalid-<variant>-<syntax>.xml`
