@@ -2366,6 +2366,12 @@ Reviewed and left as they are:
   provider as not configured). The store does not know the configured
   providers, and dropping the hold for them would lose invoices the
   administrator asked to keep; README says to move the tenants first.
+- **Deleting a check does not touch its archive.** `DELETE /jobs/{id}`
+  and the panel's delete remove the check from the buffer; an archive
+  already made stays until its date, and a check deleted before the
+  background copy ran is not archived. Retention keeps what the tenant
+  sent for the tenant (it could as well not send it), not against it;
+  README says so.
 - Held: the shared entry point's neutral answers and delay, the panels'
   CSRF wrapping and the login double-submit cookie, the OIDC flow's
   binding to the tenant and its guarded client with a body limit, the
