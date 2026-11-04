@@ -216,6 +216,17 @@ var scenarios = []scenario{
 		{name: "seller-city", about: "an XRechnung without the city of the seller (BT-37)",
 			edits: []edit{{"<City>Köln</City><PostCode>50667</PostCode>", "<PostCode>50667</PostCode>"}}, expect: rulesFor("BR-DE-3"), reject: true},
 	}},
+	{name: "foreign-currency-vat", cius: zugferdEN16931, key: vatKey("DE987654328", "USD-2026-0042"), variants: []scenarioVariant{
+		{name: "tax-currency", about: "an accounting currency (BT-6) of no list",
+			edits:  []edit{{"<TaxCurrencyCode>EUR</TaxCurrencyCode>", "<TaxCurrencyCode>EURO</TaxCurrencyCode>"}},
+			expect: map[string][]string{"ubl": {"BR-CL-03", "BR-CL-05"}, "cii": {"BR-CL-03", "BR-CL-05", "FX-SCH-A-000607", "FX-SCH-A-000610"}}},
+		// BT-111 is then written with an empty currency.
+		{name: "no-accounting-currency", about: "the VAT total in the accounting currency (BT-111) without an accounting currency (BT-6)",
+			edits: []edit{{"<TaxCurrencyCode>EUR</TaxCurrencyCode>", ""}}, expect: rulesFor("BR-CL-03")},
+	}},
+	// foreign-currency-vat once more, written differently: the same key
+	// once normalised, see server/measure.
+	{name: "resend-duplicate", cius: zugferdEN16931, key: vatKey("DE 987 654 328", "usd-2026-0042")},
 	{name: "xrechnung-skonto", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: vatKey("DE161803398", "2026-T-00412"), variants: []scenarioVariant{
 		{name: "skonto-format", about: "a cash discount in the payment terms with a comma as decimal separator",
 			edits: []edit{{"#PROZENT=2.00#", "#PROZENT=2,00#"}}, expect: rulesFor("BR-DE-18"), reject: true},

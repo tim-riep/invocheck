@@ -18,12 +18,16 @@ export-foreign-currency/valid-cii.xml	VAT	DE987654328	EX-2026-0019
 export-foreign-currency/valid-ubl.xml	VAT	DE987654328	EX-2026-0019
 factoring/valid-cii.xml	VAT	DE271828180	F-2026-3317
 factoring/valid-ubl.xml	VAT	DE271828180	F-2026-3317
+foreign-currency-vat/valid-cii.xml	VAT	DE987654328	USD-2026-0042
+foreign-currency-vat/valid-ubl.xml	VAT	DE987654328	USD-2026-0042
 handwritten-prefixes/valid-cii.xml	VAT	DE 314 159 262	HW-2026-0001
 handwritten-prefixes/valid-ubl.xml	VAT	DE 314 159 262	HW-2026-0001
 intra-community/valid-cii.xml	VAT	DE123456788	IG-2026-0077
 intra-community/valid-ubl.xml	VAT	DE123456788	IG-2026-0077
 not-countable/valid-cii.xml	-
 not-countable/valid-ubl.xml	-
+resend-duplicate/valid-cii.xml	VAT	DE 987 654 328	usd-2026-0042
+resend-duplicate/valid-ubl.xml	VAT	DE 987 654 328	usd-2026-0042
 reverse-charge/valid-cii.xml	VAT	DE314159262	RC-2026-0310
 reverse-charge/valid-ubl.xml	VAT	DE314159262	RC-2026-0310
 self-billing/valid-cii.xml	TAX	231/250/30417	GU-2026-10-117

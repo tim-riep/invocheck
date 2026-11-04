@@ -110,7 +110,10 @@ func TestFromReportUnmapped(t *testing.T) {
 
 // TestKeysOfScenarios checks the documents of tests/scenarios/keys.txt
 // with the library and compares the key of the report with the list; the
-// UBL and the CII of a scenario must share a key.
+// UBL and the CII of a scenario must share a key. It then records every
+// check in a store: the documents counted are the distinct keys once
+// normalised (resend-duplicate is foreign-currency-vat written
+// differently), the documents without key are counted apart.
 func TestKeysOfScenarios(t *testing.T) {
 	if testing.Short() {
 		t.Skip("compiles a checker")
@@ -128,6 +131,9 @@ func TestKeysOfScenarios(t *testing.T) {
 	byScenario := map[string]string{}
 	sc := bufio.NewScanner(f)
 	n := 0
+	store := openStore(t)
+	var events []Event
+	distinct := map[Key]bool{}
 	for sc.Scan() {
 		line := sc.Text()
 		if line == "" || strings.HasPrefix(line, "#") {
@@ -140,6 +146,8 @@ func TestKeysOfScenarios(t *testing.T) {
 			t.Fatal(doc, err)
 		}
 		ev := FromReport(1, ModeSync, rep)
+		ev.At = Minute(day1)
+		events = append(events, ev)
 		if fields[1] == "-" {
 			if ev.Countable {
 				t.Errorf("%s: countable, want not", doc)
@@ -147,6 +155,7 @@ func TestKeysOfScenarios(t *testing.T) {
 			continue
 		}
 		want := Key{fields[1], NormaliseIdentifier(fields[2]), NormaliseNumber(fields[3])}
+		distinct[want] = true
 		if !ev.Countable || ev.KeyHash != want.Hash(1) {
 			t.Errorf("%s: event %+v, want key %+v", doc, ev, want)
 		}
@@ -159,5 +168,18 @@ func TestKeysOfScenarios(t *testing.T) {
 	}
 	if n < 10 {
 		t.Errorf("only %d countable documents in keys.txt", n)
+	}
+	if byScenario["resend-duplicate"] == "" || byScenario["resend-duplicate"] != byScenario["foreign-currency-vat"] {
+		t.Errorf("resend-duplicate and foreign-currency-vat have different keys")
+	}
+	if err := store.Ingest(context.Background(), Batch{ID: "scenarios-0001", Source: "test", Events: events}); err != nil {
+		t.Fatal(err)
+	}
+	want := Row{Checks: int64(len(events)), Countable: int64(n), Uncountable: int64(len(events) - n), Documents: int64(len(distinct))}
+	if got := total(t, store, Query{}); got != want {
+		t.Errorf("total = %+v, want %+v", got, want)
+	}
+	if len(distinct) >= n/2 {
+		t.Errorf("%d distinct keys of %d countable documents: no duplicates", len(distinct), n)
 	}
 }

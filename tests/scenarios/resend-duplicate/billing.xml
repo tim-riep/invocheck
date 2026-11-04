@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The invoice of foreign-currency-vat sent once more, a week later and
+     reformatted by another system: the VAT identifier of the seller with
+     spaces, the invoice number in lower case and a note that it is a copy.
+     The server counts both under one key, so the document counts once.
+     Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>usd-2026-0042</DocumentNumber>
+  <IssueDate>2026-11-07</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>USD</DocumentCurrencyCode>
+  <TaxCurrencyCode>EUR</TaxCurrencyCode>
+  <PaymentDueDate>2026-11-30</PaymentDueDate>
+  <BuyerReference>IT-Einkauf</BuyerReference>
+  <ContractReference>LIC-2024-007</ContractReference>
+  <PaymentTerms>Payable within 30 days in USD.</PaymentTerms>
+  <Note><SubjectCode>TXD</SubjectCode><Content>Umsatzsteuer in EUR zum Kurs von 0,92 EUR je USD (EZB-Referenzkurs vom 31.10.2026).</Content></Note>
+  <Note><Content>Kopie der Rechnung vom 31.10.2026, erneut übermittelt.</Content></Note>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Datenwerk Analytics GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 210771</LegalRegistrationIdentifier>
+    <VATIdentifier>DE 987 654 328</VATIdentifier>
+    <PostalAddress><Line1>Leopoldstraße 250</Line1><City>München</City><PostCode>80807</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Accounts</ContactPoint><Email>accounts@datenwerk.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Maschinenbau Oberland AG</Name>
+    <VATIdentifier>DE123456788</VATIdentifier>
+    <PostalAddress><Line1>Industriestraße 8</Line1><City>Rosenheim</City><PostCode>83022</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <BillingPeriod><StartDate>2026-10-01</StartDate><EndDate>2026-10-31</EndDate></BillingPeriod>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>30</PaymentMeansCode>
+    <RemittanceInformation>USD-2026-0042</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE89370400440532013000</AccountIdentifier><AccountName>Datenwerk Analytics GmbH, USD</AccountName><ServiceProviderIdentifier>COBADEFFXXX</ServiceProviderIdentifier></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentTotals>
+    <LineNetTotal>3900.00</LineNetTotal>
+    <TotalWithoutVAT>3900.00</TotalWithoutVAT>
+    <VATTotal>741.00</VATTotal>
+    <VATTotalInAccountingCurrency>681.72</VATTotalInAccountingCurrency>
+    <TotalWithVAT>4641.00</TotalWithVAT>
+    <AmountDue>4641.00</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>3900.00</TaxableAmount><VATAmount>741.00</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2500.00</NetAmount>
+    <BillingPeriod><StartDate>2026-10-01</StartDate><EndDate>2026-10-31</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1250.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Analytics Server, licence per instance and month</Name><SellerIdentifier>DWA-SRV-M</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>1400.00</NetAmount>
+    <PriceDetails><NetPrice>140.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Consulting, data model review</Name></ItemInformation>
+  </Line>
+</BillingDocument>
