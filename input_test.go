@@ -5,11 +5,15 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"strings"
 	"sync"
 	"testing"
+	"testing/iotest"
 	"time"
+
+	"golang.org/x/text/encoding/charmap"
 )
 
 func TestDetect(t *testing.T) {
@@ -130,6 +134,10 @@ func TestAttributeLimit(t *testing.T) {
 	for name, doc := range map[string][]byte{
 		"start tag after a subset": []byte(`<!DOCTYPE Invoice [<!ENTITY a "x>y<!--">]>` + "\n" + root + attrs(maxAttrs+1) + "/><!-- -->"),
 		"element in an entity":     []byte(`<!DOCTYPE Invoice [<!ENTITY e "<x` + strings.Repeat(` a=''`, 5) + `>">]>` + "\n" + root + attrs(maxAttrs+1) + "/>"),
+
+		// encoding/xml takes the byte after <! as it is: this quote
+		// opens nothing, the declaration ends at the first >.
+		"quote after the bang": []byte(`<!'x>` + "\n" + root + attrs(maxAttrs+1) + "/>"),
 	} {
 		if line, within := attrsWithin(doc, maxAttrs); within || line != 2 {
 			t.Errorf("%s: within=%v at line %d", name, within, line)
@@ -142,6 +150,82 @@ func TestAttributeLimit(t *testing.T) {
 	if _, within := attrsWithin(append([]byte{0xff, 0xfe, '<', 0}, bad...), maxAttrs); !within {
 		t.Error("UTF-16 input scanned")
 	}
+}
+
+// TestAttributeLimitEncoded checks the limit of attributes in a declared
+// encoding that is not ASCII compatible: in EBCDIC the raw bytes hold no
+// start tag the raw scan could see, so the decoded characters count.
+func TestAttributeLimitEncoded(t *testing.T) {
+	ebcdic := func(body string) []byte {
+		enc, err := charmap.CodePage037.NewEncoder().String("\n" + body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return []byte(`<?xml version="1.0" encoding="IBM037"?>` + enc)
+	}
+	root := `<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"`
+	ok := ebcdic(root + `><!-- a=1 > b=2 --><![CDATA[ <x a=1 b=2> ]]]><?pi a=1 b=2?>` +
+		`<x` + attrsOf(maxAttrs-2) + ` b="=>=" c='=>'/>` + strings.Repeat("=", 2*maxAttrs) + `</Invoice>`)
+	if got, err := detect(ok, 0); got != UBLInvoice || err != nil {
+		t.Errorf("refused: %v %+v", got, err)
+	}
+	bad := ebcdic(root + ">\n<x\n" + attrsOf(maxAttrs+1) + "/></Invoice>")
+	if _, within := attrsWithin(bad, maxAttrs); !within {
+		t.Fatal("the raw scan sees the EBCDIC start tag; the test proves nothing")
+	}
+	allocs := testing.AllocsPerRun(1, func() {
+		if _, err := detect(bad, 0); err == nil || err.key != "toomanyattrs" || err.line != 3 {
+			t.Fatalf("%+v", err)
+		}
+	})
+	// The decoder reads behind the scan: it may hold up to maxAttrs
+	// attributes of the tag, not millions.
+	if allocs > 4*maxAttrs {
+		t.Errorf("%.0f allocations before the refusal", allocs)
+	}
+}
+
+// TestAttrScanner checks the streaming scan byte by byte, so every
+// construct is split across reads.
+func TestAttrScanner(t *testing.T) {
+	for name, tc := range map[string]struct {
+		doc  string
+		fail bool
+	}{
+		"within":        {"<x" + attrsOf(3) + "/>", false},
+		"over":          {"<x" + attrsOf(4) + "/>", true},
+		"quoted":        {`<x a="==>" b='=>=' c="'"/>`, false},
+		"comment":       {"<!-- <x a=1 b=2 c=3 d=4> --->", false},
+		"cdata":         {"<![CDATA[ <x a=1 b=2 c=3 d=4> ]]]>", false},
+		"pi":            {"<?pi a=1 b=2 c=3 d=4 ?>", false},
+		"declaration":   {"<!ENTITY a=1 b=2 c=3 d=4>", false},
+		"end tag":       {"</x a=1 b=2 c=3 d=4>", false},
+		"text":          {"<x>a=1 b=2 c=3 d=4</x>", false},
+		"after comment": {"<!-- \" --><x" + attrsOf(4) + "/>", true},
+		"after cdata":   {"<![CDATA[ ' ]]><x" + attrsOf(4) + "/>", true},
+		"two tags":      {"<x" + attrsOf(3) + "><y" + attrsOf(3) + "/></x>", false},
+		// encoding/xml reads <!> as the start of a declaration; the tag is in it.
+		"short bang":    {"<!>" + "<x" + attrsOf(4) + "/>", false},
+		"subset":        {`<!DOCTYPE I [<!ENTITY a "x>y<!--"><!-- ' > --><!ENTITY b '>'>]><x` + attrsOf(4) + "/>", true},
+		"subset within": {`<!DOCTYPE I [<!ENTITY a "x>y<!--"><!-- ' > --><!ENTITY b '>'>]><x` + attrsOf(3) + "/>", false},
+		"bang quote":    {`<!'x><x` + attrsOf(4) + "/>", true},
+		"nested <>":     {`<!DOCTYPE I [<>]><x` + attrsOf(4) + "/>", true},
+	} {
+		s := &attrScanner{r: iotest.OneByteReader(strings.NewReader(tc.doc)), max: 3, line: 1}
+		_, err := io.ReadAll(s)
+		var many *tooManyAttrs
+		if got := errors.As(err, &many); got != tc.fail {
+			t.Errorf("%s: %v", name, err)
+		}
+	}
+}
+
+func attrsOf(n int) string {
+	var b strings.Builder
+	for i := range n {
+		fmt.Fprintf(&b, ` a%d=""`, i)
+	}
+	return b.String()
 }
 
 // TestBrokenInput checks that input that is no e-invoice comes back as a

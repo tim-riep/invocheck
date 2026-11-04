@@ -159,7 +159,8 @@ func main() {
   read files or expand entities (a reference to any but the five predefined
   entities is refused as not well-formed), elements nested more than
   10,000 levels deep, more than `MaxNodes` nodes and elements of more than
-  10,000 attributes are refused before they take memory, the stylesheets
+  10,000 attributes (in any declared encoding, EBCDIC too) are refused
+  before they take memory, the stylesheets
   and schemas read no files outside the
   embedded artefacts and nothing from the network, and a deadline on the
   context bounds the time of a check.

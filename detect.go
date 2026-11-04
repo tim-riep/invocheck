@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"strings"
 
 	"golang.org/x/text/encoding/ianaindex"
 )
@@ -60,7 +61,18 @@ func detect(data []byte, maxNodes int) (Format, *inputError) {
 		return Unknown, &inputError{key: "toomanyattrs", args: []any{line, maxAttrs}, line: line}
 	}
 	dec := xml.NewDecoder(bytes.NewReader(data))
-	dec.CharsetReader = charsetReader
+	// The raw scan reads the bytes as ASCII. A declared encoding that is
+	// not ASCII compatible (EBCDIC: < is 0x4C) hides its start tags from
+	// it, so the decoded characters are scanned too, as the decoder reads
+	// them.
+	dec.CharsetReader = func(label string, r io.Reader) (io.Reader, error) {
+		cr, err := charsetReader(label, r)
+		if err != nil {
+			return nil, err
+		}
+		line, _ := dec.InputPos()
+		return &attrScanner{r: cr, max: maxAttrs, line: line}, nil
+	}
 	format := Unknown
 	var root xml.Name
 	seenRoot := false
@@ -69,6 +81,10 @@ func detect(data []byte, maxNodes int) (Format, *inputError) {
 		tok, err := dec.Token()
 		if err == io.EOF {
 			break
+		}
+		var many *tooManyAttrs
+		if errors.As(err, &many) {
+			return Unknown, &inputError{key: "toomanyattrs", args: []any{many.line, maxAttrs}, line: many.line}
 		}
 		if err != nil {
 			line, _ := dec.InputPos()
@@ -206,7 +222,9 @@ func attrsWithin(data []byte, max int) (int, bool) {
 // it: quotes are skipped, < and > nest, and comments are skipped whole.
 func declEnd(rest []byte) (int, bool) {
 	depth, quote := 1, byte(0)
-	for j := 1; j < len(rest); j++ {
+	// encoding/xml takes the first byte after the ! as it is: a quote
+	// there opens nothing.
+	for j := 2; j < len(rest); j++ {
 		c := rest[j]
 		switch {
 		case quote != 0:
@@ -230,4 +248,170 @@ func declEnd(rest []byte) (int, bool) {
 		}
 	}
 	return 0, false
+}
+
+// tooManyAttrs is the error of an attrScanner: the start tag at line has
+// more attributes than allowed.
+type tooManyAttrs struct{ line int }
+
+func (e *tooManyAttrs) Error() string {
+	return fmt.Sprintf("a start tag at line %d has too many attributes", e.line)
+}
+
+// attrScanner passes the decoded characters of a document through and
+// fails with a *tooManyAttrs once a start tag has more than max
+// attributes. It counts like attrsWithin, but as a stream: the state of
+// the scan is kept across reads.
+type attrScanner struct {
+	r    io.Reader
+	max  int
+	line int // the line of the next byte
+	err  error
+
+	state   int    // one of the scan* states
+	pending []byte // after <!: the bytes read so far, to tell a comment or CDATA
+	end     string // scanSkip: the end of the construct
+	matched int    // scanSkip: how much of end is matched
+	n       int    // scanTag: the attributes so far
+	quote   byte   // scanTag: the open quote, or 0
+	start   int    // scanTag: the line of the tag
+	depth   int    // scanDecl: the open < inside the declaration
+	cm      int    // scanDecl: how much of <!-- is read
+}
+
+const (
+	scanText        = iota
+	scanLT          // after <
+	scanBang        // after <!
+	scanSkip        // in a comment, CDATA section, processing instruction, declaration or end tag
+	scanTag         // in a start tag
+	scanDecl        // in a declaration (<!DOCTYPE ...>)
+	scanDeclComment // in a comment inside a declaration
+)
+
+func (s *attrScanner) Read(p []byte) (int, error) {
+	if s.err != nil {
+		return 0, s.err
+	}
+	n, err := s.r.Read(p)
+	for _, c := range p[:n] {
+		if !s.scan(c) {
+			s.err = &tooManyAttrs{line: s.start}
+			return 0, s.err
+		}
+	}
+	return n, err
+}
+
+// scan takes one byte and reports false if the start tag it is in has
+// too many attributes.
+func (s *attrScanner) scan(c byte) bool {
+	if c == '\n' {
+		s.line++
+	}
+	switch s.state {
+	case scanText:
+		if c == '<' {
+			s.state = scanLT
+		}
+	case scanLT:
+		switch c {
+		case '?':
+			s.skip("?>")
+		case '/':
+			s.skip(">")
+		case '!':
+			s.state, s.pending = scanBang, append(s.pending[:0], c)
+		default:
+			s.state, s.n, s.quote, s.start = scanTag, 0, 0, s.line
+		}
+	case scanBang:
+		s.pending = append(s.pending, c)
+		switch p := string(s.pending); {
+		case p == "!--":
+			s.skip("-->")
+		case p == "![CDATA[":
+			s.skip("]]>")
+		case strings.HasPrefix("!--", p) || strings.HasPrefix("![CDATA[", p):
+		default:
+			// A declaration (DOCTYPE), read like declEnd. encoding/xml
+			// takes the first byte after the ! as it is, a quote too.
+			s.state, s.depth, s.quote, s.cm = scanDecl, 0, 0, 0
+		}
+	case scanDecl:
+		s.decl(c)
+	case scanDeclComment:
+		s.matched = advance("-->", s.matched, c)
+		if s.matched == len("-->") {
+			s.state = scanDecl
+		}
+	case scanSkip:
+		s.matched = advance(s.end, s.matched, c)
+		if s.matched == len(s.end) {
+			s.state = scanText
+		}
+	case scanTag:
+		switch {
+		case s.quote != 0:
+			if c == s.quote {
+				s.quote = 0
+			}
+		case c == '"' || c == '\'':
+			s.quote = c
+		case c == '=':
+			if s.n++; s.n > s.max {
+				return false
+			}
+		case c == '>':
+			s.state = scanText
+		}
+	}
+	return true
+}
+
+// decl takes one byte of a declaration as encoding/xml reads it: quoted
+// brackets do not count, < and > nest, and comments are skipped whole.
+func (s *attrScanner) decl(c byte) {
+	if s.cm > 0 {
+		if c == "<!--"[s.cm] {
+			if s.cm++; s.cm == len("<!--") {
+				// No nesting <, a comment.
+				s.cm, s.depth, s.state, s.matched = 0, s.depth-1, scanDeclComment, 0
+			}
+			return
+		}
+		s.cm = 0 // and c counts as itself
+	}
+	switch {
+	case s.quote != 0:
+		if c == s.quote {
+			s.quote = 0
+		}
+	case c == '"' || c == '\'':
+		s.quote = c
+	case c == '>':
+		if s.depth == 0 {
+			s.state = scanText
+		}
+		s.depth--
+	case c == '<':
+		s.depth++
+		s.cm = 1
+	}
+}
+
+func (s *attrScanner) skip(end string) {
+	s.state, s.end, s.matched = scanSkip, end, 0
+}
+
+// advance returns how much of end is matched after c, if matched bytes
+// were matched before it: the longest prefix of end that ends the input.
+func advance(end string, matched int, c byte) int {
+	for k := matched + 1; k > 0; k-- {
+		// end[:k] must be a suffix of end[:matched]+c.
+		if end[k-1] == c && end[:k-1] == end[matched-k+1:matched] {
+			return k
+		}
+	}
+	return 0
 }
