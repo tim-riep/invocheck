@@ -2409,3 +2409,11 @@ the changes. Found and fixed:
   (`ON CONFLICT DO NOTHING`, then no rollup). Events without the id
   (older workers) count as before; ids are forgotten with the events
   after `measurement.keep_events`.
+- **P3 The list showed jobs as done that answered 410.** A finished job
+  past its expiry is not served (`jobs.Manager.Get`), but until the
+  sweep expired it, and for as long as Z3 holds it for its archive (up to
+  the retention days behind a failing provider) or a pending callback,
+  `GET /jobs` and the panel listed it as `done` with links that answered
+  410, the state filter `done` found it, and the dashboard counted it as
+  buffered. `store.DB.Jobs` lists it as `expired` (the filter `expired`
+  finds it, `done` and `failed` do not), and `JobCounts` leaves it out.

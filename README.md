@@ -977,7 +977,9 @@ Every check, synchronous ones too (`mode` `sync`, id = `X-Invocheck-Id`),
 is a job: a row in `main.db` and the files `invoice.xml`, `report.json`
 and `report.html` in `data_dir/buffer/{tenant}/{job}/`. A job expires
 `buffer.ttl` (or the tenant's TTL) after it finished; from then on its
-URLs answer 410 `expired` and the sweeper deletes its files; after
+URLs answer 410 `expired`, the list (`GET /jobs`, the panel) shows it as
+`expired` (also while its files wait for a callback or an archive), and
+the sweeper deletes its files; after
 `buffer.keep_expired` the row goes too and the answer is 404. A job still
 queued `buffer.ttl` after its submission (it waited that long for a
 worker) is failed by the sweeper with an error that says so, and a
