@@ -743,10 +743,19 @@ func TestPanelLoginLimitedAddressSparesTheUser(t *testing.T) {
 		resp, body := from("203.0.113.7", url.Values{"email": {"nobody" + strconv.Itoa(i) + "@acme.test"}, "password": {"x"}})
 		wantStatus(t, "unknown user", resp, body, 401)
 	}
-	// ... and is refused from then on, also for a real user.
+	// ... and is refused from then on, also for a real user. The address
+	// gets a token back every 6 s; a slow run (-race) may see one or two.
+	refused := 0
 	for range 10 {
 		resp, body := from("203.0.113.7", url.Values{"email": {"owner@acme.test"}, "password": {"wrong"}})
-		wantStatus(t, "address over its limit", resp, body, 429)
+		if resp.StatusCode == http.StatusTooManyRequests {
+			refused++
+		} else {
+			wantStatus(t, "address over its limit, a token back", resp, body, 401)
+		}
+	}
+	if refused < 8 {
+		t.Errorf("address over its limit: %d of 10 attempts refused, want at least 8", refused)
 	}
 	// The user's own attempts are untouched.
 	resp, body := from("198.51.100.9", url.Values{"email": {"owner@acme.test"}, "password": {testPassword}})
