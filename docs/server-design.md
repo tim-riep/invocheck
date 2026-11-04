@@ -12,7 +12,8 @@ tenants, users, API keys), M3 (asynchronous jobs with polling), M4
 panel), M6 (admin panel), M7 (OIDC per tenant), M8 (shared mode), M9
 (measurement store and statistics), M10 (workers and the gateway), M11
 (durable outbox), M12 (retention, filesystem provider), M13 (SFTP and
-S3 providers) and M14 (hardening and release) are done.
+S3 providers) and M14 (hardening and release) are done. A review after
+M14 fixed four findings (R1 to R4, at the end of section 5).
 Milestones are listed at the end with their status; each milestone
 updates this document where it changes a decision, and section 5 records
 where the build deviates from the design.
@@ -596,7 +597,7 @@ http:
 tenancy:
   addressing: path           # subdomain
   base_domain: ""
-jobs: {workers: 2, queue: 1000, check_timeout: 120s, max_attempts: 3}
+jobs: {workers: 2, queue: 1000, check_timeout: 120s, max_attempts: 3, no_worker_wait: 10m}
 buffer: {ttl: 24h, sweep: 5m}
 callback: {timeout: 10s, allow_private: false, allow_insecure: false,
            schedule: [30s, 2m, 10m, 30m, 2h, 6h, 12h, 24h]}
@@ -1375,7 +1376,11 @@ README "Server" complete with a "Known limits" paragraph.
   `checker.Worker`, so the API, the job runners and the panel's upload do
   not know whether they check locally or remotely. `checker.ErrNoWorker`
   is the error of a pool without a healthy worker; the sync API answers
-  it with 503 `no_worker` and `Retry-After: 30`.
+  it with 503 `no_worker` and `Retry-After: 30`. An asynchronous job that
+  gets it goes back to `queued` without being charged an attempt and is
+  tried again every 5 s, until `jobs.no_worker_wait` (10 min) after its
+  submission has passed; then it fails (review R4; before, it failed at
+  once).
 - **Report on the wire.** The library's `Format`, `Severity`, `Source`
   and `Verdict` got `UnmarshalText`, so a `Report` read back from its JSON
   equals the original (`BillingDocument` and `HTML` are `json:"-"`; the
@@ -1668,3 +1673,59 @@ README "Server" complete with a "Known limits" paragraph.
 - **govulncheck** could not reach its database here; it is pinned to
   v1.5.0 (the newest that runs on Go 1.25 without switching toolchains)
   and runs in the release workflow only.
+
+### Review after M14
+
+A review of the commits since the start of the server, M8 to M14 in
+particular, against this document and the requirements. Found and fixed:
+
+- **R1 A rejected batch blocked the outbox.** The sender retried every
+  failure, also a 400 or 413 of the measurement server (a version skew,
+  a batch the server cannot read). Since batches are sent in order, such
+  a batch held back every later one for `measurement.max_age` (7 days).
+  Now 400, 413 and 422 (`measure.ErrRejected`, also returned by the
+  in-process store for a batch that does not validate) drop the batch at
+  once with an error in the log and in the dropped count; a batch with no
+  readable event is not sent at all.
+- **R2 No bound on the bodies held at once.** Each upload is read into
+  memory before it waits for a check slot, so many concurrent uploads of
+  up to `http.max_body` (64 MiB) had no memory bound. `http.max_uploads`
+  (32) bounds the requests with a body over 64 KiB or without a
+  Content-Length served at once; beyond, 503 `busy` with `Retry-After` at
+  once, without reading the body. The worker role has the same limit; the
+  gateway's failover treats its 503 like a busy worker.
+- **R3 Unclean paths lost the tenant's prefix.** A path with `..` or `//`
+  went past the resolution to the inner routers, which redirected to the
+  clean path *without* the tenant's prefix (and `/acme/../beta/...` was
+  first resolved as `acme`). No data crossed tenants, since the key and
+  session checks ran on the resolved tenant, but the redirect was wrong.
+  The root now redirects such paths to their clean form (308).
+- **R4 A job failed at once when no worker was up.** Requirement 9 asks
+  for failover; a gateway whose workers were all down for a moment failed
+  every asynchronous job taken from the queue meanwhile. Such a job now
+  goes back to `queued` without being charged an attempt and is tried
+  again every 5 s, for at most `jobs.no_worker_wait` (10 min) after its
+  submission.
+
+Reviewed and left as they are, with the reason:
+
+- **Failover after the worker did the check.** If the connection to a
+  worker breaks after the worker has checked and recorded the invoice but
+  before the gateway read the answer, the gateway tries another worker,
+  which records the check again: `checks` counts two, `documents` still
+  one (the key is the same). Rare (a reset in the last milliseconds of a
+  check), and the statistics are an overview (README, known limits).
+- **Late batches and the day of a document.** A document is counted on
+  the day, and under the mode and verdict, of the first event that
+  *reaches* the measurement store. A batch held back by a network problem
+  that carries an earlier check of the same key does not move it. The
+  totals per tenant are exact; only the split by day or mode can differ
+  for such keys. Moving the count would need the mode and verdict of the
+  first check in `documents`, a migration for little gain.
+- Security spots that held: the callback guard (resolved dial, every
+  address public, no proxy, no redirects, body cap), the OIDC flow
+  (state, nonce, PKCE, the flow bound to the tenant, `email_verified`),
+  session fixation and cookie flags, CSRF on every panel form (one check
+  in the router of each panel), the CSV export against formulas, the
+  `os.Root` of the filesystem provider, constant-time bearer checks of
+  the internal and measurement APIs, `-print-config` masking.
