@@ -666,7 +666,8 @@ depth, worker health.
   references, reads no files and
   bounds the input (`MaxInputSize`), its nesting (10,000 levels), its
   nodes (`MaxNodes`, `http.max_nodes`: the tree a check holds) and the
-  attributes of one element (10,000); the server adds `http.max_body`
+  attributes of one element (10,000), and the namespace bindings the
+  engine copies (8 million, Y5); the server adds `http.max_body`
   (`http.MaxBytesReader`), `http.max_uploads` (at most that many large
   bodies, over 64 KiB or chunked, are held at once; beyond, 503 `busy` at
   once without reading the body, so the bodies waiting for a check slot
@@ -2166,7 +2167,9 @@ Reviewed and left as they are:
 ### Sixth review after M14, second lane
 
 A second pass over the input limits of the sixth review (Y for its
-findings, as the first lane numbers on with X). Found and fixed:
+findings, as the first lane numbers on with X), and over what the XSLT
+engine does with an input after the detection counted it. Found and
+fixed:
 
 - **Y1 The attribute scan read every encoding as ASCII.** A document
   declared in an encoding that is not ASCII compatible (EBCDIC,
@@ -2202,6 +2205,15 @@ findings, as the first lane numbers on with X). Found and fixed:
   as a fatal finding of the input (outside markup a `<` is always
   escaped, so no invoice text is hit). No e-invoice has a DTD; the tests
   of file reads and entity expansion through a DTD hold as before.
+- **Y5 Namespace declarations made the engine copy quadratically.** The
+  engine copies the namespace bindings in scope for every element that
+  declares one: 9000 prefixes on the root and 20,000 children with one
+  more each, 460 KB and 50,000 nodes, were 180 million copies, 48 GB of
+  allocations, and outlived a 60-second deadline. The detection counts
+  those copies (the distinct prefixes in scope, for each element that
+  declares one) and refuses more than 8 million; at the limit a check
+  takes about two seconds. An invoice that declares its ten prefixes
+  again on each of 200,000 elements copies 2 million and passes.
 - **Y3 The hanging-SFTP test missed a handshake under load.** After the
   read timeout the store connects anew with the test's 300 ms timeout,
   which `go test -race ./...` on a loaded machine missed now and then;
