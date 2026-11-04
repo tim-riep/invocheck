@@ -479,8 +479,8 @@ in-flight checks are below the slot limit) and `GET /internal/v1/stats`.
 The pool (`proxy`): the gateway polls every worker's healthz every
 `workers.health_interval` (5 s); three failures mark it down, one success
 up. A check goes to the healthy worker with the fewest in-flight requests
-(ties: round robin). A connection error or a 502/503 before any response
-body is retried on another worker, up to `workers.attempts` (3); a timeout
+(ties: round robin). A connection error, a 502/503, or an answer cut off
+by a broken connection (review P4) is retried on another worker, up to `workers.attempts` (3); a timeout
 (`workers.check_timeout`, default 120 s, so the gateway bounds a 4000-line
 invoice) is not retried and the job fails. The shared secret is required
 in the worker's configuration; the worker listens on a separate port and
@@ -2417,3 +2417,11 @@ the changes. Found and fixed:
   410, the state filter `done` found it, and the dashboard counted it as
   buffered. `store.DB.Jobs` lists it as `expired` (the filter `expired`
   finds it, `done` and `failed` do not), and `JobCounts` leaves it out.
+- **P4 An answer cut off by a dying worker was not failed over.** The
+  gateway tried another worker when a worker could not be reached or its
+  connection broke before the headers, but a connection that broke in
+  the middle of the answer (the worker died after it had begun to send)
+  failed the check, and an asynchronous job with it. Now that a check
+  counts once (P2), such a broken answer (an I/O error, not a syntax
+  error, below the envelope limit) is `ErrUnavailable` too: another
+  worker is tried and the failure counts towards marking the worker down.

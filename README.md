@@ -552,8 +552,8 @@ The gateway polls `GET /internal/v1/healthz` of every worker each
 `workers.health_interval`; three failures in a row mark a worker down,
 one success up (the local worker is always up). A check goes to the
 healthy worker with the fewest checks in flight, ties in turn. If the
-worker cannot be reached, the connection breaks, or it answers 502 or 503,
-the check is tried on the next one, up to `workers.attempts` workers (such
+worker cannot be reached, the connection breaks (also in the middle of
+its answer), or it answers 502 or 503, the check is tried on the next one, up to `workers.attempts` workers (such
 a failure counts towards marking the worker down, except 503 `busy` of a
 worker at its `http.max_uploads`); a
 check that runs out of `workers.check_timeout` fails and is not retried,
