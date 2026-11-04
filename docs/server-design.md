@@ -1693,7 +1693,9 @@ particular, against this document and the requirements. Found and fixed:
   (32) bounds the requests with a body over 64 KiB or without a
   Content-Length served at once; beyond, 503 `busy` with `Retry-After` at
   once, without reading the body. The worker role has the same limit; the
-  gateway's failover treats its 503 like a busy worker.
+  gateway tries another worker on its 503 `busy` but, unlike other 502 and
+  503 answers, does not count it towards marking the worker down
+  (`proxy.ErrBusy`), so a load peak does not take healthy workers out.
 - **R3 Unclean paths lost the tenant's prefix.** A path with `..` or `//`
   went past the resolution to the inner routers, which redirected to the
   clean path *without* the tenant's prefix (and `/acme/../beta/...` was

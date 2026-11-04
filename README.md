@@ -532,7 +532,9 @@ The gateway polls `GET /internal/v1/healthz` of every worker each
 one success up (the local worker is always up). A check goes to the
 healthy worker with the fewest checks in flight, ties in turn. If the
 worker cannot be reached, the connection breaks, or it answers 502 or 503,
-the check is tried on the next one, up to `workers.attempts` workers; a
+the check is tried on the next one, up to `workers.attempts` workers (such
+a failure counts towards marking the worker down, except 503 `busy` of a
+worker at its `http.max_uploads`); a
 check that runs out of `workers.check_timeout` fails and is not retried,
 so one bad invoice cannot occupy every worker. `/healthz` of the gateway
 answers 200 while its database does; `/readyz` needs a healthy worker as

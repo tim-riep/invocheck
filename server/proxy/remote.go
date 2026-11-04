@@ -13,6 +13,7 @@ import (
 
 	"github.com/tim-riep/invocheck"
 	"github.com/tim-riep/invocheck/server/checker"
+	"github.com/tim-riep/invocheck/server/httpx"
 	"github.com/tim-riep/invocheck/server/workerapi"
 )
 
@@ -20,6 +21,11 @@ import (
 // worker refused before it began (a connection error, 502, 503): it may be
 // tried on another worker.
 var ErrUnavailable = errors.New("worker unavailable")
+
+// ErrBusy marks a worker that refused a check for its upload limit
+// (http.max_uploads, 503 "busy"): another worker may be tried, but the
+// worker is healthy and is not marked down for it.
+var ErrBusy = errors.New("worker busy")
 
 // maxEnvelope bounds the answer of a worker: the report and the HTML of
 // even a large invoice stay far below it.
@@ -81,7 +87,12 @@ func (w *RemoteWorker) Check(ctx context.Context, req checker.Request) (*invoche
 	defer resp.Body.Close()
 	switch {
 	case resp.StatusCode == http.StatusBadGateway || resp.StatusCode == http.StatusServiceUnavailable:
+		var e httpx.ErrorBody
+		json.NewDecoder(io.LimitReader(resp.Body, 4096)).Decode(&e)
 		io.Copy(io.Discard, io.LimitReader(resp.Body, 4096))
+		if e.Error.Code == "busy" {
+			return nil, fmt.Errorf("worker %s: %w: %w: %s", w.URL, ErrUnavailable, ErrBusy, resp.Status)
+		}
 		return nil, fmt.Errorf("worker %s: %w: %s", w.URL, ErrUnavailable, resp.Status)
 	case resp.StatusCode != http.StatusOK:
 		io.Copy(io.Discard, io.LimitReader(resp.Body, 4096))

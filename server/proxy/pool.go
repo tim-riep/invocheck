@@ -181,7 +181,8 @@ func (p *Pool) pick(tried map[*member]bool) *member {
 }
 
 // Check runs req on a healthy worker. A worker that cannot be reached or
-// refuses with 502 or 503 counts as a health failure and the next one is
+// refuses with 502 or 503 counts as a health failure (unless it is only
+// busy, ErrBusy) and the next one is
 // tried, up to Attempts; any other error, and the end of the timeout, is
 // returned at once.
 func (p *Pool) Check(ctx context.Context, req checker.Request) (*invocheck.Report, error) {
@@ -210,7 +211,9 @@ func (p *Pool) Check(ctx context.Context, req checker.Request) (*invocheck.Repor
 			return nil, err
 		}
 		p.o.Log.Warn("worker failed, trying another", "worker", m.w.Name(), "error", err.Error())
-		p.report(m, err)
+		if !errors.Is(err, ErrBusy) {
+			p.report(m, err)
+		}
 		last = err
 	}
 	if last != nil {

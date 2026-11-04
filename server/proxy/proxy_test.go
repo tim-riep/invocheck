@@ -13,6 +13,7 @@ import (
 
 	"github.com/tim-riep/invocheck"
 	"github.com/tim-riep/invocheck/server/checker"
+	"github.com/tim-riep/invocheck/server/httpx"
 	"github.com/tim-riep/invocheck/server/workerapi"
 )
 
@@ -284,5 +285,34 @@ func TestReadiness(t *testing.T) {
 	}
 	if rep, err := local.Check(context.Background(), checker.Request{}); err != nil || rep.Language != "l" {
 		t.Errorf("local: %v %v", rep, err)
+	}
+}
+
+// A worker that answers 503 "busy" (its upload limit) is skipped for the
+// check but stays up; one that answers any other 503 goes down after
+// DownAfter of them.
+func TestBusyIsNotDown(t *testing.T) {
+	refusing := func(code string) *httptest.Server {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.URL.Path == workerapi.CheckPath {
+				httpx.Error(w, http.StatusServiceUnavailable, code, "no")
+			}
+		}))
+		t.Cleanup(srv.Close)
+		return srv
+	}
+	for code, wantUp := range map[string]bool{"busy": true, "draining": false} {
+		srv := refusing(code)
+		good := newWorker(t, "good")
+		p := newPool(t, Options{}, &RemoteWorker{URL: srv.URL, Secret: secret}, good.remote())
+		for range 10 {
+			if rep, err := p.Check(context.Background(), checker.Request{}); err != nil || rep.Language != "good" {
+				t.Fatalf("%s: %v, %v", code, rep, err)
+			}
+		}
+		st := p.Status()[0]
+		if st.Failures == 0 || st.Up != wantUp {
+			t.Errorf("%s: %+v, want up %v", code, st, wantUp)
+		}
 	}
 }
