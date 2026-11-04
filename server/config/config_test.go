@@ -79,7 +79,12 @@ func TestEnvReference(t *testing.T) {
 
 func TestInvalid(t *testing.T) {
 	for _, tc := range []struct{ file, want string }{
-		{"role: worker\n", "not implemented"},
+		{"role: worker\n", "measurement.url"},
+		{"role: worker\nmeasurement: {url: 'http://m:8082', shared_secret: 0123456789abcdef}\n", "workers.shared_secret"},
+		{"role: gateway\n", "workers.remote or workers.local"},
+		{"role: gateway\nworkers: {remote: ['http://w:8081'], shared_secret: 0123456789abcdef}\n", "measurement.url"},
+		{"role: gateway\nworkers: {remote: ['w:8081'], shared_secret: 0123456789abcdef}\nmeasurement: {url: 'http://m:8082', shared_secret: 0123456789abcdef}\n", "workers.remote"},
+		{"workers: {slots: 0}\n", "workers.slots"},
 		{"role: boss\n", "role"},
 		{"tenancy: {addressing: subdomain}\n", "base_domain"},
 		{"tenants: [acme]\n", "tenants"}, // tenants live in the database since M2
@@ -104,6 +109,21 @@ func TestInvalid(t *testing.T) {
 	}
 	if _, err := Load("", env(map[string]string{"INVOCHECK_JOBS_WORKERS": "many"})); err == nil {
 		t.Error("INVOCHECK_JOBS_WORKERS=many accepted")
+	}
+}
+
+func TestWorkerRoles(t *testing.T) {
+	m := "measurement: {url: 'http://m:8082', shared_secret: 0123456789abcdef}\n"
+	c, err := Load(write(t, "role: gateway\nworkers: {remote: ['http://w1:8081', 'http://w2:8081/'], shared_secret: 0123456789abcdef}\n"+m), env(nil))
+	if err != nil || len(c.Workers.Remote) != 2 || c.Workers.Attempts != 3 || c.Workers.HealthInterval.D() != 5*time.Second {
+		t.Errorf("gateway: %+v %v", c.Workers, err)
+	}
+	if _, err := Load(write(t, "role: gateway\nworkers: {local: true}\n"), env(nil)); err != nil {
+		t.Errorf("gateway with a local worker only: %v", err)
+	}
+	c, err = Load(write(t, "role: worker\n"+m), env(map[string]string{"INVOCHECK_WORKERS_SHARED_SECRET": "0123456789abcdef"}))
+	if err != nil || c.Workers.Listen != ":8081" || c.Workers.Slots != 4 {
+		t.Errorf("worker: %+v %v", c.Workers, err)
 	}
 }
 

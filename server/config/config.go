@@ -33,7 +33,6 @@ const (
 // Config is the whole configuration.
 type Config struct {
 	// Role of the process: all-in-one, gateway, worker or measurement.
-	// Only all-in-one is implemented so far.
 	Role string `yaml:"role"`
 	// DataDir holds the databases (main.db) and, later, buffers.
 	DataDir  string   `yaml:"data_dir"`
@@ -42,6 +41,8 @@ type Config struct {
 	Jobs     Jobs     `yaml:"jobs"`
 	Buffer   Buffer   `yaml:"buffer"`
 	Callback Callback `yaml:"callback"`
+	// Workers configures the gateway's worker pool and the worker role.
+	Workers Workers `yaml:"workers"`
 	// Measurement configures the counting of checks.
 	Measurement Measurement `yaml:"measurement"`
 	// Blob configures the storage providers of the archive (retention).
@@ -144,6 +145,31 @@ type Jobs struct {
 	MaxAttempts int `yaml:"max_attempts"`
 }
 
+// Workers configures where the checks run: in this process (local) and on
+// worker processes (remote), and the worker role.
+type Workers struct {
+	// Local runs a worker in this process next to the remote ones
+	// (gateway); all-in-one always has one.
+	Local bool `yaml:"local"`
+	// Remote are the base URLs of the workers of a gateway
+	// (http://worker1:8081).
+	Remote []string `yaml:"remote"`
+	// SharedSecret is the bearer secret between gateway and workers.
+	SharedSecret string `yaml:"shared_secret" secret:"true"`
+	// Listen is the address of the worker role.
+	Listen string `yaml:"listen"`
+	// Slots is the number of checks a worker runs at once.
+	Slots int `yaml:"slots"`
+	// HealthInterval is how often the gateway polls each worker.
+	HealthInterval Duration `yaml:"health_interval"`
+	// Attempts is how many workers a check is tried on when a worker
+	// cannot be reached.
+	Attempts int `yaml:"attempts"`
+	// CheckTimeout bounds one check on a remote worker; a check that
+	// runs out of it is not retried.
+	CheckTimeout Duration `yaml:"check_timeout"`
+}
+
 // Buffer configures how long jobs, their input and their reports are kept.
 type Buffer struct {
 	// TTL is the time a finished job is kept; a tenant may override it.
@@ -215,6 +241,10 @@ func Default() Config {
 				Duration(2 * time.Hour), Duration(6 * time.Hour), Duration(12 * time.Hour), Duration(24 * time.Hour),
 			},
 			Timeout: Duration(10 * time.Second), Concurrency: 4,
+		},
+		Workers: Workers{
+			Local: false, Listen: ":8081", Slots: 4, HealthInterval: Duration(5 * time.Second),
+			Attempts: 3, CheckTimeout: Duration(120 * time.Second),
 		},
 		Measurement: Measurement{
 			Listen: ":8082", BatchSize: 500, BatchInterval: Duration(10 * time.Second),
@@ -414,13 +444,40 @@ func (c *Config) Validate() error {
 		if c.Measurement.URL != "" {
 			add("measurement.url is for the processes that report, not for the measurement role")
 		}
-	case RoleGateway, RoleWorker:
-		add("role %q is not implemented yet, use %s", c.Role, RoleAllInOne)
+	case RoleGateway:
+		if len(c.Workers.Remote) == 0 && !c.Workers.Local {
+			add("role gateway needs workers.remote or workers.local")
+		}
+		if len(c.Workers.Remote) > 0 && c.Measurement.URL == "" {
+			add("role gateway with workers.remote needs measurement.url: the workers report there")
+		}
+	case RoleWorker:
+		if c.Workers.Listen == "" {
+			add("workers.listen is empty")
+		}
+		if c.Measurement.URL == "" {
+			add("role worker needs measurement.url: the worker reports its checks there")
+		}
 	default:
 		add("role %q: use %s, %s, %s or %s", c.Role, RoleAllInOne, RoleGateway, RoleWorker, RoleMeasurement)
 	}
 	if (c.Role == RoleMeasurement || c.Measurement.URL != "") && len(c.Measurement.SharedSecret) < 16 {
 		add("measurement.shared_secret must have at least 16 characters")
+	}
+	if (c.Role == RoleWorker || (c.Role == RoleGateway && len(c.Workers.Remote) > 0)) && len(c.Workers.SharedSecret) < 16 {
+		add("workers.shared_secret must have at least 16 characters")
+	}
+	for _, w := range c.Workers.Remote {
+		if u, err := url.Parse(w); err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.User != nil ||
+			strings.Trim(u.Path, "/") != "" || u.RawQuery != "" {
+			add("workers.remote %q: use http(s)://host[:port]", w)
+		}
+	}
+	if c.Workers.Slots < 1 || c.Workers.Attempts < 1 {
+		add("workers.slots and workers.attempts must be at least 1")
+	}
+	if c.Workers.HealthInterval.D() < 100*time.Millisecond || c.Workers.CheckTimeout <= 0 {
+		add("workers.health_interval must be at least 100ms and workers.check_timeout positive")
 	}
 	if c.Measurement.URL != "" {
 		if u, err := url.Parse(c.Measurement.URL); err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
