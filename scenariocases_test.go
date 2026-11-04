@@ -547,6 +547,16 @@ var scenarios = []scenario{
 		{name: "vat-total", about: "the VAT total (BT-110) without rounding to cents, 21431.8784",
 			edits: []edit{{"<VATTotal>21431.88</VATTotal>", "<VATTotal>21431.8784</VATTotal>"}}, expect: map[string][]string{"ubl": {"BR-CO-14", "UBL-DT-01"}, "cii": {"BR-CO-14", "BR-DEC-13"}}},
 	}},
+	{name: "belgian-clearing", cius: zugferdEN16931, key: vatKey("BE0123456749", "VF/2026/11/0418"), variants: []scenarioVariant{
+		{name: "payment-means-code", about: "a payment means code (BT-81) of no list instead of clearing",
+			edits: []edit{{"<PaymentMeansCode>97</PaymentMeansCode>", "<PaymentMeansCode>100</PaymentMeansCode>"}}, expect: map[string][]string{"ubl": {"BR-CL-16"}, "cii": {"BR-CL-16", "FX-SCH-A-000609"}}},
+		{name: "charge-rate", about: "the delivery costs without VAT rate (BT-103)",
+			edits: []edit{{"<VATCategoryCode>S</VATCategoryCode><VATRate>21</VATRate><Reason>Leveringskosten</Reason>", "<VATCategoryCode>S</VATCategoryCode><Reason>Leveringskosten</Reason>"}}, expect: rulesFor("BR-S-07", "BR-S-08")},
+		{name: "breakdown-missing", about: "no VAT breakdown for 6 %, its VAT left in the VAT total",
+			edits: []edit{{"<VATBreakdown><TaxableAmount>250.50</TaxableAmount><VATAmount>15.03</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>6</VATRate></VATBreakdown>", ""}}, expect: rulesFor("BR-CO-14")},
+		{name: "line-allowance-reason", about: "the volume discount on the wine without reason (BT-139) or reason code (BT-140)",
+			edits: []edit{{"<Reason>Volumekorting</Reason><ReasonCode>95</ReasonCode>", ""}}, expect: rulesFor("BR-42", "BR-CO-23")},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

@@ -1281,7 +1281,9 @@ and e-mail addresses, and fails the run if it finds one.
   code, paid to a Bankgiro account (no IBAN); the XRechnung final
   construction invoice (877) after the partial invoice, with a contractual
   allowance of 3 % and the payments of both partial invoices as prepaid
-  amount.
+  amount; a Belgian beverage wholesaler's invoice at 21 % and 6 % settled
+  by clearing (97), with delivery costs and returned empties as document
+  level charge and allowance and register numbers of the scheme 0208.
   `billing.xml` is the BillingDocument written by hand, `valid-ubl.xml` and
   `valid-cii.xml` are written from it by the mappings and must be valid
   and map back to the same values, and every `invalid-<variant>-<syntax>.xml`

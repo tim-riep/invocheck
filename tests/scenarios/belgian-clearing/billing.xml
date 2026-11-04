@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A Belgian beverage wholesaler's invoice to a restaurant in Belgium at
+     21 % and 6 %, settled by clearing against the restaurant's counter
+     claim (payment means 97) instead of a payment, with a line allowance,
+     delivery costs at 21 % and returned empties at 6 % as document level
+     charge and allowance, register numbers of the Crossroads Bank (0208)
+     and the buyer's accounting reference (BT-19). Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>VF/2026/11/0418</DocumentNumber>
+  <IssueDate>2026-11-03</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-11-30</PaymentDueDate>
+  <BuyerReference>Bestelling 2026-118</BuyerReference>
+  <BuyerAccountingReference>604000 Dranken</BuyerAccountingReference>
+  <PaymentTerms>Te verrekenen met uw creditnota CN-2026-031 van 28.10.2026.</PaymentTerms>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Drankenhandel Van Damme BV</Name>
+    <LegalRegistrationIdentifier schemeID="0208">0123456749</LegalRegistrationIdentifier>
+    <VATIdentifier>BE0123456749</VATIdentifier>
+    <PostalAddress><Line1>Kortrijksesteenweg 112</Line1><City>Gent</City><PostCode>9000</PostCode><CountryCode>BE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Boekhouding</ContactPoint><Telephone>+32 9 2223344</Telephone><Email>boekhouding@vandamme-dranken.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Brasserie De Leie</Name>
+    <LegalRegistrationIdentifier schemeID="0208">0987654394</LegalRegistrationIdentifier>
+    <VATIdentifier>BE0987654394</VATIdentifier>
+    <PostalAddress><Line1>Graslei 7</Line1><City>Gent</City><PostCode>9000</PostCode><CountryCode>BE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <ActualDeliveryDate>2026-11-02</ActualDeliveryDate>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>97</PaymentMeansCode>
+    <RemittanceInformation>VF/2026/11/0418 / CN-2026-031</RemittanceInformation>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>12.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>6</VATRate><Reason>Teruggave leeggoed</Reason></DocumentAllowance>
+  <DocumentCharge><Amount>15.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>21</VATRate><Reason>Leveringskosten</Reason><ReasonCode>DL</ReasonCode></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>586.35</LineNetTotal>
+    <AllowanceTotal>12.00</AllowanceTotal>
+    <ChargeTotal>15.00</ChargeTotal>
+    <TotalWithoutVAT>589.35</TotalWithoutVAT>
+    <VATTotal>86.19</VATTotal>
+    <TotalWithVAT>675.54</TotalWithVAT>
+    <AmountDue>675.54</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>338.85</TaxableAmount><VATAmount>71.16</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>21</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>250.50</TaxableAmount><VATAmount>15.03</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>6</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>20</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>168.00</NetAmount>
+    <PriceDetails><NetPrice>8.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>6</VATRate></VATInformation>
+    <ItemInformation><Name>Mineraalwater plat, bak 24 x 0,25 l</Name><StandardIdentifier schemeID="0160">5410000000010</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>36</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>230.85</NetAmount>
+    <Allowance><Amount>12.15</Amount><BaseAmount>243.00</BaseAmount><Percentage>5</Percentage><Reason>Volumekorting</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>6.75</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>21</VATRate></VATInformation>
+    <ItemInformation><Name>Huiswijn rood, fles 0,75 l</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>5</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>94.50</NetAmount>
+    <PriceDetails><NetPrice>18.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>6</VATRate></VATInformation>
+    <ItemInformation><Name>Koffiebonen, espresso</Name><OriginCountryCode>BR</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>93.00</NetAmount>
+    <PriceDetails><NetPrice>23.25</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>21</VATRate></VATInformation>
+    <ItemInformation><Name>Vaatwasmiddel, bus 10 l</Name></ItemInformation>
+  </Line>
+</BillingDocument>
