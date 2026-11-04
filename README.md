@@ -555,15 +555,15 @@ Platform administrators (users without a tenant) have their own panel at
 `/admin/` (subdomain mode: `admin.{base_domain}/`). Bootstrap: create the
 first administrator with `invocheck-server admin create-admin
 root@example.com` (the password is printed once, or read with
-`-password-stdin`), log in at `/admin/login`, create a tenant, then its
-first owner with `user create -role owner` (the admin panel does not
-manage a tenant's users; that is the owners' job). Pages:
+`-password-stdin`), log in at `/admin/login`, create a tenant and add its
+first owner on the tenant's page (a random password is shown once); the
+owner manages the tenant's other users in the tenant panel. Pages:
 
 | Page | What |
 |---|---|
 | Server | tenants (total, enabled), the job queue (waiting / places), checks running in the local worker (running / places); remote workers come with the gateway role |
 | Tenants | the list with enable and disable buttons; create a tenant with its slug (a DNS label, not a reserved name, and fixed for good) and name |
-| Tenant | facts (slug, API key prefix, users, buffered checks by state, mapped domains) and the settings: name; enabled; login with password on or off (off: the tenant panel shows no password form and refuses password logins; API keys still work); OIDC allowed (used from milestone M7); the cap of the buffer TTL the owners may choose (at most `buffer.max_ttl`; it also shortens a TTL chosen before); retention days and storage provider (stored now, archiving comes with milestone M12) |
+| Tenant | add an owner (password shown once); facts (slug, address, API key prefix, users, buffered checks by state, mapped domains) and the settings: name; enabled; login with password on or off (off: the tenant panel shows no password form and refuses password logins; API keys still work); OIDC allowed (used from milestone M7); the cap of the buffer TTL the owners may choose (at most `buffer.max_ttl`; it also shortens a TTL chosen before); retention days and storage provider (stored now, archiving comes with milestone M12) |
 | Domains | the e-mail domain → tenant mappings of the shared entry point (milestone M8): add, remove; a domain belongs to one tenant |
 
 Disabling a tenant takes effect with the next request: its API and panel

@@ -1122,10 +1122,11 @@ README "Server" complete with a "Known limits" paragraph.
   at least two DNS labels, the last starting with a letter (so no IP
   addresses). The domain is the primary key, so one domain belongs to one
   tenant (409 on a second mapping). `store.TenantByDomain` is ready for M8.
-- **No user management in the admin panel.** The admin panel creates and
-  configures tenants; the first owner of a new tenant is still created
-  with `user create -role owner`. An "invite first owner" page could come
-  with M8 or later.
+- **Owners from the admin panel.** The tenant page adds an owner with a
+  random password shown once (the first owner of a new tenant, or a new
+  one when the owners are locked out). Otherwise the admin panel does not
+  manage a tenant's users; the owners do. It shows the tenant's address
+  (`/{slug}/` or `{slug}.{base_domain}`).
 - **Status page.** The role, queue depth and size, checks in flight and
   places of the local worker, tenant counts; the workers tile is a
   placeholder until M10.
