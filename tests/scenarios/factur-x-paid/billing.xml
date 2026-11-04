@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A French invoice (Factur-X EN 16931 in CII) that was paid by card when
+     ordered: the whole amount is prepaid (BT-113) and nothing is due, so it
+     needs neither due date nor payment terms. Lines at the French rates of
+     20 %, 10 % and 5.5 %, a percentage allowance and a shipping charge on
+     the document, a SIREN (scheme 0002) for the seller and a SIRET (scheme
+     0009) for the buyer. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>FA-2026-11-0093</DocumentNumber>
+  <IssueDate>2026-11-03</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PurchaseOrderReference>CMD-77120</PurchaseOrderReference>
+  <Note><SubjectCode>PMD</SubjectCode><Content>Indemnité forfaitaire pour frais de recouvrement en cas de retard de paiement : 40 euros.</Content></Note>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Atelier Lumière SARL</Name>
+    <LegalRegistrationIdentifier schemeID="0002">123456789</LegalRegistrationIdentifier>
+    <VATIdentifier>FR32123456789</VATIdentifier>
+    <AdditionalLegalInformation>SARL au capital de 20 000 EUR, RCS Lyon 123 456 789</AdditionalLegalInformation>
+    <PostalAddress><Line1>14 rue Mercière</Line1><City>Lyon</City><PostCode>69002</PostCode><CountryCode>FR</CountryCode></PostalAddress>
+  </Seller>
+  <Buyer>
+    <Name>Librairie du Vieux Port SAS</Name>
+    <LegalRegistrationIdentifier schemeID="0009">98765432100017</LegalRegistrationIdentifier>
+    <PostalAddress><Line1>3 quai du Port</Line1><City>Marseille</City><PostCode>13002</PostCode><CountryCode>FR</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <ActualDeliveryDate>2026-11-02</ActualDeliveryDate>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>48</PaymentMeansCode>
+    <PaymentMeansText>Carte bancaire</PaymentMeansText>
+    <PaymentCard><PrimaryAccountNumber>1234</PrimaryAccountNumber><HolderName>Librairie du Vieux Port</HolderName></PaymentCard>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>74.70</Amount><BaseAmount>747.00</BaseAmount><Percentage>10</Percentage><VATCategoryCode>S</VATCategoryCode><VATRate>20</VATRate><Reason>Remise commerciale</Reason><ReasonCode>95</ReasonCode></DocumentAllowance>
+  <DocumentCharge><Amount>9.90</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>20</VATRate><Reason>Frais de port</Reason><ReasonCode>FC</ReasonCode></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>922.50</LineNetTotal>
+    <AllowanceTotal>74.70</AllowanceTotal>
+    <ChargeTotal>9.90</ChargeTotal>
+    <TotalWithoutVAT>857.70</TotalWithoutVAT>
+    <VATTotal>151.49</VATTotal>
+    <TotalWithVAT>1009.19</TotalWithVAT>
+    <PaidAmount>1009.19</PaidAmount>
+    <AmountDue>0.00</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>682.20</TaxableAmount><VATAmount>136.44</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>20</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>120.00</TaxableAmount><VATAmount>12.00</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>10</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>55.50</TaxableAmount><VATAmount>3.05</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>5.5</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>747.00</NetAmount>
+    <PriceDetails><NetPrice>249.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>20</VATRate></VATInformation>
+    <ItemInformation><Name>Lampe de lecture en laiton</Name><SellerIdentifier>LL-LAI-01</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>120.00</NetAmount>
+    <PriceDetails><NetPrice>120.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>10</VATRate></VATInformation>
+    <ItemInformation><Name>Pose et raccordement sur place</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>55.50</NetAmount>
+    <PriceDetails><NetPrice>18.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>5.5</VATRate></VATInformation>
+    <ItemInformation><Name>Livre « L'art de l'éclairage »</Name><StandardIdentifier schemeID="0160">9782000000002</StandardIdentifier></ItemInformation>
+  </Line>
+</BillingDocument>

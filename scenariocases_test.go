@@ -216,6 +216,17 @@ var scenarios = []scenario{
 		{name: "seller-city", about: "an XRechnung without the city of the seller (BT-37)",
 			edits: []edit{{"<City>Köln</City><PostCode>50667</PostCode>", "<PostCode>50667</PostCode>"}}, expect: rulesFor("BR-DE-3"), reject: true},
 	}},
+	{name: "factur-x-paid", cius: zugferdEN16931, key: vatKey("FR32123456789", "FA-2026-11-0093"), variants: []scenarioVariant{
+		{name: "amount-due", about: "paid by card, but the amount due (BT-115) left at the total",
+			edits: []edit{{"<AmountDue>0.00</AmountDue>", "<AmountDue>1009.19</AmountDue>"}}, expect: rulesFor("BR-CO-16")},
+		{name: "legal-scheme", about: "a legal registration identifier (BT-30) of a scheme of no list",
+			edits: []edit{{`<LegalRegistrationIdentifier schemeID="0002">`, `<LegalRegistrationIdentifier schemeID="SIREN">`}}, expect: map[string][]string{"ubl": {"BR-CL-11"}, "cii": {"BR-CL-11", "FX-SCH-A-000581"}}},
+		// BR-S-09 allows a difference of up to one unit of the currency.
+		{name: "reduced-rate", about: "the VAT of the books at 5.5 % computed at 20 %",
+			edits: []edit{{"<VATAmount>3.05</VATAmount>", "<VATAmount>11.10</VATAmount>"}, {"<VATTotal>151.49</VATTotal>", "<VATTotal>159.54</VATTotal>"}, {"<TotalWithVAT>1009.19</TotalWithVAT>", "<TotalWithVAT>1017.24</TotalWithVAT>"}, {"<PaidAmount>1009.19</PaidAmount>", "<PaidAmount>1017.24</PaidAmount>"}}, expect: rulesFor("BR-CO-17", "BR-S-09")},
+		{name: "card-means", about: "card details (BG-18) with the payment means of a credit transfer (code 58)",
+			edits: []edit{{"<PaymentMeansCode>48</PaymentMeansCode>", "<PaymentMeansCode>58</PaymentMeansCode>"}}, expect: map[string][]string{"ubl": {"BR-61"}, "cii": {"CII-SR-470"}}},
+	}},
 	{name: "rounding-many-lines", cius: zugferdEN16931, key: vatKey("DE246813573", "FG-2026-005512"), variants: []scenarioVariant{
 		{name: "line-decimals", about: "a line net amount (BT-131) of three decimals",
 			edits:  []edit{{"<NetAmount>52.38</NetAmount>", "<NetAmount>52.375</NetAmount>"}, {"<LineNetTotal>140.92</LineNetTotal>", "<LineNetTotal>140.915</LineNetTotal>"}},
