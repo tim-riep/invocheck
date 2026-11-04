@@ -659,7 +659,8 @@ depth, worker health.
 
 ### 2.15 Security summary
 
-- The library already refuses DTD entity references, reads no files and
+- The library already refuses any DTD (`<!DOCTYPE`, Y4) and entity
+  references, reads no files and
   bounds the input (`MaxInputSize`), its nesting (10,000 levels), its
   nodes (`MaxNodes`, `http.max_nodes`: the tree a check holds) and the
   attributes of one element (10,000); the server adds `http.max_body`
@@ -2181,15 +2182,23 @@ findings, as the first lane numbers on with X). Found and fixed:
   the scan took it as an open quote, found no end, gave up as "not
   well-formed" and let the decoder read a root of 20,000 attributes
   after it. Both scans skip that byte now, as the decoder does.
-- **Y4 Attribute defaults of a DTD multiplied the nodes.** The XSLT
-  engine applies the `<!ATTLIST` defaults of an internal subset to every
-  element they name, after the detection counted the nodes: 200 defaults
-  on 20,000 empty elements, an input of 80 KB, ran for minutes and took
-  1.5 GB before it was stopped. The engine also finds a DOCTYPE anywhere
-  in the raw text, in a comment or a CDATA section of the body too. The
-  detection refuses any `<!ATTLIST` in the raw bytes as a fatal finding
-  of the input (outside markup a `<` is always escaped, so no invoice
-  text is hit); no e-invoice declares attributes in a DTD.
+- **Y4 A DTD multiplied the nodes past the count.** The XSLT engine
+  reads a DTD by the text, after the detection counted the nodes, and
+  finds a DOCTYPE anywhere in the raw input, in a comment or a CDATA
+  section of the body too. It applies the `<!ATTLIST` defaults of an
+  internal subset to every element they name: 200 defaults on 20,000
+  empty elements, an input of 80 KB, ran for minutes and took 1.5 GB
+  before it was stopped. And it splices an entity whose value holds
+  markup into the text wherever it finds the reference, in a CDATA
+  section too, where `encoding/xml` sees no reference at all: an entity
+  of `]]>` and 2000 empty elements, referenced 1900 times in one CDATA
+  section, made 14 KB into 4 million elements (within the engine's
+  expansion budget of 16 MB), took 19 GB of allocations and outlived a
+  60-second deadline, with `MaxNodes` at 1000. A first fix refused only
+  `<!ATTLIST`; the detection now refuses any `<!DOCTYPE` in the raw bytes
+  as a fatal finding of the input (outside markup a `<` is always
+  escaped, so no invoice text is hit). No e-invoice has a DTD; the tests
+  of file reads and entity expansion through a DTD hold as before.
 - **Y3 The hanging-SFTP test missed a handshake under load.** After the
   read timeout the store connects anew with the test's 300 ms timeout,
   which `go test -race ./...` on a loaded machine missed now and then;
