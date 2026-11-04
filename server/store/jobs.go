@@ -138,15 +138,28 @@ type JobFilter struct {
 	Limit int
 }
 
-// Jobs lists the jobs of the tenant, newest first.
+// pastExpiry is the condition of a finished job past its expiry that the
+// sweep has not expired yet, or keeps in the buffer for its callback or
+// its archive (ExpireJobs): it is not served any more (jobs.Manager.Get),
+// so it is listed and counted as expired.
+const pastExpiry = `(j.state IN ('done', 'failed') AND j.expires_at <= ?)`
+
+// Jobs lists the jobs of the tenant, newest first. A finished job past
+// its expiry is listed as expired (and found by the state filter
+// expired, not by done or failed).
 func (d *DB) Jobs(ctx context.Context, tenantID int64, f JobFilter) ([]*Job, error) {
+	now := d.now()
 	where := []string{"j.tenant_id = ?"}
 	args := []any{tenantID}
 	if f.Mode != "" {
 		where, args = append(where, "j.mode = ?"), append(args, f.Mode)
 	}
-	if f.State != "" {
-		where, args = append(where, "j.state = ?"), append(args, f.State)
+	switch f.State {
+	case "":
+	case StateExpired:
+		where, args = append(where, "(j.state = ? OR "+pastExpiry+")"), append(args, f.State, now)
+	default:
+		where, args = append(where, "j.state = ? AND NOT "+pastExpiry), append(args, f.State, now)
 	}
 	if f.Before != "" {
 		var created int64
@@ -166,7 +179,13 @@ func (d *DB) Jobs(ctx context.Context, tenantID int64, f JobFilter) ([]*Job, err
 	if err != nil {
 		return nil, err
 	}
-	return collectJobs(rows)
+	js, err := collectJobs(rows)
+	for _, j := range js {
+		if (j.State == StateDone || j.State == StateFailed) && j.ExpiresAt.Unix() <= now {
+			j.State = StateExpired
+		}
+	}
+	return js, err
 }
 
 func collectJobs(rows *sql.Rows) ([]*Job, error) {
@@ -309,12 +328,12 @@ func (d *DB) PurgeExpiredJobs(ctx context.Context, cutoff time.Time) (int64, err
 	return res.RowsAffected()
 }
 
-// JobCounts counts the tenant's buffered jobs (not expired) by state and,
-// for the done ones, by verdict: keys are states, and "verdict:" plus the
-// verdict.
+// JobCounts counts the tenant's buffered jobs (not expired, nor past
+// their expiry) by state and, for the done ones, by verdict: keys are
+// states, and "verdict:" plus the verdict.
 func (d *DB) JobCounts(ctx context.Context, tenantID int64) (map[string]int, error) {
-	rows, err := d.sql.QueryContext(ctx, `SELECT state, verdict, count(*) FROM jobs WHERE tenant_id = ? AND state <> ?
-		GROUP BY state, verdict`, tenantID, StateExpired)
+	rows, err := d.sql.QueryContext(ctx, `SELECT j.state, j.verdict, count(*) FROM jobs j WHERE j.tenant_id = ? AND j.state <> ?
+		AND NOT `+pastExpiry+` GROUP BY j.state, j.verdict`, tenantID, StateExpired, d.now())
 	if err != nil {
 		return nil, err
 	}
