@@ -29,6 +29,34 @@ func TestDetect(t *testing.T) {
 			t.Errorf("%s: %v, want %v", name, got, tc.want)
 		}
 	}
+	// The root and maxNesting-1 elements in it are as deep as it goes.
+	if got, err := detect(nested(maxNesting - 1)); got != UBLInvoice || err != nil {
+		t.Errorf("%d levels: %v %v", maxNesting, got, err)
+	}
+	if got, err := detect(nested(maxNesting)); got != Unknown || err == nil || err.key != "toodeep" {
+		t.Errorf("%d levels: %v %+v", maxNesting+1, got, err)
+	}
+}
+
+// nested is a UBL invoice root with n elements nested in it.
+func nested(n int) []byte {
+	return []byte(`<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2">` +
+		strings.Repeat("<x>", n) + strings.Repeat("</x>", n) + `</Invoice>`)
+}
+
+// TestDeepInputMemory checks that a document of nothing but nested start
+// tags is refused before it takes many times its size in memory.
+func TestDeepInputMemory(t *testing.T) {
+	doc := []byte(`<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2">` + strings.Repeat("<x>", 4<<20))
+	allocs := testing.AllocsPerRun(1, func() {
+		if _, err := detect(doc); err == nil || err.key != "toodeep" {
+			t.Fatalf("%+v", err)
+		}
+	})
+	// Without the limit, every start tag allocates.
+	if allocs > 10*maxNesting {
+		t.Errorf("%.0f allocations for %d start tags", allocs, 4<<20)
+	}
 }
 
 // TestBrokenInput checks that input that is no e-invoice comes back as a
@@ -48,6 +76,7 @@ func TestBrokenInput(t *testing.T) {
 		"pdf":               {[]byte("%PDF-1.7\n%\xe2\xe3\xcf\xd3\n"), "wohlgeformt"},
 		"foreign namespace": {[]byte(`<Invoice xmlns="urn:example:invoice"><ID>1</ID></Invoice>`), "{urn:example:invoice}Invoice"},
 		"xhtml":             {[]byte(`<html xmlns="http://www.w3.org/1999/xhtml"><body/></html>`), "keine unterstützte E-Rechnung"},
+		"too deep":          {nested(maxNesting), "tiefer als 10000 Ebenen"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			r := check(t, c, tc.doc)

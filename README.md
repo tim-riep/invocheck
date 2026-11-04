@@ -153,7 +153,9 @@ func main() {
   input (64 MiB by default).
 - Invoices may come from anyone: a DTD in an invoice cannot make invocheck
   read files or expand entities (a reference to any but the five predefined
-  entities is refused as not well-formed), the stylesheets and schemas read no files outside the
+  entities is refused as not well-formed), elements nested more than
+  10,000 levels deep are refused before they take memory, the stylesheets
+  and schemas read no files outside the
   embedded artefacts and nothing from the network, and a deadline on the
   context bounds the time of a check.
 
@@ -1198,7 +1200,8 @@ and e-mail addresses, and fails the run if it finds one.
   key of every valid document for the tests of the server. Rewrite the documents
   with `go test -run TestScenarios -update-scenarios`; `TestCENOneToOne`
   compares them with CEN too.
-- Broken input (empty, not well-formed, foreign namespace, too large), a
+- Broken input (empty, not well-formed, foreign namespace, too large,
+  nested too deep), a
   large invoice with 4000 lines, concurrent checks.
 - The HTML report keeps every value of every test case and links findings
   and values both ways. Golden files in `testdata/golden` are rewritten with

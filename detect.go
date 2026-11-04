@@ -42,8 +42,16 @@ type inputError struct {
 	line, col int
 }
 
-// detect reads the whole document, makes sure it is well-formed, and returns
-// its format by the name of the root element.
+// maxNesting is the deepest nesting of elements read: the limit of the
+// XSLT engine, which stops beyond it anyway. encoding/xml keeps a record
+// of every open element, so without the limit a document of nothing but
+// start tags would take many times its size in memory before the engine
+// sees it.
+const maxNesting = 10000
+
+// detect reads the whole document, makes sure it is well-formed and not
+// nested deeper than maxNesting, and returns its format by the name of the
+// root element.
 func detect(data []byte) (Format, *inputError) {
 	if len(bytes.TrimSpace(data)) == 0 {
 		return Unknown, &inputError{key: "empty"}
@@ -53,6 +61,7 @@ func detect(data []byte) (Format, *inputError) {
 	format := Unknown
 	var root xml.Name
 	seenRoot := false
+	depth := 0
 	for {
 		tok, err := dec.Token()
 		if err == io.EOF {
@@ -67,10 +76,19 @@ func detect(data []byte) (Format, *inputError) {
 			}
 			return Unknown, &inputError{key: "malformed", args: []any{line, text}, line: line}
 		}
-		if se, ok := tok.(xml.StartElement); ok && !seenRoot {
-			seenRoot = true
-			root = se.Name
-			format = roots[se.Name]
+		switch t := tok.(type) {
+		case xml.StartElement:
+			if depth++; depth > maxNesting {
+				line, _ := dec.InputPos()
+				return Unknown, &inputError{key: "toodeep", args: []any{line, maxNesting}, line: line}
+			}
+			if !seenRoot {
+				seenRoot = true
+				root = t.Name
+				format = roots[t.Name]
+			}
+		case xml.EndElement:
+			depth--
 		}
 	}
 	if !seenRoot {

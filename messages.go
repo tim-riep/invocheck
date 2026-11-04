@@ -14,6 +14,10 @@ var messages = map[string][2]string{
 		"Die Datei ist kein wohlgeformtes XML (Zeile %d: %s). Prüfen Sie, ob die Datei vollständig ist und wirklich eine XML-Rechnung enthält.",
 		"The file is not well-formed XML (line %d: %s). Check that the file is complete and really holds an XML invoice.",
 	},
+	"toodeep": {
+		"Die Elemente der Datei sind tiefer als %[2]d Ebenen verschachtelt (Zeile %[1]d). So tief ist keine E-Rechnung; die Datei wird nicht geprüft.",
+		"The elements of the file are nested more than %[2]d levels deep (line %[1]d). No e-invoice is that deep; the file is not checked.",
+	},
 	"noroot": {
 		"Die Datei enthält kein XML-Element. Wählen Sie eine E-Rechnung als XML-Datei.",
 		"The file holds no XML element. Choose an e-invoice as an XML file.",
