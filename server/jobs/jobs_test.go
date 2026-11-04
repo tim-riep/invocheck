@@ -293,7 +293,7 @@ func TestNoWorkerWaitingSurvivesStop(t *testing.T) {
 	ctx := context.Background()
 	db, tn, dir := setup(t)
 	w := &noWorker{fails: 1}
-	m := New(Options{DB: db, Worker: w, Dir: dir, Runners: 1, Queue: 10, CheckTimeout: time.Minute,
+	m := New(Options{DB: db, Worker: w, Dir: dir, Runners: 1, Queue: 1, CheckTimeout: time.Minute,
 		MaxAttempts: 2, TTL: time.Hour, KeepExpired: time.Hour, NoWorkerWait: time.Minute, NoWorkerRetry: time.Hour})
 	cctx, cancel := context.WithCancel(ctx)
 	if err := m.Start(cctx); err != nil {
@@ -307,6 +307,16 @@ func TestNoWorkerWaitingSurvivesStop(t *testing.T) {
 		time.Sleep(5 * time.Millisecond)
 	}
 	waitState(t, db, tn.ID, j.ID, store.StateQueued)
+	// A job waiting for a worker takes its place in the queue.
+	for i := 0; m.Depth() != 1; i++ {
+		if i == 200 {
+			t.Fatalf("depth %d, want 1", m.Depth())
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+	if _, err := m.Submit(ctx, Submission{TenantID: tn.ID, TenantSlug: tn.Slug, Data: []byte("<x/>")}); !errors.Is(err, ErrQueueFull) {
+		t.Errorf("submit beyond the queue: %v", err)
+	}
 	cancel()
 	m.Stop(time.Second)
 	m = manager(db, w, dir)

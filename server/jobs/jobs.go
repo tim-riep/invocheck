@@ -85,6 +85,7 @@ type Manager struct {
 	mu       sync.Mutex
 	queue    []ref
 	reserved int // places taken by submissions being written
+	waiting  int // jobs waiting for a healthy worker (later)
 	wake     chan struct{}
 
 	wg       sync.WaitGroup
@@ -161,11 +162,12 @@ func (m *Manager) Stop(grace time.Duration) {
 	m.cancel()
 }
 
-// Depth is the number of jobs waiting.
+// Depth is the number of jobs waiting, for a runner or for a healthy
+// worker.
 func (m *Manager) Depth() int {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	return len(m.queue)
+	return len(m.queue) + m.waiting
 }
 
 // Submission is an invoice to check as a job.
@@ -186,7 +188,7 @@ type Submission struct {
 // it. ErrQueueFull if the queue is full.
 func (m *Manager) Submit(ctx context.Context, s Submission) (*store.Job, error) {
 	m.mu.Lock()
-	if len(m.queue)+m.reserved >= m.o.Queue {
+	if len(m.queue)+m.reserved+m.waiting >= m.o.Queue {
 		m.mu.Unlock()
 		return nil, ErrQueueFull
 	}
@@ -430,6 +432,7 @@ func (m *Manager) run(r ref) {
 func (m *Manager) later(r ref) {
 	m.mu.Lock()
 	stop := m.runCtx
+	m.waiting++
 	m.mu.Unlock()
 	if stop == nil {
 		stop = m.checkCtx
@@ -439,10 +442,14 @@ func (m *Manager) later(r ref) {
 		defer t.Stop()
 		select {
 		case <-stop.Done():
+			m.mu.Lock()
+			m.waiting--
+			m.mu.Unlock()
 			return
 		case <-t.C:
 		}
 		m.mu.Lock()
+		m.waiting--
 		m.queue = append(m.queue, r)
 		m.mu.Unlock()
 		select {
