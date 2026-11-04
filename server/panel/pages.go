@@ -99,8 +99,15 @@ func (p *Panel) upload(w http.ResponseWriter, r *http.Request, rq *request) {
 	defer cancel()
 	rep, err := p.o.Worker.Check(ctx, checker.Request{Data: data, Language: lang, HTML: true, TenantID: rq.tenant.ID, Mode: store.ModeSync})
 	if err != nil {
-		if errors.Is(err, context.DeadlineExceeded) {
+		switch {
+		case errors.Is(err, context.DeadlineExceeded):
 			again(http.StatusServiceUnavailable, "upload.timeout")
+			return
+		case errors.Is(err, checker.ErrNoWorker):
+			// The gateway's workers are all down or busy: as the API's
+			// 503 no_worker, not an internal error.
+			w.Header().Set("Retry-After", "30")
+			again(http.StatusServiceUnavailable, "upload.no_worker")
 			return
 		}
 		p.internal(w, rq, err)

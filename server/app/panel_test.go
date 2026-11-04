@@ -16,6 +16,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/tim-riep/invocheck"
 	"github.com/tim-riep/invocheck/server/auth"
 	"github.com/tim-riep/invocheck/server/config"
 	"github.com/tim-riep/invocheck/server/jobs"
@@ -695,5 +696,29 @@ func TestPanelSubdomain(t *testing.T) {
 	b.host = "beta.example.com"
 	if resp, _ = b.get("/panel/"); resp.StatusCode != http.StatusSeeOther {
 		t.Errorf("acme's session on beta's host: %s", resp.Status)
+	}
+}
+
+// noWorker is a gateway pool without a healthy worker.
+type noWorker struct{}
+
+func (noWorker) Check(context.Context, checker.Request) (*invocheck.Report, error) {
+	return nil, checker.ErrNoWorker
+}
+
+// A panel upload while no worker is available says so with 503, as the
+// API's no_worker, instead of an internal error.
+func TestPanelUploadNoWorker(t *testing.T) {
+	f := newPanelServerWith(t, nil, true, noWorker{})
+	b := f.browser(t)
+	b.login("acme", "member@acme.test")
+	b.get("/acme/panel/upload")
+	ct, body := multipartBody(t, map[string]string{"csrf": b.csrf, "lang": "en"}, read(t, validCase))
+	req, _ := http.NewRequest("POST", f.URL+"/acme/panel/upload", strings.NewReader(string(body)))
+	req.Header.Set("Content-Type", ct)
+	resp, rb := b.do(req)
+	wantStatus(t, "upload without a worker", resp, rb, http.StatusServiceUnavailable)
+	if resp.Header.Get("Retry-After") == "" || !strings.Contains(rb, "keine prüfende Instanz verfügbar") && !strings.Contains(rb, "No checking instance is available") {
+		t.Errorf("upload without a worker: %q %.400s", resp.Header.Get("Retry-After"), rb)
 	}
 }
