@@ -141,7 +141,10 @@ func (p Policy) resolve(ctx context.Context, r Resolver, host string) ([]netip.A
 	if !p.AllowPrivate {
 		for _, a := range addrs {
 			if !Public(a) {
-				return nil, fmt.Errorf("%w: %s resolves to %s, not a public address", ErrURL, host, a.Unmap())
+				// The address is not named: the error reaches the tenant
+				// (GET /jobs/{id}), and the internal DNS is none of its
+				// business.
+				return nil, fmt.Errorf("%w: %s resolves to an address that is not a public address", ErrURL, host)
 			}
 		}
 	}

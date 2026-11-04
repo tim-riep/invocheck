@@ -245,10 +245,14 @@ func TestPrivateRefused(t *testing.T) {
 	if rc.count() != 0 {
 		t.Fatalf("a private address was called")
 	}
-	for _, id := range ids {
+	for i, id := range ids {
 		x := e.delivery(t, id)
 		if x.State != store.DeliveryPending || x.LastStatus != 0 || !strings.Contains(x.LastError, "not a public address") {
 			t.Errorf("%+v", x)
+		}
+		// A name's internal address is not shown to the tenant.
+		if i > 0 && (strings.Contains(x.LastError, "10.0.0.1") || strings.Contains(x.LastError, "127.0.0.1")) {
+			t.Errorf("the error names the address: %s", x.LastError)
 		}
 	}
 	// With allow_private, the name is dialled at the resolved address.
