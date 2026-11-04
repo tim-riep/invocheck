@@ -473,6 +473,17 @@ var scenarios = []scenario{
 		{name: "no-seller-vat", about: "an export from a seller without VAT identifier (BT-31)",
 			edits: []edit{{"<VATIdentifier>DE357913577</VATIdentifier>", ""}}, expect: rulesFor("BR-G-02", "BR-G-04", "BR-S-02")},
 	}},
+	// Nothing checks the check digit of a GTIN (BT-157): no variant.
+	{name: "webshop-online-payment", cius: zugferdEN16931, key: vatKey("DE264815372", "WS-26-118204"), variants: []scenarioVariant{
+		{name: "item-name", about: "a line without item name (BT-153)",
+			edits: []edit{{"<ItemInformation><Name>Puzzle 1000 Teile, Bamberger Altstadt</Name></ItemInformation>", "<ItemInformation></ItemInformation>"}}, expect: map[string][]string{"ubl": {"BR-25"}, "cii": {"BR-25", "(structural)", "FX-SCH-A-000267"}}},
+		{name: "line-unit", about: "a line without unit of measure (BT-130)",
+			edits: []edit{{"<Quantity>3</Quantity>\n    <UnitCode>C62</UnitCode>", "<Quantity>3</Quantity>"}}, expect: rulesFor("BR-23")},
+		{name: "shipping-split", about: "the share of the shipping at 7 % left out of the taxable amount at 7 %",
+			edits: []edit{{"<TaxableAmount>41.23</TaxableAmount><VATAmount>2.89</VATAmount>", "<TaxableAmount>39.24</TaxableAmount><VATAmount>2.75</VATAmount>"}, {"<VATTotal>17.12</VATTotal>", "<VATTotal>16.98</VATTotal>"}, {"<TotalWithVAT>133.26</TotalWithVAT>", "<TotalWithVAT>133.12</TotalWithVAT>"}, {"<PaidAmount>133.26</PaidAmount>", "<PaidAmount>133.12</PaidAmount>"}}, expect: rulesFor("BR-S-08")},
+		{name: "charge-decimals", about: "a shipping charge (BT-99) of three decimals",
+			edits: []edit{{"<Amount>3.61</Amount>", "<Amount>3.612</Amount>"}}, expect: map[string][]string{"ubl": {"BR-DEC-05", "UBL-DT-01"}, "cii": {"BR-DEC-05"}}},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

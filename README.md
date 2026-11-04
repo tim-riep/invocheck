@@ -1262,7 +1262,9 @@ and e-mail addresses, and fails the run if it finds one.
   the total, so the amount due is negative (a refund); an invoice in Swiss
   francs to a Swiss buyer with exported goods and packaging (G) besides a
   training taxable in Germany at 19 %, so the VAT total in euro (BT-111) is
-  not zero.
+  not zero; a web shop order of a consumer paid in advance through an
+  online payment service (68), with the shipping split between 19 % and 7 %
+  as two document level charges and delivery to a parcel locker.
   `billing.xml` is the BillingDocument written by hand, `valid-ubl.xml` and
   `valid-cii.xml` are written from it by the mappings and must be valid
   and map back to the same values, and every `invalid-<variant>-<syntax>.xml`

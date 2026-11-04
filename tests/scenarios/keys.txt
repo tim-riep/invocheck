@@ -54,6 +54,8 @@ tax-representative/valid-cii.xml	-
 tax-representative/valid-ubl.xml	-
 utility-settlement-refund/valid-cii.xml	VAT	DE147258365	JA-2026-00481516
 utility-settlement-refund/valid-ubl.xml	VAT	DE147258365	JA-2026-00481516
+webshop-online-payment/valid-cii.xml	VAT	DE264815372	WS-26-118204
+webshop-online-payment/valid-ubl.xml	VAT	DE264815372	WS-26-118204
 wholesale-references/valid-cii.xml	VAT	DE577553312	SC-2026-1001
 wholesale-references/valid-ubl.xml	VAT	DE577553312	SC-2026-1001
 xrechnung-credit-note/valid-cii.xml	VAT	DE271828180	XR-GS-2026-0003
