@@ -51,6 +51,14 @@ func (f Format) Title() string {
 // MarshalText implements encoding.TextMarshaler.
 func (f Format) MarshalText() ([]byte, error) { return []byte(f.String()), nil }
 
+// UnmarshalText implements encoding.TextUnmarshaler: it reads the
+// identifier String returns.
+func (f *Format) UnmarshalText(b []byte) error {
+	i, err := parseName(string(b), formatNames[:], "format")
+	*f = Format(i)
+	return err
+}
+
 // Severity is the weight of a finding.
 type Severity int
 
@@ -78,6 +86,14 @@ func (s Severity) Title(lang string) string { return msg(lang, s.String()+"-one"
 
 // MarshalText implements encoding.TextMarshaler.
 func (s Severity) MarshalText() ([]byte, error) { return []byte(s.String()), nil }
+
+// UnmarshalText implements encoding.TextUnmarshaler: it reads the
+// identifier String returns.
+func (s *Severity) UnmarshalText(b []byte) error {
+	i, err := parseName(string(b), severityNames[:], "severity")
+	*s = Severity(i)
+	return err
+}
 
 // Source is the step of the check a finding comes from.
 type Source int
@@ -129,6 +145,14 @@ func linked(s Source) bool { return onBilling(s) || s == SourceCIUS || s == Sour
 
 // MarshalText implements encoding.TextMarshaler.
 func (s Source) MarshalText() ([]byte, error) { return []byte(s.String()), nil }
+
+// UnmarshalText implements encoding.TextUnmarshaler: it reads the
+// identifier String returns.
+func (s *Source) UnmarshalText(b []byte) error {
+	i, err := parseName(string(b), sourceNames[:], "source")
+	*s = Source(i)
+	return err
+}
 
 // Finding is one problem of a document.
 //
@@ -189,6 +213,14 @@ func (v Verdict) String() string {
 // MarshalText implements encoding.TextMarshaler.
 func (v Verdict) MarshalText() ([]byte, error) { return []byte(v.String()), nil }
 
+// UnmarshalText implements encoding.TextUnmarshaler: it reads the
+// identifier String returns.
+func (v *Verdict) UnmarshalText(b []byte) error {
+	i, err := parseName(string(b), verdictNames[:], "verdict")
+	*v = Verdict(i)
+	return err
+}
+
 // Report is the result of a check.
 type Report struct {
 	Format Format `json:"format"`
@@ -244,4 +276,14 @@ func (r *Report) Count(s Severity) int {
 		}
 	}
 	return n
+}
+
+// parseName returns the index of name in names.
+func parseName(name string, names []string, what string) (int, error) {
+	for i, n := range names {
+		if n == name {
+			return i, nil
+		}
+	}
+	return 0, fmt.Errorf("invocheck: unknown %s %q", what, name)
 }
