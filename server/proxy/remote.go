@@ -102,9 +102,19 @@ func (w *RemoteWorker) Check(ctx context.Context, req checker.Request) (*invoche
 		return nil, fmt.Errorf("worker %s: %s", w.URL, resp.Status)
 	}
 	var env workerapi.Envelope
-	if err := json.NewDecoder(io.LimitReader(resp.Body, maxEnvelope)).Decode(&env); err != nil {
+	body := &countingReader{r: io.LimitReader(resp.Body, maxEnvelope)}
+	if err := json.NewDecoder(body).Decode(&env); err != nil {
 		if ctx.Err() != nil {
 			return nil, fmt.Errorf("worker %s: %w", w.URL, ctx.Err())
+		}
+		var se *json.SyntaxError
+		var te *json.UnmarshalTypeError
+		if !errors.As(err, &se) && !errors.As(err, &te) && body.n < maxEnvelope {
+			// The connection broke in the middle of the answer (the
+			// worker died): like a reset before it, another worker may
+			// check the invoice. Its measurement counts once (the check
+			// id).
+			return nil, fmt.Errorf("worker %s: %w: reading the answer: %v", w.URL, ErrUnavailable, err)
 		}
 		return nil, fmt.Errorf("worker %s: reading the answer: %v", w.URL, err)
 	}
@@ -132,4 +142,16 @@ func (w *RemoteWorker) Health(ctx context.Context) error {
 		return fmt.Errorf("health: %s", resp.Status)
 	}
 	return nil
+}
+
+// countingReader counts the bytes read through it.
+type countingReader struct {
+	r io.Reader
+	n int64
+}
+
+func (c *countingReader) Read(p []byte) (int, error) {
+	n, err := c.r.Read(p)
+	c.n += int64(n)
+	return n, err
 }

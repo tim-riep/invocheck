@@ -202,6 +202,45 @@ func TestFailoverAfterReset(t *testing.T) {
 	}
 }
 
+// A worker whose connection breaks in the middle of its answer (it died
+// after the headers) is failed over like one reset before, and counted
+// as a failure; an answer that is not JSON is not retried.
+func TestFailoverAfterBrokenAnswer(t *testing.T) {
+	var n atomic.Int64
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == workerapi.HealthPath {
+			return
+		}
+		n.Add(1)
+		conn, buf, err := w.(http.Hijacker).Hijack()
+		if err != nil {
+			return
+		}
+		buf.WriteString("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 100000\r\n\r\n{\"report\": {\"verdict\": ")
+		buf.Flush()
+		conn.Close()
+	}))
+	defer srv.Close()
+	good := newWorker(t, "good")
+	p := newPool(t, Options{Attempts: 3}, &RemoteWorker{URL: srv.URL, Secret: secret}, good.remote())
+	for range 4 {
+		rep, err := p.Check(context.Background(), checker.Request{})
+		if err != nil || rep.Language != "good" {
+			t.Fatalf("%v, %v", rep, err)
+		}
+	}
+	if n.Load() == 0 || p.Status()[0].Failures == 0 {
+		t.Errorf("the broken worker: %d checks, %+v", n.Load(), p.Status()[0])
+	}
+	garbage := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Write([]byte("not json"))
+	}))
+	defer garbage.Close()
+	if _, err := (&RemoteWorker{URL: garbage.URL, Secret: secret}).Check(context.Background(), checker.Request{}); err == nil || errors.Is(err, ErrUnavailable) {
+		t.Errorf("an answer that is not JSON: %v", err)
+	}
+}
+
 func TestFailoverOn503(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == workerapi.CheckPath {

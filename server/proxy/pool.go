@@ -180,8 +180,8 @@ func (p *Pool) pick(tried map[*member]bool) *member {
 	return best
 }
 
-// Check runs req on a healthy worker. A worker that cannot be reached or
-// refuses with 502 or 503 counts as a health failure (unless it is only
+// Check runs req on a healthy worker. A worker that cannot be reached,
+// whose answer breaks off, or that refuses with 502 or 503 counts as a health failure (unless it is only
 // busy, ErrBusy) and the next one is
 // tried, up to Attempts; any other error, and the end of the timeout, is
 // returned at once.
