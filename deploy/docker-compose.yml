@@ -1,16 +1,21 @@
-# invocheck server with a separate measurement server.
+# invocheck server: a gateway, two workers and a measurement server.
 #
 #   export MEASUREMENT_SECRET=$(openssl rand -hex 24)
+#   export WORKERS_SECRET=$(openssl rand -hex 24)
 #   docker compose -f deploy/docker-compose.yml up -d --build
 #   docker compose -f deploy/docker-compose.yml exec server /invocheck-server admin create-admin root@example.com
 #
-# "server" is the all-in-one role: API and panels on :8080, checks in
-# process. Its checks are appended to the outbox in its volume
-# (outbox.db) and sent in batches to "measurement", which keeps the
-# statistics (measure.db) for the admin panel. If the measurement server
-# is down, the batches wait in the outbox and are sent when it is back.
-# The gateway and worker roles (milestone M10) and the MinIO and SFTP
-# storage providers (milestone M13) join this file when they exist.
+# "server" is the gateway role: API and panels on :8080, the database and
+# the job buffer. It forwards every check to worker1 or worker2 (the one
+# with the fewest checks in flight; a worker that fails three health
+# checks is skipped until it answers again). The workers hold no tenant
+# data; each appends its checks to the outbox in its volume (outbox.db)
+# and sends them in batches to "measurement", which keeps the statistics
+# (measure.db) for the admin panel. If the measurement server is down, the
+# batches wait in the outboxes and are sent when it is back. Only the
+# gateway's port is published; workers and measurement are reached on the
+# compose network only. The MinIO and SFTP storage providers (milestone
+# M13) join this file when they exist.
 
 x-hardening: &hardening
   read_only: true
@@ -29,18 +34,48 @@ services:
     build: {context: .., dockerfile: deploy/Dockerfile}
     image: invocheck-server
     environment:
-      INVOCHECK_ROLE: all-in-one
+      INVOCHECK_ROLE: gateway
+      INVOCHECK_WORKERS_REMOTE: http://worker1:8081,http://worker2:8081
+      INVOCHECK_WORKERS_SHARED_SECRET: ${WORKERS_SECRET:?set WORKERS_SECRET to 16 or more characters}
       INVOCHECK_MEASUREMENT_URL: http://measurement:8082
       INVOCHECK_MEASUREMENT_SHARED_SECRET: ${MEASUREMENT_SECRET:?set MEASUREMENT_SECRET to 16 or more characters}
       # Plain HTTP for a local try-out; put a TLS proxy in front otherwise.
       INVOCHECK_HTTP_INSECURE_COOKIES: "true"
     ports: ["8080:8080"]
     volumes: ["server-data:/var/lib/invocheck"]
+    # The gateway checks nothing itself: the database, the panels and the
+    # buffer only.
+    mem_limit: 512m
+    cpus: 1
+    depends_on: [measurement, worker1, worker2]
+
+  worker1: &worker
+    <<: *hardening
+    build: {context: .., dockerfile: deploy/Dockerfile}
+    image: invocheck-server
+    environment:
+      INVOCHECK_ROLE: worker
+      INVOCHECK_WORKERS_SHARED_SECRET: ${WORKERS_SECRET:?set WORKERS_SECRET to 16 or more characters}
+      INVOCHECK_WORKERS_SLOTS: "2"
+      INVOCHECK_MEASUREMENT_URL: http://measurement:8082
+      INVOCHECK_MEASUREMENT_SHARED_SECRET: ${MEASUREMENT_SECRET:?set MEASUREMENT_SECRET to 16 or more characters}
+    # Not published: only the gateway reaches it.
+    expose: ["8081"]
+    volumes: ["worker1-data:/var/lib/invocheck"]
     # A check of a large invoice takes some hundred MB; size it with
-    # jobs.workers (2 by default).
+    # workers.slots.
     mem_limit: 2g
     cpus: 2
     depends_on: [measurement]
+    healthcheck:
+      test: ["CMD", "/invocheck-server", "-healthcheck", "http://127.0.0.1:8081/healthz"]
+      interval: 30s
+      timeout: 6s
+      start_period: 20s
+
+  worker2:
+    <<: *worker
+    volumes: ["worker2-data:/var/lib/invocheck"]
 
   measurement:
     <<: *hardening
@@ -62,4 +97,6 @@ services:
 
 volumes:
   server-data:
+  worker1-data:
+  worker2-data:
   measurement-data:

@@ -847,7 +847,7 @@ mode, tenant, day/week/month, countable vs not, by verdict, CSV export.
 Tests: same key twice → 2 checks, 1 document; a second batch with the same
 id changes nothing; daily rollups; stats grouped per mode. Docs.
 
-**M10 Workers and the gateway proxy.** `workerapi` (internal check and
+**M10 Workers and the gateway proxy.** *Done.* `workerapi` (internal check and
 healthz with the bearer, slots), the `worker` role, `proxy` pool (health
 polling, up/down, least in-flight, failover on connection errors, no
 retry on timeout, D17), the `gateway` role with `workers.remote`, admin
@@ -858,7 +858,7 @@ with no healthy worker. Docs: README (roles, ports, secrets), compose
 example without measurement yet.
 
 **M11 Durable outbox and batched reporting.** *Done* (the remote
-worker's reporting waits for M10, see section 5). `measure/outbox` (SQLite in
+worker reports since M10). `measure/outbox` (SQLite in
 `data_dir`, append before response, batcher by size and interval, sender
 with backoff, max age, cap), the worker and the local worker report
 through the outbox; the client to a remote measurement server; admin page
@@ -1357,14 +1357,91 @@ README "Server" complete with a "Known limits" paragraph.
   an id without a tenant is shown as unknown. Without a measurement
   source the page says so. Its texts live in `panel/admin_stats.go`.
 
+### M10
+
+- **Packages.** `workerapi` (the worker's internal API: `Handler`,
+  `Envelope`, `Key`, `Stats`, the header names) and `proxy` (`Pool`,
+  `RemoteWorker`, `Local`, `WorkerStatus`). The `Pool` is itself a
+  `checker.Worker`, so the API, the job runners and the panel's upload do
+  not know whether they check locally or remotely. `checker.ErrNoWorker`
+  is the error of a pool without a healthy worker; the sync API answers
+  it with 503 `no_worker` and `Retry-After: 30`.
+- **Report on the wire.** The library's `Format`, `Severity`, `Source`
+  and `Verdict` got `UnmarshalText`, so a `Report` read back from its JSON
+  equals the original (`BillingDocument` and `HTML` are `json:"-"`; the
+  HTML travels base64 in the envelope's `html`). The `BillingDocument` is
+  not sent back: the worker computes the key and records the event
+  itself (D12); the gateway does not need it.
+- **Health semantics (deviation).** The plan said the worker's healthz is
+  200 only while in-flight checks are below the slots. A busy worker is
+  not a sick one: with that rule a worker saturated for three polls would
+  be marked down and get no checks, and with all workers busy the gateway
+  would turn itself unready under load. Healthz is 200 whenever the
+  process serves and reports `in_flight` and `slots`; the gateway balances
+  by its own in-flight count per worker, and a worker queues checks
+  beyond its slots until the gateway's timeout.
+- **Auth on healthz.** All three internal endpoints need the bearer, the
+  pool's health poll sends it; so a worker with a wrong secret is down,
+  not up-and-401. Container health checks use the worker's plain
+  `/healthz`, which is outside `/internal/`.
+- **Up and down.** A remote worker starts down and is up after its first
+  successful poll (the first poll runs at start). The local worker is
+  always up. A connection error or 502/503 during a check counts as a
+  health failure too; three in a row mark the worker down before the next
+  poll would. The health request is bounded by min(interval, 5 s).
+- **Balancing.** Least in flight, counted by the gateway; ties are broken
+  by a rotating start index. Each attempt goes to a worker not yet tried
+  for this check; with fewer healthy workers than `workers.attempts` the
+  check fails after the last one with `ErrNoWorker` wrapping the last
+  error.
+- **Timeout (D17).** `workers.check_timeout` bounds the whole check on the
+  gateway, across attempts. When it runs out the error is the context's
+  deadline, not `ErrUnavailable`, so the pool returns it at once; the job
+  runner turns it into "did not finish within" and the sync API into 503
+  `sync_timeout`. A non-2xx answer other than 502/503 (400, 401, 413, 500)
+  is not retried either. The transport has no proxy (`HTTPS_PROXY` is
+  ignored for workers), a 5 s dial timeout and keeps idle connections.
+- **Async jobs with no worker** fail with "the check could not be done"
+  like any check error; they are not re-queued. Holding them until a
+  worker returns would be nicer (open point).
+- **Configuration.** `workers.{local, remote, shared_secret, listen,
+  slots, health_interval, attempts, check_timeout}`. The worker role and
+  a gateway with remote workers need `workers.shared_secret` (16+
+  characters) and `measurement.url` (the workers report there, and the
+  gateway reads the statistics from there). A gateway needs
+  `workers.remote` or `workers.local`. `readyz` joins the reserved slugs.
+  A local worker in a gateway runs `jobs.workers` slots; a worker process
+  `workers.slots`.
+- **Worker role.** Listens on `workers.listen`: `/healthz` (no auth) and
+  `/internal/...`, everything else 404; no database, only `outbox.db`.
+- **`/readyz`** on the gateway and all-in-one: `/healthz`'s check (the
+  database) plus, on a gateway, the pool's `Ready` (a worker up).
+- **Admin page "Workers"** (`/admin/workers`, `?format=json`): name (URL,
+  or "this process" for the local one), up or down, in flight, checks and
+  failures since start, last health check and error. Without a pool the
+  page says that this process checks itself. `app.NewAdmin` sets it when
+  the worker is a pool.
+- **Tests.** `proxy`: distribution (sequential round robin, concurrent
+  least in flight), down after three failed polls and back after one,
+  failover after a connection reset (hijacked and closed with linger 0)
+  and on 503, all broken gives `ErrNoWorker`, the timeout gives one check
+  and no retry and leaves the worker up, the wrong secret is down and
+  its 401 not retryable, the headers and the HTML arrive, readiness with
+  no worker up. `workerapi`: headers, envelope with key, 401 for a missing
+  or wrong bearer and an empty configured secret, bad headers 400, body
+  limit 413, stats. `app`: sync and poll checks through a gateway over two
+  real workers, `/readyz` 200 then 503 after the workers stop, 503
+  `no_worker`; the admin workers page. `cmd`: a measurement server, a
+  worker and a gateway in one test, a check through the gateway counted at
+  the measurement server.
+- **Compose.** Gateway, two workers (`WORKERS_SECRET`, not published,
+  own volume each for the outbox) and the measurement server.
+
 ### M11
 
-- **Remote workers wait for M10.** The worker role does not exist yet, so
-  only the local worker (all-in-one) reports through the outbox. M10's
-  worker gets the same `measurement()` wiring: open `data_dir/outbox.db`
-  with a `measure.Client` sink and pass it to `LocalWorker.Measure`. The
-  compose file has the all-in-one server and the measurement server for
-  now; M10 replaces the server by a gateway and two workers.
+- **Remote workers since M10.** At first only the local worker
+  (all-in-one) reported through the outbox; since M10 the worker role
+  uses the same `measurement()` wiring with a `measure.Client` sink.
 - **In process too.** Without `measurement.url` the outbox's sink is the
   measurement store of the process (`Store.Ingest`), so all-in-one has
   the same path, batch ids and idempotence as a worker; the statistics

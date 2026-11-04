@@ -392,9 +392,9 @@ Wails.
 
 `invocheck-server` checks invoices over HTTP for several tenants. It is
 being built in milestones after [docs/server-design.md](docs/server-design.md);
-so far (milestones M1 to M9 and M12) it does synchronous checks and asynchronous jobs
-with polling or with a signed callback in one process for the tenants of
-its database,
+so far (milestones M1 to M12) it does synchronous checks and asynchronous jobs
+with polling or with a signed callback for the tenants of its database,
+in one process or on worker processes behind a gateway ([Roles](#roles)),
 authenticated by API keys, and keeps every check with its input and
 reports in a buffer for a while. Each tenant has a web panel, and the
 platform administrators have an admin panel to manage the tenants (both
@@ -426,11 +426,12 @@ docker run --rm -p 8080:8080 --read-only --tmpfs /tmp \
   -v invocheck:/var/lib/invocheck invocheck-server
 ```
 
-`deploy/docker-compose.yml` runs the all-in-one server with a separate
-measurement server (`MEASUREMENT_SECRET` must be set, 16 characters or
-more): the server's checks go through its outbox to the measurement
-server, which is not published. Both containers have a read-only root
-filesystem, no capabilities and `no-new-privileges`.
+`deploy/docker-compose.yml` runs a gateway, two workers and a separate
+measurement server (`MEASUREMENT_SECRET` and `WORKERS_SECRET` must be
+set, 16 characters or more): the gateway forwards the checks to the
+workers, the workers' checks go through their outboxes to the measurement
+server; only the gateway is published. All containers have a read-only
+root filesystem, no capabilities and `no-new-privileges`.
 
 `deploy/invocheck-server.service` is a hardened systemd unit for the
 static binary (dynamic user, state in `/var/lib/invocheck`, configuration
@@ -476,7 +477,15 @@ with their defaults; the main ones:
 | `callback.concurrency` | `4` | Callback attempts at once |
 | `callback.allow_private` | `false` | Allow callback hosts with loopback, private, link-local or other non-public addresses |
 | `callback.allow_insecure` | `false` | Allow `http://` callback URLs |
-| `role` | `all-in-one` | `all-in-one`, or `measurement` for a measurement server (gateway and worker come later) |
+| `role` | `all-in-one` | `all-in-one`, `gateway`, `worker` or `measurement`, see [Roles](#roles) |
+| `workers.remote` | none | Gateway: base URLs of the workers (`http://worker1:8081`; comma separated in the environment) |
+| `workers.local` | `false` | Gateway: also check in this process (with `jobs.workers` slots), next to the remote workers |
+| `workers.shared_secret` | | Bearer secret between gateway and workers, at least 16 characters; required by the worker role and a gateway with remote workers |
+| `workers.listen` | `:8081` | Address of the worker role |
+| `workers.slots` | `4` | Worker role: checks at once; more wait for a free slot |
+| `workers.health_interval` | `5s` | Gateway: how often each worker's health is polled; three failures in a row mark it down, one success up |
+| `workers.attempts` | `3` | Gateway: workers a check is tried on when a worker cannot be reached or answers 502/503 |
+| `workers.check_timeout` | `120s` | Gateway: one check on a remote worker; a check that runs out of it fails and is not retried |
 | `measurement.url` | | Empty: checks are counted in `data_dir/measure.db` of this process; else the base URL of the measurement server they are sent to |
 | `measurement.shared_secret` | | Bearer secret of the measurement API, at least 16 characters; required by the measurement role and with `measurement.url` |
 | `measurement.listen` | `:8082` | Address of the measurement role |
@@ -492,10 +501,53 @@ with their defaults; the main ones:
 | `data_dir` | `/var/lib/invocheck` | The database `main.db` (tenants, users, API keys, jobs), the measurement database `measure.db`, the measurement outbox `outbox.db`, the buffer `buffer/{tenant}/{job}/` and the default archive `archive/`; created with mode 0700 |
 
 A tenant slug is a DNS label (lower case letters, digits, hyphens); the
-names `admin`, `shared`, `healthz`, `internal`, `measure` and `static` are
-reserved. The log has one line per request with request id, method, path,
+names `admin`, `shared`, `healthz`, `readyz`, `internal`, `measure` and
+`static` are reserved. The log has one line per request with request id, method, path,
 status, bytes, duration, tenant, job id, mode and verdict; never bodies,
 queries or headers.
+
+### Roles
+
+One binary, the role chosen by `role` (`INVOCHECK_ROLE`):
+
+| Role | Listens on | Serves | Keeps |
+|---|---|---|---|
+| `all-in-one` | `http.listen` (`:8080`) | API, panels, `/healthz`, `/readyz`; checks in this process | `main.db`, the buffer, the archive, `measure.db` (or an outbox with `measurement.url`) |
+| `gateway` | `http.listen` (`:8080`) | the same; checks on the workers of `workers.remote` (and in this process with `workers.local`) | `main.db`, the buffer, the archive, an outbox |
+| `worker` | `workers.listen` (`:8081`) | `/healthz` and the internal API below; nothing else | an outbox (`outbox.db`), nothing of the tenants |
+| `measurement` | `measurement.listen` (`:8082`) | `/healthz` and the measurement API ([Measurements](#measurements)) | `measure.db` |
+
+The gateway polls `GET /internal/v1/healthz` of every worker each
+`workers.health_interval`; three failures in a row mark a worker down,
+one success up (the local worker is always up). A check goes to the
+healthy worker with the fewest checks in flight, ties in turn. If the
+worker cannot be reached, the connection breaks, or it answers 502 or 503,
+the check is tried on the next one, up to `workers.attempts` workers; a
+check that runs out of `workers.check_timeout` fails and is not retried,
+so one bad invoice cannot occupy every worker. `/healthz` of the gateway
+answers 200 while its database does; `/readyz` needs a healthy worker as
+well (503 otherwise), for a load balancer in front of several gateways.
+With no healthy worker a synchronous check answers 503 `no_worker`; an
+asynchronous job fails.
+
+Internal API of a worker, every request with `Authorization: Bearer
+<workers.shared_secret>` (401 otherwise):
+
+| Request | What |
+|---|---|
+| `POST /internal/v1/check` | The invoice as body; headers `X-Invocheck-Tenant` (tenant id), `X-Invocheck-Mode` (`sync`, `poll`, `callback`), `X-Invocheck-Lang` (`de`, `en`), `X-Invocheck-HTML` (`1`, `0`). Answer: `{"report": {...}, "html": "<base64>", "key": {"countable", "hash"}}` |
+| `GET /internal/v1/healthz` | 200 `{"status", "in_flight", "slots"}` |
+| `GET /internal/v1/stats` | `{"in_flight", "slots", "checks", "errors", "started"}` |
+
+The worker counts every check with the tenant and mode of the headers
+in its outbox and sends the batches to `measurement.url`, which the
+worker role requires; a gateway with remote workers requires it too and
+takes the admin panel's statistics from there. Network layout: publish
+only the gateway (behind TLS); put workers and the measurement server on
+an internal network that only the gateway (and the workers, for the
+measurement server) can reach. The worker secret and the measurement
+secret are different secrets; give them as `${ENV}` references or
+environment variables, never in the image.
 
 ### Tenants, users and API keys
 
@@ -632,7 +684,8 @@ owner manages the tenant's other users in the tenant panel. Pages:
 
 | Page | What |
 |---|---|
-| Server | tenants (total, enabled), the job queue (waiting / places), checks running in the local worker (running / places); remote workers come with the gateway role |
+| Server | tenants (total, enabled), the job queue (waiting / places), checks running (in the local worker, or on all workers of a gateway) |
+| Workers | a gateway's workers: up or down, checks in flight, checks and failures since the start, the last health check and error (`?format=json` gives the same as JSON); without a pool, a note |
 | Tenants | the list with enable and disable buttons; create a tenant with its slug (a DNS label, not a reserved name, and fixed for good) and name |
 | Tenant | add an owner (password shown once); facts (slug, address, API key prefix, users, buffered checks by state, OIDC login state and issuer, mapped domains) and the settings: name; enabled; login with password on or off (off: the tenant panel shows no password form and refuses password logins; API keys still work); OIDC allowed (lets the owners set up an OIDC login); the cap of the buffer TTL the owners may choose (at most `buffer.max_ttl`; it also shortens a TTL chosen before); retention days (0 or empty: off) and storage provider (one of `blob.providers`; empty: `blob.default`), see [Retention](#retention) |
 | Statistics | checks and documents by processing mode, tenant and verdict, per day, week or month or for the whole range, countable and not countable; CSV export (see [Measurements](#measurements)) |

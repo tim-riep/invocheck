@@ -8,7 +8,7 @@
 #
 #   invocheck-server -config server.yaml -print-config   # the effective configuration
 
-role: all-in-one                # gateway, worker and measurement come later
+role: all-in-one                # gateway, worker or measurement (README, Roles)
 data_dir: /var/lib/invocheck     # main.db (tenants, users, API keys)
 
 http:
@@ -47,6 +47,16 @@ callback:                       # callback jobs (POST /jobs with callback_url)
   concurrency: 4                # attempts at once
   allow_private: false          # true allows loopback, private and link-local addresses (SSRF guard)
   allow_insecure: false         # true allows http:// callback URLs
+
+workers:                        # roles gateway and worker
+  local: false                  # gateway: also check in this process, next to the remote workers
+  remote: []                    # gateway: ["http://worker1:8081", "http://worker2:8081"]
+  shared_secret: ""             # bearer between gateway and workers, at least 16 characters (or INVOCHECK_WORKERS_SHARED_SECRET)
+  listen: :8081                 # role worker: the internal API
+  slots: 4                      # role worker: checks at once
+  health_interval: 5s           # gateway: health polling; 3 failures down, 1 success up
+  attempts: 3                   # gateway: workers tried when one cannot be reached (or answers 502/503)
+  check_timeout: 120s           # gateway: one remote check; not retried when it runs out
 
 measurement:                    # counting of checks and documents (statistics in the admin panel)
   url: ""                       # empty: measure.db in data_dir of this process; else the measurement server
