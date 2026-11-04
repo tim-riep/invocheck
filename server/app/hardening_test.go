@@ -1,7 +1,11 @@
 package app
 
 import (
+	"bytes"
+	"io"
 	"net/http"
+	"regexp"
+	"strings"
 	"testing"
 
 	"github.com/tim-riep/invocheck/server/config"
@@ -28,5 +32,168 @@ func TestRatePerKey(t *testing.T) {
 		if resp, b := f.do(t, "GET", "acme", "/api/v1/jobs"); resp.StatusCode != http.StatusOK {
 			t.Fatalf("request %d without a limit: %s %s", i, resp.Status, b)
 		}
+	}
+}
+
+// cspProblems returns what in page the policy of the HTML report
+// ("default-src 'none'; style-src 'unsafe-inline'; img-src data:") or
+// of the panels (strict: "default-src 'self'", no inline styles either)
+// would block, or what would weaken it: scripts, event handlers,
+// javascript: URLs, frames, objects, forms, base, external style sheets,
+// fonts and images not inline.
+func cspProblems(page string, strict bool) []string {
+	var out []string
+	lower := strings.ToLower(page)
+	for _, bad := range []string{"<script", "<frame", "<object", "<embed", "<base", "javascript:", "@import", "@font-face"} {
+		if strings.Contains(lower, bad) {
+			out = append(out, bad)
+		}
+	}
+	// A meta of the content type is harmless; refresh or a policy is not.
+	for _, m := range httpEquiv.FindAllStringSubmatch(lower, -1) {
+		if m[1] != "content-type" {
+			out = append(out, "meta http-equiv "+m[1])
+		}
+	}
+	if m := eventAttr.FindString(lower); m != "" {
+		out = append(out, "event handler "+m)
+	}
+	for _, m := range srcAttr.FindAllStringSubmatch(lower, -1) {
+		if !strings.HasPrefix(m[1], "data:") && (!strict || strings.Contains(m[1], "//")) {
+			out = append(out, "src "+m[1])
+		}
+	}
+	for _, m := range cssURL.FindAllStringSubmatch(lower, -1) {
+		if !strings.HasPrefix(m[1], "data:image/") {
+			out = append(out, "url("+m[1])
+		}
+	}
+	if strict {
+		if strings.Contains(lower, "<style") || styleAttr.MatchString(lower) {
+			out = append(out, "inline style")
+		}
+		for _, m := range linkAttr.FindAllStringSubmatch(lower, -1) {
+			if strings.Contains(m[1], "//") {
+				out = append(out, "link "+m[1])
+			}
+		}
+	} else {
+		// The panels frame the report from their own origin; the report
+		// frames nothing.
+		if strings.Contains(lower, "<iframe") {
+			out = append(out, "<iframe")
+		}
+		if strings.Contains(lower, "<link") {
+			out = append(out, "<link")
+		}
+		if strings.Contains(lower, "<form") {
+			out = append(out, "<form")
+		}
+	}
+	return out
+}
+
+var (
+	httpEquiv = regexp.MustCompile(`<meta[^>]*\shttp-equiv\s*=\s*["']?([^"'\s>]*)`)
+	eventAttr = regexp.MustCompile(`<[^>]*\son[a-z]+\s*=`)
+	srcAttr   = regexp.MustCompile(`\ssrc(?:set)?\s*=\s*["']?([^"'\s>]*)`)
+	cssURL    = regexp.MustCompile(`url\(\s*["']?([^"')\s]*)`)
+	styleAttr = regexp.MustCompile(`<[^>]*\sstyle\s*=`)
+	linkAttr  = regexp.MustCompile(`<link[^>]*\shref\s*=\s*["']?([^"'\s>]*)`)
+)
+
+func TestCSPProblems(t *testing.T) {
+	for _, page := range []string{
+		`<p onclick="x()">`, `<script>1</script>`, `<img src="https://x/y.png">`, `<a href="javascript:x()">`,
+		`<meta http-equiv="refresh" content="0;url=x">`, `<style>@import "x.css"</style>`, `<div style="background:url(https://x/y)">`, `<link rel="stylesheet" href="x.css">`,
+	} {
+		if len(cspProblems(page, false)) == 0 {
+			t.Errorf("%s passes", page)
+		}
+	}
+	if p := cspProblems(`<p style="color:red"><img src="data:image/png;base64,AA"></p>`, false); len(p) != 0 {
+		t.Errorf("an allowed page fails: %v", p)
+	}
+	if p := cspProblems(`<p style="color:red">`, true); len(p) == 0 {
+		t.Error("an inline style passes the panel's policy")
+	}
+}
+
+// TestReportCSP checks the HTML report as it is served, by the API (sync
+// and job) and by the panel, against its Content-Security-Policy, and the
+// panel pages against theirs: the policies hold and the pages need
+// nothing they forbid.
+func TestReportCSP(t *testing.T) {
+	f := newPanelServer(t, nil, true)
+	const reportPolicy = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+	check := func(what string, resp *http.Response, body, policy string, strict bool) {
+		t.Helper()
+		if resp.StatusCode != 200 || !strings.HasPrefix(resp.Header.Get("Content-Type"), "text/html") {
+			t.Fatalf("%s: %s %s", what, resp.Status, resp.Header.Get("Content-Type"))
+		}
+		if got := resp.Header.Get("Content-Security-Policy"); got != policy {
+			t.Errorf("%s: CSP %q, want %q", what, got, policy)
+		}
+		if resp.Header.Get("X-Content-Type-Options") != "nosniff" {
+			t.Errorf("%s: no nosniff", what)
+		}
+		if p := cspProblems(body, strict); len(p) != 0 {
+			t.Errorf("%s needs what its policy forbids: %v", what, p)
+		}
+	}
+	for _, c := range []string{validCase, invalidCase} {
+		req, _ := http.NewRequest("POST", f.URL+"/acme/api/v1/check?lang=en", bytes.NewReader(read(t, c)))
+		req.Header.Set("Content-Type", "application/xml")
+		req.Header.Set("Accept", "text/html")
+		req.Header.Set("Authorization", "Bearer "+f.keys["acme"])
+		resp, err := f.Client().Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		b, _ := io.ReadAll(resp.Body)
+		resp.Body.Close()
+		if !strings.Contains(string(b), "<table") && !strings.Contains(string(b), "<section") {
+			t.Fatalf("not a report: %.300s", b)
+		}
+		check("sync report of "+c, resp, string(b), reportPolicy, false)
+		id := resp.Header.Get("X-Invocheck-Id")
+		req, _ = http.NewRequest("GET", f.URL+"/acme/api/v1/jobs/"+id+"/report.html", nil)
+		req.Header.Set("Authorization", "Bearer "+f.keys["acme"])
+		resp, err = f.Client().Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		b, _ = io.ReadAll(resp.Body)
+		resp.Body.Close()
+		check("job report of "+c, resp, string(b), reportPolicy, false)
+	}
+
+	m := f.english(t)
+	m.login("acme", "owner@acme.test")
+	id := uploadInvoice(t, m, "acme")
+	resp, body := m.get("/acme/panel/jobs/" + id + "/report.html")
+	check("panel report", resp, body, "sandbox; "+reportPolicy[:len(reportPolicy)-len("'none'")]+"'self'", false)
+	if resp.Header.Get("X-Frame-Options") != "SAMEORIGIN" {
+		t.Errorf("panel report: X-Frame-Options %q", resp.Header.Get("X-Frame-Options"))
+	}
+
+	const panelPolicy = "default-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'"
+	panelCheck := func(b *browser, path string) {
+		t.Helper()
+		resp, body := b.get(path)
+		check(path, resp, body, panelPolicy, true)
+		if resp.Header.Get("X-Frame-Options") != "DENY" || resp.Header.Get("Referrer-Policy") != "same-origin" {
+			t.Errorf("%s: headers %v", path, resp.Header)
+		}
+	}
+	panelCheck(f.english(t), "/acme/panel/login")
+	for _, p := range []string{"/acme/panel/", "/acme/panel/upload", "/acme/panel/jobs", "/acme/panel/jobs/" + id,
+		"/acme/panel/users", "/acme/panel/keys", "/acme/panel/secret", "/acme/panel/oidc", "/acme/panel/settings", "/shared/login"} {
+		panelCheck(m, p)
+	}
+	a := f.english(t)
+	a.adminLogin()
+	for _, p := range []string{"/admin/", "/admin/tenants", "/admin/tenants/acme", "/admin/stats", "/admin/usage", "/admin/domains"} {
+		panelCheck(a, p)
 	}
 }
