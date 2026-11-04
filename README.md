@@ -947,7 +947,10 @@ is a job: a row in `main.db` and the files `invoice.xml`, `report.json`
 and `report.html` in `data_dir/buffer/{tenant}/{job}/`. A job expires
 `buffer.ttl` (or the tenant's TTL) after it finished; from then on its
 URLs answer 410 `expired` and the sweeper deletes its files; after
-`buffer.keep_expired` the row goes too and the answer is 404. The queue is
+`buffer.keep_expired` the row goes too and the answer is 404. A job still
+queued `buffer.ttl` after its submission (it waited that long for a
+worker) is failed by the sweeper with an error that says so, and a
+callback job gets its delivery, so no job ends without an answer. The queue is
 in memory and rebuilt from the database on start, so jobs survive a
 restart. A job of another tenant is 404, never 403.
 

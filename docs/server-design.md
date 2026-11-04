@@ -308,7 +308,9 @@ client ───────────────▶ queued ─────�
                            │ (the check is idempotent)  ▼                     ▼
                            │                          failed            delivering ──▶ delivered
                            │                                                  │
-                           └────── expires_at passed, any state ──▶ expired ──┴──▶ purged (rows deleted,
+                           │ expires_at passed while queued ──▶ failed (callback: delivering)
+                           │
+                           └── expires_at passed, done or failed ──▶ expired ──┴──▶ purged (rows deleted,
                                                                                         buffer files removed)
 ```
 

@@ -211,7 +211,8 @@ func (m *Manager) Submit(ctx context.Context, s Submission) (*store.Job, error) 
 		ID: httpx.NewID(), TenantID: s.TenantID, TenantSlug: s.TenantSlug, Mode: mode, CallbackURL: s.CallbackURL,
 		State: store.StateQueued, Language: s.Language, HTML: s.HTML, InputSize: int64(len(s.Data)),
 		InputName: cleanName(s.Name),
-		// A job that never finishes still leaves the buffer.
+		// A job still queued at its expiry is failed by the sweeper
+		// (and leaves the buffer a TTL later).
 		ExpiresAt: m.o.DB.Now().Add(ttl),
 	}
 	dir := m.dir(s.TenantSlug, j.ID)
@@ -268,7 +269,7 @@ func (m *Manager) RecordSync(ctx context.Context, s Submission, id string, rep *
 var validID = regexp.MustCompile(`^[a-z2-7]{26}$`)
 
 // Get returns the tenant's job. ErrNotFound if there is none, ErrExpired
-// (with the job) if it is past its expiry.
+// (with the job) if it is expired or finished and past its expiry.
 func (m *Manager) Get(ctx context.Context, tenantID int64, id string) (*store.Job, error) {
 	if !validID.MatchString(id) {
 		return nil, ErrNotFound
@@ -280,7 +281,10 @@ func (m *Manager) Get(ctx context.Context, tenantID int64, id string) (*store.Jo
 	if err != nil {
 		return nil, err
 	}
-	if j.State == store.StateExpired || !m.o.DB.Now().Before(j.ExpiresAt) {
+	// A job not yet finished is not expired by its date: the sweeper
+	// fails it if it is still queued then (it stays readable).
+	finished := j.State != store.StateQueued && j.State != store.StateRunning
+	if j.State == store.StateExpired || (finished && !m.o.DB.Now().Before(j.ExpiresAt)) {
 		return j, ErrExpired
 	}
 	return j, nil
@@ -513,14 +517,42 @@ func (m *Manager) sweeper(ctx context.Context) {
 	}
 }
 
-// SweepNow expires the jobs past their expiry and removes their files,
-// and deletes the rows of jobs expired longer than KeepExpired ago.
+// ErrOverdue is the error of a job that was still queued at its expiry.
+const ErrOverdue = "the job could not be checked before its expiry; submit it again"
+
+// SweepNow fails the queued jobs past their expiry (so a callback still
+// tells the client), expires the finished jobs past their expiry and
+// removes their files, and deletes the rows of jobs expired longer than
+// KeepExpired ago.
 func (m *Manager) SweepNow(ctx context.Context) error {
+	var errs []error
+	overdue, err := m.o.DB.OverdueQueuedJobs(ctx, 1000)
+	if err != nil {
+		errs = append(errs, err)
+	}
+	ended := false
+	for _, j := range overdue {
+		ttl, err := m.ttl(ctx, j.TenantID)
+		if err != nil {
+			ttl = m.o.TTL
+		}
+		err = m.o.DB.FailQueuedJob(ctx, j.TenantID, j.ID, ErrOverdue, m.o.DB.Now().Add(ttl))
+		switch {
+		case errors.Is(err, store.ErrNotFound): // taken by a runner or deleted meanwhile
+		case err != nil:
+			errs = append(errs, err)
+		default:
+			m.o.Log.Warn("job failed: still queued at its expiry", "tenant", j.TenantSlug, "job_id", j.ID, "mode", j.Mode)
+			ended = ended || j.Mode == store.ModeCallback
+		}
+	}
+	if ended && m.o.Ended != nil {
+		m.o.Ended()
+	}
 	expired, err := m.o.DB.ExpireJobs(ctx)
 	if err != nil {
-		return err
+		return errors.Join(append(errs, err)...)
 	}
-	var errs []error
 	for _, j := range expired {
 		if err := os.RemoveAll(m.dir(j.TenantSlug, j.ID)); err != nil {
 			errs = append(errs, err)

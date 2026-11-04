@@ -240,13 +240,43 @@ func (d *DB) DeleteJob(ctx context.Context, tenantID int64, id string) error {
 	return affected(res, err)
 }
 
-// ExpireJobs moves every job whose expiry has passed, in any state but
-// expired, to expired and returns them (their files are to be removed).
-// A job with a pending callback delivery is kept until the delivery ends,
-// since the delivery sends its report.
+// OverdueQueuedJobs returns at most limit queued jobs whose expiry has
+// passed before they were checked (they waited for a worker, or behind
+// a long queue).
+func (d *DB) OverdueQueuedJobs(ctx context.Context, limit int) ([]*Job, error) {
+	rows, err := d.sql.QueryContext(ctx, `SELECT `+jobCols+jobFrom+`WHERE j.state = 'queued' AND j.expires_at <= ?
+		ORDER BY j.expires_at, j.id LIMIT ?`, d.now(), limit)
+	if err != nil {
+		return nil, err
+	}
+	return collectJobs(rows)
+}
+
+// FailQueuedJob moves a queued job to failed with errText and the new
+// expiry; a callback job gets its pending delivery, so its client hears
+// of the end. ErrNotFound: the job is no longer queued (a runner took
+// it, or it was deleted).
+func (d *DB) FailQueuedJob(ctx context.Context, tenantID int64, id, errText string, expires time.Time) error {
+	return d.tx(ctx, func(tx *sql.Tx) error {
+		res, err := tx.ExecContext(ctx, `UPDATE jobs SET state = 'failed', finished_at = ?, expires_at = ?, error = ?
+			WHERE tenant_id = ? AND id = ? AND state = 'queued'`, d.now(), expires.Unix(), errText, tenantID, id)
+		if err := affected(res, err); err != nil {
+			return err
+		}
+		return d.insertDelivery(ctx, tx, tenantID, id)
+	})
+}
+
+// ExpireJobs moves every finished job (done or failed) whose expiry has
+// passed to expired and returns them (their files are to be removed).
+// Queued and running jobs are not expired: a queued one past its expiry
+// is failed first (FailQueuedJob), so its client gets an answer, and a
+// running one gets a new expiry when it finishes. A job with a pending
+// callback delivery is kept until the delivery ends, since the delivery
+// sends its report.
 func (d *DB) ExpireJobs(ctx context.Context) ([]*Job, error) {
 	var js []*Job
-	const due = `state != 'expired' AND expires_at <= ? AND NOT EXISTS (SELECT 1 FROM callback_deliveries c
+	const due = `state IN ('done', 'failed') AND expires_at <= ? AND NOT EXISTS (SELECT 1 FROM callback_deliveries c
 		WHERE c.job_id = jobs.id AND c.state = 'pending')`
 	err := d.tx(ctx, func(tx *sql.Tx) error {
 		now := d.now()

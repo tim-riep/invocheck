@@ -327,3 +327,67 @@ func TestNoWorkerWaitingSurvivesStop(t *testing.T) {
 	}
 	waitState(t, db, tn.ID, j.ID, store.StateDone)
 }
+
+// A job still queued at its expiry (it waited for a worker, or behind a
+// long queue) is failed by the sweeper, not expired without a word: the
+// poller reads the failure, and a callback job gets its delivery. A job
+// that is running is left to finish.
+func TestOverdueQueuedJobFails(t *testing.T) {
+	ctx := context.Background()
+	db, tn, dir := setup(t)
+	now := time.Now()
+	db.Now = func() time.Time { return now }
+	var ended atomic.Int32
+	m := New(Options{DB: db, Worker: &fake{}, Dir: dir, Runners: 1, Queue: 10, CheckTimeout: time.Minute,
+		MaxAttempts: 2, TTL: time.Hour, KeepExpired: time.Hour, Ended: func() { ended.Add(1) }})
+	// Not started: the jobs stay queued.
+	cb, err := m.Submit(ctx, Submission{TenantID: tn.ID, TenantSlug: tn.Slug, Data: []byte("<x/>"), CallbackURL: "https://example.com/cb"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	poll, err := m.Submit(ctx, Submission{TenantID: tn.ID, TenantSlug: tn.Slug, Data: []byte("<x/>")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	running, err := m.Submit(ctx, Submission{TenantID: tn.ID, TenantSlug: tn.Slug, Data: []byte("<x/>")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := db.StartJob(ctx, tn.ID, running.ID); err != nil {
+		t.Fatal(err)
+	}
+	now = now.Add(2 * time.Hour)
+	// Until the sweeper comes, the overdue job is still served.
+	if _, err := m.Get(ctx, tn.ID, poll.ID); err != nil {
+		t.Errorf("overdue queued job before the sweep: %v", err)
+	}
+	if err := m.SweepNow(ctx); err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []string{cb.ID, poll.ID} {
+		j, err := db.Job(ctx, tn.ID, id)
+		if err != nil || j.State != store.StateFailed || j.Error != ErrOverdue || !j.ExpiresAt.After(now) {
+			t.Fatalf("overdue job %s: %+v %v", id, j, err)
+		}
+		if _, err := os.Stat(filepath.Join(dir, tn.Slug, id, InvoiceFile)); err != nil {
+			t.Errorf("the input of a failed job is gone: %v", err)
+		}
+	}
+	if d, err := db.Delivery(ctx, tn.ID, cb.ID); err != nil || d.State != store.DeliveryPending {
+		t.Fatalf("delivery of the overdue callback job: %+v %v", d, err)
+	}
+	if ended.Load() != 1 {
+		t.Errorf("Ended called %d times, want 1", ended.Load())
+	}
+	if j, _ := db.Job(ctx, tn.ID, running.ID); j.State != store.StateRunning {
+		t.Errorf("running job: %s, want running", j.State)
+	}
+	// A TTL later the failed jobs expire as usual.
+	now = now.Add(90 * time.Minute)
+	if err := m.SweepNow(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if j, _ := db.Job(ctx, tn.ID, poll.ID); j.State != store.StateExpired {
+		t.Errorf("failed job a TTL later: %s, want expired", j.State)
+	}
+}
