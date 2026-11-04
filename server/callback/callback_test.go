@@ -568,6 +568,10 @@ func TestAllowAndDenyNetworks(t *testing.T) {
 	if (Policy{AllowPrivate: true, Deny: mapped}).allowed(netip.MustParseAddr("10.30.0.7")) {
 		t.Error("a deny written as an IPv4-mapped network does not hold")
 	}
+	zoned := Policy{AllowPrivate: true, Deny: []netip.Prefix{netip.MustParsePrefix("fe80::/10")}}
+	if _, err := zoned.CheckURL("https://[fe80::1%25eth0]/hook", nil); err == nil {
+		t.Error("an address with a zone passed a deny of its network")
+	}
 	all := Policy{AllowPrivate: true, Deny: deny}
 	if all.allowed(netip.MustParseAddr("169.254.169.254")) || !all.allowed(netip.MustParseAddr("192.168.1.1")) {
 		t.Error("deny_networks does not hold with allow_private")

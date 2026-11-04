@@ -46,8 +46,13 @@ func ParseNetworks(cidrs []string) ([]netip.Prefix, error) {
 }
 
 // allowed reports whether a callback may reach ip: not in Deny, and
-// public, in Allow, or any address with AllowPrivate.
+// public, in Allow, or any address with AllowPrivate. An address with an
+// IPv6 zone (fe80::1%eth0) is never allowed: no prefix contains it, so a
+// deny would not hold for it, and a callback has no use for one.
 func (p Policy) allowed(ip netip.Addr) bool {
+	if ip.Zone() != "" {
+		return false
+	}
 	ip = ip.Unmap()
 	for _, n := range p.Deny {
 		if n.Contains(ip) {
