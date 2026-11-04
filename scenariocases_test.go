@@ -417,6 +417,21 @@ var scenarios = []scenario{
 		{name: "allowance-reason", about: "a document level allowance with neither reason (BT-97) nor reason code (BT-98)",
 			edits: []edit{{"<Reason>Sconto contrattuale</Reason><ReasonCode>95</ReasonCode>", ""}}, expect: rulesFor("BR-33", "BR-CO-21")},
 	}},
+	// A prepayment invoice (386) breaks only BR-DE-17, a warning: no variant.
+	{name: "xrechnung-saas-subscription", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: vatKey("DE812457300", "CW-2026-12-0042"), variants: []scenarioVariant{
+		{name: "charge-reason", about: "a document level charge with neither reason (BT-104) nor reason code (BT-105)",
+			edits: []edit{{"<Reason>Einrichtungsgebühr Mandant</Reason><ReasonCode>ABK</ReasonCode>", ""}}, expect: rulesFor("BR-38", "BR-CO-22")},
+		{name: "charge-rate", about: "a document level charge in the category S without VAT rate (BT-103)",
+			edits: []edit{{"<Amount>250.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate>", "<Amount>250.00</Amount><VATCategoryCode>S</VATCategoryCode>"}}, expect: rulesFor("BR-S-07", "BR-S-08")},
+		{name: "empty-period", about: "an invoicing period (BG-14) with neither start (BT-73) nor end date (BT-74)",
+			edits: []edit{{"<Delivery>\n    <BillingPeriod><StartDate>2027-01-01</StartDate><EndDate>2027-12-31</EndDate></BillingPeriod>", "<Delivery>\n    <BillingPeriod></BillingPeriod>"}}, expect: rulesFor("BR-CO-19", "PEPPOL-EN16931-R008")},
+		{name: "no-payment-instructions", about: "an XRechnung without payment instructions (BG-16)",
+			edits: []edit{{"<PaymentInstructions>\n    <PaymentMeansCode>58</PaymentMeansCode>\n    <RemittanceInformation>CW-2026-12-0042</RemittanceInformation>\n    <CreditTransfer><AccountIdentifier>DE75512108001245126199</AccountIdentifier><AccountName>Cloudwerk Software GmbH</AccountName><ServiceProviderIdentifier>SOGEDEFFXXX</ServiceProviderIdentifier></CreditTransfer>\n  </PaymentInstructions>\n", ""}}, expect: rulesFor("BR-DE-1"), reject: true},
+		{name: "line-allowance-rate", about: "a line allowance whose amount (BT-136) is not its percentage (BT-138) of its base (BT-137)",
+			edits: []edit{{"<Allowance><Amount>1152.00</Amount>", "<Allowance><Amount>1150.00</Amount>"}, {"<NetAmount>10368.00</NetAmount>", "<NetAmount>10370.00</NetAmount>"}, {"<LineNetTotal>13018.00</LineNetTotal>", "<LineNetTotal>13020.00</LineNetTotal>"}, {"<TotalWithoutVAT>12920.96</TotalWithoutVAT>", "<TotalWithoutVAT>12922.96</TotalWithoutVAT>"}, {"<TaxableAmount>12920.96</TaxableAmount><VATAmount>2454.98</VATAmount>", "<TaxableAmount>12922.96</TaxableAmount><VATAmount>2455.36</VATAmount>"}, {"<VATTotal>2454.98</VATTotal>", "<VATTotal>2455.36</VATTotal>"}, {"<TotalWithVAT>15375.94</TotalWithVAT>", "<TotalWithVAT>15378.32</TotalWithVAT>"}, {"<AmountDue>15375.94</AmountDue>", "<AmountDue>15378.32</AmountDue>"}}, expect: rulesFor("PEPPOL-EN16931-R040"), reject: true},
+		{name: "line-period-outside", about: "the workshop of December 2026 with a line period (BG-26) outside the invoicing period (BG-14) of 2027",
+			edits: []edit{{"<NetAmount>1450.00</NetAmount>", "<NetAmount>1450.00</NetAmount>\n    <BillingPeriod><StartDate>2026-12-10</StartDate><EndDate>2026-12-10</EndDate></BillingPeriod>"}}, expect: rulesFor("PEPPOL-EN16931-R110"), reject: true},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

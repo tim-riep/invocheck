@@ -1242,7 +1242,12 @@ and e-mail addresses, and fails the run if it finds one.
   the seller, delivered to a named place with a location identifier; an
   Italian invoice to a municipality under split payment (B) at 22 % and
   4 %, written for Peppol BIS because the profiles of ZUGFeRD do not allow
-  the category B.
+  the category B; an XRechnung for a yearly software subscription billed
+  in advance, with an invoicing period (BG-14), a line allowance and a
+  document allowance and charge with percentages and reason codes, whose
+  variants break rules of Peppol that XRechnung takes over (an allowance
+  amount that is not its percentage of its base, a line period outside
+  the invoicing period).
   `billing.xml` is the BillingDocument written by hand, `valid-ubl.xml` and
   `valid-cii.xml` are written from it by the mappings and must be valid
   and map back to the same values, and every `invalid-<variant>-<syntax>.xml`

@@ -60,6 +60,8 @@ xrechnung-partial-invoice/valid-cii.xml	VAT	DE135792460	AR-2026-0312-02
 xrechnung-partial-invoice/valid-ubl.xml	VAT	DE135792460	AR-2026-0312-02
 xrechnung-payee-delivery/valid-cii.xml	VAT	DE732050804	CAT-2026-1107
 xrechnung-payee-delivery/valid-ubl.xml	VAT	DE732050804	CAT-2026-1107
+xrechnung-saas-subscription/valid-cii.xml	VAT	DE812457300	CW-2026-12-0042
+xrechnung-saas-subscription/valid-ubl.xml	VAT	DE812457300	CW-2026-12-0042
 xrechnung-skonto/valid-cii.xml	VAT	DE161803398	2026-T-00412
 xrechnung-skonto/valid-ubl.xml	VAT	DE161803398	2026-T-00412
 zero-rated-ireland/valid-cii.xml	VAT	IE9876543H	INV-IE-2026-3301
