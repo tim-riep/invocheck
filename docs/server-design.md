@@ -10,8 +10,10 @@ Status: M1 (server skeleton and synchronous API), M2 (persistence,
 tenants, users, API keys), M3 (asynchronous jobs with polling), M4
 (asynchronous jobs with callback), M5 (panel foundation and tenant
 panel), M6 (admin panel), M7 (OIDC per tenant), M8 (shared mode), M9
-(measurement store and statistics) and M12 (retention, filesystem
-provider) are done.
+(measurement store and statistics), M11 (durable outbox), M12
+(retention, filesystem provider) and M14 (hardening and release, for
+what exists; see its entry) are done. M10 (workers and the gateway) and
+M13 (SFTP and S3) are open.
 Milestones are listed at the end with their status; each milestone
 updates this document where it changes a decision, and section 5 records
 where the build deviates from the design.
@@ -125,6 +127,30 @@ default and what a single `docker run` or a single systemd unit gives.
 A gateway with an in-process worker and remote workers is allowed too
 (`workers.local: true` next to `workers.remote: [...]`), for small setups
 that grow.
+
+```
+                 clients (API keys)          browsers (panels, OIDC)
+                        \                        /
+                   TLS reverse proxy (http.trust_proxy)
+                                   |
+        +--------------------------v---------------------------+
+        | gateway / all-in-one  :8080                          |
+        |  httpx: request id, log, body limit, real client     |
+        |  tenancy: path or subdomain -> tenant | admin | shared|
+        |  auth: API key (+ rate_per_key) | session + CSRF      |
+        |  api, panel, admin, shared;  jobs (queue in memory)  |
+        |  main.db, buffer/, retention -> blob providers       |
+        +-----+----------------------------+-------------------+
+              | in process or              | outbox.db, batches
+              | POST /internal/v1/check    | POST /measure/v1/batches
+        +-----v------+  +------------+   +-v------------------+
+        | worker :8081|  | worker ... |   | measurement :8082  |
+        | outbox.db   |  |            |-->| measure.db         |
+        +-------------+  +------------+   +--------------------+
+```
+
+The workers (M10) are not built yet: today the checks run in the
+all-in-one process, which reports through its own outbox.
 
 ### 2.2 Module and packages
 
@@ -612,10 +638,20 @@ depth, worker health.
 - Cookies as in 2.8; `Content-Security-Policy: default-src 'self'`,
   `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin`,
   `X-Frame-Options: DENY` on the panels. The HTML report is served with the
-  same CSP; it is self-contained and uses no scripts the CSP forbids (to be
-  verified in M5; else `sandbox`).
-- Rate limits: login attempts; API requests per key (`http.rate_per_key`,
-  default off).
+  CSP `default-src 'none'; style-src 'unsafe-inline'; img-src data:`
+  (in the panel with `sandbox` and `frame-ancestors 'self'`); it is
+  self-contained and needs nothing the CSP forbids, which a test checks
+  on the served HTML (M14).
+- Rate limits: login attempts (5 per user and minute; a burst of 20 per
+  client address, one more every 6 s, IPv6 by /64); API requests per key
+  (`http.rate_per_key`, requests per minute with a burst of as many,
+  default off). The client address is the peer, or behind a proxy in
+  `http.trust_proxy` the right-most address of `X-Forwarded-For` that is
+  not a trusted proxy (D20).
+- Verified by tests in `server/app`: the isolation walk over every
+  registered route, the CSP of the served report and panel pages, and the
+  info log of the whole test run grepped for keys, passwords, secrets and
+  e-mail addresses (M14).
 - Workers and the measurement server require bearer secrets and should be
   reachable only from the gateway's network.
 - Docker: multi-stage build with `CGO_ENABLED=0`, `-trimpath`, static
@@ -684,6 +720,25 @@ depth, worker health.
 - **D18 Measurement server stands alone or in-process.** With
   `measurement.url` empty, the store is used in-process; otherwise through
   HTTP. The `measurement` role runs only the ingest and stats API.
+- **D19 Rate limit per API key in memory.** `http.rate_per_key` is a token
+  bucket per key id in the memory of the process that authenticates the
+  key, not in the database: one gateway (D4) makes that exact, and a
+  restart forgives. Requests per minute with a burst of as many, so a
+  client may send a minute's worth at once; 429 `rate_limited` with
+  `Retry-After`. Off by default, since the job queue already bounds the
+  load and the panel uploads are behind logins.
+- **D20 The client address behind a proxy.** The login limits per address
+  would put every client behind a reverse proxy into one bucket. The
+  networks of `http.trust_proxy` (already trusted for
+  `X-Forwarded-Host`) are trusted for `X-Forwarded-For` too, read from the
+  right, skipping trusted hops; a malformed hop stops the walk. IPv6
+  clients are limited by /64. The address also goes into the sessions'
+  record and the request log (`client`).
+- **D21 CI and release.** `ci.yml` runs on every push: library vet and
+  tests, server gofmt, vet and `go test -race`, the licences. The release
+  adds `govulncheck` (pinned) on both modules, static Linux amd64 and
+  arm64 tarballs of the server, and a multi-arch image pushed to GHCR on
+  tags only.
 
 ## 4. Milestones
 
@@ -834,7 +889,9 @@ listener in the test, `s3` only when `INVOCHECK_TEST_S3_ENDPOINT` is set
 (MinIO from the compose file); wrong host key is refused. Docs: README
 (providers), licences.
 
-**M14 Hardening and release.** Security headers and CSP verified against
+**M14 Hardening and release.** *Done* for the roles that exist (the
+compose services of M10 and M13 get the same hardening anchor when they
+are added). Security headers and CSP verified against
 the HTML report, rate limit per API key, login rate limit review, secret
 redaction test on the logger (no key, password, secret or e-mail in
 `info` lines across a full test run), the tenant isolation suite collected
@@ -1398,3 +1455,44 @@ README "Server" complete with a "Known limits" paragraph.
   the file must be one of the archive's files). Admin panel "Storage"
   (`/admin/usage`): per tenant and total, with a recount button (POST,
   CSRF). There is no JSON API for usage yet.
+
+### M14
+
+- **Rate limit per key** (`auth.LimitPerKey`, D19) sits behind
+  `RequireAPIKey`, so the shared API (`/shared/api/...`) is limited by
+  the same key buckets. The panel's upload is not limited by it (it is a
+  session, not a key).
+- **Login limiter review.** The limits stay as built in M5 (5 per user
+  and minute, 20 per address with one every 6 s, charged both, the user
+  bucket reset on success). Changed: the address is the real client
+  behind a trusted proxy (`httpx.RealClient`, D20) and IPv6 is keyed by
+  /64. The buckets live in memory and full ones are forgotten every 1024
+  attempts; an attacker with many addresses grows the map by one small
+  entry per address, which is accepted.
+- **Routes are listed.** `api.Routes`, `panel.Panel.Routes` and
+  `panel.Admin.Routes` return the registered patterns; the isolation test
+  fills each wildcard with the other tenant's ids and fails on a wildcard
+  it does not know, so a new route cannot slip past it. The test logs
+  beta out only at acme's address (its own logout would end the walk).
+- **CSP check** is a set of string rules on the served HTML (no scripts,
+  handlers, `javascript:`, frames in the report, external sources, CSS
+  imports or fonts, and in the panels no inline styles), not a browser;
+  the XSLT's `<meta http-equiv="Content-Type">` is allowed. The panels'
+  job page frames the report from its own origin, which `default-src
+  'self'` allows.
+- **Log redaction test.** All servers of `server/app`'s tests log their
+  info lines into one buffer (and `slog.Default` too); `TestMain` greps
+  it after the run for the test secrets, `ick_` keys, e-mail addresses,
+  `Bearer ` and attributes named like secrets. A run that logged no
+  request at all fails too, so the check cannot pass by seeing nothing.
+- **Deploy.** Compose: `pids_limit`, `stop_grace_period: 80s` (Docker's
+  10 s default would cut `http.shutdown_timeout`), memory and CPU limits
+  per service. systemd: `MemoryMax=2G`, `TasksMax=512`,
+  `SystemCallErrorNumber=EPERM` (a filtered call fails instead of
+  killing the service). The Dockerfile's example no longer uses the
+  tenants variable of M1. The image build could not be run in this
+  environment (registry rate limit); the static builds for amd64 and
+  arm64 and `docker compose config` were checked.
+- **govulncheck** could not reach its database here; it is pinned to
+  v1.5.0 (the newest that runs on Go 1.25 without switching toolchains)
+  and runs in the release workflow only.
