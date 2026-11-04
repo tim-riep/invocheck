@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A drywall subcontractor invoices a general contractor in Germany for
+     construction work under § 13b UStG: the buyer owes the VAT (reverse
+     charge, AE) although both are German. The seller has only a tax number
+     (BT-32) and its entry in the register of crafts (BT-30), the buyer only
+     a commercial register number (BT-47); EN 16931 accepts both for AE. Square metres, hours and material, a document
+     allowance, an advance payment already made (BT-113) and the work
+     period. Counted by the tax number. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>TB-2026/118</DocumentNumber>
+  <IssueDate>2026-11-02</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-11-23</PaymentDueDate>
+  <BuyerReference>BV Lindenhof, NU-Vertrag 17</BuyerReference>
+  <ProjectReference>BV-LINDENHOF</ProjectReference>
+  <ContractReference>NU-2026-17</ContractReference>
+  <PaymentTerms>Zahlbar innerhalb von 21 Tagen nach Rechnungseingang. Abschlag vom 01.10.2026 verrechnet.</PaymentTerms>
+  <Note><SubjectCode>TXD</SubjectCode><Content>Steuerschuldnerschaft des Leistungsempfängers (§ 13b Abs. 2 Nr. 4 UStG).</Content></Note>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Trockenbau Yıldız</Name>
+    <LegalRegistrationIdentifier>HWK Mannheim 8840117</LegalRegistrationIdentifier>
+    <TaxRegistrationIdentifier>27/840/11223</TaxRegistrationIdentifier>
+    <PostalAddress><Line1>Hafenstraße 40</Line1><City>Mannheim</City><PostCode>68159</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Herr Yıldız</ContactPoint><Telephone>+49 621 4401188</Telephone><Email>info@trockenbau-yildiz.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Rhein-Neckar Bau GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 731900</LegalRegistrationIdentifier>
+    <PostalAddress><Line1>Industriestraße 5</Line1><City>Heidelberg</City><PostCode>69115</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <BillingPeriod><StartDate>2026-09-14</StartDate><EndDate>2026-10-30</EndDate></BillingPeriod>
+    <Address><Line1>Lindenhof, Haus B</Line1><City>Mannheim</City><PostCode>68163</PostCode><CountryCode>DE</CountryCode></Address>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>TB-2026/118</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE12670505050012345678</AccountIdentifier><AccountName>Trockenbau Yıldız</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>250.00</Amount><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate><Reason>Nachlass laut Verhandlung</Reason></DocumentAllowance>
+  <DocumentTotals>
+    <LineNetTotal>14662.00</LineNetTotal>
+    <AllowanceTotal>250.00</AllowanceTotal>
+    <TotalWithoutVAT>14412.00</TotalWithoutVAT>
+    <VATTotal>0.00</VATTotal>
+    <TotalWithVAT>14412.00</TotalWithVAT>
+    <PaidAmount>8000.00</PaidAmount>
+    <AmountDue>6412.00</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>14412.00</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Steuerschuldnerschaft des Leistungsempfängers</ExemptionReason><ExemptionReasonCode>VATEX-EU-AE</ExemptionReasonCode></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>412.5</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>11962.50</NetAmount>
+    <PriceDetails><NetPrice>29.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Ständerwand CW 75, doppelt beplankt</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>38</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>1786.00</NetAmount>
+    <PriceDetails><NetPrice>47.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Stundenlohnarbeiten laut Rapport</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>145</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>913.50</NetAmount>
+    <PriceDetails><NetPrice>6.30</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Anschlussprofil UA 75</Name></ItemInformation>
+  </Line>
+</BillingDocument>

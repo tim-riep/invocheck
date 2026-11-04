@@ -1200,7 +1200,9 @@ and e-mail addresses, and fails the run if it finds one.
   a Polish buyer, whose VAT identifier with a wrong check digit breaks
   BR-INVOCHECK-2; an XRechnung of a medical laboratory with tests exempt
   from VAT (E) besides goods at 19 %, paid by credit card, from a seller
-  with only a tax number.
+  with only a tax number; construction work under domestic reverse charge
+  (§ 13b UStG, AE) from a seller with only a tax number to a buyer with
+  only a register number, with an advance payment deducted.
   `billing.xml` is the BillingDocument written by hand, `valid-ubl.xml` and
   `valid-cii.xml` are written from it by the mappings and must be valid
   and map back to the same values, and every `invalid-<variant>-<syntax>.xml`

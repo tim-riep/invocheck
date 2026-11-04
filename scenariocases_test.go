@@ -365,6 +365,21 @@ var scenarios = []scenario{
 		{name: "charge-category", about: "the shipping charge exempt (E), but left in the taxable amount at 19 %",
 			edits: []edit{{"<Amount>12.50</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate>", "<Amount>12.50</Amount><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate>"}}, expect: rulesFor("BR-E-08", "BR-S-08")},
 	}},
+	// Domestic reverse charge (§ 13b UStG) between a seller with only a
+	// tax number and a register entry and a buyer with only a register
+	// number: counted by BT-32.
+	{name: "construction-13b", cius: zugferdEN16931, key: taxKey("27/840/11223", "TB-2026/118"), variants: []scenarioVariant{
+		{name: "buyer-identifier", about: "reverse charge to a buyer with neither VAT identifier (BT-48) nor register number (BT-47)",
+			edits: []edit{{"<LegalRegistrationIdentifier>HRB 731900</LegalRegistrationIdentifier>", ""}}, expect: rulesFor("BR-AE-02", "BR-AE-03")},
+		{name: "seller-identifier", about: "reverse charge from a seller with neither VAT identifier (BT-31) nor tax number (BT-32)",
+			edits: []edit{{"<TaxRegistrationIdentifier>27/840/11223</TaxRegistrationIdentifier>", ""}}, expect: rulesFor("BR-AE-02", "BR-AE-03")},
+		{name: "allowance-rate", about: "a document allowance under reverse charge with a VAT rate of 19 %",
+			edits: []edit{{"<VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate><Reason>Nachlass", "<VATCategoryCode>AE</VATCategoryCode><VATRate>19</VATRate><Reason>Nachlass"}}, expect: rulesFor("BR-AE-06")},
+		{name: "vat-charged", about: "reverse charge, but the VAT of 19 % in the breakdown and the totals",
+			edits: []edit{{"<VATAmount>0.00</VATAmount><VATCategoryCode>AE</VATCategoryCode>", "<VATAmount>2738.28</VATAmount><VATCategoryCode>AE</VATCategoryCode>"}, {"<VATTotal>0.00</VATTotal>", "<VATTotal>2738.28</VATTotal>"}, {"<TotalWithVAT>14412.00</TotalWithVAT>", "<TotalWithVAT>17150.28</TotalWithVAT>"}, {"<AmountDue>6412.00</AmountDue>", "<AmountDue>9150.28</AmountDue>"}}, expect: rulesFor("BR-AE-09", "BR-CO-17")},
+		{name: "amount-due", about: "an advance payment (BT-113) the amount due (BT-115) leaves out",
+			edits: []edit{{"<AmountDue>6412.00</AmountDue>", "<AmountDue>14412.00</AmountDue>"}}, expect: rulesFor("BR-CO-16")},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,
