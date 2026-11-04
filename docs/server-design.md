@@ -233,7 +233,9 @@ Measurement database (`measure.db`):
 - `batches(id PK, source, received_at, events)`: every batch id seen; a
   second batch with the same id is acknowledged and ignored.
 - `events(id, batch_id, tenant_id, mode, at, key_hash NULL, countable,
-  verdict, format)`: one row per check. Events and batch ids older than
+  verdict, format, worker, check_id NULL)`: one row per check; `check_id`
+  (the job id, unique per tenant, version 2 of the schema) makes a check
+  reported twice count once (review P2). Events and batch ids older than
   `measurement.keep_events` (90 days; 0 keeps them) are deleted hourly;
   `documents` and `daily` stay, so the statistics and the "counts once"
   of a key are not affected (review T3).
@@ -462,6 +464,7 @@ POST {worker}/internal/v1/check
 Authorization: Bearer <workers.shared_secret>
 X-Invocheck-Tenant: <tenant id>      (for the measurement)
 X-Invocheck-Mode: sync|poll|callback (for the measurement)
+X-Invocheck-Check: <job id>          (the measurement counts it once)
 X-Invocheck-Lang: de|en
 X-Invocheck-HTML: 1|0
 Content-Type: application/xml
@@ -943,8 +946,8 @@ build, `deploy/` final review (read-only root filesystem, volumes,
 healthcheck), `docs/server-design.md` brought in line with what was built,
 README "Server" complete with a "Known limits" paragraph.
 
-**Reviews after M14.** Eight review rounds so far (R, S, T, U/V, W, X/Y,
-Z, Q), each recorded in section 5 with its findings; every finding was
+**Reviews after M14.** Nine review rounds so far (R, S, T, U/V, W, X/Y,
+Z, Q, P), each recorded in section 5 with its findings; every finding was
 fixed with a test or is listed there as reviewed and left as it is.
 
 ## 5. Deviations and additions, by milestone
@@ -1366,7 +1369,8 @@ fixed with a test or is listed there as reviewed and left as it is.
   `measure.Recorder`, and the worker records an event after every check
   that has both (D12). The API's sync check, the panel's upload (mode
   `sync`, D3) and the job runners fill them in. A job that is started a
-  second time after a crash is measured twice; that is rare and accepted.
+  second time after a crash was measured twice until the ninth review
+  after M14 (P2) gave every event the id of its check.
   A failure to record is logged and does not fail the check.
 - **In process.** With `measurement.url` empty the recorder is the
   measurement store itself (`Store.Record`): one transaction per event,
@@ -1380,7 +1384,8 @@ fixed with a test or is listed there as reviewed and left as it is.
   replaces the sender with the durable outbox.
 - **Schema.** `measure.db` is created by idempotent `CREATE ... IF NOT
   EXISTS` statements and `PRAGMA user_version = 1`, not with the
-  migration list of `main.db`; later changes check `user_version`.
+  migration list of `main.db`; later changes check `user_version`
+  (version 2 adds `events.check_id`, P2).
   `events` also has `worker`; `daily` has the primary key `(tenant_id,
   day, mode, verdict)`. Events are kept for good like the documents (D5);
   only `daily` is read by the statistics.
@@ -1780,6 +1785,7 @@ Reviewed and left as they are, with the reason:
   which records the check again: `checks` counts two, `documents` still
   one (the key is the same). Rare (a reset in the last milliseconds of a
   check), and the statistics are an overview (README, known limits).
+  Fixed in the ninth review after M14 (P2) with a check id.
 - **Late batches and the day of a document.** A document is counted on
   the day, and under the mode and verdict, of the first event that
   *reaches* the measurement store. A batch held back by a network problem
@@ -2352,7 +2358,7 @@ retention and the measurement ingest in focus. `go test -race ./...` in
 Reviewed and left as they are:
 
 - **A failover after the request reached a worker may measure a check
-  twice.** The gateway tries the next worker when a worker cannot be
+  twice** (fixed in the ninth review, P2). The gateway tries the next worker when a worker cannot be
   reached or its connection breaks; if it broke after the worker had
   checked the invoice, both workers record the check. The documents are
   counted once anyway (their key), the checks and the uncountable ones
@@ -2379,3 +2385,27 @@ Reviewed and left as they are:
   multipart reading of the API, the request log without query strings,
   the retention sweep's paging (Z1, Z2) and the buffer's hold for
   unarchived jobs (Z3).
+
+### Ninth review after M14
+
+A ninth pass (P for its findings) over the commits since the eighth
+review, with the measurement path from the check to `measure.db` and the
+archive pages in focus. `go test -race ./...` in `server/` passed before
+the changes. Found and fixed:
+
+- **P1 A page of the archive list could be empty.** Q3 dropped the
+  archives past their date from the page after the query, so behind 50
+  expired archives that the sweep could not delete yet (their provider
+  refused) the page was empty, with a link to the next one.
+  `store.DB.Archives` leaves them out in the query now.
+- **P2 A check reported twice counted twice.** A failover after the
+  worker had checked the invoice (its answer was lost) and a job checked
+  again after a crash both recorded a second event, counted as a second
+  check (the eighth review left this as accepted). Every check now
+  carries an id, the job id: `checker.Request.ID`, sent to a worker as
+  `X-Invocheck-Check`, recorded as the event's `check`. `measure.db`
+  (schema version 2, migrated on open) has `events.check_id` with a
+  unique index per tenant; an event whose id is known changes nothing
+  (`ON CONFLICT DO NOTHING`, then no rollup). Events without the id
+  (older workers) count as before; ids are forgotten with the events
+  after `measurement.keep_events`.

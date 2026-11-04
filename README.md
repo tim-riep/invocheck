@@ -571,7 +571,7 @@ Internal API of a worker, every request with `Authorization: Bearer
 
 | Request | What |
 |---|---|
-| `POST /internal/v1/check` | The invoice as body; headers `X-Invocheck-Tenant` (tenant id), `X-Invocheck-Mode` (`sync`, `poll`, `callback`), `X-Invocheck-Lang` (`de`, `en`), `X-Invocheck-HTML` (`1`, `0`). Answer: `{"report": {...}, "html": "<base64>", "key": {"countable", "hash"}}` |
+| `POST /internal/v1/check` | The invoice as body; headers `X-Invocheck-Tenant` (tenant id), `X-Invocheck-Mode` (`sync`, `poll`, `callback`), `X-Invocheck-Lang` (`de`, `en`), `X-Invocheck-HTML` (`1`, `0`), `X-Invocheck-Check` (the id of the check, so its measurement counts once). Answer: `{"report": {...}, "html": "<base64>", "key": {"countable", "hash"}}` |
 | `GET /internal/v1/healthz` | 200 `{"status", "in_flight", "slots"}` |
 | `GET /internal/v1/stats` | `{"in_flight", "slots", "checks", "errors", "started"}` |
 
@@ -905,7 +905,7 @@ A separate measurement server is `role: measurement` with
 
 | Request | What |
 |---|---|
-| `POST /measure/v1/batches` | Store a batch `{"id", "source", "events": [...]}` (at most 10000 events, 16 MiB): 200, or 409 and no change for an id seen before, so a retry counts nothing twice; 400 for a bad batch, which stores nothing |
+| `POST /measure/v1/batches` | Store a batch `{"id", "source", "events": [...]}` (at most 10000 events, 16 MiB): 200, or 409 and no change for an id seen before, so a retry counts nothing twice; an event whose `check` id the tenant has already counts nothing either; 400 for a bad batch, which stores nothing |
 | `GET /measure/v1/stats?from=&to=&group=&tenant=` | Rows `{tenant, mode, verdict, period, checks, countable, uncountable, documents}`; `from` and `to` are days (UTC, inclusive), `group` a comma-separated list of `tenant`, `mode`, `verdict` and one of `day`, `week` (ISO, `2026-W45`), `month`; `tenant` an id |
 
 A process with `measurement.url` sends its batches to that server and
@@ -1125,9 +1125,12 @@ be.
   and batches with idempotent ids, but a batch older than
   `measurement.max_age` or beyond `measurement.max_events` is dropped
   with a warning, and events of a process that dies before appending them
-  are lost. A check whose answer is lost after the worker recorded it is
-  retried on another worker and counted as two checks (still one
-  document). The statistics are for an overview, not for billing.
+  are lost. A check carries its id (the job id) to its event, and the
+  measurement database counts an id once, so a check retried on another
+  worker after its answer was lost, or a job checked again after a crash,
+  counts once (an event of a worker older than this, without the id,
+  still counts again). The statistics are for an overview, not for
+  billing.
 - **Time of a check.** Some rules of the CEN artefacts take time
   quadratic in the number of repeated elements: 8000 notes in one invoice
   (190 KB) take about 4 seconds, and an input within `http.max_nodes`
