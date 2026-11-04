@@ -501,7 +501,11 @@ scenario share a key and are the duplicates that must count once.
 number, tab-separated; `-` for none) for the measurement tests.
 `handwritten-prefixes` writes the VAT identifier as `DE 314 159 262`: after
 normalisation it is the seller of `reverse-charge` (`DE314159262`), with
-another number.
+another number. `resend-duplicate` is `foreign-currency-vat` sent again with
+`DE 987 654 328` and the number in lower case: after normalisation it has
+the same key, and `TestKeysOfScenarios` records all valid scenario checks
+in a store and expects one document per normalised key. `self-billing`
+is a second document counted by BT-32 only.
 
 **Events** carry: tenant id, mode, time (UTC, truncated to the minute),
 countable, key hash (if countable), verdict, format, worker id. As JSON

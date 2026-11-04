@@ -1154,7 +1154,15 @@ and e-mail addresses, and fails the run if it finds one.
   invoice (386) the domestic invoice deducts; a claim sold to a factoring
   company (payee, BG-10); a foreign seller with a tax representative
   (BG-11), which the server cannot count; an XRechnung with direct debit
-  and attachments, and an XRechnung credit note.
+  and attachments, and an XRechnung credit note; a corrected invoice (384)
+  with the tax point as a code (BT-8), line allowances and charges and
+  classified items; a self-billed invoice (389) of a seller with only a
+  tax number; an XRechnung paid by SEPA credit transfer with a cash
+  discount (Skonto) in the payment terms; a domestic invoice in US dollars
+  with the VAT total in euro, and `resend-duplicate`, the same invoice sent
+  again with the VAT identifier and number written differently (one
+  document for the server); a wholesale invoice with prices of four
+  decimals, a returned item (negative quantity) and rounding to five cents.
   `billing.xml` is the BillingDocument written by hand, `valid-ubl.xml` and
   `valid-cii.xml` are written from it by the mappings and must be valid
   and map back to the same values, and every `invalid-<variant>-<syntax>.xml`
