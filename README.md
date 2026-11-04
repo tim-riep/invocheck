@@ -526,7 +526,8 @@ the check is tried on the next one, up to `workers.attempts` workers; a
 check that runs out of `workers.check_timeout` fails and is not retried,
 so one bad invoice cannot occupy every worker. `/healthz` of the gateway
 answers 200 while its database does; `/readyz` needs a healthy worker as
-well (503 otherwise), for a load balancer in front of several gateways.
+well (503 otherwise), for the readiness probe of an orchestrator or the
+health check of a TLS proxy in front.
 With no healthy worker a synchronous check answers 503 `no_worker`; an
 asynchronous job fails.
 
@@ -1009,12 +1010,15 @@ be.
 
 ### Known limits of the server
 
-- **One main instance.** The all-in-one process (later the gateway) holds
+- **One main instance.** The all-in-one process (or the gateway) holds
   the tenants, sessions and jobs in its SQLite database and the waiting
   jobs in an in-memory queue; it cannot run twice behind a load balancer.
   After a restart the queued and running jobs are re-queued from the
   database (up to `jobs.max_attempts`), but nothing is shared between two
   such processes. The rate limits are in memory of that process, too.
+- **No worker, no job.** When a gateway has no healthy worker, an
+  asynchronous job fails at once ("the check could not be done") instead
+  of waiting for a worker to return; the client submits it again.
 - **Best-effort measurements.** Counted checks go through a durable outbox
   and batches with idempotent ids, but a batch older than
   `measurement.max_age` or beyond `measurement.max_events` is dropped
