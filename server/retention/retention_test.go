@@ -274,3 +274,47 @@ func TestBackground(t *testing.T) {
 		t.Fatalf("keys %v", got)
 	}
 }
+
+// downStore is a provider whose Put fails, counting the attempts.
+type downStore struct {
+	blob.Store
+	puts int
+}
+
+func (d *downStore) Put(context.Context, string, io.Reader, int64) error {
+	d.puts++
+	return errors.New("connection refused")
+}
+
+// A provider that fails is tried once per sweep, not for each of its
+// jobs, and does not keep the jobs of another provider from being
+// archived; once it is back, the next sweep archives its jobs.
+func TestSweepSkipsAProviderThatFailed(t *testing.T) {
+	e := setup(t)
+	ctx := context.Background()
+	down := &downStore{Store: e.fs}
+	reg, _ := blob.NewRegistry(map[string]blob.Store{"default": e.fs, "remote": down}, "default")
+	e.m = retention.New(retention.Options{DB: e.db, Blobs: reg, BufferDir: e.buffer})
+	acme, beta := e.tenant("acme", 3), e.tenant("beta", 3)
+	if err := e.db.UpdateTenantAdmin(ctx, beta.ID, store.TenantAdmin{Name: "beta", Enabled: true, RetentionDays: 3, BlobProvider: "remote"}); err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []string{"bbbbbbbbbbbbbbbbbbbbbbbbb1", "bbbbbbbbbbbbbbbbbbbbbbbbb2", "bbbbbbbbbbbbbbbbbbbbbbbbb3"} {
+		e.job(beta, id, false)
+	}
+	e.job(acme, "aaaaaaaaaaaaaaaaaaaaaaaaaa", false)
+	res, err := e.m.SweepNow(ctx)
+	var pe *retention.ProviderError
+	if !errors.As(err, &pe) || pe.Provider != "remote" {
+		t.Fatalf("error %v", err)
+	}
+	if res.Archived != 1 || down.puts != 1 {
+		t.Fatalf("archived %d, puts on the failed provider %d: want 1 and 1", res.Archived, down.puts)
+	}
+	// The provider is back.
+	reg2, _ := blob.NewRegistry(map[string]blob.Store{"default": e.fs, "remote": e.fs}, "default")
+	e.m = retention.New(retention.Options{DB: e.db, Blobs: reg2, BufferDir: e.buffer})
+	if res, err := e.m.SweepNow(ctx); err != nil || res.Archived != 3 {
+		t.Fatalf("after the provider is back: %+v %v", res, err)
+	}
+}

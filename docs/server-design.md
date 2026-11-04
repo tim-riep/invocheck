@@ -13,7 +13,7 @@ panel), M6 (admin panel), M7 (OIDC per tenant), M8 (shared mode), M9
 (measurement store and statistics), M10 (workers and the gateway), M11
 (durable outbox), M12 (retention, filesystem provider), M13 (SFTP and
 S3 providers) and M14 (hardening and release) are done. A review after
-M14 fixed four findings (R1 to R4, at the end of section 5).
+M14 fixed the findings R1 to R6 (at the end of section 5).
 Milestones are listed at the end with their status; each milestone
 updates this document where it changes a decision, and section 5 records
 where the build deviates from the design.
@@ -1677,7 +1677,8 @@ README "Server" complete with a "Known limits" paragraph.
 ### Review after M14
 
 A review of the commits since the start of the server, M8 to M14 in
-particular, against this document and the requirements. Found and fixed:
+particular, against this document and the requirements. Found and fixed
+(R6, a busy worker marked down, is described with R2):
 
 - **R1 A rejected batch blocked the outbox.** The sender retried every
   failure, also a 400 or 413 of the measurement server (a version skew,
@@ -1708,6 +1709,14 @@ particular, against this document and the requirements. Found and fixed:
   goes back to `queued` without being charged an attempt and is tried
   again every 5 s, for at most `jobs.no_worker_wait` (10 min) after its
   submission.
+
+- **R5 A provider that is down stalled the retention sweep.** The sweep
+  archives up to 1000 missed jobs one after the other; with their
+  provider down, each waited for the provider's timeout, and the
+  deletions of expired archives waited behind all of them. A failure of
+  the provider (`retention.ProviderError`, as opposed to a problem with
+  the job's files) now skips the provider's other jobs for the rest of
+  the sweep; other providers go on.
 
 Reviewed and left as they are, with the reason:
 

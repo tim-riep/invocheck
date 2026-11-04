@@ -134,6 +134,24 @@ func Prefix(slug string, finished time.Time, jobID string) string {
 // tenant's provider and records the archive, if the tenant has retention
 // on; otherwise it does nothing. A job archived already is left as it is.
 func (m *Manager) Archive(ctx context.Context, job *store.Job) error {
+	return m.archive(ctx, job, nil)
+}
+
+// ProviderError is the failure of a storage provider to take an object
+// of an archive (as opposed to a problem with the job or its files).
+type ProviderError struct {
+	Provider string
+	Err      error
+}
+
+func (e *ProviderError) Error() string { return "provider " + e.Provider + ": " + e.Err.Error() }
+func (e *ProviderError) Unwrap() error { return e.Err }
+
+// errSkipped: the job's provider failed earlier in the same sweep.
+var errSkipped = errors.New("retention: provider failed earlier in this sweep")
+
+// archive is Archive; a job whose provider is in skip is not tried.
+func (m *Manager) archive(ctx context.Context, job *store.Job, skip map[string]bool) error {
 	t, err := m.o.DB.Tenant(ctx, job.TenantID)
 	if err != nil {
 		return err
@@ -161,6 +179,9 @@ func (m *Manager) Archive(ctx context.Context, job *store.Job) error {
 	if err != nil {
 		return err
 	}
+	if skip[provider] {
+		return errSkipped
+	}
 	finished := m.o.DB.Now()
 	if j.FinishedAt != nil {
 		finished = *j.FinishedAt
@@ -170,7 +191,7 @@ func (m *Manager) Archive(ctx context.Context, job *store.Job) error {
 	var files []string
 	var size int64
 	for _, name := range Files {
-		n, err := put(ctx, bs, filepath.Join(dir, name), prefix+name)
+		n, err := put(ctx, bs, filepath.Join(dir, name), prefix+name, provider)
 		if errors.Is(err, fs.ErrNotExist) {
 			if name == "report.html" {
 				continue
@@ -205,7 +226,9 @@ func (m *Manager) Archive(ctx context.Context, job *store.Job) error {
 	return nil
 }
 
-func put(ctx context.Context, bs blob.Store, path, key string) (int64, error) {
+// put copies the file at path to key; an error of the provider is a
+// *ProviderError.
+func put(ctx context.Context, bs blob.Store, path, key, provider string) (int64, error) {
 	f, err := os.Open(path)
 	if err != nil {
 		return 0, err
@@ -215,7 +238,10 @@ func put(ctx context.Context, bs blob.Store, path, key string) (int64, error) {
 	if err != nil {
 		return 0, err
 	}
-	return st.Size(), bs.Put(ctx, key, f, st.Size())
+	if err := bs.Put(ctx, key, f, st.Size()); err != nil {
+		return 0, &ProviderError{Provider: provider, Err: err}
+	}
+	return st.Size(), nil
 }
 
 // SweepResult is what a sweep did.
@@ -235,12 +261,29 @@ func (m *Manager) SweepNow(ctx context.Context) (SweepResult, error) {
 	if err != nil {
 		return res, err
 	}
+	// A provider that fails is not tried again in this sweep: when it is
+	// down, each of up to 1000 jobs would wait for its timeout, and the
+	// deletions below would wait for all of them.
+	down := map[string]bool{}
+	skipped := 0
 	for _, j := range missed {
-		if err := m.Archive(ctx, j); err != nil {
+		err := m.archive(ctx, j, down)
+		var pe *ProviderError
+		switch {
+		case errors.Is(err, errSkipped):
+			skipped++
+			continue
+		case errors.As(err, &pe):
+			down[pe.Provider] = true
+		}
+		if err != nil {
 			errs = append(errs, err)
 			continue
 		}
 		res.Archived++
+	}
+	if skipped > 0 {
+		m.o.Log.Warn("retention: jobs left for the next sweep, their provider failed", "jobs", skipped)
 	}
 	tenants, err := m.o.DB.Tenants(ctx)
 	if err != nil {

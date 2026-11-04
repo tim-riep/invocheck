@@ -1074,7 +1074,8 @@ be.
   retried on another worker and counted as two checks (still one
   document). The statistics are for an overview, not for billing.
 - **Retention** archives a job when it is done; a provider that is down at
-  that moment is retried by the sweeper, but there is no replication and
+  that moment is retried by the sweeper (once per sweep: after its first
+  failure the sweep leaves its other jobs for the next one), but there is no replication and
   no encryption at rest beyond what the provider offers.
 
 ## Tests
