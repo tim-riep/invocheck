@@ -49,7 +49,7 @@ services:
       # Plain HTTP for a local try-out; put a TLS proxy in front otherwise.
       INVOCHECK_HTTP_INSECURE_COOKIES: "true"
       # Each upload holds its body (up to http.max_body, 64 MiB) and the
-      # worker's answer; the default of 32 at once would not fit the
+      # worker's answer; the default of 8 at once would not fit the
       # mem_limit below. Beyond: 503 busy.
       INVOCHECK_HTTP_MAX_UPLOADS: "3"
       INVOCHECK_CONFIG: /etc/invocheck/server.yaml

@@ -610,7 +610,7 @@ http:
   write_timeout: 180s
   idle_timeout: 120s
   max_body: 64MiB            # also Options.MaxInputSize of the library
-  max_uploads: 32            # large bodies at once; beyond 503 busy (review R2)
+  max_uploads: 8             # large bodies at once; beyond 503 busy (review R2, W4)
   sync_timeout: 60s
   trust_proxy: []            # CIDRs whose X-Forwarded-* are believed
   insecure_cookies: false
@@ -1722,7 +1722,7 @@ particular, against this document and the requirements. Found and fixed:
 - **R2 No bound on the bodies held at once.** Each upload is read into
   memory before it waits for a check slot, so many concurrent uploads of
   up to `http.max_body` (64 MiB) had no memory bound. `http.max_uploads`
-  (32) bounds the requests with a body over 64 KiB or without a
+  (32; 8 since the fifth review, W4) bounds the requests with a body over 64 KiB or without a
   Content-Length served at once; beyond, 503 `busy` with `Retry-After` at
   once, without reading the body. The slots are shared by the API and the
   panel's upload and taken after the API key or the session is checked,

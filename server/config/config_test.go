@@ -30,6 +30,11 @@ func TestDefaults(t *testing.T) {
 	if !reflect.DeepEqual(c, Default()) {
 		t.Errorf("Load without file and environment:\n%+v\nwant\n%+v", c, Default())
 	}
+	// The bodies held at once by default leave room for the checks in
+	// the 2 GiB of the systemd unit (deploy/invocheck-server.service).
+	if b := int64(c.HTTP.MaxUploads) * int64(c.HTTP.MaxBody); b > 512<<20 {
+		t.Errorf("max_uploads x max_body is %d MiB by default", b>>20)
+	}
 }
 
 // The file overrides the defaults, the environment overrides the file.

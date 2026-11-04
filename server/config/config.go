@@ -306,7 +306,7 @@ func Default() Config {
 			ShutdownTimeout:   Duration(70 * time.Second),
 			MaxBody:           64 << 20,
 			SyncTimeout:       Duration(60 * time.Second),
-			MaxUploads:        32,
+			MaxUploads:        8,
 		},
 		Tenancy: Tenancy{Addressing: "path"},
 		Jobs:    Jobs{Workers: 2, Queue: 1000, CheckTimeout: Duration(120 * time.Second), MaxAttempts: 3, NoWorkerWait: Duration(10 * time.Minute)},

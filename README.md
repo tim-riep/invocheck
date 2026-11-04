@@ -435,7 +435,8 @@ workers, the workers' checks go through their outboxes to the measurement
 server; only the gateway is published. All invocheck containers have a
 read-only root filesystem, no capabilities and `no-new-privileges`, and
 a memory limit with `http.max_uploads` lowered to fit it (3 uploads on the
-gateway, 4 on each worker; the default 32 times `max_body` is 2 GiB). The
+gateway, 4 on each worker; the default 8 times `max_body` is 512 MiB
+before the checks themselves). The
 file also runs MinIO (with `minio-init`, which makes the bucket
 `invocheck`) and an SFTP server (`atmoz/sftp`), and the gateway reads
 `deploy/compose-server.yaml`, which names the storage providers
@@ -471,7 +472,7 @@ with their defaults; the main ones:
 | `http.read_header_timeout`, `read_timeout`, `write_timeout`, `idle_timeout` | 10s, 60s, 180s, 120s | Timeouts of the HTTP server; `write_timeout` must be longer than `sync_timeout` (on a worker, than `workers.check_timeout`), since the answer of a check is written after it |
 | `http.shutdown_timeout` | `70s` | On SIGTERM or SIGINT, how long checks in flight may finish |
 | `http.trust_proxy` | none | CIDRs of reverse proxies whose `X-Forwarded-Host` (the tenant in subdomain mode) and `X-Forwarded-For` (the client address of the login limits, sessions and the log) are believed |
-| `http.max_uploads` | `32` | Most requests with a large body (over 64 KiB or of unknown length: invoices) served at once; beyond, 503 `busy` with `Retry-After` at once. Shared by the API and the panel's upload, and taken only after the API key or the session is checked (on a worker, after the workers' secret); the login forms read at most 64 KiB. Bounds the memory of the bodies to about `max_uploads` × `max_body`; 0 is off |
+| `http.max_uploads` | `8` | Most requests with a large body (over 64 KiB or of unknown length: invoices) served at once; beyond, 503 `busy` with `Retry-After` at once. Shared by the API and the panel's upload, and taken only after the API key or the session is checked (on a worker, after the workers' secret); the login forms read at most 64 KiB. Bounds the memory of the bodies to about `max_uploads` × `max_body`; 0 is off |
 | `http.rate_per_key` | `0` (off) | Most API requests per minute and API key, with a burst of as many; beyond, 429 `rate_limited` with `Retry-After`. Counted in each process |
 | `http.insecure_cookies` | `false` | Panel cookies without `Secure` and without the `__Host-` prefix, for development over plain HTTP only (the log warns on start) |
 | `http.public_url` | | `https://invocheck.example.com`: the origin browsers use; the OIDC redirect URI is built from it (subdomain mode: its scheme and port). Empty: https (http with insecure cookies) and the request's host. Set it behind a reverse proxy |
