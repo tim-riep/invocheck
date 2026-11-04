@@ -10,10 +10,10 @@ Status: M1 (server skeleton and synchronous API), M2 (persistence,
 tenants, users, API keys), M3 (asynchronous jobs with polling), M4
 (asynchronous jobs with callback), M5 (panel foundation and tenant
 panel), M6 (admin panel), M7 (OIDC per tenant), M8 (shared mode), M9
-(measurement store and statistics), M11 (durable outbox), M12
-(retention, filesystem provider) and M14 (hardening and release, for
-what exists; see its entry) are done. M10 (workers and the gateway) and
-M13 (SFTP and S3) are open.
+(measurement store and statistics), M10 (workers and the gateway), M11
+(durable outbox), M12 (retention, filesystem provider) and M14
+(hardening and release, for what exists; see its entry) are done. M13
+(SFTP and S3) is open.
 Milestones are listed at the end with their status; each milestone
 updates this document where it changes a decision, and section 5 records
 where the build deviates from the design.
@@ -149,8 +149,8 @@ that grow.
         +-------------+  +------------+   +--------------------+
 ```
 
-Until the gateway and worker roles of M10 are complete, the checks run
-in the all-in-one process, which reports through its own outbox.
+In the all-in-one role the worker and the measurement store are in the
+same process; the outbox is used whenever `measurement.url` is set.
 
 ### 2.2 Module and packages
 
@@ -889,9 +889,8 @@ listener in the test, `s3` only when `INVOCHECK_TEST_S3_ENDPOINT` is set
 (MinIO from the compose file); wrong host key is refused. Docs: README
 (providers), licences.
 
-**M14 Hardening and release.** *Done* for the roles that exist (the
-compose services of M10 and M13 get the same hardening anchor when they
-are added). Security headers and CSP verified against
+**M14 Hardening and release.** *Done* (the compose services of M13 get
+the same hardening anchor and limits when they are added). Security headers and CSP verified against
 the HTML report, rate limit per API key, login rate limit review, secret
 redaction test on the logger (no key, password, secret or e-mail in
 `info` lines across a full test run), the tenant isolation suite collected
