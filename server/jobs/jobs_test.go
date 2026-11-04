@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -403,5 +404,40 @@ func TestOverdueQueuedJobFails(t *testing.T) {
 	}
 	if j, _ := db.Job(ctx, tn.ID, poll.ID); j.State != store.StateExpired {
 		t.Errorf("failed job a TTL later: %s, want expired", j.State)
+	}
+}
+
+// brokenWorkers answers like a pool whose workers all broke off the
+// check (an invoice that kills them): checker.ErrNoWorker with
+// checker.ErrWorkersFailed.
+type brokenWorkers struct{ fake }
+
+func (w *brokenWorkers) Check(ctx context.Context, req checker.Request) (*invocheck.Report, error) {
+	w.calls.Add(1)
+	return nil, fmt.Errorf("%w: %w: connection reset", checker.ErrNoWorker, checker.ErrWorkersFailed)
+}
+
+// A job whose workers broke off its check waits for another worker, but
+// each such start counts as an attempt: after MaxAttempts it fails,
+// instead of being sent to the workers every few seconds until
+// NoWorkerWait.
+func TestBrokenWorkersCountAttempts(t *testing.T) {
+	ctx := context.Background()
+	db, tn, dir := setup(t)
+	w := &brokenWorkers{}
+	m := New(Options{DB: db, Worker: w, Dir: dir, Runners: 1, Queue: 10, CheckTimeout: time.Minute,
+		MaxAttempts: 2, TTL: time.Hour, KeepExpired: time.Hour, NoWorkerWait: time.Hour, NoWorkerRetry: 10 * time.Millisecond})
+	cctx, cancel := context.WithCancel(ctx)
+	defer func() { cancel(); m.Stop(time.Second) }()
+	if err := m.Start(cctx); err != nil {
+		t.Fatal(err)
+	}
+	j, err := m.Submit(ctx, Submission{TenantID: tn.ID, TenantSlug: tn.Slug, Data: []byte("<x/>")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := waitState(t, db, tn.ID, j.ID, store.StateFailed)
+	if w.calls.Load() != 2 || !strings.Contains(got.Error, "gave up after 2 attempts") {
+		t.Errorf("calls %d, error %q: want 2 calls, then given up", w.calls.Load(), got.Error)
 	}
 }

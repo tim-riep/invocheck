@@ -65,7 +65,9 @@ type Options struct {
 	MaxAttempts  int
 	// NoWorkerWait is how long after its submission a job whose check
 	// found no healthy worker (checker.ErrNoWorker) is queued again
-	// instead of failing; 0 fails it at once.
+	// instead of failing; 0 fails it at once. Such a start counts as an
+	// attempt (MaxAttempts) only if a worker's connection broke after the
+	// check was sent (checker.ErrWorkersFailed).
 	NoWorkerWait time.Duration
 	// NoWorkerRetry is the pause before such a job is tried again
 	// (default 5 s).
@@ -435,7 +437,11 @@ func (m *Manager) run(r ref) {
 		case ctx.Err() != nil:
 			log.Warn("job cut off by the shutdown; it is re-queued at the next start")
 		case errors.Is(err, checker.ErrNoWorker) && m.o.NoWorkerWait > 0 && m.o.DB.Now().Sub(j.CreatedAt) < m.o.NoWorkerWait:
-			if err := m.o.DB.RequeueJob(context.WithoutCancel(ctx), j.TenantID, j.ID); err != nil {
+			// A check whose worker broke off may be what broke it: it
+			// counts towards MaxAttempts, so such an invoice is not
+			// sent to the workers again and again until NoWorkerWait.
+			counted := errors.Is(err, checker.ErrWorkersFailed)
+			if err := m.o.DB.RequeueJob(context.WithoutCancel(ctx), j.TenantID, j.ID, counted); err != nil {
 				if !errors.Is(err, store.ErrNotFound) {
 					log.Error("job requeue", "error", err.Error())
 				}

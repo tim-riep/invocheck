@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"strconv"
 	"strings"
@@ -21,6 +22,12 @@ import (
 // worker refused before it began (a connection error, 502, 503): it may be
 // tried on another worker.
 var ErrUnavailable = errors.New("worker unavailable")
+
+// errBroken marks, next to ErrUnavailable, a check whose connection broke
+// after it was made (before or in the middle of the answer): the worker
+// may have begun the check, and the invoice may be what made it fail. A
+// connection that could not be made, and a 502 or 503, are not broken.
+var errBroken = errors.New("connection broke")
 
 // ErrBusy marks a worker that refused a check for its upload limit
 // (http.max_uploads, 503 "busy"): another worker may be tried, but the
@@ -85,7 +92,11 @@ func (w *RemoteWorker) Check(ctx context.Context, req checker.Request) (*invoche
 		if ctx.Err() != nil {
 			return nil, fmt.Errorf("worker %s: %w", w.URL, ctx.Err())
 		}
-		return nil, fmt.Errorf("worker %s: %w: %v", w.URL, ErrUnavailable, err)
+		var op *net.OpError
+		if errors.As(err, &op) && op.Op == "dial" {
+			return nil, fmt.Errorf("worker %s: %w: %v", w.URL, ErrUnavailable, err)
+		}
+		return nil, fmt.Errorf("worker %s: %w: %w: %v", w.URL, ErrUnavailable, errBroken, err)
 	}
 	defer resp.Body.Close()
 	switch {
@@ -114,7 +125,7 @@ func (w *RemoteWorker) Check(ctx context.Context, req checker.Request) (*invoche
 			// worker died): like a reset before it, another worker may
 			// check the invoice. Its measurement counts once (the check
 			// id).
-			return nil, fmt.Errorf("worker %s: %w: reading the answer: %v", w.URL, ErrUnavailable, err)
+			return nil, fmt.Errorf("worker %s: %w: %w: reading the answer: %v", w.URL, ErrUnavailable, errBroken, err)
 		}
 		return nil, fmt.Errorf("worker %s: reading the answer: %v", w.URL, err)
 	}

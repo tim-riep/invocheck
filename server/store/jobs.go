@@ -221,12 +221,17 @@ func (d *DB) StartJob(ctx context.Context, tenantID int64, id string) error {
 	return affected(res, err)
 }
 
-// RequeueJob moves a running job back to queued without counting its
-// start as an attempt: the check did not begin (no healthy worker).
+// RequeueJob moves a running job back to queued, to wait for a healthy
+// worker. Its start counts as an attempt only if counted (the check may
+// have begun on a worker that failed); otherwise the check did not begin.
 // ErrNotFound: the job was deleted or expired meanwhile.
-func (d *DB) RequeueJob(ctx context.Context, tenantID int64, id string) error {
-	res, err := d.sql.ExecContext(ctx, `UPDATE jobs SET state = 'queued', started_at = NULL, attempts = max(attempts - 1, 0)
-		WHERE tenant_id = ? AND id = ? AND state = 'running'`, tenantID, id)
+func (d *DB) RequeueJob(ctx context.Context, tenantID int64, id string, counted bool) error {
+	undo := 1
+	if counted {
+		undo = 0
+	}
+	res, err := d.sql.ExecContext(ctx, `UPDATE jobs SET state = 'queued', started_at = NULL, attempts = max(attempts - ?, 0)
+		WHERE tenant_id = ? AND id = ? AND state = 'running'`, undo, tenantID, id)
 	return affected(res, err)
 }
 

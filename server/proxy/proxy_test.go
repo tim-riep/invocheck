@@ -355,3 +355,42 @@ func TestBusyIsNotDown(t *testing.T) {
 		}
 	}
 }
+
+// A check whose connection to the workers broke after it was sent may be
+// what broke them: the pool's error says so (checker.ErrWorkersFailed),
+// and a job counts it as an attempt. Workers that could not be reached or
+// refused with 503 did not begin the check: no ErrWorkersFailed.
+func TestWorkersFailedOnlyWhenBroken(t *testing.T) {
+	bad, _ := resetServer(t)
+	bad2, _ := resetServer(t)
+	p := newPool(t, Options{Attempts: 3}, bad, bad2)
+	_, err := p.Check(context.Background(), checker.Request{})
+	if !errors.Is(err, ErrNoWorker) || !errors.Is(err, checker.ErrWorkersFailed) {
+		t.Errorf("all reset: %v, want ErrNoWorker and ErrWorkersFailed", err)
+	}
+
+	refusing := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == workerapi.CheckPath {
+			httpx.Error(w, http.StatusServiceUnavailable, "draining", "no")
+		}
+	}))
+	defer refusing.Close()
+	p = newPool(t, Options{Attempts: 3}, &RemoteWorker{URL: refusing.URL, Secret: secret})
+	_, err = p.Check(context.Background(), checker.Request{})
+	if !errors.Is(err, ErrNoWorker) || errors.Is(err, checker.ErrWorkersFailed) {
+		t.Errorf("503: %v, want ErrNoWorker without ErrWorkersFailed", err)
+	}
+
+	// A worker that cannot be reached: unavailable, not broken.
+	gone := httptest.NewServer(http.NotFoundHandler())
+	url := gone.URL
+	gone.Close()
+	_, err = (&RemoteWorker{URL: url, Secret: secret}).Check(context.Background(), checker.Request{})
+	if !errors.Is(err, ErrUnavailable) || errors.Is(err, errBroken) {
+		t.Errorf("refused connection: %v, want ErrUnavailable without errBroken", err)
+	}
+	_, err = bad.Check(context.Background(), checker.Request{})
+	if !errors.Is(err, ErrUnavailable) || !errors.Is(err, errBroken) {
+		t.Errorf("reset connection: %v, want ErrUnavailable and errBroken", err)
+	}
+}

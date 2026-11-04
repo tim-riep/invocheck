@@ -193,6 +193,7 @@ func (p *Pool) Check(ctx context.Context, req checker.Request) (*invocheck.Repor
 	}
 	tried := map[*member]bool{}
 	var last error
+	failed := false
 	for range p.o.Attempts {
 		m := p.pick(tried)
 		if m == nil {
@@ -214,7 +215,15 @@ func (p *Pool) Check(ctx context.Context, req checker.Request) (*invocheck.Repor
 		if !errors.Is(err, ErrBusy) {
 			p.report(m, err)
 		}
+		failed = failed || errors.Is(err, errBroken)
 		last = err
+	}
+	if failed {
+		// The connection to a worker broke after the check was sent: a
+		// job counts it as an attempt, so an invoice that kills its
+		// workers is not tried on them again and again for
+		// jobs.no_worker_wait.
+		return nil, fmt.Errorf("%w: %w: %v", ErrNoWorker, checker.ErrWorkersFailed, last)
 	}
 	if last != nil {
 		return nil, fmt.Errorf("%w: %v", ErrNoWorker, last)

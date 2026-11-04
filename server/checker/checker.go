@@ -32,6 +32,14 @@ type Request struct {
 // check on (a gateway whose workers are all down).
 var ErrNoWorker = errors.New("no healthy worker")
 
+// ErrWorkersFailed is wrapped, next to ErrNoWorker, by the error of a
+// check whose connection to a worker broke after it was sent: unlike a
+// check that found no healthy worker, could not connect, or met only busy
+// ones, it may have begun and may be what made the worker fail, so a job
+// counts it as an attempt (jobs.max_attempts) when it waits for another
+// worker.
+var ErrWorkersFailed = errors.New("the workers tried failed")
+
 // Worker checks invoices. Check returns an error only if the check could
 // not be done (ctx was done, no capacity); a bad invoice is a report.
 type Worker interface {
