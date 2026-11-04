@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- An invoice in Swiss francs to a Swiss buyer: spindle and control units
+     exported (G) with packaging charged, and a training held at the seller
+     in Heilbronn, taxable in Germany at 19 %, so the VAT total in euro, the
+     accounting currency (BT-6, BT-111), is not zero. Paid by a non-SEPA
+     credit transfer. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>EXP-CH-2026-0093</DocumentNumber>
+  <IssueDate>2026-11-04</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>CHF</DocumentCurrencyCode>
+  <TaxCurrencyCode>EUR</TaxCurrencyCode>
+  <PaymentDueDate>2026-12-04</PaymentDueDate>
+  <PurchaseOrderReference>BE-4471-2026</PurchaseOrderReference>
+  <PaymentTerms>Zahlbar innerhalb von 30 Tagen netto in CHF. Umrechnungskurs der Umsatzsteuer: 1 CHF = 1,0650 EUR.</PaymentTerms>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Spindeltechnik Unterland GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 108344</LegalRegistrationIdentifier>
+    <VATIdentifier>DE357913577</VATIdentifier>
+    <PostalAddress><Line1>Weipertstraße 22</Line1><City>Heilbronn</City><PostCode>74076</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Export</ContactPoint><Telephone>+49 7131 64470</Telephone><Email>export@spindeltechnik.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Präzisionsmechanik Töss AG</Name>
+    <PostalAddress><Line1>Zürcherstrasse 112</Line1><City>Winterthur</City><PostCode>8406</PostCode><CountryCode>CH</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <ActualDeliveryDate>2026-10-29</ActualDeliveryDate>
+    <Address><Line1>Zürcherstrasse 112</Line1><City>Winterthur</City><PostCode>8406</PostCode><CountryCode>CH</CountryCode></Address>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>30</PaymentMeansCode>
+    <RemittanceInformation>EXP-CH-2026-0093</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE89370400440532013000</AccountIdentifier><AccountName>Spindeltechnik Unterland GmbH, CHF-Konto</AccountName><ServiceProviderIdentifier>COBADEFFXXX</ServiceProviderIdentifier></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentCharge><Amount>180.00</Amount><VATCategoryCode>G</VATCategoryCode><VATRate>0</VATRate><Reason>Exportverpackung, Holzkiste</Reason><ReasonCode>ABL</ReasonCode></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>21660.00</LineNetTotal>
+    <ChargeTotal>180.00</ChargeTotal>
+    <TotalWithoutVAT>21840.00</TotalWithoutVAT>
+    <VATTotal>372.40</VATTotal>
+    <VATTotalInAccountingCurrency>396.61</VATTotalInAccountingCurrency>
+    <TotalWithVAT>22212.40</TotalWithVAT>
+    <AmountDue>22212.40</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>19880.00</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>G</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Steuerfreie Ausfuhrlieferung</ExemptionReason><ExemptionReasonCode>VATEX-EU-G</ExemptionReasonCode></VATBreakdown>
+  <VATBreakdown><TaxableAmount>1960.00</TaxableAmount><VATAmount>372.40</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>40</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>15400.00</NetAmount>
+    <PriceDetails><NetPrice>385.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>G</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Motorspindel MS-24, 24.000 min-1</Name><SellerIdentifier>MS-24</SellerIdentifier><ClassificationIdentifier schemeID="HS">846693</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>4300.00</NetAmount>
+    <PriceDetails><NetPrice>2150.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>G</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Spindelsteuerung SC-2</Name><SellerIdentifier>SC-2</SellerIdentifier><ClassificationIdentifier schemeID="HS">853710</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>1960.00</NetAmount>
+    <BillingPeriod><StartDate>2026-10-20</StartDate><EndDate>2026-10-21</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>980.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Schulung Instandhaltung in Heilbronn, Teilnahmegebühr</Name></ItemInformation>
+  </Line>
+</BillingDocument>

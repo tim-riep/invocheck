@@ -460,6 +460,19 @@ var scenarios = []scenario{
 		{name: "no-buyer-address", about: "a buyer without country (BT-55)",
 			edits: []edit{{"<Line1>Lindenweg 7</Line1><City>Talheim</City><PostCode>74388</PostCode><CountryCode>DE</CountryCode></PostalAddress>", "<Line1>Lindenweg 7</Line1><City>Talheim</City><PostCode>74388</PostCode></PostalAddress>"}}, expect: map[string][]string{"ubl": {"BR-11"}, "cii": {"BR-11", "(structural)", "FX-SCH-A-000422"}}},
 	}},
+	// Export (G) besides VAT at 19 %, so BT-111 is not zero. A VAT total in
+	// the accounting currency with a sign other than the VAT total breaks no
+	// rule of CEN: no variant.
+	{name: "export-switzerland-chf", cius: zugferdEN16931, key: vatKey("DE357913577", "EXP-CH-2026-0093"), variants: []scenarioVariant{
+		{name: "export-rate", about: "an exported line with a VAT rate of 19 %",
+			edits: []edit{{"<NetPrice>2150.00</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>G</VATCategoryCode><VATRate>0</VATRate>", "<NetPrice>2150.00</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>G</VATCategoryCode><VATRate>19</VATRate>"}}, expect: rulesFor("BR-G-05")},
+		{name: "charge-rate", about: "the packaging of the export charged with a VAT rate of 8.1 %",
+			edits: []edit{{"<VATCategoryCode>G</VATCategoryCode><VATRate>0</VATRate><Reason>Exportverpackung", "<VATCategoryCode>G</VATCategoryCode><VATRate>8.1</VATRate><Reason>Exportverpackung"}}, expect: rulesFor("BR-G-07")},
+		{name: "export-vat", about: "VAT in the breakdown of the export (BT-117)",
+			edits: []edit{{"<TaxableAmount>19880.00</TaxableAmount><VATAmount>0.00</VATAmount>", "<TaxableAmount>19880.00</TaxableAmount><VATAmount>1.00</VATAmount>"}, {"<VATTotal>372.40</VATTotal>", "<VATTotal>373.40</VATTotal>"}, {"<TotalWithVAT>22212.40</TotalWithVAT>", "<TotalWithVAT>22213.40</TotalWithVAT>"}, {"<AmountDue>22212.40</AmountDue>", "<AmountDue>22213.40</AmountDue>"}}, expect: rulesFor("BR-CO-17", "BR-G-09")},
+		{name: "no-seller-vat", about: "an export from a seller without VAT identifier (BT-31)",
+			edits: []edit{{"<VATIdentifier>DE357913577</VATIdentifier>", ""}}, expect: rulesFor("BR-G-02", "BR-G-04", "BR-S-02")},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,
