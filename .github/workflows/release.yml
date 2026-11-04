@@ -1,11 +1,15 @@
 # Builds the command line tool and the desktop app for macOS (Apple
-# silicon, arm64) and Windows (x64, amd64) and publishes them as a GitHub
-# release when a tag v* is pushed:
+# silicon, arm64) and Windows (x64, amd64), the server invocheck-server as
+# a static binary for Linux amd64 and arm64, and the server's Docker image
+# (linux/amd64 and linux/arm64), and publishes them when a tag v* is
+# pushed: the packages as a GitHub release, the image to the GitHub
+# container registry (ghcr.io/<owner>/invocheck-server):
 #
 #   git tag v0.1.0 && git push origin v0.1.0
 #
 # Started by hand (workflow_dispatch) it builds and keeps the packages as
-# artifacts of the run, without a release.
+# artifacts of the run, without a release, and builds the image without
+# pushing it.
 #
 # Each package holds the CLI, the app, README.md, LICENSE and
 # THIRD_PARTY_NOTICES.md. The programs are not signed yet; see "Releases" in
@@ -23,6 +27,7 @@ permissions:
 
 env:
   WAILS_VERSION: v2.17.0
+  GOVULNCHECK_VERSION: v1.5.0
 
 jobs:
   test:
@@ -42,9 +47,93 @@ jobs:
         run: go test ./...
       - name: Vet and test the server
         working-directory: server
-        run: go vet ./... && go test ./...
+        run: go vet ./... && go test -race -timeout 15m ./...
       - name: Licences are current
         run: go run ./tools/licenses -check
+      - name: Known vulnerabilities (library and server)
+        run: |
+          go run golang.org/x/vuln/cmd/govulncheck@${GOVULNCHECK_VERSION} ./...
+          cd server && go run golang.org/x/vuln/cmd/govulncheck@${GOVULNCHECK_VERSION} ./...
+
+  server:
+    needs: test
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        arch: [amd64, arm64]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: |
+            go.sum
+            server/go.sum
+      - name: Version
+        id: version
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            version="${GITHUB_REF_NAME#v}"
+          else
+            version="0.0.0-dev.${GITHUB_SHA::7}"
+          fi
+          echo "package=invocheck-server-$version-linux-${{ matrix.arch }}" >> "$GITHUB_OUTPUT"
+      - name: Build the server (static)
+        working-directory: server
+        env:
+          CGO_ENABLED: "0"
+          GOOS: linux
+          GOARCH: ${{ matrix.arch }}
+        run: |
+          dir="../dist/${{ steps.version.outputs.package }}"
+          mkdir -p "$dir"
+          go build -trimpath -ldflags "-s -w -buildid=" -o "$dir/invocheck-server" ./cmd/invocheck-server
+      - name: Package
+        run: |
+          dir="dist/${{ steps.version.outputs.package }}"
+          # Static: no interpreter, no shared libraries.
+          file "$dir/invocheck-server" | tee /dev/stderr | grep -q "statically linked"
+          cp README.md LICENSE THIRD_PARTY_NOTICES.md deploy/invocheck-server.service deploy/server.example.yaml "$dir/"
+          tar -C dist -czf "dist/${{ steps.version.outputs.package }}.tar.gz" "${{ steps.version.outputs.package }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.version.outputs.package }}
+          path: dist/${{ steps.version.outputs.package }}.tar.gz
+          if-no-files-found: error
+
+  image:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - name: Log in to the container registry
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Tags
+        id: tags
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/invocheck-server"
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "tags=$image:${GITHUB_REF_NAME#v},$image:latest" >> "$GITHUB_OUTPUT"
+          else
+            echo "tags=$image:dev" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: deploy/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: ${{ startsWith(github.ref, 'refs/tags/v') }}
+          tags: ${{ steps.tags.outputs.tags }}
 
   build:
     needs: test
@@ -122,7 +211,7 @@ jobs:
           if-no-files-found: error
 
   release:
-    needs: build
+    needs: [build, server, image]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
@@ -133,11 +222,11 @@ jobs:
           path: dist
           merge-multiple: true
       - name: Checksums
-        run: cd dist && sha256sum *.zip > SHA256SUMS.txt
+        run: cd dist && sha256sum *.zip *.tar.gz > SHA256SUMS.txt
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/*.zip dist/SHA256SUMS.txt \
+          gh release create "$GITHUB_REF_NAME" dist/*.zip dist/*.tar.gz dist/SHA256SUMS.txt \
             --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes \
             --title "invocheck ${GITHUB_REF_NAME#v}"

@@ -1,0 +1,33 @@
+# Vets and tests the library and the server on every push and pull
+# request; the server's tests run with the race detector.
+
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: |
+            go.sum
+            server/go.sum
+      - name: Vet and test the library
+        run: go vet ./... && go test ./...
+      - name: Vet the server
+        working-directory: server
+        run: test -z "$(gofmt -l .)" && go vet ./...
+      - name: Test the server with the race detector
+        working-directory: server
+        run: go test -race -timeout 15m ./...
+      - name: Licences are current
+        run: go run ./tools/licenses -check
