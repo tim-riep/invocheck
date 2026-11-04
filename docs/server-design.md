@@ -13,8 +13,8 @@ panel), M6 (admin panel), M7 (OIDC per tenant), M8 (shared mode), M9
 (measurement store and statistics), M10 (workers and the gateway), M11
 (durable outbox), M12 (retention, filesystem provider), M13 (SFTP and
 S3 providers) and M14 (hardening and release) are done. A review after
-M14 fixed the findings R1 to R6, a second review S1 to S6 (both at the
-end of section 5).
+M14 fixed the findings R1 to R6, a second review S1 to S6 and a third
+T1 to T3 (all at the end of section 5).
 Milestones are listed at the end with their status; each milestone
 updates this document where it changes a decision, and section 5 records
 where the build deviates from the design.
@@ -1824,3 +1824,49 @@ Reviewed and left as they are:
   count once (`INSERT OR IGNORE` in the same transaction as the events),
   the XML input (DTDs refused by the library, tested at the root and in
   `workerapi`), and `go test -race ./...` in `server/`.
+
+### Third review after M14
+
+A third pass over the commits since the second review (the review fixes
+themselves) and the paths the first two touched least: the worker role,
+the panel's upload in the gateway role and the measurement database over
+time. Found and fixed:
+
+- **T1 The worker's upload slots were taken before its secret.** The
+  worker role wrapped its whole internal API in `http.max_uploads`, so a
+  client that could reach the worker port without the secret could hold
+  every slot with slow bodies, and the gateway then saw the worker as
+  busy. The slots now wrap only `POST /internal/v1/check`, behind the
+  bearer check, as the gateway's are since the second review.
+- **T2 A panel upload without a worker was an internal error.** In the
+  gateway role, with every worker down or busy, the tenant panel's upload
+  showed the internal error page (500). It now answers 503 with
+  `Retry-After` and a message that no checking instance is available, as
+  the API's `no_worker`.
+- **T3 `measure.db` grew without bound.** It kept one `events` row per
+  check and every batch id for good, though the statistics read only
+  `daily` and `documents`. Events and batch ids older than
+  `measurement.keep_events` (90 days; 0 keeps them) are deleted hourly by
+  the process that holds `measure.db`. `documents` and `daily` stay, so
+  the counts and the counting once of a key do not change. `keep_events`
+  must be at least `max_age` plus a day, so a batch a reporter may still
+  resend is still known; a measurement server takes this from its own
+  configuration, so it should be set above the workers' `max_age` there
+  too.
+
+Reviewed and left as they are:
+
+- **Callback jobs and the buffer TTL.** The retry schedule (about 45 h)
+  outlasts the default TTL (24 h); a pending delivery holds the job's
+  expiry (tested), so a late retry still carries the report.
+- **One cookie name for every panel of a host.** In path mode the admin
+  panel and every tenant's panel share `__Host-invocheck_session`, so a
+  browser is logged into one of them at a time. The session is checked
+  against the tenant of the address, so this is a matter of convenience,
+  not isolation; per-tenant cookie paths would split it but complicate
+  the shared entry's redirects.
+- **A rejected batch is dropped whole.** One event that does not validate
+  refuses the batch (R1 drops it). The outbox validates each event when it
+  is recorded, with the same rules, so a batch of a reporter of the same
+  version cannot hold one; S1 covers newer reporters' extra fields.
+
