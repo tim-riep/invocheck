@@ -15,8 +15,8 @@ panel), M6 (admin panel), M7 (OIDC per tenant), M8 (shared mode), M9
 S3 providers) and M14 (hardening and release) are done. A review after
 M14 fixed the findings R1 to R6, a second review S1 to S6, a third
 T1 to T3, a fourth U1 to U4 and a second lane beside it V1 to V6, a
-fifth W1 to W6, a sixth X1 to X5 with a second lane Y1 to Y5, and a
-seventh Z1 to Z5 (all at the end of section 5).
+fifth W1 to W6, a sixth X1 to X5 with a second lane Y1 to Y5, a
+seventh Z1 to Z5, and an eighth Q1 to Q4 (all at the end of section 5).
 Milestones are listed at the end with their status; each milestone
 updates this document where it changes a decision, and section 5 records
 where the build deviates from the design.
@@ -943,8 +943,8 @@ build, `deploy/` final review (read-only root filesystem, volumes,
 healthcheck), `docs/server-design.md` brought in line with what was built,
 README "Server" complete with a "Known limits" paragraph.
 
-**Reviews after M14.** Seven review rounds so far (R, S, T, U/V, W, X/Y,
-Z), each recorded in section 5 with its findings; every finding was
+**Reviews after M14.** Eight review rounds so far (R, S, T, U/V, W, X/Y,
+Z, Q), each recorded in section 5 with its findings; every finding was
 fixed with a test or is listed there as reviewed and left as it is.
 
 ## 5. Deviations and additions, by milestone
@@ -2313,3 +2313,51 @@ Later in the same round:
   week (the day did not parse) or showed a garbled month. Events are now
   refused outside 2000-01-01 to 9999-12-31 (at the outbox's `Record` and
   at the ingest, as any invalid event).
+
+### Eighth review after M14
+
+An eighth pass (Q for its findings: the alphabet ended with Z) over the
+commits since the seventh review, with the callback networks of Z4, the
+retention and the measurement ingest in focus. `go test -race ./...` in
+`server/` passed before the changes. Found and fixed:
+
+- **Q1 A network written IPv4-mapped never matched.** The addresses are
+  unmapped before they are checked, and an IPv6 prefix contains no IPv4
+  address, so `deny_networks: ["::ffff:169.254.169.254/128"]` closed
+  nothing. `ParseNetworks` turns an IPv4-mapped network of at least 96
+  bits into its IPv4 network.
+- **Q2 An IPv6 address with a zone passed every deny.**
+  `https://[fe80::1%25eth0]/` is a valid callback URL, and
+  `netip.Prefix.Contains` is false for an address with a zone, so with
+  `allow_private` on no deny matched it. An address with a zone is never
+  allowed (a callback has no use for one), at submission and for
+  resolved addresses.
+- **Q3 An archive past its date was served.** The tenant panel served an
+  archive until the hourly sweep had deleted it, and for as long as its
+  provider refused the delete. `retention.Manager.Open` answers not
+  found from the archive's expiry on, as the jobs' URLs answer 410 from
+  theirs; the archive page still lists it until it is deleted.
+- **Q4 The ingest decoded a whole batch before counting it.** 16 MiB of
+  `{},` are about five million events, half a gigabyte of memory, from
+  one request of a reporter (or of anyone with the measurement secret)
+  before `Validate` refused more than 10,000. The batch is now read event
+  by event and refused (400) at the first event beyond the limit;
+  unknown fields are still skipped.
+
+Reviewed and left as they are:
+
+- **A failover after the request reached a worker may measure a check
+  twice.** The gateway tries the next worker when a worker cannot be
+  reached or its connection breaks; if it broke after the worker had
+  checked the invoice, both workers record the check. The documents are
+  counted once anyway (their key), the checks and the uncountable ones
+  twice. Telling the two apart would need a check id the measurement
+  store deduplicates, for a rare case; as with the job started again
+  after a crash (M9), it is accepted.
+- Held: the shared entry point's neutral answers and delay, the panels'
+  CSRF wrapping and the login double-submit cookie, the OIDC flow's
+  binding to the tenant and its guarded client with a body limit, the
+  API key's tenant check, the disabled tenant's directory lookups, the
+  multipart reading of the API, the request log without query strings,
+  the retention sweep's paging (Z1, Z2) and the buffer's hold for
+  unarchived jobs (Z3).
