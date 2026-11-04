@@ -608,6 +608,18 @@ func TestPanelSecretAndSettings(t *testing.T) {
 	if tn.Language != "en" || tn.Settings.BufferTTL != 48*time.Hour {
 		t.Errorf("settings: %s %s", tn.Language, tn.Settings.BufferTTL)
 	}
+	// A choice made while buffer.max_ttl was longer is shown capped, so
+	// the form saved as shown is accepted.
+	if err := f.db.SetTenantBufferTTL(ctx, acme.ID, 30*24*time.Hour); err != nil {
+		t.Fatal(err)
+	}
+	_, body = b.get("/acme/panel/settings")
+	m := regexp.MustCompile(`name="buffer_ttl" value="([^"]*)"`).FindStringSubmatch(body)
+	if m == nil || m[1] != "72h0m0s" {
+		t.Fatalf("TTL shown above the cap: %v", m)
+	}
+	resp, body = b.post("/acme/panel/settings", url.Values{"language": {"en"}, "buffer_ttl": {m[1]}})
+	wantStatus(t, "save as shown", resp, body, 200)
 	resp, body = b.post("/acme/panel/settings", url.Values{"language": {"de"}, "buffer_ttl": {""}})
 	wantStatus(t, "reset TTL", resp, body, 200)
 	if tn, _ = f.db.Tenant(ctx, acme.ID); tn.Settings.BufferTTL != 0 || tn.Language != "de" {

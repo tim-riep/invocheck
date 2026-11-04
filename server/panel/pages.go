@@ -446,11 +446,18 @@ func (p *Panel) settingsView(w http.ResponseWriter, rq *request, status int, fla
 		return
 	}
 	v := p.view(rq, "settings")
-	if ttlInput == "" && t.Settings.BufferTTL > 0 {
-		ttlInput = t.Settings.BufferTTL.String()
-	}
 	// The default as it applies: an administrator's cap shortens it too.
 	def, limit := p.o.BufferTTL, p.maxTTL(t)
+	if ttlInput == "" && t.Settings.BufferTTL > 0 {
+		// A choice made before a cap was lowered is shown as it applies
+		// (the jobs cap it), so saving the form unchanged, say for a new
+		// language, is not refused as too long.
+		own := t.Settings.BufferTTL
+		if limit > 0 && own > limit {
+			own = limit
+		}
+		ttlInput = own.String()
+	}
 	if limit > 0 && def > limit {
 		def = limit
 	}
