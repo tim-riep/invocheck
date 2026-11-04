@@ -49,19 +49,22 @@ type inputError struct {
 // sees it.
 const maxNesting = 10000
 
-// detect reads the whole document, makes sure it is well-formed and not
-// nested deeper than maxNesting, and returns its format by the name of the
-// root element.
-func detect(data []byte) (Format, *inputError) {
+// detect reads the whole document, makes sure it is well-formed, not
+// nested deeper than maxNesting and, if maxNodes is positive, of at most
+// maxNodes nodes, and returns its format by the name of the root element.
+func detect(data []byte, maxNodes int) (Format, *inputError) {
 	if len(bytes.TrimSpace(data)) == 0 {
 		return Unknown, &inputError{key: "empty"}
+	}
+	if line, ok := attrsWithin(data, maxAttrs); !ok {
+		return Unknown, &inputError{key: "toomanyattrs", args: []any{line, maxAttrs}, line: line}
 	}
 	dec := xml.NewDecoder(bytes.NewReader(data))
 	dec.CharsetReader = charsetReader
 	format := Unknown
 	var root xml.Name
 	seenRoot := false
-	depth := 0
+	depth, nodes := 0, 0
 	for {
 		tok, err := dec.Token()
 		if err == io.EOF {
@@ -75,6 +78,16 @@ func detect(data []byte) (Format, *inputError) {
 				line, text = se.Line, se.Msg
 			}
 			return Unknown, &inputError{key: "malformed", args: []any{line, text}, line: line}
+		}
+		if _, end := tok.(xml.EndElement); !end {
+			nodes++
+			if t, ok := tok.(xml.StartElement); ok {
+				nodes += len(t.Attr)
+			}
+			if maxNodes > 0 && nodes > maxNodes {
+				line, _ := dec.InputPos()
+				return Unknown, &inputError{key: "toomany", args: []any{line, maxNodes}, line: line}
+			}
 		}
 		switch t := tok.(type) {
 		case xml.StartElement:
@@ -102,4 +115,77 @@ func detect(data []byte) (Format, *inputError) {
 		return Unknown, &inputError{key: "unknownroot", args: []any{name}}
 	}
 	return format, nil
+}
+
+// maxAttrs is the most attributes of one element. encoding/xml reads a
+// start tag with all its attributes at once, about a hundred bytes of
+// memory for each, so the count of nodes cannot stop a start tag of
+// millions of attributes before it is in memory.
+const maxAttrs = 10000
+
+// attrsWithin reports whether no start tag of data has more than max
+// attributes, and else the line of the first that has. It counts the
+// equals signs outside quotes in the start tags of the raw bytes, skipping
+// comments, CDATA sections, processing instructions and declarations, so
+// it needs no memory. Input in UTF-16 or UTF-32 (a zero byte among the
+// first four) is not scanned: its bytes are no characters.
+func attrsWithin(data []byte, max int) (int, bool) {
+	if bytes.IndexByte(data[:min(4, len(data))], 0) >= 0 {
+		return 0, true
+	}
+	line := 1
+	for i := 0; i < len(data); i++ {
+		c := data[i]
+		if c == '\n' {
+			line++
+			continue
+		}
+		if c != '<' || i+1 == len(data) {
+			continue
+		}
+		rest := data[i+1:]
+		var end []byte // the end of a construct that is skipped
+		switch {
+		case bytes.HasPrefix(rest, []byte("!--")):
+			end = []byte("-->")
+		case bytes.HasPrefix(rest, []byte("![CDATA[")):
+			end = []byte("]]>")
+		case rest[0] == '?':
+			end = []byte("?>")
+		case rest[0] == '!' || rest[0] == '/':
+			end = []byte(">")
+		}
+		if end != nil {
+			j := bytes.Index(rest, end)
+			if j < 0 {
+				return line, true // not well-formed: the decoder says so
+			}
+			line += bytes.Count(rest[:j], []byte("\n"))
+			i += j + len(end)
+			continue
+		}
+		// A start tag: up to the first > outside quotes.
+		n, quote, start := 0, byte(0), line
+		for i++; i < len(data); i++ {
+			c := data[i]
+			switch {
+			case c == '\n':
+				line++
+			case quote != 0:
+				if c == quote {
+					quote = 0
+				}
+			case c == '"' || c == '\'':
+				quote = c
+			case c == '=':
+				if n++; n > max {
+					return start, false
+				}
+			}
+			if c == '>' && quote == 0 {
+				break
+			}
+		}
+	}
+	return line, true
 }

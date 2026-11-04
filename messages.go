@@ -18,6 +18,14 @@ var messages = map[string][2]string{
 		"Die Elemente der Datei sind tiefer als %[2]d Ebenen verschachtelt (Zeile %[1]d). So tief ist keine E-Rechnung; die Datei wird nicht geprüft.",
 		"The elements of the file are nested more than %[2]d levels deep (line %[1]d). No e-invoice is that deep; the file is not checked.",
 	},
+	"toomany": {
+		"Die Datei hat mehr als %[2]d Knoten (Elemente, Attribute, Texte; Zeile %[1]d). Das ist mehr, als eine Prüfung im Speicher halten darf; die Datei wird nicht geprüft.",
+		"The file has more than %[2]d nodes (elements, attributes, texts; line %[1]d). That is more than one check may hold in memory; the file is not checked.",
+	},
+	"toomanyattrs": {
+		"Ein Element der Datei hat mehr als %[2]d Attribute (Zeile %[1]d). So viele hat keine E-Rechnung; die Datei wird nicht geprüft.",
+		"An element of the file has more than %[2]d attributes (line %[1]d). No e-invoice has that many; the file is not checked.",
+	},
 	"noroot": {
 		"Die Datei enthält kein XML-Element. Wählen Sie eine E-Rechnung als XML-Datei.",
 		"The file holds no XML element. Choose an e-invoice as an XML file.",

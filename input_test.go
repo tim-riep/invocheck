@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"fmt"
 	"os"
 	"strings"
 	"sync"
@@ -24,16 +25,16 @@ func TestDetect(t *testing.T) {
 		"invoice without namespace": {`<Invoice/>`, Unknown},
 		"wrong root in namespace":   {`<Order xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"/>`, Unknown},
 	} {
-		got, _ := detect([]byte(tc.doc))
+		got, _ := detect([]byte(tc.doc), 0)
 		if got != tc.want {
 			t.Errorf("%s: %v, want %v", name, got, tc.want)
 		}
 	}
 	// The root and maxNesting-1 elements in it are as deep as it goes.
-	if got, err := detect(nested(maxNesting - 1)); got != UBLInvoice || err != nil {
+	if got, err := detect(nested(maxNesting-1), 0); got != UBLInvoice || err != nil {
 		t.Errorf("%d levels: %v %v", maxNesting, got, err)
 	}
-	if got, err := detect(nested(maxNesting)); got != Unknown || err == nil || err.key != "toodeep" {
+	if got, err := detect(nested(maxNesting), 0); got != Unknown || err == nil || err.key != "toodeep" {
 		t.Errorf("%d levels: %v %+v", maxNesting+1, got, err)
 	}
 }
@@ -49,13 +50,81 @@ func nested(n int) []byte {
 func TestDeepInputMemory(t *testing.T) {
 	doc := []byte(`<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2">` + strings.Repeat("<x>", 4<<20))
 	allocs := testing.AllocsPerRun(1, func() {
-		if _, err := detect(doc); err == nil || err.key != "toodeep" {
+		if _, err := detect(doc, 0); err == nil || err.key != "toodeep" {
 			t.Fatalf("%+v", err)
 		}
 	})
 	// Without the limit, every start tag allocates.
 	if allocs > 10*maxNesting {
 		t.Errorf("%.0f allocations for %d start tags", allocs, 4<<20)
+	}
+}
+
+// TestNodeLimit checks the count of nodes: elements, attributes and texts,
+// but not end tags.
+func TestNodeLimit(t *testing.T) {
+	// The root, its attribute (xmlns), and three children with one
+	// attribute and one text each: 1 + 1 + 3*3 = 11 nodes.
+	doc := []byte(`<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2">` +
+		strings.Repeat(`<x a="1">t</x>`, 3) + `</Invoice>`)
+	if got, err := detect(doc, 11); got != UBLInvoice || err != nil {
+		t.Errorf("11 nodes, limit 11: %v %+v", got, err)
+	}
+	if got, err := detect(doc, 10); got != Unknown || err == nil || err.key != "toomany" {
+		t.Errorf("11 nodes, limit 10: %v %+v", got, err)
+	}
+	if _, err := detect(doc, -1); err != nil {
+		t.Errorf("no limit: %+v", err)
+	}
+	// Wide input stops at the limit, before the engine builds its tree
+	// of it.
+	wide := []byte(`<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2">` + strings.Repeat("<x/>", 1<<20))
+	if _, err := detect(wide, 1000); err == nil || err.key != "toomany" || err.args[0] != 1 {
+		t.Errorf("wide: %+v", err)
+	}
+	c, err := New(Options{MaxNodes: 1000, SkipHTML: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Close()
+	r := check(t, c, wide)
+	if r.Valid || len(r.Findings) != 1 || !strings.Contains(r.Findings[0].Message, "mehr als 1000 Knoten") {
+		t.Errorf("%+v", r.Findings)
+	}
+	// The default lets a large invoice pass: TestLargeInvoice.
+}
+
+// TestAttributeLimit checks that a start tag of too many attributes is
+// refused before encoding/xml reads it, and that quotes, comments, CDATA
+// and processing instructions do not count.
+func TestAttributeLimit(t *testing.T) {
+	attrs := func(n int) string {
+		var b strings.Builder
+		for i := range n {
+			fmt.Fprintf(&b, ` a%d=""`, i)
+		}
+		return b.String()
+	}
+	root := `<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"`
+	ok := []byte(root + attrs(maxAttrs-1) + `><!-- a=1 a=2 > --><![CDATA[ <x a=1 b=2> ]]><?pi a=1 b=2?><x a="=>=" b='=>'/>` + strings.Repeat("=", 2*maxAttrs) + `</Invoice>`)
+	if line, within := attrsWithin(ok, maxAttrs); !within {
+		t.Errorf("refused at line %d", line)
+	}
+	if _, err := detect(ok, 0); err != nil {
+		t.Errorf("%+v", err)
+	}
+	bad := []byte(root + ">\n<x\n" + attrs(maxAttrs+1) + "/></Invoice>")
+	allocs := testing.AllocsPerRun(1, func() {
+		if _, err := detect(bad, 0); err == nil || err.key != "toomanyattrs" || err.line != 2 {
+			t.Fatalf("%+v", err)
+		}
+	})
+	if allocs > 100 {
+		t.Errorf("%.0f allocations before the refusal", allocs)
+	}
+	// UTF-16 is not scanned byte by byte.
+	if _, within := attrsWithin(append([]byte{0xff, 0xfe, '<', 0}, bad...), maxAttrs); !within {
+		t.Error("UTF-16 input scanned")
 	}
 }
 
@@ -77,6 +146,7 @@ func TestBrokenInput(t *testing.T) {
 		"foreign namespace": {[]byte(`<Invoice xmlns="urn:example:invoice"><ID>1</ID></Invoice>`), "{urn:example:invoice}Invoice"},
 		"xhtml":             {[]byte(`<html xmlns="http://www.w3.org/1999/xhtml"><body/></html>`), "keine unterstützte E-Rechnung"},
 		"too deep":          {nested(maxNesting), "tiefer als 10000 Ebenen"},
+		"too many attrs":    {[]byte(`<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"` + strings.Repeat(` a=""`, maxAttrs+1) + `/>`), "mehr als 10000 Attribute"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			r := check(t, c, tc.doc)

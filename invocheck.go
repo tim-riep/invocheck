@@ -41,9 +41,19 @@ type Options struct {
 	// MaxInputSize is the largest input in bytes. 0 means 64 MiB, a
 	// negative value no limit.
 	MaxInputSize int64
+	// MaxNodes is the most nodes of an input: elements, attributes, text,
+	// comments and processing instructions. 0 means 4,000,000, a
+	// negative value no limit. The XSLT engine holds the whole input as a
+	// tree of roughly 250 bytes per node, so this bounds the memory of
+	// one check better than MaxInputSize alone: 64 MiB of empty elements
+	// are 16 million nodes. An invoice line has some hundred nodes.
+	MaxNodes int
 }
 
-const defaultMaxInputSize = 64 << 20
+const (
+	defaultMaxInputSize = 64 << 20
+	defaultMaxNodes     = 4_000_000
+)
 
 // syntax holds the compiled stylesheets of one syntax.
 type syntax struct {
@@ -84,6 +94,9 @@ func New(opts Options) (*Checker, error) {
 	opts.Language = lang
 	if opts.MaxInputSize == 0 {
 		opts.MaxInputSize = defaultMaxInputSize
+	}
+	if opts.MaxNodes == 0 {
+		opts.MaxNodes = defaultMaxNodes
 	}
 
 	dir, err := os.MkdirTemp("", "invocheck-")
@@ -296,7 +309,7 @@ func (c *Checker) check(ctx context.Context, data []byte, lang string, skipHTML 
 		r.Findings = append(r.Findings, Finding{Severity: Fatal, Source: SourceInput, Message: msg(lang, "toolarge", len(data), max)})
 		return finish()
 	}
-	format, ierr := detect(data)
+	format, ierr := detect(data, c.opts.MaxNodes)
 	r.Format = format
 	if ierr == nil && format == BillingDocument {
 		// EN 16931 is checked with the artefacts of CEN, which know UBL and
