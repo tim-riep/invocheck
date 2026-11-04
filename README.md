@@ -1081,6 +1081,11 @@ be.
   an asynchronous job waits for one for `jobs.no_worker_wait` (10 min)
   after its submission and then fails ("the check could not be done");
   the client submits it again.
+- **Shared capacity.** Tenants share the check slots, the queue and the
+  callback slots. One tenant is held back by the rate per API key
+  (`http.rate_per_key`, off by default), its share of the queue (`jobs.tenant_queue`, off
+  by default) and half the callback slots, but jobs run first in, first
+  out, without weights per tenant.
 - **Best-effort measurements.** Counted checks go through a durable outbox
   and batches with idempotent ids, but a batch older than
   `measurement.max_age` or beyond `measurement.max_events` is dropped
