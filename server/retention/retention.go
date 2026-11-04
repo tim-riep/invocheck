@@ -451,11 +451,16 @@ var ErrNoFile = errors.New("retention: no such file in the archive")
 
 // Open opens a file of the tenant's archive. ErrNoFile (or
 // store.ErrNotFound for the archive) if there is none; an archive of
-// another tenant is not found.
+// another tenant is not found, nor one past its expiry that the sweep has
+// not deleted yet (it runs hourly, and a provider may refuse the delete):
+// the administrator set how long an invoice is kept.
 func (m *Manager) Open(ctx context.Context, tenantID, archiveID int64, file string) (io.ReadCloser, int64, *store.Archive, error) {
 	a, err := m.o.DB.Archive(ctx, tenantID, archiveID)
 	if err != nil {
 		return nil, 0, nil, err
+	}
+	if !m.o.DB.Now().Before(a.ExpiresAt) {
+		return nil, 0, a, store.ErrNotFound
 	}
 	if !slices.Contains(a.Files, file) {
 		return nil, 0, a, ErrNoFile

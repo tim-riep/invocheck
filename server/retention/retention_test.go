@@ -232,6 +232,11 @@ func TestOpenIsTenantScoped(t *testing.T) {
 			t.Fatalf("Open %q: %v", f, err)
 		}
 	}
+	// Past its expiry, before the sweep has deleted it, it is gone.
+	e.now = as[0].ExpiresAt
+	if _, _, _, err := e.m.Open(ctx, acme.ID, as[0].ID, "invoice.xml"); !errors.Is(err, store.ErrNotFound) {
+		t.Fatalf("an expired archive opened: %v", err)
+	}
 }
 
 func TestRecount(t *testing.T) {
