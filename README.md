@@ -457,7 +457,8 @@ with their defaults; the main ones:
 | `http.sync_timeout` | `60s` | A synchronous check that takes longer, waiting included, is 503 |
 | `http.read_header_timeout`, `read_timeout`, `write_timeout`, `idle_timeout` | 10s, 60s, 180s, 120s | Timeouts of the HTTP server |
 | `http.shutdown_timeout` | `70s` | On SIGTERM or SIGINT, how long checks in flight may finish |
-| `http.trust_proxy` | none | CIDRs of proxies whose `X-Forwarded-Host` is believed |
+| `http.trust_proxy` | none | CIDRs of reverse proxies whose `X-Forwarded-Host` (the tenant in subdomain mode) and `X-Forwarded-For` (the client address of the login limits, sessions and the log) are believed |
+| `http.rate_per_key` | `0` (off) | Most API requests per minute and API key, with a burst of as many; beyond, 429 `rate_limited` with `Retry-After`. Counted in each process |
 | `http.insecure_cookies` | `false` | Panel cookies without `Secure` and without the `__Host-` prefix, for development over plain HTTP only (the log warns on start) |
 | `http.public_url` | | `https://invocheck.example.com`: the origin browsers use; the OIDC redirect URI is built from it (subdomain mode: its scheme and port). Empty: https (http with insecure cookies) and the request's host. Set it behind a reverse proxy |
 | `tenancy.addressing` | `path` | `path`: `/{tenant}/api/...`; `subdomain`: `{tenant}.{base_domain}/api/...` |
@@ -914,14 +915,82 @@ expired job, 429 `queue_full` (with `Retry-After`) for a full queue, 400
 `no_callback_secret` or `bad_callback_url` for a callback job that cannot
 be.
 
+### Security
+
+- **Input.** The library refuses DTDs and entity references, reads no
+  files and bounds the input (`http.max_body`, also the largest invoice);
+  checks are bounded by `http.sync_timeout` and `jobs.check_timeout`.
+- **Tenants.** Every query is scoped by the tenant of the address (path or
+  subdomain), never by an id from the request; another tenant's job,
+  archive, user or key is 404, a key of another tenant is 404, and a
+  session is valid only at its tenant's address
+  (`TestTenantIsolation`).
+- **Secrets.** Passwords are stored as Argon2id hashes, API keys and
+  sessions as SHA-256 hashes, and shown once. The log holds ids, never
+  keys, passwords, secrets, `Authorization` headers or e-mail addresses at
+  `info`.
+- **Panels.** Session cookies are `__Host-`, `Secure`, `HttpOnly`,
+  `SameSite=Lax`; every form has a CSRF token; the pages are sent with
+  `Content-Security-Policy: default-src 'self'; base-uri 'none';
+  form-action 'self'; frame-ancestors 'none'; object-src 'none'`,
+  `X-Frame-Options: DENY`, `Referrer-Policy: same-origin` and `nosniff`,
+  and need no script and no inline style. The HTML report is sent with
+  `default-src 'none'; style-src 'unsafe-inline'; img-src data:` (in the
+  panel additionally `sandbox`, framed by the panel only).
+- **Rate limits.** Logins: 5 attempts per user and minute and a burst of
+  20 per client address (one more every 6 s; IPv6 by /64); the client
+  address is the peer, or behind a proxy in `http.trust_proxy` the last
+  address of `X-Forwarded-For` that is not a trusted proxy. API:
+  `http.rate_per_key` per API key (off by default).
+- **Outbound requests.** Callbacks and OIDC providers must be public
+  `https` hosts unless allowed otherwise (`callback.allow_*`,
+  `oidc.allow_*`); a callback connects to the address that was checked
+  and follows no redirects.
+- **Deployment.** The image is `scratch` with the static binary, user
+  65532, for a read-only root filesystem with `/tmp` as tmpfs and the data
+  directory as a volume; the compose file adds no capabilities,
+  `no-new-privileges`, memory, CPU and process limits and a stop grace
+  period longer than `http.shutdown_timeout`. The systemd unit runs as a
+  dynamic user with `ProtectSystem=strict`, a system call filter, no
+  capabilities and memory and task limits.
+
+### Known limits of the server
+
+- **One main instance.** The all-in-one process (later the gateway) holds
+  the tenants, sessions and jobs in its SQLite database and the waiting
+  jobs in an in-memory queue; it cannot run twice behind a load balancer.
+  After a restart the queued and running jobs are re-queued from the
+  database (up to `jobs.max_attempts`), but nothing is shared between two
+  such processes. The rate limits are in memory of that process, too.
+- **Best-effort measurements.** Counted checks go through a durable outbox
+  and batches with idempotent ids, but a batch older than
+  `measurement.max_age` or beyond `measurement.max_events` is dropped
+  with a warning, and events of a process that dies before appending them
+  are lost. The statistics are for an overview, not for billing.
+- **Retention** archives a job when it is done; a provider that is down at
+  that moment is retried by the sweeper, but there is no replication and
+  no encryption at rest beyond what the provider offers.
+
 ## Tests
 
 ```bash
 go test ./...                       # everything but the app
 go test -race ./...                 # with the race detector
 cd cmd/invocheck-app && go test ./  # the app without its window
-cd server && go test ./...          # the server, its own module
+cd server && go test -race ./...    # the server, its own module
 ```
+
+The server's tests (`server/app`) include three that guard properties
+rather than features: `TestTenantIsolation` walks every route the API,
+the tenant panel and the admin panel register (they report them) with two
+tenants and asserts that one never reaches the other's jobs, archives,
+users, keys or pages, and fails on a new route it cannot fill in;
+`TestReportCSP` checks the HTML report as served by the API and the
+panel, and the panel pages, against their Content-Security-Policy (no
+scripts, handlers, external resources or inline styles where forbidden);
+and after the whole run, `TestMain` greps every info line the servers of
+the tests logged for API keys, passwords, secrets, `Authorization` values
+and e-mail addresses, and fails the run if it finds one.
 
 - `tests` checks the schema of the structure, the mappings and the HTML view
   on their own: every case of `tests/cases` has the structure, a round trip
@@ -1027,11 +1096,16 @@ git push origin v0.1.0`) and publishes a GitHub release with:
 |---|---|
 | `invocheck-<version>-macos-arm64.zip` | `invocheck.app` (Apple silicon), `cli/invocheck` |
 | `invocheck-<version>-windows-amd64.zip` | `invocheck.exe` (the app, needs the WebView2 runtime of Windows, which Windows 10 and 11 have), `cli/invocheck.exe` |
+| `invocheck-server-<version>-linux-amd64.tar.gz`, `-linux-arm64.tar.gz` | The server `invocheck-server`, static (`CGO_ENABLED=0`), with `invocheck-server.service` and `server.example.yaml` |
 | `SHA256SUMS.txt` | Checksums of the packages |
 
 Each package also holds `README.md`, `LICENSE` and `THIRD_PARTY_NOTICES.md`.
-The pipeline first vets and tests the library on Linux and checks the
-licences, then builds on `macos-14` and `windows-latest` (the app with
+The Docker image of the server (`deploy/Dockerfile`, linux/amd64 and
+linux/arm64) is pushed to `ghcr.io/<owner>/invocheck-server:<version>`
+and `:latest`.
+The pipeline first vets and tests the library and the server (with the
+race detector) on Linux, checks the licences and runs `govulncheck` on
+both modules, then builds on `macos-14` and `windows-latest` (the app with
 Wails, its version taken from the tag), tests the app on each, and
 releases. Started by hand it builds without releasing; the packages are
 artifacts of the run.
@@ -1095,7 +1169,8 @@ it needs `CODELISTGEN_INPUT`.
 | `tools/mapgen` | Generates the mapping stylesheets from the mapping tables, see [its README](tools/mapgen/README.md) |
 | `tools/codelistgen` | Generates the code list checks and the code meanings, see [Code lists](#code-lists) |
 | `tools/licenses` | Writes `THIRD_PARTY_NOTICES.md` and the licences the app shows, see [Licences](#licences) |
-| `.github/workflows/release.yml` | Release pipeline for macOS arm64 and Windows amd64, see [Releases](#releases) |
+| `.github/workflows/release.yml` | Release pipeline for macOS arm64 and Windows amd64, the Linux server and its Docker image, see [Releases](#releases) |
+| `.github/workflows/ci.yml` | Vets and tests the library and the server (with the race detector) and checks the licences on every push |
 | `docs/server-design.md` | Design of the invocheck server (multi-tenant HTTP service): requirements, architecture, decisions and milestones, with the status of each |
 
 The schema needs an XSD 1.1 processor; the generated stylesheets are plain
