@@ -219,7 +219,8 @@ type Jobs struct {
 	// CheckTimeout bounds the check of one asynchronous job.
 	CheckTimeout Duration `yaml:"check_timeout"`
 	// MaxAttempts is how often a job is started before it fails; a job
-	// that was running when the server stopped is started again.
+	// that was running when the server stopped is started again, and a
+	// job whose workers broke the connection waits for another one.
 	MaxAttempts int `yaml:"max_attempts"`
 	// NoWorkerWait is how long after its submission an asynchronous job
 	// waits for a healthy worker (a gateway whose workers are all down)

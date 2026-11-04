@@ -2446,4 +2446,7 @@ changes. Found and fixed:
   after it was made, `errBroken` of the `RemoteWorker`), and the job
   counts that start towards `jobs.max_attempts`, so it fails after three.
   A connection that could not be made, a 502 or 503 and busy workers
-  did not begin the check: the job still waits without counting.
+  did not begin the check: the job still waits without counting. (A
+  proxy between gateway and worker that answers 502 for a worker that
+  died in a check hides the break; the workers are meant to be reached
+  directly.)
