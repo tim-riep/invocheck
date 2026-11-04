@@ -1283,7 +1283,10 @@ and e-mail addresses, and fails the run if it finds one.
   allowance of 3 % and the payments of both partial invoices as prepaid
   amount; a Belgian beverage wholesaler's invoice at 21 % and 6 % settled
   by clearing (97), with delivery costs and returned empties as document
-  level charge and allowance and register numbers of the scheme 0208.
+  level charge and allowance and register numbers of the scheme 0208; a
+  credit note in pounds sterling for exported goods sent back from the
+  United Kingdom (G), with the VAT total in euro and the refund by a
+  transfer outside SEPA (30) to the buyer's account.
   `billing.xml` is the BillingDocument written by hand, `valid-ubl.xml` and
   `valid-cii.xml` are written from it by the mappings and must be valid
   and map back to the same values, and every `invalid-<variant>-<syntax>.xml`

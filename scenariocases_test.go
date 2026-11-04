@@ -557,6 +557,14 @@ var scenarios = []scenario{
 		{name: "line-allowance-reason", about: "the volume discount on the wine without reason (BT-139) or reason code (BT-140)",
 			edits: []edit{{"<Reason>Volumekorting</Reason><ReasonCode>95</ReasonCode>", ""}}, expect: rulesFor("BR-42", "BR-CO-23")},
 	}},
+	{name: "export-credit-note-gbp", cius: zugferdEN16931, key: vatKey("DE258046918", "GS-UK-2026-0014"), variants: []scenarioVariant{
+		{name: "buyer-country", about: "the buyer's country as UK, which is no ISO 3166 code",
+			edits: []edit{{"<PostCode>LS1 4AB</PostCode><CountryCode>GB</CountryCode>", "<PostCode>LS1 4AB</PostCode><CountryCode>UK</CountryCode>"}}, expect: map[string][]string{"ubl": {"BR-CL-14"}, "cii": {"BR-CL-14", "FX-SCH-A-000568"}}},
+		{name: "seller-vat", about: "an export from a seller with only its tax number (BT-32), no VAT identifier (BT-31)",
+			edits: []edit{{"<VATIdentifier>DE258046918</VATIdentifier>", ""}}, expect: rulesFor("BR-G-02", "BR-G-04")},
+		{name: "charge-standard", about: "the return freight at 19 % (S) in a credit note without a breakdown for it",
+			edits: []edit{{"<VATCategoryCode>G</VATCategoryCode><VATRate>0</VATRate><Reason>Return freight refunded</Reason>", "<VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Return freight refunded</Reason>"}}, expect: rulesFor("BR-G-08", "BR-S-01")},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,
