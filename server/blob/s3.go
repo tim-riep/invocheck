@@ -75,7 +75,13 @@ func (s *S3) Put(ctx context.Context, key string, r io.Reader, size int64) error
 		return err
 	}
 	cr := &countReader{r: r}
-	info, err := s.c.PutObject(ctx, s.bucket, s.prefix+key, cr, size, minio.PutObjectOptions{ContentType: "application/octet-stream"})
+	opts := minio.PutObjectOptions{ContentType: "application/octet-stream"}
+	if size < 0 {
+		// minio-go would size the parts of an unknown length for 5 TiB
+		// objects (a buffer of 512 MiB); 16 MiB parts allow 160 GB.
+		opts.PartSize = 16 << 20
+	}
+	info, err := s.c.PutObject(ctx, s.bucket, s.prefix+key, cr, size, opts)
 	if err == nil && size >= 0 && (info.Size != size || cr.n != size) {
 		s.c.RemoveObject(ctx, s.bucket, s.prefix+key, minio.RemoveObjectOptions{})
 		err = fmt.Errorf("%s: wrote %d bytes, expected %d", key, cr.n, size)

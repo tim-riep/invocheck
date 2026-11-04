@@ -1078,8 +1078,9 @@ cd cmd/invocheck-app && go test ./  # the app without its window
 cd server && go test -race ./...    # the server, its own module
 ```
 
-The storage providers' conformance suite runs against `fs` and an
-in-process SFTP server every time, and against S3 when
+The storage providers' conformance suite runs against `fs`, an
+in-process SFTP server and an in-process fake of the S3 API every time,
+and against a real S3 server when
 `INVOCHECK_TEST_S3_ENDPOINT` is set, for example against the MinIO of the
 compose file published on a local port:
 `INVOCHECK_TEST_S3_ENDPOINT=127.0.0.1:9000 INVOCHECK_TEST_S3_ACCESS_KEY=...

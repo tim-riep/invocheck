@@ -1579,7 +1579,8 @@ README "Server" complete with a "Known limits" paragraph.
   it (`posix-rename@openssh.com` where offered, else remove and rename,
   which leaves a short gap without the object). s3 puts the object in one
   request (or multipart for an unknown size); a reader that ends early
-  fails the put; S3 replaces atomically.
+  fails the put; S3 replaces atomically. An unknown size uploads in
+  16 MiB parts (minio-go would otherwise buffer 512 MiB per upload).
 - **s3 specifics.** The bucket is not created (an operator decision:
   policies, versioning, encryption); the compose file's `minio-init`
   makes it. `prefix` puts all keys of the provider below a path in the
@@ -1598,7 +1599,12 @@ README "Server" complete with a "Known limits" paragraph.
   tests the dialer too; password and key login), and `s3` when
   `INVOCHECK_TEST_S3_ENDPOINT` is set (with `INVOCHECK_TEST_S3_BUCKET`,
   `_ACCESS_KEY`, `_SECRET_KEY`, `_SECURE`; MinIO of the compose file
-  works). Further: a wrong host key (as key and as fingerprint) is
+  works). The s3 provider also runs the suites against an in-process
+  fake of the S3 calls it makes (`blob/s3fake_test.go`: object PUT, GET,
+  HEAD, DELETE, ListObjectsV2 and multipart uploads, path style, with
+  minio-go's aws-chunked bodies decoded), with a key prefix, so its
+  code is exercised on every run; the fake does not check signatures,
+  so only a real server proves the authentication. Further: a wrong host key (as key and as fingerprint) is
   refused and nothing is written, a wrong password fails without the
   password in the error, a dropped connection is dialled again,
   `blob.Open` with `*_file` credentials, and `app.TestRetentionSFTP`
