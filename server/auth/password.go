@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"strings"
 	"sync"
+	"sync/atomic"
 
 	"golang.org/x/crypto/argon2"
 )
@@ -26,6 +27,26 @@ type Params struct {
 // DefaultParams: 64 MiB, 3 passes, parallelism 2, 16-byte salt, 32-byte key.
 var DefaultParams = Params{Memory: 64 * 1024, Time: 3, Threads: 2, SaltLen: 16, KeyLen: 32}
 
+// HashSlots is the most argon2id computations at once. Each takes the
+// memory of its parameters (64 MiB by default), and logins come from the
+// network: without a bound, a burst of attempts from many addresses
+// (each within its rate limit) could take any amount of memory. Beyond
+// it, a computation waits for a slot.
+const HashSlots = 4
+
+var (
+	hashSlots = make(chan struct{}, HashSlots)
+	hashes    atomic.Int64 // computations done, for the tests
+)
+
+// idKey is argon2.IDKey within a slot.
+func idKey(password, salt []byte, time, memory uint32, threads uint8, keyLen uint32) []byte {
+	hashSlots <- struct{}{}
+	defer func() { <-hashSlots }()
+	hashes.Add(1)
+	return argon2.IDKey(password, salt, time, memory, threads, keyLen)
+}
+
 // ErrBadHash is a stored hash that cannot be read.
 var ErrBadHash = errors.New("auth: malformed password hash")
 
@@ -34,7 +55,7 @@ var ErrBadHash = errors.New("auth: malformed password hash")
 func HashPassword(password string, p Params) string {
 	salt := make([]byte, p.SaltLen)
 	rand.Read(salt)
-	key := argon2.IDKey([]byte(password), salt, p.Time, p.Memory, p.Threads, p.KeyLen)
+	key := idKey([]byte(password), salt, p.Time, p.Memory, p.Threads, p.KeyLen)
 	b64 := base64.RawStdEncoding
 	return fmt.Sprintf("$argon2id$v=%d$m=%d,t=%d,p=%d$%s$%s", argon2.Version, p.Memory, p.Time, p.Threads, b64.EncodeToString(salt), b64.EncodeToString(key))
 }
@@ -66,7 +87,7 @@ func VerifyPassword(password, hash string, want Params) (ok, rehash bool, err er
 		return false, false, ErrBadHash
 	}
 	p.SaltLen, p.KeyLen = len(salt), uint32(len(key))
-	got := argon2.IDKey([]byte(password), salt, p.Time, p.Memory, p.Threads, p.KeyLen)
+	got := idKey([]byte(password), salt, p.Time, p.Memory, p.Threads, p.KeyLen)
 	if subtle.ConstantTimeCompare(got, key) != 1 {
 		return false, false, nil
 	}

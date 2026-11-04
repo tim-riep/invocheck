@@ -377,7 +377,11 @@ literals) and again, with resolution, at every attempt.
 - **Passwords:** argon2id (`golang.org/x/crypto/argon2`), 64 MiB, 3
   passes, parallelism 2, 16-byte salt, encoded as the PHC string, with
   parameters in the hash so they can be raised later. Login is rate limited
-  per user and per IP (token bucket, in memory).
+  per user and per IP (token bucket, in memory). At most four argon2id
+  computations run at once (`auth.HashSlots`, 256 MiB at the defaults);
+  more wait, so a burst of logins from many addresses cannot exhaust the
+  memory. A login for an unknown user, or for one without a password
+  (signed up by OIDC), still spends one verification.
 - **Sessions:** cookie `__Host-invocheck_session` (`Secure`, `HttpOnly`,
   `SameSite=Lax`, `Path=/`), value a 256-bit random id; the row holds the
   user, the tenant and a CSRF token. Idle timeout 12 h, absolute 7 days.

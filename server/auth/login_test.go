@@ -46,3 +46,28 @@ func TestPasswordLogin(t *testing.T) {
 		t.Errorf("login with the upgraded hash: %v", err)
 	}
 }
+
+// A user without a password (signed up by OIDC) costs a login the same
+// verification as any other user, so its time does not tell it apart.
+func TestPasswordLoginWithoutPasswordVerifies(t *testing.T) {
+	ctx := context.Background()
+	db, err := store.Open(ctx, filepath.Join(t.TempDir(), "main.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	a, _ := db.CreateTenant(ctx, "acme", "")
+	if _, err := db.CreateUser(ctx, a.ID, "oidc@example.com", "", store.RoleMember); err != nil {
+		t.Fatal(err)
+	}
+	VerifyNothing("warm up the dummy hash")
+	for _, pw := range []string{"", "anything"} {
+		before := hashes.Load()
+		if _, err := PasswordLogin(ctx, db, a.ID, "oidc@example.com", pw, cheap); !errors.Is(err, ErrBadCredentials) {
+			t.Errorf("password %q: %v", pw, err)
+		}
+		if n := hashes.Load() - before; n != 1 {
+			t.Errorf("password %q: %d verifications, want 1", pw, n)
+		}
+	}
+}

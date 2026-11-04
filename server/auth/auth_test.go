@@ -3,6 +3,7 @@ package auth
 import (
 	"strings"
 	"testing"
+	"time"
 )
 
 // cheap keeps the tests fast; the default parameters are tested once.
@@ -76,5 +77,31 @@ func TestAPIKeyFormat(t *testing.T) {
 		if _, ok := ParseAPIKey(bad); ok {
 			t.Errorf("%q parses", bad)
 		}
+	}
+}
+
+// At most HashSlots argon2id computations run at once; another waits.
+func TestHashSlots(t *testing.T) {
+	for range HashSlots {
+		hashSlots <- struct{}{}
+	}
+	done := make(chan string)
+	go func() { done <- HashPassword("waits", cheap) }()
+	select {
+	case <-done:
+		t.Fatal("a hash was computed with every slot taken")
+	case <-time.After(50 * time.Millisecond):
+	}
+	<-hashSlots
+	select {
+	case h := <-done:
+		if ok, _, err := VerifyPassword("waits", h, cheap); !ok || err != nil {
+			t.Errorf("verify: %t %v", ok, err)
+		}
+	case <-time.After(10 * time.Second):
+		t.Fatal("the hash did not get the freed slot")
+	}
+	for range HashSlots - 1 {
+		<-hashSlots
 	}
 }

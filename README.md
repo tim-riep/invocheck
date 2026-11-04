@@ -594,7 +594,8 @@ database keeps its owner (the command is in the comment of
 on the same volume. Without `-password-stdin` a random password is
 generated and printed once. Passwords are stored as argon2id hashes (64 MiB, 3 passes,
 parallelism 2) in the PHC format; a hash with older parameters is replaced
-on the next successful login.
+on the next successful login. At most four hashes are computed at once,
+so a burst of logins waits instead of taking 64 MiB each.
 
 An API key looks like `ick_k3x9q0ab_` plus 32 random letters and digits;
 the middle part is the tenant's key prefix (shown by `tenant list`). The

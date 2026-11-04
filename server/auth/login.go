@@ -32,7 +32,12 @@ func PasswordLogin(ctx context.Context, us UserStore, tenantID int64, email, pas
 		return nil, err
 	}
 	ok, rehash, err := VerifyPassword(password, u.PasswordHash, p)
-	if err != nil && !errors.Is(err, ErrBadHash) {
+	if errors.Is(err, ErrBadHash) {
+		// A user without a password (signed up by OIDC) or with a
+		// corrupt hash takes the time of a verification too, so the
+		// answer's time does not tell such users from the others.
+		VerifyNothing(password)
+	} else if err != nil {
 		return nil, err
 	}
 	if !ok || !u.Enabled {
