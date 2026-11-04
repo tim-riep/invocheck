@@ -15,7 +15,8 @@ panel), M6 (admin panel), M7 (OIDC per tenant), M8 (shared mode), M9
 S3 providers) and M14 (hardening and release) are done. A review after
 M14 fixed the findings R1 to R6, a second review S1 to S6, a third
 T1 to T3, a fourth U1 to U4 and a second lane beside it V1 to V6, a
-fifth W1 to W6, and a sixth X1 to X5 (all at the end of section 5).
+fifth W1 to W6, a sixth X1 to X5 with a second lane Y1 to Y4, and a
+seventh Z1 to Z3 (all at the end of section 5).
 Milestones are listed at the end with their status; each milestone
 updates this document where it changes a decision, and section 5 records
 where the build deviates from the design.
@@ -2245,6 +2246,14 @@ fixed:
 
 Reviewed and left as they are:
 
+- **The API serves the HTML report without `sandbox`.** The panel frames
+  it sandboxed; the API's report (sync with `Accept: text/html`, and
+  `report.html` of a job) has `default-src 'none'`, so no script runs in
+  the origin it shares with the panels in path mode, and without
+  `sandbox` the download links of the invoice's attachments (BT-125,
+  `data:` URLs with `download`) keep working there. In the panel's
+  sandboxed frame those downloads are blocked; the API's report or the
+  invoice itself has them.
 - Held: the gateway pool's failover and health accounting, the worker
   API's secret and limits, the measurement ingest and its rollups, the
   panels' CSRF wrapping and role checks, the session and login limits,
