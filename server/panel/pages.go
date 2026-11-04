@@ -135,14 +135,11 @@ func (p *Panel) jobsPage(w http.ResponseWriter, r *http.Request, rq *request) {
 		js = js[:page]
 		next = js[page-1].ID
 	}
-	t, err := p.o.DB.Tenant(r.Context(), rq.tenant.ID)
+	// The TTL the jobs get, with the administrator's cap.
+	ttl, err := p.o.Jobs.TTL(r.Context(), rq.tenant.ID)
 	if err != nil {
 		p.internal(w, rq, err)
 		return
-	}
-	ttl := p.o.BufferTTL
-	if t.Settings.BufferTTL > 0 {
-		ttl = t.Settings.BufferTTL
 	}
 	v := p.view(rq, "jobs")
 	v.Data = map[string]any{"Jobs": js, "Next": next, "TTL": ttl.String()}
@@ -440,7 +437,12 @@ func (p *Panel) settingsView(w http.ResponseWriter, rq *request, status int, fla
 	if ttlInput == "" && t.Settings.BufferTTL > 0 {
 		ttlInput = t.Settings.BufferTTL.String()
 	}
-	v.Data = map[string]any{"Language": t.Language, "TTL": ttlInput, "Default": p.o.BufferTTL.String(), "Max": p.maxTTL(t).String()}
+	// The default as it applies: an administrator's cap shortens it too.
+	def, limit := p.o.BufferTTL, p.maxTTL(t)
+	if limit > 0 && def > limit {
+		def = limit
+	}
+	v.Data = map[string]any{"Language": t.Language, "TTL": ttlInput, "Default": def.String(), "Max": limit.String()}
 	v.Flash, v.Error = flash, errText
 	p.render(w, status, "settings", v)
 }

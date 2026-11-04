@@ -752,3 +752,23 @@ func TestPanelLoginLimitedAddressSparesTheUser(t *testing.T) {
 	resp, body := from("198.51.100.9", url.Values{"email": {"owner@acme.test"}, "password": {testPassword}})
 	wantStatus(t, "the user from another address", resp, body, 303)
 }
+
+// The jobs and settings pages name the buffer TTL the jobs get: an
+// administrator's cap shortens the server's default too.
+func TestPanelShowsTheCappedTTL(t *testing.T) {
+	f := newPanelServer(t, nil, true)
+	ctx := context.Background()
+	acme, _ := f.db.TenantBySlug(ctx, "acme")
+	if err := f.db.UpdateTenantAdmin(ctx, acme.ID, store.TenantAdmin{Name: "acme", Enabled: true, BufferTTLMax: 2 * time.Hour}); err != nil {
+		t.Fatal(err)
+	}
+	b := f.browser(t)
+	b.login("acme", "owner@acme.test")
+	for _, page := range []string{"/acme/panel/jobs", "/acme/panel/settings"} {
+		resp, body := b.get(page)
+		wantStatus(t, page, resp, body, 200)
+		if !strings.Contains(body, "2h0m0s") || strings.Contains(body, "24h0m0s") {
+			t.Errorf("%s does not name the capped TTL of 2h:\n%.2000s", page, body)
+		}
+	}
+}

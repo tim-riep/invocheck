@@ -322,6 +322,12 @@ func (m *Manager) Open(j *store.Job, name string) (*os.File, error) {
 // they are made (and ids again in Get), so they are single path elements.
 func (m *Manager) dir(slug, id string) string { return filepath.Join(m.o.Dir, slug, id) }
 
+// TTL is the buffer TTL of the tenant's jobs: the tenant's own choice or
+// the configured one, capped by the administrator's limit.
+func (m *Manager) TTL(ctx context.Context, tenantID int64) (time.Duration, error) {
+	return m.ttl(ctx, tenantID)
+}
+
 // ttl is the buffer TTL of the tenant.
 func (m *Manager) ttl(ctx context.Context, tenantID int64) (time.Duration, error) {
 	t, err := m.o.DB.Tenant(ctx, tenantID)
