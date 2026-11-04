@@ -391,6 +391,21 @@ var scenarios = []scenario{
 		{name: "allowance-total", about: "the cancelled freight as a negative allowance total (BT-107)",
 			edits: []edit{{"<AllowanceTotal>18.00</AllowanceTotal>", "<AllowanceTotal>-18.00</AllowanceTotal>"}}, expect: rulesFor("BR-CO-11", "BR-CO-13")},
 	}},
+	{name: "xrechnung-payee-delivery", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: vatKey("DE732050804", "CAT-2026-1107"), variants: []scenarioVariant{
+		{name: "no-iban", about: "a SEPA credit transfer of an XRechnung without account (BT-84)",
+			edits:  []edit{{"<AccountIdentifier>DE75512108001245126199</AccountIdentifier>", ""}},
+			expect: map[string][]string{"ubl": {"BR-50", "PEPPOL-EN16931-R008"}, "cii": {"BR-50", "BR-61", "CII-SR-470"}}},
+		// CEN wants a payee other than the seller: UBL-SR-19 to 21 and BR-17
+		// test that the names differ.
+		{name: "payee-same-as-seller", about: "the seller named again as payee",
+			edits:  []edit{{"<Name>Mensa-Gruppe Nord Zahlstelle GmbH</Name>\n    <Identifier>ZST-0042</Identifier>\n    <LegalRegistrationIdentifier>HRB 19001</LegalRegistrationIdentifier>", "<Name>Gaumenfreude Catering GmbH</Name>\n    <LegalRegistrationIdentifier>HRB 22451</LegalRegistrationIdentifier>"}},
+			expect: map[string][]string{"ubl": {"UBL-SR-19", "UBL-SR-20", "UBL-SR-21"}, "cii": {"BR-17"}}},
+		// A billed object (BT-18) without scheme breaks no rule: no variant.
+		{name: "buyer-email-scheme", about: "an electronic address of the buyer (BT-49) of a scheme of no list",
+			edits: []edit{{`<ElectronicAddress schemeID="0204">`, `<ElectronicAddress schemeID="LEITWEG">`}}, expect: rulesFor("BR-CL-25")},
+		{name: "line-vat-mismatch", about: "a line at 19 % counted in the taxable amount at 7 %",
+			edits: []edit{{"<TaxableAmount>1468.00</TaxableAmount><VATAmount>278.92</VATAmount>", "<TaxableAmount>828.00</TaxableAmount><VATAmount>157.32</VATAmount>"}, {"<TaxableAmount>2538.00</TaxableAmount><VATAmount>177.66</VATAmount>", "<TaxableAmount>3178.00</TaxableAmount><VATAmount>222.46</VATAmount>"}, {"<VATTotal>456.58</VATTotal>", "<VATTotal>379.78</VATTotal>"}, {"<TotalWithVAT>4462.58</TotalWithVAT>", "<TotalWithVAT>4385.78</TotalWithVAT>"}, {"<AmountDue>4462.58</AmountDue>", "<AmountDue>4385.78</AmountDue>"}}, expect: rulesFor("BR-S-08")},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

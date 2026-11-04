@@ -1211,7 +1211,9 @@ and e-mail addresses, and fails the run if it finds one.
   with only a tax number; construction work under domestic reverse charge
   (§ 13b UStG, AE) from a seller with only a tax number to a buyer with
   only a register number, with an advance payment deducted; a cancellation
-  written as an invoice (380) with negative quantities and totals.
+  written as an invoice (380) with negative quantities and totals; an
+  XRechnung of a caterer at 19 % and 7 % paid to a payee (BG-10) other than
+  the seller, delivered to a named place with a location identifier.
   `billing.xml` is the BillingDocument written by hand, `valid-ubl.xml` and
   `valid-cii.xml` are written from it by the mappings and must be valid
   and map back to the same values, and every `invalid-<variant>-<syntax>.xml`
