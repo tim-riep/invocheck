@@ -101,6 +101,8 @@ var scenarios = []scenario{
 			edits: []edit{{"<NetAmount>500.00</NetAmount>", "<NetAmount>500.00</NetAmount><BillingPeriod><StartDate>2026-10-14</StartDate><EndDate>2026-10-13</EndDate></BillingPeriod>"}}, expect: rulesFor("BR-30")},
 		{name: "credit-transfer-account", about: "a SEPA credit transfer without account identifier (BT-84)",
 			edits: []edit{{"<AccountIdentifier>DE02120300000000202051</AccountIdentifier>", ""}}, expect: map[string][]string{"ubl": {"BR-50"}, "cii": {"BR-50", "BR-61", "CII-SR-470"}}},
+		{name: "outside-scope", about: "the training as not subject to VAT (O) besides lines with VAT, which EN 16931 does not allow",
+			edits: []edit{{"<VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Steuerfrei nach § 4 Nr. 21 UStG", "<VATCategoryCode>O</VATCategoryCode><ExemptionReason>Nicht steuerbar"}, {"<VATInformation><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate></VATInformation>", "<VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>"}}, expect: rulesFor("BR-O-02", "BR-O-11", "BR-O-12", "BR-O-13", "BR-O-14")},
 	}},
 	{name: "reverse-charge", cius: zugferdEN16931, key: vatKey("DE314159262", "RC-2026-0310"), variants: []scenarioVariant{
 		{name: "buyer-vat", about: "reverse charge without the VAT identifier of the buyer (BT-48)",
