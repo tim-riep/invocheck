@@ -26,7 +26,7 @@ import (
 	"github.com/tim-riep/invocheck/server/tenancy"
 )
 
-//go:embed templates/*.html templates/admin/*.html static/*
+//go:embed templates/*.html templates/admin/*.html templates/shared/*.html static/*
 var assets embed.FS
 
 // Options configure the panel.

@@ -41,6 +41,11 @@ type Deps struct {
 	// Admin serves the admin panel at /admin or admin.{base domain}
 	// (nil: none).
 	Admin http.Handler
+	// Shared serves the shared entry point's pages (the login by e-mail
+	// domain) at /shared or on the bare base domain (nil: none; the
+	// shared API is served regardless if Directory is a
+	// tenancy.KeyDirectory).
+	Shared http.Handler
 	// Health is checked by /healthz (nil: always healthy).
 	Health func() error
 	Log    *slog.Logger
@@ -53,6 +58,10 @@ type Deps struct {
 func New(c config.Config, d Deps) http.Handler {
 	res := tenancy.NewResolver(c.Tenancy, c.HTTP.TrustProxy, d.Directory)
 	tenantAPI := auth.RequireAPIKey(d.Keys, nil)(api.Handler(api.Options{Worker: d.Worker, Jobs: d.Jobs, Callbacks: d.Callbacks, SyncTimeout: c.HTTP.SyncTimeout.D(), Log: d.Log}))
+	var sharedAPI http.Handler
+	if kd, ok := d.Directory.(tenancy.KeyDirectory); ok {
+		sharedAPI = auth.SharedAPIKey(kd)(tenantAPI)
+	}
 	health := httpx.Healthz(d.Health)
 	root := http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/healthz" {
@@ -80,10 +89,21 @@ func New(c config.Config, d Deps) http.Handler {
 			r2 := r.Clone(ctx)
 			r2.URL.Path, r2.URL.RawPath = t.Path, ""
 			d.Admin.ServeHTTP(rw, r2)
+		case tenancy.Shared:
+			ctx := tenancy.WithBase(r.Context(), strings.TrimSuffix(r.URL.Path, t.Path))
+			r2 := r.Clone(ctx)
+			r2.URL.Path, r2.URL.RawPath = t.Path, ""
+			switch {
+			case sharedAPI != nil && strings.HasPrefix(t.Path, "/api/"):
+				sharedAPI.ServeHTTP(rw, r2)
+			case d.Shared != nil:
+				d.Shared.ServeHTTP(rw, r2)
+			default:
+				httpx.Error(rw, http.StatusNotFound, "not_found", "not found")
+			}
 		default:
-			// The shared entry point and the other
-			// reserved prefixes come with later milestones. An unknown
-			// tenant looks like any unknown path.
+			// The other reserved prefixes come with later milestones. An
+			// unknown tenant looks like any unknown path.
 			httpx.Error(rw, http.StatusNotFound, "not_found", "not found")
 		}
 	})
@@ -188,4 +208,18 @@ func NewDeliverer(c config.Config, db *store.DB, jm *jobs.Manager, log *slog.Log
 		Policy:   callback.Policy{AllowPrivate: c.Callback.AllowPrivate, AllowInsecure: c.Callback.AllowInsecure},
 		Schedule: sched, Timeout: c.Callback.Timeout.D(), Concurrency: c.Callback.Concurrency, Log: log,
 	})
+}
+
+// NewShared returns the shared entry point of the configuration: it sends
+// users on to their tenant's address (/{slug} in path mode, the tenant's
+// origin in subdomain mode). delay is panel.SharedOptions.Delay (0: the
+// default).
+func NewShared(c config.Config, pn *panel.Panel, delay time.Duration) *panel.Shared {
+	origin := Origin(c)
+	return pn.Shared(panel.SharedOptions{TenantURL: func(r *http.Request, slug string) string {
+		if c.Tenancy.Addressing == "subdomain" {
+			return origin(r, slug)
+		}
+		return "/" + slug
+	}, Delay: delay})
 }

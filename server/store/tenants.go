@@ -134,6 +134,12 @@ func (d *DB) TenantBySlug(ctx context.Context, slug string) (*Tenant, error) {
 	return scanTenant(d.sql.QueryRowContext(ctx, `SELECT `+tenantCols+` FROM tenants WHERE slug = ?`, slug))
 }
 
+// TenantByKeyPrefix returns the tenant whose API keys start with
+// ick_<prefix>_, enabled or not.
+func (d *DB) TenantByKeyPrefix(ctx context.Context, prefix string) (*Tenant, error) {
+	return scanTenant(d.sql.QueryRowContext(ctx, `SELECT `+tenantCols+` FROM tenants WHERE key_prefix = ?`, prefix))
+}
+
 // Tenant returns the tenant with the id, enabled or not.
 func (d *DB) Tenant(ctx context.Context, id int64) (*Tenant, error) {
 	return scanTenant(d.sql.QueryRowContext(ctx, `SELECT `+tenantCols+` FROM tenants WHERE id = ?`, id))

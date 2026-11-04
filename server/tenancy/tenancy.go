@@ -58,6 +58,13 @@ type Directory interface {
 	Lookup(ctx context.Context, slug string) (*Tenant, bool)
 }
 
+// KeyDirectory looks tenants up by the prefix of their API keys, for the
+// shared API where the key names the tenant. Like Directory, it finds
+// enabled tenants only.
+type KeyDirectory interface {
+	LookupKeyPrefix(ctx context.Context, prefix string) (*Tenant, bool)
+}
+
 // StaticDirectory is a fixed set of tenants, for tests.
 type StaticDirectory map[string]*Tenant
 
@@ -74,6 +81,16 @@ func NewStatic(slugs []string) StaticDirectory {
 func (d StaticDirectory) Lookup(_ context.Context, slug string) (*Tenant, bool) {
 	t, ok := d[slug]
 	return t, ok
+}
+
+// LookupKeyPrefix implements KeyDirectory.
+func (d StaticDirectory) LookupKeyPrefix(_ context.Context, prefix string) (*Tenant, bool) {
+	for _, t := range d {
+		if t.KeyPrefix != "" && t.KeyPrefix == prefix {
+			return t, true
+		}
+	}
+	return nil, false
 }
 
 // Resolver resolves requests to targets.

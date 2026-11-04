@@ -161,6 +161,7 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.List
 		Keys:      db,
 		Panel:     pn,
 		Admin:     adm,
+		Shared:    app.NewShared(cfg, pn, 0),
 		Health: func() error {
 			ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 			defer cancel()

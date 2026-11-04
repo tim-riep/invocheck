@@ -140,3 +140,49 @@ func unauthorized(w http.ResponseWriter, msg string) {
 	w.Header().Set("WWW-Authenticate", `Bearer realm="invocheck"`)
 	httpx.Error(w, http.StatusUnauthorized, "unauthorized", msg)
 }
+
+// TenantHeader names the tenant a shared API request is meant for
+// (optional; the query parameter tenant does the same).
+const TenantHeader = "X-Invocheck-Tenant"
+
+// SharedAPIKey finds the tenant of a request to the shared API
+// (/shared/api/v1/...) from its API key and puts it into the request
+// context for next (RequireAPIKey, which then checks the key as usual).
+// No key or a malformed one is 401; a key whose prefix names no enabled
+// tenant is 401 like an unknown key. A slug named explicitly (header
+// X-Invocheck-Tenant or query tenant) that is not the key's tenant is
+// 404, as with a key of another tenant below that tenant's address.
+func SharedAPIKey(dir tenancy.KeyDirectory) func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			key := keyFromRequest(r)
+			if key == "" {
+				unauthorized(w, "an API key is required: Authorization: Bearer ick_...")
+				return
+			}
+			prefix, ok := ParseAPIKey(key)
+			if !ok {
+				unauthorized(w, "the API key is not valid")
+				return
+			}
+			t, ok := dir.LookupKeyPrefix(r.Context(), prefix)
+			if !ok {
+				unauthorized(w, "the API key is not valid")
+				return
+			}
+			slug := r.Header.Get(TenantHeader)
+			if q := r.URL.Query().Get("tenant"); q != "" {
+				if slug != "" && slug != q {
+					httpx.Error(w, http.StatusNotFound, "not_found", "not found")
+					return
+				}
+				slug = q
+			}
+			if slug != "" && slug != t.Slug {
+				httpx.Error(w, http.StatusNotFound, "not_found", "not found")
+				return
+			}
+			next.ServeHTTP(w, r.WithContext(tenancy.WithTenant(r.Context(), t)))
+		})
+	}
+}

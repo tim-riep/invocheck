@@ -312,7 +312,7 @@ func TestErrors(t *testing.T) {
 func TestSubdomainAddressing(t *testing.T) {
 	c := testConfig(func(c *config.Config) { c.Tenancy = config.Tenancy{Addressing: "subdomain", BaseDomain: "example.com"} })
 	s := newServer(t, c, nil)
-	for host, want := range map[string]int{"acme.example.com": 200, "gamma.example.com": 404, "admin.example.com": 404, "example.com": 404} {
+	for host, want := range map[string]int{"acme.example.com": 200, "gamma.example.com": 404, "admin.example.com": 404, "shared.example.com": 404, "example.com": 200} {
 		req, _ := http.NewRequest("POST", s.URL+"/api/v1/check", bytes.NewReader(read(t, validCase)))
 		req.Header.Set("Authorization", s.bearer("acme"))
 		req.Host = host
@@ -326,6 +326,8 @@ func TestSubdomainAddressing(t *testing.T) {
 			t.Errorf("%s: %s, want %d", host, resp.Status, want)
 		}
 	}
+	// The bare base domain is the shared entry point, where the key names
+	// the tenant (D10); shared.{base} is reserved and nothing.
 	// The path prefix of a tenant means nothing in subdomain mode.
 	req, _ := http.NewRequest("POST", s.URL+"/acme/api/v1/check", bytes.NewReader(read(t, validCase)))
 	req.Host = "beta.example.com"

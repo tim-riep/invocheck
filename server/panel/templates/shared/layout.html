@@ -1,0 +1,19 @@
+{{define "layout"}}<!doctype html>
+<html lang="{{.Lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}} – invocheck</title>
+<link rel="stylesheet" href="{{.Base}}/static/panel.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="{{.Base}}/login">invocheck</a>
+</header>
+<main>
+<h1>{{.Title}}</h1>
+{{if .Error}}<p class="error" role="alert">{{.Error}}</p>{{end}}
+{{template "content" .}}
+</main>
+</body>
+</html>{{end}}

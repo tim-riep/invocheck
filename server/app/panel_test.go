@@ -73,6 +73,7 @@ func newPanelServer(t *testing.T, mod func(*config.Config), tls bool) *panelFixt
 	})
 	d.Panel = pn
 	d.Admin = NewAdmin(c, pn, d.Worker, d.Jobs)
+	d.Shared = NewShared(c, pn, testSharedDelay)
 	var s *httptest.Server
 	if tls {
 		s = httptest.NewTLSServer(New(c, d))
