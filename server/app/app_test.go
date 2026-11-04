@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"io"
 	"log/slog"
 	"mime/multipart"
@@ -47,9 +48,25 @@ func local(t *testing.T) *checker.LocalWorker {
 }
 
 func TestMain(m *testing.M) {
+	slog.SetDefault(testLogger(nil))
 	code := m.Run()
 	if worker != nil {
 		worker.Close()
+	}
+	// No key, password, secret or e-mail address in any info line of the
+	// run.
+	if leaks := logLeaks(infoLogs.String()); len(leaks) > 0 && code == 0 {
+		fmt.Fprintf(os.Stderr, "the server logged what it must not (%d lines):\n", len(leaks))
+		for i, l := range leaks {
+			if i == 20 {
+				break
+			}
+			fmt.Fprintln(os.Stderr, "  ", l)
+		}
+		code = 1
+	} else if code == 0 && !strings.Contains(infoLogs.String(), "msg=request") {
+		fmt.Fprintln(os.Stderr, "no request was logged: the log redaction check saw nothing")
+		code = 1
 	}
 	os.Exit(code)
 }
@@ -122,7 +139,7 @@ func testDeps(t *testing.T, c config.Config, w checker.Worker) (Deps, *store.DB,
 		}
 		keys[slug] = key
 	}
-	log := slog.New(slog.NewTextHandler(io.Discard, nil))
+	log := testLogger(nil)
 	jm := newJobs(t, c, db, w, filepath.Join(t.TempDir(), "buffer"))
 	// The deliverer's loop is not started: tests call RunDue.
 	cb := NewDeliverer(c, db, jm, log)
