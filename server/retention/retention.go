@@ -375,3 +375,6 @@ func (m *Manager) Usages(ctx context.Context) ([]store.Usage, error) { return m.
 
 // Providers are the names of the configured providers.
 func (m *Manager) Providers() []string { return m.o.Blobs.Names() }
+
+// ProviderKind is the type of the named provider (fs, sftp, s3).
+func (m *Manager) ProviderKind(name string) string { return m.o.Blobs.Kind(name) }

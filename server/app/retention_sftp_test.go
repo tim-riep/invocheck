@@ -28,6 +28,11 @@ func TestRetentionSFTP(t *testing.T) {
 
 	admin := f.english(t)
 	admin.adminLogin()
+	// The form names each provider with its type.
+	_, body := admin.get("/admin/tenants/acme")
+	if !strings.Contains(body, `>second (sftp)</option>`) || !strings.Contains(body, `>default (fs)</option>`) {
+		t.Fatalf("providers offered:\n%.3000s", body)
+	}
 	resp, body := admin.post("/admin/tenants/acme", url.Values{"name": {"Acme"}, "enabled": {"on"}, "password_login": {"on"},
 		"retention_days": {"7"}, "blob_provider": {"second"}})
 	wantStatus(t, "save tenant", resp, body, 200)

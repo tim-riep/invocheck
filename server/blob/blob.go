@@ -143,6 +143,20 @@ func (r *Registry) Get(name string) (Store, string, error) {
 	return s, name, nil
 }
 
+// Kind is the type of the named provider (fs, sftp, s3), "" if it is not
+// configured.
+func (r *Registry) Kind(name string) string {
+	switch r.stores[r.Resolve(name)].(type) {
+	case *FS:
+		return "fs"
+	case *SFTP:
+		return "sftp"
+	case *S3:
+		return "s3"
+	}
+	return ""
+}
+
 // Names are the configured providers' names, sorted.
 func (r *Registry) Names() []string {
 	ns := make([]string, 0, len(r.stores))

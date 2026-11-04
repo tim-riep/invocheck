@@ -1586,9 +1586,9 @@ README "Server" complete with a "Known limits" paragraph.
   makes it. `prefix` puts all keys of the provider below a path in the
   bucket; keys listed under the prefix that are not clean keys are
   skipped.
-- **Admin panel.** The tenant form already offered the configured
-  provider names since M12, and the save refuses any other; nothing new
-  was needed. Credentials never reach the panel or the database.
+- **Admin panel.** The tenant form offers the configured provider names
+  since M12, and the save refuses any other; M13 adds each one's type to
+  its label ("minio (s3)"). Credentials never reach the panel or the database.
 - **Tests.** `blob` runs one conformance suite (put, replace, get,
   missing key, list by prefix in key order, delete twice, a short reader
   leaves nothing, bad keys refused by every method) plus a size suite

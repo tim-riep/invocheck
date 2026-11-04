@@ -29,7 +29,7 @@
   <label>{{$.T "admin.provider"}}
     <select name="blob_provider">
       <option value=""{{if eq .Provider ""}} selected{{end}}>{{$.T "admin.provider_default"}}</option>
-      {{range $.Data.Providers}}<option value="{{.}}"{{if eq . $.Data.Form.Provider}} selected{{end}}>{{.}}</option>{{end}}
+      {{range $.Data.Providers}}<option value="{{.}}"{{if eq . $.Data.Form.Provider}} selected{{end}}>{{.}}{{with index $.Data.ProviderKinds .}} ({{.}}){{end}}</option>{{end}}
     </select>
   </label>
   {{end}}

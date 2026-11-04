@@ -419,8 +419,14 @@ func (a *Admin) tenantViewSecret(w http.ResponseWriter, rq *request, status int,
 	if a.o.Address != nil {
 		address = a.o.Address(t.Slug)
 	}
+	kinds := map[string]string{}
+	if a.p.o.Retention != nil {
+		for _, n := range a.o.Providers {
+			kinds[n] = a.p.o.Retention.ProviderKind(n)
+		}
+	}
 	v.Data = map[string]any{
-		"Tenant": t, "Address": address, "Form": f, "Providers": a.o.Providers, "MaxTTL": a.p.o.BufferMaxTTL.String(),
+		"Tenant": t, "Address": address, "Form": f, "Providers": a.o.Providers, "ProviderKinds": kinds, "MaxTTL": a.p.o.BufferMaxTTL.String(),
 		"Counts": counts, "Buffered": buffered, "Users": len(users), "Domains": domains,
 		"OIDC": oidcState,
 	}
