@@ -46,6 +46,7 @@ type Config struct {
 	Measurement Measurement `yaml:"measurement"`
 	// Blob configures the storage providers of the archive (retention).
 	Blob Blob `yaml:"blob"`
+	OIDC OIDC `yaml:"oidc"`
 	Log  Log  `yaml:"log"`
 }
 
@@ -102,6 +103,11 @@ type HTTP struct {
 	// InsecureCookies drops Secure and the __Host- prefix of the panel's
 	// cookies, for development over plain HTTP; the log warns on start.
 	InsecureCookies bool `yaml:"insecure_cookies"`
+	// PublicURL is the scheme, host and port the server is reached at
+	// from browsers (https://invocheck.example.com), used for the OIDC
+	// redirect URI. In subdomain mode only its scheme and port are used.
+	// Empty: taken from the request (https unless insecure_cookies).
+	PublicURL string `yaml:"public_url"`
 }
 
 // Tenancy configures how a request finds its tenant.
@@ -155,6 +161,17 @@ type Callback struct {
 	AllowInsecure bool `yaml:"allow_insecure"`
 }
 
+// OIDC configures the requests to the tenants' OIDC providers.
+type OIDC struct {
+	// AllowPrivate allows providers on loopback, private, link-local and
+	// other non-public addresses (an IdP in the internal network).
+	AllowPrivate bool `yaml:"allow_private"`
+	// AllowInsecure allows http issuers (development only).
+	AllowInsecure bool `yaml:"allow_insecure"`
+	// Timeout bounds one request to a provider.
+	Timeout Duration `yaml:"timeout"`
+}
+
 // Log configures the structured log.
 type Log struct {
 	Level  string `yaml:"level"`  // debug, info, warn, error
@@ -188,6 +205,7 @@ func Default() Config {
 		},
 		Measurement: Measurement{Listen: ":8082"},
 		Blob:        Blob{Default: DefaultBlobProvider, Providers: map[string]BlobProvider{DefaultBlobProvider: {Type: "fs"}}},
+		OIDC:        OIDC{Timeout: Duration(10 * time.Second)},
 		Log:         Log{Level: "info", Format: "json"},
 	}
 }
@@ -401,7 +419,7 @@ func (c *Config) Validate() error {
 		"http.write_timeout": c.HTTP.WriteTimeout, "http.idle_timeout": c.HTTP.IdleTimeout,
 		"http.shutdown_timeout": c.HTTP.ShutdownTimeout, "http.sync_timeout": c.HTTP.SyncTimeout,
 		"jobs.check_timeout": c.Jobs.CheckTimeout, "buffer.ttl": c.Buffer.TTL, "buffer.sweep": c.Buffer.Sweep,
-		"buffer.max_ttl": c.Buffer.MaxTTL,
+		"buffer.max_ttl": c.Buffer.MaxTTL, "oidc.timeout": c.OIDC.Timeout,
 	} {
 		if d <= 0 {
 			add("%s must be positive", key)
@@ -414,6 +432,14 @@ func (c *Config) Validate() error {
 		if _, _, err := net.ParseCIDR(n); err != nil {
 			add("http.trust_proxy: %v", err)
 		}
+	}
+	if c.HTTP.PublicURL != "" {
+		u, err := url.Parse(c.HTTP.PublicURL)
+		if err != nil || (u.Scheme != "https" && u.Scheme != "http") || u.Host == "" || u.User != nil ||
+			strings.Trim(u.Path, "/") != "" || u.RawQuery != "" || u.Fragment != "" {
+			add("http.public_url %q: use scheme://host[:port] without a path", c.HTTP.PublicURL)
+		}
+		c.HTTP.PublicURL = strings.TrimSuffix(c.HTTP.PublicURL, "/")
 	}
 	switch c.Tenancy.Addressing {
 	case "path":

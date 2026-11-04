@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/tim-riep/invocheck/server/auth"
+	"github.com/tim-riep/invocheck/server/auth/oidc"
 	"github.com/tim-riep/invocheck/server/checker"
 	"github.com/tim-riep/invocheck/server/jobs"
 	"github.com/tim-riep/invocheck/server/store"
@@ -47,7 +48,14 @@ type Options struct {
 	// address (nil: 5 at once and one more per minute per user, 20 and
 	// one per 6 seconds per address).
 	UserLimit, IPLimit *auth.Limiter
-	Log                *slog.Logger
+	// OIDC logs users in with their tenant's OIDC provider (nil: no OIDC
+	// login).
+	OIDC *oidc.Client
+	// Origin returns the scheme, host and port browsers reach the tenant
+	// at, for the OIDC redirect URI (nil: https, or http with
+	// InsecureCookies, and the request's host).
+	Origin func(r *http.Request, slug string) string
+	Log    *slog.Logger
 }
 
 // Session lifetimes.
@@ -178,6 +186,10 @@ func (p *Panel) routes() {
 	handle("POST /panel/keys/{id}/revoke", owner, p.revokeKey)
 	handle("GET /panel/secret", owner, p.secretPage)
 	handle("POST /panel/secret", owner, p.newSecret)
+	handle("GET /panel/oidc/start", anyone, p.oidcStart)
+	handle("GET /panel/oidc/callback", anyone, p.oidcCallback)
+	handle("GET /panel/oidc", owner, p.oidcPage)
+	handle("POST /panel/oidc", owner, p.saveOIDC)
 	handle("GET /panel/settings", owner, p.settingsPage)
 	handle("POST /panel/settings", owner, p.saveSettings)
 	m.Handle("/panel/", p.wrap(anyone, func(w http.ResponseWriter, r *http.Request, rq *request) {

@@ -1,0 +1,27 @@
+{{define "content"}}
+{{with .Data}}
+{{if not .Configured}}
+<p class="error">{{$.T "oidc.not_configured"}}</p>
+{{else if not .Allowed}}
+<p class="error">{{$.T "oidc.not_allowed"}}</p>
+{{else}}
+<p>{{$.T "oidc.intro"}}</p>
+<dl class="facts"><dt>{{$.T "oidc.redirect_uri"}}</dt><dd><code>{{.RedirectURI}}</code></dd></dl>
+<form class="card" method="post" action="{{$.Base}}/oidc">
+  <input type="hidden" name="csrf" value="{{$.CSRF}}">
+  <label class="check"><input type="checkbox" name="enabled"{{if .Enabled}} checked{{end}}> {{$.T "oidc.enabled"}}</label>
+  <label>{{$.T "oidc.issuer"}} <input type="url" name="issuer" value="{{.Issuer}}" placeholder="https://idp.example.com/realms/acme"></label>
+  <label>{{$.T "oidc.client_id"}} <input name="client_id" value="{{.ClientID}}" autocomplete="off"></label>
+  <label>{{$.T "oidc.client_secret"}}{{if .SecretSet}} ({{$.T "oidc.secret_set"}}){{end}} <input type="password" name="client_secret" autocomplete="new-password"></label>
+  {{if .SecretSet}}<label class="check"><input type="checkbox" name="clear_secret"> {{$.T "oidc.clear_secret"}}</label>{{end}}
+  <label>{{$.T "oidc.scopes"}} <input name="scopes" value="{{.Scopes}}"></label>
+  <label>{{$.T "oidc.email_claim"}} <input name="email_claim" value="{{.EmailClaim}}" placeholder="email"></label>
+  <label>{{$.T "oidc.name_claim"}} <input name="name_claim" value="{{.NameClaim}}" placeholder="name"></label>
+  <label>{{$.T "oidc.groups_claim"}} <input name="groups_claim" value="{{.GroupsClaim}}" placeholder="groups"></label>
+  <label>{{$.T "oidc.allowed_groups"}} <input name="allowed_groups" value="{{.AllowedGroups}}"></label>
+  <label class="check"><input type="checkbox" name="auto_provision"{{if .AutoProvision}} checked{{end}}> {{$.T "oidc.auto_provision"}}</label>
+  <button type="submit">{{$.T "settings.save"}}</button>
+</form>
+{{end}}
+{{end}}
+{{end}}

@@ -8,6 +8,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"net/http"
+	"net/url"
 	"strings"
 	"time"
 
@@ -117,20 +118,43 @@ func (p *Panel) loginPage(w http.ResponseWriter, r *http.Request, rq *request) {
 		http.Redirect(w, r, rq.base+"/", http.StatusSeeOther)
 		return
 	}
+	p.loginView(w, r, rq, http.StatusOK, "", r.URL.Query().Get("email"))
+}
+
+// loginView renders the login page with the error of errKey (if not
+// empty): the password form unless an administrator turned it off, and
+// the OIDC button if the tenant's OIDC login is on.
+func (p *Panel) loginView(w http.ResponseWriter, r *http.Request, rq *request, status int, errKey, email string) {
 	v := p.view(rq, "login")
 	v.CSRF = p.loginToken(w, r)
-	data := map[string]string{"Email": r.URL.Query().Get("email")}
+	data := map[string]string{"Email": email}
 	off, err := p.passwordOff(r.Context(), rq)
 	if err != nil {
 		p.internal(w, rq, err)
 		return
 	}
+	cfg, err := p.oidcLogin(r.Context(), rq.tenant.ID)
+	if err != nil {
+		p.internal(w, rq, err)
+		return
+	}
+	if cfg != nil {
+		data["OIDC"] = rq.base + "/oidc/start"
+		if email != "" {
+			data["OIDC"] += "?" + url.Values{"email": {email}}.Encode()
+		}
+	}
 	if off {
 		data["PasswordOff"] = "1"
-		v.Error = v.T("login.password_off")
+		if cfg == nil {
+			v.Error = v.T("login.password_off")
+		}
+	}
+	if errKey != "" {
+		v.Error = v.T(errKey)
 	}
 	v.Data = data
-	p.render(w, http.StatusOK, "login", v)
+	p.render(w, status, "login", v)
 }
 
 func (p *Panel) login(w http.ResponseWriter, r *http.Request, rq *request) {

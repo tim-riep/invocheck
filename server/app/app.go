@@ -5,12 +5,15 @@ package app
 import (
 	"context"
 	"log/slog"
+	"net"
 	"net/http"
+	"net/url"
 	"strings"
 	"time"
 
 	"github.com/tim-riep/invocheck/server/api"
 	"github.com/tim-riep/invocheck/server/auth"
+	"github.com/tim-riep/invocheck/server/auth/oidc"
 	"github.com/tim-riep/invocheck/server/callback"
 	"github.com/tim-riep/invocheck/server/checker"
 	"github.com/tim-riep/invocheck/server/config"
@@ -89,7 +92,42 @@ func NewPanel(c config.Config, db *store.DB, w checker.Worker, jm *jobs.Manager,
 	return panel.New(panel.Options{
 		DB: db, Worker: w, Jobs: jm, InsecureCookies: c.HTTP.InsecureCookies, SyncTimeout: c.HTTP.SyncTimeout.D(),
 		BufferTTL: c.Buffer.TTL.D(), BufferMaxTTL: c.Buffer.MaxTTL.D(), Log: log,
+		OIDC: NewOIDC(c, db, log), Origin: Origin(c),
 	})
+}
+
+// NewOIDC returns the OIDC client of the configuration.
+func NewOIDC(c config.Config, db *store.DB, log *slog.Logger) *oidc.Client {
+	return oidc.New(oidc.Options{AllowPrivate: c.OIDC.AllowPrivate, AllowInsecure: c.OIDC.AllowInsecure,
+		Timeout: c.OIDC.Timeout.D(), Now: db.Now, Log: log})
+}
+
+// Origin returns the scheme, host and port of a tenant's address as
+// browsers use it: in subdomain mode {slug}.{base domain}, in path mode
+// the host of http.public_url or else of the request; the scheme of
+// http.public_url, else https (http with insecure cookies).
+func Origin(c config.Config) func(r *http.Request, slug string) string {
+	scheme, host, port := "https", "", ""
+	if c.HTTP.InsecureCookies {
+		scheme = "http"
+	}
+	if u, err := url.Parse(c.HTTP.PublicURL); err == nil && c.HTTP.PublicURL != "" {
+		scheme, host, port = u.Scheme, u.Host, u.Port()
+	}
+	return func(r *http.Request, slug string) string {
+		switch {
+		case c.Tenancy.Addressing == "subdomain":
+			h := slug + "." + c.Tenancy.BaseDomain
+			if port != "" {
+				h = net.JoinHostPort(h, port)
+			}
+			return scheme + "://" + h
+		case host != "":
+			return scheme + "://" + host
+		default:
+			return scheme + "://" + r.Host
+		}
+	}
 }
 
 // NewAdmin returns the admin panel of the configuration, with the state of

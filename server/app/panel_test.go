@@ -1,8 +1,10 @@
 package app
 
 import (
+	"bytes"
 	"context"
 	"io"
+	"log/slog"
 	"net/http"
 	"net/http/cookiejar"
 	"net/http/httptest"
@@ -10,6 +12,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -34,6 +37,25 @@ type panelFixture struct {
 	keys  map[string]string
 	users map[string]*store.User // by e-mail address
 	clock *clock
+	logs  *syncBuffer // the server's log
+}
+
+// syncBuffer is a bytes.Buffer safe for concurrent writes.
+type syncBuffer struct {
+	mu sync.Mutex
+	b  bytes.Buffer
+}
+
+func (s *syncBuffer) Write(p []byte) (int, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.b.Write(p)
+}
+
+func (s *syncBuffer) String() string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.b.String()
 }
 
 func newPanelServer(t *testing.T, mod func(*config.Config), tls bool) *panelFixture {
@@ -42,9 +64,12 @@ func newPanelServer(t *testing.T, mod func(*config.Config), tls bool) *panelFixt
 	d, db, keys := testDeps(t, c, nil)
 	clk := &clock{}
 	db.Now = clk.Now
+	logs := &syncBuffer{}
+	d.Log = slog.New(slog.NewTextHandler(logs, &slog.HandlerOptions{Level: slog.LevelDebug}))
 	pn := panel.New(panel.Options{
 		DB: db, Worker: d.Worker, Jobs: d.Jobs, InsecureCookies: c.HTTP.InsecureCookies, SyncTimeout: c.HTTP.SyncTimeout.D(),
 		BufferTTL: c.Buffer.TTL.D(), BufferMaxTTL: c.Buffer.MaxTTL.D(), Password: cheap, Log: d.Log,
+		OIDC: NewOIDC(c, db, d.Log), Origin: Origin(c),
 	})
 	d.Panel = pn
 	d.Admin = NewAdmin(c, pn, d.Worker, d.Jobs)
@@ -55,7 +80,7 @@ func newPanelServer(t *testing.T, mod func(*config.Config), tls bool) *panelFixt
 		s = httptest.NewServer(New(c, d))
 	}
 	t.Cleanup(s.Close)
-	f := &panelFixture{Server: s, db: db, jobs: d.Jobs, keys: keys, users: map[string]*store.User{}, clock: clk}
+	f := &panelFixture{Server: s, db: db, jobs: d.Jobs, keys: keys, users: map[string]*store.User{}, clock: clk, logs: logs}
 	ctx := context.Background()
 	for _, u := range []struct{ slug, email, role string }{
 		{"acme", "owner@acme.test", store.RoleOwner},

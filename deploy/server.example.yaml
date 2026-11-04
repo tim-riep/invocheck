@@ -22,6 +22,7 @@ http:
   sync_timeout: 60s             # a synchronous check that takes longer answers 503
   trust_proxy: []               # CIDRs of reverse proxies whose X-Forwarded-Host is believed
   insecure_cookies: false       # true only for development over plain http (panel cookies without Secure)
+  public_url: ""                # e.g. https://invocheck.example.com; the OIDC redirect URI is built from it (empty: from the request)
 
 tenancy:
   addressing: path              # path: /{tenant}/api/...; subdomain: {tenant}.{base_domain}
@@ -55,6 +56,11 @@ blob:                           # storage providers of the archive (retention, p
   default: default              # the provider of a tenant without one
   providers:
     default: {type: fs, root: ""}   # fs: a directory; root empty: data_dir/archive
+
+oidc:                           # requests to the tenants' OIDC providers
+  allow_private: false          # true allows IdPs on loopback, private and link-local addresses (SSRF guard)
+  allow_insecure: false         # true allows http:// issuers (development only)
+  timeout: 10s                  # one request to a provider
 
 log:
   level: info                   # debug, info, warn, error

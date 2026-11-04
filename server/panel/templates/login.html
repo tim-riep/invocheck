@@ -1,4 +1,7 @@
 {{define "content"}}
+{{if .Data.OIDC}}
+<p class="actions"><a class="button" href="{{.Data.OIDC}}">{{.T "login.oidc"}}</a></p>
+{{end}}
 {{if not .Data.PasswordOff}}
 <form class="card" method="post" action="{{.Base}}/login">
   <input type="hidden" name="csrf" value="{{.CSRF}}">
