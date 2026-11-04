@@ -40,12 +40,12 @@ func (d *DB) SessionByID(ctx context.Context, id string) (*Session, error) {
 	var s Session
 	var created, expires, seen int64
 	row := d.sql.QueryRowContext(ctx, `SELECT s.id, ifnull(s.tenant_id, 0), s.csrf_token, s.created_at, s.expires_at, s.last_seen_at,
-		u.id, ifnull(u.tenant_id, 0), u.email, u.password_hash, u.role, u.enabled, u.created_at, u.last_login_at
+		u.id, ifnull(u.tenant_id, 0), u.email, u.password_hash, u.role, u.enabled, u.created_at, u.last_login_at, ifnull(u.oidc_subject, '')
 		FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id = ?`, id)
 	var uc int64
 	var last sql.NullInt64
 	err := row.Scan(&s.ID, &s.TenantID, &s.CSRFToken, &created, &expires, &seen,
-		&s.User.ID, &s.User.TenantID, &s.User.Email, &s.User.PasswordHash, &s.User.Role, &s.User.Enabled, &uc, &last)
+		&s.User.ID, &s.User.TenantID, &s.User.Email, &s.User.PasswordHash, &s.User.Role, &s.User.Enabled, &uc, &last, &s.User.OIDCSubject)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound
 	}

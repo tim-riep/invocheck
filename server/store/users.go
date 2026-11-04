@@ -29,15 +29,18 @@ type User struct {
 	Enabled      bool
 	CreatedAt    time.Time
 	LastLoginAt  *time.Time
+	// OIDCSubject is the subject of the user's OIDC login ("" if none
+	// yet).
+	OIDCSubject string
 }
 
-const userCols = `id, ifnull(tenant_id, 0), email, password_hash, role, enabled, created_at, last_login_at`
+const userCols = `id, ifnull(tenant_id, 0), email, password_hash, role, enabled, created_at, last_login_at, ifnull(oidc_subject, '')`
 
 func scanUser(row interface{ Scan(...any) error }) (*User, error) {
 	var u User
 	var created int64
 	var last sql.NullInt64
-	err := row.Scan(&u.ID, &u.TenantID, &u.Email, &u.PasswordHash, &u.Role, &u.Enabled, &created, &last)
+	err := row.Scan(&u.ID, &u.TenantID, &u.Email, &u.PasswordHash, &u.Role, &u.Enabled, &created, &last, &u.OIDCSubject)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound
 	}

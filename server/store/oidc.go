@@ -1,0 +1,79 @@
+package store
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"fmt"
+	"strings"
+	"time"
+)
+
+// OIDCConfig is a row of oidc_configs: the OIDC login of a tenant's panel.
+// Scopes and AllowedGroups are stored space separated.
+type OIDCConfig struct {
+	TenantID      int64
+	Enabled       bool
+	Issuer        string
+	ClientID      string
+	ClientSecret  string
+	Scopes        []string
+	EmailClaim    string
+	NameClaim     string
+	GroupsClaim   string
+	AllowedGroups []string
+	AutoProvision bool
+	UpdatedAt     time.Time
+}
+
+// OIDCConfig returns the tenant's OIDC configuration; ErrNotFound if the
+// tenant has none.
+func (d *DB) OIDCConfig(ctx context.Context, tenantID int64) (*OIDCConfig, error) {
+	var c OIDCConfig
+	var scopes, groups string
+	var updated int64
+	err := d.sql.QueryRowContext(ctx, `SELECT tenant_id, enabled, issuer, client_id, client_secret, scopes, email_claim,
+		name_claim, groups_claim, allowed_groups, auto_provision, updated_at FROM oidc_configs WHERE tenant_id = ?`, tenantID).
+		Scan(&c.TenantID, &c.Enabled, &c.Issuer, &c.ClientID, &c.ClientSecret, &scopes, &c.EmailClaim,
+			&c.NameClaim, &c.GroupsClaim, &groups, &c.AutoProvision, &updated)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, ErrNotFound
+	}
+	if err != nil {
+		return nil, err
+	}
+	c.Scopes, c.AllowedGroups = strings.Fields(scopes), strings.Fields(groups)
+	c.UpdatedAt = time.Unix(updated, 0).UTC()
+	return &c, nil
+}
+
+// SetOIDCConfig creates or replaces the tenant's OIDC configuration.
+func (d *DB) SetOIDCConfig(ctx context.Context, c *OIDCConfig) error {
+	_, err := d.sql.ExecContext(ctx, `INSERT INTO oidc_configs (tenant_id, enabled, issuer, client_id, client_secret, scopes,
+		email_claim, name_claim, groups_claim, allowed_groups, auto_provision, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+		ON CONFLICT (tenant_id) DO UPDATE SET enabled = excluded.enabled, issuer = excluded.issuer, client_id = excluded.client_id,
+		client_secret = excluded.client_secret, scopes = excluded.scopes, email_claim = excluded.email_claim,
+		name_claim = excluded.name_claim, groups_claim = excluded.groups_claim, allowed_groups = excluded.allowed_groups,
+		auto_provision = excluded.auto_provision, updated_at = excluded.updated_at`,
+		c.TenantID, c.Enabled, c.Issuer, c.ClientID, c.ClientSecret, strings.Join(c.Scopes, " "), c.EmailClaim,
+		c.NameClaim, c.GroupsClaim, strings.Join(c.AllowedGroups, " "), c.AutoProvision, d.now())
+	return err
+}
+
+// UserByOIDCSubject returns the tenant's user with the OIDC subject.
+func (d *DB) UserByOIDCSubject(ctx context.Context, tenantID int64, subject string) (*User, error) {
+	if tenantID == Platform || subject == "" {
+		return nil, ErrNotFound
+	}
+	return scanUser(d.sql.QueryRowContext(ctx, `SELECT `+userCols+` FROM users WHERE tenant_id = ? AND oidc_subject = ?`, tenantID, subject))
+}
+
+// SetOIDCSubject links the tenant's user to an OIDC subject. A subject
+// linked to another user of the tenant is ErrConflict.
+func (d *DB) SetOIDCSubject(ctx context.Context, tenantID, userID int64, subject string) error {
+	res, err := d.sql.ExecContext(ctx, `UPDATE users SET oidc_subject = ? WHERE id = ? AND tenant_id = ?`, subject, userID, tenantID)
+	if isUnique(err) {
+		return fmt.Errorf("oidc subject: %w", ErrConflict)
+	}
+	return affected(res, err)
+}
