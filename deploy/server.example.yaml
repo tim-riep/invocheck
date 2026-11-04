@@ -51,6 +51,10 @@ measurement:                    # counting of checks and documents (statistics i
   url: ""                       # empty: measure.db in data_dir of this process; else the measurement server
   shared_secret: ""             # bearer secret of the measurement API, at least 16 characters (or INVOCHECK_MEASUREMENT_SHARED_SECRET)
   listen: :8082                 # role measurement: the ingest and statistics API
+  batch_size: 500               # the outbox (data_dir/outbox.db) closes a batch at this many events
+  batch_interval: 10s           # ... or this long after its first event
+  max_age: 168h                 # an undelivered batch older than this is dropped with a warning
+  max_events: 1000000           # cap of the outbox; beyond, the oldest batches are dropped
 
 blob:                           # storage providers of the archive (retention, per tenant in the admin panel)
   default: default              # the provider of a tenant without one

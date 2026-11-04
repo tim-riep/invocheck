@@ -1,0 +1,55 @@
+# invocheck server with a separate measurement server.
+#
+#   export MEASUREMENT_SECRET=$(openssl rand -hex 24)
+#   docker compose -f deploy/docker-compose.yml up -d --build
+#   docker compose -f deploy/docker-compose.yml exec server /invocheck-server admin create-admin root@example.com
+#
+# "server" is the all-in-one role: API and panels on :8080, checks in
+# process. Its checks are appended to the outbox in its volume
+# (outbox.db) and sent in batches to "measurement", which keeps the
+# statistics (measure.db) for the admin panel. If the measurement server
+# is down, the batches wait in the outbox and are sent when it is back.
+# The gateway and worker roles (milestone M10) and the MinIO and SFTP
+# storage providers (milestone M13) join this file when they exist.
+
+x-hardening: &hardening
+  read_only: true
+  tmpfs: ["/tmp"]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+
+services:
+  server:
+    <<: *hardening
+    build: {context: .., dockerfile: deploy/Dockerfile}
+    image: invocheck-server
+    environment:
+      INVOCHECK_ROLE: all-in-one
+      INVOCHECK_MEASUREMENT_URL: http://measurement:8082
+      INVOCHECK_MEASUREMENT_SHARED_SECRET: ${MEASUREMENT_SECRET:?set MEASUREMENT_SECRET to 16 or more characters}
+      # Plain HTTP for a local try-out; put a TLS proxy in front otherwise.
+      INVOCHECK_HTTP_INSECURE_COOKIES: "true"
+    ports: ["8080:8080"]
+    volumes: ["server-data:/var/lib/invocheck"]
+    depends_on: [measurement]
+
+  measurement:
+    <<: *hardening
+    build: {context: .., dockerfile: deploy/Dockerfile}
+    image: invocheck-server
+    environment:
+      INVOCHECK_ROLE: measurement
+      INVOCHECK_MEASUREMENT_SHARED_SECRET: ${MEASUREMENT_SECRET:?set MEASUREMENT_SECRET to 16 or more characters}
+    # Not published: only the other services reach it.
+    expose: ["8082"]
+    volumes: ["measurement-data:/var/lib/invocheck"]
+    healthcheck:
+      test: ["CMD", "/invocheck-server", "-healthcheck", "http://127.0.0.1:8082/healthz"]
+      interval: 30s
+      timeout: 6s
+      start_period: 10s
+
+volumes:
+  server-data:
+  measurement-data:

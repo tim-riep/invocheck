@@ -473,12 +473,16 @@ with their defaults; the main ones:
 | `measurement.url` | | Empty: checks are counted in `data_dir/measure.db` of this process; else the base URL of the measurement server they are sent to |
 | `measurement.shared_secret` | | Bearer secret of the measurement API, at least 16 characters; required by the measurement role and with `measurement.url` |
 | `measurement.listen` | `:8082` | Address of the measurement role |
+| `measurement.batch_size` | `500` | The outbox closes a batch at this many events (1 to 10000) |
+| `measurement.batch_interval` | `10s` | ... or this long after its first event |
+| `measurement.max_age` | `168h` | An undelivered batch older than this is dropped with a warning |
+| `measurement.max_events` | `1000000` | Cap of the outbox; beyond, the oldest batches are dropped |
 | `oidc.allow_private` | `false` | Allow OIDC providers on loopback, private, link-local or other non-public addresses (an IdP in the internal network) |
 | `oidc.allow_insecure` | `false` | Allow `http://` issuers (development only) |
 | `oidc.timeout` | `10s` | One request to an OIDC provider |
 | `blob.default`, `blob.providers` | `default`, one `fs` provider in `data_dir/archive` | Storage providers of the archive, by name; see [Retention](#retention) |
 | `log.level`, `log.format` | `info`, `json` | Structured log, one line per request |
-| `data_dir` | `/var/lib/invocheck` | The database `main.db` (tenants, users, API keys, jobs), the measurement database `measure.db`, the buffer `buffer/{tenant}/{job}/` and the default archive `archive/`; created with mode 0700 |
+| `data_dir` | `/var/lib/invocheck` | The database `main.db` (tenants, users, API keys, jobs), the measurement database `measure.db`, the measurement outbox `outbox.db`, the buffer `buffer/{tenant}/{job}/` and the default archive `archive/`; created with mode 0700 |
 
 A tenant slug is a DNS label (lower case letters, digits, hyphens); the
 names `admin`, `shared`, `healthz`, `internal`, `measure` and `static` are
@@ -625,6 +629,7 @@ owner manages the tenant's other users in the tenant panel. Pages:
 | Tenants | the list with enable and disable buttons; create a tenant with its slug (a DNS label, not a reserved name, and fixed for good) and name |
 | Tenant | add an owner (password shown once); facts (slug, address, API key prefix, users, buffered checks by state, OIDC login state and issuer, mapped domains) and the settings: name; enabled; login with password on or off (off: the tenant panel shows no password form and refuses password logins; API keys still work); OIDC allowed (lets the owners set up an OIDC login); the cap of the buffer TTL the owners may choose (at most `buffer.max_ttl`; it also shortens a TTL chosen before); retention days (0 or empty: off) and storage provider (one of `blob.providers`; empty: `blob.default`), see [Retention](#retention) |
 | Statistics | checks and documents by processing mode, tenant and verdict, per day, week or month or for the whole range, countable and not countable; CSV export (see [Measurements](#measurements)) |
+| Measurement | the outbox of this process: events and batches waiting, the oldest, the last delivery and error, events dropped (see [Measurements](#measurements)) |
 | Storage | the storage each tenant's archive uses (archives, objects, bytes), its retention days and provider, and the total; "Recount" lists the providers and corrects the numbers |
 | Domains | the e-mail domain → tenant mappings of the [shared entry point](#shared-mode): add, remove; a domain is stored in lower case and belongs to one tenant |
 
@@ -731,8 +736,28 @@ being correlated. The hash of a guessed key can be computed by whoever
 has the database, so treat `measure.db` as confidential like `main.db`.
 Nothing else of the invoice is kept for the statistics.
 
-In the all-in-one role the events go into `data_dir/measure.db` of the
-process. A separate measurement server is `role: measurement` with
+Every check first appends its event to the *outbox*, an SQLite file
+`data_dir/outbox.db` of the process that checks, in its own transaction
+before the check answers; sending happens in the background and never
+delays a check. Events are packed into batches of `measurement.batch_size`
+(500), or fewer after `measurement.batch_interval` (10 s); each batch gets
+a random UUID as its id and the batches are sent in order. In the
+all-in-one role without `measurement.url` they go into `data_dir/measure.db`
+of the same process (so the statistics lag behind by up to the interval).
+Delivery is *best effort*: a batch that cannot be delivered (the
+measurement server is down, a network problem) stays in `outbox.db`, also
+across restarts, and is retried with exponential backoff from 5 s to
+10 min with jitter; one older than `measurement.max_age` (7 days) is
+dropped with a warning in the log, and above `measurement.max_events`
+(1 million) events the oldest batches are dropped. The server knows the
+batch ids, so a batch sent twice (its answer was lost) counts once. On
+shutdown the open events are closed into a batch and sent if the server
+answers within 10 s; the rest waits for the next start. The admin panel's
+page "Measurement" shows the outbox: events and batches waiting, the
+oldest event, the last delivery, the last error and the events dropped
+(`?format=json` gives the same as JSON).
+
+A separate measurement server is `role: measurement` with
 `measurement.shared_secret`; it serves only `/healthz` and, with
 `Authorization: Bearer <secret>`:
 
@@ -741,10 +766,8 @@ process. A separate measurement server is `role: measurement` with
 | `POST /measure/v1/batches` | Store a batch `{"id", "source", "events": [...]}` (at most 10000 events, 16 MiB): 200, or 409 and no change for an id seen before, so a retry counts nothing twice; 400 for a bad batch, which stores nothing |
 | `GET /measure/v1/stats?from=&to=&group=&tenant=` | Rows `{tenant, mode, verdict, period, checks, countable, uncountable, documents}`; `from` and `to` are days (UTC, inclusive), `group` a comma-separated list of `tenant`, `mode`, `verdict` and one of `day`, `week` (ISO, `2026-W45`), `month`; `tenant` an id |
 
-A process with `measurement.url` sends each event to that server in the
-background and takes the admin panel's statistics from it; an event that
-cannot be sent is logged and lost. The durable outbox with batches and
-retries is milestone M11.
+A process with `measurement.url` sends its batches to that server and
+takes the admin panel's statistics from it.
 
 ### API
 

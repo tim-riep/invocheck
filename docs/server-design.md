@@ -801,7 +801,8 @@ connection reset, timeout fails the job once, wrong secret 401, readiness
 with no healthy worker. Docs: README (roles, ports, secrets), compose
 example without measurement yet.
 
-**M11 Durable outbox and batched reporting.** `measure/outbox` (SQLite in
+**M11 Durable outbox and batched reporting.** *Done* (the remote
+worker's reporting waits for M10, see section 5). `measure/outbox` (SQLite in
 `data_dir`, append before response, batcher by size and interval, sender
 with backoff, max age, cap), the worker and the local worker report
 through the outbox; the client to a remote measurement server; admin page
@@ -1297,6 +1298,48 @@ README "Server" complete with a "Known limits" paragraph.
   as a formula are prefixed with `'`). Tenant names come from `main.db`;
   an id without a tenant is shown as unknown. Without a measurement
   source the page says so. Its texts live in `panel/admin_stats.go`.
+
+### M11
+
+- **Remote workers wait for M10.** The worker role does not exist yet, so
+  only the local worker (all-in-one) reports through the outbox. M10's
+  worker gets the same `measurement()` wiring: open `data_dir/outbox.db`
+  with a `measure.Client` sink and pass it to `LocalWorker.Measure`. The
+  compose file has the all-in-one server and the measurement server for
+  now; M10 replaces the server by a gateway and two workers.
+- **In process too.** Without `measurement.url` the outbox's sink is the
+  measurement store of the process (`Store.Ingest`), so all-in-one has
+  the same path, batch ids and idempotence as a worker; the statistics
+  lag behind by up to `batch_interval`. `measure.Sender` (the M9 stand-in)
+  is gone; `Store.Record` stays for tests.
+- **Schema.** As planned, with `created_at` in Unix milliseconds,
+  `outbox_batches.next_at` (milliseconds) and `last_error`, and an index
+  on `outbox_events (batch_id, id)`; the order of batches is their rowid
+  (creation order), the order of events their id. `PRAGMA user_version =
+  1`, `synchronous = FULL` (an appended event survives a power loss, D11).
+- **Sending.** One loop per process: every second (or on an append) it
+  closes batches, prunes, then sends the oldest batch while it is due;
+  a failure (anything but 200 or 409, or a timeout of 30 s) stops the
+  round, so later batches wait behind it and the order holds. Backoff
+  `5 s · 2^(attempts-1)`, at most 10 min, ±20 % jitter, kept in the batch
+  row so a restart honours it. Attempts are not counted when the process
+  is stopping.
+- **Shutdown.** `Close` stops the loop, closes the open events into a
+  batch and tries to send what is due within 10 s; what is not sent stays
+  for the next start. It runs after the HTTP server and the job runners
+  have stopped, so no check of this run is left out.
+- **Cap.** Over `max_events` whole batches are dropped oldest first; if
+  only open events are left, the oldest of them. Dropped events are
+  counted (since start) and logged as warnings with the batch id.
+- **Configuration.** `measurement.batch_size` (1 to 10000, the ingest's
+  limit), `batch_interval` (at least 100 ms), `max_age` (at least 1 min),
+  `max_events` (at least `batch_size`).
+- **Admin page "Measurement"** (`/admin/measurement`, `?format=json` for
+  the same as JSON): whether the sink is this process or the measurement
+  server, events and batches waiting, the oldest waiting event, the last
+  delivery, batches delivered, the last error and its time (cleared by a
+  delivery), events dropped. The last delivery, error and counters are
+  of the running process, kept in memory.
 
 ### M12
 
