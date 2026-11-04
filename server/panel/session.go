@@ -172,7 +172,7 @@ func (p *Panel) login(w http.ResponseWriter, r *http.Request, rq *request) {
 		p.fail(w, rq, http.StatusForbidden, "login.password_off")
 		return
 	}
-	email := store.NormalizeEmail(r.FormValue("email"))
+	email := loginEmail(r)
 	again := func(status int, key string) {
 		v := p.view(rq, "login")
 		v.CSRF = c.Value
@@ -181,10 +181,7 @@ func (p *Panel) login(w http.ResponseWriter, r *http.Request, rq *request) {
 		p.render(w, status, "login", v)
 	}
 	userKey := rq.tenant.Slug + "\x00" + email
-	// Both buckets are charged, so neither a user nor an address can
-	// be tried faster than its limit.
-	okIP, okUser := p.o.IPLimit.Allow(httpx.LimitKey(clientIP(r))), p.o.UserLimit.Allow(userKey)
-	if !okIP || !okUser {
+	if !p.allowLogin(r, userKey) {
 		w.Header().Set("Retry-After", "60")
 		again(http.StatusTooManyRequests, "login.too_many")
 		return
@@ -210,6 +207,32 @@ func (p *Panel) login(w http.ResponseWriter, r *http.Request, rq *request) {
 	}
 	p.o.Log.Info("panel login", "tenant", rq.tenant.Slug, "user_id", u.ID)
 	http.Redirect(w, r, rq.base+"/", http.StatusSeeOther)
+}
+
+// MaxEmail is the longest e-mail address a user can have.
+const MaxEmail = 254
+
+// loginEmail is the normalised e-mail address of a login form; a longer
+// one than MaxEmail, which no user has, is "" (a failed login).
+func loginEmail(r *http.Request) string {
+	email := store.NormalizeEmail(r.FormValue("email"))
+	if len(email) > MaxEmail {
+		return ""
+	}
+	return email
+}
+
+// allowLogin charges a password login to the client's address and, if
+// the address has attempts left, to userKey: neither a user nor an
+// address can be tried faster than its limit. The user's bucket is not
+// touched for an attempt refused by the address's limit, so a client
+// over its limit makes no new buckets (and none of up to the body's size
+// with long addresses) and does not use up the attempts of other users.
+func (p *Panel) allowLogin(r *http.Request, userKey string) bool {
+	if !p.o.IPLimit.Allow(httpx.LimitKey(clientIP(r))) {
+		return false
+	}
+	return p.o.UserLimit.Allow(userKey)
 }
 
 // passwordOff reports whether an administrator turned the tenant's

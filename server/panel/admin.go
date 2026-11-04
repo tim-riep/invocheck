@@ -14,7 +14,6 @@ import (
 
 	"github.com/tim-riep/invocheck/server/auth"
 	"github.com/tim-riep/invocheck/server/config"
-	"github.com/tim-riep/invocheck/server/httpx"
 	"github.com/tim-riep/invocheck/server/measure"
 	"github.com/tim-riep/invocheck/server/store"
 	"github.com/tim-riep/invocheck/server/tenancy"
@@ -236,7 +235,7 @@ func (a *Admin) login(w http.ResponseWriter, r *http.Request, rq *request) {
 		a.fail(w, rq, http.StatusForbidden, "error.csrf")
 		return
 	}
-	email := store.NormalizeEmail(r.FormValue("email"))
+	email := loginEmail(r)
 	again := func(status int, key string) {
 		v := a.view(rq, "login")
 		v.CSRF = c.Value
@@ -246,8 +245,7 @@ func (a *Admin) login(w http.ResponseWriter, r *http.Request, rq *request) {
 	}
 	// "admin" is reserved, so no tenant shares these buckets.
 	userKey := "admin\x00" + email
-	okIP, okUser := p.o.IPLimit.Allow(httpx.LimitKey(clientIP(r))), p.o.UserLimit.Allow(userKey)
-	if !okIP || !okUser {
+	if !p.allowLogin(r, userKey) {
 		w.Header().Set("Retry-After", "60")
 		again(http.StatusTooManyRequests, "login.too_many")
 		return

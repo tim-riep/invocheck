@@ -638,7 +638,8 @@ tenant's prefix. Every form carries a synchroniser CSRF token (the login
 form a double-submit token in the cookie `__Host-invocheck_login`), and
 every POST without the right token is 403. Logins are limited to 5
 attempts per user (one more per minute) and 20 per client address (one
-more every 6 seconds); beyond that the answer is 429. Pages are sent with
+more every 6 seconds); beyond that the answer is 429. An attempt refused
+for its address does not count against the user it names. Pages are sent with
 `Content-Security-Policy: default-src 'self'; frame-ancestors 'none'`
 (and more), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`,
 `Referrer-Policy: same-origin` and `Cache-Control: no-store`. The HTML

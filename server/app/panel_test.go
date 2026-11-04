@@ -722,3 +722,33 @@ func TestPanelUploadNoWorker(t *testing.T) {
 		t.Errorf("upload without a worker: %q %.400s", resp.Header.Get("Retry-After"), rb)
 	}
 }
+
+// An attempt refused by the limit of the client's address does not use
+// up the attempts of the user it names: else a client over its limit
+// could lock any user out at any rate (and make a bucket per address it
+// names, of up to the body's size).
+func TestPanelLoginLimitedAddressSparesTheUser(t *testing.T) {
+	f := newPanelServer(t, func(c *config.Config) { c.HTTP.TrustProxy = []string{"127.0.0.1/32", "::1/128"} }, true)
+	b := f.browser(t)
+	b.get("/acme/panel/login")
+	from := func(ip string, form url.Values) (*http.Response, string) {
+		form.Set("csrf", b.csrf)
+		req, _ := http.NewRequest("POST", f.URL+"/acme/panel/login", strings.NewReader(form.Encode()))
+		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		req.Header.Set("X-Forwarded-For", ip)
+		return b.do(req)
+	}
+	// The address uses its burst on users that do not exist ...
+	for i := range 20 {
+		resp, body := from("203.0.113.7", url.Values{"email": {"nobody" + strconv.Itoa(i) + "@acme.test"}, "password": {"x"}})
+		wantStatus(t, "unknown user", resp, body, 401)
+	}
+	// ... and is refused from then on, also for a real user.
+	for range 10 {
+		resp, body := from("203.0.113.7", url.Values{"email": {"owner@acme.test"}, "password": {"wrong"}})
+		wantStatus(t, "address over its limit", resp, body, 429)
+	}
+	// The user's own attempts are untouched.
+	resp, body := from("198.51.100.9", url.Values{"email": {"owner@acme.test"}, "password": {testPassword}})
+	wantStatus(t, "the user from another address", resp, body, 303)
+}
