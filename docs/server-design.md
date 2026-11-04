@@ -261,6 +261,10 @@ immutable once created (the admin can rename the tenant, not the slug;
 decision D2). Resolution puts the tenant into the request context; every
 repository method takes the tenant id and every query is scoped by it.
 A disabled tenant answers 404 to everything but the admin panel.
+Before the resolution, a path with dot segments or doubled slashes is
+redirected (308, the query kept) to its clean form, so `..` cannot step
+from one tenant's prefix into another's and the inner routers never
+redirect without the prefix (review R3).
 
 The admin panel is `/admin/...` (path mode) or `admin.{base}` (subdomain
 mode); the shared entry point `/shared/...` or the base domain.

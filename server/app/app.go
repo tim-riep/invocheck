@@ -8,6 +8,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"path"
 	"path/filepath"
 	"strings"
 	"time"
@@ -86,6 +87,13 @@ func New(c config.Config, d Deps) http.Handler {
 			ready.ServeHTTP(rw, r)
 			return
 		}
+		if p := cleanPath(r.URL.Path); p != r.URL.Path {
+			// As http.ServeMux does, but here, where the tenant's prefix
+			// is still part of the path, and with 308 so a POST stays one.
+			u := url.URL{Path: p, RawQuery: r.URL.RawQuery}
+			http.Redirect(rw, r, u.String(), http.StatusPermanentRedirect)
+			return
+		}
 		t := res.Resolve(r)
 		switch t.Kind {
 		case tenancy.TenantKind:
@@ -126,6 +134,22 @@ func New(c config.Config, d Deps) http.Handler {
 		}
 	})
 	return httpx.Middleware(httpx.RealClient(c.HTTP.TrustProxy)(httpx.LimitUploads(c.HTTP.MaxUploads)(root)), d.Log, int64(c.HTTP.MaxBody))
+}
+
+// cleanPath is p without dot segments and doubled slashes, rooted, with
+// a trailing slash kept.
+func cleanPath(p string) string {
+	if p == "" {
+		return "/"
+	}
+	if p[0] != '/' {
+		p = "/" + p
+	}
+	c := path.Clean(p)
+	if strings.HasSuffix(p, "/") && c != "/" {
+		c += "/"
+	}
+	return c
 }
 
 // NewPanel returns the tenant panel of the configuration; rm (may be nil)
