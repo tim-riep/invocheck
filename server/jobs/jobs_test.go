@@ -3,6 +3,7 @@ package jobs
 import (
 	"context"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"sync/atomic"
@@ -229,4 +230,90 @@ func TestDoneHook(t *testing.T) {
 	if got := <-done; got != s.ID {
 		t.Fatalf("done %s, want %s", got, s.ID)
 	}
+}
+
+// noWorker answers checker.ErrNoWorker for the first fails checks.
+type noWorker struct {
+	fake
+	fails int32
+}
+
+func (w *noWorker) Check(ctx context.Context, req checker.Request) (*invocheck.Report, error) {
+	if w.calls.Load() < w.fails {
+		w.calls.Add(1)
+		return nil, fmt.Errorf("%w: all down", checker.ErrNoWorker)
+	}
+	return w.fake.Check(ctx, req)
+}
+
+// A job that finds no healthy worker waits for one (NoWorkerWait) and is
+// not charged an attempt for it; without the wait, or past it, it fails.
+func TestNoWorkerWaits(t *testing.T) {
+	ctx := context.Background()
+	db, tn, dir := setup(t)
+	w := &noWorker{fails: 4}
+	m := New(Options{DB: db, Worker: w, Dir: dir, Runners: 1, Queue: 10, CheckTimeout: time.Minute,
+		MaxAttempts: 2, TTL: time.Hour, KeepExpired: time.Hour, NoWorkerWait: time.Minute, NoWorkerRetry: 10 * time.Millisecond})
+	cctx, cancel := context.WithCancel(ctx)
+	if err := m.Start(cctx); err != nil {
+		t.Fatal(err)
+	}
+	j, err := m.Submit(ctx, Submission{TenantID: tn.ID, TenantSlug: tn.Slug, Data: []byte("<x/>")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := waitState(t, db, tn.ID, j.ID, store.StateDone)
+	if w.calls.Load() != 5 || got.Attempts != 1 {
+		t.Errorf("calls %d, attempts %d: want 5 calls and 1 attempt", w.calls.Load(), got.Attempts)
+	}
+	cancel()
+	m.Stop(time.Second)
+
+	// Without a wait: failed at once.
+	w = &noWorker{fails: 1}
+	m = New(Options{DB: db, Worker: w, Dir: dir, Runners: 1, Queue: 10, CheckTimeout: time.Minute,
+		MaxAttempts: 2, TTL: time.Hour, KeepExpired: time.Hour})
+	cctx, cancel = context.WithCancel(ctx)
+	defer func() { cancel(); m.Stop(time.Second) }()
+	if err := m.Start(cctx); err != nil {
+		t.Fatal(err)
+	}
+	j, err = m.Submit(ctx, Submission{TenantID: tn.ID, TenantSlug: tn.Slug, Data: []byte("<x/>")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := waitState(t, db, tn.ID, j.ID, store.StateFailed); got.Error == "" {
+		t.Errorf("%+v", got)
+	}
+}
+
+// A job waiting for a worker when the manager stops stays queued in the
+// table, so the next start picks it up.
+func TestNoWorkerWaitingSurvivesStop(t *testing.T) {
+	ctx := context.Background()
+	db, tn, dir := setup(t)
+	w := &noWorker{fails: 1}
+	m := New(Options{DB: db, Worker: w, Dir: dir, Runners: 1, Queue: 10, CheckTimeout: time.Minute,
+		MaxAttempts: 2, TTL: time.Hour, KeepExpired: time.Hour, NoWorkerWait: time.Minute, NoWorkerRetry: time.Hour})
+	cctx, cancel := context.WithCancel(ctx)
+	if err := m.Start(cctx); err != nil {
+		t.Fatal(err)
+	}
+	j, err := m.Submit(ctx, Submission{TenantID: tn.ID, TenantSlug: tn.Slug, Data: []byte("<x/>")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for w.calls.Load() < 1 {
+		time.Sleep(5 * time.Millisecond)
+	}
+	waitState(t, db, tn.ID, j.ID, store.StateQueued)
+	cancel()
+	m.Stop(time.Second)
+	m = manager(db, w, dir)
+	cctx, cancel = context.WithCancel(ctx)
+	defer func() { cancel(); m.Stop(time.Second) }()
+	if err := m.Start(cctx); err != nil {
+		t.Fatal(err)
+	}
+	waitState(t, db, tn.ID, j.ID, store.StateDone)
 }

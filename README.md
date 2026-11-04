@@ -476,6 +476,7 @@ with their defaults; the main ones:
 | `jobs.workers` | `2` | Checks at once; more wait for a free slot |
 | `jobs.queue` | `1000` | Asynchronous jobs waiting; beyond it `POST /jobs` is 429 |
 | `jobs.check_timeout` | `120s` | An asynchronous check that takes longer fails |
+| `jobs.no_worker_wait` | `10m` | How long after its submission an asynchronous job waits for a healthy worker (gateway) before it fails; tried again every 5 s meanwhile. 0 fails at once |
 | `jobs.max_attempts` | `3` | Starts of a job (a restart re-queues the jobs that were running) before it fails |
 | `buffer.ttl` | `24h` | How long a finished job, its input and its reports are kept; per tenant with `tenant set-buffer-ttl` |
 | `buffer.sweep` | `5m` | Interval of the sweeper that removes expired jobs |
@@ -538,7 +539,9 @@ answers 200 while its database does; `/readyz` needs a healthy worker as
 well (503 otherwise), for the readiness probe of an orchestrator or the
 health check of a TLS proxy in front.
 With no healthy worker a synchronous check answers 503 `no_worker`; an
-asynchronous job fails.
+asynchronous job stays `queued` and is tried again every 5 s until a
+worker is back, for at most `jobs.no_worker_wait` (10 min) after its
+submission; then it fails.
 
 Internal API of a worker, every request with `Authorization: Bearer
 <workers.shared_secret>` (401 otherwise):
@@ -1057,14 +1060,17 @@ be.
   database (up to `jobs.max_attempts`), but nothing is shared between two
   such processes. Workers can be added; a second gateway cannot. The
   rate limits are in memory of that process, too.
-- **No worker, no job.** When a gateway has no healthy worker, an
-  asynchronous job fails at once ("the check could not be done") instead
-  of waiting for a worker to return; the client submits it again.
+- **No worker for long, no job.** When a gateway has no healthy worker,
+  an asynchronous job waits for one for `jobs.no_worker_wait` (10 min)
+  after its submission and then fails ("the check could not be done");
+  the client submits it again.
 - **Best-effort measurements.** Counted checks go through a durable outbox
   and batches with idempotent ids, but a batch older than
   `measurement.max_age` or beyond `measurement.max_events` is dropped
   with a warning, and events of a process that dies before appending them
-  are lost. The statistics are for an overview, not for billing.
+  are lost. A check whose answer is lost after the worker recorded it is
+  retried on another worker and counted as two checks (still one
+  document). The statistics are for an overview, not for billing.
 - **Retention** archives a job when it is done; a provider that is down at
   that moment is retried by the sweeper, but there is no replication and
   no encryption at rest beyond what the provider offers.

@@ -155,7 +155,7 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.List
 	jm := jobs.New(jobs.Options{
 		DB: db, Worker: w, Dir: filepath.Join(cfg.DataDir, "buffer"), Runners: cfg.Jobs.Workers,
 		Queue: cfg.Jobs.Queue, CheckTimeout: cfg.Jobs.CheckTimeout.D(), MaxAttempts: cfg.Jobs.MaxAttempts,
-		TTL: cfg.Buffer.TTL.D(), Sweep: cfg.Buffer.Sweep.D(), KeepExpired: cfg.Buffer.KeepExpired.D(),
+		NoWorkerWait: cfg.Jobs.NoWorkerWait.D(), TTL: cfg.Buffer.TTL.D(), Sweep: cfg.Buffer.Sweep.D(), KeepExpired: cfg.Buffer.KeepExpired.D(),
 		Ended: func() { dl.Notify() }, Done: rm.Enqueue, Log: log,
 	})
 	dl = app.NewDeliverer(cfg, db, jm, log)

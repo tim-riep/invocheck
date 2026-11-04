@@ -202,6 +202,15 @@ func (d *DB) StartJob(ctx context.Context, tenantID int64, id string) error {
 	return affected(res, err)
 }
 
+// RequeueJob moves a running job back to queued without counting its
+// start as an attempt: the check did not begin (no healthy worker).
+// ErrNotFound: the job was deleted or expired meanwhile.
+func (d *DB) RequeueJob(ctx context.Context, tenantID int64, id string) error {
+	res, err := d.sql.ExecContext(ctx, `UPDATE jobs SET state = 'queued', started_at = NULL, attempts = max(attempts - 1, 0)
+		WHERE tenant_id = ? AND id = ? AND state = 'running'`, tenantID, id)
+	return affected(res, err)
+}
+
 // FinishJob moves a running job to done (err empty, with the summary) or
 // failed (with err), and sets its expiry; a callback job gets its pending
 // delivery. ErrNotFound: the job was deleted or expired meanwhile.

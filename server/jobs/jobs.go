@@ -57,6 +57,13 @@ type Options struct {
 	Queue        int
 	CheckTimeout time.Duration
 	MaxAttempts  int
+	// NoWorkerWait is how long after its submission a job whose check
+	// found no healthy worker (checker.ErrNoWorker) is queued again
+	// instead of failing; 0 fails it at once.
+	NoWorkerWait time.Duration
+	// NoWorkerRetry is the pause before such a job is tried again
+	// (default 5 s).
+	NoWorkerRetry time.Duration
 	// TTL is the default buffer TTL; a tenant's setting overrides it.
 	TTL         time.Duration
 	Sweep       time.Duration
@@ -81,6 +88,7 @@ type Manager struct {
 	wake     chan struct{}
 
 	wg       sync.WaitGroup
+	runCtx   context.Context // the context of Start: done, no new work
 	checkCtx context.Context // the checks run under it; cancelled by Stop
 	cancel   context.CancelFunc
 }
@@ -102,6 +110,9 @@ func New(o Options) *Manager {
 	if o.Log == nil {
 		o.Log = slog.New(slog.DiscardHandler)
 	}
+	if o.NoWorkerRetry <= 0 {
+		o.NoWorkerRetry = 5 * time.Second
+	}
 	ctx, cancel := context.WithCancel(context.Background())
 	return &Manager{o: o, wake: make(chan struct{}, o.Runners), checkCtx: ctx, cancel: cancel}
 }
@@ -116,6 +127,7 @@ func (m *Manager) Start(ctx context.Context) error {
 		return fmt.Errorf("jobs: %w", err)
 	}
 	m.mu.Lock()
+	m.runCtx = ctx
 	for _, j := range pending {
 		m.queue = append(m.queue, ref{j.TenantID, j.TenantSlug, j.ID})
 	}
@@ -382,6 +394,15 @@ func (m *Manager) run(r ref) {
 		switch {
 		case ctx.Err() != nil:
 			log.Warn("job cut off by the shutdown; it is re-queued at the next start")
+		case errors.Is(err, checker.ErrNoWorker) && m.o.NoWorkerWait > 0 && m.o.DB.Now().Sub(j.CreatedAt) < m.o.NoWorkerWait:
+			if err := m.o.DB.RequeueJob(context.WithoutCancel(ctx), j.TenantID, j.ID); err != nil {
+				if !errors.Is(err, store.ErrNotFound) {
+					log.Error("job requeue", "error", err.Error())
+				}
+				return
+			}
+			log.Warn("no healthy worker; the job waits for one", "retry_in", m.o.NoWorkerRetry.String())
+			m.later(r)
 		case errors.Is(err, context.DeadlineExceeded):
 			m.finish(log, j, nil, nil, fmt.Sprintf("the check did not finish within %s", m.o.CheckTimeout))
 		default:
@@ -401,6 +422,34 @@ func (m *Manager) run(r ref) {
 	}
 	s := summary(rep)
 	m.finish(log, j, rep, &s, "")
+}
+
+// later puts r back into the queue after NoWorkerRetry, unless the
+// manager stops first (the job stays queued in the table and is
+// re-queued at the next start).
+func (m *Manager) later(r ref) {
+	m.mu.Lock()
+	stop := m.runCtx
+	m.mu.Unlock()
+	if stop == nil {
+		stop = m.checkCtx
+	}
+	go func() {
+		t := time.NewTimer(m.o.NoWorkerRetry)
+		defer t.Stop()
+		select {
+		case <-stop.Done():
+			return
+		case <-t.C:
+		}
+		m.mu.Lock()
+		m.queue = append(m.queue, r)
+		m.mu.Unlock()
+		select {
+		case m.wake <- struct{}{}:
+		default:
+		}
+	}()
 }
 
 // finish records the end of a job: done with the summary, or failed with

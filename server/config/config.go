@@ -203,6 +203,11 @@ type Jobs struct {
 	// MaxAttempts is how often a job is started before it fails; a job
 	// that was running when the server stopped is started again.
 	MaxAttempts int `yaml:"max_attempts"`
+	// NoWorkerWait is how long after its submission an asynchronous job
+	// waits for a healthy worker (a gateway whose workers are all down)
+	// before it fails; it is tried again every few seconds meanwhile. 0
+	// fails it at once.
+	NoWorkerWait Duration `yaml:"no_worker_wait"`
 }
 
 // Workers configures where the checks run: in this process (local) and on
@@ -294,7 +299,7 @@ func Default() Config {
 			MaxUploads:        32,
 		},
 		Tenancy: Tenancy{Addressing: "path"},
-		Jobs:    Jobs{Workers: 2, Queue: 1000, CheckTimeout: Duration(120 * time.Second), MaxAttempts: 3},
+		Jobs:    Jobs{Workers: 2, Queue: 1000, CheckTimeout: Duration(120 * time.Second), MaxAttempts: 3, NoWorkerWait: Duration(10 * time.Minute)},
 		Buffer:  Buffer{TTL: Duration(24 * time.Hour), Sweep: Duration(5 * time.Minute), KeepExpired: Duration(7 * 24 * time.Hour), MaxTTL: Duration(30 * 24 * time.Hour)},
 		Callback: Callback{
 			Schedule: []Duration{
@@ -605,6 +610,9 @@ func (c *Config) Validate() error {
 	}
 	if c.Jobs.Queue < 1 {
 		add("jobs.queue must be at least 1")
+	}
+	if c.Jobs.NoWorkerWait < 0 {
+		add("jobs.no_worker_wait must not be negative (0 fails at once)")
 	}
 	if c.Jobs.MaxAttempts < 1 {
 		add("jobs.max_attempts must be at least 1")
