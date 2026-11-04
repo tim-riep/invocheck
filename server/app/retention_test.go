@@ -21,19 +21,26 @@ import (
 // providers, default and second; it returns second.
 func newRetentionServer(t *testing.T) (*panelFixture, *retention.Manager, *blob.FS) {
 	t.Helper()
-	c := testConfig(nil)
-	d, db, keys := testDeps(t, c, nil)
-	clk := &clock{}
-	db.Now = clk.Now
 	fs, err := blob.NewFS(filepath.Join(t.TempDir(), "archive"))
 	if err != nil {
 		t.Fatal(err)
 	}
+	f, rm := newRetentionServerWith(t, fs)
+	return f, rm, fs
+}
+
+// newRetentionServerWith is newRetentionServer with the provider second.
+func newRetentionServerWith(t *testing.T, second blob.Store) (*panelFixture, *retention.Manager) {
+	t.Helper()
+	c := testConfig(nil)
+	d, db, keys := testDeps(t, c, nil)
+	clk := &clock{}
+	db.Now = clk.Now
 	def, err := blob.NewFS(filepath.Join(t.TempDir(), "default"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	reg, _ := blob.NewRegistry(map[string]blob.Store{"default": def, "second": fs}, "default")
+	reg, _ := blob.NewRegistry(map[string]blob.Store{"default": def, "second": second}, "default")
 	rm := retention.New(retention.Options{DB: db, Blobs: reg, BufferDir: d.Jobs.Dir(), Log: d.Log})
 	pn := panel.New(panel.Options{
 		DB: db, Worker: d.Worker, Jobs: d.Jobs, InsecureCookies: c.HTTP.InsecureCookies, SyncTimeout: c.HTTP.SyncTimeout.D(),
@@ -62,7 +69,7 @@ func newRetentionServer(t *testing.T) (*panelFixture, *retention.Manager, *blob.
 		}
 		f.users[u.email] = created
 	}
-	return f, rm, fs
+	return f, rm
 }
 
 var archiveLink = regexp.MustCompile(`href="(/acme/panel/retention/(\d+)/invoice\.xml)"`)

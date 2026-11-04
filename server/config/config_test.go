@@ -250,6 +250,38 @@ func TestMeasurementConfig(t *testing.T) {
 	}
 }
 
+func TestBlobRemoteProviders(t *testing.T) {
+	text := `blob:
+  default: minio
+  providers:
+    minio: {type: s3, endpoint: "minio:9000", bucket: invocheck, access_key: "${AK}", secret_key_file: /run/secrets/s3, path_style: true, secure: false}
+    sftp: {type: sftp, host: "sftp:22", user: invocheck, password: "${PW}", host_key: "ssh-ed25519 AAAA", root: /upload}
+`
+	c, err := Load(write(t, text), env(map[string]string{"AK": "access-1", "PW": "pass-word-1"}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := c.Blob.Providers["minio"]
+	if m.AccessKey != "access-1" || m.SecretKeyFile != "/run/secrets/s3" || !m.PathStyle || m.Secure == nil || *m.Secure {
+		t.Errorf("%+v", m)
+	}
+	b, err := c.Print()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(b), "access-1") || strings.Contains(string(b), "pass-word-1") || !strings.Contains(string(b), "/run/secrets/s3") {
+		t.Errorf("printed:\n%s", b)
+	}
+	f := filepath.Join(t.TempDir(), "s")
+	os.WriteFile(f, []byte("secret\n"), 0o600)
+	if v, err := Secret("", f); err != nil || v != "secret" {
+		t.Errorf("Secret file: %q %v", v, err)
+	}
+	if _, err := Secret("x", f); err == nil {
+		t.Error("Secret with both accepted")
+	}
+}
+
 func TestBlobConfig(t *testing.T) {
 	c, err := Load("", env(nil))
 	if err != nil {
@@ -269,9 +301,29 @@ func TestBlobConfig(t *testing.T) {
 		"blob:\n  default: nope\n",
 		"blob:\n  providers:\n    default: {type: ftp}\n",
 		"blob:\n  default: 'a b'\n  providers:\n    'a b': {type: fs}\n",
+		// sftp without a host key, without credentials, with both forms.
+		"blob:\n  providers:\n    default: {type: sftp, host: h, user: u, password: p}\n",
+		"blob:\n  providers:\n    default: {type: sftp, host: h, user: u, host_key: k}\n",
+		"blob:\n  providers:\n    default: {type: sftp, host: h, user: u, host_key: k, password: p, password_file: /f}\n",
+		// s3 without a bucket, without a secret, with a scheme, with a bad prefix.
+		"blob:\n  providers:\n    default: {type: s3, endpoint: e, access_key: a, secret_key: s}\n",
+		"blob:\n  providers:\n    default: {type: s3, endpoint: e, bucket: b, access_key: a}\n",
+		"blob:\n  providers:\n    default: {type: s3, endpoint: 'http://e', bucket: b, access_key: a, secret_key: s}\n",
+		"blob:\n  providers:\n    default: {type: s3, endpoint: e, bucket: b, access_key: a, secret_key: s, prefix: ../x}\n",
 	} {
 		if _, err := Load(write(t, text), env(nil)); err == nil {
 			t.Errorf("accepted:\n%s", text)
 		}
+	}
+}
+
+// The gateway's file of deploy/docker-compose.yml stays loadable.
+func TestComposeServerFile(t *testing.T) {
+	c, err := Load("../../deploy/compose-server.yaml", env(nil))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.Blob.Providers["minio"].Type != "s3" || c.Blob.Providers["sftp"].Type != "sftp" || c.Blob.Providers["default"].Type != "fs" {
+		t.Errorf("%+v", c.Blob.Providers)
 	}
 }

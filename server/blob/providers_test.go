@@ -1,0 +1,266 @@
+package blob_test
+
+import (
+	"bytes"
+	"context"
+	"crypto/ed25519"
+	"crypto/rand"
+	"errors"
+	"io"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"golang.org/x/crypto/ssh"
+
+	"github.com/tim-riep/invocheck/server/blob"
+	"github.com/tim-riep/invocheck/server/blob/sftptest"
+	"github.com/tim-riep/invocheck/server/config"
+)
+
+// sizes stores objects of several sizes (empty, one byte, over the
+// buffers of the providers) under nested keys and reads them back.
+func sizes(t *testing.T, s blob.Store) {
+	ctx := context.Background()
+	for i, n := range []int{0, 1, 32<<10 + 7, 1<<20 + 3} {
+		body := make([]byte, n)
+		rand.Read(body)
+		key := "sizes/" + strings.Repeat("d/", i) + "obj.bin"
+		size := int64(n)
+		if i == 3 {
+			size = -1 // unknown size
+		}
+		if err := s.Put(ctx, key, bytes.NewReader(body), size); err != nil {
+			t.Fatalf("Put %d bytes: %v", n, err)
+		}
+		rc, got, err := s.Get(ctx, key)
+		if err != nil {
+			t.Fatalf("Get %d bytes: %v", n, err)
+		}
+		b, err := io.ReadAll(rc)
+		rc.Close()
+		if err != nil || got != int64(n) || !bytes.Equal(b, body) {
+			t.Fatalf("Get %d bytes: size %d, read %d, %v", n, got, len(b), err)
+		}
+	}
+	var keys []string
+	for o, err := range s.List(ctx, "sizes/") {
+		if err != nil {
+			t.Fatal(err)
+		}
+		keys = append(keys, o.Key)
+	}
+	if want := "sizes/d/d/d/obj.bin,sizes/d/d/obj.bin,sizes/d/obj.bin,sizes/obj.bin"; strings.Join(keys, ",") != want {
+		t.Fatalf("List = %v", keys)
+	}
+	for _, k := range keys {
+		if err := s.Delete(ctx, k); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for o := range s.List(ctx, "sizes/") {
+		t.Fatalf("left after delete: %s", o.Key)
+	}
+}
+
+func TestFSSizes(t *testing.T) {
+	s, err := blob.NewFS(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	sizes(t, s)
+}
+
+func sftpStore(t *testing.T, srv *sftptest.Server, o blob.SFTPOptions) *blob.SFTP {
+	t.Helper()
+	if o.Addr == "" {
+		o.Addr = srv.Addr
+	}
+	if o.User == "" {
+		o.User = srv.User
+	}
+	if o.HostKey == "" {
+		o.HostKey = srv.HostKey
+	}
+	if o.Root == "" {
+		o.Root = filepath.ToSlash(filepath.Join(srv.Dir, "archive"))
+	}
+	o.Timeout = 5 * time.Second
+	s, err := blob.NewSFTP(o)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { s.Close() })
+	return s
+}
+
+func TestSFTPPassword(t *testing.T) {
+	srv := sftptest.New(t)
+	s := sftpStore(t, srv, blob.SFTPOptions{Password: srv.Password})
+	conformance(t, s)
+	sizes(t, s)
+	// The files are below the root, temporary files are gone.
+	b, err := os.ReadFile(filepath.Join(srv.Dir, "archive", "other", "x"))
+	if err != nil || string(b) != "22" {
+		t.Fatalf("file on the server: %q %v", b, err)
+	}
+	filepath.WalkDir(srv.Dir, func(p string, d os.DirEntry, err error) error {
+		if strings.HasPrefix(d.Name(), ".tmp-") {
+			t.Errorf("temporary file left: %s", p)
+		}
+		return nil
+	})
+	// Deleting the last object removes its directories up to the root.
+	ctx := context.Background()
+	s.Delete(ctx, "acme/2026/11/05/j2/report.json")
+	if _, err := os.Stat(filepath.Join(srv.Dir, "archive", "acme", "2026", "11", "05")); !os.IsNotExist(err) {
+		t.Fatalf("empty directory left: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(srv.Dir, "archive")); err != nil {
+		t.Fatalf("root removed: %v", err)
+	}
+}
+
+func TestSFTPKeyAndFingerprint(t *testing.T) {
+	srv := sftptest.New(t)
+	pub, _, _, _, err := ssh.ParseAuthorizedKey([]byte(srv.HostKey))
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := sftpStore(t, srv, blob.SFTPOptions{Key: srv.ClientKey, HostKey: ssh.FingerprintSHA256(pub)})
+	ctx := context.Background()
+	if err := s.Put(ctx, "a/b", strings.NewReader("x"), 1); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := s.Get(ctx, "a/b"); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestSFTPWrongHostKey(t *testing.T) {
+	srv := sftptest.New(t)
+	other, _, _ := ed25519.GenerateKey(rand.Reader)
+	otherPub, _ := ssh.NewPublicKey(other)
+	ctx := context.Background()
+	for name, pin := range map[string]string{
+		"key":         strings.TrimSpace(string(ssh.MarshalAuthorizedKey(otherPub))),
+		"fingerprint": ssh.FingerprintSHA256(otherPub),
+	} {
+		s := sftpStore(t, srv, blob.SFTPOptions{Password: srv.Password, HostKey: pin})
+		err := s.Put(ctx, "a/b", strings.NewReader("x"), 1)
+		if !errors.Is(err, blob.ErrHostKey) {
+			t.Errorf("%s: Put with a wrong host key: %v", name, err)
+		}
+		if _, _, err := s.Get(ctx, "a/b"); !errors.Is(err, blob.ErrHostKey) {
+			t.Errorf("%s: Get with a wrong host key: %v", name, err)
+		}
+	}
+	if _, err := os.Stat(filepath.Join(srv.Dir, "archive")); !os.IsNotExist(err) {
+		t.Fatalf("something was written: %v", err)
+	}
+	if _, err := blob.NewSFTP(blob.SFTPOptions{Addr: srv.Addr, User: "u", Password: "p"}); err == nil {
+		t.Fatal("no host key accepted")
+	}
+}
+
+func TestSFTPWrongPassword(t *testing.T) {
+	srv := sftptest.New(t)
+	s := sftpStore(t, srv, blob.SFTPOptions{Password: "wrong"})
+	err := s.Put(context.Background(), "a/b", strings.NewReader("x"), 1)
+	if err == nil || strings.Contains(err.Error(), "wrong") {
+		t.Fatalf("Put with a wrong password: %v", err)
+	}
+}
+
+func TestSFTPReconnects(t *testing.T) {
+	srv := sftptest.New(t)
+	s := sftpStore(t, srv, blob.SFTPOptions{Password: srv.Password})
+	ctx := context.Background()
+	if err := s.Put(ctx, "a/b", strings.NewReader("x"), 1); err != nil {
+		t.Fatal(err)
+	}
+	s.DropConnection()
+	if _, _, err := s.Get(ctx, "a/b"); err != nil {
+		t.Fatalf("Get after a broken connection: %v", err)
+	}
+}
+
+// TestS3 runs against a real S3 server (MinIO of deploy/docker-compose.yml)
+// when INVOCHECK_TEST_S3_ENDPOINT is set, with INVOCHECK_TEST_S3_BUCKET
+// (default invocheck), INVOCHECK_TEST_S3_ACCESS_KEY,
+// INVOCHECK_TEST_S3_SECRET_KEY and INVOCHECK_TEST_S3_SECURE (default
+// false).
+func TestS3(t *testing.T) {
+	endpoint := os.Getenv("INVOCHECK_TEST_S3_ENDPOINT")
+	if endpoint == "" {
+		t.Skip("INVOCHECK_TEST_S3_ENDPOINT is not set")
+	}
+	bucket := os.Getenv("INVOCHECK_TEST_S3_BUCKET")
+	if bucket == "" {
+		bucket = "invocheck"
+	}
+	s, err := blob.NewS3(blob.S3Options{Endpoint: endpoint, Bucket: bucket, PathStyle: true,
+		AccessKey: os.Getenv("INVOCHECK_TEST_S3_ACCESS_KEY"), SecretKey: os.Getenv("INVOCHECK_TEST_S3_SECRET_KEY"),
+		Secure: os.Getenv("INVOCHECK_TEST_S3_SECURE") == "true",
+		Prefix: "test-" + time.Now().UTC().Format("20060102T150405.000000000")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	conformance(t, s)
+	sizes(t, s)
+	ctx := context.Background()
+	for o, err := range s.List(ctx, "") {
+		if err == nil {
+			s.Delete(ctx, o.Key)
+		}
+	}
+}
+
+func TestOpenProviders(t *testing.T) {
+	srv := sftptest.New(t)
+	dir := t.TempDir()
+	pw := filepath.Join(dir, "pw")
+	os.WriteFile(pw, []byte(srv.Password+"\n"), 0o600)
+	keyFile := filepath.Join(dir, "key")
+	os.WriteFile(keyFile, srv.ClientKey, 0o600)
+	f := false
+	c := config.Blob{Default: "default", Providers: map[string]config.BlobProvider{
+		"default": {Type: "fs"},
+		"sftp":    {Type: "sftp", Host: srv.Addr, User: srv.User, PasswordFile: pw, HostKey: srv.HostKey, Root: srv.Dir},
+		"sftpkey": {Type: "sftp", Host: srv.Addr, User: srv.User, KeyFile: keyFile, HostKey: srv.HostKey, Root: srv.Dir},
+		"minio":   {Type: "s3", Endpoint: "127.0.0.1:1", Bucket: "b", AccessKey: "a", SecretKey: "s", PathStyle: true, Secure: &f},
+	}}
+	r, err := blob.Open(c, dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer r.Close()
+	for _, name := range []string{"sftp", "sftpkey"} {
+		s, _, err := r.Get(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := s.Put(context.Background(), name+"/x", strings.NewReader("1"), 1); err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+	}
+	if _, ok := mustGet(t, r, "minio").(*blob.S3); !ok {
+		t.Fatal("minio is no S3 provider")
+	}
+	c.Providers["bad"] = config.BlobProvider{Type: "sftp", Host: srv.Addr, User: "u", PasswordFile: filepath.Join(dir, "missing"), HostKey: srv.HostKey}
+	if _, err := blob.Open(c, dir); err == nil {
+		t.Fatal("a missing password file was accepted")
+	}
+}
+
+func mustGet(t *testing.T, r *blob.Registry, name string) blob.Store {
+	s, _, err := r.Get(name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return s
+}

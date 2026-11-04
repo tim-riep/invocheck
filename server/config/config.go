@@ -60,13 +60,69 @@ type Blob struct {
 	Providers map[string]BlobProvider `yaml:"providers"`
 }
 
-// BlobProvider is one storage provider.
+// BlobProvider is one storage provider. Which fields apply depends on the
+// type; every credential can be given inline (or as a ${NAME} reference)
+// or as a *_file key naming a file that holds it (Docker secrets).
 type BlobProvider struct {
-	// Type is fs.
+	// Type is fs, sftp or s3.
 	Type string `yaml:"type"`
 	// Root is the directory of an fs provider (default
-	// data_dir/archive).
-	Root string `yaml:"root"`
+	// data_dir/archive) or the remote directory of an sftp provider
+	// (default: the login directory).
+	Root string `yaml:"root,omitempty"`
+
+	// Host is the sftp server, host:port (port 22 if missing).
+	Host string `yaml:"host,omitempty"`
+	// User is the sftp login.
+	User string `yaml:"user,omitempty"`
+	// Password and PasswordFile: sftp password authentication.
+	Password     string `yaml:"password,omitempty" secret:"true"`
+	PasswordFile string `yaml:"password_file,omitempty"`
+	// Key and KeyFile: the sftp private key (PEM or OpenSSH format,
+	// unencrypted), used before the password if both are set.
+	Key     string `yaml:"key,omitempty" secret:"true"`
+	KeyFile string `yaml:"key_file,omitempty"`
+	// HostKey pins the sftp server's host key: its public key as in
+	// authorized_keys ("ssh-ed25519 AAAA...") or its SHA256 fingerprint
+	// ("SHA256:..."). Required; any other key is refused.
+	HostKey string `yaml:"host_key,omitempty"`
+	// Timeout of the sftp connection (default 15s).
+	Timeout Duration `yaml:"timeout,omitempty"`
+
+	// Endpoint is the s3 host[:port], without a scheme.
+	Endpoint string `yaml:"endpoint,omitempty"`
+	// Region of the s3 bucket (default: asked from the server).
+	Region string `yaml:"region,omitempty"`
+	// Bucket is the s3 bucket; it must exist.
+	Bucket string `yaml:"bucket,omitempty"`
+	// Prefix is put in front of every s3 object key ("invocheck/").
+	Prefix string `yaml:"prefix,omitempty"`
+	// AccessKey and SecretKey (or their files) are the s3 credentials.
+	AccessKey     string `yaml:"access_key,omitempty" secret:"true"`
+	AccessKeyFile string `yaml:"access_key_file,omitempty"`
+	SecretKey     string `yaml:"secret_key,omitempty" secret:"true"`
+	SecretKeyFile string `yaml:"secret_key_file,omitempty"`
+	// PathStyle addresses the bucket in the path (MinIO) rather than
+	// as a subdomain.
+	PathStyle bool `yaml:"path_style,omitempty"`
+	// Secure uses HTTPS (default true).
+	Secure *bool `yaml:"secure,omitempty"`
+}
+
+// Secret returns the inline value or, if file is set, the trimmed content
+// of the file. Both set is an error.
+func Secret(inline, file string) (string, error) {
+	if file == "" {
+		return inline, nil
+	}
+	if inline != "" {
+		return "", errors.New("both the value and its _file are set")
+	}
+	b, err := os.ReadFile(file)
+	if err != nil {
+		return "", err
+	}
+	return strings.TrimSpace(string(b)), nil
 }
 
 // DefaultBlobProvider is the name of the provider used when blob.providers
@@ -586,10 +642,47 @@ func (c *Config) Validate() error {
 		if !blobName.MatchString(name) {
 			add("blob.providers: name %q: use 1 to 32 letters, digits, hyphens or underscores", name)
 		}
+		both := func(field, inline, file string) {
+			if inline != "" && file != "" {
+				add("blob.providers.%s: set %s or %s_file, not both", name, field, field)
+			}
+		}
 		switch p.Type {
 		case "fs":
+		case "sftp":
+			if p.Host == "" || p.User == "" {
+				add("blob.providers.%s: an sftp provider needs host and user", name)
+			}
+			if p.HostKey == "" {
+				add("blob.providers.%s: an sftp provider needs host_key (the server's public key or its SHA256 fingerprint)", name)
+			}
+			if p.Password == "" && p.PasswordFile == "" && p.Key == "" && p.KeyFile == "" {
+				add("blob.providers.%s: an sftp provider needs a password or a key", name)
+			}
+			both("password", p.Password, p.PasswordFile)
+			both("key", p.Key, p.KeyFile)
+			if p.Timeout < 0 {
+				add("blob.providers.%s: timeout must not be negative", name)
+			}
+		case "s3":
+			if p.Endpoint == "" || p.Bucket == "" {
+				add("blob.providers.%s: an s3 provider needs endpoint and bucket", name)
+			}
+			if strings.Contains(p.Endpoint, "://") {
+				add("blob.providers.%s: endpoint %q: give host[:port] without a scheme (secure: false for http)", name, p.Endpoint)
+			}
+			if (p.AccessKey == "" && p.AccessKeyFile == "") || (p.SecretKey == "" && p.SecretKeyFile == "") {
+				add("blob.providers.%s: an s3 provider needs access_key and secret_key", name)
+			}
+			both("access_key", p.AccessKey, p.AccessKeyFile)
+			both("secret_key", p.SecretKey, p.SecretKeyFile)
+			if p.Prefix != "" {
+				if _, err := cleanPrefix(p.Prefix); err != nil {
+					add("blob.providers.%s: prefix %q: %v", name, p.Prefix, err)
+				}
+			}
 		default:
-			add("blob.providers.%s: type %q: use fs", name, p.Type)
+			add("blob.providers.%s: type %q: use fs, sftp or s3", name, p.Type)
 		}
 	}
 	if len(errs) > 0 {
@@ -632,4 +725,19 @@ func mask(v reflect.Value) {
 			f.SetString(Masked)
 		}
 	}
+}
+
+// cleanPrefix checks an s3 prefix: relative, slash-separated, without
+// empty, "." or ".." segments; a trailing slash is allowed.
+func cleanPrefix(p string) (string, error) {
+	t := strings.TrimSuffix(p, "/")
+	if t == "" || strings.HasPrefix(t, "/") {
+		return "", errors.New("use a relative path like invocheck/")
+	}
+	for seg := range strings.SplitSeq(t, "/") {
+		if seg == "" || seg == "." || seg == ".." || strings.ContainsAny(seg, "\\") {
+			return "", errors.New("empty, \".\" or \"..\" segment or a backslash")
+		}
+	}
+	return p, nil
 }
