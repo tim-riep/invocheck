@@ -16,7 +16,7 @@ S3 providers) and M14 (hardening and release) are done. A review after
 M14 fixed the findings R1 to R6, a second review S1 to S6, a third
 T1 to T3, a fourth U1 to U4 and a second lane beside it V1 to V6, a
 fifth W1 to W6, a sixth X1 to X5 with a second lane Y1 to Y4, and a
-seventh Z1 to Z4 (all at the end of section 5).
+seventh Z1 to Z5 (all at the end of section 5).
 Milestones are listed at the end with their status; each milestone
 updates this document where it changes a decision, and section 5 records
 where the build deviates from the design.
@@ -522,7 +522,8 @@ is a second document counted by BT-32 only.
 countable, key hash (if countable), verdict, format, worker id. As JSON
 (`measure.Event`): `{"tenant", "mode", "at" (Unix seconds), "countable",
 "key" (64 lower-case hex digits, only if countable), "verdict", "format",
-"worker"}`. The tenant id enters the hash as its decimal digits, the
+"worker"}`; `at` lies between 2000 and the end of 9999, else the event
+is refused (Z5). The tenant id enters the hash as its decimal digits, the
 parts are separated by NUL bytes; the number keeps its inner characters
 (`2026-041` and `2026041` may be two invoices), only the identifier loses
 spaces, dots and hyphens.
@@ -2272,11 +2273,11 @@ Reviewed and left as they are:
   callback guard and its pinned dial, the API key check, the jobs' paging
   by tenant, and `go test -race ./...` in `server/`.
 
-Added in the same round, for the requirement's "configurable allow/deny
-of private ranges" that `callback.allow_private` met only as all or
-nothing:
+Later in the same round:
 
-- **Z4 Callback networks to allow and to deny.** `callback.allow_networks`
+- **Z4 Callback networks to allow and to deny.** The requirement asks
+  for a configurable allow and deny of private ranges, which
+  `callback.allow_private` met only as all or nothing. `callback.allow_networks`
   lets callbacks reach single internal networks (a receiver in the
   company network) without opening every private address, and
   `callback.deny_networks` closes networks also with `allow_private` or
@@ -2284,3 +2285,10 @@ nothing:
   address). Both are CIDRs, checked by the configuration, applied to IP
   literals at submission and to every resolved address at each attempt;
   a deny wins over an allow.
+- **Z5 One event time out of range broke the statistics.** `at` had to
+  be positive only: an event of milliseconds sent as seconds (or a clock
+  gone wrong) became a day like `+58808-...` or `10000-01-01` in `daily`,
+  and every statistics query that took it in failed when it grouped by
+  week (the day did not parse) or showed a garbled month. Events are now
+  refused outside 2000-01-01 to 9999-12-31 (at the outbox's `Record` and
+  at the ingest, as any invalid event).

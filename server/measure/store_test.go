@@ -281,3 +281,31 @@ func TestPruneInChunks(t *testing.T) {
 		t.Errorf("totals after the prune %+v (%v)", tot, err)
 	}
 }
+
+// An event time outside the years 2000 to 9999 (milliseconds sent as
+// seconds, a clock gone wrong) is refused: its day would not be a date
+// of four-digit years, and grouping by week or month of the statistics
+// would fail for every query that includes it.
+func TestEventTimeBounds(t *testing.T) {
+	s := openStore(t)
+	ctx := context.Background()
+	for _, at := range []int64{day1.UnixMilli(), 253402300800, 946684799} {
+		e := ev(1, ModeSync, day1, "A", "valid")
+		e.At = at
+		if err := s.Record(ctx, e); err == nil {
+			t.Errorf("at %d recorded", at)
+		}
+	}
+	for _, at := range []int64{946684800, 253402300799} {
+		e := ev(1, ModeSync, day1, "", "valid")
+		e.At = at
+		if err := s.Record(ctx, e); err != nil {
+			t.Errorf("at %d: %v", at, err)
+		}
+	}
+	for _, g := range []string{ByWeek, ByMonth, ByDay} {
+		if _, err := s.Stats(ctx, Query{Group: []string{g}}); err != nil {
+			t.Errorf("group %s: %v", g, err)
+		}
+	}
+}

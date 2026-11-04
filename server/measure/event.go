@@ -43,8 +43,10 @@ func (e Event) Validate() error {
 		return errors.New("tenant must be positive")
 	case e.Mode != ModeSync && e.Mode != ModePoll && e.Mode != ModeCallback:
 		return fmt.Errorf("mode %q: use sync, poll or callback", e.Mode)
-	case e.At <= 0:
-		return errors.New("at must be positive")
+	case e.At < minAt || e.At > maxAt:
+		// Milliseconds sent as seconds, or a clock gone wrong: the day
+		// of the rollups must be a date of four-digit years.
+		return errors.New("at must be a time from 2000 to 9999 in Unix seconds")
 	case e.Countable && !hexHash.MatchString(e.KeyHash):
 		return errors.New("a countable event needs a key of 64 lower case hex digits")
 	case !e.Countable && e.KeyHash != "":
@@ -56,6 +58,13 @@ func (e Event) Validate() error {
 	}
 	return nil
 }
+
+// minAt and maxAt bound the time of an event: 2000-01-01 and the last
+// second of 9999, in Unix seconds.
+const (
+	minAt = 946684800
+	maxAt = 253402300799
+)
 
 // Batch is a package of events a reporter sends at once. Its id is chosen
 // by the reporter and makes a retry idempotent.
