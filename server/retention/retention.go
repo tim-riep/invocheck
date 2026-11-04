@@ -59,6 +59,14 @@ type Manager struct {
 	// the objects of the one that succeeded (the keys are the same).
 	busyMu sync.Mutex
 	busy   map[string]bool
+	// countMu keeps a recount of a tenant apart from the archivings and
+	// deletions that change what it counts: they hold it shared from
+	// their first object to the change of the usage, a recount holds it
+	// exclusively from listing a tenant's objects to setting its usage.
+	// Otherwise an archive put after the listing and added before the
+	// recount's SetUsage would be lost from the usage (and an archive
+	// deleted in between counted on).
+	countMu sync.RWMutex
 }
 
 // New returns a Manager; Start starts its background work.
@@ -214,6 +222,8 @@ func (m *Manager) archive(ctx context.Context, job *store.Job, skip map[string]b
 	if skip[provider] {
 		return errSkipped
 	}
+	m.countMu.RLock()
+	defer m.countMu.RUnlock()
 	finished := m.o.DB.Now()
 	if j.FinishedAt != nil {
 		finished = *j.FinishedAt
@@ -424,6 +434,8 @@ func (m *Manager) delete(ctx context.Context, a *store.Archive) error {
 	perr := func(err error) error {
 		return fmt.Errorf("retention: archive %d: %w", a.ID, &ProviderError{Provider: a.Provider, Err: err})
 	}
+	m.countMu.RLock()
+	defer m.countMu.RUnlock()
 	keys := map[string]bool{}
 	for _, f := range a.Files {
 		keys[a.KeyPrefix+f] = true
@@ -486,28 +498,36 @@ func (m *Manager) Recount(ctx context.Context) ([]store.Usage, error) {
 		return nil, err
 	}
 	for _, t := range tenants {
-		var bytes, objects int64
-		seen := map[blob.Store]bool{} // two names for one provider count once
-		for _, name := range m.o.Blobs.Names() {
-			bs, _, _ := m.o.Blobs.Get(name)
-			if seen[bs] {
-				continue
-			}
-			seen[bs] = true
-			for o, err := range bs.List(ctx, t.Slug+"/") {
-				if err != nil {
-					return nil, fmt.Errorf("retention: recount %s in %s: %w", t.Slug, name, err)
-				}
-				bytes += o.Size
-				objects++
-			}
-		}
-		if err := m.o.DB.SetUsage(ctx, t.ID, bytes, objects); err != nil {
+		if err := m.recount(ctx, t); err != nil {
 			return nil, err
 		}
 	}
 	m.o.Log.Info("usage recounted", "tenants", len(tenants))
 	return m.o.DB.Usages(ctx)
+}
+
+// recount sets the usage of tenant t to what the providers hold below its
+// slug, with no archiving or deletion changing it meanwhile (countMu).
+func (m *Manager) recount(ctx context.Context, t *store.Tenant) error {
+	m.countMu.Lock()
+	defer m.countMu.Unlock()
+	var bytes, objects int64
+	seen := map[blob.Store]bool{} // two names for one provider count once
+	for _, name := range m.o.Blobs.Names() {
+		bs, _, _ := m.o.Blobs.Get(name)
+		if seen[bs] {
+			continue
+		}
+		seen[bs] = true
+		for o, err := range bs.List(ctx, t.Slug+"/") {
+			if err != nil {
+				return fmt.Errorf("retention: recount %s in %s: %w", t.Slug, name, err)
+			}
+			bytes += o.Size
+			objects++
+		}
+	}
+	return m.o.DB.SetUsage(ctx, t.ID, bytes, objects)
 }
 
 // Usages returns the usage of every tenant as recorded.

@@ -509,3 +509,86 @@ func TestBufferKeepsJobsUntilArchived(t *testing.T) {
 		t.Fatalf("expired %v after the retention", expired)
 	}
 }
+
+// stallListStore is a provider whose first List takes its listing and
+// then waits for release before it hands it out, as a slow listing of a
+// large bucket.
+type stallListStore struct {
+	blob.Store
+	once             sync.Once
+	stalled, release chan struct{}
+}
+
+func (s *stallListStore) List(ctx context.Context, prefix string) iter.Seq2[blob.Object, error] {
+	first := false
+	s.once.Do(func() { first = true })
+	if !first {
+		return s.Store.List(ctx, prefix)
+	}
+	return func(yield func(blob.Object, error) bool) {
+		type item struct {
+			o   blob.Object
+			err error
+		}
+		var items []item
+		for o, err := range s.Store.List(ctx, prefix) {
+			items = append(items, item{o, err})
+		}
+		close(s.stalled)
+		<-s.release
+		for _, x := range items {
+			if !yield(x.o, x.err) {
+				return
+			}
+		}
+	}
+}
+
+// An archive made in the background while a recount lists the tenant's
+// objects is in the usage afterwards: the recount does not set the usage
+// to a listing taken before the archive's objects were put, after the
+// archive has added them.
+func TestArchiveDuringRecount(t *testing.T) {
+	e := setup(t)
+	ctx := context.Background()
+	st := &stallListStore{Store: e.fs, stalled: make(chan struct{}), release: make(chan struct{})}
+	reg, _ := blob.NewRegistry(map[string]blob.Store{"default": st}, "default")
+	e.m = retention.New(retention.Options{DB: e.db, Blobs: reg, BufferDir: e.buffer})
+	acme := e.tenant("acme", 3)
+	j := e.job(acme, "aaaaaaaaaaaaaaaaaaaaaaaaaa", true)
+	recounted := make(chan error, 1)
+	go func() {
+		_, err := e.m.Recount(ctx)
+		recounted <- err
+	}()
+	<-st.stalled
+	archived := make(chan error, 1)
+	go func() { archived <- e.m.Archive(ctx, j) }()
+	select {
+	case err := <-archived:
+		// Without the lock the archive is done before the listing.
+		archived <- err
+	case <-time.After(100 * time.Millisecond):
+	}
+	close(st.release)
+	if err := <-recounted; err != nil {
+		t.Fatal(err)
+	}
+	if err := <-archived; err != nil {
+		t.Fatal(err)
+	}
+	var bytes, objects int64
+	for o, err := range e.fs.List(ctx, "acme/") {
+		if err != nil {
+			t.Fatal(err)
+		}
+		bytes += o.Size
+		objects++
+	}
+	if objects != 3 {
+		t.Fatalf("%d objects archived, want 3", objects)
+	}
+	if u := e.usage("acme"); u.Bytes != bytes || u.Objects != objects {
+		t.Errorf("usage %d bytes in %d objects, the provider holds %d in %d", u.Bytes, u.Objects, bytes, objects)
+	}
+}
