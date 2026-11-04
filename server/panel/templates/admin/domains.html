@@ -1,0 +1,34 @@
+{{define "content"}}
+<p>{{.T "admin.domains_note"}}</p>
+<table>
+<thead><tr><th>{{.T "admin.domain"}}</th><th>{{.T "admin.tenant"}}</th><th>{{.T "col.created"}}</th><th></th></tr></thead>
+<tbody>
+{{range .Data.Domains}}
+<tr>
+  <td>{{.Domain}}</td>
+  <td><a href="{{$.Base}}/tenants/{{.Slug}}">{{.Slug}}</a></td>
+  <td>{{date .CreatedAt}}</td>
+  <td class="actions">
+    <form method="post" action="{{$.Base}}/domains/{{.Domain}}/delete">
+      <input type="hidden" name="csrf" value="{{$.CSRF}}">
+      <button type="submit">{{$.T "admin.remove"}}</button>
+    </form>
+  </td>
+</tr>
+{{else}}
+<tr><td colspan="4">{{.T "admin.no_domains"}}</td></tr>
+{{end}}
+</tbody>
+</table>
+<h2>{{.T "admin.add_domain"}}</h2>
+<form class="card" method="post" action="{{.Base}}/domains">
+  <input type="hidden" name="csrf" value="{{.CSRF}}">
+  <label>{{.T "admin.domain"}} <input name="domain" value="{{.Data.Form.Domain}}" required placeholder="example.com"></label>
+  <label>{{.T "admin.tenant"}}
+    <select name="tenant">
+      {{range .Data.Tenants}}<option value="{{.Slug}}"{{if eq .Slug $.Data.Form.Tenant}} selected{{end}}>{{.Slug}} – {{.Name}}</option>{{end}}
+    </select>
+  </label>
+  <button type="submit">{{.T "admin.add_domain_submit"}}</button>
+</form>
+{{end}}

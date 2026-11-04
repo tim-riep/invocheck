@@ -24,7 +24,7 @@ import (
 	"github.com/tim-riep/invocheck/server/tenancy"
 )
 
-//go:embed templates/*.html static/*
+//go:embed templates/*.html templates/admin/*.html static/*
 var assets embed.FS
 
 // Options configure the panel.
@@ -215,7 +215,7 @@ func (p *Panel) wrap(need role, fn func(http.ResponseWriter, *http.Request, *req
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		t := tenancy.FromContext(r.Context())
 		rq := &request{r: r, tenant: t, base: tenancy.Base(r.Context()) + "/panel"}
-		rq.session = p.session(r, t)
+		rq.session = p.session(r, t.ID)
 		rq.lang = language(r.Header.Get("Accept-Language"), t.Language)
 		if need >= member && rq.session == nil {
 			if r.Method == http.MethodGet || r.Method == http.MethodHead {

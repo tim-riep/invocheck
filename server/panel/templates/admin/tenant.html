@@ -1,0 +1,36 @@
+{{define "content"}}
+{{with .Data.Tenant}}
+<div class="tiles facts">
+  <div><dl>
+    <dt>{{$.T "admin.slug"}}</dt><dd><code>{{.Slug}}</code> ({{$.T "admin.slug_fixed"}})</dd>
+    <dt>{{$.T "admin.key_prefix"}}</dt><dd><code>ick_{{.KeyPrefix}}_…</code></dd>
+    <dt>{{$.T "col.created"}}</dt><dd>{{date .CreatedAt}}</dd>
+    <dt>{{$.T "nav.users"}}</dt><dd>{{$.Data.Users}}</dd>
+    <dt>{{$.T "admin.buffered"}}</dt><dd>{{$.Data.Buffered}}{{range $s, $n := $.Data.Counts}} · {{$.T (print "state." $s)}} {{$n}}{{end}}</dd>
+    <dt>{{$.T "admin.nav.domains"}}</dt><dd>{{range $.Data.Domains}}{{.}} {{else}}–{{end}}</dd>
+  </dl></div>
+</div>
+{{end}}
+<form class="card" method="post" action="{{.Base}}/tenants/{{.Data.Tenant.Slug}}">
+  <input type="hidden" name="csrf" value="{{.CSRF}}">
+  {{with .Data.Form}}
+  <label>{{$.T "col.name"}} <input name="name" value="{{.Name}}" required maxlength="100"></label>
+  <label class="check"><input type="checkbox" name="enabled"{{if .Enabled}} checked{{end}}> {{$.T "col.enabled"}}</label>
+  <h2>{{$.T "admin.auth"}}</h2>
+  <label class="check"><input type="checkbox" name="password_login"{{if .PasswordLogin}} checked{{end}}> {{$.T "admin.password_login"}}</label>
+  <label class="check"><input type="checkbox" name="oidc_allowed"{{if .OIDCAllowed}} checked{{end}}> {{$.T "admin.oidc_allowed"}}</label>
+  <h2>{{$.T "admin.buffer"}}</h2>
+  <label>{{$.T "admin.ttl_cap" $.Data.MaxTTL}} <input name="buffer_ttl_max" value="{{.TTLMax}}"></label>
+  <h2>{{$.T "admin.retention"}}</h2>
+  <p>{{$.T "admin.retention_note"}}</p>
+  <label>{{$.T "admin.retention_days"}} <input type="number" name="retention_days" min="0" max="3650" value="{{.Retention}}"></label>
+  <label>{{$.T "admin.provider"}}
+    <select name="blob_provider">
+      <option value=""{{if eq .Provider ""}} selected{{end}}>{{$.T "admin.provider_default"}}</option>
+      {{range $.Data.Providers}}<option value="{{.}}"{{if eq . $.Data.Form.Provider}} selected{{end}}>{{.}}</option>{{end}}
+    </select>
+  </label>
+  {{end}}
+  <button type="submit">{{.T "settings.save"}}</button>
+</form>
+{{end}}

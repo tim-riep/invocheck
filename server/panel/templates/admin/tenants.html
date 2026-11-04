@@ -1,0 +1,31 @@
+{{define "content"}}
+<table>
+<thead><tr><th>{{.T "admin.slug"}}</th><th>{{.T "col.name"}}</th><th>{{.T "col.enabled"}}</th><th>{{.T "col.created"}}</th><th>{{.T "admin.retention"}}</th><th></th></tr></thead>
+<tbody>
+{{range .Data.Tenants}}
+<tr>
+  <td><a href="{{$.Base}}/tenants/{{.Slug}}">{{.Slug}}</a></td>
+  <td>{{.Name}}</td>
+  <td>{{if .Enabled}}{{$.T "yes"}}{{else}}{{$.T "no"}}{{end}}</td>
+  <td>{{date .CreatedAt}}</td>
+  <td>{{if .RetentionDays}}{{.RetentionDays}}{{else}}–{{end}}</td>
+  <td class="actions">
+    <form method="post" action="{{$.Base}}/tenants/{{.Slug}}/{{if .Enabled}}disable{{else}}enable{{end}}">
+      <input type="hidden" name="csrf" value="{{$.CSRF}}">
+      <button type="submit">{{if .Enabled}}{{$.T "users.disable"}}{{else}}{{$.T "users.enable"}}{{end}}</button>
+    </form>
+  </td>
+</tr>
+{{else}}
+<tr><td colspan="6">{{.T "admin.no_tenants"}}</td></tr>
+{{end}}
+</tbody>
+</table>
+<h2>{{.T "admin.create"}}</h2>
+<form class="card" method="post" action="{{.Base}}/tenants">
+  <input type="hidden" name="csrf" value="{{.CSRF}}">
+  <label>{{.T "admin.slug_hint"}} <input name="slug" value="{{.Data.Form.Slug}}" required maxlength="63" pattern="[a-z0-9]([a-z0-9\-]{0,61}[a-z0-9])?"></label>
+  <label>{{.T "col.name"}} <input name="name" value="{{.Data.Form.Name}}" maxlength="100"></label>
+  <button type="submit">{{.T "admin.create_submit"}}</button>
+</form>
+{{end}}

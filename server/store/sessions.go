@@ -86,3 +86,10 @@ func (d *DB) PurgeSessions(ctx context.Context, idleCutoff time.Time) (int64, er
 	}
 	return res.RowsAffected()
 }
+
+// DeleteTenantSessions removes all sessions of the tenant's users, after
+// the tenant was disabled.
+func (d *DB) DeleteTenantSessions(ctx context.Context, tenantID int64) error {
+	_, err := d.sql.ExecContext(ctx, `DELETE FROM sessions WHERE tenant_id = ?`, tenantID)
+	return err
+}

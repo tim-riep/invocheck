@@ -42,10 +42,12 @@ func newPanelServer(t *testing.T, mod func(*config.Config), tls bool) *panelFixt
 	d, db, keys := testDeps(t, c, nil)
 	clk := &clock{}
 	db.Now = clk.Now
-	d.Panel = panel.New(panel.Options{
+	pn := panel.New(panel.Options{
 		DB: db, Worker: d.Worker, Jobs: d.Jobs, InsecureCookies: c.HTTP.InsecureCookies, SyncTimeout: c.HTTP.SyncTimeout.D(),
 		BufferTTL: c.Buffer.TTL.D(), BufferMaxTTL: c.Buffer.MaxTTL.D(), Password: cheap, Log: d.Log,
 	})
+	d.Panel = pn
+	d.Admin = NewAdmin(c, pn, d.Worker, d.Jobs)
 	var s *httptest.Server
 	if tls {
 		s = httptest.NewTLSServer(New(c, d))
@@ -59,9 +61,14 @@ func newPanelServer(t *testing.T, mod func(*config.Config), tls bool) *panelFixt
 		{"acme", "owner@acme.test", store.RoleOwner},
 		{"acme", "member@acme.test", store.RoleMember},
 		{"beta", "owner@beta.test", store.RoleOwner},
+		{"", "admin@platform.test", store.RoleAdmin},
 	} {
-		tn, _ := db.TenantBySlug(ctx, u.slug)
-		created, err := db.CreateUser(ctx, tn.ID, u.email, auth.HashPassword(testPassword, cheap), u.role)
+		tenantID := store.Platform
+		if u.slug != "" {
+			tn, _ := db.TenantBySlug(ctx, u.slug)
+			tenantID = tn.ID
+		}
+		created, err := db.CreateUser(ctx, tenantID, u.email, auth.HashPassword(testPassword, cheap), u.role)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -77,6 +84,7 @@ type browser struct {
 	c    *http.Client
 	csrf string // the token of the last page with a form
 	host string // if set, the Host of every request
+	lang string // if set, the Accept-Language of every request
 }
 
 func (f *panelFixture) browser(t *testing.T) *browser {
@@ -93,6 +101,9 @@ func (b *browser) do(req *http.Request) (*http.Response, string) {
 	b.t.Helper()
 	if b.host != "" {
 		req.Host = b.host
+	}
+	if b.lang != "" {
+		req.Header.Set("Accept-Language", b.lang)
 	}
 	resp, err := b.c.Do(req)
 	if err != nil {

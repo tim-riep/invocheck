@@ -137,6 +137,7 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.List
 		Directory: app.DBDirectory{DB: db, Log: log},
 		Keys:      db,
 		Panel:     pn,
+		Admin:     app.NewAdmin(cfg, pn, w, jm),
 		Health: func() error {
 			ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 			defer cancel()

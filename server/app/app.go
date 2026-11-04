@@ -3,6 +3,7 @@
 package app
 
 import (
+	"context"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -31,6 +32,9 @@ type Deps struct {
 	Keys      auth.KeyStore
 	// Panel serves the tenant panel below /panel (nil: no panel).
 	Panel http.Handler
+	// Admin serves the admin panel at /admin or admin.{base domain}
+	// (nil: none).
+	Admin http.Handler
 	// Health is checked by /healthz (nil: always healthy).
 	Health func() error
 	Log    *slog.Logger
@@ -61,8 +65,17 @@ func New(c config.Config, d Deps) http.Handler {
 				return
 			}
 			tenantAPI.ServeHTTP(rw, r2)
+		case tenancy.Admin:
+			if d.Admin == nil {
+				httpx.Error(rw, http.StatusNotFound, "not_found", "not found")
+				return
+			}
+			ctx := tenancy.WithBase(r.Context(), strings.TrimSuffix(r.URL.Path, t.Path))
+			r2 := r.Clone(ctx)
+			r2.URL.Path, r2.URL.RawPath = t.Path, ""
+			d.Admin.ServeHTTP(rw, r2)
 		default:
-			// The admin panel, the shared entry point and the other
+			// The shared entry point and the other
 			// reserved prefixes come with later milestones. An unknown
 			// tenant looks like any unknown path.
 			httpx.Error(rw, http.StatusNotFound, "not_found", "not found")
@@ -77,6 +90,21 @@ func NewPanel(c config.Config, db *store.DB, w checker.Worker, jm *jobs.Manager,
 		DB: db, Worker: w, Jobs: jm, InsecureCookies: c.HTTP.InsecureCookies, SyncTimeout: c.HTTP.SyncTimeout.D(),
 		BufferTTL: c.Buffer.TTL.D(), BufferMaxTTL: c.Buffer.MaxTTL.D(), Log: log,
 	})
+}
+
+// NewAdmin returns the admin panel of the configuration, with the state of
+// the job queue and of the local worker on its status page.
+func NewAdmin(c config.Config, pn *panel.Panel, w checker.Worker, jm *jobs.Manager) *panel.Admin {
+	return pn.Admin(panel.AdminOptions{Status: func(context.Context) panel.Status {
+		s := panel.Status{Role: c.Role, QueueCap: c.Jobs.Queue, Slots: c.Jobs.Workers}
+		if jm != nil {
+			s.QueueDepth = jm.Depth()
+		}
+		if f, ok := w.(interface{ InFlight() int }); ok {
+			s.InFlight = f.InFlight()
+		}
+		return s
+	}})
 }
 
 // TenantBase returns the prefix of a tenant's paths without a request: /{slug}

@@ -15,6 +15,7 @@ import (
 	"github.com/tim-riep/invocheck"
 	"github.com/tim-riep/invocheck/server/checker"
 	"github.com/tim-riep/invocheck/server/config"
+	"github.com/tim-riep/invocheck/server/store"
 )
 
 type jobJSON struct {
@@ -349,5 +350,19 @@ func TestJobQueueFull(t *testing.T) {
 	resp, b = s.do(t, "GET", "acme", "/api/v1/jobs")
 	if n := strings.Count(string(b), `"id"`); resp.StatusCode != 200 || n != 1 {
 		t.Errorf("acme has %d jobs: %s", n, b)
+	}
+}
+
+// An administrator's cap shortens the buffer TTL, also the default one.
+func TestJobTTLCap(t *testing.T) {
+	ctx := context.Background()
+	s := newServer(t, testConfig(nil), nil)
+	acme, _ := s.db.TenantBySlug(ctx, "acme")
+	if err := s.db.UpdateTenantAdmin(ctx, acme.ID, store.TenantAdmin{Name: "acme", Enabled: true, BufferTTLMax: 2 * time.Hour}); err != nil {
+		t.Fatal(err)
+	}
+	j := s.wait(t, "acme", s.submit(t, "acme", read(t, validCase), ""))
+	if d := j.ExpiresAt.Sub(*j.FinishedAt); d < 2*time.Hour-2*time.Second || d > 2*time.Hour+2*time.Second {
+		t.Errorf("job expires %s after it finished, want the cap of 2h", d)
 	}
 }

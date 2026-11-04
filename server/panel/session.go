@@ -13,7 +13,6 @@ import (
 
 	"github.com/tim-riep/invocheck/server/auth"
 	"github.com/tim-riep/invocheck/server/store"
-	"github.com/tim-riep/invocheck/server/tenancy"
 )
 
 // Cookie names: with the __Host- prefix the browser only takes the
@@ -59,10 +58,10 @@ func sessionID(value string) string {
 
 func (p *Panel) now() time.Time { return p.o.DB.Now() }
 
-// session returns the valid session of the request for tenant t, or nil.
-// A session of another tenant, of a disabled user, or past its idle or
-// absolute timeout is no session.
-func (p *Panel) session(r *http.Request, t *tenancy.Tenant) *store.Session {
+// session returns the valid session of the request for the tenant
+// (store.Platform: the admin panel), or nil. A session of another tenant,
+// of a disabled user, or past its idle or absolute timeout is no session.
+func (p *Panel) session(r *http.Request, tenantID int64) *store.Session {
 	c, err := r.Cookie(p.cookieName(SessionCookie))
 	if err != nil || c.Value == "" || len(c.Value) > 100 {
 		return nil
@@ -76,7 +75,7 @@ func (p *Panel) session(r *http.Request, t *tenancy.Tenant) *store.Session {
 	}
 	now := p.now()
 	switch {
-	case s.TenantID != t.ID || s.User.TenantID != t.ID, !s.User.Enabled:
+	case s.TenantID != tenantID || s.User.TenantID != tenantID, !s.User.Enabled:
 		return nil
 	case !now.Before(s.ExpiresAt), now.Sub(s.LastSeenAt) > IdleTimeout:
 		p.o.DB.DeleteSession(r.Context(), s.ID)
@@ -120,7 +119,17 @@ func (p *Panel) loginPage(w http.ResponseWriter, r *http.Request, rq *request) {
 	}
 	v := p.view(rq, "login")
 	v.CSRF = p.loginToken(w, r)
-	v.Data = map[string]string{"Email": r.URL.Query().Get("email")}
+	data := map[string]string{"Email": r.URL.Query().Get("email")}
+	off, err := p.passwordOff(r.Context(), rq)
+	if err != nil {
+		p.internal(w, rq, err)
+		return
+	}
+	if off {
+		data["PasswordOff"] = "1"
+		v.Error = v.T("login.password_off")
+	}
+	v.Data = data
 	p.render(w, http.StatusOK, "login", v)
 }
 
@@ -128,6 +137,14 @@ func (p *Panel) login(w http.ResponseWriter, r *http.Request, rq *request) {
 	c, err := r.Cookie(p.cookieName(LoginCookie))
 	if err != nil || !sameToken(r.FormValue("csrf"), c.Value) {
 		p.fail(w, rq, http.StatusForbidden, "error.csrf")
+		return
+	}
+	if off, err := p.passwordOff(r.Context(), rq); err != nil || off {
+		if err != nil {
+			p.internal(w, rq, err)
+			return
+		}
+		p.fail(w, rq, http.StatusForbidden, "login.password_off")
 		return
 	}
 	email := store.NormalizeEmail(r.FormValue("email"))
@@ -168,6 +185,16 @@ func (p *Panel) login(w http.ResponseWriter, r *http.Request, rq *request) {
 	}
 	p.o.Log.Info("panel login", "tenant", rq.tenant.Slug, "user_id", u.ID)
 	http.Redirect(w, r, rq.base+"/", http.StatusSeeOther)
+}
+
+// passwordOff reports whether an administrator turned the tenant's
+// password login off.
+func (p *Panel) passwordOff(ctx context.Context, rq *request) (bool, error) {
+	t, err := p.o.DB.Tenant(ctx, rq.tenant.ID)
+	if err != nil {
+		return false, err
+	}
+	return t.Settings.PasswordLoginOff, nil
 }
 
 func (p *Panel) logout(w http.ResponseWriter, r *http.Request, rq *request) {

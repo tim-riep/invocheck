@@ -1,0 +1,18 @@
+{{define "content"}}
+<div class="tiles">
+  <div><h2>{{.T "admin.nav.tenants"}}</h2><dl>
+    <dt>{{.T "admin.tenants_total"}}</dt><dd>{{.Data.Tenants}}</dd>
+    <dt>{{.T "admin.tenants_enabled"}}</dt><dd>{{.Data.Enabled}}</dd>
+  </dl></div>
+  {{if .Data.HasStatus}}{{with .Data.Status}}
+  <div><h2>{{$.T "admin.checks"}}</h2><dl>
+    <dt>{{$.T "admin.role"}}</dt><dd>{{.Role}}</dd>
+    <dt>{{$.T "admin.queue"}}</dt><dd>{{.QueueDepth}} / {{.QueueCap}}</dd>
+    <dt>{{$.T "admin.in_flight"}}</dt><dd>{{.InFlight}} / {{.Slots}}</dd>
+  </dl></div>
+  <div><h2>{{$.T "admin.workers"}}</h2>
+    <p>{{if .Workers}}{{.Workers}}{{else}}{{$.T "admin.workers_local"}}{{end}}</p>
+  </div>
+  {{end}}{{end}}
+</div>
+{{end}}
