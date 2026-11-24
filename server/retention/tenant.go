@@ -313,6 +313,7 @@ func (m *Manager) export(ctx context.Context, t *store.Tenant, z *zip.Writer) er
 		if err != nil {
 			return err
 		}
+		store.WithoutAdminIPs(es)
 		for _, e := range es {
 			eau = append(eau, exportAudit{At: e.At, Actor: e.Actor, Action: e.Action, Target: e.Target, Detail: e.Detail, IP: e.IP})
 		}

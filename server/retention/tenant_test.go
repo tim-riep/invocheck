@@ -35,6 +35,9 @@ func TestExportAndDeleteTenant(t *testing.T) {
 	if err := e.db.AddAudit(ctx, &store.AuditEvent{TenantID: acme.ID, Actor: "ann@acme.test", Action: store.AuditLogin}); err != nil {
 		t.Fatal(err)
 	}
+	if err := e.db.AddAudit(ctx, &store.AuditEvent{TenantID: acme.ID, Actor: "admin@platform.test", Action: store.AuditTenantChange, IP: "203.0.113.9", ByAdmin: true}); err != nil {
+		t.Fatal(err)
+	}
 	archived := e.job(acme, "aaaaaaaaaaaaaaaaaaaaaaaaaa", true)
 	if err := e.m.Archive(ctx, archived); err != nil {
 		t.Fatal(err)
@@ -73,7 +76,7 @@ func TestExportAndDeleteTenant(t *testing.T) {
 	if files["archive/aaaaaaaaaaaaaaaaaaaaaaaaaa/invoice.xml"] != "<Invoice/>" {
 		t.Errorf("archived invoice: %q", files["archive/aaaaaaaaaaaaaaaaaaaaaaaaaa/invoice.xml"])
 	}
-	if !strings.Contains(files["users.json"], "ann@acme.test") || !strings.Contains(files["audit.json"], `"login"`) ||
+	if !strings.Contains(files["users.json"], "ann@acme.test") || !strings.Contains(files["audit.json"], `"login"`) || !strings.Contains(files["audit.json"], "admin@platform.test") ||
 		!strings.Contains(files["api_keys.json"], "WXYZ") || !strings.Contains(files["jobs.json"], "bbbbbbbbbbbbbbbbbbbbbbbbbb") {
 		t.Errorf("rows: %v", files)
 	}
@@ -84,7 +87,7 @@ func TestExportAndDeleteTenant(t *testing.T) {
 			}
 		}
 	}), "\n")
-	for _, secret := range []string{"secret-hash", "key-hash", "callback-secret", "cccccccccccccccccccccccccc", "beta"} {
+	for _, secret := range []string{"secret-hash", "key-hash", "callback-secret", "cccccccccccccccccccccccccc", "beta", "203.0.113.9"} {
 		if strings.Contains(all, secret) {
 			t.Errorf("the export holds %q", secret)
 		}

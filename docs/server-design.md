@@ -1273,7 +1273,8 @@ are its finding numbers.
   and every change in the panels and by the subcommands (users, API
   keys, callback secret, OIDC, settings, tenants, retention, domains,
   backups, exports, deletions), never a secret. Owners see their tenant's
-  entries (including an administrator's changes to it) at
+  entries (including an administrator's changes to it, without the
+  administrator's address, AC5) at
   `/panel/audit`, administrators all at `/admin/audit`, the CLI with
   `audit list`; `audit.retention` (365 days) bounds it, purged by the
   panel's hourly sweep. Writing an entry never fails the request.

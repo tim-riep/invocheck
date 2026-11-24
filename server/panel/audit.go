@@ -20,11 +20,14 @@ const AuditPage = 100
 // record writes an event to the audit log. A failure is logged and does
 // not fail the request: the action is done by then.
 func (p *Panel) record(r *http.Request, tenantID int64, actor, action, target, detail string) {
-	e := &store.AuditEvent{TenantID: tenantID, Actor: actor, Action: action, Target: target, Detail: detail, IP: clientIP(r)}
+	p.add(r, &store.AuditEvent{TenantID: tenantID, Actor: actor, Action: action, Target: target, Detail: detail, IP: clientIP(r)})
+}
+
+func (p *Panel) add(r *http.Request, e *store.AuditEvent) {
 	// The request may be cancelled once the action is done; the entry is
 	// still written.
 	if err := p.o.DB.AddAudit(context.WithoutCancel(r.Context()), e); err != nil {
-		p.o.Log.Error("audit log", "action", action, "error", err.Error())
+		p.o.Log.Error("audit log", "action", e.Action, "error", err.Error())
 	}
 }
 
@@ -37,7 +40,8 @@ func (p *Panel) audit(rq *request, action, target, detail string) {
 // the tenant it changed (store.Platform: none), whose owners see it in
 // their audit log.
 func (a *Admin) audit(rq *request, tenantID int64, action, target, detail string) {
-	a.p.record(rq.r, tenantID, rq.session.User.Email, action, target, detail)
+	a.p.add(rq.r, &store.AuditEvent{TenantID: tenantID, Actor: rq.session.User.Email, Action: action, Target: target, Detail: detail,
+		IP: clientIP(rq.r), ByAdmin: tenantID != store.Platform})
 }
 
 // auditQuery reads the filter and the page of an audit page.
@@ -75,6 +79,7 @@ func (p *Panel) auditPage(w http.ResponseWriter, r *http.Request, rq *request) {
 		p.internal(w, rq, err)
 		return
 	}
+	store.WithoutAdminIPs(es)
 	v := p.view(rq, "audit")
 	v.Data = auditView{Events: es, Action: action, Next: pageOf(es)}
 	p.render(w, http.StatusOK, "audit", v)

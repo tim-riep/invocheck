@@ -964,9 +964,11 @@ changed, enabled, disabled, exported and deleted, retention days and
 storage provider, owners added, domain mappings, backups and restores.
 An entry has the time, the tenant (none for the platform), the actor
 (an e-mail address, or `cli` for the command line), the action, its
-object, a detail and the client address; secrets are never part of it.
+object, a detail and the client address; secrets are never part of it,
+and control characters are stored as `?`.
 A tenant's owners see the tenant's entries at `/panel/audit`, which
-include what an administrator changed on their tenant; the administrators
+include what an administrator changed on their tenant and who (not the
+administrator's address, also not in the export); the administrators
 see all at `/admin/audit`; `invocheck-server audit list` prints them.
 Logins refused by the login limits are not recorded, so a client cannot
 fill the log faster than the limits let it try. Entries older than

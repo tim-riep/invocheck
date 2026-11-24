@@ -126,6 +126,25 @@ func TestAuditLog(t *testing.T) {
 	}
 	resp, body = a.get("/admin/audit?tenant=nosuch")
 	wantStatus(t, "unknown tenant", resp, body, http.StatusNotFound)
+
+	// An administrator's change to acme is in acme's log with the
+	// administrator's address, which acme's owners do not see.
+	_, before := b.get("/acme/panel/audit")
+	resp, body = a.post("/admin/tenants/acme/owners", url.Values{"email": {"ops@acme.test"}})
+	if resp.StatusCode != http.StatusOK && resp.StatusCode != http.StatusSeeOther {
+		t.Fatalf("admin creates an owner: %d\n%.1000s", resp.StatusCode, body)
+	}
+	es, _ = f.db.AuditEvents(ctx, store.AuditFilter{Tenant: acme.ID, Limit: 1})
+	if len(es) != 1 || es[0].Actor != "admin@platform.test" || !es[0].ByAdmin || es[0].IP == "" {
+		t.Fatalf("admin's entry: %+v", es[0])
+	}
+	resp, body = b.get("/acme/panel/audit")
+	if !strings.Contains(body, "ops@acme.test") {
+		t.Fatalf("owner's page lacks the admin's change:\n%.2000s", body)
+	}
+	if n, m := strings.Count(body, es[0].IP), strings.Count(before, es[0].IP); n != m {
+		t.Errorf("the owner sees the administrator's address (%d times, was %d)", n, m)
+	}
 }
 
 func TestAdminExportAndDeleteTenant(t *testing.T) {
