@@ -849,7 +849,9 @@ Reviewed and left as they are, with the reason:
   that carries an earlier check of the same key does not move it. The
   totals per tenant are exact; only the split by day or mode can differ
   for such keys. Moving the count would need the mode and verdict of the
-  first check in `documents`, a migration for little gain.
+  first check in `documents`, a migration for little gain. Done in the
+  nineteenth review after M14 (E1), since a document's month can matter
+  to a tenant's bill.
 - Security spots that held: the callback guard (resolved dial, every
   address public, no proxy, no redirects, body cap), the OIDC flow
   (state, nonce, PKCE, the flow bound to the tenant, `email_verified`),
@@ -2090,4 +2092,6 @@ supplies and their resend) and the measurement as a whole. `go test
   group, one more in its own. The total of documents does not change. A
   document counted before version 3 whose events are pruned already
   stays where it is. Tests `TestFirstCheckArrivesLate` and
-  `TestMigrateVersion2`.
+  `TestMigrateVersion2`. The second review after M14 had left this as it
+  was ("a migration for little gain"); the README promised otherwise, and
+  the month of a document is what a bill per month counts.

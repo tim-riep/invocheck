@@ -1259,8 +1259,6 @@ are its finding numbers.
 
 ### Left as they are (the main ones)
 
-- A document is counted on the day, mode and verdict of the first event
-  that reaches the measurement store; a late batch does not move it.
 - The document key is a hash without a secret (README, known limits).
 - A deleted check keeps its archive until its date; a provider removed
   from the configuration holds its tenants' checks in the buffer until
