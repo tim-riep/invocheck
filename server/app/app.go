@@ -62,8 +62,8 @@ type Deps struct {
 	Log    *slog.Logger
 }
 
-// New returns the handler of the all-in-one role: /healthz on every host,
-// and the API of each tenant below the tenant's address, behind the API
+// New returns the handler of the all-in-one role: /healthz, /readyz and
+// /openapi.yaml on every host, and the API of each tenant below the tenant's address, behind the API
 // key middleware, and the tenant panel below {tenant}/panel. Everything
 // else is 404 for now.
 func New(c config.Config, d Deps) http.Handler {
@@ -83,6 +83,7 @@ func New(c config.Config, d Deps) http.Handler {
 		sharedAPI = auth.SharedAPIKey(kd)(tenantAPI)
 	}
 	health := httpx.Healthz(d.Health)
+	spec := api.SpecHandler()
 	ready := httpx.Healthz(func() error {
 		if d.Health != nil {
 			if err := d.Health(); err != nil {
@@ -103,6 +104,12 @@ func New(c config.Config, d Deps) http.Handler {
 		case "/readyz":
 			metrics.SetRoute(r.Context(), "readyz")
 			ready.ServeHTTP(rw, r)
+			return
+		case api.SpecPath:
+			// The API's description, on every host like /healthz; no
+			// tenant slug has a dot.
+			metrics.SetRoute(r.Context(), "openapi")
+			spec.ServeHTTP(rw, r)
 			return
 		}
 		if p := cleanPath(r.URL.Path); p != r.URL.Path {

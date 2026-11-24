@@ -1,8 +1,13 @@
 package app
 
 import (
+	"bytes"
+	"io"
 	"net/http"
 	"testing"
+
+	"github.com/tim-riep/invocheck/server/api"
+	"github.com/tim-riep/invocheck/server/config"
 )
 
 // A path with dot segments or doubled slashes is redirected to its clean
@@ -34,6 +39,35 @@ func TestUncleanPathRedirect(t *testing.T) {
 		}
 		if resp.StatusCode != http.StatusPermanentRedirect || resp.Header.Get("Location") != want {
 			t.Errorf("%s: %s to %q, want 308 to %q", path, resp.Status, resp.Header.Get("Location"), want)
+		}
+	}
+}
+
+// The API's description is served without a key on every host, in both
+// addressing modes.
+func TestOpenAPIServed(t *testing.T) {
+	for _, mode := range []string{"path", "subdomain"} {
+		c := testConfig(nil)
+		hosts := []string{""}
+		if mode == "subdomain" {
+			c = testConfig(func(c *config.Config) { c.Tenancy = config.Tenancy{Addressing: "subdomain", BaseDomain: "example.com"} })
+			hosts = []string{"acme.example.com", "example.com", "admin.example.com"}
+		}
+		f := newServer(t, c, nil)
+		for _, host := range hosts {
+			req, _ := http.NewRequest("GET", f.URL+api.SpecPath, nil)
+			if host != "" {
+				req.Host = host
+			}
+			resp, err := http.DefaultClient.Do(req)
+			if err != nil {
+				t.Fatal(err)
+			}
+			b, _ := io.ReadAll(resp.Body)
+			resp.Body.Close()
+			if resp.StatusCode != http.StatusOK || !bytes.Equal(b, api.OpenAPI) {
+				t.Errorf("%s %q: %s", mode, host, resp.Status)
+			}
 		}
 	}
 }

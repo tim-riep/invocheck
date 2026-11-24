@@ -1,0 +1,590 @@
+openapi: 3.1.0
+info:
+  title: invocheck API
+  version: "1"
+  summary: Checks e-invoices (XRechnung, ZUGFeRD/Factur-X XML, UBL, CII) against EN 16931.
+  description: |
+    The public JSON API of invocheck-server. Every request belongs to one
+    tenant and carries one of the tenant's API keys.
+
+    Tenant addressing. The server is set up either with path addressing
+    (the tenant's slug is the first path segment: /acme/api/v1/check) or
+    with subdomain addressing (acme.example.com/api/v1/check). The shared
+    entry point (/shared/api/v1/... or the bare base domain) serves the
+    same API for clients that do not know the tenant's slug: the API key
+    names the tenant. There, the optional header X-Invocheck-Tenant or the
+    query parameter tenant may name the slug as a safeguard; a slug that is
+    not the key's tenant is answered with 404.
+
+    Modes. POST /api/v1/check checks synchronously and answers with the
+    report. POST /api/v1/jobs queues the invoice and answers 202 at once;
+    the client then polls GET /api/v1/jobs/{id}, or names a callback_url
+    and gets the result POSTed to it (see the callback of createJob).
+
+    Errors. Every error is JSON {"error": {"code": "...", "message": "..."}}
+    with the HTTP status. The code is stable and meant for programs; the
+    message is English text for people. A job or tenant that is not the
+    caller's is always 404, never 403.
+
+    Limits. Requests beyond a limit are answered 429 with a Retry-After
+    header in seconds. The limits are: requests a minute per API key
+    (rate_limited) and per tenant (tenant_rate_limited), checks per day
+    and tenant counted in UTC days (daily_quota), synchronous checks of a
+    tenant at once (too_many_checks), and the places of the job queue
+    (queue_full for the whole server, tenant_queue_full for the tenant).
+    A body above the tenant's upload limit or the server's body limit is
+    413 too_large. A check the server failed to do is not counted against
+    the daily quota.
+  license:
+    name: Apache-2.0
+    identifier: Apache-2.0
+servers:
+  - url: "{origin}/{tenant}"
+    description: Path addressing (tenancy.addressing path, the default).
+    variables:
+      origin:
+        default: http://localhost:8080
+        description: Scheme, host and port of the server.
+      tenant:
+        default: acme
+        description: The tenant's slug.
+  - url: "https://{tenant}.{base_domain}"
+    description: Subdomain addressing (tenancy.addressing subdomain).
+    variables:
+      tenant:
+        default: acme
+      base_domain:
+        default: invocheck.example.com
+  - url: "{origin}/shared"
+    description: >-
+      The shared entry point in path mode (in subdomain mode the bare base
+      domain): the tenant is the API key's.
+    variables:
+      origin:
+        default: http://localhost:8080
+security:
+  - bearer: []
+  - apiKeyHeader: []
+tags:
+  - name: check
+    description: Synchronous checks.
+  - name: jobs
+    description: Asynchronous checks, by polling or with a callback.
+paths:
+  /api/v1/check:
+    post:
+      operationId: check
+      tags: [check]
+      summary: Check an invoice and answer with the report
+      description: |
+        Checks the invoice and answers with the JSON report, or with the
+        HTML report if the Accept header prefers text/html. The check is
+        recorded as a job of mode sync (it appears in GET /api/v1/jobs and in
+        the panel). A check that does not finish within the server's
+        sync_timeout (default 60 s) is answered 503 sync_timeout: check
+        large invoices with a job.
+      parameters:
+        - $ref: "#/components/parameters/lang"
+        - $ref: "#/components/parameters/html"
+        - $ref: "#/components/parameters/name"
+      requestBody:
+        $ref: "#/components/requestBodies/Invoice"
+      responses:
+        "200":
+          description: The check was done. Whether the invoice is valid is in verdict, not in the status.
+          headers:
+            X-Invocheck-Id:
+              description: The id of the check (and of its job record).
+              schema: {type: string}
+            X-Invocheck-Verdict:
+              description: valid, invalid, reject or unchecked.
+              schema: {$ref: "#/components/schemas/Verdict"}
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/CheckResult"}
+            text/html:
+              description: The self-contained HTML report (Accept text/html).
+              schema: {type: string}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "413": {$ref: "#/components/responses/TooLarge"}
+        "415": {$ref: "#/components/responses/UnsupportedMediaType"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+        "500": {$ref: "#/components/responses/InternalError"}
+        "503": {$ref: "#/components/responses/Unavailable"}
+  /api/v1/jobs:
+    post:
+      operationId: createJob
+      tags: [jobs]
+      summary: Queue an invoice as a job
+      description: |
+        Queues the invoice and answers 202 at once; Location is the job's
+        URL. Poll GET /api/v1/jobs/{id} until status is done or failed
+        (a Retry-After of a few seconds between polls is plenty), or pass
+        callback_url to have the result POSTed to you. A callback job needs
+        a callback secret of the tenant (set in the panel); without one it
+        is refused with 400 no_callback_secret. The callback URL must be
+        https and resolve to public addresses only (unless the operator
+        allows more), and the tenant may restrict its hosts. Jobs build the
+        HTML report unless html=0.
+      parameters:
+        - $ref: "#/components/parameters/lang"
+        - name: html
+          in: query
+          description: 0 to skip the HTML report (default 1 for jobs). Also a form field.
+          schema: {type: string, enum: ["0", "1", "true", "false"]}
+        - $ref: "#/components/parameters/name"
+        - name: callback_url
+          in: query
+          description: >-
+            URL that gets the result as a POST when the job ends (done or
+            failed). Also a form field, or the header X-Callback-Url. At most
+            2048 bytes.
+          schema: {type: string, format: uri, maxLength: 2048}
+        - name: X-Callback-Url
+          in: header
+          description: The callback_url as a header.
+          schema: {type: string, format: uri, maxLength: 2048}
+      requestBody:
+        $ref: "#/components/requestBodies/Invoice"
+      responses:
+        "202":
+          description: The job is queued.
+          headers:
+            Location:
+              description: The job's URL.
+              schema: {type: string}
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/JobCreated"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "413": {$ref: "#/components/responses/TooLarge"}
+        "415": {$ref: "#/components/responses/UnsupportedMediaType"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+        "500": {$ref: "#/components/responses/InternalError"}
+        "501":
+          description: Callback jobs are not available on this server (not_implemented); poll instead.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+      callbacks:
+        jobEnded:
+          "{$request.query.callback_url}":
+            post:
+              operationId: jobEndedCallback
+              summary: The job ended (done or failed)
+              description: |
+                The server POSTs the job, as GET /api/v1/jobs/{id} returns it
+                (with the report when done, without the callback state and
+                the HTML), to the callback URL.
+
+                Signature. X-Invocheck-Signature is "v1=" followed by the
+                lowercase hex HMAC-SHA256 of the string
+                "<X-Invocheck-Timestamp>.<raw body>", keyed with the tenant's
+                callback secret (the secret's text as UTF-8 bytes). Verify it
+                over the raw body before parsing it, compare in constant
+                time, and refuse timestamps older than a few minutes (the
+                timestamp is set anew at every attempt). Several "v1="
+                values are not sent; a later scheme would use another
+                prefix.
+
+                Retries. A 2xx answer within 10 s ends the delivery. Anything
+                else (a redirect included: redirects are not followed, an
+                error status, a timeout, a refused connection) is retried:
+                the first attempt at once, then after 30 s, 2 min, 10 min,
+                30 min, 2 h, 6 h, 12 h and 24 h (9 attempts over about 45
+                hours, the operator may change the schedule), then the
+                delivery is failed. The body is the same at every attempt;
+                X-Invocheck-Attempt counts them. Deliveries are at least
+                once: deduplicate by X-Invocheck-Job. The state of the
+                delivery is in the job's callback field.
+              parameters:
+                - name: X-Invocheck-Job
+                  in: header
+                  required: true
+                  description: The job's id.
+                  schema: {type: string}
+                - name: X-Invocheck-Attempt
+                  in: header
+                  required: true
+                  description: The number of this attempt, from 1.
+                  schema: {type: integer, minimum: 1}
+                - name: X-Invocheck-Timestamp
+                  in: header
+                  required: true
+                  description: Unix seconds when this attempt was signed.
+                  schema: {type: integer}
+                - name: X-Invocheck-Signature
+                  in: header
+                  required: true
+                  description: v1=<hex HMAC-SHA256 of "<timestamp>.<body>">.
+                  schema: {type: string, pattern: "^v1=[0-9a-f]{64}$"}
+              requestBody:
+                required: true
+                content:
+                  application/json:
+                    schema: {$ref: "#/components/schemas/Job"}
+              responses:
+                "2XX":
+                  description: Delivered; no further attempts.
+                default:
+                  description: Not delivered; retried by the schedule.
+    get:
+      operationId: listJobs
+      tags: [jobs]
+      summary: List the tenant's jobs, newest first
+      parameters:
+        - name: limit
+          in: query
+          schema: {type: integer, minimum: 1, maximum: 200, default: 50}
+        - name: before
+          in: query
+          description: The next of the previous page.
+          schema: {type: string}
+        - name: mode
+          in: query
+          schema: {type: string, enum: [sync, poll, callback]}
+        - name: state
+          in: query
+          schema: {$ref: "#/components/schemas/JobStatus"}
+      responses:
+        "200":
+          description: A page of jobs, without their reports.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/JobList"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+        "500": {$ref: "#/components/responses/InternalError"}
+  /api/v1/jobs/{id}:
+    parameters:
+      - $ref: "#/components/parameters/jobId"
+    get:
+      operationId: getJob
+      tags: [jobs]
+      summary: Get a job, with its report when done
+      responses:
+        "200":
+          description: The job.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Job"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "410": {$ref: "#/components/responses/Expired"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+        "500": {$ref: "#/components/responses/InternalError"}
+    delete:
+      operationId: deleteJob
+      tags: [jobs]
+      summary: Delete a job and its files from the buffer
+      description: An archive made by retention stays until its date.
+      responses:
+        "204":
+          description: Deleted (also for an expired job).
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+        "500": {$ref: "#/components/responses/InternalError"}
+  /api/v1/jobs/{id}/report.html:
+    parameters:
+      - $ref: "#/components/parameters/jobId"
+    get:
+      operationId: getJobReportHTML
+      tags: [jobs]
+      summary: The HTML report of a job that is done
+      responses:
+        "200":
+          description: The self-contained HTML report.
+          content:
+            text/html:
+              schema: {type: string}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404":
+          description: No such job (not_found), or the job has no HTML report because it failed or ran with html=0 (no_html).
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "409":
+          description: The job is not done yet (not_done); Retry-After says when to ask again.
+          headers:
+            Retry-After: {$ref: "#/components/headers/RetryAfter"}
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "410": {$ref: "#/components/responses/Expired"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+        "500": {$ref: "#/components/responses/InternalError"}
+  /api/v1/jobs/{id}/invoice.xml:
+    parameters:
+      - $ref: "#/components/parameters/jobId"
+    get:
+      operationId: getJobInvoice
+      tags: [jobs]
+      summary: The input of a job, as a download, while buffered
+      responses:
+        "200":
+          description: The invoice as it was sent.
+          content:
+            application/xml:
+              schema: {type: string}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "410": {$ref: "#/components/responses/Expired"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+        "500": {$ref: "#/components/responses/InternalError"}
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: ick_<tenant prefix>_<random>
+      description: >-
+        An API key of the tenant (created in the panel under API keys, or
+        with invocheck-server apikey create), as Authorization: Bearer
+        ick_.... Missing or unknown keys are 401, revoked or expired keys
+        403, a key of another tenant 404. Cookies are ignored.
+    apiKeyHeader:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: The same key in the header X-API-Key, for clients that cannot set Authorization.
+  parameters:
+    lang:
+      name: lang
+      in: query
+      description: Language of the messages and the HTML report (default the tenant's). Also a form field.
+      schema: {type: string, enum: [de, en]}
+    html:
+      name: html
+      in: query
+      description: 1 to include the HTML report in the JSON (field html). Also a form field.
+      schema: {type: string, enum: ["0", "1", "true", "false"]}
+    name:
+      name: name
+      in: query
+      description: A name of the input for the job list (a multipart upload's file name is used otherwise).
+      schema: {type: string}
+    jobId:
+      name: id
+      in: path
+      required: true
+      description: The job's id (26 characters, base32).
+      schema: {type: string}
+  requestBodies:
+    Invoice:
+      required: true
+      description: >-
+        The invoice XML as the body (application/xml, text/xml or any
+        +xml type), or a multipart form with the file in the field invoice
+        and optionally the fields lang, html and callback_url.
+      content:
+        application/xml:
+          schema: {type: string}
+        multipart/form-data:
+          schema:
+            type: object
+            required: [invoice]
+            properties:
+              invoice: {type: string, contentMediaType: application/xml}
+              lang: {type: string, enum: [de, en]}
+              html: {type: string}
+              callback_url: {type: string, format: uri}
+  headers:
+    RetryAfter:
+      description: Seconds to wait before trying again.
+      schema: {type: integer, minimum: 1}
+  responses:
+    BadRequest:
+      description: >-
+        The request is malformed (bad_request: empty invoice, unknown lang,
+        bad limit, ...) or its callback cannot be used (bad_callback_url,
+        no_callback_secret).
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Error"}
+    Unauthorized:
+      description: No API key, or an unknown one (unauthorized).
+      headers:
+        WWW-Authenticate:
+          schema: {type: string}
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Error"}
+    Forbidden:
+      description: The API key is revoked or expired (key_unusable).
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Error"}
+    NotFound:
+      description: No such job, tenant or endpoint, or a key of another tenant (not_found).
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Error"}
+    Expired:
+      description: The job has expired and its files are deleted (expired).
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Error"}
+    TooLarge:
+      description: The body is larger than the upload limit (too_large).
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Error"}
+    UnsupportedMediaType:
+      description: The body is neither XML nor a multipart form (unsupported_media_type).
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Error"}
+    TooManyRequests:
+      description: >-
+        A limit is reached: rate_limited (API key), tenant_rate_limited,
+        daily_quota, too_many_checks (sync checks at once), queue_full or
+        tenant_queue_full (jobs).
+      headers:
+        Retry-After: {$ref: "#/components/headers/RetryAfter"}
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Error"}
+    InternalError:
+      description: The server failed (internal, check_failed).
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Error"}
+    Unavailable:
+      description: >-
+        The check did not finish within the sync timeout (sync_timeout), or
+        no worker is available (no_worker).
+      headers:
+        Retry-After: {$ref: "#/components/headers/RetryAfter"}
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Error"}
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              examples: [daily_quota]
+            message:
+              type: string
+    Verdict:
+      type: string
+      enum: [valid, invalid, reject, unchecked]
+      description: >-
+        valid: conforms to EN 16931 (and to the CIUS it names); invalid:
+        does not conform; reject: conforms to EN 16931 but breaks the rules
+        of the CIUS it declares (rejecting it is recommended); unchecked:
+        no e-invoice invocheck can check.
+    Finding:
+      type: object
+      required: [severity, source, message]
+      properties:
+        rule: {type: string, examples: [BR-CO-10]}
+        severity: {type: string, enum: [fatal, warning, info]}
+        source: {type: string, enum: [input, syntax, mapping, schema, rules, cius, en16931]}
+        message: {type: string}
+        location: {type: string, description: XPath of the node of the input.}
+        billingLocation: {type: string}
+        line: {type: integer}
+        col: {type: integer}
+        code: {type: string, description: W3C error code of a schema error.}
+    CheckResult:
+      type: object
+      required: [id, format, language, valid, verdict, findings, duration, explanation]
+      properties:
+        id: {type: string}
+        format: {type: string, enum: [unknown, ubl-invoice, ubl-credit-note, cii, billing-document]}
+        language: {type: string, enum: [de, en]}
+        cius: {type: string, examples: [XRechnung 3.0.2]}
+        en16931: {type: string, examples: [CEN 1.3.16]}
+        valid: {type: boolean}
+        verdict: {$ref: "#/components/schemas/Verdict"}
+        findings:
+          type: array
+          items: {$ref: "#/components/schemas/Finding"}
+        duration: {type: integer, description: Duration of the check in nanoseconds.}
+        explanation: {type: string, description: What the verdict means, in a sentence.}
+        html: {type: string, description: The HTML report, with html=1 only.}
+    JobStatus:
+      type: string
+      enum: [queued, running, done, failed, expired]
+    JobCreated:
+      type: object
+      required: [id, status, url]
+      properties:
+        id: {type: string}
+        status: {$ref: "#/components/schemas/JobStatus"}
+        url: {type: string}
+    CallbackState:
+      type: object
+      required: [url, state, attempts, max_attempts]
+      properties:
+        url: {type: string}
+        state: {type: string, enum: [waiting, pending, delivered, failed]}
+        attempts: {type: integer}
+        max_attempts: {type: integer}
+        next_at: {type: string, format: date-time}
+        last_at: {type: string, format: date-time}
+        last_status: {type: integer}
+        last_error: {type: string}
+        done_at: {type: string, format: date-time}
+    Job:
+      type: object
+      required: [id, mode, status, url, html, input_size, attempts, created_at, expires_at]
+      properties:
+        id: {type: string}
+        mode: {type: string, enum: [sync, poll, callback]}
+        status: {$ref: "#/components/schemas/JobStatus"}
+        url: {type: string}
+        language: {type: string}
+        html: {type: boolean}
+        input_name: {type: string}
+        input_size: {type: integer}
+        attempts: {type: integer}
+        created_at: {type: string, format: date-time}
+        started_at: {type: string, format: date-time}
+        finished_at: {type: string, format: date-time}
+        expires_at: {type: string, format: date-time}
+        verdict: {$ref: "#/components/schemas/Verdict"}
+        valid: {type: boolean}
+        format: {type: string}
+        en16931: {type: string}
+        cius: {type: string}
+        duration_ms: {type: integer}
+        error: {type: string, description: Why a failed job failed.}
+        links:
+          type: object
+          properties:
+            invoice_xml: {type: string}
+            report_html: {type: string}
+        callback: {$ref: "#/components/schemas/CallbackState"}
+        report: {$ref: "#/components/schemas/CheckResult"}
+    JobList:
+      type: object
+      required: [jobs]
+      properties:
+        jobs:
+          type: array
+          items: {$ref: "#/components/schemas/Job"}
+        next:
+          type: string
+          description: The before= of the next page; absent on the last page.
