@@ -2115,3 +2115,13 @@ fixed:
   `TestJobListCursorAfterDelete` and `TestPanelJobFilters`.
 - A test that `Deliverer.Notify` (the jobs manager's `Ended`) delivers a
   callback at once and not at the next poll: nothing covered it.
+
+Reviewed and left as they are: E1's move of a document (the old group
+loses it only if it still holds one, the migration takes the group of the
+event that inserted the document, so old counts stay consistent); the
+tenant's statistics page and CSV query the session's tenant only, also
+with `tenant=` or `by=tenant` in the address; the chart's list of periods
+stops after 400, so a range of centuries costs no memory; the API's rate
+and upload limits apply after the key is checked, so an anonymous client
+cannot use up a tenant's requests; a job failed for being still queued at
+its expiry is refunded from the day it was accepted.
