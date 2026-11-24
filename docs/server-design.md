@@ -568,7 +568,10 @@ is a second document counted by BT-32 only. `resend-tax-number` does the
 same for a key of BT-32: the credit note of
 `xrechnung-collective-credit-note` sent again with the tax number
 `25 / 200 / 12345` instead of `25/200/12345` and the number in lower case
-counts once (normalisation drops the spaces, but keeps the slashes). `debit-note-interest` shows a
+counts once (normalisation drops the spaces, but keeps the slashes).
+`resend-lab-supplies` is `xrechnung-university-lab-supplies` sent again as
+a plain EN 16931 invoice with the VAT identifier `DE-135.724.680`: hyphen
+and dots are dropped, so it counts once too. `debit-note-interest` shows a
 limit of the key: a debit note not subject to VAT (O) must not carry the
 seller's VAT identifier (BR-O-02), so its key is built from the tax
 number, while the seller's invoices are keyed by the VAT identifier. That

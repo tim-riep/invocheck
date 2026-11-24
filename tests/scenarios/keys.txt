@@ -60,6 +60,8 @@ not-countable/valid-cii.xml	-
 not-countable/valid-ubl.xml	-
 resend-duplicate/valid-cii.xml	VAT	DE 987 654 328	usd-2026-0042
 resend-duplicate/valid-ubl.xml	VAT	DE 987 654 328	usd-2026-0042
+resend-lab-supplies/valid-cii.xml	VAT	DE-135.724.680	LV-2026-48213
+resend-lab-supplies/valid-ubl.xml	VAT	DE-135.724.680	LV-2026-48213
 resend-tax-number/valid-cii.xml	TAX	25 / 200 / 12345	fl-gs-2026-0009
 resend-tax-number/valid-ubl.xml	TAX	25 / 200 / 12345	fl-gs-2026-0009
 reverse-charge/valid-cii.xml	VAT	DE314159262	RC-2026-0310
@@ -72,6 +74,8 @@ self-billing/valid-cii.xml	TAX	231/250/30417	GU-2026-10-117
 self-billing/valid-ubl.xml	TAX	231/250/30417	GU-2026-10-117
 small-business/valid-cii.xml	TAX	201/123/45678	2026-041
 small-business/valid-ubl.xml	TAX	201/123/45678	2026-041
+solar-installer-many-lines/valid-cii.xml	VAT	DE246813573	SOL-2026-0733
+solar-installer-many-lines/valid-ubl.xml	VAT	DE246813573	SOL-2026-0733
 swedish-conference-exempt/valid-cii.xml	VAT	SE556677889901	KG-260981
 swedish-conference-exempt/valid-ubl.xml	VAT	SE556677889901	KG-260981
 tax-representative/valid-cii.xml	-
@@ -110,6 +114,8 @@ xrechnung-saas-subscription/valid-cii.xml	VAT	DE812457300	CW-2026-12-0042
 xrechnung-saas-subscription/valid-ubl.xml	VAT	DE812457300	CW-2026-12-0042
 xrechnung-skonto/valid-cii.xml	VAT	DE161803398	2026-T-00412
 xrechnung-skonto/valid-ubl.xml	VAT	DE161803398	2026-T-00412
+xrechnung-university-lab-supplies/valid-cii.xml	VAT	DE135724680	LV-2026-48213
+xrechnung-university-lab-supplies/valid-ubl.xml	VAT	DE135724680	LV-2026-48213
 zero-rated-ireland/valid-cii.xml	VAT	IE9876543H	INV-IE-2026-3301
 zero-rated-ireland/valid-ubl.xml	VAT	IE9876543H	INV-IE-2026-3301
 zugferd-basic-craftsman/valid-cii.xml	TAX	21/815/08150	2026-0587

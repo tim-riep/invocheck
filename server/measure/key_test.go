@@ -114,7 +114,9 @@ func TestFromReportUnmapped(t *testing.T) {
 // check in a store: the documents counted are the distinct keys once
 // normalised (resend-duplicate is foreign-currency-vat written
 // differently, resend-tax-number is xrechnung-collective-credit-note with
-// the tax number written differently, wholesale-references has the number
+// the tax number written differently, resend-lab-supplies is
+// xrechnung-university-lab-supplies as a plain EN 16931 invoice with the VAT
+// identifier written with a hyphen and dots, wholesale-references has the number
 // of domestic-mixed-rates from another seller), the documents without key
 // are counted apart.
 func TestKeysOfScenarios(t *testing.T) {
@@ -177,6 +179,9 @@ func TestKeysOfScenarios(t *testing.T) {
 	}
 	if byScenario["resend-tax-number"] == "" || byScenario["resend-tax-number"] != byScenario["xrechnung-collective-credit-note"] {
 		t.Errorf("resend-tax-number and xrechnung-collective-credit-note have different keys")
+	}
+	if byScenario["resend-lab-supplies"] == "" || byScenario["resend-lab-supplies"] != byScenario["xrechnung-university-lab-supplies"] {
+		t.Errorf("resend-lab-supplies and xrechnung-university-lab-supplies have different keys")
 	}
 	// The same document number (BT-1) from another seller is another
 	// document.

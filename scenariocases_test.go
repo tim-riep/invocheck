@@ -259,6 +259,7 @@ var scenarios = []scenario{
 	// foreign-currency-vat once more, written differently: the same key
 	// once normalised, see server/measure.
 	{name: "resend-duplicate", cius: zugferdEN16931, key: vatKey("DE 987 654 328", "usd-2026-0042")},
+	{name: "resend-lab-supplies", cius: zugferdEN16931, key: vatKey("DE-135.724.680", "LV-2026-48213")},
 	{name: "xrechnung-skonto", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: vatKey("DE161803398", "2026-T-00412"), variants: []scenarioVariant{
 		{name: "skonto-format", about: "a cash discount in the payment terms with a comma as decimal separator",
 			edits: []edit{{"#PROZENT=2.00#", "#PROZENT=2,00#"}}, expect: rulesFor("BR-DE-18"), reject: true},
@@ -733,6 +734,43 @@ var scenarios = []scenario{
 			edits: []edit{{"<VATIdentifier>ATU24680245</VATIdentifier>", "<VATIdentifier>ATU24680246</VATIdentifier>"}}, expect: rulesFor("BR-INVOCHECK-2")},
 		{name: "allowance-category", about: "the framework discount at 19 % (S), for which there is no breakdown",
 			edits: []edit{{"<VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate><Reason>Rahmenvertragsrabatt</Reason>", "<VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Rahmenvertragsrabatt</Reason>"}}, expect: rulesFor("BR-AE-08", "BR-S-01")},
+	}},
+	{name: "solar-installer-many-lines", cius: zugferdEN16931, key: vatKey("DE246813573", "SOL-2026-0733"), variants: []scenarioVariant{
+		{name: "zero-rated-vat", about: "VAT in the breakdown of the zero rate (Z), not in the VAT total",
+			edits: []edit{{"<VATAmount>0.00</VATAmount><VATCategoryCode>Z</VATCategoryCode>", "<VATAmount>100.00</VATAmount><VATCategoryCode>Z</VATCategoryCode>"}}, expect: rulesFor("BR-CO-14", "BR-CO-17", "BR-Z-09")},
+		{name: "zero-rated-allowance-rate", about: "the package discount on the zero rated lines with a VAT rate of 7 %",
+			edits: []edit{{"<VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate><Reason>Paketrabatt", "<VATCategoryCode>Z</VATCategoryCode><VATRate>7</VATRate><Reason>Paketrabatt"}}, expect: rulesFor("BR-Z-06")},
+		{name: "zero-rated-breakdown", about: "zero rated lines without a breakdown of the zero rate",
+			edits: []edit{{"<VATBreakdown><TaxableAmount>14836.52</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATBreakdown>", ""}}, expect: rulesFor("BR-Z-01")},
+		{name: "allowance-total", about: "an allowance total (BT-107) without the voucher of 50.00",
+			edits: []edit{{"<AllowanceTotal>352.79</AllowanceTotal>", "<AllowanceTotal>302.79</AllowanceTotal>"}}, expect: rulesFor("BR-CO-11", "BR-CO-13")},
+		{name: "rounding", about: "a rounding amount (BT-114) one cent off the amount due",
+			edits: []edit{{"<RoundingAmount>-0.28</RoundingAmount>", "<RoundingAmount>-0.29</RoundingAmount>"}}, expect: rulesFor("BR-CO-16")},
+		{name: "second-account", about: "the second of two accounts for the credit transfer without its IBAN (BT-84)",
+			edits: []edit{{"<AccountIdentifier>DE12500105170648489890</AccountIdentifier>", ""}}, expect: map[string][]string{"ubl": {"BR-50"}, "cii": {"BR-50", "BR-61", "CII-SR-470"}}},
+		{name: "external-reference", about: "the external installation report without its reference (BT-122)",
+			edits: []edit{{"<Reference>IP-2026-118</Reference>", ""}}, expect: map[string][]string{"ubl": {"BR-52"}, "cii": {"BR-52", "FX-SCH-A-000563"}}},
+		{name: "attachment-filename", about: "the embedded data sheet without its file name",
+			edits: []edit{{` filename="datenblatt-wechselrichter.pdf"`, ""}}, expect: map[string][]string{"ubl": {"UBL-DT-07"}, "cii": {"(structural)", "CII-DT-106", "FX-SCH-A-000286"}}},
+		// Without due date (BT-9) and payment terms (BT-20) the amount due
+		// breaks BR-CO-25, which CEN does not report (see cenLaxer): no
+		// variant.
+	}},
+	{name: "xrechnung-university-lab-supplies", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: vatKey("DE135724680", "LV-2026-48213"), variants: []scenarioVariant{
+		{name: "seller-contact-point", about: "an XRechnung without the contact point of the seller (BT-41)",
+			edits: []edit{{"<ContactPoint>Vertrieb Hochschulen</ContactPoint>", ""}}, expect: rulesFor("BR-DE-5"), reject: true},
+		{name: "seller-contact", about: "an XRechnung without the contact of the seller (BG-6)",
+			edits: []edit{{"<Contact><ContactPoint>Vertrieb Hochschulen</ContactPoint><Telephone>+49 7851 99 3300</Telephone><Email>hochschulen@laborversand-or.example</Email></Contact>", ""}}, expect: rulesFor("BR-DE-2"), reject: true},
+		{name: "buyer-city", about: "an XRechnung without the city of the buyer (BT-52)",
+			edits: []edit{{"<Line1>Fahnenbergplatz</Line1><City>Freiburg im Breisgau</City>", "<Line1>Fahnenbergplatz</Line1>"}}, expect: rulesFor("BR-DE-8"), reject: true},
+		{name: "breakdown-rate", about: "the breakdown of the reduced rate without its VAT rate (BT-119)",
+			edits: []edit{{"<VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATBreakdown>", "<VATCategoryCode>S</VATCategoryCode></VATBreakdown>"}}, expect: rulesFor("BR-48", "BR-CO-17", "BR-DE-14", "BR-S-09")},
+		// A type code XRechnung does not list (BR-DE-17) is a warning only:
+		// no variant.
+		{name: "card-besides-transfer", about: "a SEPA credit transfer with a payment card (BG-18) besides the account",
+			edits: []edit{{"</CreditTransfer>", "</CreditTransfer><PaymentCard><PrimaryAccountNumber>4711</PrimaryAccountNumber><HolderName>Universität Freiburg</HolderName></PaymentCard>"}}, expect: rulesFor("BR-DE-23-b"), reject: true},
+		{name: "direct-debit-code", about: "the code of a SEPA direct debit (59) with the account of a credit transfer and no mandate",
+			edits: []edit{{"<PaymentMeansCode>58</PaymentMeansCode>", "<PaymentMeansCode>59</PaymentMeansCode>"}}, expect: rulesFor("BR-DE-25-a", "BR-DE-25-b", "PEPPOL-EN16931-R061"), reject: true},
 	}},
 }
 

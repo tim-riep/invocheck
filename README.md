@@ -1437,7 +1437,21 @@ and e-mail addresses, and fails the run if it finds one.
   the caretaker's flat exempt (E), with line periods of only a start or
   only an end; an XRechnung from an Austrian consultancy to a German
   federal agency under reverse charge (AE), counted by the Austrian VAT
-  identifier. CEN
+  identifier; a solar installer's invoice with sixteen lines, the
+  photovoltaic system at the zero rate (Z) besides 19 %, 7 % and an exempt
+  insurance (E), line and document level allowances and charges in percent
+  and as amounts, a price of three decimals, VAT rounded half up in two
+  rates, a deposit and a negative rounding amount, an embedded PDF and an
+  external document, and two accounts for the credit transfer (BG-17
+  twice); an XRechnung of a laboratory supplier to a university with GTINs,
+  HS codes and the buyer's budget item per line, whose variants break the
+  seller's contact (BR-DE-2, BR-DE-5), the buyer's city (BR-DE-8), the
+  rate of a breakdown (BR-DE-14) and the payment means (BR-DE-23,
+  BR-DE-25); `resend-lab-supplies`, that XRechnung sent again as a plain
+  invoice of EN 16931 with the VAT identifier written `DE-135.724.680` (one
+  document for the server). Two cases cannot be variants: CEN does not
+  report BR-CO-25 (an amount due without due date or payment terms), and a
+  type code XRechnung does not list (BR-DE-17) is a warning only. CEN
   checks a VAT amount only to within one unit of the currency, so a VAT
   amount cut off at the cent instead of rounded breaks no rule.
   `billing.xml` is the BillingDocument written by hand, `valid-ubl.xml` and

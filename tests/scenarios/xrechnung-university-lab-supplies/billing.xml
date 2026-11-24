@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- An XRechnung of a laboratory supplier to a university (Leitweg-ID as
+     buyer reference and electronic address of the buyer), delivered to the
+     goods receipt of an institute: consumables and a centrifuge at 19 %, a
+     journal subscription for the next year and books at 7 %, GTINs and an
+     HS code per item, the budget item of the buyer per line (BT-133), a
+     line allowance in percent, a hazardous goods charge on the document,
+     VAT rounded half down and up (2033.70 x 19 % = 386.403, 583.97 x 7 % =
+     40.8779) and a SEPA credit transfer. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>LV-2026-48213</DocumentNumber>
+  <IssueDate>2026-11-23</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-23</PaymentDueDate>
+  <BuyerReference>08311000-CHEM-31</BuyerReference>
+  <PurchaseOrderReference>BEST-2026-11-0457</PurchaseOrderReference>
+  <PaymentTerms>Zahlbar innerhalb von 30 Tagen ohne Abzug.</PaymentTerms>
+  <ProcessControl><BusinessProcess>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</BusinessProcess><SpecificationIdentifier>urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Laborversand Oberrhein GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 702915</LegalRegistrationIdentifier>
+    <VATIdentifier>DE135724680</VATIdentifier>
+    <ElectronicAddress schemeID="EM">rechnung@laborversand-or.example</ElectronicAddress>
+    <PostalAddress><Line1>Im Rheinhafen 12</Line1><City>Kehl</City><PostCode>77694</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Vertrieb Hochschulen</ContactPoint><Telephone>+49 7851 99 3300</Telephone><Email>hochschulen@laborversand-or.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Albert-Ludwigs-Universität Freiburg</Name>
+    <ElectronicAddress schemeID="0204">08311000-CHEM-31</ElectronicAddress>
+    <PostalAddress><Line1>Fahnenbergplatz</Line1><City>Freiburg im Breisgau</City><PostCode>79098</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Beschaffung Chemie</ContactPoint><Email>beschaffung-chemie@uni.example</Email></Contact>
+  </Buyer>
+  <Delivery>
+    <RecipientName>Institut für Organische Chemie, Warenannahme</RecipientName>
+    <ActualDeliveryDate>2026-11-18</ActualDeliveryDate>
+    <Address><Line1>Albertstraße 21</Line1><City>Freiburg im Breisgau</City><PostCode>79104</PostCode><CountryCode>DE</CountryCode></Address>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>LV-2026-48213 BEST-2026-11-0457</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE11660908000003654321</AccountIdentifier><AccountName>Laborversand Oberrhein GmbH</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentCharge><Amount>35.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Gefahrgutzuschlag Trockeneis</Reason></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>2582.67</LineNetTotal>
+    <ChargeTotal>35.00</ChargeTotal>
+    <TotalWithoutVAT>2617.67</TotalWithoutVAT>
+    <VATTotal>427.28</VATTotal>
+    <TotalWithVAT>3044.95</TotalWithVAT>
+    <AmountDue>3044.95</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>2033.70</TaxableAmount><VATAmount>386.40</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>583.97</TaxableAmount><VATAmount>40.88</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>48</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>307.20</NetAmount>
+    <PurchaseOrderLineReference>10</PurchaseOrderLineReference>
+    <BuyerAccountingReference>Titel 812 01</BuyerAccountingReference>
+    <PriceDetails><NetPrice>6.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Pipettenspitzen 200 µl, steril, 96 Stück</Name><SellerIdentifier>PS-200-S</SellerIdentifier><StandardIdentifier schemeID="0160">4012345000047</StandardIdentifier><ClassificationIdentifier schemeID="HS">39269097</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>202.50</NetAmount>
+    <PurchaseOrderLineReference>20</PurchaseOrderLineReference>
+    <BuyerAccountingReference>Titel 812 01</BuyerAccountingReference>
+    <Allowance><Amount>22.50</Amount><BaseAmount>225.00</BaseAmount><Percentage>10</Percentage><Reason>Hochschulrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>18.75</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Zentrifugenröhrchen 50 ml, 25 Stück</Name><SellerIdentifier>ZR-50</SellerIdentifier><StandardIdentifier schemeID="0160">4012345000054</StandardIdentifier><ClassificationIdentifier schemeID="HS">39233010</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1489.00</NetAmount>
+    <PurchaseOrderLineReference>30</PurchaseOrderLineReference>
+    <BuyerAccountingReference>Titel 812 55</BuyerAccountingReference>
+    <PriceDetails><NetPrice>1489.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Mikrozentrifuge 24 x 2 ml</Name><SellerIdentifier>MZ-24</SellerIdentifier><ClassificationIdentifier schemeID="HS">84211970</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>ANN</UnitCode>
+    <NetAmount>389.00</NetAmount>
+    <PurchaseOrderLineReference>40</PurchaseOrderLineReference>
+    <BuyerAccountingReference>Titel 812 01</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2027-01-01</StartDate><EndDate>2027-12-31</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>389.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Fachzeitschrift Labor und Analytik, Jahresabonnement 2027</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>194.97</NetAmount>
+    <PurchaseOrderLineReference>50</PurchaseOrderLineReference>
+    <BuyerAccountingReference>Titel 812 01</BuyerAccountingReference>
+    <PriceDetails><NetPrice>64.99</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Fachbuch Sicheres Arbeiten im Labor</Name><StandardIdentifier schemeID="0160">9783000000027</StandardIdentifier></ItemInformation>
+  </Line>
+</BillingDocument>

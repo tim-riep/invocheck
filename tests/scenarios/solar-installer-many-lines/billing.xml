@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A solar installer's invoice with sixteen lines: the photovoltaic
+     system at the zero rate (Z, § 12 Abs. 3 UStG), a wallbox, electrical
+     work and material at 19 %, two books at 7 % and an insurance exempt
+     (E). Line allowances in percent and as an amount, a line charge in
+     percent, a price of three decimals (87.5 m x 2.385 = 208.6875), a gross
+     price with discount, a document allowance of 2 % on the zero rated
+     lines (302.786), a voucher and a freight charge at 19 %, VAT rounded
+     half up in both rates (2876.50 x 19 % = 546.535, 74.50 x 7 % = 5.215),
+     a deposit paid in advance (BT-113), the amount due rounded down to
+     whole euros (BT-114 negative), a data sheet as embedded PDF and the
+     installation report as external document, and SEPA credit transfer to
+     either of two accounts (BG-17 twice). The seller gives a VAT identifier
+     and a tax number; the server counts by the VAT identifier. Made up for
+     invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>SOL-2026-0733</DocumentNumber>
+  <IssueDate>2026-11-20</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-04</PaymentDueDate>
+  <BuyerReference>PV Wohnhaus Rebenweg</BuyerReference>
+  <ProjectReference>PV-2026-118</ProjectReference>
+  <PaymentTerms>Zahlbar bis 04.12.2026 ohne Abzug. Die Anzahlung vom 02.10.2026 über 5.000,00 EUR ist abgezogen, der Restbetrag auf volle Euro abgerundet.</PaymentTerms>
+  <Note><SubjectCode>AAI</SubjectCode><Content>Photovoltaikanlage auf dem Wohngebäude Rebenweg 3, Nullsteuersatz nach § 12 Abs. 3 UStG.</Content></Note>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Sonnenwerk Kraichgau GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 731204</LegalRegistrationIdentifier>
+    <VATIdentifier>DE246813573</VATIdentifier>
+    <TaxRegistrationIdentifier>32/045/22718</TaxRegistrationIdentifier>
+    <PostalAddress><Line1>Gewerbestraße 17</Line1><City>Sinsheim</City><PostCode>74889</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Auftragsabrechnung</ContactPoint><Telephone>+49 7261 400 220</Telephone><Email>rechnung@sonnenwerk.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Weingut Sonnenhang Keller GbR</Name>
+    <PostalAddress><Line1>Rebenweg 3</Line1><City>Eppingen</City><PostCode>75031</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Herr Keller</ContactPoint><Email>buero@weingut-sonnenhang.example</Email></Contact>
+  </Buyer>
+  <Delivery>
+    <ActualDeliveryDate>2026-11-13</ActualDeliveryDate>
+    <Address><Line1>Rebenweg 3</Line1><City>Eppingen</City><PostCode>75031</PostCode><CountryCode>DE</CountryCode></Address>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>SOL-2026-0733</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE75512108001245126199</AccountIdentifier><AccountName>Sonnenwerk Kraichgau GmbH</AccountName><ServiceProviderIdentifier>SOGEDEFFXXX</ServiceProviderIdentifier></CreditTransfer>
+    <CreditTransfer><AccountIdentifier>DE12500105170648489890</AccountIdentifier><AccountName>Sonnenwerk Kraichgau GmbH, Projektkonto</AccountName><ServiceProviderIdentifier>INGDDEFFXXX</ServiceProviderIdentifier></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>302.79</Amount><BaseAmount>15139.31</BaseAmount><Percentage>2</Percentage><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate><Reason>Paketrabatt PV-Komplettanlage</Reason><ReasonCode>95</ReasonCode></DocumentAllowance>
+  <DocumentAllowance><Amount>50.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Gutschein Energieberatung</Reason></DocumentAllowance>
+  <DocumentCharge><Amount>79.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Fracht Wallbox und Zählerschrank</Reason><ReasonCode>FC</ReasonCode></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>18210.31</LineNetTotal>
+    <AllowanceTotal>352.79</AllowanceTotal>
+    <ChargeTotal>79.00</ChargeTotal>
+    <TotalWithoutVAT>17936.52</TotalWithoutVAT>
+    <VATTotal>551.76</VATTotal>
+    <TotalWithVAT>18488.28</TotalWithVAT>
+    <PaidAmount>5000.00</PaidAmount>
+    <RoundingAmount>-0.28</RoundingAmount>
+    <AmountDue>13488.00</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>2876.50</TaxableAmount><VATAmount>546.54</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>74.50</TaxableAmount><VATAmount>5.22</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>14836.52</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>149.00</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Steuerfrei nach § 4 Nr. 10 Buchst. a UStG</ExemptionReason></VATBreakdown>
+  <SupportingDocument><Reference>DB-WR-10K</Reference><Description>Datenblatt Wechselrichter</Description><Attachment mimeCode="application/pdf" filename="datenblatt-wechselrichter.pdf">JVBERi0xLjQKJcOkw7zDtsOfCjEgMCBvYmoKPDwvVHlwZS9DYXRhbG9nPj4KZW5kb2JqCnRyYWlsZXIKPDwvUm9vdCAxIDAgUj4+CiUlRU9GCg==</Attachment></SupportingDocument>
+  <SupportingDocument><Reference>IP-2026-118</Reference><Description>Inbetriebnahmeprotokoll</Description><ExternalLocation>https://sonnenwerk.example/protokolle/PV-2026-118.pdf</ExternalLocation></SupportingDocument>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>24</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>4329.72</NetAmount>
+    <Allowance><Amount>227.88</Amount><BaseAmount>4557.60</BaseAmount><Percentage>5</Percentage><Reason>Rabatt Modulpaket</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>189.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>PV-Modul Glas-Glas 430 Wp</Name><SellerIdentifier>SW-M430</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1849.00</NetAmount>
+    <PriceDetails><NetPrice>1849.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Hybridwechselrichter 10 kW</Name><SellerIdentifier>SW-WR10</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>5140.00</NetAmount>
+    <Allowance><Amount>250.00</Amount><Reason>Aktionsrabatt Speicher</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>5390.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Batteriespeicher 10,2 kWh</Name><SellerIdentifier>SW-BS102</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>24</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1016.40</NetAmount>
+    <PriceDetails><NetPrice>42.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Unterkonstruktion Ziegeldach, je Modul</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Quantity>87.5</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>208.69</NetAmount>
+    <PriceDetails><NetPrice>2.385</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Solarkabel 6 mm²</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>6</LineIdentifier>
+    <Quantity>26.5</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>1802.00</NetAmount>
+    <PriceDetails><NetPrice>68.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Montage Photovoltaikanlage</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>7</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>LS</UnitCode>
+    <NetAmount>793.50</NetAmount>
+    <Charge><Amount>103.50</Amount><BaseAmount>690.00</BaseAmount><Percentage>15</Percentage><Reason>Zuschlag Steildach</Reason><ReasonCode>ABK</ReasonCode></Charge>
+    <PriceDetails><NetPrice>690.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Gerüst, Auf- und Abbau</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>8</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>899.00</NetAmount>
+    <PriceDetails><NetPrice>899.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wallbox 11 kW</Name><SellerIdentifier>SW-WB11</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>9</LineIdentifier>
+    <Quantity>3.25</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>234.00</NetAmount>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Installation Wallbox</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>10</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>LS</UnitCode>
+    <NetAmount>1202.80</NetAmount>
+    <Allowance><Amount>37.20</Amount><BaseAmount>1240.00</BaseAmount><Percentage>3</Percentage><Reason>Rabatt Zählerschrank</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>1240.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Umbau Zählerschrank</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>11</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>378.90</NetAmount>
+    <PriceDetails><NetPrice>189.45</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Überspannungsschutz Typ 1+2</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>12</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>LS</UnitCode>
+    <NetAmount>87.80</NetAmount>
+    <PriceDetails><NetPrice>87.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kleinmaterial Elektro</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>13</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>49.90</NetAmount>
+    <PriceDetails><NetPrice>24.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Fachbuch Photovoltaik im Eigenheim</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>14</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>24.60</NetAmount>
+    <PriceDetails><NetPrice>8.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Ratgeber Stromspeicher</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>15</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>149.00</NetAmount>
+    <PriceDetails><NetPrice>149.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Allgefahrenversicherung PV, erstes Jahr</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>16</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>45.00</NetAmount>
+    <PriceDetails><NetPrice>45.00</NetPrice><PriceDiscount>5.00</PriceDiscount><GrossPrice>50.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Entsorgung Verpackung</Name></ItemInformation>
+  </Line>
+</BillingDocument>
