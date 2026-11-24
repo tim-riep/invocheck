@@ -2557,3 +2557,40 @@ noisy machine, so times are rounded; allocations are exact):
 - Neither release adds an API that invocheck could use: validating
   against a compiled schema is still not possible, so every check still
   compiles the schema of the structure.
+
+### End-to-end test of the compose stack
+
+`deploy/e2e/run.sh` builds the image, brings up `deploy/docker-compose.yml`
+(gateway, two workers, measurement, MinIO, SFTP) with the overrides of
+`deploy/e2e/compose.e2e.yml`, runs the S3 conformance test of
+`server/blob` against its MinIO and the test `server/e2e` (build tag
+`e2e`), and tears the stack down; README, Tests, says what it covers.
+The test is a Go test rather than a shell script: it reuses
+`callback.Verify` for the signature and `blob.NewS3` to list MinIO, and
+keeps a cookie jar for the admin panel. It drives the stack only from
+outside (HTTP, the CLI through `docker compose exec`, `docker compose
+kill`), so it tests the image as shipped. Its first runs found two
+faults of the deployment, not of the code:
+
+- **Workers did not start in the image.** `COPY /out/tmp /tmp` copies the
+  directory's contents and creates `/tmp` with mode 0755 owned by root;
+  a tmpfs mounted there (`--tmpfs /tmp`, compose `tmpfs:`) takes that
+  mode, so user 65532 could not create the checker's temporary directory
+  and every worker (and an all-in-one container) stopped with
+  `temporary directory: permission denied`. The gateway, which checks
+  nothing, came up, so the compose stack looked healthy until the first
+  check (503). The Dockerfile now copies a prepared tree (`/tmp` 1777,
+  `/var/lib/invocheck` 0700 owned by 65532) to `/`.
+- **SFTP retention failed with permission denied.** The volume mounted at
+  `/home/invocheck/upload` makes the directory exist, owned by root, and
+  atmoz/sftp sets the owner only of directories it creates.
+  `deploy/sftp/upload-dir.sh` (run before sshd like `hostkey.sh`) gives
+  it to the user.
+
+Docker Hub no longer serves `minio/minio` and `minio/mc` here ("pull
+access denied"; MinIO stopped publishing community images). The compose
+file keeps them as the documented default; `run.sh` falls back to
+`bitnamilegacy/minio` (server and `mc` in one, unmaintained, for tests
+only) through `deploy/e2e/compose.minio-legacy.yml`. The Dockerfile takes
+an optional build secret `build_ca` for builds behind a TLS-intercepting
+proxy; it is used for `go mod download` only and is not in any layer.

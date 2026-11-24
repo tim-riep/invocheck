@@ -1167,6 +1167,29 @@ INVOCHECK_TEST_S3_SECRET_KEY=... go test ./blob` in `server/` (bucket
 `INVOCHECK_TEST_S3_BUCKET`, default `invocheck`; `INVOCHECK_TEST_S3_SECURE=true`
 for TLS). The test writes below a fresh prefix and deletes what it wrote.
 
+`deploy/e2e/run.sh` tests the compose stack end to end (Docker with
+compose and Go on the host): it builds the image, brings up
+`deploy/docker-compose.yml` with the overrides of
+`deploy/e2e/compose.e2e.yml` (callbacks to the host allowed, MinIO on
+`127.0.0.1:19000`, short health and batch intervals) as project
+`invocheck-e2e` with fresh volumes, runs the S3 conformance test above
+against its MinIO and then `go test -tags e2e ./e2e` in `server/`, and
+tears the stack down (`E2E_KEEP=1` leaves it running). The test creates
+an admin, three tenants and their API keys with the CLI in the gateway's
+container, sets retention to MinIO and to SFTP in the admin panel, runs a
+sync check, a job with polling and a job with a callback to a receiver in
+the test (it verifies the signature), compares the usage page with the
+objects in MinIO and the files on the SFTP server, waits for the
+statistics of two countable checks of one document and one that is not
+countable (3 checks, 2 countable, 1 not countable, 1 document), and kills
+`worker1` to check that sync checks and jobs go to `worker2`. Where
+`minio/minio` cannot be pulled (MinIO no longer publishes community images
+on Docker Hub) the script uses `bitnamilegacy/minio` through
+`deploy/e2e/compose.minio-legacy.yml` (or set `E2E_MINIO=legacy`); behind
+a TLS-intercepting proxy pass its CA with `E2E_BUILD_CA=/path/ca.crt`
+(a build secret of `deploy/Dockerfile`, kept out of the image). The
+gateway must be free on port 8080.
+
 The server's tests (`server/app`) include three that guard properties
 rather than features: `TestTenantIsolation` walks every route the API,
 the tenant panel and the admin panel register (they report them) with two

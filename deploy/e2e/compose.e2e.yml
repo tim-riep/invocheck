@@ -1,0 +1,19 @@
+# Overrides of deploy/docker-compose.yml for the end-to-end test
+# (deploy/e2e/run.sh). Not for production: callbacks may reach private
+# addresses over plain HTTP, MinIO is published on the loopback interface,
+# and the timings are short so the test does not wait long.
+services:
+  server:
+    environment:
+      # The test's callback receiver runs on the Docker host.
+      INVOCHECK_CALLBACK_ALLOW_PRIVATE: "true"
+      INVOCHECK_CALLBACK_ALLOW_INSECURE: "true"
+      INVOCHECK_WORKERS_HEALTH_INTERVAL: 500ms
+    extra_hosts: ["host.docker.internal:host-gateway"]
+  worker1: &worker
+    environment:
+      INVOCHECK_MEASUREMENT_BATCH_INTERVAL: 1s
+  worker2: *worker
+  minio:
+    # For the S3 conformance test of server/blob from the host.
+    ports: ["127.0.0.1:${E2E_MINIO_PORT:-19000}:9000"]

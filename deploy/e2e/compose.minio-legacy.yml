@@ -1,0 +1,20 @@
+# MinIO from bitnamilegacy/minio instead of minio/minio and minio/mc, for
+# hosts that cannot pull the latter (MinIO no longer publishes community
+# images on Docker Hub). deploy/e2e/run.sh adds this file when
+# E2E_MINIO=legacy, or when minio/minio cannot be pulled. The image holds
+# both the server and mc; it is unmaintained, so use it for tests only.
+services:
+  minio:
+    image: bitnamilegacy/minio:latest
+    entrypoint: ["/opt/bitnami/minio/bin/minio"]
+    command: ["server", "/data"]
+    # The named volume is owned by root; the image's user 1001 could not
+    # write to it.
+    user: "0:0"
+  minio-init:
+    image: bitnamilegacy/minio:latest
+    entrypoint: ["/bin/sh", "-c"]
+    user: "0:0"
+    environment:
+      PATH: /opt/bitnami/minio-client/bin:/usr/bin:/bin
+      MC_CONFIG_DIR: /tmp/mc
