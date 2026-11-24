@@ -136,11 +136,14 @@ func do(req *http.Request, v any) error {
 		}
 		body, _ := io.ReadAll(resp.Body)
 		resp.Body.Close()
-		if resp.StatusCode == http.StatusTooManyRequests && req.GetBody != nil {
-			// A limit: wait as long as the server asks, then send again.
+		if resp.StatusCode == http.StatusTooManyRequests {
+			// A limit: wait as long as the server asks, then send again
+			// (a request with a body gets a fresh copy of it).
 			s, _ := strconv.Atoi(resp.Header.Get("Retry-After"))
 			time.Sleep(time.Duration(max(s, 1)) * time.Second)
-			req.Body, _ = req.GetBody()
+			if req.GetBody != nil {
+				req.Body, _ = req.GetBody()
+			}
 			continue
 		}
 		if resp.StatusCode >= 300 {
