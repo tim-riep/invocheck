@@ -24,7 +24,8 @@ commands (they work on data_dir/main.db of the configuration):
   admin create-admin [-password-stdin] EMAIL
   tenant create [-name NAME] SLUG
   tenant disable SLUG | tenant enable SLUG | tenant list
-  tenant set-buffer-ttl SLUG DURATION   (0: the configured buffer.ttl)
+  tenant set-buffer-ttl SLUG DURATION   (0: the configured buffer.ttl;
+                    at most buffer.max_ttl or the tenant's cap)
   tenant set-callback-secret [-stdin | -clear] SLUG
   tenant set-callback-hosts SLUG [HOST,...]   (none: any public host)
   tenant set-limits [-concurrent N] [-per-minute N] [-max-upload SIZE]
@@ -66,7 +67,7 @@ func command(cfg config.Config, args []string, stdin io.Reader, stdout, stderr i
 		return 1
 	}
 	defer db.Close()
-	c := &cmd{db: db, stdin: stdin, out: stdout, err: stderr}
+	c := &cmd{db: db, maxTTL: cfg.Buffer.MaxTTL.D(), stdin: stdin, out: stdout, err: stderr}
 	if err := c.run(ctx, args); err != nil {
 		fmt.Fprintln(stderr, "invocheck-server:", err)
 		var ue usageError
@@ -80,10 +81,13 @@ func command(cfg config.Config, args []string, stdin io.Reader, stdout, stderr i
 }
 
 type cmd struct {
-	db    *store.DB
-	stdin io.Reader
-	out   io.Writer
-	err   io.Writer
+	db *store.DB
+	// maxTTL is buffer.max_ttl: the longest buffer TTL a tenant may
+	// have (0: no cap).
+	maxTTL time.Duration
+	stdin  io.Reader
+	out    io.Writer
+	err    io.Writer
 }
 
 func (c *cmd) run(ctx context.Context, args []string) error {
@@ -192,6 +196,17 @@ func (c *cmd) tenantBufferTTL(ctx context.Context, args []string) error {
 	t, err := c.tenant(ctx, a[0])
 	if err != nil {
 		return err
+	}
+	// The cap the panel applies (buffer.max_ttl, or the tenant's own cap
+	// set by an administrator if lower): the jobs would cut a longer TTL
+	// down to it, so the command refuses it instead of storing a value
+	// that does not apply.
+	m := c.maxTTL
+	if t.Settings.BufferTTLMax > 0 && (m <= 0 || t.Settings.BufferTTLMax < m) {
+		m = t.Settings.BufferTTLMax
+	}
+	if m > 0 && d > m {
+		return fmt.Errorf("tenant set-buffer-ttl: %s is longer than the tenant's cap of %s (buffer.max_ttl or the administrator's cap)", d, m)
 	}
 	if err := c.db.SetTenantBufferTTL(ctx, t.ID, d); err != nil {
 		return err

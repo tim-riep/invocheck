@@ -1173,7 +1173,8 @@ are its finding numbers.
 - TTLs: `buffer.max_ttl` and the administrator's per-tenant cap apply to
   choices made before (N3); the forms show the value as it applies (L1);
   `buffer.ttl` above `buffer.max_ttl` is refused (L2); days above 36,500
-  are refused (X5).
+  are refused (X5); the CLI's `tenant set-buffer-ttl` refuses a TTL above
+  the tenant's cap as the panel does (G1).
 
 ### Gateway and workers
 

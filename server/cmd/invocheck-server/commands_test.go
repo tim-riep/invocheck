@@ -65,6 +65,16 @@ func TestCommandsRoundTrip(t *testing.T) {
 	if code, _, _ := cli(t, dir, "", "tenant", "set-buffer-ttl", "beta", "30s"); code != 2 {
 		t.Errorf("set-buffer-ttl below a minute: exit %d", code)
 	}
+	// Longer than buffer.max_ttl (30 days by default): refused, the
+	// stored TTL stays.
+	if code, _, errs := cli(t, dir, "", "tenant", "set-buffer-ttl", "beta", "721h"); code != 1 || !strings.Contains(errs, "cap of 720h0m0s") {
+		t.Errorf("set-buffer-ttl over buffer.max_ttl: exit %d, %q", code, errs)
+	}
+	if out := mustOK("", "tenant", "list"); !regexp.MustCompile(`beta\s+beta\s+true\s+ick_[a-z0-9]{8}_\s+48h0m0s`).MatchString(out) {
+		t.Errorf("buffer TTL changed by a refused command: %s", out)
+	}
+	mustOK("", "tenant", "set-buffer-ttl", "beta", "720h")
+	mustOK("", "tenant", "set-buffer-ttl", "beta", "48h")
 
 	// Callback secret: generated and printed alone, or from standard input.
 	code, out, errs := cli(t, dir, "", "tenant", "set-callback-secret", "beta")

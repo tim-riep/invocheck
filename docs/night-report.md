@@ -105,8 +105,6 @@ und einen SFTP-Server. Die Zugangsdaten in `deploy/example-secrets/` sind
   Zeitlimits begrenzen das, große Rechnungen bleiben langsam (4000 Zeilen
   etwa 6 s, mit go-xslt 0.4.3 etwa 5 s).
 - Retention ohne Replikation und ohne eigene Verschlüsselung at rest.
-- `tenant set-buffer-ttl` in der CLI kennt `buffer.max_ttl` nicht; die
-  Jobs kappen die TTL, die CLI lehnt sie aber nicht ab.
 - Der S3-Konformitätstest läuft nur mit `INVOCHECK_TEST_S3_ENDPOINT`
   (MinIO aus der Compose-Datei); die Compose-Umgebung selbst wurde in
   dieser Umgebung nicht mit Docker gestartet.
@@ -124,6 +122,4 @@ und einen SFTP-Server. Die Zugangsdaten in `deploy/example-secrets/` sind
    mehrere große Mandanten erwartet werden.
 4. Hochverfügbarkeit des Gateways (gemeinsame Datenbank, verteilte
    Warteschlange) nur bei Bedarf angehen; heute bewusst ausgeschlossen.
-5. Metriken (z. B. Prometheus) für Warteschlange, Worker und Outbox.
-6. Review der langen Design-Datei: Abschnitt 5 zu einer kürzeren
-   Zusammenfassung verdichten.
+5. Alarmregeln und ein Dashboard auf den Prometheus-Metriken (`metrics.listen`) einrichten.
