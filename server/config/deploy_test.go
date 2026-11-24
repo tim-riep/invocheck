@@ -58,3 +58,50 @@ func TestComposeMetrics(t *testing.T) {
 		t.Error("the gateway's metrics are not published on the loopback interface only")
 	}
 }
+
+// The Linux packages: the unit, the sysusers and tmpfiles entries, the
+// nfpm contents and the example configuration must name the same user,
+// paths and binary.
+func TestLinuxPackagingConsistent(t *testing.T) {
+	unit := readDeploy(t, "linux/invocheck-server.service")
+	sysusers := readDeploy(t, "linux/sysusers.conf")
+	tmpfiles := readDeploy(t, "linux/tmpfiles.conf")
+	nfpm := readDeploy(t, "linux/nfpm.yaml")
+	example := readDeploy(t, "server.example.yaml")
+	has := func(file, text, want string) {
+		t.Helper()
+		if !strings.Contains(text, want) {
+			t.Errorf("%s does not contain %q", file, want)
+		}
+	}
+	has("invocheck-server.service", unit, "\nExecStart=/usr/bin/invocheck-server -config /etc/invocheck/server.yaml\n")
+	has("invocheck-server.service", unit, "\nUser=invocheck\n")
+	has("invocheck-server.service", unit, "\nStateDirectory=invocheck\n")
+	has("invocheck-server.service", unit, "\nCapabilityBoundingSet=\n")
+	has("invocheck-server.service", unit, "\nProtectSystem=strict\n")
+	has("invocheck-server.service", unit, "\nNoNewPrivileges=yes\n")
+	has("invocheck-server.service", unit, "\nSystemCallFilter=@system-service\n")
+	if strings.Contains(unit, "DynamicUser=") {
+		t.Error("the unit uses DynamicUser=; the packages create the user invocheck")
+	}
+	has("sysusers.conf", sysusers, "\nu invocheck - ")
+	has("tmpfiles.conf", tmpfiles, "\nd /etc/invocheck     0750 root      invocheck -\n")
+	has("tmpfiles.conf", tmpfiles, "\nd /var/lib/invocheck 0700 invocheck invocheck -\n")
+	has("server.example.yaml", example, "\ndata_dir: /var/lib/invocheck ")
+	for _, dst := range []string{
+		"/usr/bin/invocheck-server",
+		"/usr/lib/systemd/system/invocheck-server.service",
+		"/usr/lib/systemd/system/invocheck-server.socket",
+		"/usr/lib/sysusers.d/invocheck-server.conf",
+		"/usr/lib/tmpfiles.d/invocheck-server.conf",
+		"/etc/invocheck/server.yaml",
+	} {
+		has("nfpm.yaml", nfpm, "dst: "+dst+"\n")
+	}
+	if !regexp.MustCompile(`dst: /etc/invocheck/server.yaml\n\s+type: config\|noreplace\n`).MatchString(nfpm) {
+		t.Error("nfpm.yaml: server.yaml is not a config|noreplace file")
+	}
+	// The default listener of the socket unit is http.listen's.
+	has("invocheck-server.socket", readDeploy(t, "linux/invocheck-server.socket"), "\nListenStream=8080\n")
+	has("server.example.yaml", example, "listen: \":8080\"")
+}

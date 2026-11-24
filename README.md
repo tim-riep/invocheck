@@ -457,9 +457,14 @@ replace them before the setup holds anything that matters (the README
 there says how, including the pinned host key). The SFTP server runs as
 root (sshd needs it for its chroot) and is not published.
 
-`deploy/invocheck-server.service` is a hardened systemd unit for the
-static binary (dynamic user, state in `/var/lib/invocheck`, configuration
-in `/etc/invocheck/server.yaml`, secrets in `/etc/invocheck/server.env`).
+On Linux without containers, install the `.deb` or `.rpm` of a release
+(or the tarball); [docs/install-linux.md](docs/install-linux.md) is the
+guide. The packages bring a hardened systemd unit
+(`deploy/linux/invocheck-server.service`: system user `invocheck`, state
+in `/var/lib/invocheck`, configuration in `/etc/invocheck/server.yaml`,
+secrets in `/etc/invocheck/server.env`, logs in the journal), and an
+optional socket unit for socket activation. `deploy/linux/package.sh
+VERSION ARCH` builds all three locally.
 The image is `scratch` with the binary, running as user 65532; its health
 check is `invocheck-server -healthcheck http://127.0.0.1:8080/healthz`.
 
@@ -617,10 +622,10 @@ $S apikey list acme
 $S apikey revoke acme 3
 ```
 
-With the systemd unit, run them as the service's dynamic user so that the
-database keeps its owner (the command is in the comment of
-`deploy/invocheck-server.service`); with Docker, run them in a container
-on the same volume. Without `-password-stdin` a random password is
+With the systemd unit, run them as the service's user so that the
+database keeps its owner (`sudo -u invocheck invocheck-server -config
+/etc/invocheck/server.yaml tenant list`; docs/install-linux.md); with
+Docker, run them in a container on the same volume. Without `-password-stdin` a random password is
 generated and printed once. Passwords are stored as argon2id hashes (64 MiB, 3 passes,
 parallelism 2) in the PHC format; a hash with older parameters is replaced
 on the next successful login. At most four hashes are computed at once,
@@ -1162,9 +1167,10 @@ be.
   65532, for a read-only root filesystem with `/tmp` as tmpfs and the data
   directory as a volume; the compose file adds no capabilities,
   `no-new-privileges`, memory, CPU and process limits and a stop grace
-  period longer than `http.shutdown_timeout`. The systemd unit runs as a
-  dynamic user with `ProtectSystem=strict`, a system call filter, no
-  capabilities and memory and task limits.
+  period longer than `http.shutdown_timeout`. The systemd unit runs as the
+  system user `invocheck` with `ProtectSystem=strict`, a system call
+  filter, no capabilities, `PrivateUsers=` and memory and task limits
+  (`systemd-analyze security`: 1.1).
 
 ### Known limits of the server
 
@@ -1485,7 +1491,8 @@ git push origin v0.1.0`) and publishes a GitHub release with:
 |---|---|
 | `invocheck-<version>-macos-arm64.zip` | `invocheck.app` (Apple silicon), `cli/invocheck` |
 | `invocheck-<version>-windows-amd64.zip` | `invocheck.exe` (the app, needs the WebView2 runtime of Windows, which Windows 10 and 11 have), `cli/invocheck.exe` |
-| `invocheck-server-<version>-linux-amd64.tar.gz`, `-linux-arm64.tar.gz` | The server `invocheck-server`, static (`CGO_ENABLED=0`), with `invocheck-server.service` and `server.example.yaml` |
+| `invocheck-server-<version>-linux-amd64.tar.gz`, `-linux-arm64.tar.gz` | The server `invocheck-server`, static (`CGO_ENABLED=0`), with the systemd units, sysusers/tmpfiles files, `server.example.yaml` and `install-linux.md` |
+| `invocheck-server_<version>-1_amd64.deb`, `_arm64.deb`, `invocheck-server-<version>-1.x86_64.rpm`, `.aarch64.rpm` | The same server as a package (docs/install-linux.md) |
 | `SHA256SUMS.txt` | Checksums of the packages |
 
 Each package also holds `README.md`, `LICENSE` and `THIRD_PARTY_NOTICES.md`.
@@ -1539,7 +1546,7 @@ it needs `CODELISTGEN_INPUT`.
 | `cmd/invocheck` | Command line tool |
 | `cmd/invocheck-app` | Desktop app, a Go module of its own because of Wails |
 | `server/` | The HTTP server, a Go module of its own, see [Server](#server) |
-| `deploy/` | Dockerfile, systemd unit and example configuration of the server |
+| `deploy/` | Dockerfile, compose files and example configuration of the server; `deploy/linux/` the systemd units and the .deb/.rpm packaging |
 | `cen/` | The validation artefacts of CEN for EN 16931, one directory per release, unchanged, EUPL 1.2, with the German texts of their rules (`messages.xml`). Embedded |
 | `schema/` | XSD 1.1 of the structure of the BillingDocument, the format of the view: order, number and types of the business terms, no business rules. Entry point `en16931-billing-document.xsd`. Embedded |
 | `mapping/<syntax>/mapping.xml` | Mapping table between BillingDocument and the syntax (`ubl`, `cii`), maintained by hand |

@@ -1,6 +1,7 @@
 # Builds the command line tool and the desktop app for macOS (Apple
 # silicon, arm64) and Windows (x64, amd64), the server invocheck-server as
-# a static binary for Linux amd64 and arm64, and the server's Docker image
+# a static binary for Linux amd64 and arm64 (tarball, .deb and .rpm, by
+# deploy/linux/package.sh), and the server's Docker image
 # (linux/amd64 and linux/arm64), and publishes them when a tag v* is
 # pushed: the packages as a GitHub release, the image to the GitHub
 # container registry (ghcr.io/<owner>/invocheck-server):
@@ -28,6 +29,7 @@ permissions:
 env:
   WAILS_VERSION: v2.17.0
   GOVULNCHECK_VERSION: v1.5.0
+  NFPM_VERSION: v2.43.0
 
 jobs:
   test:
@@ -77,28 +79,24 @@ jobs:
           else
             version="0.0.0-dev.${GITHUB_SHA::7}"
           fi
-          echo "package=invocheck-server-$version-linux-${{ matrix.arch }}" >> "$GITHUB_OUTPUT"
-      - name: Build the server (static)
-        working-directory: server
-        env:
-          CGO_ENABLED: "0"
-          GOOS: linux
-          GOARCH: ${{ matrix.arch }}
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Install nfpm
+        run: go install github.com/goreleaser/nfpm/v2/cmd/nfpm@${NFPM_VERSION}
+      - name: Build the tarball, .deb and .rpm
+        run: deploy/linux/package.sh "${{ steps.version.outputs.version }}" "${{ matrix.arch }}" dist
+      - name: Inspect the packages
         run: |
-          dir="../dist/${{ steps.version.outputs.package }}"
-          mkdir -p "$dir"
-          go build -trimpath -ldflags "-s -w -buildid=" -o "$dir/invocheck-server" ./cmd/invocheck-server
-      - name: Package
-        run: |
-          dir="dist/${{ steps.version.outputs.package }}"
-          # Static: no interpreter, no shared libraries.
-          file "$dir/invocheck-server" | tee /dev/stderr | grep -q "statically linked"
-          cp README.md LICENSE THIRD_PARTY_NOTICES.md deploy/invocheck-server.service deploy/server.example.yaml "$dir/"
-          tar -C dist -czf "dist/${{ steps.version.outputs.package }}.tar.gz" "${{ steps.version.outputs.package }}"
+          dpkg-deb --info dist/*.deb
+          dpkg-deb --contents dist/*.deb
+          dpkg-deb --contents dist/*.deb | grep ' ./usr/bin/invocheck-server$' >/dev/null
+          dpkg-deb --ctrl-tarfile dist/*.deb | tar -xO ./conffiles | grep -x /etc/invocheck/server.yaml
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ steps.version.outputs.package }}
-          path: dist/${{ steps.version.outputs.package }}.tar.gz
+          name: invocheck-server-${{ steps.version.outputs.version }}-linux-${{ matrix.arch }}
+          path: |
+            dist/*.tar.gz
+            dist/*.deb
+            dist/*.rpm
           if-no-files-found: error
 
   image:
@@ -222,11 +220,11 @@ jobs:
           path: dist
           merge-multiple: true
       - name: Checksums
-        run: cd dist && sha256sum *.zip *.tar.gz > SHA256SUMS.txt
+        run: cd dist && sha256sum *.zip *.tar.gz *.deb *.rpm > SHA256SUMS.txt
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/*.zip dist/*.tar.gz dist/SHA256SUMS.txt \
+          gh release create "$GITHUB_REF_NAME" dist/*.zip dist/*.tar.gz dist/*.deb dist/*.rpm dist/SHA256SUMS.txt \
             --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes \
             --title "invocheck ${GITHUB_REF_NAME#v}"

@@ -1,0 +1,21 @@
+# Socket activation of the invocheck server (optional): systemd listens
+# and starts invocheck-server.service on the first connection, or passes
+# the socket when the service is started. It replaces http.listen; to
+# listen elsewhere, e.g. on port 443 behind no proxy or on one address:
+#   systemctl edit invocheck-server.socket
+#     [Socket]
+#     ListenStream=
+#     ListenStream=127.0.0.1:8080
+# Then: systemctl enable --now invocheck-server.socket
+# Exactly one ListenStream= is allowed (the server takes one socket).
+
+[Unit]
+Description=invocheck server socket
+Documentation=https://github.com/tim-riep/invocheck
+
+[Socket]
+ListenStream=8080
+NoDelay=yes
+
+[Install]
+WantedBy=sockets.target

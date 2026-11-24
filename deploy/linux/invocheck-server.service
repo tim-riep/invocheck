@@ -1,36 +1,38 @@
-# systemd unit of the invocheck server.
+# systemd unit of the invocheck server, as the .deb and .rpm packages
+# install it (/usr/lib/systemd/system). The install guide for packages and
+# the tarball is docs/install-linux.md.
 #
-#   install -m 0755 invocheck-server /usr/local/bin/
-#   install -d -m 0750 /etc/invocheck
-#   install -m 0640 deploy/server.example.yaml /etc/invocheck/server.yaml
-#   install -m 0644 deploy/invocheck-server.service /etc/systemd/system/
-#   systemctl daemon-reload && systemctl enable --now invocheck-server
+# The service runs as the system user invocheck (sysusers.conf), reads
+# /etc/invocheck/server.yaml (root:invocheck 0640) and, if present,
+# secrets as INVOCHECK_* variables from /etc/invocheck/server.env
+# (root:root 0600, read by systemd before it drops privileges), and keeps
+# its state in /var/lib/invocheck. Logs go to the journal (stderr), so no
+# logrotate is needed: journalctl -u invocheck-server.
 #
-# Tenants, users and API keys are managed with the subcommands; run them
-# as the service's dynamic user, so the database keeps its owner:
+# Local settings belong in a drop-in, not in this file:
+#   systemctl edit invocheck-server     (e.g. MemoryMax=4G)
 #
-#   systemd-run --wait --pipe -p DynamicUser=yes -p User=invocheck-server \
-#     -p StateDirectory=invocheck -p Environment=INVOCHECK_DATA_DIR=/var/lib/invocheck \
-#     /usr/local/bin/invocheck-server -config /etc/invocheck/server.yaml tenant create acme
-#
-# Secrets can go into /etc/invocheck/server.env (mode 0600) as
-# INVOCHECK_* variables.
+# With invocheck-server.socket enabled, systemd holds the listening
+# socket and passes it to the service (socket activation): the port of
+# the socket unit replaces http.listen (workers.listen, measurement.listen
+# in those roles), and a port below 1024 needs no capability.
 
 [Unit]
 Description=invocheck server: EN 16931 e-invoice validation
 Documentation=https://github.com/tim-riep/invocheck
-After=network-online.target
+After=network-online.target invocheck-server.socket
 Wants=network-online.target
 
 [Service]
 Type=exec
-ExecStart=/usr/local/bin/invocheck-server -config /etc/invocheck/server.yaml
+ExecStart=/usr/bin/invocheck-server -config /etc/invocheck/server.yaml
 EnvironmentFile=-/etc/invocheck/server.env
 Environment=INVOCHECK_DATA_DIR=/var/lib/invocheck
-DynamicUser=yes
+User=invocheck
+Group=invocheck
 StateDirectory=invocheck
 StateDirectoryMode=0700
-ConfigurationDirectory=invocheck
+WorkingDirectory=/var/lib/invocheck
 PrivateTmp=yes
 Restart=on-failure
 RestartSec=2s
@@ -44,7 +46,7 @@ LimitNOFILE=65536
 MemoryMax=2G
 TasksMax=512
 
-# Hardening
+# Hardening (systemd-analyze security invocheck-server: 1.1, "OK")
 NoNewPrivileges=yes
 ProtectSystem=strict
 ProtectHome=yes
@@ -72,6 +74,8 @@ SystemCallErrorNumber=EPERM
 CapabilityBoundingSet=
 AmbientCapabilities=
 UMask=0077
+RemoveIPC=yes
+PrivateUsers=yes
 
 [Install]
 WantedBy=multi-user.target

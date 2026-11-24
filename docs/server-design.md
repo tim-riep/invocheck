@@ -18,9 +18,10 @@ T1 to T3, a fourth U1 to U4 and a second lane beside it V1 to V6, a
 fifth W1 to W6, a sixth X1 to X5 with a second lane Y1 to Y5, a
 seventh Z1 to Z5, an eighth Q1 to Q5, a ninth P1 to P4 and a tenth
 O1 and on (all at the end of section 5). Prometheus metrics for every
-role are done as well (2.14; "Metrics" in section 5), and fair
-scheduling of the jobs between tenants with limits per tenant ("Tenant
-fairness and limits" in section 5).
+role are done as well (2.14; "Metrics" in section 5), fair scheduling
+of the jobs between tenants with limits per tenant ("Tenant fairness and
+limits" in section 5), and .deb and .rpm packages with a system user and
+socket activation ("Linux packages" in section 5).
 Milestones are listed at the end with their status; each milestone
 updates this document where it changes a decision, and section 5 records
 where the build deviates from the design.
@@ -191,7 +192,9 @@ server/
   retention/              archiving of invoices and reports, purge, usage
   panel/                  html/template panels (tenant, admin, shared), embedded
                           templates and static assets
-  deploy/                 Dockerfile, docker-compose.yml, systemd unit, example config
+  deploy/                 Dockerfile, docker-compose.yml, example config
+  deploy/linux/           systemd unit and socket, sysusers/tmpfiles, nfpm
+                          config and package.sh (.deb, .rpm, tarball)
 ```
 
 ### 2.3 Data model
@@ -2789,3 +2792,60 @@ panel (README "Tenant limits and fair scheduling").
   another tenant's job (`TestNoisyTenantDoesNotStarve`), and the admin
   form, the usage in both panels and the refused panel upload
   (`TestPanelLimits`).
+
+### Linux packages
+
+- **Packages.** `deploy/linux/package.sh VERSION ARCH [OUTDIR]` builds
+  the static binary and, from it, the tarball and with nfpm
+  (`deploy/linux/nfpm.yaml`, pinned v2.43.0) a .deb and an .rpm. The
+  release workflow runs it for amd64 and arm64 and publishes all three
+  (and their checksums); it also checks the binary path and the conffile
+  of the .deb. One package per architecture for every distribution: the
+  binary has no shared libraries. A prerelease version `0.1.0-rc.1`
+  becomes `0.1.0~rc.1` in both formats (sorts before `0.1.0`). Install
+  guide: `docs/install-linux.md`.
+- **A system user, not `DynamicUser=`.** The unit (now
+  `deploy/linux/invocheck-server.service`, `/usr/bin`) ran as a dynamic
+  user, which made the admin subcommands awkward (`systemd-run -p
+  DynamicUser=yes ...`) and the owner of `/var/lib/invocheck` a changing
+  uid. It now runs as `invocheck`, created by `sysusers.d` (fallback:
+  `useradd` in the post-install script); `sudo -u invocheck
+  invocheck-server ...` runs the subcommands. `tmpfiles.d` makes
+  `/etc/invocheck` 0750 root:invocheck and `/var/lib/invocheck` 0700.
+  `ConfigurationDirectory=` is gone (the package owns the directory).
+- **Hardening** as before plus `PrivateUsers=` and `RemoveIPC=`;
+  `systemd-analyze security --offline=true` rates the unit 1.1 ("OK");
+  what is left is network access (`PrivateNetwork=`, `IPAddressDeny=`),
+  which the service needs.
+- **Configuration** `/etc/invocheck/server.yaml` is a conffile
+  (`config|noreplace`), packaged as root:root 0640 and given to the group
+  `invocheck` by the post-install script (the user does not exist when
+  the archive is unpacked). Secrets stay in the optional
+  `/etc/invocheck/server.env` (root 0600, read by systemd).
+- **Lifecycle.** A fresh install is not enabled or started (it needs
+  tenants and keys first; Fedora's preset default is the same). An
+  upgrade restarts a running service (`try-restart`). Removal stops and
+  disables service and socket; the state in `/var/lib/invocheck` and the
+  user stay, also on purge, because the database holds tenants, keys and
+  buffered invoices: the guide says how to remove them.
+- **Socket activation** (`invocheck-server.socket`, not enabled): the
+  server takes one stream socket of `LISTEN_FDS` (checked against
+  `LISTEN_PID`; the variables are unset) as the role's main listener
+  (`http.listen`, `workers.listen` or `measurement.listen`); more than one
+  socket, or a datagram socket, is an error; the metrics listener always
+  listens itself. Cheap (no dependency, about 50 lines) and it lets the
+  service without capabilities serve port 443.
+- **Logs** go to the journal (stderr); no logrotate configuration.
+- **Not done:** an apt/dnf repository (the packages are release assets),
+  package signatures (nfpm can sign with a GPG key once there is one),
+  an SELinux policy module (the service runs as `unconfined_service_t`),
+  and a test of the packages in CI beyond inspecting the .deb.
+- **Verified** by `activation_test.go` (a passed TCP socket serves HTTP;
+  other process, zero, several and datagram sockets) and by building the
+  packages locally and installing them in Debian 12 and Fedora 41
+  containers: user, modes, a subcommand as `invocheck`, conffile kept on
+  reinstall, removal keeps the state. The unit itself passes
+  `systemd-analyze verify` and `security --offline=true`, but was not
+  started under systemd here (no systemd container could be built in
+  this environment): the first start on a real host with
+  `PrivateUsers=` is worth watching.
