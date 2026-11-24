@@ -64,3 +64,4 @@ figure.chart svg { display: block; width: 100%; height: auto; }
 form.filters { max-width: none; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); align-items: end; }
 form.filters fieldset { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin: 0; border: 1px solid var(--line); border-radius: 4px; }
 form.filters fieldset legend { color: var(--muted); }
+form.below { margin-top: .75rem; }

@@ -6,7 +6,7 @@
 <tbody>
 {{range .Data.Rows}}
 <tr>
-  <td><a href="{{$.Base}}/tenants/{{.TenantSlug}}">{{.TenantSlug}}</a> {{.TenantName}}</td>
+  <td><a href="{{$.Base}}/tenants/{{.TenantSlug}}">{{.TenantSlug}}</a>{{if ne .TenantName .TenantSlug}} {{.TenantName}}{{end}}</td>
   <td>{{if gt .Days 0}}{{.Days}}{{else}}–{{end}}</td>
   <td>{{if .Provider}}{{.Provider}}{{else}}{{$.T "admin.provider_default"}}{{end}}</td>
   <td>{{.Archives}}</td>
@@ -18,9 +18,21 @@
 </tbody>
 <tfoot><tr><th>{{.T "usage.total"}}</th><td></td><td></td><td>{{.Data.Total.Archives}}</td><td>{{.Data.Total.Objects}}</td><td title="{{.Data.Total.Bytes}}">{{size .Data.Total.Bytes}}</td><td></td></tr></tfoot>
 </table>
-<form method="post" action="{{.Base}}/usage/recount">
+<form class="below" method="post" action="{{.Base}}/usage/recount">
   <input type="hidden" name="csrf" value="{{.CSRF}}">
   <button type="submit">{{.T "usage.recount"}}</button>
 </form>
+<h2>{{.T "usage.by_provider"}}</h2>
+<p class="note">{{.T "usage.provider_note"}}</p>
+<table>
+<thead><tr><th>{{.T "usage.provider"}}</th><th>{{.T "usage.archives"}}</th><th>{{.T "usage.objects"}}</th><th>{{.T "usage.bytes"}}</th></tr></thead>
+<tbody>
+{{range .Data.Providers}}
+<tr><td>{{.Provider}}</td><td>{{.Archives}}</td><td>{{.Objects}}</td><td title="{{.Bytes}}">{{size .Bytes}}</td></tr>
+{{else}}
+<tr><td colspan="4">–</td></tr>
+{{end}}
+</tbody>
+</table>
 {{end}}
 {{end}}

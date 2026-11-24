@@ -27,6 +27,8 @@ var retentionTexts = map[string]map[string]string{
 		"usage.recount":            "Recount",
 		"usage.recounted":          "Recounted.",
 		"usage.total":              "Total",
+		"usage.by_provider":        "By storage provider",
+		"usage.provider_note":      "From the archive records: what each provider holds now, also archives of a tenant that has since moved to another provider.",
 		"usage.archives":           "Archives",
 		"usage.objects":            "Objects",
 		"usage.bytes":              "Bytes",
@@ -50,6 +52,8 @@ var retentionTexts = map[string]map[string]string{
 		"usage.recount":            "Neu zählen",
 		"usage.recounted":          "Neu gezählt.",
 		"usage.total":              "Summe",
+		"usage.by_provider":        "Nach Speicheranbieter",
+		"usage.provider_note":      "Aus den Archiv-Einträgen: was jeder Anbieter jetzt hält, auch Archive eines Mandanten, der inzwischen zu einem anderen Anbieter gewechselt ist.",
 		"usage.archives":           "Archive",
 		"usage.objects":            "Objekte",
 		"usage.bytes":              "Bytes",
@@ -206,7 +210,12 @@ func (a *Admin) usageView(w http.ResponseWriter, rq *request, us []store.Usage, 
 		total.Archives += u.Archives
 		rows = append(rows, row)
 	}
-	v.Data = map[string]any{"Rows": rows, "Total": total}
+	pus, err := a.p.o.DB.ProviderUsages(ctx)
+	if err != nil {
+		a.internal(w, rq, err)
+		return
+	}
+	v.Data = map[string]any{"Rows": rows, "Total": total, "Providers": pus}
 	a.render(w, http.StatusOK, "usage", v)
 }
 

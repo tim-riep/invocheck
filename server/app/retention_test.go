@@ -160,6 +160,11 @@ func TestRetentionPanelAndUsage(t *testing.T) {
 	if !strings.Contains(body, `href="/admin/tenants/acme"`) || !strings.Contains(body, "<td>"+itoa(int64(n))+"</td>") {
 		t.Fatalf("usage page:\n%.3000s", body)
 	}
+	// By provider: acme's one archive in "second"; "Acme" after the slug.
+	if !strings.Contains(body, "By storage provider") || !strings.Contains(body, "<tr><td>second</td><td>1</td><td>"+itoa(int64(n))+"</td>") ||
+		!strings.Contains(body, `acme</a> Acme</td>`) {
+		t.Fatalf("usage by provider:\n%.4000s", body)
+	}
 	us, _ := f.db.Usages(ctx)
 	f.db.SetUsage(ctx, us[0].TenantID, 1, 1)
 	resp, body = admin.post("/admin/usage/recount", nil)
