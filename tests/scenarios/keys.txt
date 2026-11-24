@@ -16,6 +16,8 @@ carpenter-instalments/valid-cii.xml	VAT	DE817263547	TS-2026-0388
 carpenter-instalments/valid-ubl.xml	VAT	DE817263547	TS-2026-0388
 ceuta-ipsi/valid-cii.xml	VAT	ESA12345674	CE-2026-0208
 ceuta-ipsi/valid-ubl.xml	VAT	ESA12345674	CE-2026-0208
+club-membership-fees/valid-cii.xml	TAX	232/141/08815	BSG-2027-004
+club-membership-fees/valid-ubl.xml	TAX	232/141/08815	BSG-2027-004
 commercial-rent-option/valid-cii.xml	TAX	143/215/50039	M-2026-12-0042
 commercial-rent-option/valid-ubl.xml	TAX	143/215/50039	M-2026-12-0042
 construction-13b/valid-cii.xml	TAX	27/840/11223	TB-2026/118
@@ -38,6 +40,8 @@ export-credit-note-gbp/valid-cii.xml	VAT	DE258046918	GS-UK-2026-0014
 export-credit-note-gbp/valid-ubl.xml	VAT	DE258046918	GS-UK-2026-0014
 export-foreign-currency/valid-cii.xml	VAT	DE987654328	EX-2026-0019
 export-foreign-currency/valid-ubl.xml	VAT	DE987654328	EX-2026-0019
+export-norway-hydraulics/valid-cii.xml	VAT	DE294817367	HX-2026-11-0207
+export-norway-hydraulics/valid-ubl.xml	VAT	DE294817367	HX-2026-11-0207
 export-switzerland-chf/valid-cii.xml	VAT	DE357913577	EXP-CH-2026-0093
 export-switzerland-chf/valid-ubl.xml	VAT	DE357913577	EXP-CH-2026-0093
 factoring/valid-cii.xml	VAT	DE271828180	F-2026-3317
@@ -110,6 +114,8 @@ xrechnung-final-construction/valid-cii.xml	VAT	DE135792460	SR-2026-0312
 xrechnung-final-construction/valid-ubl.xml	VAT	DE135792460	SR-2026-0312
 xrechnung-heat-direct-debit-payee/valid-cii.xml	VAT	DE334455664	WV-2026-10-55102
 xrechnung-heat-direct-debit-payee/valid-ubl.xml	VAT	DE334455664	WV-2026-10-55102
+xrechnung-occupational-physician/valid-cii.xml	TAX	203/250/61147	AM-2026-1031
+xrechnung-occupational-physician/valid-ubl.xml	TAX	203/250/61147	AM-2026-1031
 xrechnung-partial-invoice/valid-cii.xml	VAT	DE135792460	AR-2026-0312-02
 xrechnung-partial-invoice/valid-ubl.xml	VAT	DE135792460	AR-2026-0312-02
 xrechnung-payee-delivery/valid-cii.xml	VAT	DE732050804	CAT-2026-1107

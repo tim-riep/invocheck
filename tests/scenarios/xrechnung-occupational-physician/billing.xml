@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- An XRechnung of an occupational physician to municipal works: medical
+     check-ups and on-site care exempt (E), expert opinions for an insurer
+     taxable at 19 %, a framework allowance on the exempt services and a
+     travel charge in E besides a writing fee in S. The physician has only a
+     tax number (BT-32) and her doctor number as seller identifier (BT-29). Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>AM-2026-1031</DocumentNumber>
+  <IssueDate>2026-11-06</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-06</PaymentDueDate>
+  <BuyerReference>14612000-ARBMED-37</BuyerReference>
+  <ContractReference>RV-AM-2024-02</ContractReference>
+  <PaymentTerms>Zahlbar innerhalb von 30 Tagen ohne Abzug.</PaymentTerms>
+  <ProcessControl><BusinessProcess>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</BusinessProcess><SpecificationIdentifier>urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Dr. med. Henrike Albrecht, Fachärztin für Arbeitsmedizin</Name>
+    <Identifier>LANR 482913601</Identifier>
+    <TaxRegistrationIdentifier>203/250/61147</TaxRegistrationIdentifier>
+    <ElectronicAddress schemeID="EM">abrechnung@arbeitsmedizin-albrecht.example</ElectronicAddress>
+    <PostalAddress><Line1>Königsbrücker Straße 58</Line1><City>Dresden</City><PostCode>01099</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Praxisverwaltung</ContactPoint><Telephone>+49 351 8104470</Telephone><Email>verwaltung@arbeitsmedizin-albrecht.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Stadtwerke Elbtal, Eigenbetrieb</Name>
+    <ElectronicAddress schemeID="0204">14612000-ARBMED-37</ElectronicAddress>
+    <PostalAddress><Line1>Rosenstraße 32</Line1><City>Dresden</City><PostCode>01067</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Arbeitssicherheit</ContactPoint><Email>arbeitssicherheit@stadtwerke-elbtal.example</Email></Contact>
+  </Buyer>
+  <Delivery>
+    <BillingPeriod><StartDate>2026-10-01</StartDate><EndDate>2026-10-31</EndDate></BillingPeriod>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>AM-2026-1031</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE02120300000000202051</AccountIdentifier><AccountName>Dr. med. Henrike Albrecht</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>67.68</Amount><BaseAmount>2256.00</BaseAmount><Percentage>3</Percentage><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate><Reason>Nachlass Rahmenvertrag</Reason><ReasonCode>95</ReasonCode></DocumentAllowance>
+  <DocumentCharge><Amount>42.00</Amount><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate><Reason>Anfahrt Betriebsbegehung</Reason></DocumentCharge>
+  <DocumentCharge><Amount>25.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Schreibgebühr Gutachten</Reason></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>2736.00</LineNetTotal>
+    <AllowanceTotal>67.68</AllowanceTotal>
+    <ChargeTotal>67.00</ChargeTotal>
+    <TotalWithoutVAT>2735.32</TotalWithoutVAT>
+    <VATTotal>95.95</VATTotal>
+    <TotalWithVAT>2831.27</TotalWithVAT>
+    <AmountDue>2831.27</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>2230.32</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Steuerfreie Heilbehandlung nach § 4 Nr. 14 Buchst. a UStG</ExemptionReason><ExemptionReasonCode>VATEX-EU-132-1C</ExemptionReasonCode></VATBreakdown>
+  <VATBreakdown><TaxableAmount>505.00</TaxableAmount><VATAmount>95.95</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>18</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1170.00</NetAmount>
+    <PriceDetails><NetPrice>65.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Angebotsvorsorge Bildschirmarbeit</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>591.00</NetAmount>
+    <PriceDetails><NetPrice>98.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Eignungsuntersuchung Fahr-, Steuer- und Überwachungstätigkeit</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>4.5</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>495.00</NetAmount>
+    <BillingPeriod><StartDate>2026-10-14</StartDate><EndDate>2026-10-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Betriebsärztliche Betreuung, Begehung Wasserwerk</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>480.00</NetAmount>
+    <PriceDetails><NetPrice>240.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gutachten zur Berufsunfähigkeit für einen Versicherer</Name></ItemInformation>
+  </Line>
+</BillingDocument>

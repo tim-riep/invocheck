@@ -1462,8 +1462,28 @@ and e-mail addresses, and fails the run if it finds one.
   per square metre, a cancelled cleaning credited on a line with a
   negative quantity and a cash discount in two tiers, whose variants break
   the discount's format (BR-DE-18), the seller's identifiers (BR-DE-16,
-  BR-S-02) and the end of a line period (PEPPOL-EN16931-R111). Two cases
-  cannot be variants: CEN does not
+  BR-S-02) and the end of a line period (PEPPOL-EN16931-R111); hydraulic
+  parts exported (G) to a Norwegian shipyard with a gross price and price
+  discount, a line allowance and a line charge in percent, a price per ten
+  metres, a loyalty allowance and an insurance charge in percent besides a
+  flat freight charge on document level, all in G, and a down payment,
+  whose variants break the rules of G for allowances and the breakdown
+  (BR-G-01, BR-G-03, BR-G-06, BR-CO-18), write amounts with three decimals
+  without changing their value (BR-DEC-01 to BR-DEC-28; UBL-DT-01 in UBL)
+  and use a note subject of no list (BR-CL-08); the yearly membership fees
+  of a works sports group billed by a sports club, not subject to VAT (O),
+  with a group allowance and admission fees as allowance and charge in O,
+  from a club with only a tax number (counted by BT-32), whose variants break
+  the rules of O (BR-O-01 to BR-O-09) and leave out the seller's name, the
+  buyer's address and a charge amount (BR-06, BR-10, BR-36); an XRechnung
+  of an occupational physician to municipal works, check-ups exempt (E)
+  besides expert opinions at 19 %, with an allowance and a travel charge in
+  E and a writing fee in S, from a seller with a tax number and a doctor
+  number as seller identifier (BT-29), whose variants break the rates and
+  identifiers of E and S for allowances and charges (BR-E-02 to BR-E-07,
+  BR-S-04, BR-S-05, BR-S-10), the seller's electronic address scheme
+  (BR-62) and a charge's category (BR-37). Two cases cannot be variants:
+  CEN does not
   report BR-CO-25 (an amount due without due date or payment terms), and a
   type code XRechnung does not list (BR-DE-17) is a warning only. CEN
   checks a VAT amount only to within one unit of the currency, so a VAT
