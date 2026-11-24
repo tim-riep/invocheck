@@ -706,6 +706,16 @@ var scenarios = []scenario{
 		{name: "line-net-total", about: "a sum of the line net amounts (BT-106) that still counts the discount in kind",
 			edits: []edit{{"<LineNetTotal>650.16</LineNetTotal>", "<LineNetTotal>708.96</LineNetTotal>"}}, expect: rulesFor("BR-CO-10", "BR-CO-13")},
 	}},
+	// A self-billed credit note (261) is a CreditNote in UBL, as every code
+	// CEN allows only there (see TestUBLCreditNoteCodes). The exemption
+	// code of another category (VATEX-EU-IC for AE) breaks no rule: no
+	// variant.
+	{name: "scrap-self-billed-credit-note", cius: zugferdEN16931, key: vatKey("DE626364652", "GS-SCHROTT-2026-1187"), variants: []scenarioVariant{
+		{name: "exemption", about: "reverse charge without exemption reason or code",
+			edits: []edit{{"<ExemptionReason>Steuerschuldnerschaft des Leistungsempfängers (§ 13b Abs. 2 Nr. 7 UStG)</ExemptionReason><ExemptionReasonCode>VATEX-EU-AE</ExemptionReasonCode>", ""}}, expect: rulesFor("BR-AE-10")},
+		{name: "seller-vat", about: "a seller without VAT identifier or tax number under reverse charge",
+			edits: []edit{{"<VATIdentifier>DE626364652</VATIdentifier>", ""}}, expect: rulesFor("BR-AE-02")},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

@@ -12,8 +12,8 @@
   <xsl:template match="/">
     <svrl:schematron-output xmlns:svrl="http://purl.oclc.org/dsdl/svrl" title="Checks of BillingDocument before the UBL mapping">
       <xsl:for-each select="/en:BillingDocument">
-        <xsl:if test="not(not(en:DocumentTypeCode = ('81', '83', '381', '396', '532') and en:PaymentDueDate and not(en:PaymentInstructions)))">
-          <svrl:failed-assert id="UBL-EXP-1" location="/{name()}" test="not(en:DocumentTypeCode = ('81', '83', '381', '396', '532') and en:PaymentDueDate and not(en:PaymentInstructions))">
+        <xsl:if test="not(not(en:DocumentTypeCode = ('81', '83', '261', '262', '296', '308', '381', '396', '420', '458', '502', '503', '532') and en:PaymentDueDate and not(en:PaymentInstructions)))">
+          <svrl:failed-assert id="UBL-EXP-1" location="/{name()}" test="not(en:DocumentTypeCode = ('81', '83', '261', '262', '296', '308', '381', '396', '420', '458', '502', '503', '532') and en:PaymentDueDate and not(en:PaymentInstructions))">
             <svrl:text xml:lang="en">BT-9: a UBL CreditNote holds the payment due date only in cac:PaymentMeans, which requires payment instructions (BG-16) with a payment means code (BT-81).</svrl:text>
             <svrl:text xml:lang="de">BT-9: Eine UBL-CreditNote kann das Fälligkeitsdatum nur in cac:PaymentMeans aufnehmen, was Zahlungsanweisungen (BG-16) mit einem Zahlungsartcode (BT-81) voraussetzt.</svrl:text>
           </svrl:failed-assert>

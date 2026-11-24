@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A self-billed credit note (261): a recycling plant, the buyer, bills
+     the scrap metal it bought from a dealer, the seller, and pays the
+     amount. Scrap is under domestic reverse charge (§ 13b Abs. 2 Nr. 7
+     UStG, AE), so the buyer owes the VAT. Weights in tonnes with three
+     decimals, a line allowance of 2 % for impurities (169.058 rounded to
+     169.06) and the note "Gutschrift" German law asks for. Made up for
+     invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>GS-SCHROTT-2026-1187</DocumentNumber>
+  <IssueDate>2026-11-11</IssueDate>
+  <DocumentTypeCode>261</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-11-18</PaymentDueDate>
+  <PurchaseOrderReference>EK-2026-3381</PurchaseOrderReference>
+  <PaymentTerms>Der Betrag wird bis zum 18.11.2026 überwiesen.</PaymentTerms>
+  <Note><SubjectCode>REG</SubjectCode><Content>Gutschrift. Steuerschuldnerschaft des Leistungsempfängers.</Content></Note>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Metallhandel Krause e.K.</Name>
+    <LegalRegistrationIdentifier>HRA 3302</LegalRegistrationIdentifier>
+    <VATIdentifier>DE626364652</VATIdentifier>
+    <PostalAddress><Line1>Gewerbering 14</Line1><City>Salzgitter</City><PostCode>38229</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Seller>
+  <Buyer>
+    <Name>Hüttenwerk Recycling Nord GmbH</Name>
+    <VATIdentifier>DE727374755</VATIdentifier>
+    <PostalAddress><Line1>Am Hochofen 1</Line1><City>Peine</City><PostCode>31224</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Einkauf Schrott</ContactPoint><Telephone>+49 5171 4060</Telephone><Email>schrott@huettenwerk-nord.example</Email></Contact>
+  </Buyer>
+  <Delivery>
+    <ActualDeliveryDate>2026-11-09</ActualDeliveryDate>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>GS-SCHROTT-2026-1187</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE27270925550001234567</AccountIdentifier><AccountName>Metallhandel Krause e.K.</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentTotals>
+    <LineNetTotal>15180.38</LineNetTotal>
+    <TotalWithoutVAT>15180.38</TotalWithoutVAT>
+    <VATTotal>0.00</VATTotal>
+    <TotalWithVAT>15180.38</TotalWithVAT>
+    <AmountDue>15180.38</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>15180.38</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Steuerschuldnerschaft des Leistungsempfängers (§ 13b Abs. 2 Nr. 7 UStG)</ExemptionReason><ExemptionReasonCode>VATEX-EU-AE</ExemptionReasonCode></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Note>Wiegeschein W-88412</Note>
+    <Quantity>1.234</Quantity>
+    <UnitCode>TNE</UnitCode>
+    <NetAmount>8283.84</NetAmount>
+    <Allowance><Amount>169.06</Amount><BaseAmount>8452.90</BaseAmount><Percentage>2</Percentage><Reason>Abzug Fremdanteile</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>6850.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Kupferschrott Sorte Millberry</Name><ClassificationIdentifier schemeID="HS">740400</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Note>Wiegeschein W-88413</Note>
+    <Quantity>0.812</Quantity>
+    <UnitCode>TNE</UnitCode>
+    <NetAmount>3345.44</NetAmount>
+    <PriceDetails><NetPrice>4120.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Messingschrott, gemischt</Name><ClassificationIdentifier schemeID="HS">740400</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Note>Wiegeschein W-88414</Note>
+    <Quantity>12.46</Quantity>
+    <UnitCode>TNE</UnitCode>
+    <NetAmount>3551.10</NetAmount>
+    <PriceDetails><NetPrice>285.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Stahlschrott Sorte E3</Name><ClassificationIdentifier schemeID="HS">720449</ClassificationIdentifier></ItemInformation>
+  </Line>
+</BillingDocument>

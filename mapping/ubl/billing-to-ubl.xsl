@@ -12,7 +12,7 @@
   <xsl:include href="handlers.xsl"/>
   <xsl:template match="/en:BillingDocument">
     <xsl:choose>
-      <xsl:when test="en:DocumentTypeCode = ('81', '83', '381', '396', '532')">
+      <xsl:when test="en:DocumentTypeCode = ('81', '83', '261', '262', '296', '308', '381', '396', '420', '458', '502', '503', '532')">
         <xsl:element name="CreditNote" namespace="urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2">
           <xsl:namespace name="cac" select="'urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2'"/>
           <xsl:namespace name="cbc" select="'urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2'"/>
