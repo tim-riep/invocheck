@@ -177,5 +177,13 @@ deploy/linux/package.sh 0.1.0 arm64 /tmp/out
 
 The script builds the static binary and runs [nfpm](https://nfpm.goreleaser.com)
 with `deploy/linux/nfpm.yaml` (nfpm from `$NFPM` or `PATH`, else `go run`
-of the pinned version). The release workflow runs it for both
+of the pinned version). The archives are reproducible: every timestamp is
+that of the last commit (`SOURCE_DATE_EPOCH`), so two builds of one
+commit are identical. The release workflow runs it for both
 architectures.
+
+`deploy/linux/smoke-test.sh PACKAGE` installs a package on a throwaway
+host with systemd (as root), and checks the user and modes, an admin
+command, a check of an invoice through the API under the full sandbox,
+the exposure of `systemd-analyze security` (at most 2.0), socket
+activation and removal. CI runs it with the .deb on every push.

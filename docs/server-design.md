@@ -2836,16 +2836,27 @@ panel (README "Tenant limits and fair scheduling").
   listens itself. Cheap (no dependency, about 50 lines) and it lets the
   service without capabilities serve port 443.
 - **Logs** go to the journal (stderr); no logrotate configuration.
+- **Reproducible**: `package.sh` sets `SOURCE_DATE_EPOCH` to the time of
+  the last commit (nfpm and the tarball use it); two builds of a commit
+  are byte for byte the same.
+- **Smoke test under systemd.** No systemd container could run in the
+  environment the packages were built in, so `deploy/linux/smoke-test.sh`
+  does it on a GitHub runner: the CI job `linux-package` (every push)
+  and the release job (amd64) install the .deb, check user and modes,
+  create a tenant and key as `invocheck`, check a valid invoice through
+  the API under the full sandbox, require an exposure of at most 2.0,
+  start the service through the socket on another port and remove the
+  package.
 - **Not done:** an apt/dnf repository (the packages are release assets),
   package signatures (nfpm can sign with a GPG key once there is one),
   an SELinux policy module (the service runs as `unconfined_service_t`),
-  and a test of the packages in CI beyond inspecting the .deb.
+  and a run of the .rpm under systemd (the runners are Ubuntu).
 - **Verified** by `activation_test.go` (a passed TCP socket serves HTTP;
-  other process, zero, several and datagram sockets) and by building the
+  other process, zero, several and datagram sockets), by the packaged
+  binary under `systemd-socket-activate` (serves on the passed socket,
+  not on `http.listen`), and by building the
   packages locally and installing them in Debian 12 and Fedora 41
   containers: user, modes, a subcommand as `invocheck`, conffile kept on
-  reinstall, removal keeps the state. The unit itself passes
-  `systemd-analyze verify` and `security --offline=true`, but was not
-  started under systemd here (no systemd container could be built in
-  this environment): the first start on a real host with
-  `PrivateUsers=` is worth watching.
+  reinstall, removal keeps the state. The unit passes `systemd-analyze
+  verify` and `security --offline=true`; its start under systemd is the
+  smoke test's.

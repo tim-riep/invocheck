@@ -31,3 +31,25 @@ jobs:
         run: go test -race -timeout 15m ./...
       - name: Licences are current
         run: go run ./tools/licenses -check
+
+  # Builds the .deb and installs it on the runner, which runs systemd:
+  # the service under its full sandbox checks an invoice, socket
+  # activation, removal (deploy/linux/smoke-test.sh).
+  linux-package:
+    runs-on: ubuntu-latest
+    env:
+      NFPM_VERSION: v2.43.0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: |
+            go.sum
+            server/go.sum
+      - name: Install nfpm
+        run: go install github.com/goreleaser/nfpm/v2/cmd/nfpm@${NFPM_VERSION}
+      - name: Build the packages
+        run: deploy/linux/package.sh "0.0.0-ci.${GITHUB_SHA::7}" amd64 dist
+      - name: Install and run the .deb under systemd
+        run: sudo deploy/linux/smoke-test.sh dist/*.deb

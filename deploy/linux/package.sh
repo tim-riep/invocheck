@@ -28,6 +28,10 @@ root=$(cd "$(dirname "$0")/../.." && pwd)
 out=$(mkdir -p "${3:-$root/dist}" && cd "${3:-$root/dist}" && pwd)
 cd "$root"
 
+# Reproducible: every timestamp in the archives is that of the last
+# commit, unless SOURCE_DATE_EPOCH is set (nfpm reads it as well).
+export SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH:-$(git log -1 --format=%ct 2>/dev/null || date +%s)}
+
 nfpm=(${NFPM:-})
 if [[ ${#nfpm[@]} -eq 0 ]]; then
 	if command -v nfpm >/dev/null 2>&1; then
@@ -57,7 +61,8 @@ mkdir -p "$dir/systemd"
 cp deploy/linux/invocheck-server.service deploy/linux/invocheck-server.socket "$dir/systemd/"
 cp deploy/linux/sysusers.conf "$dir/systemd/invocheck-server.sysusers.conf"
 cp deploy/linux/tmpfiles.conf "$dir/systemd/invocheck-server.tmpfiles.conf"
-tar -C "$out" --owner=0 --group=0 --numeric-owner -czf "$out/$name.tar.gz" "$name"
+tar -C "$out" --sort=name --mtime="@$SOURCE_DATE_EPOCH" --owner=0 --group=0 --numeric-owner -cf - "$name" |
+	gzip -n >"$out/$name.tar.gz"
 
 # The packages. nfpm expands the environment in version and arch, not in
 # the sources of the contents: the binary's path is filled in here.
