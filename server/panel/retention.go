@@ -152,6 +152,11 @@ func (p *Panel) retentionFile(w http.ResponseWriter, r *http.Request, rq *reques
 		return
 	}
 	defer rc.Close()
+	var body io.Reader = rc
+	file := name
+	if name == "invoice.xml" {
+		body, ctype, file = sniffInput(rc)
+	}
 	h := w.Header()
 	h.Set("Content-Type", ctype)
 	h.Set("Content-Length", strconv.FormatInt(size, 10))
@@ -159,10 +164,10 @@ func (p *Panel) retentionFile(w http.ResponseWriter, r *http.Request, rq *reques
 		h.Set("Content-Security-Policy", reportCSP)
 		h.Set("X-Frame-Options", "SAMEORIGIN")
 	} else {
-		h.Set("Content-Disposition", `attachment; filename="`+a.JobID+"-"+name+`"`)
+		h.Set("Content-Disposition", `attachment; filename="`+a.JobID+"-"+file+`"`)
 		h.Set("Content-Security-Policy", downloadCSP)
 	}
-	io.Copy(w, rc)
+	io.Copy(w, body)
 }
 
 // usageRow is a line of the admin's storage page.

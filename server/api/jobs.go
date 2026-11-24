@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/tim-riep/invocheck"
 	"github.com/tim-riep/invocheck/server/callback"
 	"github.com/tim-riep/invocheck/server/httpx"
 	"github.com/tim-riep/invocheck/server/jobs"
@@ -292,8 +293,13 @@ func (o Options) jobFile(name string) http.HandlerFunc {
 		} else {
 			// The input is the client's own data; it is downloaded, never
 			// rendered in the server's origin.
-			h.Set("Content-Type", "application/xml")
-			h.Set("Content-Disposition", `attachment; filename="`+j.ID+`.xml"`)
+			ct, ext := "application/xml", ".xml"
+			var head [1024]byte
+			if n, _ := f.ReadAt(head[:], 0); invocheck.IsPDF(head[:n]) {
+				ct, ext = "application/pdf", ".pdf"
+			}
+			h.Set("Content-Type", ct)
+			h.Set("Content-Disposition", `attachment; filename="`+j.ID+ext+`"`)
 			h.Set("Content-Security-Policy", "default-src 'none'; sandbox")
 		}
 		if fi, err := f.Stat(); err == nil {

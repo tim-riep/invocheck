@@ -352,10 +352,12 @@ paths:
       summary: The input of a job, as a download, while buffered
       responses:
         "200":
-          description: The invoice as it was sent.
+          description: The invoice as it was sent; a PDF as application/pdf.
           content:
             application/xml:
               schema: {type: string}
+            application/pdf:
+              schema: {type: string, format: binary}
         "401": {$ref: "#/components/responses/Unauthorized"}
         "403": {$ref: "#/components/responses/Forbidden"}
         "404": {$ref: "#/components/responses/NotFound"}
@@ -405,11 +407,15 @@ components:
       required: true
       description: >-
         The invoice XML as the body (application/xml, text/xml or any
-        +xml type), or a multipart form with the file in the field invoice
-        and optionally the fields lang, html and callback_url.
+        +xml type), a PDF with the invoice XML embedded (ZUGFeRD,
+        Factur-X; application/pdf), or a multipart form with the file in
+        the field invoice and optionally the fields lang, html and
+        callback_url. A PDF is recognised by its content, also in a form.
       content:
         application/xml:
           schema: {type: string}
+        application/pdf:
+          schema: {type: string, format: binary}
         multipart/form-data:
           schema:
             type: object
@@ -518,7 +524,7 @@ components:
       properties:
         rule: {type: string, examples: [BR-CO-10]}
         severity: {type: string, enum: [fatal, warning, info]}
-        source: {type: string, enum: [input, syntax, mapping, schema, rules, cius, en16931]}
+        source: {type: string, enum: [input, syntax, mapping, schema, rules, cius, en16931, pdf]}
         message: {type: string}
         location: {type: string, description: XPath of the node of the input.}
         billingLocation: {type: string}
@@ -536,6 +542,19 @@ components:
         en16931: {type: string, examples: [CEN 1.3.16]}
         valid: {type: boolean}
         verdict: {$ref: "#/components/schemas/Verdict"}
+        container:
+          type: object
+          description: >-
+            The PDF the checked XML was embedded in (ZUGFeRD, Factur-X);
+            absent for an XML input. Findings about it have the source pdf.
+          required: [kind]
+          properties:
+            kind: {type: string, enum: [pdf]}
+            pdfVersion: {type: string, examples: ["1.7"]}
+            file: {type: string, description: The embedded file that was checked., examples: [factur-x.xml]}
+            afRelationship: {type: string, examples: [Alternative]}
+            conformanceLevel: {type: string, description: fx:ConformanceLevel of the XMP metadata., examples: [EN 16931]}
+            attachments: {type: array, items: {type: string}, description: The names of all embedded files.}
         findings:
           type: array
           items: {$ref: "#/components/schemas/Finding"}

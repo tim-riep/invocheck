@@ -1,6 +1,7 @@
 package panel
 
 import (
+	"io"
 	"io/fs"
 	"net/http/httptest"
 	"regexp"
@@ -88,6 +89,21 @@ func TestStatsCSVFormulas(t *testing.T) {
 			if cell != "" && strings.ContainsRune("=+-@", rune(cell[0])) {
 				t.Errorf("cell %q starts a formula: %s", cell, line)
 			}
+		}
+	}
+}
+
+func TestSniffInput(t *testing.T) {
+	for in, want := range map[string][2]string{
+		"%PDF-1.7\n%\xe2\xe3\n1 0 obj":      {"application/pdf", "invoice.pdf"},
+		"<?xml version=\"1.0\"?><Invoice/>": {"application/xml", "invoice.xml"},
+		"<a>%PDF-</a>":                      {"application/xml", "invoice.xml"},
+		"":                                  {"application/xml", "invoice.xml"},
+	} {
+		r, ct, name := sniffInput(strings.NewReader(in))
+		b, _ := io.ReadAll(r)
+		if ct != want[0] || name != want[1] || string(b) != in {
+			t.Errorf("%q: %s %s %q", in, ct, name, b)
 		}
 	}
 }

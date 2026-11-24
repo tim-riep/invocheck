@@ -1,6 +1,7 @@
 package panel
 
 import (
+	"bufio"
 	"context"
 	"errors"
 	"html/template"
@@ -12,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/tim-riep/invocheck"
 	"github.com/tim-riep/invocheck/server/auth"
 	"github.com/tim-riep/invocheck/server/checker"
 	"github.com/tim-riep/invocheck/server/config"
@@ -255,16 +257,34 @@ func (p *Panel) jobFile(w http.ResponseWriter, r *http.Request, rq *request) {
 		return
 	}
 	defer f.Close()
+	var body io.Reader = f
+	file := name
+	if name == jobs.InvoiceFile {
+		body, ctype, file = sniffInput(f)
+	}
 	h := w.Header()
 	h.Set("Content-Type", ctype)
 	if name == jobs.ReportHTMLFile {
 		h.Set("Content-Security-Policy", reportCSP)
 		h.Set("X-Frame-Options", "SAMEORIGIN")
 	} else {
-		h.Set("Content-Disposition", `attachment; filename="`+j.ID+"-"+name+`"`)
+		h.Set("Content-Disposition", `attachment; filename="`+j.ID+"-"+file+`"`)
 		h.Set("Content-Security-Policy", downloadCSP)
 	}
-	io.Copy(w, f)
+	io.Copy(w, body)
+}
+
+// sniffInput tells the type of an input file by its content: a PDF with
+// an embedded invoice (ZUGFeRD, Factur-X) is downloaded as invoice.pdf,
+// application/pdf, an XML as invoice.xml. The input is stored as
+// invoice.xml either way.
+func sniffInput(r io.Reader) (io.Reader, string, string) {
+	br := bufio.NewReaderSize(r, 1024)
+	head, _ := br.Peek(1024)
+	if invocheck.IsPDF(head) {
+		return br, "application/pdf", "invoice.pdf"
+	}
+	return br, "application/xml", "invoice.xml"
 }
 
 func (p *Panel) deleteJob(w http.ResponseWriter, r *http.Request, rq *request) {

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"github.com/tim-riep/invocheck/internal/pdfattach/pdfgen"
 	"io"
 	"net/http"
 	"os"
@@ -460,5 +461,33 @@ func TestJobListCursorAfterDelete(t *testing.T) {
 		if resp, _ := s.do(t, "GET", "acme", "/api/v1/jobs?before="+bad); resp.StatusCode != 400 {
 			t.Errorf("before=%s: %s", bad, resp.Status)
 		}
+	}
+}
+
+// A PDF with an embedded invoice XML (Factur-X) is checked by its XML; the
+// report names the container, and the input is served back as a PDF.
+func TestSyncPDF(t *testing.T) {
+	s := newServer(t, testConfig(nil), nil)
+	pdf := pdfgen.Build(pdfgen.Options{
+		Attachments: []pdfgen.Attachment{{Name: "factur-x.xml", Data: read(t, "../../tests/cius/zugferd-2.5.2-en16931/SCHEMA/valid-en16931-cii.xml"), AFRelationship: "Alternative"}},
+		Level:       "EN 16931", FileName: "factur-x.xml",
+	})
+	resp, b := post(t, s.URL+"/acme/api/v1/check?lang=en", "application/pdf", pdf, "Authorization", s.bearer("acme"))
+	if resp.StatusCode != 200 {
+		t.Fatalf("%s: %s", resp.Status, b)
+	}
+	if r := decode(t, b); r.Verdict != "valid" || r.Format != "cii" || !bytes.Contains(b, []byte(`"container":{"kind":"pdf","pdfVersion":"1.7","file":"factur-x.xml"`)) {
+		t.Errorf("%s", b)
+	}
+	id := resp.Header.Get("X-Invocheck-Id")
+	resp, got := s.do(t, "GET", "acme", "/api/v1/jobs/"+id+"/invoice.xml")
+	if resp.StatusCode != 200 || !bytes.Equal(got, pdf) || resp.Header.Get("Content-Type") != "application/pdf" ||
+		resp.Header.Get("Content-Disposition") != `attachment; filename="`+id+`.pdf"` {
+		t.Errorf("input: %s %v", resp.Status, resp.Header)
+	}
+	// A PDF without invoice XML is answered, as unchecked.
+	resp, b = post(t, s.URL+"/acme/api/v1/check?lang=en", "application/pdf", pdfgen.Build(pdfgen.Options{}), "Authorization", s.bearer("acme"))
+	if r := decode(t, b); resp.StatusCode != 200 || r.Verdict != "unchecked" || len(r.Findings) != 1 || !strings.Contains(r.Findings[0].Message, "embeds no invoice XML") {
+		t.Errorf("%s %s", resp.Status, b)
 	}
 }

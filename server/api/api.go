@@ -238,7 +238,8 @@ func wantsHTML(accept string) bool {
 	return false
 }
 
-// readInvoice reads the invoice of a check request: the body as XML, or the
+// readInvoice reads the invoice of a check request: the body as XML or a
+// PDF with embedded XML (ZUGFeRD, Factur-X), or the
 // part "invoice" of a multipart form. params returns a parameter from the
 // query, else from the form. On an error, status is the HTTP status.
 func readInvoice(r *http.Request) (data []byte, params func(string) string, status int, err error) {
@@ -253,10 +254,10 @@ func readInvoice(r *http.Request) (data []byte, params func(string) string, stat
 	ct := r.Header.Get("Content-Type")
 	mt, mp, perr := mime.ParseMediaType(ct)
 	if ct == "" || perr != nil {
-		return nil, params, http.StatusUnsupportedMediaType, errors.New("send the invoice as application/xml or multipart/form-data with a field invoice")
+		return nil, params, http.StatusUnsupportedMediaType, errors.New("send the invoice as application/xml, application/pdf or multipart/form-data with a field invoice")
 	}
 	switch {
-	case mt == "application/xml" || mt == "text/xml" || strings.HasSuffix(mt, "+xml"):
+	case mt == "application/xml" || mt == "text/xml" || strings.HasSuffix(mt, "+xml") || mt == "application/pdf":
 		data, err = io.ReadAll(r.Body)
 	case mt == "multipart/form-data":
 		if mp["boundary"] == "" {
@@ -267,7 +268,7 @@ func readInvoice(r *http.Request) (data []byte, params func(string) string, stat
 			return nil, params, http.StatusBadRequest, errors.New("the form has no field invoice")
 		}
 	default:
-		return nil, params, http.StatusUnsupportedMediaType, fmt.Errorf("content type %s: send the invoice as application/xml or multipart/form-data with a field invoice", mt)
+		return nil, params, http.StatusUnsupportedMediaType, fmt.Errorf("content type %s: send the invoice as application/xml, application/pdf or multipart/form-data with a field invoice", mt)
 	}
 	if err != nil {
 		var mbe *http.MaxBytesError
