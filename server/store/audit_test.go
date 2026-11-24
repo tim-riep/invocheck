@@ -126,3 +126,22 @@ func TestBackupAndDeleteTenant(t *testing.T) {
 		t.Error("check of a missing file")
 	}
 }
+
+// The address of a failed login is the client's; its control characters
+// (an escape sequence for the operator's terminal, a line break) are not
+// stored.
+func TestAuditControlCharacters(t *testing.T) {
+	ctx := context.Background()
+	d := open(t)
+	e := &AuditEvent{Actor: "x\x1b]0;owned\x07@evil.test\n", Action: AuditLoginFailed, Detail: "a\tb\u009bc"}
+	if err := d.AddAudit(ctx, e); err != nil {
+		t.Fatal(err)
+	}
+	es, err := d.AuditEvents(ctx, AuditFilter{AllTenants: true})
+	if err != nil || len(es) != 1 {
+		t.Fatal(es, err)
+	}
+	if es[0].Actor != "x?]0;owned?@evil.test?" || es[0].Detail != "a?b?c" {
+		t.Errorf("stored %q %q", es[0].Actor, es[0].Detail)
+	}
+}

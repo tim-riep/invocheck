@@ -4,6 +4,7 @@ import (
 	"context"
 	"strings"
 	"time"
+	"unicode"
 	"unicode/utf8"
 )
 
@@ -50,9 +51,19 @@ const (
 )
 
 // field bounds a text of an event, so a client cannot fill the log with
-// long values (say, a long email in a failed login).
+// long values (say, a long email in a failed login), and replaces its
+// control characters by "?": the address of a failed login is the
+// client's, and `audit list` prints it to the operator's terminal, where
+// an escape sequence would act and a tab or line break would shift the
+// columns.
 func field(s string, n int) string {
 	s = strings.ToValidUTF8(s, "?")
+	s = strings.Map(func(r rune) rune {
+		if unicode.IsControl(r) {
+			return '?'
+		}
+		return r
+	}, s)
 	if len(s) <= n {
 		return s
 	}
