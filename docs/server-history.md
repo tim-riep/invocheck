@@ -1841,8 +1841,9 @@ panel (README "Tenant limits and fair scheduling").
   packages locally and installing them in Debian 12 and Fedora 41
   containers: user, modes, a subcommand as `invocheck`, conffile kept on
   reinstall, removal keeps the state. The unit passes `systemd-analyze
-  verify` and `security --offline=true`; its start under systemd is the
-  smoke test's.
+  verify` and `security --offline=true`; under systemd the smoke test
+  passed on its first CI run (Ubuntu runner): a valid invoice checked
+  under the full sandbox, exposure 1.1, socket activation, removal.
 
 ## Thirteenth review after M14
 
