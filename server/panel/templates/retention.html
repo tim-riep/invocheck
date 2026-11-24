@@ -7,7 +7,7 @@
 <tr>
   <td>{{date .CreatedAt}}</td>
   <td>{{if .InputName}}{{.InputName}}{{else}}<code>{{.JobID}}</code>{{end}}</td>
-  <td>{{.Mode}}</td>
+  <td>{{$.T (print "mode." .Mode)}}</td>
   <td>{{if .Verdict}}<span class="verdict {{.Verdict}}">{{$.T (print "verdict." .Verdict)}}</span>{{end}}</td>
   <td>{{size .Size}}</td>
   <td>{{date .ExpiresAt}}</td>

@@ -120,6 +120,9 @@ func TestRetentionPanelAndUsage(t *testing.T) {
 	}
 
 	resp, body = m.get("/acme/panel/retention")
+	if !strings.Contains(body, "<td>synchronous</td>") {
+		t.Errorf("archive page does not name the mode as the other pages do:\n%.3000s", body)
+	}
 	match := archiveLink.FindStringSubmatch(body)
 	if match == nil {
 		t.Fatalf("no download link:\n%.3000s", body)
