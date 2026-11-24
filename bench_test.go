@@ -73,6 +73,31 @@ func BenchmarkCheck(b *testing.B) {
 	}
 }
 
+// BenchmarkCheckScenario measures the check of a few invoices of
+// tests/scenarios: UBL without a CIUS, CII with the rules of ZUGFeRD, one of
+// XRechnung (the publisher's Schematron on top) and the largest one in
+// both syntaxes.
+func BenchmarkCheckScenario(b *testing.B) {
+	c, err := New(Options{SkipHTML: true})
+	if err != nil {
+		b.Fatal(err)
+	}
+	defer c.Close()
+	for _, name := range []string{"advance-payment/valid-ubl.xml", "advance-payment/valid-cii.xml", "xrechnung-austrian-consultant/valid-ubl.xml", "solar-installer-many-lines/valid-ubl.xml", "solar-installer-many-lines/valid-cii.xml"} {
+		b.Run(name, func(b *testing.B) {
+			data, err := os.ReadFile(filepath.Join(scenariosDir, filepath.FromSlash(name)))
+			if err != nil {
+				b.Fatal(err)
+			}
+			for b.Loop() {
+				if _, err := c.Check(context.Background(), data); err != nil {
+					b.Fatal(err)
+				}
+			}
+		})
+	}
+}
+
 func BenchmarkNew(b *testing.B) {
 	for b.Loop() {
 		c, err := New(Options{})
@@ -81,4 +106,25 @@ func BenchmarkNew(b *testing.B) {
 		}
 		c.Close()
 	}
+}
+
+// BenchmarkCheckParallel measures the throughput of one Checker shared by
+// GOMAXPROCS goroutines, as the server shares it between its jobs: ns/op
+// is the wall time per check of all of them together.
+func BenchmarkCheckParallel(b *testing.B) {
+	c, err := New(Options{SkipHTML: true})
+	if err != nil {
+		b.Fatal(err)
+	}
+	defer c.Close()
+	data := benchInput(b)
+	b.ResetTimer()
+	b.RunParallel(func(pb *testing.PB) {
+		for pb.Next() {
+			if _, err := c.Check(context.Background(), data); err != nil {
+				b.Error(err)
+				return
+			}
+		}
+	})
 }
