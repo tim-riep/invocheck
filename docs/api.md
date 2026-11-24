@@ -47,6 +47,20 @@ against the daily quota, except one that ran out of time (`sync_timeout`,
 or a job past `jobs.check_timeout`); an invalid invoice is a successful
 check with verdict `invalid`.
 
+## PDF (ZUGFeRD, Factur-X)
+
+A PDF with the invoice XML embedded is checked like the XML: send it as
+`application/pdf` (or in the form field `invoice`). The result has a
+`container` (`kind`, `pdfVersion`, `file`, `afRelationship`,
+`conformanceLevel`, `attachments`), and findings about the PDF have the
+source `pdf`. A PDF without invoice XML is answered 200 with the verdict
+`unchecked`.
+
+```sh
+curl -sS -H "Authorization: Bearer $KEY" -H 'Content-Type: application/pdf' \
+  --data-binary @invoice.pdf "$API/check?lang=en" | jq '{verdict, container}'
+```
+
 ## curl
 
 ```sh

@@ -25,7 +25,9 @@ of the jobs between tenants with limits per tenant ("Tenant fairness and
 limits" in server-history.md), and .deb and .rpm packages with a system user and
 socket activation ("Linux packages" in server-history.md), and an
 OpenAPI 3.1 description of the public API with a reference page in the
-tenant panel and a client guide (2.5, [api.md](api.md)).
+tenant panel and a client guide (2.5, [api.md](api.md)). The API and the
+panel also take a PDF of ZUGFeRD / Factur-X (2.5; the library reads the
+embedded XML).
 Milestones are listed at the end with their status; each milestone
 updates this document where it changes a decision, and section 5 (with
 server-history.md in detail) records
@@ -308,7 +310,7 @@ Bearer ick_...`) or a panel session (for the panel's upload form).
 
 | Method and path | Mode | Effect |
 |---|---|---|
-| `POST /api/v1/check` | sync | body: the invoice XML (`application/xml`, or `multipart/form-data` with field `invoice`). Query or header: `lang=de|en`, `html=1`. Response 200 with the JSON report (`invocheck.Report` plus `id`, `verdict`, `explanation`; with `html=1` the HTML is in `html`, or `Accept: text/html` returns the page) |
+| `POST /api/v1/check` | sync | body: the invoice XML (`application/xml`), a PDF with the XML embedded (`application/pdf`, ZUGFeRD / Factur-X; recognised by content, also in a form), or `multipart/form-data` with field `invoice`. Query or header: `lang=de|en`, `html=1`. Response 200 with the JSON report (`invocheck.Report` plus `id`, `verdict`, `explanation`; with `html=1` the HTML is in `html`, or `Accept: text/html` returns the page) |
 | `POST /api/v1/jobs` | poll | same body; 202 with `{id, status: "queued", url}`. `callback_url` (query, form field, or header `X-Callback-Url`) makes it a callback job |
 | `GET /api/v1/jobs/{id}` | poll | the job: state, timestamps, and the report when done |
 | `GET /api/v1/jobs/{id}/report.html` | poll | the HTML report |
@@ -1288,6 +1290,10 @@ are its finding numbers.
   downloads work; it has `default-src 'none'`.
 - A disabled tenant's queued jobs still run; its callbacks fail and say
   why.
+- A PDF input is stored as `invoice.xml` in the buffer and the archive,
+  like an XML; the API and the panel tell it by its first KiB and serve
+  it as `application/pdf` named `.pdf`. The stored name stays, so the
+  retention providers and links do not change.
 - Not done: weights per tenant in the queue, a history of the limits'
   usage, an apt/dnf repository and package signatures, per-tenant check
   durations on the workers.

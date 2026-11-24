@@ -1,7 +1,7 @@
 # invocheck
 
 invocheck checks electronic invoices against EN 16931. Give it an invoice as
-XML and it
+XML, or as a PDF with the XML embedded (ZUGFeRD, Factur-X), and it
 
 1. recognises the syntax: UBL 2.1 Invoice or CreditNote, or UN/CEFACT CII
    D16B,
@@ -223,8 +223,9 @@ BR-INVOCHECK-3, a CIUS named with an issue date outside its validity (see
 CIUS), and BR-INVOCHECK-5, an issue date before the rules of CEN, are
 warnings of the library.
 
-ZUGFeRD and Factur-X are CII in a PDF; for now invocheck checks their XML.
-The profiles MINIMUM (`urn:factur-x.eu:1p0:minimum`) and BASIC WL
+ZUGFeRD and Factur-X are CII in a PDF; invocheck reads the XML out of the
+PDF, see [ZUGFeRD and Factur-X in a PDF](#zugferd-and-factur-x-in-a-pdf),
+or checks the XML alone. The profiles MINIMUM (`urn:factur-x.eu:1p0:minimum`) and BASIC WL
 (`urn:factur-x.eu:1p0:basicwl`, and both as `urn:zugferd.de:2p0:...` of
 ZUGFeRD 2.0) lack required content of an invoice, BASIC WL its lines: the
 letter of the German Federal Ministry of Finance (BMF) on the e-invoice
@@ -242,6 +243,53 @@ departments and health authorities of Northern Ireland. The algorithms are
 tested with numbers of every state and against the 641 valid numbers that
 python-stdnum collected (`INVOCHECK_STDNUM_VAT` set to its
 `tests/test_eu_vat.doctest`).
+
+### ZUGFeRD and Factur-X in a PDF
+
+An input that starts with `%PDF-` (in its first KiB, after bytes that are
+no XML) is read as a PDF/A-3 with the invoice embedded. invocheck takes the
+embedded files of the name tree `EmbeddedFiles` and of the array `AF` of
+the catalog and checks the XML of the first name it knows, in this order:
+`factur-x.xml` (Factur-X, ZUGFeRD 2.1 and later), `zugferd-invoice.xml`
+(ZUGFeRD 2.0), `ZUGFeRD-invoice.xml` (ZUGFeRD 1), `xrechnung.xml`
+(XRechnung in ZUGFeRD). The XML is then checked as any other: an embedded
+UBL is checked as UBL. Findings about the PDF have the source `pdf`
+("PDF container"); `Report.Container` describes it (version, the file
+checked, its AFRelationship, the conformance level of the XMP metadata, the
+names of all embedded files), the report says next to the format that the
+XML came from a PDF, the command line tool prints `(PDF: factur-x.xml)`.
+
+| Finding | Severity |
+|---|---|
+| The PDF cannot be read, is encrypted (PDF/A allows no encryption) or exceeds a limit | fatal, verdict `unchecked` |
+| No embedded XML of those names, and not exactly one other `.xml` (a PDF without XML is no e-invoice) | fatal, verdict `unchecked` |
+| The embedded file cannot be decoded | fatal, verdict `unchecked` |
+| Exactly one embedded `.xml` of another name: it is checked | warning |
+| Several of the known names: the first in the order above is checked | warning |
+| The file is not in the array `AF` of the catalog, as PDF/A-3 requires | warning |
+| No `AFRelationship`, or one other than `Data`, `Source`, `Alternative` | warning |
+| No XMP metadata of Factur-X / ZUGFeRD (`ConformanceLevel`, `DocumentFileName`, in any of their namespaces, as elements or attributes) | warning |
+| `fx:DocumentFileName` names another file than the one embedded | warning |
+| `fx:ConformanceLevel` disagrees with the profile of BT-24 of the CII (MINIMUM, BASIC WL, BASIC, EN 16931, EXTENDED, XRECHNUNG; spaces and case do not matter, COMFORT of ZUGFeRD 1 is EN 16931) | warning, at BT-24 |
+
+The PDF is read by `internal/pdfattach`, a reader of its own (some 1,300
+lines, no dependency) rather than a PDF library: the libraries in pure Go
+are either large (pdfcpu with its dependencies) for the few objects
+invocheck needs, or unmaintained, and a small reader can be made strict
+against hostile files. It reads classic cross-reference tables,
+cross-reference streams, object streams, incremental updates (`/Prev`,
+hybrid `/XRefStm`) and the filter `FlateDecode` with PNG predictors, the
+filter every writer of ZUGFeRD uses; a damaged cross-reference is rebuilt
+by scanning the file for objects. Its limits: at most 500,000 objects, 64
+levels of nesting of arrays and dictionaries, of chains of references and
+of the name tree (loops are detected), each decoded stream at most
+`MaxInputSize` and all together at most four times that (a decompression
+bomb stops at the limit, it is not inflated first), and the input itself
+at most `MaxInputSize`. Other filters (LZW, ASCII85, ...) are reported as
+an embedded file that cannot be decoded. invocheck does not validate
+PDF/A itself. The tests write their PDFs with `internal/pdfattach/pdfgen`;
+`go run ./tools/pdfgen -out invoice.pdf invoice.xml` makes one from any
+test case.
 
 ### CIUS
 
@@ -369,7 +417,8 @@ invocheck -lang en -html report.html invoice.xml
 invocheck -json *.xml > reports.json
 ```
 
-- It prints the findings of every file. A file named `-` is read from
+- It prints the findings of every file. A file is an invoice XML or a PDF
+  with the XML embedded (ZUGFeRD, Factur-X). A file named `-` is read from
   standard input.
 - `-html` writes the HTML report. With several files it writes one report per
   file, `out-<name>.html`.
@@ -378,15 +427,16 @@ invocheck -json *.xml > reports.json
   invoice; that file counts as not checked (exit code 2), the others are
   checked.
 - The exit code is that of the worst file: 2 if a file could not be checked
-  (not readable, not XML, not an e-invoice, timed out) or the arguments are
+  (not readable, not XML, not an e-invoice, a PDF without invoice XML,
+  timed out) or the arguments are
   wrong, 1 if an invoice does not conform to EN 16931, 3 if it conforms but
   breaks the CIUS it declares (rejection recommended), 0 if every invoice is
   valid.
 
 ## Desktop app
 
-- Open invoices with the dialog (⌘O) or drag them into the window, also
-  several, one after the other. Each gets a tab with its verdict.
+- Open invoices (XML, or PDF of ZUGFeRD / Factur-X) with the dialog (⌘O)
+  or drag them into the window, also several, one after the other. Each gets a tab with its verdict.
 - Switch between German and English (DE/EN, ⌘1/⌘2); the report is checked
   again.
 - Save the report as HTML (⌘S) or print it (⌘P), which also saves as PDF.
@@ -1004,12 +1054,17 @@ with the key of another tenant 404, as for an unknown or disabled tenant.
 | `POST /{tenant}/api/v1/jobs` | Queues the invoice as a job: 202 `{"id","status":"queued","url"}`, `Location` the job's URL; 429 `queue_full` when the queue is full, 429 `tenant_queue_full` when the tenant has `jobs.tenant_queue` jobs waiting. With `callback_url` a callback job |
 | `GET /{tenant}/api/v1/jobs/{id}` | The job: `status` (`queued`, `running`, `done`, `failed`), times, summary, links, the `callback` delivery of a callback job, and when done the `report` (the JSON of `/check`) |
 | `GET /{tenant}/api/v1/jobs/{id}/report.html` | The HTML report (409 `not_done` before; 404 `no_html` with `html=0`) |
-| `GET /{tenant}/api/v1/jobs/{id}/invoice.xml` | The input, as a download |
+| `GET /{tenant}/api/v1/jobs/{id}/invoice.xml` | The input, as a download (a PDF as `application/pdf`, `<id>.pdf`) |
 | `DELETE /{tenant}/api/v1/jobs/{id}` | Deletes the job and its files from the buffer: 204 (an archive made by retention stays until its date) |
 | `GET /{tenant}/api/v1/jobs` | The tenant's jobs, newest first: `{"jobs":[...],"next":"<cursor>"}`; `limit` (1 to 200, default 50), `before=<next>` for the next page (the cursor is the last job's id and creation time, so it holds when that job is deleted meanwhile; a bare job id is taken too), `mode=sync\|poll\|callback`, `state=...`, `verdict=valid\|invalid\|reject\|unchecked` |
 
-The invoice is the body (`Content-Type: application/xml` or `text/xml`) or
-the field `invoice` of a `multipart/form-data` form. Parameters, in the
+The invoice is the body (`Content-Type: application/xml` or `text/xml`, or
+`application/pdf` for a PDF of ZUGFeRD / Factur-X) or the field `invoice`
+of a `multipart/form-data` form. A PDF is recognised by its content; the
+JSON then has `container` and findings of the source `pdf`, see
+[ZUGFeRD and Factur-X in a PDF](#zugferd-and-factur-x-in-a-pdf). The
+buffer and the archive keep the input as `invoice.xml` either way; the
+API and the panel serve a PDF as `application/pdf`. Parameters, in the
 query or as form fields: `lang=de|en` (default: the tenant's language,
 `de` unless changed), `html=1` to add the
 HTML report to the JSON as `html`. With `Accept: text/html` the answer is
@@ -1714,6 +1769,8 @@ it needs `CODELISTGEN_INPUT`.
 | `testdata/` | Inputs and golden files of the library tests |
 | `tools/mapgen` | Generates the mapping stylesheets from the mapping tables, see [its README](tools/mapgen/README.md) |
 | `tools/codelistgen` | Generates the code list checks and the code meanings, see [Code lists](#code-lists) |
+| `internal/pdfattach` | Reads the embedded files and XMP metadata of a PDF; `pdfgen` writes the test PDFs |
+| `tools/pdfgen` | Embeds an invoice XML in a small PDF, to try invocheck on a PDF |
 | `tools/licenses` | Writes `THIRD_PARTY_NOTICES.md` and the licences the app shows, see [Licences](#licences) |
 | `.github/workflows/release.yml` | Release pipeline for macOS arm64 and Windows amd64, the Linux server and its Docker image, see [Releases](#releases) |
 | `.github/workflows/ci.yml` | Vets and tests the library and the server (with the race detector) and checks the licences on every push |
