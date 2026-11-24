@@ -1,7 +1,9 @@
 package panel
 
 import (
+	"io/fs"
 	"net/http/httptest"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -44,6 +46,32 @@ func TestTexts(t *testing.T) {
 		if _, ok := texts["en"][k]; !ok {
 			t.Errorf("%s only in German", k)
 		}
+	}
+}
+
+// TestTemplateTexts: every text a template names literally ({{.T "key"}})
+// exists, so a typo does not show the bare key on a page.
+func TestTemplateTexts(t *testing.T) {
+	re := regexp.MustCompile(`\.T "([^"]+)"`)
+	n := 0
+	err := fs.WalkDir(assets, "templates", func(path string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		b, err := fs.ReadFile(assets, path)
+		if err != nil {
+			return err
+		}
+		for _, m := range re.FindAllStringSubmatch(string(b), -1) {
+			n++
+			if _, ok := texts["en"][m[1]]; !ok {
+				t.Errorf("%s: no text %q", path, m[1])
+			}
+		}
+		return nil
+	})
+	if err != nil || n < 100 {
+		t.Fatalf("%d texts found: %v", n, err)
 	}
 }
 
