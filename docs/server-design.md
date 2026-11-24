@@ -306,7 +306,7 @@ Bearer ick_...`) or a panel session (for the panel's upload form).
 | `GET /api/v1/jobs/{id}/report.html` | poll | the HTML report |
 | `GET /api/v1/jobs/{id}/invoice.xml` | poll | the input, while buffered |
 | `DELETE /api/v1/jobs/{id}` | poll | drops the job and its buffer |
-| `GET /api/v1/jobs` | poll | the tenant's jobs, newest first, paged |
+| `GET /api/v1/jobs` | poll | the tenant's jobs, newest first, paged; filters `mode`, `state`, `verdict` |
 
 Sync checks are also recorded as jobs (state `done`, mode `sync`) so the
 buffer and the retention view include them; the response does not wait for

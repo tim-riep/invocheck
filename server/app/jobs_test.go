@@ -287,6 +287,18 @@ func TestJobListAndIsolation(t *testing.T) {
 	if p = list("acme", "?mode=poll"); len(p.Jobs) != 0 {
 		t.Errorf("acme's poll jobs: %+v", p)
 	}
+	if p = list("acme", "?verdict=valid&mode=sync"); len(p.Jobs) != 3 {
+		t.Errorf("acme's valid jobs: %+v", p)
+	}
+	if p = list("acme", "?verdict=invalid"); len(p.Jobs) != 0 {
+		t.Errorf("acme's invalid jobs: %+v", p)
+	}
+	if p = list("beta", "?verdict=invalid"); len(p.Jobs) != 1 || p.Jobs[0].Verdict != "invalid" {
+		t.Errorf("beta's invalid jobs: %+v", p)
+	}
+	if resp, b := s.do(t, "GET", "acme", "/api/v1/jobs?verdict=fine"); resp.StatusCode != 400 || !strings.Contains(string(b), "verdict") {
+		t.Errorf("unknown verdict: %s %s", resp.Status, b)
+	}
 	if p = list("beta", ""); len(p.Jobs) != 1 || p.Jobs[0].ID != betaID {
 		t.Errorf("beta's list: %+v", p)
 	}

@@ -310,11 +310,11 @@ const (
 	maxPage     = 200
 )
 
-// list is GET /jobs?limit=&before=&mode=&state=.
+// list is GET /jobs?limit=&before=&mode=&state=&verdict=.
 func (o Options) list(w http.ResponseWriter, r *http.Request) {
 	t := tenancy.FromContext(r.Context())
 	q := r.URL.Query()
-	f := store.JobFilter{Mode: q.Get("mode"), State: q.Get("state"), Before: q.Get("before"), Limit: defaultPage}
+	f := store.JobFilter{Mode: q.Get("mode"), State: q.Get("state"), Verdict: q.Get("verdict"), Before: q.Get("before"), Limit: defaultPage}
 	if s := q.Get("limit"); s != "" {
 		n, err := strconv.Atoi(s)
 		if err != nil || n < 1 || n > maxPage {
@@ -333,6 +333,12 @@ func (o Options) list(w http.ResponseWriter, r *http.Request) {
 	case "", store.StateQueued, store.StateRunning, store.StateDone, store.StateFailed, store.StateExpired:
 	default:
 		httpx.Error(w, http.StatusBadRequest, "bad_request", "state: use queued, running, done, failed or expired")
+		return
+	}
+	switch f.Verdict {
+	case "", "valid", "invalid", "reject", "unchecked":
+	default:
+		httpx.Error(w, http.StatusBadRequest, "bad_request", "verdict: use valid, invalid, reject or unchecked")
 		return
 	}
 	// One more than the page tells whether there is a next page.
