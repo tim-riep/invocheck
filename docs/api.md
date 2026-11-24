@@ -78,6 +78,9 @@ curl -sS -H "Authorization: Bearer $KEY" -H 'Content-Type: application/xml' \
 
 # The jobs of the last checks, and the next page.
 curl -sS -H "Authorization: Bearer $KEY" "$API/jobs?limit=20&mode=poll&state=done" | jq '.jobs[].id, .next'
+
+# The invalid ones only (mode, state and verdict go again with before=).
+curl -sS -H "Authorization: Bearer $KEY" "$API/jobs?verdict=invalid" | jq '.jobs[] | {id, input_name}'
 ```
 
 The `url` of a job (and its `Location`) is a path on the server
