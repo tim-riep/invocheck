@@ -405,7 +405,7 @@ func MapClaims(cfg *store.OIDCConfig, subject string, claims map[string]any) (*I
 	emailClaim, nameClaim := or(cfg.EmailClaim, DefaultEmailClaim), or(cfg.NameClaim, DefaultNameClaim)
 	email, _ := claims[emailClaim].(string)
 	email = store.NormalizeEmail(email)
-	if subject == "" || email == "" || !strings.Contains(email, "@") || len(email) > 254 {
+	if subject == "" || !store.ValidEmail(email) {
 		return nil, ErrEmail
 	}
 	// email_verified is honoured where the provider sends it: false (or
