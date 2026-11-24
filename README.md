@@ -495,7 +495,7 @@ with their defaults; the main ones:
 | `http.public_url` | | `https://invocheck.example.com`: the origin browsers use; the OIDC redirect URI is built from it (subdomain mode: its scheme and port). Empty: https (http with insecure cookies) and the request's host. Set it behind a reverse proxy |
 | `tenancy.addressing` | `path` | `path`: `/{tenant}/api/...`; `subdomain`: `{tenant}.{base_domain}/api/...` |
 | `tenancy.base_domain` | | Required with `subdomain` |
-| `jobs.workers` | `2` | Checks at once; more wait for a free slot |
+| `jobs.workers` | `0` | Checks at once; more wait for a free slot. `0`: the CPUs the process may use (`GOMAXPROCS`, which follows a container's CPU limit), at least 2 and at most 4: a check is bound by the CPU, so fewer slots leave CPUs idle under load (see [Load test](#load-test)); raise it on a larger machine together with the memory limit |
 | `jobs.queue` | `1000` | Asynchronous jobs waiting; beyond it `POST /jobs` is 429 |
 | `jobs.tenant_queue` | `0` (= `jobs.queue`) | Of those, the most of one tenant, so one tenant cannot fill the queue for all; beyond it `POST /jobs` is 429 `tenant_queue_full` |
 | `tenant_limits.concurrent`, `.per_minute`, `.max_upload`, `.daily_quota` | `0` (none) | Defaults of the [tenant limits](#tenant-limits-and-fair-scheduling) for each limit a tenant has not set itself; the bounds of the admin form apply (at most 10000 checks at once, 1000000 requests a minute and 1000000000 checks a day, uploads at least 1KiB) |
@@ -518,7 +518,7 @@ with their defaults; the main ones:
 | `workers.local` | `false` | Gateway: also check in this process (with `jobs.workers` slots), next to the remote workers |
 | `workers.shared_secret` | | Bearer secret between gateway and workers, at least 16 characters; required by the worker role and a gateway with remote workers |
 | `workers.listen` | `:8081` | Address of the worker role |
-| `workers.slots` | `4` | Worker role: checks at once; more wait for a free slot |
+| `workers.slots` | `0` | Worker role: checks at once; more wait for a free slot. `0`: as `jobs.workers` |
 | `workers.health_interval` | `5s` | Gateway: how often each worker's health is polled; three failures in a row mark it down, one success up |
 | `workers.attempts` | `3` | Gateway: workers a check is tried on when a worker cannot be reached or answers 502/503 |
 | `workers.check_timeout` | `120s` | Gateway: one check on a remote worker; a check that runs out of it fails and is not retried |
@@ -1186,6 +1186,47 @@ be.
   system user `invocheck` with `ProtectSystem=strict`, a system call
   filter, no capabilities, `PrivateUsers=` and memory and task limits
   (`systemd-analyze security`: 1.1).
+
+### Load test
+
+`invocheck-server loadtest` fires concurrent checks with a mix of
+invoices (by default every invoice of `tests/scenarios`, so run it in
+the root of the repository) and prints their rate and latencies per
+mode: synchronous checks (`POST /check`) and jobs polled until they end
+(`POST /jobs`, `GET /jobs/{id}`), with the verdicts and the failures by
+status and code.
+
+```sh
+cd server && go build -o /tmp/ics ./cmd/invocheck-server && cd ..
+# A server of its own in this process: temporary data_dir, a tenant
+# without limits; -cpuprofile/-memprofile profile it.
+/tmp/ics loadtest -c 8 -n 300 -async 0.5 -cpuprofile cpu.out
+go tool pprof -top -cum /tmp/ics cpu.out
+# A running server, e.g. the compose stack (the key of a tenant).
+/tmp/ics loadtest -url http://localhost:8080/acme/api/v1 -key ick_... -c 16 -d 60s
+```
+
+`-c` is the number of clients with one check at a time each, `-n` the
+checks in all and `-d` the longest run, `-async` the share of jobs,
+`-workers` the slots of the server in the process (`jobs.workers`).
+`-config` applies to the server in the process, but its data_dir,
+rate limits, tenant limits and queue sizes are replaced.
+
+What it found (4 CPUs shared with other work, so the numbers vary by a
+third from run to run; the mix of 733 invoices, 8 clients, half jobs):
+
+| Server | Checks a second | Sync p50 | Job p50 |
+|---|---|---|---|
+| `jobs.workers` 2 (the old default) | 17 | 230 ms | 570 ms |
+| `jobs.workers` 4 (the default on 4 CPUs) | 33 to 45 | 125 to 160 ms | 240 ms |
+
+The checks are bound by the CPU; SQLite, the HTTP layer and the job
+queue take a few percent of it. Of the check, go-xslt's run of the
+stylesheets takes most, above all the Schematron of ZUGFeRD: the 262
+invoices with that CIUS take 190 ms on average, the others 20 to 25 ms.
+[docs/go-xslt-notes.md](docs/go-xslt-notes.md) has the details for the
+engine (an index of templates per mode made them three times faster in
+an experiment).
 
 ### Known limits of the server
 

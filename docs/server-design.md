@@ -195,6 +195,8 @@ server/
                           outbox (durable queue), client, ingest server, stats queries
   blob/                   the Store interface and providers: fs, sftp, s3
   retention/              archiving of invoices and reports, purge, usage
+  loadtest/               load generator of `invocheck-server loadtest`: concurrent
+                          sync checks and polled jobs, rate and latency percentiles
   panel/                  html/template panels (tenant, admin, shared), embedded
                           templates and static assets
   deploy/                 Dockerfile, docker-compose.yml, example config
@@ -689,7 +691,7 @@ http:
 tenancy:
   addressing: path           # subdomain
   base_domain: ""
-jobs: {workers: 2, queue: 1000, check_timeout: 120s, max_attempts: 3, no_worker_wait: 10m}
+jobs: {workers: 0, queue: 1000, check_timeout: 120s, max_attempts: 3, no_worker_wait: 10m}
 buffer: {ttl: 24h, sweep: 5m}
 callback: {timeout: 10s, allow_private: false, allow_insecure: false,
            schedule: [30s, 2m, 10m, 30m, 2h, 6h, 12h, 24h]}
@@ -1267,6 +1269,14 @@ are its finding numbers.
   the system user `invocheck` under a hardened unit, with optional
   socket activation of the main listener; the CI installs the .deb under
   systemd and checks an invoice.
+
+- `invocheck-server loadtest` measures the throughput and latency of
+  sync checks and jobs, against a running server or one in the process
+  (with CPU and allocation profiles). It showed the checks bound by the
+  CPU with half the CPUs idle on 4 cores: `jobs.workers` and
+  `workers.slots` default to 0, the CPUs of the process from 2 to 4
+  (were 2 and 4), which doubled the throughput there (README, Load test).
+  The rest of the time is go-xslt's (docs/go-xslt-notes.md).
 
 ### Left as they are (the main ones)
 

@@ -16,6 +16,7 @@ import (
 	"os"
 	"reflect"
 	"regexp"
+	"runtime"
 	"strconv"
 	"strings"
 	"time"
@@ -237,7 +238,8 @@ type TenantLimits struct {
 
 // Jobs configures the checks.
 type Jobs struct {
-	// Workers is the number of checks that run at once in this process.
+	// Workers is the number of checks that run at once in this process;
+	// 0 is DefaultSlots.
 	Workers int `yaml:"workers"`
 	// Queue is the most asynchronous jobs that wait for a worker; a POST
 	// beyond it is answered 429.
@@ -272,7 +274,8 @@ type Workers struct {
 	SharedSecret string `yaml:"shared_secret" secret:"true"`
 	// Listen is the address of the worker role.
 	Listen string `yaml:"listen"`
-	// Slots is the number of checks a worker runs at once.
+	// Slots is the number of checks a worker runs at once; 0 is
+	// DefaultSlots.
 	Slots int `yaml:"slots"`
 	// HealthInterval is how often the gateway polls each worker.
 	HealthInterval Duration `yaml:"health_interval"`
@@ -338,6 +341,17 @@ type Log struct {
 	Format string `yaml:"format"` // json, text
 }
 
+// DefaultSlots is the default of jobs.workers and workers.slots: the
+// CPUs the process may use (GOMAXPROCS, which follows a cgroup's CPU
+// limit), at least 2 and at most 4. A check is bound by the CPU, so fewer
+// slots than CPUs leave CPUs idle under load (invocheck-server loadtest on
+// 4 CPUs: 2 slots 17 checks a second, 4 slots 33 to 45), and more only
+// add latency and memory; the cap of 4 keeps the memory of a few large
+// invoices at once within the 2 GB the deployment files give the process.
+func DefaultSlots() int {
+	return min(max(runtime.GOMAXPROCS(0), 2), 4)
+}
+
 // Default returns the configuration without a file or environment.
 func Default() Config {
 	return Config{
@@ -356,7 +370,7 @@ func Default() Config {
 			MaxUploads:        8,
 		},
 		Tenancy: Tenancy{Addressing: "path"},
-		Jobs:    Jobs{Workers: 2, Queue: 1000, CheckTimeout: Duration(120 * time.Second), MaxAttempts: 3, NoWorkerWait: Duration(10 * time.Minute)},
+		Jobs:    Jobs{Workers: DefaultSlots(), Queue: 1000, CheckTimeout: Duration(120 * time.Second), MaxAttempts: 3, NoWorkerWait: Duration(10 * time.Minute)},
 		Buffer:  Buffer{TTL: Duration(24 * time.Hour), Sweep: Duration(5 * time.Minute), KeepExpired: Duration(7 * 24 * time.Hour), MaxTTL: Duration(30 * 24 * time.Hour)},
 		Callback: Callback{
 			Schedule: []Duration{
@@ -366,7 +380,7 @@ func Default() Config {
 			Timeout: Duration(10 * time.Second), Concurrency: 4,
 		},
 		Workers: Workers{
-			Local: false, Listen: ":8081", Slots: 4, HealthInterval: Duration(5 * time.Second),
+			Local: false, Listen: ":8081", Slots: DefaultSlots(), HealthInterval: Duration(5 * time.Second),
 			Attempts: 3, CheckTimeout: Duration(120 * time.Second),
 		},
 		Measurement: Measurement{
@@ -597,6 +611,9 @@ func (c *Config) Validate() error {
 			add("workers.remote %q: use http(s)://host[:port]", w)
 		}
 	}
+	if c.Workers.Slots == 0 {
+		c.Workers.Slots = DefaultSlots()
+	}
 	if c.Workers.Slots < 1 || c.Workers.Attempts < 1 {
 		add("workers.slots and workers.attempts must be at least 1")
 	}
@@ -705,8 +722,11 @@ func (c *Config) Validate() error {
 		add("tenancy.addressing %q: use path or subdomain", c.Tenancy.Addressing)
 	}
 	c.Tenancy.BaseDomain = strings.ToLower(strings.Trim(c.Tenancy.BaseDomain, "."))
+	if c.Jobs.Workers == 0 {
+		c.Jobs.Workers = DefaultSlots()
+	}
 	if c.Jobs.Workers < 1 {
-		add("jobs.workers must be at least 1")
+		add("jobs.workers must be at least 1 (0: the default)")
 	}
 	if c.Jobs.Queue < 1 {
 		add("jobs.queue must be at least 1")

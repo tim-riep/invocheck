@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -101,7 +102,7 @@ func TestInvalid(t *testing.T) {
 		{"role: gateway\n", "workers.remote or workers.local"},
 		{"role: gateway\nworkers: {remote: ['http://w:8081'], shared_secret: 0123456789abcdef}\n", "measurement.url"},
 		{"role: gateway\nworkers: {remote: ['w:8081'], shared_secret: 0123456789abcdef}\nmeasurement: {url: 'http://m:8082', shared_secret: 0123456789abcdef}\n", "workers.remote"},
-		{"workers: {slots: 0}\n", "workers.slots"},
+		{"workers: {slots: -1}\n", "workers.slots"},
 		{"role: boss\n", "role"},
 		{"tenancy: {addressing: subdomain}\n", "base_domain"},
 		{"tenants: [acme]\n", "tenants"}, // tenants live in the database since M2
@@ -115,7 +116,7 @@ func TestInvalid(t *testing.T) {
 		{"http: {trust_proxy: [10.0.0.0]}\n", "trust_proxy"},
 		{"callback: {allow_networks: [10.0.0.1]}\n", "callback.allow_networks"},
 		{"callback: {deny_networks: [nonsense]}\n", "callback.deny_networks"},
-		{"jobs: {workers: 0}\n", "jobs.workers"},
+		{"jobs: {workers: -1}\n", "jobs.workers"},
 		{"jobs: {queue: 0}\n", "jobs.queue"},
 		{"jobs: {tenant_queue: -1}\n", "jobs.tenant_queue"},
 		{"tenant_limits: {concurrent: -1}\n", "tenant_limits"},
@@ -158,7 +159,7 @@ func TestWorkerRoles(t *testing.T) {
 		t.Errorf("gateway with a local worker only: %v", err)
 	}
 	c, err = Load(write(t, "role: worker\n"+m), env(map[string]string{"INVOCHECK_WORKERS_SHARED_SECRET": "0123456789abcdef"}))
-	if err != nil || c.Workers.Listen != ":8081" || c.Workers.Slots != 4 {
+	if err != nil || c.Workers.Listen != ":8081" || c.Workers.Slots != DefaultSlots() {
 		t.Errorf("worker: %+v %v", c.Workers, err)
 	}
 }
@@ -382,5 +383,20 @@ func TestMetricsConfig(t *testing.T) {
 	if _, err := Load("", env(map[string]string{"INVOCHECK_ROLE": "worker", "INVOCHECK_WORKERS_SHARED_SECRET": "0123456789abcdef",
 		"INVOCHECK_MEASUREMENT_URL": "http://m:8082", "INVOCHECK_MEASUREMENT_SHARED_SECRET": "0123456789abcdef", "INVOCHECK_METRICS_LISTEN": ":8080"})); err != nil {
 		t.Error(err)
+	}
+}
+
+// jobs.workers and workers.slots of 0 are the default, the CPUs of the
+// process from 2 to 4.
+func TestDefaultSlots(t *testing.T) {
+	if n := DefaultSlots(); n < 2 || n > 4 || n != min(max(runtime.GOMAXPROCS(0), 2), 4) {
+		t.Errorf("DefaultSlots %d", n)
+	}
+	c, err := Load(write(t, "jobs: {workers: 0}\nworkers: {slots: 0}\n"), env(nil))
+	if err != nil || c.Jobs.Workers != DefaultSlots() || c.Workers.Slots != DefaultSlots() {
+		t.Errorf("workers %d, slots %d, %v", c.Jobs.Workers, c.Workers.Slots, err)
+	}
+	if c, err = Load(write(t, "jobs: {workers: 7}\nworkers: {slots: 9}\n"), env(nil)); err != nil || c.Jobs.Workers != 7 || c.Workers.Slots != 9 {
+		t.Errorf("explicit: workers %d, slots %d, %v", c.Jobs.Workers, c.Workers.Slots, err)
 	}
 }

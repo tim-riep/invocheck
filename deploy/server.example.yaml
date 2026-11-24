@@ -32,7 +32,7 @@ tenancy:
   base_domain: ""               # required with subdomain, e.g. invocheck.example.com
 
 jobs:
-  workers: 2                    # checks at once in this process
+  workers: 0                    # checks at once in this process; 0: the CPUs it may use, 2 to 4
   queue: 1000                   # asynchronous jobs waiting; beyond it POST /jobs answers 429
   tenant_queue: 0               # of those, the most of one tenant (0: queue); beyond it 429 tenant_queue_full
   check_timeout: 120s           # an asynchronous check that takes longer fails
@@ -65,7 +65,7 @@ workers:                        # roles gateway and worker
   remote: []                    # gateway: ["http://worker1:8081", "http://worker2:8081"]
   shared_secret: ""             # bearer between gateway and workers, at least 16 characters (or INVOCHECK_WORKERS_SHARED_SECRET)
   listen: :8081                 # role worker: the internal API
-  slots: 4                      # role worker: checks at once
+  slots: 0                      # role worker: checks at once; 0: the CPUs it may use, 2 to 4
   health_interval: 5s           # gateway: health polling; 3 failures down, 1 success up
   attempts: 3                   # gateway: workers tried when one cannot be reached (or answers 502/503)
   check_timeout: 120s           # gateway: one remote check; not retried when it runs out
