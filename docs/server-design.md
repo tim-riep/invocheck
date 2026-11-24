@@ -1083,8 +1083,8 @@ build, `deploy/` final review (read-only root filesystem, volumes,
 healthcheck), `docs/server-design.md` brought in line with what was built,
 README "Server" complete with a "Known limits" paragraph.
 
-**Reviews after M14.** Twenty-four review rounds so far (R, S, T, U/V, W, X/Y,
-Z, Q, P, O, N, L, K, J, I, H, G, F, E, C, B, A, AA, AB), each recorded in server-history.md with its findings; every finding was
+**Reviews after M14.** Twenty-five review rounds so far (R, S, T, U/V, W, X/Y,
+Z, Q, P, O, N, L, K, J, I, H, G, F, E, C, B, A, AA, AB, AC), each recorded in server-history.md with its findings; every finding was
 fixed with a test or is listed there as reviewed and left as it is.
 
 ## 5. Deviations and additions: summary
@@ -1331,6 +1331,9 @@ are its finding numbers.
   like an XML; the API and the panel tell it by its first KiB and serve
   it as `application/pdf` named `.pdf`. The stored name stays, so the
   retention providers and links do not change.
+- A database restored from a backup made before a tenant was created
+  lets a new tenant take that tenant's id again, whose measurement
+  counts then add up (server-history.md, AC).
 - Not done: weights per tenant in the queue, a history of the limits'
   usage, an apt/dnf repository and package signatures, per-tenant check
   durations on the workers.

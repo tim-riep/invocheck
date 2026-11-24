@@ -2295,3 +2295,60 @@ An operations addition, not a milestone of the plan.
   -confirm SLUG`, the admin panel's tenant page (delete: type the slug)
   and the owners' "Data export" page. Tests `TestExportAndDeleteTenant`,
   `TestAdminExportAndDeleteTenant`, `TestBackupRestoreExportDelete`.
+
+## Twenty-fifth review after M14
+
+A twenty-fifth pass (AC for its findings) over the night's commits not
+reviewed yet (the audit log, backup and tenant data; the PDF input; the
+load test and the slot defaults) and the server as a whole.
+`go test -race ./...` in `server/` passed before the changes; the PDF
+reader's fuzz test ran three minutes without a finding. Found and fixed:
+
+- **AC1 Exports without a bound and cut off by the write timeout.**
+  Each press of the export button wrote a copy of the tenant's whole
+  archive to the data directory, as many at once as were pressed; and
+  `http.write_timeout` (180 s) cut off the export of a large tenant,
+  whose writing counted against it. `Manager.Export` writes one export
+  of a tenant at a time and `MaxExports` (2) at most, else
+  `ErrExportBusy` (409 "try again in a few minutes"); the panels give
+  the writing and the download `ExportTime` (an hour) with
+  `http.ResponseController`. Tests `TestExportOneAtATime`,
+  `TestAdminExportAndDeleteTenant`.
+- **AC2 A backup of the database was world-readable.** `VACUUM INTO`
+  created the copy by the umask (0644 as a rule), with the password and
+  key hashes and the callback and OIDC client secrets in it. `Backup`
+  creates the file empty with 0600 and `O_EXCL` first. Test
+  `TestBackupAndDeleteTenant`.
+- **AC3 Files of a check recorded during a deletion stayed.** A check
+  whose request was authorised before the tenant was disabled could
+  write its files after the buffer was removed and its row before the
+  rows were; the row went with the tenant, the files stayed for good,
+  and a new tenant given the slug exported them. `DeleteTenant` removes
+  the buffer first and once more after the rows; a check later than
+  that removes its files itself when its row is gone. Test
+  `TestDeleteTenantRemovesLateBufferFiles`.
+- **AC4 Escape sequences in the audit log.** The address of a failed
+  login is the client's text; `audit list` printed it to the operator's
+  terminal. Control characters are stored as `?`. Test
+  `TestAuditControlCharacters`.
+- **AC5 Owners saw the administrator's address.** An administrator's
+  change to a tenant is in the tenant's log with the administrator's
+  client address, which the owners saw on their page and in their
+  export. Migration 10 marks the entries (`by_admin`); the tenant's view
+  and export leave the address out. Tests `TestAuditLog`,
+  `TestExportAndDeleteTenant`.
+
+Reviewed and left as they are: the panels' export and delete forms (POST
+with the CSRF token, owners and administrators only; the export of one
+tenant holds nothing of another); the audit pages (the tenant is the
+session's, the admin filter resolves a slug; the action filter is
+escaped for LIKE; the next-page link is query-escaped); the restore
+(offline, keeps the old file); a PDF input (its stream limits derive
+from `max_body`, a stored PDF is served as an attachment with a sandbox
+CSP); the slot defaults. Left: a backup restored from before a tenant
+was created lets a new tenant take that tenant's id again (the
+measurement's counts of the two add up); a provider removed from the
+configuration keeps a deleted tenant's objects; an export interrupted by
+a crash leaves its `export-*.zip.tmp` in the data directory; a
+deletion from the admin panel stops when the administrator's request is
+cancelled (the tenant stays disabled; run it again).
