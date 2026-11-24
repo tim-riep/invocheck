@@ -1,9 +1,12 @@
 package app
 
 import (
+	"archive/zip"
 	"context"
 	"net/http"
 	"net/url"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -122,4 +125,66 @@ func TestAuditLog(t *testing.T) {
 	}
 	resp, body = a.get("/admin/audit?tenant=nosuch")
 	wantStatus(t, "unknown tenant", resp, body, http.StatusNotFound)
+}
+
+func TestAdminExportAndDeleteTenant(t *testing.T) {
+	f, rm, fs := newRetentionServer(t)
+	ctx := context.Background()
+	admin := f.english(t)
+	admin.adminLogin()
+	resp, body := admin.post("/admin/tenants/acme", url.Values{"name": {"Acme"}, "enabled": {"on"}, "password_login": {"on"},
+		"retention_days": {"7"}, "blob_provider": {"second"}})
+	wantStatus(t, "save tenant", resp, body, 200)
+	m := f.english(t)
+	m.login("acme", "member@acme.test")
+	jobID := uploadInvoice(t, m, "acme")
+	if _, err := rm.SweepNow(ctx); err != nil {
+		t.Fatal(err)
+	}
+
+	admin.get("/admin/tenants/acme")
+	resp, body = admin.post("/admin/tenants/acme/export", nil)
+	wantStatus(t, "export", resp, body, 200)
+	if resp.Header.Get("Content-Type") != "application/zip" || !strings.Contains(resp.Header.Get("Content-Disposition"), "invocheck-acme-") {
+		t.Errorf("export headers: %v", resp.Header)
+	}
+	z, err := zip.NewReader(strings.NewReader(body), int64(len(body)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var names []string
+	for _, zf := range z.File {
+		names = append(names, zf.Name)
+	}
+	all := strings.Join(names, " ")
+	if !strings.Contains(all, "archive/"+jobID+"/invoice.xml") || !strings.Contains(all, "buffer/"+jobID+"/") {
+		t.Errorf("export: %v", names)
+	}
+	// A member may not export, nor anyone without the token.
+	resp, body = m.post("/admin/tenants/acme/export", nil)
+	wantStatus(t, "member export", resp, body, 403)
+
+	resp, body = admin.post("/admin/tenants/acme/delete", url.Values{"confirm": {"acm"}})
+	wantStatus(t, "delete without the slug", resp, body, 400)
+	if _, err := f.db.TenantBySlug(ctx, "acme"); err != nil {
+		t.Fatal("deleted without confirmation")
+	}
+	resp, body = admin.post("/admin/tenants/acme/delete", url.Values{"confirm": {"acme"}})
+	wantStatus(t, "delete", resp, body, 200)
+	if _, err := f.db.TenantBySlug(ctx, "acme"); err == nil {
+		t.Error("acme left")
+	}
+	for o := range fs.List(ctx, "acme/") {
+		t.Errorf("object left: %s", o.Key)
+	}
+	if _, err := os.Stat(filepath.Join(f.jobs.Dir(), "acme")); !os.IsNotExist(err) {
+		t.Errorf("buffer left: %v", err)
+	}
+	resp, _ = m.get("/acme/panel/")
+	if resp.StatusCode == http.StatusOK {
+		t.Error("the member's session outlives the tenant")
+	}
+	if got := f.actions(t, store.AuditFilter{Tenant: store.Platform}); !strings.Contains(strings.Join(got, "\n"), "tenant.delete admin@platform.test acme") {
+		t.Errorf("platform log: %q", got)
+	}
 }

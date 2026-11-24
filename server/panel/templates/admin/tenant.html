@@ -50,4 +50,16 @@
   <label>{{.T "col.email"}} <input type="email" name="email" required></label>
   <button type="submit">{{.T "users.create"}}</button>
 </form>
+<h2>{{.T "admin.data"}}</h2>
+<form class="card" method="post" action="{{.Base}}/tenants/{{.Data.Tenant.Slug}}/export">
+  <input type="hidden" name="csrf" value="{{.CSRF}}">
+  <p>{{.T "admin.export_note"}}</p>
+  <button type="submit">{{.T "admin.export"}}</button>
+</form>
+<form class="card" method="post" action="{{.Base}}/tenants/{{.Data.Tenant.Slug}}/delete">
+  <input type="hidden" name="csrf" value="{{.CSRF}}">
+  <p>{{.T "admin.delete_note"}}</p>
+  <label>{{.T "admin.delete_type" .Data.Tenant.Slug}} <input name="confirm" required autocomplete="off"></label>
+  <button class="danger" type="submit">{{.T "admin.delete"}}</button>
+</form>
 {{end}}

@@ -131,6 +131,8 @@ func (a *Admin) routes() {
 	handle("GET /tenants/{slug}", owner, a.tenantPage)
 	handle("POST /tenants/{slug}", owner, a.saveTenant)
 	handle("POST /tenants/{slug}/owners", owner, a.createOwner)
+	handle("POST /tenants/{slug}/export", owner, a.exportTenant)
+	handle("POST /tenants/{slug}/delete", owner, a.deleteTenant)
 	handle("POST /tenants/{slug}/{action}", owner, a.tenantAction)
 	handle("GET /stats", owner, a.statsPage)
 	handle("GET /measurement", owner, a.measurementPage)

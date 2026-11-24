@@ -2,7 +2,9 @@ package panel
 
 import (
 	"context"
+	"io"
 	"net/http"
+	"os"
 	"strconv"
 	"strings"
 
@@ -114,4 +116,68 @@ func keyName(ctx context.Context, db *store.DB, tenantID, id int64) string {
 		}
 	}
 	return ""
+}
+
+// exportTenant hands out all data of the tenant as a ZIP file
+// (retention.Manager.Export), written to a temporary file first so that a
+// failure is an error page, not a broken download.
+func (a *Admin) exportTenant(w http.ResponseWriter, r *http.Request, rq *request) {
+	t := a.tenant(w, rq)
+	if t == nil {
+		return
+	}
+	if a.p.o.Retention == nil {
+		a.fail(w, rq, http.StatusNotFound, "error.not_found")
+		return
+	}
+	f, err := os.CreateTemp("", "invocheck-export-*.zip")
+	if err != nil {
+		a.internal(w, rq, err)
+		return
+	}
+	defer os.Remove(f.Name())
+	defer f.Close()
+	if err := a.p.o.Retention.Export(r.Context(), t, f); err != nil {
+		a.internal(w, rq, err)
+		return
+	}
+	size, err := f.Seek(0, io.SeekCurrent)
+	if err == nil {
+		_, err = f.Seek(0, io.SeekStart)
+	}
+	if err != nil {
+		a.internal(w, rq, err)
+		return
+	}
+	a.audit(rq, t.ID, store.AuditTenantExport, t.Slug, "")
+	h := w.Header()
+	h.Set("Content-Type", "application/zip")
+	h.Set("Content-Security-Policy", downloadCSP)
+	h.Set("Content-Disposition", `attachment; filename="invocheck-`+t.Slug+`-`+a.p.now().UTC().Format("20060102")+`.zip"`)
+	h.Set("Content-Length", strconv.FormatInt(size, 10))
+	io.Copy(w, f)
+}
+
+// deleteTenant removes the tenant and all its data
+// (retention.Manager.DeleteTenant) once the administrator typed its slug.
+func (a *Admin) deleteTenant(w http.ResponseWriter, r *http.Request, rq *request) {
+	t := a.tenant(w, rq)
+	if t == nil {
+		return
+	}
+	if a.p.o.Retention == nil {
+		a.fail(w, rq, http.StatusNotFound, "error.not_found")
+		return
+	}
+	if r.FormValue("confirm") != t.Slug {
+		a.tenantView(w, rq, http.StatusBadRequest, t, a.formOf(t), "", text(rq.lang, "admin.delete_confirm", t.Slug))
+		return
+	}
+	if err := a.p.o.Retention.DeleteTenant(r.Context(), t); err != nil {
+		a.internal(w, rq, err)
+		return
+	}
+	a.p.o.Log.Info("admin tenant deleted", "tenant", t.Slug, "user_id", rq.session.User.ID)
+	a.audit(rq, store.Platform, store.AuditTenantDelete, t.Slug, "id "+strconv.FormatInt(t.ID, 10))
+	a.tenantsView(w, rq, http.StatusOK, text(rq.lang, "admin.deleted", t.Slug), "", nil)
 }
