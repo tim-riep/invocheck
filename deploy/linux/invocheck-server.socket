@@ -7,7 +7,9 @@
 #     ListenStream=
 #     ListenStream=127.0.0.1:8080
 # Then: systemctl enable --now invocheck-server.socket
-# Exactly one ListenStream= is allowed (the server takes one socket).
+# Exactly one ListenStream= is allowed (the server takes one socket),
+# a port or an address and port: not a Unix socket, whose clients have
+# no address for the login limits and http.trust_proxy.
 
 [Unit]
 Description=invocheck server socket

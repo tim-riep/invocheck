@@ -98,3 +98,21 @@ func TestActivationRejectsDatagram(t *testing.T) {
 		t.Fatal("a UDP socket was accepted")
 	}
 }
+
+// A Unix socket is refused: its peers have no address, so the login
+// limits per address would be one for every client.
+func TestActivationRejectsUnix(t *testing.T) {
+	ul, err := net.Listen("unix", t.TempDir()+"/s")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer ul.Close()
+	f, err := ul.(*net.UnixListener).File()
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = activatedFrom(env(map[string]string{"LISTEN_PID": strconv.Itoa(os.Getpid()), "LISTEN_FDS": "1"}), os.Getpid(), rawFD(t, f))
+	if err == nil || !strings.Contains(err.Error(), "not a TCP stream socket") {
+		t.Fatalf("a Unix socket: %v", err)
+	}
+}

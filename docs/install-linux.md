@@ -118,7 +118,9 @@ bind a port below 1024 (e.g. 443 without a reverse proxy) although the
 service has no capabilities, and the socket accepts connections while the
 service restarts. The socket's `ListenStream=` replaces `http.listen`
 (`workers.listen`, `measurement.listen` in those roles); the metrics
-listener is not affected. One socket only.
+listener is not affected. One socket only, and a TCP one (a port or an
+address and port): the server refuses a Unix socket, whose clients have
+no address for the login limits and `http.trust_proxy`.
 
 ```bash
 sudo systemctl edit invocheck-server.socket   # [Socket] ListenStream= / ListenStream=127.0.0.1:8080

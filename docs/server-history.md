@@ -1815,7 +1815,8 @@ panel (README "Tenant limits and fair scheduling").
   server takes one stream socket of `LISTEN_FDS` (checked against
   `LISTEN_PID`; the variables are unset) as the role's main listener
   (`http.listen`, `workers.listen` or `measurement.listen`); more than one
-  socket, or a datagram socket, is an error; the metrics listener always
+  socket, or a datagram socket, is an error (a Unix socket too since I3);
+  the metrics listener always
   listens itself. Cheap (no dependency, about 50 lines) and it lets the
   service without capabilities serve port 443.
 - **Logs** go to the journal (stderr); no logrotate configuration.
@@ -1944,3 +1945,12 @@ the limits, the jobs and the panels again. `go test -race ./...` in
 - **I2 `tenant set-limits` said "no limits"** for a tenant without
   limits of its own, though the defaults of `tenant_limits` apply to it;
   its help and the README said the same. They name the defaults now.
+- **I3 Socket activation took a Unix socket.** The server tells its
+  clients apart by their address: the login limits per address,
+  `http.trust_proxy` (only a peer address in a trusted network may name
+  the client in `X-Forwarded-For`) and the logs. The peers of a Unix
+  socket have none, so with `ListenStream=/run/...` every client, behind
+  a reverse proxy too, shared one login limit per address: one client
+  failing logins would have locked out every other. `http.listen` is TCP
+  only, so the activated socket is now TCP only too.
+  `TestActivationRejectsUnix`.
