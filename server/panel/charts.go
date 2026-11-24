@@ -28,12 +28,9 @@ const (
 	chartMinBar, chartMaxBar = 1.0, 36.0
 )
 
-// chartSeries are the stacked segments, bottom up, with their CSS class.
-var chartSeries = []struct{ key, class string }{
-	{"stats.new_documents", "s1"},
-	{"stats.duplicates", "s2"},
-	{"stats.uncountable", "s3"},
-}
+// chartClasses are the CSS classes of the stacked segments, bottom up:
+// new documents, duplicates, not countable (the legend of _stats.html).
+var chartClasses = []string{"s1", "s2", "s3"}
 
 type chartSeg struct {
 	Class      string
@@ -41,13 +38,12 @@ type chartSeg struct {
 }
 
 type chartBar struct {
-	Label     string // the period or mode, shown under the bar if Labelled
-	Labelled  bool
-	X         float64 // centre
-	Hit       chartSeg
-	Segs      []chartSeg
-	Row       measure.Row
-	Documents int64
+	Label    string // the period or mode, shown under the bar if Labelled
+	Labelled bool
+	X        float64 // centre
+	Hit      chartSeg
+	Segs     []chartSeg
+	Row      measure.Row
 }
 
 type chartTick struct {
@@ -158,7 +154,7 @@ func buildChart(title string, labels []string, rows map[string]measure.Row, most
 			if y < c.Bottom && h > chartGap {
 				gap = chartGap // a surface gap from the segment below
 			}
-			b.Segs = append(b.Segs, chartSeg{Class: chartSeries[j].class, X: x - bw/2, Y: y - h, W: bw, H: h - gap})
+			b.Segs = append(b.Segs, chartSeg{Class: chartClasses[j], X: x - bw/2, Y: y - h, W: bw, H: h - gap})
 			y -= h
 		}
 		c.Bars = append(c.Bars, b)
@@ -253,7 +249,7 @@ func tenantShares(rows []measure.Row, who func(int64) (slug, name string), f sta
 			if x > 0 && w > chartGap {
 				gap = chartGap
 			}
-			t.Bar = append(t.Bar, chartSeg{Class: chartSeries[j].class, X: x + gap, Y: 0, W: w - gap, H: shareH})
+			t.Bar = append(t.Bar, chartSeg{Class: chartClasses[j], X: x + gap, Y: 0, W: w - gap, H: shareH})
 			x += w
 		}
 		out = append(out, t)

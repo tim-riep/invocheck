@@ -54,7 +54,7 @@ func TestBuildChart(t *testing.T) {
 	}
 	plot := c.Bottom - chartTop
 	for i, s := range a.Segs {
-		if s.Class != chartSeries[i].class || s.Y < chartTop-0.001 || s.Y+s.H > c.Bottom+0.001 || s.X < c.Left || s.X+s.W > c.Right {
+		if s.Class != chartClasses[i] || s.Y < chartTop-0.001 || s.Y+s.H > c.Bottom+0.001 || s.X < c.Left || s.X+s.W > c.Right {
 			t.Errorf("segment %d out of the plot: %+v", i, s)
 		}
 		if i > 0 && s.Y+s.H > a.Segs[i-1].Y-chartGap+0.001 {
