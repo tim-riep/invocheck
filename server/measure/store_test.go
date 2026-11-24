@@ -382,9 +382,94 @@ func TestMigrateVersion1(t *testing.T) {
 		}
 		var v int
 		s.db.QueryRowContext(ctx, `PRAGMA user_version`).Scan(&v)
-		if v != 2 {
+		if v != version {
 			t.Errorf("user_version = %d", v)
 		}
 		s.Close()
+	}
+}
+
+// A check that happened before the one that counted its document, but
+// arrives later (two workers, one outbox held back), takes the document
+// over: it is counted once, on the day and in the mode and verdict of
+// the first check. A later check of the key, or one at the same time,
+// changes nothing.
+func TestFirstCheckArrivesLate(t *testing.T) {
+	s := openStore(t)
+	ctx := context.Background()
+	for _, e := range []Event{
+		ev(1, ModeSync, day2, "A", "valid"),   // counted first
+		ev(1, ModePoll, day1, "A", "invalid"), // happened first
+		ev(1, ModeCallback, day1, "A", "valid"),
+		ev(1, ModeSync, day2.Add(time.Hour), "A", "valid"),
+	} {
+		if err := s.Ingest(ctx, Batch{ID: fmt.Sprintf("batch-%s-%d", e.Mode, e.At), Events: []Event{e}}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	rows, err := s.Stats(ctx, Query{Group: []string{ByDay, ByMode, ByVerdict}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []Row{
+		{Period: "2026-11-02", Mode: ModeCallback, Verdict: "valid", Checks: 1, Countable: 1},
+		{Period: "2026-11-02", Mode: ModePoll, Verdict: "invalid", Checks: 1, Countable: 1, Documents: 1},
+		{Period: "2026-11-03", Mode: ModeSync, Verdict: "valid", Checks: 1, Countable: 1},
+		{Period: "2026-11-04", Mode: ModeSync, Verdict: "valid", Checks: 1, Countable: 1},
+	}
+	if !reflect.DeepEqual(rows, want) {
+		t.Errorf("rows = %+v\nwant %+v", rows, want)
+	}
+	if got := total(t, s, Query{}); got.Documents != 1 || got.Checks != 4 {
+		t.Errorf("total = %+v", got)
+	}
+}
+
+// A database of version 2 gets the group of each document's first check
+// from its events; a document whose events are gone keeps its count where
+// it is, also when an earlier check of it arrives.
+func TestMigrateVersion2(t *testing.T) {
+	ctx := context.Background()
+	path := filepath.Join(t.TempDir(), "measure.db")
+	s, err := Open(ctx, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, e := range []Event{ev(1, ModeSync, day2, "A", "valid"), ev(1, ModeSync, day2, "B", "invalid"), ev(1, ModePoll, day2, "A", "valid")} {
+		if err := s.Record(ctx, e); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// Back to version 2: no groups; and the events of B pruned.
+	for _, q := range []string{`UPDATE documents SET mode = NULL, verdict = NULL`, `PRAGMA user_version = 2`,
+		`DELETE FROM events WHERE key_hash = '` + ev(1, ModeSync, day2, "B", "").KeyHash + `'`} {
+		if _, err := s.db.ExecContext(ctx, q); err != nil {
+			t.Fatal(err)
+		}
+	}
+	s.Close()
+	if s, err = Open(ctx, path); err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	var mode, verdict sql.NullString
+	if err := s.db.QueryRowContext(ctx, `SELECT mode, verdict FROM documents WHERE key_hash = ?`, ev(1, ModeSync, day2, "A", "").KeyHash).Scan(&mode, &verdict); err != nil {
+		t.Fatal(err)
+	}
+	if mode.String != ModeSync || verdict.String != "valid" {
+		t.Errorf("A: mode %v, verdict %v", mode, verdict)
+	}
+	for _, e := range []Event{ev(1, ModePoll, day1, "A", "valid"), ev(1, ModePoll, day1, "B", "valid")} {
+		if err := s.Record(ctx, e); err != nil {
+			t.Fatal(err)
+		}
+	}
+	rows, err := s.Stats(ctx, Query{Group: []string{ByDay}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// A moved to day 1; B stays on day 2, its first check unknown.
+	if len(rows) != 2 || rows[0].Documents != 1 || rows[1].Documents != 1 {
+		t.Errorf("rows = %+v", rows)
 	}
 }

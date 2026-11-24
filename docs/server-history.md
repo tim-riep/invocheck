@@ -2069,3 +2069,25 @@ side link to a tenant's page with the range and period, not the
 grouping; the job slots are taken under the queue's lock, and a
 tenant's limits may be read from the database there once in
 `limits.CacheFor`, which holds the queue for that read only.
+
+## Nineteenth review after M14
+
+A nineteenth pass (E for its findings) over the commits of the night not
+reviewed yet (the scenarios of the solar installer, the laboratory
+supplies and their resend) and the measurement as a whole. `go test
+-race ./...` in `server/` passed before the changes. Found and fixed:
+
+- **E1 A document was counted in the group of the check that arrived
+  first, not of the check that happened first.** The README promises the
+  day, mode and verdict of a document's first check. Batches of two
+  workers (or a worker whose outbox was held back) need not arrive in the
+  order of their checks: the document of an invoice checked on 31 October
+  by one worker and again on 1 November by another counted in November if
+  the second report arrived first, and the first check as a duplicate.
+  `documents` keeps the mode and verdict of the first check now (version 3
+  of `measure.db`, filled from the events when migrated); a check before
+  `first_at` takes the document over, one document less in the old
+  group, one more in its own. The total of documents does not change. A
+  document counted before version 3 whose events are pruned already
+  stays where it is. Tests `TestFirstCheckArrivesLate` and
+  `TestMigrateVersion2`.

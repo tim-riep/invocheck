@@ -254,12 +254,18 @@ Measurement database (`measure.db`):
   `measurement.keep_events` (90 days; 0 keeps them) are deleted hourly;
   `documents` and `daily` stay, so the statistics and the "counts once"
   of a key are not affected (review T3).
-- `documents(tenant_id, key_hash, first_at, PRIMARY KEY (tenant_id,
-  key_hash))`: the distinct documents; inserted with `ON CONFLICT DO
-  NOTHING`, so a repeated key counts once.
+- `documents(tenant_id, key_hash, first_at, mode NULL, verdict NULL,
+  PRIMARY KEY (tenant_id, key_hash))`: the distinct documents with the
+  time and group of their first check; inserted with `ON CONFLICT DO
+  NOTHING`, so a repeated key counts once. A check of the key that
+  happened earlier but arrives later (batches of two workers need not
+  arrive in order) takes the document over: one document less in the
+  group of `first_at`, one more in its own (review E1; `mode` and
+  `verdict` are version 3 of the schema, filled from the events when
+  migrated; a document without them stays where it was counted).
 - `daily(tenant_id, day, mode, verdict, checks, documents, uncountable)`:
   a rolled-up table maintained on ingest, the source of the statistics
-  pages. Documents are counted the day the key is first seen.
+  pages. Documents are counted on the day of their first check.
 
 Outbox database (`outbox.db` in the data directory of the reporting
 process): `outbox_events(id, batch_id NULL, created_at, payload_json)` and
@@ -1218,6 +1224,8 @@ are its finding numbers.
   and pruned in chunks (T3, V6); `daily` and `documents` stay. Events
   outside 2000 to 9999 are refused (Z5); the ingest stops reading at the
   first event over the limit (Q4).
+- A document counts in the group of its earliest check, also when that
+  check arrives after a later one (E1).
 
 ### Retention and storage
 

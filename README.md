@@ -904,7 +904,8 @@ and is shown apart.
 
 A document counts once per tenant, ever: the second check of the same key
 is a second check but no new document; it is counted on the day, and in
-the mode and verdict, of its first check. Per tenant and day, mode and
+the mode and verdict, of its first check, also when the report of that
+check arrives after the report of a later one. Per tenant and day, mode and
 verdict the database keeps the checks, the new documents and the
 checks that are not countable; the statistics page and the API sum these
 up.

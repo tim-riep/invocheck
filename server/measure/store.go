@@ -56,15 +56,22 @@ CREATE TABLE IF NOT EXISTS daily (
 CREATE INDEX IF NOT EXISTS daily_day ON daily (day);
 `
 
+// version is the version of the schema that migrate brings a database
+// to.
+const version = 3
+
 // migrate brings a database of an earlier version up to date: version 2
 // adds the check id of an event (events.check_id), unique per tenant, so
-// a check reported twice counts once.
+// a check reported twice counts once; version 3 adds the mode and verdict
+// of a document's first check (documents.mode, documents.verdict), so a
+// check of the key that arrives later but happened earlier can move the
+// document to its own group. Each step runs in its own transaction.
 func migrate(ctx context.Context, db *sql.DB) error {
 	var v int
 	if err := db.QueryRowContext(ctx, `PRAGMA user_version`).Scan(&v); err != nil {
 		return err
 	}
-	if v >= 2 {
+	if v >= version {
 		return nil
 	}
 	conn, err := db.Conn(ctx)
@@ -72,29 +79,55 @@ func migrate(ctx context.Context, db *sql.DB) error {
 		return err
 	}
 	defer conn.Close()
-	tx, err := conn.BeginTx(ctx, nil)
-	if err != nil {
-		return err
-	}
-	defer tx.Rollback()
-	var has int
-	if err := tx.QueryRowContext(ctx, `SELECT count(*) FROM pragma_table_info('events') WHERE name = 'check_id'`).Scan(&has); err != nil {
-		return err
-	}
-	if has == 0 {
-		if _, err := tx.ExecContext(ctx, `ALTER TABLE events ADD COLUMN check_id TEXT`); err != nil {
+	// column adds a column unless the table has it already.
+	column := func(tx *sql.Tx, table, name string) error {
+		var has int
+		if err := tx.QueryRowContext(ctx, `SELECT count(*) FROM pragma_table_info(?) WHERE name = ?`, table, name).Scan(&has); err != nil || has > 0 {
 			return err
 		}
+		_, err := tx.ExecContext(ctx, `ALTER TABLE `+table+` ADD COLUMN `+name+` TEXT`)
+		return err
 	}
-	for _, q := range []string{
-		`CREATE UNIQUE INDEX IF NOT EXISTS events_check ON events (tenant_id, check_id) WHERE check_id IS NOT NULL`,
-		`PRAGMA user_version = 2`,
-	} {
-		if _, err := tx.ExecContext(ctx, q); err != nil {
-			return err
+	// The group of a document's first check is that of the first event
+	// of its key at first_at: the one that inserted it. If its events
+	// are pruned already it stays NULL, and the document stays where it
+	// was counted.
+	first := `(SELECT e.%s FROM events e WHERE e.tenant_id = documents.tenant_id AND e.at = documents.first_at
+		AND e.key_hash = documents.key_hash AND e.countable ORDER BY e.id LIMIT 1)`
+	steps := []struct {
+		columns [][2]string
+		queries []string
+	}{
+		2: {[][2]string{{"events", "check_id"}},
+			[]string{`CREATE UNIQUE INDEX IF NOT EXISTS events_check ON events (tenant_id, check_id) WHERE check_id IS NOT NULL`}},
+		3: {[][2]string{{"documents", "mode"}, {"documents", "verdict"}},
+			[]string{`UPDATE documents SET mode = ` + fmt.Sprintf(first, "mode") + `, verdict = ` + fmt.Sprintf(first, "verdict") +
+				` WHERE mode IS NULL`}},
+	}
+	for to := max(v+1, 2); to <= version; to++ {
+		err := func() error {
+			tx, err := conn.BeginTx(ctx, nil)
+			if err != nil {
+				return err
+			}
+			defer tx.Rollback()
+			for _, c := range steps[to].columns {
+				if err := column(tx, c[0], c[1]); err != nil {
+					return err
+				}
+			}
+			for _, q := range append(steps[to].queries, fmt.Sprintf(`PRAGMA user_version = %d`, to)) {
+				if _, err := tx.ExecContext(ctx, q); err != nil {
+					return err
+				}
+			}
+			return tx.Commit()
+		}()
+		if err != nil {
+			return fmt.Errorf("version %d: %w", to, err)
 		}
 	}
-	return tx.Commit()
+	return nil
 }
 
 // Store is the measurement database, measure.db.
@@ -192,13 +225,9 @@ func addEvents(ctx context.Context, tx *sql.Tx, batch string, evs []Event) error
 		newDoc, uncountable := 0, 1
 		if e.Countable {
 			uncountable = 0
-			res, err := tx.ExecContext(ctx, `INSERT INTO documents (tenant_id, key_hash, first_at) VALUES (?, ?, ?)
-				ON CONFLICT DO NOTHING`, e.TenantID, e.KeyHash, e.At)
+			newDoc, err = firstOfDocument(ctx, tx, e)
 			if err != nil {
 				return err
-			}
-			if n, _ := res.RowsAffected(); n > 0 {
-				newDoc = 1
 			}
 		}
 		day := time.Unix(e.At, 0).UTC().Format(time.DateOnly)
@@ -211,6 +240,47 @@ func addEvents(ctx context.Context, tx *sql.Tx, batch string, evs []Event) error
 		}
 	}
 	return nil
+}
+
+// firstOfDocument records the countable check e in documents and
+// returns 1 if it is the first check of its key: a key not seen before,
+// or a check before the one counted so far (batches of two reporters
+// need not arrive in the order of their checks). In that case the
+// document is taken back from the daily group of the later check, so it
+// is counted once, on the day and in the mode and verdict of its first
+// check. A document whose group is not known (counted before version 3,
+// its events pruned) stays where it is.
+func firstOfDocument(ctx context.Context, tx *sql.Tx, e Event) (int, error) {
+	res, err := tx.ExecContext(ctx, `INSERT INTO documents (tenant_id, key_hash, first_at, mode, verdict) VALUES (?, ?, ?, ?, ?)
+		ON CONFLICT DO NOTHING`, e.TenantID, e.KeyHash, e.At, e.Mode, e.Verdict)
+	if err != nil {
+		return 0, err
+	}
+	if n, _ := res.RowsAffected(); n > 0 {
+		return 1, nil
+	}
+	var (
+		firstAt       int64
+		mode, verdict sql.NullString
+	)
+	if err := tx.QueryRowContext(ctx, `SELECT first_at, mode, verdict FROM documents WHERE tenant_id = ? AND key_hash = ?`,
+		e.TenantID, e.KeyHash).Scan(&firstAt, &mode, &verdict); err != nil {
+		return 0, err
+	}
+	if e.At >= firstAt || !mode.Valid || !verdict.Valid {
+		return 0, nil
+	}
+	day := time.Unix(firstAt, 0).UTC().Format(time.DateOnly)
+	if _, err := tx.ExecContext(ctx, `UPDATE daily SET documents = documents - 1
+		WHERE tenant_id = ? AND day = ? AND mode = ? AND verdict = ? AND documents > 0`,
+		e.TenantID, day, mode.String, verdict.String); err != nil {
+		return 0, err
+	}
+	if _, err := tx.ExecContext(ctx, `UPDATE documents SET first_at = ?, mode = ?, verdict = ? WHERE tenant_id = ? AND key_hash = ?`,
+		e.At, e.Mode, e.Verdict, e.TenantID, e.KeyHash); err != nil {
+		return 0, err
+	}
+	return 1, nil
 }
 
 func (s *Store) tx(ctx context.Context, fn func(*sql.Tx) error) error {
