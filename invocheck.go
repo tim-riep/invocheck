@@ -309,8 +309,28 @@ func (c *Checker) check(ctx context.Context, data []byte, lang string, skipHTML 
 		r.Findings = append(r.Findings, Finding{Severity: Fatal, Source: SourceInput, Message: msg(lang, "toolarge", len(data), max)})
 		return finish()
 	}
+	// A PDF (ZUGFeRD, Factur-X) is checked by the invoice XML it embeds.
+	if IsPDF(data) {
+		xmlData, cont, fs := c.fromPDF(data, lang)
+		r.Container = cont
+		r.Findings = append(r.Findings, fs...)
+		if xmlData == nil {
+			return finish()
+		}
+		data = trimBOM(xmlData)
+	}
 	format, ierr := detect(data, c.opts.MaxNodes)
 	r.Format = format
+	if ierr == nil && r.Container != nil {
+		lf := levelFinding(r.Container, data, format, lang)
+		positions := elementPositions(data)
+		for i := range lf {
+			if p, ok := positions[lf[i].Location]; ok {
+				lf[i].Line, lf[i].Col = p.line, p.col
+			}
+		}
+		r.Findings = append(r.Findings, lf...)
+	}
 	if ierr == nil && format == BillingDocument {
 		// EN 16931 is checked with the artefacts of CEN, which know UBL and
 		// CII only.

@@ -395,6 +395,9 @@ func findingsSection(r *Report, lang string, order []int, targets map[int]string
 	b.WriteString(strings.Join(counts, " · ") + `</p>`)
 	if r.Format != Unknown {
 		meta := e(msg(lang, "format")) + `: ` + e(r.Format.Title())
+		if c := r.Container; c != nil && c.File != "" {
+			meta += ` (` + e(msg(lang, "from-pdf", c.File)) + `)`
+		}
 		if r.EN16931 != "" {
 			meta += ` · EN 16931: ` + e(r.EN16931)
 		}

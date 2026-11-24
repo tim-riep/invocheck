@@ -39,13 +39,69 @@ var messages = map[string][2]string{
 		"The file holds no XML element. Choose an e-invoice as an XML file.",
 	},
 	"unknownroot": {
-		"Das Wurzelelement %s ist keine unterstützte E-Rechnung. Unterstützt werden UBL 2.1 Invoice und CreditNote, UN/CEFACT CII D16B und BillingDocument. Eine PDF-Datei (ZUGFeRD, Factur-X) muss zuerst entpackt werden.",
-		"The root element %s is not a supported e-invoice. Supported are UBL 2.1 Invoice and CreditNote, UN/CEFACT CII D16B and BillingDocument. A PDF file (ZUGFeRD, Factur-X) has to be unpacked first.",
+		"Das Wurzelelement %s ist keine unterstützte E-Rechnung. Unterstützt werden UBL 2.1 Invoice und CreditNote, UN/CEFACT CII D16B und BillingDocument.",
+		"The root element %s is not a supported e-invoice. Supported are UBL 2.1 Invoice and CreditNote, UN/CEFACT CII D16B and BillingDocument.",
 	},
 	"toolarge": {
 		"Die Datei ist mit %d Bytes größer als die erlaubten %d Bytes.",
 		"The file has %d bytes, more than the allowed %d bytes.",
 	},
+	// The PDF of ZUGFeRD and Factur-X.
+	"pdf-unreadable": {
+		"Die PDF-Datei konnte nicht gelesen werden: %s",
+		"The PDF file could not be read: %s",
+	},
+	"pdf-encrypted": {
+		"Die PDF-Datei ist verschlüsselt. PDF/A erlaubt keine Verschlüsselung, die eingebettete Rechnung wird nicht gelesen.",
+		"The PDF file is encrypted. PDF/A allows no encryption; the embedded invoice is not read.",
+	},
+	"pdf-limit": {
+		"Die PDF-Datei überschreitet eine Grenze der Prüfung (%s); sie wird nicht geprüft.",
+		"The PDF file exceeds a limit of the check (%s); it is not checked.",
+	},
+	"pdf-none": {"keine", "none"},
+	"pdf-noxml": {
+		"Die PDF-Datei enthält keine eingebettete Rechnung als XML (%s). Eingebettete Dateien: %s. Eine PDF-Datei ohne XML ist keine E-Rechnung.",
+		"The PDF file embeds no invoice XML (%s). Embedded files: %s. A PDF without XML is no e-invoice.",
+	},
+	"pdf-othername": {
+		"Die eingebettete XML-Datei %q hat keinen der Namen der Standards (%s); sie wurde als Rechnung geprüft.",
+		"The embedded XML file %q has none of the names of the standards (%s); it was checked as the invoice.",
+	},
+	"pdf-several": {
+		"Die PDF-Datei enthält mehrere Rechnungs-XML (%s); geprüft wurde %q.",
+		"The PDF file embeds several invoice XMLs (%s); %q was checked.",
+	},
+	"pdf-xml-bad": {
+		"Die eingebettete Datei %q konnte nicht gelesen werden: %s",
+		"The embedded file %q could not be read: %s",
+	},
+	"pdf-notinaf": {
+		"Die eingebettete Datei %q steht nicht in den assoziierten Dateien (AF) des Dokuments, wie PDF/A-3 es verlangt.",
+		"The embedded file %q is not listed in the associated files (AF) of the document, as PDF/A-3 requires.",
+	},
+	"pdf-afrel-missing": {
+		"Die eingebettete Datei %q hat kein AFRelationship. ZUGFeRD und Factur-X verlangen Data, Source oder Alternative.",
+		"The embedded file %q has no AFRelationship. ZUGFeRD and Factur-X require Data, Source or Alternative.",
+	},
+	"pdf-afrel-invalid": {
+		"Die eingebettete Datei %q hat das AFRelationship %s. ZUGFeRD und Factur-X erlauben Data, Source oder Alternative.",
+		"The embedded file %q has the AFRelationship %s. ZUGFeRD and Factur-X allow Data, Source or Alternative.",
+	},
+	"pdf-noxmp": {
+		"Die XMP-Metadaten der PDF-Datei enthalten keine Angaben zu ZUGFeRD / Factur-X (ConformanceLevel, DocumentFileName).",
+		"The XMP metadata of the PDF file hold no data of ZUGFeRD / Factur-X (ConformanceLevel, DocumentFileName).",
+	},
+	"pdf-xmp-filename": {
+		"Die XMP-Metadaten nennen die Datei %q, eingebettet ist %q.",
+		"The XMP metadata name the file %q, the embedded file is %q.",
+	},
+	"pdf-level": {
+		"Die XMP-Metadaten der PDF-Datei nennen das Profil %s, die XML-Rechnung das Profil %s (BT-24 %s).",
+		"The XMP metadata of the PDF file name the profile %s, the XML invoice the profile %s (BT-24 %s).",
+	},
+	"from-pdf": {"aus PDF, eingebettet als %s", "from a PDF, embedded as %s"},
+
 	"mappingfailed": {
 		"Die Rechnung konnte nicht in das BillingDocument-Format übertragen werden: %s",
 		"The invoice could not be mapped to the BillingDocument format: %s",
@@ -94,6 +150,7 @@ var messages = map[string][2]string{
 	"src-en16931":   {"EN 16931", "EN 16931"},
 	"src-rules":     {"invocheck-Regeln", "invocheck rules"},
 	"src-cius":      {"CIUS", "CIUS"},
+	"src-pdf":       {"PDF-Container", "PDF container"},
 	"cius":          {"CIUS", "CIUS"},
 	"valid-from":    {"gültig ab %s", "valid from %s"},
 	"valid-from-to": {"gültig vom %s bis %s", "valid from %s to %s"},

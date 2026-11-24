@@ -255,7 +255,6 @@ func TestBrokenInput(t *testing.T) {
 		"truncated":         {[]byte(`<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe"><Seller>`), "wohlgeformt"},
 		"no element":        {[]byte(`<?xml version="1.0"?><!-- nothing -->`), "kein XML-Element"},
 		"text":              {[]byte("Rechnung 4711"), "kein XML-Element"},
-		"pdf":               {[]byte("%PDF-1.7\n%\xe2\xe3\xcf\xd3\n"), "wohlgeformt"},
 		"foreign namespace": {[]byte(`<Invoice xmlns="urn:example:invoice"><ID>1</ID></Invoice>`), "{urn:example:invoice}Invoice"},
 		"xhtml":             {[]byte(`<html xmlns="http://www.w3.org/1999/xhtml"><body/></html>`), "keine unterstützte E-Rechnung"},
 		"too deep":          {nested(maxNesting), "tiefer als 10000 Ebenen"},

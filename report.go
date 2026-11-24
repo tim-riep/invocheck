@@ -119,9 +119,12 @@ const (
 	// SourceEN16931: the rules of EN 16931 and its binding to the syntax,
 	// checked with the validation artefacts of CEN, see Report.EN16931.
 	SourceEN16931
+	// SourcePDF: the PDF the invoice XML is embedded in (ZUGFeRD,
+	// Factur-X), see Report.Container.
+	SourcePDF
 )
 
-var sourceNames = [...]string{"input", "syntax", "mapping", "schema", "rules", "cius", "en16931"}
+var sourceNames = [...]string{"input", "syntax", "mapping", "schema", "rules", "cius", "en16931", "pdf"}
 
 // String returns the identifier of the source, for example "schema".
 func (s Source) String() string {
@@ -239,8 +242,11 @@ type Report struct {
 	// e-invoice under § 14 UStG.
 	Valid bool `json:"valid"`
 	// Verdict sums the check up, see Verdict.
-	Verdict  Verdict   `json:"verdict"`
-	Findings []Finding `json:"findings"`
+	Verdict Verdict `json:"verdict"`
+	// Container describes the PDF the checked XML was embedded in; nil
+	// for an XML input.
+	Container *Container `json:"container,omitempty"`
+	Findings  []Finding  `json:"findings"`
 	// BillingDocument is the result of the mapping, or the input itself if
 	// it is a BillingDocument. It is empty if no mapping was possible.
 	BillingDocument []byte `json:"-"`
