@@ -1123,7 +1123,9 @@ are its finding numbers.
 - A job is held in the buffer while its callback is pending and, with
   retention on, until it is archived (Z3).
 - `jobs.max_attempts` counts starts, so an invoice that kills its
-  process or its workers fails after a few tries (O1); a job that finds
+  process or its workers fails after a few tries (O1); a check that
+  panics is an error of its check, not a crash, and gives its tenant's
+  slot back (AA2); a job that finds
   no healthy worker waits up to `jobs.no_worker_wait` without counting
   (R4).
 - Callbacks: `len(schedule)+1` attempts (9), the same body at every

@@ -2185,8 +2185,26 @@ changes. Found and fixed:
   login (password, shared entry, single sign-on hint) refuses such an
   address before the lookup. The address is normalised first (lower
   case, no surrounding spaces, as the store keeps it) and checked with
-  `store.ValidEmail`, the rule the panels' forms now share with it. Test
-  in `TestCommands`.
+  `store.ValidEmail`, the rule the panels' forms now share with it (and
+  the single sign-on login with its ID token's address). Test in
+  `TestCommands`.
+- **AA2 A check that panicked leaked the tenant's slot or ended the
+  process.** A panic of the library in an in-process check
+  (`checker.LocalWorker`: all-in-one, or a gateway with
+  `workers.local`) was recovered only by the HTTP server's middleware:
+  a sync check or a panel upload answered 500 without calling the
+  admission's `done`, so the tenant's check slot of `limits.Guard`
+  stayed taken (a tenant with a limit of checks at once was refused
+  with 429 `too_many_checks` after that many such invoices, until a
+  restart) and the daily count was not refunded. A job's runner had no
+  recovery at all: the process ended, every tenant's checks with it,
+  and the job ran again at the next start, up to `jobs.max_attempts`
+  crashes. `LocalWorker` turns a panic into `checker.ErrPanic` (logged
+  with its stack; its slot is given back, no measurement recorded), and
+  the jobs manager recovers a panic of any worker: the job fails as the
+  server's fault and is refunded. A remote worker's panic was an answer
+  500 already, which fails the job too. Tests `TestCheckPanic` and
+  `TestCheckPanicFailsJob`.
 
 Reviewed and left as they are: A1's ending of sessions (the platform's
 own sessions have no tenant id, so disabling a tenant ends none of
