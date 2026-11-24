@@ -1997,3 +1997,43 @@ the changes. Found and fixed:
   (`Guard.AdmitAt`) and creates the job with it
   (`jobs.Submission.Accepted`; `CreateJob` keeps a `CreatedAt` that is
   set). `TestRefundDayOfAcceptance`, `TestAdmitAtAcceptedTime`.
+
+## Seventeenth review after M14
+
+A seventeenth pass (G for its findings) over the commits of the night
+not reviewed yet (tenant statistics page, charts, job list filters, the
+admin's storage per provider and tenants side by side, the overview's
+links, the API's verdict filter) and the client guide. `go test -race
+./...` in `server/` passed before and after the changes. Found and fixed:
+
+- **G1 The CLI's `tenant set-buffer-ttl` stored a TTL above the cap.**
+  The panel refuses a TTL above `buffer.max_ttl` or the administrator's
+  per-tenant cap; the CLI stored it, and the jobs silently cut it down.
+  The CLI now refuses it (exit 1) and names the cap. Test in
+  `TestCommandsRoundTrip`.
+- **G3 The callback checks of the client guide failed on a forged
+  header.** Python's `hmac.compare_digest` raises `TypeError` for a str
+  with non-ASCII characters, and Node's `crypto.timingSafeEqual` a
+  `RangeError` for buffers of unequal byte length (the length check
+  compared UTF-16 units): a receiver answered 500 instead of 401. Both
+  compare bytes now; the Go, Python and Node examples were run against a
+  signature made as `callback.Sign` makes it. The Go client example
+  retried a 429 only for requests with a body, so a rate-limited poll
+  ended the program.
+- **G4 503 `busy` was not described.** `http.max_uploads` answers a large
+  POST beyond it with 503 `busy` before the body is read, also on
+  `POST /jobs`, which listed no 503. The OpenAPI description and the
+  guide name it, and `TestOpenAPIErrorCodes` checks it. The guide also
+  says that a check that ran out of time counts against the daily quota.
+- A test that every text the templates name literally exists
+  (`TestTemplateTexts`).
+
+G2 (the API's verdict filter) was done at the same time by the other
+lane (e4d5535); only the guide's example was kept from it.
+
+Reviewed and left as they are: the tenant's statistics page fixes the
+tenant and drops the tenant grouping, also in its CSV; chart periods are
+bounded (400 bars) before any loop over a long range; the job list's
+cursor and filters stay within the tenant; the overview's counts and the
+filtered list agree on jobs past their expiry. English texts missing in
+German (`app`, `col.id`) are the same in both languages on purpose.
