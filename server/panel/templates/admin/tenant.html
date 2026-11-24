@@ -10,6 +10,7 @@
     <dt>{{$.T "admin.buffered"}}</dt><dd>{{$.Data.Buffered}}{{range $s, $n := $.Data.Counts}} · {{$.T (print "state." $s)}} {{$n}}{{end}}</dd>
     <dt>{{$.T "nav.oidc"}}</dt><dd>{{$.Data.OIDC}}</dd>
     <dt>{{$.T "admin.nav.domains"}}</dt><dd>{{range $.Data.Domains}}{{.}} {{else}}–{{end}}</dd>
+    <dt>{{$.T "admin.nav.stats"}}</dt><dd><a href="{{$.Base}}/stats?tenant={{.Slug}}">{{$.T "admin.tenant_stats"}}</a></dd>
   </dl></div>
   {{template "usage" $}}
 </div>

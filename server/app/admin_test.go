@@ -277,6 +277,9 @@ func TestAdminTenantSettings(t *testing.T) {
 	if !strings.Contains(body, `name="buffer_ttl_max" value="240h0m0s"`) {
 		t.Fatalf("cap above buffer.max_ttl shown: %.3000s", body)
 	}
+	if !strings.Contains(body, `<a href="/admin/stats?tenant=acme">checks and documents of this tenant</a>`) {
+		t.Error("the tenant's page does not link its statistics")
+	}
 	resp, body = b.post("/admin/tenants/acme", url.Values{"name": {"Acme"}, "password_login": {"on"}, "buffer_ttl_max": {"240h0m0s"}})
 	wantStatus(t, "disable with the form as shown", resp, body, 200)
 	if acme, _ = f.db.TenantBySlug(ctx, "acme"); acme.Enabled {
