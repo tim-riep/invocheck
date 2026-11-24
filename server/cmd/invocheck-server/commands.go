@@ -35,6 +35,15 @@ commands (they work on data_dir/main.db of the configuration):
   apikey create [-name NAME] [-expires DURATION] SLUG
   apikey list SLUG
   apikey revoke SLUG ID
+  tenant export SLUG FILE   (all data of the tenant as a ZIP file: rows,
+                    buffer and archive; no secrets)
+  tenant delete -confirm SLUG SLUG   (the tenant and all its data, in
+                    the database, the buffer and every storage provider)
+  audit list [-tenant SLUG|-] [-action ACTION] [-n N]
+  db backup [-db main|measure|outbox] FILE   (a consistent copy of
+                    main.db, or measure.db or outbox.db, while the server runs)
+  db restore [-yes] FILE   (replaces main.db by a backup; stop the server
+                    first; the old one is kept beside it)
   loadtest [-url URL -key KEY] [-c N] [-n N] [-async SHARE] ...
                     (concurrent checks and their latencies; without -url
                     against a server in this process: loadtest -h)
@@ -67,27 +76,38 @@ func command(cfg config.Config, args []string, stdin io.Reader, stdout, stderr i
 		return loadtestCmd(cfg, args[1:], stdout, stderr)
 	}
 	ctx := context.Background()
+	if len(args) > 1 && args[0] == "db" && args[1] == "restore" {
+		// Without the database open: it is replaced.
+		return exitCode(dbRestore(ctx, cfg, args[2:], stdout, stderr), stderr)
+	}
 	db, err := openDB(ctx, cfg)
 	if err != nil {
 		fmt.Fprintln(stderr, "invocheck-server:", err)
 		return 1
 	}
 	defer db.Close()
-	c := &cmd{db: db, maxTTL: cfg.Buffer.MaxTTL.D(), stdin: stdin, out: stdout, err: stderr}
-	if err := c.run(ctx, args); err != nil {
-		fmt.Fprintln(stderr, "invocheck-server:", err)
-		var ue usageError
-		if errors.As(err, &ue) {
-			fmt.Fprint(stderr, commandsUsage)
-			return 2
-		}
-		return 1
+	c := &cmd{db: db, cfg: &cfg, maxTTL: cfg.Buffer.MaxTTL.D(), stdin: stdin, out: stdout, err: stderr}
+	return exitCode(c.run(ctx, args), stderr)
+}
+
+// exitCode prints err and returns the exit code: 0, 1, or 2 for a wrong
+// command line.
+func exitCode(err error, stderr io.Writer) int {
+	if err == nil {
+		return 0
 	}
-	return 0
+	fmt.Fprintln(stderr, "invocheck-server:", err)
+	var ue usageError
+	if errors.As(err, &ue) {
+		fmt.Fprint(stderr, commandsUsage)
+		return 2
+	}
+	return 1
 }
 
 type cmd struct {
-	db *store.DB
+	db  *store.DB
+	cfg *config.Config
 	// maxTTL is buffer.max_ttl: the longest buffer TTL a tenant may
 	// have (0: no cap).
 	maxTTL time.Duration
@@ -126,6 +146,14 @@ func (c *cmd) run(ctx context.Context, args []string) error {
 		return c.keyList(ctx, rest)
 	case "apikey revoke":
 		return c.keyRevoke(ctx, rest)
+	case "tenant export":
+		return c.tenantExport(ctx, rest)
+	case "tenant delete":
+		return c.tenantDelete(ctx, rest)
+	case "audit list":
+		return c.auditList(ctx, rest)
+	case "db backup":
+		return c.dbBackup(ctx, rest)
 	}
 	return usageError(fmt.Sprintf("unknown command %q", name))
 }
@@ -168,6 +196,7 @@ func (c *cmd) tenantCreate(ctx context.Context, args []string) error {
 	if err != nil {
 		return err
 	}
+	c.audit(ctx, t.ID, store.AuditTenantCreate, t.Slug, "")
 	fmt.Fprintf(c.out, "tenant %s created (id %d, API key prefix ick_%s_)\n", t.Slug, t.ID, t.KeyPrefix)
 	return nil
 }
@@ -184,6 +213,7 @@ func (c *cmd) tenantEnable(ctx context.Context, name string, args []string, enab
 	if err := c.db.SetTenantEnabled(ctx, t.ID, enable); err != nil {
 		return err
 	}
+	c.audit(ctx, t.ID, store.AuditTenantChange, t.Slug, strings.TrimPrefix(name, "tenant "))
 	fmt.Fprintf(c.out, "tenant %s %sd\n", t.Slug, strings.TrimPrefix(name, "tenant "))
 	return nil
 }
@@ -431,6 +461,7 @@ func (c *cmd) createUser(ctx context.Context, name string, args []string, admin 
 	if err != nil {
 		return err
 	}
+	c.audit(ctx, tenantID, store.AuditUserCreate, u.Email, "role="+u.Role)
 	fmt.Fprintf(c.out, "user %s created (id %d, role %s)\n", u.Email, u.ID, u.Role)
 	if generated {
 		fmt.Fprintf(c.out, "password: %s\n", password)
@@ -463,6 +494,7 @@ func (c *cmd) keyCreate(ctx context.Context, args []string) error {
 	if err != nil {
 		return err
 	}
+	c.audit(ctx, t.ID, store.AuditAPIKeyCreate, *name, fmt.Sprintf("id=%d hint=%s", k.ID, hint))
 	fmt.Fprintf(c.err, "API key %d of tenant %s created; it is shown only now:\n", k.ID, t.Slug)
 	fmt.Fprintln(c.out, key)
 	return nil
@@ -513,6 +545,7 @@ func (c *cmd) keyRevoke(ctx context.Context, args []string) error {
 	} else if err != nil {
 		return err
 	}
+	c.audit(ctx, t.ID, store.AuditAPIKeyRevoke, "", fmt.Sprintf("id=%d", id))
 	fmt.Fprintf(c.out, "API key %d of tenant %s revoked\n", id, t.Slug)
 	return nil
 }

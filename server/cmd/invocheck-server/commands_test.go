@@ -172,7 +172,8 @@ func TestCommandErrors(t *testing.T) {
 		stdin string
 		args  []string
 	}{
-		{2, "unknown command", "", []string{"tenant", "delete", "acme"}},
+		{2, "unknown command", "", []string{"tenant", "remove", "acme"}},
+		{2, "-confirm acme", "", []string{"tenant", "delete", "acme"}},
 		{2, "missing subcommand", "", []string{"tenant"}},
 		{2, "want SLUG", "", []string{"tenant", "create"}},
 		{1, "reserved", "", []string{"tenant", "create", "admin"}},

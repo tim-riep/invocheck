@@ -1,0 +1,112 @@
+package main
+
+import (
+	"archive/zip"
+	"context"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/tim-riep/invocheck/server/store"
+)
+
+func TestBackupRestoreExportDelete(t *testing.T) {
+	dir := t.TempDir()
+	mustOK := func(args ...string) string {
+		t.Helper()
+		code, out, errs := cli(t, dir, "", args...)
+		if code != 0 {
+			t.Fatalf("%v: exit %d: %s", args, code, errs)
+		}
+		return out
+	}
+	mustOK("tenant", "create", "acme")
+	mustOK("tenant", "create", "beta")
+	mustOK("user", "create", "acme", "ann@acme.test")
+
+	// A backup while the database is open elsewhere (a running server).
+	ctx := context.Background()
+	live, err := store.Open(ctx, filepath.Join(dir, "data", "main.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	backup := filepath.Join(dir, "backup.db")
+	if out := mustOK("db", "backup", backup); !strings.Contains(out, "database written to") {
+		t.Errorf("backup: %q", out)
+	}
+	live.Close()
+	// The measurement database of the data directory, likewise.
+	ms, err := store.Open(ctx, filepath.Join(dir, "data", "measure.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	ms.Close()
+	if out := mustOK("db", "backup", "-db", "measure", filepath.Join(dir, "m.db")); !strings.Contains(out, "measure.db written") {
+		t.Errorf("measure backup: %q", out)
+	}
+	if code, _, _ := cli(t, dir, "", "db", "backup", "-db", "nope", filepath.Join(dir, "n.db")); code != 2 {
+		t.Errorf("unknown -db: exit %d", code)
+	}
+	if code, _, _ := cli(t, dir, "", "db", "backup", backup); code != 1 {
+		t.Errorf("backup over a file: exit %d", code)
+	}
+
+	// Export, then delete a tenant.
+	export := filepath.Join(dir, "acme.zip")
+	mustOK("tenant", "export", "acme", export)
+	z, err := zip.OpenReader(export)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var names []string
+	for _, f := range z.File {
+		names = append(names, f.Name)
+	}
+	z.Close()
+	if !strings.Contains(strings.Join(names, " "), "users.json") {
+		t.Errorf("export: %v", names)
+	}
+	if code, _, errs := cli(t, dir, "", "tenant", "delete", "acme"); code != 2 || !strings.Contains(errs, "-confirm acme") {
+		t.Errorf("delete without confirmation: exit %d %s", code, errs)
+	}
+	mustOK("tenant", "delete", "-confirm", "acme", "acme")
+	if out := mustOK("tenant", "list"); strings.Contains(out, "acme") {
+		t.Errorf("acme left: %s", out)
+	}
+	out := mustOK("audit", "list")
+	for _, s := range []string{"tenant.delete", "db.backup", "cli"} {
+		if !strings.Contains(out, s) {
+			t.Errorf("audit list lacks %q:\n%s", s, out)
+		}
+	}
+	if strings.Contains(out, "ann@acme.test") {
+		t.Errorf("acme's entries outlive it:\n%s", out)
+	}
+	if out := mustOK("audit", "list", "-tenant", "beta"); !strings.Contains(out, "tenant.create") || strings.Contains(out, "db.backup") {
+		t.Errorf("beta's entries:\n%s", out)
+	}
+
+	// The restore brings acme back and keeps the database it replaced.
+	if code, _, errs := cli(t, dir, "", "db", "restore", backup); code != 2 || !strings.Contains(errs, "-yes") {
+		t.Errorf("restore without -yes: exit %d %s", code, errs)
+	}
+	if out := mustOK("db", "restore", "-yes", backup); !strings.Contains(out, "kept as") {
+		t.Errorf("restore: %q", out)
+	}
+	if out := mustOK("tenant", "list"); !strings.Contains(out, "acme") {
+		t.Errorf("acme not restored: %s", out)
+	}
+	kept, _ := filepath.Glob(filepath.Join(dir, "data", "main.db.before-restore-*"))
+	if len(kept) == 0 {
+		t.Error("the replaced database is not kept")
+	}
+	bad := filepath.Join(dir, "bad.db")
+	os.WriteFile(bad, []byte("no database"), 0o600)
+	if code, _, _ := cli(t, dir, "", "db", "restore", "-yes", bad); code != 1 {
+		t.Errorf("restore of a bad file: exit %d", code)
+	}
+	if out := mustOK("tenant", "list"); !strings.Contains(out, "acme") {
+		t.Errorf("a bad restore changed the database: %s", out)
+	}
+}

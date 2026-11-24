@@ -1,0 +1,253 @@
+package main
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"log/slog"
+	"os"
+	"path/filepath"
+	"strconv"
+	"text/tabwriter"
+	"time"
+
+	"github.com/tim-riep/invocheck/server/app"
+	"github.com/tim-riep/invocheck/server/config"
+	"github.com/tim-riep/invocheck/server/retention"
+	"github.com/tim-riep/invocheck/server/store"
+)
+
+// audit records an action of the command line in the audit log; a
+// failure is printed, the action is done by then.
+func (c *cmd) audit(ctx context.Context, tenantID int64, action, target, detail string) {
+	if err := c.db.AddAudit(ctx, &store.AuditEvent{TenantID: tenantID, Actor: "cli", Action: action, Target: target, Detail: detail}); err != nil {
+		fmt.Fprintln(c.err, "invocheck-server: audit log:", err)
+	}
+}
+
+// dbBackup writes a consistent copy of main.db (or of measure.db or
+// outbox.db in the data directory) while the server runs.
+func (c *cmd) dbBackup(ctx context.Context, args []string) error {
+	fs := c.flags("db backup")
+	which := fs.String("db", "main", "the database: main, measure (measurement role) or outbox")
+	a, err := parse(fs, args, 1, "FILE")
+	if err != nil {
+		return err
+	}
+	switch *which {
+	case "main":
+		if err := c.db.Backup(ctx, a[0]); err != nil {
+			return err
+		}
+		v, err := store.CheckBackup(ctx, a[0])
+		if err != nil {
+			return err
+		}
+		c.audit(ctx, store.Platform, store.AuditBackup, filepath.Base(a[0]), "")
+		fmt.Fprintf(c.out, "database written to %s (schema version %d)\n", a[0], v)
+		return nil
+	case "measure", "outbox":
+		if err := store.BackupFile(ctx, filepath.Join(c.cfg.DataDir, *which+".db"), a[0]); err != nil {
+			return err
+		}
+		fmt.Fprintf(c.out, "%s.db written to %s\n", *which, a[0])
+		return nil
+	}
+	return usageError("db backup: -db is main, measure or outbox")
+}
+
+// dbRestore replaces main.db by a backup. It runs without the database
+// open: the server must be stopped. The database it replaces is kept
+// beside it as main.db.before-restore-{time}.
+func dbRestore(ctx context.Context, cfg config.Config, args []string, stdout, stderr io.Writer) error {
+	c := &cmd{err: stderr}
+	fs := c.flags("db restore")
+	yes := fs.Bool("yes", false, "replace the database (the server must be stopped)")
+	a, err := parse(fs, args, 1, "FILE")
+	if err != nil {
+		return err
+	}
+	v, err := store.CheckBackup(ctx, a[0])
+	if err != nil {
+		return err
+	}
+	ms, err := store.Migrations()
+	if err != nil {
+		return err
+	}
+	if latest := ms[len(ms)-1].Version; v > latest {
+		return fmt.Errorf("db restore: %s has schema version %d, this server knows up to %d: restore it with the server version that wrote it", a[0], v, latest)
+	}
+	if !*yes {
+		return usageError("db restore: stop the server, then run it again with -yes to replace " + filepath.Join(cfg.DataDir, "main.db"))
+	}
+	if err := os.MkdirAll(cfg.DataDir, 0o700); err != nil {
+		return err
+	}
+	dst := filepath.Join(cfg.DataDir, "main.db")
+	tmp := dst + ".restore"
+	if err := copyFileSync(a[0], tmp); err != nil {
+		os.Remove(tmp)
+		return err
+	}
+	kept := ""
+	if _, err := os.Stat(dst); err == nil {
+		kept = dst + ".before-restore-" + time.Now().UTC().Format("20060102T150405Z")
+		// The WAL and its index belong to the database they go with.
+		for _, suffix := range []string{"", "-wal", "-shm"} {
+			if err := os.Rename(dst+suffix, kept+suffix); err != nil && !errors.Is(err, os.ErrNotExist) {
+				os.Remove(tmp)
+				return err
+			}
+		}
+	}
+	if err := os.Rename(tmp, dst); err != nil {
+		return err
+	}
+	// Open applies the migrations a backup of an older version lacks.
+	db, err := store.Open(ctx, dst)
+	if err != nil {
+		return err
+	}
+	defer db.Close()
+	now, _ := db.SchemaVersion(ctx)
+	if err := db.AddAudit(ctx, &store.AuditEvent{Actor: "cli", Action: "db.restore", Target: filepath.Base(a[0]), Detail: fmt.Sprintf("schema version %d -> %d", v, now)}); err != nil {
+		fmt.Fprintln(stderr, "invocheck-server: audit log:", err)
+	}
+	fmt.Fprintf(stdout, "database restored from %s (schema version %d, now %d)\n", a[0], v, now)
+	if kept != "" {
+		fmt.Fprintf(stdout, "the previous database is kept as %s\n", kept)
+	}
+	return nil
+}
+
+func copyFileSync(src, dst string) error {
+	in, err := os.Open(src)
+	if err != nil {
+		return err
+	}
+	defer in.Close()
+	out, err := os.OpenFile(dst, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o600)
+	if err != nil {
+		return err
+	}
+	if _, err := io.Copy(out, in); err != nil {
+		out.Close()
+		return err
+	}
+	if err := out.Sync(); err != nil {
+		out.Close()
+		return err
+	}
+	return out.Close()
+}
+
+// retention opens the storage providers for an export or a deletion.
+func (c *cmd) retention() (*retention.Manager, func(), error) {
+	if c.cfg == nil {
+		return nil, nil, errors.New("no configuration")
+	}
+	rm, reg, err := app.NewRetention(*c.cfg, c.db, slog.New(slog.NewTextHandler(c.err, &slog.HandlerOptions{Level: slog.LevelWarn})))
+	if err != nil {
+		return nil, nil, err
+	}
+	return rm, func() { reg.Close() }, nil
+}
+
+// tenantExport writes all data of a tenant as a ZIP file.
+func (c *cmd) tenantExport(ctx context.Context, args []string) error {
+	a, err := parse(c.flags("tenant export"), args, 2, "SLUG FILE")
+	if err != nil {
+		return err
+	}
+	t, err := c.tenant(ctx, a[0])
+	if err != nil {
+		return err
+	}
+	rm, done, err := c.retention()
+	if err != nil {
+		return err
+	}
+	defer done()
+	f, err := os.OpenFile(a[1], os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+	if err != nil {
+		return err
+	}
+	if err := rm.Export(ctx, t, f); err != nil {
+		f.Close()
+		os.Remove(a[1])
+		return err
+	}
+	if err := f.Close(); err != nil {
+		return err
+	}
+	c.audit(ctx, t.ID, store.AuditTenantExport, t.Slug, filepath.Base(a[1]))
+	fmt.Fprintf(c.out, "data of tenant %s written to %s\n", t.Slug, a[1])
+	return nil
+}
+
+// tenantDelete removes a tenant and all its data.
+func (c *cmd) tenantDelete(ctx context.Context, args []string) error {
+	fs := c.flags("tenant delete")
+	confirm := fs.String("confirm", "", "the tenant's slug again, to confirm")
+	a, err := parse(fs, args, 1, "SLUG")
+	if err != nil {
+		return err
+	}
+	if *confirm != a[0] {
+		return usageError("tenant delete: this removes the tenant with its users, keys, jobs and archive for good; confirm with -confirm " + a[0])
+	}
+	t, err := c.tenant(ctx, a[0])
+	if err != nil {
+		return err
+	}
+	rm, done, err := c.retention()
+	if err != nil {
+		return err
+	}
+	defer done()
+	if err := rm.DeleteTenant(ctx, t); err != nil {
+		return err
+	}
+	c.audit(ctx, store.Platform, store.AuditTenantDelete, t.Slug, "id "+strconv.FormatInt(t.ID, 10))
+	fmt.Fprintf(c.out, "tenant %s and all its data deleted\n", t.Slug)
+	return nil
+}
+
+// auditList prints the newest entries of the audit log.
+func (c *cmd) auditList(ctx context.Context, args []string) error {
+	fs := c.flags("audit list")
+	slug := fs.String("tenant", "", "this tenant's entries only (- for the platform's)")
+	action := fs.String("action", "", "this action only, or those starting with it and a dot")
+	n := fs.Int("n", 50, "number of entries")
+	if _, err := parse(fs, args, 0, ""); err != nil {
+		return err
+	}
+	f := store.AuditFilter{AllTenants: true, Action: *action, Limit: *n}
+	switch *slug {
+	case "":
+	case "-":
+		f.AllTenants = false
+	default:
+		t, err := c.tenant(ctx, *slug)
+		if err != nil {
+			return err
+		}
+		f.AllTenants, f.Tenant = false, t.ID
+	}
+	es, err := c.db.AuditEvents(ctx, f)
+	if err != nil {
+		return err
+	}
+	w := tabwriter.NewWriter(c.out, 0, 4, 2, ' ', 0)
+	fmt.Fprintln(w, "TIME\tTENANT\tACTOR\tACTION\tTARGET\tDETAIL\tIP")
+	for _, e := range es {
+		tenant := e.TenantSlug
+		if tenant == "" {
+			tenant = "-"
+		}
+		fmt.Fprintf(w, "%s\t%s\t%s\t%s\t%s\t%s\t%s\n", e.At.Format(time.RFC3339), tenant, e.Actor, e.Action, e.Target, e.Detail, e.IP)
+	}
+	return w.Flush()
+}
