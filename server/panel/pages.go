@@ -375,7 +375,9 @@ func (p *Panel) userAction(w http.ResponseWriter, r *http.Request, rq *request) 
 		}
 		p.usersView(w, rq, http.StatusOK, text(rq.lang, "users.password_set", u.Email), "", pw)
 	case "unlink":
-		if err := p.o.DB.ClearOIDCSubject(r.Context(), rq.tenant.ID, u.ID); err != nil {
+		// The user's sessions end with the link; an owner's own, all but
+		// the session of this request.
+		if err := p.o.DB.ClearOIDCSubject(r.Context(), rq.tenant.ID, u.ID, rq.session.ID); err != nil {
 			p.internal(w, rq, err)
 			return
 		}

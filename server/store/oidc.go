@@ -88,10 +88,20 @@ func (d *DB) UserByOIDCSubject(ctx context.Context, tenantID int64, subject stri
 }
 
 // ClearOIDCSubject unlinks the tenant's user from its OIDC subject; the
-// next OIDC login with the user's address links the new subject.
-func (d *DB) ClearOIDCSubject(ctx context.Context, tenantID, userID int64) error {
-	res, err := d.sql.ExecContext(ctx, `UPDATE users SET oidc_subject = NULL WHERE id = ? AND tenant_id = ?`, userID, tenantID)
-	return affected(res, err)
+// next OIDC login with the user's address links the new subject. The
+// user's sessions end in the same write, but the one with the id keep
+// (an owner unlinking their own account): a session that the unlinked
+// subject opened must not outlive the link, when the provider gave the
+// address to someone else, the very case an unlink is for.
+func (d *DB) ClearOIDCSubject(ctx context.Context, tenantID, userID int64, keep string) error {
+	return d.tx(ctx, func(tx *sql.Tx) error {
+		res, err := tx.ExecContext(ctx, `UPDATE users SET oidc_subject = NULL WHERE id = ? AND tenant_id = ?`, userID, tenantID)
+		if err := affected(res, err); err != nil {
+			return err
+		}
+		_, err = tx.ExecContext(ctx, `DELETE FROM sessions WHERE user_id = ? AND id <> ?`, userID, keep)
+		return err
+	})
 }
 
 // SetOIDCSubject links the tenant's user to an OIDC subject. A subject

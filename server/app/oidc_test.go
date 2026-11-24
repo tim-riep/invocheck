@@ -165,11 +165,28 @@ func TestOIDCLinksExistingUser(t *testing.T) {
 	owner := f.users["owner@acme.test"]
 	resp, body = b.post("/acme/panel/users/"+strconv.FormatInt(owner.ID, 10)+"/unlink", nil)
 	wantStatus(t, "unlink", resp, body, 200)
-	resp, body = f.browser(t).oidcLogin("acme", nil)
+	resp, body = b.get("/acme/panel/")
+	wantStatus(t, "the owner's own session after unlinking themselves", resp, body, 200)
+	other := f.browser(t)
+	resp, body = other.oidcLogin("acme", nil)
 	wantStatus(t, "other subject after unlink", resp, body, http.StatusSeeOther)
 	if u, _ = f.db.User(context.Background(), owner.TenantID, owner.ID); u.OIDCSubject != "someone-else" {
 		t.Errorf("subject after unlink %q", u.OIDCSubject)
 	}
+	resp, body = other.get("/acme/panel/")
+	wantStatus(t, "the other subject's session", resp, body, 200)
+	// Unlinked again, the session the other subject opened ends with the
+	// link; the session of the owner who unlinks stays.
+	b.get("/acme/panel/users")
+	resp, body = b.post("/acme/panel/users/"+strconv.FormatInt(owner.ID, 10)+"/unlink", nil)
+	wantStatus(t, "second unlink", resp, body, 200)
+	resp, body = other.get("/acme/panel/")
+	wantStatus(t, "the unlinked subject's session", resp, body, http.StatusSeeOther)
+	resp, body = b.get("/acme/panel/")
+	wantStatus(t, "the unlinking owner's session", resp, body, 200)
+	// The other subject links again at its next login, as before.
+	resp, body = other.oidcLogin("acme", nil)
+	wantStatus(t, "other subject after the second unlink", resp, body, http.StatusSeeOther)
 	// Beta's owner cannot unlink acme's users.
 	bb := f.browser(t)
 	bb.login("beta", "owner@beta.test")
