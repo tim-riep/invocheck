@@ -1,6 +1,8 @@
 package panel
 
 import (
+	"context"
+	"errors"
 	"slices"
 	"strconv"
 	"testing"
@@ -96,5 +98,26 @@ func TestTenantShares(t *testing.T) {
 	}
 	if b := got[1].Bar; len(b) != 1 || b[0].W != shareW/4 {
 		t.Errorf("a quarter bar %+v", b)
+	}
+}
+
+// hangingStats answers only when its context ends, as a measurement
+// server that does not answer.
+type hangingStats struct{}
+
+func (hangingStats) Stats(ctx context.Context, _ measure.Query) ([]measure.Row, error) {
+	<-ctx.Done()
+	return nil, ctx.Err()
+}
+
+// TestRecentChartTimeout: the overview's chart gives up on a measurement
+// that does not answer after recentTimeout, not after the client's own.
+func TestRecentChartTimeout(t *testing.T) {
+	defer func(d time.Duration) { recentTimeout = d }(recentTimeout)
+	recentTimeout = 50 * time.Millisecond
+	start := time.Now()
+	_, err := recentChart(context.Background(), hangingStats{}, &view{Lang: "en"}, 1, start)
+	if !errors.Is(err, context.DeadlineExceeded) || time.Since(start) > 5*time.Second {
+		t.Errorf("recentChart = %v after %s", err, time.Since(start))
 	}
 }

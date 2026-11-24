@@ -90,11 +90,19 @@ func (p *Panel) statsPage(w http.ResponseWriter, r *http.Request, rq *request) {
 // recentDays is the range of the overview's chart.
 const recentDays = 14
 
+// recentTimeout bounds the overview's wait for its chart.
+var recentTimeout = 3 * time.Second
+
 // recentChart is the overview's chart: the tenant's checks by day over
 // the last recentDays days, all modes together.
 func recentChart(ctx context.Context, src measure.Source, v *view, tenantID int64, now time.Time) (barChart, error) {
 	to := now.UTC().Truncate(24 * time.Hour)
 	from := to.AddDate(0, 0, -(recentDays - 1))
+	// The overview does not wait on a slow measurement server for long
+	// (its client's own timeout is 30 seconds): it is shown without the
+	// chart instead.
+	ctx, cancel := context.WithTimeout(ctx, recentTimeout)
+	defer cancel()
 	rows, err := src.Stats(ctx, measure.Query{From: from, To: to, TenantID: tenantID, Group: []string{measure.ByDay}})
 	if err != nil {
 		return barChart{}, err
