@@ -255,3 +255,44 @@ func TestRefundFailedJobs(t *testing.T) {
 		}
 	})
 }
+
+// A job accepted just before midnight and stored after it keeps the time
+// it was accepted (counted against the daily quota) as its CreatedAt, and
+// a refund takes the count back from that day.
+func TestRefundDayOfAcceptance(t *testing.T) {
+	ctx := context.Background()
+	db, tn, dir := setup(t)
+	accepted := time.Date(2026, 3, 1, 23, 59, 59, 700_000_000, time.UTC)
+	stored := accepted.Add(2 * time.Second) // the next day
+	db.Now = func() time.Time { return stored }
+	rf := &refunds{}
+	m := New(Options{DB: db, Worker: failing{errors.New("boom")}, Dir: dir, Runners: 1, Queue: 10,
+		CheckTimeout: time.Minute, MaxAttempts: 1, TTL: time.Hour, KeepExpired: time.Hour, Refund: rf.refund})
+	rctx, stop := context.WithCancel(ctx)
+	defer func() { stop(); m.Stop(time.Second) }()
+	if err := m.Start(rctx); err != nil {
+		t.Fatal(err)
+	}
+	j, err := m.Submit(ctx, Submission{TenantID: tn.ID, TenantSlug: tn.Slug, Data: []byte("<x/>"), Accepted: accepted})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if store.Day(j.CreatedAt) != "2026-03-01" {
+		t.Errorf("created at %v, want the day it was accepted", j.CreatedAt)
+	}
+	waitState(t, db, tn.ID, j.ID, store.StateFailed)
+	if rf.n() != 1 {
+		t.Fatalf("%d refunds, want 1", rf.n())
+	}
+	if got := store.Day(rf.calls[0]); got != "2026-03-01" {
+		t.Errorf("refunded on %s, want 2026-03-01, the day the job was accepted", got)
+	}
+	// Without Accepted, the job is created now.
+	j2, err := m.Submit(ctx, Submission{TenantID: tn.ID, TenantSlug: tn.Slug, Data: []byte("<x/>")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !j2.CreatedAt.Equal(stored.Truncate(time.Second)) {
+		t.Errorf("created at %v, want %v", j2.CreatedAt, stored.Truncate(time.Second))
+	}
+}

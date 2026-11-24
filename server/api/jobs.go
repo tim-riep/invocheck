@@ -144,13 +144,16 @@ func (o Options) submit(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	// The quota counts the job now; its check slot is the runner's.
-	done := o.admit(w, r, t.ID, false)
+	// The job is created with the time it was counted at (none without
+	// limits), so a refund takes the count back from that day.
+	accepted := o.Limits.Now()
+	done := o.admit(w, r, t.ID, false, accepted)
 	if done == nil {
 		return
 	}
 	j, err := o.Jobs.Submit(r.Context(), jobs.Submission{
 		TenantID: t.ID, TenantSlug: t.Slug, Data: data, Name: params("name"), Language: lang, HTML: withHTML,
-		CallbackURL: cb,
+		CallbackURL: cb, Accepted: accepted,
 	})
 	done(err != nil)
 	if errors.Is(err, jobs.ErrQueueFull) {

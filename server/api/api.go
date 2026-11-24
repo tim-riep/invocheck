@@ -43,10 +43,10 @@ type Options struct {
 	Log *slog.Logger
 }
 
-// admit admits a check of the tenant (limits.Guard.Admit) or answers 429
-// and returns nil.
-func (o Options) admit(w http.ResponseWriter, r *http.Request, tenantID int64, slot bool) func(refund bool) {
-	done, no, err := o.Limits.Admit(r.Context(), tenantID, slot)
+// admit admits a check of the tenant accepted at the time at
+// (limits.Guard.AdmitAt) or answers 429 and returns nil.
+func (o Options) admit(w http.ResponseWriter, r *http.Request, tenantID int64, slot bool, at time.Time) func(refund bool) {
+	done, no, err := o.Limits.AdmitAt(r.Context(), tenantID, slot, at)
 	if err != nil {
 		o.Log.Error("tenant limits", "tenant_id", tenantID, "error", err.Error())
 		httpx.Error(w, http.StatusInternalServerError, "internal", "the check could not be admitted")
@@ -157,7 +157,7 @@ func (o Options) check(w http.ResponseWriter, r *http.Request) {
 	var done func(refund bool)
 	if t != nil {
 		creq.TenantID = t.ID
-		if done = o.admit(w, r, t.ID, true); done == nil {
+		if done = o.admit(w, r, t.ID, true, o.Limits.Now()); done == nil {
 			return
 		}
 	}

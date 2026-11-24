@@ -90,10 +90,15 @@ func scanJob(row interface{ Scan(...any) error }) (*Job, error) {
 }
 
 // CreateJob inserts j as given (id, tenant, mode, state, language, html,
-// input size and name, expiry, callback URL). CreatedAt is set to now. A
-// job in state done also takes FinishedAt and the summary (a sync check).
+// input size and name, expiry, callback URL). CreatedAt is set to now,
+// unless it is set (the time the check was accepted, which the daily
+// quota counted it on). A job in state done also takes FinishedAt and the
+// summary (a sync check).
 func (d *DB) CreateJob(ctx context.Context, j *Job) error {
 	now := d.now()
+	if !j.CreatedAt.IsZero() {
+		now = j.CreatedAt.Unix()
+	}
 	j.CreatedAt = time.Unix(now, 0).UTC()
 	var finished any
 	if j.State == StateDone || j.State == StateFailed {

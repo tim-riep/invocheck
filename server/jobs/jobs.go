@@ -288,6 +288,11 @@ type Submission struct {
 	// CallbackURL, if set, makes the job a callback job; the caller has
 	// checked it.
 	CallbackURL string
+	// Accepted, if set, is when the check was accepted and counted
+	// against the tenant's daily quota (limits.Guard.Admit): the job's
+	// CreatedAt, so a refund takes the count back from that day even if
+	// the job was stored after midnight.
+	Accepted time.Time
 }
 
 // Submit records a poll job, writes its input to the buffer and queues
@@ -324,7 +329,7 @@ func (m *Manager) Submit(ctx context.Context, s Submission) (*store.Job, error) 
 	}
 	j := &store.Job{
 		ID: httpx.NewID(), TenantID: s.TenantID, TenantSlug: s.TenantSlug, Mode: mode, CallbackURL: s.CallbackURL,
-		State: store.StateQueued, Language: s.Language, HTML: s.HTML, InputSize: int64(len(s.Data)),
+		CreatedAt: s.Accepted, State: store.StateQueued, Language: s.Language, HTML: s.HTML, InputSize: int64(len(s.Data)),
 		InputName: cleanName(s.Name),
 		// A job still queued at its expiry is failed by the sweeper
 		// (and leaves the buffer a TTL later).

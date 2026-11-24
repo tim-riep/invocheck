@@ -1979,3 +1979,21 @@ Reviewed and left as they are:
   and anchors of the Markdown docs, every configuration key and metric
   in the README, and `go test -race ./...` in `server/` on the final
   state.
+
+## Sixteenth review after M14
+
+A sixteenth pass (H for its findings) over the commits of the night and
+the server as a whole. `go test -race ./...` in `server/` passed before
+the changes. Found and fixed:
+
+- **H1 A job accepted just before midnight could be refunded from the
+  next day.** The API counted a job against the daily quota at the
+  time it admitted it, but the job's `CreatedAt`, the time its refund
+  takes the count back from (K1), was set later by `store.CreateJob`,
+  after the TTL was read and the input written. A job admitted at
+  23:59:59.9 and stored at 00:00:00.1 that the server then failed left
+  yesterday's count one too high and lowered today's. The API now takes
+  the time once (`limits.Guard.Now`), admits the job at it
+  (`Guard.AdmitAt`) and creates the job with it
+  (`jobs.Submission.Accepted`; `CreateJob` keeps a `CreatedAt` that is
+  set). `TestRefundDayOfAcceptance`, `TestAdmitAtAcceptedTime`.

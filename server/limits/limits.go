@@ -358,6 +358,26 @@ func (g *Guard) Admit(ctx context.Context, tenantID int64, slot bool) (done func
 	if g == nil {
 		return func(bool) {}, nil, nil
 	}
+	return g.AdmitAt(ctx, tenantID, slot, g.now())
+}
+
+// Now is the time of the guard's clock, the zero time for a nil Guard.
+func (g *Guard) Now() time.Time {
+	if g == nil {
+		return time.Time{}
+	}
+	return g.now()
+}
+
+// AdmitAt is Admit of a check accepted at the given time (Now): the day
+// it is counted on, and taken back from. A job keeps that time as its
+// CreatedAt (jobs.Submission.Accepted), so the refund of a job the
+// server failed finds the same day even if the job was stored after
+// midnight.
+func (g *Guard) AdmitAt(ctx context.Context, tenantID int64, slot bool, at time.Time) (done func(refund bool), no *Refusal, err error) {
+	if g == nil {
+		return func(bool) {}, nil, nil
+	}
 	if slot && !g.Acquire(tenantID) {
 		g.refusals.Inc("too_many_checks")
 		return nil, &Refusal{Code: "too_many_checks", Retry: time.Second,
@@ -370,7 +390,6 @@ func (g *Guard) Admit(ctx context.Context, tenantID int64, slot bool) (done func
 	}
 	// The check is counted on the day it is accepted, and taken back
 	// from that day, even if it ends after midnight.
-	at := g.now()
 	ok, wait, err := g.TakeDaily(ctx, tenantID, at)
 	if err != nil {
 		release()

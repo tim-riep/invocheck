@@ -251,3 +251,32 @@ func TestAdmitRefundAcrossMidnight(t *testing.T) {
 		t.Fatalf("May 1 count %d, want 0 (refunded)", n)
 	}
 }
+
+// AdmitAt counts the check on the day of the time given, not of the
+// clock: the API takes the time once (Now) and creates the job with it,
+// so the refund of the job (RefundJob with its CreatedAt, in seconds)
+// finds that day even if the job was stored after midnight.
+func TestAdmitAtAcceptedTime(t *testing.T) {
+	g, db, id, now := setup(t, store.Limits{DailyQuota: 5})
+	ctx := context.Background()
+	*now = time.Date(2026, 5, 1, 23, 59, 59, 900_000_000, time.UTC)
+	at := g.Now()
+	*now = now.Add(time.Second) // stored the next day
+	done, no, err := g.AdmitAt(ctx, id, false, at)
+	if err != nil || no != nil {
+		t.Fatalf("admit: %v %v", no, err)
+	}
+	done(false)
+	if n, _ := db.DailyChecks(ctx, id); n != 0 {
+		t.Fatalf("May 2 count %d, want 0 (counted on May 1)", n)
+	}
+	g.RefundJob(ctx, id, at.Truncate(time.Second))
+	*now = time.Date(2026, 5, 1, 12, 0, 0, 0, time.UTC)
+	if n, _ := db.DailyChecks(ctx, id); n != 0 {
+		t.Fatalf("May 1 count %d, want 0 (refunded)", n)
+	}
+	var nilGuard *Guard
+	if !nilGuard.Now().IsZero() {
+		t.Error("a nil guard's Now is not the zero time")
+	}
+}
