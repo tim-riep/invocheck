@@ -56,6 +56,7 @@ var statsTexts = map[string]map[string]string{
 		"admin.tenant_filtered": "Tenant",
 		"col.tenant":            "Tenant",
 		"stats.duplicates":      "Duplicates",
+		"stats.by_tenant":       "By tenant",
 		"stats.new_documents":   "New documents",
 		"stats.charts":          "Over time",
 		"stats.chart_total":     "checks: %d",
@@ -95,6 +96,7 @@ var statsTexts = map[string]map[string]string{
 		"admin.tenant_filtered": "Mandant",
 		"col.tenant":            "Mandant",
 		"stats.duplicates":      "Duplikate",
+		"stats.by_tenant":       "Nach Mandant",
 		"stats.new_documents":   "Neue Dokumente",
 		"stats.charts":          "Im Zeitverlauf",
 		"stats.chart_total":     "Prüfungen: %d",
@@ -250,9 +252,26 @@ func (a *Admin) statsPage(w http.ResponseWriter, r *http.Request, rq *request) {
 		a.fail(w, rq, http.StatusBadGateway, "stats.unavailable")
 		return
 	}
+	// The tenants side by side, unless one is chosen.
+	var byTenant []tenantShare
+	if f.Tenant == "" {
+		trows, err := a.o.Stats.Stats(ctx, measure.Query{From: q.From, To: q.To, Group: []string{measure.ByTenant}})
+		if err != nil {
+			a.p.o.Log.Error("admin statistics", "error", err.Error())
+			a.fail(w, rq, http.StatusBadGateway, "stats.unavailable")
+			return
+		}
+		byTenant = tenantShares(trows, func(id int64) (string, string) {
+			if t := byID[id]; t != nil {
+				return t.Slug, name(id)
+			}
+			return "", name(id)
+		}, f)
+	}
 	csvQuery := r.URL.Query()
 	csvQuery.Set("format", "csv")
 	v.Data = map[string]any{
+		"ByTenant":  byTenant,
 		"Available": true, "Form": f, "Tenants": ts, "Rows": out, "Modes": sum.Modes, "Total": sum.Total,
 		"HasPeriod": f.Period != "all", "CSV": template.URL(csvQuery.Encode()), // encoded here, not escaped again
 		"Charts": sum.Charts, "ChartTooMany": sum.TooMany,

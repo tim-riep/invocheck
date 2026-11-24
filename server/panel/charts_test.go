@@ -2,6 +2,7 @@ package panel
 
 import (
 	"slices"
+	"strconv"
 	"testing"
 	"time"
 
@@ -66,5 +67,33 @@ func TestBuildChart(t *testing.T) {
 	}
 	if empty := buildChart("t", []string{"a"}, nil, 0); !empty.Empty || len(empty.Ticks) != 5 {
 		t.Errorf("empty chart %+v", empty)
+	}
+}
+
+func TestTenantShares(t *testing.T) {
+	rows := []measure.Row{
+		{TenantID: 1, Checks: 2, Countable: 2, Documents: 2},
+		{TenantID: 2, Checks: 8, Countable: 6, Uncountable: 2, Documents: 4},
+		{TenantID: 3},
+	}
+	who := func(id int64) (string, string) {
+		if id == 3 {
+			return "", "gone"
+		}
+		return "t" + strconv.FormatInt(id, 10), "T"
+	}
+	got := tenantShares(rows, who, statsForm{From: "2026-11-01", To: "2026-11-30", Period: "week"})
+	if len(got) != 3 || got[0].TenantID != 2 || got[1].TenantID != 1 || got[2].Link != "" || len(got[2].Bar) != 0 {
+		t.Fatalf("order %+v", got)
+	}
+	if got[0].Link != "from=2026-11-01&period=week&tenant=t2&to=2026-11-30" {
+		t.Errorf("link %q", got[0].Link)
+	}
+	end := func(b []chartSeg) float64 { l := b[len(b)-1]; return l.X + l.W }
+	if b := got[0].Bar; len(b) != 3 || end(b) < shareW-0.001 || end(b) > shareW+0.001 {
+		t.Errorf("the busiest bar %+v", b)
+	}
+	if b := got[1].Bar; len(b) != 1 || b[0].W != shareW/4 {
+		t.Errorf("a quarter bar %+v", b)
 	}
 }

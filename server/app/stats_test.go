@@ -158,8 +158,16 @@ func TestMeasuredChecks(t *testing.T) {
 			t.Errorf("stats page has no %q", s)
 		}
 	}
+	// The tenants side by side, busiest first, each linked to its page.
+	ia, ib := strings.Index(body, ">acme</a></td><td>4</td><td>3</td><td>1</td><td>1</td><td>2</td>"), strings.Index(body, ">beta – Beta &amp; Söhne</a></td><td>1</td>")
+	if !strings.Contains(body, "By tenant") || ia < 0 || ib < ia || !strings.Contains(body, "&amp;period=day&amp;tenant=acme") {
+		t.Errorf("by tenant: %d %d", ia, ib)
+	}
 	if n := strings.Count(body, `<figure class="chart">`); n != 3 {
 		t.Errorf("%d charts, want 3 (a chart per mode)", n)
+	}
+	if _, body = b.get("/admin/stats?tenant=beta"); strings.Contains(body, "By tenant") {
+		t.Error("the tenants side by side on the page of one tenant")
 	}
 	resp, body = b.get("/admin/stats?period=week&by=mode")
 	if !strings.Contains(body, `href="/admin/stats?by=mode&amp;format=csv&amp;period=week"`) {

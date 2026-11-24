@@ -69,3 +69,4 @@ form.below { margin-top: .75rem; }
   main { padding: 1rem; }
   table { display: block; overflow-x: auto; }
 }
+td.share { width: 176px; vertical-align: middle; }

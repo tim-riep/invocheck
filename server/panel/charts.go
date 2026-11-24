@@ -1,8 +1,12 @@
 package panel
 
 import (
+	"cmp"
 	"fmt"
+	"html/template"
 	"math"
+	"net/url"
+	"slices"
 	"strconv"
 	"time"
 
@@ -210,4 +214,49 @@ func statsCharts(v *view, period string, from, to time.Time, rows []measure.Row)
 		charts = append(charts, buildChart(v.T("mode."+m), ps, byPeriod, most))
 	}
 	return charts, false
+}
+
+// tenantShare is a row of the admin's table of the tenants side by side,
+// with a small stacked bar scaled to the busiest tenant.
+type tenantShare struct {
+	statsRow
+	Link template.URL // the page filtered to the tenant ("" if unknown)
+	Bar  []chartSeg
+}
+
+const shareW, shareH = 160, 12
+
+// tenantShares orders the rows by checks, busiest first, and lays out
+// their bars. who gives a tenant's slug and name.
+func tenantShares(rows []measure.Row, who func(int64) (slug, name string), f statsForm) []tenantShare {
+	rows = slices.Clone(rows)
+	slices.SortStableFunc(rows, func(a, b measure.Row) int { return cmp.Compare(b.Checks, a.Checks) })
+	var most int64
+	for _, r := range rows {
+		most = max(most, r.Checks)
+	}
+	out := make([]tenantShare, 0, len(rows))
+	for _, r := range rows {
+		slug, name := who(r.TenantID)
+		t := tenantShare{statsRow: statsRow{Row: r, Tenant: name}}
+		if slug != "" {
+			q := url.Values{"tenant": {slug}, "from": {f.From}, "to": {f.To}, "period": {f.Period}}
+			t.Link = template.URL(q.Encode())
+		}
+		x := 0.0
+		for j, n := range []int64{r.Documents, duplicates(r), r.Uncountable} {
+			if n <= 0 || most == 0 {
+				continue
+			}
+			w := float64(n) / float64(most) * shareW
+			gap := 0.0
+			if x > 0 && w > chartGap {
+				gap = chartGap
+			}
+			t.Bar = append(t.Bar, chartSeg{Class: chartSeries[j].class, X: x + gap, Y: 0, W: w - gap, H: shareH})
+			x += w
+		}
+		out = append(out, t)
+	}
+	return out
 }

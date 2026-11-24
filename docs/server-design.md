@@ -486,8 +486,8 @@ tenant prefix `/panel/`:
   days and storage provider, auth settings: password login, OIDC allowed,
   buffer TTL cap), domain mappings, statistics (per mode, per tenant, per
   day/week/month, countable and not countable, new documents and
-  duplicates, by verdict; tables, a stacked bar chart per mode over time
-  and CSV), storage usage (per tenant and total, and per provider),
+  duplicates, by verdict; tables, the tenants side by side, a stacked
+  bar chart per mode over time and CSV), storage usage (per tenant and total, and per provider),
   workers (health, in-flight), measurement (outbox depth, last delivery).
 
 Charts are inline SVG laid out on the server (`panel/charts.go`): no

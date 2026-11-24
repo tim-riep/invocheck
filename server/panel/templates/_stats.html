@@ -22,6 +22,22 @@
 {{end}}
 </div>
 {{end}}{{if .Data.ChartTooMany}}<p class="note">{{.T "stats.chart_too_many"}}</p>{{end}}{{end}}
+{{define "bytenant"}}
+<h2>{{.T "stats.by_tenant"}}</h2>
+<table>
+<thead><tr><th>{{.T "col.tenant"}}</th><th>{{.T "stats.checks"}}</th><th>{{.T "stats.countable"}}</th><th>{{.T "stats.uncountable"}}</th><th>{{.T "stats.documents"}}</th><th>{{.T "stats.duplicates"}}</th><th class="share"></th></tr></thead>
+<tbody>
+{{range .Data.ByTenant}}
+<tr>
+  <td>{{if .Link}}<a href="{{$.Base}}/stats?{{.Link}}">{{.Tenant}}</a>{{else}}{{.Tenant}}{{end}}</td><td>{{.Checks}}</td><td>{{.Countable}}</td><td>{{.Uncountable}}</td><td>{{.Documents}}</td><td>{{dups .Row}}</td>
+  <td class="share"><svg viewBox="0 0 160 12" width="160" height="12" aria-hidden="true">{{range .Bar}}<rect class="{{.Class}}" x="{{printf "%.1f" .X}}" y="0" width="{{printf "%.1f" .W}}" height="12" rx="1.5"></rect>{{end}}</svg></td>
+</tr>
+{{else}}
+<tr><td colspan="7">{{.T "stats.empty"}}</td></tr>
+{{end}}
+</tbody>
+</table>
+{{end}}
 {{define "statsbody"}}{{$f := .Data.Form}}
 <h2>{{.T "stats.by_mode"}}</h2>
 <table>
@@ -33,6 +49,8 @@
 {{with .Data.Total}}<tr><th>{{$.T "stats.total"}}</th><th>{{.Checks}}</th><th>{{.Countable}}</th><th>{{.Uncountable}}</th><th>{{.Documents}}</th><th>{{dups .}}</th></tr>{{end}}
 </tbody>
 </table>
+
+{{if .Data.ByTenant}}{{template "bytenant" .}}{{end}}
 
 <h2>{{.T "stats.charts"}}</h2>
 {{template "charts" .}}
