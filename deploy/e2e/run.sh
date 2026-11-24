@@ -47,7 +47,8 @@ fi
 
 down() {
 	if [ "${E2E_KEEP:-}" = 1 ]; then
-		echo "e2e: stack left running: ${compose[*]}" >&2
+		echo "e2e: stack left running; remove it with:" >&2
+		echo "  MEASUREMENT_SECRET=$MEASUREMENT_SECRET WORKERS_SECRET=$WORKERS_SECRET ${compose[*]} down -v" >&2
 		return
 	fi
 	"${compose[@]}" down -v --remove-orphans >/dev/null 2>&1 || true
