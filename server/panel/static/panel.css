@@ -65,3 +65,7 @@ form.filters { max-width: none; grid-template-columns: repeat(auto-fit, minmax(1
 form.filters fieldset { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin: 0; border: 1px solid var(--line); border-radius: 4px; }
 form.filters fieldset legend { color: var(--muted); }
 form.below { margin-top: .75rem; }
+@media (max-width: 40rem) {
+  main { padding: 1rem; }
+  table { display: block; overflow-x: auto; }
+}
