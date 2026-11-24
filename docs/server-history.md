@@ -1887,3 +1887,18 @@ Reviewed and left as they are:
   and the constant-time metrics token, the socket activation's
   `LISTEN_PID` check, the unit's hardening, and `go test -race ./...` in
   `server/` on the final state.
+
+## Fourteenth review after M14
+
+A fourteenth pass (J for its findings) over the commits of the night,
+with a look at the limits, the fair queue, the metrics and the server
+as a whole again. `go test -race ./...` in `server/` passed before the
+changes. Found and fixed:
+
+- **J1 A sync check failed after midnight was taken back from the new
+  day.** K1 refunds an asynchronous job on the day it was accepted, but a
+  synchronous check (API or panel upload) that the server could not do
+  was taken back from the day it ended: one accepted at 23:59:59 and
+  failed after midnight left yesterday's count one too high and lowered
+  today's. `limits.Guard.Admit` now keeps the time it counted the check
+  (`store.TakeDailyCheckOn`) and refunds that day. `TestAdmitRefundAcrossMidnight`.

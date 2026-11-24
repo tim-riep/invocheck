@@ -250,34 +250,23 @@ func (g *Guard) Left(tenantID int64) int {
 	return int(math.Min(t, float64(per)))
 }
 
-// TakeDaily counts a check of the tenant today and reports whether the
-// daily quota allowed it; if not, the second value is the time until
-// the next day (UTC).
-func (g *Guard) TakeDaily(ctx context.Context, tenantID int64) (bool, time.Duration, error) {
+// TakeDaily counts a check of the tenant on the day of at (UTC, the
+// time the check is accepted) and reports whether the daily quota
+// allowed it; if not, the second value is the time until the next day.
+func (g *Guard) TakeDaily(ctx context.Context, tenantID int64, at time.Time) (bool, time.Duration, error) {
 	if g == nil {
 		return true, 0, nil
 	}
-	ok, err := g.db.TakeDailyCheck(ctx, tenantID, g.Limits(tenantID).DailyQuota)
+	ok, err := g.db.TakeDailyCheckOn(ctx, tenantID, g.Limits(tenantID).DailyQuota, at)
 	if err != nil || ok {
 		return ok, 0, err
 	}
-	now := g.now().UTC()
-	next := time.Date(now.Year(), now.Month(), now.Day()+1, 0, 0, 0, 0, time.UTC)
-	return false, next.Sub(now), nil
+	at = at.UTC()
+	next := time.Date(at.Year(), at.Month(), at.Day()+1, 0, 0, 0, 0, time.UTC)
+	return false, next.Sub(at), nil
 }
 
-// RefundDaily takes back a check of TakeDaily that the server did not do
-// (the queue was full, no worker was there). Errors are logged.
-func (g *Guard) RefundDaily(ctx context.Context, tenantID int64) {
-	if g == nil {
-		return
-	}
-	if err := g.db.RefundDailyCheck(context.WithoutCancel(ctx), tenantID); err != nil {
-		g.log.Error("refunding a daily check", "tenant_id", tenantID, "error", err.Error())
-	}
-}
-
-// RefundJob takes back the count of a job accepted at the given time
+// RefundJob takes back the count of a check accepted at the given time
 // (its CreatedAt) that the server failed to check: the count of the day
 // it was accepted on, which need not be today. It is the jobs manager's
 // Options.Refund. Errors are logged.
@@ -365,7 +354,10 @@ func (g *Guard) Admit(ctx context.Context, tenantID int64, slot bool) (done func
 	if g == nil {
 		return func(bool) {}, nil, nil
 	}
-	ok, wait, err := g.TakeDaily(ctx, tenantID)
+	// The check is counted on the day it is accepted, and taken back
+	// from that day, even if it ends after midnight.
+	at := g.now()
+	ok, wait, err := g.TakeDaily(ctx, tenantID, at)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -376,7 +368,7 @@ func (g *Guard) Admit(ctx context.Context, tenantID int64, slot bool) (done func
 	}
 	if slot && !g.Acquire(tenantID) {
 		g.refusals.Inc("too_many_checks")
-		g.RefundDaily(ctx, tenantID)
+		g.RefundJob(ctx, tenantID, at)
 		return nil, &Refusal{Code: "too_many_checks", Retry: time.Second,
 			Message: "this tenant has " + strconv.Itoa(g.Limits(tenantID).Concurrent) + " checks running, its limit; try again in a moment"}, nil
 	}
@@ -385,7 +377,7 @@ func (g *Guard) Admit(ctx context.Context, tenantID int64, slot bool) (done func
 			g.Release(tenantID)
 		}
 		if refund {
-			g.RefundDaily(ctx, tenantID)
+			g.RefundJob(ctx, tenantID, at)
 		}
 	}, nil, nil
 }

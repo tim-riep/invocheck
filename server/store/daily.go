@@ -12,7 +12,14 @@ func Day(t time.Time) string { return t.UTC().Format(time.DateOnly) }
 // checks are counted already; it reports whether it counted. quota <= 0
 // always counts.
 func (d *DB) TakeDailyCheck(ctx context.Context, tenantID int64, quota int) (bool, error) {
-	day := Day(d.Now())
+	return d.TakeDailyCheckOn(ctx, tenantID, quota, d.Now())
+}
+
+// TakeDailyCheckOn is TakeDailyCheck on the day of at (UTC): the caller
+// keeps at to refund the check on the same day (RefundDailyCheckOn), even
+// if the check ends after midnight.
+func (d *DB) TakeDailyCheckOn(ctx context.Context, tenantID int64, quota int, at time.Time) (bool, error) {
+	day := Day(at)
 	if quota <= 0 {
 		_, err := d.sql.ExecContext(ctx, `INSERT INTO tenant_daily (tenant_id, day, checks) VALUES (?, ?, 1)
 			ON CONFLICT (tenant_id, day) DO UPDATE SET checks = checks + 1`, tenantID, day)

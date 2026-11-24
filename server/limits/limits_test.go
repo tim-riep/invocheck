@@ -190,3 +190,29 @@ func TestDefaults(t *testing.T) {
 		t.Fatalf("usage %+v", u)
 	}
 }
+
+// A check accepted before midnight that the server fails after it is
+// taken back from the day it was accepted, not from the new day.
+func TestAdmitRefundAcrossMidnight(t *testing.T) {
+	g, db, id, now := setup(t, store.Limits{DailyQuota: 5})
+	ctx := context.Background()
+	*now = time.Date(2026, 5, 1, 23, 59, 59, 0, time.UTC)
+	done, no, err := g.Admit(ctx, id, true)
+	if err != nil || no != nil {
+		t.Fatalf("admit: %v %v", no, err)
+	}
+	*now = now.Add(2 * time.Second) // the next day
+	other, no, err := g.Admit(ctx, id, false)
+	if err != nil || no != nil {
+		t.Fatalf("admit after midnight: %v %v", no, err)
+	}
+	other(false)
+	done(true) // failed by the server: refunded from May 1
+	if n, _ := db.DailyChecks(ctx, id); n != 1 {
+		t.Fatalf("today's count %d, want 1 (the check of today stays counted)", n)
+	}
+	*now = time.Date(2026, 5, 1, 12, 0, 0, 0, time.UTC)
+	if n, _ := db.DailyChecks(ctx, id); n != 0 {
+		t.Fatalf("May 1 count %d, want 0 (refunded)", n)
+	}
+}
