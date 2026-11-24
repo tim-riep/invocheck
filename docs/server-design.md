@@ -479,14 +479,22 @@ tenant prefix `/panel/`:
 
 - Tenant: dashboard (recent jobs, verdicts), upload (sync check in the
   browser with the HTML report), jobs (the buffer and the retention view,
-  with download of invoice and report while kept), users, API keys, OIDC,
+  with download of invoice and report while kept; filters by mode, state
+  and verdict), the tenant's own statistics, users, API keys, OIDC,
   callback secret, defaults (language, buffer TTL within the admin's cap).
 - Admin `/admin/`: tenants (create, edit name, enable/disable, retention
   days and storage provider, auth settings: password login, OIDC allowed,
   buffer TTL cap), domain mappings, statistics (per mode, per tenant, per
-  day/week/month, countable and not countable, by verdict), storage usage
-  (per tenant and total), workers (health, in-flight), measurement
-  (outbox depth, last delivery).
+  day/week/month, countable and not countable, new documents and
+  duplicates, by verdict; tables, a stacked bar chart per mode over time
+  and CSV), storage usage (per tenant and total, and per provider),
+  workers (health, in-flight), measurement (outbox depth, last delivery).
+
+Charts are inline SVG laid out on the server (`panel/charts.go`): no
+script and no inline style (the panel's CSP allows neither), colours
+from classes in the stylesheet, a `<title>` per bar as its tooltip, the
+same numbers in the tables. The charts of the modes share one scale. A
+range of more than 400 periods shows a note instead of a chart.
 
 The language of the panels follows the tenant default and the user's
 `Accept-Language`, German and English, with texts in a map like the CLI.
@@ -1145,6 +1153,11 @@ are its finding numbers.
   cost one hash too (S6).
 - A new password ends the user's other sessions (W2); disabling a tenant
   ends its users' sessions.
+- Statistics also on the tenant panel (`/panel/stats`, every member):
+  the admin's page with the tenant fixed; counts only, no other tenant
+  (D9 keeps invoices from admins, not counts from tenants). Duplicates
+  are derived, countable − documents per group, so a measurement server
+  of an older version needs no change.
 - The HTML report is shown in a sandboxed frame from its own URL with
   its own CSP; downloads of the input and reports carry the API's
   sandboxing policy (X3). The statistics CSV guards every cell against

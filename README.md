@@ -650,8 +650,9 @@ Pages:
 |---|---|---|
 | Overview | everyone | buffered checks by state and verdict, the last ten checks; the tenant's [limits](#tenant-limits-and-fair-scheduling) and its usage (checks running and waiting, checks today, requests left this minute, largest upload) |
 | Check an invoice | everyone | upload an XML invoice; it is checked at once (as a sync job) and its page shows the HTML report |
-| Checks | everyone | the buffer with paging: each check's facts, download of the invoice and the JSON report, the HTML report, delete |
+| Checks | everyone | the buffer with paging and filters by mode, state and verdict (the next page keeps them): each check's facts, download of the invoice and the JSON report, the HTML report shown in the page, delete |
 | Archive | everyone | whether retention is on and for how many days; the archived checks with paging (archived, file, mode, verdict, size, expiry) and the download of each archived file through the panel (see [Retention](#retention)) |
+| Statistics | everyone | the tenant's own statistics, as on the admin's page with the tenant fixed: checks, countable, not countable, new documents and duplicates by processing mode, charts over time, details and CSV export (see [Measurements](#measurements)); only with a configured measurement |
 | API | everyone | the reference of the API, rendered on the server from the OpenAPI description: the tenant's base URL, the link to `/openapi.yaml`, authentication, every operation with its parameters, body and responses, and the callback with its signature and retries |
 | Users | owners | add users (owner or member; a password is generated and shown once if none is given), disable and enable, set a new random password (shown once; the user's sessions end); how each logs in (password, single sign-on) and unlink a single sign-on account (the next single sign-on login with the address links it anew) |
 | API keys | owners | create a key (with an optional validity in days; shown once), revoke |
@@ -662,7 +663,7 @@ Pages:
 The panel is German or English: the first of the two in the browser's
 `Accept-Language`, else the tenant's default language. It is server
 rendered (`html/template`, templates and one stylesheet embedded in the
-binary, no JavaScript).
+binary, no JavaScript; the charts are inline SVG).
 
 Security: the session cookie is `__Host-invocheck_session` (`Secure`,
 `HttpOnly`, `SameSite=Lax`, `Path=/`), a 256-bit random value of which
@@ -748,9 +749,9 @@ owner manages the tenant's other users in the tenant panel. Pages:
 | Workers | a gateway's workers: up or down, checks in flight, checks and failures since the start, the last health check and error (`?format=json` gives the same as JSON); without a pool, a note |
 | Tenants | the list with enable and disable buttons; create a tenant with its slug (a DNS label, not a reserved name, and fixed for good) and name |
 | Tenant | add an owner (password shown once); facts (slug, address, API key prefix, users, buffered checks by state, OIDC login state and issuer, mapped domains) and the settings: name; enabled; login with password on or off (off: the tenant panel shows no password form and refuses password logins; API keys still work); OIDC allowed (lets the owners set up an OIDC login); the cap of the buffer TTL the owners may choose (at most `buffer.max_ttl`; it also shortens a TTL chosen before); retention days (0 or empty: off) and storage provider (one of `blob.providers`, shown with its type; empty: `blob.default`), see [Retention](#retention); the tenant's [limits](#tenant-limits-and-fair-scheduling) (checks at once, API requests a minute, largest upload such as `10MiB`, checks a day; empty or 0: none) with the current usage beside the facts |
-| Statistics | checks and documents by processing mode, tenant and verdict, per day, week or month or for the whole range, countable and not countable; CSV export (see [Measurements](#measurements)) |
+| Statistics | checks and documents by processing mode, tenant and verdict, per day, week or month or for the whole range: checks, countable, not countable, new documents and duplicates (countable checks of a document counted before, so countable = documents + duplicates); a stacked bar chart per mode over the chosen period (inline SVG drawn on the server, a tooltip per bar), or one bar per mode for the whole range; CSV export with the filter (see [Measurements](#measurements)). Screenshot: [docs/admin-stats-en.png](docs/admin-stats-en.png), [German](docs/admin-stats-de.png) |
 | Measurement | the outbox of this process: events and batches waiting, the oldest, the last delivery and error, events dropped (see [Measurements](#measurements)) |
-| Storage | the storage each tenant's archive uses (archives, objects, bytes), its retention days and provider, and the total; "Recount" lists the providers and corrects the numbers |
+| Storage | the storage each tenant's archive uses (archives, objects, bytes), its retention days and provider, and the total; "Recount" lists the providers and corrects the numbers; below, the archive records summed up by storage provider (also archives a tenant left in its former provider) |
 | Domains | the e-mail domain → tenant mappings of the [shared entry point](#shared-mode): add, remove; a domain is stored in lower case and belongs to one tenant |
 
 Disabling a tenant takes effect with the next request: its API and panel
