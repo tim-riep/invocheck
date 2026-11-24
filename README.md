@@ -1220,6 +1220,11 @@ third from run to run; the mix of 733 invoices, 8 clients, half jobs):
 | `jobs.workers` 2 (the old default) | 17 | 230 ms | 570 ms |
 | `jobs.workers` 4 (the default on 4 CPUs) | 33 to 45 | 125 to 160 ms | 240 ms |
 
+The compose stack (a gateway, two workers with 2 CPUs and 2 slots each,
+on the same 4 shared CPUs) did 17 checks a second with 8 clients (sync
+p50 370 ms, job p50 490 ms) and no failures; the gateway used 30 MB afterwards,
+the workers about 450 MB each.
+
 The checks are bound by the CPU; SQLite, the HTTP layer and the job
 queue take a few percent of it. Of the check, go-xslt's run of the
 stylesheets takes most, above all the Schematron of ZUGFeRD: the 262

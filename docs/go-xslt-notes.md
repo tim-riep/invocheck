@@ -111,7 +111,11 @@ ZUGFeRD invoice with 30 lines 34 MB in 520,000. The collector is 17 to
 28% of the CPU time (`runtime.gcBgMarkWorker`, `scanobject`), and one
 shared Checker on 4 cores does 4 parallel checks only 1.6 times as fast
 as one (`BenchmarkCheckParallel`: 21 ms per check against 33 ms
-serially). With `GOGC=200` the parallel benchmark took 15.7 ms per check.
+serially). With `GOGC=200` the parallel benchmark took 15.7 ms per check, but the
+load test of the server showed no gain under the same contention, and
+the live heap of the server is already about 250 MB (the compiled
+stylesheets, which every cycle marks again), so invocheck keeps the
+default.
 Fewer pointer-rich temporaries in pattern matching and path evaluation
 (`evalPathNodes`, `collectDescendantsFiltered`, `appendMatches`) would
 help every check.
