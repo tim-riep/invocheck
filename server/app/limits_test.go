@@ -61,7 +61,7 @@ func limitsServer(t *testing.T, c config.Config, w checker.Worker, l store.Limit
 	jm := jobs.New(jobs.Options{
 		DB: db, Worker: d.Worker, Dir: filepath.Join(t.TempDir(), "buffer"), Runners: c.Jobs.Workers, Queue: c.Jobs.Queue,
 		CheckTimeout: c.Jobs.CheckTimeout.D(), MaxAttempts: 1, TTL: c.Buffer.TTL.D(), KeepExpired: c.Buffer.KeepExpired.D(),
-		Slots: g,
+		Slots: g, Refund: g.RefundJob,
 	})
 	rctx, cancel := context.WithCancel(ctx)
 	if err := jm.Start(rctx); err != nil {

@@ -95,7 +95,14 @@ type Options struct {
 	// takes a job of a tenant only if Acquire is true and calls Release
 	// when the check ends (limits.Guard).
 	Slots Slots
-	Log   *slog.Logger
+	// Refund, if set, is called for a job that failed by the server's
+	// fault (the check could not be done, the input or the report could
+	// not be read or stored, still queued at its expiry), with the time
+	// it was accepted: the tenant's daily count takes it back
+	// (limits.Guard.RefundJob). A job whose check took too long or that
+	// broke its workers MaxAttempts times is not refunded.
+	Refund func(ctx context.Context, tenantID int64, accepted time.Time)
+	Log    *slog.Logger
 }
 
 // Slots are the check slots of the tenants.
@@ -538,7 +545,7 @@ func (m *Manager) run(r ref) {
 	}
 	data, err := os.ReadFile(filepath.Join(dir, InvoiceFile))
 	if err != nil {
-		m.finish(log, j, nil, nil, "the input is missing from the buffer")
+		m.fail(log, j, "the input is missing from the buffer")
 		return
 	}
 	cctx, cancel := context.WithTimeout(ctx, m.o.CheckTimeout)
@@ -565,7 +572,7 @@ func (m *Manager) run(r ref) {
 			m.finish(log, j, nil, nil, fmt.Sprintf("the check did not finish within %s", m.o.CheckTimeout))
 		default:
 			log.Error("job check", "error", err.Error())
-			m.finish(log, j, nil, nil, "the check could not be done")
+			m.fail(log, j, "the check could not be done")
 		}
 		return
 	}
@@ -575,7 +582,7 @@ func (m *Manager) run(r ref) {
 	}
 	if err != nil {
 		log.Error("job report", "error", err.Error())
-		m.finish(log, j, nil, nil, "the report could not be stored")
+		m.fail(log, j, "the report could not be stored")
 		return
 	}
 	s := summary(rep)
@@ -622,9 +629,19 @@ func (m *Manager) signal() {
 	}
 }
 
+// fail finishes j as failed by the server's fault and refunds it
+// (Options.Refund).
+func (m *Manager) fail(log *slog.Logger, j *store.Job, errText string) {
+	if m.finish(log, j, nil, nil, errText) && m.o.Refund != nil {
+		m.o.Refund(m.checkCtx, j.TenantID, j.CreatedAt)
+	}
+}
+
 // finish records the end of a job: done with the summary, or failed with
 // errText.
-func (m *Manager) finish(log *slog.Logger, j *store.Job, rep *invocheck.Report, s *store.Summary, errText string) {
+// It reports whether the job was recorded (not deleted or expired
+// meanwhile).
+func (m *Manager) finish(log *slog.Logger, j *store.Job, rep *invocheck.Report, s *store.Summary, errText string) bool {
 	ctx := context.WithoutCancel(m.checkCtx)
 	ttl, err := m.ttl(ctx, j.TenantID)
 	if err != nil {
@@ -652,6 +669,7 @@ func (m *Manager) finish(log *slog.Logger, j *store.Job, rep *invocheck.Report, 
 	if err == nil && j.Mode == store.ModeCallback && m.o.Ended != nil {
 		m.o.Ended()
 	}
+	return err == nil
 }
 
 func (m *Manager) sweeper(ctx context.Context) {
@@ -699,6 +717,9 @@ func (m *Manager) SweepNow(ctx context.Context) error {
 			errs = append(errs, err)
 		default:
 			m.o.Log.Warn("job failed: still queued at its expiry", "tenant", j.TenantSlug, "job_id", j.ID, "mode", j.Mode)
+			if m.o.Refund != nil {
+				m.o.Refund(ctx, j.TenantID, j.CreatedAt)
+			}
 			ended = ended || j.Mode == store.ModeCallback
 		}
 	}

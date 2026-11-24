@@ -30,8 +30,14 @@ func (d *DB) TakeDailyCheck(ctx context.Context, tenantID int64, quota int) (boo
 // RefundDailyCheck takes back a check counted today that the server
 // could not do.
 func (d *DB) RefundDailyCheck(ctx context.Context, tenantID int64) error {
+	return d.RefundDailyCheckOn(ctx, tenantID, d.Now())
+}
+
+// RefundDailyCheckOn takes back a check counted on the day of at (UTC),
+// for a job accepted then and failed later by the server's fault.
+func (d *DB) RefundDailyCheckOn(ctx context.Context, tenantID int64, at time.Time) error {
 	_, err := d.sql.ExecContext(ctx, `UPDATE tenant_daily SET checks = checks - 1 WHERE tenant_id = ? AND day = ? AND checks > 0`,
-		tenantID, Day(d.Now()))
+		tenantID, Day(at))
 	return err
 }
 

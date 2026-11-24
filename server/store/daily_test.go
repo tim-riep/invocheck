@@ -43,6 +43,18 @@ func TestDailyQuota(t *testing.T) {
 	if ok, _ := d.TakeDailyCheck(ctx, tn.ID, 3); !ok {
 		t.Fatal("new day refused")
 	}
+	// A job accepted yesterday and failed today is refunded from
+	// yesterday's count, not from today's.
+	if err := d.RefundDailyCheckOn(ctx, tn.ID, now.Add(-2*time.Hour)); err != nil {
+		t.Fatal(err)
+	}
+	if n, _ := d.DailyChecks(ctx, tn.ID); n != 1 {
+		t.Fatalf("today after a refund of yesterday: %d, want 1", n)
+	}
+	var y int
+	if err := d.sql.QueryRowContext(ctx, `SELECT checks FROM tenant_daily WHERE tenant_id = ? AND day = ?`, tn.ID, Day(now.Add(-2*time.Hour))).Scan(&y); err != nil || y != 3 {
+		t.Fatalf("yesterday after the refund: %d %v, want 3", y, err)
+	}
 	if n, err := d.PurgeDailyBefore(ctx, now); err != nil || n != 1 {
 		t.Fatalf("purge: %d %v", n, err)
 	}

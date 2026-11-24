@@ -189,7 +189,7 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.List
 		DB: db, Worker: w, Dir: filepath.Join(cfg.DataDir, "buffer"), Runners: cfg.Jobs.Workers,
 		Queue: cfg.Jobs.Queue, TenantQueue: cfg.Jobs.TenantQueue, CheckTimeout: cfg.Jobs.CheckTimeout.D(), MaxAttempts: cfg.Jobs.MaxAttempts,
 		NoWorkerWait: cfg.Jobs.NoWorkerWait.D(), TTL: cfg.Buffer.TTL.D(), MaxTTL: cfg.Buffer.MaxTTL.D(), Sweep: cfg.Buffer.Sweep.D(), KeepExpired: cfg.Buffer.KeepExpired.D(),
-		Ended: func() { dl.Notify() }, Done: rm.Enqueue, Slots: guard, Log: log,
+		Ended: func() { dl.Notify() }, Done: rm.Enqueue, Slots: guard, Refund: guard.RefundJob, Log: log,
 	})
 	dl = app.NewDeliverer(cfg, db, jm, log)
 	guard.OnRelease(jm.Wake)

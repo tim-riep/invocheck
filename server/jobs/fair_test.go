@@ -2,11 +2,14 @@ package jobs
 
 import (
 	"context"
+	"errors"
 	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
 
+	"github.com/tim-riep/invocheck"
+	"github.com/tim-riep/invocheck/server/checker"
 	"github.com/tim-riep/invocheck/server/store"
 )
 
@@ -168,4 +171,87 @@ func TestSlotPoll(t *testing.T) {
 	}
 	sl.open.Store(true)
 	waitState(t, db, tn.ID, j.ID, store.StateDone)
+}
+
+// failing answers every check with an error: err, or a deadline.
+type failing struct{ err error }
+
+func (f failing) Check(ctx context.Context, req checker.Request) (*invocheck.Report, error) {
+	return nil, f.err
+}
+
+// refunds records the calls of Options.Refund.
+type refunds struct {
+	mu    sync.Mutex
+	calls []time.Time
+}
+
+func (r *refunds) refund(_ context.Context, _ int64, at time.Time) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.calls = append(r.calls, at)
+}
+
+func (r *refunds) n() int {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return len(r.calls)
+}
+
+// A job the server failed to check is refunded with the time it was
+// accepted; one whose check took too long is not; neither is a job done.
+func TestRefundFailedJobs(t *testing.T) {
+	ctx := context.Background()
+	for _, c := range []struct {
+		name   string
+		w      checker.Worker
+		state  string
+		refund bool
+	}{
+		{"done", &fake{}, store.StateDone, false},
+		{"internal error", failing{errors.New("boom")}, store.StateFailed, true},
+		{"too long", failing{context.DeadlineExceeded}, store.StateFailed, false},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			db, tn, dir := setup(t)
+			rf := &refunds{}
+			m := New(Options{DB: db, Worker: c.w, Dir: dir, Runners: 1, Queue: 10, CheckTimeout: time.Minute,
+				MaxAttempts: 1, TTL: time.Hour, KeepExpired: time.Hour, Refund: rf.refund})
+			rctx, stop := context.WithCancel(ctx)
+			defer func() { stop(); m.Stop(time.Second) }()
+			if err := m.Start(rctx); err != nil {
+				t.Fatal(err)
+			}
+			j, err := m.Submit(ctx, Submission{TenantID: tn.ID, TenantSlug: tn.Slug, Data: []byte("<x/>")})
+			if err != nil {
+				t.Fatal(err)
+			}
+			waitState(t, db, tn.ID, j.ID, c.state)
+			if got := rf.n(); got != map[bool]int{false: 0, true: 1}[c.refund] {
+				t.Fatalf("%d refunds, want refund %v", got, c.refund)
+			}
+			if c.refund && !rf.calls[0].Equal(j.CreatedAt) {
+				t.Errorf("refunded at %v, want the job's creation %v", rf.calls[0], j.CreatedAt)
+			}
+		})
+	}
+	// A job still queued at its expiry is refunded too.
+	t.Run("overdue", func(t *testing.T) {
+		db, tn, dir := setup(t)
+		now := time.Now()
+		db.Now = func() time.Time { return now }
+		rf := &refunds{}
+		m := New(Options{DB: db, Worker: &fake{}, Dir: dir, Runners: 1, Queue: 10, CheckTimeout: time.Minute,
+			MaxAttempts: 1, TTL: time.Hour, KeepExpired: time.Hour, Refund: rf.refund})
+		if _, err := m.Submit(ctx, Submission{TenantID: tn.ID, TenantSlug: tn.Slug, Data: []byte("<x/>")}); err != nil {
+			t.Fatal(err)
+		}
+		now = now.Add(2 * time.Hour)
+		if err := m.SweepNow(ctx); err != nil {
+			t.Fatal(err)
+		}
+		if rf.n() != 1 {
+			t.Fatalf("%d refunds of the overdue job, want 1", rf.n())
+		}
+	})
 }

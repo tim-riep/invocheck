@@ -277,6 +277,19 @@ func (g *Guard) RefundDaily(ctx context.Context, tenantID int64) {
 	}
 }
 
+// RefundJob takes back the count of a job accepted at the given time
+// (its CreatedAt) that the server failed to check: the count of the day
+// it was accepted on, which need not be today. It is the jobs manager's
+// Options.Refund. Errors are logged.
+func (g *Guard) RefundJob(ctx context.Context, tenantID int64, accepted time.Time) {
+	if g == nil {
+		return
+	}
+	if err := g.db.RefundDailyCheckOn(context.WithoutCancel(ctx), tenantID, accepted); err != nil {
+		g.log.Error("refunding a daily check", "tenant_id", tenantID, "error", err.Error())
+	}
+}
+
 // Usage is what a tenant uses now, for the panels.
 type Usage struct {
 	Limits store.Limits
