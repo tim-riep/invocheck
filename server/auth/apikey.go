@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/tim-riep/invocheck/server/httpx"
+	"github.com/tim-riep/invocheck/server/metrics"
 	"github.com/tim-riep/invocheck/server/store"
 	"github.com/tim-riep/invocheck/server/tenancy"
 )
@@ -182,6 +183,9 @@ func SharedAPIKey(dir tenancy.KeyDirectory) func(http.Handler) http.Handler {
 				httpx.Error(w, http.StatusNotFound, "not_found", "not found")
 				return
 			}
+			// The tenant is known only now: the label of the request
+			// metrics.
+			metrics.SetTenant(r.Context(), t.Slug)
 			next.ServeHTTP(w, r.WithContext(tenancy.WithTenant(r.Context(), t)))
 		})
 	}

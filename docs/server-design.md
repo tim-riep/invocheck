@@ -2686,9 +2686,9 @@ Prometheus metrics for every role (2.14, README "Metrics").
   `unknown`), and on workers and the measurement server by path
   (`internal_check`, `internal_other`, `measure`, `healthz`). Tenant: the
   resolved slug, bounded by `metrics.max_tenants` (first come, first
-  labelled, per process; the rest `_other`); requests through the shared
-  entry point's API carry no tenant label (the tenant is known only
-  inside the key check). Status as class (`2xx`), not code, to keep the
+  labelled, per process; the rest `_other`); on the shared entry point's
+  API the key check sets it once the key has named the tenant. Status as
+  class (`2xx`), not code, to keep the
   series few.
 - **Gauges read at the scrape.** The queue depth, worker state and outbox
   status come from memory or the outbox database; the oldest queued job,
@@ -2709,3 +2709,8 @@ Prometheus metrics for every role (2.14, README "Metrics").
   metrics of the measurement store itself beyond its requests (the admin
   panel's statistics cover the counts), and a ready-made Prometheus
   scrape configuration.
+- **Verified** by tests of the exposition (`server/metrics`), of each
+  instrumented part, of the labels through `app.New` (unknown tenants and
+  tenants beyond the limit get no label value of their own), of all three
+  roles in one process (`TestServeGatewayWorker`), and by
+  `deploy/e2e/run.sh`, which scrapes the compose gateway's metrics.
