@@ -50,6 +50,13 @@ var statsTexts = map[string]map[string]string{
 		"admin.tenant_unknown":  "unknown tenant #%d",
 		"admin.tenant_filtered": "Tenant",
 		"col.tenant":            "Tenant",
+		"stats.duplicates":      "Duplicates",
+		"stats.new_documents":   "New documents",
+		"stats.charts":          "Over time",
+		"stats.chart_total":     "checks: %d",
+		"stats.tooltip":         "checks: %d, new documents: %d, duplicates: %d, not countable: %d",
+		"stats.chart_too_many":  "The range has too many periods for a chart; choose a longer period (week or month).",
+		"stats.note_dup":        "Duplicates are countable checks of a document already counted before, in this or an earlier group: countable = new documents + duplicates.",
 	},
 	"de": {
 		"admin.nav.stats":       "Statistik",
@@ -82,10 +89,18 @@ var statsTexts = map[string]map[string]string{
 		"admin.tenant_unknown":  "unbekannter Mandant #%d",
 		"admin.tenant_filtered": "Mandant",
 		"col.tenant":            "Mandant",
+		"stats.duplicates":      "Duplikate",
+		"stats.new_documents":   "Neue Dokumente",
+		"stats.charts":          "Im Zeitverlauf",
+		"stats.chart_total":     "Prüfungen: %d",
+		"stats.tooltip":         "Prüfungen: %d, neue Dokumente: %d, Duplikate: %d, nicht zählbar: %d",
+		"stats.chart_too_many":  "Der Bereich hat zu viele Zeiträume für ein Diagramm; bitte einen längeren Zeitraum wählen (Woche oder Monat).",
+		"stats.note_dup":        "Duplikate sind zählbare Prüfungen eines Dokuments, das schon vorher gezählt wurde, in dieser oder einer früheren Gruppe: zählbar = neue Dokumente + Duplikate.",
 	},
 }
 
 func init() {
+	funcs["dups"] = duplicates
 	for lang, m := range statsTexts {
 		for k, v := range m {
 			if _, ok := texts[lang][k]; !ok {
@@ -238,11 +253,30 @@ func (a *Admin) statsPage(w http.ResponseWriter, r *http.Request, rq *request) {
 		total.Uncountable += m.Uncountable
 		total.Documents += m.Documents
 	}
+	// The charts: by mode and period over the range.
+	cq := measure.Query{From: q.From, To: q.To, TenantID: q.TenantID, Group: []string{measure.ByMode}}
+	if f.Period != "all" {
+		cq.Group = append([]string{f.Period}, cq.Group...)
+	}
+	var charts []barChart
+	tooMany := false
+	if f.Period != "all" && len(periods(f.Period, q.From, q.To)) > chartMaxBars {
+		tooMany = true
+	} else {
+		crows, err := a.o.Stats.Stats(ctx, cq)
+		if err != nil {
+			a.p.o.Log.Error("admin statistics", "error", err.Error())
+			a.fail(w, rq, http.StatusBadGateway, "stats.unavailable")
+			return
+		}
+		charts, tooMany = statsCharts(v, f.Period, q.From, q.To, crows)
+	}
 	csvQuery := r.URL.Query()
 	csvQuery.Set("format", "csv")
 	v.Data = map[string]any{
 		"Available": true, "Form": f, "Tenants": ts, "Rows": out, "Modes": modes, "Total": total,
 		"HasPeriod": f.Period != "all", "CSV": csvQuery.Encode(),
+		"Charts": charts, "ChartTooMany": tooMany,
 		"Dims":    []string{measure.ByTenant, measure.ByMode, measure.ByVerdict},
 		"Periods": []string{"all", measure.ByDay, measure.ByWeek, measure.ByMonth},
 	}
@@ -272,7 +306,7 @@ func (a *Admin) statsCSV(w http.ResponseWriter, v *view, q measure.Query, rows [
 	if has[measure.ByVerdict] {
 		head = append(head, "verdict")
 	}
-	head = append(head, "checks", "countable", "not_countable", "documents")
+	head = append(head, "checks", "countable", "not_countable", "documents", "duplicates")
 	w.Header().Set("Content-Type", "text/csv; charset=utf-8")
 	w.Header().Set("Content-Disposition", `attachment; filename="invocheck-statistics-`+
 		q.From.Format("20060102")+"-"+q.To.Format("20060102")+`.csv"`)
@@ -295,7 +329,7 @@ func (a *Admin) statsCSV(w http.ResponseWriter, v *view, q measure.Query, rows [
 		if has[measure.ByVerdict] {
 			rec = append(rec, csvSafe(r.Verdict))
 		}
-		for _, n := range []int64{r.Checks, r.Countable, r.Uncountable, r.Documents} {
+		for _, n := range []int64{r.Checks, r.Countable, r.Uncountable, r.Documents, duplicates(r.Row)} {
 			rec = append(rec, strconv.FormatInt(n, 10))
 		}
 		cw.Write(rec)

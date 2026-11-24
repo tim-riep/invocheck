@@ -1,0 +1,24 @@
+{{define "charts"}}{{with .Data.Charts}}
+<div class="legend" aria-hidden="true">
+  <span><i class="key s1"></i>{{$.T "stats.new_documents"}}</span>
+  <span><i class="key s2"></i>{{$.T "stats.duplicates"}}</span>
+  <span><i class="key s3"></i>{{$.T "stats.uncountable"}}</span>
+</div>
+<div class="charts">
+{{range .}}{{$c := .}}
+<figure class="chart">
+  <figcaption>{{.Title}} · {{$.T "stats.chart_total" .Total.Checks}}</figcaption>
+  <svg viewBox="0 0 {{.W}} {{.H}}" role="img" aria-label="{{.Title}}">
+    {{range .Ticks}}<line class="grid" x1="{{$c.Left}}" x2="{{$c.Right}}" y1="{{printf "%.1f" .Y}}" y2="{{printf "%.1f" .Y}}"></line><text class="tick" x="{{$c.TickX}}" y="{{printf "%.1f" .Y}}" dy="4" text-anchor="end">{{.Label}}</text>{{end}}
+    {{range .Bars}}<g class="bar"><title>{{.Label}}: {{$.T "stats.tooltip" .Row.Checks .Row.Documents (dups .Row) .Row.Uncountable}}</title>
+      <rect class="hit" x="{{printf "%.1f" .Hit.X}}" y="{{printf "%.1f" .Hit.Y}}" width="{{printf "%.1f" .Hit.W}}" height="{{printf "%.1f" .Hit.H}}"></rect>
+      {{range .Segs}}<rect class="{{.Class}}" x="{{printf "%.1f" .X}}" y="{{printf "%.1f" .Y}}" width="{{printf "%.1f" .W}}" height="{{printf "%.1f" .H}}" rx="1.5"></rect>{{end}}
+      {{if .Labelled}}<text class="tick" x="{{printf "%.1f" .X}}" y="{{$c.LabelY}}" text-anchor="middle">{{.Label}}</text>{{end}}
+    </g>{{end}}
+    <line class="axis" x1="{{$c.Left}}" x2="{{$c.Right}}" y1="{{$c.Bottom}}" y2="{{$c.Bottom}}"></line>
+  </svg>
+  {{if .Empty}}<p class="note">{{$.T "stats.empty"}}</p>{{end}}
+</figure>
+{{end}}
+</div>
+{{end}}{{if .Data.ChartTooMany}}<p class="note">{{.T "stats.chart_too_many"}}</p>{{end}}{{end}}

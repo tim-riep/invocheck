@@ -146,25 +146,45 @@ func TestMeasuredChecks(t *testing.T) {
 	// The admin panel.
 	resp, body = b.get("/admin/stats")
 	wantStatus(t, "stats page", resp, body, 200)
-	for _, s := range []string{`href="/admin/stats"`, "By processing mode", "asynchronous (polling)", "Not countable", `name="period"`} {
+	for _, s := range []string{`href="/admin/stats"`, "By processing mode", "asynchronous (polling)", "Not countable", `name="period"`,
+		// The by-mode table with duplicates: sync 4 checks, 3 countable, 2 documents
+		// (acme's and beta's), 1 duplicate; the poll job is a duplicate of acme's.
+		"<td>synchronous</td><td>4</td><td>3</td><td>1</td><td>2</td><td>1</td>",
+		"<td>asynchronous (polling)</td><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td>",
+		// The charts: one per mode by day, with a tooltip per bar.
+		"Over time", `<figure class="chart">`, "<svg ", "synchronous · checks: 4", "asynchronous (callback) · checks: 0",
+		"checks: 4, new documents: 2, duplicates: 1, not countable: 1", "New documents", `class="s2"`} {
 		if !strings.Contains(body, s) {
 			t.Errorf("stats page has no %q", s)
 		}
+	}
+	if n := strings.Count(body, `<figure class="chart">`); n != 3 {
+		t.Errorf("%d charts, want 3 (a chart per mode)", n)
+	}
+	resp, body = b.get("/admin/stats?period=all&by=mode")
+	wantStatus(t, "stats page, whole range", resp, body, 200)
+	if n := strings.Count(body, `<figure class="chart">`); n != 1 || !strings.Contains(body, "asynchronous (polling): checks: 1, new documents: 0, duplicates: 1, not countable: 0") {
+		t.Errorf("%d charts for the whole range, want 1 with a bar per mode: %.3000s", n, body)
+	}
+	resp, body = b.get("/admin/stats?period=day&from=2020-01-01&to=2026-01-01")
+	wantStatus(t, "stats page, long range", resp, body, 200)
+	if strings.Contains(body, `<figure class="chart">`) || !strings.Contains(body, "too many periods for a chart") {
+		t.Error("a chart of 2000 days")
 	}
 	resp, body = b.get("/admin/stats?period=all&by=tenant&format=csv")
 	wantStatus(t, "csv", resp, body, 200)
 	if ct := resp.Header.Get("Content-Type"); !strings.HasPrefix(ct, "text/csv") {
 		t.Errorf("content type %q", ct)
 	}
-	wantCSV := "tenant_id,tenant,checks,countable,not_countable,documents\n" +
-		itoa(acme.ID) + ",acme,4,3,1,1\n" +
-		itoa(beta.ID) + ",beta – Beta & Söhne,1,1,0,1\n"
+	wantCSV := "tenant_id,tenant,checks,countable,not_countable,documents,duplicates\n" +
+		itoa(acme.ID) + ",acme,4,3,1,1,2\n" +
+		itoa(beta.ID) + ",beta – Beta & Söhne,1,1,0,1,0\n"
 	if body != wantCSV {
 		t.Errorf("csv:\n%s\nwant\n%s", body, wantCSV)
 	}
 	resp, body = b.get("/admin/stats?period=month&by=mode&tenant=acme&format=csv")
 	wantStatus(t, "csv by month", resp, body, 200)
-	if lines := strings.Split(strings.TrimSpace(body), "\n"); len(lines) != 3 || lines[0] != "month,mode,checks,countable,not_countable,documents" {
+	if lines := strings.Split(strings.TrimSpace(body), "\n"); len(lines) != 3 || lines[0] != "month,mode,checks,countable,not_countable,documents,duplicates" {
 		t.Errorf("csv by month and mode for acme:\n%s", body)
 	}
 	resp, body = b.get("/admin/stats?tenant=nobody")
