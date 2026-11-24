@@ -16,6 +16,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -38,6 +39,7 @@ import (
 	"github.com/tim-riep/invocheck/server/jobs"
 	"github.com/tim-riep/invocheck/server/measure"
 	"github.com/tim-riep/invocheck/server/measure/outbox"
+	"github.com/tim-riep/invocheck/server/metrics"
 	"github.com/tim-riep/invocheck/server/proxy"
 	"github.com/tim-riep/invocheck/server/workerapi"
 )
@@ -100,6 +102,11 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.List
 	case config.RoleWorker:
 		return serveWorker(ctx, cfg, log, ln)
 	}
+	reg, stopMetrics, err := startMetrics(ctx, cfg, log)
+	if err != nil {
+		return err
+	}
+	defer stopMetrics()
 	// The local worker: always in all-in-one, with workers.local in a
 	// gateway.
 	var lw *checker.LocalWorker
@@ -111,6 +118,9 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.List
 			return err
 		}
 		defer lw.Close()
+		if reg != nil {
+			lw.Instrument(reg)
+		}
 		log.Info("checker ready", "duration", time.Since(start), "workers", cfg.Jobs.Workers)
 	}
 	var w checker.Worker = lw
@@ -119,6 +129,9 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.List
 		pool = newPool(cfg, lw, log)
 		pool.Start(ctx)
 		w = pool
+		if reg != nil {
+			app.InstrumentPool(reg, pool)
+		}
 	}
 	stats, ob, closeMeasure, err := measurement(ctx, cfg, lw, log)
 	if err != nil {
@@ -130,6 +143,10 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.List
 		return err
 	}
 	defer db.Close()
+	if reg != nil {
+		app.InstrumentOutbox(reg, ob)
+		app.InstrumentRetention(reg, db)
+	}
 	if cfg.HTTP.InsecureCookies {
 		log.Warn("http.insecure_cookies is on: panel cookies are sent without Secure; use this for development over plain HTTP only")
 	}
@@ -159,6 +176,12 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.List
 		Ended: func() { dl.Notify() }, Done: rm.Enqueue, Log: log,
 	})
 	dl = app.NewDeliverer(cfg, db, jm, log)
+	var hm *metrics.HTTP
+	if reg != nil {
+		dl.Instrument(reg)
+		app.InstrumentJobs(reg, db, jm, cfg.Jobs.Queue)
+		hm = metrics.NewHTTP(reg, cfg.Metrics.MaxTenants)
+	}
 	// Attempts in flight finish (bounded by callback.timeout); the rest
 	// waits in the table for the next start.
 	dl.Start(ctx)
@@ -192,8 +215,9 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.List
 			defer cancel()
 			return db.Ping(ctx)
 		},
-		Ready: ready,
-		Log:   log,
+		Ready:   ready,
+		Metrics: hm,
+		Log:     log,
 	})
 	srv := httpx.NewServer(cfg.HTTP, h, log)
 	if ln == nil {
@@ -247,11 +271,24 @@ func serveWorker(ctx context.Context, cfg config.Config, log *slog.Logger, ln ne
 	}
 	defer lw.Close()
 	log.Info("checker ready", "duration", time.Since(start), "slots", cfg.Workers.Slots)
-	_, _, closeMeasure, err := measurement(ctx, cfg, lw, log)
+	reg, stopMetrics, err := startMetrics(ctx, cfg, log)
+	if err != nil {
+		return err
+	}
+	defer stopMetrics()
+	var hm *metrics.HTTP
+	if reg != nil {
+		lw.Instrument(reg)
+		hm = metrics.NewHTTP(reg, 0)
+	}
+	_, ob, closeMeasure, err := measurement(ctx, cfg, lw, log)
 	if err != nil {
 		return err
 	}
 	defer closeMeasure()
+	if reg != nil {
+		app.InstrumentOutbox(reg, ob)
+	}
 	api := workerapi.Handler(workerapi.Options{Worker: lw, Secret: cfg.Workers.SharedSecret, Slots: cfg.Workers.Slots, MaxBody: int64(cfg.HTTP.MaxBody),
 		// The upload slots are taken after the secret is checked.
 		Uploads: httpx.LimitUploads(cfg.HTTP.MaxUploads), Log: log})
@@ -266,7 +303,7 @@ func serveWorker(ctx context.Context, cfg config.Config, log *slog.Logger, ln ne
 			httpx.Error(rw, http.StatusNotFound, "not_found", "not found")
 		}
 	})
-	srv := httpx.NewServer(cfg.HTTP, httpx.Middleware(root, log, int64(cfg.HTTP.MaxBody)), log)
+	srv := httpx.NewServer(cfg.HTTP, httpx.Middleware(hm.Middleware(internalRoute, root), log, int64(cfg.HTTP.MaxBody)), log)
 	if ln == nil {
 		if ln, err = net.Listen("tcp", cfg.Workers.Listen); err != nil {
 			return err
@@ -331,6 +368,15 @@ func serveMeasurement(ctx context.Context, cfg config.Config, log *slog.Logger, 
 	if err := os.MkdirAll(cfg.DataDir, 0o700); err != nil {
 		return err
 	}
+	reg, stopMetrics, err := startMetrics(ctx, cfg, log)
+	if err != nil {
+		return err
+	}
+	defer stopMetrics()
+	var hm *metrics.HTTP
+	if reg != nil {
+		hm = metrics.NewHTTP(reg, 0)
+	}
 	ms, err := measure.Open(ctx, filepath.Join(cfg.DataDir, "measure.db"))
 	if err != nil {
 		return err
@@ -355,7 +401,7 @@ func serveMeasurement(ctx context.Context, cfg config.Config, log *slog.Logger, 
 			httpx.Error(rw, http.StatusNotFound, "not_found", "not found")
 		}
 	})
-	srv := httpx.NewServer(cfg.HTTP, httpx.Middleware(root, log, measure.MaxBatchBytes), log)
+	srv := httpx.NewServer(cfg.HTTP, httpx.Middleware(hm.Middleware(internalRoute, root), log, measure.MaxBatchBytes), log)
 	if ln == nil {
 		if ln, err = net.Listen("tcp", cfg.Measurement.Listen); err != nil {
 			return err
@@ -365,6 +411,68 @@ func serveMeasurement(ctx context.Context, cfg config.Config, log *slog.Logger, 
 	err = httpx.Serve(ctx, srv, ln, cfg.HTTP.ShutdownTimeout.D())
 	log.Info("shut down", "error", errString(err))
 	return err
+}
+
+// internalRoute is the route label of a request to a worker or the
+// measurement server: the first two segments of an internal path
+// ("/internal/v1", "/measure/v1"), healthz, or unknown.
+func internalRoute(r *http.Request) string {
+	p := r.URL.Path
+	switch {
+	case p == "/healthz":
+		return "healthz"
+	case strings.HasPrefix(p, "/internal/v1/check"):
+		return "internal_check"
+	case strings.HasPrefix(p, "/internal/"):
+		return "internal_other"
+	case strings.HasPrefix(p, "/measure/"):
+		return "measure"
+	}
+	return "unknown"
+}
+
+// metricsListening, if set, is told the role and the address of each
+// metrics listener (tests).
+var metricsListening func(role, addr string)
+
+// startMetrics starts the metrics listener of metrics.listen and returns
+// its registry, or nil without one. stop shuts the listener down.
+func startMetrics(ctx context.Context, cfg config.Config, log *slog.Logger) (reg *metrics.Registry, stop func(), err error) {
+	if cfg.Metrics.Listen == "" {
+		return nil, func() {}, nil
+	}
+	token, err := config.Secret(cfg.Metrics.Token, cfg.Metrics.TokenFile)
+	if err != nil {
+		return nil, nil, fmt.Errorf("metrics.token_file: %w", err)
+	}
+	if cfg.Metrics.TokenFile != "" && len(token) < 16 {
+		return nil, nil, errors.New("metrics.token_file: the token must have at least 16 characters")
+	}
+	ln, err := net.Listen("tcp", cfg.Metrics.Listen)
+	if err != nil {
+		return nil, nil, err
+	}
+	reg = metrics.NewRegistry()
+	mux := http.NewServeMux()
+	mux.Handle("/metrics", reg.Handler(token, 10*time.Second))
+	mux.Handle("/healthz", httpx.Healthz(nil))
+	srv := &http.Server{Handler: mux, ReadHeaderTimeout: 10 * time.Second, ReadTimeout: 10 * time.Second,
+		WriteTimeout: 30 * time.Second, IdleTimeout: 2 * time.Minute, ErrorLog: slog.NewLogLogger(log.Handler(), slog.LevelWarn)}
+	if token == "" {
+		log.Warn("metrics are served without a token: keep metrics.listen on an internal network", "addr", ln.Addr().String())
+	} else {
+		log.Info("metrics listening", "addr", ln.Addr().String())
+	}
+	if metricsListening != nil {
+		metricsListening(cfg.Role, ln.Addr().String())
+	}
+	mctx, cancel := context.WithCancel(ctx)
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		httpx.Serve(mctx, srv, ln, time.Second)
+	}()
+	return reg, func() { cancel(); <-done }, nil
 }
 
 func errString(err error) string {

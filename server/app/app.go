@@ -22,6 +22,7 @@ import (
 	"github.com/tim-riep/invocheck/server/config"
 	"github.com/tim-riep/invocheck/server/httpx"
 	"github.com/tim-riep/invocheck/server/jobs"
+	"github.com/tim-riep/invocheck/server/metrics"
 	"github.com/tim-riep/invocheck/server/panel"
 	"github.com/tim-riep/invocheck/server/retention"
 	"github.com/tim-riep/invocheck/server/store"
@@ -52,7 +53,9 @@ type Deps struct {
 	// Ready is checked by /readyz after Health: a gateway needs a healthy
 	// worker (nil: ready when healthy).
 	Ready func() error
-	Log   *slog.Logger
+	// Metrics records the requests (nil: not).
+	Metrics *metrics.HTTP
+	Log     *slog.Logger
 }
 
 // New returns the handler of the all-in-one role: /healthz on every host,
@@ -90,13 +93,16 @@ func New(c config.Config, d Deps) http.Handler {
 	root := http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/healthz":
+			metrics.SetRoute(r.Context(), "healthz")
 			health.ServeHTTP(rw, r)
 			return
 		case "/readyz":
+			metrics.SetRoute(r.Context(), "readyz")
 			ready.ServeHTTP(rw, r)
 			return
 		}
 		if p := cleanPath(r.URL.Path); p != r.URL.Path {
+			metrics.SetRoute(r.Context(), "redirect")
 			// As http.ServeMux does, but here, where the tenant's prefix
 			// is still part of the path, and with 308 so a POST stays one.
 			u := url.URL{Path: p, RawQuery: r.URL.RawQuery}
@@ -106,16 +112,21 @@ func New(c config.Config, d Deps) http.Handler {
 		t := res.Resolve(r)
 		switch t.Kind {
 		case tenancy.TenantKind:
+			metrics.SetTenant(r.Context(), t.Tenant.Slug)
 			ctx := tenancy.WithTenant(r.Context(), t.Tenant)
 			ctx = tenancy.WithBase(ctx, strings.TrimSuffix(r.URL.Path, t.Path))
 			r2 := r.Clone(ctx)
 			r2.URL.Path, r2.URL.RawPath = t.Path, ""
 			if d.Panel != nil && (t.Path == "/panel" || strings.HasPrefix(t.Path, "/panel/")) {
+				metrics.SetRoute(r.Context(), "panel")
 				d.Panel.ServeHTTP(rw, r2)
 				return
 			}
+			// The API sets its route pattern; this is the rest.
+			metrics.SetRoute(r.Context(), "api_other")
 			tenantAPI.ServeHTTP(rw, r2)
 		case tenancy.Admin:
+			metrics.SetRoute(r.Context(), "admin")
 			if d.Admin == nil {
 				httpx.Error(rw, http.StatusNotFound, "not_found", "not found")
 				return
@@ -130,8 +141,11 @@ func New(c config.Config, d Deps) http.Handler {
 			r2.URL.Path, r2.URL.RawPath = t.Path, ""
 			switch {
 			case sharedAPI != nil && strings.HasPrefix(t.Path, "/api/"):
+				// The API sets its route pattern; the tenant comes from the key.
+				metrics.SetRoute(r.Context(), "shared_api_other")
 				sharedAPI.ServeHTTP(rw, r2)
 			case d.Shared != nil:
+				metrics.SetRoute(r.Context(), "shared")
 				d.Shared.ServeHTTP(rw, r2)
 			default:
 				httpx.Error(rw, http.StatusNotFound, "not_found", "not found")
@@ -142,7 +156,11 @@ func New(c config.Config, d Deps) http.Handler {
 			httpx.Error(rw, http.StatusNotFound, "not_found", "not found")
 		}
 	})
-	return httpx.Middleware(httpx.RealClient(c.HTTP.TrustProxy)(root), d.Log, int64(c.HTTP.MaxBody))
+	// The request metrics are inside the log middleware, whose recovery
+	// answers a panic; the route starts as "unknown" (no tenant, no
+	// reserved prefix) and root refines it.
+	unknown := func(*http.Request) string { return "unknown" }
+	return httpx.Middleware(d.Metrics.Middleware(unknown, httpx.RealClient(c.HTTP.TrustProxy)(root)), d.Log, int64(c.HTTP.MaxBody))
 }
 
 // cleanPath is p without dot segments and doubled slashes, rooted, with

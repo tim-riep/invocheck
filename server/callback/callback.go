@@ -32,6 +32,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/tim-riep/invocheck/server/metrics"
 	"github.com/tim-riep/invocheck/server/store"
 )
 
@@ -110,6 +111,44 @@ type Deliverer struct {
 	tenants   map[int64]int
 	tenantMax int
 	wg        sync.WaitGroup
+
+	attempts *metrics.Counter
+}
+
+// Instrument registers the metrics of the deliveries in r: the attempts
+// by result (delivered, retry, failed: the last attempt failed) and the
+// pending deliveries with the age of the oldest, read from the database
+// at each scrape. Call it before Start.
+func (d *Deliverer) Instrument(r *metrics.Registry) {
+	d.attempts = r.Counter("invocheck_callback_attempts_total",
+		"Callback attempts by result: delivered, retry (another attempt follows) or failed (the delivery gave up).", "result")
+	for _, res := range []string{"delivered", "retry", "failed"} {
+		d.attempts.Touch(res)
+	}
+	r.GaugeFunc("invocheck_callback_pending", "Callback deliveries not yet delivered or given up.", nil,
+		func(ctx context.Context) []metrics.Sample {
+			b, err := d.o.DB.PendingDeliveries(ctx)
+			if err != nil {
+				return nil
+			}
+			return []metrics.Sample{{Value: float64(b.Count)}}
+		})
+	r.GaugeFunc("invocheck_callback_oldest_pending_age_seconds", "Age of the oldest pending callback delivery (0: none).", nil,
+		func(ctx context.Context) []metrics.Sample {
+			b, err := d.o.DB.PendingDeliveries(ctx)
+			if err != nil {
+				return nil
+			}
+			return []metrics.Sample{{Value: age(d.o.DB.Now(), b.Oldest)}}
+		})
+}
+
+// age is the seconds from t to now, 0 for a zero t.
+func age(now, t time.Time) float64 {
+	if t.IsZero() {
+		return 0
+	}
+	return max(now.Sub(t).Seconds(), 0)
 }
 
 type dialKey struct{}
@@ -337,6 +376,10 @@ func (d *Deliverer) attempt(ctx context.Context, x *store.Delivery) {
 		a.NextAt = d.o.DB.Now()
 	}
 	err := d.o.DB.RecordAttempt(context.WithoutCancel(ctx), x.ID, x.Attempts, a)
+	if err == nil {
+		res := map[string]string{store.DeliveryDelivered: "delivered", store.DeliveryFailed: "failed", store.DeliveryPending: "retry"}[a.State]
+		d.attempts.Inc(res)
+	}
 	switch {
 	case errors.Is(err, store.ErrNotFound): // the job was deleted meanwhile
 	case err != nil:

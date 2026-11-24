@@ -4,11 +4,13 @@ import (
 	"context"
 	"errors"
 	"os"
+	"strings"
 	"testing"
 	"time"
 
 	"github.com/tim-riep/invocheck"
 	"github.com/tim-riep/invocheck/server/measure"
+	"github.com/tim-riep/invocheck/server/metrics"
 )
 
 func TestLocalWorker(t *testing.T) {
@@ -74,5 +76,39 @@ func TestEventCarriesCheckID(t *testing.T) {
 	}
 	if len(rec.evs) != 2 || rec.evs[0].Check != "abcdefghijklmnopqrstuvwxyz" || rec.evs[1].Check != "" || rec.evs[0].Worker != "w1" {
 		t.Fatalf("events %+v", rec.evs)
+	}
+}
+
+func TestInstrument(t *testing.T) {
+	w, err := NewLocal(invocheck.Options{SkipHTML: true}, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer w.Close()
+	reg := metrics.NewRegistry()
+	w.Instrument(reg)
+	b, err := os.ReadFile("../../tests/ubl/BR-2/invalid-number-missing.xml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := w.Check(context.Background(), Request{Data: b, Mode: "poll"}); err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	w.Check(ctx, Request{Data: b, Mode: "nonsense"}) // canceled before a slot or during the check
+	var out strings.Builder
+	reg.Write(context.Background(), &out)
+	for _, s := range []string{
+		`invocheck_check_duration_seconds_count{mode="poll",verdict="invalid"} 1`,
+		"invocheck_check_slots 2",
+		"invocheck_checks_in_flight 0",
+	} {
+		if !strings.Contains(out.String(), s+"\n") {
+			t.Errorf("no %q in\n%s", s, out.String())
+		}
+	}
+	if strings.Contains(out.String(), "nonsense") {
+		t.Errorf("an unknown mode is a label value:\n%s", out.String())
 	}
 }

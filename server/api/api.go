@@ -18,6 +18,7 @@ import (
 	"github.com/tim-riep/invocheck/server/checker"
 	"github.com/tim-riep/invocheck/server/httpx"
 	"github.com/tim-riep/invocheck/server/jobs"
+	"github.com/tim-riep/invocheck/server/metrics"
 	"github.com/tim-riep/invocheck/server/store"
 	"github.com/tim-riep/invocheck/server/tenancy"
 )
@@ -45,7 +46,11 @@ func Handler(o Options) http.Handler {
 	}
 	mux := http.NewServeMux()
 	for _, rt := range o.routes() {
-		mux.HandleFunc(rt.pattern, rt.fn)
+		mux.HandleFunc(rt.pattern, func(w http.ResponseWriter, r *http.Request) {
+			// The pattern is the route label of the request metrics.
+			metrics.SetRoute(r.Context(), rt.pattern)
+			rt.fn(w, r)
+		})
 	}
 	mux.HandleFunc("/api/", func(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusNotFound, "not_found", "no such endpoint")

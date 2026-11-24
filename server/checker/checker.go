@@ -10,6 +10,7 @@ import (
 
 	"github.com/tim-riep/invocheck"
 	"github.com/tim-riep/invocheck/server/measure"
+	"github.com/tim-riep/invocheck/server/metrics"
 )
 
 // Request is one invoice to check.
@@ -56,6 +57,8 @@ type LocalWorker struct {
 	rec  measure.Recorder
 	name string
 	log  *slog.Logger
+
+	duration *metrics.Histogram
 }
 
 // Measure makes the worker record an event of every check of a request
@@ -67,6 +70,21 @@ func (w *LocalWorker) Measure(rec measure.Recorder, name string, log *slog.Logge
 		log = slog.New(slog.DiscardHandler)
 	}
 	w.rec, w.name, w.log = rec, name, log
+}
+
+// Instrument registers the metrics of the worker in r: the duration of
+// every check by mode and verdict, the checks in flight and the slots.
+// Call it before the first check.
+func (w *LocalWorker) Instrument(r *metrics.Registry) {
+	w.duration = r.Histogram("invocheck_check_duration_seconds",
+		"Duration of a check in this process (waiting for a slot excluded), by mode and verdict (error: no report).",
+		metrics.DurationBuckets, "mode", "verdict")
+	r.GaugeFunc("invocheck_checks_in_flight", "Checks running in this process.", nil, func(context.Context) []metrics.Sample {
+		return []metrics.Sample{{Value: float64(w.InFlight())}}
+	})
+	r.GaugeFunc("invocheck_check_slots", "Checks this process runs at once at most.", nil, func(context.Context) []metrics.Sample {
+		return []metrics.Sample{{Value: float64(cap(w.slots))}}
+	})
 }
 
 // NewLocal compiles a Checker with opts and allows slots checks at once.
@@ -93,7 +111,15 @@ func (w *LocalWorker) Check(ctx context.Context, req Request) (*invocheck.Report
 	if lang == "" {
 		lang = w.c.Options().Language
 	}
+	start := time.Now()
 	rep, err := w.c.CheckWith(ctx, req.Data, invocheck.Options{Language: lang, SkipHTML: !req.HTML})
+	if w.duration != nil {
+		verdict := "error"
+		if err == nil {
+			verdict = rep.Verdict.String()
+		}
+		w.duration.ObserveDuration(time.Since(start), metricMode(req.Mode), verdict)
+	}
 	if err == nil && w.rec != nil && req.TenantID > 0 && req.Mode != "" {
 		ev := measure.FromReport(req.TenantID, req.Mode, rep)
 		ev.At, ev.Worker = measure.Minute(time.Now()), w.name
@@ -107,6 +133,16 @@ func (w *LocalWorker) Check(ctx context.Context, req Request) (*invocheck.Report
 		}
 	}
 	return rep, err
+}
+
+// metricMode bounds the mode label: the modes of the store, else "other"
+// (a check without a job, as the panel's).
+func metricMode(m string) string {
+	switch m {
+	case "sync", "poll", "callback":
+		return m
+	}
+	return "other"
 }
 
 // InFlight is the number of checks running now.

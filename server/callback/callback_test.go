@@ -19,6 +19,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/tim-riep/invocheck/server/metrics"
 	"github.com/tim-riep/invocheck/server/store"
 )
 
@@ -595,4 +596,42 @@ func TestAllowAndDenyNetworks(t *testing.T) {
 	if _, err := p.resolve(context.Background(), res, "out.example"); !errors.Is(err, ErrURL) {
 		t.Errorf("a name in a denied network: %v", err)
 	}
+}
+
+func TestInstrument(t *testing.T) {
+	e := newEnv(t)
+	ok, bad := newReceiver(t, 500, 200), newReceiver(t, 503)
+	e.finished(t, ok.URL)
+	e.clock.Advance(30 * time.Second)
+	e.finished(t, bad.URL)
+	d := e.deliverer(Options{Policy: insecureLocal, Schedule: []time.Duration{time.Minute}})
+	reg := metrics.NewRegistry()
+	d.Instrument(reg)
+	scrape := func() string {
+		var b strings.Builder
+		reg.Write(context.Background(), &b)
+		return b.String()
+	}
+	want := func(lines ...string) {
+		t.Helper()
+		out := scrape()
+		for _, l := range lines {
+			if !strings.Contains(out, l+"\n") {
+				t.Errorf("no %q in\n%s", l, out)
+			}
+		}
+	}
+	e.clock.Advance(15 * time.Second)
+	want(`invocheck_callback_attempts_total{result="delivered"} 0`, "invocheck_callback_pending 2")
+	// The table keeps seconds; the clock of the test has a fraction.
+	if out := scrape(); !strings.Contains(out, "invocheck_callback_oldest_pending_age_seconds 45") {
+		t.Errorf("oldest pending delivery not 45 s old:\n%s", out)
+	}
+	d.RunDue(context.Background())
+	want(`invocheck_callback_attempts_total{result="retry"} 2`, "invocheck_callback_pending 2")
+	e.clock.Advance(time.Minute)
+	d.RunDue(context.Background())
+	want(`invocheck_callback_attempts_total{result="delivered"} 1`, `invocheck_callback_attempts_total{result="failed"} 1`,
+		`invocheck_callback_attempts_total{result="retry"} 2`, "invocheck_callback_pending 0",
+		"invocheck_callback_oldest_pending_age_seconds 0")
 }

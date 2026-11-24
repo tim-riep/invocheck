@@ -8,6 +8,7 @@ import (
 	"net"
 	"net/http"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -50,9 +51,21 @@ func TestServeGatewayWorker(t *testing.T) {
 		}
 	}()
 
+	// Every role serves its metrics; the gateway's need a token.
+	var mu sync.Mutex
+	metricsAddr := map[string]string{}
+	metricsListening = func(role, addr string) {
+		mu.Lock()
+		metricsAddr[role] = addr
+		mu.Unlock()
+	}
+	defer func() { metricsListening = nil }()
+	const mtoken = "0123456789abcdef-metrics"
+
 	mln, murl := listen(t)
 	mc := config.Default()
 	mc.Role, mc.DataDir, mc.Measurement.SharedSecret = config.RoleMeasurement, t.TempDir(), msecret
+	mc.Metrics.Listen = "127.0.0.1:0"
 	run(mc, mln)
 
 	wln, wurl := listen(t)
@@ -61,6 +74,7 @@ func TestServeGatewayWorker(t *testing.T) {
 	wc.Workers.SharedSecret, wc.Workers.Slots = wsecret, 2
 	wc.Measurement.URL, wc.Measurement.SharedSecret = murl, msecret
 	wc.Measurement.BatchInterval = config.Duration(100 * time.Millisecond)
+	wc.Metrics.Listen = "127.0.0.1:0"
 	run(wc, wln)
 
 	gc := config.Default()
@@ -68,6 +82,7 @@ func TestServeGatewayWorker(t *testing.T) {
 	gc.Workers.Remote, gc.Workers.SharedSecret = []string{wurl}, wsecret
 	gc.Workers.HealthInterval = config.Duration(100 * time.Millisecond)
 	gc.Measurement.URL, gc.Measurement.SharedSecret = murl, msecret
+	gc.Metrics.Listen, gc.Metrics.Token = "127.0.0.1:0", mtoken
 	var out, errb bytes.Buffer
 	if code := command(gc, []string{"tenant", "create", "acme"}, nil, &out, &errb); code != 0 {
 		t.Fatal(errb.String())
@@ -131,4 +146,55 @@ func TestServeGatewayWorker(t *testing.T) {
 		}
 		time.Sleep(50 * time.Millisecond)
 	}
+
+	// The metrics of each role.
+	scrape := func(role, token string) (int, string) {
+		t.Helper()
+		mu.Lock()
+		addr := metricsAddr[role]
+		mu.Unlock()
+		if addr == "" {
+			t.Fatalf("no metrics listener of the %s", role)
+		}
+		req, _ := http.NewRequest("GET", "http://"+addr+"/metrics", nil)
+		if token != "" {
+			req.Header.Set("Authorization", "Bearer "+token)
+		}
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer resp.Body.Close()
+		b, _ := io.ReadAll(resp.Body)
+		return resp.StatusCode, string(b)
+	}
+	if code, _ := scrape(config.RoleGateway, ""); code != 401 {
+		t.Errorf("gateway metrics without the token: %d", code)
+	}
+	want := func(role, token string, lines ...string) {
+		t.Helper()
+		code, out := scrape(role, token)
+		if code != 200 {
+			t.Fatalf("%s metrics: %d %s", role, code, out)
+		}
+		for _, l := range lines {
+			if !strings.Contains(out, l) {
+				t.Errorf("%s metrics: no %q in\n%s", role, l, out)
+			}
+		}
+	}
+	want(config.RoleGateway, mtoken,
+		`invocheck_http_requests_total{route="POST /api/v1/check",tenant="acme",code="2xx"} 1`+"\n",
+		`invocheck_http_request_duration_seconds_count{route="POST /api/v1/check",tenant="acme"} 1`+"\n",
+		`invocheck_http_requests_total{route="readyz",tenant="",code="`,
+		`invocheck_worker_up{worker="`+wurl+`"} 1`+"\n",
+		`invocheck_worker_checks_total{worker="`+wurl+`"} 1`+"\n",
+		"invocheck_jobs_queue_depth 0\n", "invocheck_jobs_queue_capacity 1000\n", "invocheck_jobs_oldest_queued_age_seconds 0\n",
+		`invocheck_callback_attempts_total{result="failed"} 0`+"\n", "invocheck_callback_pending 0\n",
+		"invocheck_outbox_events ", "# TYPE invocheck_archive_bytes gauge\n")
+	want(config.RoleWorker, "",
+		`invocheck_check_duration_seconds_count{mode="sync",verdict="valid"} 1`+"\n",
+		`invocheck_http_requests_total{route="internal_check",tenant="",code="2xx"} 1`+"\n",
+		"invocheck_check_slots 2\n", "invocheck_outbox_batches ")
+	want(config.RoleMeasurement, "", `invocheck_http_requests_total{route="measure",tenant="",code="2xx"} `)
 }
