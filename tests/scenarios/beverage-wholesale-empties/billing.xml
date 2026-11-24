@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A beverage wholesaler bills a country inn for the deliveries of a
+     month: apple juice priced per crate of six bottles with a promotional
+     allowance of 5 % that rounds half up (57.10 x 5 % = 2.855), mineral
+     water with a cooling charge, milk and coffee beans at 7 %, the deposit
+     on bottles and crates as lines at the rate of their drink and the
+     returned empties as lines with negative quantities and amounts, a
+     loyalty bonus of 1.5 % on the document for each rate, a delivery charge,
+     the delivery notes referred to in line notes, a part paid in cash to
+     the driver, and the rest collected by SEPA direct debit with mandate
+     and creditor identifier. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>GH-2026-11-03318</DocumentNumber>
+  <IssueDate>2026-11-30</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-10</PaymentDueDate>
+  <BuyerReference>KD-40711</BuyerReference>
+  <PaymentTerms>Der Betrag wird am 10.12.2026 per SEPA-Lastschrift eingezogen. Die Barzahlung an den Fahrer vom 12.11.2026 ist abgezogen.</PaymentTerms>
+  <Note><SubjectCode>AAI</SubjectCode><Content>Sammelrechnung November 2026 zu den Lieferscheinen LS-88120 und LS-88407.</Content></Note>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Getränke Hölzl GmbH &amp; Co. KG</Name>
+    <LegalRegistrationIdentifier>HRA 7214</LegalRegistrationIdentifier>
+    <VATIdentifier>DE415926530</VATIdentifier>
+    <PostalAddress><Line1>Brauereistraße 3</Line1><City>Rosenheim</City><PostCode>83022</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Debitorenbuchhaltung</ContactPoint><Telephone>+49 8031 40990</Telephone><Email>rechnung@getraenke-hoelzl.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Gasthaus zur Alten Mühle, Inh. Maria Gruber</Name>
+    <Identifier>KD-40711</Identifier>
+    <PostalAddress><Line1>Mühlweg 12</Line1><City>Bad Aibling</City><PostCode>83043</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <BillingPeriod><StartDate>2026-11-01</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>59</PaymentMeansCode>
+    <RemittanceInformation>GH-2026-11-03318</RemittanceInformation>
+    <DirectDebit><MandateReference>MD-40711-2019</MandateReference><CreditorIdentifier>DE98ZZZ09999999999</CreditorIdentifier><DebitedAccountIdentifier>DE42711500000020123456</DebitedAccountIdentifier></DirectDebit>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>2.68</Amount><BaseAmount>178.94</BaseAmount><Percentage>1.5</Percentage><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Treuebonus</Reason><ReasonCode>102</ReasonCode></DocumentAllowance>
+  <DocumentAllowance><Amount>3.94</Amount><BaseAmount>262.40</BaseAmount><Percentage>1.5</Percentage><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate><Reason>Treuebonus</Reason><ReasonCode>102</ReasonCode></DocumentAllowance>
+  <DocumentCharge><Amount>9.90</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Lieferpauschale</Reason></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>441.34</LineNetTotal>
+    <AllowanceTotal>6.62</AllowanceTotal>
+    <ChargeTotal>9.90</ChargeTotal>
+    <TotalWithoutVAT>444.62</TotalWithoutVAT>
+    <VATTotal>53.46</VATTotal>
+    <TotalWithVAT>498.08</TotalWithVAT>
+    <PaidAmount>100.00</PaidAmount>
+    <AmountDue>398.08</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>186.16</TaxableAmount><VATAmount>35.37</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>258.46</TaxableAmount><VATAmount>18.09</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Note>LS-88120</Note>
+    <Quantity>60</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>54.24</NetAmount>
+    <Allowance><Amount>2.86</Amount><BaseAmount>57.10</BaseAmount><Percentage>5</Percentage><Reason>Aktion Apfelsaft</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>5.71</NetPrice><BaseQuantity>6</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Apfelsaft naturtrüb 1,0 l Glas</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>60</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>9.00</NetAmount>
+    <PriceDetails><NetPrice>0.15</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Pfand Glasflasche 1,0 l</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>15.00</NetAmount>
+    <PriceDetails><NetPrice>1.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Pfand Kasten 6 x 1,0 l</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Note>LS-88407</Note>
+    <Quantity>20</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>134.30</NetAmount>
+    <Charge><Amount>4.50</Amount><Reason>Kühlpauschale</Reason></Charge>
+    <PriceDetails><NetPrice>6.49</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Mineralwasser medium, Kasten 12 x 0,7 l</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Note>LS-88120</Note>
+    <Quantity>120</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>142.80</NetAmount>
+    <PriceDetails><NetPrice>1.19</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Vollmilch 3,5 % 1,0 l Glas</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>6</LineIdentifier>
+    <Quantity>120</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>18.00</NetAmount>
+    <PriceDetails><NetPrice>0.15</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Pfand Milchflasche 1,0 l</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>7</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>18.00</NetAmount>
+    <PriceDetails><NetPrice>1.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Pfand Milchkasten</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>8</LineIdentifier>
+    <Note>LS-88407</Note>
+    <Quantity>6</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <Allowance><Amount>3.40</Amount><BaseAmount>113.40</BaseAmount><Percentage>3</Percentage><Reason>Mengenrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>18.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kaffeebohnen Crema, 1 kg</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>9</LineIdentifier>
+    <Quantity>-84</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>-12.60</NetAmount>
+    <PriceDetails><NetPrice>0.15</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Leergut Glasflasche 1,0 l</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>10</LineIdentifier>
+    <Quantity>-14</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>-21.00</NetAmount>
+    <PriceDetails><NetPrice>1.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Leergut Kasten 6 x 1,0 l</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>11</LineIdentifier>
+    <Quantity>-96</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>-14.40</NetAmount>
+    <PriceDetails><NetPrice>0.15</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Leergut Milchflasche 1,0 l</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>12</LineIdentifier>
+    <Quantity>-8</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>-12.00</NetAmount>
+    <PriceDetails><NetPrice>1.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Leergut Milchkasten</Name></ItemInformation>
+  </Line>
+</BillingDocument>

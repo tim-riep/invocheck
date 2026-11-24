@@ -1637,7 +1637,16 @@ and e-mail addresses, and fails the run if it finds one.
   breakdown an exemption reason (BR-Z-10), leave the seller with its tax
   number only, which K and G do not allow but AE does (BR-IC-02, BR-G-02),
   and use the category H of UNTDID 5305 that EN 16931 does not allow
-  (BR-CL-17, BR-CL-18; in CII both are BR-CL-18). Two cases cannot be variants:
+  (BR-CL-17, BR-CL-18; in CII both are BR-CL-18); a beverage
+  wholesaler's monthly invoice to an inn with the deposit on bottles and
+  crates as lines at the rate of their drink, the returned empties as lines
+  with negative quantities, a price per crate of six, a loyalty bonus in
+  percent on the document for each rate, a part paid in cash and the rest
+  collected by SEPA direct debit, whose variants put the deposit on milk
+  at 19 % (BR-S-08), leave the bonus without reason (BR-33, BR-CO-21) and
+  forget to deduct the cash (BR-CO-16); CEN has no rule for a direct debit
+  without mandate, creditor or debited account (BT-89 to BT-91), so these
+  are no variants. Two cases cannot be variants:
   CEN does not
   report BR-CO-25 (an amount due without due date or payment terms), and a
   type code XRechnung does not list (BR-DE-17) is a warning only. CEN

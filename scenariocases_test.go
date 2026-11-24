@@ -990,6 +990,16 @@ var scenarios = []scenario{
 			// well, and FeRD checks both codes against its own list.
 			expect: map[string][]string{"ubl": {"BR-CL-17", "BR-CL-18"}, "cii": {"BR-CL-18", "FX-SCH-A-000587", "FX-SCH-A-000619"}}},
 	}},
+	// Deposits and returned empties as lines with negative quantities, and
+	// a direct debit of what the cash payment left.
+	{name: "beverage-wholesale-empties", cius: zugferdEN16931, key: vatKey("DE415926530", "GH-2026-11-03318"), variants: []scenarioVariant{
+		{name: "deposit-rate", about: "the deposit on milk bottles at 19 % instead of the 7 % of the milk, with the breakdown unchanged",
+			edits: []edit{{"<VATRate>7</VATRate></VATInformation>\n    <ItemInformation><Name>Pfand Milchflasche", "<VATRate>19</VATRate></VATInformation>\n    <ItemInformation><Name>Pfand Milchflasche"}}, expect: rulesFor("BR-S-08")},
+		{name: "bonus-reason", about: "the loyalty bonus at 19 % without reason (BT-97) or reason code (BT-98)",
+			edits: []edit{{"<VATRate>19</VATRate><Reason>Treuebonus</Reason><ReasonCode>102</ReasonCode>", "<VATRate>19</VATRate>"}}, expect: rulesFor("BR-33", "BR-CO-21")},
+		{name: "cash-not-deducted", about: "the cash paid to the driver (BT-113) not deducted from the amount due (BT-115)",
+			edits: []edit{{"<AmountDue>398.08</AmountDue>", "<AmountDue>498.08</AmountDue>"}}, expect: rulesFor("BR-CO-16")},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,
