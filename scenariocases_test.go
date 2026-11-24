@@ -932,6 +932,24 @@ var scenarios = []scenario{
 		{name: "allowance-amount", about: "a document level allowance without amount (BT-92)",
 			edits: []edit{{"<Amount>47.00</Amount>", ""}}, expect: map[string][]string{"ubl": {"BR-31", "BR-CO-11", "BR-IG-08"}, "cii": {"BR-31", "BR-CO-11", "(structural)", "FX-SCH-A-000184"}}},
 	}},
+	{name: "melilla-air-conditioning", cius: zugferdEN16931, key: vatKey("ESB52917366", "ML-2026-0391"), variants: []scenarioVariant{
+		{name: "allowance-rate", about: "the discount on the units with a negative IPSI rate",
+			edits: []edit{{"<VATRate>10</VATRate><Reason>Descuento", "<VATRate>-10</VATRate><Reason>Descuento"}}, expect: map[string][]string{"ubl": {"BR-AG-06", "BR-AG-08"}, "cii": {"BR-AG-06"}}},
+		{name: "charge-rate", about: "the travel charge with a negative IPSI rate",
+			edits: []edit{{"<VATRate>4</VATRate><Reason>Desplazamiento", "<VATRate>-4</VATRate><Reason>Desplazamiento"}}, expect: map[string][]string{"ubl": {"BR-AG-07", "BR-AG-08"}, "cii": {"BR-AG-07"}}},
+		{name: "seller-vat", about: "IPSI from a seller without VAT identifier (BT-31), only a register entry",
+			edits: []edit{{"<VATIdentifier>ESB52917366</VATIdentifier>", ""}}, expect: rulesFor("BR-AG-02", "BR-AG-03", "BR-AG-04")},
+		{name: "breakdown-vat", about: "the IPSI at 10 % in the breakdown (BT-117) 10.00 too high, the totals following it",
+			edits: []edit{{"<VATAmount>176.70</VATAmount>", "<VATAmount>186.70</VATAmount>"}, {"<VATTotal>196.14</VATTotal>", "<VATTotal>206.14</VATTotal>"}, {"<TotalWithVAT>2449.14</TotalWithVAT>", "<TotalWithVAT>2459.14</TotalWithVAT>"}, {"<AmountDue>2449.14</AmountDue>", "<AmountDue>2459.14</AmountDue>"}}, // In CII only the Schematron of ZUGFeRD reports BR-CO-17 and no
+			// Schematron BR-AG-09 (see canary-islands).
+			expect: rulesFor("BR-AG-09", "BR-CO-17"), only: "ubl"},
+		{name: "breakdown-exemption", about: "the IPSI breakdown at 4 % with an exemption reason (BT-120)",
+			edits: []edit{{"<VATCategoryCode>M</VATCategoryCode><VATRate>4</VATRate></VATBreakdown>", "<VATCategoryCode>M</VATCategoryCode><VATRate>4</VATRate><ExemptionReason>Tipo reducido</ExemptionReason></VATBreakdown>"}}, expect: rulesFor("BR-AG-10")},
+		{name: "no-breakdown", about: "no VAT breakdown (BG-23) at all, the VAT total (BT-110) unchanged",
+			edits: []edit{{"<VATBreakdown><TaxableAmount>1767.00</TaxableAmount><VATAmount>176.70</VATAmount><VATCategoryCode>M</VATCategoryCode><VATRate>10</VATRate></VATBreakdown>", ""}, {"<VATBreakdown><TaxableAmount>486.00</TaxableAmount><VATAmount>19.44</VATAmount><VATCategoryCode>M</VATCategoryCode><VATRate>4</VATRate></VATBreakdown>", ""}}, // The CII Schematron of CEN checks BR-AG-01 only from the
+			// breakdown to the lines (see club-membership-fees).
+			expect: map[string][]string{"ubl": {"BR-AG-01", "BR-CO-18"}, "cii": {"BR-CO-14", "BR-CO-18", "(structural)", "FX-SCH-A-000173"}}},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

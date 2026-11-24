@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- An installer in Melilla bills air conditioners and their installation
+     under the local production, services and import tax (IPSI, category M)
+     at 10 % and 4 %, with a discount on the units at 10 % and a travel
+     charge at 4 %. Issued before 15 November 2026, it is checked by
+     CEN 1.3.16. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>ML-2026-0391</DocumentNumber>
+  <IssueDate>2026-11-10</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-10</PaymentDueDate>
+  <PaymentTerms>Pago a 30 días por transferencia.</PaymentTerms>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Climatizaciones Alborán S.L.</Name>
+    <LegalRegistrationIdentifier>Registro Mercantil de Melilla, hoja ML-2214</LegalRegistrationIdentifier>
+    <VATIdentifier>ESB52917366</VATIdentifier>
+    <PostalAddress><Line1>Calle General Marina 9</Line1><City>Melilla</City><PostCode>52001</PostCode><Region>Melilla</Region><CountryCode>ES</CountryCode></PostalAddress>
+  </Seller>
+  <Buyer>
+    <Name>Clínica Dental Puerto Noray S.L.P.</Name>
+    <PostalAddress><Line1>Avenida de la Democracia 4</Line1><City>Melilla</City><PostCode>52004</PostCode><Region>Melilla</Region><CountryCode>ES</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <ActualDeliveryDate>2026-11-06</ActualDeliveryDate>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>ML-2026-0391</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>ES9121000418450200051332</AccountIdentifier><AccountName>Climatizaciones Alborán S.L.</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>93.00</Amount><BaseAmount>1860.00</BaseAmount><Percentage>5</Percentage><VATCategoryCode>M</VATCategoryCode><VATRate>10</VATRate><Reason>Descuento por pedido de tres equipos</Reason><ReasonCode>95</ReasonCode></DocumentAllowance>
+  <DocumentCharge><Amount>30.00</Amount><VATCategoryCode>M</VATCategoryCode><VATRate>4</VATRate><Reason>Desplazamiento</Reason></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>2316.00</LineNetTotal>
+    <AllowanceTotal>93.00</AllowanceTotal>
+    <ChargeTotal>30.00</ChargeTotal>
+    <TotalWithoutVAT>2253.00</TotalWithoutVAT>
+    <VATTotal>196.14</VATTotal>
+    <TotalWithVAT>2449.14</TotalWithVAT>
+    <AmountDue>2449.14</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>1767.00</TaxableAmount><VATAmount>176.70</VATAmount><VATCategoryCode>M</VATCategoryCode><VATRate>10</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>486.00</TaxableAmount><VATAmount>19.44</VATAmount><VATCategoryCode>M</VATCategoryCode><VATRate>4</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1860.00</NetAmount>
+    <PriceDetails><NetPrice>620.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>M</VATCategoryCode><VATRate>10</VATRate></VATInformation>
+    <ItemInformation><Name>Aire acondicionado split 3,5 kW</Name><SellerIdentifier>AC-SPL-35</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>456.00</NetAmount>
+    <PriceDetails><NetPrice>38.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>M</VATCategoryCode><VATRate>4</VATRate></VATInformation>
+    <ItemInformation><Name>Instalación y puesta en marcha</Name></ItemInformation>
+  </Line>
+</BillingDocument>

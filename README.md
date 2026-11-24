@@ -1507,7 +1507,13 @@ and e-mail addresses, and fails the run if it finds one.
   the rates, identifiers, breakdown and exemption rules of IGIC (BR-IG-02
   to BR-IG-10) and leave out a line identifier, a net price, the sum of
   the line net amounts, the amount due and an allowance amount (BR-21,
-  BR-26, BR-12, BR-15, BR-31). Two cases cannot be variants:
+  BR-26, BR-12, BR-15, BR-31); an installer in Melilla billing air
+  conditioners and their installation under IPSI (M) at 10 % and 4 %,
+  with an allowance and a charge, issued before 15 November 2026 and so
+  checked by CEN 1.3.16, whose variants break the rates, identifiers,
+  breakdown and exemption rules of IPSI (BR-AG-01 to BR-AG-10; the CII
+  Schematron of CEN checks BR-AG-01 and BR-O-01 only from the breakdown to
+  the lines and never reports BR-AG-09). Two cases cannot be variants:
   CEN does not
   report BR-CO-25 (an amount due without due date or payment terms), and a
   type code XRechnung does not list (BR-DE-17) is a warning only. CEN

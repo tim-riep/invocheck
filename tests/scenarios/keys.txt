@@ -64,6 +64,8 @@ italy-split-payment/valid-cii.xml	VAT	IT00142370378	2026/PA/0187
 italy-split-payment/valid-ubl.xml	VAT	IT00142370378	2026/PA/0187
 machine-supply-austria/valid-cii.xml	VAT	DE293847560	MB-2026-0731
 machine-supply-austria/valid-ubl.xml	VAT	DE293847560	MB-2026-0731
+melilla-air-conditioning/valid-cii.xml	VAT	ESB52917366	ML-2026-0391
+melilla-air-conditioning/valid-ubl.xml	VAT	ESB52917366	ML-2026-0391
 northern-ireland-goods/valid-cii.xml	VAT	DE441333223	HT-2026-04471
 northern-ireland-goods/valid-ubl.xml	VAT	DE441333223	HT-2026-04471
 not-countable/valid-cii.xml	-
