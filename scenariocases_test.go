@@ -752,6 +752,14 @@ var scenarios = []scenario{
 			edits: []edit{{"<Reference>IP-2026-118</Reference>", ""}}, expect: map[string][]string{"ubl": {"BR-52"}, "cii": {"BR-52", "FX-SCH-A-000563"}}},
 		{name: "attachment-filename", about: "the embedded data sheet without its file name",
 			edits: []edit{{` filename="datenblatt-wechselrichter.pdf"`, ""}}, expect: map[string][]string{"ubl": {"UBL-DT-07"}, "cii": {"(structural)", "CII-DT-106", "FX-SCH-A-000286"}}},
+		{name: "charge-total", about: "a charge total (BT-108) with the digits of the freight turned round",
+			edits: []edit{{"<ChargeTotal>79.00</ChargeTotal>", "<ChargeTotal>97.00</ChargeTotal>"}}, expect: rulesFor("BR-CO-12", "BR-CO-13")},
+		{name: "freight-rate", about: "the freight in the standard rate (S) with a VAT rate of 0",
+			edits: []edit{{"<Amount>79.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate>", "<Amount>79.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>0</VATRate>"}}, expect: rulesFor("BR-S-07", "BR-S-08")},
+		{name: "negative-price", about: "the inverter with a negative net price (BT-146)",
+			edits: []edit{{"<NetPrice>1849.00</NetPrice>", "<NetPrice>-1849.00</NetPrice>"}}, expect: rulesFor("BR-27")},
+		{name: "exempt-breakdown", about: "an exempt line without the breakdown of the category E",
+			edits: []edit{{"<VATBreakdown><TaxableAmount>149.00</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Steuerfrei nach § 4 Nr. 10 Buchst. a UStG</ExemptionReason></VATBreakdown>", ""}}, expect: rulesFor("BR-E-01")},
 		// Without due date (BT-9) and payment terms (BT-20) the amount due
 		// breaks BR-CO-25, which CEN does not report (see cenLaxer): no
 		// variant.
