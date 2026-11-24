@@ -103,7 +103,7 @@ und einen SFTP-Server. Die Zugangsdaten in `deploy/example-secrets/` sind
   `max_events` werden verworfen) und nicht für die Abrechnung gedacht.
 - Manche CEN-Regeln sind quadratisch in der Zahl wiederholter Elemente;
   Zeitlimits begrenzen das, große Rechnungen bleiben langsam (4000 Zeilen
-  etwa 6 s).
+  etwa 6 s, mit go-xslt 0.4.3 etwa 5 s).
 - Retention ohne Replikation und ohne eigene Verschlüsselung at rest.
 - `tenant set-buffer-ttl` in der CLI kennt `buffer.max_ttl` nicht; die
   Jobs kappen die TTL, die CLI lehnt sie aber nicht ab.

@@ -111,8 +111,8 @@ func main() {
 ```
 
 - `New` compiles all stylesheets once, in about 110 ms. A `Checker` is safe
-  for concurrent use. A check takes about 18 ms, 35 ms with the HTML report
-  (a small invoice on an Apple M4); an invoice with 4000 lines about 6 s.
+  for concurrent use. A check takes about 17 ms, 30 ms with the HTML report
+  (a small invoice on an Apple M4); an invoice with 4000 lines about 5 s.
 - `CheckLanguage` checks in the other language with the same compiled
   stylesheets; `CheckWith` also chooses per check whether the HTML is
   built.
@@ -1464,5 +1464,7 @@ purpose.
   the schema of the structure again (a few milliseconds, nearly all the time
   of its validation).
 - The stylesheets of CEN take most of the time of a large invoice: one with
-  4000 lines takes about 6 s.
+  4000 lines takes about 5 s. Their time grows with the square of repeated
+  elements (8000 notes about 4 s); go-xslt 0.4.3 made a large invoice about
+  a fifth faster but did not change that growth.
 - The HTML view takes about 0.2 ms per invoice line.

@@ -2239,7 +2239,9 @@ Reviewed and left as they are:
 
 - **Rules quadratic in repeated elements.** The engine's matching of
   the CEN patterns grows with the square of repeated elements: 2000
-  notes take half a second, 8000 four seconds, 2000 tax subtotals twelve.
+  notes take half a second, 8000 four seconds, 2000 tax subtotals twelve
+  (go-xslt 0.4.3 leaves the notes as they were and makes the subtotals
+  and a 4000-line invoice about a fifth faster; see "go-xslt 0.4.3").
   This is the engine, not the detection; the deadline of the check
   (`http.sync_timeout`, `jobs.check_timeout`) stops it within
   milliseconds while the rules run (measured: 20.04 s for a deadline of
@@ -2527,3 +2529,27 @@ in `server/` passed before the changes. Found and fixed:
 - Held: the TTL caps in the jobs (N3), the recount lock (N1), the
   limiter (N2). `go test -race ./...` in `server/` passed on the final
   state; gofmt and `go vet` are clean. No dependencies were added.
+
+### go-xslt 0.4.3
+
+go-xslt went from 0.4.1 to 0.4.3 in all three modules (root, `server/`,
+`cmd/invocheck-app`). Both releases are performance work on the engine
+with no change to its API and, by their release notes, byte-identical
+output; invocheck needed no code change, and every test and golden file
+passed unchanged. `go mod tidy` in `server/` also moved minio-go and
+sftp, which the server imports, from indirect to direct requirements.
+
+Measured on the same machine, old and new alternating (a shared,
+noisy machine, so times are rounded; allocations are exact):
+
+- A small check allocates 15 % fewer bytes and 21 % fewer objects, with
+  the HTML report 15 % and 19 % fewer; with the HTML report it is about
+  15 % faster, without about 5 %. `New` allocates 4 % fewer bytes and
+  14 % fewer objects; its time did not change measurably.
+- An invoice with 4000 lines: 21 % faster. 2000 tax subtotals: 17 %
+  faster. 2000 and 8000 notes: unchanged. The growth with the square of
+  repeated elements remains; it lies in the engine's matching of the
+  CEN patterns, which these releases did not touch.
+- Neither release adds an API that invocheck could use: validating
+  against a compiled schema is still not possible, so every check still
+  compiles the schema of the structure.
