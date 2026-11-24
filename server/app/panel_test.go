@@ -588,6 +588,15 @@ func TestPanelJobFilters(t *testing.T) {
 	if body := list("?" + next.Encode()); strings.Count(body, "/acme/panel/jobs/p") != 10 || strings.Contains(body, id) {
 		t.Errorf("the second page of poll jobs has %d of them", strings.Count(body, "/acme/panel/jobs/p"))
 	}
+	// The first page's last job deleted meanwhile: the link still
+	// shows the second page, as its cursor holds the job's time.
+	last, _, _ := strings.Cut(next.Get("before"), ".")
+	if err := f.db.DeleteJob(ctx, acme.ID, last); err != nil {
+		t.Fatal(err)
+	}
+	if body := list("?" + next.Encode()); strings.Count(body, "/acme/panel/jobs/p") != 10 {
+		t.Errorf("the second page after a delete has %d poll jobs", strings.Count(body, "/acme/panel/jobs/p"))
+	}
 }
 
 func TestPanelUsers(t *testing.T) {

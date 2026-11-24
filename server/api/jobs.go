@@ -356,7 +356,7 @@ func (o Options) list(w http.ResponseWriter, r *http.Request) {
 	resp := ListResponse{Jobs: []JobResponse{}}
 	for i, j := range js {
 		if i == f.Limit-1 {
-			resp.Next = js[i-1].ID
+			resp.Next = store.JobCursor(js[i-1])
 			break
 		}
 		resp.Jobs = append(resp.Jobs, jobResponse(r.Context(), j))

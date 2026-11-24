@@ -183,7 +183,7 @@ func (p *Panel) jobsPage(w http.ResponseWriter, r *http.Request, rq *request) {
 	if len(js) > page {
 		js = js[:page]
 		nq := url.Values{}
-		for k, v := range map[string]string{"mode": f.Mode, "state": f.State, "verdict": f.Verdict, "before": js[page-1].ID} {
+		for k, v := range map[string]string{"mode": f.Mode, "state": f.State, "verdict": f.Verdict, "before": store.JobCursor(js[page-1])} {
 			if v != "" {
 				nq.Set(k, v)
 			}

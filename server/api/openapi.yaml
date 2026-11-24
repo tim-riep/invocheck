@@ -603,4 +603,4 @@ components:
           items: {$ref: "#/components/schemas/Job"}
         next:
           type: string
-          description: The before= of the next page; absent on the last page.
+          description: The before= of the next page, a cursor of the last job's id and creation time ("<id>.<seconds>") that holds when that job is deleted meanwhile; absent on the last page.

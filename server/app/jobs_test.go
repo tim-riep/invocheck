@@ -277,12 +277,21 @@ func TestJobListAndIsolation(t *testing.T) {
 		return p
 	}
 	p := list("acme", "?limit=2")
-	if len(p.Jobs) != 2 || p.Jobs[0].ID != ids[2] || p.Jobs[1].ID != ids[1] || p.Next != ids[1] || p.Jobs[0].Report != nil {
+	if len(p.Jobs) != 2 || p.Jobs[0].ID != ids[2] || p.Jobs[1].ID != ids[1] || !strings.HasPrefix(p.Next, ids[1]+".") || p.Jobs[0].Report != nil {
 		t.Fatalf("first page: %+v", p)
 	}
-	p = list("acme", "?limit=2&before="+p.Next)
+	next := p.Next
+	p = list("acme", "?limit=2&before="+next)
 	if len(p.Jobs) != 1 || p.Jobs[0].ID != ids[0] || p.Next != "" {
 		t.Errorf("second page: %+v", p)
+	}
+	// The bare id of the page's last job does as well, as before.
+	if p = list("acme", "?limit=2&before="+ids[1]); len(p.Jobs) != 1 || p.Jobs[0].ID != ids[0] {
+		t.Errorf("second page after the id: %+v", p)
+	}
+	// Another tenant's cursor pages that tenant's own jobs only.
+	if p = list("beta", "?before="+next); len(p.Jobs) != 0 {
+		t.Errorf("beta's page after acme's cursor: %+v", p)
 	}
 	if p = list("acme", "?mode=poll"); len(p.Jobs) != 0 {
 		t.Errorf("acme's poll jobs: %+v", p)
@@ -408,5 +417,48 @@ func TestJobTTLCap(t *testing.T) {
 	j := s.wait(t, "acme", s.submit(t, "acme", read(t, validCase), ""))
 	if d := j.ExpiresAt.Sub(*j.FinishedAt); d < 2*time.Hour-2*time.Second || d > 2*time.Hour+2*time.Second {
 		t.Errorf("job expires %s after it finished, want the cap of 2h", d)
+	}
+}
+
+// A client that fetches a page and deletes its jobs gets the next page
+// with the page's cursor: it holds the time of the last job, which is
+// gone. Its bare id is a 400 then.
+func TestJobListCursorAfterDelete(t *testing.T) {
+	s := newServer(t, testConfig(nil), nil)
+	var ids []string
+	for range 3 {
+		resp, b := post(t, s.URL+"/acme/api/v1/check", "application/xml", read(t, validCase), "Authorization", s.bearer("acme"))
+		if resp.StatusCode != 200 {
+			t.Fatalf("%s %s", resp.Status, b)
+		}
+		ids = append(ids, resp.Header.Get("X-Invocheck-Id"))
+		s.clock.Advance(time.Second)
+	}
+	var p struct {
+		Jobs []jobJSON `json:"jobs"`
+		Next string    `json:"next"`
+	}
+	resp, b := s.do(t, "GET", "acme", "/api/v1/jobs?limit=2")
+	if json.Unmarshal(b, &p); resp.StatusCode != 200 || len(p.Jobs) != 2 || p.Next == "" {
+		t.Fatalf("first page: %s %s", resp.Status, b)
+	}
+	for _, j := range p.Jobs {
+		if resp, _ := s.do(t, "DELETE", "acme", "/api/v1/jobs/"+j.ID); resp.StatusCode != 204 {
+			t.Fatalf("DELETE %s: %s", j.ID, resp.Status)
+		}
+	}
+	next := p.Next
+	p.Jobs, p.Next = nil, ""
+	resp, b = s.do(t, "GET", "acme", "/api/v1/jobs?limit=2&before="+next)
+	if json.Unmarshal(b, &p); resp.StatusCode != 200 || len(p.Jobs) != 1 || p.Jobs[0].ID != ids[0] || p.Next != "" {
+		t.Errorf("page after the deleted jobs: %s %s", resp.Status, b)
+	}
+	if resp, _ := s.do(t, "GET", "acme", "/api/v1/jobs?before="+ids[1]); resp.StatusCode != 400 {
+		t.Errorf("the id of a deleted job: %s", resp.Status)
+	}
+	for _, bad := range []string{".5", "x.y", "x.-1"} {
+		if resp, _ := s.do(t, "GET", "acme", "/api/v1/jobs?before="+bad); resp.StatusCode != 400 {
+			t.Errorf("before=%s: %s", bad, resp.Status)
+		}
 	}
 }

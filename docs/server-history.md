@@ -2095,3 +2095,23 @@ supplies and their resend) and the measurement as a whole. `go test
   `TestMigrateVersion2`. The second review after M14 had left this as it
   was ("a migration for little gain"); the README promised otherwise, and
   the month of a document is what a bill per month counts.
+
+## Twentieth review after M14
+
+A twentieth pass (C for its findings) over the commits of the night not
+reviewed yet (E1, the late scenarios) and the server as a whole. `go
+test -race ./...` in `server/` passed before the changes. Found and
+fixed:
+
+- **C1 The job list's next page failed when the last job of a page was
+  gone.** `next` was the id of the page's last job, and the next request
+  looked its creation time up: a client that fetches a page and deletes
+  its jobs (the usual way to drain the buffer), or a page whose oldest job
+  left the buffer meanwhile, got 400 "no such job" for the next page.
+  `next` is a cursor of the job's id and creation time now
+  (`<id>.<seconds>`, `store.JobCursor`), in the API and in the panel's
+  link; a bare id is still taken. The cursor names no tenant: below
+  another tenant it pages that tenant's own jobs. Tests
+  `TestJobListCursorAfterDelete` and `TestPanelJobFilters`.
+- A test that `Deliverer.Notify` (the jobs manager's `Ended`) delivers a
+  callback at once and not at the next poll: nothing covered it.

@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -136,11 +137,33 @@ func (d *DB) Job(ctx context.Context, tenantID int64, id string) (*Job, error) {
 type JobFilter struct {
 	// Mode, State and Verdict, if not empty, must match.
 	Mode, State, Verdict string
-	// Before is the id of the last job of the previous page: the page
-	// starts after it.
+	// Before is the cursor of the previous page's last job (JobCursor),
+	// or that job's id: the page starts after it. The cursor holds the
+	// job's creation time, so it stays good when that job is deleted or
+	// leaves the buffer; a bare id of a job that is gone is ErrNotFound.
 	Before string
 	// Limit is the size of the page.
 	Limit int
+}
+
+// JobCursor is the cursor of a page that ends with j (JobFilter.Before):
+// its id and its creation time in Unix seconds, "<id>.<seconds>". It
+// names no tenant: below another tenant it only pages that tenant's own
+// jobs.
+func JobCursor(j *Job) string { return j.ID + "." + strconv.FormatInt(j.CreatedAt.Unix(), 10) }
+
+// parseJobCursor splits a cursor of JobCursor; ok is false for anything
+// else (a bare job id).
+func parseJobCursor(s string) (id string, created int64, ok bool) {
+	id, secs, found := strings.Cut(s, ".")
+	if !found || id == "" {
+		return s, 0, false
+	}
+	created, err := strconv.ParseInt(secs, 10, 64)
+	if err != nil || created < 0 {
+		return s, 0, false
+	}
+	return id, created, true
 }
 
 // pastExpiry is the condition of a finished job past its expiry that the
@@ -170,16 +193,18 @@ func (d *DB) Jobs(ctx context.Context, tenantID int64, f JobFilter) ([]*Job, err
 		where, args = append(where, "j.state = ? AND NOT "+pastExpiry), append(args, f.State, now)
 	}
 	if f.Before != "" {
-		var created int64
-		err := d.sql.QueryRowContext(ctx, `SELECT created_at FROM jobs WHERE tenant_id = ? AND id = ?`, tenantID, f.Before).Scan(&created)
-		if errors.Is(err, sql.ErrNoRows) {
-			return nil, ErrNotFound
-		}
-		if err != nil {
-			return nil, err
+		id, created, ok := parseJobCursor(f.Before)
+		if !ok {
+			err := d.sql.QueryRowContext(ctx, `SELECT created_at FROM jobs WHERE tenant_id = ? AND id = ?`, tenantID, f.Before).Scan(&created)
+			if errors.Is(err, sql.ErrNoRows) {
+				return nil, ErrNotFound
+			}
+			if err != nil {
+				return nil, err
+			}
 		}
 		where = append(where, "(j.created_at < ? OR (j.created_at = ? AND j.id < ?))")
-		args = append(args, created, created, f.Before)
+		args = append(args, created, created, id)
 	}
 	args = append(args, f.Limit)
 	rows, err := d.sql.QueryContext(ctx, `SELECT `+jobCols+jobFrom+`WHERE `+strings.Join(where, " AND ")+

@@ -1136,6 +1136,10 @@ are its finding numbers.
   while others wait (V5).
 - Sync checks are recorded as jobs (D3); the check id is the job id and
   travels to the worker and into the measurement (P2).
+- The job list's `next` (API and panel) is a cursor of the last job's id
+  and creation time, so the paging goes on when that job is deleted
+  meanwhile, as by a client that fetches a page and deletes its jobs; a
+  bare job id is still taken (C1).
 
 ### Fairness and tenant limits
 

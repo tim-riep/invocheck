@@ -1004,7 +1004,7 @@ with the key of another tenant 404, as for an unknown or disabled tenant.
 | `GET /{tenant}/api/v1/jobs/{id}/report.html` | The HTML report (409 `not_done` before; 404 `no_html` with `html=0`) |
 | `GET /{tenant}/api/v1/jobs/{id}/invoice.xml` | The input, as a download |
 | `DELETE /{tenant}/api/v1/jobs/{id}` | Deletes the job and its files from the buffer: 204 (an archive made by retention stays until its date) |
-| `GET /{tenant}/api/v1/jobs` | The tenant's jobs, newest first: `{"jobs":[...],"next":"<id>"}`; `limit` (1 to 200, default 50), `before=<next>` for the next page, `mode=sync\|poll\|callback`, `state=...`, `verdict=valid\|invalid\|reject\|unchecked` |
+| `GET /{tenant}/api/v1/jobs` | The tenant's jobs, newest first: `{"jobs":[...],"next":"<cursor>"}`; `limit` (1 to 200, default 50), `before=<next>` for the next page (the cursor is the last job's id and creation time, so it holds when that job is deleted meanwhile; a bare job id is taken too), `mode=sync\|poll\|callback`, `state=...`, `verdict=valid\|invalid\|reject\|unchecked` |
 
 The invoice is the body (`Content-Type: application/xml` or `text/xml`) or
 the field `invoice` of a `multipart/form-data` form. Parameters, in the
