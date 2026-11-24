@@ -138,3 +138,35 @@ func TestPositioner(t *testing.T) {
 		}
 	}
 }
+
+// FuzzWithoutSourcePaths: the scanner removes what srcInstruction matches.
+func FuzzWithoutSourcePaths(f *testing.F) {
+	for _, s := range []string{
+		"", "<a/>", `<?src /a[1]?><a><?src /a[1]/b[1]?><b/></a>`, "<?src?>", "<?srcx /a?>", "<?src /a", "<?src /a?<?src /b?>",
+		"<?src\t/a?>x<?src\n?>", "<?src /a??>", "<<?src /a?>?src /b?>", "<?src /a?", "<?src \f?>",
+	} {
+		f.Add([]byte(s))
+	}
+	f.Fuzz(func(t *testing.T, doc []byte) {
+		want := srcInstruction.ReplaceAll(doc, nil)
+		if got := withoutSourcePaths(doc); !bytes.Equal(got, want) {
+			t.Errorf("%q: %q, want %q", doc, got, want)
+		}
+	})
+}
+
+func BenchmarkWithoutSourcePaths(b *testing.B) {
+	c := shared(b)
+	rep, err := c.Check(b.Context(), benchInput(b))
+	if err != nil {
+		b.Fatal(err)
+	}
+	// The BillingDocument with its source paths again.
+	doc, err := transform(c.ubl.toBilling, string(benchInput(b)), nil)
+	if err != nil || rep == nil {
+		b.Fatal(err)
+	}
+	for b.Loop() {
+		withoutSourcePaths([]byte(doc))
+	}
+}

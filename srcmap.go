@@ -74,8 +74,53 @@ var srcInstruction = regexp.MustCompile(`<\?` + srcTarget + `\s[^?]*\?>`)
 
 // withoutSourcePaths removes the processing instructions of the source
 // paths from a BillingDocument.
+// It scans for the instructions rather than running srcInstruction, which
+// took a twentieth of a check of a small invoice; the result is the same
+// (FuzzWithoutSourcePaths).
 func withoutSourcePaths(doc []byte) []byte {
-	return srcInstruction.ReplaceAll(doc, nil)
+	const open = "<?" + srcTarget
+	i := bytes.Index(doc, []byte(open))
+	if i < 0 {
+		return doc
+	}
+	out := make([]byte, 0, len(doc))
+	for i >= 0 {
+		end := sourcePathEnd(doc, i+len(open))
+		if end < 0 {
+			// Not an instruction of ours: keep its first byte, look again
+			// after it.
+			out = append(out, doc[:i+1]...)
+			doc = doc[i+1:]
+		} else {
+			out = append(out, doc[:i]...)
+			doc = doc[end:]
+		}
+		i = bytes.Index(doc, []byte(open))
+	}
+	return append(out, doc...)
+}
+
+// sourcePathEnd returns the end of a source path instruction whose target
+// ends before doc[at]: a white space, then anything but '?' up to "?>"; -1
+// if there is none.
+func sourcePathEnd(doc []byte, at int) int {
+	if at >= len(doc) {
+		return -1
+	}
+	switch doc[at] {
+	case ' ', '\t', '\n', '\r', '\f':
+	default:
+		return -1
+	}
+	q := bytes.IndexByte(doc[at+1:], '?')
+	if q < 0 {
+		return -1
+	}
+	q += at + 1
+	if q+1 < len(doc) && doc[q+1] == '>' {
+		return q + 2
+	}
+	return -1
 }
 
 // position is a place in a file, 1-based.
