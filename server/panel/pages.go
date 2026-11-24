@@ -3,8 +3,11 @@ package panel
 import (
 	"context"
 	"errors"
+	"html/template"
 	"io"
 	"net/http"
+	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -146,16 +149,33 @@ func (p *Panel) upload(w http.ResponseWriter, r *http.Request, rq *request) {
 
 func (p *Panel) jobsPage(w http.ResponseWriter, r *http.Request, rq *request) {
 	const page = 50
-	before := r.URL.Query().Get("before")
-	js, err := p.o.Jobs.List(r.Context(), rq.tenant.ID, store.JobFilter{Before: before, Limit: page + 1})
+	q := r.URL.Query()
+	f := store.JobFilter{Before: q.Get("before"), Limit: page + 1}
+	// The filters; an unknown value is no filter.
+	pick := func(key string, allowed []string) string {
+		if v := q.Get(key); slices.Contains(allowed, v) {
+			return v
+		}
+		return ""
+	}
+	f.Mode = pick("mode", jobModes)
+	f.State = pick("state", jobStates)
+	f.Verdict = pick("verdict", jobVerdicts)
+	js, err := p.o.Jobs.List(r.Context(), rq.tenant.ID, f)
 	if err != nil {
 		p.notFoundOr(w, rq, err)
 		return
 	}
-	next := ""
+	var next template.URL // a query encoded here, not escaped again
 	if len(js) > page {
 		js = js[:page]
-		next = js[page-1].ID
+		nq := url.Values{}
+		for k, v := range map[string]string{"mode": f.Mode, "state": f.State, "verdict": f.Verdict, "before": js[page-1].ID} {
+			if v != "" {
+				nq.Set(k, v)
+			}
+		}
+		next = template.URL(nq.Encode())
 	}
 	// The TTL the jobs get, with the administrator's cap.
 	ttl, err := p.o.Jobs.TTL(r.Context(), rq.tenant.ID)
@@ -164,9 +184,18 @@ func (p *Panel) jobsPage(w http.ResponseWriter, r *http.Request, rq *request) {
 		return
 	}
 	v := p.view(rq, "jobs")
-	v.Data = map[string]any{"Jobs": js, "Next": next, "TTL": ttl.String()}
+	v.Data = map[string]any{"Jobs": js, "Next": next, "TTL": ttl.String(), "Filter": f,
+		"Modes": jobModes, "States": jobStates, "Verdicts": jobVerdicts,
+		"Filtered": f.Mode != "" || f.State != "" || f.Verdict != ""}
 	p.render(w, http.StatusOK, "jobs", v)
 }
+
+// The values of the job list's filters.
+var (
+	jobModes    = []string{store.ModeSync, store.ModePoll, store.ModeCallback}
+	jobStates   = []string{store.StateQueued, store.StateRunning, store.StateDone, store.StateFailed, store.StateExpired}
+	jobVerdicts = []string{"valid", "invalid", "reject", "unchecked"}
+)
 
 // job returns the tenant's job of the path; on an error it has answered.
 func (p *Panel) job(w http.ResponseWriter, r *http.Request, rq *request) (*store.Job, bool) {

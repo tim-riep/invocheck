@@ -51,6 +51,15 @@ func TestJobsPastExpiryAreListedAsExpired(t *testing.T) {
 	if got := states(JobFilter{State: StateExpired}); len(got) != 1 || got["a"] != StateExpired {
 		t.Errorf("expired: %v", got)
 	}
+	if got := states(JobFilter{Verdict: "valid"}); len(got) != 2 || got["a"] != StateExpired || got["b"] != StateDone {
+		t.Errorf("verdict valid: %v", got)
+	}
+	if got := states(JobFilter{Verdict: "valid", State: StateDone, Mode: ModePoll}); len(got) != 1 || got["b"] != StateDone {
+		t.Errorf("verdict valid, done, poll: %v", got)
+	}
+	if got := states(JobFilter{Verdict: "invalid"}); len(got) != 0 {
+		t.Errorf("verdict invalid: %v", got)
+	}
 	counts, err := d.JobCounts(ctx, tn.ID)
 	if err != nil || counts[StateDone] != 1 || counts["verdict:valid"] != 1 || counts[StateQueued] != 1 {
 		t.Errorf("counts %v %v", counts, err)

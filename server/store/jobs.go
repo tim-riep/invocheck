@@ -129,8 +129,8 @@ func (d *DB) Job(ctx context.Context, tenantID int64, id string) (*Job, error) {
 
 // JobFilter narrows Jobs.
 type JobFilter struct {
-	// Mode and State, if not empty, must match.
-	Mode, State string
+	// Mode, State and Verdict, if not empty, must match.
+	Mode, State, Verdict string
 	// Before is the id of the last job of the previous page: the page
 	// starts after it.
 	Before string
@@ -153,6 +153,9 @@ func (d *DB) Jobs(ctx context.Context, tenantID int64, f JobFilter) ([]*Job, err
 	args := []any{tenantID}
 	if f.Mode != "" {
 		where, args = append(where, "j.mode = ?"), append(args, f.Mode)
+	}
+	if f.Verdict != "" {
+		where, args = append(where, "j.verdict = ?"), append(args, f.Verdict)
 	}
 	switch f.State {
 	case "":

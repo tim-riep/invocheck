@@ -1,5 +1,25 @@
 {{define "content"}}
 <p>{{.T "jobs.buffer" .Data.TTL}}</p>
+{{$f := .Data.Filter}}
+<form class="card filters" method="get" action="{{.Base}}/jobs">
+  <label>{{.T "col.mode"}}
+    <select name="mode"><option value="">{{.T "jobs.any"}}</option>
+      {{range .Data.Modes}}<option value="{{.}}"{{if eq . $f.Mode}} selected{{end}}>{{$.T (print "mode." .)}}</option>{{end}}
+    </select>
+  </label>
+  <label>{{.T "col.state"}}
+    <select name="state"><option value="">{{.T "jobs.any"}}</option>
+      {{range .Data.States}}<option value="{{.}}"{{if eq . $f.State}} selected{{end}}>{{$.T (print "state." .)}}</option>{{end}}
+    </select>
+  </label>
+  <label>{{.T "col.verdict"}}
+    <select name="verdict"><option value="">{{.T "jobs.any"}}</option>
+      {{range .Data.Verdicts}}<option value="{{.}}"{{if eq . $f.Verdict}} selected{{end}}>{{$.T (print "verdict." .)}}</option>{{end}}
+    </select>
+  </label>
+  <button type="submit">{{.T "jobs.filter"}}</button>
+  {{if .Data.Filtered}}<a href="{{.Base}}/jobs">{{.T "jobs.reset"}}</a>{{end}}
+</form>
 {{template "jobrows" .}}
-{{if .Data.Next}}<p><a href="{{.Base}}/jobs?before={{.Data.Next}}">{{.T "jobs.next"}}</a></p>{{end}}
+{{if .Data.Next}}<p><a href="{{.Base}}/jobs?{{.Data.Next}}">{{.T "jobs.next"}}</a></p>{{end}}
 {{end}}

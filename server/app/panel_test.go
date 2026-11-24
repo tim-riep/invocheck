@@ -3,6 +3,8 @@ package app
 import (
 	"bytes"
 	"context"
+	"fmt"
+	"html"
 	"io"
 	"net/http"
 	"net/http/cookiejar"
@@ -514,6 +516,70 @@ func TestPanelUploadAndJobs(t *testing.T) {
 	wantStatus(t, "delete", resp, body, 303)
 	resp, body = b.get("/acme/panel/jobs/" + id)
 	wantStatus(t, "deleted job", resp, body, 404)
+}
+
+// TestPanelJobFilters: the job list filters by mode, state and verdict,
+// ignores unknown values, and its next page keeps the filters.
+func TestPanelJobFilters(t *testing.T) {
+	f := newPanelServer(t, nil, true)
+	b := f.english(t)
+	b.login("acme", "member@acme.test")
+	id := uploadInvoice(t, b, "acme")
+	list := func(q string) string {
+		t.Helper()
+		resp, body := b.get("/acme/panel/jobs" + q)
+		wantStatus(t, "jobs "+q, resp, body, 200)
+		return body
+	}
+	for q, want := range map[string]bool{
+		"":                             true,
+		"?verdict=valid":               true,
+		"?verdict=invalid":             false,
+		"?mode=sync&state=done":        true,
+		"?mode=poll":                   false,
+		"?state=failed":                false,
+		"?mode=nonsense&verdict=bogus": true, // unknown values are no filter
+		"?mode=sync&verdict=valid&x=1": true,
+		"?mode=callback&verdict=valid": false,
+	} {
+		if got := strings.Contains(list(q), "/acme/panel/jobs/"+id); got != want {
+			t.Errorf("jobs%s lists the job: %v, want %v", q, got, want)
+		}
+	}
+	body := list("?mode=sync&verdict=valid")
+	for _, s := range []string{`<option value="sync" selected>synchronous</option>`, `<option value="valid" selected>valid</option>`,
+		`<td>synchronous</td>`, `href="/acme/panel/jobs">Show all</a>`} {
+		if !strings.Contains(body, s) {
+			t.Errorf("filtered list has no %q", s)
+		}
+	}
+	if strings.Contains(list(""), "Show all") {
+		t.Error("an unfiltered list offers to show all")
+	}
+
+	// 60 more done poll jobs: the first page of the poll jobs has a
+	// next link with the filter.
+	ctx := context.Background()
+	acme := mustTenant(t, f.db, "acme")
+	for i := range 60 {
+		j := &store.Job{ID: fmt.Sprintf("p%025d", i), TenantID: acme.ID, Mode: store.ModePoll, State: store.StateDone, ExpiresAt: time.Now().Add(time.Hour)}
+		j.Summary.Verdict = "invalid"
+		if err := f.db.CreateJob(ctx, j); err != nil {
+			t.Fatal(err)
+		}
+	}
+	body = list("?mode=poll&verdict=invalid")
+	m := regexp.MustCompile(`href="/acme/panel/jobs\?([^"]+)">Older checks`).FindStringSubmatch(body)
+	if m == nil {
+		t.Fatalf("no next page: %.600s", body)
+	}
+	next, err := url.ParseQuery(html.UnescapeString(m[1]))
+	if err != nil || next.Get("mode") != "poll" || next.Get("verdict") != "invalid" || next.Get("before") == "" || next.Has("state") {
+		t.Errorf("next page %q %v", m[1], err)
+	}
+	if body := list("?" + next.Encode()); strings.Count(body, "/acme/panel/jobs/p") != 10 || strings.Contains(body, id) {
+		t.Errorf("the second page of poll jobs has %d of them", strings.Count(body, "/acme/panel/jobs/p"))
+	}
 }
 
 func TestPanelUsers(t *testing.T) {
