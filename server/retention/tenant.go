@@ -123,10 +123,32 @@ type exportAudit struct {
 	IP     string    `json:"ip,omitempty"`
 }
 
+// MaxExports is the most exports written at the same time; each reads a
+// tenant's whole archive and writes a copy of it to the disk.
+const MaxExports = 2
+
+// ErrExportBusy is the error of an export of a tenant whose export is
+// being written already, or while MaxExports exports are.
+var ErrExportBusy = errors.New("retention: an export is being written already")
+
 // Export writes all data of the tenant as a ZIP file to w: its rows (no
 // secrets: no password hashes, API key hashes, callback or OIDC client
 // secret), the files of its jobs in the buffer and of its archive.
+// ErrExportBusy if the tenant's export is being written already or
+// MaxExports are.
 func (m *Manager) Export(ctx context.Context, t *store.Tenant, w io.Writer) error {
+	m.exportMu.Lock()
+	if m.exporting[t.ID] || len(m.exporting) >= MaxExports {
+		m.exportMu.Unlock()
+		return ErrExportBusy
+	}
+	m.exporting[t.ID] = true
+	m.exportMu.Unlock()
+	defer func() {
+		m.exportMu.Lock()
+		delete(m.exporting, t.ID)
+		m.exportMu.Unlock()
+	}()
 	z := zip.NewWriter(w)
 	if err := m.export(ctx, t, z); err != nil {
 		z.Close()

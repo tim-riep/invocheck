@@ -2,12 +2,15 @@ package panel
 
 import (
 	"context"
+	"errors"
 	"io"
 	"net/http"
 	"os"
 	"strconv"
 	"strings"
+	"time"
 
+	"github.com/tim-riep/invocheck/server/retention"
 	"github.com/tim-riep/invocheck/server/store"
 )
 
@@ -129,6 +132,10 @@ func (a *Admin) exportTenant(w http.ResponseWriter, r *http.Request, rq *request
 		return
 	}
 	if err := a.p.sendExport(w, r, t); err != nil {
+		if errors.Is(err, retention.ErrExportBusy) {
+			a.fail(w, rq, http.StatusConflict, "export.busy")
+			return
+		}
 		a.internal(w, rq, err)
 		return
 	}
@@ -156,16 +163,28 @@ func (p *Panel) export(w http.ResponseWriter, r *http.Request, rq *request) {
 		return
 	}
 	if err := p.sendExport(w, r, t); err != nil {
+		if errors.Is(err, retention.ErrExportBusy) {
+			p.fail(w, rq, http.StatusConflict, "export.busy")
+			return
+		}
 		p.internal(w, rq, err)
 		return
 	}
 	p.audit(rq, store.AuditTenantExport, t.Slug, "")
 }
 
+// ExportTime is how long the writing and the download of an export may
+// take, in place of http.write_timeout (180 s by default), which cut off
+// the export of a tenant with a large archive.
+const ExportTime = time.Hour
+
 // sendExport writes the export of the tenant (retention.Manager.Export)
 // to a temporary file in the data directory first, so that a failure is
 // an error page, not a broken download; it answers only on success.
 func (p *Panel) sendExport(w http.ResponseWriter, r *http.Request, t *store.Tenant) error {
+	// Not supported by every ResponseWriter (tests); then the server's
+	// timeout holds.
+	http.NewResponseController(w).SetWriteDeadline(time.Now().Add(ExportTime))
 	f, err := os.CreateTemp(p.o.Retention.TempDir(), "export-*.zip.tmp")
 	if err != nil {
 		return err

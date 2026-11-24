@@ -68,6 +68,10 @@ type Manager struct {
 	// the sweep, which sweepMu keeps from a recount already; they take
 	// the lock so that this holds wherever they are called from.)
 	countMu sync.RWMutex
+	// exporting are the tenants whose export is being written
+	// (MaxExports at most).
+	exportMu  sync.Mutex
+	exporting map[int64]bool
 }
 
 // New returns a Manager; Start starts its background work.
@@ -84,7 +88,7 @@ func New(o Options) *Manager {
 	if o.Log == nil {
 		o.Log = slog.New(slog.DiscardHandler)
 	}
-	return &Manager{o: o, queue: make(chan *store.Job, o.Queue), busy: map[string]bool{}}
+	return &Manager{o: o, queue: make(chan *store.Job, o.Queue), busy: map[string]bool{}, exporting: map[int64]bool{}}
 }
 
 // Start starts the archivers and the sweeper (the first sweep at once).

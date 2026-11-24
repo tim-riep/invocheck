@@ -12,6 +12,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/tim-riep/invocheck/server/retention"
 	"github.com/tim-riep/invocheck/server/store"
 )
 
@@ -117,4 +118,66 @@ func keysOf(m map[string]string) []string {
 	}
 	slices.Sort(ks)
 	return ks
+}
+
+// stallWriter signals its first write and blocks until release closes.
+type stallWriter struct {
+	started chan struct{}
+	release chan struct{}
+	once    bool
+}
+
+func (w *stallWriter) Write(b []byte) (int, error) {
+	if !w.once {
+		w.once = true
+		close(w.started)
+	}
+	<-w.release
+	return len(b), nil
+}
+
+// An export of a tenant runs once at a time, and at most MaxExports run:
+// each copies a tenant's whole archive to the disk, and an owner who
+// pressed the button again and again started a copy each time.
+func TestExportOneAtATime(t *testing.T) {
+	e := setup(t)
+	ctx := context.Background()
+	acme := e.tenant("acme", 10)
+	beta := e.tenant("beta", 10)
+	gamma := e.tenant("gamma", 10)
+	release := make(chan struct{})
+	var done []chan error
+	stall := func(tn *store.Tenant) {
+		w := &stallWriter{started: make(chan struct{}), release: release}
+		ch := make(chan error, 1)
+		go func() { ch <- e.m.Export(ctx, tn, w) }()
+		select {
+		case <-w.started:
+		case err := <-ch:
+			t.Fatalf("export of %s ended early: %v", tn.Slug, err)
+		}
+		done = append(done, ch)
+	}
+	stall(acme)
+	if err := e.m.Export(ctx, acme, io.Discard); !errors.Is(err, retention.ErrExportBusy) {
+		t.Fatalf("second export of acme: %v", err)
+	}
+	stall(beta)
+	if retention.MaxExports == 2 {
+		if err := e.m.Export(ctx, gamma, io.Discard); !errors.Is(err, retention.ErrExportBusy) {
+			t.Fatalf("a third export at once: %v", err)
+		}
+	}
+	close(release)
+	for _, ch := range done {
+		if err := <-ch; err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := e.m.Export(ctx, acme, io.Discard); err != nil {
+		t.Fatalf("export of acme after the first: %v", err)
+	}
+	if err := e.m.Export(ctx, gamma, io.Discard); err != nil {
+		t.Fatalf("export of gamma: %v", err)
+	}
 }

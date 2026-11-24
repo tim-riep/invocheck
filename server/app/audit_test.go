@@ -3,6 +3,7 @@ package app
 import (
 	"archive/zip"
 	"context"
+	"io"
 	"net/http"
 	"net/url"
 	"os"
@@ -183,6 +184,26 @@ func TestAdminExportAndDeleteTenant(t *testing.T) {
 	}
 	resp, body = m.post("/acme/panel/export", nil)
 	wantStatus(t, "member's export", resp, body, 403)
+
+	// While beta's export is being written, another is refused.
+	beta, err := f.db.TenantBySlug(ctx, "beta")
+	if err != nil {
+		t.Fatal(err)
+	}
+	pr, pw := io.Pipe()
+	running := make(chan error, 1)
+	go func() { running <- rm.Export(ctx, beta, pw) }()
+	first := make([]byte, 1)
+	if _, err := io.ReadFull(pr, first); err != nil { // the export has begun
+		t.Fatal(err)
+	}
+	resp, body = o.post("/beta/panel/export", nil)
+	wantStatus(t, "export while one runs", resp, body, http.StatusConflict)
+	go io.Copy(io.Discard, pr)
+	if err := <-running; err != nil {
+		t.Fatal(err)
+	}
+	pw.Close()
 
 	resp, body = admin.post("/admin/tenants/acme/delete", url.Values{"confirm": {"acm"}})
 	wantStatus(t, "delete without the slug", resp, body, 400)
