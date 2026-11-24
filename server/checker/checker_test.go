@@ -112,3 +112,27 @@ func TestInstrument(t *testing.T) {
 		t.Errorf("an unknown mode is a label value:\n%s", out.String())
 	}
 }
+
+// A check that panics is an error, with its slot given back and no
+// measurement recorded; the worker checks on (AA2).
+func TestCheckPanic(t *testing.T) {
+	rec := &recorder{}
+	calls := 0
+	w := &LocalWorker{slots: make(chan struct{}, 1), checkWith: func(context.Context, []byte, invocheck.Options) (*invocheck.Report, error) {
+		if calls++; calls == 1 {
+			panic("index out of range")
+		}
+		return &invocheck.Report{Verdict: invocheck.VerdictValid}, nil
+	}}
+	w.Measure(rec, "w1", nil)
+	req := Request{Data: []byte("<x/>"), Language: "en", TenantID: 1, Mode: measure.ModeSync, ID: "c1"}
+	if _, err := w.Check(context.Background(), req); !errors.Is(err, ErrPanic) || !strings.Contains(err.Error(), "index out of range") {
+		t.Fatalf("panicking check: %v", err)
+	}
+	if w.InFlight() != 0 || len(rec.evs) != 0 {
+		t.Errorf("after the panic: %d in flight, %d events", w.InFlight(), len(rec.evs))
+	}
+	if r, err := w.Check(context.Background(), req); err != nil || r.Verdict != invocheck.VerdictValid || len(rec.evs) != 1 {
+		t.Errorf("next check: %v %v, %d events", r, err, len(rec.evs))
+	}
+}

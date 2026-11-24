@@ -487,3 +487,46 @@ func TestTTLCaps(t *testing.T) {
 		t.Errorf("a job expires in %s, want at most 24h", d)
 	}
 }
+
+// panicky panics on its first check, as a bug of the checker triggered
+// by an invoice would, and answers the next ones.
+type panicky struct {
+	fake
+	panicked atomic.Bool
+}
+
+func (p *panicky) Check(ctx context.Context, req checker.Request) (*invocheck.Report, error) {
+	if !p.panicked.Swap(true) {
+		panic("index out of range")
+	}
+	return p.fake.Check(ctx, req)
+}
+
+// A check that panics fails its job, refunded as the server's fault,
+// instead of ending the process; the runner goes on with the next job
+// (AA2).
+func TestCheckPanicFailsJob(t *testing.T) {
+	ctx := context.Background()
+	db, tn, dir := setup(t)
+	rf := &refunds{}
+	m := New(Options{DB: db, Worker: &panicky{}, Dir: dir, Runners: 1, Queue: 10, CheckTimeout: time.Minute,
+		MaxAttempts: 2, TTL: time.Hour, KeepExpired: time.Hour, Refund: rf.refund})
+	cctx, cancel := context.WithCancel(ctx)
+	defer func() { cancel(); m.Stop(time.Second) }()
+	if err := m.Start(cctx); err != nil {
+		t.Fatal(err)
+	}
+	j, err := m.Submit(ctx, Submission{TenantID: tn.ID, TenantSlug: tn.Slug, Data: []byte("<x/>")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := waitState(t, db, tn.ID, j.ID, store.StateFailed)
+	if got.Attempts != 1 || got.Error != "the check could not be done" || rf.n() != 1 {
+		t.Errorf("attempts %d, error %q, refunds %d: want 1 attempt, failed by the server, refunded", got.Attempts, got.Error, rf.n())
+	}
+	next, err := m.Submit(ctx, Submission{TenantID: tn.ID, TenantSlug: tn.Slug, Data: []byte("<x/>")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	waitState(t, db, tn.ID, next.ID, store.StateDone)
+}

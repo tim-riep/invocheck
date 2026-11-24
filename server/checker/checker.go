@@ -5,7 +5,9 @@ package checker
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
+	"runtime/debug"
 	"time"
 
 	"github.com/tim-riep/invocheck"
@@ -53,6 +55,8 @@ type Worker interface {
 type LocalWorker struct {
 	c     *invocheck.Checker
 	slots chan struct{}
+	// checkWith is c.CheckWith (a test's stand-in otherwise).
+	checkWith func(context.Context, []byte, invocheck.Options) (*invocheck.Report, error)
 
 	rec  measure.Recorder
 	name string
@@ -96,7 +100,7 @@ func NewLocal(opts invocheck.Options, slots int) (*LocalWorker, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &LocalWorker{c: c, slots: make(chan struct{}, slots)}, nil
+	return &LocalWorker{c: c, slots: make(chan struct{}, slots), checkWith: c.CheckWith}, nil
 }
 
 // Check waits for a slot and checks req.
@@ -112,7 +116,7 @@ func (w *LocalWorker) Check(ctx context.Context, req Request) (*invocheck.Report
 		lang = w.c.Options().Language
 	}
 	start := time.Now()
-	rep, err := w.c.CheckWith(ctx, req.Data, invocheck.Options{Language: lang, SkipHTML: !req.HTML})
+	rep, err := w.check(ctx, req.Data, invocheck.Options{Language: lang, SkipHTML: !req.HTML})
 	if w.duration != nil {
 		verdict := "error"
 		if err == nil {
@@ -133,6 +137,30 @@ func (w *LocalWorker) Check(ctx context.Context, req Request) (*invocheck.Report
 		}
 	}
 	return rep, err
+}
+
+// ErrPanic is the error of a check that panicked.
+var ErrPanic = errors.New("checker: the check panicked")
+
+// check runs the library's check and turns a panic of it (a bug,
+// perhaps triggered by the invoice) into ErrPanic. The slot and the
+// caller's own bookkeeping are released as for any failed check: a
+// panic recovered further up, by the HTTP server, skipped the caller's
+// release of the tenant's check slot (limits.Guard), so a few such
+// invoices blocked the tenant's checks until a restart; in a job's
+// runner nothing recovered it, and the process ended.
+func (w *LocalWorker) check(ctx context.Context, data []byte, opts invocheck.Options) (rep *invocheck.Report, err error) {
+	defer func() {
+		if p := recover(); p != nil {
+			log := w.log
+			if log == nil {
+				log = slog.Default()
+			}
+			log.Error("check panicked", "panic", fmt.Sprint(p), "stack", string(debug.Stack()))
+			rep, err = nil, fmt.Errorf("%w: %v", ErrPanic, p)
+		}
+	}()
+	return w.checkWith(ctx, data, opts)
 }
 
 // metricMode bounds the mode label: the modes of the store, else "other"

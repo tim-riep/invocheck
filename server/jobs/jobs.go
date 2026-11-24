@@ -22,6 +22,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"runtime/debug"
 	"slices"
 	"strings"
 	"sync"
@@ -606,7 +607,7 @@ func (m *Manager) run(r ref) {
 		return
 	}
 	cctx, cancel := context.WithTimeout(ctx, m.o.CheckTimeout)
-	rep, err := m.o.Worker.Check(cctx, checker.Request{Data: data, Language: j.Language, HTML: j.HTML, TenantID: j.TenantID, Mode: j.Mode, ID: j.ID})
+	rep, err := m.check(cctx, log, checker.Request{Data: data, Language: j.Language, HTML: j.HTML, TenantID: j.TenantID, Mode: j.Mode, ID: j.ID})
 	cancel()
 	if err != nil {
 		switch {
@@ -644,6 +645,25 @@ func (m *Manager) run(r ref) {
 	}
 	s := summary(rep)
 	m.finish(log, j, rep, &s, "")
+}
+
+// errPanic is the error of a check that panicked.
+var errPanic = errors.New("the check panicked")
+
+// check runs the worker's check of a job. A panic of the check (a bug,
+// perhaps triggered by the invoice) is the job's error instead of the end
+// of the process: a runner's goroutine has no other recovery, so a panic
+// stopped every tenant's checks and ran the job again at the next start,
+// up to MaxAttempts crashes. checker.LocalWorker recovers the library's
+// panics itself; this holds for any Worker.
+func (m *Manager) check(ctx context.Context, log *slog.Logger, req checker.Request) (rep *invocheck.Report, err error) {
+	defer func() {
+		if p := recover(); p != nil {
+			log.Error("job check panicked", "panic", fmt.Sprint(p), "stack", string(debug.Stack()))
+			rep, err = nil, fmt.Errorf("%w: %v", errPanic, p)
+		}
+	}()
+	return m.o.Worker.Check(ctx, req)
 }
 
 // later puts r back into the queue after NoWorkerRetry, unless the
