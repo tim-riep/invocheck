@@ -1864,6 +1864,13 @@ fixed:
   the job was accepted (`store.RefundDailyCheckOn`): a job accepted
   before midnight and failed after it does not lower today's count.
   `TestRefundFailedJobs`, `TestDailyQuota`.
+- **K2 `tenant_limits` took any size.** The admin form and `tenant
+  set-limits` bound each limit (10000 checks at once, 1000000 requests a
+  minute, 1000000000 checks a day, uploads of at least 1KiB), but the
+  configuration's defaults only had to be non-negative: a `per_minute`
+  above 60 billion made the bucket's interval zero, and a `max_upload` of
+  a few bytes refused every request of every tenant without a limit of
+  its own. The configuration now applies the same bounds.
 
 Reviewed and left as they are:
 

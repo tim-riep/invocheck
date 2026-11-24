@@ -714,8 +714,18 @@ func (c *Config) Validate() error {
 	if c.Jobs.TenantQueue < 0 {
 		add("jobs.tenant_queue must not be negative (0: jobs.queue)")
 	}
-	if l := c.TenantLimits; l.Concurrent < 0 || l.PerMinute < 0 || l.DailyQuota < 0 || l.MaxUpload < 0 {
+	// The same bounds as the admin form and tenant set-limits.
+	switch l := c.TenantLimits; {
+	case l.Concurrent < 0 || l.PerMinute < 0 || l.DailyQuota < 0 || l.MaxUpload < 0:
 		add("tenant_limits must not be negative (0: no limit)")
+	case l.Concurrent > 10000:
+		add("tenant_limits.concurrent %d: at most 10000", l.Concurrent)
+	case l.PerMinute > 1000000:
+		add("tenant_limits.per_minute %d: at most 1000000", l.PerMinute)
+	case l.DailyQuota > 1000000000:
+		add("tenant_limits.daily_quota %d: at most 1000000000", l.DailyQuota)
+	case l.MaxUpload > 0 && l.MaxUpload < 1024:
+		add("tenant_limits.max_upload %s: at least 1KiB (0: no limit)", l.MaxUpload)
 	}
 	if c.Jobs.NoWorkerWait < 0 {
 		add("jobs.no_worker_wait must not be negative (0 fails at once)")
