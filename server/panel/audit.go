@@ -118,9 +118,7 @@ func keyName(ctx context.Context, db *store.DB, tenantID, id int64) string {
 	return ""
 }
 
-// exportTenant hands out all data of the tenant as a ZIP file
-// (retention.Manager.Export), written to a temporary file first so that a
-// failure is an error page, not a broken download.
+// exportTenant hands out all data of the tenant as a ZIP file.
 func (a *Admin) exportTenant(w http.ResponseWriter, r *http.Request, rq *request) {
 	t := a.tenant(w, rq)
 	if t == nil {
@@ -130,32 +128,67 @@ func (a *Admin) exportTenant(w http.ResponseWriter, r *http.Request, rq *request
 		a.fail(w, rq, http.StatusNotFound, "error.not_found")
 		return
 	}
-	f, err := os.CreateTemp("", "invocheck-export-*.zip")
-	if err != nil {
+	if err := a.p.sendExport(w, r, t); err != nil {
 		a.internal(w, rq, err)
 		return
 	}
+	a.audit(rq, t.ID, store.AuditTenantExport, t.Slug, "")
+}
+
+// exportPage offers the tenant's owners the export of their data.
+func (p *Panel) exportPage(w http.ResponseWriter, r *http.Request, rq *request) {
+	if p.o.Retention == nil {
+		p.fail(w, rq, http.StatusNotFound, "error.not_found")
+		return
+	}
+	p.render(w, http.StatusOK, "export", p.view(rq, "export"))
+}
+
+// export hands the tenant's owner all data of the tenant as a ZIP file.
+func (p *Panel) export(w http.ResponseWriter, r *http.Request, rq *request) {
+	if p.o.Retention == nil {
+		p.fail(w, rq, http.StatusNotFound, "error.not_found")
+		return
+	}
+	t, err := p.o.DB.Tenant(r.Context(), rq.tenant.ID)
+	if err != nil {
+		p.internal(w, rq, err)
+		return
+	}
+	if err := p.sendExport(w, r, t); err != nil {
+		p.internal(w, rq, err)
+		return
+	}
+	p.audit(rq, store.AuditTenantExport, t.Slug, "")
+}
+
+// sendExport writes the export of the tenant (retention.Manager.Export)
+// to a temporary file in the data directory first, so that a failure is
+// an error page, not a broken download; it answers only on success.
+func (p *Panel) sendExport(w http.ResponseWriter, r *http.Request, t *store.Tenant) error {
+	f, err := os.CreateTemp(p.o.Retention.TempDir(), "export-*.zip.tmp")
+	if err != nil {
+		return err
+	}
 	defer os.Remove(f.Name())
 	defer f.Close()
-	if err := a.p.o.Retention.Export(r.Context(), t, f); err != nil {
-		a.internal(w, rq, err)
-		return
+	if err := p.o.Retention.Export(r.Context(), t, f); err != nil {
+		return err
 	}
 	size, err := f.Seek(0, io.SeekCurrent)
 	if err == nil {
 		_, err = f.Seek(0, io.SeekStart)
 	}
 	if err != nil {
-		a.internal(w, rq, err)
-		return
+		return err
 	}
-	a.audit(rq, t.ID, store.AuditTenantExport, t.Slug, "")
 	h := w.Header()
 	h.Set("Content-Type", "application/zip")
 	h.Set("Content-Security-Policy", downloadCSP)
-	h.Set("Content-Disposition", `attachment; filename="invocheck-`+t.Slug+`-`+a.p.now().UTC().Format("20060102")+`.zip"`)
+	h.Set("Content-Disposition", `attachment; filename="invocheck-`+t.Slug+`-`+p.now().UTC().Format("20060102")+`.zip"`)
 	h.Set("Content-Length", strconv.FormatInt(size, 10))
 	io.Copy(w, f)
+	return nil
 }
 
 // deleteTenant removes the tenant and all its data

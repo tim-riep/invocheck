@@ -258,6 +258,8 @@ func (p *Panel) routes() {
 	handle("GET /panel/settings", owner, p.settingsPage)
 	handle("POST /panel/settings", owner, p.saveSettings)
 	handle("GET /panel/audit", owner, p.auditPage)
+	handle("GET /panel/export", owner, p.exportPage)
+	handle("POST /panel/export", owner, p.export)
 	m.Handle("/panel/", p.wrap(anyone, func(w http.ResponseWriter, r *http.Request, rq *request) {
 		p.fail(w, rq, http.StatusNotFound, "error.not_found")
 	}))

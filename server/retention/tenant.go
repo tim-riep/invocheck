@@ -312,6 +312,16 @@ func (m *Manager) export(ctx context.Context, t *store.Tenant, z *zip.Writer) er
 	return nil
 }
 
+// TempDir is where an export is written before it is handed out: the
+// data directory (the parent of the buffer), not /tmp, which is a small
+// tmpfs in the container; "" (the system's) without a buffer.
+func (m *Manager) TempDir() string {
+	if m.o.BufferDir == "" {
+		return ""
+	}
+	return filepath.Dir(m.o.BufferDir)
+}
+
 func copyFile(src, name string, file func(string) (io.Writer, error)) error {
 	in, err := os.Open(src)
 	if errors.Is(err, fs.ErrNotExist) {

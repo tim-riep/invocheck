@@ -24,6 +24,7 @@
     <a href="{{.Base}}/oidc"{{if eq .Nav "oidc"}} aria-current="page"{{end}}>{{.T "nav.oidc"}}</a>
     <a href="{{.Base}}/settings"{{if eq .Nav "settings"}} aria-current="page"{{end}}>{{.T "nav.settings"}}</a>
     <a href="{{.Base}}/audit"{{if eq .Nav "audit"}} aria-current="page"{{end}}>{{.T "nav.audit"}}</a>
+    <a href="{{.Base}}/export"{{if eq .Nav "export"}} aria-current="page"{{end}}>{{.T "nav.export"}}</a>
     {{end}}
   </nav>
   <form class="logout" method="post" action="{{.Base}}/logout">

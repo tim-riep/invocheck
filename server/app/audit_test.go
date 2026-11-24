@@ -164,6 +164,26 @@ func TestAdminExportAndDeleteTenant(t *testing.T) {
 	resp, body = m.post("/admin/tenants/acme/export", nil)
 	wantStatus(t, "member export", resp, body, 403)
 
+	// A tenant's owner exports the tenant's own data in its panel; a
+	// member may not.
+	o := f.english(t)
+	o.login("beta", "owner@beta.test")
+	resp, body = o.get("/beta/panel/export")
+	wantStatus(t, "export page", resp, body, 200)
+	resp, body = o.post("/beta/panel/export", nil)
+	wantStatus(t, "owner export", resp, body, 200)
+	if z, err := zip.NewReader(strings.NewReader(body), int64(len(body))); err != nil || len(z.File) < 5 {
+		t.Errorf("owner's export: %v", err)
+	} else {
+		for _, zf := range z.File {
+			if strings.Contains(zf.Name, jobID) {
+				t.Errorf("beta's export holds acme's %s", zf.Name)
+			}
+		}
+	}
+	resp, body = m.post("/acme/panel/export", nil)
+	wantStatus(t, "member's export", resp, body, 403)
+
 	resp, body = admin.post("/admin/tenants/acme/delete", url.Values{"confirm": {"acm"}})
 	wantStatus(t, "delete without the slug", resp, body, 400)
 	if _, err := f.db.TenantBySlug(ctx, "acme"); err != nil {

@@ -1,0 +1,8 @@
+{{define "content"}}
+<p>{{.T "export.note"}}</p>
+<form class="card" method="post" action="{{.Base}}/export">
+  <input type="hidden" name="csrf" value="{{.CSRF}}">
+  <button type="submit">{{.T "admin.export"}}</button>
+</form>
+<p>{{.T "export.delete"}}</p>
+{{end}}
