@@ -609,7 +609,7 @@ and environment as the server and can run while it runs:
 S="invocheck-server -config /etc/invocheck/server.yaml"
 $S tenant create -name "Acme GmbH" acme   # slug acme: /acme/api/... or acme.{base_domain}
 $S tenant list
-$S tenant disable acme                    # every request of acme is 404 until enable
+$S tenant disable acme                    # every request of acme is 404 until enable; its panel sessions end
 $S tenant enable acme
 $S tenant set-buffer-ttl acme 72h          # keep acme's jobs 3 days (0: buffer.ttl; at least 1m; longer than buffer.max_ttl or the tenant's cap is refused)
 $S tenant set-callback-secret acme        # prints a new callback secret once (-stdin, -clear)

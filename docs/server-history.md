@@ -2151,3 +2151,21 @@ place until its retry (5 s), then leaves; the callback guard, the API key
 and worker secrets compared in constant time, the login rate limiter
 forgetting full buckets, and `X-Forwarded-For` read only from trusted
 proxies.
+
+## Twenty-second review after M14
+
+A twenty-second pass (A for its findings) over the commits of the night
+not reviewed yet (B1, the late scenarios) and the server as a whole.
+`go test -race ./...` in `server/` passed before the changes. Found and
+fixed:
+
+- **A1 `tenant disable` on the command line left the tenant's sessions.**
+  Only the admin panel ended the sessions of a tenant it disabled; the
+  CLI changed the flag alone. The panel answers 404 for a disabled
+  tenant, but `tenant enable` brought every session of before back to
+  life, also one an operator meant to cut off by disabling the tenant.
+  The store ends the sessions now, in the transaction that disables the
+  tenant (`SetTenantEnabled`, `UpdateTenantAdmin`), as it did for a
+  disabled user already; the panel's own step is gone. Test
+  `TestDisablingTenantEndsSessions`.
+

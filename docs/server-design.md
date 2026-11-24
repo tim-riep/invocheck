@@ -1167,8 +1167,9 @@ are its finding numbers.
   address has attempts left (V1). At most four password hashes are
   computed at once (S5); an unknown user and a user without a password
   cost one hash too (S6).
-- A new password ends the user's other sessions (W2); disabling a tenant
-  ends its users' sessions.
+- A new password ends the user's other sessions (W2); disabling a user,
+  or a tenant in the admin panel or with `tenant disable`, ends their
+  sessions in the same write, so enabling them again revives none (A1).
 - Statistics also on the tenant panel (`/panel/stats`, every member):
   the admin's page with the tenant fixed; counts only, no other tenant
   (D9 keeps invoices from admins, not counts from tenants). Duplicates
