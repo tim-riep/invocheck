@@ -2,6 +2,7 @@ package panel
 
 import (
 	"encoding/csv"
+	"html/template"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -275,7 +276,7 @@ func (a *Admin) statsPage(w http.ResponseWriter, r *http.Request, rq *request) {
 	csvQuery.Set("format", "csv")
 	v.Data = map[string]any{
 		"Available": true, "Form": f, "Tenants": ts, "Rows": out, "Modes": modes, "Total": total,
-		"HasPeriod": f.Period != "all", "CSV": csvQuery.Encode(),
+		"HasPeriod": f.Period != "all", "CSV": template.URL(csvQuery.Encode()), // encoded here, not escaped again
 		"Charts": charts, "ChartTooMany": tooMany,
 		"Dims":    []string{measure.ByTenant, measure.ByMode, measure.ByVerdict},
 		"Periods": []string{"all", measure.ByDay, measure.ByWeek, measure.ByMonth},

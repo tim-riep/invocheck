@@ -161,6 +161,10 @@ func TestMeasuredChecks(t *testing.T) {
 	if n := strings.Count(body, `<figure class="chart">`); n != 3 {
 		t.Errorf("%d charts, want 3 (a chart per mode)", n)
 	}
+	resp, body = b.get("/admin/stats?period=week&by=mode")
+	if !strings.Contains(body, `href="/admin/stats?by=mode&amp;format=csv&amp;period=week"`) {
+		t.Error("the CSV link does not keep the filter")
+	}
 	resp, body = b.get("/admin/stats?period=all&by=mode")
 	wantStatus(t, "stats page, whole range", resp, body, 200)
 	if n := strings.Count(body, `<figure class="chart">`); n != 1 || !strings.Contains(body, "asynchronous (polling): checks: 1, new documents: 0, duplicates: 1, not countable: 0") {
