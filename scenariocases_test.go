@@ -672,6 +672,20 @@ var scenarios = []scenario{
 		{name: "no-buyer-vat", about: "the buyer without VAT identifier",
 			edits: []edit{{"<VATIdentifier>XI384201763</VATIdentifier>", ""}}, expect: rulesFor("BR-IC-02", "BR-IC-04")},
 	}},
+	{name: "carpenter-instalments", cius: zugferdEN16931, key: vatKey("DE817263547", "TS-2026-0388"), variants: []scenarioVariant{
+		{name: "rounding-sign", about: "the rounding amount (BT-114) with the wrong sign",
+			edits: []edit{{"<RoundingAmount>-0.01</RoundingAmount>", "<RoundingAmount>0.01</RoundingAmount>"}}, expect: rulesFor("BR-CO-16")},
+		{name: "instalments-missing", about: "an amount due (BT-115) that does not deduct the second instalment",
+			edits: []edit{{"<PaidAmount>3500.00</PaidAmount>", "<PaidAmount>1500.00</PaidAmount>"}}, expect: rulesFor("BR-CO-16")},
+		{name: "charge-reason", about: "a document level charge with neither reason (BT-104) nor reason code (BT-105)",
+			edits: []edit{{"<Reason>Kleinmaterial und Befestigung</Reason><ReasonCode>ABK</ReasonCode>", ""}}, expect: rulesFor("BR-38", "BR-CO-22")},
+		// CEN does not check a line net amount against quantity, price
+		// and line allowances (Peppol does), only the sums it enters.
+		{name: "line-net-amount", about: "the boards with the line net amount (BT-131) before the line allowance",
+			edits: []edit{{"<NetAmount>2367.55</NetAmount>", "<NetAmount>2492.16</NetAmount>"}}, expect: rulesFor("BR-CO-10", "BR-S-08")},
+		{name: "charge-reason-code", about: "a document level charge with a reason code of the allowances",
+			edits: []edit{{"<ReasonCode>ABK</ReasonCode>", "<ReasonCode>95</ReasonCode>"}}, expect: map[string][]string{"ubl": {"BR-CL-20"}, "cii": {"BR-CL-20", "FX-SCH-A-000604"}}},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

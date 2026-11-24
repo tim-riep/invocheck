@@ -1335,7 +1335,10 @@ and e-mail addresses, and fails the run if it finds one.
   (BT-7) and books at 0 % (Z) besides 21 % and 12 %; hydraulic parts
   from Germany to Northern Ireland, an intra-community supply (K) to a
   buyer with a VAT identifier of the prefix XI and an address in GB, with
-  the freight as a charge in K. CEN
+  the freight as a charge in K; a carpenter's final invoice to a
+  household with hours in quarter hours, a line allowance and a document
+  level charge in percent that both need rounding, two instalments as
+  prepaid amount and a negative rounding amount to a whole euro. CEN
   checks a VAT amount only to within one unit of the currency, so a VAT
   amount cut off at the cent instead of rounded breaks no rule.
   `billing.xml` is the BillingDocument written by hand, `valid-ubl.xml` and

@@ -12,6 +12,8 @@ canary-islands/valid-cii.xml	VAT	ESA12345674	LP-2026/0457
 canary-islands/valid-ubl.xml	VAT	ESA12345674	LP-2026/0457
 cancellation-negative/valid-cii.xml	VAT	DE314159279	ST-2026-0031
 cancellation-negative/valid-ubl.xml	VAT	DE314159279	ST-2026-0031
+carpenter-instalments/valid-cii.xml	VAT	DE817263547	TS-2026-0388
+carpenter-instalments/valid-ubl.xml	VAT	DE817263547	TS-2026-0388
 ceuta-ipsi/valid-cii.xml	VAT	ESA12345674	CE-2026-0208
 ceuta-ipsi/valid-ubl.xml	VAT	ESA12345674	CE-2026-0208
 construction-13b/valid-cii.xml	TAX	27/840/11223	TB-2026/118

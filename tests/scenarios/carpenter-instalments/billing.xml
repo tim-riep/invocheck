@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A carpenter's final invoice to a household after two instalments
+     paid during the work: labour by the hour in quarter hours, oak boards
+     by the square metre with a line allowance of 5 % (124.608 rounded to
+     124.61), a document level charge of 3 % of the material for small
+     parts (71.0265 rounded to 71.03), VAT rounded (841.4302), both
+     instalments as prepaid amount (BT-113) and a negative rounding amount
+     (BT-114) to a whole euro due. The labour costs for § 35a EStG are in a
+     note. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>TS-2026-0388</DocumentNumber>
+  <IssueDate>2026-11-19</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-03</PaymentDueDate>
+  <PaymentTerms>Zahlbar innerhalb von 14 Tagen ohne Abzug.</PaymentTerms>
+  <Note><SubjectCode>AAI</SubjectCode><Content>Abschlagszahlungen: 1.500,00 EUR am 02.10.2026 und 2.000,00 EUR am 23.10.2026.</Content></Note>
+  <Note><SubjectCode>TXD</SubjectCode><Content>Arbeits- und Fahrtkosten nach § 35a EStG: 1.990,00 EUR netto, 2.368,10 EUR brutto.</Content></Note>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Tischlerei Brandt GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 4471</LegalRegistrationIdentifier>
+    <VATIdentifier>DE817263547</VATIdentifier>
+    <PostalAddress><Line1>Werkstattweg 3</Line1><City>Lüneburg</City><PostCode>21337</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Büro</ContactPoint><Telephone>+49 4131 77120</Telephone><Email>buero@tischlerei-brandt.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Henrike und Jonas Petersen</Name>
+    <PostalAddress><Line1>Am Kalkberg 19</Line1><City>Lüneburg</City><PostCode>21339</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <BillingPeriod><StartDate>2026-09-28</StartDate><EndDate>2026-11-13</EndDate></BillingPeriod>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>TS-2026-0388</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE44240501100012345678</AccountIdentifier><AccountName>Tischlerei Brandt GmbH</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentCharge><Amount>71.03</Amount><BaseAmount>2367.55</BaseAmount><Percentage>3</Percentage><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Kleinmaterial und Befestigung</Reason><ReasonCode>ABK</ReasonCode></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>4357.55</LineNetTotal>
+    <ChargeTotal>71.03</ChargeTotal>
+    <TotalWithoutVAT>4428.58</TotalWithoutVAT>
+    <VATTotal>841.43</VATTotal>
+    <TotalWithVAT>5270.01</TotalWithVAT>
+    <PaidAmount>3500.00</PaidAmount>
+    <RoundingAmount>-0.01</RoundingAmount>
+    <AmountDue>1770.00</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>4428.58</TaxableAmount><VATAmount>841.43</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>26.5</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>1537.00</NetAmount>
+    <PriceDetails><NetPrice>58.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Arbeitszeit Geselle</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>4.25</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>306.00</NetAmount>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Arbeitszeit Meister</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>38.4</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>2367.55</NetAmount>
+    <Allowance><Amount>124.61</Amount><BaseAmount>2492.16</BaseAmount><Percentage>5</Percentage><Reason>Restposten Sortierung B</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>64.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Eichendielen geölt, 20 x 180 mm</Name><SellerIdentifier>EI-D-20180</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>147.00</NetAmount>
+    <PriceDetails><NetPrice>24.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Anfahrt Baustelle</Name></ItemInformation>
+  </Line>
+</BillingDocument>
