@@ -186,7 +186,7 @@
   <!-- The heading: invoice or credit note. -->
   <xsl:function name="v:title" as="xs:string">
     <xsl:param name="code" as="xs:string?"/>
-    <xsl:variable name="credit" select="normalize-space($code) = ('81', '83', '261', '262', '296', '308', '381', '396', '420', '458', '532')"/>
+    <xsl:variable name="credit" select="normalize-space($code) = ('81', '83', '261', '262', '296', '308', '381', '396', '420', '458', '502', '503', '532')"/>
     <xsl:sequence select="if ($l = 'de') then (if ($credit) then 'Gutschrift' else 'Rechnung')
         else (if ($credit) then 'Credit note' else 'Invoice')"/>
   </xsl:function>
