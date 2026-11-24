@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A travel agency credits a company for a group trip it cancelled: the
+     package price under the margin scheme for travel agents (§ 25 UStG, E
+     with VATEX-EU-D), reduced by a cancellation fee of 25 % as a line
+     allowance, and the conference room and visa service it had sold at
+     19 % (S). A credit note (381) with the invoice it corrects (BG-3), the
+     tax point date of that invoice (BT-7), and the refund paid by SEPA
+     credit transfer to the buyer's account. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>NL-GS-2026-0031</DocumentNumber>
+  <IssueDate>2026-11-16</IssueDate>
+  <DocumentTypeCode>381</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <TaxPointDate>2026-09-10</TaxPointDate>
+  <BuyerReference>Betriebsausflug 2026</BuyerReference>
+  <PaymentTerms>Der Betrag wird innerhalb von 10 Tagen auf Ihr Konto überwiesen.</PaymentTerms>
+  <Note><SubjectCode>AAI</SubjectCode><Content>Sonderregelung für Reisebüros nach § 25 UStG. Gutschrift zur Rechnung NL-2026-0815 wegen Stornierung der Gruppenreise Stockholm vom 12. bis 15.10.2026.</Content></Note>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <PrecedingDocument><Reference>NL-2026-0815</Reference><IssueDate>2026-09-10</IssueDate></PrecedingDocument>
+  <Seller>
+    <Name>Reisebüro Nordlicht GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 140771</LegalRegistrationIdentifier>
+    <VATIdentifier>DE577215669</VATIdentifier>
+    <PostalAddress><Line1>Große Bleichen 21</Line1><City>Hamburg</City><PostCode>20354</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Firmenreisen</ContactPoint><Telephone>+49 40 3570 4410</Telephone><Email>firmenreisen@nordlicht-reisen.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Ingenieurbüro Weber GmbH</Name>
+    <VATIdentifier>DE314159262</VATIdentifier>
+    <PostalAddress><Line1>Wandsbeker Chaussee 88</Line1><City>Hamburg</City><PostCode>22089</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>NL-GS-2026-0031</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE58200400000628808800</AccountIdentifier><AccountName>Ingenieurbüro Weber GmbH</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentTotals>
+    <LineNetTotal>8230.00</LineNetTotal>
+    <TotalWithoutVAT>8230.00</TotalWithoutVAT>
+    <VATTotal>144.40</VATTotal>
+    <TotalWithVAT>8374.40</TotalWithVAT>
+    <AmountDue>8374.40</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>760.00</TaxableAmount><VATAmount>144.40</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>7470.00</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Sonderregelung für Reisebüros</ExemptionReason><ExemptionReasonCode>VATEX-EU-D</ExemptionReasonCode></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>8</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>7470.00</NetAmount>
+    <BillingPeriod><StartDate>2026-10-12</StartDate><EndDate>2026-10-15</EndDate></BillingPeriod>
+    <Allowance><Amount>2490.00</Amount><BaseAmount>9960.00</BaseAmount><Percentage>25</Percentage><Reason>Stornogebühr</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>1245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Gruppenreise Stockholm, 4 Tage, Flug und Hotel</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>480.00</NetAmount>
+    <PriceDetails><NetPrice>480.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Tagungsraum Hotel Skeppsholmen, 1 Tag</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>8</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>280.00</NetAmount>
+    <PriceDetails><NetPrice>35.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Servicegebühr Reiseunterlagen</Name></ItemInformation>
+  </Line>
+</BillingDocument>

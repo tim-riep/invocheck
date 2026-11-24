@@ -1758,7 +1758,14 @@ and e-mail addresses, and fails the run if it finds one.
   list (BR-CL-22), give the breakdown at 19 % the exemption reason
   (BR-S-10) and show VAT on the van (BR-E-09; CEN has no rule for the
   rate of an exempt breakdown, so a rate of 19 % with a VAT amount of 0.00
-  only breaks BR-CO-17). Two cases cannot be variants:
+  only breaks BR-CO-17); a travel agency's credit note (381) for a
+  cancelled group trip under the margin scheme for travel agents (E with
+  VATEX-EU-D) reduced by a cancellation fee as a line allowance, besides
+  services at 19 %, with the corrected invoice (BG-3), its tax point date
+  (BT-7) and the refund to the buyer's account, whose variants give the
+  tax point also as a code (BR-CO-03), the buyer's VAT identifier without
+  country prefix (BR-CO-09) and a note a subject code of no list
+  (BR-CL-08). Two cases cannot be variants:
   CEN does not
   report BR-CO-25 (an amount due without due date or payment terms), and a
   type code XRechnung does not list (BR-DE-17) is a warning only. CEN

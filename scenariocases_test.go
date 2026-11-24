@@ -1025,6 +1025,15 @@ var scenarios = []scenario{
 			// VAT amount of 0.00 it reports only BR-CO-17.
 			expect: rulesFor("BR-E-09")},
 	}},
+	// A credit note under the margin scheme for travel agents.
+	{name: "travel-agency-credit-note", cius: zugferdEN16931, key: vatKey("DE577215669", "NL-GS-2026-0031"), variants: []scenarioVariant{
+		{name: "tax-point-twice", about: "the tax point both as a date (BT-7) and as a code (BT-8)",
+			edits: []edit{{"<TaxPointDate>2026-09-10</TaxPointDate>", "<TaxPointDate>2026-09-10</TaxPointDate><TaxPointDateCode>3</TaxPointDateCode>"}}, expect: rulesFor("BR-CO-03")},
+		{name: "buyer-vat-prefix", about: "the VAT identifier of the buyer (BT-48) without its country prefix",
+			edits: []edit{{"<VATIdentifier>DE314159262</VATIdentifier>", "<VATIdentifier>314159262</VATIdentifier>"}}, expect: rulesFor("BR-CO-09")},
+		{name: "note-subject", about: "a note with a subject code (BT-21) of no list",
+			edits: []edit{{"<SubjectCode>AAI</SubjectCode>", "<SubjectCode>MRG</SubjectCode>"}}, expect: map[string][]string{"ubl": {"BR-CL-08"}, "cii": {"BR-CL-08", "FX-SCH-A-000553"}}},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

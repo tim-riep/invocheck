@@ -100,6 +100,8 @@ tax-representative/valid-cii.xml	-
 tax-representative/valid-ubl.xml	-
 trade-fair-five-categories/valid-cii.xml	VAT	DE555666771	MB-2026-11-0412
 trade-fair-five-categories/valid-ubl.xml	VAT	DE555666771	MB-2026-11-0412
+travel-agency-credit-note/valid-cii.xml	VAT	DE577215669	NL-GS-2026-0031
+travel-agency-credit-note/valid-ubl.xml	VAT	DE577215669	NL-GS-2026-0031
 used-van-margin-scheme/valid-cii.xml	VAT	DE271828456	AH-26-04417
 used-van-margin-scheme/valid-ubl.xml	VAT	DE271828456	AH-26-04417
 utility-settlement-refund/valid-cii.xml	VAT	DE147258365	JA-2026-00481516
