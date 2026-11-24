@@ -111,6 +111,11 @@ func TestBackupAndDeleteTenant(t *testing.T) {
 	if _, err := b.TenantBySlug(ctx, "acme"); err != nil {
 		t.Errorf("backup: %v", err)
 	}
+	// The id of a deleted tenant is not given again.
+	c, err := d.CreateTenant(ctx, "gamma", "")
+	if err != nil || c.ID <= a.ID {
+		t.Errorf("new tenant after a deletion: %v %+v (deleted id %d)", err, c, a.ID)
+	}
 	if _, err := CheckBackup(ctx, filepath.Join(t.TempDir(), "missing.db")); err == nil {
 		t.Error("check of a missing file")
 	}

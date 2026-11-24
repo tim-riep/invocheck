@@ -62,5 +62,36 @@ func (d *DB) DeleteTenant(ctx context.Context, tenantID int64) error {
 	if tenantID == Platform {
 		return ErrNotFound
 	}
-	return affected(d.sql.ExecContext(ctx, `DELETE FROM tenants WHERE id = ?`, tenantID))
+	return d.tx(ctx, func(tx *sql.Tx) error {
+		var slug string
+		err := tx.QueryRowContext(ctx, `SELECT slug FROM tenants WHERE id = ?`, tenantID).Scan(&slug)
+		if errors.Is(err, sql.ErrNoRows) {
+			return ErrNotFound
+		}
+		if err != nil {
+			return err
+		}
+		if _, err := tx.ExecContext(ctx, `INSERT OR REPLACE INTO deleted_tenants (id, slug, deleted_at) VALUES (?, ?, ?)`, tenantID, slug, d.now()); err != nil {
+			return err
+		}
+		return affected(tx.ExecContext(ctx, `DELETE FROM tenants WHERE id = ?`, tenantID))
+	})
+}
+
+// BackupFile writes a consistent copy of the SQLite database at src (any
+// of the server's: measure.db, outbox.db) to dest with VACUUM INTO, as
+// Backup does; src must exist.
+func BackupFile(ctx context.Context, src, dest string) error {
+	if _, err := os.Stat(src); err != nil {
+		return fmt.Errorf("store: backup: %w", err)
+	}
+	q := url.Values{}
+	q.Add("_pragma", "busy_timeout(10000)")
+	db, err := sql.Open("sqlite", "file:"+src+"?"+q.Encode())
+	if err != nil {
+		return fmt.Errorf("store: %w", err)
+	}
+	defer db.Close()
+	d := &DB{sql: db, path: src}
+	return d.Backup(ctx, dest)
 }

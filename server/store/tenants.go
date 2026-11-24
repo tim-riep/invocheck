@@ -145,7 +145,10 @@ func (d *DB) CreateTenant(ctx context.Context, slug, name string) (*Tenant, erro
 	}
 	for range 5 { // a new key prefix if the random one is taken
 		prefix := randomString(8, lowerAlnum)
-		row := d.sql.QueryRowContext(ctx, `INSERT INTO tenants (slug, name, key_prefix, created_at) VALUES (?, ?, ?, ?)
+		// The id follows every id given before, a deleted tenant's too
+		// (deleted_tenants).
+		row := d.sql.QueryRowContext(ctx, `INSERT INTO tenants (id, slug, name, key_prefix, created_at)
+			VALUES (max(ifnull((SELECT max(id) FROM tenants), 0), ifnull((SELECT max(id) FROM deleted_tenants), 0)) + 1, ?, ?, ?, ?)
 			RETURNING `+tenantCols, slug, name, prefix, d.now())
 		t, err := scanTenant(row)
 		if isUnique(err) {
