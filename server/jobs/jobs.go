@@ -296,17 +296,35 @@ type Submission struct {
 	Accepted time.Time
 }
 
+// Room reports whether the queue has a place for a job of the tenant
+// now: ErrQueueFull or ErrTenantQueueFull if not. It takes no place;
+// Submit checks again. The API asks before it counts a job against the
+// tenant's daily quota, so a full queue refuses a job without a count
+// and its refund.
+func (m *Manager) Room(tenantID int64) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.room(tenantID)
+}
+
+// room is Room; m.mu is held.
+func (m *Manager) room(tenantID int64) error {
+	if m.queued+m.reserved+m.waiting >= m.o.Queue {
+		return ErrQueueFull
+	}
+	if m.o.TenantQueue > 0 && m.pending[tenantID] >= m.o.TenantQueue {
+		return ErrTenantQueueFull
+	}
+	return nil
+}
+
 // Submit records a poll job, writes its input to the buffer and queues
 // it. ErrQueueFull if the queue is full.
 func (m *Manager) Submit(ctx context.Context, s Submission) (*store.Job, error) {
 	m.mu.Lock()
-	if m.queued+m.reserved+m.waiting >= m.o.Queue {
+	if err := m.room(s.TenantID); err != nil {
 		m.mu.Unlock()
-		return nil, ErrQueueFull
-	}
-	if m.o.TenantQueue > 0 && m.pending[s.TenantID] >= m.o.TenantQueue {
-		m.mu.Unlock()
-		return nil, ErrTenantQueueFull
+		return nil, err
 	}
 	m.reserved++
 	m.pending[s.TenantID]++

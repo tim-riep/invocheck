@@ -143,6 +143,13 @@ func (o Options) submit(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	// A full queue refuses the job before it is counted: a tenant that
+	// keeps sending to its full share costs no count and refund, and no
+	// job of another request is refused for the quota by a count taken
+	// back a moment later. Submit checks again.
+	if queueFull(w, o.Jobs.Room(t.ID)) {
+		return
+	}
 	// The quota counts the job now; its check slot is the runner's.
 	// The job is created with the time it was counted at (none without
 	// limits), so a refund takes the count back from that day.
@@ -156,14 +163,7 @@ func (o Options) submit(w http.ResponseWriter, r *http.Request) {
 		CallbackURL: cb, Accepted: accepted,
 	})
 	done(err != nil)
-	if errors.Is(err, jobs.ErrQueueFull) {
-		w.Header().Set("Retry-After", "30")
-		httpx.Error(w, http.StatusTooManyRequests, "queue_full", "too many jobs are waiting; try again later")
-		return
-	}
-	if errors.Is(err, jobs.ErrTenantQueueFull) {
-		w.Header().Set("Retry-After", "30")
-		httpx.Error(w, http.StatusTooManyRequests, "tenant_queue_full", "too many of your jobs are waiting; try again later")
+	if queueFull(w, err) {
 		return
 	}
 	if err != nil {
@@ -179,6 +179,22 @@ func (o Options) submit(w http.ResponseWriter, r *http.Request) {
 		Status string `json:"status"`
 		URL    string `json:"url"`
 	}{j.ID, j.State, resp.URL})
+}
+
+// queueFull answers 429 if err is jobs.ErrQueueFull or
+// jobs.ErrTenantQueueFull, and reports whether it did.
+func queueFull(w http.ResponseWriter, err error) bool {
+	switch {
+	case errors.Is(err, jobs.ErrQueueFull):
+		w.Header().Set("Retry-After", "30")
+		httpx.Error(w, http.StatusTooManyRequests, "queue_full", "too many jobs are waiting; try again later")
+	case errors.Is(err, jobs.ErrTenantQueueFull):
+		w.Header().Set("Retry-After", "30")
+		httpx.Error(w, http.StatusTooManyRequests, "tenant_queue_full", "too many of your jobs are waiting; try again later")
+	default:
+		return false
+	}
+	return true
 }
 
 // getJob finds the job of the path for the tenant and answers 404 or 410

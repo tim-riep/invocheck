@@ -36,7 +36,9 @@ info:
     (queue_full for the whole server, tenant_queue_full for the tenant).
     A body above the tenant's upload limit or the server's body limit is
     413 too_large. A check the server failed to do is not counted against
-    the daily quota.
+    the daily quota, nor a job refused for a full queue: the queue is
+    asked first, so a full one answers queue_full or tenant_queue_full
+    also when the quota is used up.
   license:
     name: Apache-2.0
     identifier: Apache-2.0

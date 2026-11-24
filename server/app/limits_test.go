@@ -59,7 +59,7 @@ func limitsServer(t *testing.T, c config.Config, w checker.Worker, l store.Limit
 	d.Limits = g
 	// The jobs manager of testDeps stays idle; this one uses the guard.
 	jm := jobs.New(jobs.Options{
-		DB: db, Worker: d.Worker, Dir: filepath.Join(t.TempDir(), "buffer"), Runners: c.Jobs.Workers, Queue: c.Jobs.Queue,
+		DB: db, Worker: d.Worker, Dir: filepath.Join(t.TempDir(), "buffer"), Runners: c.Jobs.Workers, Queue: c.Jobs.Queue, TenantQueue: c.Jobs.TenantQueue,
 		CheckTimeout: c.Jobs.CheckTimeout.D(), MaxAttempts: 1, TTL: c.Buffer.TTL.D(), KeepExpired: c.Buffer.KeepExpired.D(),
 		Slots: g, Refund: g.RefundJob,
 	})
@@ -142,6 +142,45 @@ func TestTenantDailyQuota(t *testing.T) {
 	// A bad request is not counted either.
 	if resp, b := post(t, f.URL+"/beta/api/v1/check", "application/xml", inv, "Authorization", f.bearer("beta")); resp.StatusCode != 200 {
 		t.Fatalf("beta: %s %s", resp.Status, b)
+	}
+}
+
+// A job refused for a full queue is not counted against the daily quota,
+// not even for a moment: a tenant whose share of the queue is full gets
+// tenant_queue_full, also when its quota is used up by the jobs in the
+// queue (a count taken first would answer daily_quota), and only a job
+// with room in the queue is refused for the quota.
+func TestQueueFullCountsNothing(t *testing.T) {
+	ctx := context.Background()
+	inv := read(t, validCase)
+	g := newGate(t)
+	c := testConfig(func(c *config.Config) { c.Jobs.Workers = 1; c.Jobs.Queue = 10; c.Jobs.TenantQueue = 1 })
+	f, acme, _ := limitsServer(t, c, g, store.Limits{DailyQuota: 2})
+	released := false
+	defer func() {
+		if !released {
+			close(g.release)
+		}
+	}()
+	running := f.submit(t, "acme", inv, "")
+	<-g.started
+	queued := f.submit(t, "acme", inv, "")
+	for range 3 {
+		resp, b := post(t, f.URL+"/acme/api/v1/jobs", "application/xml", inv, "Authorization", f.bearer("acme"))
+		if resp.StatusCode != http.StatusTooManyRequests || errorCode(t, b) != "tenant_queue_full" {
+			t.Fatalf("a job beyond the tenant's share: %s %s", resp.Status, b)
+		}
+	}
+	if n, _ := f.db.DailyChecks(ctx, acme.ID); n != 2 {
+		t.Fatalf("counted %d checks, want 2 (a full queue counts nothing)", n)
+	}
+	close(g.release)
+	released = true
+	f.wait(t, "acme", running)
+	f.wait(t, "acme", queued)
+	resp, b := post(t, f.URL+"/acme/api/v1/jobs", "application/xml", inv, "Authorization", f.bearer("acme"))
+	if resp.StatusCode != http.StatusTooManyRequests || errorCode(t, b) != "daily_quota" {
+		t.Fatalf("a job over the quota with room in the queue: %s %s", resp.Status, b)
 	}
 }
 

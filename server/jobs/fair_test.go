@@ -324,6 +324,9 @@ func TestDeleteQueuedGivesPlaceBack(t *testing.T) {
 	if _, err := submit(acme); !errors.Is(err, ErrTenantQueueFull) {
 		t.Fatalf("acme's third job: %v, want ErrTenantQueueFull", err)
 	}
+	if err := m.Room(acme.ID); !errors.Is(err, ErrTenantQueueFull) {
+		t.Fatalf("room for acme: %v, want ErrTenantQueueFull", err)
+	}
 	for _, j := range []*store.Job{queued[0], queued[2]} {
 		if err := m.Delete(ctx, acme.ID, j.ID); err != nil {
 			t.Fatal(err)
@@ -331,6 +334,9 @@ func TestDeleteQueuedGivesPlaceBack(t *testing.T) {
 	}
 	if d, td := m.Depth(), m.TenantDepth(acme.ID); d != 2 || td != 0 {
 		t.Errorf("after deleting acme's queued jobs: depth %d, acme's %d; want 2 and 0", d, td)
+	}
+	if err := m.Room(acme.ID); err != nil {
+		t.Errorf("room for acme after deleting its queued jobs: %v", err)
 	}
 	j, err := submit(acme)
 	if err != nil {

@@ -1073,8 +1073,8 @@ build, `deploy/` final review (read-only root filesystem, volumes,
 healthcheck), `docs/server-design.md` brought in line with what was built,
 README "Server" complete with a "Known limits" paragraph.
 
-**Reviews after M14.** Twenty-three review rounds so far (R, S, T, U/V, W, X/Y,
-Z, Q, P, O, N, L, K, J, I, H, G, F, E, C, B, A, AA), each recorded in server-history.md with its findings; every finding was
+**Reviews after M14.** Twenty-four review rounds so far (R, S, T, U/V, W, X/Y,
+Z, Q, P, O, N, L, K, J, I, H, G, F, E, C, B, A, AA, AB), each recorded in server-history.md with its findings; every finding was
 fixed with a test or is listed there as reviewed and left as it is.
 
 ## 5. Deviations and additions: summary
@@ -1153,7 +1153,8 @@ are its finding numbers.
   bucket), the largest upload, and a daily quota in `main.db` counted
   when a check is accepted and taken back when the server failed it, from the day it was
   accepted (K1, J1); a job is created with the time it was counted at
-  (H1). The running counts
+  (H1); a job refused for a full queue is not counted at all, the queue
+  is asked first (AB2). The running counts
   and buckets live in the gateway's memory.
 
 ### Panels and logins
@@ -1167,7 +1168,8 @@ are its finding numbers.
   address has attempts left (V1). At most four password hashes are
   computed at once (S5); an unknown user and a user without a password
   cost one hash too (S6).
-- A new password ends the user's other sessions (W2); disabling a user,
+- A new password ends the user's other sessions (W2), and so does
+  unlinking a user's single sign-on account (AB1); disabling a user,
   or a tenant in the admin panel or with `tenant disable`, ends their
   sessions in the same write, so enabling them again revives none (A1).
 - Statistics also on the tenant panel (`/panel/stats`, every member):

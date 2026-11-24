@@ -2202,3 +2202,36 @@ reads of bodies and answers, all bounded. Left as an idea: when every
 proxy itself), so clients inside a network listed in `http.trust_proxy`
 share one login bucket; narrowing `trust_proxy` to the proxies avoids
 it.
+
+## Twenty-fourth review after M14
+
+A twenty-fourth pass (AB for its findings) over the server as a whole,
+run beside the twenty-third; it takes up AB1, a fix a stopped agent had
+left uncommitted. `go test -race ./...` in `server/` passed before the
+changes. Found and fixed:
+
+- **AB1 Unlinking single sign-on left the user's sessions.** An owner
+  unlinks a user's OIDC subject when the provider gave the address to
+  someone else; a session that subject had opened stayed valid until its
+  timeout. `ClearOIDCSubject` ends the user's sessions in the same
+  write, all but the session of the request when owners unlink
+  themselves. Test `TestOIDCLinksExistingUser`.
+- **AB2 A job refused for a full queue was counted for a moment.** The
+  API counted a job against the daily quota before `Submit` found the
+  queue (or the tenant's share) full, and took the count back after: a
+  write and its refund for every refusal of a tenant that keeps sending
+  to its full share, and a tenant whose quota was used up by its queued
+  jobs got `daily_quota` instead of `tenant_queue_full`, as K1 had found
+  for the check slots. The API asks the queue first now
+  (`Manager.Room`); `Submit` checks again. Test
+  `TestQueueFullCountsNothing`.
+
+Reviewed and left as they are: the tenant statistics page (the tenant
+id is set after the query is parsed, so neither `tenant=` nor
+`by=tenant` reaches another tenant; the periods of a chart stop at 400);
+the encoded queries the templates take as `template.URL` (keys and
+values are escaped, so no scheme can be injected); the 308 redirect of
+an unclean path (a backslash is escaped, so no `/\host` leaves the
+site); the outbox's drop and retry paths; the guard's limits read under
+the jobs manager's lock (a read of the tenant every 5 seconds, no
+connection held while waiting for the lock).
