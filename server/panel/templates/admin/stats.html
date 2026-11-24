@@ -21,44 +21,6 @@
   <a href="{{.Base}}/stats?{{.Data.CSV}}">{{.T "stats.csv"}}</a>
 </form>
 
-<h2>{{.T "stats.by_mode"}}</h2>
-<table>
-<thead><tr><th>{{.T "col.mode"}}</th><th>{{.T "stats.checks"}}</th><th>{{.T "stats.countable"}}</th><th>{{.T "stats.uncountable"}}</th><th>{{.T "stats.documents"}}</th><th>{{.T "stats.duplicates"}}</th></tr></thead>
-<tbody>
-{{range .Data.Modes}}
-<tr><td>{{$.T (printf "mode.%s" .Mode)}}</td><td>{{.Checks}}</td><td>{{.Countable}}</td><td>{{.Uncountable}}</td><td>{{.Documents}}</td><td>{{dups .}}</td></tr>
-{{end}}
-{{with .Data.Total}}<tr><th>{{$.T "stats.total"}}</th><th>{{.Checks}}</th><th>{{.Countable}}</th><th>{{.Uncountable}}</th><th>{{.Documents}}</th><th>{{dups .}}</th></tr>{{end}}
-</tbody>
-</table>
-
-<h2>{{.T "stats.charts"}}</h2>
-{{template "charts" .}}
-
-<h2>{{.T "stats.table"}}</h2>
-<table>
-<thead><tr>
-  {{if .Data.HasPeriod}}<th>{{.T (printf "stats.period.%s" $f.Period)}}</th>{{end}}
-  {{if index $f.By "tenant"}}<th>{{.T "col.tenant"}}</th>{{end}}
-  {{if index $f.By "mode"}}<th>{{.T "col.mode"}}</th>{{end}}
-  {{if index $f.By "verdict"}}<th>{{.T "col.verdict"}}</th>{{end}}
-  <th>{{.T "stats.checks"}}</th><th>{{.T "stats.countable"}}</th><th>{{.T "stats.uncountable"}}</th><th>{{.T "stats.documents"}}</th><th>{{.T "stats.duplicates"}}</th>
-</tr></thead>
-<tbody>
-{{range .Data.Rows}}
-<tr>
-  {{if $.Data.HasPeriod}}<td>{{.Period}}</td>{{end}}
-  {{if index $f.By "tenant"}}<td>{{.Tenant}}</td>{{end}}
-  {{if index $f.By "mode"}}<td>{{$.T (printf "mode.%s" .Mode)}}</td>{{end}}
-  {{if index $f.By "verdict"}}<td>{{$.T (printf "verdict.%s" .Verdict)}}</td>{{end}}
-  <td>{{.Checks}}</td><td>{{.Countable}}</td><td>{{.Uncountable}}</td><td>{{.Documents}}</td><td>{{dups .Row}}</td>
-</tr>
-{{else}}
-<tr><td colspan="9">{{.T "stats.empty"}}</td></tr>
-{{end}}
-</tbody>
-</table>
-<p class="note">{{.T "stats.note"}}</p>
-<p class="note">{{.T "stats.note_dup"}}</p>
+{{template "statsbody" .}}
 {{end}}
 {{end}}

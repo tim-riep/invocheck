@@ -1,6 +1,7 @@
 package panel
 
 import (
+	"context"
 	"encoding/csv"
 	"html/template"
 	"net/http"
@@ -16,7 +17,10 @@ import (
 // SetStats gives the admin panel its statistics: the measurement store in
 // process or a client of the measurement server. Without, the statistics
 // page says that none are available.
-func (a *Admin) SetStats(src measure.Source) { a.o.Stats = src }
+//
+// The tenant panel gets the same source for its page of the tenant's
+// own statistics.
+func (a *Admin) SetStats(src measure.Source) { a.o.Stats, a.p.o.Stats = src, src }
 
 // statsTexts are merged into texts; kept apart from i18n.go.
 var statsTexts = map[string]map[string]string{
@@ -237,55 +241,69 @@ func (a *Admin) statsPage(w http.ResponseWriter, r *http.Request, rq *request) {
 		}
 	}
 	if r.URL.Query().Get("format") == "csv" {
-		a.statsCSV(w, v, q, out)
+		statsCSV(w, q, out)
 		return
 	}
-	// The overview: the whole range by mode.
-	modes, err := a.o.Stats.Stats(ctx, measure.Query{From: q.From, To: q.To, TenantID: q.TenantID, Group: []string{measure.ByMode}})
+	sum, err := statsSummary(ctx, a.o.Stats, v, f, q)
 	if err != nil {
 		a.p.o.Log.Error("admin statistics", "error", err.Error())
 		a.fail(w, rq, http.StatusBadGateway, "stats.unavailable")
 		return
 	}
-	var total measure.Row
-	for _, m := range modes {
-		total.Checks += m.Checks
-		total.Countable += m.Countable
-		total.Uncountable += m.Uncountable
-		total.Documents += m.Documents
-	}
-	// The charts: by mode and period over the range.
-	cq := measure.Query{From: q.From, To: q.To, TenantID: q.TenantID, Group: []string{measure.ByMode}}
-	if f.Period != "all" {
-		cq.Group = append([]string{f.Period}, cq.Group...)
-	}
-	var charts []barChart
-	tooMany := false
-	if f.Period != "all" && len(periods(f.Period, q.From, q.To)) > chartMaxBars {
-		tooMany = true
-	} else {
-		crows, err := a.o.Stats.Stats(ctx, cq)
-		if err != nil {
-			a.p.o.Log.Error("admin statistics", "error", err.Error())
-			a.fail(w, rq, http.StatusBadGateway, "stats.unavailable")
-			return
-		}
-		charts, tooMany = statsCharts(v, f.Period, q.From, q.To, crows)
-	}
 	csvQuery := r.URL.Query()
 	csvQuery.Set("format", "csv")
 	v.Data = map[string]any{
-		"Available": true, "Form": f, "Tenants": ts, "Rows": out, "Modes": modes, "Total": total,
+		"Available": true, "Form": f, "Tenants": ts, "Rows": out, "Modes": sum.Modes, "Total": sum.Total,
 		"HasPeriod": f.Period != "all", "CSV": template.URL(csvQuery.Encode()), // encoded here, not escaped again
-		"Charts": charts, "ChartTooMany": tooMany,
+		"Charts": sum.Charts, "ChartTooMany": sum.TooMany,
 		"Dims":    []string{measure.ByTenant, measure.ByMode, measure.ByVerdict},
 		"Periods": []string{"all", measure.ByDay, measure.ByWeek, measure.ByMonth},
 	}
 	a.render(w, http.StatusOK, "stats", v)
 }
 
+// statsSum is the overview of a statistics page: the whole range by
+// mode, its total, and the charts.
+type statsSum struct {
+	Modes   []measure.Row
+	Total   measure.Row
+	Charts  []barChart
+	TooMany bool
+}
+
+// statsSummary queries the overview of the range and tenant of q.
+func statsSummary(ctx context.Context, src measure.Source, v *view, f statsForm, q measure.Query) (statsSum, error) {
+	var s statsSum
+	var err error
+	s.Modes, err = src.Stats(ctx, measure.Query{From: q.From, To: q.To, TenantID: q.TenantID, Group: []string{measure.ByMode}})
+	if err != nil {
+		return s, err
+	}
+	for _, m := range s.Modes {
+		s.Total.Checks += m.Checks
+		s.Total.Countable += m.Countable
+		s.Total.Uncountable += m.Uncountable
+		s.Total.Documents += m.Documents
+	}
+	// The charts: by mode and period over the range.
+	cq := measure.Query{From: q.From, To: q.To, TenantID: q.TenantID, Group: []string{measure.ByMode}}
+	if f.Period != "all" {
+		if len(periods(f.Period, q.From, q.To)) > chartMaxBars {
+			s.TooMany = true
+			return s, nil
+		}
+		cq.Group = append([]string{f.Period}, cq.Group...)
+	}
+	rows, err := src.Stats(ctx, cq)
+	if err != nil {
+		return s, err
+	}
+	s.Charts, s.TooMany = statsCharts(v, f.Period, q.From, q.To, rows)
+	return s, nil
+}
+
 // statsCSV writes the rows as CSV with the grouped columns.
-func (a *Admin) statsCSV(w http.ResponseWriter, v *view, q measure.Query, rows []statsRow) {
+func statsCSV(w http.ResponseWriter, q measure.Query, rows []statsRow) {
 	has := map[string]bool{}
 	period := ""
 	for _, g := range q.Group {

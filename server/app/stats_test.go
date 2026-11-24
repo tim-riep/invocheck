@@ -208,6 +208,29 @@ func TestMeasuredChecks(t *testing.T) {
 			t.Errorf("an owner at %s: %s", p, resp.Status)
 		}
 	}
+
+	// The tenant's own statistics: acme's checks only, whatever the
+	// query asks for.
+	for _, q := range []string{"", "?tenant=beta&by=tenant&by=mode"} {
+		resp, body = o.get("/acme/panel/stats" + q)
+		wantStatus(t, "tenant stats "+q, resp, body, 200)
+		for _, s := range []string{`href="/acme/panel/stats" aria-current="page"`, "Over time", `<figure class="chart">`,
+			"<td>synchronous</td><td>3</td><td>2</td><td>1</td><td>1</td><td>1</td>",
+			"<td>asynchronous (polling)</td><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td>",
+			"<th>Total</th><th>4</th><th>3</th><th>1</th><th>1</th><th>2</th>"} {
+			if !strings.Contains(body, s) {
+				t.Errorf("tenant stats%s has no %q", q, s)
+			}
+		}
+		if strings.Contains(body, "Beta") || strings.Contains(body, `name="tenant"`) || strings.Contains(body, `value="tenant"`) {
+			t.Errorf("tenant stats%s show other tenants or a tenant filter", q)
+		}
+	}
+	resp, body = o.get("/acme/panel/stats?period=all&by=tenant&by=mode&tenant=beta&format=csv")
+	wantStatus(t, "tenant csv", resp, body, 200)
+	if want := "mode,checks,countable,not_countable,documents,duplicates\npoll,1,1,0,0,1\nsync,3,2,1,1,1\n"; body != want {
+		t.Errorf("tenant csv:\n%s\nwant\n%s", body, want)
+	}
 }
 
 func itoa(n int64) string { return strconv.FormatInt(n, 10) }
@@ -220,6 +243,13 @@ func TestAdminStatsNotConfigured(t *testing.T) {
 	wantStatus(t, "stats page", resp, body, 200)
 	if !strings.Contains(body, "measurement is not configured") {
 		t.Errorf("no note: %.800s", body)
+	}
+	o := f.english(t)
+	o.login("acme", "member@acme.test")
+	resp, body = o.get("/acme/panel/stats")
+	wantStatus(t, "tenant stats page", resp, body, 200)
+	if !strings.Contains(body, "measurement is not configured") {
+		t.Errorf("no note for the tenant: %.800s", body)
 	}
 	resp, body = b.get("/admin/measurement")
 	wantStatus(t, "measurement page", resp, body, 200)

@@ -53,7 +53,7 @@ func TestStatsCSVFormulas(t *testing.T) {
 	w := httptest.NewRecorder()
 	rows := []statsRow{{Row: measure.Row{TenantID: 1, Mode: "sync", Verdict: "=HYPERLINK(\"x\")", Checks: 1}, Tenant: "+evil"}}
 	q := measure.Query{Group: []string{measure.ByTenant, measure.ByMode, measure.ByVerdict}}
-	(&Admin{}).statsCSV(w, nil, q, rows)
+	statsCSV(w, q, rows)
 	for _, line := range strings.Split(strings.TrimSpace(w.Body.String()), "\n")[1:] {
 		for _, cell := range strings.Split(line, ",") {
 			cell = strings.TrimPrefix(cell, `"`)

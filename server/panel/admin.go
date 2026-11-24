@@ -96,7 +96,7 @@ func parseAdminPages() map[string]*template.Template {
 		if name == "layout" {
 			continue
 		}
-		pages[name] = template.Must(template.New(name).Funcs(funcs).ParseFS(assets, "templates/admin/layout.html", "templates/_usage.html", "templates/_chart.html", n))
+		pages[name] = template.Must(template.New(name).Funcs(funcs).ParseFS(assets, "templates/admin/layout.html", "templates/_usage.html", "templates/_stats.html", n))
 	}
 	return pages
 }

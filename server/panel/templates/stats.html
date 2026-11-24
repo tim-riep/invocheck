@@ -1,0 +1,21 @@
+{{define "content"}}
+<p class="note">{{.T "stats.tenant_note"}}</p>
+{{if .Data.Available}}{{$f := .Data.Form}}
+<form class="card filters" method="get" action="{{.Base}}/stats">
+  <label>{{.T "stats.from"}} <input type="date" name="from" value="{{$f.From}}" required></label>
+  <label>{{.T "stats.to"}} <input type="date" name="to" value="{{$f.To}}" required></label>
+  <label>{{.T "stats.period"}}
+    <select name="period">
+      {{range .Data.Periods}}<option value="{{.}}"{{if eq . $f.Period}} selected{{end}}>{{$.T (printf "stats.period.%s" .)}}</option>{{end}}
+    </select>
+  </label>
+  <fieldset><legend>{{.T "stats.by"}}</legend>
+    {{range .Data.Dims}}<label class="check"><input type="checkbox" name="by" value="{{.}}"{{if index $f.By .}} checked{{end}}> {{$.T (printf "col.%s" .)}}</label> {{end}}
+  </fieldset>
+  <button type="submit">{{.T "stats.show"}}</button>
+  <a href="{{.Base}}/stats?{{.Data.CSV}}">{{.T "stats.csv"}}</a>
+</form>
+
+{{template "statsbody" .}}
+{{end}}
+{{end}}

@@ -22,6 +22,7 @@ import (
 	"github.com/tim-riep/invocheck/server/httpx"
 	"github.com/tim-riep/invocheck/server/jobs"
 	"github.com/tim-riep/invocheck/server/limits"
+	"github.com/tim-riep/invocheck/server/measure"
 	"github.com/tim-riep/invocheck/server/retention"
 	"github.com/tim-riep/invocheck/server/store"
 	"github.com/tim-riep/invocheck/server/tenancy"
@@ -62,7 +63,10 @@ type Options struct {
 	Retention *retention.Manager
 	// Limits enforces and shows the tenants' limits (nil: none).
 	Limits *limits.Guard
-	Log    *slog.Logger
+	// Stats answers the page of the tenant's own statistics (nil: not
+	// shown); Admin.SetStats sets it.
+	Stats measure.Source
+	Log   *slog.Logger
 	// Uploads, if set, wraps the requests of logged-in users that carry
 	// a body (httpx.LimitUploads): taken after the session check, so a
 	// client without a session cannot hold the upload slots.
@@ -235,6 +239,7 @@ func (p *Panel) routes() {
 	handle("GET /panel/retention", member, p.retentionPage)
 	handle("GET /panel/retention/{id}/{file}", member, p.retentionFile)
 	handle("GET /panel/api", member, p.apiPage)
+	handle("GET /panel/stats", member, p.statsPage)
 	handle("GET /panel/users", owner, p.usersPage)
 	handle("POST /panel/users", owner, p.createUser)
 	handle("POST /panel/users/{id}/{action}", owner, p.userAction)

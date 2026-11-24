@@ -1,0 +1,83 @@
+package panel
+
+import (
+	"html/template"
+	"net/http"
+	"slices"
+	"time"
+
+	"github.com/tim-riep/invocheck/server/measure"
+)
+
+var tenantStatsTexts = map[string]map[string]string{
+	"en": {
+		"nav.stats":         "Statistics",
+		"stats.tenant_note": "The checks of this tenant through the API and this panel, as the server counts them.",
+	},
+	"de": {
+		"nav.stats":         "Statistik",
+		"stats.tenant_note": "Die Prüfungen dieses Mandanten über die API und dieses Panel, wie der Server sie zählt.",
+	},
+}
+
+func init() {
+	for lang, m := range tenantStatsTexts {
+		for k, v := range m {
+			if _, ok := texts[lang][k]; !ok {
+				texts[lang][k] = v
+			}
+		}
+	}
+}
+
+// statsPage shows the tenant's own statistics: the admin's page with the
+// tenant fixed and no grouping by tenant. Every member may see it; it
+// holds counts only.
+func (p *Panel) statsPage(w http.ResponseWriter, r *http.Request, rq *request) {
+	v := p.view(rq, "stats")
+	if p.o.Stats == nil {
+		v.Error = v.T("stats.none")
+		v.Data = map[string]any{"Available": false}
+		p.render(w, http.StatusOK, "stats", v)
+		return
+	}
+	query := r.URL.Query()
+	query.Del("tenant")
+	f, q, ok := parseStatsForm(query, time.Now())
+	if !ok {
+		v.Error = v.T("stats.bad_query")
+	}
+	delete(f.By, measure.ByTenant)
+	q.Group = slices.DeleteFunc(q.Group, func(g string) bool { return g == measure.ByTenant })
+	q.TenantID = rq.tenant.ID
+	ctx := r.Context()
+	rows, err := p.o.Stats.Stats(ctx, q)
+	if err != nil {
+		p.o.Log.Error("tenant statistics", "error", err.Error())
+		p.fail(w, rq, http.StatusBadGateway, "stats.unavailable")
+		return
+	}
+	out := make([]statsRow, len(rows))
+	for i, row := range rows {
+		out[i] = statsRow{Row: row}
+	}
+	if query.Get("format") == "csv" {
+		statsCSV(w, q, out)
+		return
+	}
+	sum, err := statsSummary(ctx, p.o.Stats, v, f, q)
+	if err != nil {
+		p.o.Log.Error("tenant statistics", "error", err.Error())
+		p.fail(w, rq, http.StatusBadGateway, "stats.unavailable")
+		return
+	}
+	query.Set("format", "csv")
+	v.Data = map[string]any{
+		"Available": true, "Form": f, "Rows": out, "Modes": sum.Modes, "Total": sum.Total,
+		"HasPeriod": f.Period != "all", "CSV": template.URL(query.Encode()), // encoded here, not escaped again
+		"Charts": sum.Charts, "ChartTooMany": sum.TooMany,
+		"Dims":    []string{measure.ByMode, measure.ByVerdict},
+		"Periods": []string{"all", measure.ByDay, measure.ByWeek, measure.ByMonth},
+	}
+	p.render(w, http.StatusOK, "stats", v)
+}
