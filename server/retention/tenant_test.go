@@ -6,12 +6,14 @@ import (
 	"context"
 	"errors"
 	"io"
+	"iter"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
 
+	"github.com/tim-riep/invocheck/server/blob"
 	"github.com/tim-riep/invocheck/server/retention"
 	"github.com/tim-riep/invocheck/server/store"
 )
@@ -179,5 +181,53 @@ func TestExportOneAtATime(t *testing.T) {
 	}
 	if err := e.m.Export(ctx, gamma, io.Discard); err != nil {
 		t.Fatalf("export of gamma: %v", err)
+	}
+}
+
+// listHook runs during its first List, as a check might be recorded
+// while a deletion works through the providers.
+type listHook struct {
+	blob.Store
+	hook func()
+}
+
+func (s *listHook) List(ctx context.Context, prefix string) iter.Seq2[blob.Object, error] {
+	if s.hook != nil {
+		s.hook()
+		s.hook = nil
+	}
+	return s.Store.List(ctx, prefix)
+}
+
+// A check recorded while the deletion runs (its request authorised
+// before the tenant was disabled) left its files in the buffer without a
+// row; a new tenant given the slug exported them.
+func TestDeleteTenantRemovesLateBufferFiles(t *testing.T) {
+	e := setup(t)
+	ctx := context.Background()
+	acme := e.tenant("acme", 0)
+	e.job(acme, "aaaaaaaaaaaaaaaaaaaaaaaaaa", false)
+	hooked := &listHook{Store: e.fs, hook: func() { e.job(acme, "bbbbbbbbbbbbbbbbbbbbbbbbbb", false) }}
+	reg, _ := blob.NewRegistry(map[string]blob.Store{"default": hooked}, "default")
+	m := retention.New(retention.Options{DB: e.db, Blobs: reg, BufferDir: e.buffer})
+	if err := m.DeleteTenant(ctx, acme); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(e.buffer, "acme")); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("buffer left: %v", err)
+	}
+	acme2 := e.tenant("acme", 0)
+	var buf bytes.Buffer
+	if err := m.Export(ctx, acme2, &buf); err != nil {
+		t.Fatal(err)
+	}
+	z, err := zip.NewReader(bytes.NewReader(buf.Bytes()), int64(buf.Len()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, f := range z.File {
+		if strings.HasPrefix(f.Name, "buffer/") {
+			t.Errorf("the new acme's export holds the old acme's %s", f.Name)
+		}
 	}
 }

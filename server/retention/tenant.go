@@ -363,11 +363,14 @@ func copyFile(src, name string, file func(string) (io.Writer, error)) error {
 
 // DeleteTenant removes the tenant and all its data: it disables the
 // tenant first (its sessions end, its keys stop working), then removes
-// every object below the tenant's slug in every provider, its buffer
-// directory and its rows (store.DB.DeleteTenant). A job the jobs manager
-// checks at that moment fails to record its result and leaves nothing.
-// If a provider fails, the tenant stays (disabled) and the deletion can
-// be run again.
+// its buffer directory, every object below the tenant's slug in every
+// provider, its rows (store.DB.DeleteTenant) and its buffer directory
+// once more: a check recorded after the first removal (a request
+// authorised before the tenant was disabled) left its files behind with
+// no row, and a new tenant given the slug exported them. A job the jobs
+// manager checks after the rows are gone fails to record its result and
+// removes its files. If a provider fails, the tenant stays (disabled)
+// and the deletion can be run again.
 func (m *Manager) DeleteTenant(ctx context.Context, t *store.Tenant) error {
 	if err := m.o.DB.SetTenantEnabled(ctx, t.ID, false); err != nil {
 		return fmt.Errorf("retention: delete %s: %w", t.Slug, err)
@@ -376,6 +379,9 @@ func (m *Manager) DeleteTenant(ctx context.Context, t *store.Tenant) error {
 	defer m.sweepMu.Unlock()
 	m.countMu.Lock()
 	defer m.countMu.Unlock()
+	if err := m.removeBuffer(t); err != nil {
+		return fmt.Errorf("retention: delete %s: %w", t.Slug, err)
+	}
 	seen := map[blob.Store]bool{}
 	var names []string
 	if m.o.Blobs != nil {
@@ -400,13 +406,19 @@ func (m *Manager) DeleteTenant(ctx context.Context, t *store.Tenant) error {
 			}
 		}
 	}
-	if m.o.BufferDir != "" {
-		if err := os.RemoveAll(filepath.Join(m.o.BufferDir, t.Slug)); err != nil {
-			return fmt.Errorf("retention: delete %s: %w", t.Slug, err)
-		}
-	}
 	if err := m.o.DB.DeleteTenant(ctx, t.ID); err != nil {
 		return fmt.Errorf("retention: delete %s: %w", t.Slug, err)
 	}
+	if err := m.removeBuffer(t); err != nil {
+		return fmt.Errorf("retention: delete %s: %w", t.Slug, err)
+	}
 	return nil
+}
+
+// removeBuffer removes the tenant's directory in the buffer.
+func (m *Manager) removeBuffer(t *store.Tenant) error {
+	if m.o.BufferDir == "" {
+		return nil
+	}
+	return os.RemoveAll(filepath.Join(m.o.BufferDir, t.Slug))
 }
