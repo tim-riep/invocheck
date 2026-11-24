@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A wine merchant's invoice to a restaurant with lines worth nothing: six
+     bottles as a discount in kind with a line allowance of 100 % (net
+     amount 0.00) and free sample bottles at a price of 0.00, besides the
+     wine, the deposit on bottles and crates at 19 % and olives at 7 %, with
+     VAT rounded per rate (614.40 x 19 % = 116.736, 35.76 x 7 % = 2.5032).
+     Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>WH-26-11-0731</DocumentNumber>
+  <IssueDate>2026-11-17</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-01</PaymentDueDate>
+  <PurchaseOrderReference>Bestellung vom 10.11.2026</PurchaseOrderReference>
+  <PaymentTerms>Zahlbar innerhalb von 14 Tagen ohne Abzug.</PaymentTerms>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Weinhandel Moselschleife GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 40917</LegalRegistrationIdentifier>
+    <VATIdentifier>DE515253540</VATIdentifier>
+    <PostalAddress><Line1>Uferallee 11</Line1><City>Bernkastel-Kues</City><PostCode>54470</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Gastronomievertrieb</ContactPoint><Telephone>+49 6531 97340</Telephone><Email>gastro@moselschleife.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Restaurant Zur Alten Fähre GmbH</Name>
+    <VATIdentifier>DE314159279</VATIdentifier>
+    <PostalAddress><Line1>Moselweinstraße 2</Line1><City>Traben-Trarbach</City><PostCode>56841</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <ActualDeliveryDate>2026-11-14</ActualDeliveryDate>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>WH-26-11-0731</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE68585501300000123456</AccountIdentifier><AccountName>Weinhandel Moselschleife GmbH</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentTotals>
+    <LineNetTotal>650.16</LineNetTotal>
+    <TotalWithoutVAT>650.16</TotalWithoutVAT>
+    <VATTotal>119.24</VATTotal>
+    <TotalWithVAT>769.40</TotalWithVAT>
+    <AmountDue>769.40</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>614.40</TaxableAmount><VATAmount>116.74</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>35.76</TaxableAmount><VATAmount>2.50</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>60</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>588.00</NetAmount>
+    <PriceDetails><NetPrice>9.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Riesling Spätlese 2024, 0,75 l</Name><SellerIdentifier>RS-24-075</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Note>Naturalrabatt: 6 Flaschen je 60 Flaschen</Note>
+    <Quantity>6</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>0.00</NetAmount>
+    <Allowance><Amount>58.80</Amount><BaseAmount>58.80</BaseAmount><Percentage>100</Percentage><Reason>Naturalrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>9.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Riesling Spätlese 2024, 0,75 l</Name><SellerIdentifier>RS-24-075</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Note>Kostenlose Probeflaschen</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>0.00</NetAmount>
+    <PriceDetails><NetPrice>0.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Grauburgunder 2025, 0,375 l</Name><SellerIdentifier>GB-25-0375</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>66</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>9.90</NetAmount>
+    <PriceDetails><NetPrice>0.15</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Pfand Mehrwegflasche</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Quantity>11</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>16.50</NetAmount>
+    <PriceDetails><NetPrice>1.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Pfand Kiste</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>6</LineIdentifier>
+    <Quantity>2.4</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>35.76</NetAmount>
+    <PriceDetails><NetPrice>14.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Oliven Kalamata, entsteint</Name></ItemInformation>
+  </Line>
+</BillingDocument>

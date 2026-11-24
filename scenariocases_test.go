@@ -698,6 +698,14 @@ var scenarios = []scenario{
 		{name: "delivery-city", about: "a delivery address without city (BT-77)",
 			edits: []edit{{"<City>Scharbeutz</City><PostCode>23684</PostCode>", "<PostCode>23684</PostCode>"}}, expect: rulesFor("BR-DE-10"), reject: true},
 	}},
+	{name: "wine-free-goods", cius: zugferdEN16931, key: vatKey("DE515253540", "WH-26-11-0731"), variants: []scenarioVariant{
+		{name: "negative-price", about: "the sample bottles at a negative net price (BT-146)",
+			edits: []edit{{"<NetPrice>0.00</NetPrice>", "<NetPrice>-1.00</NetPrice>"}}, expect: rulesFor("BR-27")},
+		{name: "allowance-amount", about: "the discount in kind without amount (BT-136), given only as 100 % of its base",
+			edits: []edit{{"<Allowance><Amount>58.80</Amount>", "<Allowance>"}}, expect: map[string][]string{"ubl": {"BR-41"}, "cii": {"BR-41", "(structural)", "FX-SCH-A-000544"}}},
+		{name: "line-net-total", about: "a sum of the line net amounts (BT-106) that still counts the discount in kind",
+			edits: []edit{{"<LineNetTotal>650.16</LineNetTotal>", "<LineNetTotal>708.96</LineNetTotal>"}}, expect: rulesFor("BR-CO-10", "BR-CO-13")},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

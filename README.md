@@ -1346,7 +1346,10 @@ and e-mail addresses, and fails the run if it finds one.
   SEPA direct debit by a billing service as payee, with the creditor
   identifier of the payee, whose variants leave out the creditor
   identifier, the debited account and parts of the delivery address
-  (BR-DE-10, BR-DE-11, BR-DE-30, BR-DE-31). CEN
+  (BR-DE-10, BR-DE-11, BR-DE-30, BR-DE-31); a wine merchant's invoice
+  with lines worth nothing, a discount in kind as a line allowance of
+  100 % and free samples at a price of 0.00, besides deposits at 19 % and
+  food at 7 %. CEN
   checks a VAT amount only to within one unit of the currency, so a VAT
   amount cut off at the cent instead of rounded breaks no rule.
   `billing.xml` is the BillingDocument written by hand, `valid-ubl.xml` and
