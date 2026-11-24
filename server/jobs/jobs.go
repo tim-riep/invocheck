@@ -423,8 +423,8 @@ func (m *Manager) List(ctx context.Context, tenantID int64, f store.JobFilter) (
 }
 
 // Delete removes the tenant's job, its row and its files, in any state.
-// A queued job is skipped by the runners; a running one is dropped when
-// its check ends.
+// A queued job leaves the queue; a running one is dropped when its check
+// ends.
 func (m *Manager) Delete(ctx context.Context, tenantID int64, id string) error {
 	j, err := m.Get(ctx, tenantID, id)
 	if err != nil && !errors.Is(err, ErrExpired) {
