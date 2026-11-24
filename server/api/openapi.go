@@ -109,7 +109,8 @@ type specDoc struct {
 		URL         string `yaml:"url"`
 		Description string `yaml:"description"`
 	} `yaml:"servers"`
-	Paths      yaml.Node `yaml:"paths"`
+	Security   []map[string][]string `yaml:"security"`
+	Paths      yaml.Node             `yaml:"paths"`
 	Components struct {
 		SecuritySchemes map[string]struct {
 			Type        string `yaml:"type"`
@@ -134,13 +135,16 @@ func parseReference(b []byte) (*Reference, error) {
 	for _, s := range d.Servers {
 		r.Servers = append(r.Servers, Server{URL: s.URL, Description: s.Description})
 	}
-	var names []string
-	for n := range d.Components.SecuritySchemes {
-		names = append(names, n)
-	}
-	sort.Strings(names)
-	for _, n := range names {
-		s := d.Components.SecuritySchemes[n]
+	// The schemes in the order of the document's security, which the
+	// description lists the preferred first in.
+	for _, alt := range d.Security {
+		var n string
+		for n = range alt {
+		}
+		s, ok := d.Components.SecuritySchemes[n]
+		if !ok {
+			return nil, fmt.Errorf("openapi: unknown security scheme %q", n)
+		}
 		f := Field{Name: n, In: s.In, Description: s.Description}
 		if s.Type == "http" {
 			f.Name, f.In = "Authorization: "+strings.ToUpper(s.Scheme[:1])+s.Scheme[1:], "header"
