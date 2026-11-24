@@ -718,6 +718,7 @@ Pages:
 | OIDC login | owners | the redirect URI to register; on/off, issuer, client ID and secret (write only), scopes, e-mail/name/groups claims, allowed groups, auto provisioning (only if an administrator allows OIDC for the tenant) |
 | Settings | owners | default report language; buffer TTL (`48h`, `7d`; empty is `buffer.ttl`; at most `buffer.max_ttl`) |
 | Audit log | owners | the tenant's [audit log](#audit-log-backup-and-tenant-data), newest first, filtered by action |
+| Data export | owners | all data of the tenant as a ZIP file, as the administrators' export (see [Audit log, backup and tenant data](#audit-log-backup-and-tenant-data)) |
 
 The panel is German or English: the first of the two in the browser's
 `Accept-Language`, else the tenant's default language. It is server
@@ -1013,8 +1014,10 @@ are counted by "Recount" and never deleted by the sweep):
 | `s3` | bucket versioning with a lifecycle rule, or replication to a second bucket (S3 replication, `mc mirror` for MinIO). The sweep deletes expired archives; versioning keeps them for the rule's time. |
 
 **Export and deletion of a tenant (GDPR).** `invocheck-server tenant
-export SLUG FILE` and the button on the admin panel's tenant page write
-all data of a tenant as a ZIP file: `tenant.json` (settings, domains,
+export SLUG FILE`, the button on the admin panel's tenant page and the
+tenant panel's "Data export" page (owners) write all data of a tenant as
+a ZIP file (built in `data_dir` first, not in the container's small
+`/tmp`): `tenant.json` (settings, domains,
 OIDC login without its secret), `users.json` (no password hashes),
 `api_keys.json` (name, hint and dates, no keys or hashes), `jobs.json`,
 the files of its checks in the buffer (`buffer/{job id}/`) and in the

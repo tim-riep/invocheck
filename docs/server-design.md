@@ -1285,7 +1285,8 @@ are its finding numbers.
   simpler and safe) and no detection of a running server (documented
   instead). The buffer is not backed up; the providers' archives are
   backed up with the providers' own means (README table). `tenant
-  export` / the admin panel's export write one ZIP of all rows and
+  export` / the admin panel's export / the owners' "Data export" page
+  write one ZIP of all rows and
   files of a tenant without secrets; `tenant delete -confirm` / the
   admin panel's delete form (type the slug) disable the tenant, delete
   its objects below `{slug}/` in every configured provider and its
