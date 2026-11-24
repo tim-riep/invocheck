@@ -22,17 +22,19 @@ const callbackPath = "/panel/oidc/callback"
 // redirectURI is the tenant's OIDC redirect URI: the origin the browser
 // uses, the tenant's prefix and /panel/oidc/callback.
 func (p *Panel) redirectURI(rq *request) string {
-	var origin string
+	return p.origin(rq) + strings.TrimSuffix(rq.base, "/panel") + callbackPath
+}
+
+// origin is the scheme, host and port browsers reach the tenant at.
+func (p *Panel) origin(rq *request) string {
 	if p.o.Origin != nil {
-		origin = p.o.Origin(rq.r, rq.tenant.Slug)
-	} else {
-		scheme := "https"
-		if p.o.InsecureCookies {
-			scheme = "http"
-		}
-		origin = scheme + "://" + rq.r.Host
+		return p.o.Origin(rq.r, rq.tenant.Slug)
 	}
-	return origin + strings.TrimSuffix(rq.base, "/panel") + callbackPath
+	scheme := "https"
+	if p.o.InsecureCookies {
+		scheme = "http"
+	}
+	return scheme + "://" + rq.r.Host
 }
 
 // oidcLogin returns the tenant's OIDC configuration if the OIDC login can

@@ -149,6 +149,16 @@ func parsePages() map[string]*template.Template {
 }
 
 var funcs = template.FuncMap{
+	// paras splits a text into its paragraphs (at blank lines).
+	"paras": func(s string) []string {
+		var ps []string
+		for _, p := range strings.Split(s, "\n\n") {
+			if p = strings.TrimSpace(p); p != "" {
+				ps = append(ps, p)
+			}
+		}
+		return ps
+	},
 	"date": func(t any) string {
 		switch v := t.(type) {
 		case time.Time:
@@ -224,6 +234,7 @@ func (p *Panel) routes() {
 	handle("POST /panel/jobs/{id}/delete", member, p.deleteJob)
 	handle("GET /panel/retention", member, p.retentionPage)
 	handle("GET /panel/retention/{id}/{file}", member, p.retentionFile)
+	handle("GET /panel/api", member, p.apiPage)
 	handle("GET /panel/users", owner, p.usersPage)
 	handle("POST /panel/users", owner, p.createUser)
 	handle("POST /panel/users/{id}/{action}", owner, p.userAction)

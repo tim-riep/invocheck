@@ -3,7 +3,6 @@ package app
 import (
 	"bytes"
 	"context"
-	"github.com/tim-riep/invocheck/server/checker"
 	"io"
 	"net/http"
 	"net/http/cookiejar"
@@ -17,7 +16,9 @@ import (
 	"time"
 
 	"github.com/tim-riep/invocheck"
+	"github.com/tim-riep/invocheck/server/api"
 	"github.com/tim-riep/invocheck/server/auth"
+	"github.com/tim-riep/invocheck/server/checker"
 	"github.com/tim-riep/invocheck/server/config"
 	"github.com/tim-riep/invocheck/server/jobs"
 	"github.com/tim-riep/invocheck/server/panel"
@@ -381,7 +382,7 @@ func TestPanelMemberCannotManage(t *testing.T) {
 	owner := f.users["owner@acme.test"]
 	resp, body := b.post("/acme/panel/users/"+strconv.FormatInt(owner.ID, 10)+"/disable", nil)
 	wantStatus(t, "member disables owner", resp, body, 403)
-	for _, path := range []string{"/acme/panel/", "/acme/panel/upload", "/acme/panel/jobs"} {
+	for _, path := range []string{"/acme/panel/", "/acme/panel/upload", "/acme/panel/jobs", "/acme/panel/api"} {
 		resp, body := b.get(path)
 		wantStatus(t, "member GET "+path, resp, body, 200)
 		if strings.Contains(body, "/acme/panel/users") {
@@ -809,5 +810,35 @@ func TestPanelShowsTheCappedTTL(t *testing.T) {
 		if !strings.Contains(body, "2h0m0s") || strings.Contains(body, "24h0m0s") {
 			t.Errorf("%s does not name the capped TTL of 2h:\n%.2000s", page, body)
 		}
+	}
+}
+
+// The API page renders the whole OpenAPI description on the server, with
+// the tenant's own base URL, for members too.
+func TestPanelAPIPage(t *testing.T) {
+	f := newPanelServer(t, nil, true)
+	b := f.browser(t)
+	if resp, body := b.get("/acme/panel/api"); resp.StatusCode == 200 {
+		t.Fatalf("logged out: %s %.200s", resp.Status, body)
+	}
+	b.login("acme", "member@acme.test")
+	resp, body := b.get("/acme/panel/api")
+	wantStatus(t, "api page", resp, body, 200)
+	ref, err := api.LoadReference()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, op := range ref.Operations {
+		if !strings.Contains(body, `id="`+op.ID+`"`) || !strings.Contains(body, "<code>"+op.Path+"</code>") {
+			t.Errorf("operation %s %s missing", op.Method, op.Path)
+		}
+	}
+	for _, want := range []string{"/acme/api/v1</code>", api.SpecPath + `">`, "X-Invocheck-Signature", "HMAC-SHA256", `id="jobEndedCallback"`, "daily_quota"} {
+		if !strings.Contains(body, want) {
+			t.Errorf("api page lacks %q", want)
+		}
+	}
+	if strings.Contains(body, "<script") {
+		t.Error("api page has a script")
 	}
 }

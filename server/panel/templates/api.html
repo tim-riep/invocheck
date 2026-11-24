@@ -1,0 +1,32 @@
+{{define "content"}}
+<p>{{.T "api.intro"}}</p>
+<table class="facts">
+<tr><th>{{.T "api.base"}}</th><td><code>{{.Data.APIBase}}</code></td></tr>
+<tr><th>{{.T "api.spec"}}</th><td><a href="{{.Data.SpecURL}}">{{.Data.SpecURL}}</a> (OpenAPI 3.1, API v{{.Data.Ref.Version}})</td></tr>
+<tr><th>{{.T "api.auth"}}</th><td>{{range .Data.Ref.Security}}<p><code>{{.Name}}</code>: {{.Description}}</p>{{end}}{{if .IsOwner}}<p><a href="{{.Base}}/keys">{{.T "nav.keys"}}</a> · <a href="{{.Base}}/secret">{{.T "nav.secret"}}</a></p>{{end}}</td></tr>
+</table>
+<nav class="toc" aria-label="{{.T "api.operations"}}"><ul>
+{{range .Data.Ref.Operations}}<li><a href="#{{.ID}}"><code>{{.Method}} {{.Path}}</code></a> {{.Summary}}</li>{{end}}
+</ul></nav>
+<details><summary>{{.T "api.overview"}}</summary>
+{{range paras .Data.Ref.Description}}<p>{{.}}</p>{{end}}
+</details>
+{{range .Data.Ref.Operations}}{{template "apiop" .}}{{end}}
+{{end}}
+{{define "apiop"}}
+<section class="op" id="{{.ID}}">
+<h2><span class="method">{{.Method}}</span> <code>{{.Path}}</code></h2>
+<p><strong>{{.Summary}}</strong></p>
+{{range paras .Description}}<p>{{.}}</p>{{end}}
+{{if .Parameters}}<h3>Parameters</h3>
+<table><thead><tr><th>Name</th><th>In</th><th></th></tr></thead><tbody>
+{{range .Parameters}}<tr><td><code>{{.Name}}</code>{{if .Required}} *{{end}}</td><td>{{.In}}</td><td>{{.Description}}</td></tr>{{end}}
+</tbody></table>{{end}}
+{{if .Body}}<h3>Body</h3><ul>{{range .Body}}<li>{{.}}</li>{{end}}</ul>{{end}}
+<h3>Responses</h3>
+<table><tbody>
+{{range .Responses}}<tr><td><code>{{.Name}}</code></td><td>{{.Description}}</td></tr>{{end}}
+</tbody></table>
+{{range .Callbacks}}<div class="callback"><h3>Callback</h3>{{template "apiop" .}}</div>{{end}}
+</section>
+{{end}}
