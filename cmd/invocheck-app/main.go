@@ -64,7 +64,7 @@ func (a *App) Choose() ([]string, error) {
 	paths, err := wr.OpenMultipleFilesDialog(a.ctx, wr.OpenDialogOptions{
 		Title: text(lang, "open-title"),
 		Filters: []wr.FileFilter{
-			{DisplayName: text(lang, "xml-files") + " (*.xml)", Pattern: "*.xml;*.XML"},
+			{DisplayName: text(lang, "xml-files") + " (*.xml, *.pdf)", Pattern: "*.xml;*.XML;*.pdf;*.PDF"},
 			{DisplayName: text(lang, "all-files"), Pattern: "*"},
 		},
 	})

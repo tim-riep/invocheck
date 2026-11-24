@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/tim-riep/invocheck/internal/pdfattach/pdfgen"
 )
 
 const cases = "../../tests/ubl"
@@ -143,5 +145,25 @@ func TestTimeout(t *testing.T) {
 	}
 	if !strings.Contains(out, "valid-totals-full.xml") || !strings.Contains(out, "VALID") {
 		t.Errorf("the second file was not checked:\n%s", out)
+	}
+}
+
+func TestPDF(t *testing.T) {
+	x, err := os.ReadFile("../../tests/cius/zugferd-2.5.2-en16931/SCHEMA/valid-en16931-cii.xml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	ok := filepath.Join(dir, "ok.pdf")
+	empty := filepath.Join(dir, "empty.pdf")
+	os.WriteFile(ok, pdfgen.Build(pdfgen.Options{Attachments: []pdfgen.Attachment{{Name: "factur-x.xml", Data: x, AFRelationship: "Data"}}, Level: "EN 16931", FileName: "factur-x.xml"}), 0o600)
+	os.WriteFile(empty, pdfgen.Build(pdfgen.Options{}), 0o600)
+	code, out, errOut := invoke(t, "", "-lang", "en", ok)
+	if code != 0 || !strings.Contains(out, "(PDF: factur-x.xml)") {
+		t.Errorf("exit %d\n%s%s", code, out, errOut)
+	}
+	code, out, errOut = invoke(t, "", "-lang", "en", empty)
+	if code != 2 || !strings.Contains(out, "PDF container: The PDF file embeds no invoice XML") {
+		t.Errorf("exit %d\n%s%s", code, out, errOut)
 	}
 }

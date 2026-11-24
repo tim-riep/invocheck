@@ -2,7 +2,8 @@
 //
 //	invocheck [-lang de|en] [-html out.html] [-json] [-timeout 30s] file...
 //
-// It prints the findings of every file. -html writes the HTML report, with
+// A file is an invoice XML, or a PDF with the invoice XML embedded
+// (ZUGFeRD, Factur-X). It prints the findings of every file. -html writes the HTML report, with
 // several files one per file, named after the input (out-<name>.html).
 // -json prints the reports as a JSON array instead, without HTML. -timeout
 // stops the check of a file that takes longer; it counts as not checked. A
@@ -11,7 +12,7 @@
 // Exit codes, for the worst of the files:
 //
 //	2  a file could not be checked (not readable, not XML, not an e-invoice,
-//	   timed out) or the arguments are wrong
+//	   a PDF without invoice XML, timed out) or the arguments are wrong
 //	1  an invoice does not conform to EN 16931
 //	3  an invoice conforms to EN 16931, but breaks the CIUS it declares
 //	   itself (BT-24), such as XRechnung: rejecting it is recommended
@@ -233,6 +234,9 @@ func printReport(w io.Writer, lang, file string, r *invocheck.Report) {
 	head := file + ": " + strings.ToUpper(verdict)
 	if r.Format != invocheck.Unknown {
 		head := []string{r.Format.Title()}
+		if c := r.Container; c != nil && c.File != "" {
+			head[0] += " (PDF: " + c.File + ")"
+		}
 		if r.EN16931 != "" {
 			head = append(head, r.EN16931)
 		}

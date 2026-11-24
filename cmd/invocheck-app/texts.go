@@ -14,8 +14,8 @@ var texts = map[string][2]string{
 		"“%s” may not be read. Check the permissions of the file or copy it to another place.",
 	},
 	"is-dir": {
-		"„%s“ ist ein Ordner. Öffnen Sie die XML-Dateien darin einzeln.",
-		"“%s” is a folder. Open the XML files in it one by one.",
+		"„%s“ ist ein Ordner. Öffnen Sie die Rechnungen darin einzeln.",
+		"“%s” is a folder. Open the invoices in it one by one.",
 	},
 	"read-failed": {
 		"„%s“ konnte nicht gelesen werden (%v). Prüfen Sie, ob die Datei vollständig ist, und versuchen Sie es erneut.",
@@ -52,7 +52,7 @@ var texts = map[string][2]string{
 
 	// Dialogs and menu.
 	"open-title":    {"Rechnung öffnen", "Open invoice"},
-	"xml-files":     {"XML-Dateien", "XML files"},
+	"xml-files":     {"E-Rechnungen (XML, PDF)", "E-invoices (XML, PDF)"},
 	"all-files":     {"Alle Dateien", "All files"},
 	"save-title":    {"Bericht speichern", "Save report"},
 	"html-files":    {"HTML-Dateien", "HTML files"},
