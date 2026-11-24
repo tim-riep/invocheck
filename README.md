@@ -1777,7 +1777,14 @@ and e-mail addresses, and fails the run if it finds one.
   the document (which no rule forbids) and a net amount rounded half up,
   whose variants reverse the period of the document (BR-29), leave a line
   period empty (BR-CO-20) and the insurance without exemption reason
-  (BR-E-10). Two cases cannot be variants:
+  (BR-E-10); wind turbine parts billed in Danish kroner with the VAT
+  accounting currency euro (BT-6, BT-111), parts shipped to Denmark (K)
+  with the freight as a charge in K besides a repair on site under reverse
+  charge (AE), whose variants give the accounting currency of the document
+  (in UBL two VAT totals in kroner then break BR-CO-15, in CII BT-111 is
+  missing, BR-53) and charge the freight at 19 % without a breakdown for
+  it (BR-S-01, BR-IC-08); a VAT total in the accounting currency above
+  zero though no VAT is due breaks no rule. Two cases cannot be variants:
   CEN does not
   report BR-CO-25 (an amount due without due date or payment terms), and a
   type code XRechnung does not list (BR-DE-17) is a warning only. CEN

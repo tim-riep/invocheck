@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A German maker of wind turbine parts bills a Danish service company in
+     Danish kroner (BT-5) with the VAT accounting currency euro (BT-6) and
+     the VAT total in it (BT-111, 0.00): spare parts shipped to Esbjerg as
+     an intra-community supply (K), with a line allowance in percent and the
+     freight as a document level charge in K, and the repair on site in
+     Denmark under reverse charge (AE), with a line charge for work at
+     height. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>WT-2026-DK-0093</DocumentNumber>
+  <IssueDate>2026-11-23</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>DKK</DocumentCurrencyCode>
+  <TaxCurrencyCode>EUR</TaxCurrencyCode>
+  <PaymentDueDate>2026-12-23</PaymentDueDate>
+  <BuyerReference>PO 4500118273</BuyerReference>
+  <PurchaseOrderReference>4500118273</PurchaseOrderReference>
+  <PaymentTerms>Payable within 30 days net.</PaymentTerms>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Nordwind Antriebstechnik GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 20914</LegalRegistrationIdentifier>
+    <VATIdentifier>DE938271606</VATIdentifier>
+    <PostalAddress><Line1>Am Deich 4</Line1><City>Husum</City><PostCode>25813</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Service Scandinavia</ContactPoint><Telephone>+49 4841 9070 30</Telephone><Email>service-dk@nordwind-antrieb.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Vestkyst Vindservice ApS</Name>
+    <VATIdentifier>DK13585628</VATIdentifier>
+    <PostalAddress><Line1>Havnegade 21</Line1><City>Esbjerg</City><PostCode>6700</PostCode><CountryCode>DK</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <ActualDeliveryDate>2026-11-17</ActualDeliveryDate>
+    <Address><Line1>Havnegade 21</Line1><City>Esbjerg</City><PostCode>6700</PostCode><CountryCode>DK</CountryCode></Address>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>WT-2026-DK-0093</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE86290500000001122334</AccountIdentifier><AccountName>Nordwind Antriebstechnik GmbH</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentCharge><Amount>6850.00</Amount><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate><Reason>Freight to Esbjerg</Reason><ReasonCode>FC</ReasonCode></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>159519.00</LineNetTotal>
+    <ChargeTotal>6850.00</ChargeTotal>
+    <TotalWithoutVAT>166369.00</TotalWithoutVAT>
+    <VATTotal>0.00</VATTotal>
+    <VATTotalInAccountingCurrency>0.00</VATTotalInAccountingCurrency>
+    <TotalWithVAT>166369.00</TotalWithVAT>
+    <AmountDue>166369.00</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>122749.00</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Intra-community supply</ExemptionReason><ExemptionReasonCode>VATEX-EU-IC</ExemptionReasonCode></VATBreakdown>
+  <VATBreakdown><TaxableAmount>43620.00</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Reverse charge</ExemptionReason><ExemptionReasonCode>VATEX-EU-AE</ExemptionReasonCode></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>93408.00</NetAmount>
+    <Allowance><Amount>3892.00</Amount><BaseAmount>97300.00</BaseAmount><Percentage>4</Percentage><Reason>Framework agreement discount</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>48650.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Pitch bearing PB-2400</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>22491.00</NetAmount>
+    <PriceDetails><NetPrice>1874.25</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Pitch drive gear set</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>36</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>43620.00</NetAmount>
+    <Charge><Amount>4200.00</Amount><Reason>Work at height supplement</Reason></Charge>
+    <PriceDetails><NetPrice>1095.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Replacement of pitch bearings on site, turbine HR-17</Name></ItemInformation>
+  </Line>
+</BillingDocument>

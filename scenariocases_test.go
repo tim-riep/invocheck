@@ -1044,6 +1044,16 @@ var scenarios = []scenario{
 		{name: "insurance-reason", about: "the exempt insurance without exemption reason or code",
 			edits: []edit{{"<ExemptionReason>Steuerfrei nach § 4 Nr. 10 Buchst. a UStG</ExemptionReason>", ""}}, expect: rulesFor("BR-E-10")},
 	}},
+	// Danish kroner with the VAT accounting currency euro.
+	{name: "wind-parts-dkk", cius: zugferdEN16931, key: vatKey("DE938271606", "WT-2026-DK-0093"), variants: []scenarioVariant{
+		{name: "accounting-currency-same", about: "the VAT accounting currency (BT-6) the same as the document currency",
+			edits: []edit{{"<TaxCurrencyCode>EUR</TaxCurrencyCode>", "<TaxCurrencyCode>DKK</TaxCurrencyCode>"}},
+			// UBL then holds two VAT totals in the same currency, so CEN
+			// adds both up; CII no longer tells BT-111 from BT-110.
+			expect: map[string][]string{"ubl": {"BR-CO-15"}, "cii": {"BR-53", "FX-SCH-A-000042", "FX-SCH-A-000192"}}},
+		{name: "freight-standard", about: "the freight charged at 19 % (S) without a breakdown for it",
+			edits: []edit{{"<VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate><Reason>Freight", "<VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Freight"}}, expect: rulesFor("BR-IC-08", "BR-S-01")},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,
