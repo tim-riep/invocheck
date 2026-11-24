@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"context"
 	"errors"
+	"fmt"
 	"html/template"
 	"io"
 	"net/http"
@@ -292,6 +293,7 @@ func (p *Panel) deleteJob(w http.ResponseWriter, r *http.Request, rq *request) {
 		p.notFoundOr(w, rq, err)
 		return
 	}
+	p.audit(rq, store.AuditJobDelete, r.PathValue("id"), "")
 	http.Redirect(w, r, rq.base+"/jobs", http.StatusSeeOther)
 }
 
@@ -347,6 +349,7 @@ func (p *Panel) createUser(w http.ResponseWriter, r *http.Request, rq *request) 
 		p.internal(w, rq, err)
 		return
 	}
+	p.audit(rq, store.AuditUserCreate, email, "role="+role)
 	p.usersView(w, rq, http.StatusOK, text(rq.lang, "users.created", email), "", secret)
 }
 
@@ -374,6 +377,7 @@ func (p *Panel) userAction(w http.ResponseWriter, r *http.Request, rq *request) 
 			p.internal(w, rq, err)
 			return
 		}
+		p.audit(rq, store.AuditUserChange, u.Email, r.PathValue("action"))
 		http.Redirect(w, r, rq.base+"/users", http.StatusSeeOther)
 	case "password":
 		pw := newPassword()
@@ -393,6 +397,7 @@ func (p *Panel) userAction(w http.ResponseWriter, r *http.Request, rq *request) 
 			p.internal(w, rq, end)
 			return
 		}
+		p.audit(rq, store.AuditUserChange, u.Email, "new password")
 		p.usersView(w, rq, http.StatusOK, text(rq.lang, "users.password_set", u.Email), "", pw)
 	case "unlink":
 		// The user's sessions end with the link; an owner's own, all but
@@ -401,6 +406,7 @@ func (p *Panel) userAction(w http.ResponseWriter, r *http.Request, rq *request) 
 			p.internal(w, rq, err)
 			return
 		}
+		p.audit(rq, store.AuditUserChange, u.Email, "oidc unlinked")
 		p.usersView(w, rq, http.StatusOK, text(rq.lang, "users.unlinked", u.Email), "", "")
 	default:
 		p.fail(w, rq, http.StatusNotFound, "error.not_found")
@@ -452,10 +458,12 @@ func (p *Panel) createKey(w http.ResponseWriter, r *http.Request, rq *request) {
 		expires = &e
 	}
 	key, hash, hint := auth.NewAPIKey(rq.tenant.KeyPrefix)
-	if _, err := p.o.DB.CreateAPIKey(r.Context(), rq.tenant.ID, name, hash, hint, expires); err != nil {
+	k, err := p.o.DB.CreateAPIKey(r.Context(), rq.tenant.ID, name, hash, hint, expires)
+	if err != nil {
 		p.internal(w, rq, err)
 		return
 	}
+	p.audit(rq, store.AuditAPIKeyCreate, name, fmt.Sprintf("id=%d hint=%s", k.ID, hint))
 	p.keysView(w, rq, http.StatusOK, text(rq.lang, "keys.created", name), "", key)
 }
 
@@ -469,6 +477,7 @@ func (p *Panel) revokeKey(w http.ResponseWriter, r *http.Request, rq *request) {
 		p.notFoundOr(w, rq, err)
 		return
 	}
+	p.audit(rq, store.AuditAPIKeyRevoke, keyName(r.Context(), p.o.DB, rq.tenant.ID, id), fmt.Sprintf("id=%d", id))
 	http.Redirect(w, r, rq.base+"/keys", http.StatusSeeOther)
 }
 
@@ -495,6 +504,7 @@ func (p *Panel) newSecret(w http.ResponseWriter, r *http.Request, rq *request) {
 		return
 	}
 	p.o.Log.Info("panel callback secret replaced", "tenant", rq.tenant.Slug, "user_id", rq.session.User.ID)
+	p.audit(rq, store.AuditCallbackSecret, "", "replaced")
 	p.secretView(w, rq, s)
 }
 
@@ -587,6 +597,7 @@ func (p *Panel) saveSettings(w http.ResponseWriter, r *http.Request, rq *request
 		p.internal(w, rq, err)
 		return
 	}
+	p.audit(rq, store.AuditSettings, "", fmt.Sprintf("language=%s buffer_ttl=%s", lang, ttl))
 	p.settingsView(w, rq, http.StatusOK, text(rq.lang, "settings.saved"), "", "")
 }
 

@@ -3,6 +3,7 @@ package panel
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"strings"
 	"time"
@@ -162,6 +163,7 @@ func (p *Panel) oidcCallback(w http.ResponseWriter, r *http.Request, rq *request
 	}
 	if u == nil {
 		p.o.Log.Info("panel oidc login refused", "tenant", rq.tenant.Slug, "reason", key)
+		p.record(r, rq.tenant.ID, id.Email, store.AuditLoginFailed, "", "oidc: "+key)
 		p.loginError(w, r, rq, http.StatusForbidden, key)
 		return
 	}
@@ -177,6 +179,7 @@ func (p *Panel) oidcCallback(w http.ResponseWriter, r *http.Request, rq *request
 		return
 	}
 	p.o.Log.Info("panel login", "tenant", rq.tenant.Slug, "user_id", u.ID, "method", "oidc")
+	p.record(r, rq.tenant.ID, u.Email, store.AuditLogin, "", "oidc")
 	http.Redirect(w, r, rq.base+"/", http.StatusSeeOther)
 }
 
@@ -347,6 +350,7 @@ func (p *Panel) saveOIDC(w http.ResponseWriter, r *http.Request, rq *request) {
 	// subjects (store.SetOIDCConfig).
 	relink := old.Issuer != c.Issuer || old.ClientID != c.ClientID
 	p.o.Log.Info("panel oidc config saved", "tenant", rq.tenant.Slug, "user_id", rq.session.User.ID, "enabled", c.Enabled, "unlinked", relink)
+	p.audit(rq, store.AuditOIDCChange, c.Issuer, fmt.Sprintf("enabled=%t client=%s unlinked=%t", c.Enabled, c.ClientID, relink))
 	flash := text(rq.lang, "oidc.saved")
 	if relink && old.Issuer != "" {
 		flash += " " + text(rq.lang, "oidc.unlinked")

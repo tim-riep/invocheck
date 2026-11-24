@@ -23,6 +23,7 @@
     <a href="{{.Base}}/secret"{{if eq .Nav "secret"}} aria-current="page"{{end}}>{{.T "nav.secret"}}</a>
     <a href="{{.Base}}/oidc"{{if eq .Nav "oidc"}} aria-current="page"{{end}}>{{.T "nav.oidc"}}</a>
     <a href="{{.Base}}/settings"{{if eq .Nav "settings"}} aria-current="page"{{end}}>{{.T "nav.settings"}}</a>
+    <a href="{{.Base}}/audit"{{if eq .Nav "audit"}} aria-current="page"{{end}}>{{.T "nav.audit"}}</a>
     {{end}}
   </nav>
   <form class="logout" method="post" action="{{.Base}}/logout">

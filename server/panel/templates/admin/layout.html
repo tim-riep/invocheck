@@ -18,6 +18,7 @@
     <a href="{{.Base}}/workers"{{if eq .Nav "workers"}} aria-current="page"{{end}}>{{.T "admin.nav.workers"}}</a>
     <a href="{{.Base}}/usage"{{if eq .Nav "usage"}} aria-current="page"{{end}}>{{.T "admin.nav.usage"}}</a>
     <a href="{{.Base}}/domains"{{if eq .Nav "domains"}} aria-current="page"{{end}}>{{.T "admin.nav.domains"}}</a>
+    <a href="{{.Base}}/audit"{{if eq .Nav "audit"}} aria-current="page"{{end}}>{{.T "admin.nav.audit"}}</a>
   </nav>
   <form class="logout" method="post" action="{{.Base}}/logout">
     <input type="hidden" name="csrf" value="{{.CSRF}}">

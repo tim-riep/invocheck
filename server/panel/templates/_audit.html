@@ -1,0 +1,29 @@
+{{define "audit"}}
+<p>{{.T "audit.intro"}}</p>
+<form class="filters" method="get" action="{{.Base}}/audit">
+  {{if .Data.All}}<label>{{.T "audit.tenant"}} <input name="tenant" value="{{.Data.Tenant}}" maxlength="63" placeholder="{{.T "audit.tenant_hint"}}"></label>{{end}}
+  <label>{{.T "audit.action"}} <input name="action" value="{{.Data.Action}}" maxlength="50" placeholder="login"></label>
+  <button type="submit">{{.T "audit.filter"}}</button>
+</form>
+{{if .Data.Events}}
+<table>
+<thead><tr><th>{{.T "audit.at"}}</th>{{if .Data.All}}<th>{{.T "audit.tenant"}}</th>{{end}}<th>{{.T "audit.actor"}}</th><th>{{.T "audit.action"}}</th><th>{{.T "audit.target"}}</th><th>{{.T "audit.detail"}}</th><th>{{.T "audit.ip"}}</th></tr></thead>
+<tbody>
+{{range .Data.Events}}
+<tr>
+  <td>{{date .At}}</td>
+  {{if $.Data.All}}<td>{{if .TenantSlug}}{{.TenantSlug}}{{else}}–{{end}}</td>{{end}}
+  <td>{{.Actor}}</td>
+  <td><code>{{.Action}}</code></td>
+  <td>{{.Target}}</td>
+  <td>{{.Detail}}</td>
+  <td>{{.IP}}</td>
+</tr>
+{{end}}
+</tbody>
+</table>
+{{if .Data.Next}}<p><a href="{{.Base}}/audit?before={{.Data.Next}}{{if .Data.Action}}&amp;action={{.Data.Action}}{{end}}{{if .Data.Tenant}}&amp;tenant={{.Data.Tenant}}{{end}}">{{.T "audit.older"}}</a></p>{{end}}
+{{else}}
+<p>{{.T "audit.none"}}</p>
+{{end}}
+{{end}}

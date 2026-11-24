@@ -188,6 +188,7 @@ func (p *Panel) login(w http.ResponseWriter, r *http.Request, rq *request) {
 	}
 	u, err := auth.PasswordLogin(r.Context(), p.o.DB, rq.tenant.ID, email, r.FormValue("password"), p.o.Password)
 	if errors.Is(err, auth.ErrBadCredentials) {
+		p.record(r, rq.tenant.ID, email, store.AuditLoginFailed, "", "password")
 		again(http.StatusUnauthorized, "login.failed")
 		return
 	}
@@ -206,6 +207,7 @@ func (p *Panel) login(w http.ResponseWriter, r *http.Request, rq *request) {
 		return
 	}
 	p.o.Log.Info("panel login", "tenant", rq.tenant.Slug, "user_id", u.ID)
+	p.record(r, rq.tenant.ID, u.Email, store.AuditLogin, "", "password")
 	http.Redirect(w, r, rq.base+"/", http.StatusSeeOther)
 }
 
@@ -250,6 +252,7 @@ func (p *Panel) logout(w http.ResponseWriter, r *http.Request, rq *request) {
 		p.internal(w, rq, err)
 		return
 	}
+	p.audit(rq, store.AuditLogout, "", "")
 	p.setCookie(w, SessionCookie, "", time.Time{})
 	http.Redirect(w, r, rq.base+"/login", http.StatusSeeOther)
 }
@@ -257,8 +260,8 @@ func (p *Panel) logout(w http.ResponseWriter, r *http.Request, rq *request) {
 // SessionID is the stored id of the session cookie's value.
 func SessionID(value string) string { return sessionID(value) }
 
-// Sweep removes the sessions past their timeouts every interval until ctx
-// is done.
+// Sweep removes the sessions past their timeouts, and the entries of the
+// audit log past Options.AuditRetention, every interval until ctx is done.
 func (p *Panel) Sweep(ctx context.Context, interval time.Duration) {
 	t := time.NewTicker(interval)
 	defer t.Stop()
@@ -269,6 +272,11 @@ func (p *Panel) Sweep(ctx context.Context, interval time.Duration) {
 		case <-t.C:
 			if _, err := p.o.DB.PurgeSessions(ctx, p.now().Add(-IdleTimeout)); err != nil && ctx.Err() == nil {
 				p.o.Log.Error("purging sessions", "error", err.Error())
+			}
+			if p.o.AuditRetention > 0 {
+				if _, err := p.o.DB.PurgeAudit(ctx, p.now().Add(-p.o.AuditRetention)); err != nil && ctx.Err() == nil {
+					p.o.Log.Error("purging the audit log", "error", err.Error())
+				}
 			}
 		}
 	}

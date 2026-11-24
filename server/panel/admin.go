@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"fmt"
 	"html/template"
 	"io/fs"
 	"maps"
@@ -97,7 +98,7 @@ func parseAdminPages() map[string]*template.Template {
 		if name == "layout" {
 			continue
 		}
-		pages[name] = template.Must(template.New(name).Funcs(funcs).ParseFS(assets, "templates/admin/layout.html", "templates/_usage.html", "templates/_stats.html", n))
+		pages[name] = template.Must(template.New(name).Funcs(funcs).ParseFS(assets, "templates/admin/layout.html", "templates/_usage.html", "templates/_stats.html", "templates/_audit.html", n))
 	}
 	return pages
 }
@@ -139,6 +140,7 @@ func (a *Admin) routes() {
 	handle("GET /domains", owner, a.domainsPage)
 	handle("POST /domains", owner, a.addDomain)
 	handle("POST /domains/{domain}/delete", owner, a.deleteDomain)
+	handle("GET /audit", owner, a.auditPage)
 	m.Handle("/", a.wrap(anyone, func(w http.ResponseWriter, r *http.Request, rq *request) {
 		a.fail(w, rq, http.StatusNotFound, "error.not_found")
 	}))
@@ -253,6 +255,7 @@ func (a *Admin) login(w http.ResponseWriter, r *http.Request, rq *request) {
 	}
 	u, err := auth.PasswordLogin(r.Context(), p.o.DB, store.Platform, email, r.FormValue("password"), p.o.Password)
 	if errors.Is(err, auth.ErrBadCredentials) || (err == nil && u.Role != store.RoleAdmin) {
+		p.record(r, store.Platform, email, store.AuditLoginFailed, "admin", "password")
 		again(http.StatusUnauthorized, "login.failed")
 		return
 	}
@@ -269,6 +272,7 @@ func (a *Admin) login(w http.ResponseWriter, r *http.Request, rq *request) {
 		return
 	}
 	p.o.Log.Info("admin login", "user_id", u.ID)
+	p.record(r, store.Platform, u.Email, store.AuditLogin, "admin", "password")
 	http.Redirect(w, r, rq.base+"/", http.StatusSeeOther)
 }
 
@@ -277,6 +281,7 @@ func (a *Admin) logout(w http.ResponseWriter, r *http.Request, rq *request) {
 		a.internal(w, rq, err)
 		return
 	}
+	a.audit(rq, store.Platform, store.AuditLogout, "admin", "")
 	a.p.setCookie(w, SessionCookie, "", time.Time{})
 	http.Redirect(w, r, rq.base+"/login", http.StatusSeeOther)
 }
@@ -347,6 +352,7 @@ func (a *Admin) createTenant(w http.ResponseWriter, r *http.Request, rq *request
 		return
 	}
 	a.p.o.Log.Info("admin tenant created", "tenant", t.Slug, "user_id", rq.session.User.ID)
+	a.audit(rq, t.ID, store.AuditTenantCreate, t.Slug, "")
 	http.Redirect(w, r, rq.base+"/tenants/"+t.Slug, http.StatusSeeOther)
 }
 
@@ -594,6 +600,12 @@ func (a *Admin) saveTenant(w http.ResponseWriter, r *http.Request, rq *request) 
 	}
 	a.p.o.Limits.Set(t.ID, lim) // at once, not after the cache time
 	a.p.o.Log.Info("admin tenant saved", "tenant", t.Slug, "enabled", set.Enabled, "user_id", rq.session.User.ID)
+	a.audit(rq, t.ID, store.AuditTenantChange, t.Slug, fmt.Sprintf("name=%q enabled=%t password_login=%t oidc_allowed=%t buffer_ttl_max=%s limits=%+v",
+		set.Name, set.Enabled, !set.PasswordLoginOff, set.OIDCAllowed, set.BufferTTLMax, lim))
+	if set.RetentionDays != t.RetentionDays || (set.BlobProvider != "" && set.BlobProvider != t.BlobProvider) {
+		a.audit(rq, t.ID, store.AuditRetention, t.Slug, fmt.Sprintf("days %d -> %d, provider %q -> %q",
+			t.RetentionDays, set.RetentionDays, t.BlobProvider, set.BlobProvider))
+	}
 	t, err := a.p.o.DB.Tenant(r.Context(), t.ID)
 	if err != nil {
 		a.internal(w, rq, err)
@@ -626,6 +638,7 @@ func (a *Admin) createOwner(w http.ResponseWriter, r *http.Request, rq *request)
 		return
 	}
 	a.p.o.Log.Info("admin owner created", "tenant", t.Slug, "new_user_id", u.ID, "user_id", rq.session.User.ID)
+	a.audit(rq, t.ID, store.AuditUserCreate, email, "role=owner")
 	a.tenantViewSecret(w, rq, http.StatusOK, t, a.formOf(t), text(rq.lang, "users.created", email), "", password)
 }
 
@@ -648,6 +661,7 @@ func (a *Admin) tenantAction(w http.ResponseWriter, r *http.Request, rq *request
 		return
 	}
 	a.p.o.Log.Info("admin tenant enabled", "tenant", t.Slug, "enabled", enable, "user_id", rq.session.User.ID)
+	a.audit(rq, t.ID, store.AuditTenantChange, t.Slug, r.PathValue("action"))
 	http.Redirect(w, r, rq.base+"/tenants", http.StatusSeeOther)
 }
 
@@ -717,6 +731,7 @@ func (a *Admin) addDomain(w http.ResponseWriter, r *http.Request, rq *request) {
 		return
 	}
 	a.p.o.Log.Info("admin domain mapped", "domain", d, "tenant", t.Slug, "user_id", rq.session.User.ID)
+	a.audit(rq, t.ID, store.AuditDomainChange, d, "mapped to "+t.Slug)
 	a.domainsView(w, rq, http.StatusOK, text(rq.lang, "admin.domain_added", d, t.Slug), "", nil)
 }
 
@@ -727,6 +742,7 @@ func (a *Admin) deleteDomain(w http.ResponseWriter, r *http.Request, rq *request
 		return
 	}
 	a.p.o.Log.Info("admin domain removed", "domain", d, "user_id", rq.session.User.ID)
+	a.audit(rq, store.Platform, store.AuditDomainChange, d, "removed")
 	http.Redirect(w, r, rq.base+"/domains", http.StatusSeeOther)
 }
 

@@ -1,0 +1,125 @@
+package app
+
+import (
+	"context"
+	"net/http"
+	"net/url"
+	"strings"
+	"testing"
+
+	"github.com/tim-riep/invocheck/server/store"
+)
+
+// actions are the audit log's actions of the filter, oldest first.
+func (f *panelFixture) actions(t *testing.T, filter store.AuditFilter) []string {
+	t.Helper()
+	es, err := f.db.AuditEvents(context.Background(), filter)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out []string
+	for i := len(es) - 1; i >= 0; i-- {
+		e := es[i]
+		out = append(out, e.Action+" "+e.Actor+" "+e.Target)
+	}
+	return out
+}
+
+func TestAuditLog(t *testing.T) {
+	f := newPanelServer(t, nil, true)
+	ctx := context.Background()
+	acme, _ := f.db.TenantBySlug(ctx, "acme")
+	beta, _ := f.db.TenantBySlug(ctx, "beta")
+
+	b := f.english(t)
+	b.get("/acme/panel/login")
+	resp, body := b.post("/acme/panel/login", url.Values{"email": {"owner@acme.test"}, "password": {"wrong password"}})
+	wantStatus(t, "failed login", resp, body, 401)
+	b.login("acme", "owner@acme.test")
+	resp, body = b.post("/acme/panel/keys", url.Values{"name": {"erp"}})
+	wantStatus(t, "create key", resp, body, 200)
+	ks, _ := f.db.APIKeys(ctx, acme.ID)
+	var id int64
+	for _, k := range ks {
+		if k.Name == "erp" {
+			id = k.ID
+		}
+	}
+	resp, body = b.post("/acme/panel/keys/"+itoa(id)+"/revoke", nil)
+	wantStatus(t, "revoke key", resp, body, 303)
+	b.get("/acme/panel/users")
+	resp, body = b.post("/acme/panel/users", url.Values{"email": {"new@acme.test"}, "role": {"member"}})
+	wantStatus(t, "create user", resp, body, 200)
+	b.get("/acme/panel/settings")
+	resp, body = b.post("/acme/panel/settings", url.Values{"language": {"en"}})
+	wantStatus(t, "settings", resp, body, 200)
+
+	want := []string{
+		"login.failed owner@acme.test ",
+		"login owner@acme.test ",
+		"apikey.create owner@acme.test erp",
+		"apikey.revoke owner@acme.test erp",
+		"user.create owner@acme.test new@acme.test",
+		"settings.change owner@acme.test ",
+	}
+	if got := f.actions(t, store.AuditFilter{Tenant: acme.ID}); strings.Join(got, "\n") != strings.Join(want, "\n") {
+		t.Errorf("acme's log:\n%s\nwant\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
+	}
+	es, _ := f.db.AuditEvents(ctx, store.AuditFilter{Tenant: acme.ID, Limit: 1})
+	if es[0].IP == "" {
+		t.Error("no client address")
+	}
+
+	// The owner's page shows the tenant's log; a member may not see it.
+	resp, body = b.get("/acme/panel/audit")
+	wantStatus(t, "audit page", resp, body, 200)
+	if !strings.Contains(body, "apikey.revoke") || !strings.Contains(body, "new@acme.test") {
+		t.Errorf("audit page:\n%.2000s", body)
+	}
+	resp, body = b.get("/acme/panel/audit?action=apikey")
+	if strings.Contains(body, "login.failed") || !strings.Contains(body, "apikey.create") {
+		t.Errorf("filtered page:\n%.2000s", body)
+	}
+	m := f.english(t)
+	m.login("acme", "member@acme.test")
+	resp, body = m.get("/acme/panel/audit")
+	wantStatus(t, "member's audit page", resp, body, 403)
+
+	// Another tenant's owner sees none of it.
+	o := f.english(t)
+	o.login("beta", "owner@beta.test")
+	resp, body = o.get("/beta/panel/audit")
+	wantStatus(t, "beta's audit page", resp, body, 200)
+	if strings.Contains(body, "acme.test") {
+		t.Errorf("beta sees acme's log:\n%.2000s", body)
+	}
+
+	// The administrator: logins on the platform, changes to a tenant in
+	// the tenant's log, and everything on the admin page.
+	a := f.english(t)
+	a.get("/admin/login")
+	resp, body = a.post("/admin/login", url.Values{"email": {"admin@platform.test"}, "password": {"nope nope nope"}})
+	wantStatus(t, "failed admin login", resp, body, 401)
+	a.adminLogin()
+	resp, body = a.post("/admin/tenants/beta/disable", nil)
+	wantStatus(t, "disable beta", resp, body, 303)
+	if got := f.actions(t, store.AuditFilter{Tenant: store.Platform}); len(got) != 2 || got[0] != "login.failed admin@platform.test admin" || got[1] != "login admin@platform.test admin" {
+		t.Errorf("platform log: %q", got)
+	}
+	if got := f.actions(t, store.AuditFilter{Tenant: beta.ID}); got[len(got)-1] != "tenant.change admin@platform.test beta" {
+		t.Errorf("beta's log: %q", got)
+	}
+	resp, body = a.get("/admin/audit")
+	wantStatus(t, "admin audit page", resp, body, 200)
+	for _, s := range []string{"owner@acme.test", "tenant.change", "login.failed"} {
+		if !strings.Contains(body, s) {
+			t.Errorf("admin audit page lacks %q", s)
+		}
+	}
+	resp, body = a.get("/admin/audit?tenant=-")
+	if strings.Contains(body, "owner@acme.test") || !strings.Contains(body, "admin@platform.test") {
+		t.Errorf("platform only:\n%.2000s", body)
+	}
+	resp, body = a.get("/admin/audit?tenant=nosuch")
+	wantStatus(t, "unknown tenant", resp, body, http.StatusNotFound)
+}

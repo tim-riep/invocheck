@@ -101,3 +101,8 @@ metrics:
   token: ""                     # Bearer token for the scrape (>= 16 characters); or token_file
   token_file: ""
   max_tenants: 100              # tenants with a label of their own; the others are "_other"
+
+# The audit log of the panels: logins, failed logins, changes to users,
+# API keys, tenants, OIDC and retention (pages /panel/audit and /admin/audit).
+audit:
+  retention: 8760h              # 365 days: how long an entry is kept; 0: for ever

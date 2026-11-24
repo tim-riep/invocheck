@@ -196,7 +196,7 @@ func NewPanel(c config.Config, db *store.DB, w checker.Worker, jm *jobs.Manager,
 	return panel.New(panel.Options{
 		DB: db, Worker: w, Jobs: jm, InsecureCookies: c.HTTP.InsecureCookies, SyncTimeout: c.HTTP.SyncTimeout.D(),
 		BufferTTL: c.Buffer.TTL.D(), BufferMaxTTL: c.Buffer.MaxTTL.D(), Retention: rm, Log: log,
-		OIDC: NewOIDC(c, db, log), Origin: Origin(c),
+		OIDC: NewOIDC(c, db, log), Origin: Origin(c), AuditRetention: c.Audit.Retention.D(),
 	})
 }
 

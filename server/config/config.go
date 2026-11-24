@@ -56,6 +56,14 @@ type Config struct {
 	Log  Log  `yaml:"log"`
 	// Metrics configures the Prometheus metrics of the process.
 	Metrics Metrics `yaml:"metrics"`
+	Audit   Audit   `yaml:"audit"`
+}
+
+// Audit configures the audit log of the panels (logins, changes to
+// users, keys and settings).
+type Audit struct {
+	// Retention is how long an entry is kept (0: for ever).
+	Retention Duration `yaml:"retention"`
 }
 
 // Metrics configures the metrics endpoint: GET /metrics in the Prometheus
@@ -391,6 +399,7 @@ func Default() Config {
 		OIDC:    OIDC{Timeout: Duration(10 * time.Second)},
 		Log:     Log{Level: "info", Format: "json"},
 		Metrics: Metrics{MaxTenants: 100},
+		Audit:   Audit{Retention: Duration(365 * 24 * time.Hour)},
 	}
 }
 
@@ -639,6 +648,9 @@ func (c *Config) Validate() error {
 	}
 	if c.HTTP.Listen == "" {
 		add("http.listen is empty")
+	}
+	if r := c.Audit.Retention.D(); r < 0 || (r > 0 && r < 24*time.Hour) {
+		add("audit.retention must be 0 (for ever) or at least 24h")
 	}
 	if c.Metrics.MaxTenants < 0 || c.Metrics.MaxTenants > 10000 {
 		add("metrics.max_tenants %d: use 0 to 10000", c.Metrics.MaxTenants)

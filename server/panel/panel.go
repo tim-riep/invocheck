@@ -71,6 +71,9 @@ type Options struct {
 	// a body (httpx.LimitUploads): taken after the session check, so a
 	// client without a session cannot hold the upload slots.
 	Uploads func(http.Handler) http.Handler
+	// AuditRetention is how long Sweep keeps the entries of the audit
+	// log (0: for ever).
+	AuditRetention time.Duration
 }
 
 // SetLimits sets Options.Limits; call it before the panel serves.
@@ -254,6 +257,7 @@ func (p *Panel) routes() {
 	handle("POST /panel/oidc", owner, p.saveOIDC)
 	handle("GET /panel/settings", owner, p.settingsPage)
 	handle("POST /panel/settings", owner, p.saveSettings)
+	handle("GET /panel/audit", owner, p.auditPage)
 	m.Handle("/panel/", p.wrap(anyone, func(w http.ResponseWriter, r *http.Request, rq *request) {
 		p.fail(w, rq, http.StatusNotFound, "error.not_found")
 	}))
