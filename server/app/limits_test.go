@@ -4,8 +4,10 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -205,5 +207,85 @@ func TestNoisyTenantDoesNotStarve(t *testing.T) {
 		if j := f.wait(t, "acme", id); j.Status != "done" {
 			t.Fatalf("acme's job: %+v", j)
 		}
+	}
+}
+
+// The administrator sets a tenant's limits in the admin panel; both
+// panels show them with the usage, and the tenant panel's upload keeps
+// to them.
+func TestPanelLimits(t *testing.T) {
+	f := newPanelServer(t, nil, true)
+	g := limits.New(f.db, nil, nil)
+	f.pn.SetLimits(g)
+	b := f.english(t)
+	b.adminLogin()
+	base := url.Values{"name": {"Acme"}, "enabled": {"on"}, "password_login": {"on"}}
+	with := func(k, v string) url.Values {
+		f := url.Values{}
+		for a, b := range base {
+			f[a] = b
+		}
+		f.Set(k, v)
+		return f
+	}
+	for _, tc := range []struct {
+		form url.Values
+		text string
+	}{
+		{with("concurrent", "-1"), "0 to 10000"},
+		{with("per_minute", "x"), "0 to 1000000"},
+		{with("daily_quota", "1e3"), "0 to 1000000000"},
+		{with("max_upload", "12"), "at least 1KiB"},
+		{with("max_upload", "big"), "at least 1KiB"},
+	} {
+		resp, body := b.post("/admin/tenants/acme", tc.form)
+		wantStatus(t, tc.form.Encode(), resp, body, 400)
+		if !strings.Contains(body, tc.text) {
+			t.Errorf("%s: no %q in %.300s", tc.form.Encode(), tc.text, body)
+		}
+	}
+	form := with("concurrent", "3")
+	form.Set("per_minute", "600")
+	form.Set("max_upload", "1MiB")
+	form.Set("daily_quota", "1")
+	resp, body := b.post("/admin/tenants/acme", form)
+	wantStatus(t, "save", resp, body, 200)
+	ctx := context.Background()
+	acme, _ := f.db.TenantBySlug(ctx, "acme")
+	want := store.Limits{Concurrent: 3, PerMinute: 600, MaxUpload: 1 << 20, DailyQuota: 1}
+	if acme.Settings.Limits != want {
+		t.Fatalf("stored %+v", acme.Settings.Limits)
+	}
+	for _, s := range []string{`name="max_upload" value="1MiB"`, `name="daily_quota" min="0" max="1000000000" value="1"`, "Limits and usage", "0 / 1"} {
+		if !strings.Contains(body, s) {
+			t.Errorf("admin page without %q", s)
+		}
+	}
+
+	o := f.english(t)
+	o.login("acme", "owner@acme.test")
+	uploadInvoiceAt(t, o, "/acme")
+	_, body = o.get("/acme/panel/")
+	for _, s := range []string{"Limits and usage", "Checks today (UTC)", "1 / 1", "1MiB", "0 / 3"} {
+		if !strings.Contains(body, s) {
+			t.Errorf("dashboard without %q: %.3000s", s, body)
+		}
+	}
+	// The quota is used up: the upload is refused.
+	ct, mb := multipartBody(t, map[string]string{"csrf": o.csrf, "lang": "en"}, read(t, validCase))
+	req, _ := http.NewRequest("POST", f.URL+"/acme/panel/upload", strings.NewReader(string(mb)))
+	req.Header.Set("Content-Type", ct)
+	resp, body = o.do(req)
+	wantStatus(t, "upload over the quota", resp, body, http.StatusTooManyRequests)
+	if !strings.Contains(body, "daily quota") || resp.Header.Get("Retry-After") == "" {
+		t.Errorf("refusal: %s %.500s", resp.Header.Get("Retry-After"), body)
+	}
+
+	// Without limits again, the dashboard says so.
+	resp, _ = b.post("/admin/tenants/acme", base)
+	wantStatus(t, "clear", resp, "", 200)
+	_, body = o.get("/acme/panel/")
+	if !strings.Contains(body, "no limit") {
+		t.Errorf("dashboard without limits: %.2000s", body)
 	}
 }

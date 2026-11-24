@@ -1,0 +1,8 @@
+{{define "usage"}}{{with .Data.Usage}}{{if .On}}
+<div><h2>{{$.T "limits.title"}}</h2><dl>
+  <dt>{{$.T "limits.concurrent"}}</dt><dd>{{.Running}} / {{if .Limits.Concurrent}}{{.Limits.Concurrent}}{{else}}{{$.T "limits.none"}}{{end}}{{if .Queued}} · {{$.T "limits.queued" .Queued}}{{end}}</dd>
+  <dt>{{$.T "limits.daily"}}</dt><dd>{{.Today}} / {{if .Limits.DailyQuota}}{{.Limits.DailyQuota}}{{else}}{{$.T "limits.none"}}{{end}}</dd>
+  <dt>{{$.T "limits.per_minute"}}</dt><dd>{{if .Limits.PerMinute}}{{.Limits.PerMinute}} · {{$.T "limits.left" .Left}}{{else}}{{$.T "limits.none"}}{{end}}</dd>
+  <dt>{{$.T "limits.max_upload"}}</dt><dd>{{if .MaxUpload}}{{.MaxUpload}}{{else}}{{$.T "limits.none"}}{{end}}</dd>
+</dl></div>
+{{end}}{{end}}{{end}}

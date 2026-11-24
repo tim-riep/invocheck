@@ -641,7 +641,7 @@ Pages:
 
 | Page | Who | What |
 |---|---|---|
-| Overview | everyone | buffered checks by state and verdict, the last ten checks |
+| Overview | everyone | buffered checks by state and verdict, the last ten checks; the tenant's [limits](#tenant-limits-and-fair-scheduling) and its usage (checks running and waiting, checks today, requests left this minute, largest upload) |
 | Check an invoice | everyone | upload an XML invoice; it is checked at once (as a sync job) and its page shows the HTML report |
 | Checks | everyone | the buffer with paging: each check's facts, download of the invoice and the JSON report, the HTML report, delete |
 | Archive | everyone | whether retention is on and for how many days; the archived checks with paging (archived, file, mode, verdict, size, expiry) and the download of each archived file through the panel (see [Retention](#retention)) |
@@ -739,7 +739,7 @@ owner manages the tenant's other users in the tenant panel. Pages:
 | Server | tenants (total, enabled), the job queue (waiting / places), checks running (in the local worker, or on all workers of a gateway) |
 | Workers | a gateway's workers: up or down, checks in flight, checks and failures since the start, the last health check and error (`?format=json` gives the same as JSON); without a pool, a note |
 | Tenants | the list with enable and disable buttons; create a tenant with its slug (a DNS label, not a reserved name, and fixed for good) and name |
-| Tenant | add an owner (password shown once); facts (slug, address, API key prefix, users, buffered checks by state, OIDC login state and issuer, mapped domains) and the settings: name; enabled; login with password on or off (off: the tenant panel shows no password form and refuses password logins; API keys still work); OIDC allowed (lets the owners set up an OIDC login); the cap of the buffer TTL the owners may choose (at most `buffer.max_ttl`; it also shortens a TTL chosen before); retention days (0 or empty: off) and storage provider (one of `blob.providers`, shown with its type; empty: `blob.default`), see [Retention](#retention) |
+| Tenant | add an owner (password shown once); facts (slug, address, API key prefix, users, buffered checks by state, OIDC login state and issuer, mapped domains) and the settings: name; enabled; login with password on or off (off: the tenant panel shows no password form and refuses password logins; API keys still work); OIDC allowed (lets the owners set up an OIDC login); the cap of the buffer TTL the owners may choose (at most `buffer.max_ttl`; it also shortens a TTL chosen before); retention days (0 or empty: off) and storage provider (one of `blob.providers`, shown with its type; empty: `blob.default`), see [Retention](#retention); the tenant's [limits](#tenant-limits-and-fair-scheduling) (checks at once, API requests a minute, largest upload such as `10MiB`, checks a day; empty or 0: none) with the current usage beside the facts |
 | Statistics | checks and documents by processing mode, tenant and verdict, per day, week or month or for the whole range, countable and not countable; CSV export (see [Measurements](#measurements)) |
 | Measurement | the outbox of this process: events and batches waiting, the oldest, the last delivery and error, events dropped (see [Measurements](#measurements)) |
 | Storage | the storage each tenant's archive uses (archives, objects, bytes), its retention days and provider, and the total; "Recount" lists the providers and corrects the numbers |
@@ -752,6 +752,29 @@ the tenant panel; an administrator's session is no session on a tenant's
 panel and an owner's session none on the admin panel. Path mode has one
 session cookie per host, so a browser is logged in either to the admin
 panel or to one tenant panel at a time.
+
+### Tenant limits and fair scheduling
+
+Asynchronous jobs wait in one queue per tenant, and the runners
+(`jobs.workers`) take the tenants' jobs in turn (round robin): a tenant
+with a backlog of thousands delays another tenant's job by at most one
+job per runner, not by its backlog. A platform administrator sets, per
+tenant on its admin page, these limits (empty or 0: none; the server's
+own limits apply regardless):
+
+| Limit | Effect beyond it |
+|---|---|
+| Checks at once | synchronous checks in flight and asynchronous jobs being checked together. A sync check (API or panel upload) beyond it is 429 `too_many_checks` with `Retry-After: 1`; a job waits in the queue, and the runners take another tenant's job meanwhile |
+| API requests a minute | of all the tenant's keys together, with a burst of as many at once: 429 `tenant_rate_limited` with `Retry-After` until the next request is allowed (`http.rate_per_key` limits each key on top) |
+| Largest upload | a size such as `10MiB`, of the request body (with a multipart form, its overhead counts too): 413 `too_large`, at once when `Content-Length` says so; it cannot raise `http.max_body` |
+| Checks a day | checks of the UTC day, sync and asynchronous, counted when accepted: 429 `daily_quota` with `Retry-After` until midnight UTC. A check the server could not do (no worker, full queue, internal error) is not counted; one that ran into `http.sync_timeout` is |
+
+The overview of the tenant panel and the tenant's admin page show the
+limits with the usage: checks running and jobs waiting, checks today,
+requests left now. A change applies within 5 seconds (at once in the
+process that serves the admin panel). The counts of checks per day are
+kept in `main.db` for 62 days; the rest is in the memory of the process
+and starts afresh with a restart.
 
 ### Shared mode
 
@@ -1086,10 +1109,12 @@ hosts listed (`.example.com` allows its subdomains).
 Errors
 are JSON `{"error":{"code","message"}}`: 400 for an empty invoice or a bad
 parameter, 401/403/404 for API keys as above, 404 for an unknown tenant or path, 413 over `http.max_body`,
-415 for another content type, 503 `sync_timeout` (with `Retry-After`)
+415 for another content type (and 413 over the tenant's upload limit), 503 `sync_timeout` (with `Retry-After`)
 when the check takes longer than `http.sync_timeout`, 503 `busy` (with
 `Retry-After`) beyond `http.max_uploads` uploads at once, 410 `expired` for an
-expired job, 429 `queue_full` or `tenant_queue_full` (with `Retry-After`) for a full queue or a full share of the tenant, 400
+expired job, 429 `queue_full` or `tenant_queue_full` (with `Retry-After`) for a full queue or a full share of the tenant,
+429 `tenant_rate_limited`, `daily_quota` or `too_many_checks` (with `Retry-After`) beyond the
+tenant's [limits](#tenant-limits-and-fair-scheduling), 400
 `no_callback_secret` or `bad_callback_url` for a callback job that cannot
 be.
 
@@ -1155,8 +1180,13 @@ be.
 - **Shared capacity.** Tenants share the check slots, the queue and the
   callback slots. One tenant is held back by the rate per API key
   (`http.rate_per_key`, off by default), its share of the queue (`jobs.tenant_queue`, off
-  by default) and half the callback slots while others wait, but jobs run
-  first in, first out, without weights per tenant.
+  by default), half the callback slots while others wait, and the
+  [limits](#tenant-limits-and-fair-scheduling) an administrator sets for it.
+  The runners take the tenants' jobs in turn (round robin), without
+  weights per tenant; synchronous checks are not queued and take the
+  check slots in the order they come, bounded per tenant only by its
+  limit of checks at once. The limits are in memory of the gateway
+  (or all-in-one) process, except the daily counts in `main.db`.
 - **Best-effort measurements.** Counted checks go through a durable outbox
   and batches with idempotent ids, but a batch older than
   `measurement.max_age` or beyond `measurement.max_events` is dropped

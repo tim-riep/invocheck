@@ -18,7 +18,9 @@ T1 to T3, a fourth U1 to U4 and a second lane beside it V1 to V6, a
 fifth W1 to W6, a sixth X1 to X5 with a second lane Y1 to Y5, a
 seventh Z1 to Z5, an eighth Q1 to Q5, a ninth P1 to P4 and a tenth
 O1 and on (all at the end of section 5). Prometheus metrics for every
-role are done as well (2.14; "Metrics" in section 5).
+role are done as well (2.14; "Metrics" in section 5), and fair
+scheduling of the jobs between tenants with limits per tenant ("Tenant
+fairness and limits" in section 5).
 Milestones are listed at the end with their status; each milestone
 updates this document where it changes a decision, and section 5 records
 where the build deviates from the design.
@@ -229,6 +231,9 @@ Main database (`main.db`):
   size_bytes, mode, input_name, verdict, created_at, expires_at,
   UNIQUE (tenant_id, job_id))` and `usage(tenant_id PK, bytes, objects,
   updated_at)`.
+- `tenant_daily(tenant_id, day, checks, PRIMARY KEY (tenant_id, day))`:
+  the checks of each tenant per UTC day, for the daily quota and the
+  usage in the panels (the limits themselves are in `settings_json`).
 
 Measurement database (`measure.db`):
 
@@ -1151,7 +1156,9 @@ fixed with a test or is listed there as reviewed and left as it is.
   with "gave up after N attempts" instead of looping. With the in-process
   worker a check error other than the timeout cannot happen; the retry of
   unreachable remote workers (D17) comes with M9.
-- **Queue.** The in-memory queue is a FIFO across tenants. Since the
+- **Queue.** The in-memory queue was a FIFO across tenants; it is now
+  one FIFO per tenant taken in turn (see "Tenant fairness and limits" at
+  the end of section 5). Since the
   fourth review (V4) `jobs.tenant_queue` caps the places of one tenant
   (queued, being submitted and waiting for a worker); beyond it `POST
   /jobs` answers 429 `tenant_queue_full`. It is 0 (= `jobs.queue`, no
@@ -2714,3 +2721,68 @@ Prometheus metrics for every role (2.14, README "Metrics").
   tenants beyond the limit get no label value of their own), of all three
   roles in one process (`TestServeGatewayWorker`), and by
   `deploy/e2e/run.sh`, which scrapes the compose gateway's metrics.
+
+### Tenant fairness and limits
+
+Fair scheduling between tenants and limits per tenant set in the admin
+panel (README "Tenant limits and fair scheduling").
+
+- **Round robin, not weighted fair queuing.** The jobs manager keeps one
+  FIFO queue per tenant and a ring of the tenants with waiting jobs; a
+  runner takes the first job of the next tenant in turn. A tenant new to
+  the ring gets its turn after the tenants already waiting. Weights per
+  tenant were left out: no requirement names priorities, and an
+  administrator who wants to hold a tenant back has its limit of checks
+  at once. `jobs.queue` and `jobs.tenant_queue` stay as they were.
+- **One limit of checks at once for sync and async.** `limits.Guard`
+  counts the tenant's checks running: synchronous checks of the API and
+  the panel upload take a slot or are refused with 429
+  `too_many_checks` (`Retry-After: 1`), and a runner passes over a
+  tenant without a free slot (`jobs.Options.Slots`) and takes another
+  tenant's job; a released slot wakes a runner. Sync checks are refused
+  rather than queued, because their client waits on the connection and
+  `http.sync_timeout` bounds the wait already. A tenant whose limit is
+  taken by its own jobs therefore gets 429 for a sync check; that is the
+  meaning of "checks at once".
+- **Requests a minute** are a token bucket per tenant (burst = the
+  limit), after the API key check (an unauthenticated request does not
+  use up a tenant's budget) and after `http.rate_per_key`; the
+  Retry-After is the time to the next token.
+- **Largest upload** bounds the request body of the tenant's API
+  requests (`http.MaxBytesReader`, 413 at once for a larger
+  `Content-Length`) and the invoice of a panel upload; `http.max_body`
+  still caps everything. With multipart, the form's overhead counts.
+- **Daily quota** in `main.db` (migration 0007, `tenant_daily(tenant_id,
+  day, checks)`), so a restart does not reset it: an accepted check is
+  counted by one `INSERT … ON CONFLICT DO UPDATE … WHERE checks < quota`,
+  which is atomic, and taken back when the server could not do the check
+  (no worker, full queue, internal error; not after a sync timeout, which
+  did use a slot). The day is UTC; 429 `daily_quota` with Retry-After to
+  midnight UTC. Every check is counted, with or without a quota, so the
+  panels show the checks of the day; the jobs sweeper deletes counts
+  older than 62 days.
+- **Where the limits live.** In `settings_json.limits` of the tenant (no
+  schema change), set by `UpdateTenantAdmin`'s form through
+  `SetTenantLimits`. The guard caches a tenant's limits for 5 s; the admin
+  panel's process puts a saved change into its cache at once. Running
+  counts and buckets are in memory of the gateway or all-in-one process,
+  which is the only process serving the API (workers do not see
+  tenants' limits).
+- **Usage in the panels.** The tenant overview and the admin's tenant page
+  show each limit with its usage: checks running and jobs waiting, checks
+  today, requests left now, the upload limit.
+- **Not done:** a limit per API key other than `http.rate_per_key`,
+  limits that the tenant's owners see as a history (only today), a CLI
+  command to set limits (the admin panel only), metrics of refusals by
+  limit (the request metrics count the 429s by tenant and route).
+- **Verified** by tests of the round robin and of the slots in the jobs
+  manager (`TestFairBetweenTenants`: a quiet tenant's jobs submitted
+  after twenty of a noisy tenant's are checked second and fourth, not
+  after the backlog; `TestTenantSlots`), of the guard (buckets, quota,
+  refunds, cache, middleware), and through `app.New`: 429 with
+  Retry-After for each limit while another tenant is served
+  (`TestTenantRateLimit`, `TestTenantDailyQuota`, `TestTenantMaxUpload`,
+  `TestTenantConcurrentSync`), a noisy tenant's twenty jobs do not delay
+  another tenant's job (`TestNoisyTenantDoesNotStarve`), and the admin
+  form, the usage in both panels and the refused panel upload
+  (`TestPanelLimits`).

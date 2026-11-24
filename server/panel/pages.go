@@ -11,6 +11,7 @@ import (
 
 	"github.com/tim-riep/invocheck/server/auth"
 	"github.com/tim-riep/invocheck/server/checker"
+	"github.com/tim-riep/invocheck/server/config"
 	"github.com/tim-riep/invocheck/server/httpx"
 	"github.com/tim-riep/invocheck/server/jobs"
 	"github.com/tim-riep/invocheck/server/limits"
@@ -58,8 +59,13 @@ func (p *Panel) dashboard(w http.ResponseWriter, r *http.Request, rq *request) {
 			vs[j], vs[j-1] = vs[j-1], vs[j]
 		}
 	}
+	usage, err := p.usage(r.Context(), rq.tenant.ID)
+	if err != nil {
+		p.internal(w, rq, err)
+		return
+	}
 	v := p.view(rq, "dashboard")
-	v.Data = map[string]any{"Jobs": js, "States": cs, "Verdicts": vs}
+	v.Data = map[string]any{"Jobs": js, "States": cs, "Verdicts": vs, "Usage": usage}
 	p.render(w, http.StatusOK, "dashboard", v)
 }
 
@@ -519,4 +525,31 @@ func (p *Panel) saveSettings(w http.ResponseWriter, r *http.Request, rq *request
 		return
 	}
 	p.settingsView(w, rq, http.StatusOK, text(rq.lang, "settings.saved"), "", "")
+}
+
+// usageView is a tenant's limits and usage as the panels show them.
+type usageView struct {
+	limits.Usage
+	// Queued are the tenant's jobs waiting; MaxUpload the upload limit
+	// as text ("" if none).
+	Queued    int
+	MaxUpload string
+	// On is false if the server enforces no limits (no guard).
+	On bool
+}
+
+// usage returns the tenant's limits and usage.
+func (p *Panel) usage(ctx context.Context, tenantID int64) (usageView, error) {
+	u, err := p.o.Limits.Usage(ctx, tenantID)
+	if err != nil {
+		return usageView{}, err
+	}
+	v := usageView{Usage: u, On: p.o.Limits != nil}
+	if p.o.Jobs != nil {
+		v.Queued = p.o.Jobs.TenantDepth(tenantID)
+	}
+	if u.Limits.MaxUpload > 0 {
+		v.MaxUpload = config.Size(u.Limits.MaxUpload).String()
+	}
+	return v, nil
 }

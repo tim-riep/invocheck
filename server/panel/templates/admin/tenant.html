@@ -11,6 +11,7 @@
     <dt>{{$.T "nav.oidc"}}</dt><dd>{{$.Data.OIDC}}</dd>
     <dt>{{$.T "admin.nav.domains"}}</dt><dd>{{range $.Data.Domains}}{{.}} {{else}}–{{end}}</dd>
   </dl></div>
+  {{template "usage" $}}
 </div>
 {{end}}
 <form class="card" method="post" action="{{.Base}}/tenants/{{.Data.Tenant.Slug}}">
@@ -23,6 +24,12 @@
   <label class="check"><input type="checkbox" name="oidc_allowed"{{if .OIDCAllowed}} checked{{end}}> {{$.T "admin.oidc_allowed"}}</label>
   <h2>{{$.T "admin.buffer"}}</h2>
   <label>{{$.T "admin.ttl_cap" $.Data.MaxTTL}} <input name="buffer_ttl_max" value="{{.TTLMax}}"></label>
+  <h2>{{$.T "limits.title"}}</h2>
+  <p>{{$.T "admin.limits_note"}}</p>
+  <label>{{$.T "limits.concurrent"}} <input type="number" name="concurrent" min="0" max="10000" value="{{.Concurrent}}"></label>
+  <label>{{$.T "limits.per_minute"}} <input type="number" name="per_minute" min="0" max="1000000" value="{{.PerMinute}}"></label>
+  <label>{{$.T "limits.max_upload"}} <input name="max_upload" value="{{.MaxUpload}}" placeholder="10MiB"></label>
+  <label>{{$.T "limits.daily_quota"}} <input type="number" name="daily_quota" min="0" max="1000000000" value="{{.DailyQuota}}"></label>
   <h2>{{$.T "admin.retention"}}</h2>
   <p>{{$.T "admin.retention_note"}}</p>
   <label>{{$.T "admin.retention_days"}} <input type="number" name="retention_days" min="0" max="3650" value="{{.Retention}}"></label>

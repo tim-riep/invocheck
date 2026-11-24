@@ -96,7 +96,7 @@ func parseAdminPages() map[string]*template.Template {
 		if name == "layout" {
 			continue
 		}
-		pages[name] = template.Must(template.New(name).Funcs(funcs).ParseFS(assets, "templates/admin/layout.html", n))
+		pages[name] = template.Must(template.New(name).Funcs(funcs).ParseFS(assets, "templates/admin/layout.html", "templates/_usage.html", n))
 	}
 	return pages
 }
@@ -353,6 +353,53 @@ func (a *Admin) createTenant(w http.ResponseWriter, r *http.Request, rq *request
 type tenantForm struct {
 	Name, TTLMax, Retention, Provider   string
 	Enabled, PasswordLogin, OIDCAllowed bool
+	// The tenant's limits as entered; "" is no limit.
+	Concurrent, PerMinute, MaxUpload, DailyQuota string
+}
+
+// limitsForm writes the limits into the form.
+func limitsForm(f *tenantForm, l store.Limits) {
+	num := func(n int) string {
+		if n <= 0 {
+			return ""
+		}
+		return strconv.Itoa(n)
+	}
+	f.Concurrent, f.PerMinute, f.DailyQuota = num(l.Concurrent), num(l.PerMinute), num(l.DailyQuota)
+	f.MaxUpload = ""
+	if l.MaxUpload > 0 {
+		f.MaxUpload = config.Size(l.MaxUpload).String()
+	}
+}
+
+// parseLimits reads the limits of the form; key is the message of the
+// first bad field.
+func parseLimits(f tenantForm) (l store.Limits, key string) {
+	num := func(s string, max int) (int, bool) {
+		if s == "" {
+			return 0, true
+		}
+		n, err := strconv.Atoi(s)
+		return n, err == nil && n >= 0 && n <= max
+	}
+	var ok bool
+	if l.Concurrent, ok = num(f.Concurrent, 10000); !ok {
+		return l, "admin.bad_concurrent"
+	}
+	if l.PerMinute, ok = num(f.PerMinute, 1000000); !ok {
+		return l, "admin.bad_per_minute"
+	}
+	if l.DailyQuota, ok = num(f.DailyQuota, 1000000000); !ok {
+		return l, "admin.bad_daily_quota"
+	}
+	if f.MaxUpload != "" {
+		var s config.Size
+		if err := s.UnmarshalText([]byte(f.MaxUpload)); err != nil || s < 1024 {
+			return l, "admin.bad_max_upload"
+		}
+		l.MaxUpload = int64(s)
+	}
+	return l, ""
 }
 
 // formOf is the form of the tenant as stored. A cap set while
@@ -371,6 +418,7 @@ func (a *Admin) formOf(t *store.Tenant) tenantForm {
 	if t.RetentionDays > 0 {
 		f.Retention = strconv.Itoa(t.RetentionDays)
 	}
+	limitsForm(&f, t.Settings.Limits)
 	return f
 }
 
@@ -433,10 +481,15 @@ func (a *Admin) tenantViewSecret(w http.ResponseWriter, rq *request, status int,
 			kinds[n] = a.p.o.Retention.ProviderKind(n)
 		}
 	}
+	usage, err := a.p.usage(ctx, t.ID)
+	if err != nil {
+		a.internal(w, rq, err)
+		return
+	}
 	v.Data = map[string]any{
 		"Tenant": t, "Address": address, "Form": f, "Providers": a.o.Providers, "ProviderKinds": kinds, "MaxTTL": a.p.o.BufferMaxTTL.String(),
 		"Counts": counts, "Buffered": buffered, "Users": len(users), "Domains": domains,
-		"OIDC": oidcState,
+		"OIDC": oidcState, "Usage": usage,
 	}
 	a.render(w, status, "tenant", v)
 }
@@ -466,6 +519,8 @@ func (a *Admin) saveTenant(w http.ResponseWriter, r *http.Request, rq *request) 
 		Retention: strings.TrimSpace(r.FormValue("retention_days")), Provider: r.FormValue("blob_provider"),
 		Enabled: r.FormValue("enabled") == "on", PasswordLogin: r.FormValue("password_login") == "on",
 		OIDCAllowed: r.FormValue("oidc_allowed") == "on",
+		Concurrent:  strings.TrimSpace(r.FormValue("concurrent")), PerMinute: strings.TrimSpace(r.FormValue("per_minute")),
+		MaxUpload: strings.TrimSpace(r.FormValue("max_upload")), DailyQuota: strings.TrimSpace(r.FormValue("daily_quota")),
 	}
 	bad := func(key string, args ...any) {
 		a.tenantView(w, rq, http.StatusBadRequest, t, f, "", text(rq.lang, key, args...))
@@ -499,10 +554,20 @@ func (a *Admin) saveTenant(w http.ResponseWriter, r *http.Request, rq *request) 
 		bad("admin.bad_provider")
 		return
 	}
+	lim, key := parseLimits(f)
+	if key != "" {
+		bad(key)
+		return
+	}
 	if err := a.p.o.DB.UpdateTenantAdmin(r.Context(), t.ID, set); err != nil {
 		a.internal(w, rq, err)
 		return
 	}
+	if err := a.p.o.DB.SetTenantLimits(r.Context(), t.ID, lim); err != nil {
+		a.internal(w, rq, err)
+		return
+	}
+	a.p.o.Limits.Set(t.ID, lim) // at once, not after the cache time
 	if t.Enabled && !set.Enabled {
 		a.disabled(r.Context(), t)
 	}
