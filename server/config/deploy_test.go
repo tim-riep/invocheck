@@ -46,3 +46,15 @@ func TestComposeSFTPUploadDir(t *testing.T) {
 		t.Error("the SFTP user is no longer uid 1001 with directory upload; update upload-dir.sh")
 	}
 }
+
+// Every invocheck service of the compose file serves metrics, and only
+// the gateway's are published, on the loopback interface.
+func TestComposeMetrics(t *testing.T) {
+	c := readDeploy(t, "docker-compose.yml")
+	if n := strings.Count(c, `INVOCHECK_METRICS_LISTEN: ":9100"`); n != 3 { // server, worker1 (worker2 shares it), measurement
+		t.Errorf("INVOCHECK_METRICS_LISTEN set %d times, want 3", n)
+	}
+	if !strings.Contains(c, `"127.0.0.1:9100:9100"`) || strings.Count(c, "9100:9100") != 1 {
+		t.Error("the gateway's metrics are not published on the loopback interface only")
+	}
+}

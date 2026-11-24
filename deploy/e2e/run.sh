@@ -69,6 +69,7 @@ E2E_BASE_URL=http://localhost:$port \
 	E2E_COMPOSE="${compose[*]}" \
 	E2E_CALLBACK_HOST=host.docker.internal \
 	E2E_S3_ENDPOINT=127.0.0.1:$E2E_MINIO_PORT \
+	E2E_METRICS_URL=http://127.0.0.1:9100/metrics \
 	E2E_S3_ACCESS_KEY=$(cat "$root/deploy/example-secrets/s3_access_key") \
 	E2E_S3_SECRET_KEY=$(cat "$root/deploy/example-secrets/s3_secret_key") \
 	go test -tags e2e -count=1 -v -timeout 15m ./e2e/ || status=1

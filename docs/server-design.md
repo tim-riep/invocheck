@@ -17,7 +17,8 @@ M14 fixed the findings R1 to R6, a second review S1 to S6, a third
 T1 to T3, a fourth U1 to U4 and a second lane beside it V1 to V6, a
 fifth W1 to W6, a sixth X1 to X5 with a second lane Y1 to Y5, a
 seventh Z1 to Z5, an eighth Q1 to Q5, a ninth P1 to P4 and a tenth
-O1 and on (all at the end of section 5).
+O1 and on (all at the end of section 5). Prometheus metrics for every
+role are done as well (2.14; "Metrics" in section 5).
 Milestones are listed at the end with their status; each milestone
 updates this document where it changes a decision, and section 5 records
 where the build deviates from the design.
@@ -673,6 +674,69 @@ is 200 when the checker is compiled and the database answers; `/readyz`
 additionally needs at least one healthy worker (gateway). `/internal/v1/
 stats` and the admin panel show queue depth, in-flight checks, outbox
 depth, worker health.
+
+**Metrics** (after M14, see "Metrics" in section 5): with `metrics.listen`
+each role serves `GET /metrics` in the Prometheus text format on a
+listener of its own, optionally behind `metrics.token`. The metric names
+and labels are in the README (Metrics). Label cardinality is bounded:
+routes are a fixed set (the API's patterns, the panels, the internal
+paths), tenants are labelled only after they are resolved and only the
+first `metrics.max_tenants` (default 100) get their own value, the rest
+`_other`; workers and providers come from the configuration. A gateway
+with 100 tenants and the ~15 routes exports at most about 100 × 15 × 12
+histogram series, a few MB at most per scrape; lower `max_tenants`
+where that matters.
+
+Example alerts, as Prometheus rules (no Grafana needed; adjust the
+thresholds to the load):
+
+```yaml
+groups:
+- name: invocheck
+  rules:
+  - alert: InvocheckDown            # a process does not answer the scrape
+    expr: up{job="invocheck"} == 0
+    for: 2m
+  - alert: InvocheckWorkerDown      # the gateway skips a worker
+    expr: invocheck_worker_up == 0
+    for: 5m
+  - alert: InvocheckNoWorker        # every worker down: checks fail or wait
+    expr: sum without (worker) (invocheck_worker_up) == 0
+    for: 1m
+  - alert: InvocheckQueueFilling    # 80 % of jobs.queue: POST /jobs is 429 soon
+    expr: invocheck_jobs_queue_depth / invocheck_jobs_queue_capacity > 0.8
+    for: 5m
+  - alert: InvocheckQueueStuck      # a job waits longer than its check may take
+    expr: invocheck_jobs_oldest_queued_age_seconds > 600
+    for: 5m
+  - alert: InvocheckServerErrors    # more than 5 % 5xx over 10 minutes
+    expr: |
+      sum(rate(invocheck_http_requests_total{code="5xx"}[10m]))
+        / sum(rate(invocheck_http_requests_total[10m])) > 0.05
+    for: 10m
+  - alert: InvocheckSlowChecks      # p95 of the API's synchronous check
+    expr: |
+      histogram_quantile(0.95, sum by (le) (
+        rate(invocheck_http_request_duration_seconds_bucket{route="POST /api/v1/check"}[15m]))) > 30
+    for: 15m
+  - alert: InvocheckCallbacksFailing   # deliveries that gave up
+    expr: increase(invocheck_callback_attempts_total{result="failed"}[1h]) > 0
+  - alert: InvocheckCallbackBacklog    # a delivery pending for over 6 hours
+    expr: invocheck_callback_oldest_pending_age_seconds > 21600
+  - alert: InvocheckOutboxBacklog      # measurement server unreachable for 30 min
+    expr: invocheck_outbox_oldest_age_seconds > 1800
+    for: 5m
+  - alert: InvocheckOutboxDropping     # measurement events lost (max_age or max_events)
+    expr: increase(invocheck_outbox_dropped_events_total[1h]) > 0
+  - alert: InvocheckArchiveGrowing     # archive in a provider over a quota of yours
+    expr: invocheck_archive_bytes > 500e9
+  - alert: InvocheckMetricsIncomplete  # a gauge read from a database failed
+    expr: absent(invocheck_jobs_queue_depth) and on() up{job="invocheck",role="gateway"} == 1
+```
+
+The last rule assumes a `role` label set in the scrape configuration;
+a gauge whose database query fails is left out of that scrape rather
+than reported as 0.
 
 ### 2.15 Security summary
 
@@ -2594,3 +2658,54 @@ file keeps them as the documented default; `run.sh` falls back to
 only) through `deploy/e2e/compose.minio-legacy.yml`. The Dockerfile takes
 an optional build secret `build_ca` for builds behind a TLS-intercepting
 proxy; it is used for `go mod download` only and is not in any layer.
+
+### Metrics
+
+Prometheus metrics for every role (2.14, README "Metrics").
+
+- **Hand-written exporter, not prometheus/client_golang.** The server
+  needs about thirty metrics of three kinds (counters, histograms, gauges
+  read at the scrape); `server/metrics` writes the text format 0.0.4 in
+  about 400 lines. The client library would bring its dependency tree
+  (protobuf, procfs, client_model, common) into a module that keeps its
+  dependencies few and into the licences listing; OpenMetrics, exemplars
+  and native histograms are not needed. The process metrics are reduced
+  to `process_start_time_seconds`, `go_goroutines` and
+  `go_memstats_heap_alloc_bytes`. A test checks the exposition byte for
+  byte (escaping, sorting, cumulative buckets) and every line against
+  the format.
+- **Separate listener, not a path of the API.** `metrics.listen` (off by
+  default) with an optional bearer `metrics.token` (or `token_file`).
+  A path below the API would share the tenant routing and the reserved
+  names and be reachable from wherever the API is; a listener of its own
+  stays on the internal network like the workers. It also serves
+  `/healthz`. Validation refuses the role's own address.
+- **Labels.** Route: the API's ServeMux pattern (set by `api.Handler`),
+  else a fixed name set in `app.New` (`panel`, `admin`, `shared`,
+  `shared_api_other`, `api_other`, `healthz`, `readyz`, `redirect`,
+  `unknown`), and on workers and the measurement server by path
+  (`internal_check`, `internal_other`, `measure`, `healthz`). Tenant: the
+  resolved slug, bounded by `metrics.max_tenants` (first come, first
+  labelled, per process; the rest `_other`); requests through the shared
+  entry point's API carry no tenant label (the tenant is known only
+  inside the key check). Status as class (`2xx`), not code, to keep the
+  series few.
+- **Gauges read at the scrape.** The queue depth, worker state and outbox
+  status come from memory or the outbox database; the oldest queued job,
+  the pending callback deliveries and the archive bytes per provider are
+  one indexed or aggregate query of `main.db` each per scrape (10 s
+  timeout). The archive sum scans the `archives` table; with millions of
+  archives, scrape less often.
+- **Check duration** is measured where the check runs (worker, or the
+  all-in-one process), without the wait for a slot; the gateway's view
+  including the network is `invocheck_http_request_duration_seconds` of
+  the API route.
+- **Compose.** Every invocheck service sets `INVOCHECK_METRICS_LISTEN=:9100`
+  (exposed on the compose network only; the gateway's also on
+  `127.0.0.1:9100` of the host); no Prometheus container. The end-to-end
+  test scrapes the gateway's metrics (`E2E_METRICS_URL`).
+- **Not done:** per-tenant check durations on the workers (the workers
+  know only tenant ids; the gateway's request metrics carry the tenant),
+  metrics of the measurement store itself beyond its requests (the admin
+  panel's statistics cover the counts), and a ready-made Prometheus
+  scrape configuration.

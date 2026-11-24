@@ -23,6 +23,15 @@
 # administrator picks one per tenant. The credentials are the PUBLIC
 # example files in deploy/example-secrets/: replace them (see the README
 # there) before this file holds anything that matters.
+#
+# Metrics: every invocheck service serves Prometheus metrics on :9100
+# (metrics.listen), reachable on the compose network only; the gateway's
+# are also published on the loopback interface of the host:
+#   curl -s http://127.0.0.1:9100/metrics
+# Point a Prometheus of your own at server:9100, worker1:9100,
+# worker2:9100 and measurement:9100; set INVOCHECK_METRICS_TOKEN (16 or
+# more characters) where the network is shared. The alerts of
+# docs/server-design.md, 2.14, are a start.
 
 x-hardening: &hardening
   read_only: true
@@ -53,7 +62,8 @@ services:
       # mem_limit below. Beyond: 503 busy.
       INVOCHECK_HTTP_MAX_UPLOADS: "3"
       INVOCHECK_CONFIG: /etc/invocheck/server.yaml
-    ports: ["8080:8080"]
+      INVOCHECK_METRICS_LISTEN: ":9100"
+    ports: ["8080:8080", "127.0.0.1:9100:9100"]
     volumes:
       - server-data:/var/lib/invocheck
       - ./compose-server.yaml:/etc/invocheck/server.yaml:ro
@@ -82,8 +92,10 @@ services:
       INVOCHECK_HTTP_MAX_UPLOADS: "4"
       INVOCHECK_MEASUREMENT_URL: http://measurement:8082
       INVOCHECK_MEASUREMENT_SHARED_SECRET: ${MEASUREMENT_SECRET:?set MEASUREMENT_SECRET to 16 or more characters}
-    # Not published: only the gateway reaches it.
-    expose: ["8081"]
+      INVOCHECK_METRICS_LISTEN: ":9100"
+    # Not published: only the gateway (and a Prometheus on the network)
+    # reaches it.
+    expose: ["8081", "9100"]
     volumes: ["worker1-data:/var/lib/invocheck"]
     # A check of a large invoice takes some hundred MB; size it with
     # workers.slots.
@@ -107,8 +119,9 @@ services:
     environment:
       INVOCHECK_ROLE: measurement
       INVOCHECK_MEASUREMENT_SHARED_SECRET: ${MEASUREMENT_SECRET:?set MEASUREMENT_SECRET to 16 or more characters}
+      INVOCHECK_METRICS_LISTEN: ":9100"
     # Not published: only the other services reach it.
-    expose: ["8082"]
+    expose: ["8082", "9100"]
     volumes: ["measurement-data:/var/lib/invocheck"]
     mem_limit: 256m
     cpus: 0.5

@@ -12,6 +12,8 @@
 //	                   process (host.docker.internal)
 //	E2E_S3_ENDPOINT    MinIO as published on the host (127.0.0.1:19000)
 //	E2E_S3_ACCESS_KEY, E2E_S3_SECRET_KEY
+//	E2E_METRICS_URL    the gateway's metrics (http://127.0.0.1:9100/metrics);
+//	                   optional
 //
 // It expects a fresh stack (no admin, no tenants yet).
 package e2e
@@ -299,6 +301,33 @@ func TestStack(t *testing.T) {
 			row := e.statsRow(t, "acme")
 			return row["checks"] == "10", fmt.Sprint(row)
 		})
+	})
+
+	// The gateway's metrics count the checks of tenant acme and see both
+	// workers up again.
+	t.Run("metrics", func(t *testing.T) {
+		u := os.Getenv("E2E_METRICS_URL")
+		if u == "" {
+			t.Skip("E2E_METRICS_URL is not set")
+		}
+		resp, err := http.Get(u)
+		if err != nil {
+			t.Fatal(err)
+		}
+		b, _ := io.ReadAll(resp.Body)
+		resp.Body.Close()
+		out := string(b)
+		for _, s := range []string{
+			`invocheck_http_requests_total{route="POST /api/v1/check",tenant="acme",code="2xx"} `,
+			`invocheck_worker_up{worker="http://worker1:8081"} 1`,
+			`invocheck_worker_up{worker="http://worker2:8081"} 1`,
+			"invocheck_jobs_queue_depth 0",
+			`invocheck_archive_bytes{provider="`,
+		} {
+			if !strings.Contains(out, s) {
+				t.Errorf("no %q in the gateway's metrics:\n%s", s, out)
+			}
+		}
 	})
 }
 

@@ -529,6 +529,9 @@ with their defaults; the main ones:
 | `oidc.timeout` | `10s` | One request to an OIDC provider |
 | `blob.default`, `blob.providers` | `default`, one `fs` provider in `data_dir/archive` | Storage providers of the archive, by name; see [Retention](#retention) |
 | `log.level`, `log.format` | `info`, `json` | Structured log, one line per request |
+| `metrics.listen` | | Address of the metrics listener (`:9100`), `GET /metrics` in the Prometheus text format; empty is off. See [Metrics](#metrics) |
+| `metrics.token`, `metrics.token_file` | | Bearer token a scrape must send, at least 16 characters; without one, anyone who reaches the listener may scrape (the start logs a warning) |
+| `metrics.max_tenants` | `100` | Tenants with a label value of their own in the request metrics; the others share `_other` |
 | `data_dir` | `/var/lib/invocheck` | The database `main.db` (tenants, users, API keys, jobs), the measurement database `measure.db`, the measurement outbox `outbox.db`, the buffer `buffer/{tenant}/{job}/` and the default archive `archive/`; created with mode 0700 |
 
 A tenant slug is a DNS label (lower case letters, digits, hyphens); the
@@ -914,6 +917,33 @@ A separate measurement server is `role: measurement` with
 
 A process with `measurement.url` sends its batches to that server and
 takes the admin panel's statistics from it.
+
+### Metrics
+
+With `metrics.listen` set, every role serves `GET /metrics` in the
+Prometheus text format (0.0.4) and `/healthz` on a listener of its own,
+apart from the API, optionally behind a bearer token
+(`metrics.token`). The exporter is part of the server (no client
+library). What each role exports:
+
+| Metric | Roles | Labels |
+|---|---|---|
+| `invocheck_http_requests_total`, `invocheck_http_request_duration_seconds` (histogram), `invocheck_http_requests_in_flight` | all | `route` (the API's pattern such as `POST /api/v1/check`, or `panel`, `admin`, `shared`, `healthz`, `readyz`, `internal_check`, `measure`, `unknown`, ...), `tenant` (a known tenant's slug, the first `metrics.max_tenants`, else `_other`; empty without a tenant), `code` (`2xx` ... `5xx`) |
+| `invocheck_check_duration_seconds` (histogram), `invocheck_checks_in_flight`, `invocheck_check_slots` | the roles that check | `mode` (`sync`, `poll`, `callback`, `other`), `verdict` (`valid`, `invalid`, `reject`, `unchecked`, `error`) |
+| `invocheck_jobs_queue_depth`, `invocheck_jobs_queue_capacity`, `invocheck_jobs_oldest_queued_age_seconds` | all-in-one, gateway | |
+| `invocheck_worker_up`, `invocheck_worker_in_flight`, `invocheck_worker_checks_total`, `invocheck_worker_failures_total` | gateway | `worker` (its URL, or `local`) |
+| `invocheck_callback_attempts_total`, `invocheck_callback_pending`, `invocheck_callback_oldest_pending_age_seconds` | all-in-one, gateway | `result` (`delivered`, `retry`, `failed`) |
+| `invocheck_outbox_events`, `invocheck_outbox_batches`, `invocheck_outbox_oldest_age_seconds`, `invocheck_outbox_last_delivery_timestamp_seconds`, `invocheck_outbox_delivered_batches_total`, `invocheck_outbox_dropped_events_total` | all but measurement | |
+| `invocheck_archive_bytes`, `invocheck_archive_objects`, `invocheck_archive_jobs` | all-in-one, gateway | `provider` |
+| `process_start_time_seconds`, `go_goroutines`, `go_memstats_heap_alloc_bytes` | all | |
+
+No label takes a value from a request unchecked: a tenant is labelled
+only once it is resolved, the routes are a fixed set. The gauges of
+queues, deliveries, outbox and archive are read from the databases at each
+scrape. The compose file serves the metrics of each service on `:9100`
+inside its network and publishes the gateway's on `127.0.0.1:9100`.
+Example alerts (Prometheus rules) are in
+[docs/server-design.md](docs/server-design.md), 2.14.
 
 ### API
 
