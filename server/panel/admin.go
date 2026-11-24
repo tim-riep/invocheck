@@ -593,9 +593,6 @@ func (a *Admin) saveTenant(w http.ResponseWriter, r *http.Request, rq *request) 
 		return
 	}
 	a.p.o.Limits.Set(t.ID, lim) // at once, not after the cache time
-	if t.Enabled && !set.Enabled {
-		a.disabled(r.Context(), t)
-	}
 	a.p.o.Log.Info("admin tenant saved", "tenant", t.Slug, "enabled", set.Enabled, "user_id", rq.session.User.ID)
 	t, err := a.p.o.DB.Tenant(r.Context(), t.ID)
 	if err != nil {
@@ -632,14 +629,6 @@ func (a *Admin) createOwner(w http.ResponseWriter, r *http.Request, rq *request)
 	a.tenantViewSecret(w, rq, http.StatusOK, t, a.formOf(t), text(rq.lang, "users.created", email), "", password)
 }
 
-// disabled ends the sessions of a tenant that was disabled; its API keys
-// and panel answer 404 from the next request on anyway.
-func (a *Admin) disabled(ctx context.Context, t *store.Tenant) {
-	if err := a.p.o.DB.DeleteTenantSessions(ctx, t.ID); err != nil {
-		a.p.o.Log.Error("admin: ending the sessions of a disabled tenant", "tenant", t.Slug, "error", err.Error())
-	}
-}
-
 func (a *Admin) tenantAction(w http.ResponseWriter, r *http.Request, rq *request) {
 	t := a.tenant(w, rq)
 	if t == nil {
@@ -657,9 +646,6 @@ func (a *Admin) tenantAction(w http.ResponseWriter, r *http.Request, rq *request
 	if err := a.p.o.DB.SetTenantEnabled(r.Context(), t.ID, enable); err != nil {
 		a.internal(w, rq, err)
 		return
-	}
-	if !enable {
-		a.disabled(r.Context(), t)
 	}
 	a.p.o.Log.Info("admin tenant enabled", "tenant", t.Slug, "enabled", enable, "user_id", rq.session.User.ID)
 	http.Redirect(w, r, rq.base+"/tenants", http.StatusSeeOther)

@@ -781,9 +781,14 @@ func TestPanelDisabledTenant(t *testing.T) {
 		resp, body := b.get(path)
 		wantStatus(t, "disabled tenant "+path, resp, body, 404)
 	}
+	// Disabling ended the session (A1): enabled again, the tenant's
+	// panel asks for a new login, which works.
 	f.db.SetTenantEnabled(ctx, acme.ID, true)
 	resp, body := b.get("/acme/panel/")
-	wantStatus(t, "enabled again", resp, body, 200)
+	wantStatus(t, "enabled again", resp, body, http.StatusSeeOther)
+	b.login("acme", "owner@acme.test")
+	resp, body = b.get("/acme/panel/")
+	wantStatus(t, "logged in again", resp, body, 200)
 }
 
 func TestPanelSubdomain(t *testing.T) {

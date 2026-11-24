@@ -279,3 +279,56 @@ func TestOIDCIssuerChangeUnlinksSubjects(t *testing.T) {
 		t.Fatalf("other tenant: %v %v", u, err)
 	}
 }
+
+// Disabling a tenant ends its users' sessions in the same write, whether
+// the CLI (SetTenantEnabled) or the admin form (UpdateTenantAdmin)
+// disables it: enabled again, it has no session of before. Other tenants'
+// sessions stay, and enabling ends none.
+func TestDisablingTenantEndsSessions(t *testing.T) {
+	ctx := context.Background()
+	d := open(t)
+	a, _ := d.CreateTenant(ctx, "acme", "")
+	b, _ := d.CreateTenant(ctx, "beta", "")
+	ua, _ := d.CreateUser(ctx, a.ID, "u@acme.test", "x", RoleOwner)
+	ub, _ := d.CreateUser(ctx, b.ID, "u@beta.test", "x", RoleOwner)
+	session := func(id string, u *User) {
+		t.Helper()
+		s := &Session{ID: id, TenantID: u.TenantID, CSRFToken: "c", ExpiresAt: time.Now().Add(time.Hour), User: *u}
+		if err := d.CreateSession(ctx, s, "", ""); err != nil {
+			t.Fatal(err)
+		}
+	}
+	has := func(id string) bool {
+		_, err := d.SessionByID(ctx, id)
+		return err == nil
+	}
+
+	session("a1", ua)
+	session("b1", ub)
+	if err := d.SetTenantEnabled(ctx, a.ID, true); err != nil || !has("a1") {
+		t.Fatalf("enabling an enabled tenant: %v, session kept %v", err, has("a1"))
+	}
+	if err := d.SetTenantEnabled(ctx, a.ID, false); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.SetTenantEnabled(ctx, a.ID, true); err != nil {
+		t.Fatal(err)
+	}
+	if has("a1") || !has("b1") {
+		t.Fatalf("after disabling acme: acme's session %v (want gone), beta's %v (want kept)", has("a1"), has("b1"))
+	}
+
+	session("a2", ua)
+	if err := d.UpdateTenantAdmin(ctx, a.ID, TenantAdmin{Name: "Acme", Enabled: true}); err != nil || !has("a2") {
+		t.Fatalf("saving an enabled tenant: %v, session kept %v", err, has("a2"))
+	}
+	if err := d.UpdateTenantAdmin(ctx, a.ID, TenantAdmin{Name: "Acme", Enabled: false}); err != nil {
+		t.Fatal(err)
+	}
+	if has("a2") || !has("b1") {
+		t.Fatalf("after the form disabled acme: acme's session %v (want gone), beta's %v (want kept)", has("a2"), has("b1"))
+	}
+	if err := d.SetTenantEnabled(ctx, 999, false); err != ErrNotFound {
+		t.Fatalf("unknown tenant: %v", err)
+	}
+}

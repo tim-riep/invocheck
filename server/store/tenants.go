@@ -193,10 +193,28 @@ func (d *DB) Tenants(ctx context.Context) ([]*Tenant, error) {
 	return ts, rows.Err()
 }
 
-// SetTenantEnabled enables or disables the tenant.
+// SetTenantEnabled enables or disables the tenant; disabling ends the
+// sessions of its users (endSessionsIfDisabled).
 func (d *DB) SetTenantEnabled(ctx context.Context, tenantID int64, enabled bool) error {
-	res, err := d.sql.ExecContext(ctx, `UPDATE tenants SET enabled = ? WHERE id = ?`, enabled, tenantID)
-	return affected(res, err)
+	return d.tx(ctx, func(tx *sql.Tx) error {
+		res, err := tx.ExecContext(ctx, `UPDATE tenants SET enabled = ? WHERE id = ?`, enabled, tenantID)
+		if err := affected(res, err); err != nil {
+			return err
+		}
+		return endSessionsIfDisabled(ctx, tx, tenantID, enabled)
+	})
+}
+
+// endSessionsIfDisabled removes the sessions of the tenant's users if
+// the tenant is disabled, in the transaction that disables it: whoever
+// disables it (the admin panel or the CLI), a session does not come back
+// to life when the tenant is enabled again.
+func endSessionsIfDisabled(ctx context.Context, tx *sql.Tx, tenantID int64, enabled bool) error {
+	if enabled {
+		return nil
+	}
+	_, err := tx.ExecContext(ctx, `DELETE FROM sessions WHERE tenant_id = ?`, tenantID)
+	return err
 }
 
 // TenantAdmin are the settings of a tenant that a platform administrator
@@ -213,7 +231,8 @@ type TenantAdmin struct {
 }
 
 // UpdateTenantAdmin stores the administrator's settings of the tenant.
-// The other keys of settings_json are kept.
+// The other keys of settings_json are kept; a disabled tenant's users
+// lose their sessions.
 func (d *DB) UpdateTenantAdmin(ctx context.Context, tenantID int64, a TenantAdmin) error {
 	settings := `json_set(json_remove(settings_json, '$.buffer_ttl_max'), '$.password_login_off', json(?), '$.oidc_allowed', json(?))`
 	args := []any{a.Name, a.Enabled, a.RetentionDays, a.BlobProvider, jsonBool(a.PasswordLoginOff), jsonBool(a.OIDCAllowed)}
@@ -222,8 +241,13 @@ func (d *DB) UpdateTenantAdmin(ctx context.Context, tenantID int64, a TenantAdmi
 		args = append(args, a.BufferTTLMax.String())
 	}
 	args = append(args, tenantID)
-	res, err := d.sql.ExecContext(ctx, `UPDATE tenants SET name = ?, enabled = ?, retention_days = ?, blob_provider = ?, settings_json = `+settings+` WHERE id = ?`, args...)
-	return affected(res, err)
+	return d.tx(ctx, func(tx *sql.Tx) error {
+		res, err := tx.ExecContext(ctx, `UPDATE tenants SET name = ?, enabled = ?, retention_days = ?, blob_provider = ?, settings_json = `+settings+` WHERE id = ?`, args...)
+		if err := affected(res, err); err != nil {
+			return err
+		}
+		return endSessionsIfDisabled(ctx, tx, tenantID, a.Enabled)
+	})
 }
 
 func jsonBool(b bool) string {
