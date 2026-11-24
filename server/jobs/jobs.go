@@ -5,7 +5,11 @@
 //
 // Asynchronous jobs wait in a bounded in-memory queue that is rebuilt from
 // the table when the server starts, and a fixed number of runners checks
-// them. A sweeper expires finished jobs after the buffer TTL (per tenant
+// them. The queue is fair between tenants: each tenant has its own FIFO
+// queue and the runners take from the tenants in turn (round robin), so a
+// tenant with a long backlog delays another tenant's job by at most one
+// job per runner; a tenant at its limit of checks at once (Options.Slots)
+// is passed over until one of its checks ends. A sweeper expires finished jobs after the buffer TTL (per tenant
 // overridable), removes their files, and later deletes their rows.
 package jobs
 
@@ -87,15 +91,31 @@ type Options struct {
 	// asynchronous; it must not block (retention archives in the
 	// background).
 	Done func(j *store.Job)
-	Log  *slog.Logger
+	// Slots, if set, bounds the checks of a tenant at once: a runner
+	// takes a job of a tenant only if Acquire is true and calls Release
+	// when the check ends (limits.Guard).
+	Slots Slots
+	Log   *slog.Logger
+}
+
+// Slots are the check slots of the tenants.
+type Slots interface {
+	Acquire(tenantID int64) bool
+	Release(tenantID int64)
 }
 
 // Manager owns the jobs.
 type Manager struct {
 	o Options
 
-	mu       sync.Mutex
-	queue    []ref
+	mu sync.Mutex
+	// queues are the waiting jobs of each tenant, in order; ring the
+	// tenants with waiting jobs in turn, next the index of the tenant
+	// whose turn is next; queued counts the jobs of queues.
+	queues   map[int64][]ref
+	ring     []int64
+	next     int
+	queued   int
 	reserved int // places taken by submissions being written
 	waiting  int // jobs waiting for a healthy worker (later)
 	// pending counts the places of each tenant: in queue, reserved and
@@ -130,7 +150,7 @@ func New(o Options) *Manager {
 		o.NoWorkerRetry = 5 * time.Second
 	}
 	ctx, cancel := context.WithCancel(context.Background())
-	return &Manager{o: o, wake: make(chan struct{}, o.Runners), checkCtx: ctx, cancel: cancel, pending: map[int64]int{}}
+	return &Manager{o: o, wake: make(chan struct{}, o.Runners), checkCtx: ctx, cancel: cancel, pending: map[int64]int{}, queues: map[int64][]ref{}}
 }
 
 // Start re-queues the queued and running jobs of the table (a running job
@@ -145,7 +165,7 @@ func (m *Manager) Start(ctx context.Context) error {
 	m.mu.Lock()
 	m.runCtx = ctx
 	for _, j := range pending {
-		m.queue = append(m.queue, ref{j.TenantID, j.TenantSlug, j.ID})
+		m.push(ref{j.TenantID, j.TenantSlug, j.ID})
 		m.pending[j.TenantID]++
 	}
 	m.mu.Unlock()
@@ -190,7 +210,63 @@ func (m *Manager) unpend(tenantID int64) {
 func (m *Manager) Depth() int {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	return len(m.queue) + m.waiting
+	return m.queued + m.waiting
+}
+
+// TenantDepth is the number of the tenant's jobs waiting, for a runner
+// or for a healthy worker, and being submitted.
+func (m *Manager) TenantDepth(tenantID int64) int {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.pending[tenantID]
+}
+
+// push appends r to its tenant's queue; m.mu is held.
+func (m *Manager) push(r ref) {
+	q := m.queues[r.tenantID]
+	if len(q) == 0 {
+		// A tenant new to the ring gets its turn last, after the
+		// tenants already waiting.
+		if m.next > 0 && m.next <= len(m.ring) {
+			m.ring = append(m.ring[:m.next], append([]int64{r.tenantID}, m.ring[m.next:]...)...)
+			m.next++
+		} else {
+			m.ring = append(m.ring, r.tenantID)
+		}
+	}
+	m.queues[r.tenantID] = append(q, r)
+	m.queued++
+}
+
+// pop takes the first job of the next tenant in turn whose check slot is
+// free; m.mu is held. ok is false if there is none.
+func (m *Manager) pop() (r ref, ok bool) {
+	n := len(m.ring)
+	for i := range n {
+		idx := (m.next + i) % n
+		tid := m.ring[idx]
+		if m.o.Slots != nil && !m.o.Slots.Acquire(tid) {
+			continue
+		}
+		q := m.queues[tid]
+		r, q = q[0], q[1:]
+		m.queued--
+		if len(q) == 0 {
+			delete(m.queues, tid)
+			m.ring = append(m.ring[:idx], m.ring[idx+1:]...)
+			m.next = idx
+		} else {
+			m.queues[tid] = q
+			m.next = idx + 1
+		}
+		if len(m.ring) > 0 {
+			m.next %= len(m.ring)
+		} else {
+			m.next = 0
+		}
+		return r, true
+	}
+	return ref{}, false
 }
 
 // Submission is an invoice to check as a job.
@@ -211,7 +287,7 @@ type Submission struct {
 // it. ErrQueueFull if the queue is full.
 func (m *Manager) Submit(ctx context.Context, s Submission) (*store.Job, error) {
 	m.mu.Lock()
-	if len(m.queue)+m.reserved+m.waiting >= m.o.Queue {
+	if m.queued+m.reserved+m.waiting >= m.o.Queue {
 		m.mu.Unlock()
 		return nil, ErrQueueFull
 	}
@@ -257,7 +333,7 @@ func (m *Manager) Submit(ctx context.Context, s Submission) (*store.Job, error) 
 		return nil, err
 	}
 	m.mu.Lock()
-	m.queue = append(m.queue, ref{j.TenantID, j.TenantSlug, j.ID})
+	m.push(ref{j.TenantID, j.TenantSlug, j.ID})
 	queued = true
 	m.mu.Unlock()
 	select {
@@ -391,12 +467,16 @@ func (m *Manager) runner(ctx context.Context) {
 	defer m.wg.Done()
 	for {
 		m.mu.Lock()
-		if len(m.queue) > 0 {
-			r := m.queue[0]
-			m.queue = m.queue[1:]
+		if r, ok := m.pop(); ok {
 			m.unpend(r.tenantID)
 			m.mu.Unlock()
 			m.run(r)
+			if m.o.Slots != nil {
+				m.o.Slots.Release(r.tenantID)
+				// A job of this tenant passed over for want of a
+				// slot may run now.
+				m.signal()
+			}
 			if ctx.Err() != nil {
 				return
 			}
@@ -504,13 +584,18 @@ func (m *Manager) later(r ref) {
 		}
 		m.mu.Lock()
 		m.waiting--
-		m.queue = append(m.queue, r)
+		m.push(r)
 		m.mu.Unlock()
-		select {
-		case m.wake <- struct{}{}:
-		default:
-		}
+		m.signal()
 	}()
+}
+
+// signal wakes a runner.
+func (m *Manager) signal() {
+	select {
+	case m.wake <- struct{}{}:
+	default: // every runner has a wake-up pending already
+	}
 }
 
 // finish records the end of a job: done with the summary, or failed with

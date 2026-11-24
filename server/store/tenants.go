@@ -50,6 +50,36 @@ type Settings struct {
 	PasswordLoginOff bool `json:"password_login_off,omitempty"`
 	// OIDCAllowed lets the tenant's owners configure an OIDC login.
 	OIDCAllowed bool `json:"oidc_allowed,omitempty"`
+	// Limits are the tenant's limits, set by a platform administrator.
+	Limits Limits `json:"limits,omitzero"`
+}
+
+// Limits bound what one tenant may use of the server; 0 is no limit
+// (the server's own limits still apply).
+type Limits struct {
+	// Concurrent is the most checks of the tenant at once: synchronous
+	// checks in flight and asynchronous jobs being checked together.
+	Concurrent int `json:"concurrent,omitempty"`
+	// PerMinute is the most API requests of the tenant a minute (all of
+	// its keys together), with a burst of as many at once.
+	PerMinute int `json:"per_minute,omitempty"`
+	// MaxUpload is the largest invoice in bytes the tenant may send.
+	MaxUpload int64 `json:"max_upload,omitempty"`
+	// DailyQuota is the most checks of the tenant a day (UTC).
+	DailyQuota int `json:"daily_quota,omitempty"`
+}
+
+// SetTenantLimits stores the tenant's limits; zero values remove a limit.
+func (d *DB) SetTenantLimits(ctx context.Context, tenantID int64, l Limits) error {
+	var res sql.Result
+	var err error
+	if l == (Limits{}) {
+		res, err = d.sql.ExecContext(ctx, `UPDATE tenants SET settings_json = json_remove(settings_json, '$.limits') WHERE id = ?`, tenantID)
+	} else {
+		b, _ := json.Marshal(l)
+		res, err = d.sql.ExecContext(ctx, `UPDATE tenants SET settings_json = json_set(settings_json, '$.limits', json(?)) WHERE id = ?`, string(b), tenantID)
+	}
+	return affected(res, err)
 }
 
 const tenantCols = `id, slug, name, enabled, language, key_prefix, created_at, retention_days, blob_provider, settings_json`
