@@ -236,9 +236,39 @@ func TestStack(t *testing.T) {
 		})
 	})
 
+	// Checks while the measurement server is down wait in the workers'
+	// outboxes and count once it is back; the document is counted once.
+	t.Run("measurement-outage", func(t *testing.T) {
+		e.dc(t, "", "kill", "measurement")
+		for _, f := range []string{"reverse-charge/valid-ubl.xml", "reverse-charge/valid-cii.xml"} {
+			var rep struct{ Verdict string }
+			if code := e.post(t, "stats", "/api/v1/check", scenario(t, f), "", &rep); code != 200 || rep.Verdict != "valid" {
+				t.Fatalf("%s with measurement down: %d %+v", f, code, rep)
+			}
+		}
+		// Long enough for the batches to close (batch_interval 1s in
+		// compose.e2e.yml) and their first send to fail.
+		time.Sleep(4 * time.Second)
+		e.dc(t, "", "start", "measurement")
+		want := map[string]string{"checks": "5", "countable": "4", "not_countable": "1", "documents": "1"}
+		waitFor(t, "statistics of tenant stats after the outage", 2*time.Minute, func() (bool, string) {
+			row := e.statsRow(t, "stats")
+			for k, v := range want {
+				if row[k] != v {
+					return false, fmt.Sprint(row)
+				}
+			}
+			return true, ""
+		})
+	})
+
 	t.Run("failover", func(t *testing.T) {
+		waitFor(t, "both workers up", time.Minute, func() (bool, string) {
+			w := e.workers(t)
+			return w["worker1"].up && w["worker2"].up, fmt.Sprint(w)
+		})
+		before := e.workers(t)["worker2"].checks
 		e.dc(t, "", "kill", "worker1")
-		defer e.dc(t, "", "start", "worker1")
 		for i := 0; i < 6; i++ {
 			var rep struct{ Verdict string }
 			code := e.post(t, "acme", "/api/v1/check", scenario(t, "intra-community/valid-cii.xml"), "", &rep)
@@ -249,11 +279,45 @@ func TestStack(t *testing.T) {
 		if j := e.job(t, "acme", scenario(t, "intra-community/valid-ubl.xml"), ""); j.Verdict != "valid" {
 			t.Fatalf("job with worker1 down: %+v", j)
 		}
-		page := string(e.adminGet(t, "/admin/workers"))
-		if !strings.Contains(page, "worker1") {
-			t.Errorf("workers page does not list worker1: %.500s", page)
+		w := e.workers(t)
+		if w["worker1"].up || w["worker2"].checks < before+7 {
+			t.Errorf("after 7 checks with worker1 killed: %v (worker2 had %d)", w, before)
 		}
+		e.dc(t, "", "start", "worker1")
+		waitFor(t, "worker1 up again", time.Minute, func() (bool, string) {
+			w := e.workers(t)
+			return w["worker1"].up, fmt.Sprint(w)
+		})
 	})
+
+	// Every check reached the statistics, those of the killed worker too
+	// (its outbox survives in its volume and is sent after the restart):
+	// acme had two sync checks, a job, and six sync checks and a job in
+	// the failover.
+	t.Run("measurement-complete", func(t *testing.T) {
+		waitFor(t, "statistics of tenant acme", 2*time.Minute, func() (bool, string) {
+			row := e.statsRow(t, "acme")
+			return row["checks"] == "10", fmt.Sprint(row)
+		})
+	})
+}
+
+type workerState struct {
+	up     bool
+	checks int64
+}
+
+var workerRowRe = regexp.MustCompile(`<tr><td>[^<]*?(worker\d)[^<]*</td><td>(<strong>)?[^<]*(?:</strong>)?</td><td>\d+</td><td>(\d+)</td>`)
+
+// workers reads the admin panel's worker page.
+func (e *env) workers(t *testing.T) map[string]workerState {
+	t.Helper()
+	m := map[string]workerState{}
+	for _, r := range workerRowRe.FindAllStringSubmatch(string(e.adminGet(t, "/admin/workers")), -1) {
+		n, _ := strconv.ParseInt(r[3], 10, 64)
+		m[r[1]] = workerState{up: r[2] == "", checks: n}
+	}
+	return m
 }
 
 type jobView struct {
@@ -498,7 +562,17 @@ func (e *env) retention(t *testing.T) {
 func (e *env) statsRow(t *testing.T, slug string) map[string]string {
 	t.Helper()
 	day := time.Now().UTC().Format(time.DateOnly)
-	b := e.adminGet(t, "/admin/stats?format=csv&period=all&by=tenant&from="+day+"&to="+day)
+	// Not adminGet: while the measurement server starts, the page fails
+	// and the caller asks again.
+	resp, err := e.admin.Get(e.base + "/admin/stats?format=csv&period=all&by=tenant&from=" + day + "&to=" + day)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	b, _ := io.ReadAll(resp.Body)
+	if resp.StatusCode != 200 || !strings.HasPrefix(resp.Header.Get("Content-Type"), "text/csv") {
+		return map[string]string{"error": resp.Status}
+	}
 	recs, err := csv.NewReader(bytes.NewReader(b)).ReadAll()
 	if err != nil || len(recs) == 0 {
 		t.Fatalf("statistics CSV: %v %.300s", err, b)

@@ -1181,8 +1181,11 @@ sync check, a job with polling and a job with a callback to a receiver in
 the test (it verifies the signature), compares the usage page with the
 objects in MinIO and the files on the SFTP server, waits for the
 statistics of two countable checks of one document and one that is not
-countable (3 checks, 2 countable, 1 not countable, 1 document), and kills
-`worker1` to check that sync checks and jobs go to `worker2`. Where
+countable (3 checks, 2 countable, 1 not countable, 1 document), kills
+the measurement server and checks that the checks made meanwhile count
+once it is back, kills `worker1` to check that sync checks and jobs go
+to `worker2` and that `worker1` comes back, and expects every check in
+the statistics. Where
 `minio/minio` cannot be pulled (MinIO no longer publishes community images
 on Docker Hub) the script uses `bitnamilegacy/minio` through
 `deploy/e2e/compose.minio-legacy.yml` (or set `E2E_MINIO=legacy`); behind
