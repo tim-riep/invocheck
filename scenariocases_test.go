@@ -726,6 +726,14 @@ var scenarios = []scenario{
 		{name: "seller-register", about: "a landlord with only its tax number, without the entry in the register (BT-30)",
 			edits: []edit{{"<LegalRegistrationIdentifier>GsR 2318</LegalRegistrationIdentifier>", ""}}, expect: rulesFor("BR-CO-26")},
 	}},
+	{name: "xrechnung-austrian-consultant", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: vatKey("ATU24680245", "2026-AT-0917"), variants: []scenarioVariant{
+		{name: "seller-post-code", about: "an XRechnung without the post code of the seller (BT-38)",
+			edits: []edit{{"<City>Wien</City><PostCode>1020</PostCode>", "<City>Wien</City>"}}, expect: rulesFor("BR-DE-4"), reject: true},
+		{name: "seller-vat-check", about: "an Austrian VAT identifier of the seller with a wrong check digit",
+			edits: []edit{{"<VATIdentifier>ATU24680245</VATIdentifier>", "<VATIdentifier>ATU24680246</VATIdentifier>"}}, expect: rulesFor("BR-INVOCHECK-2")},
+		{name: "allowance-category", about: "the framework discount at 19 % (S), for which there is no breakdown",
+			edits: []edit{{"<VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate><Reason>Rahmenvertragsrabatt</Reason>", "<VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Rahmenvertragsrabatt</Reason>"}}, expect: rulesFor("BR-AE-08", "BR-S-01")},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

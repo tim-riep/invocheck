@@ -1385,7 +1385,9 @@ and e-mail addresses, and fails the run if it finds one.
   landlord with only a tax number and a register entry (BR-CO-26 wants
   BT-29, BT-30 or BT-31 besides BT-32), the office at 19 % by option and
   the caretaker's flat exempt (E), with line periods of only a start or
-  only an end. CEN
+  only an end; an XRechnung from an Austrian consultancy to a German
+  federal agency under reverse charge (AE), counted by the Austrian VAT
+  identifier. CEN
   checks a VAT amount only to within one unit of the currency, so a VAT
   amount cut off at the cent instead of rounded breaks no rule.
   `billing.xml` is the BillingDocument written by hand, `valid-ubl.xml` and

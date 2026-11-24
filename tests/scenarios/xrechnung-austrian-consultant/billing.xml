@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- An XRechnung from abroad: an Austrian IT consultancy bills a German
+     federal agency for consulting days in October. The service is taxed
+     in Germany and the agency owes the VAT (§ 13b UStG, AE), so it gives
+     its VAT identifier. Travel costs as a lump sum and a framework discount
+     of 5 % as a document level allowance in AE, paid to an Austrian
+     account. The server counts the document by the Austrian VAT identifier.
+     Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>2026-AT-0917</DocumentNumber>
+  <IssueDate>2026-11-04</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-04</PaymentDueDate>
+  <BuyerReference>991-04417-12</BuyerReference>
+  <ContractReference>RV-IT-BERATUNG-2025</ContractReference>
+  <PaymentTerms>Zahlbar innerhalb von 30 Tagen ohne Abzug.</PaymentTerms>
+  <Note><SubjectCode>AAI</SubjectCode><Content>Steuerschuldnerschaft des Leistungsempfängers.</Content></Note>
+  <ProcessControl><BusinessProcess>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</BusinessProcess><SpecificationIdentifier>urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Donaukanal Consulting GmbH</Name>
+    <LegalRegistrationIdentifier>FN 512345 k</LegalRegistrationIdentifier>
+    <VATIdentifier>ATU24680245</VATIdentifier>
+    <ElectronicAddress schemeID="EM">office@donaukanal-consulting.example</ElectronicAddress>
+    <PostalAddress><Line1>Obere Donaustraße 63</Line1><City>Wien</City><PostCode>1020</PostCode><CountryCode>AT</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Office Management</ContactPoint><Telephone>+43 1 2140 880</Telephone><Email>office@donaukanal-consulting.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Bundesagentur für Musterdaten</Name>
+    <VATIdentifier>DE889900113</VATIdentifier>
+    <ElectronicAddress schemeID="0204">991-04417-12</ElectronicAddress>
+    <PostalAddress><Line1>Musterdatenweg 1</Line1><City>Erfurt</City><PostCode>99084</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Referat IT 2</ContactPoint><Email>it2-rechnungen@bamd.example</Email></Contact>
+  </Buyer>
+  <Delivery>
+    <BillingPeriod><StartDate>2026-10-01</StartDate><EndDate>2026-10-31</EndDate></BillingPeriod>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>2026-AT-0917</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>AT611904300234573201</AccountIdentifier><AccountName>Donaukanal Consulting GmbH</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>722.00</Amount><BaseAmount>14440.00</BaseAmount><Percentage>5</Percentage><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate><Reason>Rahmenvertragsrabatt</Reason><ReasonCode>95</ReasonCode></DocumentAllowance>
+  <DocumentTotals>
+    <LineNetTotal>14440.00</LineNetTotal>
+    <AllowanceTotal>722.00</AllowanceTotal>
+    <TotalWithoutVAT>13718.00</TotalWithoutVAT>
+    <VATTotal>0.00</VATTotal>
+    <TotalWithVAT>13718.00</TotalWithVAT>
+    <AmountDue>13718.00</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>13718.00</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Steuerschuldnerschaft des Leistungsempfängers</ExemptionReason><ExemptionReasonCode>VATEX-EU-AE</ExemptionReasonCode></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>13800.00</NetAmount>
+    <PriceDetails><NetPrice>1150.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Beratung Architektur Fachverfahren, Personentag</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>LS</UnitCode>
+    <NetAmount>640.00</NetAmount>
+    <PriceDetails><NetPrice>640.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Reisekostenpauschale Wien–Erfurt</Name></ItemInformation>
+  </Line>
+</BillingDocument>

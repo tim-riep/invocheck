@@ -86,6 +86,8 @@ wholesale-references/valid-cii.xml	VAT	DE577553312	SC-2026-1001
 wholesale-references/valid-ubl.xml	VAT	DE577553312	SC-2026-1001
 wine-free-goods/valid-cii.xml	VAT	DE515253540	WH-26-11-0731
 wine-free-goods/valid-ubl.xml	VAT	DE515253540	WH-26-11-0731
+xrechnung-austrian-consultant/valid-cii.xml	VAT	ATU24680245	2026-AT-0917
+xrechnung-austrian-consultant/valid-ubl.xml	VAT	ATU24680245	2026-AT-0917
 xrechnung-collective-credit-note/valid-cii.xml	TAX	25/200/12345	FL-GS-2026-0009
 xrechnung-collective-credit-note/valid-ubl.xml	TAX	25/200/12345	FL-GS-2026-0009
 xrechnung-corrected-hotel-card/valid-cii.xml	VAT	DE607080900	HO-2026-1102-K
