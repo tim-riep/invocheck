@@ -1497,7 +1497,17 @@ and e-mail addresses, and fails the run if it finds one.
   the rounding amount's decimals (BR-DEC-17), the buyer's name (BR-07),
   the seller's address (BR-08) and the payment means code (BR-CL-16; the
   mappings always write the element of the code, so BR-49 cannot be
-  broken from a BillingDocument). Two cases cannot be variants:
+  broken from a BillingDocument); a wholesaler in Tenerife supplying a
+  restaurant under IGIC (L) at 7 % and 3 %, with an allowance and a charge
+  at 7 %, issued after 14 November 2026 and so checked by CEN 1.3.17, which
+  names the IGIC rules BR-IG; its CII Schematron checks the category L
+  under the ids of IPSI (BR-IP) and the copy of CEN in ZUGFeRD still says
+  BR-AF, so the CII variants report both, and both want an IGIC rate above
+  zero in a line, so the scenario has no line at 0 %. Its variants break
+  the rates, identifiers, breakdown and exemption rules of IGIC (BR-IG-02
+  to BR-IG-10) and leave out a line identifier, a net price, the sum of
+  the line net amounts, the amount due and an allowance amount (BR-21,
+  BR-26, BR-12, BR-15, BR-31). Two cases cannot be variants:
   CEN does not
   report BR-CO-25 (an amount due without due date or payment terms), and a
   type code XRechnung does not list (BR-DE-17) is a warning only. CEN

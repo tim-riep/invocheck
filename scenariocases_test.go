@@ -900,6 +900,38 @@ var scenarios = []scenario{
 		// instructions, so BR-49 cannot be broken from a BillingDocument:
 		// no variant.
 	}},
+	// Issued after 14 November 2026, the invoice is checked by CEN 1.3.17,
+	// which names the rules of IGIC BR-IG instead of BR-AF. Its CII
+	// Schematron checks the category L under the ids of IPSI (BR-IP), and
+	// the copy of CEN in the Schematron of ZUGFeRD still says BR-AF, so CII
+	// reports both. Both still want an IGIC rate above zero in a line
+	// (BR-AF-05, BR-IP-05), so the scenario has no line at 0 %.
+	{name: "canary-restaurant-supplies", cius: zugferdEN16931, key: vatKey("ESB38541272", "TF-A-2026-01874"), variants: []scenarioVariant{
+		{name: "line-rate", about: "the olive oil with a negative IGIC rate",
+			edits: []edit{{"<VATCategoryCode>L</VATCategoryCode><VATRate>3</VATRate></VATInformation>\n    <ItemInformation><Name>Aceite", "<VATCategoryCode>L</VATCategoryCode><VATRate>-3</VATRate></VATInformation>\n    <ItemInformation><Name>Aceite"}}, expect: map[string][]string{"ubl": {"BR-IG-05", "BR-IG-08"}, "cii": {"BR-AF-05", "BR-IP-05"}}},
+		{name: "allowance-rate", about: "the promotional allowance with a negative IGIC rate",
+			edits: []edit{{"<VATRate>7</VATRate><Reason>Descuento", "<VATRate>-7</VATRate><Reason>Descuento"}}, expect: map[string][]string{"ubl": {"BR-IG-06", "BR-IG-08"}, "cii": {"BR-AF-06", "BR-IP-06"}}},
+		{name: "charge-rate", about: "the delivery charge with a negative IGIC rate",
+			edits: []edit{{"<VATRate>7</VATRate><Reason>Transporte", "<VATRate>-7</VATRate><Reason>Transporte"}}, expect: map[string][]string{"ubl": {"BR-IG-07", "BR-IG-08"}, "cii": {"BR-AF-07", "BR-IP-07"}}},
+		{name: "seller-vat", about: "IGIC from a seller without VAT identifier (BT-31), only a register entry",
+			edits: []edit{{"<VATIdentifier>ESB38541272</VATIdentifier>", ""}}, expect: map[string][]string{"ubl": {"BR-IG-02", "BR-IG-03", "BR-IG-04"}, "cii": {"BR-AF-02", "BR-AF-03", "BR-AF-04", "BR-IP-02", "BR-IP-03", "BR-IP-04"}}},
+		{name: "breakdown-vat", about: "the IGIC at 7 % in the breakdown (BT-117) 9.00 too high, the totals following it",
+			edits: []edit{{"<VATAmount>167.16</VATAmount>", "<VATAmount>176.16</VATAmount>"}, {"<VATTotal>173.89</VATTotal>", "<VATTotal>182.89</VATTotal>"}, {"<TotalWithVAT>2786.29</TotalWithVAT>", "<TotalWithVAT>2795.29</TotalWithVAT>"}, {"<AmountDue>2786.29</AmountDue>", "<AmountDue>2795.29</AmountDue>"}}, // In CII only the Schematron of ZUGFeRD reports BR-CO-17 and no
+			// Schematron BR-AF-09 (see canary-islands).
+			expect: rulesFor("BR-CO-17", "BR-IG-09"), only: "ubl"},
+		{name: "breakdown-exemption", about: "the IGIC breakdown at 3 % with an exemption reason (BT-120)",
+			edits: []edit{{"<VATCategoryCode>L</VATCategoryCode><VATRate>3</VATRate></VATBreakdown>", "<VATCategoryCode>L</VATCategoryCode><VATRate>3</VATRate><ExemptionReason>Tipo reducido</ExemptionReason></VATBreakdown>"}}, expect: map[string][]string{"ubl": {"BR-IG-10"}, "cii": {"BR-AF-10", "BR-IP-10"}}},
+		{name: "line-identifier", about: "a line without identifier (BT-126)",
+			edits: []edit{{"<LineIdentifier>3</LineIdentifier>", ""}}, expect: map[string][]string{"ubl": {"BR-21"}, "cii": {"BR-21", "(structural)", "FX-SCH-A-000266"}}},
+		{name: "net-price", about: "a line without net price (BT-146)",
+			edits: []edit{{"<PriceDetails><NetPrice>6.85</NetPrice></PriceDetails>", ""}}, expect: map[string][]string{"ubl": {"BR-26", "BR-27"}, "cii": {"BR-26", "BR-27", "(structural)", "FX-SCH-A-000268"}}},
+		{name: "line-net-total", about: "totals without the sum of the line net amounts (BT-106)",
+			edits: []edit{{"<LineNetTotal>2574.40</LineNetTotal>", ""}}, expect: map[string][]string{"ubl": {"BR-12", "BR-CO-10", "BR-CO-13"}, "cii": {"BR-12", "BR-CO-10", "BR-CO-13", "(structural)", "FX-SCH-A-000189"}}},
+		{name: "amount-due", about: "totals without the amount due (BT-115)",
+			edits: []edit{{"<AmountDue>2786.29</AmountDue>", ""}}, expect: map[string][]string{"ubl": {"BR-15", "BR-CO-16"}, "cii": {"BR-15", "BR-CO-16", "(structural)", "FX-SCH-A-000044"}}},
+		{name: "allowance-amount", about: "a document level allowance without amount (BT-92)",
+			edits: []edit{{"<Amount>47.00</Amount>", ""}}, expect: map[string][]string{"ubl": {"BR-31", "BR-CO-11", "BR-IG-08"}, "cii": {"BR-31", "BR-CO-11", "(structural)", "FX-SCH-A-000184"}}},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

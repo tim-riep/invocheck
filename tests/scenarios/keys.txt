@@ -12,6 +12,8 @@ belgian-clearing/valid-cii.xml	VAT	BE0123456749	VF/2026/11/0418
 belgian-clearing/valid-ubl.xml	VAT	BE0123456749	VF/2026/11/0418
 canary-islands/valid-cii.xml	VAT	ESA12345674	LP-2026/0457
 canary-islands/valid-ubl.xml	VAT	ESA12345674	LP-2026/0457
+canary-restaurant-supplies/valid-cii.xml	VAT	ESB38541272	TF-A-2026-01874
+canary-restaurant-supplies/valid-ubl.xml	VAT	ESB38541272	TF-A-2026-01874
 cancellation-negative/valid-cii.xml	VAT	DE314159279	ST-2026-0031
 cancellation-negative/valid-ubl.xml	VAT	DE314159279	ST-2026-0031
 carpenter-instalments/valid-cii.xml	VAT	DE817263547	TS-2026-0388

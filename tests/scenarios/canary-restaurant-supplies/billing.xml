@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A wholesaler in Tenerife supplies a restaurant under the indirect tax
+     of the Canary Islands (IGIC, category L) at two rates, 7 % for an oven
+     and 3 % for flour and olive oil, with a promotional allowance and
+     the delivery and installation as a charge, both at 7 %. Made up for
+     invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>TF-A-2026-01874</DocumentNumber>
+  <IssueDate>2026-11-18</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-18</PaymentDueDate>
+  <PurchaseOrderReference>PED-0332</PurchaseOrderReference>
+  <PaymentTerms>Pago por transferencia a 30 días.</PaymentTerms>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Distribuciones Hosteleras Teide S.L.</Name>
+    <LegalRegistrationIdentifier>Registro Mercantil de Santa Cruz de Tenerife, hoja TF-41230</LegalRegistrationIdentifier>
+    <VATIdentifier>ESB38541272</VATIdentifier>
+    <PostalAddress><Line1>Calle La Marina 27</Line1><City>Santa Cruz de Tenerife</City><PostCode>38001</PostCode><Region>Santa Cruz de Tenerife</Region><CountryCode>ES</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Administración</ContactPoint><Telephone>+34 922 245 310</Telephone><Email>administracion@hosteleras-teide.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Restaurante El Guanche S.L.</Name>
+    <PostalAddress><Line1>Avenida de Colón 12</Line1><City>Puerto de la Cruz</City><PostCode>38400</PostCode><Region>Santa Cruz de Tenerife</Region><CountryCode>ES</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <ActualDeliveryDate>2026-11-16</ActualDeliveryDate>
+    <Address><Line1>Avenida de Colón 12</Line1><City>Puerto de la Cruz</City><PostCode>38400</PostCode><Region>Santa Cruz de Tenerife</Region><CountryCode>ES</CountryCode></Address>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>TF-A-2026-01874</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>ES9121000418450200051332</AccountIdentifier><AccountName>Distribuciones Hosteleras Teide S.L.</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>47.00</Amount><BaseAmount>2350.00</BaseAmount><Percentage>2</Percentage><VATCategoryCode>L</VATCategoryCode><VATRate>7</VATRate><Reason>Descuento promoción hornos</Reason><ReasonCode>95</ReasonCode></DocumentAllowance>
+  <DocumentCharge><Amount>85.00</Amount><VATCategoryCode>L</VATCategoryCode><VATRate>7</VATRate><Reason>Transporte e instalación</Reason></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>2574.40</LineNetTotal>
+    <AllowanceTotal>47.00</AllowanceTotal>
+    <ChargeTotal>85.00</ChargeTotal>
+    <TotalWithoutVAT>2612.40</TotalWithoutVAT>
+    <VATTotal>173.89</VATTotal>
+    <TotalWithVAT>2786.29</TotalWithVAT>
+    <AmountDue>2786.29</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>2388.00</TaxableAmount><VATAmount>167.16</VATAmount><VATCategoryCode>L</VATCategoryCode><VATRate>7</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>224.40</TaxableAmount><VATAmount>6.73</VATAmount><VATCategoryCode>L</VATCategoryCode><VATRate>3</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>50</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>60.00</NetAmount>
+    <PriceDetails><NetPrice>1.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>L</VATCategoryCode><VATRate>3</VATRate></VATInformation>
+    <ItemInformation><Name>Harina de trigo panificable</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2350.00</NetAmount>
+    <PriceDetails><NetPrice>2350.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>L</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Horno de convección 6 bandejas</Name><SellerIdentifier>HC-6GN</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>24</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>164.40</NetAmount>
+    <PriceDetails><NetPrice>6.85</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>L</VATCategoryCode><VATRate>3</VATRate></VATInformation>
+    <ItemInformation><Name>Aceite de oliva virgen extra</Name></ItemInformation>
+  </Line>
+</BillingDocument>
