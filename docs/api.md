@@ -306,8 +306,9 @@ def verify(secret: str, headers, body: bytes) -> bool:
     if not ts.isdigit() or abs(time.time() - int(ts)) > 300:
         return False
     mac = hmac.new(secret.encode(), ts.encode() + b"." + body, hashlib.sha256)
-    return hmac.compare_digest("v1=" + mac.hexdigest(),
-                               headers.get("X-Invocheck-Signature", ""))
+    # As bytes: compare_digest refuses str with non-ASCII characters.
+    return hmac.compare_digest(("v1=" + mac.hexdigest()).encode(),
+                               headers.get("X-Invocheck-Signature", "").encode())
 
 # Flask: verify(SECRET, request.headers, request.get_data())
 ```
@@ -322,9 +323,9 @@ function verify(secret, headers, rawBody /* Buffer */) {
   if (!/^\d+$/.test(ts) || Math.abs(Date.now() / 1000 - Number(ts)) > 300) return false;
   const want = "v1=" + crypto.createHmac("sha256", secret)
     .update(ts + ".").update(rawBody).digest("hex");
-  const got = headers["x-invocheck-signature"] || "";
-  return got.length === want.length &&
-    crypto.timingSafeEqual(Buffer.from(got), Buffer.from(want));
+  const got = Buffer.from(headers["x-invocheck-signature"] || "");
+  // Compare the bytes' lengths: timingSafeEqual throws on unequal ones.
+  return got.length === want.length && crypto.timingSafeEqual(got, Buffer.from(want));
 }
 
 // Express: app.post("/hooks/invocheck", express.raw({ type: "application/json" }),
