@@ -86,7 +86,15 @@ func run(args []string, stdout, stderr io.Writer) int {
 	log := newLogger(cfg.Log, stderr)
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGTERM, os.Interrupt)
 	defer stop()
-	if err := serve(ctx, cfg, log, nil); err != nil {
+	ln, err := activatedListener()
+	if err != nil {
+		log.Error("server stopped", "error", err.Error())
+		return 1
+	}
+	if ln != nil {
+		log.Info("socket activation", "addr", ln.Addr().String())
+	}
+	if err := serve(ctx, cfg, log, ln); err != nil {
 		log.Error("server stopped", "error", err.Error())
 		return 1
 	}
