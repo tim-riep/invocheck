@@ -1959,3 +1959,23 @@ the limits, the jobs and the panels again. `go test -race ./...` in
   and `tenant set-limits` and `tenant_limits` take 0, but the form
   refused 0 as smaller than 1KiB. It is no limit now, as empty; the
   message says so. `TestPanelLimits`.
+
+Reviewed and left as they are:
+
+- **The panel's upload refused over the tenant's upload limit is not in
+  `invocheck_tenant_limit_refusals_total`.** The panel reads the form
+  before it knows the size of the file and answers with its page; the
+  metric's help names the API's refusals by `Content-Length`. A tenant
+  that uploads too much through the panel is one person at a browser.
+- **The OpenAPI description and the panel's API page** (added during
+  this round by the other lane) were read for tenant data and headers:
+  the description holds none and is served alike on every host.
+- Held: the order of the API key, the per-key and the per-tenant rate
+  limits (a request without a valid key takes no token of the tenant),
+  the callback URL policy and its checks after resolution, the bounds of
+  every body read from a client, a worker, an OIDC provider or the
+  measurement sink, the dedup of measurement events by check id across
+  retries, the shutdown order of jobs, callbacks and archive, the links
+  and anchors of the Markdown docs, every configuration key and metric
+  in the README, and `go test -race ./...` in `server/` on the final
+  state.
