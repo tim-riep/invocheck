@@ -24,6 +24,10 @@ func TestBackupRestoreExportDelete(t *testing.T) {
 	mustOK("tenant", "create", "acme")
 	mustOK("tenant", "create", "beta")
 	mustOK("user", "create", "acme", "ann@acme.test")
+	mustOK("tenant", "set-limits", "-concurrent", "3", "beta")
+	if out := mustOK("audit", "list", "-tenant", "beta", "-action", "tenant"); !strings.Contains(out, "limits:") {
+		t.Errorf("set-limits not in the audit log:\n%s", out)
+	}
 
 	// A backup while the database is open elsewhere (a running server).
 	ctx := context.Background()

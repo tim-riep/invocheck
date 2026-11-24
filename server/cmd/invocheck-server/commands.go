@@ -247,6 +247,7 @@ func (c *cmd) tenantBufferTTL(ctx context.Context, args []string) error {
 	if err := c.db.SetTenantBufferTTL(ctx, t.ID, d); err != nil {
 		return err
 	}
+	c.audit(ctx, t.ID, store.AuditSettings, t.Slug, "buffer_ttl="+d.String())
 	if d == 0 {
 		fmt.Fprintf(c.out, "tenant %s uses the configured buffer TTL\n", t.Slug)
 	} else {
@@ -290,6 +291,11 @@ func (c *cmd) tenantCallbackSecret(ctx context.Context, args []string) error {
 	if err := c.db.SetTenantCallbackSecret(ctx, t.ID, secret); err != nil {
 		return err
 	}
+	detail := "replaced"
+	if secret == "" {
+		detail = "cleared"
+	}
+	c.audit(ctx, t.ID, store.AuditCallbackSecret, t.Slug, detail)
 	switch {
 	case *clear:
 		fmt.Fprintf(c.out, "tenant %s has no callback secret now\n", t.Slug)
@@ -329,6 +335,7 @@ func (c *cmd) tenantCallbackHosts(ctx context.Context, args []string) error {
 	if err := c.db.SetTenantCallbackHosts(ctx, t.ID, hosts); err != nil {
 		return err
 	}
+	c.audit(ctx, t.ID, store.AuditSettings, t.Slug, "callback_hosts="+strings.Join(hosts, ","))
 	if len(hosts) == 0 {
 		fmt.Fprintf(c.out, "tenant %s may call back any public host\n", t.Slug)
 	} else {
@@ -369,6 +376,7 @@ func (c *cmd) tenantLimits(ctx context.Context, args []string) error {
 	if err := c.db.SetTenantLimits(ctx, t.ID, l); err != nil {
 		return err
 	}
+	c.audit(ctx, t.ID, store.AuditTenantChange, t.Slug, "limits: "+limitsText(l))
 	fmt.Fprintf(c.out, "tenant %s: %s\n", t.Slug, limitsText(l))
 	return nil
 }
