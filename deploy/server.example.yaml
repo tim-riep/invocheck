@@ -87,3 +87,11 @@ oidc:                           # requests to the tenants' OIDC providers
 log:
   level: info                   # debug, info, warn, error
   format: json                  # json or text
+
+# Prometheus metrics (GET /metrics, text format) on a listener of their own;
+# see docs/server-design.md, 2.14, for the metrics and example alerts.
+metrics:
+  listen: ""                    # e.g. ":9100"; empty: off
+  token: ""                     # Bearer token for the scrape (>= 16 characters); or token_file
+  token_file: ""
+  max_tenants: 100              # tenants with a label of their own; the others are "_other"

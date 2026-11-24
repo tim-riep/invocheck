@@ -50,6 +50,24 @@ type Config struct {
 	Blob Blob `yaml:"blob"`
 	OIDC OIDC `yaml:"oidc"`
 	Log  Log  `yaml:"log"`
+	// Metrics configures the Prometheus metrics of the process.
+	Metrics Metrics `yaml:"metrics"`
+}
+
+// Metrics configures the metrics endpoint: GET /metrics in the Prometheus
+// text format on a listener of its own, apart from the API.
+type Metrics struct {
+	// Listen is the address of the metrics listener (":9100"); empty
+	// turns the metrics off.
+	Listen string `yaml:"listen"`
+	// Token, if set, is required as Authorization: Bearer {token}; at
+	// least 16 characters. Without one, keep the listener on an internal
+	// network.
+	Token     string `yaml:"token" secret:"true"`
+	TokenFile string `yaml:"token_file"`
+	// MaxTenants is how many tenants get a label value of their own in
+	// the request metrics; the others share "_other" (0: none).
+	MaxTenants int `yaml:"max_tenants"`
 }
 
 // Blob configures the storage providers.
@@ -343,9 +361,10 @@ func Default() Config {
 			Listen: ":8082", BatchSize: 500, BatchInterval: Duration(10 * time.Second),
 			MaxAge: Duration(7 * 24 * time.Hour), MaxEvents: 1_000_000, KeepEvents: Duration(90 * 24 * time.Hour),
 		},
-		Blob: Blob{Default: DefaultBlobProvider, Providers: map[string]BlobProvider{DefaultBlobProvider: {Type: "fs"}}},
-		OIDC: OIDC{Timeout: Duration(10 * time.Second)},
-		Log:  Log{Level: "info", Format: "json"},
+		Blob:    Blob{Default: DefaultBlobProvider, Providers: map[string]BlobProvider{DefaultBlobProvider: {Type: "fs"}}},
+		OIDC:    OIDC{Timeout: Duration(10 * time.Second)},
+		Log:     Log{Level: "info", Format: "json"},
+		Metrics: Metrics{MaxTenants: 100},
 	}
 }
 
@@ -591,6 +610,26 @@ func (c *Config) Validate() error {
 	}
 	if c.HTTP.Listen == "" {
 		add("http.listen is empty")
+	}
+	if c.Metrics.MaxTenants < 0 || c.Metrics.MaxTenants > 10000 {
+		add("metrics.max_tenants %d: use 0 to 10000", c.Metrics.MaxTenants)
+	}
+	if c.Metrics.Token != "" && c.Metrics.TokenFile != "" {
+		add("metrics: both token and token_file are set")
+	} else if c.Metrics.Token != "" && len(c.Metrics.Token) < 16 {
+		add("metrics.token must have at least 16 characters")
+	}
+	if c.Metrics.Listen != "" {
+		key, addr := "http.listen", c.HTTP.Listen
+		switch c.Role {
+		case RoleWorker:
+			key, addr = "workers.listen", c.Workers.Listen
+		case RoleMeasurement:
+			key, addr = "measurement.listen", c.Measurement.Listen
+		}
+		if addr == c.Metrics.Listen {
+			add("metrics.listen %q is the address of %s", c.Metrics.Listen, key)
+		}
 	}
 	for key, d := range map[string]Duration{
 		"http.read_header_timeout": c.HTTP.ReadHeaderTimeout, "http.read_timeout": c.HTTP.ReadTimeout,

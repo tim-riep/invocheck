@@ -123,6 +123,12 @@ func TestInvalid(t *testing.T) {
 		{"role: measurement\nmeasurement: {shared_secret: 0123456789abcdef, url: 'http://m:8082'}\n", "measurement.url"},
 		{"measurement: {url: 'ftp://m', shared_secret: 0123456789abcdef}\n", "measurement.url"},
 		{"measurement: {url: 'http://m:8082', shared_secret: short}\n", "measurement.shared_secret"},
+		{"metrics: {listen: ':9100', token: short}\n", "metrics.token"},
+		{"metrics: {token: 0123456789abcdef, token_file: /run/secrets/t}\n", "token_file"},
+		{"metrics: {max_tenants: -1}\n", "metrics.max_tenants"},
+		{"metrics: {listen: ':8080'}\n", "address of http.listen"},
+		{"role: worker\nworkers: {shared_secret: 0123456789abcdef}\nmeasurement: {url: 'http://m:8082', shared_secret: 0123456789abcdef}\nmetrics: {listen: ':8081'}\n", "address of workers.listen"},
+		{"role: measurement\nmeasurement: {shared_secret: 0123456789abcdef}\nmetrics: {listen: ':8082'}\n", "address of measurement.listen"},
 	} {
 		if _, err := Load(write(t, tc.file), env(nil)); err == nil || !strings.Contains(err.Error(), tc.want) {
 			t.Errorf("%q: error %v, want one about %q", tc.file, err, tc.want)
@@ -352,5 +358,20 @@ func TestComposeServerFile(t *testing.T) {
 	}
 	if c.Blob.Providers["minio"].Type != "s3" || c.Blob.Providers["sftp"].Type != "sftp" || c.Blob.Providers["default"].Type != "fs" {
 		t.Errorf("%+v", c.Blob.Providers)
+	}
+}
+
+func TestMetricsConfig(t *testing.T) {
+	c, err := Load("", env(map[string]string{"INVOCHECK_METRICS_LISTEN": ":9100", "INVOCHECK_METRICS_TOKEN": "0123456789abcdef"}))
+	if err != nil || c.Metrics.Listen != ":9100" || c.Metrics.Token != "0123456789abcdef" || c.Metrics.MaxTenants != 100 {
+		t.Errorf("%+v %v", c.Metrics, err)
+	}
+	if b, _ := c.Print(); strings.Contains(string(b), "0123456789abcdef") {
+		t.Errorf("the metrics token is printed:\n%s", b)
+	}
+	// A worker may serve its metrics on the gateway's default port.
+	if _, err := Load("", env(map[string]string{"INVOCHECK_ROLE": "worker", "INVOCHECK_WORKERS_SHARED_SECRET": "0123456789abcdef",
+		"INVOCHECK_MEASUREMENT_URL": "http://m:8082", "INVOCHECK_MEASUREMENT_SHARED_SECRET": "0123456789abcdef", "INVOCHECK_METRICS_LISTEN": ":8080"})); err != nil {
+		t.Error(err)
 	}
 }
