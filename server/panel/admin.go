@@ -413,7 +413,9 @@ func parseLimits(f tenantForm) (l store.Limits, key string) {
 	}
 	if f.MaxUpload != "" {
 		var s config.Size
-		if err := s.UnmarshalText([]byte(f.MaxUpload)); err != nil || s < 1024 {
+		// 0 is no limit, as empty (and as in tenant set-limits and
+		// tenant_limits).
+		if err := s.UnmarshalText([]byte(f.MaxUpload)); err != nil || (s != 0 && s < 1024) {
 			return l, "admin.bad_max_upload"
 		}
 		l.MaxUpload = int64(s)

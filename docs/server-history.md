@@ -1954,3 +1954,8 @@ the limits, the jobs and the panels again. `go test -race ./...` in
   failing logins would have locked out every other. `http.listen` is TCP
   only, so the activated socket is now TCP only too.
   `TestActivationRejectsUnix`.
+- **I4 The admin form refused 0 as the largest upload.** The README
+  says "empty or 0: none" for every limit of the tenant's admin page,
+  and `tenant set-limits` and `tenant_limits` take 0, but the form
+  refused 0 as smaller than 1KiB. It is no limit now, as empty; the
+  message says so. `TestPanelLimits`.

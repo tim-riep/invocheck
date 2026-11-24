@@ -246,11 +246,14 @@ func TestPanelLimits(t *testing.T) {
 			t.Errorf("%s: no %q in %.300s", tc.form.Encode(), tc.text, body)
 		}
 	}
+	// 0 is no limit, as empty.
+	resp, body := b.post("/admin/tenants/acme", with("max_upload", "0"))
+	wantStatus(t, "max_upload 0", resp, body, 200)
 	form := with("concurrent", "3")
 	form.Set("per_minute", "600")
 	form.Set("max_upload", "1MiB")
 	form.Set("daily_quota", "1")
-	resp, body := b.post("/admin/tenants/acme", form)
+	resp, body = b.post("/admin/tenants/acme", form)
 	wantStatus(t, "save", resp, body, 200)
 	ctx := context.Background()
 	acme, _ := f.db.TenantBySlug(ctx, "acme")
