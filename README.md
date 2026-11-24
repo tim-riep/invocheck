@@ -1447,7 +1447,10 @@ and e-mail addresses, and fails the run if it finds one.
   twice), whose variants break the zero rate (BR-Z-01, BR-Z-06, BR-Z-09),
   the totals (BR-CO-11, BR-CO-12, BR-CO-16), the freight's rate (BR-S-07),
   a price (BR-27), the exempt breakdown (BR-E-01), the second account
-  (BR-50) and the documents (BR-52, the attachment's file name); an
+  (BR-50) and the documents (BR-52, the attachment's file name), and its
+  credit note (381) for two modules sent back and a price reduction, with
+  the invoice as preceding invoice and the share of the package discount
+  as a document level allowance in Z (BR-Z-06, BR-Z-08); an
   XRechnung of a laboratory supplier to a university with GTINs,
   HS codes and the buyer's budget item per line, whose variants break the
   seller's contact (BR-DE-2, BR-DE-5), the buyer's city (BR-DE-8), the

@@ -74,6 +74,8 @@ self-billing/valid-cii.xml	TAX	231/250/30417	GU-2026-10-117
 self-billing/valid-ubl.xml	TAX	231/250/30417	GU-2026-10-117
 small-business/valid-cii.xml	TAX	201/123/45678	2026-041
 small-business/valid-ubl.xml	TAX	201/123/45678	2026-041
+solar-credit-note/valid-cii.xml	VAT	DE246813573	SOL-GS-2026-0041
+solar-credit-note/valid-ubl.xml	VAT	DE246813573	SOL-GS-2026-0041
 solar-installer-many-lines/valid-cii.xml	VAT	DE246813573	SOL-2026-0733
 solar-installer-many-lines/valid-ubl.xml	VAT	DE246813573	SOL-2026-0733
 swedish-conference-exempt/valid-cii.xml	VAT	SE556677889901	KG-260981

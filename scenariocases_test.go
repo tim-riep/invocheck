@@ -764,6 +764,12 @@ var scenarios = []scenario{
 		// breaks BR-CO-25, which CEN does not report (see cenLaxer): no
 		// variant.
 	}},
+	{name: "solar-credit-note", cius: zugferdEN16931, key: vatKey("DE246813573", "SOL-GS-2026-0041"), variants: []scenarioVariant{
+		{name: "zero-rated-base", about: "the breakdown of the zero rate without the share of the package discount",
+			edits: []edit{{"<TaxableAmount>353.59</TaxableAmount>", "<TaxableAmount>360.81</TaxableAmount>"}}, expect: rulesFor("BR-Z-08")},
+		{name: "allowance-rate", about: "the share of the package discount at the zero rate with no VAT rate",
+			edits: []edit{{"<VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate><Reason>Anteil", "<VATCategoryCode>Z</VATCategoryCode><Reason>Anteil"}}, expect: rulesFor("BR-Z-06")},
+	}},
 	{name: "xrechnung-university-lab-supplies", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: vatKey("DE135724680", "LV-2026-48213"), variants: []scenarioVariant{
 		{name: "seller-contact-point", about: "an XRechnung without the contact point of the seller (BT-41)",
 			edits: []edit{{"<ContactPoint>Vertrieb Hochschulen</ContactPoint>", ""}}, expect: rulesFor("BR-DE-5"), reject: true},

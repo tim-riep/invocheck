@@ -188,6 +188,11 @@ func TestKeysOfScenarios(t *testing.T) {
 	if byScenario["wholesale-references"] == "" || byScenario["wholesale-references"] == byScenario["domestic-mixed-rates"] {
 		t.Errorf("wholesale-references and domestic-mixed-rates share a key")
 	}
+	// A credit note of the same seller has a number of its own: another
+	// document.
+	if byScenario["solar-credit-note"] == "" || byScenario["solar-credit-note"] == byScenario["solar-installer-many-lines"] {
+		t.Errorf("solar-credit-note and solar-installer-many-lines share a key")
+	}
 	if err := store.Ingest(context.Background(), Batch{ID: "scenarios-0001", Source: "test", Events: events}); err != nil {
 		t.Fatal(err)
 	}
