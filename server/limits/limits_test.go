@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/tim-riep/invocheck/server/metrics"
 	"github.com/tim-riep/invocheck/server/store"
 	"github.com/tim-riep/invocheck/server/tenancy"
 )
@@ -146,5 +147,31 @@ func TestNilGuard(t *testing.T) {
 	done(true)
 	if u, _ := g.Usage(context.Background(), 1); u.Left != -1 {
 		t.Fatalf("usage %+v", u)
+	}
+}
+
+func TestInstrument(t *testing.T) {
+	g, _, id, _ := setup(t, store.Limits{PerMinute: 1, DailyQuota: 1})
+	r := metrics.NewRegistry()
+	g.Instrument(r)
+	g.Allow(id)
+	h := g.Middleware(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
+	req := httptest.NewRequest("GET", "/api/v1/jobs", nil)
+	h.ServeHTTP(httptest.NewRecorder(), req.WithContext(tenancy.WithTenant(req.Context(), &tenancy.Tenant{ID: id})))
+	ctx := context.Background()
+	g.Admit(ctx, id, false)
+	g.Admit(ctx, id, false)
+	var b strings.Builder
+	if err := r.Write(ctx, &b); err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{
+		`invocheck_tenant_limit_refusals_total{limit="rate"} 1`,
+		`invocheck_tenant_limit_refusals_total{limit="daily_quota"} 1`,
+		`invocheck_tenant_limit_refusals_total{limit="upload"} 0`,
+	} {
+		if !strings.Contains(b.String(), s) {
+			t.Errorf("no %s in\n%s", s, b.String())
+		}
 	}
 }

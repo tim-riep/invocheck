@@ -482,14 +482,38 @@ func (m *Manager) runner(ctx context.Context) {
 			}
 			continue
 		}
+		// Jobs passed over for want of a slot: a slot freed elsewhere
+		// (a sync check of the tenant) wakes a runner with Wake; the
+		// timer is the fallback for Slots that do not.
+		blocked := m.queued > 0
 		m.mu.Unlock()
+		var retry <-chan time.Time
+		var t *time.Timer
+		if blocked {
+			t = time.NewTimer(SlotPoll)
+			retry = t.C
+		}
 		select {
 		case <-m.wake:
+		case <-retry:
 		case <-ctx.Done():
+		}
+		if t != nil {
+			t.Stop()
+		}
+		if ctx.Err() != nil {
 			return
 		}
 	}
 }
+
+// SlotPoll is how often an idle runner looks again at the jobs it passed
+// over for want of a slot of their tenant.
+const SlotPoll = time.Second
+
+// Wake wakes a runner: a slot of Options.Slots was freed outside the
+// manager.
+func (m *Manager) Wake() { m.signal() }
 
 // run checks one job of the queue.
 func (m *Manager) run(r ref) {

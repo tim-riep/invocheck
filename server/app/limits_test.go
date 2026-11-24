@@ -68,6 +68,7 @@ func limitsServer(t *testing.T, c config.Config, w checker.Worker, l store.Limit
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { cancel(); jm.Stop(5 * time.Second) })
+	g.OnRelease(jm.Wake)
 	d.Jobs = jm
 	s := httptest.NewServer(New(c, d))
 	t.Cleanup(s.Close)
@@ -287,5 +288,39 @@ func TestPanelLimits(t *testing.T) {
 	_, body = o.get("/acme/panel/")
 	if !strings.Contains(body, "no limit") {
 		t.Errorf("dashboard without limits: %.2000s", body)
+	}
+}
+
+// A job waiting because its tenant's only slot is taken by a sync check
+// starts as soon as the sync check ends.
+func TestJobWaitsForSyncSlot(t *testing.T) {
+	inv := read(t, validCase)
+	g := &tenantGate{w: local(t), tenant: 1, started: make(chan struct{}, 10), release: make(chan struct{})}
+	f, acme, _ := limitsServer(t, testConfig(nil), g, store.Limits{Concurrent: 1})
+	if acme.ID != 1 {
+		t.Fatalf("acme has id %d", acme.ID)
+	}
+	defer g.open()
+	done := make(chan int)
+	go func() {
+		resp, _ := post(t, f.URL+"/acme/api/v1/check", "application/xml", inv, "Authorization", f.bearer("acme"))
+		done <- resp.StatusCode
+	}()
+	<-g.started
+	id := f.submit(t, "acme", inv, "")
+	time.Sleep(100 * time.Millisecond)
+	if _, j := f.job(t, "acme", id); j.Status != "queued" {
+		t.Fatalf("job while the slot is taken: %s", j.Status)
+	}
+	g.open()
+	if s := <-done; s != 200 {
+		t.Fatalf("sync check: %d", s)
+	}
+	start := time.Now()
+	if j := f.wait(t, "acme", id); j.Status != "done" {
+		t.Fatalf("job: %+v", j)
+	}
+	if d := time.Since(start); d > 900*time.Millisecond {
+		t.Errorf("the job started %s after the slot was freed: not woken", d)
 	}
 }

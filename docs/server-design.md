@@ -2739,7 +2739,9 @@ panel (README "Tenant limits and fair scheduling").
   the panel upload take a slot or are refused with 429
   `too_many_checks` (`Retry-After: 1`), and a runner passes over a
   tenant without a free slot (`jobs.Options.Slots`) and takes another
-  tenant's job; a released slot wakes a runner. Sync checks are refused
+  tenant's job; a released slot wakes a runner, also one released by a
+  sync check (`Guard.OnRelease` calls `Manager.Wake`), and an idle runner
+  with jobs passed over looks again every second as a fallback. Sync checks are refused
   rather than queued, because their client waits on the connection and
   `http.sync_timeout` bounds the wait already. A tenant whose limit is
   taken by its own jobs therefore gets 429 for a sync check; that is the
@@ -2772,8 +2774,10 @@ panel (README "Tenant limits and fair scheduling").
   show each limit with its usage: checks running and jobs waiting, checks
   today, requests left now, the upload limit.
 - **Not done:** a limit per API key other than `http.rate_per_key`,
-  limits that the tenant's owners see as a history (only today), metrics of refusals by
-  limit (the request metrics count the 429s by tenant and route).
+  limits that the tenant's owners see as a history (only today).
+- **Metrics.** `invocheck_tenant_limit_refusals_total{limit}` counts the
+  refusals by limit, without a tenant label (the request metrics count
+  the 429s and 413s by tenant and route).
 - **Verified** by tests of the round robin and of the slots in the jobs
   manager (`TestFairBetweenTenants`: a quiet tenant's jobs submitted
   after twenty of a noisy tenant's are checked second and fourth, not

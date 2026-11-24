@@ -957,6 +957,7 @@ library). What each role exports:
 | `invocheck_jobs_queue_depth`, `invocheck_jobs_queue_capacity`, `invocheck_jobs_oldest_queued_age_seconds` | all-in-one, gateway | |
 | `invocheck_worker_up`, `invocheck_worker_in_flight`, `invocheck_worker_checks_total`, `invocheck_worker_failures_total` | gateway | `worker` (its URL, or `local`) |
 | `invocheck_callback_attempts_total`, `invocheck_callback_pending`, `invocheck_callback_oldest_pending_age_seconds` | all-in-one, gateway | `result` (`delivered`, `retry`, `failed`) |
+| `invocheck_tenant_limit_refusals_total` | all-in-one, gateway | `limit` (`rate`, `upload`, `daily_quota`, `too_many_checks`): refusals by a [tenant limit](#tenant-limits-and-fair-scheduling); an upload cut off while its body is read (no `Content-Length`) is not counted |
 | `invocheck_outbox_events`, `invocheck_outbox_batches`, `invocheck_outbox_oldest_age_seconds`, `invocheck_outbox_last_delivery_timestamp_seconds`, `invocheck_outbox_delivered_batches_total`, `invocheck_outbox_dropped_events_total` | all but measurement | |
 | `invocheck_archive_bytes`, `invocheck_archive_objects`, `invocheck_archive_jobs` | all-in-one, gateway | `provider` |
 | `process_start_time_seconds`, `go_goroutines`, `go_memstats_heap_alloc_bytes` | all | |

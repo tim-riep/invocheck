@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/tim-riep/invocheck/server/httpx"
+	"github.com/tim-riep/invocheck/server/metrics"
 	"github.com/tim-riep/invocheck/server/store"
 	"github.com/tim-riep/invocheck/server/tenancy"
 )
@@ -29,6 +30,11 @@ type Guard struct {
 	db  *store.DB
 	now func() time.Time
 	log *slog.Logger
+
+	// refusals counts the refusals by limit (nil: not counted).
+	refusals *metrics.Counter
+	// released, if set, is called after a slot is released.
+	released func()
 
 	mu      sync.Mutex
 	cache   map[int64]cached
@@ -56,6 +62,18 @@ func New(db *store.DB, now func() time.Time, log *slog.Logger) *Guard {
 		log = slog.New(slog.DiscardHandler)
 	}
 	return &Guard{db: db, now: now, log: log, cache: map[int64]cached{}, running: map[int64]int{}, buckets: map[int64]*bucket{}}
+}
+
+// Instrument registers the counter of refusals by limit: rate (requests
+// a minute), upload (by Content-Length; a body cut off while it is read
+// is answered by the API and not counted), daily_quota and
+// too_many_checks. Call it before the guard is used.
+func (g *Guard) Instrument(r *metrics.Registry) {
+	g.refusals = r.Counter("invocheck_tenant_limit_refusals_total",
+		"Requests and checks refused by a tenant's limit, by limit: rate, upload, daily_quota, too_many_checks.", "limit")
+	for _, l := range []string{"rate", "upload", "daily_quota", "too_many_checks"} {
+		g.refusals.Touch(l)
+	}
 }
 
 // Limits returns the tenant's limits, cached for CacheFor. A tenant that
@@ -116,10 +134,26 @@ func (g *Guard) Release(tenantID int64) {
 		return
 	}
 	g.mu.Lock()
-	defer g.mu.Unlock()
 	if g.running[tenantID]--; g.running[tenantID] <= 0 {
 		delete(g.running, tenantID)
 	}
+	f := g.released
+	g.mu.Unlock()
+	if f != nil {
+		f()
+	}
+}
+
+// OnRelease sets a function called after each Release (the jobs
+// manager's Wake, so a job waiting for its tenant's slot starts when a
+// sync check ends). It must not block.
+func (g *Guard) OnRelease(f func()) {
+	if g == nil {
+		return
+	}
+	g.mu.Lock()
+	g.released = f
+	g.mu.Unlock()
 }
 
 // Running is the number of the tenant's checks running.
@@ -248,6 +282,7 @@ func (g *Guard) Middleware(next http.Handler) http.Handler {
 		}
 		if ok, wait := g.Allow(t.ID); !ok {
 			httpx.AddLogAttrs(r.Context(), slog.Bool("rate_limited", true))
+			g.refusals.Inc("rate")
 			w.Header().Set("Retry-After", RetryAfter(wait))
 			httpx.Error(w, http.StatusTooManyRequests, "tenant_rate_limited",
 				"too many requests of this tenant: at most "+strconv.Itoa(g.Limits(t.ID).PerMinute)+" a minute")
@@ -255,6 +290,7 @@ func (g *Guard) Middleware(next http.Handler) http.Handler {
 		}
 		if max := g.Limits(t.ID).MaxUpload; max > 0 && r.Body != nil && r.Body != http.NoBody {
 			if r.ContentLength > max {
+				g.refusals.Inc("upload")
 				httpx.Error(w, http.StatusRequestEntityTooLarge, "too_large",
 					"the request is larger than "+strconv.FormatInt(max, 10)+" bytes, the upload limit of this tenant")
 				return
@@ -287,10 +323,12 @@ func (g *Guard) Admit(ctx context.Context, tenantID int64, slot bool) (done func
 		return nil, nil, err
 	}
 	if !ok {
+		g.refusals.Inc("daily_quota")
 		return nil, &Refusal{Code: "daily_quota", Retry: wait,
 			Message: "the daily quota of " + strconv.Itoa(g.Limits(tenantID).DailyQuota) + " checks of this tenant is used up; try again tomorrow (UTC)"}, nil
 	}
 	if slot && !g.Acquire(tenantID) {
+		g.refusals.Inc("too_many_checks")
 		g.RefundDaily(ctx, tenantID)
 		return nil, &Refusal{Code: "too_many_checks", Retry: time.Second,
 			Message: "this tenant has " + strconv.Itoa(g.Limits(tenantID).Concurrent) + " checks running, its limit; try again in a moment"}, nil

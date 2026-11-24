@@ -3,6 +3,7 @@ package jobs
 import (
 	"context"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -135,4 +136,36 @@ func TestTenantSlots(t *testing.T) {
 	if sl.peak[noisy.ID] != 2 || sl.running[noisy.ID] != 0 || sl.running[quiet.ID] != 0 {
 		t.Fatalf("peak %v, running %v", sl.peak, sl.running)
 	}
+}
+
+// gated slots refuse every slot until open is set, and tell nobody when
+// it is.
+type gated struct{ open atomic.Bool }
+
+func (g *gated) Acquire(int64) bool { return g.open.Load() }
+func (g *gated) Release(int64)      {}
+
+// Slots that do not wake the manager when they free up are looked at
+// again after SlotPoll.
+func TestSlotPoll(t *testing.T) {
+	ctx := context.Background()
+	db, tn, dir := setup(t)
+	sl := &gated{}
+	m := New(Options{DB: db, Worker: &fake{}, Dir: dir, Runners: 1, Queue: 10, CheckTimeout: time.Minute,
+		MaxAttempts: 1, TTL: time.Hour, KeepExpired: time.Hour, Slots: sl})
+	rctx, stop := context.WithCancel(ctx)
+	defer func() { stop(); m.Stop(time.Second) }()
+	if err := m.Start(rctx); err != nil {
+		t.Fatal(err)
+	}
+	j, err := m.Submit(ctx, Submission{TenantID: tn.ID, TenantSlug: tn.Slug, Data: []byte("<x/>")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	time.Sleep(50 * time.Millisecond)
+	if got, _ := db.Job(ctx, tn.ID, j.ID); got.State != store.StateQueued {
+		t.Fatalf("job without a slot: %s", got.State)
+	}
+	sl.open.Store(true)
+	waitState(t, db, tn.ID, j.ID, store.StateDone)
 }

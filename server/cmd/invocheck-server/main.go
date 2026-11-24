@@ -171,6 +171,9 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.List
 	rm.Start(rctx)
 	var dl *callback.Deliverer
 	guard := limits.New(db, nil, log)
+	if reg != nil {
+		guard.Instrument(reg)
+	}
 	jm := jobs.New(jobs.Options{
 		DB: db, Worker: w, Dir: filepath.Join(cfg.DataDir, "buffer"), Runners: cfg.Jobs.Workers,
 		Queue: cfg.Jobs.Queue, TenantQueue: cfg.Jobs.TenantQueue, CheckTimeout: cfg.Jobs.CheckTimeout.D(), MaxAttempts: cfg.Jobs.MaxAttempts,
@@ -178,6 +181,7 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.List
 		Ended: func() { dl.Notify() }, Done: rm.Enqueue, Slots: guard, Log: log,
 	})
 	dl = app.NewDeliverer(cfg, db, jm, log)
+	guard.OnRelease(jm.Wake)
 	var hm *metrics.HTTP
 	if reg != nil {
 		dl.Instrument(reg)
