@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A freight forwarder in Bremen bills a Dutch shipper for a month, with
+     seven VAT breakdowns in one invoice: transports, storage and customs
+     clearance for the buyer's business under reverse charge (AE), used
+     pallets shipped to Rotterdam (K), stretch film exported to the buyer's
+     Swiss branch (G), the transport insurance exempt (E), mooring lines for
+     an inland vessel at the zero rate (Z), a dangerous goods training held
+     in Bremen at 19 % and its handbook at 7 % (S). Twelve lines with
+     allowances and charges in percent and as amounts (a fuel surcharge of
+     8.5 % of 16597.00 rounds half up to 1410.75), a price per 100 kg, a
+     negative line with a price of four decimals, an allowance in percent on
+     the document in AE and a charge in S, a VAT amount at 19 % that is
+     rounded half up (1132.50 x 19 % = 215.175), and a payment on account
+     invoiced before (BG-3) and deducted. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>HL-2026-10-0912</DocumentNumber>
+  <IssueDate>2026-11-03</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-03</PaymentDueDate>
+  <BuyerReference>VDB-LOG-NL</BuyerReference>
+  <ContractReference>RV-HL-VDB-2025</ContractReference>
+  <PurchaseOrderReference>VDB-PO-26-1184</PurchaseOrderReference>
+  <PaymentTerms>Zahlbar innerhalb von 30 Tagen ohne Abzug. Die Abschlagsrechnung HL-AZ-2026-0141 über 5.000,00 EUR ist bezahlt und abgezogen.</PaymentTerms>
+  <Note><SubjectCode>AAI</SubjectCode><Content>Leistungszeitraum Oktober 2026, Sammelabrechnung nach Rahmenvertrag.</Content></Note>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <PrecedingDocument><Reference>HL-AZ-2026-0141</Reference><IssueDate>2026-09-29</IssueDate></PrecedingDocument>
+  <Seller>
+    <Name>Hanse Logistik Weser GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 33017</LegalRegistrationIdentifier>
+    <VATIdentifier>DE246813573</VATIdentifier>
+    <TaxRegistrationIdentifier>60/145/09328</TaxRegistrationIdentifier>
+    <PostalAddress><Line1>Überseetor 18</Line1><City>Bremen</City><PostCode>28217</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Disposition Benelux</ContactPoint><Telephone>+49 421 6609 210</Telephone><Email>benelux@hanse-logistik.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Van der Berg Agro B.V.</Name>
+    <VATIdentifier>NL804612031B01</VATIdentifier>
+    <PostalAddress><Line1>Waalhaven Zuidzijde 42</Line1><City>Rotterdam</City><PostCode>3089 JH</PostCode><CountryCode>NL</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <ActualDeliveryDate>2026-10-30</ActualDeliveryDate>
+    <BillingPeriod><StartDate>2026-10-01</StartDate><EndDate>2026-10-31</EndDate></BillingPeriod>
+    <Address><Line1>Waalhaven Zuidzijde 42</Line1><City>Rotterdam</City><PostCode>3089 JH</PostCode><CountryCode>NL</CountryCode></Address>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>HL-2026-10-0912</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE89370400440532013000</AccountIdentifier><AccountName>Hanse Logistik Weser GmbH</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>387.07</Amount><BaseAmount>19353.42</BaseAmount><Percentage>2</Percentage><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate><Reason>Jahresbonus Transport</Reason><ReasonCode>102</ReasonCode></DocumentAllowance>
+  <DocumentCharge><Amount>25.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Verwaltungspauschale</Reason></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>23806.37</LineNetTotal>
+    <AllowanceTotal>387.07</AllowanceTotal>
+    <ChargeTotal>25.00</ChargeTotal>
+    <TotalWithoutVAT>23444.30</TotalWithoutVAT>
+    <VATTotal>225.66</VATTotal>
+    <TotalWithVAT>23669.96</TotalWithVAT>
+    <PaidAmount>5000.00</PaidAmount>
+    <AmountDue>18669.96</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>1132.50</TaxableAmount><VATAmount>215.18</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>149.70</TaxableAmount><VATAmount>10.48</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>853.80</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>289.35</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Steuerfrei nach § 4 Nr. 10 Buchst. a UStG</ExemptionReason></VATBreakdown>
+  <VATBreakdown><TaxableAmount>18966.35</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Steuerschuldnerschaft des Leistungsempfängers</ExemptionReason><ExemptionReasonCode>VATEX-EU-AE</ExemptionReasonCode></VATBreakdown>
+  <VATBreakdown><TaxableAmount>927.00</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Steuerfreie innergemeinschaftliche Lieferung</ExemptionReason><ExemptionReasonCode>VATEX-EU-IC</ExemptionReasonCode></VATBreakdown>
+  <VATBreakdown><TaxableAmount>1125.60</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>G</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Steuerfreie Ausfuhrlieferung</ExemptionReason><ExemptionReasonCode>VATEX-EU-G</ExemptionReasonCode></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>14</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>17509.84</NetAmount>
+    <Allowance><Amount>497.91</Amount><BaseAmount>16597.00</BaseAmount><Percentage>3</Percentage><Reason>Mengenrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <Charge><Amount>1410.75</Amount><BaseAmount>16597.00</BaseAmount><Percentage>8.5</Percentage><Reason>Dieselzuschlag</Reason><ReasonCode>FC</ReasonCode></Charge>
+    <PriceDetails><NetPrice>1185.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Komplettladung Bremen - Rotterdam, Planensattel</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>8420</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>1044.08</NetAmount>
+    <PriceDetails><NetPrice>12.40</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>KGM</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Stückgut Bremen - Rotterdam</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>620</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>527.00</NetAmount>
+    <BillingPeriod><StartDate>2026-10-01</StartDate><EndDate>2026-10-31</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.85</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Lagerung Palettenstellplatz je Tag</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>120</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>927.00</NetAmount>
+    <Allowance><Amount>15.00</Amount><Reason>Beschädigte Paletten</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>7.85</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Europalette gebraucht, Klasse A</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Quantity>48</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1125.60</NetAmount>
+    <PriceDetails><NetPrice>23.45</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>G</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Stretchfolie 500 mm, an Niederlassung Basel</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>6</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>289.35</NetAmount>
+    <PriceDetails><NetPrice>289.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Transportversicherung Oktober 2026</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>7</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>853.80</NetAmount>
+    <PriceDetails><NetPrice>142.30</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Festmacherleine 40 mm für Binnenschiff</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>8</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1066.50</NetAmount>
+    <Allowance><Amount>118.50</Amount><BaseAmount>1185.00</BaseAmount><Percentage>10</Percentage><Reason>Mehrteilnehmerrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>395.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gefahrgutschulung nach ADR 1.3, Bremen</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>9</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>115.95</NetAmount>
+    <PriceDetails><NetPrice>38.65</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Seminarverpflegung</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>10</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>149.70</NetAmount>
+    <PriceDetails><NetPrice>49.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Handbuch Gefahrgutrecht 2026</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>11</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>272.50</NetAmount>
+    <Charge><Amount>12.50</Amount><Reason>Expressabfertigung</Reason></Charge>
+    <PriceDetails><NetPrice>65.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Zollabfertigung Import Rotterdam</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>12</LineIdentifier>
+    <Quantity>-2</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>-74.95</NetAmount>
+    <PriceDetails><NetPrice>37.475</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Standgeld zu viel berechnet in HL-2026-09-0577</Name></ItemInformation>
+  </Line>
+</BillingDocument>

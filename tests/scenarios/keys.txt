@@ -54,6 +54,8 @@ factur-x-paid/valid-cii.xml	VAT	FR32123456789	FA-2026-11-0093
 factur-x-paid/valid-ubl.xml	VAT	FR32123456789	FA-2026-11-0093
 foreign-currency-vat/valid-cii.xml	VAT	DE987654328	USD-2026-0042
 foreign-currency-vat/valid-ubl.xml	VAT	DE987654328	USD-2026-0042
+forwarder-seven-categories/valid-cii.xml	VAT	DE246813573	HL-2026-10-0912
+forwarder-seven-categories/valid-ubl.xml	VAT	DE246813573	HL-2026-10-0912
 handwritten-prefixes/valid-cii.xml	VAT	DE 314 159 262	HW-2026-0001
 handwritten-prefixes/valid-ubl.xml	VAT	DE 314 159 262	HW-2026-0001
 intra-community-brewery-tanks/valid-cii.xml	VAT	DE173640529	BT-2026-0614

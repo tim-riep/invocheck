@@ -976,6 +976,20 @@ var scenarios = []scenario{
 		{name: "classification-scheme", about: "the bus classified by the scheme CVD of the Clean Vehicles Directive, which UNTDID 7143 does not list",
 			edits: []edit{{"<SellerIdentifier>EB12-2026</SellerIdentifier>", `<SellerIdentifier>EB12-2026</SellerIdentifier><ClassificationIdentifier schemeID="CVD">M3</ClassificationIdentifier>`}}, expect: rulesFor("BR-CL-13")},
 	}},
+	// Seven VAT breakdowns in one invoice, with allowances and charges on
+	// lines and on the document and a VAT amount rounded half up.
+	{name: "forwarder-seven-categories", cius: zugferdEN16931, key: vatKey("DE246813573", "HL-2026-10-0912"), variants: []scenarioVariant{
+		{name: "zero-rated-reason", about: "the zero rated breakdown (Z) with an exemption reason",
+			edits: []edit{{"<VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATBreakdown>", "<VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Nullsatz</ExemptionReason></VATBreakdown>"}}, expect: rulesFor("BR-Z-10")},
+		{name: "charge-rate", about: "the document level charge in S at a VAT rate of 0, so it also falls out of the breakdown at 19 %",
+			edits: []edit{{"<VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Verwaltungspauschale", "<VATCategoryCode>S</VATCategoryCode><VATRate>0</VATRate><Reason>Verwaltungspauschale"}}, expect: rulesFor("BR-S-07", "BR-S-08")},
+		{name: "seller-tax-number-only", about: "the seller with its tax number (BT-32) only, which the intra-community supply and the export do not allow (reverse charge does)",
+			edits: []edit{{"<VATIdentifier>DE246813573</VATIdentifier>", ""}}, expect: rulesFor("BR-G-02", "BR-IC-02")},
+		{name: "category-code", about: "the handbook in a VAT category of UNCL 5305 that EN 16931 does not allow (H)",
+			edits: []edit{{"<VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>", "<VATCategoryCode>H</VATCategoryCode><VATRate>7</VATRate></VATInformation>"}, {"<VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATBreakdown>", "<VATCategoryCode>H</VATCategoryCode><VATRate>7</VATRate></VATBreakdown>"}}, // In CII the code of the breakdown is reported as BR-CL-18 as
+			// well, and FeRD checks both codes against its own list.
+			expect: map[string][]string{"ubl": {"BR-CL-17", "BR-CL-18"}, "cii": {"BR-CL-18", "FX-SCH-A-000587", "FX-SCH-A-000619"}}},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

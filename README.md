@@ -1628,7 +1628,16 @@ and e-mail addresses, and fails the run if it finds one.
   variants give that document a URL without scheme (BR-TMP-2) and classify
   the bus by the scheme CVD of the Clean Vehicles Directive, which UNTDID
   7143 does not list (BR-CL-13; the CVD extension of XRechnung requires
-  such a line, so CEN reports BR-CL-13 for each of its invoices). Two cases cannot be variants:
+  such a line, so CEN reports BR-CL-13 for each of its invoices); a freight forwarder's
+  monthly invoice to a Dutch shipper with seven VAT breakdowns (S 19 %,
+  S 7 %, Z, E, AE, K and G), twelve lines with allowances and charges in
+  percent and as amounts, a negative line, a price per 100 kg, a VAT amount
+  rounded half up and a payment on account deducted, whose variants charge
+  on the document in S at 0 % (BR-S-07, BR-S-08), give a zero rated
+  breakdown an exemption reason (BR-Z-10), leave the seller with its tax
+  number only, which K and G do not allow but AE does (BR-IC-02, BR-G-02),
+  and use the category H of UNTDID 5305 that EN 16931 does not allow
+  (BR-CL-17, BR-CL-18; in CII both are BR-CL-18). Two cases cannot be variants:
   CEN does not
   report BR-CO-25 (an amount due without due date or payment terms), and a
   type code XRechnung does not list (BR-DE-17) is a warning only. CEN
