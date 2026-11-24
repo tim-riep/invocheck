@@ -1064,8 +1064,8 @@ build, `deploy/` final review (read-only root filesystem, volumes,
 healthcheck), `docs/server-design.md` brought in line with what was built,
 README "Server" complete with a "Known limits" paragraph.
 
-**Reviews after M14.** Seventeen review rounds so far (R, S, T, U/V, W, X/Y,
-Z, Q, P, O, N, L, K, J, I, H, G), each recorded in server-history.md with its findings; every finding was
+**Reviews after M14.** Eighteen review rounds so far (R, S, T, U/V, W, X/Y,
+Z, Q, P, O, N, L, K, J, I, H, G, F), each recorded in server-history.md with its findings; every finding was
 fixed with a test or is listed there as reviewed and left as it is.
 
 ## 5. Deviations and additions: summary
@@ -1158,7 +1158,9 @@ are its finding numbers.
   the admin's page with the tenant fixed; counts only, no other tenant
   (D9 keeps invoices from admins, not counts from tenants). Duplicates
   are derived, countable − documents per group, so a measurement server
-  of an older version needs no change.
+  of an older version needs no change. The overview's chart of the last
+  14 days waits at most 3 seconds for the measurement and is left out if
+  it cannot be read (F2).
 - The HTML report is shown in a sandboxed frame from its own URL with
   its own CSP; downloads of the input and reports carry the API's
   sandboxing policy (X3). The statistics CSV guards every cell against

@@ -2037,3 +2037,35 @@ bounded (400 bars) before any loop over a long range; the job list's
 cursor and filters stay within the tenant; the overview's counts and the
 filtered list agree on jobs past their expiry. English texts missing in
 German (`app`, `col.id`) are the same in both languages on purpose.
+
+## Eighteenth review after M14
+
+An eighteenth pass (F for its findings) over the commits of the night
+since the seventeenth (the overview's chart of the last 14 days, the
+chart scales, the admin's link to a tenant's statistics, the template
+texts test) and the panels as a whole. `go test -race ./...` in
+`server/` passed before the changes. Found and fixed:
+
+- **F1 The admin's tenant page showed raw text keys.** It lists the
+  tenant's buffered checks by state from `JobCounts`, which also holds
+  the done ones by verdict (`verdict:valid`); the page showed them as
+  `state.verdict:valid 1`. Only the states are listed now. Test
+  `TestAdminTenantJobCountsAreStates`.
+- **F2 The overview waited up to 30 seconds for its chart.** A
+  measurement server that does not answer held the tenant's overview for
+  the measurement client's own timeout before it was shown without the
+  chart. The query has its own deadline of 3 seconds now. Test
+  `TestRecentChartTimeout` with a measurement that never answers.
+- **F3 The archive named the processing mode as stored** (`sync`, `poll`,
+  `callback`) where every other page says synchronous, asynchronous
+  (polling) and asynchronous (callback), in German too. Tested in
+  `TestRetentionPanelAndUsage`.
+
+Reviewed and left as they are: the chart scale (a step of 1, 2, 2.5 or 5
+times a power of ten is always at least a quarter of the largest bar, so
+there are at most four steps); the overview's chart and the statistics
+page query the tenant of the session only; the admin's tenants side by
+side link to a tenant's page with the range and period, not the
+grouping; the job slots are taken under the queue's lock, and a
+tenant's limits may be read from the database there once in
+`limits.CacheFor`, which holds the queue for that read only.
