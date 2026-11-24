@@ -1012,6 +1012,19 @@ var scenarios = []scenario{
 		{name: "seller-email", about: "the seller contact (BG-6) without email address (BT-43)",
 			edits: []edit{{"<Email>buero@sanitaer-hoffmann.example</Email>", ""}}, expect: rulesFor("BR-DE-7"), reject: true},
 	}},
+	// The margin scheme for second-hand goods besides lines in S.
+	{name: "used-van-margin-scheme", cius: zugferdEN16931, key: vatKey("DE271828456", "AH-26-04417"), variants: []scenarioVariant{
+		{name: "margin-code", about: "the margin scheme with an exemption reason code of no list (VATEX-EU-25A)",
+			edits: []edit{{"<ExemptionReasonCode>VATEX-EU-F</ExemptionReasonCode>", "<ExemptionReasonCode>VATEX-EU-25A</ExemptionReasonCode>"}}, expect: map[string][]string{"ubl": {"BR-CL-22"}, "cii": {"BR-CL-22", "FX-SCH-A-000589"}}},
+		{name: "standard-reason", about: "the breakdown at 19 % with the exemption reason of the margin scheme",
+			edits: []edit{{"<VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>", "<VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><ExemptionReason>Gebrauchtgegenstände/Sonderregelung</ExemptionReason></VATBreakdown>"}}, expect: rulesFor("BR-S-10")},
+		{name: "margin-vat", about: "VAT shown on the van in the margin scheme, 19 % of the price in its breakdown and in the totals",
+			edits: []edit{{"<VATAmount>0.00</VATAmount><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate>", "<VATAmount>3515.00</VATAmount><VATCategoryCode>E</VATCategoryCode><VATRate>19</VATRate>"},
+				{"<VATTotal>194.21</VATTotal>", "<VATTotal>3709.21</VATTotal>"}, {"<TotalWithVAT>19716.35</TotalWithVAT>", "<TotalWithVAT>23231.35</TotalWithVAT>"}, {"<AmountDue>14216.35</AmountDue>", "<AmountDue>17731.35</AmountDue>"}},
+			// CEN has no rule for the rate of an exempt breakdown: with a
+			// VAT amount of 0.00 it reports only BR-CO-17.
+			expect: rulesFor("BR-E-09")},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

@@ -1750,7 +1750,15 @@ and e-mail addresses, and fails the run if it finds one.
   without any tax identifier (BR-DE-16, BR-S-02, BR-S-03), the attachment
   without file name (UBL-DT-07 or CII-DT-106: EN 16931 requires it only in
   its syntax bindings) and the seller contact without email (BR-DE-7, so
-  reject). Two cases cannot be variants:
+  reject); a used van sold under the margin scheme for second-hand goods
+  (E with VATEX-EU-F, no VAT shown) with an allowance in E besides tyres,
+  inspection and cleaning at 19 %, the van described by item attributes
+  and as invoiced object (BT-18), and a deposit and a van taken in
+  exchange deducted, whose variants use an exemption reason code of no
+  list (BR-CL-22), give the breakdown at 19 % the exemption reason
+  (BR-S-10) and show VAT on the van (BR-E-09; CEN has no rule for the
+  rate of an exempt breakdown, so a rate of 19 % with a VAT amount of 0.00
+  only breaks BR-CO-17). Two cases cannot be variants:
   CEN does not
   report BR-CO-25 (an amount due without due date or payment terms), and a
   type code XRechnung does not list (BR-DE-17) is a warning only. CEN

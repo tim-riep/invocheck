@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A used car dealer sells a used van to a painter's business under the
+     margin scheme for second-hand goods (§ 25a UStG): the van in the
+     category E with the exemption reason code VATEX-EU-F and without VAT
+     shown, with a price allowance on the document in E, and new winter
+     tyres, the general inspection and the cleaning at 19 % (S) with a line
+     allowance in percent and one as an amount. The van is described by
+     item attributes (vehicle identification number, first registration,
+     mileage) and as the invoiced object (BT-18); the deposit paid by card
+     and the van taken in exchange are deducted as prepaid amount and the
+     rest is paid by SEPA credit transfer. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>AH-26-04417</DocumentNumber>
+  <IssueDate>2026-11-18</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-11-25</PaymentDueDate>
+  <BuyerReference>Fahrzeug Baustelle 3</BuyerReference>
+  <SalesOrderReference>KV-26-1187</SalesOrderReference>
+  <BilledObjectIdentifier schemeID="AAJ">WV1ZZZSYZM9041177</BilledObjectIdentifier>
+  <PaymentTerms>Zahlbar bis 25.11.2026 vor Übergabe des Fahrzeugs. Die Anzahlung per Karte vom 02.11.2026 (1.000,00 EUR) und der Ankaufspreis des in Zahlung genommenen Fahrzeugs (4.500,00 EUR) sind verrechnet.</PaymentTerms>
+  <Note><SubjectCode>AAI</SubjectCode><Content>Gebrauchtgegenstände/Sonderregelung, § 25a UStG. Die Umsatzsteuer ist im Fahrzeugpreis enthalten und wird nicht gesondert ausgewiesen.</Content></Note>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Autohaus Brandt Nutzfahrzeuge GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 5521</LegalRegistrationIdentifier>
+    <VATIdentifier>DE271828456</VATIdentifier>
+    <PostalAddress><Line1>Gewerbering 30</Line1><City>Paderborn</City><PostCode>33106</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Herr Brandt, Verkauf</ContactPoint><Telephone>+49 5251 77060</Telephone><Email>verkauf@autohaus-brandt.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Malerbetrieb Schulz GmbH</Name>
+    <VATIdentifier>DE123456788</VATIdentifier>
+    <PostalAddress><Line1>Detmolder Straße 51</Line1><City>Bielefeld</City><PostCode>33604</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <ActualDeliveryDate>2026-11-25</ActualDeliveryDate>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>AH-26-04417</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE61760501010009876543</AccountIdentifier><AccountName>Autohaus Brandt Nutzfahrzeuge GmbH</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>400.00</Amount><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate><Reason>Preisnachlass Fahrzeug</Reason><ReasonCode>95</ReasonCode></DocumentAllowance>
+  <DocumentTotals>
+    <LineNetTotal>19922.14</LineNetTotal>
+    <AllowanceTotal>400.00</AllowanceTotal>
+    <TotalWithoutVAT>19522.14</TotalWithoutVAT>
+    <VATTotal>194.21</VATTotal>
+    <TotalWithVAT>19716.35</TotalWithVAT>
+    <PaidAmount>5500.00</PaidAmount>
+    <AmountDue>14216.35</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>1022.14</TaxableAmount><VATAmount>194.21</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>18500.00</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Gebrauchtgegenstände/Sonderregelung</ExemptionReason><ExemptionReasonCode>VATEX-EU-F</ExemptionReasonCode></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>18900.00</NetAmount>
+    <PriceDetails><NetPrice>18900.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>VW Crafter 35 Kastenwagen, gebraucht</Name><Description>2,0 TDI, 103 kW, Hochdach, Regaleinbau</Description><SellerIdentifier>GW-4417</SellerIdentifier><Attribute><Name>Fahrzeug-Identifizierungsnummer</Name><Value>WV1ZZZSYZM9041177</Value></Attribute><Attribute><Name>Erstzulassung</Name><Value>03/2021</Value></Attribute><Attribute><Name>Kilometerstand</Name><Value>84210</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>683.64</NetAmount>
+    <Allowance><Amount>75.96</Amount><BaseAmount>759.60</BaseAmount><Percentage>10</Percentage><Reason>Aktion Winterkomplettrad</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>189.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Winterkomplettrad 235/65 R16C</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>139.50</NetAmount>
+    <PriceDetails><NetPrice>139.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Hauptuntersuchung nach § 29 StVZO</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>199.00</NetAmount>
+    <Allowance><Amount>50.00</Amount><Reason>Kulanz</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>249.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Fahrzeugaufbereitung innen und außen</Name></ItemInformation>
+  </Line>
+</BillingDocument>
