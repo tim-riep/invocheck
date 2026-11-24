@@ -3,13 +3,18 @@ package api
 import (
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"reflect"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
 
 	"gopkg.in/yaml.v3"
 
+	"github.com/tim-riep/invocheck"
+	"github.com/tim-riep/invocheck/server/httpx"
 	"github.com/tim-riep/invocheck/server/jobs"
 )
 
@@ -199,5 +204,93 @@ func TestSpecHandler(t *testing.T) {
 	h.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, SpecPath, nil))
 	if rec.Code != http.StatusMethodNotAllowed {
 		t.Errorf("POST: %d", rec.Code)
+	}
+}
+
+// jsonFields returns the JSON names of the fields of a struct type,
+// with those of embedded structs.
+func jsonFields(t reflect.Type) []string {
+	for t.Kind() == reflect.Pointer {
+		t = t.Elem()
+	}
+	var fs []string
+	for i := range t.NumField() {
+		f := t.Field(i)
+		tag := f.Tag.Get("json")
+		if f.Anonymous && tag == "" {
+			fs = append(fs, jsonFields(f.Type)...)
+			continue
+		}
+		name, _, _ := strings.Cut(tag, ",")
+		if name == "-" || !f.IsExported() {
+			continue
+		}
+		if name == "" {
+			name = f.Name
+		}
+		fs = append(fs, name)
+	}
+	return fs
+}
+
+// TestOpenAPISchemas checks that the schemas name exactly the JSON fields
+// of the types the API writes.
+func TestOpenAPISchemas(t *testing.T) {
+	root := specRoot(t)
+	for schema, v := range map[string]any{
+		"Job":           JobResponse{},
+		"CallbackState": CallbackState{},
+		"JobList":       ListResponse{},
+		"CheckResult":   CheckResponse{},
+		"Finding":       invocheck.Finding{},
+		"Error":         httpx.ErrorBody{},
+	} {
+		s, err := Resolve(root, map[string]any{"$ref": "#/components/schemas/" + schema})
+		if err != nil {
+			t.Fatal(err)
+		}
+		props, _ := s["properties"].(map[string]any)
+		got := keys(props)
+		want := jsonFields(reflect.TypeOf(v))
+		sort.Strings(want)
+		if strings.Join(got, " ") != strings.Join(want, " ") {
+			t.Errorf("schema %s: %v\nthe type writes %v", schema, got, want)
+		}
+		req, _ := s["required"].([]any)
+		for _, r := range req {
+			if !slices.Contains(want, r.(string)) {
+				t.Errorf("schema %s requires %v, which the type does not write", schema, r)
+			}
+		}
+	}
+}
+
+// TestOpenAPIErrorCodes checks that every error code the API and its
+// middleware answer with is named in the description.
+func TestOpenAPIErrorCodes(t *testing.T) {
+	spec := string(OpenAPI)
+	lit := regexp.MustCompile(`(?:httpx\.Error\(w, [^,]+, |Code: )"([a-z_]+)"`)
+	files := []string{"api.go", "jobs.go", "../auth/apikey.go", "../auth/ratelimit.go", "../limits/limits.go"}
+	n := 0
+	for _, f := range files {
+		b, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, m := range lit.FindAllStringSubmatch(string(b), -1) {
+			n++
+			if !strings.Contains(spec, m[1]) {
+				t.Errorf("%s: error code %s is not in openapi.yaml", f, m[1])
+			}
+		}
+	}
+	// readError's codes are in a map.
+	for _, c := range []string{"too_large", "unsupported_media_type", "bad_request"} {
+		if !strings.Contains(spec, c) {
+			t.Errorf("error code %s is not in openapi.yaml", c)
+		}
+	}
+	if n < 20 {
+		t.Errorf("only %d error codes found; has the pattern of httpx.Error changed?", n)
 	}
 }

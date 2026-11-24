@@ -327,7 +327,10 @@ OpenAPI `callback` of `createJob` with the signature headers. A test
 (`api.TestOpenAPIRoutes`) fails when a route of the router is not in
 the description or the description has one the router does not serve;
 another checks that every `$ref` resolves, operation ids are unique and
-path parameters are declared. The tenant panel's page **API**
+path parameters are declared; `TestOpenAPISchemas` that the schemas
+name exactly the JSON fields of the Go types the API writes, and
+`TestOpenAPIErrorCodes` that every error code of the API, the key
+check and the limits is named. The tenant panel's page **API**
 (`/panel/api`, every member) renders the same file on the server with
 `html/template` (no script, no build step): the tenant's base URL,
 authentication, every operation with parameters, body, responses and
@@ -1086,8 +1089,8 @@ are its finding numbers.
 ### API, jobs and callbacks
 
 - The OpenAPI description is written by hand, not generated from the
-  code; the route test keeps the two in step, the schemas are kept by
-  review. `/openapi.yaml` is open to everyone, as the routes and error
+  code; tests keep its routes, schema fields and error codes in step
+  with the code (types and descriptions are kept by review). `/openapi.yaml` is open to everyone, as the routes and error
   codes are no secret.
 
 - API keys carry an 8-character random prefix per tenant; a key of
