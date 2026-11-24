@@ -635,3 +635,28 @@ func TestInstrument(t *testing.T) {
 		`invocheck_callback_attempts_total{result="retry"} 2`, "invocheck_callback_pending 0",
 		"invocheck_callback_oldest_pending_age_seconds 0")
 }
+
+// Notify (the jobs manager's Ended) makes the loop deliver a callback
+// at once, not at its next poll.
+func TestNotifyDeliversAtOnce(t *testing.T) {
+	e := newEnv(t)
+	rc := newReceiver(t, 204)
+	d := e.deliverer(Options{Policy: insecureLocal, Poll: time.Hour})
+	ctx, cancel := context.WithCancel(context.Background())
+	d.Start(ctx)
+	defer func() { cancel(); d.Wait() }()
+	time.Sleep(50 * time.Millisecond) // the loop's first look, before the job ends
+	id := e.finished(t, rc.URL)
+	d.Notify()
+	deadline := time.Now().Add(5 * time.Second)
+	for e.delivery(t, id).State == store.DeliveryPending && time.Now().Before(deadline) {
+		time.Sleep(10 * time.Millisecond)
+	}
+	if x := e.delivery(t, id); x.State != store.DeliveryDelivered || rc.count() != 1 {
+		t.Errorf("after Notify: %+v, %d requests", x, rc.count())
+	}
+	// Notify does not block when a wake-up is pending already.
+	for range 3 {
+		d.Notify()
+	}
+}
