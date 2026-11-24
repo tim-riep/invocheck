@@ -6,6 +6,8 @@ advance-payment/valid-cii.xml	VAT	DE123456788	SC-2026-0950
 advance-payment/valid-ubl.xml	VAT	DE123456788	SC-2026-0950
 austria-garden-centre/valid-cii.xml	VAT	ATU76543215	RE-2026-11-0233
 austria-garden-centre/valid-ubl.xml	VAT	ATU76543215	RE-2026-11-0233
+balcony-solar-cash/valid-cii.xml	VAT	DE265358974	K3-2026-118734
+balcony-solar-cash/valid-ubl.xml	VAT	DE265358974	K3-2026-118734
 belgian-clearing/valid-cii.xml	VAT	BE0123456749	VF/2026/11/0418
 belgian-clearing/valid-ubl.xml	VAT	BE0123456749	VF/2026/11/0418
 canary-islands/valid-cii.xml	VAT	ESA12345674	LP-2026/0457
@@ -52,6 +54,8 @@ foreign-currency-vat/valid-cii.xml	VAT	DE987654328	USD-2026-0042
 foreign-currency-vat/valid-ubl.xml	VAT	DE987654328	USD-2026-0042
 handwritten-prefixes/valid-cii.xml	VAT	DE 314 159 262	HW-2026-0001
 handwritten-prefixes/valid-ubl.xml	VAT	DE 314 159 262	HW-2026-0001
+intra-community-brewery-tanks/valid-cii.xml	VAT	DE173640529	BT-2026-0614
+intra-community-brewery-tanks/valid-ubl.xml	VAT	DE173640529	BT-2026-0614
 intra-community/valid-cii.xml	VAT	DE123456788	IG-2026-0077
 intra-community/valid-ubl.xml	VAT	DE123456788	IG-2026-0077
 italy-split-payment/valid-cii.xml	VAT	IT00142370378	2026/PA/0187

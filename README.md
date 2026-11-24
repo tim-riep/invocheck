@@ -1482,7 +1482,22 @@ and e-mail addresses, and fails the run if it finds one.
   number as seller identifier (BT-29), whose variants break the rates and
   identifiers of E and S for allowances and charges (BR-E-02 to BR-E-07,
   BR-S-04, BR-S-05, BR-S-10), the seller's electronic address scheme
-  (BR-62) and a charge's category (BR-37). Two cases cannot be variants:
+  (BR-62) and a charge's category (BR-37); fermentation tanks delivered
+  to a Danish brewery (K) and their installation there under reverse
+  charge (AE) in one invoice, with a line allowance, an allowance in
+  percent and the freight in K, the fitters' travel costs in AE and a down
+  payment, whose variants break the rates of K and AE (BR-IC-06,
+  BR-AE-07), the seller's identifier (BR-IC-02 to BR-IC-04, BR-AE-02,
+  BR-AE-04), the breakdown of K (BR-IC-01) and the decimals of totals,
+  breakdown and line allowance (BR-DEC-12 to BR-DEC-24); a shop's invoice
+  for a balcony solar system at the zero rate (Z) with accessories at
+  19 %, a voucher and the delivery in Z, paid in cash with the total
+  rounded up to five cents (BT-114), whose variants break the rate of a
+  charge in Z (BR-Z-07), the seller's identifier (BR-Z-02 to BR-Z-04),
+  the rounding amount's decimals (BR-DEC-17), the buyer's name (BR-07),
+  the seller's address (BR-08) and the payment means code (BR-CL-16; the
+  mappings always write the element of the code, so BR-49 cannot be
+  broken from a BillingDocument). Two cases cannot be variants:
   CEN does not
   report BR-CO-25 (an amount due without due date or payment terms), and a
   type code XRechnung does not list (BR-DE-17) is a warning only. CEN

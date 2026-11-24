@@ -860,6 +860,46 @@ var scenarios = []scenario{
 		{name: "charge-category", about: "the writing fee without VAT category (BT-102)",
 			edits: []edit{{"<Amount>25.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate>", "<Amount>25.00</Amount><VATRate>19</VATRate>"}}, expect: rulesFor("BR-37", "BR-S-08")},
 	}},
+	{name: "intra-community-brewery-tanks", cius: zugferdEN16931, key: vatKey("DE173640529", "BT-2026-0614"), variants: []scenarioVariant{
+		{name: "allowance-rate", about: "the trade fair allowance in K at the Danish rate of 25 %",
+			edits: []edit{{"<VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate><Reason>Messerabatt", "<VATCategoryCode>K</VATCategoryCode><VATRate>25</VATRate><Reason>Messerabatt"}}, expect: rulesFor("BR-IC-06")},
+		{name: "travel-rate", about: "the travel costs under reverse charge with a VAT rate of 19 %",
+			edits: []edit{{"<VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate><Reason>Reisekosten", "<VATCategoryCode>AE</VATCategoryCode><VATRate>19</VATRate><Reason>Reisekosten"}}, expect: rulesFor("BR-AE-07")},
+		{name: "seller-vat", about: "a seller without VAT identifier (BT-31), only a register number",
+			edits: []edit{{"<VATIdentifier>DE173640529</VATIdentifier>", ""}}, expect: rulesFor("BR-AE-02", "BR-AE-04", "BR-IC-02", "BR-IC-03", "BR-IC-04")},
+		{name: "no-ic-breakdown", about: "no breakdown of the category K",
+			edits: []edit{{"<VATBreakdown><TaxableAmount>21002.90</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Steuerfreie innergemeinschaftliche Lieferung</ExemptionReason><ExemptionReasonCode>VATEX-EU-IC</ExemptionReasonCode></VATBreakdown>", ""}}, expect: rulesFor("BR-IC-01")},
+		// UBL-DT-01 limits every amount of UBL to two decimals as well.
+		{name: "total-decimals", about: "the total without VAT (BT-109) with three decimals",
+			edits: []edit{{"<TotalWithoutVAT>23607.90</TotalWithoutVAT>", "<TotalWithoutVAT>23607.900</TotalWithoutVAT>"}}, expect: map[string][]string{"ubl": {"BR-DEC-12", "UBL-DT-01"}, "cii": {"BR-DEC-12"}}},
+		{name: "total-with-vat-decimals", about: "the total with VAT (BT-112) with three decimals",
+			edits: []edit{{"<TotalWithVAT>23607.90</TotalWithVAT>", "<TotalWithVAT>23607.900</TotalWithVAT>"}}, expect: map[string][]string{"ubl": {"BR-DEC-14", "UBL-DT-01"}, "cii": {"BR-DEC-14"}}},
+		{name: "taxable-decimals", about: "the taxable amount of K (BT-116) with three decimals",
+			edits: []edit{{"<TaxableAmount>21002.90</TaxableAmount>", "<TaxableAmount>21002.900</TaxableAmount>"}}, expect: map[string][]string{"ubl": {"BR-DEC-19", "UBL-DT-01"}, "cii": {"BR-DEC-19"}}},
+		{name: "vat-amount-decimals", about: "the VAT amount of AE (BT-117) with three decimals",
+			edits: []edit{{"<TaxableAmount>2605.00</TaxableAmount><VATAmount>0.00</VATAmount>", "<TaxableAmount>2605.00</TaxableAmount><VATAmount>0.000</VATAmount>"}}, expect: map[string][]string{"ubl": {"BR-DEC-20", "UBL-DT-01"}, "cii": {"BR-DEC-20"}}},
+		{name: "line-allowance-decimals", about: "the line allowance (BT-136) with three decimals",
+			edits: []edit{{"<Amount>507.00</Amount>", "<Amount>507.000</Amount>"}}, expect: map[string][]string{"ubl": {"BR-DEC-24", "UBL-DT-01"}, "cii": {"BR-DEC-24"}}},
+	}},
+	{name: "balcony-solar-cash", cius: zugferdEN16931, key: vatKey("DE265358974", "K3-2026-118734"), variants: []scenarioVariant{
+		{name: "delivery-rate", about: "the delivery in Z with a VAT rate of 19 %",
+			edits: []edit{{"<VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate><Reason>Lieferung", "<VATCategoryCode>Z</VATCategoryCode><VATRate>19</VATRate><Reason>Lieferung"}}, expect: rulesFor("BR-Z-07")},
+		{name: "seller-vat", about: "a seller without VAT identifier (BT-31), only a register number",
+			edits: []edit{{"<VATIdentifier>DE265358974</VATIdentifier>", ""}}, expect: rulesFor("BR-S-02", "BR-Z-02", "BR-Z-03", "BR-Z-04")},
+		{name: "rounding-decimals", about: "the rounding amount (BT-114) with three decimals",
+			edits: []edit{{"<RoundingAmount>0.02</RoundingAmount>", "<RoundingAmount>0.020</RoundingAmount>"}}, expect: map[string][]string{"ubl": {"BR-DEC-17", "UBL-DT-01"}, "cii": {"BR-DEC-17"}}},
+		{name: "buyer-name", about: "a buyer without name (BT-44)",
+			edits: []edit{{"<Name>Jonas Feldmann</Name>", ""}}, expect: map[string][]string{"ubl": {"BR-07"}, "cii": {"BR-07", "FX-SCH-A-000030"}}},
+		{name: "seller-address", about: "a seller without postal address (BG-5)",
+			edits: []edit{{"<PostalAddress><Line1>Sonnhaldenstraße 7</Line1><City>Freiburg im Breisgau</City><PostCode>79104</PostCode><CountryCode>DE</CountryCode></PostalAddress>", ""}}, expect: map[string][]string{"ubl": {"BR-08"}, "cii": {"BR-08", "BR-09", "FX-SCH-A-000032"}}},
+		{name: "payment-means", about: "payment instructions (BG-16) with a payment means text (BT-82), but no code (BT-81)",
+			// The mappings keep the element of the code for its text: an
+			// empty code is a code of no list.
+			edits: []edit{{"<PaymentMeansCode>10</PaymentMeansCode>", ""}}, expect: rulesFor("BR-CL-16")},
+		// The mappings write the element of the code for any payment
+		// instructions, so BR-49 cannot be broken from a BillingDocument:
+		// no variant.
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,
