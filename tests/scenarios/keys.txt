@@ -66,6 +66,8 @@ intra-community/valid-cii.xml	VAT	DE123456788	IG-2026-0077
 intra-community/valid-ubl.xml	VAT	DE123456788	IG-2026-0077
 italy-split-payment/valid-cii.xml	VAT	IT00142370378	2026/PA/0187
 italy-split-payment/valid-ubl.xml	VAT	IT00142370378	2026/PA/0187
+leasing-standing-order/valid-cii.xml	VAT	DE662607013	LV-2027-Q1-00418
+leasing-standing-order/valid-ubl.xml	VAT	DE662607013	LV-2027-Q1-00418
 machine-supply-austria/valid-cii.xml	VAT	DE293847560	MB-2026-0731
 machine-supply-austria/valid-ubl.xml	VAT	DE293847560	MB-2026-0731
 melilla-air-conditioning/valid-cii.xml	VAT	ESB52917366	ML-2026-0391

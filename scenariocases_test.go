@@ -1034,6 +1034,16 @@ var scenarios = []scenario{
 		{name: "note-subject", about: "a note with a subject code (BT-21) of no list",
 			edits: []edit{{"<SubjectCode>AAI</SubjectCode>", "<SubjectCode>MRG</SubjectCode>"}}, expect: map[string][]string{"ubl": {"BR-CL-08"}, "cii": {"BR-CL-08", "FX-SCH-A-000553"}}},
 	}},
+	// Rates billed in advance with periods per line, paid by standing
+	// order.
+	{name: "leasing-standing-order", cius: zugferdEN16931, key: vatKey("DE662607013", "LV-2027-Q1-00418"), variants: []scenarioVariant{
+		{name: "period-reversed", about: "an invoicing period of the document (BG-14) that ends before it starts",
+			edits: []edit{{"<Delivery>\n    <BillingPeriod><StartDate>2027-01-01</StartDate><EndDate>2027-03-31</EndDate>", "<Delivery>\n    <BillingPeriod><StartDate>2027-03-31</StartDate><EndDate>2027-01-01</EndDate>"}}, expect: rulesFor("BR-29")},
+		{name: "line-period-empty", about: "a line period (BG-26) with neither start nor end date",
+			edits: []edit{{"<BillingPeriod><StartDate>2026-01-01</StartDate><EndDate>2026-12-31</EndDate></BillingPeriod>", "<BillingPeriod></BillingPeriod>"}}, expect: rulesFor("BR-CO-20")},
+		{name: "insurance-reason", about: "the exempt insurance without exemption reason or code",
+			edits: []edit{{"<ExemptionReason>Steuerfrei nach § 4 Nr. 10 Buchst. a UStG</ExemptionReason>", ""}}, expect: rulesFor("BR-E-10")},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

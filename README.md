@@ -1768,7 +1768,14 @@ and e-mail addresses, and fails the run if it finds one.
   (BT-7) and the refund to the buyer's account, whose variants give the
   tax point also as a code (BR-CO-03), the buyer's VAT identifier without
   country prefix (BR-CO-09) and a note a subject code of no list
-  (BR-CL-08). Two cases cannot be variants:
+  (BR-CL-08); leasing rates of a quarter billed in advance and paid by
+  standing order (payment means 57), each line with its own period, the
+  quarter as the period of the document, an exempt insurance, and extra
+  operating hours of the year before with a line period outside that of
+  the document (which no rule forbids) and a net amount rounded half up,
+  whose variants reverse the period of the document (BR-29), leave a line
+  period empty (BR-CO-20) and the insurance without exemption reason
+  (BR-E-10). Two cases cannot be variants:
   CEN does not
   report BR-CO-25 (an amount due without due date or payment terms), and a
   type code XRechnung does not list (BR-DE-17) is a warning only. CEN

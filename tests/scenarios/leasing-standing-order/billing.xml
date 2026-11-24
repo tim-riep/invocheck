@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A leasing company bills a machine shop the rates of the first quarter
+     of 2027 in advance, issued in December 2026 and paid by standing order
+     (payment means 57): the rates of a milling machine and a forklift and
+     the maintenance flat rate at 19 % (S) and the residual value insurance
+     exempt (E), each line with its own period, the quarter as invoicing
+     period of the document, and the extra operating hours of the forklift
+     in 2026 billed afterwards with a line period outside that of the
+     document and a net amount that rounds half up (37.5 h x 4.85 =
+     181.875). Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>LV-2027-Q1-00418</DocumentNumber>
+  <IssueDate>2026-12-15</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2027-01-01</PaymentDueDate>
+  <BuyerReference>LV-418</BuyerReference>
+  <ContractReference>LV-2024-00418</ContractReference>
+  <PaymentTerms>Fällig zum 01.01.2027, Zahlung per Dauerauftrag laut Leasingvertrag.</PaymentTerms>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Rhein-Main Maschinenleasing AG</Name>
+    <LegalRegistrationIdentifier>HRB 88214</LegalRegistrationIdentifier>
+    <VATIdentifier>DE662607013</VATIdentifier>
+    <PostalAddress><Line1>Mainzer Landstraße 176</Line1><City>Frankfurt am Main</City><PostCode>60327</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Vertragsverwaltung</ContactPoint><Telephone>+49 69 9450 2200</Telephone><Email>vertraege@rm-leasing.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Feinmechanik Stolz GmbH</Name>
+    <VATIdentifier>DE987654328</VATIdentifier>
+    <PostalAddress><Line1>Industriestraße 5</Line1><City>Hanau</City><PostCode>63457</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <BillingPeriod><StartDate>2027-01-01</StartDate><EndDate>2027-03-31</EndDate></BillingPeriod>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>57</PaymentMeansCode>
+    <RemittanceInformation>LV-2024-00418 Q1/2027</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE22600501010001234567</AccountIdentifier><AccountName>Rhein-Main Maschinenleasing AG</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentTotals>
+    <LineNetTotal>8230.73</LineNetTotal>
+    <TotalWithoutVAT>8230.73</TotalWithoutVAT>
+    <VATTotal>1532.89</VATTotal>
+    <TotalWithVAT>9763.62</TotalWithVAT>
+    <AmountDue>9763.62</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>8067.83</TaxableAmount><VATAmount>1532.89</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>162.90</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Steuerfrei nach § 4 Nr. 10 Buchst. a UStG</ExemptionReason></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>MON</UnitCode>
+    <NetAmount>6559.20</NetAmount>
+    <BillingPeriod><StartDate>2027-01-01</StartDate><EndDate>2027-03-31</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>2186.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Leasingrate CNC-Fräszentrum DMU 50</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>MON</UnitCode>
+    <NetAmount>1238.25</NetAmount>
+    <BillingPeriod><StartDate>2027-01-01</StartDate><EndDate>2027-03-31</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>412.75</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Leasingrate Elektrostapler 1,6 t</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>MON</UnitCode>
+    <NetAmount>88.50</NetAmount>
+    <BillingPeriod><StartDate>2027-01-01</StartDate><EndDate>2027-03-31</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>29.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wartungspauschale Elektrostapler</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>MON</UnitCode>
+    <NetAmount>162.90</NetAmount>
+    <BillingPeriod><StartDate>2027-01-01</StartDate><EndDate>2027-03-31</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>54.30</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Restwertversicherung CNC-Fräszentrum</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Quantity>37.5</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>181.88</NetAmount>
+    <BillingPeriod><StartDate>2026-01-01</StartDate><EndDate>2026-12-31</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>4.85</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Mehrbetriebsstunden Elektrostapler 2026</Name></ItemInformation>
+  </Line>
+</BillingDocument>
