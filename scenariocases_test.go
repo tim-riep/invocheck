@@ -1000,6 +1000,18 @@ var scenarios = []scenario{
 		{name: "cash-not-deducted", about: "the cash paid to the driver (BT-113) not deducted from the amount due (BT-115)",
 			edits: []edit{{"<AmountDue>398.08</AmountDue>", "<AmountDue>498.08</AmountDue>"}}, expect: rulesFor("BR-CO-16")},
 	}},
+	// A partial construction invoice (875) by the positions of a bill of
+	// quantities, of a seller with only a tax number.
+	{name: "xrechnung-plumber-partial-875", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: taxKey("103/5071/2284", "SH-AR-2026-0457-2"), variants: []scenarioVariant{
+		{name: "seller-no-tax-id", about: "the seller with neither tax number (BT-32) nor VAT identifier (BT-31), so the server could not count it",
+			edits: []edit{{"<TaxRegistrationIdentifier>103/5071/2284</TaxRegistrationIdentifier>", ""}}, expect: rulesFor("BR-DE-16", "BR-S-02", "BR-S-03")},
+		// EN 16931 requires the file name (BT-125-2) only by the rules of
+		// the syntax binding.
+		{name: "attachment-filename", about: "an embedded attachment (BT-125) without file name",
+			edits: []edit{{` filename="aufmass-0457-2.csv"`, ""}}, expect: map[string][]string{"ubl": {"UBL-DT-07"}, "cii": {"CII-DT-106"}}},
+		{name: "seller-email", about: "the seller contact (BG-6) without email address (BT-43)",
+			edits: []edit{{"<Email>buero@sanitaer-hoffmann.example</Email>", ""}}, expect: rulesFor("BR-DE-7"), reject: true},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

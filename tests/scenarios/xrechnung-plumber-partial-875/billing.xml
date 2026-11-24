@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- An XRechnung partial construction invoice (type code 875,
+     "Abschlagsrechnung") of a plumbing firm with only a tax number (BT-32)
+     to a city for a new kindergarten, billing the work done so far by the
+     positions of the bill of quantities (as order line references): pipes
+     by the metre with quantities of two decimals whose net amounts round
+     (241.75 m x 29.15 = 7047.0125), fittings by the piece with a line
+     allowance, hours on time and material with a Saturday charge, a
+     document level allowance of 2.5 % agreed in the offer, the first
+     partial invoice as preceding invoice (BG-3) and its payment as prepaid
+     amount, the measurement as an embedded CSV and the site diary by URL,
+     and the retention of 5 % in the payment terms. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>SH-AR-2026-0457-2</DocumentNumber>
+  <IssueDate>2026-11-20</IssueDate>
+  <DocumentTypeCode>875</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-11</PaymentDueDate>
+  <BuyerReference>05315000-KITA-NORD-26</BuyerReference>
+  <ProjectReference>Neubau Kita Nordpark</ProjectReference>
+  <ContractReference>VG-2026-0457</ContractReference>
+  <PaymentTerms>Zahlbar innerhalb von 21 Tagen nach Zugang ohne Abzug. Sicherheitseinbehalt 5 % nach § 17 VOB/B bis zur Schlussrechnung.</PaymentTerms>
+  <Note><SubjectCode>AAI</SubjectCode><Content>2. Abschlagsrechnung nach § 16 Abs. 1 VOB/B, kumuliert über den Leistungsstand zum 15.11.2026.</Content></Note>
+  <ProcessControl><BusinessProcess>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</BusinessProcess><SpecificationIdentifier>urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</SpecificationIdentifier></ProcessControl>
+  <PrecedingDocument><Reference>SH-AR-2026-0457-1</Reference><IssueDate>2026-09-18</IssueDate></PrecedingDocument>
+  <Seller>
+    <Name>Sanitär Hoffmann e. K.</Name>
+    <LegalRegistrationIdentifier>HRA 20871</LegalRegistrationIdentifier>
+    <TaxRegistrationIdentifier>103/5071/2284</TaxRegistrationIdentifier>
+    <ElectronicAddress schemeID="EM">rechnung@sanitaer-hoffmann.example</ElectronicAddress>
+    <PostalAddress><Line1>Rohrstraße 14</Line1><City>Köln</City><PostCode>50739</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Frau Hoffmann</ContactPoint><Telephone>+49 221 5590 310</Telephone><Email>buero@sanitaer-hoffmann.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Stadt Leverkusen, Gebäudewirtschaft</Name>
+    <ElectronicAddress schemeID="0204">05315000-KITA-NORD-26</ElectronicAddress>
+    <PostalAddress><Line1>Miselohestraße 4</Line1><City>Leverkusen</City><PostCode>51379</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <BillingPeriod><StartDate>2026-09-16</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <Address><Line1>Am Nordpark 7</Line1><City>Leverkusen</City><PostCode>51373</PostCode><CountryCode>DE</CountryCode></Address>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>SH-AR-2026-0457-2</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE83430609670012345678</AccountIdentifier><AccountName>Sanitär Hoffmann e. K.</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>663.54</Amount><BaseAmount>26541.76</BaseAmount><Percentage>2.5</Percentage><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Nachlass laut Angebot</Reason><ReasonCode>95</ReasonCode></DocumentAllowance>
+  <DocumentTotals>
+    <LineNetTotal>26541.76</LineNetTotal>
+    <AllowanceTotal>663.54</AllowanceTotal>
+    <TotalWithoutVAT>25878.22</TotalWithoutVAT>
+    <VATTotal>4916.86</VATTotal>
+    <TotalWithVAT>30795.08</TotalWithVAT>
+    <PaidAmount>9500.00</PaidAmount>
+    <AmountDue>21295.08</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>25878.22</TaxableAmount><VATAmount>4916.86</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <SupportingDocument><Reference>AUFMASS-0457-2</Reference><Description>Aufmaß Rohrleitungen</Description><Attachment mimeCode="text/csv" filename="aufmass-0457-2.csv">UG9zO0JlemVpY2hudW5nO01lbmdlO0VpbmhlaXQKMDIuMDA0MDtLdXBmZXJyb2hyIDIyIG1tOzE4Niw0MDttCjAyLjAwNTA7S3VwZmVycm9ociAxNSBtbTsyNDEsNzU7bQo=</Attachment></SupportingDocument>
+  <SupportingDocument><Reference>BTB-0457</Reference><Description>Bautagebuch mit Fotos</Description><ExternalLocation>https://sanitaer-hoffmann.example/bautagebuch/0457</ExternalLocation></SupportingDocument>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>LS</UnitCode>
+    <NetAmount>1850.00</NetAmount>
+    <PurchaseOrderLineReference>01.0010</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1850.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Baustelleneinrichtung</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>186.40</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>6496.04</NetAmount>
+    <PurchaseOrderLineReference>02.0040</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>34.85</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kupferrohr 22 mm verlegen, inkl. Formteile</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>241.75</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>7047.01</NetAmount>
+    <PurchaseOrderLineReference>02.0050</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>29.15</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kupferrohr 15 mm verlegen, inkl. Formteile</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>14</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>5776.40</NetAmount>
+    <PurchaseOrderLineReference>03.0010</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>412.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Vorwandelement WC, Kinderhöhe</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>3333.11</NetAmount>
+    <PurchaseOrderLineReference>03.0020</PurchaseOrderLineReference>
+    <Allowance><Amount>103.09</Amount><BaseAmount>3436.20</BaseAmount><Percentage>3</Percentage><Reason>Projektrabatt Hersteller</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>286.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Waschtisch Kinderhöhe mit Armatur</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>6</LineIdentifier>
+    <Quantity>18.5</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>1154.40</NetAmount>
+    <PurchaseOrderLineReference>04.0010</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>62.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Regiestunden Monteur</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>7</LineIdentifier>
+    <Quantity>18.5</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>884.80</NetAmount>
+    <PurchaseOrderLineReference>04.0020</PurchaseOrderLineReference>
+    <Charge><Amount>56.00</Amount><Reason>Samstagszuschlag</Reason></Charge>
+    <PriceDetails><NetPrice>44.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Regiestunden Helfer</Name></ItemInformation>
+  </Line>
+</BillingDocument>

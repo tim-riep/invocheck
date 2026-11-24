@@ -1737,7 +1737,17 @@ and e-mail addresses, and fails the run if it finds one.
   at 19 % (BR-S-08), leave the bonus without reason (BR-33, BR-CO-21) and
   forget to deduct the cash (BR-CO-16); CEN has no rule for a direct debit
   without mandate, creditor or debited account (BT-89 to BT-91), so these
-  are no variants. Two cases cannot be variants:
+  are no variants; an XRechnung partial construction invoice (875) of a
+  plumbing firm with only a tax number to a city, by the positions of the
+  bill of quantities as order line references, with quantities of two
+  decimals whose net amounts round, a line allowance and charge, an
+  allowance of 2.5 % on the document, the first partial invoice as
+  preceding invoice and its payment deducted, the measurement as an
+  embedded CSV and the site diary by URL, whose variants leave the seller
+  without any tax identifier (BR-DE-16, BR-S-02, BR-S-03), the attachment
+  without file name (UBL-DT-07 or CII-DT-106: EN 16931 requires it only in
+  its syntax bindings) and the seller contact without email (BR-DE-7, so
+  reject). Two cases cannot be variants:
   CEN does not
   report BR-CO-25 (an amount due without due date or payment terms), and a
   type code XRechnung does not list (BR-DE-17) is a warning only. CEN
