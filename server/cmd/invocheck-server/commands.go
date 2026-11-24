@@ -28,7 +28,8 @@ commands (they work on data_dir/main.db of the configuration):
   tenant set-callback-secret [-stdin | -clear] SLUG
   tenant set-callback-hosts SLUG [HOST,...]   (none: any public host)
   tenant set-limits [-concurrent N] [-per-minute N] [-max-upload SIZE]
-                    [-daily-quota N] SLUG   (an option left out: no limit)
+                    [-daily-quota N] SLUG   (an option left out: the default
+                    of tenant_limits, if configured, else no limit)
   user create [-role owner|member] [-password-stdin] SLUG EMAIL
   apikey create [-name NAME] [-expires DURATION] SLUG
   apikey list SLUG
@@ -324,7 +325,7 @@ func (c *cmd) tenantLimits(ctx context.Context, args []string) error {
 // limitsText describes the limits in one line.
 func limitsText(l store.Limits) string {
 	if l == (store.Limits{}) {
-		return "no limits"
+		return "no limits of its own (the defaults of tenant_limits apply)"
 	}
 	var parts []string
 	if l.Concurrent > 0 {

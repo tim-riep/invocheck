@@ -614,7 +614,7 @@ $S tenant enable acme
 $S tenant set-buffer-ttl acme 72h          # keep acme's jobs 3 days (0: buffer.ttl; at least 1m; buffer.max_ttl caps it)
 $S tenant set-callback-secret acme        # prints a new callback secret once (-stdin, -clear)
 $S tenant set-callback-hosts acme hooks.acme.example,.erp.acme.example   # callbacks only there
-$S tenant set-limits -concurrent 4 -per-minute 600 -max-upload 10MiB -daily-quota 5000 acme   # replaces all limits; none given: no limits
+$S tenant set-limits -concurrent 4 -per-minute 600 -max-upload 10MiB -daily-quota 5000 acme   # replaces all limits; one left out: the default of tenant_limits, else none
 $S admin create-admin root@example.com    # platform administrator (for the admin panel)
 $S user create -role owner acme ann@example.com
 printf '%s\n' "$PASSWORD" | $S user create -password-stdin -role member acme bob@example.com

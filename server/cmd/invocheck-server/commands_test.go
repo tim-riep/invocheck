@@ -93,7 +93,7 @@ func TestCommandsRoundTrip(t *testing.T) {
 			t.Errorf("set-limits %v: exit %d", bad, code)
 		}
 	}
-	if out := mustOK("", "tenant", "set-limits", "beta"); out != "tenant beta: no limits\n" {
+	if out := mustOK("", "tenant", "set-limits", "beta"); out != "tenant beta: no limits of its own (the defaults of tenant_limits apply)\n" {
 		t.Errorf("set-limits without options: %q", out)
 	}
 
