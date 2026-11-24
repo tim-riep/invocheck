@@ -39,12 +39,13 @@ Programs branch on `code`; `message` is for people. The codes:
 | 409 | `not_done` (the HTML report of a job still running) |
 | 413, 415 | `too_large`, `unsupported_media_type` |
 | 429 | `rate_limited` (per key), `tenant_rate_limited`, `daily_quota`, `too_many_checks` (sync checks at once), `queue_full`, `tenant_queue_full` |
-| 500, 501, 503 | `internal`, `check_failed`, `not_implemented` (callbacks off), `sync_timeout`, `no_worker` |
+| 500, 501, 503 | `internal`, `check_failed`, `not_implemented` (callbacks off), `sync_timeout`, `no_worker`, `busy` (too many uploads at once) |
 
 Every 429 and 503 carries `Retry-After` in seconds: wait that long and
 try again. A check the server failed (5xx, `failed` job) does not count
-against the daily quota; an invalid invoice is a successful check with
-verdict `invalid`.
+against the daily quota, except one that ran out of time (`sync_timeout`,
+or a job past `jobs.check_timeout`); an invalid invoice is a successful
+check with verdict `invalid`.
 
 ## curl
 

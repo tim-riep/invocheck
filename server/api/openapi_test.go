@@ -284,8 +284,9 @@ func TestOpenAPIErrorCodes(t *testing.T) {
 			}
 		}
 	}
-	// readError's codes are in a map.
-	for _, c := range []string{"too_large", "unsupported_media_type", "bad_request"} {
+	// readError's codes are in a map; busy is httpx.LimitUploads', which
+	// wraps the API (its file has codes of other handlers too).
+	for _, c := range []string{"too_large", "unsupported_media_type", "bad_request", "busy"} {
 		if !strings.Contains(spec, c) {
 			t.Errorf("error code %s is not in openapi.yaml", c)
 		}

@@ -174,6 +174,15 @@ paths:
           content:
             application/json:
               schema: {$ref: "#/components/schemas/Error"}
+        "503":
+          description: >-
+            The server reads too many uploads at once (busy, before the
+            body is read); try again after Retry-After.
+          headers:
+            Retry-After: {$ref: "#/components/headers/RetryAfter"}
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
       callbacks:
         jobEnded:
           "{$request.query.callback_url}":
@@ -471,8 +480,9 @@ components:
           schema: {$ref: "#/components/schemas/Error"}
     Unavailable:
       description: >-
-        The check did not finish within the sync timeout (sync_timeout), or
-        no worker is available (no_worker).
+        The check did not finish within the sync timeout (sync_timeout), no
+        worker is available (no_worker), or the server reads too many
+        uploads at once (busy, before the body is read).
       headers:
         Retry-After: {$ref: "#/components/headers/RetryAfter"}
       content:
