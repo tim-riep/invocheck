@@ -672,6 +672,11 @@ printf '%s\n' "$PASSWORD" | $S user create -password-stdin -role member acme bob
 $S apikey create -name ci -expires 8760h acme   # prints the key once
 $S apikey list acme
 $S apikey revoke acme 3
+$S audit list -tenant acme -action login   # the audit log (-tenant -: the platform's entries)
+$S tenant export acme /srv/acme.zip       # all data of acme as a ZIP file (GDPR)
+$S tenant delete -confirm acme acme       # acme and all its data, for good
+$S db backup /srv/backup/main-$(date +%F).db   # online, while the server runs
+$S db restore -yes /srv/backup/main-2026-11-24.db   # server stopped
 ```
 
 With the systemd unit, run them as the service's user so that the
@@ -712,6 +717,7 @@ Pages:
 | Callback secret | owners | whether one is set; generate a new one (shown once; it replaces the old one at once) |
 | OIDC login | owners | the redirect URI to register; on/off, issuer, client ID and secret (write only), scopes, e-mail/name/groups claims, allowed groups, auto provisioning (only if an administrator allows OIDC for the tenant) |
 | Settings | owners | default report language; buffer TTL (`48h`, `7d`; empty is `buffer.ttl`; at most `buffer.max_ttl`) |
+| Audit log | owners | the tenant's [audit log](#audit-log-backup-and-tenant-data), newest first, filtered by action |
 
 The panel is German or English: the first of the two in the browser's
 `Accept-Language`, else the tenant's default language. It is server
@@ -806,6 +812,11 @@ owner manages the tenant's other users in the tenant panel. Pages:
 | Measurement | the outbox of this process: events and batches waiting, the oldest, the last delivery and error, events dropped (see [Measurements](#measurements)) |
 | Storage | the storage each tenant's archive uses (archives, objects, bytes), its retention days and provider, and the total; "Recount" lists the providers and corrects the numbers; below, the archive records summed up by storage provider (also archives a tenant left in its former provider) |
 | Domains | the e-mail domain → tenant mappings of the [shared entry point](#shared-mode): add, remove; a domain is stored in lower case and belongs to one tenant |
+| Audit log | the [audit log](#audit-log-backup-and-tenant-data) of the platform and every tenant, filtered by tenant (`-`: the platform's own) and action |
+
+The tenant page also exports all data of the tenant as a ZIP file and
+deletes the tenant with all its data (typing its slug confirms), see
+[Audit log, backup and tenant data](#audit-log-backup-and-tenant-data).
 
 Disabling a tenant takes effect with the next request: its API and panel
 answer 404 and the sessions of its users end. The admin panel uses the
@@ -939,6 +950,86 @@ connect at start, so a provider that is down only delays its archives to
 the next sweep. Keys are checked by every provider (relative, no `..`,
 `.`, empty or dot-prefixed segments, no backslash, colon or control
 characters), so no key leads outside a provider's root or prefix.
+
+### Audit log, backup and tenant data
+
+**Audit log.** The panels and the subcommands record who did what in
+`main.db`: logins and failed logins (password and OIDC, with the e-mail
+address tried), logouts, users created, disabled, enabled, given a new
+password or unlinked from OIDC, API keys created and revoked, the
+callback secret replaced, the OIDC login and the settings changed, jobs
+deleted in the panel, and the administrators' changes: tenants created,
+changed, enabled, disabled, exported and deleted, retention days and
+storage provider, owners added, domain mappings, backups and restores.
+An entry has the time, the tenant (none for the platform), the actor
+(an e-mail address, or `cli` for the command line), the action, its
+object, a detail and the client address; secrets are never part of it.
+A tenant's owners see the tenant's entries at `/panel/audit`, which
+include what an administrator changed on their tenant; the administrators
+see all at `/admin/audit`; `invocheck-server audit list` prints them.
+Logins refused by the login limits are not recorded, so a client cannot
+fill the log faster than the limits let it try. Entries older than
+`audit.retention` (default `8760h`, 365 days; `0` keeps them) are
+removed hourly; a tenant's entries go with the tenant.
+
+**Backup of the database.** `invocheck-server db backup FILE` writes a
+consistent copy of `main.db` while the server runs (SQLite `VACUUM INTO`:
+one snapshot including the WAL, compacted, no WAL of its own) and checks
+it with SQLite's integrity check; the file must not exist yet. Run it
+from cron or a systemd timer as the service's user and copy the file off
+the host, for example:
+
+```bash
+sudo -u invocheck invocheck-server -config /etc/invocheck/server.yaml db backup /var/backups/invocheck/main-$(date +%F).db
+```
+
+Do not copy `main.db` with `cp` while the server runs: the WAL beside it
+holds the latest changes. To restore, stop the server and run
+`invocheck-server db restore -yes FILE`: it checks the file (integrity,
+schema not newer than the binary), keeps the current database as
+`main.db.before-restore-{time}` (with its `-wal` and `-shm`), puts the
+backup in place and applies the migrations a backup of an older version
+lacks. The restore is recorded in the audit log. What `main.db` holds:
+tenants, users, sessions, API key hashes, jobs, callbacks, archive
+records and usage, the audit log. The measurement database
+(`measure.db` of the measurement role, the counts for billing) and the
+outbox (`outbox.db`, events not delivered yet) are separate files in
+their process's `data_dir`; `db backup -db measure FILE` and `-db outbox`
+copy them the same way (restore them by putting the file in place while
+the process is stopped).
+
+**Backup of the buffer and the archive.** The buffer (`data_dir/buffer`)
+holds checks for hours or days and is not worth a backup: after a
+restore, jobs whose files are missing answer 410 like expired ones. The
+archive is the storage providers'; back them up with their own means and
+keep the restore in step with the database's (an archive record without
+its objects is listed but its download is 404; objects without a record
+are counted by "Recount" and never deleted by the sweep):
+
+| Provider | Backup |
+|---|---|
+| `fs` | the directory `root` (default `data_dir/archive`): `rsync -a`, `restic`, a filesystem snapshot. Objects are written to a temporary file and renamed, so a copy never sees half an object. |
+| `sftp` | the server's directory, with the SFTP host's own backup or snapshot. |
+| `s3` | bucket versioning with a lifecycle rule, or replication to a second bucket (S3 replication, `mc mirror` for MinIO). The sweep deletes expired archives; versioning keeps them for the rule's time. |
+
+**Export and deletion of a tenant (GDPR).** `invocheck-server tenant
+export SLUG FILE` and the button on the admin panel's tenant page write
+all data of a tenant as a ZIP file: `tenant.json` (settings, domains,
+OIDC login without its secret), `users.json` (no password hashes),
+`api_keys.json` (name, hint and dates, no keys or hashes), `jobs.json`,
+the files of its checks in the buffer (`buffer/{job id}/`) and in the
+archive (`archive/{job id}/`, from whichever provider holds them),
+`archives.json`, `audit.json` and `missing.txt` for files the records
+name but no provider had. `tenant delete -confirm SLUG SLUG` and the
+delete form on the tenant page (type the slug) disable the tenant (its
+sessions end, its keys stop working), delete every object below
+`{slug}/` in every configured provider, its buffer directory and all its
+rows; if a provider fails, the tenant stays disabled and the deletion
+can be run again. The platform's audit log keeps an entry of the
+deletion; the id of a deleted tenant is never given to a new one, as the
+measurement keeps its counts (checks per day and mode, no invoice
+content) by tenant id for billing. Backups made before keep the
+tenant's data until they are rotated.
 
 ### Measurements
 

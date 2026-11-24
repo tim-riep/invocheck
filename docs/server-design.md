@@ -246,6 +246,12 @@ Main database (`main.db`):
 - `tenant_daily(tenant_id, day, checks, PRIMARY KEY (tenant_id, day))`:
   the checks of each tenant per UTC day, for the daily quota and the
   usage in the panels (the limits themselves are in `settings_json`).
+- `audit_log(id, at, tenant_id NULL for the platform, actor, action,
+  target, detail, ip)`: the audit log of the panels and the subcommands;
+  a tenant's entries are deleted with it, entries older than
+  `audit.retention` hourly.
+- `deleted_tenants(id PK, slug, deleted_at)`: the ids of deleted tenants,
+  never given again (the measurement counts by tenant id).
 
 Measurement database (`measure.db`):
 
@@ -1260,6 +1266,34 @@ are its finding numbers.
 
 ### Operations
 
+- Audit log, backup and the data of a tenant (an addition, not in the
+  milestones): `audit_log` in `main.db` records logins, failed logins
+  (with the address tried; refusals of the login limits are not
+  recorded, so the log grows no faster than the limits allow), logouts
+  and every change in the panels and by the subcommands (users, API
+  keys, callback secret, OIDC, settings, tenants, retention, domains,
+  backups, exports, deletions), never a secret. Owners see their tenant's
+  entries (including an administrator's changes to it) at
+  `/panel/audit`, administrators all at `/admin/audit`, the CLI with
+  `audit list`; `audit.retention` (365 days) bounds it, purged by the
+  panel's hourly sweep. Writing an entry never fails the request.
+  `db backup` copies `main.db` online with `VACUUM INTO` (also
+  `measure.db` and `outbox.db` with `-db`) and checks the copy;
+  `db restore -yes` runs offline, checks integrity and schema version,
+  keeps the replaced file and migrates an older backup. Decided: no
+  online restore (the server holds caches and connections; a stop is
+  simpler and safe) and no detection of a running server (documented
+  instead). The buffer is not backed up; the providers' archives are
+  backed up with the providers' own means (README table). `tenant
+  export` / the admin panel's export write one ZIP of all rows and
+  files of a tenant without secrets; `tenant delete -confirm` / the
+  admin panel's delete form (type the slug) disable the tenant, delete
+  its objects below `{slug}/` in every configured provider and its
+  buffer, then its rows by the foreign keys, and record the ids of
+  deleted tenants so a new tenant never takes one over (the measurement
+  keeps the counts by id, which stay for billing). A job checked at the
+  moment of the deletion fails to record and leaves nothing behind; a
+  provider that fails leaves the tenant disabled for a second run.
 - Prometheus metrics on a separate `metrics.listen` with an optional
   bearer, tenant labels bounded by `metrics.max_tenants`, status as
   class.
