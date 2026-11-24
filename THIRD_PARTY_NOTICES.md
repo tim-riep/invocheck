@@ -41,7 +41,7 @@ invocheck is licensed under the Apache License 2.0. It embeds rules and code lis
 | github.com/remyoudompheng/bigfft | v0.0.0-20230129092748-24d4a6f8daec | library | BSD-3-Clause | Server |
 | github.com/rivo/uniseg | v0.4.7 | library | MIT | App |
 | github.com/rs/xid | v1.6.0 | library | MIT | Server |
-| github.com/tim-riep/go-xslt | v0.4.1 | library | Apache-2.0 | CLI, App, Server |
+| github.com/tim-riep/go-xslt | v0.4.3 | library | Apache-2.0 | CLI, App, Server |
 | github.com/tinylib/msgp | v1.6.4 | library | MIT | Server |
 | github.com/wailsapp/go-webview2 | v1.0.22 | library | MIT | App (Windows) |
 | github.com/wailsapp/wails/v2 | v2.17.0 | library | MIT | App |
@@ -4617,7 +4617,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-## github.com/tim-riep/go-xslt v0.4.1
+## github.com/tim-riep/go-xslt v0.4.3
 
 Source: https://github.com/tim-riep/go-xslt
 
@@ -4843,7 +4843,7 @@ desktop app, in its Licenses view (toolbar).
 Go standard library and code derived from it
 --------------------------------------------
   FreeBSD msun e_exp.c (via Go math.Exp) - SunPro - Copyright (C) 2004 by Sun Microsystems, Inc. All rights reserved.
-  Go standard library go1.26.10 - BSD-3-Clause - Copyright 2009 The Go Authors.
+  Go standard library go1.26.11 - BSD-3-Clause - Copyright 2009 The Go Authors.
 
 Go modules (the library needs only golang.org/x/text; the desktop app the rest)
 -------------------------------------------------------------------------------
@@ -4915,7 +4915,7 @@ Permission to use, copy, modify, and distribute this
 software is freely granted, provided that this notice
 is preserved.
 
-Go standard library go1.26.10 (BSD-3-Clause)
+Go standard library go1.26.11 (BSD-3-Clause)
 Linked into every binary (library CLI and desktop app); internal/xpath/exp.go is also a copy of its math.Exp.
 
 Copyright 2009 The Go Authors.
