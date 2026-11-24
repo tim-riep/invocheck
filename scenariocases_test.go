@@ -716,6 +716,16 @@ var scenarios = []scenario{
 		{name: "seller-vat", about: "a seller without VAT identifier or tax number under reverse charge",
 			edits: []edit{{"<VATIdentifier>DE626364652</VATIdentifier>", ""}}, expect: rulesFor("BR-AE-02")},
 	}},
+	{name: "commercial-rent-option", cius: zugferdEN16931, key: taxKey("143/215/50039", "M-2026-12-0042"), variants: []scenarioVariant{
+		{name: "line-period-empty", about: "a line period (BG-26) with neither start nor end",
+			edits: []edit{{"<BillingPeriod><StartDate>2026-12-01</StartDate></BillingPeriod>", "<BillingPeriod></BillingPeriod>"}}, expect: rulesFor("BR-CO-20")},
+		{name: "invoicing-period-empty", about: "an invoicing period (BG-14) with neither start nor end",
+			edits: []edit{{"<BillingPeriod><StartDate>2026-12-01</StartDate><EndDate>2026-12-31</EndDate></BillingPeriod>", "<BillingPeriod></BillingPeriod>"}}, expect: rulesFor("BR-CO-19")},
+		{name: "seller-tax-number", about: "a landlord with neither tax number nor VAT identifier",
+			edits: []edit{{"<TaxRegistrationIdentifier>143/215/50039</TaxRegistrationIdentifier>", ""}}, expect: rulesFor("BR-E-02", "BR-S-02")},
+		{name: "seller-register", about: "a landlord with only its tax number, without the entry in the register (BT-30)",
+			edits: []edit{{"<LegalRegistrationIdentifier>GsR 2318</LegalRegistrationIdentifier>", ""}}, expect: rulesFor("BR-CO-26")},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

@@ -1381,7 +1381,11 @@ and e-mail addresses, and fails the run if it finds one.
   100 % and free samples at a price of 0.00, besides deposits at 19 % and
   food at 7 %; a self-billed credit note (261) of a recycling plant for
   scrap metal under domestic reverse charge (§ 13b UStG, AE), weighed in
-  tonnes with an allowance for impurities. CEN
+  tonnes with an allowance for impurities; a monthly rent invoice of a
+  landlord with only a tax number and a register entry (BR-CO-26 wants
+  BT-29, BT-30 or BT-31 besides BT-32), the office at 19 % by option and
+  the caretaker's flat exempt (E), with line periods of only a start or
+  only an end. CEN
   checks a VAT amount only to within one unit of the currency, so a VAT
   amount cut off at the cent instead of rounded breaks no rule.
   `billing.xml` is the BillingDocument written by hand, `valid-ubl.xml` and

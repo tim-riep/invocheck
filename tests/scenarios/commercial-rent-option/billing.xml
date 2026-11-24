@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The monthly rent invoice of a landlord with only a tax number (BT-32)
+     and an entry in the register of partnerships (BT-30, which BR-CO-26
+     needs besides a tax number) to a company: the office and its parking spaces at 19 % because the
+     landlord opted to tax them (§ 9 UStG), the caretaker's flat exempt as
+     residential rent (§ 4 Nr. 12 Buchst. a UStG, E), each with an advance
+     on the service charges. The month as invoicing period (BG-14), and
+     line periods with only a start (BT-134) or only an end (BT-135), which
+     EN 16931 allows. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>M-2026-12-0042</DocumentNumber>
+  <IssueDate>2026-11-24</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-03</PaymentDueDate>
+  <ContractReference>MV-GEW-2021-007</ContractReference>
+  <PaymentTerms>Zahlbar bis zum dritten Werktag des Monats.</PaymentTerms>
+  <Note><SubjectCode>AAI</SubjectCode><Content>Option zur Steuerpflicht nach § 9 UStG für Büro und Stellplätze.</Content></Note>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Grundstücksgemeinschaft Lindenhof eGbR</Name>
+    <LegalRegistrationIdentifier>GsR 2318</LegalRegistrationIdentifier>
+    <TaxRegistrationIdentifier>143/215/50039</TaxRegistrationIdentifier>
+    <PostalAddress><Line1>Lindenallee 40</Line1><City>München</City><PostCode>80639</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Hausverwaltung</ContactPoint><Telephone>+49 89 1789 330</Telephone><Email>verwaltung@lindenhof-gbr.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Isar Planungsbüro GmbH</Name>
+    <VATIdentifier>DE135792460</VATIdentifier>
+    <PostalAddress><Line1>Lindenallee 40</Line1><City>München</City><PostCode>80639</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <BillingPeriod><StartDate>2026-12-01</StartDate><EndDate>2026-12-31</EndDate></BillingPeriod>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>Miete 12/2026 MV-GEW-2021-007</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE36700500000001234567</AccountIdentifier><AccountName>Grundstücksgemeinschaft Lindenhof eGbR</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentTotals>
+    <LineNetTotal>4460.00</LineNetTotal>
+    <TotalWithoutVAT>4460.00</TotalWithoutVAT>
+    <VATTotal>670.70</VATTotal>
+    <TotalWithVAT>5130.70</TotalWithVAT>
+    <AmountDue>5130.70</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>3530.00</TaxableAmount><VATAmount>670.70</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>930.00</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Steuerfreie Vermietung von Wohnraum nach § 4 Nr. 12 Buchst. a UStG</ExemptionReason></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>MON</UnitCode>
+    <NetAmount>2850.00</NetAmount>
+    <PriceDetails><NetPrice>2850.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Miete Büro 2. OG, 214 m²</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Note>Mietbeginn 01.12.2026, unbefristet</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>MON</UnitCode>
+    <NetAmount>780.00</NetAmount>
+    <BillingPeriod><StartDate>2026-12-01</StartDate></BillingPeriod>
+    <PriceDetails><NetPrice>780.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Miete Hausmeisterwohnung EG</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>260.00</NetAmount>
+    <PriceDetails><NetPrice>65.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Tiefgaragenstellplatz</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Note>Abrechnung des Jahres 2026 bis 30.06.2027</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>MON</UnitCode>
+    <NetAmount>420.00</NetAmount>
+    <BillingPeriod><EndDate>2026-12-31</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>420.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Nebenkostenvorauszahlung Büro</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>MON</UnitCode>
+    <NetAmount>150.00</NetAmount>
+    <BillingPeriod><EndDate>2026-12-31</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>150.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Nebenkostenvorauszahlung Hausmeisterwohnung</Name></ItemInformation>
+  </Line>
+</BillingDocument>

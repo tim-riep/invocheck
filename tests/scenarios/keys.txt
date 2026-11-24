@@ -16,6 +16,8 @@ carpenter-instalments/valid-cii.xml	VAT	DE817263547	TS-2026-0388
 carpenter-instalments/valid-ubl.xml	VAT	DE817263547	TS-2026-0388
 ceuta-ipsi/valid-cii.xml	VAT	ESA12345674	CE-2026-0208
 ceuta-ipsi/valid-ubl.xml	VAT	ESA12345674	CE-2026-0208
+commercial-rent-option/valid-cii.xml	TAX	143/215/50039	M-2026-12-0042
+commercial-rent-option/valid-ubl.xml	TAX	143/215/50039	M-2026-12-0042
 construction-13b/valid-cii.xml	TAX	27/840/11223	TB-2026/118
 construction-13b/valid-ubl.xml	TAX	27/840/11223	TB-2026/118
 corrected-invoice/valid-cii.xml	VAT	DE314159262	KR-2026-0815
