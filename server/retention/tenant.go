@@ -1,0 +1,380 @@
+package retention
+
+import (
+	"archive/zip"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"io/fs"
+	"os"
+	"path"
+	"path/filepath"
+	"strings"
+	"time"
+
+	"github.com/tim-riep/invocheck/server/blob"
+	"github.com/tim-riep/invocheck/server/store"
+)
+
+// The export of a tenant's data (GDPR, art. 15 and 20) and its deletion
+// (art. 17): everything the server keeps of a tenant, in one ZIP file,
+// and all of it removed.
+
+// exportReadme opens the ZIP file of an export.
+const exportReadme = `invocheck: export of the data of a tenant
+
+tenant.json     the tenant, its settings, domain mappings and OIDC login
+                (without the client secret)
+users.json      the users of its panel (without password hashes)
+api_keys.json   its API keys (without the keys or their hashes)
+jobs.json       its checks as the server records them
+buffer/         the files of the checks still in the buffer
+                (buffer/{job id}/invoice.xml, report.json, report.html)
+archives.json   its archived checks (retention)
+archive/        their files (archive/{job id}/...)
+audit.json      its audit log
+missing.txt     files the records name that were not found (if any)
+
+The usage counts of the measurement (checks per day and mode, no
+invoice content) are not part of the export; the platform keeps them
+for billing.
+`
+
+type exportTenant struct {
+	Slug          string         `json:"slug"`
+	Name          string         `json:"name"`
+	Enabled       bool           `json:"enabled"`
+	Language      string         `json:"language"`
+	CreatedAt     time.Time      `json:"created_at"`
+	RetentionDays int            `json:"retention_days"`
+	BlobProvider  string         `json:"blob_provider,omitempty"`
+	Settings      store.Settings `json:"settings"`
+	Domains       []string       `json:"domains,omitempty"`
+	OIDC          *exportOIDC    `json:"oidc,omitempty"`
+	ExportedAt    time.Time      `json:"exported_at"`
+}
+
+type exportOIDC struct {
+	Enabled       bool     `json:"enabled"`
+	Issuer        string   `json:"issuer"`
+	ClientID      string   `json:"client_id"`
+	Scopes        []string `json:"scopes,omitempty"`
+	EmailClaim    string   `json:"email_claim,omitempty"`
+	NameClaim     string   `json:"name_claim,omitempty"`
+	GroupsClaim   string   `json:"groups_claim,omitempty"`
+	AllowedGroups []string `json:"allowed_groups,omitempty"`
+	AutoProvision bool     `json:"auto_provision"`
+}
+
+type exportUser struct {
+	Email       string     `json:"email"`
+	Role        string     `json:"role"`
+	Enabled     bool       `json:"enabled"`
+	CreatedAt   time.Time  `json:"created_at"`
+	LastLoginAt *time.Time `json:"last_login_at,omitempty"`
+	OIDCSubject string     `json:"oidc_subject,omitempty"`
+}
+
+type exportKey struct {
+	Name       string     `json:"name"`
+	Hint       string     `json:"hint"`
+	CreatedAt  time.Time  `json:"created_at"`
+	LastUsedAt *time.Time `json:"last_used_at,omitempty"`
+	ExpiresAt  *time.Time `json:"expires_at,omitempty"`
+	RevokedAt  *time.Time `json:"revoked_at,omitempty"`
+}
+
+type exportJob struct {
+	ID          string     `json:"id"`
+	Mode        string     `json:"mode"`
+	State       string     `json:"state"`
+	Language    string     `json:"language"`
+	InputName   string     `json:"input_name,omitempty"`
+	InputSize   int64      `json:"input_size"`
+	CreatedAt   time.Time  `json:"created_at"`
+	FinishedAt  *time.Time `json:"finished_at,omitempty"`
+	ExpiresAt   time.Time  `json:"expires_at"`
+	Verdict     string     `json:"verdict,omitempty"`
+	Format      string     `json:"format,omitempty"`
+	Error       string     `json:"error,omitempty"`
+	CallbackURL string     `json:"callback_url,omitempty"`
+}
+
+type exportArchive struct {
+	JobID     string    `json:"job_id"`
+	Provider  string    `json:"provider"`
+	Files     []string  `json:"files"`
+	Size      int64     `json:"size"`
+	Mode      string    `json:"mode"`
+	InputName string    `json:"input_name,omitempty"`
+	Verdict   string    `json:"verdict,omitempty"`
+	CreatedAt time.Time `json:"created_at"`
+	ExpiresAt time.Time `json:"expires_at"`
+}
+
+type exportAudit struct {
+	At     time.Time `json:"at"`
+	Actor  string    `json:"actor"`
+	Action string    `json:"action"`
+	Target string    `json:"target,omitempty"`
+	Detail string    `json:"detail,omitempty"`
+	IP     string    `json:"ip,omitempty"`
+}
+
+// Export writes all data of the tenant as a ZIP file to w: its rows (no
+// secrets: no password hashes, API key hashes, callback or OIDC client
+// secret), the files of its jobs in the buffer and of its archive.
+func (m *Manager) Export(ctx context.Context, t *store.Tenant, w io.Writer) error {
+	z := zip.NewWriter(w)
+	if err := m.export(ctx, t, z); err != nil {
+		z.Close()
+		return fmt.Errorf("retention: export of %s: %w", t.Slug, err)
+	}
+	return z.Close()
+}
+
+func (m *Manager) export(ctx context.Context, t *store.Tenant, z *zip.Writer) error {
+	db := m.o.DB
+	now := db.Now().UTC()
+	file := func(name string) (io.Writer, error) {
+		return z.CreateHeader(&zip.FileHeader{Name: name, Method: zip.Deflate, Modified: now})
+	}
+	writeJSON := func(name string, v any) error {
+		f, err := file(name)
+		if err != nil {
+			return err
+		}
+		e := json.NewEncoder(f)
+		e.SetIndent("", "  ")
+		return e.Encode(v)
+	}
+	f, err := file("README.txt")
+	if err != nil {
+		return err
+	}
+	io.WriteString(f, exportReadme)
+
+	et := exportTenant{Slug: t.Slug, Name: t.Name, Enabled: t.Enabled, Language: t.Language, CreatedAt: t.CreatedAt,
+		RetentionDays: t.RetentionDays, BlobProvider: t.BlobProvider, Settings: t.Settings, ExportedAt: now}
+	ds, err := db.TenantDomains(ctx)
+	if err != nil {
+		return err
+	}
+	for _, d := range ds {
+		if d.TenantID == t.ID {
+			et.Domains = append(et.Domains, d.Domain)
+		}
+	}
+	oc, err := db.OIDCConfig(ctx, t.ID)
+	switch {
+	case err == nil:
+		et.OIDC = &exportOIDC{Enabled: oc.Enabled, Issuer: oc.Issuer, ClientID: oc.ClientID, Scopes: oc.Scopes,
+			EmailClaim: oc.EmailClaim, NameClaim: oc.NameClaim, GroupsClaim: oc.GroupsClaim,
+			AllowedGroups: oc.AllowedGroups, AutoProvision: oc.AutoProvision}
+	case !errors.Is(err, store.ErrNotFound):
+		return err
+	}
+	if err := writeJSON("tenant.json", et); err != nil {
+		return err
+	}
+
+	us, err := db.Users(ctx, t.ID)
+	if err != nil {
+		return err
+	}
+	eu := []exportUser{}
+	for _, u := range us {
+		eu = append(eu, exportUser{Email: u.Email, Role: u.Role, Enabled: u.Enabled, CreatedAt: u.CreatedAt, LastLoginAt: u.LastLoginAt, OIDCSubject: u.OIDCSubject})
+	}
+	if err := writeJSON("users.json", eu); err != nil {
+		return err
+	}
+
+	ks, err := db.APIKeys(ctx, t.ID)
+	if err != nil {
+		return err
+	}
+	ek := []exportKey{}
+	for _, k := range ks {
+		ek = append(ek, exportKey{Name: k.Name, Hint: k.Hint, CreatedAt: k.CreatedAt, LastUsedAt: k.LastUsedAt, ExpiresAt: k.ExpiresAt, RevokedAt: k.RevokedAt})
+	}
+	if err := writeJSON("api_keys.json", ek); err != nil {
+		return err
+	}
+
+	var missing []string
+	js, err := db.AllJobs(ctx, t.ID)
+	if err != nil {
+		return err
+	}
+	ej := []exportJob{}
+	for _, j := range js {
+		ej = append(ej, exportJob{ID: j.ID, Mode: j.Mode, State: j.State, Language: j.Language, InputName: j.InputName,
+			InputSize: j.InputSize, CreatedAt: j.CreatedAt, FinishedAt: j.FinishedAt, ExpiresAt: j.ExpiresAt,
+			Verdict: j.Summary.Verdict, Format: j.Summary.Format, Error: j.Error, CallbackURL: j.CallbackURL})
+	}
+	if err := writeJSON("jobs.json", ej); err != nil {
+		return err
+	}
+	// The buffer holds a directory per job; the files are copied as they
+	// are (a job that expires meanwhile is left out).
+	if m.o.BufferDir != "" {
+		root := filepath.Join(m.o.BufferDir, t.Slug)
+		err := filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
+			if err != nil {
+				if errors.Is(err, fs.ErrNotExist) {
+					return nil
+				}
+				return err
+			}
+			if !d.Type().IsRegular() {
+				return nil
+			}
+			rel, err := filepath.Rel(root, p)
+			if err != nil {
+				return err
+			}
+			return copyFile(p, "buffer/"+filepath.ToSlash(rel), file)
+		})
+		if err != nil {
+			return err
+		}
+	}
+
+	as, err := db.AllArchives(ctx, t.ID)
+	if err != nil {
+		return err
+	}
+	ea := []exportArchive{}
+	for _, a := range as {
+		ea = append(ea, exportArchive{JobID: a.JobID, Provider: a.Provider, Files: a.Files, Size: a.Size, Mode: a.Mode,
+			InputName: a.InputName, Verdict: a.Verdict, CreatedAt: a.CreatedAt, ExpiresAt: a.ExpiresAt})
+		if m.o.Blobs == nil {
+			missing = append(missing, "archive/"+a.JobID+": no storage providers")
+			continue
+		}
+		bs, _, err := m.o.Blobs.Get(a.Provider)
+		if err != nil {
+			missing = append(missing, fmt.Sprintf("archive/%s: provider %s: %v", a.JobID, a.Provider, err))
+			continue
+		}
+		for _, name := range a.Files {
+			key := a.KeyPrefix + name
+			rc, _, err := bs.Get(ctx, key)
+			if errors.Is(err, blob.ErrNotFound) {
+				missing = append(missing, "archive/"+a.JobID+"/"+name)
+				continue
+			}
+			if err != nil {
+				return &ProviderError{Provider: a.Provider, Err: err}
+			}
+			f, err := file("archive/" + a.JobID + "/" + path.Base(name))
+			if err == nil {
+				_, err = io.Copy(f, rc)
+			}
+			rc.Close()
+			if err != nil {
+				return err
+			}
+		}
+	}
+	if err := writeJSON("archives.json", ea); err != nil {
+		return err
+	}
+
+	eau := []exportAudit{}
+	var before int64
+	for {
+		es, err := db.AuditEvents(ctx, store.AuditFilter{Tenant: t.ID, Before: before, Limit: 1000})
+		if err != nil {
+			return err
+		}
+		for _, e := range es {
+			eau = append(eau, exportAudit{At: e.At, Actor: e.Actor, Action: e.Action, Target: e.Target, Detail: e.Detail, IP: e.IP})
+		}
+		if len(es) < 1000 {
+			break
+		}
+		before = es[len(es)-1].ID
+	}
+	if err := writeJSON("audit.json", eau); err != nil {
+		return err
+	}
+	if len(missing) > 0 {
+		f, err := file("missing.txt")
+		if err != nil {
+			return err
+		}
+		io.WriteString(f, strings.Join(missing, "\n")+"\n")
+	}
+	return nil
+}
+
+func copyFile(src, name string, file func(string) (io.Writer, error)) error {
+	in, err := os.Open(src)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil // expired meanwhile
+	}
+	if err != nil {
+		return err
+	}
+	defer in.Close()
+	w, err := file(name)
+	if err != nil {
+		return err
+	}
+	_, err = io.Copy(w, in)
+	return err
+}
+
+// DeleteTenant removes the tenant and all its data: it disables the
+// tenant first (its sessions end, its keys stop working), then removes
+// every object below the tenant's slug in every provider, its buffer
+// directory and its rows (store.DB.DeleteTenant). A job the jobs manager
+// checks at that moment fails to record its result and leaves nothing.
+// If a provider fails, the tenant stays (disabled) and the deletion can
+// be run again.
+func (m *Manager) DeleteTenant(ctx context.Context, t *store.Tenant) error {
+	if err := m.o.DB.SetTenantEnabled(ctx, t.ID, false); err != nil {
+		return fmt.Errorf("retention: delete %s: %w", t.Slug, err)
+	}
+	m.sweepMu.Lock()
+	defer m.sweepMu.Unlock()
+	m.countMu.Lock()
+	defer m.countMu.Unlock()
+	seen := map[blob.Store]bool{}
+	var names []string
+	if m.o.Blobs != nil {
+		names = m.o.Blobs.Names()
+	}
+	for _, name := range names {
+		bs, _, err := m.o.Blobs.Get(name)
+		if err != nil || seen[bs] {
+			continue
+		}
+		seen[bs] = true
+		var keys []string
+		for o, err := range bs.List(ctx, t.Slug+"/") {
+			if err != nil {
+				return fmt.Errorf("retention: delete %s: %w", t.Slug, &ProviderError{Provider: name, Err: err})
+			}
+			keys = append(keys, o.Key)
+		}
+		for _, k := range keys {
+			if err := bs.Delete(ctx, k); err != nil {
+				return fmt.Errorf("retention: delete %s: %w", t.Slug, &ProviderError{Provider: name, Err: err})
+			}
+		}
+	}
+	if m.o.BufferDir != "" {
+		if err := os.RemoveAll(filepath.Join(m.o.BufferDir, t.Slug)); err != nil {
+			return fmt.Errorf("retention: delete %s: %w", t.Slug, err)
+		}
+	}
+	if err := m.o.DB.DeleteTenant(ctx, t.ID); err != nil {
+		return fmt.Errorf("retention: delete %s: %w", t.Slug, err)
+	}
+	return nil
+}
