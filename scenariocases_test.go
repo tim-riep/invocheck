@@ -661,6 +661,17 @@ var scenarios = []scenario{
 		{name: "seller-vat-check", about: "a Czech VAT identifier of the seller with a wrong check digit",
 			edits: []edit{{"<VATIdentifier>CZ27082156</VATIdentifier>", "<VATIdentifier>CZ27082157</VATIdentifier>"}}, expect: rulesFor("BR-INVOCHECK-2")},
 	}},
+	// Goods to Northern Ireland are an intra-community supply (K) to a
+	// buyer with an XI number. No rule ties K to the prefix of the buyer's
+	// VAT identifier, so a GB number instead of XI is no variant.
+	{name: "northern-ireland-goods", cius: zugferdEN16931, key: vatKey("DE441333223", "HT-2026-04471"), variants: []scenarioVariant{
+		{name: "buyer-vat-check", about: "a VAT identifier of Northern Ireland with a wrong check number",
+			edits: []edit{{"<VATIdentifier>XI384201763</VATIdentifier>", "<VATIdentifier>XI384201764</VATIdentifier>"}}, expect: rulesFor("BR-INVOCHECK-2")},
+		{name: "charge-rate", about: "the freight in the category K at 19 %",
+			edits: []edit{{"<VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate><Reason>Freight", "<VATCategoryCode>K</VATCategoryCode><VATRate>19</VATRate><Reason>Freight"}}, expect: rulesFor("BR-IC-07")},
+		{name: "no-buyer-vat", about: "the buyer without VAT identifier",
+			edits: []edit{{"<VATIdentifier>XI384201763</VATIdentifier>", ""}}, expect: rulesFor("BR-IC-02", "BR-IC-04")},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

@@ -1309,7 +1309,10 @@ and e-mail addresses, and fails the run if it finds one.
   with the tax number and the document number written differently (one
   document for the server); a domestic Czech invoice in euros with the
   VAT total again in koruna (BT-6, BT-111), the date of the taxable supply
-  (BT-7) and books at 0 % (Z) besides 21 % and 12 %. CEN
+  (BT-7) and books at 0 % (Z) besides 21 % and 12 %; hydraulic parts
+  from Germany to Northern Ireland, an intra-community supply (K) to a
+  buyer with a VAT identifier of the prefix XI and an address in GB, with
+  the freight as a charge in K. CEN
   checks a VAT amount only to within one unit of the currency, so a VAT
   amount cut off at the cent instead of rounded breaks no rule.
   `billing.xml` is the BillingDocument written by hand, `valid-ubl.xml` and
