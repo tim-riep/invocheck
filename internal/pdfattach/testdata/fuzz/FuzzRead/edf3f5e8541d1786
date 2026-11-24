@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("%PDF-1.5\n1 0 obj << /Type /ObjStm /N 2 /First 8 /Filter /FlateDecode >>\nstream\nx\x9c2T0P0R0U\xb0\xb1QӳS\x886T0R0\x8e\x05\x04\x00\x00\xff\xff)\x9b\x04\v\nendstream endobj trailer << /Root 2 0 R >>")
