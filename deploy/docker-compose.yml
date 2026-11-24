@@ -152,7 +152,8 @@ services:
   # SFTP server: user "invocheck" (uid 1001) with the example key, locked
   # into /home/invocheck with the writable directory upload/. sshd needs
   # root, chroot and setuid, so it does not get the hardening anchor.
-  # hostkey.sh installs the pinned host key before sshd starts.
+  # hostkey.sh installs the pinned host key before sshd starts;
+  # upload-dir.sh gives the user the volume's directory.
   sftp:
     image: atmoz/sftp
     command: ["invocheck::1001:1001:upload"]
@@ -160,6 +161,7 @@ services:
       - sftp-data:/home/invocheck/upload
       - ./example-secrets/sftp_key.pub:/home/invocheck/.ssh/keys/gateway.pub:ro
       - ./sftp/hostkey.sh:/etc/sftp.d/hostkey.sh:ro
+      - ./sftp/upload-dir.sh:/etc/sftp.d/upload-dir.sh:ro
     secrets: [sftp_host_ed25519_key, sftp_host_ed25519_key.pub]
     expose: ["22"]
     security_opt: ["no-new-privileges:true"]
