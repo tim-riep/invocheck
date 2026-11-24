@@ -627,7 +627,9 @@ With the systemd unit, run them as the service's user so that the
 database keeps its owner (`sudo -u invocheck invocheck-server -config
 /etc/invocheck/server.yaml tenant list`; docs/install-linux.md); with
 Docker, run them in a container on the same volume. Without `-password-stdin` a random password is
-generated and printed once. Passwords are stored as argon2id hashes (64 MiB, 3 passes,
+generated and printed once. E-mail addresses are stored in lower case
+without surrounding spaces, as the logins look them up; one without `@` or
+longer than 254 bytes is refused, as in the panels. Passwords are stored as argon2id hashes (64 MiB, 3 passes,
 parallelism 2) in the PHC format; a hash with older parameters is replaced
 on the next successful login. At most four hashes are computed at once,
 so a burst of logins waits instead of taking 64 MiB each.

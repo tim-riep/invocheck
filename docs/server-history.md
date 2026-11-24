@@ -2169,3 +2169,36 @@ fixed:
   disabled user already; the panel's own step is gone. Test
   `TestDisablingTenantEndsSessions`.
 
+## Twenty-third review after M14
+
+A twenty-third pass (AA for its findings: the alphabet is used up, double
+letters from here) over the commits of the night not reviewed yet (A1,
+the late scenarios) and the server as a whole. `go test -race ./...` in
+`server/` and the Docker end-to-end test (`deploy/e2e/run.sh`: S3
+conformance against MinIO, the stack's sync, poll, callback, retention,
+statistics, measurement outage, failover and metrics) passed before the
+changes. Found and fixed:
+
+- **AA1 The command line created users who could never log in.** `admin
+  create-admin` and `user create` checked the raw argument for an `@`
+  only: an address longer than 254 bytes was stored, although every
+  login (password, shared entry, single sign-on hint) refuses such an
+  address before the lookup. The address is normalised first (lower
+  case, no surrounding spaces, as the store keeps it) and checked with
+  `store.ValidEmail`, the rule the panels' forms now share with it. Test
+  in `TestCommands`.
+
+Reviewed and left as they are: A1's ending of sessions (the platform's
+own sessions have no tenant id, so disabling a tenant ends none of
+them); a job deleted while it runs, whose report is written after the
+delete (`finish` removes the files when the row is gone); the cleaned
+path's 308 redirect (a backslash is escaped, so no `//host` reaches a
+browser); the callback client (no redirects, no proxy from the
+environment, dials only the checked addresses); the outbox order and
+the measurement store's dedupe by check id, which `keep_events` at least
+`max_age` plus a day keeps in force; the worker's and the gateway's
+reads of bodies and answers, all bounded. Left as an idea: when every
+`X-Forwarded-For` hop is a trusted proxy, the client is the peer (the
+proxy itself), so clients inside a network listed in `http.trust_proxy`
+share one login bucket; narrowing `trust_proxy` to the proxies avoids
+it.
