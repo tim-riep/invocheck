@@ -19,18 +19,28 @@ WORKDIR /src
 # The modules first, so they are cached apart from the sources.
 COPY go.mod go.sum ./
 COPY server/go.mod server/go.sum server/
-RUN cd server && go mod download
+# A build behind a TLS-intercepting proxy passes its CA as the secret
+# build_ca (docker build --secret id=build_ca,src=ca.crt); it is not kept
+# in any layer.
+RUN --mount=type=secret,id=build_ca,required=false \
+    if [ -s /run/secrets/build_ca ]; then export SSL_CERT_FILE=/run/secrets/build_ca; fi; \
+    cd server && go mod download
 COPY . .
 RUN cd server && CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -buildid=" \
       -o /out/invocheck-server ./cmd/invocheck-server
 # The directories the server writes to, owned by the user it runs as.
-RUN mkdir -p /out/data /out/tmp && chown 65532:65532 /out/data && chmod 1777 /out/tmp
+# They are copied as part of a tree: COPY of a directory copies its
+# contents and creates the target with mode 0755 owned by root, and a
+# tmpfs mounted on /tmp (docker run --tmpfs, compose tmpfs:) takes the
+# mode of the directory below it, so /tmp would not be writable.
+RUN mkdir -p /out/root/var/lib/invocheck /out/root/tmp && \
+    chown 65532:65532 /out/root/var/lib/invocheck && chmod 0700 /out/root/var/lib/invocheck && \
+    chmod 1777 /out/root/tmp
 
 FROM scratch
 COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
 COPY --from=build /out/invocheck-server /invocheck-server
-COPY --from=build --chown=65532:65532 /out/data /var/lib/invocheck
-COPY --from=build /out/tmp /tmp
+COPY --from=build /out/root/ /
 USER 65532:65532
 ENV INVOCHECK_DATA_DIR=/var/lib/invocheck TMPDIR=/tmp
 VOLUME ["/var/lib/invocheck"]
