@@ -611,7 +611,7 @@ func (a *Admin) createOwner(w http.ResponseWriter, r *http.Request, rq *request)
 		return
 	}
 	email := store.NormalizeEmail(r.FormValue("email"))
-	if !strings.Contains(email, "@") || len(email) > 254 {
+	if !store.ValidEmail(email) {
 		a.tenantView(w, rq, http.StatusBadRequest, t, a.formOf(t), "", text(rq.lang, "users.bad_email"))
 		return
 	}

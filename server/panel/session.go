@@ -210,7 +210,7 @@ func (p *Panel) login(w http.ResponseWriter, r *http.Request, rq *request) {
 }
 
 // MaxEmail is the longest e-mail address a user can have.
-const MaxEmail = 254
+const MaxEmail = store.MaxEmail
 
 // loginEmail is the normalised e-mail address of a login form; a longer
 // one than MaxEmail, which no user has, is "" (a failed login).

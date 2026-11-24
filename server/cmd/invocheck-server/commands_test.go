@@ -114,6 +114,16 @@ func TestCommandsRoundTrip(t *testing.T) {
 		t.Fatalf("no generated password: %q", out)
 	}
 	mustOK("a long password\n", "user", "create", "-role", "member", "-password-stdin", "acme", "bob@example.com")
+	// The address is stored as the login looks it up; one the panels
+	// refuse, which could never log in, is refused here too (AA1).
+	if out := mustOK("", "user", "create", "acme", "  Carol@Example.COM "); !strings.HasPrefix(out, "user carol@example.com created") {
+		t.Errorf("user create with spaces and capitals: %q", out)
+	}
+	for _, bad := range []string{"no-at-sign", strings.Repeat("a", 250) + "@example.com"} {
+		if code, _, errs := cli(t, dir, "", "user", "create", "acme", bad); code != 1 || !strings.Contains(errs, "not an e-mail address") {
+			t.Errorf("user create %.20q: exit %d, %q", bad, code, errs)
+		}
+	}
 
 	key := strings.TrimSpace(mustOK("", "apikey", "create", "-name", "ci", "-expires", "720h", "acme"))
 	if _, ok := auth.ParseAPIKey(key); !ok {

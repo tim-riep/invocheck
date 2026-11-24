@@ -306,7 +306,7 @@ func (p *Panel) createUser(w http.ResponseWriter, r *http.Request, rq *request) 
 	if role != store.RoleOwner && role != store.RoleMember {
 		role = store.RoleMember
 	}
-	if !strings.Contains(email, "@") || len(email) > 254 {
+	if !store.ValidEmail(email) {
 		p.usersView(w, rq, http.StatusBadRequest, "", "users.bad_email", "")
 		return
 	}

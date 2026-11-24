@@ -62,6 +62,16 @@ func tenantArg(tenantID int64) any {
 // NormalizeEmail is the form e-mail addresses are stored and looked up in.
 func NormalizeEmail(s string) string { return strings.ToLower(strings.TrimSpace(s)) }
 
+// MaxEmail is the longest e-mail address a user can have; a login with a
+// longer one fails without a lookup.
+const MaxEmail = 254
+
+// ValidEmail reports whether the normalised address email may be a
+// user's: it has an @ and at most MaxEmail bytes. The panels and the
+// command line create users only with such addresses, so each of them
+// can log in.
+func ValidEmail(email string) bool { return strings.Contains(email, "@") && len(email) <= MaxEmail }
+
 // CreateUser adds a user to the tenant (Platform with role admin for a
 // platform administrator). The e-mail address is unique per tenant.
 func (d *DB) CreateUser(ctx context.Context, tenantID int64, email, passwordHash, role string) (*User, error) {

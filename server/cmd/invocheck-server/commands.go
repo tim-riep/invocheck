@@ -392,7 +392,9 @@ func (c *cmd) createUser(ctx context.Context, name string, args []string, admin 
 	if err != nil {
 		return err
 	}
-	tenantID, email := store.Platform, a[len(a)-1]
+	// The address as it is stored: one the panels would refuse (no @,
+	// longer than store.MaxEmail) could never log in.
+	tenantID, email := store.Platform, store.NormalizeEmail(a[len(a)-1])
 	if !admin {
 		if role != store.RoleOwner && role != store.RoleMember {
 			return usageError(fmt.Sprintf("-role %q: use owner or member", role))
@@ -403,8 +405,8 @@ func (c *cmd) createUser(ctx context.Context, name string, args []string, admin 
 		}
 		tenantID = t.ID
 	}
-	if !strings.Contains(email, "@") {
-		return fmt.Errorf("%q is not an e-mail address", email)
+	if !store.ValidEmail(email) {
+		return fmt.Errorf("%q is not an e-mail address of at most %d bytes", email, store.MaxEmail)
 	}
 	password, generated := "", false
 	if *stdin {
