@@ -652,6 +652,7 @@ Pages:
 | Check an invoice | everyone | upload an XML invoice; it is checked at once (as a sync job) and its page shows the HTML report |
 | Checks | everyone | the buffer with paging: each check's facts, download of the invoice and the JSON report, the HTML report, delete |
 | Archive | everyone | whether retention is on and for how many days; the archived checks with paging (archived, file, mode, verdict, size, expiry) and the download of each archived file through the panel (see [Retention](#retention)) |
+| API | everyone | the reference of the API, rendered on the server from the OpenAPI description: the tenant's base URL, the link to `/openapi.yaml`, authentication, every operation with its parameters, body and responses, and the callback with its signature and retries |
 | Users | owners | add users (owner or member; a password is generated and shown once if none is given), disable and enable, set a new random password (shown once; the user's sessions end); how each logs in (password, single sign-on) and unlink a single sign-on account (the next single sign-on login with the address links it anew) |
 | API keys | owners | create a key (with an optional validity in days; shown once), revoke |
 | Callback secret | owners | whether one is set; generate a new one (shown once; it replaces the old one at once) |
@@ -959,7 +960,7 @@ library). What each role exports:
 
 | Metric | Roles | Labels |
 |---|---|---|
-| `invocheck_http_requests_total`, `invocheck_http_request_duration_seconds` (histogram), `invocheck_http_requests_in_flight` | all | `route` (the API's pattern such as `POST /api/v1/check`, or `panel`, `admin`, `shared`, `healthz`, `readyz`, `internal_check`, `measure`, `unknown`, ...), `tenant` (a known tenant's slug, the first `metrics.max_tenants`, else `_other`; empty without a tenant), `code` (`2xx` ... `5xx`) |
+| `invocheck_http_requests_total`, `invocheck_http_request_duration_seconds` (histogram), `invocheck_http_requests_in_flight` | all | `route` (the API's pattern such as `POST /api/v1/check`, or `panel`, `admin`, `shared`, `healthz`, `readyz`, `openapi`, `internal_check`, `measure`, `unknown`, ...), `tenant` (a known tenant's slug, the first `metrics.max_tenants`, else `_other`; empty without a tenant), `code` (`2xx` ... `5xx`) |
 | `invocheck_check_duration_seconds` (histogram), `invocheck_checks_in_flight`, `invocheck_check_slots` | the roles that check | `mode` (`sync`, `poll`, `callback`, `other`), `verdict` (`valid`, `invalid`, `reject`, `unchecked`, `error`) |
 | `invocheck_jobs_queue_depth`, `invocheck_jobs_queue_capacity`, `invocheck_jobs_oldest_queued_age_seconds` | all-in-one, gateway | |
 | `invocheck_worker_up`, `invocheck_worker_in_flight`, `invocheck_worker_checks_total`, `invocheck_worker_failures_total` | gateway | `worker` (its URL, or `local`) |
@@ -979,6 +980,13 @@ Example alerts (Prometheus rules) are in
 
 ### API
 
+The API is described in OpenAPI 3.1 in
+[server/api/openapi.yaml](server/api/openapi.yaml); the server serves it
+at `/openapi.yaml` on every host without a key, and the tenant panel
+renders it under **API** (`/{tenant}/panel/api`). Client examples (curl,
+Go, Python) and callback signature checks (Go, Python, Node.js) are in
+[docs/api.md](docs/api.md).
+
 Every request to a tenant's API needs an API key of that tenant, as
 `Authorization: Bearer ick_...` or `X-API-Key: ick_...`. Without a key, or
 with an unknown one, the answer is 401; with a revoked or expired key 403;
@@ -987,6 +995,7 @@ with the key of another tenant 404, as for an unknown or disabled tenant.
 | Method and path | Effect |
 |---|---|
 | `GET /healthz` | `{"status":"ok"}` on every host; 503 when the database does not answer |
+| `GET /openapi.yaml` | The OpenAPI description of the API, on every host, without a key |
 | `POST /{tenant}/api/v1/check` | Checks the invoice and answers with the report |
 | `POST /{tenant}/api/v1/jobs` | Queues the invoice as a job: 202 `{"id","status":"queued","url"}`, `Location` the job's URL; 429 `queue_full` when the queue is full, 429 `tenant_queue_full` when the tenant has `jobs.tenant_queue` jobs waiting. With `callback_url` a callback job |
 | `GET /{tenant}/api/v1/jobs/{id}` | The job: `status` (`queued`, `running`, `done`, `failed`), times, summary, links, the `callback` delivery of a callback job, and when done the `report` (the JSON of `/check`) |

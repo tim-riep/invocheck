@@ -23,7 +23,9 @@ on (summarised in section 5, in detail in
 role are done as well (2.14; "Metrics" in server-history.md), fair scheduling
 of the jobs between tenants with limits per tenant ("Tenant fairness and
 limits" in server-history.md), and .deb and .rpm packages with a system user and
-socket activation ("Linux packages" in server-history.md).
+socket activation ("Linux packages" in server-history.md), and an
+OpenAPI 3.1 description of the public API with a reference page in the
+tenant panel and a client guide (2.5, [api.md](api.md)).
 Milestones are listed at the end with their status; each milestone
 updates this document where it changes a decision, and section 5 (with
 server-history.md in detail) records
@@ -314,6 +316,24 @@ anything but the check. A sync request that would exceed
 Errors are JSON `{error: {code, message}}` with the HTTP status; 413 for a
 body over the limit, 415 for a content type that is not XML, 401/403 for
 auth, 404 for a job of another tenant (never 403: existence is not leaked).
+
+The API is described in OpenAPI 3.1 in `server/api/openapi.yaml`,
+embedded in the binary (`api.OpenAPI`) and served at `/openapi.yaml` on
+every host, before the tenant resolution and without a key (no slug can
+contain a dot, so the path cannot shadow a tenant; it holds nothing of a
+tenant). Its paths are below the tenant prefix, with the path,
+subdomain and shared addressing as three `servers`; the callback is an
+OpenAPI `callback` of `createJob` with the signature headers. A test
+(`api.TestOpenAPIRoutes`) fails when a route of the router is not in
+the description or the description has one the router does not serve;
+another checks that every `$ref` resolves, operation ids are unique and
+path parameters are declared. The tenant panel's page **API**
+(`/panel/api`, every member) renders the same file on the server with
+`html/template` (no script, no build step): the tenant's base URL,
+authentication, every operation with parameters, body, responses and
+callback. The texts of the description are English in both panel
+languages. [api.md](api.md) has client examples and the signature
+check in Go, Python and Node.js.
 
 ### 2.6 Job lifecycle
 
@@ -1064,6 +1084,11 @@ are its finding numbers.
   the module's Go 1.25.
 
 ### API, jobs and callbacks
+
+- The OpenAPI description is written by hand, not generated from the
+  code; the route test keeps the two in step, the schemas are kept by
+  review. `/openapi.yaml` is open to everyone, as the routes and error
+  codes are no secret.
 
 - API keys carry an 8-character random prefix per tenant; a key of
   another tenant is 404 before any query, and the shared API finds the

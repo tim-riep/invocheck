@@ -1,0 +1,332 @@
+# invocheck-server API: client guide
+
+The API is described in OpenAPI 3.1 in
+[server/api/openapi.yaml](../server/api/openapi.yaml). A running server
+serves the same file at `/openapi.yaml` on every host (no API key needed),
+and the tenant panel shows it as a page under **API**
+(`{tenant}/panel/api`). This guide shows the API in use; the description
+is the reference.
+
+## Addresses and keys
+
+| Addressing | Base URL of tenant `acme` |
+|---|---|
+| path (default) | `https://invocheck.example.com/acme/api/v1` |
+| subdomain | `https://acme.invocheck.example.com/api/v1` |
+| shared entry point | `https://invocheck.example.com/shared/api/v1` (subdomain mode: `https://invocheck.example.com/api/v1`): the tenant is the key's; `X-Invocheck-Tenant: acme` or `?tenant=acme` may name it as a safeguard (another slug is 404) |
+
+Every request carries an API key of the tenant, created in the panel
+(**API keys**, owners only) or with `invocheck-server apikey create acme`:
+`Authorization: Bearer ick_...`, or `X-API-Key: ick_...` for clients that
+cannot set `Authorization`. No key or an unknown one is 401, a revoked or
+expired one 403, a key of another tenant 404.
+
+## Errors and limits
+
+Every error is JSON with the HTTP status:
+
+```json
+{"error": {"code": "daily_quota", "message": "the daily quota of 1000 checks of this tenant is used up; try again tomorrow (UTC)"}}
+```
+
+Programs branch on `code`; `message` is for people. The codes:
+
+| Status | Codes |
+|---|---|
+| 400 | `bad_request`, `bad_callback_url`, `no_callback_secret` |
+| 401, 403 | `unauthorized`, `key_unusable` |
+| 404, 410 | `not_found`, `no_html`, `expired` |
+| 409 | `not_done` (the HTML report of a job still running) |
+| 413, 415 | `too_large`, `unsupported_media_type` |
+| 429 | `rate_limited` (per key), `tenant_rate_limited`, `daily_quota`, `too_many_checks` (sync checks at once), `queue_full`, `tenant_queue_full` |
+| 500, 501, 503 | `internal`, `check_failed`, `not_implemented` (callbacks off), `sync_timeout`, `no_worker` |
+
+Every 429 and 503 carries `Retry-After` in seconds: wait that long and
+try again. A check the server failed (5xx, `failed` job) does not count
+against the daily quota; an invalid invoice is a successful check with
+verdict `invalid`.
+
+## curl
+
+```sh
+KEY=ick_...                                   # the tenant's API key
+API=https://invocheck.example.com/acme/api/v1
+
+# Synchronous check: the JSON report (verdict, findings, explanation).
+curl -sS -H "Authorization: Bearer $KEY" -H 'Content-Type: application/xml' \
+  --data-binary @invoice.xml "$API/check?lang=en" | jq '{verdict, valid, explanation}'
+
+# The HTML report instead of JSON.
+curl -sS -H "Authorization: Bearer $KEY" -H 'Accept: text/html' \
+  -H 'Content-Type: application/xml' --data-binary @invoice.xml "$API/check" > report.html
+
+# As a multipart upload (the file name becomes the job's name).
+curl -sS -H "Authorization: Bearer $KEY" -F invoice=@invoice.xml -F lang=de "$API/check"
+
+# Asynchronous: queue, then poll.
+URL=$(curl -sS -H "Authorization: Bearer $KEY" -H 'Content-Type: application/xml' \
+  --data-binary @invoice.xml "$API/jobs" | jq -r .url)
+until s=$(curl -sS -H "Authorization: Bearer $KEY" "https://invocheck.example.com$URL" | jq -r .status);
+      [ "$s" = done ] || [ "$s" = failed ]; do sleep 2; done
+curl -sS -H "Authorization: Bearer $KEY" "https://invocheck.example.com$URL" | jq .report.verdict
+curl -sS -H "Authorization: Bearer $KEY" "https://invocheck.example.com$URL/report.html" > report.html
+
+# With a callback: the result is POSTed to your URL when the job ends.
+curl -sS -H "Authorization: Bearer $KEY" -H 'Content-Type: application/xml' \
+  -H 'X-Callback-Url: https://erp.example.com/hooks/invocheck' \
+  --data-binary @invoice.xml "$API/jobs"
+
+# The jobs of the last checks, and the next page.
+curl -sS -H "Authorization: Bearer $KEY" "$API/jobs?limit=20&mode=poll&state=done" | jq '.jobs[].id, .next'
+```
+
+The `url` of a job (and its `Location`) is a path on the server
+(`/acme/api/v1/jobs/{id}`); put the scheme and host in front of it.
+
+## Go
+
+Only the standard library:
+
+```go
+package main
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"io"
+	"log"
+	"net/http"
+	"os"
+	"strconv"
+	"time"
+)
+
+const (
+	origin = "https://invocheck.example.com"
+	api    = origin + "/acme/api/v1"
+)
+
+type job struct {
+	ID     string `json:"id"`
+	Status string `json:"status"`
+	URL    string `json:"url"`
+	Error  string `json:"error"`
+	Report *struct {
+		Verdict     string `json:"verdict"`
+		Valid       bool   `json:"valid"`
+		Explanation string `json:"explanation"`
+		Findings    []struct {
+			Rule     string `json:"rule"`
+			Severity string `json:"severity"`
+			Message  string `json:"message"`
+		} `json:"findings"`
+	} `json:"report"`
+}
+
+func do(req *http.Request, v any) error {
+	req.Header.Set("Authorization", "Bearer "+os.Getenv("INVOCHECK_KEY"))
+	for {
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			return err
+		}
+		body, _ := io.ReadAll(resp.Body)
+		resp.Body.Close()
+		if resp.StatusCode == http.StatusTooManyRequests && req.GetBody != nil {
+			// A limit: wait as long as the server asks, then send again.
+			s, _ := strconv.Atoi(resp.Header.Get("Retry-After"))
+			time.Sleep(time.Duration(max(s, 1)) * time.Second)
+			req.Body, _ = req.GetBody()
+			continue
+		}
+		if resp.StatusCode >= 300 {
+			return fmt.Errorf("%s: %s", resp.Status, body)
+		}
+		return json.Unmarshal(body, v)
+	}
+}
+
+func main() {
+	invoice, err := os.ReadFile("invoice.xml")
+	if err != nil {
+		log.Fatal(err)
+	}
+	req, _ := http.NewRequest("POST", api+"/jobs?lang=en", bytes.NewReader(invoice))
+	req.Header.Set("Content-Type", "application/xml")
+	var j job
+	if err := do(req, &j); err != nil {
+		log.Fatal(err)
+	}
+	for j.Status != "done" && j.Status != "failed" {
+		time.Sleep(2 * time.Second)
+		req, _ := http.NewRequest("GET", origin+j.URL, nil)
+		if err := do(req, &j); err != nil {
+			log.Fatal(err)
+		}
+	}
+	if j.Status == "failed" {
+		log.Fatalf("the server could not check the invoice: %s", j.Error)
+	}
+	fmt.Println(j.Report.Verdict, "-", j.Report.Explanation)
+	for _, f := range j.Report.Findings {
+		fmt.Printf("%s %s: %s\n", f.Severity, f.Rule, f.Message)
+	}
+}
+```
+
+## Python
+
+With [requests](https://pypi.org/project/requests/):
+
+```python
+import os, time, requests
+
+ORIGIN = "https://invocheck.example.com"
+API = ORIGIN + "/acme/api/v1"
+s = requests.Session()
+s.headers["Authorization"] = "Bearer " + os.environ["INVOCHECK_KEY"]
+
+def call(method, url, **kw):
+    while True:
+        r = s.request(method, url, timeout=90, **kw)
+        if r.status_code == 429:  # a limit: wait as long as the server asks
+            time.sleep(int(r.headers.get("Retry-After", "1")))
+            continue
+        if r.status_code >= 300:
+            raise RuntimeError(f"{r.status_code}: {r.json()['error']}")
+        return r.json()
+
+with open("invoice.xml", "rb") as f:
+    invoice = f.read()
+
+# Synchronous.
+rep = call("POST", API + "/check", params={"lang": "en"}, data=invoice,
+           headers={"Content-Type": "application/xml"})
+print(rep["verdict"], rep["explanation"])
+for f in rep["findings"]:
+    print(f["severity"], f.get("rule", ""), f["message"])
+
+# Asynchronous, polling.
+job = call("POST", API + "/jobs", files={"invoice": ("invoice.xml", invoice, "application/xml")})
+while job["status"] not in ("done", "failed"):
+    time.sleep(2)
+    job = call("GET", ORIGIN + job["url"])
+print(job["status"], job.get("report", {}).get("verdict"))
+```
+
+## Callbacks
+
+A job with `callback_url` (query, form field, or header `X-Callback-Url`)
+POSTs its result, the JSON of `GET /jobs/{id}` with the report, to that
+URL when it ends. The tenant needs a callback secret (panel: **Callback
+secret**, owners only; or `invocheck-server tenant set-callback-secret`).
+The request carries:
+
+```
+Content-Type: application/json
+User-Agent: invocheck-server callback
+X-Invocheck-Job: <job id>
+X-Invocheck-Attempt: <1, 2, ...>
+X-Invocheck-Timestamp: <unix seconds>
+X-Invocheck-Signature: v1=<hex HMAC-SHA256 of "<timestamp>.<raw body>">
+```
+
+The HMAC key is the secret's text as UTF-8 bytes. A receiver:
+
+1. reads the raw body and verifies the signature over
+   `timestamp + "." + body` before parsing anything, comparing in constant
+   time;
+2. refuses a timestamp more than 5 minutes from its clock (every attempt
+   is signed anew, so a retry is never too old);
+3. answers 2xx within 10 seconds, and does the work afterwards;
+4. deduplicates by `X-Invocheck-Job`: delivery is at least once.
+
+Anything but a 2xx in time, a redirect included (redirects are not
+followed), is retried: at once, then after 30 s, 2 min, 10 min, 30 min,
+2 h, 6 h, 12 h and 24 h (9 attempts over about 45 hours by default; the
+operator sets `callback.schedule`). Then the delivery is `failed`. The
+state is in the job's `callback` field (`waiting`, `pending`, `delivered`,
+`failed`, with the last status and error), so a client can also poll as a
+fallback. The URL must be `https` and resolve to public addresses only,
+unless the operator allows more; the tenant may restrict its hosts.
+
+### Verifying the signature in Go
+
+```go
+import (
+	"crypto/hmac"
+	"crypto/sha256"
+	"encoding/hex"
+	"io"
+	"math"
+	"net/http"
+	"strconv"
+	"time"
+)
+
+func verify(secret string, r *http.Request) ([]byte, bool) {
+	body, err := io.ReadAll(io.LimitReader(r.Body, 64<<20))
+	if err != nil {
+		return nil, false
+	}
+	ts := r.Header.Get("X-Invocheck-Timestamp")
+	sec, err := strconv.ParseInt(ts, 10, 64)
+	if err != nil || math.Abs(time.Since(time.Unix(sec, 0)).Seconds()) > 300 {
+		return nil, false
+	}
+	m := hmac.New(sha256.New, []byte(secret))
+	m.Write([]byte(ts + "."))
+	m.Write(body)
+	want := "v1=" + hex.EncodeToString(m.Sum(nil))
+	return body, hmac.Equal([]byte(want), []byte(r.Header.Get("X-Invocheck-Signature")))
+}
+
+func hook(w http.ResponseWriter, r *http.Request) {
+	body, ok := verify(secret, r)
+	if !ok {
+		http.Error(w, "bad signature", http.StatusUnauthorized)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent) // then process body, idempotently by X-Invocheck-Job
+	go process(r.Header.Get("X-Invocheck-Job"), body)
+}
+```
+
+### Verifying the signature in Python
+
+```python
+import hashlib, hmac, time
+
+def verify(secret: str, headers, body: bytes) -> bool:
+    ts = headers.get("X-Invocheck-Timestamp", "")
+    if not ts.isdigit() or abs(time.time() - int(ts)) > 300:
+        return False
+    mac = hmac.new(secret.encode(), ts.encode() + b"." + body, hashlib.sha256)
+    return hmac.compare_digest("v1=" + mac.hexdigest(),
+                               headers.get("X-Invocheck-Signature", ""))
+
+# Flask: verify(SECRET, request.headers, request.get_data())
+```
+
+### Verifying the signature in Node.js
+
+```js
+const crypto = require("node:crypto");
+
+function verify(secret, headers, rawBody /* Buffer */) {
+  const ts = headers["x-invocheck-timestamp"] || "";
+  if (!/^\d+$/.test(ts) || Math.abs(Date.now() / 1000 - Number(ts)) > 300) return false;
+  const want = "v1=" + crypto.createHmac("sha256", secret)
+    .update(ts + ".").update(rawBody).digest("hex");
+  const got = headers["x-invocheck-signature"] || "";
+  return got.length === want.length &&
+    crypto.timingSafeEqual(Buffer.from(got), Buffer.from(want));
+}
+
+// Express: app.post("/hooks/invocheck", express.raw({ type: "application/json" }),
+//   (req, res) => verify(SECRET, req.headers, req.body) ? res.sendStatus(204) : res.sendStatus(401));
+```
+
+The server's own `callback.Verify` (package `server/callback`) is the
+reference implementation; its tests sign with `callback.Sign`.
