@@ -1925,3 +1925,22 @@ Reviewed and left as they are:
   passed over or leaves the ring, the overdue sweep and a runner never
   refunding the same job twice, the packaging scripts, and
   `go test -race ./...` in `server/` on the final state.
+
+## Fifteenth review after M14
+
+A fifteenth pass (I for its findings) over the server as a whole, with
+the limits, the jobs and the panels again. `go test -race ./...` in
+`server/` passed before the changes. Found and fixed:
+
+- **I1 A check refused for want of a slot wrote to the database twice.**
+  `limits.Guard.Admit` counted the check against the daily quota first
+  and took it back when the tenant had `Limits.Concurrent` checks
+  running. A tenant at that limit that kept asking (within its requests
+  a minute) cost two writes to `main.db` per refused request, SQLite's
+  single writer shared by every tenant, and a check of the tenant could
+  be refused for the quota by a count taken back a moment later. The
+  slot, in memory, is now taken first; a check refused for the quota or
+  for a database error gives it back. `TestAdmitSlotFirst`.
+- **I2 `tenant set-limits` said "no limits"** for a tenant without
+  limits of its own, though the defaults of `tenant_limits` apply to it;
+  its help and the README said the same. They name the defaults now.

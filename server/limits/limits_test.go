@@ -177,6 +177,41 @@ func TestInstrument(t *testing.T) {
 }
 
 // A default replaces each limit the tenant has not set.
+// A check refused for want of a slot touches neither the database nor
+// the quota: a closed database does not fail it, and a check refused for
+// the quota gives its slot back.
+func TestAdmitSlotFirst(t *testing.T) {
+	g, db, id, _ := setup(t, store.Limits{Concurrent: 1, DailyQuota: 1})
+	ctx := context.Background()
+	done, no, err := g.Admit(ctx, id, true)
+	if err != nil || no != nil {
+		t.Fatalf("first: %v %v", no, err)
+	}
+	done(false)
+	// The quota is used up: refused, and the slot is free again.
+	if _, no, err = g.Admit(ctx, id, true); err != nil || no == nil || no.Code != "daily_quota" {
+		t.Fatalf("over the quota: %+v %v", no, err)
+	}
+	if g.Running(id) != 0 {
+		t.Fatal("a check refused for the quota kept its slot")
+	}
+	if !g.Acquire(id) {
+		t.Fatal("slot not free")
+	}
+	db.Close()
+	if _, no, err = g.Admit(ctx, id, true); err != nil || no == nil || no.Code != "too_many_checks" {
+		t.Fatalf("at the limit of checks at once: %+v %v", no, err)
+	}
+	// A database error gives the slot back too.
+	g.Release(id)
+	if _, _, err = g.Admit(ctx, id, true); err == nil {
+		t.Fatal("no error from a closed database")
+	}
+	if g.Running(id) != 0 {
+		t.Fatal("a check not admitted for an error kept its slot")
+	}
+}
+
 func TestDefaults(t *testing.T) {
 	g, _, id, _ := setup(t, store.Limits{Concurrent: 5})
 	g.SetDefaults(store.Limits{Concurrent: 2, DailyQuota: 10})

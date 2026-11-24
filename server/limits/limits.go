@@ -345,37 +345,45 @@ type Refusal struct {
 	Retry   time.Duration
 }
 
-// Admit admits a check of the tenant: it counts it today (refused if the
-// daily quota is used up) and takes a check slot (refused if the tenant
-// has Limits.Concurrent checks running). If admitted, done must be
-// called when the check ends; refund says whether the server failed to
-// do it, which takes the count of today back.
+// Admit admits a check of the tenant: it takes a check slot (refused if
+// the tenant has Limits.Concurrent checks running) and counts it today
+// (refused if the daily quota is used up). The slot is taken first, in
+// memory, so a tenant at its limit of checks at once that keeps asking
+// costs no write to the database (a count and its refund) and no check
+// of another request is refused for the quota by a count taken back a
+// moment later. If admitted, done must be called when the check ends;
+// refund says whether the server failed to do it, which takes the count
+// back from the day it was accepted.
 func (g *Guard) Admit(ctx context.Context, tenantID int64, slot bool) (done func(refund bool), no *Refusal, err error) {
 	if g == nil {
 		return func(bool) {}, nil, nil
+	}
+	if slot && !g.Acquire(tenantID) {
+		g.refusals.Inc("too_many_checks")
+		return nil, &Refusal{Code: "too_many_checks", Retry: time.Second,
+			Message: "this tenant has " + strconv.Itoa(g.Limits(tenantID).Concurrent) + " checks running, its limit; try again in a moment"}, nil
+	}
+	release := func() {
+		if slot {
+			g.Release(tenantID)
+		}
 	}
 	// The check is counted on the day it is accepted, and taken back
 	// from that day, even if it ends after midnight.
 	at := g.now()
 	ok, wait, err := g.TakeDaily(ctx, tenantID, at)
 	if err != nil {
+		release()
 		return nil, nil, err
 	}
 	if !ok {
+		release()
 		g.refusals.Inc("daily_quota")
 		return nil, &Refusal{Code: "daily_quota", Retry: wait,
 			Message: "the daily quota of " + strconv.Itoa(g.Limits(tenantID).DailyQuota) + " checks of this tenant is used up; try again tomorrow (UTC)"}, nil
 	}
-	if slot && !g.Acquire(tenantID) {
-		g.refusals.Inc("too_many_checks")
-		g.RefundJob(ctx, tenantID, at)
-		return nil, &Refusal{Code: "too_many_checks", Retry: time.Second,
-			Message: "this tenant has " + strconv.Itoa(g.Limits(tenantID).Concurrent) + " checks running, its limit; try again in a moment"}, nil
-	}
 	return func(refund bool) {
-		if slot {
-			g.Release(tenantID)
-		}
+		release()
 		if refund {
 			g.RefundJob(ctx, tenantID, at)
 		}
