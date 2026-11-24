@@ -92,6 +92,8 @@ xrechnung-exempt-card/valid-cii.xml	TAX	14/215/09876	LAB-26-004711
 xrechnung-exempt-card/valid-ubl.xml	TAX	14/215/09876	LAB-26-004711
 xrechnung-final-construction/valid-cii.xml	VAT	DE135792460	SR-2026-0312
 xrechnung-final-construction/valid-ubl.xml	VAT	DE135792460	SR-2026-0312
+xrechnung-heat-direct-debit-payee/valid-cii.xml	VAT	DE334455664	WV-2026-10-55102
+xrechnung-heat-direct-debit-payee/valid-ubl.xml	VAT	DE334455664	WV-2026-10-55102
 xrechnung-partial-invoice/valid-cii.xml	VAT	DE135792460	AR-2026-0312-02
 xrechnung-partial-invoice/valid-ubl.xml	VAT	DE135792460	AR-2026-0312-02
 xrechnung-payee-delivery/valid-cii.xml	VAT	DE732050804	CAT-2026-1107

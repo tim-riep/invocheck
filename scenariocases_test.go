@@ -686,6 +686,18 @@ var scenarios = []scenario{
 		{name: "charge-reason-code", about: "a document level charge with a reason code of the allowances",
 			edits: []edit{{"<ReasonCode>ABK</ReasonCode>", "<ReasonCode>95</ReasonCode>"}}, expect: map[string][]string{"ubl": {"BR-CL-20"}, "cii": {"BR-CL-20", "FX-SCH-A-000604"}}},
 	}},
+	// The creditor identifier (BT-90) of a direct debit with a payee goes
+	// to the payee in UBL (cac:PayeeParty with the scheme SEPA).
+	{name: "xrechnung-heat-direct-debit-payee", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: vatKey("DE334455664", "WV-2026-10-55102"), variants: []scenarioVariant{
+		{name: "creditor-identifier", about: "a direct debit without the creditor identifier (BT-90) of the payee",
+			edits: []edit{{"<CreditorIdentifier>DE47ZZZ00000123456</CreditorIdentifier>", ""}}, expect: rulesFor("BR-DE-30"), reject: true},
+		{name: "debited-account", about: "a direct debit without the debited account (BT-91)",
+			edits: []edit{{"<DebitedAccountIdentifier>DE23213522400000123456</DebitedAccountIdentifier>", ""}}, expect: rulesFor("BR-DE-31"), reject: true},
+		{name: "delivery-post-code", about: "a delivery address without post code (BT-78)",
+			edits: []edit{{"<City>Scharbeutz</City><PostCode>23684</PostCode>", "<City>Scharbeutz</City>"}}, expect: rulesFor("BR-DE-11"), reject: true},
+		{name: "delivery-city", about: "a delivery address without city (BT-77)",
+			edits: []edit{{"<City>Scharbeutz</City><PostCode>23684</PostCode>", "<PostCode>23684</PostCode>"}}, expect: rulesFor("BR-DE-10"), reject: true},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

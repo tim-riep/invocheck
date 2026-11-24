@@ -1341,7 +1341,12 @@ and e-mail addresses, and fails the run if it finds one.
   the freight as a charge in K; a carpenter's final invoice to a
   household with hours in quarter hours, a line allowance and a document
   level charge in percent that both need rounding, two instalments as
-  prepaid amount and a negative rounding amount to a whole euro. CEN
+  prepaid amount and a negative rounding amount to a whole euro; an
+  XRechnung of a district heating supplier to a municipality collected by
+  SEPA direct debit by a billing service as payee, with the creditor
+  identifier of the payee, whose variants leave out the creditor
+  identifier, the debited account and parts of the delivery address
+  (BR-DE-10, BR-DE-11, BR-DE-30, BR-DE-31). CEN
   checks a VAT amount only to within one unit of the currency, so a VAT
   amount cut off at the cent instead of rounded breaks no rule.
   `billing.xml` is the BillingDocument written by hand, `valid-ubl.xml` and

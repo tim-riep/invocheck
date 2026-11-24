@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- An XRechnung of a district heating supplier to a municipality for
+     October, collected by SEPA direct debit (59) by a billing service as
+     payee (BG-10): the creditor identifier (BT-90) is the payee's, the
+     mandate (BT-89) and the debited account (BT-91) the municipality's.
+     Heat by the megawatt hour with three decimals, the monthly basic
+     charge and the meter rent at 19 %, VAT rounded half up (5661.14 x
+     19 % = 1075.6166). Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>WV-2026-10-55102</DocumentNumber>
+  <IssueDate>2026-11-05</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-11-20</PaymentDueDate>
+  <BuyerReference>01055046-FW-0815-21</BuyerReference>
+  <ContractReference>WL-2023-0114</ContractReference>
+  <PaymentTerms>Der Betrag wird am 20.11.2026 von der Abrechnungszentrum Nord GmbH per SEPA-Lastschrift eingezogen.</PaymentTerms>
+  <ProcessControl><BusinessProcess>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</BusinessProcess><SpecificationIdentifier>urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Wärmeversorgung Ostholstein GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 2218 OH</LegalRegistrationIdentifier>
+    <VATIdentifier>DE334455664</VATIdentifier>
+    <ElectronicAddress schemeID="EM">rechnung@waerme-oh.example</ElectronicAddress>
+    <PostalAddress><Line1>Hafenstraße 21</Line1><City>Neustadt in Holstein</City><PostCode>23730</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Kundenservice</ContactPoint><Telephone>+49 4561 51800</Telephone><Email>kundenservice@waerme-oh.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Gemeinde Scharbeutz, Gebäudemanagement</Name>
+    <ElectronicAddress schemeID="0204">01055046-FW-0815-21</ElectronicAddress>
+    <PostalAddress><Line1>Am Bürgerhaus 2</Line1><City>Scharbeutz</City><PostCode>23683</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Gebäudemanagement</ContactPoint><Email>gebaeude@scharbeutz.example</Email></Contact>
+  </Buyer>
+  <Payee>
+    <Name>Abrechnungszentrum Nord GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 15520 KI</LegalRegistrationIdentifier>
+  </Payee>
+  <Delivery>
+    <RecipientName>Grundschule Pönitz</RecipientName>
+    <LocationIdentifier>DE0004711000000000000000000123456</LocationIdentifier>
+    <BillingPeriod><StartDate>2026-10-01</StartDate><EndDate>2026-10-31</EndDate></BillingPeriod>
+    <Address><Line1>Schulstraße 8</Line1><City>Scharbeutz</City><PostCode>23684</PostCode><CountryCode>DE</CountryCode></Address>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>59</PaymentMeansCode>
+    <RemittanceInformation>WV-2026-10-55102</RemittanceInformation>
+    <DirectDebit><MandateReference>AZN-SCH-00417</MandateReference><CreditorIdentifier>DE47ZZZ00000123456</CreditorIdentifier><DebitedAccountIdentifier>DE23213522400000123456</DebitedAccountIdentifier></DirectDebit>
+  </PaymentInstructions>
+  <DocumentTotals>
+    <LineNetTotal>5661.14</LineNetTotal>
+    <TotalWithoutVAT>5661.14</TotalWithoutVAT>
+    <VATTotal>1075.62</VATTotal>
+    <TotalWithVAT>6736.76</TotalWithVAT>
+    <AmountDue>6736.76</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>5661.14</TaxableAmount><VATAmount>1075.62</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Note>Zählerstand 01.10.: 1.204,118 MWh, 31.10.: 1.252,718 MWh</Note>
+    <Quantity>48.600</Quantity>
+    <UnitCode>MWH</UnitCode>
+    <NetAmount>5462.64</NetAmount>
+    <PriceDetails><NetPrice>112.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Fernwärme Arbeitspreis</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>MON</UnitCode>
+    <NetAmount>186.00</NetAmount>
+    <PriceDetails><NetPrice>186.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Grundpreis Anschlussleistung 120 kW</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>MON</UnitCode>
+    <NetAmount>12.50</NetAmount>
+    <PriceDetails><NetPrice>12.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Messpreis Wärmemengenzähler</Name></ItemInformation>
+  </Line>
+</BillingDocument>
