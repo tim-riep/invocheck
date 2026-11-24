@@ -11,10 +11,11 @@ import (
 
 func TestNiceMax(t *testing.T) {
 	for _, c := range []struct{ n, top, step int64 }{
-		{0, 4, 1}, {3, 4, 1}, {5, 5, 1}, {7, 10, 2}, {11, 20, 5}, {31, 40, 10}, {41, 50, 10}, {99, 100, 20}, {1001, 2000, 500},
+		{0, 4, 1}, {3, 4, 1}, {5, 6, 2}, {7, 8, 2}, {11, 15, 5}, {31, 40, 10}, {41, 60, 20}, {50, 60, 20}, {99, 100, 25},
+		{210, 300, 100}, {1001, 1500, 500}, {1272, 1500, 500}, {4000, 4000, 1000}, {4001, 6000, 2000},
 	} {
 		top, step := niceMax(c.n)
-		if top != c.top || step != c.step || top < c.n {
+		if top != c.top || step != c.step || top < c.n || top/step > 4 {
 			t.Errorf("niceMax(%d) = %d, %d; want %d, %d", c.n, top, step, c.top, c.step)
 		}
 	}

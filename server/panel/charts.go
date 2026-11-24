@@ -64,26 +64,27 @@ type barChart struct {
 	LabelY, TickX float64
 }
 
-// niceMax rounds n up to 1, 2 or 5 times a power of ten, and returns the
-// step of the ticks (a quarter or a fifth of it).
+// niceMax returns the top of the scale for a largest value n and the
+// step of its ticks: a step of 1, 2, 2.5 or 5 times a power of ten that
+// gives at most four steps above zero, and the first multiple of it at
+// or above n.
 func niceMax(n int64) (top, step int64) {
 	if n <= 4 {
 		return 4, 1
 	}
-	p := int64(math.Pow(10, math.Floor(math.Log10(float64(n)))))
-	for _, m := range []int64{1, 2, 4, 5, 10} {
-		if m*p >= n {
-			top = m * p
+	rough := float64(n) / 4
+	mag := int64(math.Pow(10, math.Floor(math.Log10(rough))))
+	for _, m := range []float64{1, 2, 2.5, 5, 10} {
+		s := int64(m * float64(mag))
+		if float64(s) != m*float64(mag) {
+			continue // 2.5 of 1: no integer step
+		}
+		if float64(s) >= rough {
+			step = s
 			break
 		}
 	}
-	switch top / p {
-	case 2, 4:
-		step = top / 4
-	default: // 1, 5, 10
-		step = top / 5
-	}
-	return top, max(step, 1)
+	return (n + step - 1) / step * step, step
 }
 
 // periods lists the periods of [from, to] in the format of measure.Stats.
