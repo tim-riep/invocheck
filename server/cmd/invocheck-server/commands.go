@@ -35,6 +35,9 @@ commands (they work on data_dir/main.db of the configuration):
   apikey create [-name NAME] [-expires DURATION] SLUG
   apikey list SLUG
   apikey revoke SLUG ID
+  loadtest [-url URL -key KEY] [-c N] [-n N] [-async SHARE] ...
+                    (concurrent checks and their latencies; without -url
+                    against a server in this process: loadtest -h)
 
 Without -password-stdin a random password is generated and printed once.
 An API key is printed once and only its hash is stored. A generated
@@ -59,6 +62,9 @@ func command(cfg config.Config, args []string, stdin io.Reader, stdout, stderr i
 	if args[0] == "help" {
 		fmt.Fprint(stdout, strings.TrimPrefix(commandsUsage, "\n"))
 		return 0
+	}
+	if args[0] == "loadtest" {
+		return loadtestCmd(cfg, args[1:], stdout, stderr)
 	}
 	ctx := context.Background()
 	db, err := openDB(ctx, cfg)
