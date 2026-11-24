@@ -116,6 +116,8 @@ xrechnung-credit-note/valid-cii.xml	VAT	DE271828180	XR-GS-2026-0003
 xrechnung-credit-note/valid-ubl.xml	VAT	DE271828180	XR-GS-2026-0003
 xrechnung-direct-debit/valid-cii.xml	VAT	DE271828180	XR-2026-10-0007
 xrechnung-direct-debit/valid-ubl.xml	VAT	DE271828180	XR-2026-10-0007
+xrechnung-electric-bus-tender/valid-cii.xml	VAT	DE294817367	EB-2026-00071
+xrechnung-electric-bus-tender/valid-ubl.xml	VAT	DE294817367	EB-2026-00071
 xrechnung-exempt-card/valid-cii.xml	TAX	14/215/09876	LAB-26-004711
 xrechnung-exempt-card/valid-ubl.xml	TAX	14/215/09876	LAB-26-004711
 xrechnung-final-construction/valid-cii.xml	VAT	DE135792460	SR-2026-0312

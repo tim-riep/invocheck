@@ -950,6 +950,15 @@ var scenarios = []scenario{
 			// breakdown to the lines (see club-membership-fees).
 			expect: map[string][]string{"ubl": {"BR-AG-01", "BR-CO-18"}, "cii": {"BR-CO-14", "BR-CO-18", "(structural)", "FX-SCH-A-000173"}}},
 	}},
+	// The extension of XRechnung for the Clean Vehicles Directive (CVD)
+	// classifies a vehicle by the scheme CVD, which is not in UNTDID 7143,
+	// so CEN reports BR-CL-13 for it: this scenario stays without it.
+	{name: "xrechnung-electric-bus-tender", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: vatKey("DE294817367", "EB-2026-00071"), variants: []scenarioVariant{
+		{name: "external-location", about: "an external document (BT-124) whose URL has no scheme",
+			edits: []edit{{"<ExternalLocation>https://elektrobus-sued.example/", "<ExternalLocation>elektrobus-sued.example/"}}, expect: rulesFor("BR-TMP-2"), reject: true},
+		{name: "classification-scheme", about: "the bus classified by the scheme CVD of the Clean Vehicles Directive, which UNTDID 7143 does not list",
+			edits: []edit{{"<SellerIdentifier>EB12-2026</SellerIdentifier>", `<SellerIdentifier>EB12-2026</SellerIdentifier><ClassificationIdentifier schemeID="CVD">M3</ClassificationIdentifier>`}}, expect: rulesFor("BR-CL-13")},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

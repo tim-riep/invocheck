@@ -1513,7 +1513,13 @@ and e-mail addresses, and fails the run if it finds one.
   checked by CEN 1.3.16, whose variants break the rates, identifiers,
   breakdown and exemption rules of IPSI (BR-AG-01 to BR-AG-10; the CII
   Schematron of CEN checks BR-AG-01 and BR-O-01 only from the breakdown to
-  the lines and never reports BR-AG-09). Two cases cannot be variants:
+  the lines and never reports BR-AG-09); an XRechnung for an electric bus
+  bought by tender, with the tender or lot (BT-17), contract and order
+  references and the type approval as an external document, whose
+  variants give that document a URL without scheme (BR-TMP-2) and classify
+  the bus by the scheme CVD of the Clean Vehicles Directive, which UNTDID
+  7143 does not list (BR-CL-13; the CVD extension of XRechnung requires
+  such a line, so CEN reports BR-CL-13 for each of its invoices). Two cases cannot be variants:
   CEN does not
   report BR-CO-25 (an amount due without due date or payment terms), and a
   type code XRechnung does not list (BR-DE-17) is a warning only. CEN
