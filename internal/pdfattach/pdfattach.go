@@ -125,7 +125,8 @@ type reader struct {
 	decoded int64
 	objstm  map[int][]int // offsets of the objects of a decoded object stream
 	stmData map[int][]byte
-	ends    []int // offsets of all "endstream", once needed
+	ends    []int       // offsets of all "endstream", once needed
+	offsets map[int]int // offsets of the objects a scan finds, once needed
 }
 
 // nextEndstream finds the first "endstream" at or after start. The
@@ -521,6 +522,11 @@ func (r *reader) resolve(v any, depth int) (any, error) {
 	if !ok || e.kind == 0 {
 		return nil, nil // a missing object is null
 	}
+	// Reading an object can read others (the /Length of a stream, an
+	// object stream): their nesting is bounded like that of references.
+	if len(r.busy) >= r.lim.MaxDepth {
+		return nil, &LimitError{What: fmt.Sprintf("objects that need more than %d others to be read", r.lim.MaxDepth)}
+	}
 	r.busy[rf.num] = true
 	defer delete(r.busy, rf.num)
 	var o any
@@ -531,6 +537,13 @@ func (r *reader) resolve(v any, depth int) (any, error) {
 			return nil, fmt.Errorf("object %d out of the file", rf.num)
 		}
 		o, err = r.parser(e.off).object(rf.num)
+		if err != nil && !e.inScan {
+			// A wrong offset in the cross-reference: the object is
+			// looked for where a scan of the file finds it.
+			if off, ok := r.scanned()[rf.num]; ok && off != e.off {
+				o, err = r.parser(off).object(rf.num)
+			}
+		}
 	case 2:
 		o, err = r.inStream(e.off, e.idx, rf.num)
 	}
@@ -539,6 +552,20 @@ func (r *reader) resolve(v any, depth int) (any, error) {
 	}
 	r.cache[rf.num] = o
 	return r.resolve(o, depth+1)
+}
+
+// scanned returns the offsets of the objects found by a scan of the
+// file, the last definition of each number; found once, for at most
+// MaxObjects objects.
+func (r *reader) scanned() map[int]int {
+	if r.offsets == nil {
+		r.offsets = map[int]int{}
+		for _, m := range objRe.FindAllSubmatchIndex(r.b, r.lim.MaxObjects) {
+			num, _ := strconv.Atoi(string(r.b[m[2]:m[3]]))
+			r.offsets[num] = m[2]
+		}
+	}
+	return r.offsets
 }
 
 // objStream decodes an object stream and returns the numbers of its

@@ -60,6 +60,25 @@ func TestVariants(t *testing.T) {
 	}
 }
 
+// An offset of the cross-reference that is wrong is repaired by a scan
+// for that object; the rest of the cross-reference is used.
+func TestWrongOffset(t *testing.T) {
+	b := pdfgen.Build(pdfgen.Options{Attachments: []pdfgen.Attachment{{Name: "factur-x.xml", Data: invoice, AFRelationship: "Data"}}})
+	// Object 5 is the embedded file stream: shift its entry by 3 bytes.
+	x := bytes.LastIndex(b, []byte("\nxref\n")) + 1
+	lines := bytes.Split(b[x:], []byte("\n"))
+	entry := lines[2+5]
+	off := 0
+	fmt.Sscanf(string(entry), "%d", &off)
+	bad := []byte(fmt.Sprintf("%010d", off+3))
+	i := x + bytes.Index(b[x:], entry)
+	copy(b[i:], bad)
+	d := read(t, b)
+	if d.Rebuilt || len(d.Files) != 1 || !bytes.Equal(d.Files[0].Data, invoice) {
+		t.Errorf("rebuilt %v, %+v", d.Rebuilt, d.Files)
+	}
+}
+
 func TestJunkBeforeHeader(t *testing.T) {
 	b := pdfgen.Build(pdfgen.Options{Attachments: []pdfgen.Attachment{{Name: "a.xml", Data: invoice}}})
 	d := read(t, append([]byte("junk\n"), b...))
@@ -175,6 +194,22 @@ func TestHostile(t *testing.T) {
 				t.Errorf("took %v", time.Since(start))
 			}
 		})
+	}
+}
+
+// A chain of streams whose /Length is the next stream is bounded, not
+// followed into a deep recursion: past the limit the /Length is not
+// used, and the data ends before endstream.
+func TestLengthChain(t *testing.T) {
+	var objs []string
+	objs = append(objs, "<< /Type /Catalog /Metadata 2 0 R >>")
+	for i := 2; i < 5000; i++ {
+		objs = append(objs, fmt.Sprintf("<< /Length %d 0 R >>\nstream\nx\nendstream", i+1))
+	}
+	objs = append(objs, "1")
+	d, err := Read(hand(1, objs...), Limits{})
+	if err != nil || string(d.XMP) != "x" {
+		t.Errorf("%v %+v", err, d)
 	}
 }
 
