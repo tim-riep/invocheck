@@ -2253,3 +2253,45 @@ an unclean path (a backslash is escaped, so no `/\host` leaves the
 site); the outbox's drop and retry paths; the guard's limits read under
 the jobs manager's lock (a read of the tenant every 5 seconds, no
 connection held while waiting for the lock).
+
+## Audit log, backup and tenant data (after M14)
+
+An operations addition, not a milestone of the plan.
+
+- **Audit log.** `audit_log` in `main.db` (migration 8). The panels
+  record logins and failed logins (password and OIDC; the address tried
+  is the actor of a failed one), logouts, users, API keys, the callback
+  secret, OIDC, settings and deleted jobs; the admin panel tenants,
+  retention days and provider, owners and domain mappings; the
+  subcommands what they change, as actor `cli`. A tenant's owners see
+  their tenant's entries at `/panel/audit` (an administrator's changes to
+  the tenant are entered under the tenant, so they see those too), the
+  administrators everything at `/admin/audit` (filter by tenant, `-` for
+  the platform, and by action or its prefix), the CLI with `audit list`.
+  Decided: refusals of the login limits are not recorded, so a flood
+  cannot grow the table faster than the limits let it try; texts are cut
+  to bounded lengths; a failure to write an entry is logged and does not
+  fail the request, whose action is done by then. `audit.retention`
+  (default 8760h) is purged by the panel's hourly sweep. Tests
+  `TestAudit`, `TestAuditLog`, `TestSweepPurgesTheAuditLog`.
+- **Backup and restore.** `db backup FILE` uses `VACUUM INTO` (a
+  consistent snapshot with the WAL, while the server runs) and checks
+  the copy with `PRAGMA integrity_check`; `-db measure|outbox` copies the
+  other databases. `db restore -yes FILE` runs with the server stopped:
+  it checks the file and its schema version (not newer than the binary),
+  keeps the replaced database with its WAL beside it, renames the copy
+  in place and migrates it. Decided against an online restore (caches,
+  open connections, running jobs) and against guessing whether a server
+  holds the file. The buffer is not backed up; the providers' archives
+  are, with each provider's own means (README).
+- **Export and deletion of a tenant.** `retention.Manager.Export` writes
+  one ZIP of the tenant's rows and files (buffer and archive), never a
+  password hash, key hash, callback or client secret;
+  `DeleteTenant` disables the tenant, deletes the objects below
+  `{slug}/` in every provider and the buffer directory, then the rows by
+  the foreign keys. `deleted_tenants` (migration 9) keeps a deleted id
+  from being given again: SQLite would reuse the highest id, and the
+  measurement counts by tenant id. CLI `tenant export`, `tenant delete
+  -confirm SLUG`, the admin panel's tenant page (delete: type the slug)
+  and the owners' "Data export" page. Tests `TestExportAndDeleteTenant`,
+  `TestAdminExportAndDeleteTenant`, `TestBackupRestoreExportDelete`.
