@@ -268,6 +268,7 @@ XML came from a PDF, the command line tool prints `(PDF: factur-x.xml)`.
 | Several of the known names: the first in the order above is checked | warning |
 | The file is not in the array `AF` of the catalog, as PDF/A-3 requires | warning |
 | No `AFRelationship`, or one other than `Data`, `Source`, `Alternative` | warning |
+| XMP metadata that do not declare PDF/A-3 (`pdfaid:part`) | warning |
 | No XMP metadata of Factur-X / ZUGFeRD (`ConformanceLevel`, `DocumentFileName`, in any of their namespaces, as elements or attributes) | warning |
 | `fx:DocumentFileName` names another file than the one embedded | warning |
 | `fx:ConformanceLevel` disagrees with the profile of BT-24 of the CII (MINIMUM, BASIC WL, BASIC, EN 16931, EXTENDED, XRECHNUNG; spaces and case do not matter, COMFORT of ZUGFeRD 1 is EN 16931) | warning, at BT-24 |

@@ -135,6 +135,13 @@ func (c *Checker) fromPDF(data []byte, lang string) ([]byte, *Container, []Findi
 	default:
 		warn("pdf-afrel-invalid", f.Name, f.AFRelationship)
 	}
+	if xmp.xmp && xmp.part != "3" {
+		part := xmp.part
+		if part == "" {
+			part = "-"
+		}
+		warn("pdf-pdfa", part)
+	}
 	switch {
 	case !xmp.found:
 		warn("pdf-noxmp")
@@ -157,7 +164,11 @@ func quoted(ss []string) []string {
 type xmpFacts struct {
 	found           bool // the schema is there
 	level, fileName string
+	xmp             bool   // there is XMP metadata at all
+	part            string // pdfaid:part, the part of PDF/A
 }
+
+const nsPDFAID = "http://www.aiim.org/pdfa/ns/id/"
 
 // readXMP reads fx:ConformanceLevel and fx:DocumentFileName, as elements
 // or as attributes of rdf:Description, in any of the namespaces of
@@ -167,6 +178,7 @@ func readXMP(b []byte) xmpFacts {
 	if len(b) == 0 {
 		return x
 	}
+	x.xmp = true
 	isFX := func(space string) bool {
 		return strings.Contains(space, "CrossIndustryDocument") || strings.Contains(space, "factur-x") || strings.Contains(space, "zugferd") || strings.Contains(space, "xrechnung")
 	}
@@ -197,8 +209,15 @@ func readXMP(b []byte) xmpFacts {
 				if isFX(a.Name.Space) {
 					set(a.Name.Local, a.Value)
 				}
+				if a.Name.Space == nsPDFAID && a.Name.Local == "part" {
+					x.part = strings.TrimSpace(a.Value)
+				}
 			}
 			cur = ""
+			if t.Name.Space == nsPDFAID && t.Name.Local == "part" {
+				cur = "pdfa:part"
+				buf.Reset()
+			}
 			if isFX(t.Name.Space) {
 				cur = t.Name.Local
 				buf.Reset()
@@ -208,7 +227,10 @@ func readXMP(b []byte) xmpFacts {
 				buf.Write(t)
 			}
 		case xml.EndElement:
-			if cur != "" && t.Name.Local == cur {
+			switch {
+			case cur == "pdfa:part" && t.Name.Local == "part":
+				x.part = strings.TrimSpace(buf.String())
+			case cur != "" && t.Name.Local == cur:
 				set(cur, buf.String())
 			}
 			cur = ""

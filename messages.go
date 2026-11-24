@@ -92,6 +92,10 @@ var messages = map[string][2]string{
 		"Die XMP-Metadaten der PDF-Datei enthalten keine Angaben zu ZUGFeRD / Factur-X (ConformanceLevel, DocumentFileName).",
 		"The XMP metadata of the PDF file hold no data of ZUGFeRD / Factur-X (ConformanceLevel, DocumentFileName).",
 	},
+	"pdf-pdfa": {
+		"Die XMP-Metadaten erklären die PDF-Datei nicht als PDF/A-3 (pdfaid:part %s). ZUGFeRD und Factur-X verlangen PDF/A-3, das allein Anhänge beliebiger Art erlaubt.",
+		"The XMP metadata do not declare the PDF file as PDF/A-3 (pdfaid:part %s). ZUGFeRD and Factur-X require PDF/A-3, which alone allows attachments of any kind.",
+	},
 	"pdf-xmp-filename": {
 		"Die XMP-Metadaten nennen die Datei %q, eingebettet ist %q.",
 		"The XMP metadata name the file %q, the embedded file is %q.",
