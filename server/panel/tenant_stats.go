@@ -1,6 +1,7 @@
 package panel
 
 import (
+	"context"
 	"html/template"
 	"net/http"
 	"slices"
@@ -12,10 +13,14 @@ import (
 var tenantStatsTexts = map[string]map[string]string{
 	"en": {
 		"nav.stats":         "Statistics",
+		"stats.recent":      "Checks of the last 14 days",
+		"stats.more":        "More statistics",
 		"stats.tenant_note": "The checks of this tenant through the API and this panel, as the server counts them.",
 	},
 	"de": {
 		"nav.stats":         "Statistik",
+		"stats.recent":      "Prüfungen der letzten 14 Tage",
+		"stats.more":        "Mehr Statistik",
 		"stats.tenant_note": "Die Prüfungen dieses Mandanten über die API und dieses Panel, wie der Server sie zählt.",
 	},
 }
@@ -80,4 +85,25 @@ func (p *Panel) statsPage(w http.ResponseWriter, r *http.Request, rq *request) {
 		"Periods": []string{"all", measure.ByDay, measure.ByWeek, measure.ByMonth},
 	}
 	p.render(w, http.StatusOK, "stats", v)
+}
+
+// recentDays is the range of the overview's chart.
+const recentDays = 14
+
+// recentChart is the overview's chart: the tenant's checks by day over
+// the last recentDays days, all modes together.
+func recentChart(ctx context.Context, src measure.Source, v *view, tenantID int64, now time.Time) (barChart, error) {
+	to := now.UTC().Truncate(24 * time.Hour)
+	from := to.AddDate(0, 0, -(recentDays - 1))
+	rows, err := src.Stats(ctx, measure.Query{From: from, To: to, TenantID: tenantID, Group: []string{measure.ByDay}})
+	if err != nil {
+		return barChart{}, err
+	}
+	byDay := map[string]measure.Row{}
+	var most int64
+	for _, r := range rows {
+		byDay[r.Period] = r
+		most = max(most, r.Checks)
+	}
+	return buildChart(v.T("stats.recent"), periods(measure.ByDay, from, to), byDay, most), nil
 }

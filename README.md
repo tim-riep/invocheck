@@ -648,7 +648,7 @@ Pages:
 
 | Page | Who | What |
 |---|---|---|
-| Overview | everyone | buffered checks by state and verdict (each count links to the checks filtered to it), the last ten checks; the tenant's [limits](#tenant-limits-and-fair-scheduling) and its usage (checks running and waiting, checks today, requests left this minute, largest upload) |
+| Overview | everyone | buffered checks by state and verdict (each count links to the checks filtered to it); with a configured measurement a chart of the tenant's checks of the last 14 days (new documents, duplicates, not countable); the last ten checks; the tenant's [limits](#tenant-limits-and-fair-scheduling) and its usage (checks running and waiting, checks today, requests left this minute, largest upload) |
 | Check an invoice | everyone | upload an XML invoice; it is checked at once (as a sync job) and its page shows the HTML report |
 | Checks | everyone | the buffer with paging and filters by mode, state and verdict (the next page keeps them): each check's facts, download of the invoice and the JSON report, the HTML report shown in the page, delete |
 | Archive | everyone | whether retention is on and for how many days; the archived checks with paging (archived, file, mode, verdict, size, expiry) and the download of each archived file through the panel (see [Retention](#retention)) |

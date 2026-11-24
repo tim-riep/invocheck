@@ -477,7 +477,8 @@ stylesheet, no JavaScript needed; a little progressive enhancement is
 allowed as plain embedded JS without a build step. Pages, all under the
 tenant prefix `/panel/`:
 
-- Tenant: dashboard (recent jobs, verdicts), upload (sync check in the
+- Tenant: dashboard (recent jobs, verdicts, the checks of the last 14
+  days as a chart), upload (sync check in the
   browser with the HTML report), jobs (the buffer and the retention view,
   with download of invoice and report while kept; filters by mode, state
   and verdict), the tenant's own statistics, users, API keys, OIDC,

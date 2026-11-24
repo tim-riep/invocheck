@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
@@ -234,6 +235,13 @@ func TestMeasuredChecks(t *testing.T) {
 			t.Errorf("tenant stats%s show other tenants or a tenant filter", q)
 		}
 	}
+	// The overview: the last 14 days of acme, all modes together.
+	resp, body = o.get("/acme/panel/")
+	wantStatus(t, "tenant overview", resp, body, 200)
+	if n := strings.Count(body, `<figure class="chart">`); n != 1 || !strings.Contains(body, "Checks of the last 14 days · checks: 4") ||
+		!strings.Contains(body, "checks: 4, new documents: 1, duplicates: 2, not countable: 1") || !strings.Contains(body, `href="/acme/panel/stats">More statistics`) {
+		t.Errorf("overview chart (%d charts)", n)
+	}
 	resp, body = o.get("/acme/panel/stats?period=all&by=tenant&by=mode&tenant=beta&format=csv")
 	wantStatus(t, "tenant csv", resp, body, 200)
 	if want := "mode,checks,countable,not_countable,documents,duplicates\npoll,1,1,0,0,1\nsync,3,2,1,1,1\n"; body != want {
@@ -259,9 +267,43 @@ func TestAdminStatsNotConfigured(t *testing.T) {
 	if !strings.Contains(body, "measurement is not configured") {
 		t.Errorf("no note for the tenant: %.800s", body)
 	}
+	if _, body = o.get("/acme/panel/"); strings.Contains(body, `<figure class="chart">`) {
+		t.Error("a chart on the overview without a measurement")
+	}
 	resp, body = b.get("/admin/measurement")
 	wantStatus(t, "measurement page", resp, body, 200)
 	if !strings.Contains(body, "no measurement outbox") {
 		t.Errorf("no note: %.800s", body)
+	}
+}
+
+// failingStats is a measurement that cannot be read.
+type failingStats struct{}
+
+func (failingStats) Stats(context.Context, measure.Query) ([]measure.Row, error) {
+	return nil, errors.New("measurement server down")
+}
+
+// TestStatsUnavailable: when the measurement cannot be read the
+// statistics pages say so with 502, and the tenant's overview is shown
+// without its chart.
+func TestStatsUnavailable(t *testing.T) {
+	f := newPanelServer(t, nil, true)
+	f.admin.SetStats(failingStats{})
+	o := f.english(t)
+	o.login("acme", "member@acme.test")
+	resp, body := o.get("/acme/panel/")
+	wantStatus(t, "overview", resp, body, 200)
+	if strings.Contains(body, `<figure class="chart">`) || !strings.Contains(body, "Recent checks") {
+		t.Errorf("overview with a failing measurement: %.1500s", body)
+	}
+	resp, body = o.get("/acme/panel/stats")
+	wantStatus(t, "tenant stats", resp, body, http.StatusBadGateway)
+	a := f.english(t)
+	a.adminLogin()
+	resp, body = a.get("/admin/stats")
+	wantStatus(t, "admin stats", resp, body, http.StatusBadGateway)
+	if !strings.Contains(body, "could not be read") {
+		t.Errorf("admin stats: %.1500s", body)
 	}
 }

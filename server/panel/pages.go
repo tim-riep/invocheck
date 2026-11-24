@@ -71,7 +71,17 @@ func (p *Panel) dashboard(w http.ResponseWriter, r *http.Request, rq *request) {
 		return
 	}
 	v := p.view(rq, "dashboard")
-	v.Data = map[string]any{"Jobs": js, "States": cs, "Verdicts": vs, "Usage": usage}
+	data := map[string]any{"Jobs": js, "States": cs, "Verdicts": vs, "Usage": usage}
+	v.Data = data
+	if p.o.Stats != nil {
+		// The last two weeks, all modes together; the overview does
+		// without it if the measurement cannot be read.
+		if c, err := recentChart(r.Context(), p.o.Stats, v, rq.tenant.ID, time.Now()); err != nil {
+			p.o.Log.Warn("tenant overview statistics", "error", err.Error())
+		} else {
+			data["Charts"] = []barChart{c}
+		}
+	}
 	p.render(w, http.StatusOK, "dashboard", v)
 }
 
