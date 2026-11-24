@@ -1144,7 +1144,9 @@ are its finding numbers.
 ### Fairness and tenant limits
 
 - The job queue is one FIFO per tenant taken in turn (round robin), with
-  `jobs.tenant_queue` as a cap of places per tenant (V4).
+  `jobs.tenant_queue` as a cap of places per tenant (V4); a queued job
+  that is deleted or failed at its expiry gives its place back at once
+  (B1).
 - Limits per tenant, set in the admin panel or with `tenant set-limits`
   and defaulted by `tenant_limits`: checks at once (sync checks are
   refused with 429, jobs wait for a slot), API requests a minute (token

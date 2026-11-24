@@ -296,3 +296,52 @@ func TestRefundDayOfAcceptance(t *testing.T) {
 		t.Errorf("created at %v, want %v", j2.CreatedAt, stored.Truncate(time.Second))
 	}
 }
+
+// A deleted queued job gives its place back at once: with no runner
+// taking it, the tenant's share and the queue are free again, and the
+// round robin goes on with the other tenants' jobs.
+func TestDeleteQueuedGivesPlaceBack(t *testing.T) {
+	ctx := context.Background()
+	db, acme, dir := setup(t)
+	beta, err := db.CreateTenant(ctx, "beta", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := New(Options{DB: db, Worker: &fake{}, Dir: dir, Runners: 1, Queue: 10, TenantQueue: 2, CheckTimeout: time.Minute,
+		MaxAttempts: 1, TTL: time.Hour, KeepExpired: time.Hour})
+	submit := func(tn *store.Tenant) (*store.Job, error) {
+		return m.Submit(ctx, Submission{TenantID: tn.ID, TenantSlug: tn.Slug, Data: []byte("<x/>")})
+	}
+	// Not started: the jobs stay queued.
+	var queued []*store.Job
+	for _, tn := range []*store.Tenant{acme, beta, acme, beta} {
+		j, err := submit(tn)
+		if err != nil {
+			t.Fatal(err)
+		}
+		queued = append(queued, j)
+	}
+	if _, err := submit(acme); !errors.Is(err, ErrTenantQueueFull) {
+		t.Fatalf("acme's third job: %v, want ErrTenantQueueFull", err)
+	}
+	for _, j := range []*store.Job{queued[0], queued[2]} {
+		if err := m.Delete(ctx, acme.ID, j.ID); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if d, td := m.Depth(), m.TenantDepth(acme.ID); d != 2 || td != 0 {
+		t.Errorf("after deleting acme's queued jobs: depth %d, acme's %d; want 2 and 0", d, td)
+	}
+	j, err := submit(acme)
+	if err != nil {
+		t.Fatalf("acme's job after its queued jobs were deleted: %v", err)
+	}
+	rctx, stop := context.WithCancel(ctx)
+	defer func() { stop(); m.Stop(time.Second) }()
+	if err := m.Start(rctx); err != nil {
+		t.Fatal(err)
+	}
+	waitState(t, db, acme.ID, j.ID, store.StateDone)
+	waitState(t, db, beta.ID, queued[1].ID, store.StateDone)
+	waitState(t, db, beta.ID, queued[3].ID, store.StateDone)
+}

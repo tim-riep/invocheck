@@ -22,6 +22,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -435,7 +436,40 @@ func (m *Manager) Delete(ctx context.Context, tenantID int64, id string) error {
 		}
 		return err
 	}
+	// A queued job gives its place back now, not when a runner takes it:
+	// with the runners busy, a tenant that deleted its queued jobs would
+	// get 429 tenant_queue_full for new ones.
+	m.drop(tenantID, id)
 	return os.RemoveAll(m.dir(j.TenantSlug, j.ID))
+}
+
+// drop takes the job out of its tenant's queue, if it is there, and
+// gives its place back.
+func (m *Manager) drop(tenantID int64, id string) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	q := m.queues[tenantID]
+	i := slices.IndexFunc(q, func(r ref) bool { return r.id == id })
+	if i < 0 {
+		return
+	}
+	m.queued--
+	m.unpend(tenantID)
+	if q = slices.Delete(q, i, i+1); len(q) > 0 {
+		m.queues[tenantID] = q
+		return
+	}
+	delete(m.queues, tenantID)
+	idx := slices.Index(m.ring, tenantID)
+	m.ring = slices.Delete(m.ring, idx, idx+1)
+	if idx < m.next {
+		m.next--
+	}
+	if len(m.ring) > 0 {
+		m.next %= len(m.ring)
+	} else {
+		m.next = 0
+	}
 }
 
 // Open opens a file of the job (InvoiceFile, ReportFile, ReportHTMLFile).
@@ -721,6 +755,7 @@ func (m *Manager) SweepNow(ctx context.Context) error {
 		case err != nil:
 			errs = append(errs, err)
 		default:
+			m.drop(j.TenantID, j.ID)
 			m.o.Log.Warn("job failed: still queued at its expiry", "tenant", j.TenantSlug, "job_id", j.ID, "mode", j.Mode)
 			if m.o.Refund != nil {
 				m.o.Refund(ctx, j.TenantID, j.CreatedAt)
