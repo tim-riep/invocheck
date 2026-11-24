@@ -217,6 +217,7 @@ func TestNoisyTenantDoesNotStarve(t *testing.T) {
 func TestPanelLimits(t *testing.T) {
 	f := newPanelServer(t, nil, true)
 	g := limits.New(f.db, nil, nil)
+	g.SetDefaults(store.Limits{PerMinute: 1000})
 	f.pn.SetLimits(g)
 	b := f.english(t)
 	b.adminLogin()
@@ -257,7 +258,7 @@ func TestPanelLimits(t *testing.T) {
 	if acme.Settings.Limits != want {
 		t.Fatalf("stored %+v", acme.Settings.Limits)
 	}
-	for _, s := range []string{`name="max_upload" value="1MiB"`, `name="daily_quota" min="0" max="1000000000" value="1"`, "Limits and usage", "0 / 1"} {
+	for _, s := range []string{"the server&#39;s default applies: API requests a minute: 1000", `name="max_upload" value="1MiB"`, `name="daily_quota" min="0" max="1000000000" value="1"`, "Limits and usage", "0 / 1"} {
 		if !strings.Contains(body, s) {
 			t.Errorf("admin page without %q", s)
 		}
@@ -286,7 +287,7 @@ func TestPanelLimits(t *testing.T) {
 	resp, _ = b.post("/admin/tenants/acme", base)
 	wantStatus(t, "clear", resp, "", 200)
 	_, body = o.get("/acme/panel/")
-	if !strings.Contains(body, "no limit") {
+	if !strings.Contains(body, "no limit") || !strings.Contains(body, "1000 · 1000 left now") {
 		t.Errorf("dashboard without limits: %.2000s", body)
 	}
 }

@@ -498,6 +498,7 @@ with their defaults; the main ones:
 | `jobs.workers` | `2` | Checks at once; more wait for a free slot |
 | `jobs.queue` | `1000` | Asynchronous jobs waiting; beyond it `POST /jobs` is 429 |
 | `jobs.tenant_queue` | `0` (= `jobs.queue`) | Of those, the most of one tenant, so one tenant cannot fill the queue for all; beyond it `POST /jobs` is 429 `tenant_queue_full` |
+| `tenant_limits.concurrent`, `.per_minute`, `.max_upload`, `.daily_quota` | `0` (none) | Defaults of the [tenant limits](#tenant-limits-and-fair-scheduling) for each limit a tenant has not set itself |
 | `jobs.check_timeout` | `120s` | An asynchronous check that takes longer fails |
 | `jobs.no_worker_wait` | `10m` | How long after its submission an asynchronous job waits for a healthy worker (gateway) before it fails; tried again every 5 s meanwhile. 0 fails at once |
 | `jobs.max_attempts` | `3` | Starts of a job (a restart re-queues the jobs that were running; a check whose workers broke the connection counts too) before it fails |
@@ -765,8 +766,9 @@ Asynchronous jobs wait in one queue per tenant, and the runners
 (`jobs.workers`) take the tenants' jobs in turn (round robin): a tenant
 with a backlog of thousands delays another tenant's job by at most one
 job per runner, not by its backlog. A platform administrator sets, per
-tenant on its admin page (or with `tenant set-limits`), these limits (empty or 0: none; the server's
-own limits apply regardless):
+tenant on its admin page (or with `tenant set-limits`), these limits
+(empty or 0: the default of `tenant_limits` in the configuration, none
+unless configured; the server's own limits apply regardless):
 
 | Limit | Effect beyond it |
 |---|---|

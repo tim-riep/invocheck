@@ -372,6 +372,25 @@ func limitsForm(f *tenantForm, l store.Limits) {
 	}
 }
 
+// defaultsText describes the server's default limits ("" if none).
+func defaultsText(lang string, d store.Limits) string {
+	var parts []string
+	add := func(key string, v string) { parts = append(parts, text(lang, key)+": "+v) }
+	if d.Concurrent > 0 {
+		add("limits.concurrent", strconv.Itoa(d.Concurrent))
+	}
+	if d.PerMinute > 0 {
+		add("limits.per_minute", strconv.Itoa(d.PerMinute))
+	}
+	if d.MaxUpload > 0 {
+		add("limits.max_upload", config.Size(d.MaxUpload).String())
+	}
+	if d.DailyQuota > 0 {
+		add("limits.daily_quota", strconv.Itoa(d.DailyQuota))
+	}
+	return strings.Join(parts, " · ")
+}
+
 // parseLimits reads the limits of the form; key is the message of the
 // first bad field.
 func parseLimits(f tenantForm) (l store.Limits, key string) {
@@ -489,7 +508,7 @@ func (a *Admin) tenantViewSecret(w http.ResponseWriter, rq *request, status int,
 	v.Data = map[string]any{
 		"Tenant": t, "Address": address, "Form": f, "Providers": a.o.Providers, "ProviderKinds": kinds, "MaxTTL": a.p.o.BufferMaxTTL.String(),
 		"Counts": counts, "Buffered": buffered, "Users": len(users), "Domains": domains,
-		"OIDC": oidcState, "Usage": usage,
+		"OIDC": oidcState, "Usage": usage, "LimitDefaults": defaultsText(rq.lang, a.p.o.Limits.Defaults()),
 	}
 	a.render(w, status, "tenant", v)
 }

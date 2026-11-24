@@ -175,3 +175,18 @@ func TestInstrument(t *testing.T) {
 		}
 	}
 }
+
+// A default replaces each limit the tenant has not set.
+func TestDefaults(t *testing.T) {
+	g, _, id, _ := setup(t, store.Limits{Concurrent: 5})
+	g.SetDefaults(store.Limits{Concurrent: 2, DailyQuota: 10})
+	if l := g.Limits(id); l != (store.Limits{Concurrent: 5, DailyQuota: 10}) {
+		t.Fatalf("limits %+v", l)
+	}
+	if l := g.Limits(id + 1); l.Concurrent != 2 { // a tenant without limits (cached as none)
+		t.Fatalf("defaults %+v", l)
+	}
+	if u, _ := g.Usage(context.Background(), id); u.Limits.DailyQuota != 10 {
+		t.Fatalf("usage %+v", u)
+	}
+}

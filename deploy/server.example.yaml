@@ -39,6 +39,12 @@ jobs:
   max_attempts: 3               # starts of a job (a restart re-queues running jobs) before it fails
   no_worker_wait: 10m           # a job that finds no healthy worker waits this long after submission (0: fails at once)
 
+tenant_limits:                  # defaults for tenants without their own limits (admin panel, tenant set-limits); 0: none
+  concurrent: 0                 # checks at once (sync and async); beyond it a sync check is 429, jobs wait their turn
+  per_minute: 0                 # API requests a minute of all the tenant's keys; beyond it 429
+  max_upload: 0                 # largest request body, e.g. 10MiB (http.max_body caps it); beyond it 413
+  daily_quota: 0                # checks a day (UTC); beyond it 429 until midnight UTC
+
 buffer:
   ttl: 24h                      # finished jobs, inputs and reports are kept this long (per tenant: tenant set-buffer-ttl)
   sweep: 5m                     # how often expired jobs are removed

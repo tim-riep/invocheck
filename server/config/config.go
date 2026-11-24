@@ -36,12 +36,15 @@ type Config struct {
 	// Role of the process: all-in-one, gateway, worker or measurement.
 	Role string `yaml:"role"`
 	// DataDir holds the databases (main.db) and, later, buffers.
-	DataDir  string   `yaml:"data_dir"`
-	HTTP     HTTP     `yaml:"http"`
-	Tenancy  Tenancy  `yaml:"tenancy"`
-	Jobs     Jobs     `yaml:"jobs"`
-	Buffer   Buffer   `yaml:"buffer"`
-	Callback Callback `yaml:"callback"`
+	DataDir string  `yaml:"data_dir"`
+	HTTP    HTTP    `yaml:"http"`
+	Tenancy Tenancy `yaml:"tenancy"`
+	Jobs    Jobs    `yaml:"jobs"`
+	// TenantLimits are the limits of a tenant that has none of its own
+	// (set in the admin panel); 0 is no limit.
+	TenantLimits TenantLimits `yaml:"tenant_limits"`
+	Buffer       Buffer       `yaml:"buffer"`
+	Callback     Callback     `yaml:"callback"`
 	// Workers configures the gateway's worker pool and the worker role.
 	Workers Workers `yaml:"workers"`
 	// Measurement configures the counting of checks.
@@ -221,6 +224,15 @@ type Tenancy struct {
 	// Addressing is "path" (/{slug}/...) or "subdomain" ({slug}.{base}).
 	Addressing string `yaml:"addressing"`
 	BaseDomain string `yaml:"base_domain"`
+}
+
+// TenantLimits are the default limits of the tenants (README "Tenant
+// limits and fair scheduling"); a tenant's own limit replaces each.
+type TenantLimits struct {
+	Concurrent int  `yaml:"concurrent"`
+	PerMinute  int  `yaml:"per_minute"`
+	MaxUpload  Size `yaml:"max_upload"`
+	DailyQuota int  `yaml:"daily_quota"`
 }
 
 // Jobs configures the checks.
@@ -701,6 +713,9 @@ func (c *Config) Validate() error {
 	}
 	if c.Jobs.TenantQueue < 0 {
 		add("jobs.tenant_queue must not be negative (0: jobs.queue)")
+	}
+	if l := c.TenantLimits; l.Concurrent < 0 || l.PerMinute < 0 || l.DailyQuota < 0 || l.MaxUpload < 0 {
+		add("tenant_limits must not be negative (0: no limit)")
 	}
 	if c.Jobs.NoWorkerWait < 0 {
 		add("jobs.no_worker_wait must not be negative (0 fails at once)")

@@ -25,7 +25,7 @@
   <h2>{{$.T "admin.buffer"}}</h2>
   <label>{{$.T "admin.ttl_cap" $.Data.MaxTTL}} <input name="buffer_ttl_max" value="{{.TTLMax}}"></label>
   <h2>{{$.T "limits.title"}}</h2>
-  <p>{{$.T "admin.limits_note"}}</p>
+  <p>{{$.T "admin.limits_note"}}{{with $.Data.LimitDefaults}} {{$.T "admin.limits_defaults"}} {{.}}{{end}}</p>
   <label>{{$.T "limits.concurrent"}} <input type="number" name="concurrent" min="0" max="10000" value="{{.Concurrent}}"></label>
   <label>{{$.T "limits.per_minute"}} <input type="number" name="per_minute" min="0" max="1000000" value="{{.PerMinute}}"></label>
   <label>{{$.T "limits.max_upload"}} <input name="max_upload" value="{{.MaxUpload}}" placeholder="10MiB"></label>

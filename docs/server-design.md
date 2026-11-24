@@ -2766,6 +2766,11 @@ panel (README "Tenant limits and fair scheduling").
   midnight UTC. Every check is counted, with or without a quota, so the
   panels show the checks of the day; the jobs sweeper deletes counts
   older than 62 days.
+- **Defaults.** `tenant_limits` in the configuration gives each limit a
+  default for the tenants that have not set it (0 everywhere by default:
+  no limits unless configured). A tenant cannot be exempted from a
+  default other than by a higher limit of its own. The admin page shows
+  the defaults beside the form; the usage shows the limits in force.
 - **Where the limits live.** In `settings_json.limits` of the tenant (no
   schema change), set by the admin form or `tenant set-limits` (which
   replaces all four) through `SetTenantLimits`. The guard caches a tenant's limits for 5 s; the admin

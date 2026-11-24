@@ -42,6 +42,7 @@ import (
 	"github.com/tim-riep/invocheck/server/measure/outbox"
 	"github.com/tim-riep/invocheck/server/metrics"
 	"github.com/tim-riep/invocheck/server/proxy"
+	"github.com/tim-riep/invocheck/server/store"
 	"github.com/tim-riep/invocheck/server/workerapi"
 )
 
@@ -179,6 +180,8 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.List
 	rm.Start(rctx)
 	var dl *callback.Deliverer
 	guard := limits.New(db, nil, log)
+	tl := cfg.TenantLimits
+	guard.SetDefaults(store.Limits{Concurrent: tl.Concurrent, PerMinute: tl.PerMinute, MaxUpload: int64(tl.MaxUpload), DailyQuota: tl.DailyQuota})
 	if reg != nil {
 		guard.Instrument(reg)
 	}

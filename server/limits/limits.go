@@ -33,6 +33,8 @@ type Guard struct {
 
 	// refusals counts the refusals by limit (nil: not counted).
 	refusals *metrics.Counter
+	// defaults replace each limit a tenant has not set.
+	defaults store.Limits
 	// released, if set, is called after a slot is released.
 	released func()
 
@@ -76,7 +78,39 @@ func (g *Guard) Instrument(r *metrics.Registry) {
 	}
 }
 
-// Limits returns the tenant's limits, cached for CacheFor. A tenant that
+// SetDefaults sets the limits of a tenant that has not set one
+// (tenant_limits of the configuration). Call it before the guard is
+// used.
+func (g *Guard) SetDefaults(l store.Limits) { g.defaults = l }
+
+// Defaults are the limits of SetDefaults.
+func (g *Guard) Defaults() store.Limits {
+	if g == nil {
+		return store.Limits{}
+	}
+	return g.defaults
+}
+
+// withDefaults is l with the defaults for its unset limits.
+func (g *Guard) withDefaults(l store.Limits) store.Limits {
+	d := g.defaults
+	if l.Concurrent <= 0 {
+		l.Concurrent = d.Concurrent
+	}
+	if l.PerMinute <= 0 {
+		l.PerMinute = d.PerMinute
+	}
+	if l.MaxUpload <= 0 {
+		l.MaxUpload = d.MaxUpload
+	}
+	if l.DailyQuota <= 0 {
+		l.DailyQuota = d.DailyQuota
+	}
+	return l
+}
+
+// Limits returns the tenant's limits, cached for CacheFor, with the
+// defaults for those it has not set. A tenant that
 // cannot be read has no limits (the error is logged).
 func (g *Guard) Limits(tenantID int64) store.Limits {
 	if g == nil {
@@ -87,7 +121,7 @@ func (g *Guard) Limits(tenantID int64) store.Limits {
 	c, ok := g.cache[tenantID]
 	g.mu.Unlock()
 	if ok && now.Sub(c.at) < CacheFor && !now.Before(c.at) {
-		return c.l
+		return g.withDefaults(c.l)
 	}
 	var l store.Limits
 	t, err := g.db.Tenant(context.Background(), tenantID)
@@ -97,7 +131,7 @@ func (g *Guard) Limits(tenantID int64) store.Limits {
 		l = t.Settings.Limits
 	}
 	g.Set(tenantID, l)
-	return l
+	return g.withDefaults(l)
 }
 
 // Set puts the tenant's limits into the cache (after an administrator

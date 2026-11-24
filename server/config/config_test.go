@@ -57,13 +57,17 @@ jobs:
 log: {format: text}
 `)
 	c, err := Load(p, env(map[string]string{
-		"INVOCHECK_HTTP_LISTEN":         ":9100",
-		"INVOCHECK_JOBS_WORKERS":        "7",
-		"INVOCHECK_TENANCY_ADDRESSING":  "subdomain",
-		"INVOCHECK_TENANCY_BASE_DOMAIN": "Example.COM.",
+		"INVOCHECK_HTTP_LISTEN":              ":9100",
+		"INVOCHECK_JOBS_WORKERS":             "7",
+		"INVOCHECK_TENANCY_ADDRESSING":       "subdomain",
+		"INVOCHECK_TENANCY_BASE_DOMAIN":      "Example.COM.",
+		"INVOCHECK_TENANT_LIMITS_MAX_UPLOAD": "2MiB",
 	}))
 	if err != nil {
 		t.Fatal(err)
+	}
+	if c.TenantLimits.MaxUpload != 2<<20 {
+		t.Errorf("tenant_limits.max_upload from the environment: %d", c.TenantLimits.MaxUpload)
 	}
 	if c.HTTP.Listen != ":9100" || c.Jobs.Workers != 7 {
 		t.Errorf("environment does not override the file: listen %q, workers %d", c.HTTP.Listen, c.Jobs.Workers)
@@ -114,6 +118,7 @@ func TestInvalid(t *testing.T) {
 		{"jobs: {workers: 0}\n", "jobs.workers"},
 		{"jobs: {queue: 0}\n", "jobs.queue"},
 		{"jobs: {tenant_queue: -1}\n", "jobs.tenant_queue"},
+		{"tenant_limits: {concurrent: -1}\n", "tenant_limits"},
 		{"buffer: {ttl: 0s}\n", "buffer.ttl"},
 		{"buffer: {ttl: 72h, max_ttl: 48h}\n", "buffer.ttl must not be longer than buffer.max_ttl"},
 		{"jobs: {max_attempts: 0}\n", "jobs.max_attempts"},
