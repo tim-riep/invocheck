@@ -235,7 +235,7 @@
         </ram:SpecifiedTaxRegistration>
       </ram:SellerTradeParty>
       <ram:BuyerTradeParty>
-        <ram:Name>Albert-Ludwigs-Universität Freiburg</ram:Name>
+        <ram:Name>Universität am Oberrhein (Beispiel)</ram:Name>
         <ram:DefinedTradeContact>
           <ram:PersonName>Beschaffung Chemie</ram:PersonName>
           <ram:EmailURIUniversalCommunication>
@@ -244,7 +244,7 @@
         </ram:DefinedTradeContact>
         <ram:PostalTradeAddress>
           <ram:PostcodeCode>79098</ram:PostcodeCode>
-          <ram:LineOne>Fahnenbergplatz</ram:LineOne>
+          <ram:LineOne>Universitätsring 1</ram:LineOne>
           <ram:CityName>Freiburg im Breisgau</ram:CityName>
           <ram:CountryID>DE</ram:CountryID>
         </ram:PostalTradeAddress>
@@ -261,7 +261,7 @@
         <ram:Name>Institut für Organische Chemie, Warenannahme</ram:Name>
         <ram:PostalTradeAddress>
           <ram:PostcodeCode>79104</ram:PostcodeCode>
-          <ram:LineOne>Albertstraße 21</ram:LineOne>
+          <ram:LineOne>Laborweg 21</ram:LineOne>
           <ram:CityName>Freiburg im Breisgau</ram:CityName>
           <ram:CountryID>DE</ram:CountryID>
         </ram:PostalTradeAddress>

@@ -1450,7 +1450,13 @@ and e-mail addresses, and fails the run if it finds one.
   rate of a breakdown (BR-DE-14) and the payment means (BR-DE-23,
   BR-DE-25); `resend-lab-supplies`, that XRechnung sent again as a plain
   invoice of EN 16931 with the VAT identifier written `DE-135.724.680` (one
-  document for the server). Two cases cannot be variants: CEN does not
+  document for the server); an XRechnung of a cleaning contractor with only
+  a tax number for a month of office cleaning, a price of four decimals
+  per square metre, a cancelled cleaning credited on a line with a
+  negative quantity and a cash discount in two tiers, whose variants break
+  the discount's format (BR-DE-18), the seller's identifiers (BR-DE-16,
+  BR-S-02) and the end of a line period (PEPPOL-EN16931-R111). Two cases
+  cannot be variants: CEN does not
   report BR-CO-25 (an amount due without due date or payment terms), and a
   type code XRechnung does not list (BR-DE-17) is a warning only. CEN
   checks a VAT amount only to within one unit of the currency, so a VAT

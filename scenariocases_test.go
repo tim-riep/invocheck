@@ -762,15 +762,27 @@ var scenarios = []scenario{
 		{name: "seller-contact", about: "an XRechnung without the contact of the seller (BG-6)",
 			edits: []edit{{"<Contact><ContactPoint>Vertrieb Hochschulen</ContactPoint><Telephone>+49 7851 99 3300</Telephone><Email>hochschulen@laborversand-or.example</Email></Contact>", ""}}, expect: rulesFor("BR-DE-2"), reject: true},
 		{name: "buyer-city", about: "an XRechnung without the city of the buyer (BT-52)",
-			edits: []edit{{"<Line1>Fahnenbergplatz</Line1><City>Freiburg im Breisgau</City>", "<Line1>Fahnenbergplatz</Line1>"}}, expect: rulesFor("BR-DE-8"), reject: true},
+			edits: []edit{{"<Line1>Universitätsring 1</Line1><City>Freiburg im Breisgau</City>", "<Line1>Universitätsring 1</Line1>"}}, expect: rulesFor("BR-DE-8"), reject: true},
 		{name: "breakdown-rate", about: "the breakdown of the reduced rate without its VAT rate (BT-119)",
 			edits: []edit{{"<VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATBreakdown>", "<VATCategoryCode>S</VATCategoryCode></VATBreakdown>"}}, expect: rulesFor("BR-48", "BR-CO-17", "BR-DE-14", "BR-S-09")},
 		// A type code XRechnung does not list (BR-DE-17) is a warning only:
 		// no variant.
 		{name: "card-besides-transfer", about: "a SEPA credit transfer with a payment card (BG-18) besides the account",
-			edits: []edit{{"</CreditTransfer>", "</CreditTransfer><PaymentCard><PrimaryAccountNumber>4711</PrimaryAccountNumber><HolderName>Universität Freiburg</HolderName></PaymentCard>"}}, expect: rulesFor("BR-DE-23-b"), reject: true},
+			edits: []edit{{"</CreditTransfer>", "</CreditTransfer><PaymentCard><PrimaryAccountNumber>4711</PrimaryAccountNumber><HolderName>Universität am Oberrhein</HolderName></PaymentCard>"}}, expect: rulesFor("BR-DE-23-b"), reject: true},
 		{name: "direct-debit-code", about: "the code of a SEPA direct debit (59) with the account of a credit transfer and no mandate",
 			edits: []edit{{"<PaymentMeansCode>58</PaymentMeansCode>", "<PaymentMeansCode>59</PaymentMeansCode>"}}, expect: rulesFor("BR-DE-25-a", "BR-DE-25-b", "PEPPOL-EN16931-R061"), reject: true},
+	}},
+	{name: "xrechnung-cleaning-skonto-tiers", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: taxKey("35/118/40921", "GW-2026-11-0118"), variants: []scenarioVariant{
+		{name: "skonto-percent", about: "the second tier of the cash discount with a percentage without decimals",
+			edits: []edit{{"#PROZENT=2.00#", "#PROZENT=2#"}}, expect: rulesFor("BR-DE-18"), reject: true},
+		{name: "skonto-basis", about: "a base amount of the cash discount with a comma as decimal separator",
+			edits: []edit{{"#PROZENT=2.00#", "#PROZENT=2.00#BASISBETRAG=3590,62#"}}, expect: rulesFor("BR-DE-18"), reject: true},
+		{name: "no-tax-number", about: "a seller at 19 % with neither VAT identifier nor tax number",
+			edits: []edit{{"<TaxRegistrationIdentifier>35/118/40921</TaxRegistrationIdentifier>", ""}}, expect: rulesFor("BR-DE-16", "BR-S-02")},
+		{name: "credit-line-amount", about: "the credit line with a positive net amount (BT-131) though its quantity is negative",
+			edits: []edit{{"<NetAmount>-92.35</NetAmount>", "<NetAmount>92.35</NetAmount>"}}, expect: rulesFor("BR-CO-10", "BR-S-08")},
+		{name: "line-period-end", about: "the special cleaning with a period that ends after the invoicing period (BG-14)",
+			edits: []edit{{"<StartDate>2026-11-20</StartDate><EndDate>2026-11-21</EndDate>", "<StartDate>2026-11-29</StartDate><EndDate>2026-12-02</EndDate>"}}, expect: rulesFor("PEPPOL-EN16931-R111"), reject: true},
 	}},
 }
 

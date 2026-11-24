@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- An XRechnung of a cleaning contractor to a state authority for one
+     month of office cleaning: an invoicing period (BG-14) and a period per
+     line, a price of four decimals per square metre (4120 m2 x 0.4875), a
+     credit for a cleaning that did not take place written as a line with a
+     negative quantity, VAT at 19 % rounded down (3017.33 x 19 % =
+     573.2927), and a cash discount in two tiers (3 % within 7 days, 2 %
+     within 14 days) in the payment terms as XRechnung writes it. The seller
+     gives only its tax number (BT-32), so the server counts the document by
+     it. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>GW-2026-11-0118</DocumentNumber>
+  <IssueDate>2026-12-01</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-31</PaymentDueDate>
+  <BuyerReference>991-33017-40</BuyerReference>
+  <ContractReference>RV-REIN-2025-07</ContractReference>
+  <PaymentTerms>#SKONTO#TAGE=7#PROZENT=3.00#
+#SKONTO#TAGE=14#PROZENT=2.00#
+</PaymentTerms>
+  <ProcessControl><BusinessProcess>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</BusinessProcess><SpecificationIdentifier>urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Glanzwerk Gebäudedienste e.K.</Name>
+    <LegalRegistrationIdentifier>HRA 504118</LegalRegistrationIdentifier>
+    <TaxRegistrationIdentifier>35/118/40921</TaxRegistrationIdentifier>
+    <ElectronicAddress schemeID="EM">rechnung@glanzwerk.example</ElectronicAddress>
+    <PostalAddress><Line1>Rheinallee 51</Line1><City>Mainz</City><PostCode>55118</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Objektabrechnung</ContactPoint><Telephone>+49 6131 22 4410</Telephone><Email>abrechnung@glanzwerk.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Landesamt für Vermessung Südwest (Beispiel)</Name>
+    <ElectronicAddress schemeID="0204">991-33017-40</ElectronicAddress>
+    <PostalAddress><Line1>Am Zollhafen 8</Line1><City>Mainz</City><PostCode>55118</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Haushalt und Beschaffung</ContactPoint><Email>beschaffung@vermessung.example</Email></Contact>
+  </Buyer>
+  <Delivery>
+    <BillingPeriod><StartDate>2026-11-01</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>GW-2026-11-0118</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE27550400220500112233</AccountIdentifier><AccountName>Glanzwerk Gebäudedienste e.K.</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentTotals>
+    <LineNetTotal>3017.33</LineNetTotal>
+    <TotalWithoutVAT>3017.33</TotalWithoutVAT>
+    <VATTotal>573.29</VATTotal>
+    <TotalWithVAT>3590.62</TotalWithVAT>
+    <AmountDue>3590.62</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>3017.33</TaxableAmount><VATAmount>573.29</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>4120</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>2008.50</NetAmount>
+    <BillingPeriod><StartDate>2026-11-01</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.4875</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Unterhaltsreinigung Büroflächen, monatlich je m²</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>LS</UnitCode>
+    <NetAmount>640.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-12</StartDate><EndDate>2026-11-12</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>640.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Glasreinigung innen und außen, quartalsweise</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>7.5</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>288.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-20</StartDate><EndDate>2026-11-21</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>38.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Sonderreinigung Archiv nach Umzug</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Note>Reinigung am 14.11.2026 wegen Personalversammlung ausgefallen</Note>
+    <Quantity>-1</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>-92.35</NetAmount>
+    <BillingPeriod><StartDate>2026-11-14</StartDate><EndDate>2026-11-14</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>92.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gutschrift Unterhaltsreinigung, ein Tag</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>LS</UnitCode>
+    <NetAmount>173.18</NetAmount>
+    <BillingPeriod><StartDate>2026-11-01</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>173.18</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Hygieneartikel nach Verbrauch</Name></ItemInformation>
+  </Line>
+</BillingDocument>

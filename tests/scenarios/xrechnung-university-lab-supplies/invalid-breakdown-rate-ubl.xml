@@ -45,7 +45,7 @@
     <cac:Party>
       <cbc:EndpointID schemeID="0204">08311000-CHEM-31</cbc:EndpointID>
       <cac:PostalAddress>
-        <cbc:StreetName>Fahnenbergplatz</cbc:StreetName>
+        <cbc:StreetName>Universitätsring 1</cbc:StreetName>
         <cbc:CityName>Freiburg im Breisgau</cbc:CityName>
         <cbc:PostalZone>79098</cbc:PostalZone>
         <cac:Country>
@@ -53,7 +53,7 @@
         </cac:Country>
       </cac:PostalAddress>
       <cac:PartyLegalEntity>
-        <cbc:RegistrationName>Albert-Ludwigs-Universität Freiburg</cbc:RegistrationName>
+        <cbc:RegistrationName>Universität am Oberrhein (Beispiel)</cbc:RegistrationName>
       </cac:PartyLegalEntity>
       <cac:Contact>
         <cbc:Name>Beschaffung Chemie</cbc:Name>
@@ -65,7 +65,7 @@
     <cbc:ActualDeliveryDate>2026-11-18</cbc:ActualDeliveryDate>
     <cac:DeliveryLocation>
       <cac:Address>
-        <cbc:StreetName>Albertstraße 21</cbc:StreetName>
+        <cbc:StreetName>Laborweg 21</cbc:StreetName>
         <cbc:CityName>Freiburg im Breisgau</cbc:CityName>
         <cbc:PostalZone>79104</cbc:PostalZone>
         <cac:Country>

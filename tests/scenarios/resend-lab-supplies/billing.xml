@@ -25,15 +25,15 @@
     <Contact><ContactPoint>Vertrieb Hochschulen</ContactPoint><Telephone>+49 7851 99 3300</Telephone><Email>hochschulen@laborversand-or.example</Email></Contact>
   </Seller>
   <Buyer>
-    <Name>Albert-Ludwigs-Universität Freiburg</Name>
+    <Name>Universität am Oberrhein (Beispiel)</Name>
     <ElectronicAddress schemeID="0204">08311000-CHEM-31</ElectronicAddress>
-    <PostalAddress><Line1>Fahnenbergplatz</Line1><City>Freiburg im Breisgau</City><PostCode>79098</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <PostalAddress><Line1>Universitätsring 1</Line1><City>Freiburg im Breisgau</City><PostCode>79098</PostCode><CountryCode>DE</CountryCode></PostalAddress>
     <Contact><ContactPoint>Beschaffung Chemie</ContactPoint><Email>beschaffung-chemie@uni.example</Email></Contact>
   </Buyer>
   <Delivery>
     <RecipientName>Institut für Organische Chemie, Warenannahme</RecipientName>
     <ActualDeliveryDate>2026-11-18</ActualDeliveryDate>
-    <Address><Line1>Albertstraße 21</Line1><City>Freiburg im Breisgau</City><PostCode>79104</PostCode><CountryCode>DE</CountryCode></Address>
+    <Address><Line1>Laborweg 21</Line1><City>Freiburg im Breisgau</City><PostCode>79104</PostCode><CountryCode>DE</CountryCode></Address>
   </Delivery>
   <PaymentInstructions>
     <PaymentMeansCode>58</PaymentMeansCode>
