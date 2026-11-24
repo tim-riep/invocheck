@@ -22,6 +22,8 @@ credit-note-reverse-charge-pln/valid-cii.xml	VAT	DE864209750	CN-2026-PL-0007
 credit-note-reverse-charge-pln/valid-ubl.xml	VAT	DE864209750	CN-2026-PL-0007
 credit-note/valid-cii.xml	VAT	DE123456788	GS-2026-0042
 credit-note/valid-ubl.xml	VAT	DE123456788	GS-2026-0042
+czech-eur-vat-in-czk/valid-cii.xml	VAT	CZ27082156	2026110187
+czech-eur-vat-in-czk/valid-ubl.xml	VAT	CZ27082156	2026110187
 debit-note-interest/valid-cii.xml	TAX	26/672/10394	MZ-2026-0219
 debit-note-interest/valid-ubl.xml	TAX	26/672/10394	MZ-2026-0219
 domestic-mixed-rates/valid-cii.xml	VAT	DE123456788	SC-2026-1001
@@ -52,6 +54,8 @@ not-countable/valid-cii.xml	-
 not-countable/valid-ubl.xml	-
 resend-duplicate/valid-cii.xml	VAT	DE 987 654 328	usd-2026-0042
 resend-duplicate/valid-ubl.xml	VAT	DE 987 654 328	usd-2026-0042
+resend-tax-number/valid-cii.xml	TAX	25 / 200 / 12345	fl-gs-2026-0009
+resend-tax-number/valid-ubl.xml	TAX	25 / 200 / 12345	fl-gs-2026-0009
 reverse-charge/valid-cii.xml	VAT	DE314159262	RC-2026-0310
 reverse-charge/valid-ubl.xml	VAT	DE314159262	RC-2026-0310
 rounding-many-lines/valid-cii.xml	VAT	DE246813573	FG-2026-005512
@@ -64,12 +68,18 @@ swedish-conference-exempt/valid-cii.xml	VAT	SE556677889901	KG-260981
 swedish-conference-exempt/valid-ubl.xml	VAT	SE556677889901	KG-260981
 tax-representative/valid-cii.xml	-
 tax-representative/valid-ubl.xml	-
+trade-fair-five-categories/valid-cii.xml	VAT	DE555666771	MB-2026-11-0412
+trade-fair-five-categories/valid-ubl.xml	VAT	DE555666771	MB-2026-11-0412
 utility-settlement-refund/valid-cii.xml	VAT	DE147258365	JA-2026-00481516
 utility-settlement-refund/valid-ubl.xml	VAT	DE147258365	JA-2026-00481516
 webshop-online-payment/valid-cii.xml	VAT	DE264815372	WS-26-118204
 webshop-online-payment/valid-ubl.xml	VAT	DE264815372	WS-26-118204
 wholesale-references/valid-cii.xml	VAT	DE577553312	SC-2026-1001
 wholesale-references/valid-ubl.xml	VAT	DE577553312	SC-2026-1001
+xrechnung-collective-credit-note/valid-cii.xml	TAX	25/200/12345	FL-GS-2026-0009
+xrechnung-collective-credit-note/valid-ubl.xml	TAX	25/200/12345	FL-GS-2026-0009
+xrechnung-corrected-hotel-card/valid-cii.xml	VAT	DE607080900	HO-2026-1102-K
+xrechnung-corrected-hotel-card/valid-ubl.xml	VAT	DE607080900	HO-2026-1102-K
 xrechnung-credit-note/valid-cii.xml	VAT	DE271828180	XR-GS-2026-0003
 xrechnung-credit-note/valid-ubl.xml	VAT	DE271828180	XR-GS-2026-0003
 xrechnung-direct-debit/valid-cii.xml	VAT	DE271828180	XR-2026-10-0007

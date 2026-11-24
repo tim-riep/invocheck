@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A German exhibition stand builder bills an Austrian exhibitor after a
+     trade fair in Frankfurt, with five VAT categories in one invoice: the
+     stand construction under reverse charge (AE, a service taxed where the
+     buyer is), furniture sold and shipped to Vienna (K), brochures exported
+     to the buyer's Swiss office (G), catering, parking and the power supply
+     at the fair at 19 % (S) and the stand insurance exempt (E). A line
+     allowance and charge with percentages, a price per 100 pieces, a
+     document level allowance in AE and charge in S, a VAT amount that is
+     rounded half up (2643.50 x 19 % = 502.265) and a deposit paid in
+     advance. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>MB-2026-11-0412</DocumentNumber>
+  <IssueDate>2026-11-12</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-12</PaymentDueDate>
+  <BuyerReference>Messe FFM 2026</BuyerReference>
+  <ProjectReference>EXPO-FFM-26-H8</ProjectReference>
+  <PurchaseOrderReference>AH-PO-2026-0377</PurchaseOrderReference>
+  <PaymentTerms>Zahlbar innerhalb von 30 Tagen ohne Abzug. Die Anzahlung vom 15.09.2026 ist abgezogen.</PaymentTerms>
+  <Note><SubjectCode>AAI</SubjectCode><Content>Messe Frankfurt, Halle 8, Stand C41, 03.11. bis 06.11.2026.</Content></Note>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Messebau Main-Taunus GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 104422</LegalRegistrationIdentifier>
+    <VATIdentifier>DE555666771</VATIdentifier>
+    <PostalAddress><Line1>Hanauer Landstraße 211</Line1><City>Frankfurt am Main</City><PostCode>60314</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Projektabrechnung</ContactPoint><Telephone>+49 69 4400 3120</Telephone><Email>abrechnung@messebau-mt.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Alpenholz Design GmbH</Name>
+    <VATIdentifier>ATU12345675</VATIdentifier>
+    <PostalAddress><Line1>Mariahilfer Straße 88</Line1><City>Wien</City><PostCode>1070</PostCode><CountryCode>AT</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Frau Berger</ContactPoint><Email>einkauf@alpenholz.example</Email></Contact>
+  </Buyer>
+  <Delivery>
+    <RecipientName>Alpenholz Design GmbH, Schauraum</RecipientName>
+    <ActualDeliveryDate>2026-11-09</ActualDeliveryDate>
+    <Address><Line1>Lerchenfelder Gürtel 43</Line1><City>Wien</City><PostCode>1160</PostCode><CountryCode>AT</CountryCode></Address>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>MB-2026-11-0412</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE02500105170137075030</AccountIdentifier><AccountName>Messebau Main-Taunus GmbH</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>159.60</Amount><BaseAmount>7980.00</BaseAmount><Percentage>2</Percentage><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate><Reason>Frühbucherrabatt Standbau</Reason><ReasonCode>95</ReasonCode></DocumentAllowance>
+  <DocumentCharge><Amount>185.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Elektroanschluss am Stand</Reason></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>14635.50</LineNetTotal>
+    <AllowanceTotal>159.60</AllowanceTotal>
+    <ChargeTotal>185.00</ChargeTotal>
+    <TotalWithoutVAT>14660.90</TotalWithoutVAT>
+    <VATTotal>502.27</VATTotal>
+    <TotalWithVAT>15163.17</TotalWithVAT>
+    <PaidAmount>3000.00</PaidAmount>
+    <AmountDue>12163.17</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>2643.50</TaxableAmount><VATAmount>502.27</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>7820.40</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Steuerschuldnerschaft des Leistungsempfängers</ExemptionReason><ExemptionReasonCode>VATEX-EU-AE</ExemptionReasonCode></VATBreakdown>
+  <VATBreakdown><TaxableAmount>2937.00</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Steuerfreie innergemeinschaftliche Lieferung</ExemptionReason><ExemptionReasonCode>VATEX-EU-IC</ExemptionReasonCode></VATBreakdown>
+  <VATBreakdown><TaxableAmount>950.00</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>G</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Steuerfreie Ausfuhrlieferung</ExemptionReason><ExemptionReasonCode>VATEX-EU-G</ExemptionReasonCode></VATBreakdown>
+  <VATBreakdown><TaxableAmount>310.00</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Steuerfrei nach § 4 Nr. 10 Buchst. a UStG</ExemptionReason></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>LS</UnitCode>
+    <NetAmount>7980.00</NetAmount>
+    <PurchaseOrderLineReference>1</PurchaseOrderLineReference>
+    <BillingPeriod><StartDate>2026-10-30</StartDate><EndDate>2026-11-07</EndDate></BillingPeriod>
+    <Allowance><Amount>420.00</Amount><BaseAmount>8400.00</BaseAmount><Percentage>5</Percentage><Reason>Wiederverwendung Wandsystem</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>8400.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Standbau Systemstand 48 m², Auf- und Abbau</Name><SellerIdentifier>SB-48-SYS</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2937.00</NetAmount>
+    <PurchaseOrderLineReference>2</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>489.50</NetPrice><PriceDiscount>55.50</PriceDiscount><GrossPrice>545.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Loungesessel Eiche, Messemuster</Name><SellerIdentifier>LS-EI-02</SellerIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Note>Versand an Alpenholz Design AG, Zürich</Note>
+    <Quantity>2500</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>950.00</NetAmount>
+    <PurchaseOrderLineReference>3</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>38.00</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>G</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Messeprospekt A4, 16 Seiten</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>120</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2362.50</NetAmount>
+    <BillingPeriod><StartDate>2026-11-03</StartDate><EndDate>2026-11-06</EndDate></BillingPeriod>
+    <Charge><Amount>112.50</Amount><BaseAmount>2250.00</BaseAmount><Percentage>5</Percentage><Reason>Servicepauschale</Reason><ReasonCode>SAA</ReasonCode></Charge>
+    <PriceDetails><NetPrice>18.75</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Standcatering, Gedeck</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>96.00</NetAmount>
+    <PriceDetails><NetPrice>24.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ausstellerparkplatz P8</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>6</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>310.00</NetAmount>
+    <PriceDetails><NetPrice>310.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Ausstellungsversicherung Standinventar</Name></ItemInformation>
+  </Line>
+</BillingDocument>

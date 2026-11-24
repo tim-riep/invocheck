@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A domestic Czech invoice in euros: Czech law wants the VAT in koruna,
+     so the VAT total is given again in the accounting currency CZK (BT-6,
+     BT-111) at the rate of the Czech National Bank in a note, the reverse
+     of the invoices in foreign currency with the VAT in euros. Spare parts
+     and service at 21 %, the catering of a training at 12 % and technical
+     books at 0 % (Z), a document level allowance of 3 % on the parts and
+     the service, the date of the taxable supply (BT-7) and VAT rounded half
+     up (1585.95 x 21 % = 333.0495, 176.40 x 12 % = 21.168). Made up for
+     invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>2026110187</DocumentNumber>
+  <IssueDate>2026-11-18</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <TaxCurrencyCode>CZK</TaxCurrencyCode>
+  <TaxPointDate>2026-11-16</TaxPointDate>
+  <PaymentDueDate>2026-12-02</PaymentDueDate>
+  <PurchaseOrderReference>OBJ-26-0915</PurchaseOrderReference>
+  <PaymentTerms>Splatnost 14 dní.</PaymentTerms>
+  <Note><SubjectCode>TXD</SubjectCode><Content>DPH v CZK kurzem ČNB 24,985 CZK/EUR ze dne 16.11.2026.</Content></Note>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Strojírny Vysočina s.r.o.</Name>
+    <LegalRegistrationIdentifier>27082156</LegalRegistrationIdentifier>
+    <VATIdentifier>CZ27082156</VATIdentifier>
+    <AdditionalLegalInformation>Zapsáno v obchodním rejstříku, oddíl C, vložka 50123</AdditionalLegalInformation>
+    <PostalAddress><Line1>Průmyslová 12</Line1><City>Jihlava</City><PostCode>586 01</PostCode><CountryCode>CZ</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Fakturace</ContactPoint><Telephone>+420 567 100 200</Telephone><Email>fakturace@strojirny-vysocina.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Pivovarská technika a.s.</Name>
+    <LegalRegistrationIdentifier>46119027</LegalRegistrationIdentifier>
+    <VATIdentifier>CZ46119027</VATIdentifier>
+    <PostalAddress><Line1>Hlinky 34</Line1><City>Brno</City><PostCode>603 00</PostCode><CountryCode>CZ</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <ActualDeliveryDate>2026-11-16</ActualDeliveryDate>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>2026110187</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>CZ6508000000192000145399</AccountIdentifier><AccountName>Strojírny Vysočina s.r.o.</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>49.05</Amount><BaseAmount>1635.00</BaseAmount><Percentage>3</Percentage><VATCategoryCode>S</VATCategoryCode><VATRate>21</VATRate><Reason>Sleva za odběr</Reason><ReasonCode>95</ReasonCode></DocumentAllowance>
+  <DocumentTotals>
+    <LineNetTotal>1958.40</LineNetTotal>
+    <AllowanceTotal>49.05</AllowanceTotal>
+    <TotalWithoutVAT>1909.35</TotalWithoutVAT>
+    <VATTotal>354.22</VATTotal>
+    <VATTotalInAccountingCurrency>8850.19</VATTotalInAccountingCurrency>
+    <TotalWithVAT>2263.57</TotalWithVAT>
+    <AmountDue>2263.57</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>1585.95</TaxableAmount><VATAmount>333.05</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>21</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>176.40</TaxableAmount><VATAmount>21.17</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>12</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>147.00</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>40</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>736.00</NetAmount>
+    <PriceDetails><NetPrice>18.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>21</VATRate></VATInformation>
+    <ItemInformation><Name>Těsnění čerpadla DN50</Name><SellerIdentifier>TC-DN50</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>14.5</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>899.00</NetAmount>
+    <PriceDetails><NetPrice>62.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>21</VATRate></VATInformation>
+    <ItemInformation><Name>Servisní technik</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>147.00</NetAmount>
+    <PriceDetails><NetPrice>24.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Technická příručka, tištěná kniha</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>18</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>176.40</NetAmount>
+    <PriceDetails><NetPrice>9.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>12</VATRate></VATInformation>
+    <ItemInformation><Name>Občerstvení při školení</Name></ItemInformation>
+  </Line>
+</BillingDocument>

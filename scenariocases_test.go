@@ -586,6 +586,81 @@ var scenarios = []scenario{
 		{name: "seller-vat-check", about: "an Austrian VAT identifier of the seller with a wrong check digit",
 			edits: []edit{{"<VATIdentifier>ATU76543215</VATIdentifier>", "<VATIdentifier>ATU76543216</VATIdentifier>"}}, expect: rulesFor("BR-INVOCHECK-2")},
 	}},
+	// Five VAT categories in one invoice. CEN checks the VAT of a category
+	// within one unit of the document currency (BR-S-09), so 502.26 instead
+	// of 502.265 rounded half up breaks no rule, and outside Peppol nothing
+	// checks that an allowance is its percentage of its base: neither is a
+	// variant.
+	{name: "trade-fair-five-categories", cius: zugferdEN16931, key: vatKey("DE555666771", "MB-2026-11-0412"), variants: []scenarioVariant{
+		{name: "ic-exemption", about: "the intra-community supply without exemption reason or code",
+			edits: []edit{{"<ExemptionReason>Steuerfreie innergemeinschaftliche Lieferung</ExemptionReason><ExemptionReasonCode>VATEX-EU-IC</ExemptionReasonCode>", ""}}, expect: rulesFor("BR-IC-10")},
+		{name: "buyer-vat", about: "the Austrian buyer without VAT identifier (BT-48)",
+			edits: []edit{{"<VATIdentifier>ATU12345675</VATIdentifier>", ""}}, expect: rulesFor("BR-AE-02", "BR-AE-03", "BR-IC-02")},
+		{name: "exempt-breakdown", about: "no breakdown for the exempt insurance (E)",
+			edits: []edit{{"<VATBreakdown><TaxableAmount>310.00</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Steuerfrei nach § 4 Nr. 10 Buchst. a UStG</ExemptionReason></VATBreakdown>", ""}}, expect: rulesFor("BR-E-01")},
+		{name: "export-rate", about: "the exported brochures at 19 %",
+			edits: []edit{{"<VATInformation><VATCategoryCode>G</VATCategoryCode><VATRate>0</VATRate>", "<VATInformation><VATCategoryCode>G</VATCategoryCode><VATRate>19</VATRate>"}}, expect: rulesFor("BR-G-05")},
+		{name: "reverse-charge-vat", about: "VAT charged in the breakdown of the reverse charge",
+			edits: []edit{{"<VATAmount>0.00</VATAmount><VATCategoryCode>AE</VATCategoryCode>", "<VATAmount>1485.88</VATAmount><VATCategoryCode>AE</VATCategoryCode>"}}, expect: rulesFor("BR-AE-09", "BR-CO-14", "BR-CO-17")},
+		{name: "delivery-country", about: "the delivery address without country, which the intra-community supply needs",
+			edits: []edit{{"<City>Wien</City><PostCode>1160</PostCode><CountryCode>AT</CountryCode>", "<City>Wien</City><PostCode>1160</PostCode>"}}, expect: map[string][]string{"ubl": {"BR-57", "BR-IC-12"}, "cii": {"BR-57", "BR-IC-12", "(structural)", "FX-SCH-A-000455"}}},
+	}},
+	// A credit note for three invoices. Cutting the VAT at 7 % off at the
+	// cent (120.90) breaks no rule, see trade-fair-five-categories.
+	{name: "xrechnung-collective-credit-note", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: taxKey("25/200/12345", "FL-GS-2026-0009"), variants: []scenarioVariant{
+		// An empty number of the preceding invoice (BT-25) breaks BR-55 of
+		// CEN only in CII, which tests for text; in UBL only the rule of
+		// Peppol against empty elements breaks, so the verdict is reject.
+		{name: "preceding-reference", about: "a preceding invoice (BG-3) with an issue date but an empty number (BT-25)",
+			edits:  []edit{{"<PrecedingDocument><Reference>FL-2026-10-133</Reference>", "<PrecedingDocument><Reference></Reference>"}},
+			expect: rulesFor("BR-55", "PEPPOL-EN16931-R008"), only: "cii"},
+		{name: "preceding-reference", about: "a preceding invoice (BG-3) with an issue date but an empty number (BT-25)",
+			edits:  []edit{{"<PrecedingDocument><Reference>FL-2026-10-133</Reference>", "<PrecedingDocument><Reference></Reference>"}},
+			expect: rulesFor("PEPPOL-EN16931-R008"), only: "ubl", reject: true},
+		{name: "invoicing-period", about: "an invoicing period (BG-14) that ends before it starts",
+			edits: []edit{{"<BillingPeriod><StartDate>2026-08-01</StartDate><EndDate>2026-10-31</EndDate></BillingPeriod>\n  </Delivery>", "<BillingPeriod><StartDate>2026-10-31</StartDate><EndDate>2026-08-01</EndDate></BillingPeriod>\n  </Delivery>"}},
+			// The lines now lie outside the period: rules of Peppol that
+			// XRechnung takes over.
+			expect: rulesFor("BR-29", "PEPPOL-EN16931-R110", "PEPPOL-EN16931-R111")},
+		{name: "seller-tax-number", about: "a seller with neither tax number (BT-32) nor VAT identifier (BT-31)",
+			edits: []edit{{"<TaxRegistrationIdentifier>25/200/12345</TaxRegistrationIdentifier>", ""}}, expect: rulesFor("BR-DE-16", "BR-S-02")},
+		{name: "buyer-electronic-address", about: "an XRechnung without the electronic address of the buyer (BT-49)",
+			edits: []edit{{`<ElectronicAddress schemeID="0204">03241000-SCHULE-07</ElectronicAddress>`, ""}}, expect: rulesFor("PEPPOL-EN16931-R010"), reject: true},
+	}},
+	// A corrected invoice (384) without the invoice it corrects breaks only
+	// BR-DE-26, a warning of XRechnung: no variant.
+	{name: "xrechnung-corrected-hotel-card", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: vatKey("DE607080900", "HO-2026-1102-K"), variants: []scenarioVariant{
+		{name: "card-and-transfer", about: "a card payment that also names an account for a credit transfer",
+			edits: []edit{{"<PaymentCard>", "<CreditTransfer><AccountIdentifier>DE02100500000024290661</AccountIdentifier></CreditTransfer><PaymentCard>"}}, expect: rulesFor("BR-DE-24-b"), reject: true},
+		{name: "transfer-with-card", about: "a SEPA credit transfer (58) with the data of a card instead of an account",
+			edits: []edit{{"<PaymentMeansCode>48</PaymentMeansCode>", "<PaymentMeansCode>58</PaymentMeansCode>"}}, expect: map[string][]string{"ubl": {"BR-61", "BR-DE-23-a", "BR-DE-23-b"}, "cii": {"BR-DE-23-a", "BR-DE-23-b", "CII-SR-470"}}},
+		{name: "direct-debit-without-mandate", about: "a SEPA direct debit (59) with the data of a card instead of a mandate",
+			edits: []edit{{"<PaymentMeansCode>48</PaymentMeansCode>", "<PaymentMeansCode>59</PaymentMeansCode>"}}, expect: rulesFor("BR-DE-25-a", "BR-DE-25-b", "PEPPOL-EN16931-R061"), reject: true},
+		{name: "attachment-mime", about: "an attachment as a ZIP archive, which EN 16931 does not allow",
+			edits: []edit{{`mimeCode="image/png"`, `mimeCode="application/zip"`}}, expect: rulesFor("BR-CL-24")},
+		{name: "paid-amount", about: "a card payment of the total of the first invoice, so the amount due is negative but given as zero",
+			edits: []edit{{"<PaidAmount>6541.11</PaidAmount>", "<PaidAmount>7061.07</PaidAmount>"}}, expect: rulesFor("BR-CO-16")},
+	}},
+	// xrechnung-collective-credit-note once more, written differently and
+	// without XRechnung: the same key once normalised, see server/measure.
+	{name: "resend-tax-number", cius: zugferdEN16931, key: taxKey("25 / 200 / 12345", "fl-gs-2026-0009")},
+	// The VAT total in the accounting currency (BT-111) without its
+	// currency (BT-6) has a currency of no list (BR-CL-03): the mappings
+	// write the empty code.
+	{name: "czech-eur-vat-in-czk", cius: zugferdEN16931, key: vatKey("CZ27082156", "2026110187"), variants: []scenarioVariant{
+		{name: "accounting-currency", about: "the VAT total in koruna (BT-111) without the accounting currency (BT-6)",
+			edits: []edit{{"<TaxCurrencyCode>CZK</TaxCurrencyCode>", ""}}, expect: rulesFor("BR-CL-03")},
+		// In CII the two VAT totals in euros cannot be told apart: the one
+		// meant in the accounting currency counts as a second VAT total.
+		{name: "same-currency", about: "the accounting currency (BT-6) the same as the document currency",
+			edits: []edit{{"<TaxCurrencyCode>CZK</TaxCurrencyCode>", "<TaxCurrencyCode>EUR</TaxCurrencyCode>"}}, expect: map[string][]string{"ubl": {"BR-CO-15"}, "cii": {"BR-53", "BR-CO-14", "BR-CO-15", "FX-SCH-A-000042", "FX-SCH-A-000192"}}},
+		{name: "tax-point-code", about: "both the date of the taxable supply (BT-7) and a code for it (BT-8)",
+			edits: []edit{{"<TaxPointDate>2026-11-16</TaxPointDate>", "<TaxPointDate>2026-11-16</TaxPointDate><TaxPointDateCode>3</TaxPointDateCode>"}}, expect: rulesFor("BR-CO-03")},
+		{name: "zero-rated-rate", about: "the books in the category Z at 12 %",
+			edits: []edit{{"<VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate>", "<VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>12</VATRate>"}}, expect: rulesFor("BR-Z-05")},
+		{name: "seller-vat-check", about: "a Czech VAT identifier of the seller with a wrong check digit",
+			edits: []edit{{"<VATIdentifier>CZ27082156</VATIdentifier>", "<VATIdentifier>CZ27082157</VATIdentifier>"}}, expect: rulesFor("BR-INVOCHECK-2")},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

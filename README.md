@@ -1292,7 +1292,26 @@ and e-mail addresses, and fails the run if it finds one.
   note, whose CII variants use what BASIC leaves out (item attributes, the
   seller's item identifier, the account name); a domestic Austrian invoice
   of a garden centre at 20 %, 13 % and 10 % with a line allowance and a
-  delivery charge.
+  delivery charge; a stand builder's invoice to an Austrian exhibitor after
+  a trade fair with five VAT categories in one document (AE, K, G, S and
+  E), line and document level allowances and charges with percentages, a
+  price per 100 pieces, a VAT amount rounded half up and a deposit
+  deducted; an XRechnung credit note of a school caterer that corrects the
+  prices of three monthly invoices in one document, with a period per
+  line, VAT at 7 % and 19 % rounded half up, the refund to the buyer's
+  account and a seller with only a tax number (CII holds the preceding
+  invoice, BG-3, only once, so the mapping to CII refuses more); an
+  XRechnung corrected invoice (384) of a conference hotel to a federal
+  authority, paid at check-out with a purchase card (48), with an embedded
+  PDF and PNG and a linked contract, whose variants mix up the payment
+  means and their data (BR-DE-23 to BR-DE-25); `resend-tax-number`, the
+  credit note of the caterer sent again as a plain invoice of EN 16931
+  with the tax number and the document number written differently (one
+  document for the server); a domestic Czech invoice in euros with the
+  VAT total again in koruna (BT-6, BT-111), the date of the taxable supply
+  (BT-7) and books at 0 % (Z) besides 21 % and 12 %. CEN
+  checks a VAT amount only to within one unit of the currency, so a VAT
+  amount cut off at the cent instead of rounded breaks no rule.
   `billing.xml` is the BillingDocument written by hand, `valid-ubl.xml` and
   `valid-cii.xml` are written from it by the mappings and must be valid
   and map back to the same values, and every `invalid-<variant>-<syntax>.xml`

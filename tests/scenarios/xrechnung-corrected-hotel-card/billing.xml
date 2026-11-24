@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- An XRechnung corrected invoice (384) of a conference hotel to a federal
+     authority: the first invoice billed one night too many per participant,
+     so this invoice replaces it and names it as preceding invoice (BG-3,
+     which XRechnung asks for with 384). Room hire, rooms at the authority
+     rate (a line allowance of 10 %), meals at 7 % and drinks and parking at
+     19 %, with VAT rounded half up per rate (2330.70 x 19 % = 442.833,
+     3521.10 x 7 % = 246.477). Paid at check-out with the authority's
+     purchase card (payment means 48, BG-18), so nothing is due. The
+     participants list and a floor plan are embedded (BG-24, BT-125), the
+     framework agreement is linked (BT-124). Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>HO-2026-1102-K</DocumentNumber>
+  <IssueDate>2026-11-10</IssueDate>
+  <DocumentTypeCode>384</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <BuyerReference>991-01482-38</BuyerReference>
+  <ContractReference>RV-BEH-2024-07</ContractReference>
+  <PaymentTerms>Bereits bei Abreise mit der Beschaffungskarte bezahlt.</PaymentTerms>
+  <Note><SubjectCode>AAI</SubjectCode><Content>Ersetzt die Rechnung HO-2026-1102 vom 06.11.2026: zwei statt drei Nächte je Teilnehmer.</Content></Note>
+  <ProcessControl><BusinessProcess>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</BusinessProcess><SpecificationIdentifier>urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</SpecificationIdentifier></ProcessControl>
+  <PrecedingDocument><Reference>HO-2026-1102</Reference><IssueDate>2026-11-06</IssueDate></PrecedingDocument>
+  <Seller>
+    <Name>Tagungshotel Am Spreebogen GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 177310 B</LegalRegistrationIdentifier>
+    <VATIdentifier>DE607080900</VATIdentifier>
+    <ElectronicAddress schemeID="EM">rechnungen@hotel-spreebogen.example</ElectronicAddress>
+    <PostalAddress><Line1>Alt-Moabit 140</Line1><City>Berlin</City><PostCode>10557</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Bankettbüro</ContactPoint><Telephone>+49 30 2000 4410</Telephone><Email>bankett@hotel-spreebogen.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Bundesamt für Musterverwaltung</Name>
+    <ElectronicAddress schemeID="0204">991-01482-38</ElectronicAddress>
+    <PostalAddress><Line1>Postfach 12 04 11</Line1><City>Bonn</City><PostCode>53046</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Referat Z 3</ContactPoint><Email>z3-rechnungen@bamv.example</Email></Contact>
+  </Buyer>
+  <Delivery>
+    <BillingPeriod><StartDate>2026-11-03</StartDate><EndDate>2026-11-05</EndDate></BillingPeriod>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>48</PaymentMeansCode>
+    <RemittanceInformation>HO-2026-1102-K</RemittanceInformation>
+    <PaymentCard><PrimaryAccountNumber>4417</PrimaryAccountNumber><HolderName>Bundesamt für Musterverwaltung</HolderName></PaymentCard>
+  </PaymentInstructions>
+  <DocumentTotals>
+    <LineNetTotal>5851.80</LineNetTotal>
+    <TotalWithoutVAT>5851.80</TotalWithoutVAT>
+    <VATTotal>689.31</VATTotal>
+    <TotalWithVAT>6541.11</TotalWithVAT>
+    <PaidAmount>6541.11</PaidAmount>
+    <AmountDue>0.00</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>2330.70</TaxableAmount><VATAmount>442.83</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>3521.10</TaxableAmount><VATAmount>246.48</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATBreakdown>
+  <SupportingDocument><Reference>TN-2026-11-03</Reference><Description>Teilnehmerliste mit Zimmerbelegung</Description><Attachment mimeCode="application/pdf" filename="teilnehmerliste.pdf">JVBERi0xLjQKMSAwIG9iajw8L1R5cGUvQ2F0YWxvZz4+ZW5kb2JqCnRyYWlsZXI8PC9Sb290IDEgMCBSPj4KJSVFT0YK</Attachment></SupportingDocument>
+  <SupportingDocument><Reference>RAUM-SPREE</Reference><Description>Bestuhlungsplan Tagungsraum Spree</Description><Attachment mimeCode="image/png" filename="bestuhlung-spree.png">iVBORw0KGgo=</Attachment></SupportingDocument>
+  <SupportingDocument><Reference>RV-BEH-2024-07</Reference><Description>Rahmenvertrag Behördenrate</Description><ExternalLocation>https://hotel-spreebogen.example/vertraege/rv-beh-2024-07.pdf</ExternalLocation></SupportingDocument>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>1920.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-03</StartDate><EndDate>2026-11-05</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>640.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Tagungsraum Spree mit Technik</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Note>11 Teilnehmer, je 2 Nächte</Note>
+    <Quantity>22</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2217.60</NetAmount>
+    <BillingPeriod><StartDate>2026-11-03</StartDate><EndDate>2026-11-05</EndDate></BillingPeriod>
+    <Allowance><Amount>246.40</Amount><BaseAmount>2464.00</BaseAmount><Percentage>10</Percentage><Reason>Behördenrate laut Rahmenvertrag</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>112.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Übernachtung Einzelzimmer</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>33</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1303.50</NetAmount>
+    <PriceDetails><NetPrice>39.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Tagungspauschale Verpflegung</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>33</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>293.70</NetAmount>
+    <PriceDetails><NetPrice>8.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Tagungsgetränke</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>117.00</NetAmount>
+    <PriceDetails><NetPrice>19.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Tiefgarage</Name></ItemInformation>
+  </Line>
+</BillingDocument>
