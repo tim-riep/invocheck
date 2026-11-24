@@ -1482,22 +1482,27 @@ and e-mail addresses, and fails the run if it finds one.
   number as seller identifier (BT-29), whose variants break the rates and
   identifiers of E and S for allowances and charges (BR-E-02 to BR-E-07,
   BR-S-04, BR-S-05, BR-S-10), the seller's electronic address scheme
-  (BR-62) and a charge's category (BR-37); fermentation tanks delivered
+  (BR-62), a charge's category (BR-37) and the taxable amount and category
+  of a breakdown (BR-45, BR-47); fermentation tanks delivered
   to a Danish brewery (K) and their installation there under reverse
   charge (AE) in one invoice, with a line allowance, an allowance in
   percent and the freight in K, the fitters' travel costs in AE and a down
   payment, whose variants break the rates of K and AE (BR-IC-06,
   BR-AE-07), the seller's identifier (BR-IC-02 to BR-IC-04, BR-AE-02,
-  BR-AE-04), the breakdown of K (BR-IC-01) and the decimals of totals,
-  breakdown and line allowance (BR-DEC-12 to BR-DEC-24); a shop's invoice
+  BR-AE-04), the breakdowns of K and AE (BR-IC-01, BR-AE-01) and the
+  decimals of totals, breakdown and line allowance (BR-DEC-12 to
+  BR-DEC-24); a shop's invoice
   for a balcony solar system at the zero rate (Z) with accessories at
   19 %, a voucher and the delivery in Z, paid in cash with the total
   rounded up to five cents (BT-114), whose variants break the rate of a
   charge in Z (BR-Z-07), the seller's identifier (BR-Z-02 to BR-Z-04),
   the rounding amount's decimals (BR-DEC-17), the buyer's name (BR-07),
-  the seller's address (BR-08) and the payment means code (BR-CL-16; the
-  mappings always write the element of the code, so BR-49 cannot be
-  broken from a BillingDocument); a wholesaler in Tenerife supplying a
+  the seller's address (BR-08), the totals and a line net amount (BR-13,
+  BR-14, BR-24), the tax point date code (BR-CL-06) and the payment means
+  code (BR-CL-16; the mappings always write the element of the code, so
+  BR-49 cannot be broken from a BillingDocument, and a line without
+  quantity keeps an empty element in UBL, which only the UBL schema would
+  report); a wholesaler in Tenerife supplying a
   restaurant under IGIC (L) at 7 % and 3 %, with an allowance and a charge
   at 7 %, issued after 14 November 2026 and so checked by CEN 1.3.17, which
   names the IGIC rules BR-IG; its CII Schematron checks the category L

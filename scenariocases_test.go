@@ -859,6 +859,10 @@ var scenarios = []scenario{
 			edits: []edit{{`<ElectronicAddress schemeID="EM">abrechnung`, `<ElectronicAddress>abrechnung`}}, expect: rulesFor("BR-62")},
 		{name: "charge-category", about: "the writing fee without VAT category (BT-102)",
 			edits: []edit{{"<Amount>25.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate>", "<Amount>25.00</Amount><VATRate>19</VATRate>"}}, expect: rulesFor("BR-37", "BR-S-08")},
+		{name: "breakdown-taxable", about: "the breakdown at 19 % without taxable amount (BT-116)",
+			edits: []edit{{"<TaxableAmount>505.00</TaxableAmount>", ""}}, expect: rulesFor("BR-45", "BR-CO-17", "BR-S-08", "BR-S-09")},
+		{name: "breakdown-category", about: "the breakdown at 19 % without VAT category (BT-118)",
+			edits: []edit{{"<VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>", "<VATRate>19</VATRate></VATBreakdown>"}}, expect: rulesFor("BR-47", "BR-S-01")},
 	}},
 	{name: "intra-community-brewery-tanks", cius: zugferdEN16931, key: vatKey("DE173640529", "BT-2026-0614"), variants: []scenarioVariant{
 		{name: "allowance-rate", about: "the trade fair allowance in K at the Danish rate of 25 %",
@@ -880,6 +884,8 @@ var scenarios = []scenario{
 			edits: []edit{{"<TaxableAmount>2605.00</TaxableAmount><VATAmount>0.00</VATAmount>", "<TaxableAmount>2605.00</TaxableAmount><VATAmount>0.000</VATAmount>"}}, expect: map[string][]string{"ubl": {"BR-DEC-20", "UBL-DT-01"}, "cii": {"BR-DEC-20"}}},
 		{name: "line-allowance-decimals", about: "the line allowance (BT-136) with three decimals",
 			edits: []edit{{"<Amount>507.00</Amount>", "<Amount>507.000</Amount>"}}, expect: map[string][]string{"ubl": {"BR-DEC-24", "UBL-DT-01"}, "cii": {"BR-DEC-24"}}},
+		{name: "no-ae-breakdown", about: "no breakdown of the category AE",
+			edits: []edit{{"<VATBreakdown><TaxableAmount>2605.00</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Steuerschuldnerschaft des Leistungsempfängers</ExemptionReason><ExemptionReasonCode>VATEX-EU-AE</ExemptionReasonCode></VATBreakdown>", ""}}, expect: rulesFor("BR-AE-01")},
 	}},
 	{name: "balcony-solar-cash", cius: zugferdEN16931, key: vatKey("DE265358974", "K3-2026-118734"), variants: []scenarioVariant{
 		{name: "delivery-rate", about: "the delivery in Z with a VAT rate of 19 %",
@@ -899,6 +905,17 @@ var scenarios = []scenario{
 		// The mappings write the element of the code for any payment
 		// instructions, so BR-49 cannot be broken from a BillingDocument:
 		// no variant.
+		{name: "total-without-vat", about: "totals without the total without VAT (BT-109)",
+			edits: []edit{{"<TotalWithoutVAT>570.18</TotalWithoutVAT>", ""}}, expect: map[string][]string{"ubl": {"BR-13", "BR-CO-13", "BR-CO-15"}, "cii": {"BR-13", "BR-CO-13", "BR-CO-15", "(structural)", "FX-SCH-A-000041"}}},
+		{name: "total-with-vat", about: "totals without the total with VAT (BT-112)",
+			edits: []edit{{"<TotalWithVAT>578.23</TotalWithVAT>", ""}}, expect: map[string][]string{"ubl": {"BR-14", "BR-CO-15", "BR-CO-16"}, "cii": {"BR-14", "BR-CO-15", "BR-CO-16", "(structural)", "FX-SCH-A-000043"}}},
+		// A line without quantity keeps an empty quantity element in UBL,
+		// which CEN does not report and only the UBL schema would (see
+		// EN16931_UBL_SCHEMA_DIR): no variant.
+		{name: "line-net-amount", about: "a line without net amount (BT-131)",
+			edits: []edit{{"<NetAmount>69.80</NetAmount>", ""}}, expect: map[string][]string{"ubl": {"BR-24", "BR-CO-10", "BR-Z-08"}, "cii": {"BR-24", "BR-CO-10", "BR-Z-08", "(structural)", "FX-SCH-A-000279"}}},
+		{name: "tax-point-code", about: "a tax point date code (BT-8) of no list",
+			edits: []edit{{"<DocumentCurrencyCode>EUR</DocumentCurrencyCode>", "<DocumentCurrencyCode>EUR</DocumentCurrencyCode><TaxPointDateCode>7</TaxPointDateCode>"}}, expect: map[string][]string{"ubl": {"BR-CL-06"}, "cii": {"BR-CL-06", "FX-SCH-A-000588"}}},
 	}},
 	// Issued after 14 November 2026, the invoice is checked by CEN 1.3.17,
 	// which names the rules of IGIC BR-IG instead of BR-AF. Its CII
