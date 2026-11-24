@@ -35,18 +35,21 @@ func (p *Panel) dashboard(w http.ResponseWriter, r *http.Request, rq *request) {
 		p.internal(w, rq, err)
 		return
 	}
+	// Each count links to the job list filtered to it; the verdicts
+	// are of the finished checks still kept.
 	type count struct {
-		Key string
-		N   int
+		Key   string
+		N     int
+		Query template.URL
 	}
 	var cs []count
 	for _, s := range []string{store.StateQueued, store.StateRunning, store.StateDone, store.StateFailed} {
-		cs = append(cs, count{"state." + s, counts[s]})
+		cs = append(cs, count{"state." + s, counts[s], template.URL("state=" + s)})
 	}
 	var vs []count
 	for k, n := range counts {
 		if v, ok := strings.CutPrefix(k, "verdict:"); ok {
-			vs = append(vs, count{v, n})
+			vs = append(vs, count{v, n, template.URL(url.Values{"state": {store.StateDone}, "verdict": {v}}.Encode())})
 		}
 	}
 	order := func(s string) int {
@@ -160,7 +163,7 @@ func (p *Panel) jobsPage(w http.ResponseWriter, r *http.Request, rq *request) {
 	}
 	f.Mode = pick("mode", jobModes)
 	f.State = pick("state", jobStates)
-	f.Verdict = pick("verdict", jobVerdicts)
+	f.Verdict = pick("verdict", verdicts)
 	js, err := p.o.Jobs.List(r.Context(), rq.tenant.ID, f)
 	if err != nil {
 		p.notFoundOr(w, rq, err)
@@ -185,16 +188,15 @@ func (p *Panel) jobsPage(w http.ResponseWriter, r *http.Request, rq *request) {
 	}
 	v := p.view(rq, "jobs")
 	v.Data = map[string]any{"Jobs": js, "Next": next, "TTL": ttl.String(), "Filter": f,
-		"Modes": jobModes, "States": jobStates, "Verdicts": jobVerdicts,
+		"Modes": jobModes, "States": jobStates, "Verdicts": verdicts,
 		"Filtered": f.Mode != "" || f.State != "" || f.Verdict != ""}
 	p.render(w, http.StatusOK, "jobs", v)
 }
 
 // The values of the job list's filters.
 var (
-	jobModes    = []string{store.ModeSync, store.ModePoll, store.ModeCallback}
-	jobStates   = []string{store.StateQueued, store.StateRunning, store.StateDone, store.StateFailed, store.StateExpired}
-	jobVerdicts = []string{"valid", "invalid", "reject", "unchecked"}
+	jobModes  = []string{store.ModeSync, store.ModePoll, store.ModeCallback}
+	jobStates = []string{store.StateQueued, store.StateRunning, store.StateDone, store.StateFailed, store.StateExpired}
 )
 
 // job returns the tenant's job of the path; on an error it has answered.

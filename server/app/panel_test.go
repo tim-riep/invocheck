@@ -556,6 +556,14 @@ func TestPanelJobFilters(t *testing.T) {
 	if strings.Contains(list(""), "Show all") {
 		t.Error("an unfiltered list offers to show all")
 	}
+	// The dashboard's counts link to the list filtered to them.
+	_, body = b.get("/acme/panel/")
+	for _, s := range []string{`<a href="/acme/panel/jobs?state=done">1</a>`, `<a href="/acme/panel/jobs?state=queued">0</a>`,
+		`<a href="/acme/panel/jobs?state=done&amp;verdict=valid">1</a>`} {
+		if !strings.Contains(body, s) {
+			t.Errorf("dashboard has no %q", s)
+		}
+	}
 
 	// 60 more done poll jobs: the first page of the poll jobs has a
 	// next link with the filter.
