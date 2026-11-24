@@ -21,6 +21,7 @@ import (
 	"github.com/tim-riep/invocheck/server/checker"
 	"github.com/tim-riep/invocheck/server/httpx"
 	"github.com/tim-riep/invocheck/server/jobs"
+	"github.com/tim-riep/invocheck/server/limits"
 	"github.com/tim-riep/invocheck/server/retention"
 	"github.com/tim-riep/invocheck/server/store"
 	"github.com/tim-riep/invocheck/server/tenancy"
@@ -59,12 +60,17 @@ type Options struct {
 	// Retention serves the archive page and its downloads, and the
 	// admin's storage page (nil: retention is not available).
 	Retention *retention.Manager
-	Log       *slog.Logger
+	// Limits enforces and shows the tenants' limits (nil: none).
+	Limits *limits.Guard
+	Log    *slog.Logger
 	// Uploads, if set, wraps the requests of logged-in users that carry
 	// a body (httpx.LimitUploads): taken after the session check, so a
 	// client without a session cannot hold the upload slots.
 	Uploads func(http.Handler) http.Handler
 }
+
+// SetLimits sets Options.Limits; call it before the panel serves.
+func (p *Panel) SetLimits(g *limits.Guard) { p.o.Limits = g }
 
 // SetUploads sets Options.Uploads; call it before the panel serves.
 func (p *Panel) SetUploads(f func(http.Handler) http.Handler) { p.o.Uploads = f }

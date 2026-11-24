@@ -22,6 +22,7 @@ import (
 	"github.com/tim-riep/invocheck/server/config"
 	"github.com/tim-riep/invocheck/server/httpx"
 	"github.com/tim-riep/invocheck/server/jobs"
+	"github.com/tim-riep/invocheck/server/limits"
 	"github.com/tim-riep/invocheck/server/metrics"
 	"github.com/tim-riep/invocheck/server/panel"
 	"github.com/tim-riep/invocheck/server/retention"
@@ -55,7 +56,10 @@ type Deps struct {
 	Ready func() error
 	// Metrics records the requests (nil: not).
 	Metrics *metrics.HTTP
-	Log     *slog.Logger
+	// Limits enforces the tenants' limits on the API (nil: none); the
+	// panel and the jobs get it on their own.
+	Limits *limits.Guard
+	Log    *slog.Logger
 }
 
 // New returns the handler of the all-in-one role: /healthz on every host,
@@ -73,7 +77,7 @@ func New(c config.Config, d Deps) http.Handler {
 	}); ok {
 		p.SetUploads(uploads)
 	}
-	tenantAPI := auth.RequireAPIKey(d.Keys, nil)(auth.LimitPerKey(c.HTTP.RatePerKey, nil)(uploads(api.Handler(api.Options{Worker: d.Worker, Jobs: d.Jobs, Callbacks: d.Callbacks, SyncTimeout: c.HTTP.SyncTimeout.D(), Log: d.Log}))))
+	tenantAPI := auth.RequireAPIKey(d.Keys, nil)(auth.LimitPerKey(c.HTTP.RatePerKey, nil)(d.Limits.Middleware(uploads(api.Handler(api.Options{Worker: d.Worker, Jobs: d.Jobs, Callbacks: d.Callbacks, SyncTimeout: c.HTTP.SyncTimeout.D(), Limits: d.Limits, Log: d.Log})))))
 	var sharedAPI http.Handler
 	if kd, ok := d.Directory.(tenancy.KeyDirectory); ok {
 		sharedAPI = auth.SharedAPIKey(kd)(tenantAPI)

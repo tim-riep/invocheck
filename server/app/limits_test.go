@@ -1,0 +1,209 @@
+package app
+
+import (
+	"context"
+	"net/http"
+	"net/http/httptest"
+	"path/filepath"
+	"strconv"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/tim-riep/invocheck"
+	"github.com/tim-riep/invocheck/server/checker"
+	"github.com/tim-riep/invocheck/server/config"
+	"github.com/tim-riep/invocheck/server/jobs"
+	"github.com/tim-riep/invocheck/server/limits"
+	"github.com/tim-riep/invocheck/server/store"
+)
+
+// tenantGate is a worker whose checks of one tenant wait for release;
+// the other tenants' checks are done at once.
+type tenantGate struct {
+	w       checker.Worker
+	tenant  int64
+	started chan struct{}
+	release chan struct{}
+	once    sync.Once
+}
+
+func (g *tenantGate) Check(ctx context.Context, req checker.Request) (*invocheck.Report, error) {
+	if req.TenantID == g.tenant {
+		g.started <- struct{}{}
+		select {
+		case <-g.release:
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		}
+	}
+	return g.w.Check(ctx, req)
+}
+
+func (g *tenantGate) open() { g.once.Do(func() { close(g.release) }) }
+
+// limitsServer is a server whose tenants' limits are enforced, with the
+// worker w, and the limits of acme set to l.
+func limitsServer(t *testing.T, c config.Config, w checker.Worker, l store.Limits) (*fixture, *store.Tenant, *store.Tenant) {
+	t.Helper()
+	d, db, keys := testDeps(t, c, w)
+	ctx := context.Background()
+	acme, _ := db.TenantBySlug(ctx, "acme")
+	beta, _ := db.TenantBySlug(ctx, "beta")
+	if err := db.SetTenantLimits(ctx, acme.ID, l); err != nil {
+		t.Fatal(err)
+	}
+	g := limits.New(db, nil, nil)
+	d.Limits = g
+	// The jobs manager of testDeps stays idle; this one uses the guard.
+	jm := jobs.New(jobs.Options{
+		DB: db, Worker: d.Worker, Dir: filepath.Join(t.TempDir(), "buffer"), Runners: c.Jobs.Workers, Queue: c.Jobs.Queue,
+		CheckTimeout: c.Jobs.CheckTimeout.D(), MaxAttempts: 1, TTL: c.Buffer.TTL.D(), KeepExpired: c.Buffer.KeepExpired.D(),
+		Slots: g,
+	})
+	rctx, cancel := context.WithCancel(ctx)
+	if err := jm.Start(rctx); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { cancel(); jm.Stop(5 * time.Second) })
+	d.Jobs = jm
+	s := httptest.NewServer(New(c, d))
+	t.Cleanup(s.Close)
+	return &fixture{Server: s, db: db, jobs: jm, keys: keys}, acme, beta
+}
+
+func retryAfter(t *testing.T, resp *http.Response) int {
+	t.Helper()
+	n, err := strconv.Atoi(resp.Header.Get("Retry-After"))
+	if err != nil || n < 1 {
+		t.Fatalf("Retry-After %q", resp.Header.Get("Retry-After"))
+	}
+	return n
+}
+
+func TestTenantRateLimit(t *testing.T) {
+	f, _, _ := limitsServer(t, testConfig(nil), nil, store.Limits{PerMinute: 2})
+	for range 2 {
+		if resp, _ := f.do(t, "GET", "acme", "/api/v1/jobs"); resp.StatusCode != 200 {
+			t.Fatalf("within the limit: %s", resp.Status)
+		}
+	}
+	resp, b := f.do(t, "GET", "acme", "/api/v1/jobs")
+	if resp.StatusCode != http.StatusTooManyRequests || errorCode(t, b) != "tenant_rate_limited" {
+		t.Fatalf("over the limit: %s %s", resp.Status, b)
+	}
+	if n := retryAfter(t, resp); n > 30 {
+		t.Fatalf("Retry-After %d, want the time to the next request (30 s)", n)
+	}
+	// Another tenant is not affected.
+	for range 5 {
+		if resp, _ := f.do(t, "GET", "beta", "/api/v1/jobs"); resp.StatusCode != 200 {
+			t.Fatalf("beta: %s", resp.Status)
+		}
+	}
+}
+
+func TestTenantMaxUpload(t *testing.T) {
+	inv := read(t, validCase)
+	f, _, _ := limitsServer(t, testConfig(nil), nil, store.Limits{MaxUpload: int64(len(inv) - 1)})
+	for _, path := range []string{"/api/v1/check", "/api/v1/jobs"} {
+		resp, b := post(t, f.URL+"/acme"+path, "application/xml", inv, "Authorization", f.bearer("acme"))
+		if resp.StatusCode != http.StatusRequestEntityTooLarge || errorCode(t, b) != "too_large" {
+			t.Fatalf("%s: %s %s", path, resp.Status, b)
+		}
+	}
+	if resp, b := post(t, f.URL+"/beta/api/v1/check", "application/xml", inv, "Authorization", f.bearer("beta")); resp.StatusCode != 200 {
+		t.Fatalf("beta: %s %s", resp.Status, b)
+	}
+}
+
+func TestTenantDailyQuota(t *testing.T) {
+	inv := read(t, validCase)
+	f, acme, _ := limitsServer(t, testConfig(nil), nil, store.Limits{DailyQuota: 2})
+	if resp, b := post(t, f.URL+"/acme/api/v1/check", "application/xml", inv, "Authorization", f.bearer("acme")); resp.StatusCode != 200 {
+		t.Fatalf("first: %s %s", resp.Status, b)
+	}
+	f.wait(t, "acme", f.submit(t, "acme", inv, ""))
+	for _, path := range []string{"/api/v1/check", "/api/v1/jobs"} {
+		resp, b := post(t, f.URL+"/acme"+path, "application/xml", inv, "Authorization", f.bearer("acme"))
+		if resp.StatusCode != http.StatusTooManyRequests || errorCode(t, b) != "daily_quota" {
+			t.Fatalf("%s over the quota: %s %s", path, resp.Status, b)
+		}
+		if n := retryAfter(t, resp); n > 86400 {
+			t.Fatalf("Retry-After %d", n)
+		}
+	}
+	if n, _ := f.db.DailyChecks(context.Background(), acme.ID); n != 2 {
+		t.Fatalf("counted %d checks, want 2 (refusals are not counted)", n)
+	}
+	// A bad request is not counted either.
+	if resp, b := post(t, f.URL+"/beta/api/v1/check", "application/xml", inv, "Authorization", f.bearer("beta")); resp.StatusCode != 200 {
+		t.Fatalf("beta: %s %s", resp.Status, b)
+	}
+}
+
+// A tenant at its limit of checks at once gets 429 for another sync
+// check, while another tenant's checks go through.
+func TestTenantConcurrentSync(t *testing.T) {
+	inv := read(t, validCase)
+	// acme is the first tenant of the fresh database: id 1.
+	g := &tenantGate{w: local(t), tenant: 1, started: make(chan struct{}, 10), release: make(chan struct{})}
+	f, acme, _ := limitsServer(t, testConfig(nil), g, store.Limits{Concurrent: 1})
+	if acme.ID != 1 {
+		t.Fatalf("acme has id %d", acme.ID)
+	}
+	defer g.open()
+	done := make(chan int)
+	go func() {
+		resp, _ := post(t, f.URL+"/acme/api/v1/check", "application/xml", inv, "Authorization", f.bearer("acme"))
+		done <- resp.StatusCode
+	}()
+	<-g.started
+	resp, b := post(t, f.URL+"/acme/api/v1/check", "application/xml", inv, "Authorization", f.bearer("acme"))
+	if resp.StatusCode != http.StatusTooManyRequests || errorCode(t, b) != "too_many_checks" {
+		t.Fatalf("second check: %s %s", resp.Status, b)
+	}
+	retryAfter(t, resp)
+	if resp, b := post(t, f.URL+"/beta/api/v1/check", "application/xml", inv, "Authorization", f.bearer("beta")); resp.StatusCode != 200 {
+		t.Fatalf("beta while acme is busy: %s %s", resp.Status, b)
+	}
+	g.open()
+	if s := <-done; s != 200 {
+		t.Fatalf("first check: %d", s)
+	}
+	if resp, b := post(t, f.URL+"/acme/api/v1/check", "application/xml", inv, "Authorization", f.bearer("acme")); resp.StatusCode != 200 {
+		t.Fatalf("after the first: %s %s", resp.Status, b)
+	}
+}
+
+// A noisy tenant with a backlog of jobs does not starve another tenant:
+// the quiet tenant's job is done while the noisy tenant's jobs still
+// wait, with every runner free for it but the noisy tenant's one slot.
+func TestNoisyTenantDoesNotStarve(t *testing.T) {
+	inv := read(t, validCase)
+	c := testConfig(func(c *config.Config) { c.Jobs.Workers = 2 })
+	g := &tenantGate{w: local(t), tenant: 1, started: make(chan struct{}, 100), release: make(chan struct{})}
+	f, acme, _ := limitsServer(t, c, g, store.Limits{Concurrent: 1})
+	if acme.ID != 1 {
+		t.Fatalf("acme has id %d", acme.ID)
+	}
+	defer g.open()
+	var noisy []string
+	for range 20 {
+		noisy = append(noisy, f.submit(t, "acme", inv, ""))
+	}
+	<-g.started
+	quiet := f.wait(t, "beta", f.submit(t, "beta", inv, ""))
+	if quiet.Status != "done" {
+		t.Fatalf("beta's job: %+v", quiet)
+	}
+	if d := f.jobs.TenantDepth(acme.ID); d != 19 {
+		t.Fatalf("acme's backlog %d, want 19 waiting behind its one running job", d)
+	}
+	g.open()
+	for _, id := range noisy {
+		if j := f.wait(t, "acme", id); j.Status != "done" {
+			t.Fatalf("acme's job: %+v", j)
+		}
+	}
+}

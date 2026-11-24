@@ -37,6 +37,7 @@ import (
 	"github.com/tim-riep/invocheck/server/config"
 	"github.com/tim-riep/invocheck/server/httpx"
 	"github.com/tim-riep/invocheck/server/jobs"
+	"github.com/tim-riep/invocheck/server/limits"
 	"github.com/tim-riep/invocheck/server/measure"
 	"github.com/tim-riep/invocheck/server/measure/outbox"
 	"github.com/tim-riep/invocheck/server/metrics"
@@ -169,11 +170,12 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.List
 	defer rcancel()
 	rm.Start(rctx)
 	var dl *callback.Deliverer
+	guard := limits.New(db, nil, log)
 	jm := jobs.New(jobs.Options{
 		DB: db, Worker: w, Dir: filepath.Join(cfg.DataDir, "buffer"), Runners: cfg.Jobs.Workers,
 		Queue: cfg.Jobs.Queue, TenantQueue: cfg.Jobs.TenantQueue, CheckTimeout: cfg.Jobs.CheckTimeout.D(), MaxAttempts: cfg.Jobs.MaxAttempts,
 		NoWorkerWait: cfg.Jobs.NoWorkerWait.D(), TTL: cfg.Buffer.TTL.D(), MaxTTL: cfg.Buffer.MaxTTL.D(), Sweep: cfg.Buffer.Sweep.D(), KeepExpired: cfg.Buffer.KeepExpired.D(),
-		Ended: func() { dl.Notify() }, Done: rm.Enqueue, Log: log,
+		Ended: func() { dl.Notify() }, Done: rm.Enqueue, Slots: guard, Log: log,
 	})
 	dl = app.NewDeliverer(cfg, db, jm, log)
 	var hm *metrics.HTTP
@@ -193,6 +195,7 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.List
 	}
 	defer jm.Stop(cfg.HTTP.ShutdownTimeout.D())
 	pn := app.NewPanel(cfg, db, w, jm, rm, log)
+	pn.SetLimits(guard)
 	go pn.Sweep(ctx, time.Hour)
 	adm := app.NewAdmin(cfg, pn, w, jm)
 	adm.SetStats(stats)
@@ -217,6 +220,7 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.List
 		},
 		Ready:   ready,
 		Metrics: hm,
+		Limits:  guard,
 		Log:     log,
 	})
 	srv := httpx.NewServer(cfg.HTTP, h, log)

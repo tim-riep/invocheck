@@ -646,6 +646,9 @@ func (m *Manager) sweeper(ctx context.Context) {
 	}
 }
 
+// DailyKeep is the number of days the daily check counts are kept.
+const DailyKeep = 62
+
 // ErrOverdue is the error of a job that was still queued at its expiry.
 const ErrOverdue = "the job could not be checked before its expiry; submit it again"
 
@@ -689,6 +692,11 @@ func (m *Manager) SweepNow(ctx context.Context) error {
 	}
 	purged, err := m.o.DB.PurgeExpiredJobs(ctx, m.o.DB.Now().Add(-m.o.KeepExpired))
 	if err != nil {
+		errs = append(errs, err)
+	}
+	// The daily check counts of the tenant limits are kept for a while
+	// for a look at them; only today's count is used.
+	if _, err := m.o.DB.PurgeDailyBefore(ctx, m.o.DB.Now().AddDate(0, 0, -DailyKeep)); err != nil {
 		errs = append(errs, err)
 	}
 	if len(expired) > 0 || purged > 0 {

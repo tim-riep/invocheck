@@ -18,6 +18,7 @@ import (
 	"github.com/tim-riep/invocheck/server/checker"
 	"github.com/tim-riep/invocheck/server/httpx"
 	"github.com/tim-riep/invocheck/server/jobs"
+	"github.com/tim-riep/invocheck/server/limits"
 	"github.com/tim-riep/invocheck/server/metrics"
 	"github.com/tim-riep/invocheck/server/store"
 	"github.com/tim-riep/invocheck/server/tenancy"
@@ -34,8 +35,30 @@ type Options struct {
 	Callbacks *callback.Deliverer
 	// SyncTimeout bounds a synchronous check, waiting for a slot included.
 	SyncTimeout time.Duration
+	// Limits, if set, enforces the tenants' daily quota and checks at
+	// once (the requests a minute and the upload size are its
+	// Middleware's).
+	Limits *limits.Guard
 	// Log gets the errors that are not answered (nil: slog.Default).
 	Log *slog.Logger
+}
+
+// admit admits a check of the tenant (limits.Guard.Admit) or answers 429
+// and returns nil.
+func (o Options) admit(w http.ResponseWriter, r *http.Request, tenantID int64, slot bool) func(refund bool) {
+	done, no, err := o.Limits.Admit(r.Context(), tenantID, slot)
+	if err != nil {
+		o.Log.Error("tenant limits", "tenant_id", tenantID, "error", err.Error())
+		httpx.Error(w, http.StatusInternalServerError, "internal", "the check could not be admitted")
+		return nil
+	}
+	if no != nil {
+		httpx.AddLogAttrs(r.Context(), slog.String("refused", no.Code))
+		w.Header().Set("Retry-After", limits.RetryAfter(no.Retry))
+		httpx.Error(w, http.StatusTooManyRequests, no.Code, no.Message)
+		return nil
+	}
+	return done
 }
 
 // Handler serves the API of one tenant; the tenant is in the context of
@@ -131,10 +154,19 @@ func (o Options) check(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), o.SyncTimeout)
 	defer cancel()
 	creq := checker.Request{Data: data, Language: lang, HTML: withHTML, Mode: store.ModeSync, ID: id}
+	var done func(refund bool)
 	if t != nil {
 		creq.TenantID = t.ID
+		if done = o.admit(w, r, t.ID, true); done == nil {
+			return
+		}
 	}
 	rep, err := o.Worker.Check(ctx, creq)
+	if done != nil {
+		// A check the server could not do is not counted against the
+		// tenant's quota; one that took too long is.
+		done(err != nil && !errors.Is(err, context.DeadlineExceeded) && r.Context().Err() == nil)
+	}
 	if err != nil {
 		switch {
 		case errors.Is(err, context.DeadlineExceeded) && r.Context().Err() == nil:

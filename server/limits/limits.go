@@ -1,0 +1,306 @@
+// Package limits enforces the limits an administrator sets per tenant
+// (store.Limits): checks at once, API requests a minute, upload size and
+// a daily quota of checks. A Guard holds the state in memory of this
+// process (the gateway, or the all-in-one server), except the daily
+// counts, which are in the database so a restart does not reset them.
+package limits
+
+import (
+	"context"
+	"log/slog"
+	"math"
+	"net/http"
+	"strconv"
+	"sync"
+	"time"
+
+	"github.com/tim-riep/invocheck/server/httpx"
+	"github.com/tim-riep/invocheck/server/store"
+	"github.com/tim-riep/invocheck/server/tenancy"
+)
+
+// CacheFor is how long a Guard uses a tenant's limits before it reads
+// them again: a change in the admin panel applies within this time.
+const CacheFor = 5 * time.Second
+
+// Guard enforces the tenants' limits. The zero value is not usable; use
+// New. A nil *Guard enforces nothing.
+type Guard struct {
+	db  *store.DB
+	now func() time.Time
+	log *slog.Logger
+
+	mu      sync.Mutex
+	cache   map[int64]cached
+	running map[int64]int
+	buckets map[int64]*bucket
+}
+
+type cached struct {
+	l  store.Limits
+	at time.Time
+}
+
+type bucket struct {
+	tokens float64
+	at     time.Time
+}
+
+// New returns a Guard on the tenants of db. now is the clock (nil:
+// db.Now).
+func New(db *store.DB, now func() time.Time, log *slog.Logger) *Guard {
+	if now == nil {
+		now = db.Now
+	}
+	if log == nil {
+		log = slog.New(slog.DiscardHandler)
+	}
+	return &Guard{db: db, now: now, log: log, cache: map[int64]cached{}, running: map[int64]int{}, buckets: map[int64]*bucket{}}
+}
+
+// Limits returns the tenant's limits, cached for CacheFor. A tenant that
+// cannot be read has no limits (the error is logged).
+func (g *Guard) Limits(tenantID int64) store.Limits {
+	if g == nil {
+		return store.Limits{}
+	}
+	now := g.now()
+	g.mu.Lock()
+	c, ok := g.cache[tenantID]
+	g.mu.Unlock()
+	if ok && now.Sub(c.at) < CacheFor && !now.Before(c.at) {
+		return c.l
+	}
+	var l store.Limits
+	t, err := g.db.Tenant(context.Background(), tenantID)
+	if err != nil {
+		g.log.Error("tenant limits", "tenant_id", tenantID, "error", err.Error())
+	} else {
+		l = t.Settings.Limits
+	}
+	g.Set(tenantID, l)
+	return l
+}
+
+// Set puts the tenant's limits into the cache (after an administrator
+// changed them).
+func (g *Guard) Set(tenantID int64, l store.Limits) {
+	if g == nil {
+		return
+	}
+	g.mu.Lock()
+	g.cache[tenantID] = cached{l, g.now()}
+	g.mu.Unlock()
+}
+
+// Acquire takes a check slot of the tenant and reports whether it was
+// free (fewer than Limits.Concurrent checks of the tenant run). Every
+// true is followed by a Release.
+func (g *Guard) Acquire(tenantID int64) bool {
+	if g == nil {
+		return true
+	}
+	max := g.Limits(tenantID).Concurrent
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	if max > 0 && g.running[tenantID] >= max {
+		return false
+	}
+	g.running[tenantID]++
+	return true
+}
+
+// Release gives back a slot of Acquire.
+func (g *Guard) Release(tenantID int64) {
+	if g == nil {
+		return
+	}
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	if g.running[tenantID]--; g.running[tenantID] <= 0 {
+		delete(g.running, tenantID)
+	}
+}
+
+// Running is the number of the tenant's checks running.
+func (g *Guard) Running(tenantID int64) int {
+	if g == nil {
+		return 0
+	}
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	return g.running[tenantID]
+}
+
+// Allow takes a request of the tenant from its bucket of
+// Limits.PerMinute; if there is none, it returns false and the time until
+// there is one.
+func (g *Guard) Allow(tenantID int64) (bool, time.Duration) {
+	if g == nil {
+		return true, 0
+	}
+	per := g.Limits(tenantID).PerMinute
+	if per <= 0 {
+		return true, 0
+	}
+	now := g.now()
+	every := time.Minute / time.Duration(per)
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	b := g.buckets[tenantID]
+	if b == nil {
+		b = &bucket{tokens: float64(per), at: now}
+		g.buckets[tenantID] = b
+	}
+	if d := now.Sub(b.at); d > 0 {
+		b.tokens += float64(d) / float64(every)
+	}
+	b.tokens = math.Min(b.tokens, float64(per))
+	b.at = now
+	if b.tokens < 1 {
+		return false, time.Duration((1 - b.tokens) * float64(every))
+	}
+	b.tokens--
+	return true, 0
+}
+
+// Left is the number of requests the tenant may make now, -1 if it has
+// no limit a minute.
+func (g *Guard) Left(tenantID int64) int {
+	per := g.Limits(tenantID).PerMinute
+	if g == nil || per <= 0 {
+		return -1
+	}
+	now := g.now()
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	b := g.buckets[tenantID]
+	if b == nil {
+		return per
+	}
+	t := b.tokens + float64(now.Sub(b.at))/float64(time.Minute/time.Duration(per))
+	return int(math.Min(t, float64(per)))
+}
+
+// TakeDaily counts a check of the tenant today and reports whether the
+// daily quota allowed it; if not, the second value is the time until
+// the next day (UTC).
+func (g *Guard) TakeDaily(ctx context.Context, tenantID int64) (bool, time.Duration, error) {
+	if g == nil {
+		return true, 0, nil
+	}
+	ok, err := g.db.TakeDailyCheck(ctx, tenantID, g.Limits(tenantID).DailyQuota)
+	if err != nil || ok {
+		return ok, 0, err
+	}
+	now := g.now().UTC()
+	next := time.Date(now.Year(), now.Month(), now.Day()+1, 0, 0, 0, 0, time.UTC)
+	return false, next.Sub(now), nil
+}
+
+// RefundDaily takes back a check of TakeDaily that the server did not do
+// (the queue was full, no worker was there). Errors are logged.
+func (g *Guard) RefundDaily(ctx context.Context, tenantID int64) {
+	if g == nil {
+		return
+	}
+	if err := g.db.RefundDailyCheck(context.WithoutCancel(ctx), tenantID); err != nil {
+		g.log.Error("refunding a daily check", "tenant_id", tenantID, "error", err.Error())
+	}
+}
+
+// Usage is what a tenant uses now, for the panels.
+type Usage struct {
+	Limits store.Limits
+	// Running are the checks running; Today the checks counted today
+	// (UTC); Left the requests the tenant may make now (-1: no limit).
+	Running, Today, Left int
+}
+
+// Usage returns the tenant's usage.
+func (g *Guard) Usage(ctx context.Context, tenantID int64) (Usage, error) {
+	if g == nil {
+		return Usage{Left: -1}, nil
+	}
+	today, err := g.db.DailyChecks(ctx, tenantID)
+	return Usage{Limits: g.Limits(tenantID), Running: g.Running(tenantID), Today: today, Left: g.Left(tenantID)}, err
+}
+
+// RetryAfter is d as the seconds of a Retry-After header, at least 1.
+func RetryAfter(d time.Duration) string {
+	return strconv.Itoa(max(1, int(math.Ceil(d.Seconds()))))
+}
+
+// Middleware answers 429 with Retry-After to the requests of a tenant
+// (tenancy.FromContext) beyond its limit a minute, and bounds the body
+// of its requests by its upload limit (413 at once if Content-Length is
+// larger; readers of the body see an *http.MaxBytesError otherwise).
+// Requests without a tenant pass.
+func (g *Guard) Middleware(next http.Handler) http.Handler {
+	if g == nil {
+		return next
+	}
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		t := tenancy.FromContext(r.Context())
+		if t == nil {
+			next.ServeHTTP(w, r)
+			return
+		}
+		if ok, wait := g.Allow(t.ID); !ok {
+			httpx.AddLogAttrs(r.Context(), slog.Bool("rate_limited", true))
+			w.Header().Set("Retry-After", RetryAfter(wait))
+			httpx.Error(w, http.StatusTooManyRequests, "tenant_rate_limited",
+				"too many requests of this tenant: at most "+strconv.Itoa(g.Limits(t.ID).PerMinute)+" a minute")
+			return
+		}
+		if max := g.Limits(t.ID).MaxUpload; max > 0 && r.Body != nil && r.Body != http.NoBody {
+			if r.ContentLength > max {
+				httpx.Error(w, http.StatusRequestEntityTooLarge, "too_large",
+					"the request is larger than "+strconv.FormatInt(max, 10)+" bytes, the upload limit of this tenant")
+				return
+			}
+			r.Body = http.MaxBytesReader(w, r.Body, max)
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+// Refusal is why a check was not admitted: a code for the API's error
+// body, and when to try again.
+type Refusal struct {
+	Code    string // daily_quota or too_many_checks
+	Message string
+	Retry   time.Duration
+}
+
+// Admit admits a check of the tenant: it counts it today (refused if the
+// daily quota is used up) and takes a check slot (refused if the tenant
+// has Limits.Concurrent checks running). If admitted, done must be
+// called when the check ends; refund says whether the server failed to
+// do it, which takes the count of today back.
+func (g *Guard) Admit(ctx context.Context, tenantID int64, slot bool) (done func(refund bool), no *Refusal, err error) {
+	if g == nil {
+		return func(bool) {}, nil, nil
+	}
+	ok, wait, err := g.TakeDaily(ctx, tenantID)
+	if err != nil {
+		return nil, nil, err
+	}
+	if !ok {
+		return nil, &Refusal{Code: "daily_quota", Retry: wait,
+			Message: "the daily quota of " + strconv.Itoa(g.Limits(tenantID).DailyQuota) + " checks of this tenant is used up; try again tomorrow (UTC)"}, nil
+	}
+	if slot && !g.Acquire(tenantID) {
+		g.RefundDaily(ctx, tenantID)
+		return nil, &Refusal{Code: "too_many_checks", Retry: time.Second,
+			Message: "this tenant has " + strconv.Itoa(g.Limits(tenantID).Concurrent) + " checks running, its limit; try again in a moment"}, nil
+	}
+	return func(refund bool) {
+		if slot {
+			g.Release(tenantID)
+		}
+		if refund {
+			g.RefundDaily(ctx, tenantID)
+		}
+	}, nil, nil
+}

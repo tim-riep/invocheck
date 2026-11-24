@@ -143,10 +143,16 @@ func (o Options) submit(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	// The quota counts the job now; its check slot is the runner's.
+	done := o.admit(w, r, t.ID, false)
+	if done == nil {
+		return
+	}
 	j, err := o.Jobs.Submit(r.Context(), jobs.Submission{
 		TenantID: t.ID, TenantSlug: t.Slug, Data: data, Name: params("name"), Language: lang, HTML: withHTML,
 		CallbackURL: cb,
 	})
+	done(err != nil)
 	if errors.Is(err, jobs.ErrQueueFull) {
 		w.Header().Set("Retry-After", "30")
 		httpx.Error(w, http.StatusTooManyRequests, "queue_full", "too many jobs are waiting; try again later")

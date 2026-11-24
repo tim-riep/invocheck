@@ -1,0 +1,150 @@
+package limits
+
+import (
+	"context"
+	"errors"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/tim-riep/invocheck/server/store"
+	"github.com/tim-riep/invocheck/server/tenancy"
+)
+
+func setup(t *testing.T, l store.Limits) (*Guard, *store.DB, int64, *time.Time) {
+	t.Helper()
+	ctx := context.Background()
+	db, err := store.Open(ctx, filepath.Join(t.TempDir(), "main.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { db.Close() })
+	now := time.Date(2026, 5, 1, 12, 0, 0, 0, time.UTC)
+	db.Now = func() time.Time { return now }
+	tn, err := db.CreateTenant(ctx, "acme", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SetTenantLimits(ctx, tn.ID, l); err != nil {
+		t.Fatal(err)
+	}
+	return New(db, nil, nil), db, tn.ID, &now
+}
+
+func TestAllow(t *testing.T) {
+	g, _, id, now := setup(t, store.Limits{PerMinute: 3})
+	for range 3 {
+		if ok, _ := g.Allow(id); !ok {
+			t.Fatal("burst refused")
+		}
+	}
+	ok, wait := g.Allow(id)
+	if ok || wait != 20*time.Second {
+		t.Fatalf("over the limit: %v %s", ok, wait)
+	}
+	if g.Left(id) != 0 {
+		t.Fatalf("left %d", g.Left(id))
+	}
+	*now = now.Add(20 * time.Second)
+	if ok, _ := g.Allow(id); !ok {
+		t.Fatal("refilled token refused")
+	}
+	if ok, _ := g.Allow(id + 1); !ok { // a tenant without limits
+		t.Fatal("unknown tenant refused")
+	}
+}
+
+func TestAdmit(t *testing.T) {
+	g, db, id, now := setup(t, store.Limits{Concurrent: 1, DailyQuota: 2})
+	ctx := context.Background()
+	done, no, err := g.Admit(ctx, id, true)
+	if err != nil || no != nil {
+		t.Fatalf("first: %v %v", no, err)
+	}
+	_, no, _ = g.Admit(ctx, id, true)
+	if no == nil || no.Code != "too_many_checks" {
+		t.Fatalf("second at once: %+v", no)
+	}
+	if n, _ := db.DailyChecks(ctx, id); n != 1 {
+		t.Fatalf("a refused check counted: %d", n)
+	}
+	done(true) // the server failed: refunded
+	if g.Running(id) != 0 {
+		t.Fatal("slot not released")
+	}
+	for range 2 {
+		done, no, _ := g.Admit(ctx, id, false)
+		if no != nil {
+			t.Fatalf("within the quota: %+v", no)
+		}
+		done(false)
+	}
+	_, no, _ = g.Admit(ctx, id, false)
+	if no == nil || no.Code != "daily_quota" || no.Retry != 12*time.Hour {
+		t.Fatalf("over the quota: %+v", no)
+	}
+	u, err := g.Usage(ctx, id)
+	if err != nil || u.Today != 2 || u.Running != 0 || u.Limits.DailyQuota != 2 || u.Left != -1 {
+		t.Fatalf("usage %+v %v", u, err)
+	}
+	// A change of the limits applies after CacheFor.
+	if err := db.SetTenantLimits(ctx, id, store.Limits{DailyQuota: 3}); err != nil {
+		t.Fatal(err)
+	}
+	*now = now.Add(CacheFor)
+	if _, no, _ = g.Admit(ctx, id, false); no != nil {
+		t.Fatalf("raised quota: %+v", no)
+	}
+}
+
+func TestMiddleware(t *testing.T) {
+	g, _, id, _ := setup(t, store.Limits{PerMinute: 2, MaxUpload: 10})
+	h := g.Middleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if _, err := io.ReadAll(r.Body); err != nil {
+			var mbe *http.MaxBytesError
+			if errors.As(err, &mbe) {
+				w.WriteHeader(http.StatusRequestEntityTooLarge)
+				return
+			}
+			w.WriteHeader(http.StatusBadRequest)
+		}
+	}))
+	req := func(body string, chunked bool) *httptest.ResponseRecorder {
+		r := httptest.NewRequest("POST", "/api/v1/check", strings.NewReader(body))
+		if chunked {
+			r.ContentLength = -1
+		}
+		r = r.WithContext(tenancy.WithTenant(r.Context(), &tenancy.Tenant{ID: id, Slug: "acme"}))
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		return w
+	}
+	if w := req("01234567890", false); w.Code != http.StatusRequestEntityTooLarge {
+		t.Fatalf("too large by Content-Length: %d", w.Code)
+	}
+	if w := req("01234567890", true); w.Code != http.StatusRequestEntityTooLarge {
+		t.Fatalf("too large without Content-Length: %d", w.Code)
+	}
+	if w := req("x", false); w.Code != http.StatusTooManyRequests || w.Header().Get("Retry-After") != "30" {
+		t.Fatalf("over the rate: %d %q", w.Code, w.Header().Get("Retry-After"))
+	}
+}
+
+func TestNilGuard(t *testing.T) {
+	var g *Guard
+	if ok, _ := g.Allow(1); !ok || !g.Acquire(1) {
+		t.Fatal("nil guard refused")
+	}
+	done, no, err := g.Admit(context.Background(), 1, true)
+	if no != nil || err != nil {
+		t.Fatal("nil guard refused a check")
+	}
+	done(true)
+	if u, _ := g.Usage(context.Background(), 1); u.Left != -1 {
+		t.Fatalf("usage %+v", u)
+	}
+}

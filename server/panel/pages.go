@@ -13,6 +13,7 @@ import (
 	"github.com/tim-riep/invocheck/server/checker"
 	"github.com/tim-riep/invocheck/server/httpx"
 	"github.com/tim-riep/invocheck/server/jobs"
+	"github.com/tim-riep/invocheck/server/limits"
 	"github.com/tim-riep/invocheck/server/store"
 )
 
@@ -95,10 +96,25 @@ func (p *Panel) upload(w http.ResponseWriter, r *http.Request, rq *request) {
 	if lang != "de" && lang != "en" {
 		lang = rq.tenant.Language
 	}
+	if max := p.o.Limits.Limits(rq.tenant.ID).MaxUpload; max > 0 && int64(len(data)) > max {
+		again(http.StatusRequestEntityTooLarge, "upload.too_large")
+		return
+	}
+	done, no, err := p.o.Limits.Admit(r.Context(), rq.tenant.ID, true)
+	if err != nil {
+		p.internal(w, rq, err)
+		return
+	}
+	if no != nil {
+		w.Header().Set("Retry-After", limits.RetryAfter(no.Retry))
+		again(http.StatusTooManyRequests, "upload."+no.Code)
+		return
+	}
 	id := httpx.NewID()
 	ctx, cancel := context.WithTimeout(r.Context(), p.o.SyncTimeout)
 	defer cancel()
 	rep, err := p.o.Worker.Check(ctx, checker.Request{Data: data, Language: lang, HTML: true, TenantID: rq.tenant.ID, Mode: store.ModeSync, ID: id})
+	done(err != nil && !errors.Is(err, context.DeadlineExceeded) && r.Context().Err() == nil)
 	if err != nil {
 		switch {
 		case errors.Is(err, context.DeadlineExceeded):
