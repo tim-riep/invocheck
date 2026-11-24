@@ -84,6 +84,19 @@ func TestCommandsRoundTrip(t *testing.T) {
 	}
 	mustOK("", "tenant", "set-callback-hosts", "beta")
 
+	// Limits: replaced as a whole; an option left out is no limit.
+	if out := mustOK("", "tenant", "set-limits", "-concurrent", "2", "-max-upload", "5MiB", "-daily-quota", "100", "beta"); out != "tenant beta: 2 checks at once, uploads up to 5MiB, 100 checks a day\n" {
+		t.Errorf("set-limits: %q", out)
+	}
+	for _, bad := range [][]string{{"-concurrent", "-1"}, {"-max-upload", "12"}, {"-max-upload", "big"}, {"-per-minute", "x"}} {
+		if code, _, _ := cli(t, dir, "", append(append([]string{"tenant", "set-limits"}, bad...), "beta")...); code != 2 {
+			t.Errorf("set-limits %v: exit %d", bad, code)
+		}
+	}
+	if out := mustOK("", "tenant", "set-limits", "beta"); out != "tenant beta: no limits\n" {
+		t.Errorf("set-limits without options: %q", out)
+	}
+
 	// Users: a generated password, and one from standard input.
 	out = mustOK("", "admin", "create-admin", "root@example.com")
 	m := regexp.MustCompile(`password: ([0-9A-Za-z]{20})`).FindStringSubmatch(out)

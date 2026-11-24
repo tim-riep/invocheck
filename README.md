@@ -608,6 +608,7 @@ $S tenant enable acme
 $S tenant set-buffer-ttl acme 72h          # keep acme's jobs 3 days (0: buffer.ttl; at least 1m; buffer.max_ttl caps it)
 $S tenant set-callback-secret acme        # prints a new callback secret once (-stdin, -clear)
 $S tenant set-callback-hosts acme hooks.acme.example,.erp.acme.example   # callbacks only there
+$S tenant set-limits -concurrent 4 -per-minute 600 -max-upload 10MiB -daily-quota 5000 acme   # replaces all limits; none given: no limits
 $S admin create-admin root@example.com    # platform administrator (for the admin panel)
 $S user create -role owner acme ann@example.com
 printf '%s\n' "$PASSWORD" | $S user create -password-stdin -role member acme bob@example.com
@@ -759,7 +760,7 @@ Asynchronous jobs wait in one queue per tenant, and the runners
 (`jobs.workers`) take the tenants' jobs in turn (round robin): a tenant
 with a backlog of thousands delays another tenant's job by at most one
 job per runner, not by its backlog. A platform administrator sets, per
-tenant on its admin page, these limits (empty or 0: none; the server's
+tenant on its admin page (or with `tenant set-limits`), these limits (empty or 0: none; the server's
 own limits apply regardless):
 
 | Limit | Effect beyond it |

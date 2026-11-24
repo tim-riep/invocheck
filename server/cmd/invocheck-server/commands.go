@@ -27,6 +27,8 @@ commands (they work on data_dir/main.db of the configuration):
   tenant set-buffer-ttl SLUG DURATION   (0: the configured buffer.ttl)
   tenant set-callback-secret [-stdin | -clear] SLUG
   tenant set-callback-hosts SLUG [HOST,...]   (none: any public host)
+  tenant set-limits [-concurrent N] [-per-minute N] [-max-upload SIZE]
+                    [-daily-quota N] SLUG   (an option left out: no limit)
   user create [-role owner|member] [-password-stdin] SLUG EMAIL
   apikey create [-name NAME] [-expires DURATION] SLUG
   apikey list SLUG
@@ -103,6 +105,8 @@ func (c *cmd) run(ctx context.Context, args []string) error {
 		return c.tenantCallbackSecret(ctx, rest)
 	case "tenant set-callback-hosts":
 		return c.tenantCallbackHosts(ctx, rest)
+	case "tenant set-limits":
+		return c.tenantLimits(ctx, rest)
 	case "user create":
 		return c.createUser(ctx, name, rest, false)
 	case "apikey create":
@@ -279,6 +283,63 @@ func (c *cmd) tenantCallbackHosts(ctx context.Context, args []string) error {
 		fmt.Fprintf(c.out, "tenant %s may call back %s\n", t.Slug, strings.Join(hosts, ", "))
 	}
 	return nil
+}
+
+// tenantLimits replaces the tenant's limits; a running server applies
+// them within limits.CacheFor.
+func (c *cmd) tenantLimits(ctx context.Context, args []string) error {
+	fs := c.flags("tenant set-limits")
+	var l store.Limits
+	var upload config.Size
+	fs.IntVar(&l.Concurrent, "concurrent", 0, "most checks at once")
+	fs.IntVar(&l.PerMinute, "per-minute", 0, "most API requests a minute")
+	fs.Func("max-upload", "largest upload, e.g. 10MiB", func(v string) error { return upload.UnmarshalText([]byte(v)) })
+	fs.IntVar(&l.DailyQuota, "daily-quota", 0, "most checks a day (UTC)")
+	rest, err := parse(fs, args, 1, "SLUG")
+	if err != nil {
+		return err
+	}
+	l.MaxUpload = int64(upload)
+	switch {
+	case l.Concurrent < 0 || l.Concurrent > 10000:
+		return usageError("tenant set-limits: -concurrent: a number from 0 to 10000")
+	case l.PerMinute < 0 || l.PerMinute > 1000000:
+		return usageError("tenant set-limits: -per-minute: a number from 0 to 1000000")
+	case l.DailyQuota < 0 || l.DailyQuota > 1000000000:
+		return usageError("tenant set-limits: -daily-quota: a number from 0 to 1000000000")
+	case l.MaxUpload != 0 && l.MaxUpload < 1024:
+		return usageError("tenant set-limits: -max-upload: at least 1KiB")
+	}
+	t, err := c.tenant(ctx, rest[0])
+	if err != nil {
+		return err
+	}
+	if err := c.db.SetTenantLimits(ctx, t.ID, l); err != nil {
+		return err
+	}
+	fmt.Fprintf(c.out, "tenant %s: %s\n", t.Slug, limitsText(l))
+	return nil
+}
+
+// limitsText describes the limits in one line.
+func limitsText(l store.Limits) string {
+	if l == (store.Limits{}) {
+		return "no limits"
+	}
+	var parts []string
+	if l.Concurrent > 0 {
+		parts = append(parts, fmt.Sprintf("%d checks at once", l.Concurrent))
+	}
+	if l.PerMinute > 0 {
+		parts = append(parts, fmt.Sprintf("%d requests a minute", l.PerMinute))
+	}
+	if l.MaxUpload > 0 {
+		parts = append(parts, "uploads up to "+config.Size(l.MaxUpload).String())
+	}
+	if l.DailyQuota > 0 {
+		parts = append(parts, fmt.Sprintf("%d checks a day", l.DailyQuota))
+	}
+	return strings.Join(parts, ", ")
 }
 
 func (c *cmd) tenantList(ctx context.Context, args []string) error {

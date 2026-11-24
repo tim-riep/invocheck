@@ -2762,8 +2762,8 @@ panel (README "Tenant limits and fair scheduling").
   panels show the checks of the day; the jobs sweeper deletes counts
   older than 62 days.
 - **Where the limits live.** In `settings_json.limits` of the tenant (no
-  schema change), set by `UpdateTenantAdmin`'s form through
-  `SetTenantLimits`. The guard caches a tenant's limits for 5 s; the admin
+  schema change), set by the admin form or `tenant set-limits` (which
+  replaces all four) through `SetTenantLimits`. The guard caches a tenant's limits for 5 s; the admin
   panel's process puts a saved change into its cache at once. Running
   counts and buckets are in memory of the gateway or all-in-one process,
   which is the only process serving the API (workers do not see
@@ -2772,8 +2772,7 @@ panel (README "Tenant limits and fair scheduling").
   show each limit with its usage: checks running and jobs waiting, checks
   today, requests left now, the upload limit.
 - **Not done:** a limit per API key other than `http.rate_per_key`,
-  limits that the tenant's owners see as a history (only today), a CLI
-  command to set limits (the admin panel only), metrics of refusals by
+  limits that the tenant's owners see as a history (only today), metrics of refusals by
   limit (the request metrics count the 429s by tenant and route).
 - **Verified** by tests of the round robin and of the slots in the jobs
   manager (`TestFairBetweenTenants`: a quiet tenant's jobs submitted
