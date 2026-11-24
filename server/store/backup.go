@@ -12,14 +12,23 @@ import (
 // Backup writes a consistent copy of the database to dest with VACUUM
 // INTO, while the server runs: it reads one snapshot of the database
 // (WAL included) and writes a compact file without a WAL. dest must not
-// exist.
+// exist. The copy is readable by the owner only (0600), as it holds the
+// hashes of passwords and API keys and the tenants' callback and OIDC
+// secrets; VACUUM INTO alone created it by the umask, world-readable as a
+// rule.
 func (d *DB) Backup(ctx context.Context, dest string) error {
-	if _, err := os.Lstat(dest); err == nil {
+	// VACUUM INTO writes into an empty file that exists; O_EXCL refuses
+	// one that exists already, also a link.
+	f, err := os.OpenFile(dest, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+	if errors.Is(err, os.ErrExist) {
 		return fmt.Errorf("store: backup: %s exists", dest)
-	} else if !errors.Is(err, os.ErrNotExist) {
+	}
+	if err != nil {
 		return fmt.Errorf("store: backup: %w", err)
 	}
+	f.Close()
 	if _, err := d.sql.ExecContext(ctx, `VACUUM INTO ?`, dest); err != nil {
+		os.Remove(dest)
 		return fmt.Errorf("store: backup: %w", err)
 	}
 	return nil

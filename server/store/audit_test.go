@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"errors"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -84,6 +85,11 @@ func TestBackupAndDeleteTenant(t *testing.T) {
 	}
 	if err := d.Backup(ctx, dest); err == nil {
 		t.Error("backup over an existing file")
+	}
+	// The copy holds password and key hashes and secrets: the owner's
+	// only, whatever the umask.
+	if fi, err := os.Stat(dest); err != nil || fi.Mode().Perm() != 0o600 {
+		t.Errorf("backup mode: %v %v", fi.Mode(), err)
 	}
 	v, err := CheckBackup(ctx, dest)
 	want, _ := d.SchemaVersion(ctx)
