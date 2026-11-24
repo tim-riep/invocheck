@@ -775,7 +775,7 @@ unless configured; the server's own limits apply regardless):
 | Checks at once | synchronous checks in flight and asynchronous jobs being checked together. A sync check (API or panel upload) beyond it is 429 `too_many_checks` with `Retry-After: 1`; a job waits in the queue, and the runners take another tenant's job meanwhile |
 | API requests a minute | of all the tenant's keys together, with a burst of as many at once: 429 `tenant_rate_limited` with `Retry-After` until the next request is allowed (`http.rate_per_key` limits each key on top) |
 | Largest upload | a size such as `10MiB`, of the request body (with a multipart form, its overhead counts too): 413 `too_large`, at once when `Content-Length` says so; it cannot raise `http.max_body` |
-| Checks a day | checks of the UTC day, sync and asynchronous, counted when accepted: 429 `daily_quota` with `Retry-After` until midnight UTC. A check the server could not do (no worker, full queue, internal error) is not counted; one that ran into `http.sync_timeout` is |
+| Checks a day | checks of the UTC day, sync and asynchronous, counted when accepted: 429 `daily_quota` with `Retry-After` until midnight UTC. A check the server could not do (no worker, full queue, internal error; a job that failed so or was still queued at its expiry, taken back from the day it was accepted) is not counted; one that ran into `http.sync_timeout` or `jobs.check_timeout` is |
 
 The overview of the tenant panel and the tenant's admin page show the
 limits with the usage: checks running and jobs waiting, checks today,
@@ -1570,6 +1570,7 @@ it needs `CODELISTGEN_INPUT`.
 | `.github/workflows/release.yml` | Release pipeline for macOS arm64 and Windows amd64, the Linux server and its Docker image, see [Releases](#releases) |
 | `.github/workflows/ci.yml` | Vets and tests the library and the server (with the race detector) and checks the licences on every push |
 | `docs/server-design.md` | Design of the invocheck server (multi-tenant HTTP service): requirements, architecture, decisions and milestones, with the status of each |
+| `docs/server-history.md` | Build log of the server: every deviation from the design by milestone and every review finding in detail |
 
 The schema needs an XSD 1.1 processor; the generated stylesheets are plain
 XSLT 2.0.
