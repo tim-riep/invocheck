@@ -1287,7 +1287,8 @@ are its finding numbers.
   backed up with the providers' own means (README table). `tenant
   export` / the admin panel's export / the owners' "Data export" page
   write one ZIP of all rows and
-  files of a tenant without secrets; `tenant delete -confirm` / the
+  files of a tenant without secrets (one export of a tenant at a time,
+  two at most, an hour to write and download in the panels, AC1); `tenant delete -confirm` / the
   admin panel's delete form (type the slug) disable the tenant, delete
   its objects below `{slug}/` in every configured provider and its
   buffer, then its rows by the foreign keys, and record the ids of

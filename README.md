@@ -1023,7 +1023,10 @@ OIDC login without its secret), `users.json` (no password hashes),
 the files of its checks in the buffer (`buffer/{job id}/`) and in the
 archive (`archive/{job id}/`, from whichever provider holds them),
 `archives.json`, `audit.json` and `missing.txt` for files the records
-name but no provider had. `tenant delete -confirm SLUG SLUG` and the
+name but no provider had. In the panels, one export of a tenant is
+written at a time and two at most (else "try again in a few minutes");
+its writing and download may take an hour, beyond `http.write_timeout`.
+`tenant delete -confirm SLUG SLUG` and the
 delete form on the tenant page (type the slug) disable the tenant (its
 sessions end, its keys stop working), delete every object below
 `{slug}/` in every configured provider, its buffer directory and all its
