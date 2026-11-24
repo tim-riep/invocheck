@@ -6,6 +6,7 @@ import (
 	"errors"
 	"html/template"
 	"io/fs"
+	"maps"
 	"net/http"
 	"regexp"
 	"strconv"
@@ -454,6 +455,9 @@ func (a *Admin) tenantViewSecret(w http.ResponseWriter, rq *request, status int,
 		a.internal(w, rq, err)
 		return
 	}
+	// The page counts the jobs by state; JobCounts also holds the done
+	// ones by verdict ("verdict:valid"), which are no state.
+	maps.DeleteFunc(counts, func(k string, _ int) bool { return strings.HasPrefix(k, "verdict:") })
 	users, err := a.p.o.DB.Users(ctx, t.ID)
 	if err != nil {
 		a.internal(w, rq, err)

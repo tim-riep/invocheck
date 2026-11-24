@@ -454,3 +454,22 @@ func TestAdminLogout(t *testing.T) {
 		t.Errorf("old cookie after logout: %s %s", resp.Status, resp.Header.Get("Location"))
 	}
 }
+
+// The tenant's page counts its jobs by state; the verdict counts of the
+// same query are not states and were shown as raw text keys.
+func TestAdminTenantJobCountsAreStates(t *testing.T) {
+	f := newPanelServer(t, nil, true)
+	m := f.english(t)
+	m.login("acme", "member@acme.test")
+	uploadInvoice(t, m, "acme")
+	b := f.english(t)
+	b.adminLogin()
+	resp, body := b.get("/admin/tenants/acme")
+	wantStatus(t, "tenant page", resp, body, 200)
+	if strings.Contains(body, "verdict:") || strings.Contains(body, "state.") {
+		t.Errorf("tenant page shows a text key: %.4000s", body)
+	}
+	if !strings.Contains(body, "done 1") {
+		t.Errorf("tenant page does not count the done job: %.4000s", body)
+	}
+}
