@@ -1903,3 +1903,25 @@ changes. Found and fixed:
   failed after midnight left yesterday's count one too high and lowered
   today's. `limits.Guard.Admit` now keeps the time it counted the check
   (`store.TakeDailyCheckOn`) and refunds that day. `TestAdmitRefundAcrossMidnight`.
+
+Reviewed and left as they are:
+
+- **A job that gives up after `jobs.max_attempts` stays counted.** Its
+  attempts may have been cut off by restarts (the server's doing) or by
+  workers that broke on the invoice (perhaps the invoice's); the two are
+  not told apart, and refunding the latter would let an invoice that
+  kills workers be retried for free. The README's "could not do" list
+  does not name it.
+- **A sync check that waits past `http.sync_timeout` for a free slot is
+  counted** though it never ran, as the README says for every check that
+  ran into the timeout: the client asked for a check the server was busy
+  with, and a refund there would make the quota a function of the load.
+- Held: tenant scoping of every job and archive query, the callback and
+  OIDC dialers' address checks after resolution, the worker and
+  measurement secrets compared in constant time, the metrics' label
+  values (fixed sets, resolved tenant slugs bounded by
+  `metrics.max_tenants`, worker URLs without user info), the batch
+  decoder's event bound, the round robin's ring indices when a tenant is
+  passed over or leaves the ring, the overdue sweep and a runner never
+  refunding the same job twice, the packaging scripts, and
+  `go test -race ./...` in `server/` on the final state.

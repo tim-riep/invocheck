@@ -1099,8 +1099,8 @@ are its finding numbers.
   and defaulted by `tenant_limits`: checks at once (sync checks are
   refused with 429, jobs wait for a slot), API requests a minute (token
   bucket), the largest upload, and a daily quota in `main.db` counted
-  when a check is accepted and taken back when the server failed it (an
-  asynchronous job from the day it was accepted). The running counts
+  when a check is accepted and taken back when the server failed it, from the day it was
+  accepted (K1, J1). The running counts
   and buckets live in the gateway's memory.
 
 ### Panels and logins
