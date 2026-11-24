@@ -2125,3 +2125,29 @@ stops after 400, so a range of centuries costs no memory; the API's rate
 and upload limits apply after the key is checked, so an anonymous client
 cannot use up a tenant's requests; a job failed for being still queued at
 its expiry is refunded from the day it was accepted.
+
+## Twenty-first review after M14
+
+A twenty-first pass (B for its findings) over the commits of the night
+not reviewed yet (C1, the callback test, the late scenarios) and the
+server as a whole. `go test -race ./...` in `server/` passed before the
+changes. Found and fixed:
+
+- **B1 A deleted or overdue queued job kept its place in the queue.** A
+  job deleted while queued (`DELETE /jobs/{id}`, the panel), or failed by
+  the sweeper for being still queued at its expiry, stayed in its
+  tenant's in-memory queue until a runner took it and found it gone. With
+  the runners busy on long checks it still counted against `jobs.queue`
+  and `jobs.tenant_queue`: a tenant that deleted its queued jobs got 429
+  `tenant_queue_full` for new ones. Such a job leaves the queue at once
+  now (`Manager.drop`, which keeps the round robin's turn). Tests
+  `TestDeleteQueuedGivesPlaceBack` and `TestOverdueQueuedJobFails`.
+
+Reviewed and left as they are: C1's cursor (creation times are stored in
+seconds, as the cursor holds them; job ids have no dot, so the cursor
+splits unambiguously; a page size of at least 1 keeps the index in
+range); a job waiting for a healthy worker that is deleted holds its
+place until its retry (5 s), then leaves; the callback guard, the API key
+and worker secrets compared in constant time, the login rate limiter
+forgetting full buckets, and `X-Forwarded-For` read only from trusted
+proxies.
