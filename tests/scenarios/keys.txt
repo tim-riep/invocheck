@@ -190,6 +190,8 @@ xrechnung-saas-subscription/valid-cii.xml	VAT	DE812457300	CW-2026-12-0042
 xrechnung-saas-subscription/valid-ubl.xml	VAT	DE812457300	CW-2026-12-0042
 xrechnung-skonto/valid-cii.xml	VAT	DE161803398	2026-T-00412
 xrechnung-skonto/valid-ubl.xml	VAT	DE161803398	2026-T-00412
+xrechnung-slovak-software-reverse-charge/valid-cii.xml	VAT	SK2027458763	FA-2026-00941
+xrechnung-slovak-software-reverse-charge/valid-ubl.xml	VAT	SK2027458763	FA-2026-00941
 xrechnung-university-lab-supplies/valid-cii.xml	VAT	DE135724680	LV-2026-48213
 xrechnung-university-lab-supplies/valid-ubl.xml	VAT	DE135724680	LV-2026-48213
 xrechnung-usd-test-bench/valid-cii.xml	VAT	DE264019373	IB-2026-0388

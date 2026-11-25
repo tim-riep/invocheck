@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A software house in Bratislava bills a German state surveying office
+     by XRechnung for the development of a geodata interface: hours of
+     development with their period, a flat fee for support and the
+     travel of a developer as a document charge, all under the reverse
+     charge (AE) because the buyer owes the German VAT (§ 13b UStG); the
+     buyer's VAT identifier is required. The timesheet is attached as a
+     PDF, the specification is linked. Paid by SEPA credit transfer to a
+     Slovak IBAN. A Slovak VAT identifier has ten digits and is divisible
+     by 11. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>FA-2026-00941</DocumentNumber>
+  <IssueDate>2026-11-06</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-06</PaymentDueDate>
+  <BuyerReference>04-1188-GEO-2026</BuyerReference>
+  <ContractReference>RV-2026-0412-GEO</ContractReference>
+  <PaymentTerms>Zahlbar innerhalb von 30 Tagen ohne Abzug.</PaymentTerms>
+  <Note><Content>Steuerschuldnerschaft des Leistungsempfängers.</Content></Note>
+  <ProcessControl><BusinessProcess>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</BusinessProcess><SpecificationIdentifier>urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Dunaj Software s.r.o.</Name>
+    <LegalRegistrationIdentifier>47 120 584</LegalRegistrationIdentifier>
+    <VATIdentifier>SK2027458763</VATIdentifier>
+    <ElectronicAddress schemeID="EM">faktury@dunaj-software.example</ElectronicAddress>
+    <PostalAddress><Line1>Mlynské nivy 49</Line1><City>Bratislava</City><PostCode>821 09</PostCode><CountryCode>SK</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Účtovníctvo</ContactPoint><Telephone>+421 2 5810 4410</Telephone><Email>uctovnictvo@dunaj-software.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Landesamt für Vermessung und Geodaten Nord</Name>
+    <VATIdentifier>DE817420962</VATIdentifier>
+    <ElectronicAddress schemeID="0204">04-1188-GEO-2026</ElectronicAddress>
+    <PostalAddress><Line1>Am Kartenhaus 7</Line1><City>Schwerin</City><PostCode>19053</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Referat IT 3</ContactPoint><Email>rechnungen@geodaten-nord.example</Email></Contact>
+  </Buyer>
+  <Delivery>
+    <BillingPeriod><StartDate>2026-10-01</StartDate><EndDate>2026-10-31</EndDate></BillingPeriod>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>FA-2026-00941</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>SK4111000000002941276543</AccountIdentifier><AccountName>Dunaj Software s.r.o.</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentCharge><Amount>320.00</Amount><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate><Reason>Reisekosten Abnahmetermin Schwerin</Reason></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>6340.00</LineNetTotal>
+    <ChargeTotal>320.00</ChargeTotal>
+    <TotalWithoutVAT>6660.00</TotalWithoutVAT>
+    <VATTotal>0.00</VATTotal>
+    <TotalWithVAT>6660.00</TotalWithVAT>
+    <AmountDue>6660.00</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>6660.00</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Steuerschuldnerschaft des Leistungsempfängers</ExemptionReason><ExemptionReasonCode>VATEX-EU-AE</ExemptionReasonCode></VATBreakdown>
+  <SupportingDocument><Reference>STD-2026-10-GEO</Reference><Description>Stundennachweis Oktober 2026</Description><Attachment mimeCode="application/pdf" filename="stundennachweis-geo-2026-10.pdf">JVBERi0xLjQKJcOkw7zDtsOfCjEgMCBvYmoKPDwvVHlwZS9DYXRhbG9nPj4KZW5kb2JqCnRyYWlsZXIKPDwvUm9vdCAxIDAgUj4+CiUlRU9GCg==</Attachment></SupportingDocument>
+  <SupportingDocument><Reference>LB-GEO-2026</Reference><Description>Leistungsbeschreibung Schnittstelle</Description><ExternalLocation>https://dunaj-software.example/projekte/geo-2026/leistungsbeschreibung.pdf</ExternalLocation></SupportingDocument>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>64</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>5440.00</NetAmount>
+    <BillingPeriod><StartDate>2026-10-01</StartDate><EndDate>2026-10-31</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>85.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Entwicklung Schnittstelle ALKIS-Export</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>MON</UnitCode>
+    <NetAmount>900.00</NetAmount>
+    <BillingPeriod><StartDate>2026-10-01</StartDate><EndDate>2026-10-31</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>900.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Support und Betrieb, Pauschale</Name></ItemInformation>
+  </Line>
+</BillingDocument>

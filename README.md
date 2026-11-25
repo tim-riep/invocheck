@@ -2031,7 +2031,14 @@ and e-mail addresses, and fails the run if it finds one.
   discount and a volume bonus per rate, whose variants break the Latvian
   check digit (BR-INVOCHECK-2), put the lingonberries at 21 % (BR-S-08),
   leave out the rate of the bonus at 5 % (BR-S-06, BR-S-08) or raise the
-  VAT at 5 % by one euro (BR-S-09, and BR-CO-17 in UBL only). One case
+  VAT at 5 % by one euro (BR-S-09, and BR-CO-17 in UBL only); an
+  XRechnung of a software house in Bratislava to a German state office
+  under the reverse charge (AE), with a travel charge, an attached
+  timesheet and a linked specification, whose variants break the Slovak
+  VAT identifier (not divisible by 11, BR-INVOCHECK-2), leave out the
+  buyer's VAT identifier (BR-AE-02, BR-AE-04), the exemption reason
+  (BR-AE-10), the buyer reference (BR-DE-15, reject) or the seller's
+  telephone (BR-DE-6, reject). One case
   cannot be a variant: CEN does not report BR-CO-25 (an amount due
   without due date or payment terms). CEN checks a VAT amount only to
   within one unit of the currency, so a VAT amount cut off at the cent

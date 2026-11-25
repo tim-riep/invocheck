@@ -1334,6 +1334,22 @@ var scenarios = []scenario{
 			edits:  []edit{{"<VATAmount>34.08</VATAmount>", "<VATAmount>35.08</VATAmount>"}, {"<VATTotal>411.31</VATTotal>", "<VATTotal>412.31</VATTotal>"}, {"<TotalWithVAT>2889.26</TotalWithVAT>", "<TotalWithVAT>2890.26</TotalWithVAT>"}, {"<AmountDue>2889.26</AmountDue>", "<AmountDue>2890.26</AmountDue>"}},
 			expect: map[string][]string{"ubl": {"BR-CO-17", "BR-S-09"}, "cii": {"BR-S-09"}}},
 	}},
+	// Services from Slovakia to a German authority: the reverse charge in
+	// an XRechnung, with a foreign seller.
+	{name: "xrechnung-slovak-software-reverse-charge", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: vatKey("SK2027458763", "FA-2026-00941"), variants: []scenarioVariant{
+		{name: "seller-vat-check", about: "a Slovak VAT identifier of the seller that is not divisible by 11",
+			edits: []edit{{"<VATIdentifier>SK2027458763</VATIdentifier>", "<VATIdentifier>SK2027458764</VATIdentifier>"}}, expect: rulesFor("BR-INVOCHECK-2")},
+		{name: "buyer-vat", about: "the reverse charge without the VAT identifier of the buyer (BT-48)",
+			edits: []edit{{"<VATIdentifier>DE817420962</VATIdentifier>", ""}},
+			// BR-AE-04 for the travel costs as a document charge.
+			expect: rulesFor("BR-AE-02", "BR-AE-04")},
+		{name: "exemption-reason", about: "the reverse charge without exemption reason or code",
+			edits: []edit{{"<ExemptionReason>Steuerschuldnerschaft des Leistungsempfängers</ExemptionReason><ExemptionReasonCode>VATEX-EU-AE</ExemptionReasonCode>", ""}}, expect: rulesFor("BR-AE-10")},
+		{name: "buyer-reference", about: "an XRechnung without buyer reference (BT-10)",
+			edits: []edit{{"<BuyerReference>04-1188-GEO-2026</BuyerReference>", ""}}, expect: rulesFor("BR-DE-15"), reject: true},
+		{name: "seller-telephone", about: "an XRechnung without the telephone of the seller contact (BT-42)",
+			edits: []edit{{"<Telephone>+421 2 5810 4410</Telephone>", ""}}, expect: rulesFor("BR-DE-6"), reject: true},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,
