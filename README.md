@@ -1037,7 +1037,9 @@ archive (`archive/{job id}/`, from whichever provider holds them),
 name but no provider had (the first 1,000 and a count of the rest). The
 rows are read and written a page at a time, so an export's memory does
 not grow with the tenant's archive. In the panels, one export of a tenant is
-written at a time and two at most (else "try again in a few minutes");
+written and downloaded at a time and two at most (else "try again in a
+few minutes"), as each is a copy of the archive in `data_dir` until its
+download ends;
 its writing and download may take an hour, beyond `http.write_timeout`.
 `tenant delete -confirm SLUG SLUG` and the
 delete form on the tenant page (type the slug) disable the tenant (its

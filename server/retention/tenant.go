@@ -12,6 +12,7 @@ import (
 	"path"
 	"path/filepath"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/tim-riep/invocheck/server/blob"
@@ -137,18 +138,41 @@ var ErrExportBusy = errors.New("retention: an export is being written already")
 // ErrExportBusy if the tenant's export is being written already or
 // MaxExports are.
 func (m *Manager) Export(ctx context.Context, t *store.Tenant, w io.Writer) error {
-	m.exportMu.Lock()
-	if m.exporting[t.ID] || len(m.exporting) >= MaxExports {
-		m.exportMu.Unlock()
-		return ErrExportBusy
+	release, err := m.BeginExport(t.ID)
+	if err != nil {
+		return err
 	}
-	m.exporting[t.ID] = true
-	m.exportMu.Unlock()
-	defer func() {
-		m.exportMu.Lock()
-		delete(m.exporting, t.ID)
-		m.exportMu.Unlock()
-	}()
+	defer release()
+	return m.WriteExport(ctx, t, w)
+}
+
+// BeginExport takes the export slot of the tenant: ErrExportBusy if its
+// export is being written or handed out already, or MaxExports are. The
+// caller writes the export with WriteExport and calls release once it is
+// handed out: a panel writes it to a file in the data directory first,
+// and a slot freed before its download ended let an owner who started
+// download after download, each read slowly, fill the disk with copies of
+// the tenant's archive (AE2).
+func (m *Manager) BeginExport(tenantID int64) (release func(), err error) {
+	m.exportMu.Lock()
+	defer m.exportMu.Unlock()
+	if m.exporting[tenantID] || len(m.exporting) >= MaxExports {
+		return nil, ErrExportBusy
+	}
+	m.exporting[tenantID] = true
+	var once sync.Once
+	return func() {
+		once.Do(func() {
+			m.exportMu.Lock()
+			delete(m.exporting, tenantID)
+			m.exportMu.Unlock()
+		})
+	}, nil
+}
+
+// WriteExport writes the export of the tenant as Export does, in the slot
+// the caller took with BeginExport.
+func (m *Manager) WriteExport(ctx context.Context, t *store.Tenant, w io.Writer) error {
 	z := zip.NewWriter(w)
 	if err := m.export(ctx, t, z); err != nil {
 		z.Close()

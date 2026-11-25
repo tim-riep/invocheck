@@ -1286,9 +1286,9 @@ are its finding numbers.
     archives are backed up with the providers' own means (README).
   - `tenant export`, the admin panel and the owners' "Data export" page
     write one ZIP of all rows and files of a tenant without secrets, a
-    page of rows at a time (AD1); the panels write one export of a
-    tenant at a time, two at most, with an hour to write and download it
-    (AC1), and a crash's leftover is removed at the next start (AD3).
+    page of rows at a time (AD1); the panels write and hand out one
+    export of a tenant at a time, two at most, with an hour to write and
+    download it (AC1, AE2), and a crash's leftover is removed at the next start (AD3).
   - `tenant delete -confirm` and the admin panel's delete form (type the
     slug) disable the tenant, delete its objects below `{slug}/` in every
     provider, its buffer (again after its rows, AC3) and its rows; a

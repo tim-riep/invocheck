@@ -189,6 +189,13 @@ const ExportTime = time.Hour
 func (p *Panel) sendExport(w http.ResponseWriter, r *http.Request, t *store.Tenant) error {
 	// Not supported by every ResponseWriter (tests); then the server's
 	// timeout holds.
+	// The tenant's slot is held until the download ends: each export is a
+	// copy of the tenant's archive on the disk (AE2).
+	release, err := p.o.Retention.BeginExport(t.ID)
+	if err != nil {
+		return err
+	}
+	defer release()
 	http.NewResponseController(w).SetWriteDeadline(time.Now().Add(ExportTime))
 	f, err := os.CreateTemp(p.o.Retention.TempDir(), retention.ExportTempPattern)
 	if err != nil {
@@ -196,7 +203,7 @@ func (p *Panel) sendExport(w http.ResponseWriter, r *http.Request, t *store.Tena
 	}
 	defer os.Remove(f.Name())
 	defer f.Close()
-	if err := p.o.Retention.Export(r.Context(), t, f); err != nil {
+	if err := p.o.Retention.WriteExport(r.Context(), t, f); err != nil {
 		return err
 	}
 	size, err := f.Seek(0, io.SeekCurrent)

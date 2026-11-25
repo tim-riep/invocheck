@@ -68,8 +68,8 @@ type Manager struct {
 	// the sweep, which sweepMu keeps from a recount already; they take
 	// the lock so that this holds wherever they are called from.)
 	countMu sync.RWMutex
-	// exporting are the tenants whose export is being written
-	// (MaxExports at most).
+	// exporting are the tenants whose export is being written or handed
+	// out (MaxExports at most; BeginExport).
 	exportMu  sync.Mutex
 	exporting map[int64]bool
 }
