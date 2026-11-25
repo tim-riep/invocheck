@@ -134,10 +134,21 @@ func TestTenantSlots(t *testing.T) {
 	for _, j := range noisyJobs {
 		waitState(t, db, noisy.ID, j.ID, store.StateDone)
 	}
-	sl.mu.Lock()
-	defer sl.mu.Unlock()
-	if sl.peak[noisy.ID] != 2 || sl.running[noisy.ID] != 0 || sl.running[quiet.ID] != 0 {
-		t.Fatalf("peak %v, running %v", sl.peak, sl.running)
+	// A runner gives the slot back after it recorded the job's end: the
+	// last slots may still be held for a moment after the state is done.
+	deadline := time.Now().Add(5 * time.Second)
+	for {
+		sl.mu.Lock()
+		peak, idle := sl.peak[noisy.ID], sl.running[noisy.ID] == 0 && sl.running[quiet.ID] == 0
+		if peak != 2 || idle || time.Now().After(deadline) {
+			defer sl.mu.Unlock()
+			if peak != 2 || !idle {
+				t.Fatalf("peak %v, running %v", sl.peak, sl.running)
+			}
+			break
+		}
+		sl.mu.Unlock()
+		time.Sleep(5 * time.Millisecond)
 	}
 }
 
