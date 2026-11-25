@@ -82,6 +82,8 @@ intra-community/valid-cii.xml	VAT	DE123456788	IG-2026-0077
 intra-community/valid-ubl.xml	VAT	DE123456788	IG-2026-0077
 italy-split-payment/valid-cii.xml	VAT	IT00142370378	2026/PA/0187
 italy-split-payment/valid-ubl.xml	VAT	IT00142370378	2026/PA/0187
+latvian-dairy-direct-debit/valid-cii.xml	VAT	LV40003628718	PPK-26-004417
+latvian-dairy-direct-debit/valid-ubl.xml	VAT	LV40003628718	PPK-26-004417
 leasing-standing-order/valid-cii.xml	VAT	DE662607013	LV-2027-Q1-00418
 leasing-standing-order/valid-ubl.xml	VAT	DE662607013	LV-2027-Q1-00418
 lisbon-hotel-conference-card/valid-cii.xml	VAT	PT509182739	FT 2026/1847

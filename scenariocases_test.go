@@ -1323,6 +1323,17 @@ var scenarios = []scenario{
 		{name: "book-rate", about: "the returned books at the 20 % of the brochures, the breakdown unchanged",
 			edits: []edit{{"<VATRate>9</VATRate></VATInformation>", "<VATRate>20</VATRate></VATInformation>"}}, expect: rulesFor("BR-S-08")},
 	}},
+	{name: "latvian-dairy-direct-debit", cius: zugferdEN16931, key: vatKey("LV40003628718", "PPK-26-004417"), variants: []scenarioVariant{
+		{name: "seller-vat-check", about: "a Latvian VAT identifier of the seller with a wrong check digit",
+			edits: []edit{{"<VATIdentifier>LV40003628718</VATIdentifier>", "<VATIdentifier>LV40003628719</VATIdentifier>"}}, expect: rulesFor("BR-INVOCHECK-2")},
+		{name: "berry-rate", about: "the lingonberries at the 21 % of the dairy products, the breakdown unchanged",
+			edits: []edit{{"<VATRate>5</VATRate></VATInformation>\n    <ItemInformation><Name>Svaigas brūklenes", "<VATRate>21</VATRate></VATInformation>\n    <ItemInformation><Name>Svaigas brūklenes"}}, expect: rulesFor("BR-S-08")},
+		{name: "bonus-rate", about: "the volume bonus on the reduced rate in the category S without VAT rate (BT-96)",
+			edits: []edit{{"<VATRate>5</VATRate><Reason>Apjoma bonuss", "<Reason>Apjoma bonuss"}}, expect: rulesFor("BR-S-06", "BR-S-08")},
+		{name: "vat-reduced", about: "the VAT at 5 % (34.08) as 35.08, the totals with it",
+			edits:  []edit{{"<VATAmount>34.08</VATAmount>", "<VATAmount>35.08</VATAmount>"}, {"<VATTotal>411.31</VATTotal>", "<VATTotal>412.31</VATTotal>"}, {"<TotalWithVAT>2889.26</TotalWithVAT>", "<TotalWithVAT>2890.26</TotalWithVAT>"}, {"<AmountDue>2889.26</AmountDue>", "<AmountDue>2890.26</AmountDue>"}},
+			expect: map[string][]string{"ubl": {"BR-CO-17", "BR-S-09"}, "cii": {"BR-S-09"}}},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

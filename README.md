@@ -2025,7 +2025,13 @@ and e-mail addresses, and fails the run if it finds one.
   before the profiles of ZUGFeRD 2.5.2 apply, whose variants leave out
   the number of the preceding invoice (BR-55, and UBL-SR-07 in UBL),
   break the Bulgarian check digit of seller or buyer (BR-INVOCHECK-2) or
-  put the books at 20 % (BR-S-08). One case
+  put the books at 20 % (BR-S-08); a dairy cooperative in Latvia
+  collecting a week of deliveries to a supermarket by SEPA direct debit,
+  with dairy at 21 %, berries and potatoes at 5 %, a line charge, a line
+  discount and a volume bonus per rate, whose variants break the Latvian
+  check digit (BR-INVOCHECK-2), put the lingonberries at 21 % (BR-S-08),
+  leave out the rate of the bonus at 5 % (BR-S-06, BR-S-08) or raise the
+  VAT at 5 % by one euro (BR-S-09, and BR-CO-17 in UBL only). One case
   cannot be a variant: CEN does not report BR-CO-25 (an amount due
   without due date or payment terms). CEN checks a VAT amount only to
   within one unit of the currency, so a VAT amount cut off at the cent

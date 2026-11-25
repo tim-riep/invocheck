@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A dairy cooperative in Latvia bills a supermarket for a week of
+     deliveries, collected by SEPA direct debit (59) with a mandate: dairy
+     products at 21 %, fresh berries and potatoes at the reduced rate of
+     5 %, a charge for additional packaging on the sour cream, a discount of 5 % on the
+     second-grade cranberries (6.975, rounded up) and a volume bonus of
+     2 % per rate as two document allowances (13.9104 rounded down at
+     5 %). A Latvian VAT identifier of a company has eleven digits with a
+     check digit modulo 11. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>PPK-26-004417</DocumentNumber>
+  <IssueDate>2026-09-25</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-10-09</PaymentDueDate>
+  <ContractReference>PL-2026/14</ContractReference>
+  <PurchaseOrderReference>VL-PO-77120</PurchaseOrderReference>
+  <PaymentTerms>Summa tiks iekasēta ar tiešo debetu 09.10.2026.</PaymentTerms>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Piena kooperatīvs "Gauja"</Name>
+    <LegalRegistrationIdentifier>40003628718</LegalRegistrationIdentifier>
+    <VATIdentifier>LV40003628718</VATIdentifier>
+    <PostalAddress><Line1>Rīgas iela 44</Line1><City>Sigulda</City><PostCode>LV-2150</PostCode><CountryCode>LV</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Grāmatvedība</ContactPoint><Telephone>+371 67 970 412</Telephone><Email>rekini@piens-gauja.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>SIA "Vidzemes Lielveikals"</Name>
+    <VATIdentifier>LV40103914524</VATIdentifier>
+    <PostalAddress><Line1>Brīvības gatve 300</Line1><City>Rīga</City><PostCode>LV-1006</PostCode><CountryCode>LV</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <BillingPeriod><StartDate>2026-09-21</StartDate><EndDate>2026-09-25</EndDate></BillingPeriod>
+    <Address><Line1>Brīvības gatve 300, noliktava 2</Line1><City>Rīga</City><PostCode>LV-1006</PostCode><CountryCode>LV</CountryCode></Address>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>59</PaymentMeansCode>
+    <RemittanceInformation>PPK-26-004417</RemittanceInformation>
+    <DirectDebit><MandateReference>GAUJA-DD-0088</MandateReference><CreditorIdentifier>LV02ZZZ40003628718</CreditorIdentifier><DebitedAccountIdentifier>LV22HABA0551027654321</DebitedAccountIdentifier></DirectDebit>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>36.66</Amount><BaseAmount>1833.00</BaseAmount><Percentage>2</Percentage><VATCategoryCode>S</VATCategoryCode><VATRate>21</VATRate><Reason>Apjoma bonuss</Reason><ReasonCode>104</ReasonCode></DocumentAllowance>
+  <DocumentAllowance><Amount>13.91</Amount><BaseAmount>695.52</BaseAmount><Percentage>2</Percentage><VATCategoryCode>S</VATCategoryCode><VATRate>5</VATRate><Reason>Apjoma bonuss</Reason><ReasonCode>104</ReasonCode></DocumentAllowance>
+  <DocumentTotals>
+    <LineNetTotal>2528.52</LineNetTotal>
+    <AllowanceTotal>50.57</AllowanceTotal>
+    <TotalWithoutVAT>2477.95</TotalWithoutVAT>
+    <VATTotal>411.31</VATTotal>
+    <TotalWithVAT>2889.26</TotalWithVAT>
+    <AmountDue>2889.26</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>1796.34</TaxableAmount><VATAmount>377.23</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>21</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>681.61</TaxableAmount><VATAmount>34.08</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>5</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>180</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>873.00</NetAmount>
+    <PriceDetails><NetPrice>4.85</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>21</VATRate></VATInformation>
+    <ItemInformation><Name>Biezpiens 9 %, sverams</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>480</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>619.20</NetAmount>
+    <PriceDetails><NetPrice>1.29</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>21</VATRate></VATInformation>
+    <ItemInformation><Name>Kefīrs 2,5 %, 1 l</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>240</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>340.80</NetAmount>
+    <Charge><Amount>12.00</Amount><Reason>Papildu iepakojums</Reason><ReasonCode>ABL</ReasonCode></Charge>
+    <PriceDetails><NetPrice>1.37</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>21</VATRate></VATInformation>
+    <ItemInformation><Name>Skābais krējums 20 %, 400 g</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>37.5</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>315.00</NetAmount>
+    <PriceDetails><NetPrice>8.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>5</VATRate></VATInformation>
+    <ItemInformation><Name>Svaigas brūklenes</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Quantity>22.5</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>132.52</NetAmount>
+    <Allowance><Amount>6.98</Amount><BaseAmount>139.50</BaseAmount><Percentage>5</Percentage><Reason>Otrās šķiras ogas</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>6.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>5</VATRate></VATInformation>
+    <ItemInformation><Name>Svaigas dzērvenes</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>6</LineIdentifier>
+    <Quantity>400</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>248.00</NetAmount>
+    <PriceDetails><NetPrice>0.62</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>5</VATRate></VATInformation>
+    <ItemInformation><Name>Jaunie kartupeļi</Name></ItemInformation>
+  </Line>
+</BillingDocument>
