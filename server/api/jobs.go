@@ -245,6 +245,13 @@ func (o Options) job(w http.ResponseWriter, r *http.Request) {
 			resp.Report, err = io.ReadAll(f)
 			f.Close()
 		}
+		if errors.Is(err, os.ErrNotExist) {
+			// The row without its files: a restore of main.db brings
+			// back the rows of jobs whose files have left the buffer
+			// since. Gone, as an expired job is, not a server error.
+			httpx.Error(w, http.StatusGone, "expired", "the job's files are deleted")
+			return
+		}
 		if err != nil {
 			o.Log.Error("reading a report", "job_id", j.ID, "error", err.Error())
 			httpx.Error(w, http.StatusInternalServerError, "internal", "the report could not be read")
@@ -275,7 +282,9 @@ func (o Options) jobFile(name string) http.HandlerFunc {
 		f, err := o.Jobs.Open(j, name)
 		if err != nil {
 			if errors.Is(err, os.ErrNotExist) {
-				httpx.Error(w, http.StatusNotFound, "not_found", "the file is not in the buffer")
+				// As for GET /jobs/{id}: the row of a restore whose
+				// files left the buffer since.
+				httpx.Error(w, http.StatusGone, "expired", "the job's files are deleted")
 				return
 			}
 			o.Log.Error("opening a job file", "job_id", j.ID, "error", err.Error())

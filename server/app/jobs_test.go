@@ -491,3 +491,23 @@ func TestSyncPDF(t *testing.T) {
 		t.Errorf("%s %s", resp.Status, b)
 	}
 }
+
+// A job whose files are gone from the buffer while its row says it is
+// not expired (main.db restored from a backup, the buffer not) is 410
+// like an expired one, not a server error (AF4).
+func TestJobWithoutFilesIsGone(t *testing.T) {
+	s := newServer(t, testConfig(nil), nil)
+	id := s.submit(t, "acme", read(t, validCase), "?html=1")
+	if j := s.wait(t, "acme", id); j.Status != "done" {
+		t.Fatalf("job: %+v", j)
+	}
+	if err := os.RemoveAll(s.jobDir("acme", id)); err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range []string{"", "/report.html", "/invoice.xml"} {
+		resp, body := s.do(t, "GET", "acme", "/api/v1/jobs/"+id+path)
+		if resp.StatusCode != http.StatusGone || errorCode(t, body) != "expired" {
+			t.Errorf("GET %q of a job without files: %s %s", path, resp.Status, body)
+		}
+	}
+}

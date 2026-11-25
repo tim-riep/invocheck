@@ -2488,6 +2488,11 @@ the night's commits since AE were test scenarios only. Found and fixed:
   it off, and past the tenant's rows (with AF2's second pass) a
   deletion cannot be run again, so objects stayed. It runs to its end.
   Test `TestAdminDeleteOutlivesTheRequest`.
+- **AF4 A job without its files was a server error.** After a restore
+  of `main.db` (the buffer is not backed up), a done job whose files
+  had left the buffer since answered `GET /jobs/{id}` with 500, its
+  files with 404, though the README promised 410 as for an expired job.
+  Both are 410 `expired` now. Test `TestJobWithoutFilesIsGone`.
 
 ## Twenty-eighth review after M14, second pass (AG)
 
