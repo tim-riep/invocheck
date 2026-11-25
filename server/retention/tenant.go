@@ -544,17 +544,8 @@ func (m *Manager) DeleteTenant(ctx context.Context, t *store.Tenant) error {
 			continue
 		}
 		seen[bs] = true
-		var keys []string
-		for o, err := range bs.List(ctx, t.Slug+"/") {
-			if err != nil {
-				return fmt.Errorf("retention: delete %s: %w", t.Slug, &ProviderError{Provider: name, Err: err})
-			}
-			keys = append(keys, o.Key)
-		}
-		for _, k := range keys {
-			if err := bs.Delete(ctx, k); err != nil {
-				return fmt.Errorf("retention: delete %s: %w", t.Slug, &ProviderError{Provider: name, Err: err})
-			}
+		if err := deleteBelow(ctx, bs, t.Slug+"/"); err != nil {
+			return fmt.Errorf("retention: delete %s: %w", t.Slug, &ProviderError{Provider: name, Err: err})
 		}
 	}
 	if err := m.o.DB.DeleteTenant(ctx, t.ID); err != nil {
@@ -562,6 +553,23 @@ func (m *Manager) DeleteTenant(ctx context.Context, t *store.Tenant) error {
 	}
 	if err := m.removeBuffer(t); err != nil {
 		return fmt.Errorf("retention: delete %s: %w", t.Slug, err)
+	}
+	return nil
+}
+
+// deleteBelow deletes every object of bs below prefix as it is listed:
+// the keys of a tenant's whole archive, read first and deleted after,
+// held memory by the number of its objects (AE3). The S3 provider lists
+// page by page, and a listed key may be deleted before the next page; the
+// fs and SFTP providers list their whole walk before the first object.
+func deleteBelow(ctx context.Context, bs blob.Store, prefix string) error {
+	for o, err := range bs.List(ctx, prefix) {
+		if err != nil {
+			return err
+		}
+		if err := bs.Delete(ctx, o.Key); err != nil {
+			return err
+		}
 	}
 	return nil
 }
