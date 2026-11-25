@@ -92,8 +92,10 @@ func New(o Options) *Manager {
 }
 
 // Start starts the archivers and the sweeper (the first sweep at once).
-// They stop when ctx is done; Wait waits for them.
+// They stop when ctx is done; Wait waits for them. It removes the
+// temporary files of exports a crash or a kill left behind first.
 func (m *Manager) Start(ctx context.Context) {
+	m.removeStaleExports()
 	for range m.o.Concurrency {
 		m.wg.Add(1)
 		go func() {

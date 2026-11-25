@@ -360,3 +360,27 @@ func TestExportPages(t *testing.T) {
 		t.Errorf("empty jobs.json: %v", js)
 	}
 }
+
+// The temporary file of an export that a crash left in the data
+// directory is removed at the next start; other files stay.
+func TestStartRemovesStaleExports(t *testing.T) {
+	e := setup(t)
+	dir := e.m.TempDir()
+	stale := filepath.Join(dir, "export-123.zip.tmp")
+	other := filepath.Join(dir, "export-notes.txt")
+	for _, f := range []string{stale, other} {
+		if err := os.WriteFile(f, []byte("x"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	e.m.Start(ctx)
+	cancel()
+	e.m.Wait()
+	if _, err := os.Stat(stale); !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("stale export: %v", err)
+	}
+	if _, err := os.Stat(other); err != nil {
+		t.Errorf("other file: %v", err)
+	}
+}

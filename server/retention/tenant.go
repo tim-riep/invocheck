@@ -449,6 +449,27 @@ func (m *Manager) TempDir() string {
 	return filepath.Dir(m.o.BufferDir)
 }
 
+// ExportTempPattern is the pattern of the temporary files of exports in
+// TempDir (os.CreateTemp).
+const ExportTempPattern = "export-*.zip.tmp"
+
+// removeStaleExports removes the temporary files of exports in TempDir:
+// at the start, before the panels serve, they are those of a process
+// that ended while it wrote or sent an export. The system's temporary
+// directory (no buffer) is left alone.
+func (m *Manager) removeStaleExports() {
+	dir := m.TempDir()
+	if dir == "" {
+		return
+	}
+	names, _ := filepath.Glob(filepath.Join(dir, ExportTempPattern))
+	for _, n := range names {
+		if err := os.Remove(n); err != nil {
+			m.o.Log.Warn("removing an old export", "file", filepath.Base(n), "error", err.Error())
+		}
+	}
+}
+
 func copyFile(src, name string, file func(string) (io.Writer, error)) error {
 	in, err := os.Open(src)
 	if errors.Is(err, fs.ErrNotExist) {

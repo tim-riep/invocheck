@@ -190,7 +190,7 @@ func (p *Panel) sendExport(w http.ResponseWriter, r *http.Request, t *store.Tena
 	// Not supported by every ResponseWriter (tests); then the server's
 	// timeout holds.
 	http.NewResponseController(w).SetWriteDeadline(time.Now().Add(ExportTime))
-	f, err := os.CreateTemp(p.o.Retention.TempDir(), "export-*.zip.tmp")
+	f, err := os.CreateTemp(p.o.Retention.TempDir(), retention.ExportTempPattern)
 	if err != nil {
 		return err
 	}
