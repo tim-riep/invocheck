@@ -100,7 +100,64 @@ func Open(c config.Blob, dataDir string) (*Registry, error) {
 	if err != nil {
 		return fail(err)
 	}
+	r.overlaps = overlaps(c, dataDir, stores, names)
 	return r, nil
+}
+
+// overlaps finds the providers of the configuration whose places are one
+// inside the other: a directory below another's root, a prefix below
+// another's in the same bucket. The outer one lists the inner one's
+// objects below the slug that is the name of the inner directory: they
+// are counted twice, and deleting the tenant of that slug deletes them
+// all, of every tenant (AL3). Each provider is named by its first name.
+func overlaps(c config.Blob, dataDir string, stores map[string]Store, names []string) []string {
+	type place struct{ name, base, dir string }
+	var ps []place
+	seen := map[Store]bool{}
+	for _, name := range names {
+		// One name of each provider: the first.
+		if seen[stores[name]] {
+			continue
+		}
+		seen[stores[name]] = true
+		p := c.Providers[name]
+		var x place
+		switch p.Type {
+		case "fs":
+			root := p.Root
+			if root == "" {
+				root = filepath.Join(dataDir, "archive")
+			}
+			if r, err := filepath.EvalSymlinks(root); err == nil {
+				root = r
+			}
+			if r, err := filepath.Abs(root); err == nil {
+				root = r
+			}
+			x = place{name, "fs", filepath.ToSlash(root)}
+		case "sftp":
+			login, root := sftpLoginRoot(p)
+			x = place{name, login, root}
+		case "s3":
+			x = place{name, "s3\x00" + strings.ToLower(p.Endpoint) + "\x00" + p.Bucket, "/" + strings.Trim(p.Prefix, "/")}
+		default:
+			continue
+		}
+		x.dir = path.Clean(x.dir)
+		ps = append(ps, x)
+	}
+	inside := func(dir, outer string) bool {
+		return dir != outer && strings.HasPrefix(dir, strings.TrimSuffix(outer, "/")+"/")
+	}
+	var out []string
+	for _, a := range ps {
+		for _, b := range ps {
+			if a.base == b.base && inside(b.dir, a.dir) {
+				out = append(out, fmt.Sprintf("the place of blob provider %q is inside the one of %q", b.name, a.name))
+			}
+		}
+	}
+	return out
 }
 
 // sftpPlace names the directory of an sftp provider: server, login and
@@ -109,6 +166,14 @@ func Open(c config.Blob, dataDir string) (*Registry, error) {
 // (OpenSSH's ChrootDirectory), where "/archive" of one login is not
 // "/archive" of another (AL1).
 func sftpPlace(p config.BlobProvider) string {
+	login, root := sftpLoginRoot(p)
+	return login + "\x00" + root
+}
+
+// sftpLoginRoot splits the place of an sftp provider into server and
+// login, and the directory ("~/..." for one relative to the login's
+// home).
+func sftpLoginRoot(p config.BlobProvider) (string, string) {
 	addr := strings.ToLower(p.Host)
 	if _, _, err := net.SplitHostPort(addr); err != nil {
 		addr = net.JoinHostPort(addr, "22")
@@ -117,7 +182,7 @@ func sftpPlace(p config.BlobProvider) string {
 	if !strings.HasPrefix(p.Root, "/") {
 		root = "~" + root
 	}
-	return "sftp\x00" + addr + "\x00" + p.User + "\x00" + root
+	return "sftp\x00" + addr + "\x00" + p.User, root
 }
 
 // s3Place names the objects of an s3 provider: endpoint, bucket and

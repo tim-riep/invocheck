@@ -2706,6 +2706,19 @@ whole.
   when it is gone before the temporary file is in it; once the file is
   in it, the directory is not empty and stays. Tests
   `TestFSPutWhileDeleting`, `TestSFTPPutWhileDeleting`.
+- **AL3 Places one inside another were not detected.** AK1 noted that
+  overlapping providers are only documented. They are worse than counted
+  twice: the outer provider lists the inner one's objects below the slug
+  named like the inner directory, so deleting the tenant of that slug
+  (from the admin panel or `tenant delete`) deleted the inner
+  provider's objects of every tenant: the default `data_dir/archive`
+  and a provider at `data_dir/archive/eu`, with a tenant whose slug is
+  `eu`, for example. Refusing them
+  would stop servers that run with such a configuration from starting,
+  so `blob.Open` now names them (fs roots after symbolic links, SFTP
+  directories of one login, s3 prefixes of one bucket, by path
+  segments) and the server logs a warning for each at its start. Test
+  `TestOpenOverlaps`.
 
 ## Thirty-fourth review after M14 (AM)
 

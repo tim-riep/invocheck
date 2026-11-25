@@ -109,9 +109,14 @@ func checkPath(key string) error {
 
 // Registry holds the configured providers by name.
 type Registry struct {
-	stores map[string]Store
-	def    string
+	stores   map[string]Store
+	def      string
+	overlaps []string
 }
+
+// Overlaps names the providers whose places overlap, one inside the
+// other (Open); the server warns of them at its start.
+func (r *Registry) Overlaps() []string { return r.overlaps }
 
 // NewRegistry returns a registry of the stores; def names the default.
 func NewRegistry(stores map[string]Store, def string) (*Registry, error) {

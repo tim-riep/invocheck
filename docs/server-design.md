@@ -1260,7 +1260,8 @@ are its finding numbers.
 
 - Providers are configured by name (`blob.providers`); the admin form
   offers the names, and names of one place (directory; server, login
-  and directory; bucket and prefix) share one provider (AK1, AL1). Keys are
+  and directory; bucket and prefix) share one provider (AK1, AL1);
+  places one inside another are warned of at the start (AL3). Keys are
   refused, not repaired; the `fs` provider opens everything through an
   `os.Root`.
 - Done jobs are archived in the background after they finish and by an

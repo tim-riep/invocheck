@@ -952,11 +952,12 @@ s3 providers of the same endpoint, bucket and prefix are one provider
 password or key, are used; every name's secrets must still be readable).
 Two logins of one SFTP server are always two places, as a server may
 confine each login to a directory of its own, so do not give one
-directory to two logins. Do not let the
-places of different providers overlap (one `root` inside another, or
-prefixes `""` and `x/` in one bucket): their objects would be listed
-under both, counted twice by the recount and taken for second copies by
-`retention reconcile`.
+directory to two logins. Do not let the places of different providers
+overlap (one `root` inside another, or prefixes `""` and `x/` in one
+bucket): the outer provider lists the inner one's objects below the slug
+named like the inner directory (`x`), so the recount counts them for
+that tenant too, and deleting that tenant deletes them, of every tenant.
+The server warns of such places at its start.
 
 Credentials can be written inline, as `${NAME}` references to environment
 variables, or as `*_file` keys naming a file whose content (trimmed) is

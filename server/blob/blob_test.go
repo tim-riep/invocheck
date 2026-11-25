@@ -356,3 +356,33 @@ func putWhileDeleting(t *testing.T, s blob.Store, n int) {
 		}
 	}
 }
+
+// Places one inside the other are named, for a warning at the start: a
+// root below another's, a prefix below another's in one bucket. Names of
+// one place, places side by side and a prefix that only begins like
+// another are not (AL3).
+func TestOpenOverlaps(t *testing.T) {
+	dir := t.TempDir()
+	f := false
+	s3 := func(bucket, prefix string) config.BlobProvider {
+		return config.BlobProvider{Type: "s3", Endpoint: "127.0.0.1:1", Bucket: bucket, Prefix: prefix, AccessKey: "a", SecretKey: "s", PathStyle: true, Secure: &f}
+	}
+	r, err := blob.Open(config.Blob{Default: "a", Providers: map[string]config.BlobProvider{
+		"a": {Type: "fs"}, "a2": {Type: "fs", Root: filepath.Join(dir, "archive")}, "acme": {Type: "fs", Root: filepath.Join(dir, "archive", "acme")},
+		"other": {Type: "fs", Root: filepath.Join(dir, "archive2")},
+		"s1":    s3("b", ""), "s2": s3("b", "/in/"), "s3": s3("b", "inner"), "s4": s3("c", "in"),
+	}}, dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer r.Close()
+	got := r.Overlaps()
+	want := []string{
+		`the place of blob provider "acme" is inside the one of "a"`,
+		`the place of blob provider "s2" is inside the one of "s1"`,
+		`the place of blob provider "s3" is inside the one of "s1"`,
+	}
+	if strings.Join(got, "\n") != strings.Join(want, "\n") {
+		t.Errorf("overlaps:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
+	}
+}
