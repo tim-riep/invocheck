@@ -2469,3 +2469,7 @@ the night's commits since AE were test scenarios only. Found and fixed:
   since comes back disabled, so the restore can still undo a deletion
   (`tenant enable`) but no deleted tenant's keys and logins work again
   on their own. Tests `TestKeepRestrictions`, `TestBackupRestoreExportDelete`.
+  Left: passwords, callback and OIDC secrets changed since the backup
+  are the backup's again (carrying them over is not in the safe
+  direction: after a break-in, the intruder's would stay); the README
+  says to change them once more.
