@@ -1002,7 +1002,9 @@ a logout, a new password or a disabled user, would come back to life),
 so everyone logs in again. API keys revoked, users disabled and tenants
 disabled or deleted in the replaced database stay so, so a key revoked
 because it leaked does not work again; a deleted tenant comes back
-disabled. Keys and users created after the backup are gone, and one
+disabled, with its users and audit log but without its files, and the
+restore names it: delete it again (`tenant delete`) if its deletion
+erased its data, or enable it to undo the deletion. Keys and users created after the backup are gone, and one
 enabled again after it stays disabled until enabled once more. Other settings are those of the backup: a password, a
 callback secret or an OIDC client secret changed since is the old one
 again (change it once more if it was changed because it leaked). The

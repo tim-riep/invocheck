@@ -145,6 +145,17 @@ func dbRestore(ctx context.Context, cfg config.Config, args []string, stdout, st
 			if keys, users, tenants, err = db.KeepRestrictions(ctx, r); err == nil && keys+users+tenants > 0 {
 				fmt.Fprintf(stdout, "kept from the replaced database: %d API keys revoked, %d users and %d tenants disabled after the backup\n", keys, users, tenants)
 			}
+			// A tenant deleted after the backup is back, disabled, with
+			// its users and audit log but without its files: named, as
+			// a deletion that erased a tenant's data must be done again.
+			var back []string
+			if err == nil {
+				back, err = db.TenantsBack(ctx, r.DeletedTenants)
+			}
+			if len(back) > 0 {
+				fmt.Fprintf(stdout, "%d tenants deleted after the backup are back, disabled, with their rows but without their files (%s);\n"+
+					"enable one to undo its deletion, or delete it again with tenant delete -confirm SLUG SLUG\n", len(back), strings.Join(back, ", "))
+			}
 		}
 		if err != nil {
 			fmt.Fprintln(stderr, "invocheck-server: the revoked keys and disabled users and tenants of the replaced database could not be kept; check the API keys, users and tenants:", err)

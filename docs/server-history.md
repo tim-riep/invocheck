@@ -2497,3 +2497,11 @@ are AG.
   proxy, unlike the worker pool, callbacks and OIDC, which take none.
   The client has a transport without proxy now. Test
   `TestClientUsesNoEnvironmentProxy`.
+- **AG2 A restore brought deleted tenants back without a word.** Since
+  AF1 a tenant deleted after the backup comes back disabled, but the
+  restore only counted it among the disabled ones: its users, addresses
+  and audit log were back although its deletion may have been an
+  erasure (art. 17). The restore names those tenants
+  (`Restrictions.DeletedTenants`, `DB.TenantsBack`) and says to delete
+  them again or enable them. Tests `TestTenantsBack`,
+  `TestBackupRestoreExportDelete`.

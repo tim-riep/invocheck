@@ -112,3 +112,46 @@ func TestKeepRestrictions(t *testing.T) {
 		t.Errorf("second run: %d %d %d %v", keys, users, tenants, err)
 	}
 }
+
+// The tenants deleted after the backup that the restore brings back are
+// named by their id and slug (AG2).
+func TestTenantsBack(t *testing.T) {
+	ctx := context.Background()
+	cur := open(t)
+	gone, err := cur.CreateTenant(ctx, "gone", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	kept, err := cur.CreateTenant(ctx, "kept", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	backup := filepath.Join(t.TempDir(), "backup.db")
+	if err := cur.Backup(ctx, backup); err != nil {
+		t.Fatal(err)
+	}
+	if err := cur.DeleteTenant(ctx, gone.ID); err != nil {
+		t.Fatal(err)
+	}
+	r, err := ReadRestrictions(ctx, cur.path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(r.DeletedTenants) != 1 || r.DeletedTenants[gone.ID] != "gone" {
+		t.Errorf("deleted tenants %v", r.DeletedTenants)
+	}
+	restored, err := Open(ctx, backup)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer restored.Close()
+	back, err := restored.TenantsBack(ctx, r.DeletedTenants)
+	if err != nil || len(back) != 1 || back[0] != "gone" {
+		t.Errorf("back %v %v", back, err)
+	}
+	// Another slug under the id, or an id the database lacks, is not back.
+	back, err = restored.TenantsBack(ctx, map[int64]string{kept.ID: "other", 999: "none"})
+	if err != nil || len(back) != 0 {
+		t.Errorf("back %v %v", back, err)
+	}
+}

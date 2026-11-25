@@ -197,6 +197,9 @@ type Restrictions struct {
 	// DisabledTenants maps the id of a tenant disabled or deleted to its
 	// slug.
 	DisabledTenants map[int64]string
+	// DeletedTenants maps the id of a tenant deleted to its slug (a part
+	// of DisabledTenants): the restore names those it brings back.
+	DeletedTenants map[int64]string
 }
 
 // UserRef names a user by id, tenant (Platform for administrators) and
@@ -221,7 +224,7 @@ func ReadRestrictions(ctx context.Context, path string) (*Restrictions, error) {
 		return nil, fmt.Errorf("store: %w", err)
 	}
 	defer db.Close()
-	r := &Restrictions{RevokedKeys: map[string]int64{}, DisabledTenants: map[int64]string{}}
+	r := &Restrictions{RevokedKeys: map[string]int64{}, DisabledTenants: map[int64]string{}, DeletedTenants: map[int64]string{}}
 	each := func(query string, scan func(*sql.Rows) error) error {
 		rows, err := db.QueryContext(ctx, query)
 		if err != nil {
@@ -265,6 +268,17 @@ func ReadRestrictions(ctx context.Context, path string) (*Restrictions, error) {
 	}
 	if n > 0 {
 		tenants += ` UNION SELECT id, slug FROM deleted_tenants`
+		if err := each(`SELECT id, slug FROM deleted_tenants`, func(rows *sql.Rows) error {
+			var id int64
+			var slug string
+			if err := rows.Scan(&id, &slug); err != nil {
+				return err
+			}
+			r.DeletedTenants[id] = slug
+			return nil
+		}); err != nil {
+			return nil, err
+		}
 	}
 	if err := each(tenants, func(rows *sql.Rows) error {
 		var id int64
@@ -324,4 +338,25 @@ func (d *DB) KeepRestrictions(ctx context.Context, r *Restrictions) (keys, users
 		return nil
 	})
 	return keys, users, tenants, err
+}
+
+// TenantsBack returns the slugs of the tenants of deleted (id to slug)
+// that the database has, sorted: after a restore, the tenants deleted
+// after the backup that came back with it.
+func (d *DB) TenantsBack(ctx context.Context, deleted map[int64]string) ([]string, error) {
+	var back []string
+	for id, slug := range deleted {
+		t, err := d.Tenant(ctx, id)
+		if errors.Is(err, ErrNotFound) {
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		if t.Slug == slug {
+			back = append(back, slug)
+		}
+	}
+	slices.Sort(back)
+	return back, nil
 }
