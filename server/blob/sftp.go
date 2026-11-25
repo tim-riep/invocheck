@@ -245,7 +245,7 @@ func (s *SFTP) Put(ctx context.Context, key string, r io.Reader, size int64) err
 	return s.do(ctx, false, func(c *sftp.Client, wd *watchdog) error {
 		p := s.path(key)
 		dir := path.Dir(p)
-		tmp := path.Join(dir, fmt.Sprintf(".tmp-%d-%d", os.Getpid(), tmpSeq.Add(1)))
+		tmp := tempName(dir)
 		var w *sftp.File
 		// A Delete of the last object of a sibling may remove the
 		// directory made here before the temporary file is in it: then

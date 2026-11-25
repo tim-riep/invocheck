@@ -2853,3 +2853,15 @@ whole. AO1 and AO2 are correct.
   networks for both now and turns a mapped one into its IPv4 network, as
   `callback.ParseNetworks` does for the callback networks (Q1). Tests
   in `TestRealClient`, `TestSubdomainMappedTrust`.
+- **AP2 A Put failed on a temporary file a crashed process left.** The
+  `fs` and `sftp` providers named the temporary file of a Put
+  `.tmp-<process id>-<sequence>` and created it exclusively. A server
+  in a container is its first process, with the same id after a
+  restart, and counts from 1 again; two gateways writing to one SFTP
+  server may have the same id too. The `.tmp-` file a crash or a lost
+  connection left (AO2 removes it only with the archive, the tenant or
+  a reconcile) took the name of a later Put into the same directory,
+  as the archiving of the same job again after the restart, which
+  failed with "file exists" until the sequence went past it. The name
+  has a random part now. Tests `TestFSPutBesideStaleTemps`,
+  `TestSFTPPutBesideStaleTemps`.

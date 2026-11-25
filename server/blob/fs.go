@@ -10,7 +10,6 @@ import (
 	"os"
 	"path"
 	"strings"
-	"sync/atomic"
 	"syscall"
 	"time"
 )
@@ -23,8 +22,6 @@ type FS struct {
 	root *os.Root
 	dir  string
 }
-
-var tmpSeq atomic.Uint64
 
 // NewFS opens (and creates, mode 0700) the root directory dir.
 func NewFS(dir string) (*FS, error) {
@@ -52,7 +49,7 @@ func (f *FS) Put(ctx context.Context, key string, r io.Reader, size int64) error
 		return err
 	}
 	dir := path.Dir(key)
-	tmp := path.Join(dir, fmt.Sprintf(".tmp-%d-%d", os.Getpid(), tmpSeq.Add(1)))
+	tmp := tempName(dir)
 	var w *os.File
 	// A Delete of the last object of a sibling removes the parents it
 	// emptied, and may remove a directory made here before the

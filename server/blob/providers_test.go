@@ -6,6 +6,7 @@ import (
 	"crypto/ed25519"
 	"crypto/rand"
 	"errors"
+	"fmt"
 	"io"
 	"os"
 	"path/filepath"
@@ -535,4 +536,45 @@ func TestSFTPRemoveTemps(t *testing.T) {
 	srv := sftptest.New(t)
 	s := sftpStore(t, srv, blob.SFTPOptions{Password: srv.Password})
 	leftTemps(t, s, filepath.Join(srv.Dir, "archive"))
+}
+
+// staleTemps puts an object into a directory that holds the temporary
+// files a crashed process with this process id left, under the next
+// sequence numbers: a restarted server, the first process of its
+// container again, counts from 1 as the crashed one did. The Put does
+// not trip over them (AP2).
+func staleTemps(t *testing.T, s blob.Store, root string) {
+	t.Helper()
+	d := filepath.Join(root, "acme", "2026", "11", "04", "j1")
+	if err := os.MkdirAll(d, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	next := blob.NextTempSeq()
+	for i := range uint64(8) {
+		name := fmt.Sprintf(".tmp-%d-%d", os.Getpid(), next+i)
+		if err := os.WriteFile(filepath.Join(d, name), []byte("<Invoice>part of"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := s.Put(context.Background(), "acme/2026/11/04/j1/invoice.xml", strings.NewReader("<Invoice/>"), 10); err != nil {
+		t.Fatalf("put next to stale temporary files: %v", err)
+	}
+	if b, err := os.ReadFile(filepath.Join(d, "invoice.xml")); err != nil || string(b) != "<Invoice/>" {
+		t.Fatalf("object: %q, %v", b, err)
+	}
+}
+
+func TestFSPutBesideStaleTemps(t *testing.T) {
+	dir := t.TempDir()
+	s, err := blob.NewFS(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { s.Close() })
+	staleTemps(t, s, dir)
+}
+
+func TestSFTPPutBesideStaleTemps(t *testing.T) {
+	srv := sftptest.New(t)
+	staleTemps(t, sftpStore(t, srv, blob.SFTPOptions{Password: srv.Password}), filepath.Join(srv.Dir, "archive"))
 }

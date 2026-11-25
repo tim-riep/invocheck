@@ -10,13 +10,18 @@ package blob
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"io"
 	"iter"
+	"os"
+	"path"
 	"slices"
 	"sort"
 	"strings"
+	"sync/atomic"
 	"time"
 	"unicode"
 	"unicode/utf8"
@@ -61,6 +66,21 @@ type TempRemover interface {
 	// empty, as Delete does. It returns how many files it removed.
 	RemoveTemps(ctx context.Context, prefix string, before time.Time) (int, error)
 }
+
+// tempName is the name of a new temporary file of a Put: the process id
+// and a sequence number, which a crash restarts with the same process id
+// (the first process of a container), and a random part, so the
+// temporary file a crashed process left behind, or one of another
+// gateway writing to the same SFTP server, does not hold the name: the
+// file is created exclusively, and a Put that found the name taken
+// failed until the sequence number went past it.
+func tempName(dir string) string {
+	var r [6]byte
+	rand.Read(r[:])
+	return path.Join(dir, fmt.Sprintf("%s%d-%d-%s", TempPrefix, os.Getpid(), tmpSeq.Add(1), hex.EncodeToString(r[:])))
+}
+
+var tmpSeq atomic.Uint64
 
 // tempOf reports whether a file named name, written at mod, is a
 // temporary file RemoveTemps removes with before.
