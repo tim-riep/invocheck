@@ -1947,7 +1947,13 @@ and e-mail addresses, and fails the run if it finds one.
   (BR-CO-12, BR-CO-13); `resend-greek-wholesaler`, that invoice sent again
   with the number in lower case Greek letters and the VAT identifier with
   spaces (one document for the server; in lower case, the identifier would
-  break BR-CO-09). Two cases cannot be
+  break BR-CO-09); a Polish coffee wholesaler's credit note (381) in złoty
+  to an office service company, referring to the invoice it corrects
+  (BG-3), with returned goods at 23 % and 8 %, a price correction and a
+  rebate for a quarter with its period, refunded to the buyer's account,
+  whose variants put the biscuits at 23 % (BR-S-08), leave out the number
+  of the corrected invoice (BR-55 with UBL-SR-07 in UBL, FX-SCH-A-000415
+  in CII) or break the Polish check digit. Two cases cannot be
   variants:
   CEN does not
   report BR-CO-25 (an amount due without due date or payment terms), and a

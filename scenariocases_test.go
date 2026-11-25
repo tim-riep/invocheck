@@ -1136,6 +1136,17 @@ var scenarios = []scenario{
 	// VAT identifier and the number in lower case: one document for the
 	// server.
 	{name: "resend-car-repair", cius: zugferdEN16931, key: vatKey("DE318472059", "ws-26-11-0742")},
+	{name: "polish-coffee-credit-note", cius: zugferdEN16931, key: vatKey("PL5252481622", "KOR/2026/11/0093"), variants: []scenarioVariant{
+		{name: "biscuits-rate", about: "the returned biscuits at 23 %, the breakdown unchanged",
+			edits: []edit{{"<VATRate>8</VATRate></VATInformation>", "<VATRate>23</VATRate></VATInformation>"}}, expect: rulesFor("BR-S-08")},
+		{name: "preceding-reference", about: "the corrected invoice (BG-3) without its number (BT-25)",
+			edits: []edit{{"<Reference>FV/2026/10/1187</Reference>", ""}},
+			// FeRD asks for the number in CII, XRechnung (see
+			// xrechnung-final-it-migration) does not.
+			expect: map[string][]string{"ubl": {"BR-55", "UBL-SR-07"}, "cii": {"BR-55", "FX-SCH-A-000415"}}},
+		{name: "seller-vat-check", about: "a Polish VAT identifier of the seller with a wrong check digit",
+			edits: []edit{{"<VATIdentifier>PL5252481622</VATIdentifier>", "<VATIdentifier>PL5252481623</VATIdentifier>"}}, expect: rulesFor("BR-INVOCHECK-2")},
+	}},
 	// Issued before 15 November 2026: the BR-CO-09 of CEN 1.3.17 lists
 	// no EL, so it rejects every Greek VAT identifier.
 	{name: "greek-wholesaler-el-prefix", cius: zugferdEN16931, key: vatKey("EL800715345", "ΤΔΑ-Α-2026-3187"), variants: []scenarioVariant{
