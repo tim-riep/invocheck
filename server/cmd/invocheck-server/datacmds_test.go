@@ -135,7 +135,7 @@ func TestBackupRestoreExportDelete(t *testing.T) {
 		t.Errorf("restore without -yes: exit %d %s", code, errs)
 	}
 	if out := mustOK("db", "restore", "-yes", backup); !strings.Contains(out, "kept as") || !strings.Contains(out, "1 tenants of the replaced database are not in the backup (gamma)") ||
-		!strings.Contains(out, "1 API keys revoked, 0 users and 1 tenants disabled") ||
+		!strings.Contains(out, "1 API keys revoked, 0 users disabled or unlinked from single sign-on and 1 tenants disabled") ||
 		!strings.Contains(out, "1 tenants deleted after the backup are back, disabled, with their rows but without their files (acme)") ||
 		!strings.Contains(out, "run retention reconcile") {
 		t.Errorf("restore: %q", out)

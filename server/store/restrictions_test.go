@@ -10,7 +10,8 @@ import (
 // A restore keeps what the database it replaces shut after the backup:
 // a key revoked because it leaked, a user or a tenant disabled, do not
 // come back with the backup; one enabled again after the backup, or
-// created after it, changes nothing (AF1).
+// created after it, changes nothing (AF1). Nor does a single sign-on
+// link removed after the backup (AK2).
 func TestKeepRestrictions(t *testing.T) {
 	ctx := context.Background()
 	cur := open(t)
@@ -37,8 +38,26 @@ func TestKeepRestrictions(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	carl, err := cur.CreateUser(ctx, acme.ID, "carl@acme.test", "", "member")
+	if err != nil {
+		t.Fatal(err)
+	}
+	dave, err := cur.CreateUser(ctx, acme.ID, "dave@acme.test", "", "member")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, u := range []*User{carl, dave} {
+		if err := cur.SetOIDCSubject(ctx, acme.ID, u.ID, "sub-"+u.Email); err != nil {
+			t.Fatal(err)
+		}
+	}
 	backup := filepath.Join(t.TempDir(), "backup.db")
 	if err := cur.Backup(ctx, backup); err != nil {
+		t.Fatal(err)
+	}
+	// After the backup: carl's link removed (his account at the provider
+	// passed on), dave's kept.
+	if err := cur.ClearOIDCSubject(ctx, acme.ID, carl.ID, ""); err != nil {
 		t.Fatal(err)
 	}
 	// After the backup: the leaked key revoked, ann and beta disabled,
@@ -83,8 +102,14 @@ func TestKeepRestrictions(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if keys != 1 || users != 1 || tenants != 1 {
-		t.Errorf("kept %d keys, %d users, %d tenants; want 1, 1, 1", keys, users, tenants)
+	if keys != 1 || users != 2 || tenants != 1 {
+		t.Errorf("kept %d keys, %d users, %d tenants; want 1, 2, 1", keys, users, tenants)
+	}
+	if u, err := restored.UserByEmail(ctx, acme.ID, "carl@acme.test"); err != nil || u.OIDCSubject != "" || !u.Enabled {
+		t.Errorf("carl: %+v, %v; want him enabled without a link", u, err)
+	}
+	if u, err := restored.UserByEmail(ctx, acme.ID, "dave@acme.test"); err != nil || u.OIDCSubject != "sub-dave@acme.test" {
+		t.Errorf("dave: %+v, %v; want his link", u, err)
 	}
 	if k, err := restored.APIKeyByHash(ctx, acme.ID, "h-leaked"); err != nil || k.RevokedAt == nil {
 		t.Errorf("the leaked key: %+v, %v; want it revoked", k, err)

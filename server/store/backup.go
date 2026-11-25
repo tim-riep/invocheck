@@ -182,8 +182,9 @@ func (d *DB) ForgetTenants(ctx context.Context, known map[int64]string) ([]strin
 }
 
 // Restrictions are what the database a restore replaces had shut that the
-// backup may have open: API keys revoked, users disabled and tenants
-// disabled or deleted after the backup was written. A restore keeps them (only in
+// backup may have open: API keys revoked, users disabled or unlinked from
+// their single sign-on account and tenants disabled or deleted after the
+// backup was written. A restore keeps them (only in
 // that direction: a key created after the backup is gone, a user enabled
 // again after it stays disabled), so a key revoked because it leaked, or
 // a user or tenant disabled for abuse, does not come back with the
@@ -194,6 +195,10 @@ type Restrictions struct {
 	// DisabledUsers are the users disabled, by id with tenant and e-mail
 	// (an id of a user deleted with its tenant may be another's since).
 	DisabledUsers []UserRef
+	// Unlinked are the tenants' users without a single sign-on link: a
+	// link removed after the backup (its account at the provider taken
+	// over or passed on) stays removed.
+	Unlinked []UserRef
 	// DisabledTenants maps the id of a tenant disabled or deleted to its
 	// slug.
 	DisabledTenants map[int64]string
@@ -259,6 +264,23 @@ func ReadRestrictions(ctx context.Context, path string) (*Restrictions, error) {
 	}); err != nil {
 		return nil, err
 	}
+	for _, q := range []struct {
+		query string
+		to    *[]UserRef
+	}{
+		{`SELECT id, tenant_id, email FROM users WHERE tenant_id IS NOT NULL AND ifnull(oidc_subject, '') = ''`, &r.Unlinked},
+	} {
+		if err := each(q.query, func(rows *sql.Rows) error {
+			var u UserRef
+			if err := rows.Scan(&u.ID, &u.TenantID, &u.Email); err != nil {
+				return err
+			}
+			*q.to = append(*q.to, u)
+			return nil
+		}); err != nil {
+			return nil, err
+		}
+	}
 	// A tenant deleted after the backup comes back disabled (deleted_tenants
 	// came with migration 9).
 	tenants := `SELECT id, slug FROM tenants WHERE enabled = 0`
@@ -296,8 +318,8 @@ func ReadRestrictions(ctx context.Context, path string) (*Restrictions, error) {
 
 // KeepRestrictions applies r to the database: it revokes the keys,
 // disables the users and the tenants that r has and the database has
-// open, and ends the sessions of those users and tenants. It returns how
-// many keys, users and tenants it changed.
+// open, removes the single sign-on links r does not have, and ends the sessions of those users and
+// tenants. It returns how many keys, users and tenants it changed.
 func (d *DB) KeepRestrictions(ctx context.Context, r *Restrictions) (keys, users, tenants int, err error) {
 	err = d.tx(ctx, func(tx *sql.Tx) error {
 		keys, users, tenants = 0, 0, 0
@@ -315,15 +337,30 @@ func (d *DB) KeepRestrictions(ctx context.Context, r *Restrictions) (keys, users
 			}
 			keys += n
 		}
-		for _, u := range r.DisabledUsers {
-			n, err := count(tx.ExecContext(ctx, `UPDATE users SET enabled = 0 WHERE id = ? AND ifnull(tenant_id, 0) = ? AND email = ? AND enabled = 1`, u.ID, u.TenantID, u.Email))
-			if err != nil {
-				return err
+		changed := map[int64]bool{}
+		for _, c := range []struct {
+			users []UserRef
+			query string
+		}{
+			{r.DisabledUsers, `UPDATE users SET enabled = 0 WHERE id = ? AND ifnull(tenant_id, 0) = ? AND email = ? AND enabled = 1`},
+			{r.Unlinked, `UPDATE users SET oidc_subject = NULL WHERE id = ? AND tenant_id = ? AND email = ? AND oidc_subject IS NOT NULL`},
+		} {
+			for _, u := range c.users {
+				n, err := count(tx.ExecContext(ctx, c.query, u.ID, u.TenantID, u.Email))
+				if err != nil {
+					return err
+				}
+				if n == 0 {
+					continue
+				}
+				if _, err := tx.ExecContext(ctx, `DELETE FROM sessions WHERE user_id = ? AND ifnull(tenant_id, 0) = ?`, u.ID, u.TenantID); err != nil {
+					return err
+				}
+				if !changed[u.ID] {
+					changed[u.ID] = true
+					users++
+				}
 			}
-			if _, err := tx.ExecContext(ctx, `DELETE FROM sessions WHERE user_id = ? AND ifnull(tenant_id, 0) = ?`, u.ID, u.TenantID); err != nil {
-				return err
-			}
-			users += n
 		}
 		for id, slug := range r.DisabledTenants {
 			n, err := count(tx.ExecContext(ctx, `UPDATE tenants SET enabled = 0 WHERE id = ? AND slug = ? AND enabled = 1`, id, slug))

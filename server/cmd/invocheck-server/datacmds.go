@@ -136,14 +136,14 @@ func dbRestore(ctx context.Context, cfg config.Config, args []string, stdout, st
 		if err != nil {
 			fmt.Fprintln(stderr, "invocheck-server: the tenants of the replaced database could not be read; a new tenant may take the id of one of them:", err)
 		}
-		// Keys revoked and users or tenants disabled after the backup
-		// stay so: a key revoked because it leaked does not work again
-		// (AF1).
+		// Keys revoked, users disabled or unlinked from single sign-on
+		// and tenants disabled after the backup stay so: a key revoked
+		// because it leaked does not work again (AF1, AK2).
 		r, err := store.ReadRestrictions(ctx, kept)
 		if err == nil {
 			var keys, users, tenants int
 			if keys, users, tenants, err = db.KeepRestrictions(ctx, r); err == nil && keys+users+tenants > 0 {
-				fmt.Fprintf(stdout, "kept from the replaced database: %d API keys revoked, %d users and %d tenants disabled after the backup\n", keys, users, tenants)
+				fmt.Fprintf(stdout, "kept from the replaced database: %d API keys revoked, %d users disabled or unlinked from single sign-on and %d tenants disabled after the backup\n", keys, users, tenants)
 			}
 			// A tenant deleted after the backup is back, disabled, with
 			// its users and audit log but without its files: named, as
