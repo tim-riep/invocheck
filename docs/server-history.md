@@ -2865,3 +2865,21 @@ whole. AO1 and AO2 are correct.
   failed with "file exists" until the sequence went past it. The name
   has a random part now. Tests `TestFSPutBesideStaleTemps`,
   `TestSFTPPutBesideStaleTemps`.
+
+## Thirty-eighth review after M14 (AQ)
+
+Reviewed AP1 and AP2, the scenario commits since (the resend of the
+Kaunas invoice and its compacted number in the key test), and the
+server as a whole. AP1 and AP2 are correct.
+
+- **AQ1 A CIDR the configuration accepted was left out by the
+  server.** `http.trust_proxy` was validated with `net.ParseCIDR` but
+  parsed with `netip.ParsePrefix`, which refuses a prefix length with a
+  leading zero (`10.0.0.0/08`): the server started, left the network
+  out, and the proxy was silently not trusted (one client's failed
+  logins locked out all behind it). An IPv4-mapped network shorter than
+  /96 (`::ffff:10.0.0.0/80`) was accepted for `http.trust_proxy` and the
+  callback networks and held no address the server checks, since the
+  addresses are unmapped first. The configuration checks every such
+  CIDR as the server parses it now and refuses a mapped one shorter
+  than /96. Tests in `TestInvalid`, `TestNetworksAccepted`.

@@ -114,6 +114,10 @@ func TestInvalid(t *testing.T) {
 		{"http: {max_uploads: -1}\n", "max_uploads"},
 		{"jobs: {no_worker_wait: -1s}\n", "no_worker_wait"},
 		{"http: {trust_proxy: [10.0.0.0]}\n", "trust_proxy"},
+		// Accepted by net.ParseCIDR, left out by the server (netip).
+		{"http: {trust_proxy: [10.0.0.0/08]}\n", "trust_proxy"},
+		{"http: {trust_proxy: ['::ffff:10.0.0.0/80']}\n", "at least 96 bits"},
+		{"callback: {deny_networks: ['::ffff:10.0.0.0/64']}\n", "callback.deny_networks"},
 		{"callback: {allow_networks: [10.0.0.1]}\n", "callback.allow_networks"},
 		{"callback: {deny_networks: [nonsense]}\n", "callback.deny_networks"},
 		{"jobs: {workers: -1}\n", "jobs.workers"},
@@ -398,5 +402,14 @@ func TestDefaultSlots(t *testing.T) {
 	}
 	if c, err = Load(write(t, "jobs: {workers: 7}\nworkers: {slots: 9}\n"), env(nil)); err != nil || c.Jobs.Workers != 7 || c.Workers.Slots != 9 {
 		t.Errorf("explicit: workers %d, slots %d, %v", c.Jobs.Workers, c.Workers.Slots, err)
+	}
+}
+
+// The networks the server parses (netip) are accepted, an IPv4-mapped
+// one of at least 96 bits too.
+func TestNetworksAccepted(t *testing.T) {
+	f := "http: {trust_proxy: ['10.0.0.0/8', '::ffff:10.0.0.0/104', 'fd00::/8']}\ncallback: {allow_networks: ['::ffff:192.168.0.0/112'], deny_networks: ['169.254.0.0/16']}\n"
+	if _, err := Load(write(t, f), env(nil)); err != nil {
+		t.Fatal(err)
 	}
 }

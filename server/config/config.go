@@ -10,7 +10,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"net"
 	"net/netip"
 	"net/url"
 	"os"
@@ -712,7 +711,7 @@ func (c *Config) Validate() error {
 		add("http.rate_per_key must not be negative (0 is off)")
 	}
 	for _, n := range c.HTTP.TrustProxy {
-		if _, _, err := net.ParseCIDR(n); err != nil {
+		if err := checkNetwork(n); err != nil {
 			add("http.trust_proxy: %v", err)
 		}
 	}
@@ -785,7 +784,7 @@ func (c *Config) Validate() error {
 		nets []string
 	}{{"callback.allow_networks", c.Callback.AllowNetworks}, {"callback.deny_networks", c.Callback.DenyNetworks}} {
 		for _, n := range l.nets {
-			if _, err := netip.ParsePrefix(n); err != nil {
+			if err := checkNetwork(n); err != nil {
 				add("%s: %v", l.name, err)
 			}
 		}
@@ -917,4 +916,21 @@ func cleanPrefix(p string) (string, error) {
 		}
 	}
 	return p, nil
+}
+
+// checkNetwork validates a CIDR of http.trust_proxy or the callback
+// networks as the server parses it (netip.ParsePrefix): net.ParseCIDR
+// accepted "10.0.0.0/08", which the server then left out, so a proxy
+// was silently not trusted. An IPv4-mapped network must be at least /96
+// long: the server unmaps it to its IPv4 network, and a shorter one
+// would hold no IPv4 address it checks.
+func checkNetwork(s string) error {
+	p, err := netip.ParsePrefix(s)
+	if err != nil {
+		return err
+	}
+	if p.Addr().Is4In6() && p.Bits() < 96 {
+		return fmt.Errorf("%q: an IPv4-mapped network needs a prefix of at least 96 bits (or write the IPv4 network)", s)
+	}
+	return nil
 }
