@@ -1262,8 +1262,8 @@ are its finding numbers.
   offers the names, and names of one place (directory; server, login
   and directory; bucket and prefix) share one provider (AK1, AL1);
   places one inside another are warned of at the start (AL3), and a
-  tenant whose slug names the inner place's directory is not deleted
-  (AM2). Keys are
+  tenant whose slug names the inner place's directory (or that of
+  `data_dir` inside an fs root) is not deleted (AM2). Keys are
   refused, not repaired; the `fs` provider opens everything through an
   `os.Root`.
 - Done jobs are archived in the background after they finish and by an

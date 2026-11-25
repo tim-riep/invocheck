@@ -243,7 +243,7 @@ func NewRetention(c config.Config, db *store.DB, log *slog.Logger) (*retention.M
 		return nil, nil, err
 	}
 	for _, o := range reg.Overlaps() {
-		log.Warn(o + ": the outer one lists the inner one's objects below a slug, counts them twice, and deleting the tenant of that slug deletes them; give each provider a place of its own")
+		log.Warn(o + ": the outer place lists what is in the inner one below a slug and counts it, and a tenant of that slug is not deleted; give each provider a place of its own, apart from the data directory")
 	}
 	return retention.New(retention.Options{DB: db, Blobs: reg, BufferDir: filepath.Join(c.DataDir, "buffer"), Log: log}), reg, nil
 }

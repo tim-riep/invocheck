@@ -2749,7 +2749,12 @@ the server as a whole.
   tenant of that slug deleted them. `blob.Registry.Shadowed` names, per
   slug, the inner places below it; `retention.DeleteTenant` refuses such
   a tenant before changing anything (`ErrShadowed`), the CLI prints why
-  and the admin panel answers 409 with the reason. Creating such a
-  tenant is still allowed: it only miscounts (warned of). Tests
-  `TestDeleteTenantRefusedOverAnInnerPlace`, `TestAdminDeleteShadowed`,
-  `TestOpenOverlaps`.
+  and the admin panel answers 409 with the reason. The same holds for
+  an fs root that holds `data_dir` or is it, which nothing detected:
+  the tenant named like the directory `data_dir` is in deleted the
+  database, and the tenant `buffer` every tenant's buffer; both are
+  warned of at the start now and refused. Creating such a tenant is
+  still allowed: it only miscounts (warned of). Tests
+  `TestDeleteTenantRefusedOverAnInnerPlace`,
+  `TestDeleteTenantRefusedOverTheBuffer`, `TestAdminDeleteShadowed`,
+  `TestOpenOverlaps`, `TestOpenDataDirInAPlace`.

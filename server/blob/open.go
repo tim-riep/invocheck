@@ -129,13 +129,7 @@ func overlaps(c config.Blob, dataDir string, stores map[string]Store, names []st
 			if root == "" {
 				root = filepath.Join(dataDir, "archive")
 			}
-			if r, err := filepath.EvalSymlinks(root); err == nil {
-				root = r
-			}
-			if r, err := filepath.Abs(root); err == nil {
-				root = r
-			}
-			x = place{name, "fs", filepath.ToSlash(root)}
+			x = place{name, "fs", fsDir(root)}
 		case "sftp":
 			login, root := sftpLoginRoot(p)
 			x = place{name, login, root}
@@ -162,7 +156,37 @@ func overlaps(c config.Blob, dataDir string, stores map[string]Store, names []st
 			}
 		}
 	}
+	// The data directory inside an fs provider's place, or that place
+	// itself: deleting the tenant of the slug named like the directory
+	// it is in, or of the slug "buffer", deleted the server's database
+	// or every tenant's buffer (AM2).
+	if dataDir != "" {
+		dd := path.Clean(fsDir(dataDir))
+		for _, a := range ps {
+			switch {
+			case a.base != "fs":
+			case dd == a.dir:
+				out = append(out, fmt.Sprintf("the data directory is the place of blob provider %q", a.name))
+				shadows["buffer"] = append(shadows["buffer"], fmt.Sprintf("the data directory's buffer (below buffer/ in %q)", a.name))
+			case inside(dd, a.dir):
+				out = append(out, fmt.Sprintf("the data directory is inside the place of blob provider %q", a.name))
+				first, _, _ := strings.Cut(strings.TrimPrefix(dd, strings.TrimSuffix(a.dir, "/")+"/"), "/")
+				shadows[first] = append(shadows[first], fmt.Sprintf("the data directory (below %s/ in %q)", first, a.name))
+			}
+		}
+	}
 	return out, shadows
+}
+
+// fsDir is the absolute directory dir is, links resolved, with slashes.
+func fsDir(dir string) string {
+	if r, err := filepath.EvalSymlinks(dir); err == nil {
+		dir = r
+	}
+	if r, err := filepath.Abs(dir); err == nil {
+		dir = r
+	}
+	return filepath.ToSlash(dir)
 }
 
 // sftpPlace names the directory of an sftp provider: server, login and

@@ -447,3 +447,41 @@ func TestDeleteTenantRefusedOverAnInnerPlace(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+// With an fs provider rooted at the data directory, the tenant "buffer"
+// is not deleted: below its slug is every tenant's buffer (AM2).
+func TestDeleteTenantRefusedOverTheBuffer(t *testing.T) {
+	ctx := context.Background()
+	dir := t.TempDir()
+	db, err := store.Open(ctx, filepath.Join(dir, "main.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	reg, err := blob.Open(config.Blob{Default: "data", Providers: map[string]config.BlobProvider{
+		"data": {Type: "fs", Root: dir},
+	}}, dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer reg.Close()
+	buf := filepath.Join(dir, "buffer")
+	m := retention.New(retention.Options{DB: db, Blobs: reg, BufferDir: buf})
+	tn, err := db.CreateTenant(ctx, "buffer", "buffer")
+	if err != nil {
+		t.Fatal(err)
+	}
+	job := filepath.Join(buf, "acme", "thejobaaaaaaaaaaaaaaaaaaaa", "invoice.xml")
+	if err := os.MkdirAll(filepath.Dir(job), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(job, []byte("<Invoice/>"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := m.DeleteTenant(ctx, tn); !errors.Is(err, retention.ErrShadowed) {
+		t.Fatalf("delete: %v; want ErrShadowed", err)
+	}
+	if _, err := os.Stat(job); err != nil {
+		t.Errorf("acme's buffer: %v", err)
+	}
+}

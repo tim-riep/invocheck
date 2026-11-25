@@ -513,8 +513,8 @@ func copyFile(src, name string, file func(string) (io.Writer, error)) error {
 }
 
 // ErrShadowed: a tenant's deletion refused, as the objects below its slug
-// include another provider's place (AM2).
-var ErrShadowed = errors.New("the objects below the slug include another provider's place, of every tenant")
+// include another provider's place or the data directory (AM2).
+var ErrShadowed = errors.New("the objects below the slug include another provider's place or the data directory, of every tenant")
 
 // DeleteTenant removes the tenant and all its data: it disables the
 // tenant first (its sessions end, its keys stop working), then removes
@@ -528,9 +528,10 @@ var ErrShadowed = errors.New("the objects below the slug include another provide
 // and the deletion can be run again.
 //
 // A tenant whose slug is the name of the directory (or prefix) another
-// provider's place lies in, inside an outer provider's, is not deleted,
-// nothing changed: below its slug in the outer provider are all objects
-// of the inner one, every tenant's (AM2).
+// provider's place or the data directory lies in, inside an fs
+// provider's, is not deleted, nothing changed: below its slug in the
+// outer provider are all objects of the inner one, every tenant's, or
+// the server's database and buffer (AM2).
 func (m *Manager) DeleteTenant(ctx context.Context, t *store.Tenant) error {
 	if m.o.Blobs != nil {
 		if inner := m.o.Blobs.Shadowed(t.Slug); len(inner) > 0 {

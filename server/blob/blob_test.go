@@ -393,3 +393,37 @@ func TestOpenOverlaps(t *testing.T) {
 		}
 	}
 }
+
+// An fs provider whose place holds the data directory, or is it, is
+// warned of, and the slugs that would delete the database or the buffer
+// are named (AM2).
+func TestOpenDataDirInAPlace(t *testing.T) {
+	dir := t.TempDir()
+	data := filepath.Join(dir, "srv", "invocheck")
+	r, err := blob.Open(config.Blob{Default: "up", Providers: map[string]config.BlobProvider{
+		"up": {Type: "fs", Root: dir}, "same": {Type: "fs", Root: data}, "apart": {Type: "fs", Root: t.TempDir()},
+	}}, data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer r.Close()
+	got := strings.Join(r.Overlaps(), "\n")
+	for _, want := range []string{
+		`the data directory is inside the place of blob provider "up"`,
+		`the data directory is the place of blob provider "same"`,
+		`the place of blob provider "same" is inside the one of "up"`,
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("overlaps:\n%s\nwant %s", got, want)
+		}
+	}
+	if strings.Contains(got, `"apart"`) {
+		t.Errorf("overlaps:\n%s\nwant nothing of apart", got)
+	}
+	if s := strings.Join(r.Shadowed("srv"), ", "); !strings.Contains(s, `the data directory (below srv/ in "up")`) {
+		t.Errorf("Shadowed(srv) = %q", s)
+	}
+	if s := strings.Join(r.Shadowed("buffer"), ", "); s != `the data directory's buffer (below buffer/ in "same")` {
+		t.Errorf("Shadowed(buffer) = %q", s)
+	}
+}
