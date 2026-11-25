@@ -2665,6 +2665,16 @@ below an object and of stray names) and the server as a whole.
   `""` and `x/`) are not detected; README says to keep providers apart.
   Tests `TestReconcileKeepsAnArchiveOfTwoNames`, `TestOpenSharesAPlace`,
   `TestOpenProviders`.
+- **AK2 A restore linked users to the single sign-on accounts removed
+  since the backup.** An owner removes a user's link when the account at
+  the provider was taken over or passed on to someone else (AB1); the
+  restore kept revoked keys and disabled users and tenants (AF1) but
+  brought such a link back with the backup, so the account's new holder
+  could log in as the user again. `store.ReadRestrictions` now also
+  reads the tenants' users without a link, and `KeepRestrictions`
+  removes the backup's link of each of them (by id, tenant and e-mail
+  address), ending their sessions; the user links again at the next
+  login by the verified address. Test `TestKeepRestrictions`.
 
 ## Thirty-third review after M14 (AL)
 
