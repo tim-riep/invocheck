@@ -112,6 +112,20 @@ func dbRestore(ctx context.Context, cfg config.Config, args []string, stdout, st
 	}
 	defer db.Close()
 	now, _ := db.SchemaVersion(ctx)
+	// The tenants created after the backup are gone; their ids stay
+	// taken, as those of deleted tenants are.
+	if kept != "" {
+		known, err := store.KnownTenants(ctx, kept)
+		if err == nil {
+			var n int
+			if n, err = db.ForgetTenants(ctx, known); err == nil && n > 0 {
+				fmt.Fprintf(stdout, "%d tenants of the replaced database are not in the backup; their ids are not given to new tenants\n", n)
+			}
+		}
+		if err != nil {
+			fmt.Fprintln(stderr, "invocheck-server: the tenants of the replaced database could not be read; a new tenant may take the id of one of them:", err)
+		}
+	}
 	if err := db.AddAudit(ctx, &store.AuditEvent{Actor: "cli", Action: "db.restore", Target: filepath.Base(a[0]), Detail: fmt.Sprintf("schema version %d -> %d", v, now)}); err != nil {
 		fmt.Fprintln(stderr, "invocheck-server: audit log:", err)
 	}

@@ -104,3 +104,75 @@ func BackupFile(ctx context.Context, src, dest string) error {
 	d := &DB{sql: db, path: src}
 	return d.Backup(ctx, dest)
 }
+
+// KnownTenants returns the ids and slugs of the tenants of the database
+// file at path, present and deleted, read-only. A restore reads them
+// from the database it replaces (ForgetTenants).
+func KnownTenants(ctx context.Context, path string) (map[int64]string, error) {
+	if _, err := os.Stat(path); err != nil {
+		return nil, fmt.Errorf("store: %w", err)
+	}
+	q := url.Values{}
+	q.Set("mode", "ro")
+	q.Add("_pragma", "busy_timeout(10000)")
+	db, err := sql.Open("sqlite", "file:"+path+"?"+q.Encode())
+	if err != nil {
+		return nil, fmt.Errorf("store: %w", err)
+	}
+	defer db.Close()
+	known := map[int64]string{}
+	read := func(query string) error {
+		rows, err := db.QueryContext(ctx, query)
+		if err != nil {
+			return fmt.Errorf("store: %s: %w", path, err)
+		}
+		defer rows.Close()
+		for rows.Next() {
+			var id int64
+			var slug string
+			if err := rows.Scan(&id, &slug); err != nil {
+				return err
+			}
+			known[id] = slug
+		}
+		return rows.Err()
+	}
+	if err := read(`SELECT id, slug FROM tenants`); err != nil {
+		return nil, err
+	}
+	// deleted_tenants came with migration 9.
+	var n int
+	if err := db.QueryRowContext(ctx, `SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = 'deleted_tenants'`).Scan(&n); err != nil {
+		return nil, fmt.Errorf("store: %s: %w", path, err)
+	}
+	if n > 0 {
+		if err := read(`SELECT id, slug FROM deleted_tenants`); err != nil {
+			return nil, err
+		}
+	}
+	return known, nil
+}
+
+// ForgetTenants records the tenants of known that the database does not
+// have as deleted, so their ids are not given to a new tenant again, and
+// returns how many it recorded. After a restore, these are the tenants
+// created (or deleted) after the backup: the measurement keeps their
+// counts by id, which a new tenant given the id would add to.
+func (d *DB) ForgetTenants(ctx context.Context, known map[int64]string) (int, error) {
+	n := 0
+	err := d.tx(ctx, func(tx *sql.Tx) error {
+		n = 0
+		for id, slug := range known {
+			res, err := tx.ExecContext(ctx, `INSERT OR IGNORE INTO deleted_tenants (id, slug, deleted_at)
+				SELECT ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM tenants WHERE id = ?)`, id, slug, d.now(), id)
+			if err != nil {
+				return err
+			}
+			if k, _ := res.RowsAffected(); k > 0 {
+				n++
+			}
+		}
+		return nil
+	})
+	return n, err
+}

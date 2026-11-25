@@ -56,6 +56,24 @@ func TestBackupRestoreExportDelete(t *testing.T) {
 		t.Errorf("backup over a file: exit %d", code)
 	}
 
+	// A tenant created after the backup: its id stays taken once the
+	// backup is restored.
+	mustOK("tenant", "create", "gamma")
+	tenantID := func(slug string) int64 {
+		t.Helper()
+		db, err := store.Open(ctx, filepath.Join(dir, "data", "main.db"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer db.Close()
+		tn, err := db.TenantBySlug(ctx, slug)
+		if err != nil {
+			t.Fatalf("%s: %v", slug, err)
+		}
+		return tn.ID
+	}
+	gamma := tenantID("gamma")
+
 	// Export, then delete a tenant.
 	export := filepath.Join(dir, "acme.zip")
 	mustOK("tenant", "export", "acme", export)
@@ -95,11 +113,15 @@ func TestBackupRestoreExportDelete(t *testing.T) {
 	if code, _, errs := cli(t, dir, "", "db", "restore", backup); code != 2 || !strings.Contains(errs, "-yes") {
 		t.Errorf("restore without -yes: exit %d %s", code, errs)
 	}
-	if out := mustOK("db", "restore", "-yes", backup); !strings.Contains(out, "kept as") {
+	if out := mustOK("db", "restore", "-yes", backup); !strings.Contains(out, "kept as") || !strings.Contains(out, "1 tenants of the replaced database") {
 		t.Errorf("restore: %q", out)
 	}
 	if out := mustOK("tenant", "list"); !strings.Contains(out, "acme") {
 		t.Errorf("acme not restored: %s", out)
+	}
+	mustOK("tenant", "create", "delta")
+	if delta := tenantID("delta"); delta <= gamma {
+		t.Errorf("a new tenant took the id %d of a tenant created after the backup (%d)", delta, gamma)
 	}
 	kept, _ := filepath.Glob(filepath.Join(dir, "data", "main.db.before-restore-*"))
 	if len(kept) == 0 {
