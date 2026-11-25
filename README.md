@@ -954,9 +954,10 @@ password or key, are used; every name's secrets must still be readable).
 Two logins of one SFTP server are always two places, as a server may
 confine each login to a directory of its own, so do not give one
 directory to two logins. Nor name one server by two host names or
-addresses in two providers: they are taken for two places, and
-`retention reconcile` would take each one's archives for second copies
-of the other's and delete them. Do not let the places of different providers
+addresses in two providers: they are taken for two places, each
+archive is listed under both names, and `retention reconcile` leaves
+such a copy (same key, sizes and times as the archive's own objects)
+with a warning rather than deleting it as a second copy. Do not let the places of different providers
 overlap (one `root` inside another, or prefixes `""` and `x/` in one
 bucket): the outer provider lists the inner one's objects below the slug
 named like the inner directory (`x`), so the recount counts them for

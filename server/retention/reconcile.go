@@ -54,6 +54,8 @@ type orphan struct {
 	files    map[string]int64
 	// newest is the time the newest of the objects was written.
 	newest time.Time
+	// objects are the objects by file.
+	objects map[string]blob.Object
 }
 
 // Reconcile records the archives whose objects the providers hold
@@ -136,11 +138,12 @@ func (m *Manager) reconcile(ctx context.Context, t *store.Tenant, res *Reconcile
 					return err
 				}
 				if !lastCovered {
-					cur = &orphan{provider: name, bs: bs, prefix: prefix, jobID: jobID, day: day, files: map[string]int64{}}
+					cur = &orphan{provider: name, bs: bs, prefix: prefix, jobID: jobID, day: day, files: map[string]int64{}, objects: map[string]blob.Object{}}
 				}
 			}
 			if !lastCovered {
 				cur.files[file] = o.Size
+				cur.objects[file] = o
 				if o.Modified.After(cur.newest) {
 					cur.newest = o.Modified
 				}
@@ -182,14 +185,24 @@ func (m *Manager) adopt(ctx context.Context, t *store.Tenant, x *orphan, res *Re
 		// provider renamed in the configuration names the same objects
 		// as one the archive's row does not resolve.
 		abs, _, err := m.o.Blobs.Get(a.Provider)
+		var own map[string]blob.Object
 		if err == nil {
-			var has bool
-			if has, err = hasObjects(ctx, abs, a.KeyPrefix); err != nil {
+			if own, err = listObjects(ctx, abs, a.KeyPrefix); err != nil {
 				return fmt.Errorf("retention: reconcile %s: %w", t.Slug, &ProviderError{Provider: a.Provider, Err: err})
 			}
-			if !has {
+			if len(own) == 0 {
 				err = errors.New("none")
 			}
+		}
+		if err == nil && x.prefix == a.KeyPrefix && sameObjects(x.objects, own) {
+			// Under the same key, of the same sizes and times: most
+			// likely the archive's own objects, listed again through a
+			// second name of its place that Open could not tell (one
+			// server by two host names), not a copy (AN3).
+			m.o.Log.Warn("retention: a copy of an archived job left, its objects look like the archive's own: is one place configured as two providers?", "tenant", t.Slug,
+				"provider", x.provider, "archive_provider", a.Provider, "prefix", x.prefix)
+			res.Left++
+			return nil
 		}
 		if err != nil {
 			m.o.Log.Warn("retention: a second copy of an archived job left, the archive's own objects are not found", "tenant", t.Slug,
@@ -275,10 +288,35 @@ func splitKey(slug, key string) (prefix, jobID string, day time.Time, file strin
 	return strings.Join(parts[:5], "/") + "/", parts[4], day, parts[5], true
 }
 
-// hasObjects reports whether bs holds an object below prefix.
-func hasObjects(ctx context.Context, bs blob.Store, prefix string) (bool, error) {
-	for _, err := range bs.List(ctx, prefix) {
-		return err == nil, err
+// listObjects lists the files of an archive below prefix (Files), by
+// name.
+func listObjects(ctx context.Context, bs blob.Store, prefix string) (map[string]blob.Object, error) {
+	out := map[string]blob.Object{}
+	for o, err := range bs.List(ctx, prefix) {
+		if err != nil {
+			return nil, err
+		}
+		if f := strings.TrimPrefix(o.Key, prefix); slices.Contains(Files, f) {
+			out[f] = o
+		}
+		if len(out) >= len(Files) {
+			break
+		}
 	}
-	return false, nil
+	return out, nil
+}
+
+// sameObjects reports whether a and b have the same files, each of the
+// same size and time.
+func sameObjects(a, b map[string]blob.Object) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for f, o := range a {
+		p, ok := b[f]
+		if !ok || o.Size != p.Size || !o.Modified.Equal(p.Modified) {
+			return false
+		}
+	}
+	return true
 }

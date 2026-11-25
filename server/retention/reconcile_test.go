@@ -3,6 +3,7 @@ package retention_test
 import (
 	"context"
 	"io"
+	"os"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -319,5 +320,77 @@ func TestReconcileKeepsAnArchiveOfTwoNames(t *testing.T) {
 	us, err := m.Recount(ctx)
 	if err != nil || len(us) != 1 || us[0].Objects != 1 || us[0].Bytes != 10 {
 		t.Errorf("recount: %+v, %v", us, err)
+	}
+}
+
+// One place as two providers that Open cannot tell apart (one server by
+// two host names): each archive is listed under the other name too, with
+// the same key, sizes and times. Reconcile leaves it as the archive's own
+// objects instead of deleting them as a second copy (AN3); a copy under
+// the same key written at another time is still deleted.
+func TestReconcileKeepsAnArchiveOfAnUntoldSecondName(t *testing.T) {
+	noGrace(t)
+	ctx := context.Background()
+	dir := t.TempDir()
+	db, err := store.Open(ctx, filepath.Join(dir, "main.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	one, err := blob.NewFS(filepath.Join(dir, "archive"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	other, err := blob.NewFS(filepath.Join(dir, "archive"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	apart, err := blob.NewFS(filepath.Join(dir, "apart"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	reg, err := blob.NewRegistry(map[string]blob.Store{"one": one, "other": other, "apart": apart}, "one")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer reg.Close()
+	m := retention.New(retention.Options{DB: db, Blobs: reg, BufferDir: filepath.Join(dir, "buffer")})
+	acme, err := db.CreateTenant(ctx, "acme", "acme")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := db.UpdateTenantAdmin(ctx, acme.ID, store.TenantAdmin{Name: "acme", Enabled: true, RetentionDays: 10}); err != nil {
+		t.Fatal(err)
+	}
+	prefix := "acme/2026/11/02/thejobaaaaaaaaaaaaaaaaaaaa/"
+	if err := one.Put(ctx, prefix+"invoice.xml", strings.NewReader("<Invoice/>"), 10); err != nil {
+		t.Fatal(err)
+	}
+	a := &store.Archive{TenantID: acme.ID, JobID: "thejobaaaaaaaaaaaaaaaaaaaa", Provider: "one", KeyPrefix: prefix,
+		Files: []string{"invoice.xml"}, Objects: 1, Size: 10, ExpiresAt: time.Now().Add(time.Hour)}
+	if err := db.CreateArchive(ctx, a); err != nil {
+		t.Fatal(err)
+	}
+	// A real second copy under the same key in another place, written
+	// at another time.
+	if err := apart.Put(ctx, prefix+"invoice.xml", strings.NewReader("<Invoice/>"), 10); err != nil {
+		t.Fatal(err)
+	}
+	old := time.Now().Add(-time.Hour)
+	if err := os.Chtimes(filepath.Join(dir, "apart", filepath.FromSlash(prefix), "invoice.xml"), old, old); err != nil {
+		t.Fatal(err)
+	}
+	res, err := m.Reconcile(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := (retention.ReconcileResult{Left: 1, Duplicates: 1}); res != want {
+		t.Errorf("reconcile: %+v, want %+v", res, want)
+	}
+	if _, _, err := one.Get(ctx, prefix+"invoice.xml"); err != nil {
+		t.Fatalf("the archive's only copy: %v", err)
+	}
+	if _, _, err := apart.Get(ctx, prefix+"invoice.xml"); err != blob.ErrNotFound {
+		t.Errorf("the second copy: %v, want it deleted", err)
 	}
 }

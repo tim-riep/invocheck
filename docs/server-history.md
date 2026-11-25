@@ -2786,3 +2786,13 @@ Reviewed AM1, AM2 and AL3, and the server as a whole.
   names of one server by different host names or addresses are still
   two places; README says to give each provider a place of its own.
   Test `TestOpenSharesAPlace` (s5 to s9).
+- **AN3 `retention reconcile` deleted the only copy of every archive
+  of a place configured under two names Open cannot tell apart** (one
+  server by two host names, or an IP address and a name). The archive
+  is listed under the second name too, not covered by its row, and was
+  deleted as a second copy, the archive's own objects being found
+  through the first name: the same files. A copy under the archive's
+  own key whose files have the same sizes and modification times as
+  the archive's is now left and warned of (counted as left); a real
+  second copy is written at another time. Test
+  `TestReconcileKeepsAnArchiveOfAnUntoldSecondName`.

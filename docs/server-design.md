@@ -1306,7 +1306,9 @@ are its finding numbers.
 - After a restore, `retention reconcile` records the archives made
   after the backup, whose rows were lost (AH1). It takes only keys with
   the server's job ids (AJ1) and leaves those younger than ten minutes,
-  which a running server may still be writing (AI1). The buffer's files
+  which a running server may still be writing (AI1), and a "second
+  copy" that looks like the archive's own objects through another name
+  of their place (AN3). The buffer's files
   of jobs without a row go at the next start (AH2).
 - Tenant export: `tenant export`, the admin panel and the owners' "Data
   export" page write one ZIP of all rows and files of a tenant, without
