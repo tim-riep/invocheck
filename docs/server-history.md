@@ -2720,6 +2720,12 @@ the server as a whole.
   holder could log in as the user. `ReadRestrictions` now reads every
   tenant user's link, and `KeepRestrictions` removes the backup's link
   of each user whose link in the replaced database is missing or
-  another; it does not set the replaced one (a restore opens nothing),
-  the user links again at the next login. Test `TestKeepRestrictions`
-  (eve).
+  another. A replaced link is then set again where no other user of
+  the tenant has it: left without a link, the user would be linked by
+  the next login with the address, the old account's too, while the
+  replaced database refused that account. Tests `TestKeepRestrictions`
+  (eve), `TestKeepRestrictionsTakenSubject`.
+- **Noted, not changed:** removing a link does not keep its account
+  out: the next login of that account with the user's verified address
+  links it again. To keep an account taken over out, disable the user
+  (README says so).

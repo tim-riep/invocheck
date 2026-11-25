@@ -11,7 +11,8 @@ import (
 // a key revoked because it leaked, a user or a tenant disabled, do not
 // come back with the backup; one enabled again after the backup, or
 // created after it, changes nothing (AF1). Nor does a single sign-on
-// link removed after the backup (AK2).
+// link removed after the backup (AK2), and one replaced after it is the
+// new one again (AM1).
 func TestKeepRestrictions(t *testing.T) {
 	ctx := context.Background()
 	cur := open(t)
@@ -116,8 +117,8 @@ func TestKeepRestrictions(t *testing.T) {
 	if keys != 1 || users != 3 || tenants != 1 {
 		t.Errorf("kept %d keys, %d users, %d tenants; want 1, 3, 1", keys, users, tenants)
 	}
-	if u, err := restored.UserByEmail(ctx, acme.ID, "eve@acme.test"); err != nil || u.OIDCSubject != "" || !u.Enabled {
-		t.Errorf("eve: %+v, %v; want her enabled without the old link", u, err)
+	if u, err := restored.UserByEmail(ctx, acme.ID, "eve@acme.test"); err != nil || u.OIDCSubject != "sub-eve-new" || !u.Enabled {
+		t.Errorf("eve: %+v, %v; want her enabled with the new link, not the old", u, err)
 	}
 	if u, err := restored.UserByEmail(ctx, acme.ID, "carl@acme.test"); err != nil || u.OIDCSubject != "" || !u.Enabled {
 		t.Errorf("carl: %+v, %v; want him enabled without a link", u, err)
@@ -192,5 +193,42 @@ func TestTenantsBack(t *testing.T) {
 	back, err = restored.TenantsBack(ctx, map[int64]string{kept.ID: "other", 999: "none"})
 	if err != nil || len(back) != 0 {
 		t.Errorf("back %v %v", back, err)
+	}
+}
+
+// A link replaced since the backup is set again only where no other user
+// of the tenant has it; else the user is left without a link (AM1).
+func TestKeepRestrictionsTakenSubject(t *testing.T) {
+	ctx := context.Background()
+	db := open(t)
+	acme, err := db.CreateTenant(ctx, "acme", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ann, err := db.CreateUser(ctx, acme.ID, "ann@acme.test", "", "member")
+	if err != nil {
+		t.Fatal(err)
+	}
+	bob, err := db.CreateUser(ctx, acme.ID, "bob@acme.test", "", "member")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, u := range []*User{ann, bob} {
+		if err := db.SetOIDCSubject(ctx, acme.ID, u.ID, "sub-"+u.Email); err != nil {
+			t.Fatal(err)
+		}
+	}
+	r := &Restrictions{Unlinked: []UserRef{
+		{ID: ann.ID, TenantID: acme.ID, Email: ann.Email, Subject: "sub-bob@acme.test"},
+		{ID: bob.ID, TenantID: acme.ID, Email: bob.Email, Subject: "sub-bob@acme.test"},
+	}}
+	if _, users, _, err := db.KeepRestrictions(ctx, r); err != nil || users != 1 {
+		t.Fatalf("kept %d users, %v; want 1", users, err)
+	}
+	if u, err := db.UserByEmail(ctx, acme.ID, ann.Email); err != nil || u.OIDCSubject != "" {
+		t.Errorf("ann: %+v, %v; want no link", u, err)
+	}
+	if u, err := db.UserByEmail(ctx, acme.ID, bob.Email); err != nil || u.OIDCSubject != "sub-bob@acme.test" {
+		t.Errorf("bob: %+v, %v; want his link", u, err)
 	}
 }

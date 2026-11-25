@@ -198,7 +198,7 @@ type Restrictions struct {
 	// Unlinked are the tenants' users with their single sign-on link
 	// (Subject, empty without one): a link removed or replaced after the
 	// backup (its account at the provider taken over or passed on) does
-	// not come back.
+	// not come back; a replaced one is set again (AM1).
 	Unlinked []UserRef
 	// DisabledTenants maps the id of a tenant disabled or deleted to its
 	// slug.
@@ -340,7 +340,7 @@ func (d *DB) KeepRestrictions(ctx context.Context, r *Restrictions) (keys, users
 			}
 			keys += n
 		}
-		changed := map[int64]bool{}
+		changed, cleared := map[int64]bool{}, map[int64]bool{}
 		for _, c := range []struct {
 			users   []UserRef
 			query   string
@@ -348,8 +348,7 @@ func (d *DB) KeepRestrictions(ctx context.Context, r *Restrictions) (keys, users
 		}{
 			{r.DisabledUsers, `UPDATE users SET enabled = 0 WHERE id = ? AND ifnull(tenant_id, 0) = ? AND email = ? AND enabled = 1`, false},
 			// A link the replaced database does not have, or has to
-			// another account, goes; the replaced one is not set, as a
-			// restore opens nothing.
+			// another account, goes.
 			{r.Unlinked, `UPDATE users SET oidc_subject = NULL WHERE id = ? AND tenant_id = ? AND email = ? AND oidc_subject IS NOT NULL AND oidc_subject <> ?`, true},
 		} {
 			for _, u := range c.users {
@@ -364,6 +363,9 @@ func (d *DB) KeepRestrictions(ctx context.Context, r *Restrictions) (keys, users
 				if n == 0 {
 					continue
 				}
+				if c.subject {
+					cleared[u.ID] = true
+				}
 				if _, err := tx.ExecContext(ctx, `DELETE FROM sessions WHERE user_id = ? AND ifnull(tenant_id, 0) = ?`, u.ID, u.TenantID); err != nil {
 					return err
 				}
@@ -371,6 +373,20 @@ func (d *DB) KeepRestrictions(ctx context.Context, r *Restrictions) (keys, users
 					changed[u.ID] = true
 					users++
 				}
+			}
+		}
+		// A link replaced since the backup is set again where no other
+		// user of the tenant has it: the account linked before stays
+		// refused, while a user without a link would be linked by the
+		// next login with the address, whoever's account it is (AM1).
+		for _, u := range r.Unlinked {
+			if u.Subject == "" || !cleared[u.ID] {
+				continue
+			}
+			if _, err := tx.ExecContext(ctx, `UPDATE users SET oidc_subject = ? WHERE id = ? AND tenant_id = ? AND email = ? AND oidc_subject IS NULL
+				AND NOT EXISTS (SELECT 1 FROM users o WHERE o.tenant_id = ? AND o.oidc_subject = ?)`,
+				u.Subject, u.ID, u.TenantID, u.Email, u.TenantID, u.Subject); err != nil {
+				return err
 			}
 		}
 		for id, slug := range r.DisabledTenants {

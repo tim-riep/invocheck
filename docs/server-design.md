@@ -1296,8 +1296,8 @@ are its finding numbers.
   - the ids of tenants the backup lacks, as taken (AD4);
   - keys revoked, users disabled and tenants disabled or deleted since
     (AF1);
-  - single sign-on links removed or replaced since, as removed (AK2,
-    AM1).
+  - single sign-on links removed since, as removed, and links replaced
+    since, as replaced (AK2, AM1).
 - After a restore, `retention reconcile` records the archives made
   after the backup, whose rows were lost (AH1). It takes only keys with
   the server's job ids (AJ1) and leaves those younger than ten minutes,

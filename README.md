@@ -713,7 +713,7 @@ Pages:
 | Archive | everyone | whether retention is on and for how many days; the archived checks with paging (archived, file, mode, verdict, size, expiry) and the download of each archived file through the panel (see [Retention](#retention)) |
 | Statistics | everyone | the tenant's own statistics, as on the admin's page with the tenant fixed: checks, countable, not countable, new documents and duplicates by processing mode, charts over time, details and CSV export (see [Measurements](#measurements)); only with a configured measurement |
 | API | everyone | the reference of the API, rendered on the server from the OpenAPI description: the tenant's base URL, the link to `/openapi.yaml`, authentication, every operation with its parameters, body and responses, and the callback with its signature and retries |
-| Users | owners | add users (owner or member; a password is generated and shown once if none is given), disable and enable, set a new random password (shown once; the user's sessions end); how each logs in (password, single sign-on) and unlink a single sign-on account (the user's sessions end; the next single sign-on login with the address links it anew) |
+| Users | owners | add users (owner or member; a password is generated and shown once if none is given), disable and enable, set a new random password (shown once; the user's sessions end); how each logs in (password, single sign-on) and unlink a single sign-on account (the user's sessions end; the next single sign-on login with the address links it anew, so to keep out an account taken over, disable the user) |
 | API keys | owners | create a key (with an optional validity in days; shown once), revoke |
 | Callback secret | owners | whether one is set; generate a new one (shown once; it replaces the old one at once) |
 | OIDC login | owners | the redirect URI to register; on/off, issuer, client ID and secret (write only), scopes, e-mail/name/groups claims, allowed groups, auto provisioning (only if an administrator allows OIDC for the tenant) |
@@ -1015,9 +1015,9 @@ below `{slug}/` in the providers until removed by hand. The restore
 ends every panel session of the backup (one ended after the backup, by
 a logout, a new password or a disabled user, would come back to life),
 so everyone logs in again. API keys revoked, users disabled or unlinked
-from (or linked anew to another) single sign-on account and tenants
-disabled or deleted in the replaced database stay so (a user linked
-anew links again at the next login), so a key revoked
+from their single sign-on account (or linked to another one, which
+is kept) and tenants disabled or deleted in the replaced database stay
+so, so a key revoked
 because it leaked does not work again; a deleted tenant comes back
 disabled, with its users and audit log but without its files, and the
 restore names it: delete it again (`tenant delete`) if its deletion
