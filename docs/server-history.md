@@ -2785,7 +2785,10 @@ Reviewed AM1, AM2 and AL3, and the server as a whole.
   with `secure: false`, 80 when none is given, as SFTP's has 22. Two
   names of one server by different host names or addresses are still
   two places; README says to give each provider a place of its own.
-  Test `TestOpenSharesAPlace` (s5 to s9).
+  Test `TestOpenSharesAPlace` (s5 to s9). An SFTP host given as an
+  IPv6 address in brackets without a port (`[::1]`) was dialled as
+  `[[::1]]:22` and failed, and was not one place with `[::1]:22`; the
+  brackets are taken off before the port goes on (f1 to f4).
 - **AN3 `retention reconcile` deleted the only copy of every archive
   of a place configured under two names Open cannot tell apart** (one
   server by two host names, or an IP address and a name). The archive

@@ -211,10 +211,7 @@ func sftpPlace(p config.BlobProvider) string {
 // login, and the directory ("~/..." for one relative to the login's
 // home).
 func sftpLoginRoot(p config.BlobProvider) (string, string) {
-	addr := strings.ToLower(p.Host)
-	if _, _, err := net.SplitHostPort(addr); err != nil {
-		addr = net.JoinHostPort(addr, "22")
-	}
+	addr := withPort(strings.ToLower(p.Host), "22")
 	root := path.Clean("/" + strings.TrimPrefix(p.Root, "/"))
 	if !strings.HasPrefix(p.Root, "/") {
 		root = "~" + root
@@ -234,15 +231,20 @@ func s3Place(p config.BlobProvider) string {
 // providers took each other's archives for second copies and deleted
 // them (AK1, AN2).
 func s3Endpoint(p config.BlobProvider) string {
-	addr := strings.ToLower(p.Endpoint)
-	if _, _, err := net.SplitHostPort(addr); err != nil {
-		port := "443"
-		if p.Secure != nil && !*p.Secure {
-			port = "80"
-		}
-		addr = net.JoinHostPort(strings.TrimSuffix(strings.TrimPrefix(addr, "["), "]"), port)
+	port := "443"
+	if p.Secure != nil && !*p.Secure {
+		port = "80"
 	}
-	return addr
+	return withPort(strings.ToLower(p.Endpoint), port)
+}
+
+// withPort is addr with port if it has none; an IPv6 address may come
+// with or without brackets ("[::1]", "::1").
+func withPort(addr, port string) string {
+	if _, _, err := net.SplitHostPort(addr); err == nil {
+		return addr
+	}
+	return net.JoinHostPort(strings.TrimSuffix(strings.TrimPrefix(addr, "["), "]"), port)
 }
 
 func openSFTP(p config.BlobProvider) (*SFTP, error) {

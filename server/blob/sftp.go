@@ -64,9 +64,7 @@ func NewSFTP(o SFTPOptions) (*SFTP, error) {
 	if o.Addr == "" || o.User == "" {
 		return nil, errors.New("blob: sftp: host and user are required")
 	}
-	if _, _, err := net.SplitHostPort(o.Addr); err != nil {
-		o.Addr = net.JoinHostPort(o.Addr, "22")
-	}
+	o.Addr = withPort(o.Addr, "22")
 	if o.Timeout <= 0 {
 		o.Timeout = 15 * time.Second
 	}

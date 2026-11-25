@@ -266,12 +266,18 @@ func TestOpenSharesAPlace(t *testing.T) {
 	s3 := func(endpoint, prefix string) config.BlobProvider {
 		return config.BlobProvider{Type: "s3", Endpoint: endpoint, Bucket: "b", Prefix: prefix, AccessKey: "a", SecretKey: "s", PathStyle: true, Secure: &f}
 	}
+	sftp := func(host string) config.BlobProvider {
+		return config.BlobProvider{Type: "sftp", Host: host, User: "u", Password: "p", Root: "/a",
+			HostKey: "SHA256:" + strings.Repeat("A", 43)}
+	}
 	r, err := blob.Open(config.Blob{Default: "a", Providers: map[string]config.BlobProvider{
 		"a": {Type: "fs"}, "b": {Type: "fs", Root: filepath.Join(dir, "link") + "/"}, "c": {Type: "fs", Root: filepath.Join(dir, "other")},
 		"s1": s3("127.0.0.1:1", "x/"), "s2": s3("127.0.0.1:1", "/x"), "s3": s3("127.0.0.1:1", "y"), "s4": s3("127.0.0.2:1", "x"),
 		// The port of the scheme spelled out or not (AN2).
 		"s5": s3("Minio.test", "x"), "s6": s3("minio.test:80", "x"), "s7": s3("[::1]", "x"), "s8": s3("[::1]:80", "x"),
 		"s9": s3("minio.test:443", "x"),
+		// An IPv6 address with brackets, without, and with the port.
+		"f1": sftp("[::1]"), "f2": sftp("::1"), "f3": sftp("[::1]:22"), "f4": sftp("[::1]:2222"),
 	}}, dir)
 	if err != nil {
 		t.Fatal(err)
@@ -287,7 +293,8 @@ func TestOpenSharesAPlace(t *testing.T) {
 		a, b string
 		same bool
 	}{{"a", "b", true}, {"a", "c", false}, {"s1", "s2", true}, {"s1", "s3", false}, {"s1", "s4", false},
-		{"s5", "s6", true}, {"s7", "s8", true}, {"s5", "s9", false}} {
+		{"s5", "s6", true}, {"s7", "s8", true}, {"s5", "s9", false},
+		{"f1", "f2", true}, {"f1", "f3", true}, {"f1", "f4", false}} {
 		if got := get(c.a) == get(c.b); got != c.same {
 			t.Errorf("%s and %s one provider: %v, want %v", c.a, c.b, got, c.same)
 		}
