@@ -1106,6 +1106,17 @@ var scenarios = []scenario{
 			// CII Schematron of CEN checks BR-S-01 from the lines only.
 			expect: map[string][]string{"ubl": {"BR-16", "BR-CO-10", "BR-S-01", "BR-S-08"}, "cii": {"BR-16", "BR-CO-10", "BR-S-08", "(structural)", "FX-SCH-A-000265"}}},
 	}},
+	// An XRechnung in US dollars with the VAT total in euro, whose
+	// variants break the rules of Peppol on allowances in percent and on
+	// the VAT accounting currency.
+	{name: "xrechnung-usd-test-bench", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: vatKey("DE264019373", "IB-2026-0388"), variants: []scenarioVariant{
+		{name: "allowance-base", about: "the framework discount in percent without its base amount (BT-93)",
+			edits: []edit{{"<BaseAmount>14218.60</BaseAmount>", ""}}, expect: rulesFor("PEPPOL-EN16931-R041"), reject: true},
+		{name: "allowance-percentage", about: "the line allowance with a base amount (BT-137) but without its percentage (BT-138)",
+			edits: []edit{{"<BaseAmount>4100.00</BaseAmount><Percentage>10</Percentage>", "<BaseAmount>4100.00</BaseAmount>"}}, expect: rulesFor("PEPPOL-EN16931-R042"), reject: true},
+		{name: "accounting-vat-negative", about: "the VAT total in euro (BT-111) negative, that in US dollars positive",
+			edits: []edit{{"<VATTotalInAccountingCurrency>2423.01</VATTotalInAccountingCurrency>", "<VATTotalInAccountingCurrency>-2423.01</VATTotalInAccountingCurrency>"}}, expect: rulesFor("PEPPOL-EN16931-R055"), reject: true},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

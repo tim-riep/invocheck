@@ -156,6 +156,8 @@ xrechnung-skonto/valid-cii.xml	VAT	DE161803398	2026-T-00412
 xrechnung-skonto/valid-ubl.xml	VAT	DE161803398	2026-T-00412
 xrechnung-university-lab-supplies/valid-cii.xml	VAT	DE135724680	LV-2026-48213
 xrechnung-university-lab-supplies/valid-ubl.xml	VAT	DE135724680	LV-2026-48213
+xrechnung-usd-test-bench/valid-cii.xml	VAT	DE264019373	IB-2026-0388
+xrechnung-usd-test-bench/valid-ubl.xml	VAT	DE264019373	IB-2026-0388
 zero-rated-ireland/valid-cii.xml	VAT	IE9876543H	INV-IE-2026-3301
 zero-rated-ireland/valid-ubl.xml	VAT	IE9876543H	INV-IE-2026-3301
 zugferd-basic-craftsman/valid-cii.xml	TAX	21/815/08150	2026-0587

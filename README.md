@@ -1819,7 +1819,14 @@ and e-mail addresses, and fails the run if it finds one.
   as payee (BG-10) and settlement by clearing (97), whose variants leave
   out the type code (BR-04), the currency (BR-05, BR-CL-03) and all lines
   (BR-16, BR-CO-10, BR-S-08; BR-S-01 only in UBL, since the CII
-  Schematron of CEN checks it from the lines). Two cases cannot be variants:
+  Schematron of CEN checks it from the lines); an XRechnung in US dollars
+  of an engineering office to a federal research institute with the VAT
+  total in euro (BT-6, BT-111), a line allowance and a discount on the
+  document in percent with their base amounts and a billing period,
+  whose variants (reject) leave out the base amount of an allowance in
+  percent (PEPPOL-EN16931-R041) or the percentage of one with a base
+  amount (R042) and give the VAT total in euro a sign other than that in
+  dollars (R055). Two cases cannot be variants:
   CEN does not
   report BR-CO-25 (an amount due without due date or payment terms), and a
   type code XRechnung does not list (BR-DE-17) is a warning only. CEN
