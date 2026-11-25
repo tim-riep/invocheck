@@ -253,10 +253,21 @@ func (c *Client) do(ctx context.Context, method, path string, body []byte) (*htt
 	}
 	hc := c.HTTP
 	if hc == nil {
-		hc = &http.Client{Timeout: 30 * time.Second}
+		hc = defaultClient
 	}
 	return hc.Do(req)
 }
+
+// defaultClient is the Client's without Client.HTTP: no proxy from the
+// environment (HTTP_PROXY, HTTPS_PROXY), as for the workers. The
+// measurement server is internal, and a proxy for the outbound traffic
+// would see the shared secret, in clear text with an http:// URL, and
+// every batch.
+var defaultClient = func() *http.Client {
+	t := http.DefaultTransport.(*http.Transport).Clone()
+	t.Proxy = nil
+	return &http.Client{Timeout: 30 * time.Second, Transport: t}
+}()
 
 // Send posts a batch. A batch the server knew already returns
 // ErrKnownBatch, which a sender treats as delivered.

@@ -184,3 +184,16 @@ func TestDecodeBatchStopsAtMaxEvents(t *testing.T) {
 		t.Fatalf("status %d, want 400", resp.StatusCode)
 	}
 }
+
+// The client sends to the measurement server directly, never through a
+// proxy of the environment, which would see the secret and the batches
+// (AG1).
+func TestClientUsesNoEnvironmentProxy(t *testing.T) {
+	tr, ok := defaultClient.Transport.(*http.Transport)
+	if !ok || tr.Proxy != nil {
+		t.Fatalf("the default client's transport takes a proxy: %#v", defaultClient.Transport)
+	}
+	if defaultClient.Timeout != 30*time.Second {
+		t.Errorf("timeout %v", defaultClient.Timeout)
+	}
+}

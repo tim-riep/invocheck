@@ -2473,3 +2473,17 @@ the night's commits since AE were test scenarios only. Found and fixed:
   are the backup's again (carrying them over is not in the safe
   direction: after a break-in, the intruder's would stay); the README
   says to change them once more.
+
+## Twenty-eighth review after M14, second pass (AG)
+
+A second reviewer worked beside AF in another checkout; its findings
+are AG.
+
+- **AG1 The measurement client took a proxy from the environment.**
+  Workers and gateways send their batches with `measure.Client`, whose
+  default HTTP client used `http.DefaultTransport`: with `HTTP_PROXY`
+  or `HTTPS_PROXY` set for the outbound traffic, the batches and the
+  shared secret (in clear text with an `http://` URL) went through that
+  proxy, unlike the worker pool, callbacks and OIDC, which take none.
+  The client has a transport without proxy now. Test
+  `TestClientUsesNoEnvironmentProxy`.
