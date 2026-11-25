@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A stationer and law bookshop in Luxembourg bills a law firm at three
+     of the four Luxembourg rates: law books, a database subscription for
+     2027 and a journal at the super-reduced 3 %, printed brochures priced
+     per thousand at the intermediate 14 % and office supplies at 17 %,
+     with a returned toner as a line of negative quantity, an assembly
+     charge on a line, a loyalty allowance of 3 % of the supplies on the
+     document and a delivery charge. Paid by SEPA direct debit with mandate.
+     Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>F-2026-12-00418</DocumentNumber>
+  <IssueDate>2026-12-02</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-16</PaymentDueDate>
+  <BuyerReference>ETUDE-ACHATS</BuyerReference>
+  <PurchaseOrderReference>BC-2026-311</PurchaseOrderReference>
+  <PaymentTerms>Prélèvement SEPA le 16.12.2026.</PaymentTerms>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Papeterie et Librairie du Palais S.à r.l.</Name>
+    <LegalRegistrationIdentifier>B 240617</LegalRegistrationIdentifier>
+    <VATIdentifier>LU24061750</VATIdentifier>
+    <PostalAddress><Line1>12, rue du Palais de Justice</Line1><City>Luxembourg</City><PostCode>L-1841</PostCode><CountryCode>LU</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Comptabilité</ContactPoint><Telephone>+352 26 47 18 20</Telephone><Email>compta@papeterie-palais.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Étude Weber &amp; Schmit, avocats à la Cour</Name>
+    <VATIdentifier>LU13057916</VATIdentifier>
+    <PostalAddress><Line1>4, boulevard Royal</Line1><City>Luxembourg</City><PostCode>L-2449</PostCode><CountryCode>LU</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <ActualDeliveryDate>2026-11-30</ActualDeliveryDate>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>59</PaymentMeansCode>
+    <RemittanceInformation>F-2026-12-00418</RemittanceInformation>
+    <DirectDebit><MandateReference>PLP-MDT-0077</MandateReference><CreditorIdentifier>LU96ZZZ0000000000000000058</CreditorIdentifier><DebitedAccountIdentifier>LU280019400644750000</DebitedAccountIdentifier></DirectDebit>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>36.10</Amount><BaseAmount>1203.38</BaseAmount><Percentage>3</Percentage><VATCategoryCode>S</VATCategoryCode><VATRate>17</VATRate><Reason>Remise client fidèle 3 % sur fournitures</Reason><ReasonCode>95</ReasonCode></DocumentAllowance>
+  <DocumentCharge><Amount>18.50</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>17</VATRate><Reason>Livraison Luxembourg-Ville</Reason><ReasonCode>DL</ReasonCode></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>2287.68</LineNetTotal>
+    <AllowanceTotal>36.10</AllowanceTotal>
+    <ChargeTotal>18.50</ChargeTotal>
+    <TotalWithoutVAT>2270.08</TotalWithoutVAT>
+    <VATTotal>248.53</VATTotal>
+    <TotalWithVAT>2518.61</TotalWithVAT>
+    <AmountDue>2518.61</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>953.20</TaxableAmount><VATAmount>28.60</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>3</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>131.10</TaxableAmount><VATAmount>18.35</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>14</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>1185.78</TaxableAmount><VATAmount>201.58</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>17</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>496.00</NetAmount>
+    <PriceDetails><NetPrice>248.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>3</VATRate></VATInformation>
+    <ItemInformation><Name>Code civil luxembourgeois commenté, édition 2026</Name><StandardIdentifier schemeID="0160">9782879740232</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>MON</UnitCode>
+    <NetAmount>392.70</NetAmount>
+    <BillingPeriod><StartDate>2027-01-01</StartDate><EndDate>2027-12-31</EndDate></BillingPeriod>
+    <Allowance><Amount>69.30</Amount><BaseAmount>462.00</BaseAmount><Percentage>15</Percentage><Reason>Remise abonnement annuel</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>38.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>3</VATRate></VATInformation>
+    <ItemInformation><Name>Abonnement base de données jurisprudence, accès numérique</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>5</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>64.50</NetAmount>
+    <PriceDetails><NetPrice>12.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>3</VATRate></VATInformation>
+    <ItemInformation><Name>Bulletin de droit fiscal, numéros 1 à 5</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>1500</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>131.10</NetAmount>
+    <PriceDetails><NetPrice>87.40</NetPrice><BaseQuantity>1000</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>14</VATRate></VATInformation>
+    <ItemInformation><Name>Brochures cabinet, 16 pages, quadrichromie</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Quantity>40</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>274.00</NetAmount>
+    <PriceDetails><NetPrice>6.85</NetPrice><PriceDiscount>0.75</PriceDiscount><GrossPrice>7.60</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>17</VATRate></VATInformation>
+    <ItemInformation><Name>Classeurs à levier A4, dos 8 cm</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>6</LineIdentifier>
+    <Quantity>25</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>104.75</NetAmount>
+    <PriceDetails><NetPrice>4.19</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>17</VATRate></VATInformation>
+    <ItemInformation><Name>Papier A4 80 g, ramette de 500 feuilles</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>7</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>512.43</NetAmount>
+    <Allowance><Amount>26.97</Amount><BaseAmount>539.40</BaseAmount><Percentage>5</Percentage><Reason>Remise quantité</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>89.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>17</VATRate></VATInformation>
+    <ItemInformation><Name>Toner noir pour imprimante laser</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>8</LineIdentifier>
+    <Note>Retour du bon de livraison BL-26-8811</Note>
+    <Quantity>-2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>-179.80</NetAmount>
+    <PriceDetails><NetPrice>89.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>17</VATRate></VATInformation>
+    <ItemInformation><Name>Retour toner noir, emballage intact</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>9</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>492.00</NetAmount>
+    <Charge><Amount>45.00</Amount><Reason>Montage sur place</Reason></Charge>
+    <PriceDetails><NetPrice>149.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>17</VATRate></VATInformation>
+    <ItemInformation><Name>Fauteuil de bureau ergonomique</Name></ItemInformation>
+  </Line>
+</BillingDocument>

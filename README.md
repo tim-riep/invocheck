@@ -1900,7 +1900,16 @@ and e-mail addresses, and fails the run if it finds one.
   and a handbook by URI, whose variants leave out the number of the
   preceding invoice (BR-55, UBL-SR-07 in UBL), attach the hours as ZIP
   (BR-CL-24) or under the file name of the other attachment (BR-DE-22,
-  reject), or deduct the partial invoices net (BR-CO-16). Two cases cannot be
+  reject), or deduct the partial invoices net (BR-CO-16); a Luxembourg
+  stationer and law bookshop's invoice to a law firm at three of the four
+  Luxembourg rates (law books, a database subscription for the next year
+  and a journal at 3 %, brochures per thousand at 14 %, supplies at 17 %),
+  with a returned toner as a line of negative quantity, an assembly charge
+  on a line, a loyalty allowance of 3 % with its base and a delivery
+  charge, collected by SEPA direct debit, whose variants put the brochures
+  at 17 % (BR-S-08), leave out the rate of the allowance (BR-S-06,
+  BR-S-08), sum the lines without the return (BR-CO-10, BR-CO-13) or
+  break the Luxembourg check digits. Two cases cannot be
   variants:
   CEN does not
   report BR-CO-25 (an amount due without due date or payment terms), and a

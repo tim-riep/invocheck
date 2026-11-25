@@ -1136,6 +1136,16 @@ var scenarios = []scenario{
 	// VAT identifier and the number in lower case: one document for the
 	// server.
 	{name: "resend-car-repair", cius: zugferdEN16931, key: vatKey("DE318472059", "ws-26-11-0742")},
+	{name: "luxembourg-stationer-three-rates", cius: zugferdEN16931, key: vatKey("LU24061750", "F-2026-12-00418"), variants: []scenarioVariant{
+		{name: "brochure-rate", about: "the brochures at the standard rate of 17 %, the breakdown unchanged",
+			edits: []edit{{"<VATRate>14</VATRate></VATInformation>", "<VATRate>17</VATRate></VATInformation>"}}, expect: rulesFor("BR-S-08")},
+		{name: "loyalty-rate", about: "the loyalty allowance in the category S without VAT rate (BT-96)",
+			edits: []edit{{"<VATRate>17</VATRate><Reason>Remise client", "<Reason>Remise client"}}, expect: rulesFor("BR-S-06", "BR-S-08")},
+		{name: "return-not-deducted", about: "a sum of the line net amounts (BT-106) without the returned toner",
+			edits: []edit{{"<LineNetTotal>2287.68</LineNetTotal>", "<LineNetTotal>2467.48</LineNetTotal>"}}, expect: rulesFor("BR-CO-10", "BR-CO-13")},
+		{name: "seller-vat-check", about: "a Luxembourg VAT identifier of the seller with wrong check digits",
+			edits: []edit{{"<VATIdentifier>LU24061750</VATIdentifier>", "<VATIdentifier>LU24061751</VATIdentifier>"}}, expect: rulesFor("BR-INVOCHECK-2")},
+	}},
 	{name: "resend-hungarian-printer", cius: zugferdEN16931, key: vatKey("HU 2468-0242", "dn-2026/004318")},
 	// A final invoice after two partial invoices; CII D16B holds only one
 	// preceding invoice (BG-3), so the first is named in the note.
