@@ -2380,8 +2380,15 @@ in `server/` passed before the changes. Found and fixed:
   id, and the measurement added the counts of the two up (left in AC).
   The restore reads the tenants of the database it replaces (present
   and deleted) and records those the backup lacks in
-  `deleted_tenants`. Left: a restore on a new host without the old
-  database cannot know them. Test `TestBackupRestoreExportDelete`.
+  `deleted_tenants`, and names them: their files in the buffer and the
+  providers stay (the kept database still refers to them) until removed
+  by hand. Left: a restore on a new host without the old database cannot
+  know them. Test `TestBackupRestoreExportDelete`.
+- **AD6 An export took the files of a directory, not of the jobs.** The
+  buffer's files were taken from the tenant's directory; after a
+  restore, a new tenant given the slug of a tenant created after the
+  backup exported that tenant's checks left in it. The export copies the
+  files of the tenant's job rows. Test `TestExportPages`.
 - **AD5 The load test reached out of its process.** Run with a
   gateway's configuration (`-config` of production), the in-process
   server sent its checks to the configured workers, reported them to

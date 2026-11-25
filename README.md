@@ -994,7 +994,9 @@ schema not newer than the binary), keeps the current database as
 backup in place and applies the migrations a backup of an older version
 lacks. The tenants of the replaced database that the backup lacks
 (created after it) are recorded as deleted, so a new tenant never takes
-one of their ids, by which the measurement keeps its counts. The restore
+one of their ids, by which the measurement keeps its counts; the
+restore names them, and their files stay in `data_dir/buffer/{slug}` and
+below `{slug}/` in the providers until removed by hand. The restore
 is recorded in the audit log. An export interrupted by a crash leaves
 an `export-*.zip.tmp` in `data_dir`, removed at the next start. What `main.db` holds:
 tenants, users, sessions, API key hashes, jobs, callbacks, archive

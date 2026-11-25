@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"text/tabwriter"
 	"time"
 
@@ -117,9 +118,11 @@ func dbRestore(ctx context.Context, cfg config.Config, args []string, stdout, st
 	if kept != "" {
 		known, err := store.KnownTenants(ctx, kept)
 		if err == nil {
-			var n int
-			if n, err = db.ForgetTenants(ctx, known); err == nil && n > 0 {
-				fmt.Fprintf(stdout, "%d tenants of the replaced database are not in the backup; their ids are not given to new tenants\n", n)
+			var gone []string
+			if gone, err = db.ForgetTenants(ctx, known); err == nil && len(gone) > 0 {
+				fmt.Fprintf(stdout, "%d tenants of the replaced database are not in the backup (%s); their ids are not given to new tenants;\n"+
+					"their files stay in data_dir/buffer/{slug} and below {slug}/ in the storage providers until removed by hand\n",
+					len(gone), strings.Join(gone, ", "))
 			}
 		}
 		if err != nil {

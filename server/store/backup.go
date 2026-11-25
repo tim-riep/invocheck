@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/url"
 	"os"
+	"slices"
 )
 
 // Backup writes a consistent copy of the database to dest with VACUUM
@@ -155,13 +156,13 @@ func KnownTenants(ctx context.Context, path string) (map[int64]string, error) {
 
 // ForgetTenants records the tenants of known that the database does not
 // have as deleted, so their ids are not given to a new tenant again, and
-// returns how many it recorded. After a restore, these are the tenants
+// returns the slugs of those it recorded. After a restore, these are the tenants
 // created (or deleted) after the backup: the measurement keeps their
 // counts by id, which a new tenant given the id would add to.
-func (d *DB) ForgetTenants(ctx context.Context, known map[int64]string) (int, error) {
-	n := 0
+func (d *DB) ForgetTenants(ctx context.Context, known map[int64]string) ([]string, error) {
+	var slugs []string
 	err := d.tx(ctx, func(tx *sql.Tx) error {
-		n = 0
+		slugs = nil
 		for id, slug := range known {
 			res, err := tx.ExecContext(ctx, `INSERT OR IGNORE INTO deleted_tenants (id, slug, deleted_at)
 				SELECT ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM tenants WHERE id = ?)`, id, slug, d.now(), id)
@@ -169,10 +170,11 @@ func (d *DB) ForgetTenants(ctx context.Context, known map[int64]string) (int, er
 				return err
 			}
 			if k, _ := res.RowsAffected(); k > 0 {
-				n++
+				slugs = append(slugs, slug)
 			}
 		}
 		return nil
 	})
-	return n, err
+	slices.Sort(slugs)
+	return slugs, err
 }

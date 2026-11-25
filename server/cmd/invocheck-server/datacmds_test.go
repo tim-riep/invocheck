@@ -113,7 +113,7 @@ func TestBackupRestoreExportDelete(t *testing.T) {
 	if code, _, errs := cli(t, dir, "", "db", "restore", backup); code != 2 || !strings.Contains(errs, "-yes") {
 		t.Errorf("restore without -yes: exit %d %s", code, errs)
 	}
-	if out := mustOK("db", "restore", "-yes", backup); !strings.Contains(out, "kept as") || !strings.Contains(out, "1 tenants of the replaced database") {
+	if out := mustOK("db", "restore", "-yes", backup); !strings.Contains(out, "kept as") || !strings.Contains(out, "1 tenants of the replaced database are not in the backup (gamma)") {
 		t.Errorf("restore: %q", out)
 	}
 	if out := mustOK("tenant", "list"); !strings.Contains(out, "acme") {
