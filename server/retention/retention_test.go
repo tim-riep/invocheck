@@ -488,24 +488,24 @@ func TestBufferKeepsJobsUntilArchived(t *testing.T) {
 	j := e.job(acme, "aaaaaaaaaaaaaaaaaaaaaaaaaa", false)
 	e.job(beta, "bbbbbbbbbbbbbbbbbbbbbbbbbb", false)
 	e.now = e.now.Add(2 * time.Hour)
-	expired, err := e.db.ExpireJobs(ctx)
+	expired, err := e.db.ExpireJobs(ctx, 100)
 	if err != nil || len(expired) != 1 || expired[0].TenantID != beta.ID {
 		t.Fatalf("expired %v %v: want beta's job only", expired, err)
 	}
 	if err := e.m.Archive(ctx, j); err != nil {
 		t.Fatal(err)
 	}
-	if expired, err := e.db.ExpireJobs(ctx); err != nil || len(expired) != 1 || expired[0].ID != j.ID {
+	if expired, err := e.db.ExpireJobs(ctx, 100); err != nil || len(expired) != 1 || expired[0].ID != j.ID {
 		t.Fatalf("after the archive: %v %v", expired, err)
 	}
 	// Never archived: kept for the retention, not longer.
 	k := e.job(acme, "cccccccccccccccccccccccccc", false)
 	e.now = e.now.Add(2 * time.Hour)
-	if expired, _ := e.db.ExpireJobs(ctx); len(expired) != 0 {
+	if expired, _ := e.db.ExpireJobs(ctx, 100); len(expired) != 0 {
 		t.Fatalf("expired %v before the retention", expired)
 	}
 	e.now = e.now.Add(3 * 24 * time.Hour)
-	if expired, _ := e.db.ExpireJobs(ctx); len(expired) != 1 || expired[0].ID != k.ID {
+	if expired, _ := e.db.ExpireJobs(ctx, 100); len(expired) != 1 || expired[0].ID != k.ID {
 		t.Fatalf("expired %v after the retention", expired)
 	}
 }

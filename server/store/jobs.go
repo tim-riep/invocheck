@@ -324,14 +324,18 @@ func (d *DB) FailQueuedJob(ctx context.Context, tenantID int64, id, errText stri
 	})
 }
 
-// ExpireJobs moves every finished job (done or failed) whose expiry has
-// passed to expired and returns them (their files are to be removed).
+// ExpireJobs moves at most limit finished jobs (done or failed) whose
+// expiry has passed to expired, those that expired first, and returns
+// them (their files are to be removed); the caller repeats it while it
+// returns limit jobs. A batch is one transaction: all jobs at once, as
+// after days of downtime, held every job in memory and the write lock
+// (and every check) for as long as they took (AG3).
 // Queued and running jobs are not expired: a queued one past its expiry
 // is failed first (FailQueuedJob), so its client gets an answer, and a
 // running one gets a new expiry when it finishes. A job with a pending
 // callback delivery is kept until the delivery ends, since the delivery
 // sends its report.
-func (d *DB) ExpireJobs(ctx context.Context) ([]*Job, error) {
+func (d *DB) ExpireJobs(ctx context.Context, limit int) ([]*Job, error) {
 	var js []*Job
 	// A job waits for its callback, and a done job of a tenant with
 	// retention on for its archive (UnarchivedJobs) while it is younger
@@ -344,26 +348,41 @@ func (d *DB) ExpireJobs(ctx context.Context) ([]*Job, error) {
 			AND NOT EXISTS (SELECT 1 FROM archives a WHERE a.tenant_id = jobs.tenant_id AND a.job_id = jobs.id))`
 	err := d.tx(ctx, func(tx *sql.Tx) error {
 		now := d.now()
-		rows, err := tx.QueryContext(ctx, `SELECT `+jobCols+jobFrom+`WHERE j.id IN (SELECT id FROM jobs WHERE `+due+`)`, now, now)
+		rows, err := tx.QueryContext(ctx, `SELECT `+jobCols+jobFrom+`WHERE j.id IN (SELECT id FROM jobs WHERE `+due+`
+			ORDER BY expires_at, id LIMIT ?)`, now, now, limit)
 		if err != nil {
 			return err
 		}
 		if js, err = collectJobs(rows); err != nil {
 			return err
 		}
-		_, err = tx.ExecContext(ctx, `UPDATE jobs SET state = 'expired' WHERE `+due, now, now)
-		return err
+		for _, j := range js {
+			if _, err := tx.ExecContext(ctx, `UPDATE jobs SET state = 'expired' WHERE id = ?`, j.ID); err != nil {
+				return err
+			}
+		}
+		return nil
 	})
 	return js, err
 }
 
-// PurgeExpiredJobs deletes the rows of jobs that expired before cutoff.
-func (d *DB) PurgeExpiredJobs(ctx context.Context, cutoff time.Time) (int64, error) {
-	res, err := d.sql.ExecContext(ctx, `DELETE FROM jobs WHERE state = 'expired' AND expires_at <= ?`, cutoff.Unix())
-	if err != nil {
-		return 0, err
+// PurgeExpiredJobs deletes the rows of jobs that expired before cutoff,
+// limit rows at a time, each batch its own transaction, so a large
+// backlog does not hold the write lock for all of it.
+func (d *DB) PurgeExpiredJobs(ctx context.Context, cutoff time.Time, limit int) (int64, error) {
+	var total int64
+	for {
+		res, err := d.sql.ExecContext(ctx, `DELETE FROM jobs WHERE id IN (SELECT id FROM jobs WHERE state = 'expired' AND expires_at <= ? LIMIT ?)`,
+			cutoff.Unix(), limit)
+		if err != nil {
+			return total, err
+		}
+		n, err := res.RowsAffected()
+		total += n
+		if err != nil || n < int64(limit) || ctx.Err() != nil {
+			return total, err
+		}
 	}
-	return res.RowsAffected()
 }
 
 // JobCounts counts the tenant's buffered jobs (not expired, nor past

@@ -2515,3 +2515,13 @@ are AG.
   (`Restrictions.DeletedTenants`, `DB.TenantsBack`) and says to delete
   them again or enable them. Tests `TestTenantsBack`,
   `TestBackupRestoreExportDelete`.
+- **AG3 The buffer sweep expired every due job in one transaction.**
+  `ExpireJobs` read all finished jobs past their expiry into memory and
+  updated them in one immediate transaction, and `PurgeExpiredJobs`
+  deleted all old rows in one statement: after days of downtime, or
+  when a storage provider that held the jobs back for their archive came
+  back, that was every job of those days at once, in memory, with the
+  write lock (and so every check and login) held for all of it. Both
+  work in batches of `jobs.SweepBatch` (1000), oldest expiry first,
+  each its own transaction. Tests `TestExpireAndPurgeInBatches`,
+  `TestSweepInBatches`.

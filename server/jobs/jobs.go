@@ -765,6 +765,10 @@ func (m *Manager) sweeper(ctx context.Context) {
 	}
 }
 
+// SweepBatch is the most jobs a sweep expires, or whose rows it
+// deletes, in one transaction; it goes on batch by batch.
+var SweepBatch = 1000
+
 // DailyKeep is the number of days the daily check counts are kept.
 const DailyKeep = 62
 
@@ -804,16 +808,24 @@ func (m *Manager) SweepNow(ctx context.Context) error {
 	if ended && m.o.Ended != nil {
 		m.o.Ended()
 	}
-	expired, err := m.o.DB.ExpireJobs(ctx)
-	if err != nil {
-		return errors.Join(append(errs, err)...)
-	}
-	for _, j := range expired {
-		if err := os.RemoveAll(m.dir(j.TenantSlug, j.ID)); err != nil {
-			errs = append(errs, err)
+	// In batches, each its own transaction (AG3).
+	expired := 0
+	for ctx.Err() == nil {
+		js, err := m.o.DB.ExpireJobs(ctx, SweepBatch)
+		if err != nil {
+			return errors.Join(append(errs, err)...)
+		}
+		for _, j := range js {
+			if err := os.RemoveAll(m.dir(j.TenantSlug, j.ID)); err != nil {
+				errs = append(errs, err)
+			}
+		}
+		expired += len(js)
+		if len(js) < SweepBatch {
+			break
 		}
 	}
-	purged, err := m.o.DB.PurgeExpiredJobs(ctx, m.o.DB.Now().Add(-m.o.KeepExpired))
+	purged, err := m.o.DB.PurgeExpiredJobs(ctx, m.o.DB.Now().Add(-m.o.KeepExpired), SweepBatch)
 	if err != nil {
 		errs = append(errs, err)
 	}
@@ -822,8 +834,8 @@ func (m *Manager) SweepNow(ctx context.Context) error {
 	if _, err := m.o.DB.PurgeDailyBefore(ctx, m.o.DB.Now().AddDate(0, 0, -DailyKeep)); err != nil {
 		errs = append(errs, err)
 	}
-	if len(expired) > 0 || purged > 0 {
-		m.o.Log.Info("buffer swept", "expired", len(expired), "purged", purged)
+	if expired > 0 || purged > 0 {
+		m.o.Log.Info("buffer swept", "expired", expired, "purged", purged)
 	}
 	return errors.Join(errs...)
 }

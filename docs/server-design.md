@@ -1136,7 +1136,8 @@ are its finding numbers.
   answer 410; a job's expiry runs from its creation while it waits and
   from its end once it ends. A job still queued at its expiry is failed
   with a message and gets its callback (U4); the list shows a job past
-  its expiry as `expired` (P3).
+  its expiry as `expired` (P3). The sweep expires jobs and deletes
+  their rows 1000 at a time, each batch its own transaction (AG3).
 - A job is held in the buffer while its callback is pending and, with
   retention on, until it is archived (Z3).
 - `jobs.max_attempts` counts starts, so an invoice that kills its

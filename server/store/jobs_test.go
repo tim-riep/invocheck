@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"slices"
 	"testing"
 	"time"
 )
@@ -63,5 +64,43 @@ func TestJobsPastExpiryAreListedAsExpired(t *testing.T) {
 	counts, err := d.JobCounts(ctx, tn.ID)
 	if err != nil || counts[StateDone] != 1 || counts["verdict:valid"] != 1 || counts[StateQueued] != 1 {
 		t.Errorf("counts %v %v", counts, err)
+	}
+}
+
+// ExpireJobs takes at most its limit, those that expired first, and
+// PurgeExpiredJobs deletes batch by batch until none is left (AG3).
+func TestExpireAndPurgeInBatches(t *testing.T) {
+	ctx := context.Background()
+	d := open(t)
+	now := time.Date(2026, 11, 4, 10, 0, 0, 0, time.UTC)
+	d.Now = func() time.Time { return now }
+	tn, _ := d.CreateTenant(ctx, "acme", "Acme")
+	ids := []string{"eeeeeeeeeeeeeeeeeeeeeeeeee", "dddddddddddddddddddddddddd", "cccccccccccccccccccccccccc", "bbbbbbbbbbbbbbbbbbbbbbbbbb", "aaaaaaaaaaaaaaaaaaaaaaaaaa"}
+	for i, id := range ids { // e expired first, a last
+		if err := d.CreateJob(ctx, &Job{ID: id, TenantID: tn.ID, Mode: ModePoll, State: StateDone, ExpiresAt: now.Add(time.Duration(i-10) * time.Minute)}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// The batches by expiry: {e, d}, {c, b}, {a}.
+	for _, want := range [][]string{{ids[1], ids[0]}, {ids[3], ids[2]}, {ids[4]}} {
+		js, err := d.ExpireJobs(ctx, 2)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var got []string
+		for _, j := range js {
+			got = append(got, j.ID)
+		}
+		slices.Sort(got)
+		if !slices.Equal(got, want) {
+			t.Errorf("batch %v, want %v", got, want)
+		}
+	}
+	if js, err := d.ExpireJobs(ctx, 2); err != nil || len(js) != 0 {
+		t.Errorf("a fourth batch: %v %v", js, err)
+	}
+	n, err := d.PurgeExpiredJobs(ctx, now, 2)
+	if err != nil || n != 5 {
+		t.Errorf("purged %d %v, want 5", n, err)
 	}
 }

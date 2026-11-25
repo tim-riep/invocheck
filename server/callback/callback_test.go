@@ -369,13 +369,13 @@ func TestPendingDeliveryHoldsExpiry(t *testing.T) {
 	rc := newReceiver(t, 500, 200)
 	id := e.finished(t, rc.URL)
 	e.clock.Advance(2 * time.Hour)
-	if js, err := e.db.ExpireJobs(ctx); err != nil || len(js) != 0 {
+	if js, err := e.db.ExpireJobs(ctx, 100); err != nil || len(js) != 0 {
 		t.Fatalf("expired %d jobs (%v) while the delivery is pending", len(js), err)
 	}
 	e.deliverer(Options{Policy: insecureLocal}).RunDue(ctx)
 	e.clock.Advance(time.Hour)
 	e.deliverer(Options{Policy: insecureLocal}).RunDue(ctx)
-	if js, err := e.db.ExpireJobs(ctx); err != nil || len(js) != 1 || js[0].ID != id {
+	if js, err := e.db.ExpireJobs(ctx, 100); err != nil || len(js) != 1 || js[0].ID != id {
 		t.Fatalf("after the delivery: %d jobs expired (%v)", len(js), err)
 	}
 }

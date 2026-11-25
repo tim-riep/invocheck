@@ -530,3 +530,47 @@ func TestCheckPanicFailsJob(t *testing.T) {
 	}
 	waitState(t, db, tn.ID, next.ID, store.StateDone)
 }
+
+// A sweep expires and purges any number of jobs in batches of
+// SweepBatch, each its own transaction, and removes the files of all
+// (AG3).
+func TestSweepInBatches(t *testing.T) {
+	ctx := context.Background()
+	db, tn, dir := setup(t)
+	now := time.Now()
+	db.Now = func() time.Time { return now }
+	m := manager(db, &fake{}, dir)
+	defer func(n int) { SweepBatch = n }(SweepBatch)
+	SweepBatch = 2
+	var ids []string
+	for i := range 5 {
+		j, err := m.RecordSync(ctx, Submission{TenantID: tn.ID, TenantSlug: tn.Slug, Data: []byte("<x/>")}, fmt.Sprintf("%026d", i),
+			&invocheck.Report{Verdict: invocheck.VerdictValid, Valid: true})
+		if err != nil {
+			t.Fatal(err)
+		}
+		ids = append(ids, j.ID)
+	}
+	now = now.Add(90 * time.Minute)
+	if err := m.SweepNow(ctx); err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range ids {
+		if j, err := db.Job(ctx, tn.ID, id); err != nil || j.State != store.StateExpired {
+			t.Errorf("job %s: %+v %v, want expired", id, j, err)
+		}
+		if _, err := os.Stat(filepath.Join(dir, tn.Slug, id)); !errors.Is(err, os.ErrNotExist) {
+			t.Errorf("files of %s: %v, want gone", id, err)
+		}
+	}
+	// KeepExpired later the rows go, all of them.
+	now = now.Add(3 * time.Hour)
+	if err := m.SweepNow(ctx); err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range ids {
+		if _, err := db.Job(ctx, tn.ID, id); !errors.Is(err, store.ErrNotFound) {
+			t.Errorf("job %s after the purge: %v", id, err)
+		}
+	}
+}
