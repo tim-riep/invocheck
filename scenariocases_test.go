@@ -1136,6 +1136,18 @@ var scenarios = []scenario{
 	// VAT identifier and the number in lower case: one document for the
 	// server.
 	{name: "resend-car-repair", cius: zugferdEN16931, key: vatKey("DE318472059", "ws-26-11-0742")},
+	// A final invoice after two partial invoices; CII D16B holds only one
+	// preceding invoice (BG-3), so the first is named in the note.
+	{name: "xrechnung-final-it-migration", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: vatKey("DE408172636", "NL-SR-2026-0187"), variants: []scenarioVariant{
+		{name: "preceding-reference", about: "the partial invoice as preceding invoice without its number (BT-25)",
+			edits: []edit{{"<Reference>NL-AR-2026-0144</Reference>", ""}}, expect: map[string][]string{"ubl": {"BR-55", "UBL-SR-07"}, "cii": {"BR-55"}}},
+		{name: "attachment-mime", about: "the spreadsheet of hours attached as a ZIP archive",
+			edits: []edit{{"mimeCode=\"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet\" filename=\"stundennachweis-aa-03.xlsx\"", "mimeCode=\"application/zip\" filename=\"stundennachweis-aa-03.zip\""}}, expect: rulesFor("BR-CL-24")},
+		{name: "attachment-filename", about: "the spreadsheet attached under the file name of the acceptance report",
+			edits: []edit{{"filename=\"stundennachweis-aa-03.xlsx\"", "filename=\"abnahmeprotokoll.pdf\""}}, expect: rulesFor("BR-DE-22"), reject: true},
+		{name: "paid-gross", about: "the partial invoices deducted net (33,600.00) instead of with their VAT",
+			edits: []edit{{"<PaidAmount>39984.00</PaidAmount>", "<PaidAmount>33600.00</PaidAmount>"}}, expect: rulesFor("BR-CO-16")},
+	}},
 	{name: "hungary-eur-vat-in-huf", cius: zugferdEN16931, key: vatKey("HU24680242", "DN-2026/004318"), variants: []scenarioVariant{
 		{name: "tax-currency-code", about: "an accounting currency (BT-6) of no list",
 			edits: []edit{{"<TaxCurrencyCode>HUF</TaxCurrencyCode>", "<TaxCurrencyCode>HUX</TaxCurrencyCode>"}},

@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- An XRechnung final invoice (380) of an IT migration project for a
+     state office: the three milestones of the contract, extra hours under
+     a change order, travel at 7 % (rail, hotel) and breakfast at 19 %,
+     the contractual penalty for a late milestone as a document allowance,
+     and the payments of the two partial invoices before it, 39,984.00
+     with their VAT, deducted as paid amount (BT-113). Only the last
+     partial invoice is the preceding invoice (BG-3): CII D16B holds BG-3
+     once, so the first is named in the note and on its line. An
+     acceptance report as an embedded PDF, the hours as an embedded
+     spreadsheet and the project handbook by URI. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>NL-SR-2026-0187</DocumentNumber>
+  <IssueDate>2026-11-20</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-20</PaymentDueDate>
+  <BuyerReference>01-0-LDS-7714-26</BuyerReference>
+  <ProjectReference>MIG-FV-2026</ProjectReference>
+  <ContractReference>LDS-V-2026-0412</ContractReference>
+  <PaymentTerms>Zahlbar innerhalb von 30 Tagen ohne Abzug.</PaymentTerms>
+  <Note><Content>Schlussrechnung. Die Teilrechnungen NL-AR-2026-0091 und NL-AR-2026-0144 sind bezahlt und abgezogen.</Content></Note>
+  <ProcessControl><BusinessProcess>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</BusinessProcess><SpecificationIdentifier>urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</SpecificationIdentifier></ProcessControl>
+  <PrecedingDocument><Reference>NL-AR-2026-0144</Reference><IssueDate>2026-09-30</IssueDate></PrecedingDocument>
+  <Seller>
+    <Name>Nordlicht IT-Beratung GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 171366</LegalRegistrationIdentifier>
+    <VATIdentifier>DE408172636</VATIdentifier>
+    <ElectronicAddress schemeID="EM">rechnungen@nordlicht-it.example</ElectronicAddress>
+    <PostalAddress><Line1>Am Sandtorkai 41</Line1><City>Hamburg</City><PostCode>20457</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Projektbuchhaltung</ContactPoint><Telephone>+49 40 3008 7710</Telephone><Email>buchhaltung@nordlicht-it.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Landesamt für Digitalisierung und Statistik</Name>
+    <ElectronicAddress schemeID="0204">01-0-LDS-7714-26</ElectronicAddress>
+    <PostalAddress><Line1>Fröbelstraße 15</Line1><City>Kiel</City><PostCode>24113</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Referat Z 4</ContactPoint><Email>rechnungseingang@lds.example</Email></Contact>
+  </Buyer>
+  <Delivery>
+    <BillingPeriod><StartDate>2026-05-04</StartDate><EndDate>2026-11-13</EndDate></BillingPeriod>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>NL-SR-2026-0187</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE75512108001245126199</AccountIdentifier><AccountName>Nordlicht IT-Beratung GmbH</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>720.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Vertragsstrafe Verzug Meilenstein 3, 5 Arbeitstage</Reason></DocumentAllowance>
+  <DocumentTotals>
+    <LineNetTotal>53550.60</LineNetTotal>
+    <AllowanceTotal>720.00</AllowanceTotal>
+    <TotalWithoutVAT>52830.60</TotalWithoutVAT>
+    <VATTotal>9894.82</VATTotal>
+    <TotalWithVAT>62725.42</TotalWithVAT>
+    <PaidAmount>39984.00</PaidAmount>
+    <AmountDue>22741.42</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>51639.00</TaxableAmount><VATAmount>9811.41</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>1191.60</TaxableAmount><VATAmount>83.41</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATBreakdown>
+  <SupportingDocument><Reference>ABN-MIG-2026-11-13</Reference><Description>Abnahmeprotokoll Produktivsetzung</Description><Attachment mimeCode="application/pdf" filename="abnahmeprotokoll.pdf">JVBERi0xLjQKMSAwIG9iajw8L1R5cGUvQ2F0YWxvZz4+ZW5kb2JqCnRyYWlsZXI8PC9Sb290IDEgMCBSPj4KJSVFT0YK</Attachment></SupportingDocument>
+  <SupportingDocument><Reference>LN-ÄA-03</Reference><Description>Stundennachweis Änderungsauftrag ÄA-03</Description><Attachment mimeCode="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" filename="stundennachweis-aa-03.xlsx">UEsDBBQAAAAAAExlaXN0dW5nc25hY2h3ZWlz</Attachment></SupportingDocument>
+  <SupportingDocument><Reference>BHB-MIG-1.2</Reference><Description>Betriebshandbuch Fachverfahren, Version 1.2</Description><ExternalLocation>https://projekte.nordlicht-it.example/lds/mig-fv-2026/betriebshandbuch-1.2.pdf</ExternalLocation></SupportingDocument>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Note>Teilrechnung NL-AR-2026-0091 vom 15.07.2026</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>14400.00</NetAmount>
+    <PriceDetails><NetPrice>14400.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Meilenstein 1: Analyse und Migrationskonzept</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Note>Teilrechnung NL-AR-2026-0144 vom 30.09.2026</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>19200.00</NetAmount>
+    <PriceDetails><NetPrice>19200.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Meilenstein 2: Migration Testsystem</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>14400.00</NetAmount>
+    <PriceDetails><NetPrice>14400.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Meilenstein 3: Produktivsetzung und Abnahme</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>36</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>4248.00</NetAmount>
+    <BillingPeriod><StartDate>2026-10-05</StartDate><EndDate>2026-10-30</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>118.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Zusatzaufwand Datenbereinigung laut Änderungsauftrag ÄA-03</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>519.60</NetAmount>
+    <PriceDetails><NetPrice>129.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Bahnfahrt Hamburg–Kiel und zurück, 1. Klasse</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>6</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>672.00</NetAmount>
+    <PriceDetails><NetPrice>112.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Übernachtung Kiel, Einzelzimmer</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>7</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>111.00</NetAmount>
+    <PriceDetails><NetPrice>18.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Frühstück zur Übernachtung</Name></ItemInformation>
+  </Line>
+</BillingDocument>
