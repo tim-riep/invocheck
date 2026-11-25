@@ -1136,6 +1136,24 @@ var scenarios = []scenario{
 	// VAT identifier and the number in lower case: one document for the
 	// server.
 	{name: "resend-car-repair", cius: zugferdEN16931, key: vatKey("DE318472059", "ws-26-11-0742")},
+	// Finland: two VAT rates with a decimal, 13.5 % and 25.5 %, and a
+	// taxable amount whose VAT ends in a half cent.
+	{name: "finland-wholesale-decimal-rates", cius: zugferdEN16931, key: vatKey("FI24681357", "PT-2026-46-01187"), variants: []scenarioVariant{
+		// CEN accepts a VAT amount in the breakdown that differs from the
+		// rounded product by less than 1 (168.04 rounded half to even
+		// passes); 1.00 is the first difference it reports.
+		{name: "vat-one-euro", about: "the VAT at 25.5 % of 659.00 (168.045) as 167.05, the totals with it",
+			edits: []edit{{"<VATAmount>168.05</VATAmount>", "<VATAmount>167.05</VATAmount>"}, {"<VATTotal>307.43</VATTotal>", "<VATTotal>306.43</VATTotal>"}, {"<TotalWithVAT>1998.88</TotalWithVAT>", "<TotalWithVAT>1997.88</TotalWithVAT>"}, {"<AmountDue>1998.88</AmountDue>", "<AmountDue>1997.88</AmountDue>"}},
+			// BR-CO-17 of the UBL Schematron also stops at a difference of 1,
+			// that of CII allows exactly 1 (<= instead of <).
+			expect: map[string][]string{"ubl": {"BR-CO-17", "BR-S-09"}, "cii": {"BR-S-09"}}},
+		{name: "food-rate-2025", about: "the trout at the food rate of 14 % of 2025, the breakdown unchanged",
+			edits: []edit{{"<VATRate>13.5</VATRate></VATInformation>\n    <ItemInformation><Name>Kirjolohifilee", "<VATRate>14</VATRate></VATInformation>\n    <ItemInformation><Name>Kirjolohifilee"}}, expect: rulesFor("BR-S-08")},
+		{name: "delivery-rate", about: "the delivery charge in the category S without VAT rate (BT-103)",
+			edits: []edit{{"<VATRate>25.5</VATRate><Reason>Toimitusmaksu", "<Reason>Toimitusmaksu"}}, expect: rulesFor("BR-S-07", "BR-S-08")},
+		{name: "seller-vat-check", about: "a Finnish VAT identifier of the seller with a wrong check digit",
+			edits: []edit{{"<VATIdentifier>FI24681357</VATIdentifier>", "<VATIdentifier>FI24681358</VATIdentifier>"}}, expect: rulesFor("BR-INVOCHECK-2")},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

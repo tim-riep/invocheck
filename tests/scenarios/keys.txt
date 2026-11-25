@@ -58,6 +58,8 @@ factoring/valid-cii.xml	VAT	DE271828180	F-2026-3317
 factoring/valid-ubl.xml	VAT	DE271828180	F-2026-3317
 factur-x-paid/valid-cii.xml	VAT	FR32123456789	FA-2026-11-0093
 factur-x-paid/valid-ubl.xml	VAT	FR32123456789	FA-2026-11-0093
+finland-wholesale-decimal-rates/valid-cii.xml	VAT	FI24681357	PT-2026-46-01187
+finland-wholesale-decimal-rates/valid-ubl.xml	VAT	FI24681357	PT-2026-46-01187
 foreign-currency-vat/valid-cii.xml	VAT	DE987654328	USD-2026-0042
 foreign-currency-vat/valid-ubl.xml	VAT	DE987654328	USD-2026-0042
 forwarder-seven-categories/valid-cii.xml	VAT	DE246813573	HL-2026-10-0912

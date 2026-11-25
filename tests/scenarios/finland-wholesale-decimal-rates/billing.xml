@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A Finnish food wholesaler bills a restaurant in Helsinki a weekly
+     delivery: food at the rate of 13.5 % that applies since 2026 and
+     drinks, cleaning supplies and services at 25.5 %, two rates with a
+     decimal. Fourteen lines with line allowances and charges, eggs priced
+     per 100, a gross price with a discount, a loyalty allowance of 2 % on
+     the food and a delivery charge on the document. The taxable amount at
+     25.5 % is 659.00, so its VAT of 168.045 rounds half up to 168.05.
+     Paid by SEPA credit transfer with an RF creditor reference. Made up
+     for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>PT-2026-46-01187</DocumentNumber>
+  <IssueDate>2026-11-13</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-11-27</PaymentDueDate>
+  <BuyerReference>Keittiö / Mikkola</BuyerReference>
+  <PurchaseOrderReference>SAARISTO-4471</PurchaseOrderReference>
+  <DespatchAdviceReference>LS-46-01187</DespatchAdviceReference>
+  <PaymentTerms>14 päivää netto. Viivästyskorko korkolain mukaan.</PaymentTerms>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Pohjolan Tukku Oy</Name>
+    <LegalRegistrationIdentifier>2468135-7</LegalRegistrationIdentifier>
+    <VATIdentifier>FI24681357</VATIdentifier>
+    <ElectronicAddress schemeID="0216">003724681357</ElectronicAddress>
+    <PostalAddress><Line1>Tukkutorinkatu 14</Line1><City>Helsinki</City><PostCode>00580</PostCode><CountryCode>FI</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Myyntireskontra</ContactPoint><Telephone>+358 9 4250 1100</Telephone><Email>laskutus@pohjolantukku.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Ravintola Saaristo Oy</Name>
+    <VATIdentifier>FI13579242</VATIdentifier>
+    <ElectronicAddress schemeID="0216">003713579242</ElectronicAddress>
+    <PostalAddress><Line1>Laivasillankatu 3</Line1><City>Helsinki</City><PostCode>00140</PostCode><CountryCode>FI</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <RecipientName>Ravintola Saaristo, keittiö</RecipientName>
+    <ActualDeliveryDate>2026-11-12</ActualDeliveryDate>
+    <Address><Line1>Laivasillankatu 3, takapiha</Line1><City>Helsinki</City><PostCode>00140</PostCode><CountryCode>FI</CountryCode></Address>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>RF18539007547034</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>FI2112345600000785</AccountIdentifier><AccountName>Pohjolan Tukku Oy</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>21.07</Amount><BaseAmount>1053.52</BaseAmount><Percentage>2</Percentage><VATCategoryCode>S</VATCategoryCode><VATRate>13.5</VATRate><Reason>Kanta-asiakasalennus elintarvikkeet</Reason><ReasonCode>95</ReasonCode></DocumentAllowance>
+  <DocumentCharge><Amount>19.90</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>25.5</VATRate><Reason>Toimitusmaksu, kylmäketju</Reason><ReasonCode>DL</ReasonCode></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>1692.62</LineNetTotal>
+    <AllowanceTotal>21.07</AllowanceTotal>
+    <ChargeTotal>19.90</ChargeTotal>
+    <TotalWithoutVAT>1691.45</TotalWithoutVAT>
+    <VATTotal>307.43</VATTotal>
+    <TotalWithVAT>1998.88</TotalWithVAT>
+    <AmountDue>1998.88</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>1032.45</TaxableAmount><VATAmount>139.38</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>13.5</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>659.00</TaxableAmount><VATAmount>168.05</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>25.5</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>24</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>430.92</NetAmount>
+    <Allowance><Amount>22.68</Amount><BaseAmount>453.60</BaseAmount><Percentage>5</Percentage><Reason>Määräalennus</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>18.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>13.5</VATRate></VATInformation>
+    <ItemInformation><Name>Naudan sisäfilee, tuore</Name><OriginCountryCode>FI</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>12.5</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>123.00</NetAmount>
+    <PriceDetails><NetPrice>9.84</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>13.5</VATRate></VATInformation>
+    <ItemInformation><Name>Kirjolohifilee, ruodoton</Name><OriginCountryCode>NO</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>40</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>59.20</NetAmount>
+    <Charge><Amount>3.60</Amount><Reason>Kylmäkuljetuslisä</Reason></Charge>
+    <PriceDetails><NetPrice>1.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>13.5</VATRate></VATInformation>
+    <ItemInformation><Name>Maito 1,5 %, 1 l</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>18</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>67.50</NetAmount>
+    <PriceDetails><NetPrice>3.75</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>13.5</VATRate></VATInformation>
+    <ItemInformation><Name>Peruna, kiinteä, 10 kg säkki</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>147.96</NetAmount>
+    <Allowance><Amount>16.44</Amount><BaseAmount>164.40</BaseAmount><Percentage>10</Percentage><Reason>Kampanja-alennus</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>27.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>13.5</VATRate></VATInformation>
+    <ItemInformation><Name>Oliiviöljy extra virgin, 3 l</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>6</LineIdentifier>
+    <Quantity>250</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>107.00</NetAmount>
+    <PriceDetails><NetPrice>42.80</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>13.5</VATRate></VATInformation>
+    <ItemInformation><Name>Kananmuna M, 250 kpl</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>7</LineIdentifier>
+    <Quantity>3.75</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>117.94</NetAmount>
+    <PriceDetails><NetPrice>31.45</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>13.5</VATRate></VATInformation>
+    <ItemInformation><Name>Parmesan Reggiano, 24 kk</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>8</LineIdentifier>
+    <Quantity>48</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>103.20</NetAmount>
+    <PriceDetails><NetPrice>2.15</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>25.5</VATRate></VATInformation>
+    <ItemInformation><Name>Kivennäisvesi 0,5 l, lasi</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>9</LineIdentifier>
+    <Note>Sisältää alkoholia</Note>
+    <Quantity>24</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>145.20</NetAmount>
+    <Charge><Amount>2.40</Amount><Reason>Panttilisä laatikot</Reason></Charge>
+    <PriceDetails><NetPrice>5.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>25.5</VATRate></VATInformation>
+    <ItemInformation><Name>Olut 4,7 % 0,33 l</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>10</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>138.52</NetAmount>
+    <Allowance><Amount>4.28</Amount><BaseAmount>142.80</BaseAmount><Percentage>3</Percentage><Reason>Viinilistasopimus</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>11.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>25.5</VATRate></VATInformation>
+    <ItemInformation><Name>Punaviini 0,75 l</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>11</LineIdentifier>
+    <Quantity>8</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>51.92</NetAmount>
+    <PriceDetails><NetPrice>6.49</NetPrice><PriceDiscount>0.71</PriceDiscount><GrossPrice>7.20</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>25.5</VATRate></VATInformation>
+    <ItemInformation><Name>Astianpesuaine 5 l</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>12</LineIdentifier>
+    <Quantity>30</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>33.60</NetAmount>
+    <PriceDetails><NetPrice>1.12</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>25.5</VATRate></VATInformation>
+    <ItemInformation><Name>Talouspaperi, rulla</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>13</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>128.00</NetAmount>
+    <PriceDetails><NetPrice>64.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>25.5</VATRate></VATInformation>
+    <ItemInformation><Name>Veitsenteroitus, kokin veitset</Name><Description>Huolto toimipisteessä 12.11.2026</Description></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>14</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>38.66</NetAmount>
+    <PriceDetails><NetPrice>38.66</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>25.5</VATRate></VATInformation>
+    <ItemInformation><Name>Pöytäliinojen pesu, erä</Name></ItemInformation>
+  </Line>
+</BillingDocument>
