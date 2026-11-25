@@ -112,6 +112,8 @@ northern-ireland-goods/valid-cii.xml	VAT	DE441333223	HT-2026-04471
 northern-ireland-goods/valid-ubl.xml	VAT	DE441333223	HT-2026-04471
 not-countable/valid-cii.xml	-
 not-countable/valid-ubl.xml	-
+physio-practice-tax-number-exempt-mixed/valid-cii.xml	TAX	19/283/40517	PT-26-1107
+physio-practice-tax-number-exempt-mixed/valid-ubl.xml	TAX	19/283/40517	PT-26-1107
 polish-coffee-credit-note/valid-cii.xml	VAT	PL5252481622	KOR/2026/11/0093
 polish-coffee-credit-note/valid-ubl.xml	VAT	PL5252481622	KOR/2026/11/0093
 resend-car-repair/valid-cii.xml	VAT	DE318472059	ws-26-11-0742

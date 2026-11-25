@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A physiotherapy practice in Kiel bills a shipyard: prescribed therapy
+     for an employee after a work accident, exempt (E, § 4 Nr. 14 UStG),
+     next to a back training course and tape at 19 % (S), with a travel
+     charge on 19 % whose VAT rounds half up (266.665). The practice has
+     only its tax number (Steuernummer, BT-32), which is enough for S and
+     E, so the server counts the invoice by BT-32. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>PT-26-1107</DocumentNumber>
+  <IssueDate>2026-11-24</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-15</PaymentDueDate>
+  <PurchaseOrderReference>BGM-2026-14</PurchaseOrderReference>
+  <PaymentTerms>Zahlbar innerhalb von 21 Tagen ohne Abzug.</PaymentTerms>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Physiotherapie Förde, Maren Carstens</Name>
+    <Identifier>PHYSIO-FOERDE</Identifier>
+    <TaxRegistrationIdentifier>19/283/40517</TaxRegistrationIdentifier>
+    <PostalAddress><Line1>Holtenauer Straße 152</Line1><City>Kiel</City><PostCode>24105</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Maren Carstens</ContactPoint><Telephone>+49 431 5577 310</Telephone><Email>praxis@physio-foerde.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Werft am Ostufer GmbH</Name>
+    <VATIdentifier>DE304628719</VATIdentifier>
+    <PostalAddress><Line1>Werftstraße 40</Line1><City>Kiel</City><PostCode>24143</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <BillingPeriod><StartDate>2026-09-01</StartDate><EndDate>2026-11-20</EndDate></BillingPeriod>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>PT-26-1107</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE12210501700012345678</AccountIdentifier><AccountName>Maren Carstens</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentCharge><Amount>24.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Anfahrt zum Werftgelände</Reason></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>1932.40</LineNetTotal>
+    <ChargeTotal>24.00</ChargeTotal>
+    <TotalWithoutVAT>1956.40</TotalWithoutVAT>
+    <VATTotal>266.67</VATTotal>
+    <TotalWithVAT>2223.07</TotalWithVAT>
+    <AmountDue>2223.07</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>1403.50</TaxableAmount><VATAmount>266.67</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>552.90</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Steuerfreie Heilbehandlung nach § 4 Nr. 14 Buchst. a UStG</ExemptionReason></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Note>Verordnung vom 28.08.2026</Note>
+    <Quantity>10</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>324.00</NetAmount>
+    <PriceDetails><NetPrice>32.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Krankengymnastik, Einzelbehandlung</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>228.90</NetAmount>
+    <PriceDetails><NetPrice>38.15</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Manuelle Lymphdrainage, 45 Minuten</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>8</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1320.00</NetAmount>
+    <PriceDetails><NetPrice>165.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Rückenschulkurs im Betrieb, je Termin bis 12 Teilnehmende</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>5</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>59.50</NetAmount>
+    <PriceDetails><NetPrice>11.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kinesio-Tape 5 cm x 5 m</Name></ItemInformation>
+  </Line>
+</BillingDocument>

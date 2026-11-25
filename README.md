@@ -2109,7 +2109,12 @@ and e-mail addresses, and fails the run if it finds one.
   leave the line allowance out of the line amount (BR-CO-10, BR-S-08),
   deduct too little of the deposit (BR-CO-16), drop the reasons of the
   document allowance (BR-33, BR-CO-21) or of the line charge (BR-44,
-  BR-CO-24), or put the allowance on 19 % (BR-S-08).
+  BR-CO-24), or put the allowance on 19 % (BR-S-08); a physiotherapy
+  practice with only its tax number (BT-32, counted by it) billing exempt
+  prescribed therapy (E) and a back training course at 19 % with a travel
+  charge whose VAT rounds half up, whose variants drop the exemption reason
+  (BR-E-10) or the tax number (BR-E-02, BR-S-02, BR-S-04) or put the
+  charge on E (BR-E-08, BR-S-08).
   One case
   cannot be a variant: CEN does not report BR-CO-25 (an amount due
   without due date or payment terms). CEN checks a VAT amount only to

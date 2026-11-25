@@ -1487,6 +1487,16 @@ var scenarios = []scenario{
 		{name: "allowance-on-wrong-rate", about: "the regular customer allowance put on 19 %, the breakdown kept",
 			edits: []edit{{"<VATRate>7</VATRate><Reason>Stammkundenrabatt", "<VATRate>19</VATRate><Reason>Stammkundenrabatt"}}, expect: rulesFor("BR-S-08")},
 	}},
+	// S and E in one invoice of a seller with only its tax number: counted
+	// by BT-32.
+	{name: "physio-practice-tax-number-exempt-mixed", cius: zugferdEN16931, key: taxKey("19/283/40517", "PT-26-1107"), variants: []scenarioVariant{
+		{name: "exemption", about: "the exempt therapy without exemption reason",
+			edits: []edit{{"<ExemptionReason>Steuerfreie Heilbehandlung nach § 4 Nr. 14 Buchst. a UStG</ExemptionReason>", ""}}, expect: rulesFor("BR-E-10")},
+		{name: "seller-tax-number", about: "a seller without tax number, VAT identifier or tax representative",
+			edits: []edit{{"<TaxRegistrationIdentifier>19/283/40517</TaxRegistrationIdentifier>", ""}}, expect: rulesFor("BR-E-02", "BR-S-02", "BR-S-04")},
+		{name: "charge-exempt", about: "the travel charge put on E, the breakdown kept",
+			edits: []edit{{"<VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Anfahrt", "<VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate><Reason>Anfahrt"}}, expect: rulesFor("BR-E-08", "BR-S-08")},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,
