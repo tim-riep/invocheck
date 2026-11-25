@@ -159,7 +159,8 @@ func overlaps(c config.Blob, dataDir string, stores map[string]Store, names []st
 	// The data directory inside an fs provider's place, or that place
 	// itself: deleting the tenant of the slug named like the directory
 	// it is in, or of the slug "buffer", deleted the server's database
-	// or every tenant's buffer (AM2).
+	// or every tenant's buffer; and a place inside a tenant's buffer
+	// went with the tenant's buffer (AM2).
 	if dataDir != "" {
 		dd := path.Clean(fsDir(dataDir))
 		for _, a := range ps {
@@ -172,6 +173,13 @@ func overlaps(c config.Blob, dataDir string, stores map[string]Store, names []st
 				out = append(out, fmt.Sprintf("the data directory is inside the place of blob provider %q", a.name))
 				first, _, _ := strings.Cut(strings.TrimPrefix(dd, strings.TrimSuffix(a.dir, "/")+"/"), "/")
 				shadows[first] = append(shadows[first], fmt.Sprintf("the data directory (below %s/ in %q)", first, a.name))
+			case a.dir == dd+"/buffer" || inside(a.dir, dd+"/buffer"):
+				// The buffer of a tenant is data_dir/buffer/{slug}: its
+				// deletion removes what is below.
+				out = append(out, fmt.Sprintf("the place of blob provider %q is inside the data directory's buffer", a.name))
+				if first, _, _ := strings.Cut(strings.TrimPrefix(a.dir, dd+"/buffer/"), "/"); a.dir != dd+"/buffer" {
+					shadows[first] = append(shadows[first], fmt.Sprintf("%q (below the buffer of %s)", a.name, first))
+				}
 			}
 		}
 	}

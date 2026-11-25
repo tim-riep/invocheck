@@ -2752,8 +2752,9 @@ the server as a whole.
   and the admin panel answers 409 with the reason. The same holds for
   an fs root that holds `data_dir` or is it, which nothing detected:
   the tenant named like the directory `data_dir` is in deleted the
-  database, and the tenant `buffer` every tenant's buffer; both are
-  warned of at the start now and refused. Creating such a tenant is
+  database, and the tenant `buffer` every tenant's buffer; a root
+  inside `data_dir/buffer/{slug}` went with that tenant's buffer. All
+  are warned of at the start now and the deletions refused. Creating such a tenant is
   still allowed: it only miscounts (warned of). Tests
   `TestDeleteTenantRefusedOverAnInnerPlace`,
   `TestDeleteTenantRefusedOverTheBuffer`, `TestAdminDeleteShadowed`,

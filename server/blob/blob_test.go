@@ -425,5 +425,18 @@ func TestOpenDataDirInAPlace(t *testing.T) {
 	}
 	if s := strings.Join(r.Shadowed("buffer"), ", "); s != `the data directory's buffer (below buffer/ in "same")` {
 		t.Errorf("Shadowed(buffer) = %q", s)
+	} // A place inside a tenant's buffer goes with that tenant's buffer.
+	r2, err := blob.Open(config.Blob{Default: "in", Providers: map[string]config.BlobProvider{
+		"in": {Type: "fs", Root: filepath.Join(data, "buffer", "acme", "x")},
+	}}, data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer r2.Close()
+	if got := strings.Join(r2.Overlaps(), "\n"); got != `the place of blob provider "in" is inside the data directory's buffer` {
+		t.Errorf("overlaps: %s", got)
+	}
+	if s := strings.Join(r2.Shadowed("acme"), ", "); s != `"in" (below the buffer of acme)` {
+		t.Errorf("Shadowed(acme) = %q", s)
 	}
 }

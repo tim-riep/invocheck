@@ -959,7 +959,8 @@ named like the inner directory (`x`), so the recount counts them for
 that tenant too, and deleting that tenant would delete them, of every
 tenant. The same goes for an `fs` root that holds `data_dir` or is
 it: the tenant named like the directory `data_dir` is in, or the tenant
-`buffer`, would take the database or every tenant's buffer with it. The
+`buffer`, would take the database or every tenant's buffer with it;
+and a root inside `data_dir/buffer/{slug}` goes with that tenant. The
 server warns of such places at its start, and refuses to delete a
 tenant of such a slug (`tenant delete` and the admin panel say why;
 nothing is changed).
