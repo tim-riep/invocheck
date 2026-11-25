@@ -577,8 +577,8 @@ func (m *Manager) deleteObjects(ctx context.Context, t *store.Tenant) error {
 // deleteBelow deletes every object of bs below prefix as it is listed:
 // the keys of a tenant's whole archive, read first and deleted after,
 // held memory by the number of its objects (AE3). The S3 provider lists
-// page by page, and a listed key may be deleted before the next page; the
-// fs and SFTP providers list their whole walk before the first object.
+// page by page, the fs and SFTP providers a directory at a time (AI2); a
+// listed key may be deleted before the next page or directory.
 func deleteBelow(ctx context.Context, bs blob.Store, prefix string) error {
 	for o, err := range bs.List(ctx, prefix) {
 		if err != nil {
