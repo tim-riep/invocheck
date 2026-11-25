@@ -1136,6 +1136,20 @@ var scenarios = []scenario{
 	// VAT identifier and the number in lower case: one document for the
 	// server.
 	{name: "resend-car-repair", cius: zugferdEN16931, key: vatKey("DE318472059", "ws-26-11-0742")},
+	{name: "hungary-eur-vat-in-huf", cius: zugferdEN16931, key: vatKey("HU24680242", "DN-2026/004318"), variants: []scenarioVariant{
+		{name: "tax-currency-code", about: "an accounting currency (BT-6) of no list",
+			edits: []edit{{"<TaxCurrencyCode>HUF</TaxCurrencyCode>", "<TaxCurrencyCode>HUX</TaxCurrencyCode>"}},
+			// The VAT total in it carries the code as its currency (BR-CL-03).
+			expect: map[string][]string{"ubl": {"BR-CL-03", "BR-CL-05"}, "cii": {"BR-CL-03", "BR-CL-05", "FX-SCH-A-000607", "FX-SCH-A-000610"}}},
+		{name: "vat-in-huf", about: "the accounting currency (BT-6) without the VAT total in forints (BT-111)",
+			edits: []edit{{"<VATTotalInAccountingCurrency>285061</VATTotalInAccountingCurrency>", ""}},
+			// As in export-foreign-currency, CEN's CII rules add BR-DEC-15.
+			expect: map[string][]string{"ubl": {"BR-53"}, "cii": {"BR-53", "BR-DEC-15"}}},
+		{name: "book-rate", about: "the second print run of books at 27 %, the breakdown unchanged",
+			edits: []edit{{"<VATRate>5</VATRate></VATInformation>\n    <ItemInformation><Name>Könyv nyomtatása: \"Kerti", "<VATRate>27</VATRate></VATInformation>\n    <ItemInformation><Name>Könyv nyomtatása: \"Kerti"}}, expect: rulesFor("BR-S-08")},
+		{name: "seller-vat-check", about: "a Hungarian VAT identifier of the seller with a wrong check digit",
+			edits: []edit{{"<VATIdentifier>HU24680242</VATIdentifier>", "<VATIdentifier>HU24680243</VATIdentifier>"}}, expect: rulesFor("BR-INVOCHECK-2")},
+	}},
 	// Finland: two VAT rates with a decimal, 13.5 % and 25.5 %, and a
 	// taxable amount whose VAT ends in a half cent.
 	{name: "finland-wholesale-decimal-rates", cius: zugferdEN16931, key: vatKey("FI24681357", "PT-2026-46-01187"), variants: []scenarioVariant{
