@@ -2005,7 +2005,13 @@ and e-mail addresses, and fails the run if it finds one.
   (BR-CL-03, BR-CL-04; FX-SCH-A-000595 and FX-SCH-A-000606 in CII), break
   the check digit of the OIB (BR-INVOCHECK-2), put the guidebooks at 13 %
   in the line (BR-S-08), reverse the invoicing period (BR-29) or forget
-  the deposit (BR-CO-16). One case
+  the deposit (BR-CO-16); a mill in Cluj billing a bakery in lei (RON)
+  with flour at 11 % and a line discount, paper bags priced per thousand
+  at 21 % and wheat grain under Romania's domestic reverse charge for
+  cereals (AE), whose variants leave out the buyer's VAT identifier
+  (BR-AE-02), break the Romanian check digit (BR-INVOCHECK-2), put VAT on
+  the wheat in the breakdown only (BR-AE-09, BR-CO-14, BR-CO-17) or the
+  wholemeal flour at 21 % (BR-S-08). One case
   cannot be a variant: CEN does not report BR-CO-25 (an amount due
   without due date or payment terms). CEN checks a VAT amount only to
   within one unit of the currency, so a VAT amount cut off at the cent

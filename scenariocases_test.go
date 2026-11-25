@@ -695,6 +695,16 @@ var scenarios = []scenario{
 		{name: "amount-due", about: "the amount due (BT-115) without the deposit paid on booking (BT-113)",
 			edits: []edit{{"<AmountDue>4130.88</AmountDue>", "<AmountDue>5130.88</AmountDue>"}}, expect: rulesFor("BR-CO-16")},
 	}},
+	{name: "romanian-mill-cereals-reverse-charge", cius: zugferdEN16931, key: vatKey("RO18472634", "MS-2026-001938"), variants: []scenarioVariant{
+		{name: "buyer-vat", about: "the domestic reverse charge for the wheat without the buyer's VAT identifier (BT-48)",
+			edits: []edit{{"<VATIdentifier>RO30519841</VATIdentifier>", ""}}, expect: rulesFor("BR-AE-02")},
+		{name: "seller-vat-check", about: "a Romanian VAT identifier of the seller (BT-31) with a wrong check digit",
+			edits: []edit{{"<VATIdentifier>RO18472634</VATIdentifier>", "<VATIdentifier>RO18472635</VATIdentifier>"}}, expect: rulesFor("BR-INVOCHECK-2")},
+		{name: "grain-vat", about: "VAT of 21 % on the wheat in the reverse charge breakdown (BT-117), the VAT total without it",
+			edits: []edit{{"<VATAmount>0.00</VATAmount><VATCategoryCode>AE</VATCategoryCode>", "<VATAmount>781.20</VATAmount><VATCategoryCode>AE</VATCategoryCode>"}}, expect: rulesFor("BR-AE-09", "BR-CO-14", "BR-CO-17")},
+		{name: "flour-rate", about: "the wholemeal flour at 21 % in the line, the breakdown unchanged",
+			edits: []edit{{"<NetPrice>3.40</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>11</VATRate>", "<NetPrice>3.40</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>21</VATRate>"}}, expect: rulesFor("BR-S-08")},
+	}},
 	// xrechnung-collective-credit-note once more, written differently and
 	// without XRechnung: the same key once normalised, see server/measure.
 	{name: "resend-tax-number", cius: zugferdEN16931, key: taxKey("25 / 200 / 12345", "fl-gs-2026-0009")},
