@@ -226,18 +226,41 @@ func (m *Manager) export(ctx context.Context, t *store.Tenant, z *zip.Writer) er
 		return err
 	}
 
+	// missing is bounded: a provider gone from the configuration would
+	// name every file of a large archive.
 	var missing []string
-	js, err := db.AllJobs(ctx, t.ID)
+	more := 0
+	miss := func(s string) {
+		if len(missing) < maxMissing {
+			missing = append(missing, s)
+		} else {
+			more++
+		}
+	}
+	// The rows are read and written a page at a time, so the memory of an
+	// export does not grow with the tenant's jobs, archives and log.
+	f, err = file("jobs.json")
 	if err != nil {
 		return err
 	}
-	ej := []exportJob{}
-	for _, j := range js {
-		ej = append(ej, exportJob{ID: j.ID, Mode: j.Mode, State: j.State, Language: j.Language, InputName: j.InputName,
-			InputSize: j.InputSize, CreatedAt: j.CreatedAt, FinishedAt: j.FinishedAt, ExpiresAt: j.ExpiresAt,
-			Verdict: j.Summary.Verdict, Format: j.Summary.Format, Error: j.Error, CallbackURL: j.CallbackURL})
+	ja := &jsonArray{w: f}
+	var lastJob *store.Job
+	for {
+		js, err := db.JobsAfter(ctx, t.ID, lastJob, exportPage)
+		if err != nil {
+			return err
+		}
+		for _, j := range js {
+			ja.add(exportJob{ID: j.ID, Mode: j.Mode, State: j.State, Language: j.Language, InputName: j.InputName,
+				InputSize: j.InputSize, CreatedAt: j.CreatedAt, FinishedAt: j.FinishedAt, ExpiresAt: j.ExpiresAt,
+				Verdict: j.Summary.Verdict, Format: j.Summary.Format, Error: j.Error, CallbackURL: j.CallbackURL})
+		}
+		if len(js) < exportPage {
+			break
+		}
+		lastJob = js[len(js)-1]
 	}
-	if err := writeJSON("jobs.json", ej); err != nil {
+	if err := ja.close(); err != nil {
 		return err
 	}
 	// The buffer holds a directory per job; the files are copied as they
@@ -265,64 +288,94 @@ func (m *Manager) export(ctx context.Context, t *store.Tenant, z *zip.Writer) er
 		}
 	}
 
-	as, err := db.AllArchives(ctx, t.ID)
+	// The files of the archives first, then their rows: a ZIP file is
+	// written one entry at a time.
+	var lastArchive int64
+	for {
+		as, err := db.ArchivesAfter(ctx, t.ID, lastArchive, exportPage)
+		if err != nil {
+			return err
+		}
+		for _, a := range as {
+			if m.o.Blobs == nil {
+				miss("archive/" + a.JobID + ": no storage providers")
+				continue
+			}
+			bs, _, err := m.o.Blobs.Get(a.Provider)
+			if err != nil {
+				miss(fmt.Sprintf("archive/%s: provider %s: %v", a.JobID, a.Provider, err))
+				continue
+			}
+			for _, name := range a.Files {
+				key := a.KeyPrefix + name
+				rc, _, err := bs.Get(ctx, key)
+				if errors.Is(err, blob.ErrNotFound) {
+					miss("archive/" + a.JobID + "/" + name)
+					continue
+				}
+				if err != nil {
+					return &ProviderError{Provider: a.Provider, Err: err}
+				}
+				f, err := file("archive/" + a.JobID + "/" + path.Base(name))
+				if err == nil {
+					_, err = io.Copy(f, rc)
+				}
+				rc.Close()
+				if err != nil {
+					return err
+				}
+			}
+		}
+		if len(as) < exportPage {
+			break
+		}
+		lastArchive = as[len(as)-1].ID
+	}
+	f, err = file("archives.json")
 	if err != nil {
 		return err
 	}
-	ea := []exportArchive{}
-	for _, a := range as {
-		ea = append(ea, exportArchive{JobID: a.JobID, Provider: a.Provider, Files: a.Files, Size: a.Size, Mode: a.Mode,
-			InputName: a.InputName, Verdict: a.Verdict, CreatedAt: a.CreatedAt, ExpiresAt: a.ExpiresAt})
-		if m.o.Blobs == nil {
-			missing = append(missing, "archive/"+a.JobID+": no storage providers")
-			continue
-		}
-		bs, _, err := m.o.Blobs.Get(a.Provider)
+	aa := &jsonArray{w: f}
+	lastArchive = 0
+	for {
+		as, err := db.ArchivesAfter(ctx, t.ID, lastArchive, exportPage)
 		if err != nil {
-			missing = append(missing, fmt.Sprintf("archive/%s: provider %s: %v", a.JobID, a.Provider, err))
-			continue
+			return err
 		}
-		for _, name := range a.Files {
-			key := a.KeyPrefix + name
-			rc, _, err := bs.Get(ctx, key)
-			if errors.Is(err, blob.ErrNotFound) {
-				missing = append(missing, "archive/"+a.JobID+"/"+name)
-				continue
-			}
-			if err != nil {
-				return &ProviderError{Provider: a.Provider, Err: err}
-			}
-			f, err := file("archive/" + a.JobID + "/" + path.Base(name))
-			if err == nil {
-				_, err = io.Copy(f, rc)
-			}
-			rc.Close()
-			if err != nil {
-				return err
-			}
+		for _, a := range as {
+			aa.add(exportArchive{JobID: a.JobID, Provider: a.Provider, Files: a.Files, Size: a.Size, Mode: a.Mode,
+				InputName: a.InputName, Verdict: a.Verdict, CreatedAt: a.CreatedAt, ExpiresAt: a.ExpiresAt})
 		}
+		if len(as) < exportPage {
+			break
+		}
+		lastArchive = as[len(as)-1].ID
 	}
-	if err := writeJSON("archives.json", ea); err != nil {
+	if err := aa.close(); err != nil {
 		return err
 	}
 
-	eau := []exportAudit{}
+	f, err = file("audit.json")
+	if err != nil {
+		return err
+	}
+	au := &jsonArray{w: f}
 	var before int64
 	for {
-		es, err := db.AuditEvents(ctx, store.AuditFilter{Tenant: t.ID, Before: before, Limit: 1000})
+		es, err := db.AuditEvents(ctx, store.AuditFilter{Tenant: t.ID, Before: before, Limit: exportPage})
 		if err != nil {
 			return err
 		}
 		store.WithoutAdminIPs(es)
 		for _, e := range es {
-			eau = append(eau, exportAudit{At: e.At, Actor: e.Actor, Action: e.Action, Target: e.Target, Detail: e.Detail, IP: e.IP})
+			au.add(exportAudit{At: e.At, Actor: e.Actor, Action: e.Action, Target: e.Target, Detail: e.Detail, IP: e.IP})
 		}
-		if len(es) < 1000 {
+		if len(es) < exportPage {
 			break
 		}
 		before = es[len(es)-1].ID
 	}
-	if err := writeJSON("audit.json", eau); err != nil {
+	if err := au.close(); err != nil {
 		return err
 	}
 	if len(missing) > 0 {
@@ -331,8 +384,59 @@ func (m *Manager) export(ctx context.Context, t *store.Tenant, z *zip.Writer) er
 			return err
 		}
 		io.WriteString(f, strings.Join(missing, "\n")+"\n")
+		if more > 0 {
+			fmt.Fprintf(f, "and %d more\n", more)
+		}
 	}
 	return nil
+}
+
+// maxMissing is the most lines of missing.txt.
+const maxMissing = 1000
+
+// exportPage is the number of rows an export reads at a time.
+const exportPage = 500
+
+// jsonArray writes a JSON array an element at a time, indented as
+// json.Encoder.SetIndent("", "  ") would; the first error sticks.
+type jsonArray struct {
+	w   io.Writer
+	n   int
+	err error
+}
+
+func (a *jsonArray) add(v any) {
+	if a.err != nil {
+		return
+	}
+	b, err := json.MarshalIndent(v, "  ", "  ")
+	if err != nil {
+		a.err = err
+		return
+	}
+	sep := ",\n  "
+	if a.n == 0 {
+		sep = "[\n  "
+	}
+	a.n++
+	if _, err := io.WriteString(a.w, sep); err != nil {
+		a.err = err
+		return
+	}
+	_, a.err = a.w.Write(b)
+}
+
+// close ends the array.
+func (a *jsonArray) close() error {
+	if a.err != nil {
+		return a.err
+	}
+	end := "\n]\n"
+	if a.n == 0 {
+		end = "[]\n"
+	}
+	_, a.err = io.WriteString(a.w, end)
+	return a.err
 }
 
 // TempDir is where an export is written before it is handed out: the

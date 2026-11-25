@@ -4,12 +4,15 @@ import (
 	"archive/zip"
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"iter"
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -232,5 +235,128 @@ func TestDeleteTenantRemovesLateBufferFiles(t *testing.T) {
 		if strings.HasPrefix(f.Name, "buffer/") {
 			t.Errorf("the new acme's export holds the old acme's %s", f.Name)
 		}
+	}
+}
+
+// An export reads its rows a page at a time; every job, archive and
+// entry of the audit log is in it once, also across the pages and with
+// jobs created in the same second.
+func TestExportPages(t *testing.T) {
+	e := setup(t)
+	ctx := context.Background()
+	acme := e.tenant("acme", 10)
+	const jobs, archived, entries = 1105, 520, 1010
+	id := func(i int) string {
+		b := []byte(strings.Repeat("a", 26))
+		for k := 25; i > 0; k-- {
+			b[k] = byte('a' + i%26)
+			i /= 26
+		}
+		return string(b)
+	}
+	for i := range jobs {
+		j := e.job(acme, id(i), false)
+		if i < archived {
+			if err := e.m.Archive(ctx, j); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	for i := range entries {
+		if err := e.db.AddAudit(ctx, &store.AuditEvent{TenantID: acme.ID, Actor: "ann@acme.test", Action: store.AuditLogin, Detail: strconv.Itoa(i)}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var buf bytes.Buffer
+	if err := e.m.Export(ctx, acme, &buf); err != nil {
+		t.Fatal(err)
+	}
+	z, err := zip.NewReader(bytes.NewReader(buf.Bytes()), int64(buf.Len()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	read := func(name string, v any) {
+		t.Helper()
+		rc, err := z.Open(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer rc.Close()
+		if err := json.NewDecoder(rc).Decode(v); err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+	}
+	var js []struct{ ID string }
+	read("jobs.json", &js)
+	var as []struct {
+		JobID string `json:"job_id"`
+	}
+	read("archives.json", &as)
+	var au []struct{ Detail string }
+	read("audit.json", &au)
+	distinct := func(n int, key func(int) string) int {
+		m := map[string]bool{}
+		for i := range n {
+			m[key(i)] = true
+		}
+		return len(m)
+	}
+	if len(js) != jobs || distinct(len(js), func(i int) string { return js[i].ID }) != jobs {
+		t.Errorf("jobs.json: %d jobs", len(js))
+	}
+	if len(as) != archived || distinct(len(as), func(i int) string { return as[i].JobID }) != archived {
+		t.Errorf("archives.json: %d archives", len(as))
+	}
+	if len(au) != entries || distinct(len(au), func(i int) string { return au[i].Detail }) != entries {
+		t.Errorf("audit.json: %d entries", len(au))
+	}
+	n := 0
+	for _, f := range z.File {
+		if strings.HasPrefix(f.Name, "archive/") {
+			n++
+		}
+	}
+	if n != 2*archived {
+		t.Errorf("%d archived files, want %d", n, 2*archived)
+	}
+
+	// Files gone from the provider are listed in missing.txt, up to
+	// a bound.
+	for _, k := range e.keys("acme/") {
+		if err := e.fs.Delete(ctx, k); err != nil {
+			t.Fatal(err)
+		}
+	}
+	buf.Reset()
+	if err := e.m.Export(ctx, acme, &buf); err != nil {
+		t.Fatal(err)
+	}
+	if z, err = zip.NewReader(bytes.NewReader(buf.Bytes()), int64(buf.Len())); err != nil {
+		t.Fatal(err)
+	}
+	rc, err := z.Open("missing.txt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, _ := io.ReadAll(rc)
+	rc.Close()
+	lines := strings.Split(strings.TrimSuffix(string(b), "\n"), "\n")
+	if len(lines) != 1001 || lines[1000] != fmt.Sprintf("and %d more", 2*archived-1000) {
+		t.Errorf("missing.txt: %d lines, last %q", len(lines), lines[len(lines)-1])
+	}
+
+	// An empty list is still an array.
+	beta := e.tenant("beta", 10)
+	buf.Reset()
+	if err := e.m.Export(ctx, beta, &buf); err != nil {
+		t.Fatal(err)
+	}
+	if z, err = zip.NewReader(bytes.NewReader(buf.Bytes()), int64(buf.Len())); err != nil {
+		t.Fatal(err)
+	}
+	js = nil
+	read("jobs.json", &js)
+	if js == nil || len(js) != 0 {
+		t.Errorf("empty jobs.json: %v", js)
 	}
 }
