@@ -2629,3 +2629,13 @@ they walk) and the server as a whole.
   below the prefix: `fs` by `ENOTDIR`, SFTP, whose servers only say
   "failure", by a look at the path when the read fails. Test: the
   providers' conformance lists below an object.
+- **AJ3 A file no key can name stopped a tenant's deletion with `fs` and
+  SFTP.** S3's listing leaves out the keys `CleanKey` refuses ("not one
+  of ours"); the fs and SFTP walks yielded every regular file, so a file
+  put into the provider's directory by hand or by a sync tool with a
+  backslash, a control character or a name that is not UTF-8 below a
+  tenant's slug was listed, and its `Delete` refused the key: the
+  deletion of that tenant (which deletes as it lists) failed at it on
+  every run, and the recount counted it. Both walks now skip names no
+  key can have, files and directories, as S3 does. Tests
+  `TestFSStrays`, `TestSFTPStrays`.

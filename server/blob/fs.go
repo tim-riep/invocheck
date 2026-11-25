@@ -162,6 +162,12 @@ func (f *FS) List(ctx context.Context, prefix string) iter.Seq2[Object, error] {
 				if dir != "." {
 					k = dir + "/" + k
 				}
+				// A name no key can have (a backslash, a control
+				// character, not UTF-8) is not one of ours, as with
+				// S3: its key could not be deleted or read (AJ3).
+				if checkPath(k) != nil {
+					continue
+				}
 				switch {
 				case e.IsDir():
 					if strings.HasPrefix(k+"/", prefix) || strings.HasPrefix(prefix, k+"/") {

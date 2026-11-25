@@ -356,3 +356,56 @@ func mustGet(t *testing.T, r *blob.Registry, name string) blob.Store {
 	}
 	return s
 }
+
+// strays puts files whose names no key can have into the provider's
+// directory root (by hand, as a sync tool or a person might): a listing
+// leaves them out, as S3's does, so that every key listed can be
+// deleted and a tenant's deletion does not stop at them (AJ3).
+func strays(t *testing.T, s blob.Store, root string) {
+	t.Helper()
+	ctx := context.Background()
+	if err := s.Put(ctx, "stray/2026/11/04/j1/report.json", strings.NewReader("{}"), 2); err != nil {
+		t.Fatal(err)
+	}
+	dir := filepath.Join(root, "stray", "2026", "11", "04", "j1")
+	for _, name := range []string{`back\slash`, "ctl\x01", "bad\xff"} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte("x"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.Mkdir(filepath.Join(root, "stray", "dir\x02"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "stray", "dir\x02", "f"), []byte("x"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	var keys []string
+	for o, err := range s.List(ctx, "stray/") {
+		if err != nil {
+			t.Fatal(err)
+		}
+		keys = append(keys, o.Key)
+		if err := s.Delete(ctx, o.Key); err != nil {
+			t.Errorf("delete %q: %v", o.Key, err)
+		}
+	}
+	if len(keys) != 1 || keys[0] != "stray/2026/11/04/j1/report.json" {
+		t.Errorf("listed %q", keys)
+	}
+}
+
+func TestFSStrays(t *testing.T) {
+	root := t.TempDir()
+	s, err := blob.NewFS(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	strays(t, s, root)
+}
+
+func TestSFTPStrays(t *testing.T) {
+	srv := sftptest.New(t)
+	s := sftpStore(t, srv, blob.SFTPOptions{Password: srv.Password})
+	strays(t, s, filepath.Join(srv.Dir, "archive"))
+}
