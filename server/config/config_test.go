@@ -135,6 +135,11 @@ func TestInvalid(t *testing.T) {
 		{"buffer: {ttl: 72h, max_ttl: 48h}\n", "buffer.ttl must not be longer than buffer.max_ttl"},
 		{"jobs: {max_attempts: 0}\n", "jobs.max_attempts"},
 		{"htp: {}\n", "htp"},
+		{"http: {public_url: 'https://invocheck.example.com/x'}\n", "http.public_url"},
+		{"http: {public_url: 'https://invocheck.example.com#'}\n", "http.public_url"},
+		// Over plain http browsers drop the Secure session cookie.
+		{"http: {public_url: 'http://invocheck.example.com'}\n", "Secure cookies"},
+		{"http: {public_url: 'http://localhost:8080'}\ntenancy: {addressing: subdomain, base_domain: example.com}\n", "Secure cookies"},
 		{"log: {level: loud}\n", "log.level"},
 		{"role: measurement\n", "measurement.shared_secret"},
 		{"role: measurement\nmeasurement: {shared_secret: 0123456789abcdef, url: 'http://m:8082'}\n", "measurement.url"},
@@ -427,6 +432,22 @@ func TestURLsAndNetworksAccepted(t *testing.T) {
 	// A measurement server behind a proxy under a path works.
 	if _, err := Load(write(t, "measurement: {url: 'https://m.internal/measure/', shared_secret: 0123456789abcdef}\n"), env(nil)); err != nil {
 		t.Fatal(err)
+	}
+	// The default port is left out as browsers do, the host is lower
+	// case; plain http works for localhost or with insecure cookies.
+	for in, want := range map[string]string{
+		"http: {public_url: 'HTTPS://Invocheck.Example.com:443/'}\n":                                              "https://invocheck.example.com",
+		"http: {public_url: 'https://invocheck.example.com:8443'}\n":                                              "https://invocheck.example.com:8443",
+		"http: {public_url: 'https://[2001:db8::1]:443'}\n":                                                       "https://[2001:db8::1]",
+		"http: {public_url: 'http://localhost:80'}\n":                                                             "http://localhost",
+		"http: {public_url: 'http://127.0.0.1:8080'}\n":                                                           "http://127.0.0.1:8080",
+		"http: {public_url: 'http://invocheck.lan:8080', insecure_cookies: true}\n":                               "http://invocheck.lan:8080",
+		"http: {public_url: 'http://localhost:8080'}\ntenancy: {addressing: subdomain, base_domain: localhost}\n": "http://localhost:8080",
+	} {
+		c, err := Load(write(t, in), env(nil))
+		if err != nil || c.HTTP.PublicURL != want {
+			t.Errorf("%q: public_url %q, %v; want %q", in, c.HTTP.PublicURL, err, want)
+		}
 	}
 	f := "http: {trust_proxy: ['10.0.0.0/8', '::ffff:10.0.0.0/104', 'fd00::/8']}\ncallback: {allow_networks: ['::ffff:192.168.0.0/112'], deny_networks: ['169.254.0.0/16']}\n"
 	if _, err := Load(write(t, f), env(nil)); err != nil {

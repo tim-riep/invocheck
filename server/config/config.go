@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/netip"
 	"net/url"
 	"os"
@@ -723,10 +724,31 @@ func (c *Config) Validate() error {
 	if c.HTTP.PublicURL != "" {
 		u, err := url.Parse(c.HTTP.PublicURL)
 		if err != nil || (u.Scheme != "https" && u.Scheme != "http") || u.Host == "" || u.User != nil ||
-			strings.Trim(u.Path, "/") != "" || u.RawQuery != "" || u.Fragment != "" {
+			strings.Trim(u.Path, "/") != "" || !appendable(c.HTTP.PublicURL, u) {
 			add("http.public_url %q: use scheme://host[:port] without a path", c.HTTP.PublicURL)
+		} else {
+			// Browsers leave the default port out of their origin: kept,
+			// ":443" would go into every tenant link and the OIDC
+			// redirect URI, which the identity provider compares as a
+			// string to the registered one.
+			host := strings.ToLower(u.Hostname())
+			if p := u.Port(); p != "" && !(u.Scheme == "https" && p == "443") && !(u.Scheme == "http" && p == "80") {
+				host = net.JoinHostPort(host, p)
+			} else if strings.Contains(host, ":") {
+				host = "[" + host + "]"
+			}
+			c.HTTP.PublicURL = u.Scheme + "://" + host
+			// Over plain HTTP a browser drops the Secure session cookie
+			// (except for localhost), so no one could log in. In
+			// subdomain mode browsers reach the base domain's hosts.
+			reached := u.Hostname()
+			if c.Tenancy.Addressing == "subdomain" {
+				reached = strings.Trim(c.Tenancy.BaseDomain, ".")
+			}
+			if u.Scheme == "http" && !c.HTTP.InsecureCookies && !loopbackHost(reached) {
+				add("http.public_url %q: browsers drop the panel's Secure cookies over http; use https, or http.insecure_cookies for development", c.HTTP.PublicURL)
+			}
 		}
-		c.HTTP.PublicURL = strings.TrimSuffix(c.HTTP.PublicURL, "/")
 	}
 	switch c.Tenancy.Addressing {
 	case "path":
@@ -971,4 +993,15 @@ func hostName(s string) bool {
 		}
 	}
 	return true
+}
+
+// loopbackHost reports whether browsers treat host as a secure context
+// over plain http: localhost (and below it) or a loopback address.
+func loopbackHost(host string) bool {
+	host = strings.ToLower(strings.TrimSuffix(host, "."))
+	if host == "localhost" || strings.HasSuffix(host, ".localhost") {
+		return true
+	}
+	a, err := netip.ParseAddr(host)
+	return err == nil && a.Unmap().IsLoopback()
 }

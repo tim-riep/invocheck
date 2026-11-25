@@ -2904,3 +2904,24 @@ server as a whole. AP1 and AP2 are correct.
   space. It must be a host name now; the port of the links comes from
   `http.public_url` as before. Tests in `TestInvalid`,
   `TestURLsAndNetworksAccepted`.
+
+## Thirty-ninth review after M14 (AR)
+
+Reviewed AQ1 to AQ3 and the scenario commits since; they are correct.
+One finding, in the same class as AQ: a `http.public_url` the server
+accepted but browsers used differently.
+
+- **AR1 A public URL with the default port or over plain http.**
+  `http.public_url` was kept as written. With the default port
+  (`https://invocheck.example.com:443`) the port went into every tenant
+  link and into the OIDC redirect URI, which the identity provider
+  compares as a string to the registered one, so the login failed
+  against a URI registered as browsers write it. With `http://` on a
+  host other than localhost and `http.insecure_cookies` off, browsers
+  dropped the panel's `Secure` session and login cookies, and no one
+  could log in. The configuration now normalises the public URL
+  (default port left out, host in lower case) and refuses plain http
+  unless the host browsers reach (the base domain in subdomain mode)
+  is localhost or a loopback address, or insecure cookies are on; an
+  empty `?` or `#` is refused like for `measurement.url`. Tests in
+  `TestInvalid`, `TestURLsAndNetworksAccepted`.
