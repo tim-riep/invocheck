@@ -1117,6 +1117,15 @@ var scenarios = []scenario{
 		{name: "accounting-vat-negative", about: "the VAT total in euro (BT-111) negative, that in US dollars positive",
 			edits: []edit{{"<VATTotalInAccountingCurrency>2423.01</VATTotalInAccountingCurrency>", "<VATTotalInAccountingCurrency>-2423.01</VATTotalInAccountingCurrency>"}}, expect: rulesFor("PEPPOL-EN16931-R055"), reject: true},
 	}},
+	// A weekly invoice in BASIC collected by SEPA direct debit.
+	{name: "zugferd-basic-bakery-direct-debit", cius: map[string]string{"cii": "ZUGFeRD 2.5.2 BASIC"}, key: vatKey("DE246813573", "KF-W47-2026-031"), variants: []scenarioVariant{
+		{name: "order-line-reference", about: "a referenced purchase order line (BT-132), which BASIC leaves out",
+			edits: []edit{{"<NetAmount>319.20</NetAmount>", "<NetAmount>319.20</NetAmount><PurchaseOrderLineReference>10</PurchaseOrderLineReference>"}}, expect: rulesFor("(structural)"), only: "cii", reject: true},
+		{name: "buyer-accounting-line", about: "the buyer accounting reference of a line (BT-133), which BASIC leaves out",
+			edits: []edit{{"<NetAmount>319.20</NetAmount>", "<NetAmount>319.20</NetAmount><BuyerAccountingReference>4100</BuyerAccountingReference>"}}, expect: rulesFor("(structural)"), only: "cii", reject: true},
+		{name: "charge-negative", about: "the delivery charge (BT-99) with a negative amount, the totals unchanged",
+			edits: []edit{{"<DocumentCharge><Amount>30.00</Amount>", "<DocumentCharge><Amount>-30.00</Amount>"}}, expect: rulesFor("BR-CO-12", "BR-S-08")},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

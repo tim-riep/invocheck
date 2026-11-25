@@ -160,6 +160,8 @@ xrechnung-usd-test-bench/valid-cii.xml	VAT	DE264019373	IB-2026-0388
 xrechnung-usd-test-bench/valid-ubl.xml	VAT	DE264019373	IB-2026-0388
 zero-rated-ireland/valid-cii.xml	VAT	IE9876543H	INV-IE-2026-3301
 zero-rated-ireland/valid-ubl.xml	VAT	IE9876543H	INV-IE-2026-3301
+zugferd-basic-bakery-direct-debit/valid-cii.xml	VAT	DE246813573	KF-W47-2026-031
+zugferd-basic-bakery-direct-debit/valid-ubl.xml	VAT	DE246813573	KF-W47-2026-031
 zugferd-basic-craftsman/valid-cii.xml	TAX	21/815/08150	2026-0587
 zugferd-basic-craftsman/valid-ubl.xml	TAX	21/815/08150	2026-0587
 zugferd-basic-credit-note/valid-cii.xml	VAT	DE192837463	GC-GS-2026-0117

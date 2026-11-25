@@ -1826,7 +1826,15 @@ and e-mail addresses, and fails the run if it finds one.
   whose variants (reject) leave out the base amount of an allowance in
   percent (PEPPOL-EN16931-R041) or the percentage of one with a base
   amount (R042) and give the VAT total in euro a sign other than that in
-  dollars (R055). Two cases cannot be variants:
+  dollars (R055); a bakery's weekly invoice to a café in the profile
+  BASIC (CII) collected by SEPA direct debit with mandate, creditor
+  identifier and debited account, rolls, bread and cakes at 7 % with a
+  line allowance, juice at 19 %, a delivery charge and the week as
+  invoicing period, whose variants use what BASIC leaves out (a purchase
+  order line reference BT-132, a buyer accounting reference of a line
+  BT-133; a line note and a line period are part of BASIC) and give the
+  charge a negative amount (BR-CO-12, BR-S-08). Two cases cannot be
+  variants:
   CEN does not
   report BR-CO-25 (an amount due without due date or payment terms), and a
   type code XRechnung does not list (BR-DE-17) is a warning only. CEN

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A weekly invoice of a bakery to a café in the profile BASIC of
+     ZUGFeRD (CII), collected by SEPA direct debit (59) with mandate,
+     creditor identifier and debited account: rolls, bread and sheet cakes
+     at 7 % with a quantity discount on the cakes, juice at 19 %, a
+     delivery charge at 7 % on the document, the week as invoicing period
+     (BG-14) and VAT rounded half up (944.55 x 7 % = 66.1185, 91.20 x 19 %
+     = 17.328). Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>KF-W47-2026-031</DocumentNumber>
+  <IssueDate>2026-11-24</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-01</PaymentDueDate>
+  <BuyerReference>Café am Markt</BuyerReference>
+  <PaymentTerms>Der Betrag wird am 01.12.2026 per SEPA-Lastschrift eingezogen.</PaymentTerms>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017#compliant#urn:factur-x.eu:1p0:basic</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Bäckerei Kornfeld GmbH</Name>
+    <VATIdentifier>DE246813573</VATIdentifier>
+    <PostalAddress><Line1>Mühlenweg 3</Line1><City>Lüneburg</City><PostCode>21335</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Seller>
+  <Buyer>
+    <Name>Café am Markt Inh. Jana Brandt e.K.</Name>
+    <PostalAddress><Line1>Am Markt 9</Line1><City>Lüneburg</City><PostCode>21335</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>59</PaymentMeansCode>
+    <RemittanceInformation>KF-W47-2026-031</RemittanceInformation>
+    <DirectDebit><MandateReference>KF-CAFE-0012</MandateReference><CreditorIdentifier>DE98ZZZ09999999999</CreditorIdentifier><DebitedAccountIdentifier>DE89370400440532013000</DebitedAccountIdentifier></DirectDebit>
+  </PaymentInstructions>
+  <DocumentCharge><Amount>30.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate><Reason>Lieferpauschale 6 Touren</Reason><ReasonCode>DL</ReasonCode></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>1005.75</LineNetTotal>
+    <ChargeTotal>30.00</ChargeTotal>
+    <TotalWithoutVAT>1035.75</TotalWithoutVAT>
+    <VATTotal>83.45</VATTotal>
+    <TotalWithVAT>1119.20</TotalWithVAT>
+    <AmountDue>1119.20</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>944.55</TaxableAmount><VATAmount>66.12</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>91.20</TaxableAmount><VATAmount>17.33</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>840</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>319.20</NetAmount>
+    <PriceDetails><NetPrice>0.38</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Weizenbrötchen</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>42</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>176.40</NetAmount>
+    <PriceDetails><NetPrice>4.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Bauernbrot 1000 g</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>18</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>418.95</NetAmount>
+    <Allowance><Amount>22.05</Amount><BaseAmount>441.00</BaseAmount><Percentage>5</Percentage><Reason>Mengenrabatt ab 15 Blechen</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>24.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Blechkuchen, Sorten nach Wochenplan</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>96</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>91.20</NetAmount>
+    <PriceDetails><NetPrice>0.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Orangensaft 0,2 l</Name></ItemInformation>
+  </Line>
+</BillingDocument>
