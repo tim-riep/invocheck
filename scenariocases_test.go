@@ -682,6 +682,19 @@ var scenarios = []scenario{
 		{name: "seller-vat-check", about: "a French VAT identifier (BT-31) whose key does not match the SIREN",
 			edits: []edit{{"<VATIdentifier>FR96418732053</VATIdentifier>", "<VATIdentifier>FR69418732053</VATIdentifier>"}}, expect: rulesFor("BR-INVOCHECK-2")},
 	}},
+	{name: "croatian-hotel-team-event", cius: zugferdEN16931, key: vatKey("HR58301749263", "412-2-1"), variants: []scenarioVariant{
+		{name: "currency-hrk", about: "the invoice in kuna (HRK), which the code list of CEN no longer has since Croatia took the euro",
+			edits:  []edit{{"<DocumentCurrencyCode>EUR</DocumentCurrencyCode>", "<DocumentCurrencyCode>HRK</DocumentCurrencyCode>"}},
+			expect: map[string][]string{"ubl": {"BR-CL-03", "BR-CL-04"}, "cii": {"BR-CL-03", "BR-CL-04", "FX-SCH-A-000595", "FX-SCH-A-000606"}}},
+		{name: "seller-vat-check", about: "an OIB in the seller's VAT identifier (BT-31) with a wrong check digit",
+			edits: []edit{{"<VATIdentifier>HR58301749263</VATIdentifier>", "<VATIdentifier>HR58301749264</VATIdentifier>"}}, expect: rulesFor("BR-INVOCHECK-2")},
+		{name: "book-rate", about: "the guidebooks at 13 % in the line, the breakdown unchanged",
+			edits: []edit{{"<VATRate>5</VATRate></VATInformation>", "<VATRate>13</VATRate></VATInformation>"}}, expect: rulesFor("BR-S-08")},
+		{name: "period", about: "an invoicing period (BG-14) that ends before it starts",
+			edits: []edit{{"<StartDate>2026-10-12</StartDate><EndDate>2026-10-15</EndDate>", "<StartDate>2026-10-15</StartDate><EndDate>2026-10-12</EndDate>"}}, expect: rulesFor("BR-29")},
+		{name: "amount-due", about: "the amount due (BT-115) without the deposit paid on booking (BT-113)",
+			edits: []edit{{"<AmountDue>4130.88</AmountDue>", "<AmountDue>5130.88</AmountDue>"}}, expect: rulesFor("BR-CO-16")},
+	}},
 	// xrechnung-collective-credit-note once more, written differently and
 	// without XRechnung: the same key once normalised, see server/measure.
 	{name: "resend-tax-number", cius: zugferdEN16931, key: taxKey("25 / 200 / 12345", "fl-gs-2026-0009")},

@@ -36,6 +36,8 @@ credit-note-reverse-charge-pln/valid-cii.xml	VAT	DE864209750	CN-2026-PL-0007
 credit-note-reverse-charge-pln/valid-ubl.xml	VAT	DE864209750	CN-2026-PL-0007
 credit-note/valid-cii.xml	VAT	DE123456788	GS-2026-0042
 credit-note/valid-ubl.xml	VAT	DE123456788	GS-2026-0042
+croatian-hotel-team-event/valid-cii.xml	VAT	HR58301749263	412-2-1
+croatian-hotel-team-event/valid-ubl.xml	VAT	HR58301749263	412-2-1
 czech-eur-vat-in-czk/valid-cii.xml	VAT	CZ27082156	2026110187
 czech-eur-vat-in-czk/valid-ubl.xml	VAT	CZ27082156	2026110187
 debit-note-interest/valid-cii.xml	TAX	26/672/10394	MZ-2026-0219

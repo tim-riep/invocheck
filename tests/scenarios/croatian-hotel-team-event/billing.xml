@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A hotel in Split bills a German company for a team event, in Croatian
+     and in euros (Croatia's currency since 2023): rooms with a group
+     discount of 10 % and half board at 13 %, the conference room and the
+     drinks at 25 %, guidebooks at 5 %, the cleaning of the room as a
+     document charge at 25 %; 3103.20 x 13 % = 403.416. A deposit of
+     1000.00 was paid on booking (BT-113), the rest by SEPA credit transfer
+     to a Croatian IBAN. The seller's VAT identifier is HR and the OIB,
+     whose check digit is ISO 7064 MOD 11,10 as in Germany.
+     Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>412-2-1</DocumentNumber>
+  <IssueDate>2026-10-15</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-10-30</PaymentDueDate>
+  <PurchaseOrderReference>TE-2026-SPLIT</PurchaseOrderReference>
+  <PaymentTerms>Plaćanje u roku od 15 dana od datuma računa.</PaymentTerms>
+  <Note><Content>Predujam od 1.000,00 EUR uplaćen 01.09.2026. Boravišna pristojba plaćena na recepciji.</Content></Note>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Hotel Riva Split d.o.o.</Name>
+    <LegalRegistrationIdentifier>060471932</LegalRegistrationIdentifier>
+    <VATIdentifier>HR58301749263</VATIdentifier>
+    <PostalAddress><Line1>Obala Hrvatskog narodnog preporoda 14</Line1><City>Split</City><PostCode>21000</PostCode><CountryCode>HR</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Recepcija</ContactPoint><Telephone>+385 21 555 140</Telephone><Email>racuni@hotel-riva-split.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Datenwerk Süd GmbH</Name>
+    <VATIdentifier>DE123456788</VATIdentifier>
+    <PostalAddress><Line1>Leopoldstraße 210</Line1><City>München</City><PostCode>80804</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Team Operations</ContactPoint><Email>events@datenwerk-sued.example</Email></Contact>
+  </Buyer>
+  <Delivery>
+    <BillingPeriod><StartDate>2026-10-12</StartDate><EndDate>2026-10-15</EndDate></BillingPeriod>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>HR00 412-2-1</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>HR1210010051863000160</AccountIdentifier><AccountName>Hotel Riva Split d.o.o.</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentCharge><Amount>60.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>25</VATRate><Reason>Čišćenje dvorane</Reason></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>4366.80</LineNetTotal>
+    <ChargeTotal>60.00</ChargeTotal>
+    <TotalWithoutVAT>4426.80</TotalWithoutVAT>
+    <VATTotal>704.08</VATTotal>
+    <TotalWithVAT>5130.88</TotalWithVAT>
+    <PaidAmount>1000.00</PaidAmount>
+    <AmountDue>4130.88</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>3103.20</TaxableAmount><VATAmount>403.42</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>13</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>1172.40</TaxableAmount><VATAmount>293.10</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>25</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>151.20</TaxableAmount><VATAmount>7.56</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>5</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Note>8 osoba, 3 noćenja</Note>
+    <Quantity>24</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2419.20</NetAmount>
+    <Allowance><Amount>268.80</Amount><BaseAmount>2688.00</BaseAmount><Percentage>10</Percentage><Reason>Grupni popust</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>112.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>13</VATRate></VATInformation>
+    <ItemInformation><Name>Noćenje, jednokrevetna soba s pogledom na more</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>24</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>684.00</NetAmount>
+    <PriceDetails><NetPrice>28.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>13</VATRate></VATInformation>
+    <ItemInformation><Name>Polupansion</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>700.00</NetAmount>
+    <BillingPeriod><StartDate>2026-10-13</StartDate><EndDate>2026-10-14</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>350.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>25</VATRate></VATInformation>
+    <ItemInformation><Name>Najam dvorane Peristil s tehnikom</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>LS</UnitCode>
+    <NetAmount>412.40</NetAmount>
+    <PriceDetails><NetPrice>412.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>25</VATRate></VATInformation>
+    <ItemInformation><Name>Pića i vino prema potrošnji</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Quantity>8</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>151.20</NetAmount>
+    <PriceDetails><NetPrice>18.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>5</VATRate></VATInformation>
+    <ItemInformation><Name>Vodič Split i Dioklecijanova palača, njemačko izdanje</Name></ItemInformation>
+  </Line>
+</BillingDocument>

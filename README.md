@@ -1997,7 +1997,15 @@ and e-mail addresses, and fails the run if it finds one.
   means 20), whose variants forget the deposit in the amount due
   (BR-CO-16), leave the rate out of the document allowance (BR-S-06,
   BR-S-08), put one newspaper too many into the 2.1 % breakdown (BR-S-08)
-  or break the key of the French VAT identifier (BR-INVOCHECK-2). One case
+  or break the key of the French VAT identifier (BR-INVOCHECK-2); a hotel
+  in Split billing a German company's team event in Croatian and in euros
+  at 13 %, 25 % and 5 %, with a group discount on the rooms, a deposit
+  paid on booking and the rest by SEPA credit transfer to a Croatian IBAN,
+  whose variants bill in kuna, which CEN's code list no longer has
+  (BR-CL-03, BR-CL-04; FX-SCH-A-000595 and FX-SCH-A-000606 in CII), break
+  the check digit of the OIB (BR-INVOCHECK-2), put the guidebooks at 13 %
+  in the line (BR-S-08), reverse the invoicing period (BR-29) or forget
+  the deposit (BR-CO-16). One case
   cannot be a variant: CEN does not report BR-CO-25 (an amount due
   without due date or payment terms). CEN checks a VAT amount only to
   within one unit of the currency, so a VAT amount cut off at the cent
