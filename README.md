@@ -1872,7 +1872,35 @@ and e-mail addresses, and fails the run if it finds one.
   charge a negative amount (BR-CO-12, BR-S-08); `resend-car-repair`, the
   car repair shop's invoice sent again with a tax number besides the VAT
   identifier and the document number in lower case (one document for the
-  server, keyed by the VAT identifier). Two cases cannot be
+  server, keyed by the VAT identifier); a Finnish food wholesaler's
+  weekly delivery to a restaurant at the two rates with a decimal, 13.5 %
+  for food and 25.5 % for drinks and supplies, with fourteen lines, line
+  allowances and charges, eggs priced per 100, a gross price, a loyalty
+  allowance of 2 % and a delivery charge on the document, a taxable amount
+  of 659.00 whose VAT of 168.045 rounds half up, an RF creditor reference
+  and SEPA credit transfer, whose variants put that VAT one euro off
+  (BR-S-09; BR-CO-17 in UBL only, as CII allows exactly 1), the trout at
+  the 14 % of 2025 (BR-S-08), the delivery charge without rate (BR-S-07,
+  BR-S-08) and a wrong Finnish check digit (BR-INVOCHECK-2); a Hungarian
+  printing house's invoice in euros to a publisher with the VAT in
+  forints (BT-6 HUF, BT-111), the rate in a note, the date of supply
+  (BT-7), books at 5 % (one run priced to a tenth of a cent) and flyers
+  per thousand, typesetting and storage at 27 %, paid to a bank account
+  (42), whose variants use an accounting currency of no list (BR-CL-05),
+  leave out the VAT in forints (BR-53), put a run of books at 27 %
+  (BR-S-08) or break the Hungarian check digit; `resend-hungarian-printer`,
+  that invoice sent again with the domestic tax number (BT-32) added, the
+  VAT identifier written with a space and a hyphen and the number in lower
+  case (one document for the server); an XRechnung final invoice of an IT
+  migration project to a state office, the three milestones, extra hours
+  under a change order, rail and hotel at 7 %, breakfast at 19 %, a
+  contractual penalty as document allowance and the payments of two partial
+  invoices deducted with their VAT (BT-113), the last partial invoice as
+  preceding invoice (CII D16B holds BG-3 once), an embedded PDF and XLSX
+  and a handbook by URI, whose variants leave out the number of the
+  preceding invoice (BR-55, UBL-SR-07 in UBL), attach the hours as ZIP
+  (BR-CL-24) or under the file name of the other attachment (BR-DE-22,
+  reject), or deduct the partial invoices net (BR-CO-16). Two cases cannot be
   variants:
   CEN does not
   report BR-CO-25 (an amount due without due date or payment terms), and a
