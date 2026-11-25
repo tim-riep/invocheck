@@ -284,7 +284,7 @@ func (c *cmd) retentionReconcile(ctx context.Context, args []string) error {
 	}
 	fmt.Fprintf(c.out, "%d archives without a record recorded, %d second copies of archived jobs deleted\n", res.Adopted, res.Duplicates)
 	if res.Left > 0 {
-		fmt.Fprintf(c.out, "%d archives without a record left: their tenant's retention is off, another tenant had the slug, or the archive's own copy is not found (see the log)\n", res.Left)
+		fmt.Fprintf(c.out, "%d archives without a record left: their tenant's retention is off, another tenant had the slug, the archive's own copy is not found, or it looks like the archive itself under a second name of its place (see the log)\n", res.Left)
 	}
 	if res.Recent > 0 {
 		fmt.Fprintf(c.out, "%d archives without a record left for now: their objects are younger than %v and may be in the making; run it again later\n", res.Recent, retention.ReconcileGrace)
