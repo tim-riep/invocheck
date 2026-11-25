@@ -1910,7 +1910,14 @@ and e-mail addresses, and fails the run if it finds one.
   charge, collected by SEPA direct debit, whose variants put the brochures
   at 17 % (BR-S-08), leave out the rate of the allowance (BR-S-06,
   BR-S-08), sum the lines without the return (BR-CO-10, BR-CO-13) or
-  break the Luxembourg check digits. Two cases cannot be
+  break the Luxembourg check digits; a Lisbon hotel's invoice to a German
+  company for a conference, rooms at 6 % with a group rate, meals and
+  coffee breaks at 13 %, wine and the conference room at 23 % and the
+  municipal tourist tax as exempt with its reason, the deposit paid at the
+  booking deducted (BT-113) and the rest paid by card (48), whose variants
+  leave out the reason of the tourist tax (BR-E-10), put the coffee breaks
+  at 6 % (BR-S-08), do not deduct the deposit (BR-CO-16) or break the
+  Portuguese check digit. Two cases cannot be
   variants:
   CEN does not
   report BR-CO-25 (an amount due without due date or payment terms), and a

@@ -1136,6 +1136,16 @@ var scenarios = []scenario{
 	// VAT identifier and the number in lower case: one document for the
 	// server.
 	{name: "resend-car-repair", cius: zugferdEN16931, key: vatKey("DE318472059", "ws-26-11-0742")},
+	{name: "lisbon-hotel-conference-card", cius: zugferdEN16931, key: vatKey("PT509182739", "FT 2026/1847"), variants: []scenarioVariant{
+		{name: "tourist-tax-reason", about: "the tourist tax as exempt without exemption reason or code",
+			edits: []edit{{"<ExemptionReason>Taxa turística municipal, não sujeita a IVA</ExemptionReason>", ""}}, expect: rulesFor("BR-E-10")},
+		{name: "coffee-rate", about: "the coffee breaks at the 6 % of the rooms, the breakdown unchanged",
+			edits: []edit{{"<VATRate>13</VATRate></VATInformation>\n    <ItemInformation><Name>Pausa para café", "<VATRate>6</VATRate></VATInformation>\n    <ItemInformation><Name>Pausa para café"}}, expect: rulesFor("BR-S-08")},
+		{name: "deposit-not-deducted", about: "the deposit (BT-113) not deducted from the amount paid by card (BT-115)",
+			edits: []edit{{"<AmountDue>9444.28</AmountDue>", "<AmountDue>12444.28</AmountDue>"}}, expect: rulesFor("BR-CO-16")},
+		{name: "seller-vat-check", about: "a Portuguese VAT identifier of the seller with a wrong check digit",
+			edits: []edit{{"<VATIdentifier>PT509182739</VATIdentifier>", "<VATIdentifier>PT509182738</VATIdentifier>"}}, expect: rulesFor("BR-INVOCHECK-2")},
+	}},
 	{name: "luxembourg-stationer-three-rates", cius: zugferdEN16931, key: vatKey("LU24061750", "F-2026-12-00418"), variants: []scenarioVariant{
 		{name: "brochure-rate", about: "the brochures at the standard rate of 17 %, the breakdown unchanged",
 			edits: []edit{{"<VATRate>14</VATRate></VATInformation>", "<VATRate>17</VATRate></VATInformation>"}}, expect: rulesFor("BR-S-08")},

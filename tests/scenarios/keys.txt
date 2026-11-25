@@ -76,6 +76,8 @@ italy-split-payment/valid-cii.xml	VAT	IT00142370378	2026/PA/0187
 italy-split-payment/valid-ubl.xml	VAT	IT00142370378	2026/PA/0187
 leasing-standing-order/valid-cii.xml	VAT	DE662607013	LV-2027-Q1-00418
 leasing-standing-order/valid-ubl.xml	VAT	DE662607013	LV-2027-Q1-00418
+lisbon-hotel-conference-card/valid-cii.xml	VAT	PT509182739	FT 2026/1847
+lisbon-hotel-conference-card/valid-ubl.xml	VAT	PT509182739	FT 2026/1847
 luxembourg-stationer-three-rates/valid-cii.xml	VAT	LU24061750	F-2026-12-00418
 luxembourg-stationer-three-rates/valid-ubl.xml	VAT	LU24061750	F-2026-12-00418
 machine-supply-austria/valid-cii.xml	VAT	DE293847560	MB-2026-0731
