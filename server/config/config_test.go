@@ -105,6 +105,9 @@ func TestInvalid(t *testing.T) {
 		{"workers: {slots: -1}\n", "workers.slots"},
 		{"role: boss\n", "role"},
 		{"tenancy: {addressing: subdomain}\n", "base_domain"},
+		{"tenancy: {addressing: subdomain, base_domain: 'example.com:8443'}\n", "tenancy.base_domain"},
+		{"tenancy: {addressing: subdomain, base_domain: 'https://example.com'}\n", "tenancy.base_domain"},
+		{"tenancy: {addressing: subdomain, base_domain: 'example.com/invocheck'}\n", "tenancy.base_domain"},
 		{"tenants: [acme]\n", "tenants"}, // tenants live in the database since M2
 		{"http: {max_body: lots}\n", "size"},
 		{"http: {sync_timeout: 0s}\n", "sync_timeout"},
@@ -415,6 +418,12 @@ func TestDefaultSlots(t *testing.T) {
 // A measurement URL with a path prefix is accepted, and the networks the
 // server parses (netip), an IPv4-mapped one of at least 96 bits too.
 func TestURLsAndNetworksAccepted(t *testing.T) {
+	// A base domain is a host name; a trailing dot and upper case are
+	// normalised.
+	c, err := Load(write(t, "tenancy: {addressing: subdomain, base_domain: Invoices.Example-1.COM.}\n"), env(nil))
+	if err != nil || c.Tenancy.BaseDomain != "invoices.example-1.com" {
+		t.Fatalf("base domain: %q, %v", c.Tenancy.BaseDomain, err)
+	}
 	// A measurement server behind a proxy under a path works.
 	if _, err := Load(write(t, "measurement: {url: 'https://m.internal/measure/', shared_secret: 0123456789abcdef}\n"), env(nil)); err != nil {
 		t.Fatal(err)

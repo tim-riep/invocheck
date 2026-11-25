@@ -738,6 +738,13 @@ func (c *Config) Validate() error {
 		add("tenancy.addressing %q: use path or subdomain", c.Tenancy.Addressing)
 	}
 	c.Tenancy.BaseDomain = strings.ToLower(strings.Trim(c.Tenancy.BaseDomain, "."))
+	if c.Tenancy.Addressing == "subdomain" && c.Tenancy.BaseDomain != "" && !hostName(c.Tenancy.BaseDomain) {
+		// The resolver compares the request's host without its port to
+		// it: with a scheme, a port or a path no request reached a
+		// tenant. The port of the tenants' links comes from
+		// http.public_url.
+		add("tenancy.base_domain %q: a host name only, without scheme, port or path (a port goes into http.public_url)", c.Tenancy.BaseDomain)
+	}
 	if c.Jobs.Workers == 0 {
 		c.Jobs.Workers = DefaultSlots()
 	}
@@ -945,4 +952,23 @@ func checkNetwork(s string) error {
 // even an empty one, and no opaque part.
 func appendable(raw string, u *url.URL) bool {
 	return u.RawQuery == "" && !u.ForceQuery && u.Fragment == "" && u.Opaque == "" && !strings.Contains(raw, "#")
+}
+
+// hostName reports whether s (lower case) is a DNS name: labels of
+// letters, digits and hyphens, not starting or ending with a hyphen.
+func hostName(s string) bool {
+	if len(s) > 253 {
+		return false
+	}
+	for _, l := range strings.Split(s, ".") {
+		if l == "" || len(l) > 63 || l[0] == '-' || l[len(l)-1] == '-' {
+			return false
+		}
+		for _, r := range l {
+			if !(r >= 'a' && r <= 'z' || r >= '0' && r <= '9' || r == '-') {
+				return false
+			}
+		}
+	}
+	return true
 }

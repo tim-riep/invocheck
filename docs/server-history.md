@@ -2896,3 +2896,11 @@ server as a whole. AP1 and AP2 are correct.
   credentials never were). A path prefix stays allowed for the
   measurement server. Tests in `TestInvalid`,
   `TestURLsAndNetworksAccepted`.
+- **AQ3 A base domain with a port reached no tenant.**
+  `tenancy.base_domain` was only checked for being set. The resolver
+  compares the request's host without its port to it, so
+  `example.com:8443` (or one with a scheme or a path) started a server
+  on which no request reached a tenant, the admin panel or the shared
+  space. It must be a host name now; the port of the links comes from
+  `http.public_url` as before. Tests in `TestInvalid`,
+  `TestURLsAndNetworksAccepted`.

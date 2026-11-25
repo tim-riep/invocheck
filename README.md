@@ -545,7 +545,7 @@ with their defaults; the main ones:
 | `http.insecure_cookies` | `false` | Panel cookies without `Secure` and without the `__Host-` prefix, for development over plain HTTP only (the log warns on start) |
 | `http.public_url` | | `https://invocheck.example.com`: the origin browsers use; the OIDC redirect URI is built from it (subdomain mode: its scheme and port). Empty: https (http with insecure cookies) and the request's host. Set it behind a reverse proxy |
 | `tenancy.addressing` | `path` | `path`: `/{tenant}/api/...`; `subdomain`: `{tenant}.{base_domain}/api/...` |
-| `tenancy.base_domain` | | Required with `subdomain` |
+| `tenancy.base_domain` | | Required with `subdomain`: a host name only (`invocheck.example.com`), without scheme, port or path; a port of the links goes into `http.public_url` |
 | `jobs.workers` | `0` | Checks at once; more wait for a free slot. `0`: the CPUs the process may use (`GOMAXPROCS`, which follows a container's CPU limit), at least 2 and at most 4: a check is bound by the CPU, so fewer slots leave CPUs idle under load (see [Load test](#load-test)); raise it on a larger machine together with the memory limit |
 | `jobs.queue` | `1000` | Asynchronous jobs waiting; beyond it `POST /jobs` is 429 |
 | `jobs.tenant_queue` | `0` (= `jobs.queue`) | Of those, the most of one tenant, so one tenant cannot fill the queue for all; beyond it `POST /jobs` is 429 `tenant_queue_full` |
