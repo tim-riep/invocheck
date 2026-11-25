@@ -954,9 +954,11 @@ password or key, are used; every name's secrets must still be readable).
 Two logins of one SFTP server are always two places, as a server may
 confine each login to a directory of its own, so do not give one
 directory to two logins. Nor name one server by two host names or
-addresses in two providers: they are taken for two places, each
+addresses in two providers, or one directory as an `fs` and an `sftp`
+provider: they are taken for two places, each
 archive is listed under both names, and `retention reconcile` leaves
-such a copy (same key, sizes and times as the archive's own objects)
+such a copy (same key and sizes as the archive's own objects, times
+within a second, as providers report them in different precision)
 with a warning rather than deleting it as a second copy. Do not let the places of different providers
 overlap (one `root` inside another, or prefixes `""` and `x/` in one
 bucket): the outer provider lists the inner one's objects below the slug
@@ -1069,7 +1071,7 @@ already past its date), with mode, name and verdict from the job if its
 record is there; a second copy of a job archived under another key or
 in another provider is deleted once the archive's own objects are
 found, unless it has the archive's key and its files' sizes and times
-(most likely the archive itself under a second name of its place: left
+(within a second; most likely the archive itself under a second name of its place: left
 and named in the log); an archive of a tenant with retention off (its expiry is not
 known), and one without its job's record below a slug another tenant had
 before (it may be that tenant's), is left and named in the log; an

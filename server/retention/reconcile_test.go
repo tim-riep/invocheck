@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/tim-riep/invocheck/server/blob"
+	"github.com/tim-riep/invocheck/server/blob/sftptest"
 	"github.com/tim-riep/invocheck/server/config"
 	"github.com/tim-riep/invocheck/server/retention"
 	"github.com/tim-riep/invocheck/server/store"
@@ -392,5 +393,73 @@ func TestReconcileKeepsAnArchiveOfAnUntoldSecondName(t *testing.T) {
 	}
 	if _, _, err := apart.Get(ctx, prefix+"invoice.xml"); err != blob.ErrNotFound {
 		t.Errorf("the second copy: %v, want it deleted", err)
+	}
+}
+
+// A place under two names of two providers that report the times of
+// its objects in different precision: the fs provider to the
+// nanosecond, SFTP to the second. The archive listed through the SFTP
+// name is still taken for the archive's own objects, not for a second
+// copy deleted with the only one.
+func TestReconcileKeepsAnArchiveOfAnUntoldSecondNameOfOtherPrecision(t *testing.T) {
+	noGrace(t)
+	ctx := context.Background()
+	dir := t.TempDir()
+	db, err := store.Open(ctx, filepath.Join(dir, "main.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	srv := sftptest.New(t)
+	root := filepath.Join(srv.Dir, "archive")
+	local, err := blob.NewFS(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	remote, err := blob.NewSFTP(blob.SFTPOptions{Addr: srv.Addr, User: srv.User, Key: srv.ClientKey,
+		HostKey: srv.HostKey, Root: filepath.ToSlash(root), Timeout: 5 * time.Second})
+	if err != nil {
+		t.Fatal(err)
+	}
+	reg, err := blob.NewRegistry(map[string]blob.Store{"local": local, "remote": remote}, "local")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer reg.Close()
+	m := retention.New(retention.Options{DB: db, Blobs: reg, BufferDir: filepath.Join(dir, "buffer")})
+	acme, err := db.CreateTenant(ctx, "acme", "acme")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := db.UpdateTenantAdmin(ctx, acme.ID, store.TenantAdmin{Name: "acme", Enabled: true, RetentionDays: 10}); err != nil {
+		t.Fatal(err)
+	}
+	prefix := "acme/2026/11/02/thejobaaaaaaaaaaaaaaaaaaaa/"
+	for _, f := range []string{"invoice.xml", "report.json"} {
+		if err := local.Put(ctx, prefix+f, strings.NewReader("<Invoice/>"), 10); err != nil {
+			t.Fatal(err)
+		}
+		// Written in the middle of a second, as nearly every file is.
+		at := time.Now().Add(-time.Hour).Truncate(time.Second).Add(700 * time.Millisecond)
+		if err := os.Chtimes(filepath.Join(root, filepath.FromSlash(prefix), f), at, at); err != nil {
+			t.Fatal(err)
+		}
+	}
+	a := &store.Archive{TenantID: acme.ID, JobID: "thejobaaaaaaaaaaaaaaaaaaaa", Provider: "local", KeyPrefix: prefix,
+		Files: []string{"invoice.xml", "report.json"}, Objects: 2, Size: 20, ExpiresAt: time.Now().Add(time.Hour)}
+	if err := db.CreateArchive(ctx, a); err != nil {
+		t.Fatal(err)
+	}
+	res, err := m.Reconcile(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := (retention.ReconcileResult{Left: 1}); res != want {
+		t.Errorf("reconcile: %+v, want %+v", res, want)
+	}
+	for _, f := range []string{"invoice.xml", "report.json"} {
+		if _, _, err := local.Get(ctx, prefix+f); err != nil {
+			t.Fatalf("the archive's only copy of %s: %v", f, err)
+		}
 	}
 }

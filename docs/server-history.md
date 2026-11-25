@@ -2799,3 +2799,22 @@ Reviewed AM1, AM2 and AL3, and the server as a whole.
   the archive's is now left and warned of (counted as left); a real
   second copy is written at another time. Test
   `TestReconcileKeepsAnArchiveOfAnUntoldSecondName`.
+
+## Thirty-sixth review after M14 (AO)
+
+Reviewed AN1, AN2 and AN3, and the server as a whole.
+
+- **AO1 `retention reconcile` still deleted the only copy of an
+  archive whose place an `fs` and an `sftp` provider both name.** AN3
+  leaves a "second copy" with the archive's key whose files have the
+  sizes and times of the archive's own, but compared the times exactly.
+  The providers report them in different precision: `fs` to the
+  nanosecond, S3 to the millisecond, SFTP to the second. An `fs`
+  provider and an `sftp` provider of one directory (an SFTP server on
+  the same host, as when moving from one to the other with the old
+  name kept), which Open cannot tell apart, listed one file at
+  12:00:00.7 and at 12:00:00, and the archive was deleted as its own
+  second copy. Times within a second are the same now; a real second
+  copy is written minutes or more after the archive (its row was lost
+  by a restore). Test
+  `TestReconcileKeepsAnArchiveOfAnUntoldSecondNameOfOtherPrecision`.

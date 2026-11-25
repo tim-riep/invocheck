@@ -1088,8 +1088,8 @@ build, `deploy/` final review (read-only root filesystem, volumes,
 healthcheck), `docs/server-design.md` brought in line with what was built,
 README "Server" complete with a "Known limits" paragraph.
 
-**Reviews after M14.** Thirty-five review rounds so far (R, S, T, U/V, W, X/Y,
-Z, Q, P, O, N, L, K, J, I, H, G, F, E, C, B, A, AA to AN), each
+**Reviews after M14.** Thirty-six review rounds so far (R, S, T, U/V, W, X/Y,
+Z, Q, P, O, N, L, K, J, I, H, G, F, E, C, B, A, AA to AO), each
 recorded in server-history.md with its findings; every finding was
 fixed with a test or is listed there as reviewed and left as it is.
 
@@ -1309,7 +1309,7 @@ are its finding numbers.
   the server's job ids (AJ1) and leaves those younger than ten minutes,
   which a running server may still be writing (AI1), and a "second
   copy" that looks like the archive's own objects through another name
-  of their place (AN3). The buffer's files
+  of their place, times compared to the second (AN3, AO1). The buffer's files
   of jobs without a row go at the next start (AH2).
 - Tenant export: `tenant export`, the admin panel and the owners' "Data
   export" page write one ZIP of all rows and files of a tenant, without

@@ -307,14 +307,17 @@ func listObjects(ctx context.Context, bs blob.Store, prefix string) (map[string]
 }
 
 // sameObjects reports whether a and b have the same files, each of the
-// same size and time.
+// same size and time. Times within a second are the same: providers
+// report them in different precision (fs to the nanosecond, S3 to the
+// millisecond, SFTP to the second), and an fs and an SFTP provider of
+// one directory are two names of one place too.
 func sameObjects(a, b map[string]blob.Object) bool {
 	if len(a) != len(b) {
 		return false
 	}
 	for f, o := range a {
 		p, ok := b[f]
-		if !ok || o.Size != p.Size || !o.Modified.Equal(p.Modified) {
+		if !ok || o.Size != p.Size || o.Modified.Sub(p.Modified).Abs() > time.Second {
 			return false
 		}
 	}
