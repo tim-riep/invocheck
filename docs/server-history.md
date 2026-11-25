@@ -2639,3 +2639,29 @@ they walk) and the server as a whole.
   every run, and the recount counted it. Both walks now skip names no
   key can have, files and directories, as S3 does. Tests
   `TestFSStrays`, `TestSFTPStrays`.
+
+## Thirty-second review after M14 (AK)
+
+Reviewed the AJ commits (reconcile's job ids, the fs and SFTP listings
+below an object and of stray names) and the server as a whole.
+
+- **AK1 Two provider names of one place: `retention reconcile` deleted
+  the only copy of archives.** Every configured name opened a provider
+  of its own, so the "two names for one provider count once" of the
+  recount and reconcile never held: two fs providers without a `root`
+  (both `data_dir/archive`), a provider renamed with the old name kept
+  for the archives that name it, or one SFTP directory with two logins
+  (as `TestOpenProviders` configures) listed the same objects twice.
+  Reconcile, listing the place under the name the archive's row does not
+  name, found the row's objects under the other, took its own listing
+  for a second copy and deleted it: the archive's only copy. The recount
+  counted every object twice. `blob.Open` now gives the names of one
+  place one provider, the first by name: fs roots that are the same
+  directory (`os.SameFile`, so a symbolic link or a trailing slash does
+  not tell them apart), SFTP providers of one server and directory (the
+  login too for a directory relative to its home), s3 providers of one
+  endpoint, bucket and prefix; the registry closes a shared provider
+  once. Places that only overlap (one root inside another, prefixes
+  `""` and `x/`) are not detected; README says to keep providers apart.
+  Tests `TestReconcileKeepsAnArchiveOfTwoNames`, `TestOpenSharesAPlace`,
+  `TestOpenProviders`.

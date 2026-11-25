@@ -1259,8 +1259,10 @@ are its finding numbers.
 ### Retention and storage
 
 - Providers are configured by name (`blob.providers`); the admin form
-  offers the names. Keys are refused, not repaired; the `fs` provider
-  opens everything through an `os.Root`.
+  offers the names, and names of one place (directory, server and
+  directory, bucket and prefix) share one provider (AK1). Keys are
+  refused, not repaired; the `fs` provider opens everything through an
+  `os.Root`.
 - Done jobs are archived in the background after they finish and by an
   hourly sweep; one goroutine archives a job at a time (U2). A failing
   provider is skipped for the rest of a sweep and does not hold the

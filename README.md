@@ -944,6 +944,17 @@ blob:
 | `sftp` | `host` (port 22 if missing), `user`, `password` / `password_file` and/or `key` / `key_file` (unencrypted OpenSSH or PEM private key, tried first), `host_key` (required), `root` (default: the login directory), `timeout` (15s) | The server's host key must be the pinned one (its `authorized_keys` line or its SHA256 fingerprint); any other is refused before logging in. Directories are made as needed; an object is written to a `.tmp-` file and renamed in place (POSIX rename where the server offers it); deleting the last object of a directory removes the empty directories up to the root. One SSH connection, dialled on first use and again after it broke. `timeout` bounds the connection and every wait for the server: a request or transfer without progress for that long drops the connection and fails, so a server that hangs cannot hold the retention sweep or a download. |
 | `s3` | `endpoint`, `region` (default: asked from the server), `bucket`, `prefix`, `access_key` / `access_key_file`, `secret_key` / `secret_key_file`, `path_style`, `secure` (default `true`), `timeout` (1m) | AWS S3 and compatible servers (MinIO: `path_style: true`). Nothing is created: the bucket must exist. A connection that makes no progress in either direction for `timeout` is dropped, so an answer that stalls mid-way cannot hold the retention sweep, the recount or a download. |
 
+Several names may stand for one place, for example a provider renamed
+while archives still name the old one: fs providers of the same
+directory, sftp providers of the same server and directory, and s3
+providers of the same endpoint, bucket and prefix are one provider (the
+settings of the name first in alphabetical order, such as its login,
+are used). Do not let the
+places of different providers overlap (one `root` inside another, or
+prefixes `""` and `x/` in one bucket): their objects would be listed
+under both, counted twice by the recount and taken for second copies by
+`retention reconcile`.
+
 Credentials can be written inline, as `${NAME}` references to environment
 variables, or as `*_file` keys naming a file whose content (trimmed) is
 the value (Docker secrets); a value and its `_file` together are refused.
