@@ -1040,7 +1040,9 @@ already past its date), with mode, name and verdict from the job if its
 record is there; a second copy of a job archived under another key is
 deleted once the archive's own objects are found; an archive of a tenant with retention off (its expiry is not
 known), and one without its job's record below a slug another tenant had
-before (it may be that tenant's), is left and named in the log; other
+before (it may be that tenant's), is left and named in the log; an
+archive whose newest object is younger than ten minutes is left for a
+later run, as a running server may be writing it; other
 objects are left alone:
 
 | Provider | Backup |

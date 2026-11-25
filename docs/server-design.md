@@ -1288,7 +1288,7 @@ are its finding numbers.
   session (AE1) and keeps the keys revoked, the users disabled and the
   tenants disabled or deleted since (AF1); `retention reconcile`
   records the archives made after the backup, whose rows the restore
-  lost (AH1); the buffer's files of jobs without a row go at the next
+  lost (AH1), those younger than ten minutes left for a later run (AI1); the buffer's files of jobs without a row go at the next
   start (AH2). No online restore; the buffer is not backed up, the
   archives with the providers' own means (README).
 - Tenant data: `tenant export`, the admin panel and the owners' "Data

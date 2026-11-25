@@ -2566,3 +2566,26 @@ a whole.
   (`SweepOrphans`), reading the directories in chunks; a slug without a
   tenant (one a restore forgot, AD4) is left as before. Test
   `TestSweepOrphans`.
+
+## Thirtieth review after M14 (AI)
+
+Reviewed the AH commits (reconcile, the buffer's orphans) and the server
+as a whole.
+
+- **AI1 `retention reconcile` could record an archive a running server
+  was still writing.** The README has the command run with the server
+  running or stopped, but the CLI's locks are its own process's: the
+  server's archiving puts the objects first and records the row after
+  them, so a reconcile that listed the prefix in between recorded the
+  archive with the files put so far (report.html or report.json
+  missing, the size short, the day's midnight as its creation). The
+  server's own row was then refused as a conflict and taken for "archived
+  at the same time", and the job left the buffer with the files not in
+  the row never served; an archiving that failed after a put deleted its
+  objects (undo) under a row reconcile had just written. Reconcile now
+  leaves an archive without a row whose newest object is younger than
+  `retention.ReconcileGrace` (10 minutes, by the providers' clocks) for
+  a later run, counted as `Recent` and printed with the advice to run it
+  again; that holds for a second copy too. Old incomplete leftovers (a
+  failed undo) are still recorded, so they are deleted at their date.
+  Test `TestReconcileLeavesRecentArchives`.

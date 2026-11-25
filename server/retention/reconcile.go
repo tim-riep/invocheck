@@ -27,7 +27,21 @@ type ReconcileResult struct {
 	// Unknown are the objects below a tenant's slug that are no file of
 	// an archive by their key; they are left alone.
 	Unknown int
+	// Recent are the archives without a row whose newest object is
+	// younger than ReconcileGrace: they may be in the making by a
+	// running server, which puts the objects first and records the row
+	// after them; a later run takes them.
+	Recent int
 }
+
+// ReconcileGrace is how old the newest object of an archive without a
+// row must be before Reconcile records it or deletes it as a second copy.
+// Reconcile runs in the CLI, also while the server runs, whose archiving
+// takes no lock of the CLI's process: an archive caught between its
+// objects and its row would be recorded with the files put so far, and
+// the server's own row then refused, or its objects deleted by the
+// server's undo after they were recorded (AI1).
+var ReconcileGrace = 10 * time.Minute
 
 // orphan is the objects of one archive that has no row.
 type orphan struct {
@@ -37,6 +51,8 @@ type orphan struct {
 	jobID    string
 	day      time.Time
 	files    map[string]int64
+	// newest is the time the newest of the objects was written.
+	newest time.Time
 }
 
 // Reconcile records the archives whose objects the providers hold
@@ -71,7 +87,7 @@ func (m *Manager) Reconcile(ctx context.Context) (ReconcileResult, error) {
 		}
 	}
 	if res != (ReconcileResult{}) {
-		m.o.Log.Info("retention reconciled", "adopted", res.Adopted, "duplicates", res.Duplicates, "left", res.Left, "unknown", res.Unknown)
+		m.o.Log.Info("retention reconciled", "adopted", res.Adopted, "duplicates", res.Duplicates, "left", res.Left, "unknown", res.Unknown, "recent", res.Recent)
 	}
 	return res, nil
 }
@@ -124,6 +140,9 @@ func (m *Manager) reconcile(ctx context.Context, t *store.Tenant, res *Reconcile
 			}
 			if !lastCovered {
 				cur.files[file] = o.Size
+				if o.Modified.After(cur.newest) {
+					cur.newest = o.Modified
+				}
 			}
 		}
 		if err := flush(); err != nil {
@@ -150,6 +169,13 @@ func (m *Manager) covered(ctx context.Context, tenantID int64, jobID, prefix str
 // adopt records the archive x has no row for, or deletes it if its job
 // has an archive elsewhere.
 func (m *Manager) adopt(ctx context.Context, t *store.Tenant, x *orphan, res *ReconcileResult) error {
+	// The objects' times are the providers' clocks, not the database's.
+	if time.Since(x.newest) < ReconcileGrace {
+		m.o.Log.Warn("retention: an archive without a record left for now, its objects are recent and may be in the making", "tenant", t.Slug,
+			"provider", x.provider, "prefix", x.prefix, "written", x.newest)
+		res.Recent++
+		return nil
+	}
 	if a, err := m.o.DB.ArchiveOfJob(ctx, t.ID, x.jobID); err == nil {
 		// The other copy only goes if the archive's own is there: a
 		// provider renamed in the configuration names the same objects

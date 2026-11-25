@@ -280,11 +280,14 @@ func (c *cmd) retentionReconcile(ctx context.Context, args []string) error {
 	defer done()
 	res, err := rm.Reconcile(ctx)
 	if res != (retention.ReconcileResult{}) {
-		c.audit(ctx, store.Platform, store.AuditReconcile, "", fmt.Sprintf("adopted %d, duplicates %d, left %d, unknown %d", res.Adopted, res.Duplicates, res.Left, res.Unknown))
+		c.audit(ctx, store.Platform, store.AuditReconcile, "", fmt.Sprintf("adopted %d, duplicates %d, left %d, unknown %d, recent %d", res.Adopted, res.Duplicates, res.Left, res.Unknown, res.Recent))
 	}
 	fmt.Fprintf(c.out, "%d archives without a record recorded, %d second copies of archived jobs deleted\n", res.Adopted, res.Duplicates)
 	if res.Left > 0 {
-		fmt.Fprintf(c.out, "%d archives without a record left: their tenant's retention is off (see the log)\n", res.Left)
+		fmt.Fprintf(c.out, "%d archives without a record left: their tenant's retention is off, another tenant had the slug, or the archive's own copy is not found (see the log)\n", res.Left)
+	}
+	if res.Recent > 0 {
+		fmt.Fprintf(c.out, "%d archives without a record left for now: their objects are younger than %v and may be in the making; run it again later\n", res.Recent, retention.ReconcileGrace)
 	}
 	if res.Unknown > 0 {
 		fmt.Fprintf(c.out, "%d objects below the tenants' slugs are no archive's files; left alone\n", res.Unknown)

@@ -17,6 +17,7 @@ import (
 // exported and deleted at their date, and deletes a second copy of a job
 // archived again under another key (AH1).
 func TestReconcileAdoptsArchivesWithoutRows(t *testing.T) {
+	noGrace(t)
 	e := setup(t)
 	ctx := context.Background()
 	acme := e.tenant("acme", 10)
@@ -112,6 +113,7 @@ func TestReconcileAdoptsArchivesWithoutRows(t *testing.T) {
 // adopted only if the job's row is the tenant's: the others may be the
 // former tenant's (AH1).
 func TestReconcileLeavesArchivesOfAFormerTenant(t *testing.T) {
+	noGrace(t)
 	e := setup(t)
 	ctx := context.Background()
 	old := e.tenant("acme", 10)
@@ -143,6 +145,7 @@ func TestReconcileLeavesArchivesOfAFormerTenant(t *testing.T) {
 // The objects of an archive whose row names a provider no longer
 // configured (renamed) are not taken for a second copy and deleted.
 func TestReconcileKeepsTheOnlyCopy(t *testing.T) {
+	noGrace(t)
 	e := setup(t)
 	ctx := context.Background()
 	acme := e.tenant("acme", 10)
@@ -164,5 +167,67 @@ func TestReconcileKeepsTheOnlyCopy(t *testing.T) {
 	}
 	if got := e.keys("acme/"); !slices.Equal(got, []string{key}) {
 		t.Errorf("objects: %v", got)
+	}
+}
+
+// noGrace lets Reconcile take the objects the test has just put.
+func noGrace(t *testing.T) {
+	old := retention.ReconcileGrace
+	retention.ReconcileGrace = 0
+	t.Cleanup(func() { retention.ReconcileGrace = old })
+}
+
+// An archive without a row whose objects are recent may be one a running
+// server is putting, its row not yet recorded: Reconcile (run by the CLI,
+// whose locks the server does not see) leaves it for a later run rather
+// than recording the files put so far or deleting it as a second copy
+// (AI1).
+func TestReconcileLeavesRecentArchives(t *testing.T) {
+	e := setup(t)
+	ctx := context.Background()
+	acme := e.tenant("acme", 10)
+	j := e.job(acme, "busy-job", true)
+	// The server has put two of the three files and not yet the row.
+	for _, f := range []string{"invoice.xml", "report.json"} {
+		if err := e.fs.Put(ctx, "acme/2026/11/04/busy-job/"+f, strings.NewReader("x"), 1); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// And a second copy of an archived job, just written.
+	twice := e.job(acme, "twice-job", false)
+	if err := e.m.Archive(ctx, twice); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.fs.Put(ctx, "acme/2026/11/01/twice-job/invoice.xml", strings.NewReader("x"), 1); err != nil {
+		t.Fatal(err)
+	}
+	res, err := e.m.Reconcile(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := (retention.ReconcileResult{Recent: 2}); res != want {
+		t.Errorf("reconcile: %+v, want %+v", res, want)
+	}
+	if _, err := e.db.ArchiveOfJob(ctx, acme.ID, j.ID); err != store.ErrNotFound {
+		t.Errorf("an archive in the making recorded: %v", err)
+	}
+	if got := e.keys("acme/2026/11/01/"); len(got) != 1 {
+		t.Errorf("a recent second copy deleted: %v", got)
+	}
+	// The server ends the archiving: its row is its own, with all files.
+	if err := e.m.Archive(ctx, j); err != nil {
+		t.Fatal(err)
+	}
+	a, err := e.db.ArchiveOfJob(ctx, acme.ID, j.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(a.Files, retention.Files) {
+		t.Errorf("archive files %v", a.Files)
+	}
+	// Later, the second copy goes.
+	noGrace(t)
+	if res, err := e.m.Reconcile(ctx); err != nil || res != (retention.ReconcileResult{Duplicates: 1}) {
+		t.Errorf("later run: %+v, %v", res, err)
 	}
 }
