@@ -136,6 +136,8 @@ xrechnung-final-construction/valid-cii.xml	VAT	DE135792460	SR-2026-0312
 xrechnung-final-construction/valid-ubl.xml	VAT	DE135792460	SR-2026-0312
 xrechnung-heat-direct-debit-payee/valid-cii.xml	VAT	DE334455664	WV-2026-10-55102
 xrechnung-heat-direct-debit-payee/valid-ubl.xml	VAT	DE334455664	WV-2026-10-55102
+xrechnung-heating-oil-gross-prices/valid-cii.xml	VAT	DE207531866	HO-2026-11-3381
+xrechnung-heating-oil-gross-prices/valid-ubl.xml	VAT	DE207531866	HO-2026-11-3381
 xrechnung-occupational-physician/valid-cii.xml	TAX	203/250/61147	AM-2026-1031
 xrechnung-occupational-physician/valid-ubl.xml	TAX	203/250/61147	AM-2026-1031
 xrechnung-partial-invoice/valid-cii.xml	VAT	DE135792460	AR-2026-0312-02

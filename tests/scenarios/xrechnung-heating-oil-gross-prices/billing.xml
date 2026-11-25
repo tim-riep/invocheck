@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- An XRechnung of a heating oil dealer to a district school authority
+     (Leitweg-ID as buyer reference): heating oil for two schools priced
+     per 100 litres (base quantity) from a gross price less a price
+     discount of the framework contract (gross 118.90 - 9.65 = 109.25 per
+     100 l), the second delivery with a line allowance for a combined
+     order, a fuel additive per litre with a gross price, a tank inspection
+     at a flat price, a pump surcharge on the document and VAT of 19 %
+     rounded half down (8394.28 x 19 % = 1594.9132). Made up for
+     invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>HO-2026-11-3381</DocumentNumber>
+  <IssueDate>2026-11-24</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-24</PaymentDueDate>
+  <BuyerReference>05370012-SCHULEN-7</BuyerReference>
+  <ContractReference>RV-HEIZOEL-2025-2027</ContractReference>
+  <PurchaseOrderReference>RV-HEL-2026-04</PurchaseOrderReference>
+  <PaymentTerms>Zahlbar innerhalb von 30 Tagen ohne Abzug.</PaymentTerms>
+  <ProcessControl><BusinessProcess>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</BusinessProcess><SpecificationIdentifier>urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Brennstoffhandel Lippe-Ems GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 33017</LegalRegistrationIdentifier>
+    <VATIdentifier>DE207531866</VATIdentifier>
+    <ElectronicAddress schemeID="EM">rechnung@brennstoffe-lippe-ems.example</ElectronicAddress>
+    <PostalAddress><Line1>Kanalstraße 88</Line1><City>Lingen (Ems)</City><PostCode>49808</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Disposition Öffentliche Auftraggeber</ContactPoint><Telephone>+49 591 9120 40</Telephone><Email>dispo@brennstoffe-lippe-ems.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Landkreis Emsland (Beispiel), Schulamt</Name>
+    <ElectronicAddress schemeID="0204">05370012-SCHULEN-7</ElectronicAddress>
+    <PostalAddress><Line1>Ordeniederung 1</Line1><City>Meppen</City><PostCode>49716</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Gebäudemanagement Schulen</ContactPoint><Email>schulgebaeude@landkreis.example</Email></Contact>
+  </Buyer>
+  <Delivery>
+    <RecipientName>Gymnasium am Wall, Hausmeister</RecipientName>
+    <ActualDeliveryDate>2026-11-19</ActualDeliveryDate>
+    <Address><Line1>Am Wall 3</Line1><City>Meppen</City><PostCode>49716</PostCode><CountryCode>DE</CountryCode></Address>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>HO-2026-11-3381</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE75512108001245126199</AccountIdentifier><AccountName>Brennstoffhandel Lippe-Ems GmbH</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentCharge><Amount>38.50</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Pumpzuschlag Schlauchlänge über 40 m</Reason></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>8355.78</LineNetTotal>
+    <ChargeTotal>38.50</ChargeTotal>
+    <TotalWithoutVAT>8394.28</TotalWithoutVAT>
+    <VATTotal>1594.91</VATTotal>
+    <TotalWithVAT>9989.19</TotalWithVAT>
+    <AmountDue>9989.19</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>8394.28</TaxableAmount><VATAmount>1594.91</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Note>Gymnasium am Wall, Lieferschein 77120</Note>
+    <Quantity>4870</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>5320.48</NetAmount>
+    <PurchaseOrderLineReference>1</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>109.25</NetPrice><PriceDiscount>9.65</PriceDiscount><GrossPrice>118.90</GrossPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>LTR</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Heizöl EL schwefelarm</Name><ClassificationIdentifier schemeID="HS">27101943</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Note>Oberschule Nord, Lieferschein 77121</Note>
+    <Quantity>2615</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>2783.36</NetAmount>
+    <PurchaseOrderLineReference>1</PurchaseOrderLineReference>
+    <Allowance><Amount>73.53</Amount><Reason>Sammelbestellung zweite Abladestelle</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>109.25</NetPrice><PriceDiscount>9.65</PriceDiscount><GrossPrice>118.90</GrossPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>LTR</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Heizöl EL schwefelarm</Name><ClassificationIdentifier schemeID="HS">27101943</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>106.80</NetAmount>
+    <PurchaseOrderLineReference>2</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>8.90</NetPrice><PriceDiscount>1.00</PriceDiscount><GrossPrice>9.90</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Heizöl-Additiv Stabilisator</Name><SellerIdentifier>ADD-STAB-1L</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>145.14</NetAmount>
+    <PurchaseOrderLineReference>3</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>145.14</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Sichtprüfung Tankanlage mit Grenzwertgeber</Name></ItemInformation>
+  </Line>
+</BillingDocument>

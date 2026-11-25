@@ -1054,6 +1054,22 @@ var scenarios = []scenario{
 		{name: "freight-standard", about: "the freight charged at 19 % (S) without a breakdown for it",
 			edits: []edit{{"<VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate><Reason>Freight", "<VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Freight"}}, expect: rulesFor("BR-IC-08", "BR-S-01")},
 	}},
+	// Prices per 100 litres from a gross price less a price discount,
+	// checked by the rules of Peppol that XRechnung takes over.
+	{name: "xrechnung-heating-oil-gross-prices", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: vatKey("DE207531866", "HO-2026-11-3381"), variants: []scenarioVariant{
+		{name: "gross-price", about: "a gross price (BT-148) the price discount (BT-147) does not lead to the net price (BT-146)",
+			edits: []edit{{"<PriceDiscount>1.00</PriceDiscount><GrossPrice>9.90</GrossPrice>", "<PriceDiscount>1.00</PriceDiscount><GrossPrice>9.99</GrossPrice>"}}, expect: rulesFor("PEPPOL-EN16931-R046"), reject: true},
+		{name: "base-quantity-zero", about: "a price base quantity (BT-149) of 0",
+			edits: []edit{{"<PriceDetails><NetPrice>145.14</NetPrice></PriceDetails>", "<PriceDetails><NetPrice>145.14</NetPrice><BaseQuantity>0</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>"}}, expect: rulesFor("PEPPOL-EN16931-R121"), reject: true},
+		{name: "base-quantity-unit", about: "a price per 100 litres with the base quantity in cubic metres (BT-150)",
+			edits: []edit{{"<NetAmount>5320.48</NetAmount>\n    <PurchaseOrderLineReference>1</PurchaseOrderLineReference>\n    <PriceDetails><NetPrice>109.25</NetPrice><PriceDiscount>9.65</PriceDiscount><GrossPrice>118.90</GrossPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>LTR</BaseQuantityUnitCode>", "<NetAmount>5320.48</NetAmount>\n    <PurchaseOrderLineReference>1</PurchaseOrderLineReference>\n    <PriceDetails><NetPrice>109.25</NetPrice><PriceDiscount>9.65</PriceDiscount><GrossPrice>118.90</GrossPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>MTQ</BaseQuantityUnitCode>"}}, expect: rulesFor("PEPPOL-EN16931-R130"), reject: true},
+		{name: "accounting-currency-same", about: "the VAT accounting currency (BT-6) the same as the document currency",
+			edits: []edit{{"<DocumentCurrencyCode>EUR</DocumentCurrencyCode>", "<DocumentCurrencyCode>EUR</DocumentCurrencyCode>\n  <TaxCurrencyCode>EUR</TaxCurrencyCode>"}, {"<VATTotal>1594.91</VATTotal>", "<VATTotal>1594.91</VATTotal>\n    <VATTotalInAccountingCurrency>1594.91</VATTotalInAccountingCurrency>"}},
+			// UBL then holds two VAT totals in the same currency, so CEN
+			// adds both up; CII no longer tells BT-111 from BT-110 and holds
+			// two VAT totals with a breakdown for Peppol.
+			expect: map[string][]string{"ubl": {"BR-CO-15", "PEPPOL-EN16931-R005"}, "cii": {"BR-53", "BR-CO-15", "PEPPOL-EN16931-R005", "PEPPOL-EN16931-R053", "PEPPOL-EN16931-R054"}}},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

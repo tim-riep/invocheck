@@ -1794,7 +1794,17 @@ and e-mail addresses, and fails the run if it finds one.
   (in UBL two VAT totals in kroner then break BR-CO-15, in CII BT-111 is
   missing, BR-53) and charge the freight at 19 % without a breakdown for
   it (BR-S-01, BR-IC-08); a VAT total in the accounting currency above
-  zero though no VAT is due breaks no rule. Two cases cannot be variants:
+  zero though no VAT is due breaks no rule; an XRechnung of a heating oil
+  dealer to a school authority with heating oil for two schools priced per
+  100 litres (base quantity) from a gross price less a price discount, a
+  line allowance, an additive with a gross price per litre and a pump
+  surcharge on the document, whose variants break rules of Peppol that
+  XRechnung takes over (so reject): a gross price the discount does not
+  lead to the net price (PEPPOL-EN16931-R046), a base quantity of 0 (R121)
+  and one in another unit than the quantity (R130), besides the VAT
+  accounting currency of the document (R005, BR-CO-15; in CII BR-53, R053
+  and R054). Two cases cannot be
+  variants:
   CEN does not
   report BR-CO-25 (an amount due without due date or payment terms), and a
   type code XRechnung does not list (BR-DE-17) is a warning only. CEN
