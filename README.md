@@ -1803,7 +1803,15 @@ and e-mail addresses, and fails the run if it finds one.
   lead to the net price (PEPPOL-EN16931-R046), a base quantity of 0 (R121)
   and one in another unit than the quantity (R130), besides the VAT
   accounting currency of the document (R005, BR-CO-15; in CII BR-53, R053
-  and R054). Two cases cannot be
+  and R054); a car repair shop's brake service for a care service's fleet
+  vehicle (BT-18) with a line charge for the disposal of old parts, a line
+  allowance in percent, a fleet discount of 5 % on the document, a deposit
+  paid by card as prepaid amount and the rest by credit transfer, whose
+  variants give the discount in S a rate of 0 % (BR-S-06, BR-S-08), leave
+  out the line charge's amount (BR-43), the breakdown's VAT amount (BR-46),
+  the document number (BR-02, so the server could not count it) and the
+  issue date (BR-03), and deduct the deposit from the total with VAT as
+  well (BR-CO-15). Two cases cannot be
   variants:
   CEN does not
   report BR-CO-25 (an amount due without due date or payment terms), and a

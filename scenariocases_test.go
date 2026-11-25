@@ -1070,6 +1070,22 @@ var scenarios = []scenario{
 			// two VAT totals with a breakdown for Peppol.
 			expect: map[string][]string{"ubl": {"BR-CO-15", "PEPPOL-EN16931-R005"}, "cii": {"BR-53", "BR-CO-15", "PEPPOL-EN16931-R005", "PEPPOL-EN16931-R053", "PEPPOL-EN16931-R054"}}},
 	}},
+	// A deposit paid by card before a brake service, the rest by credit
+	// transfer, with a fleet discount in percent on the document.
+	{name: "car-repair-fleet-deposit", cius: zugferdEN16931, key: vatKey("DE318472059", "WS-26-11-0742"), variants: []scenarioVariant{
+		{name: "allowance-rate-zero", about: "the fleet discount in S at a VAT rate of 0 %",
+			edits: []edit{{"<VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Flottenrabatt</Reason>", "<VATCategoryCode>S</VATCategoryCode><VATRate>0</VATRate><Reason>Flottenrabatt</Reason>"}}, expect: rulesFor("BR-S-06", "BR-S-08")},
+		{name: "line-charge-amount", about: "the charge for the disposal of old parts without amount (BT-141)",
+			edits: []edit{{"<Charge><Amount>12.50</Amount>", "<Charge>"}}, expect: map[string][]string{"ubl": {"BR-43"}, "cii": {"BR-43", "(structural)", "FX-SCH-A-000547"}}},
+		{name: "breakdown-vat-amount", about: "the breakdown without its VAT amount (BT-117)",
+			edits: []edit{{"<VATAmount>105.43</VATAmount>", ""}}, expect: map[string][]string{"ubl": {"BR-46", "BR-CO-14", "BR-CO-17", "BR-S-09"}, "cii": {"BR-46", "BR-CO-14", "BR-CO-17", "BR-S-09", "FX-SCH-A-000176"}}},
+		{name: "document-number", about: "no document number (BT-1), so the server could not count it either",
+			edits: []edit{{"<DocumentNumber>WS-26-11-0742</DocumentNumber>", ""}}, expect: map[string][]string{"ubl": {"BR-02"}, "cii": {"BR-02", "(structural)", "FX-SCH-A-000019"}}},
+		{name: "issue-date", about: "no issue date (BT-2)",
+			edits: []edit{{"<IssueDate>2026-11-24</IssueDate>", ""}}, expect: map[string][]string{"ubl": {"BR-03"}, "cii": {"BR-03", "(structural)"}}},
+		{name: "total-less-deposit", about: "the deposit (BT-113) deducted from the total with VAT (BT-112) as well",
+			edits: []edit{{"<TotalWithVAT>660.31</TotalWithVAT>", "<TotalWithVAT>460.31</TotalWithVAT>"}, {"<AmountDue>460.31</AmountDue>", "<AmountDue>260.31</AmountDue>"}}, expect: rulesFor("BR-CO-15")},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

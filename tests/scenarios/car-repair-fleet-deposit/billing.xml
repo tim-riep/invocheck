@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A car repair shop bills a brake service of a fleet vehicle to a
+     care service: parts, brake fluid by the litre, labour in hours with a
+     line charge for the disposal of old parts, tyre storage with a line
+     allowance of 10 %, a fleet discount of 5 % on the document
+     (584.08 x 5 % = 29.204), VAT of 19 % rounded half up (554.88 x 19 % =
+     105.4272), a deposit paid by card when the car was brought in as
+     prepaid amount and the rest by SEPA credit transfer. The vehicle is
+     the invoiced object (BT-18). Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>WS-26-11-0742</DocumentNumber>
+  <IssueDate>2026-11-24</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-08</PaymentDueDate>
+  <BuyerReference>Fuhrpark K-PD 418</BuyerReference>
+  <BilledObjectIdentifier schemeID="AAJ">WF0XXXTTGXPK41873</BilledObjectIdentifier>
+  <Note><SubjectCode>AAI</SubjectCode><Content>Anzahlung von 200,00 EUR per Karte am 20.11.2026 bei Auftragserteilung geleistet.</Content></Note>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Kfz-Meisterbetrieb Rhein-Sieg GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 14872</LegalRegistrationIdentifier>
+    <VATIdentifier>DE318472059</VATIdentifier>
+    <PostalAddress><Line1>Frankfurter Straße 210</Line1><City>Siegburg</City><PostCode>53721</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Serviceannahme</ContactPoint><Telephone>+49 2241 30 77 0</Telephone><Email>service@kfz-rhein-sieg.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Ambulanter Pflegedienst Siebengebirge gGmbH</Name>
+    <VATIdentifier>DE811907980</VATIdentifier>
+    <PostalAddress><Line1>Drachenfelsstraße 5</Line1><City>Königswinter</City><PostCode>53639</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <ActualDeliveryDate>2026-11-21</ActualDeliveryDate>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>WS-26-11-0742</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE53370502990001234567</AccountIdentifier><AccountName>Kfz-Meisterbetrieb Rhein-Sieg GmbH</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>29.20</Amount><BaseAmount>584.08</BaseAmount><Percentage>5</Percentage><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Flottenrabatt</Reason><ReasonCode>95</ReasonCode></DocumentAllowance>
+  <DocumentTotals>
+    <LineNetTotal>584.08</LineNetTotal>
+    <AllowanceTotal>29.20</AllowanceTotal>
+    <TotalWithoutVAT>554.88</TotalWithoutVAT>
+    <VATTotal>105.43</VATTotal>
+    <TotalWithVAT>660.31</TotalWithVAT>
+    <PaidAmount>200.00</PaidAmount>
+    <AmountDue>460.31</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>554.88</TaxableAmount><VATAmount>105.43</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>179.80</NetAmount>
+    <PriceDetails><NetPrice>89.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bremsscheibe vorne, belüftet</Name><SellerIdentifier>BS-0986479</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>SET</UnitCode>
+    <NetAmount>64.50</NetAmount>
+    <PriceDetails><NetPrice>64.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bremsbelagsatz vorne</Name><SellerIdentifier>BB-0986494</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>2.75</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>282.00</NetAmount>
+    <Charge><Amount>12.50</Amount><Reason>Entsorgung Altteile</Reason></Charge>
+    <PriceDetails><NetPrice>98.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Arbeitszeit Bremsen vorne erneuern, Bremsflüssigkeit wechseln</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>1.2</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>22.68</NetAmount>
+    <PriceDetails><NetPrice>18.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bremsflüssigkeit DOT 4</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>35.10</NetAmount>
+    <Allowance><Amount>3.90</Amount><BaseAmount>39.00</BaseAmount><Percentage>10</Percentage><Reason>Saisonrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>39.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Einlagerung Winterreifen Saison 2026/27</Name></ItemInformation>
+  </Line>
+</BillingDocument>

@@ -18,6 +18,8 @@ canary-restaurant-supplies/valid-cii.xml	VAT	ESB38541272	TF-A-2026-01874
 canary-restaurant-supplies/valid-ubl.xml	VAT	ESB38541272	TF-A-2026-01874
 cancellation-negative/valid-cii.xml	VAT	DE314159279	ST-2026-0031
 cancellation-negative/valid-ubl.xml	VAT	DE314159279	ST-2026-0031
+car-repair-fleet-deposit/valid-cii.xml	VAT	DE318472059	WS-26-11-0742
+car-repair-fleet-deposit/valid-ubl.xml	VAT	DE318472059	WS-26-11-0742
 carpenter-instalments/valid-cii.xml	VAT	DE817263547	TS-2026-0388
 carpenter-instalments/valid-ubl.xml	VAT	DE817263547	TS-2026-0388
 ceuta-ipsi/valid-cii.xml	VAT	ESA12345674	CE-2026-0208
