@@ -64,6 +64,8 @@ foreign-currency-vat/valid-cii.xml	VAT	DE987654328	USD-2026-0042
 foreign-currency-vat/valid-ubl.xml	VAT	DE987654328	USD-2026-0042
 forwarder-seven-categories/valid-cii.xml	VAT	DE246813573	HL-2026-10-0912
 forwarder-seven-categories/valid-ubl.xml	VAT	DE246813573	HL-2026-10-0912
+greek-wholesaler-el-prefix/valid-cii.xml	VAT	EL800715345	ΤΔΑ-Α-2026-3187
+greek-wholesaler-el-prefix/valid-ubl.xml	VAT	EL800715345	ΤΔΑ-Α-2026-3187
 handwritten-prefixes/valid-cii.xml	VAT	DE 314 159 262	HW-2026-0001
 handwritten-prefixes/valid-ubl.xml	VAT	DE 314 159 262	HW-2026-0001
 hungary-eur-vat-in-huf/valid-cii.xml	VAT	HU24680242	DN-2026/004318
@@ -92,6 +94,8 @@ resend-car-repair/valid-cii.xml	VAT	DE318472059	ws-26-11-0742
 resend-car-repair/valid-ubl.xml	VAT	DE318472059	ws-26-11-0742
 resend-duplicate/valid-cii.xml	VAT	DE 987 654 328	usd-2026-0042
 resend-duplicate/valid-ubl.xml	VAT	DE 987 654 328	usd-2026-0042
+resend-greek-wholesaler/valid-cii.xml	VAT	EL 800 715 345	τδα-α-2026-3187
+resend-greek-wholesaler/valid-ubl.xml	VAT	EL 800 715 345	τδα-α-2026-3187
 resend-hungarian-printer/valid-cii.xml	VAT	HU 2468-0242	dn-2026/004318
 resend-hungarian-printer/valid-ubl.xml	VAT	HU 2468-0242	dn-2026/004318
 resend-lab-supplies/valid-cii.xml	VAT	DE-135.724.680	LV-2026-48213

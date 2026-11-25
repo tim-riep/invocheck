@@ -1927,7 +1927,16 @@ and e-mail addresses, and fails the run if it finds one.
   round up without changing the rounding amount (BR-CO-16), put the rooms
   at 8.1 % (BR-S-08), write the identifier as UID CHE-… without a country
   prefix (BR-CO-09; MWST CHE-… would pass, MW being Malawi) or leave out
-  the QR-IBAN (BR-50; BR-61 and CII-SR-470 in CII). Two cases cannot be
+  the QR-IBAN (BR-50; BR-61 and CII-SR-470 in CII); a Greek food
+  wholesaler's invoice to a taverna in Thessaloniki at 13 % and 24 % with a
+  document number in Greek letters and VAT identifiers with the prefix EL,
+  issued under CEN 1.3.16 (the BR-CO-09 of CEN 1.3.17 lists no EL and
+  rejects every Greek VAT identifier), whose variants put the detergent at
+  13 % (BR-S-08) or leave the delivery charge out of the charge total
+  (BR-CO-12, BR-CO-13); `resend-greek-wholesaler`, that invoice sent again
+  with the number in lower case Greek letters and the VAT identifier with
+  spaces (one document for the server; in lower case, the identifier would
+  break BR-CO-09). Two cases cannot be
   variants:
   CEN does not
   report BR-CO-25 (an amount due without due date or payment terms), and a

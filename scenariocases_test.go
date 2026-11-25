@@ -1136,6 +1136,16 @@ var scenarios = []scenario{
 	// VAT identifier and the number in lower case: one document for the
 	// server.
 	{name: "resend-car-repair", cius: zugferdEN16931, key: vatKey("DE318472059", "ws-26-11-0742")},
+	// Issued before 15 November 2026: the BR-CO-09 of CEN 1.3.17 lists
+	// no EL, so it rejects every Greek VAT identifier.
+	{name: "greek-wholesaler-el-prefix", cius: zugferdEN16931, key: vatKey("EL800715345", "ΤΔΑ-Α-2026-3187"), variants: []scenarioVariant{
+		{name: "detergent-rate", about: "the detergent at the 13 % of the food, the breakdown unchanged",
+			edits: []edit{{"<VATRate>24</VATRate></VATInformation>\n    <ItemInformation><Name>Απορρυπαντικό", "<VATRate>13</VATRate></VATInformation>\n    <ItemInformation><Name>Απορρυπαντικό"}}, expect: rulesFor("BR-S-08")},
+		{name: "delivery-total", about: "a charge total (BT-108) without the delivery charge",
+			edits: []edit{{"<ChargeTotal>15.00</ChargeTotal>", "<ChargeTotal>0.00</ChargeTotal>"}}, expect: rulesFor("BR-CO-12", "BR-CO-13")},
+	}},
+	// Greek letters in lower case: the server upper-cases them.
+	{name: "resend-greek-wholesaler", cius: zugferdEN16931, key: vatKey("EL 800 715 345", "τδα-α-2026-3187")},
 	// The UID with the suffix MWST is the key, as written; the server
 	// removes its dots, hyphens and spaces.
 	{name: "swiss-mountain-hotel-qr-bill", cius: zugferdEN16931, key: vatKey("CHE-109.322.551 MWST", "BH-27-00094"), variants: []scenarioVariant{
