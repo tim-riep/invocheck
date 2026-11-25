@@ -2020,7 +2020,12 @@ and e-mail addresses, and fails the run if it finds one.
   leave out the exemption reason (BR-E-10) or the reason of the line
   discount (BR-42, BR-CO-23), or drop the teachers' free places from
   the allowance total (BR-CO-11,
-  BR-CO-13). One case
+  BR-CO-13); a printing house in Sofia crediting a publisher in euros
+  for an invoice of December 2025 in leva, issued in February 2026 and so
+  before the profiles of ZUGFeRD 2.5.2 apply, whose variants leave out
+  the number of the preceding invoice (BR-55, and UBL-SR-07 in UBL),
+  break the Bulgarian check digit of seller or buyer (BR-INVOCHECK-2) or
+  put the books at 20 % (BR-S-08). One case
   cannot be a variant: CEN does not report BR-CO-25 (an amount due
   without due date or payment terms). CEN checks a VAT amount only to
   within one unit of the currency, so a VAT amount cut off at the cent

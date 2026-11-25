@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A printing house in Sofia issues a credit note (381) to a publisher in
+     euros, Bulgaria's currency since 1 January 2026, for an invoice of
+     December 2025 that was issued in leva (BG-3): misprinted books
+     returned at 9 % and a price reduction on brochures with faded colours
+     at 20 %. The note gives the credit in leva at the fixed rate
+     of 1.95583; the refund goes by credit transfer to the publisher's
+     account. A Bulgarian VAT identifier of a company has nine digits, the
+     last a check digit modulo 11. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>0000000412</DocumentNumber>
+  <IssueDate>2026-02-10</IssueDate>
+  <DocumentTypeCode>381</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-02-24</PaymentDueDate>
+  <BuyerReference>Издателство / Г. Петрова</BuyerReference>
+  <PaymentTerms>Възстановяване по банков път в срок от 14 дни.</PaymentTerms>
+  <Note><Content>Кредитно известие към фактура 0000004127 от 18.12.2025, издадена в лева; 1 377,12 EUR = 2 693,41 лв. по курс 1,95583. Основание: върнати дефектни книги и отстъпка за брошури.</Content></Note>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <PrecedingDocument><Reference>0000004127</Reference><IssueDate>2025-12-18</IssueDate></PrecedingDocument>
+  <Seller>
+    <Name>Печатница Витоша ЕООД</Name>
+    <LegalRegistrationIdentifier>204187364</LegalRegistrationIdentifier>
+    <VATIdentifier>BG204187364</VATIdentifier>
+    <PostalAddress><Line1>бул. Цариградско шосе 117</Line1><City>София</City><PostCode>1784</PostCode><CountryCode>BG</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Счетоводство</ContactPoint><Telephone>+359 2 974 31 20</Telephone><Email>schetovodstvo@pechatnica-vitosha.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Издателство Родопи АД</Name>
+    <VATIdentifier>BG131042596</VATIdentifier>
+    <PostalAddress><Line1>ул. Иван Вазов 18</Line1><City>Пловдив</City><PostCode>4000</PostCode><CountryCode>BG</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <ActualDeliveryDate>2025-12-16</ActualDeliveryDate>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>КИ 0000000412 към Ф 0000004127</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>BG60STSA93000087654321</AccountIdentifier><AccountName>Издателство Родопи АД</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentTotals>
+    <LineNetTotal>1218.00</LineNetTotal>
+    <TotalWithoutVAT>1218.00</TotalWithoutVAT>
+    <VATTotal>159.12</VATTotal>
+    <TotalWithVAT>1377.12</TotalWithVAT>
+    <AmountDue>1377.12</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>768.00</TaxableAmount><VATAmount>69.12</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>9</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>450.00</TaxableAmount><VATAmount>90.00</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>20</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Note>Протокол за рекламация 14/2026</Note>
+    <Quantity>120</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>768.00</NetAmount>
+    <PriceDetails><NetPrice>6.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>9</VATRate></VATInformation>
+    <ItemInformation><Name>Върнати книги „Пътеводител Родопи“, грешен печат</Name><StandardIdentifier schemeID="0160">9786197512342</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>2500</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>450.00</NetAmount>
+    <PriceDetails><NetPrice>0.18</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>20</VATRate></VATInformation>
+    <ItemInformation><Name>Отстъпка за брошури с избледнели цветове</Name></ItemInformation>
+  </Line>
+</BillingDocument>

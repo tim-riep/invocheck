@@ -12,6 +12,8 @@ belgian-clearing/valid-cii.xml	VAT	BE0123456749	VF/2026/11/0418
 belgian-clearing/valid-ubl.xml	VAT	BE0123456749	VF/2026/11/0418
 beverage-wholesale-empties/valid-cii.xml	VAT	DE415926530	GH-2026-11-03318
 beverage-wholesale-empties/valid-ubl.xml	VAT	DE415926530	GH-2026-11-03318
+bulgarian-printer-credit-note-euro/valid-cii.xml	VAT	BG204187364	0000000412
+bulgarian-printer-credit-note-euro/valid-ubl.xml	VAT	BG204187364	0000000412
 canary-islands/valid-cii.xml	VAT	ESA12345674	LP-2026/0457
 canary-islands/valid-ubl.xml	VAT	ESA12345674	LP-2026/0457
 canary-restaurant-supplies/valid-cii.xml	VAT	ESB38541272	TF-A-2026-01874

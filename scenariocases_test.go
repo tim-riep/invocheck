@@ -1307,6 +1307,22 @@ var scenarios = []scenario{
 		{name: "allowance-total", about: "an allowance total (BT-107) without the free places of the teachers",
 			edits: []edit{{"<AllowanceTotal>460.00</AllowanceTotal>", "<AllowanceTotal>0.00</AllowanceTotal>"}}, expect: rulesFor("BR-CO-11", "BR-CO-13")},
 	}},
+	// A credit note in euros for an invoice in leva: Bulgaria took the
+	// euro on 1 January 2026. Issued in February 2026, before the profiles
+	// of ZUGFeRD 2.5.2 apply (1 September 2026), so no CIUS checks it.
+	{name: "bulgarian-printer-credit-note-euro", key: vatKey("BG204187364", "0000000412"), variants: []scenarioVariant{
+		{name: "preceding-reference", about: "the invoice in leva as preceding invoice without its number (BT-25)",
+			edits: []edit{{"<Reference>0000004127</Reference>", ""}},
+			// Without the CIUS, CII does not get the FX-SCH-A-000415 of
+			// polish-coffee-credit-note.
+			expect: map[string][]string{"ubl": {"BR-55", "UBL-SR-07"}, "cii": {"BR-55"}}},
+		{name: "seller-vat-check", about: "a Bulgarian VAT identifier of the seller with a wrong check digit",
+			edits: []edit{{"<VATIdentifier>BG204187364</VATIdentifier>", "<VATIdentifier>BG204187365</VATIdentifier>"}}, expect: rulesFor("BR-INVOCHECK-2")},
+		{name: "buyer-vat-check", about: "a Bulgarian VAT identifier of the buyer with a wrong check digit",
+			edits: []edit{{"<VATIdentifier>BG131042596</VATIdentifier>", "<VATIdentifier>BG131042597</VATIdentifier>"}}, expect: rulesFor("BR-INVOCHECK-2")},
+		{name: "book-rate", about: "the returned books at the 20 % of the brochures, the breakdown unchanged",
+			edits: []edit{{"<VATRate>9</VATRate></VATInformation>", "<VATRate>20</VATRate></VATInformation>"}}, expect: rulesFor("BR-S-08")},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,
