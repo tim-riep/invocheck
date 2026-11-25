@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/tim-riep/invocheck/server/store"
 )
@@ -33,6 +34,20 @@ func TestBackupRestoreExportDelete(t *testing.T) {
 	ctx := context.Background()
 	live, err := store.Open(ctx, filepath.Join(dir, "data", "main.db"))
 	if err != nil {
+		t.Fatal(err)
+	}
+	// A session in the backup: the restore ends it (AE1), as it may have
+	// ended after the backup was written.
+	acme, err := live.TenantBySlug(ctx, "acme")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ann, err := live.UserByEmail(ctx, acme.ID, "ann@acme.test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	sess := &store.Session{ID: "s1", TenantID: acme.ID, CSRFToken: "c", ExpiresAt: time.Now().Add(time.Hour), User: *ann}
+	if err := live.CreateSession(ctx, sess, "", ""); err != nil {
 		t.Fatal(err)
 	}
 	backup := filepath.Join(dir, "backup.db")
@@ -118,6 +133,14 @@ func TestBackupRestoreExportDelete(t *testing.T) {
 	}
 	if out := mustOK("tenant", "list"); !strings.Contains(out, "acme") {
 		t.Errorf("acme not restored: %s", out)
+	}
+	if db, err := store.Open(ctx, filepath.Join(dir, "data", "main.db")); err != nil {
+		t.Fatal(err)
+	} else {
+		if _, err := db.SessionByID(ctx, "s1"); err != store.ErrNotFound {
+			t.Errorf("a session of the backup outlives the restore: %v", err)
+		}
+		db.Close()
 	}
 	mustOK("tenant", "create", "delta")
 	if delta := tenantID("delta"); delta <= gamma {

@@ -113,6 +113,14 @@ func dbRestore(ctx context.Context, cfg config.Config, args []string, stdout, st
 	}
 	defer db.Close()
 	now, _ := db.SchemaVersion(ctx)
+	// The backup's sessions include those ended after it was written (a
+	// logout, a new password, a disabled user or tenant): every user logs
+	// in again (AE1).
+	if n, err := db.DeleteAllSessions(ctx); err != nil {
+		return fmt.Errorf("db restore: the sessions of the backup could not be removed; the database is restored, remove them before the server starts: %w", err)
+	} else if n > 0 {
+		fmt.Fprintf(stdout, "%d sessions of the backup ended; the users log in again\n", n)
+	}
 	// The tenants created after the backup are gone; their ids stay
 	// taken, as those of deleted tenants are.
 	if kept != "" {

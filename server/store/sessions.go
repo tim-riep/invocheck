@@ -85,6 +85,18 @@ func (d *DB) DeleteOtherSessions(ctx context.Context, tenantID, userID int64, ke
 	return err
 }
 
+// DeleteAllSessions removes every session of the panels, the
+// administrators' too, and returns how many there were. A restore runs
+// it: the sessions of the backup include those ended since (a new
+// password, a disabled user, a logout), which would come back to life.
+func (d *DB) DeleteAllSessions(ctx context.Context) (int64, error) {
+	res, err := d.sql.ExecContext(ctx, `DELETE FROM sessions`)
+	if err != nil {
+		return 0, err
+	}
+	return res.RowsAffected()
+}
+
 // PurgeSessions removes the sessions past their absolute expiry or idle
 // since before idleCutoff.
 func (d *DB) PurgeSessions(ctx context.Context, idleCutoff time.Time) (int64, error) {

@@ -1279,7 +1279,8 @@ are its finding numbers.
     `measure.db` and `outbox.db`), readable by its owner only (AC2).
     `db restore -yes` runs offline: it checks integrity and schema
     version, keeps the replaced file, migrates an older backup and keeps
-    the ids of tenants the backup lacks taken (AD4). Decided: no online
+    the ids of tenants the backup lacks taken (AD4) and ends every
+    session of the backup (AE1). Decided: no online
     restore (the server holds caches and connections) and no detection
     of a running server (documented). The buffer is not backed up; the
     archives are backed up with the providers' own means (README).
