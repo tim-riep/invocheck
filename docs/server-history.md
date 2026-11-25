@@ -2548,8 +2548,19 @@ a whole.
   with retention off are left (their expiry is unknown) and logged, and
   so are those whose job has no row below a slug another tenant had
   before (deleted, or forgotten by the restore: `DB.SlugTakenBefore`),
-  which may be that tenant's; other keys are left alone. The restore says to run it. Decided against
+  which may be that tenant's; other keys are left alone. The providers list in key order, so one archive
+  is held at a time. The restore says to run it. Decided against
   running it inside the restore, which runs without the providers'
   network and must not fail on them. Tests
   `TestReconcileAdoptsArchivesWithoutRows`,
   `TestReconcileLeavesArchivesOfAFormerTenant`, `TestBackupRestoreExportDelete`.
+- **AH2 After a restore, the buffer kept the files of newer jobs for
+  good.** The buffer sweep goes by the rows: a restore of `main.db`
+  left the directories of the jobs made after the backup, invoices
+  included, in `data_dir/buffer/{slug}/` with no row to expire them, and
+  so did a crash between a submission's files and its row. The jobs
+  manager removes, once a start, every job directory older than
+  `jobs.OrphanGrace` (10 minutes) whose job has no row or is expired
+  (`SweepOrphans`), reading the directories in chunks; a slug without a
+  tenant (one a restore forgot, AD4) is left as before. Test
+  `TestSweepOrphans`.

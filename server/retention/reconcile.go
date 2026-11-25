@@ -80,10 +80,6 @@ func (m *Manager) Reconcile(ctx context.Context) (ReconcileResult, error) {
 func (m *Manager) reconcile(ctx context.Context, t *store.Tenant, res *ReconcileResult) error {
 	m.countMu.Lock()
 	defer m.countMu.Unlock()
-	// Only the archives without a row are held: after a restore, the few
-	// made since the backup.
-	var orphans []*orphan
-	byPrefix := map[string]*orphan{}
 	seen := map[blob.Store]bool{}
 	for _, name := range m.o.Blobs.Names() {
 		bs, _, err := m.o.Blobs.Get(name)
@@ -91,10 +87,19 @@ func (m *Manager) reconcile(ctx context.Context, t *store.Tenant, res *Reconcile
 			continue
 		}
 		seen[bs] = true
-		// The listing is in the order of the keys with most providers:
-		// the decision on the last prefix saves the queries of its other
-		// files.
+		// Every provider lists in the order of the keys, so the files of
+		// an archive come one after the other: one archive without a row
+		// is held at a time, recorded when the next prefix starts.
+		var cur *orphan
 		lastPrefix, lastCovered := "", false
+		flush := func() error {
+			x := cur
+			cur = nil
+			if x == nil {
+				return nil
+			}
+			return m.adopt(ctx, t, x, res)
+		}
 		for o, err := range bs.List(ctx, t.Slug+"/") {
 			if err != nil {
 				return fmt.Errorf("retention: reconcile %s in %s: %w", t.Slug, name, &ProviderError{Provider: name, Err: err})
@@ -105,28 +110,22 @@ func (m *Manager) reconcile(ctx context.Context, t *store.Tenant, res *Reconcile
 				continue
 			}
 			if prefix != lastPrefix {
-				lastPrefix = prefix
-				covered, err := m.covered(ctx, t.ID, jobID, prefix, bs)
-				if err != nil {
+				if err := flush(); err != nil {
 					return err
 				}
-				lastCovered = covered
+				lastPrefix = prefix
+				if lastCovered, err = m.covered(ctx, t.ID, jobID, prefix, bs); err != nil {
+					return err
+				}
+				if !lastCovered {
+					cur = &orphan{provider: name, bs: bs, prefix: prefix, jobID: jobID, day: day, files: map[string]int64{}}
+				}
 			}
-			if lastCovered {
-				continue
+			if !lastCovered {
+				cur.files[file] = o.Size
 			}
-			key := name + "\x00" + prefix
-			x := byPrefix[key]
-			if x == nil {
-				x = &orphan{provider: name, bs: bs, prefix: prefix, jobID: jobID, day: day, files: map[string]int64{}}
-				byPrefix[key] = x
-				orphans = append(orphans, x)
-			}
-			x.files[file] = o.Size
 		}
-	}
-	for _, x := range orphans {
-		if err := m.adopt(ctx, t, x, res); err != nil {
+		if err := flush(); err != nil {
 			return err
 		}
 	}

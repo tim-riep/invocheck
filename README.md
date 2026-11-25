@@ -1021,7 +1021,11 @@ the process is stopped).
 
 **Backup of the buffer and the archive.** The buffer (`data_dir/buffer`)
 holds checks for hours or days and is not worth a backup: after a
-restore, jobs whose files are missing answer 410 like expired ones. The
+restore, jobs whose files are missing answer 410 like expired ones, and
+the files of jobs the restored database does not have (made after the
+backup) are removed at the next start, as are those a crash left between
+a submission's files and its record (directories older than ten minutes
+without their job; a directory of a slug without a tenant is left). The
 archive is the storage providers'; back them up with their own means and
 keep the restore in step with the database's (an archive record without
 its objects is listed but its download is 404). Objects without a
