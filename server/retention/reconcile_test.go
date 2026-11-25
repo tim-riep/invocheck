@@ -1,0 +1,109 @@
+package retention_test
+
+import (
+	"context"
+	"io"
+	"slices"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/tim-riep/invocheck/server/retention"
+	"github.com/tim-riep/invocheck/server/store"
+)
+
+// After a restore of main.db, the archives made after the backup have
+// objects but no row: Reconcile records them, so they are served,
+// exported and deleted at their date, and deletes a second copy of a job
+// archived again under another key (AH1).
+func TestReconcileAdoptsArchivesWithoutRows(t *testing.T) {
+	e := setup(t)
+	ctx := context.Background()
+	acme := e.tenant("acme", 10)
+	e.tenant("beta", 0)
+	put := func(key, body string) {
+		t.Helper()
+		if err := e.fs.Put(ctx, key, strings.NewReader(body), int64(len(body))); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	// kept: archived, its row lost by the restore, the job's row is back.
+	kept := e.job(acme, "kept-job", true)
+	if err := e.m.Archive(ctx, kept); err != nil {
+		t.Fatal(err)
+	}
+	a, err := e.db.ArchiveOfJob(ctx, acme.ID, kept.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := e.db.DeleteArchive(ctx, acme.ID, a.ID); err != nil {
+		t.Fatal(err)
+	}
+	// gone: archived 20 days ago by a job the backup does not have; past
+	// the tenant's 10 days.
+	put("acme/2026/10/15/gone-job/invoice.xml", "<Invoice/>")
+	put("acme/2026/10/15/gone-job/report.json", "{}")
+	// twice: archived (row) and an older copy under another day.
+	twice := e.job(acme, "twice-job", false)
+	if err := e.m.Archive(ctx, twice); err != nil {
+		t.Fatal(err)
+	}
+	put("acme/2026/11/01/twice-job/invoice.xml", "<Invoice/>")
+	// Not an archive's file: left alone.
+	put("acme/notes.txt", "x")
+	// A tenant with retention off: left, counted.
+	put("beta/2026/11/01/beta-job/invoice.xml", "<Invoice/>")
+
+	res, err := e.m.Reconcile(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := retention.ReconcileResult{Adopted: 2, Duplicates: 1, Left: 1, Unknown: 1}
+	if res != want {
+		t.Errorf("reconcile: %+v, want %+v", res, want)
+	}
+	// kept is served again, with the job's data and its day.
+	b, err := e.db.ArchiveOfJob(ctx, acme.ID, kept.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if b.KeyPrefix != a.KeyPrefix || !slices.Equal(b.Files, a.Files) || b.Size != a.Size || b.Verdict != "valid" || b.InputName != "in.xml" {
+		t.Errorf("adopted %+v, was %+v", b, a)
+	}
+	if day := e.now.Truncate(24 * time.Hour); !b.CreatedAt.Equal(day) || !b.ExpiresAt.Equal(day.Add(10*24*time.Hour)) {
+		t.Errorf("adopted created %v expires %v", b.CreatedAt, b.ExpiresAt)
+	}
+	rc, _, _, err := e.m.Open(ctx, acme.ID, b.ID, "invoice.xml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, _ := io.ReadAll(rc)
+	rc.Close()
+	if string(body) != "<Invoice/>" {
+		t.Errorf("served %q", body)
+	}
+	if got := e.keys("acme/2026/11/01/"); len(got) != 0 {
+		t.Errorf("the second copy is left: %v", got)
+	}
+	if got := e.keys("beta/"); len(got) != 1 {
+		t.Errorf("beta's objects: %v", got)
+	}
+	// gone is past its date: the sweep deletes it.
+	if _, err := e.db.ArchiveOfJob(ctx, acme.ID, "gone-job"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.m.SweepNow(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if got := e.keys("acme/2026/10/15/"); len(got) != 0 {
+		t.Errorf("the expired archive's objects are left: %v", got)
+	}
+	if _, err := e.db.ArchiveOfJob(ctx, acme.ID, "gone-job"); err != store.ErrNotFound {
+		t.Errorf("the expired archive's row: %v", err)
+	}
+	// A second run changes nothing.
+	if res, err := e.m.Reconcile(ctx); err != nil || res != (retention.ReconcileResult{Left: 1, Unknown: 1}) {
+		t.Errorf("second run: %+v, %v", res, err)
+	}
+}

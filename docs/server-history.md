@@ -2525,3 +2525,28 @@ are AG.
   work in batches of `jobs.SweepBatch` (1000), oldest expiry first,
   each its own transaction. Tests `TestExpireAndPurgeInBatches`,
   `TestSweepInBatches`.
+
+## Twenty-ninth review after M14 (AH)
+
+A twenty-ninth pass (AH) over the commits of AF and AG and the server as
+a whole.
+
+- **AH1 After a restore, the archives made since the backup were kept
+  for good.** A restore of `main.db` loses the rows of the archives
+  recorded after the backup, while their objects stay in the providers:
+  they were not listed, served or exported, and the sweep, which deletes
+  by row, never deleted them at their date, so a tenant's invoices
+  outlived its retention days (only "Recount" counted them). The jobs
+  whose rows came back done but whose buffer files had gone failed their
+  archiving at every sweep until their retention passed. New
+  `retention.Manager.Reconcile` and the command `retention reconcile`
+  list each tenant's objects and record every archive without a row by
+  its key (`{slug}/{yyyy}/{mm}/{dd}/{job id}/`): created on that day,
+  expiring the tenant's retention days later, mode, name and verdict from
+  the job's row if any. A copy of a job that has an archive under another
+  key (checked again after the restore) is deleted; archives of a tenant
+  with retention off are left (their expiry is unknown) and logged; other
+  keys are left alone. The restore says to run it. Decided against
+  running it inside the restore, which runs without the providers'
+  network and must not fail on them. Tests
+  `TestReconcileAdoptsArchivesWithoutRows`, `TestBackupRestoreExportDelete`.

@@ -136,7 +136,8 @@ func TestBackupRestoreExportDelete(t *testing.T) {
 	}
 	if out := mustOK("db", "restore", "-yes", backup); !strings.Contains(out, "kept as") || !strings.Contains(out, "1 tenants of the replaced database are not in the backup (gamma)") ||
 		!strings.Contains(out, "1 API keys revoked, 0 users and 1 tenants disabled") ||
-		!strings.Contains(out, "1 tenants deleted after the backup are back, disabled, with their rows but without their files (acme)") {
+		!strings.Contains(out, "1 tenants deleted after the backup are back, disabled, with their rows but without their files (acme)") ||
+		!strings.Contains(out, "run retention reconcile") {
 		t.Errorf("restore: %q", out)
 	}
 	if out := mustOK("tenant", "list"); !strings.Contains(out, "acme") {
@@ -160,6 +161,10 @@ func TestBackupRestoreExportDelete(t *testing.T) {
 	}
 	if lines := strings.Split(strings.TrimSpace(mustOK("apikey", "list", "beta")), "\n"); len(lines) != 2 || strings.HasSuffix(lines[1], "-") {
 		t.Errorf("beta's revoked key is open again: %q", lines)
+	}
+	// The archives the providers hold without a record (AH1): none here.
+	if out := mustOK("retention", "reconcile"); !strings.Contains(out, "0 archives without a record recorded") {
+		t.Errorf("reconcile: %q", out)
 	}
 	mustOK("tenant", "create", "delta")
 	if delta := tenantID("delta"); delta <= gamma {

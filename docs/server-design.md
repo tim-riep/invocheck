@@ -1286,7 +1286,9 @@ are its finding numbers.
   and schema version, keeps the replaced file, migrates an older backup,
   keeps the ids of tenants the backup lacks taken (AD4), ends every
   session (AE1) and keeps the keys revoked, the users disabled and the
-  tenants disabled or deleted since (AF1). No online restore; the buffer is not backed up, the
+  tenants disabled or deleted since (AF1); `retention reconcile`
+  records the archives made after the backup, whose rows the restore
+  lost (AH1). No online restore; the buffer is not backed up, the
   archives with the providers' own means (README).
 - Tenant data: `tenant export`, the admin panel and the owners' "Data
   export" page write one ZIP of all rows and files of a tenant without

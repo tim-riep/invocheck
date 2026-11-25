@@ -677,6 +677,7 @@ $S tenant export acme /srv/acme.zip       # all data of acme as a ZIP file (GDPR
 $S tenant delete -confirm acme acme       # acme and all its data, for good
 $S db backup /srv/backup/main-$(date +%F).db   # online, while the server runs
 $S db restore -yes /srv/backup/main-2026-11-24.db   # server stopped
+$S retention reconcile   # records the archives made after the backup
 ```
 
 With the systemd unit, run them as the service's user so that the
@@ -1023,8 +1024,18 @@ holds checks for hours or days and is not worth a backup: after a
 restore, jobs whose files are missing answer 410 like expired ones. The
 archive is the storage providers'; back them up with their own means and
 keep the restore in step with the database's (an archive record without
-its objects is listed but its download is 404; objects without a record
-are counted by "Recount" and never deleted by the sweep):
+its objects is listed but its download is 404). Objects without a
+record, as the archives made after the backup are once `main.db` is
+restored, were neither served nor deleted at their date; run
+`invocheck-server retention reconcile` after a restore (the restore says
+so; with the server running or stopped, the providers must be
+reachable): it records each archive the providers hold without a record,
+by its key `{slug}/{yyyy}/{mm}/{dd}/{job id}/`, created on that day and
+expiring the tenant's retention days later (the next sweep deletes one
+already past its date), with mode, name and verdict from the job if its
+record is there; a second copy of a job archived under another key is
+deleted, an archive of a tenant with retention off is left (its expiry
+is not known) and named in the log, and other objects are left alone:
 
 | Provider | Backup |
 |---|---|

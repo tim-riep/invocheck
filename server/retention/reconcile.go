@@ -1,0 +1,205 @@
+package retention
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"slices"
+	"strings"
+	"time"
+
+	"github.com/tim-riep/invocheck/server/blob"
+	"github.com/tim-riep/invocheck/server/store"
+)
+
+// ReconcileResult is what Reconcile did.
+type ReconcileResult struct {
+	// Adopted are the archives recorded for objects that had no row.
+	Adopted int
+	// Duplicates are the copies of a job archived under another key (or
+	// in another provider) that were deleted.
+	Duplicates int
+	// Left are the archives without a row that were not adopted: of a
+	// tenant with retention off, whose expiry is not known.
+	Left int
+	// Unknown are the objects below a tenant's slug that are no file of
+	// an archive by their key; they are left alone.
+	Unknown int
+}
+
+// orphan is the objects of one archive that has no row.
+type orphan struct {
+	provider string
+	bs       blob.Store
+	prefix   string
+	jobID    string
+	day      time.Time
+	files    map[string]int64
+}
+
+// Reconcile records the archives whose objects the providers hold
+// without a row in the database and deletes the copies of a job archived
+// twice. After a restore of main.db (db restore), the archives made
+// after the backup lost their rows while their objects stayed: they were
+// neither served nor exported, nor deleted at their date (AH1). An
+// archive without a row gets one from its key ({slug}/{yyyy}/{mm}/{dd}/{job
+// id}/), with the day of its key as its creation and the tenant's
+// retention days from it as its expiry, so the sweep deletes it when its
+// time is past; mode, input name and verdict come from the job's row if
+// the job still has one. A job that has an archive under another key
+// (checked again after the restore) keeps that one; the other copy is
+// deleted. The archives of a tenant with retention off are left (their
+// expiry is not known) and counted.
+func (m *Manager) Reconcile(ctx context.Context) (ReconcileResult, error) {
+	m.sweepMu.Lock()
+	defer m.sweepMu.Unlock()
+	var res ReconcileResult
+	if m.o.Blobs == nil {
+		return res, nil
+	}
+	tenants, err := m.o.DB.Tenants(ctx)
+	if err != nil {
+		return res, err
+	}
+	for _, t := range tenants {
+		if err := m.reconcile(ctx, t, &res); err != nil {
+			return res, err
+		}
+	}
+	if res != (ReconcileResult{}) {
+		m.o.Log.Info("retention reconciled", "adopted", res.Adopted, "duplicates", res.Duplicates, "left", res.Left, "unknown", res.Unknown)
+	}
+	return res, nil
+}
+
+// reconcile is Reconcile for one tenant, with no archiving or deletion
+// of it meanwhile (countMu).
+func (m *Manager) reconcile(ctx context.Context, t *store.Tenant, res *ReconcileResult) error {
+	m.countMu.Lock()
+	defer m.countMu.Unlock()
+	// Only the archives without a row are held: after a restore, the few
+	// made since the backup.
+	var orphans []*orphan
+	byPrefix := map[string]*orphan{}
+	seen := map[blob.Store]bool{}
+	for _, name := range m.o.Blobs.Names() {
+		bs, _, err := m.o.Blobs.Get(name)
+		if err != nil || seen[bs] {
+			continue
+		}
+		seen[bs] = true
+		// The listing is in the order of the keys with most providers:
+		// the decision on the last prefix saves the queries of its other
+		// files.
+		lastPrefix, lastCovered := "", false
+		for o, err := range bs.List(ctx, t.Slug+"/") {
+			if err != nil {
+				return fmt.Errorf("retention: reconcile %s in %s: %w", t.Slug, name, &ProviderError{Provider: name, Err: err})
+			}
+			prefix, jobID, day, file, ok := splitKey(t.Slug, o.Key)
+			if !ok {
+				res.Unknown++
+				continue
+			}
+			if prefix != lastPrefix {
+				lastPrefix = prefix
+				covered, err := m.covered(ctx, t.ID, jobID, prefix, bs)
+				if err != nil {
+					return err
+				}
+				lastCovered = covered
+			}
+			if lastCovered {
+				continue
+			}
+			key := name + "\x00" + prefix
+			x := byPrefix[key]
+			if x == nil {
+				x = &orphan{provider: name, bs: bs, prefix: prefix, jobID: jobID, day: day, files: map[string]int64{}}
+				byPrefix[key] = x
+				orphans = append(orphans, x)
+			}
+			x.files[file] = o.Size
+		}
+	}
+	for _, x := range orphans {
+		if err := m.adopt(ctx, t, x, res); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// covered reports whether the archive row of the job has its objects at
+// prefix in bs: then they are known.
+func (m *Manager) covered(ctx context.Context, tenantID int64, jobID, prefix string, bs blob.Store) (bool, error) {
+	a, err := m.o.DB.ArchiveOfJob(ctx, tenantID, jobID)
+	if errors.Is(err, store.ErrNotFound) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	abs, _, err := m.o.Blobs.Get(a.Provider)
+	return err == nil && abs == bs && a.KeyPrefix == prefix, nil
+}
+
+// adopt records the archive x has no row for, or deletes it if its job
+// has an archive elsewhere.
+func (m *Manager) adopt(ctx context.Context, t *store.Tenant, x *orphan, res *ReconcileResult) error {
+	if _, err := m.o.DB.ArchiveOfJob(ctx, t.ID, x.jobID); err == nil {
+		for f := range x.files {
+			if err := x.bs.Delete(ctx, x.prefix+f); err != nil {
+				return fmt.Errorf("retention: reconcile %s: %w", t.Slug, &ProviderError{Provider: x.provider, Err: err})
+			}
+		}
+		m.o.Log.Warn("retention: a second copy of an archived job deleted", "tenant", t.Slug, "provider", x.provider, "prefix", x.prefix)
+		res.Duplicates++
+		return nil
+	} else if !errors.Is(err, store.ErrNotFound) {
+		return err
+	}
+	if t.RetentionDays <= 0 {
+		m.o.Log.Warn("retention: an archive without a record left, the tenant's retention is off", "tenant", t.Slug, "provider", x.provider, "prefix", x.prefix)
+		res.Left++
+		return nil
+	}
+	a := &store.Archive{TenantID: t.ID, JobID: x.jobID, Provider: x.provider, KeyPrefix: x.prefix, CreatedAt: x.day}
+	for _, f := range Files {
+		if n, ok := x.files[f]; ok {
+			a.Files = append(a.Files, f)
+			a.Size += n
+		}
+	}
+	a.Objects = len(a.Files)
+	a.ExpiresAt = a.CreatedAt.Add(time.Duration(t.RetentionDays) * 24 * time.Hour)
+	if j, err := m.o.DB.Job(ctx, t.ID, x.jobID); err == nil {
+		a.Mode, a.InputName, a.Verdict = j.Mode, j.InputName, j.Summary.Verdict
+	} else if !errors.Is(err, store.ErrNotFound) {
+		return err
+	}
+	if err := m.o.DB.CreateArchive(ctx, a); err != nil {
+		if errors.Is(err, store.ErrConflict) {
+			return nil // archived meanwhile by another process
+		}
+		return err
+	}
+	m.o.Log.Info("retention: an archive without a record recorded", "tenant", t.Slug, "provider", x.provider, "prefix", x.prefix, "expires_at", a.ExpiresAt)
+	res.Adopted++
+	return nil
+}
+
+// splitKey splits the key of an archived file, {slug}/{yyyy}/{mm}/{dd}/{job
+// id}/{file}, into its prefix (up to the job id's slash), the job id, the
+// day and the file; ok is false for any other key.
+func splitKey(slug, key string) (prefix, jobID string, day time.Time, file string, ok bool) {
+	parts := strings.Split(key, "/")
+	if len(parts) != 6 || parts[0] != slug || parts[4] == "" || !slices.Contains(Files, parts[5]) {
+		return "", "", time.Time{}, "", false
+	}
+	day, err := time.Parse("2006/01/02", parts[1]+"/"+parts[2]+"/"+parts[3])
+	if err != nil || len(parts[1]) != 4 || len(parts[2]) != 2 || len(parts[3]) != 2 {
+		return "", "", time.Time{}, "", false
+	}
+	return strings.Join(parts[:5], "/") + "/", parts[4], day, parts[5], true
+}

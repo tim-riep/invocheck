@@ -165,6 +165,8 @@ func dbRestore(ctx context.Context, cfg config.Config, args []string, stdout, st
 		fmt.Fprintln(stderr, "invocheck-server: audit log:", err)
 	}
 	fmt.Fprintf(stdout, "database restored from %s (schema version %d, now %d)\n", a[0], v, now)
+	// The archives made after the backup have lost their rows (AH1).
+	fmt.Fprintln(stdout, "with retention on: run retention reconcile to record the archives made after the backup")
 	if kept != "" {
 		fmt.Fprintf(stdout, "the previous database is kept as %s\n", kept)
 	}
@@ -262,6 +264,32 @@ func (c *cmd) tenantDelete(ctx context.Context, args []string) error {
 	c.audit(ctx, store.Platform, store.AuditTenantDelete, t.Slug, "id "+strconv.FormatInt(t.ID, 10))
 	fmt.Fprintf(c.out, "tenant %s and all its data deleted\n", t.Slug)
 	return nil
+}
+
+// retentionReconcile records the archives the providers hold without a
+// row (retention.Manager.Reconcile): after a restore, those made since
+// the backup (AH1).
+func (c *cmd) retentionReconcile(ctx context.Context, args []string) error {
+	if _, err := parse(c.flags("retention reconcile"), args, 0, ""); err != nil {
+		return err
+	}
+	rm, done, err := c.retention()
+	if err != nil {
+		return err
+	}
+	defer done()
+	res, err := rm.Reconcile(ctx)
+	if res != (retention.ReconcileResult{}) {
+		c.audit(ctx, store.Platform, store.AuditReconcile, "", fmt.Sprintf("adopted %d, duplicates %d, left %d, unknown %d", res.Adopted, res.Duplicates, res.Left, res.Unknown))
+	}
+	fmt.Fprintf(c.out, "%d archives without a record recorded, %d second copies of archived jobs deleted\n", res.Adopted, res.Duplicates)
+	if res.Left > 0 {
+		fmt.Fprintf(c.out, "%d archives without a record left: their tenant's retention is off (see the log)\n", res.Left)
+	}
+	if res.Unknown > 0 {
+		fmt.Fprintf(c.out, "%d objects below the tenants' slugs are no archive's files; left alone\n", res.Unknown)
+	}
+	return err
 }
 
 // auditList prints the newest entries of the audit log.

@@ -44,6 +44,9 @@ commands (they work on data_dir/main.db of the configuration):
                     main.db, or measure.db or outbox.db, while the server runs)
   db restore [-yes] FILE   (replaces main.db by a backup; stop the server
                     first; the old one is kept beside it)
+  retention reconcile   (records the archives the storage providers hold
+                    without a record, as after a restore; deletes a
+                    second copy of an archived job)
   loadtest [-url URL -key KEY] [-c N] [-n N] [-async SHARE] ...
                     (concurrent checks and their latencies; without -url
                     against a server in this process: loadtest -h)
@@ -154,6 +157,8 @@ func (c *cmd) run(ctx context.Context, args []string) error {
 		return c.auditList(ctx, rest)
 	case "db backup":
 		return c.dbBackup(ctx, rest)
+	case "retention reconcile":
+		return c.retentionReconcile(ctx, rest)
 	}
 	return usageError(fmt.Sprintf("unknown command %q", name))
 }

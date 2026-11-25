@@ -62,6 +62,7 @@ const (
 	AuditDomainChange   = "domain.change"
 	AuditJobDelete      = "job.delete"
 	AuditBackup         = "db.backup"
+	AuditReconcile      = "retention.reconcile"
 )
 
 // field bounds a text of an event, so a client cannot fill the log with
