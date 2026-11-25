@@ -2055,7 +2055,13 @@ and e-mail addresses, and fails the run if it finds one.
   invoice sent again with the VAT identifier written `LT 215-438-711` and
   the number in lower case between spaces, which counts once, and
   `lithuanian-medical-number-compacted`, the number without its spaces,
-  which counts as another document. One case
+  which counts as another document; a log house maker in Estonia sending
+  the final invoice for a house kit delivered to Finland (K), naming the
+  advance payment invoice (BG-3) and deducting what was paid on it,
+  whose variants break the Estonian or the Finnish check digit
+  (BR-INVOCHECK-2), put the windows at 24 % (BR-IC-05), leave out the
+  exemption reason (BR-IC-10) or the deduction (BR-CO-16).
+  One case
   cannot be a variant: CEN does not report BR-CO-25 (an amount due
   without due date or payment terms). CEN checks a VAT amount only to
   within one unit of the currency, so a VAT amount cut off at the cent

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A maker of log houses in Estonia sends the final invoice for a
+     holiday house kit delivered to a company in Finland: an
+     intra-community supply (K) with the kit, windows with a discount on
+     the line and the transport as a document charge, all in K. The
+     advance payment invoice (386) is named as preceding invoice (BG-3)
+     and the 12,000.00 paid on it are deducted (BT-113). Paid by SEPA
+     credit transfer to an Estonian IBAN. An Estonian VAT identifier has
+     nine digits starting with 10, the last a check digit modulo 10.
+     Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>PM-2026-0147</DocumentNumber>
+  <IssueDate>2026-10-20</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-11-03</PaymentDueDate>
+  <ContractReference>MK-2026-0058</ContractReference>
+  <PurchaseOrderReference>LOMA-KUUSAMO-12</PurchaseOrderReference>
+  <PaymentTerms>Lõpparve, tasuda 14 päeva jooksul.</PaymentTerms>
+  <Note><Content>Ettemaksuarve ET-2026-0031 alusel tasutud 12 000,00 EUR on arvelt maha arvatud.</Content></Note>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <PrecedingDocument><Reference>ET-2026-0031</Reference><IssueDate>2026-07-02</IssueDate></PrecedingDocument>
+  <Seller>
+    <Name>Palkmaja Meistrid OÜ</Name>
+    <LegalRegistrationIdentifier>12873456</LegalRegistrationIdentifier>
+    <VATIdentifier>EE102487314</VATIdentifier>
+    <PostalAddress><Line1>Metsa tee 3</Line1><City>Rapla</City><PostCode>79513</PostCode><CountryCode>EE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Raamatupidamine</ContactPoint><Telephone>+372 489 4410</Telephone><Email>arved@palkmaja-meistrid.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Kuusamon Lomakylä Oy</Name>
+    <VATIdentifier>FI27594187</VATIdentifier>
+    <PostalAddress><Line1>Rukatunturintie 9</Line1><City>Kuusamo</City><PostCode>93830</PostCode><CountryCode>FI</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <ActualDeliveryDate>2026-10-15</ActualDeliveryDate>
+    <Address><Line1>Rukatunturintie 9, tontti 14</Line1><City>Kuusamo</City><PostCode>93830</PostCode><CountryCode>FI</CountryCode></Address>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>PM-2026-0147</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>EE462200221012345674</AccountIdentifier><AccountName>Palkmaja Meistrid OÜ</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentCharge><Amount>1850.00</Amount><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate><Reason>Transport Rapla–Kuusamo</Reason><ReasonCode>FC</ReasonCode></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>43597.50</LineNetTotal>
+    <ChargeTotal>1850.00</ChargeTotal>
+    <TotalWithoutVAT>45447.50</TotalWithoutVAT>
+    <VATTotal>0.00</VATTotal>
+    <TotalWithVAT>45447.50</TotalWithVAT>
+    <PaidAmount>12000.00</PaidAmount>
+    <AmountDue>33447.50</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>45447.50</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Ühendusesisene kaubatarne</ExemptionReason><ExemptionReasonCode>VATEX-EU-IC</ExemptionReasonCode></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>38400.00</NetAmount>
+    <PriceDetails><NetPrice>38400.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Palkmaja komplekt "Ruka 64", 64 m²</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>14</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>5197.50</NetAmount>
+    <Allowance><Amount>577.50</Amount><BaseAmount>5775.00</BaseAmount><Percentage>10</Percentage><Reason>Komplektisoodustus</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>412.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Puitaken, kolmekordne klaaspakett</Name></ItemInformation>
+  </Line>
+</BillingDocument>

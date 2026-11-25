@@ -1379,6 +1379,20 @@ var scenarios = []scenario{
 	{name: "resend-lithuanian-medical", cius: zugferdEN16931, key: vatKey("LT 215-438-711", "kmd 2026 nr. 018442")},
 	// The same with the spaces taken out of the number: another key.
 	{name: "lithuanian-medical-number-compacted", cius: zugferdEN16931, key: vatKey("LT215438711", "KMD2026Nr.018442")},
+	// A final invoice for an intra-community supply that deducts the
+	// advance payment invoice it names (BG-3).
+	{name: "estonian-log-house-final-invoice", cius: zugferdEN16931, key: vatKey("EE102487314", "PM-2026-0147"), variants: []scenarioVariant{
+		{name: "seller-vat-check", about: "an Estonian VAT identifier of the seller with a wrong check digit",
+			edits: []edit{{"<VATIdentifier>EE102487314</VATIdentifier>", "<VATIdentifier>EE102487315</VATIdentifier>"}}, expect: rulesFor("BR-INVOCHECK-2")},
+		{name: "buyer-vat-check", about: "a Finnish VAT identifier of the buyer with a wrong check digit",
+			edits: []edit{{"<VATIdentifier>FI27594187</VATIdentifier>", "<VATIdentifier>FI27594188</VATIdentifier>"}}, expect: rulesFor("BR-INVOCHECK-2")},
+		{name: "window-rate", about: "the windows with the Estonian rate of 24 % in K",
+			edits: []edit{{"<VATRate>0</VATRate></VATInformation>\n    <ItemInformation><Name>Puitaken", "<VATRate>24</VATRate></VATInformation>\n    <ItemInformation><Name>Puitaken"}}, expect: rulesFor("BR-IC-05")},
+		{name: "exemption", about: "the intra-community supply without exemption reason or code",
+			edits: []edit{{"<ExemptionReason>Ühendusesisene kaubatarne</ExemptionReason><ExemptionReasonCode>VATEX-EU-IC</ExemptionReasonCode>", ""}}, expect: rulesFor("BR-IC-10")},
+		{name: "advance-not-deducted", about: "the amount due (BT-115) without the advance payment (BT-113) deducted",
+			edits: []edit{{"<AmountDue>33447.50</AmountDue>", "<AmountDue>45447.50</AmountDue>"}}, expect: rulesFor("BR-CO-16")},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,
