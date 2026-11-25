@@ -12,7 +12,6 @@ import (
 	"net"
 	"os"
 	"path"
-	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -390,9 +389,12 @@ func (s *SFTP) Delete(ctx context.Context, key string) error {
 	})
 }
 
-// List walks the remote directory of the prefix. Entries whose name starts
-// with a dot (temporary files) and anything but regular files and
-// directories (symbolic links) are skipped.
+// List walks the remote directory of the prefix, one directory read at
+// a time in key order, so the memory stays with the deepest path's
+// directories, not the number of objects (AI2); each directory is a
+// request of its own, tried again on a lost connection. Entries whose
+// name starts with a dot (temporary files) and anything but regular files
+// and directories (symbolic links) are skipped.
 func (s *SFTP) List(ctx context.Context, prefix string) iter.Seq2[Object, error] {
 	return func(yield func(Object, error) bool) {
 		prefix, err := CleanPrefix(prefix)
@@ -404,52 +406,50 @@ func (s *SFTP) List(ctx context.Context, prefix string) iter.Seq2[Object, error]
 		if i := strings.LastIndexByte(prefix, '/'); i > 0 {
 			start = prefix[:i]
 		}
-		var objs []Object
-		err = s.do(ctx, true, func(c *sftp.Client, wd *watchdog) error {
-			objs = objs[:0]
-			var walk func(dir string) error
-			walk = func(dir string) error {
-				if err := ctx.Err(); err != nil {
-					return err
+		stop := false
+		var walk func(dir string) error
+		walk = func(dir string) error {
+			if err := ctx.Err(); err != nil {
+				return err
+			}
+			var entries []fs.FileInfo
+			err := s.do(ctx, true, func(c *sftp.Client, wd *watchdog) error {
+				var err error
+				entries, err = c.ReadDir(s.path(dir))
+				return err
+			})
+			if err != nil {
+				if errors.Is(err, fs.ErrNotExist) {
+					return nil
 				}
-				wd.touch() // each directory is a request of its own
-				entries, err := c.ReadDir(s.path(dir))
-				if err != nil {
-					if errors.Is(err, fs.ErrNotExist) {
+				return err
+			}
+			sortEntries(entries, func(e fs.FileInfo) (string, bool) { return e.Name(), e.IsDir() })
+			for _, e := range entries {
+				if strings.HasPrefix(e.Name(), ".") {
+					continue
+				}
+				k := e.Name()
+				if dir != "" {
+					k = dir + "/" + k
+				}
+				switch {
+				case e.IsDir():
+					if strings.HasPrefix(k+"/", prefix) || strings.HasPrefix(prefix, k+"/") {
+						if err := walk(k); err != nil || stop {
+							return err
+						}
+					}
+				case e.Mode().IsRegular() && strings.HasPrefix(k, prefix):
+					if !yield(Object{Key: k, Size: e.Size(), Modified: e.ModTime().UTC()}, nil) {
+						stop = true
 						return nil
 					}
-					return err
 				}
-				for _, e := range entries {
-					if strings.HasPrefix(e.Name(), ".") {
-						continue
-					}
-					k := e.Name()
-					if dir != "" {
-						k = dir + "/" + k
-					}
-					switch {
-					case e.IsDir():
-						if strings.HasPrefix(k+"/", prefix) || strings.HasPrefix(prefix, k+"/") {
-							if err := walk(k); err != nil {
-								return err
-							}
-						}
-					case e.Mode().IsRegular() && strings.HasPrefix(k, prefix):
-						objs = append(objs, Object{Key: k, Size: e.Size(), Modified: e.ModTime().UTC()})
-					}
-				}
-				return nil
 			}
-			return walk(start)
-		})
-		sort.Slice(objs, func(i, j int) bool { return objs[i].Key < objs[j].Key })
-		for _, o := range objs {
-			if !yield(o, nil) {
-				return
-			}
+			return nil
 		}
-		if err != nil {
+		if err := walk(start); err != nil && !stop {
 			yield(Object{}, fmt.Errorf("blob: sftp: list: %w", err))
 		}
 	}

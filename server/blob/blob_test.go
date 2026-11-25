@@ -125,6 +125,39 @@ func conformance(t *testing.T, s blob.Store) {
 			t.Errorf("List ../: %v", err)
 		}
 	}
+	// Key order across directories and files whose names sort around
+	// '/' ('-' and '.' before it, '0' after it), as S3 lists.
+	order := []string{"ord/a-b", "ord/a.c", "ord/a/x", "ord/a/y/z", "ord/a0", "ord/b/c"}
+	for _, k := range []string{"ord/a0", "ord/b/c", "ord/a/y/z", "ord/a.c", "ord/a/x", "ord/a-b"} {
+		put(k, "1")
+	}
+	if got := strings.Join(list("ord/"), ","); got != strings.Join(order, ",") {
+		t.Fatalf("List order = %s", got)
+	}
+	// Each object deleted as it is listed, directories emptied on the
+	// way (a tenant's deletion, AI2): every object is listed once.
+	var seen []string
+	for o, err := range s.List(ctx, "ord/") {
+		if err != nil {
+			t.Fatalf("List while deleting: %v", err)
+		}
+		seen = append(seen, o.Key)
+		if err := s.Delete(ctx, o.Key); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if strings.Join(seen, ",") != strings.Join(order, ",") {
+		t.Fatalf("List while deleting = %v", seen)
+	}
+	if got := list("ord/"); len(got) != 0 {
+		t.Fatalf("left after deleting: %v", got)
+	}
+	// Stopping early stops.
+	put("stop/a", "1")
+	put("stop/b", "1")
+	for range s.List(ctx, "stop/") {
+		break
+	}
 }
 
 func TestFS(t *testing.T) {
@@ -206,5 +239,37 @@ func TestOpen(t *testing.T) {
 	s, _, _ := r.Get("")
 	if s.(*blob.FS).Dir() != filepath.Join(dir, "archive") {
 		t.Fatalf("root %s", s.(*blob.FS).Dir())
+	}
+}
+
+// The fs provider lists as it walks, a directory at a time, not every
+// key read first (AI2): an object put in a directory the walk has not
+// read yet is listed.
+func TestFSListsAsItWalks(t *testing.T) {
+	s, err := blob.NewFS(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	ctx := context.Background()
+	for _, k := range []string{"t/2026/11/01/a/invoice.xml", "t/2026/11/03/c/invoice.xml"} {
+		if err := s.Put(ctx, k, strings.NewReader("1"), 1); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var keys []string
+	for o, err := range s.List(ctx, "t/") {
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(keys) == 0 {
+			if err := s.Put(ctx, "t/2026/11/03/c/report.json", strings.NewReader("1"), 1); err != nil {
+				t.Fatal(err)
+			}
+		}
+		keys = append(keys, o.Key)
+	}
+	if len(keys) != 3 || keys[2] != "t/2026/11/03/c/report.json" {
+		t.Errorf("listed %v", keys)
 	}
 }

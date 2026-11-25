@@ -14,6 +14,7 @@ import (
 	"fmt"
 	"io"
 	"iter"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -174,4 +175,20 @@ func (r *Registry) Close() error {
 		errs = append(errs, s.Close())
 	}
 	return errors.Join(errs...)
+}
+
+// sortEntries sorts the entries of one directory so that a walk that goes
+// into each directory where it stands yields the keys in key order: a
+// directory's keys all start with its name and a slash, so it is placed
+// by that (a file "a-b" comes before the keys of a directory "a", as '-'
+// sorts before '/').
+func sortEntries[E any](entries []E, nameDir func(E) (string, bool)) {
+	sortKey := func(e E) string {
+		n, dir := nameDir(e)
+		if dir {
+			return n + "/"
+		}
+		return n
+	}
+	slices.SortFunc(entries, func(a, b E) int { return strings.Compare(sortKey(a), sortKey(b)) })
 }

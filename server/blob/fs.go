@@ -9,7 +9,6 @@ import (
 	"iter"
 	"os"
 	"path"
-	"sort"
 	"strings"
 	"sync/atomic"
 )
@@ -121,7 +120,10 @@ func (f *FS) Delete(ctx context.Context, key string) error {
 	return nil
 }
 
-// List walks the directory of the prefix.
+// List walks the directory of the prefix, one directory read at a time
+// in key order, so the memory stays with the deepest path's directories,
+// not the number of objects (AI2). A directory removed meanwhile (by a
+// Delete during the listing) is skipped.
 func (f *FS) List(ctx context.Context, prefix string) iter.Seq2[Object, error] {
 	return func(yield func(Object, error) bool) {
 		prefix, err := CleanPrefix(prefix)
@@ -134,50 +136,53 @@ func (f *FS) List(ctx context.Context, prefix string) iter.Seq2[Object, error] {
 		if i := strings.LastIndexByte(prefix, '/'); i > 0 {
 			start = prefix[:i]
 		}
-		var objs []Object
-		err = fs.WalkDir(f.root.FS(), start, func(p string, d fs.DirEntry, err error) error {
-			if err != nil {
-				if errors.Is(err, fs.ErrNotExist) && p == start {
-					return fs.SkipAll
-				}
+		fsys := f.root.FS()
+		stop := false
+		var walk func(dir string) error
+		walk = func(dir string) error {
+			if err := ctx.Err(); err != nil {
 				return err
 			}
-			if cerr := ctx.Err(); cerr != nil {
-				return cerr
-			}
-			if strings.HasPrefix(d.Name(), ".") && p != "." {
-				if d.IsDir() {
-					return fs.SkipDir
-				}
-				return nil
-			}
-			if d.IsDir() {
-				// Skip directories that cannot hold a key with the prefix.
-				if p != "." && !strings.HasPrefix(p+"/", prefix) && !strings.HasPrefix(prefix, p+"/") {
-					return fs.SkipDir
-				}
-				return nil
-			}
-			if !d.Type().IsRegular() || !strings.HasPrefix(p, prefix) {
-				return nil
-			}
-			info, err := d.Info()
+			entries, err := fs.ReadDir(fsys, dir)
 			if err != nil {
-				if errors.Is(err, fs.ErrNotExist) { // deleted meanwhile
+				if errors.Is(err, fs.ErrNotExist) {
 					return nil
 				}
 				return err
 			}
-			objs = append(objs, Object{Key: p, Size: info.Size(), Modified: info.ModTime().UTC()})
-			return nil
-		})
-		sort.Slice(objs, func(i, j int) bool { return objs[i].Key < objs[j].Key })
-		for _, o := range objs {
-			if !yield(o, nil) {
-				return
+			sortEntries(entries, func(e fs.DirEntry) (string, bool) { return e.Name(), e.IsDir() })
+			for _, e := range entries {
+				if strings.HasPrefix(e.Name(), ".") {
+					continue
+				}
+				k := e.Name()
+				if dir != "." {
+					k = dir + "/" + k
+				}
+				switch {
+				case e.IsDir():
+					if strings.HasPrefix(k+"/", prefix) || strings.HasPrefix(prefix, k+"/") {
+						if err := walk(k); err != nil || stop {
+							return err
+						}
+					}
+				case e.Type().IsRegular() && strings.HasPrefix(k, prefix):
+					info, err := e.Info()
+					if err != nil {
+						if errors.Is(err, fs.ErrNotExist) { // deleted meanwhile
+							continue
+						}
+						return err
+					}
+					if !yield(Object{Key: k, Size: info.Size(), Modified: info.ModTime().UTC()}, nil) {
+						stop = true
+						return nil
+					}
+				}
 			}
+			return nil
 		}
-		if err != nil {
+		if err := walk(start); err != nil && !stop {
 			yield(Object{}, fmt.Errorf("blob: fs: %w", err))
 		}
 	}

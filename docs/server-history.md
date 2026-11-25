@@ -2589,3 +2589,16 @@ as a whole.
   again; that holds for a second copy too. Old incomplete leftovers (a
   failed undo) are still recorded, so they are deleted at their date.
   Test `TestReconcileLeavesRecentArchives`.
+- **AI2 The fs and SFTP providers read every key before listing one.**
+  `List` walked the whole prefix into a slice and sorted it before it
+  yielded the first object, so AE3's deletion "as listed", the recount
+  and reconcile held every key of a tenant's archive in memory with the
+  default provider (some hundred bytes an object: a few hundred MiB for
+  a tenant with years of archives). Both now read one directory at a
+  time and yield as they walk; the entries of a directory are sorted
+  with a slash after the names of directories, so the walk keeps S3's
+  key order ("a-b" before "a/x" before "a0"). A directory removed
+  meanwhile, as a deletion during the listing empties them, is skipped;
+  with SFTP each directory is a request of its own, tried again once on
+  a lost connection. Tests `TestFSListsAsItWalks` and the providers'
+  conformance (key order, deleting while listing, stopping early).
