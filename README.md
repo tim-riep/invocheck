@@ -1917,7 +1917,17 @@ and e-mail addresses, and fails the run if it finds one.
   booking deducted (BT-113) and the rest paid by card (48), whose variants
   leave out the reason of the tourist tax (BR-E-10), put the coffee breaks
   at 6 % (BR-S-08), do not deduct the deposit (BR-CO-16) or break the
-  Portuguese check digit. Two cases cannot be
+  Portuguese check digit; a Swiss mountain hotel's invoice in francs to a
+  company in Zurich for a team retreat at the three Swiss rates with a
+  decimal (rooms 3.8 %, packed lunches 2.6 %, meals, seminar room and ski
+  rental 8.1 %), the amount due rounded down to five centimes with a
+  rounding amount of -0.01 (BT-114), paid by QR-bill (credit transfer 30
+  to a QR-IBAN with the QR reference) and the UID with the suffix MWST as
+  seller VAT identifier, which is also its counting key, whose variants
+  round up without changing the rounding amount (BR-CO-16), put the rooms
+  at 8.1 % (BR-S-08), write the identifier as UID CHE-… without a country
+  prefix (BR-CO-09; MWST CHE-… would pass, MW being Malawi) or leave out
+  the QR-IBAN (BR-50; BR-61 and CII-SR-470 in CII). Two cases cannot be
   variants:
   CEN does not
   report BR-CO-25 (an amount due without due date or payment terms), and a

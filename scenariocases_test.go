@@ -1136,6 +1136,20 @@ var scenarios = []scenario{
 	// VAT identifier and the number in lower case: one document for the
 	// server.
 	{name: "resend-car-repair", cius: zugferdEN16931, key: vatKey("DE318472059", "ws-26-11-0742")},
+	// The UID with the suffix MWST is the key, as written; the server
+	// removes its dots, hyphens and spaces.
+	{name: "swiss-mountain-hotel-qr-bill", cius: zugferdEN16931, key: vatKey("CHE-109.322.551 MWST", "BH-27-00094"), variants: []scenarioVariant{
+		{name: "rounding-up", about: "the amount due rounded up to the next five centimes with the rounding amount (BT-114) of rounding down",
+			edits: []edit{{"<AmountDue>7126.10</AmountDue>", "<AmountDue>7126.15</AmountDue>"}}, expect: rulesFor("BR-CO-16")},
+		{name: "rooms-rate", about: "the rooms at the standard rate of 8.1 %, the breakdown unchanged",
+			edits: []edit{{"<VATRate>3.8</VATRate></VATInformation>", "<VATRate>8.1</VATRate></VATInformation>"}}, expect: rulesFor("BR-S-08")},
+		{name: "seller-vat-prefix", about: "the VAT identifier of the seller written UID CHE-…, so without country prefix",
+			edits: []edit{{"<VATIdentifier>CHE-109.322.551 MWST</VATIdentifier>", "<VATIdentifier>UID CHE-109.322.551</VATIdentifier>"}},
+			// MWST CHE-… would pass: MW is a country code (Malawi).
+			expect: rulesFor("BR-CO-09")},
+		{name: "qr-iban", about: "a QR-bill credit transfer without account identifier (BT-84)",
+			edits: []edit{{"<AccountIdentifier>CH4431999123000889012</AccountIdentifier>", ""}}, expect: map[string][]string{"ubl": {"BR-50"}, "cii": {"BR-50", "BR-61", "CII-SR-470"}}},
+	}},
 	{name: "lisbon-hotel-conference-card", cius: zugferdEN16931, key: vatKey("PT509182739", "FT 2026/1847"), variants: []scenarioVariant{
 		{name: "tourist-tax-reason", about: "the tourist tax as exempt without exemption reason or code",
 			edits: []edit{{"<ExemptionReason>Taxa turística municipal, não sujeita a IVA</ExemptionReason>", ""}}, expect: rulesFor("BR-E-10")},

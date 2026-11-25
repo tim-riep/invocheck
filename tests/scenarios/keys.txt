@@ -114,6 +114,8 @@ solar-installer-many-lines/valid-cii.xml	VAT	DE246813573	SOL-2026-0733
 solar-installer-many-lines/valid-ubl.xml	VAT	DE246813573	SOL-2026-0733
 swedish-conference-exempt/valid-cii.xml	VAT	SE556677889901	KG-260981
 swedish-conference-exempt/valid-ubl.xml	VAT	SE556677889901	KG-260981
+swiss-mountain-hotel-qr-bill/valid-cii.xml	VAT	CHE-109.322.551 MWST	BH-27-00094
+swiss-mountain-hotel-qr-bill/valid-ubl.xml	VAT	CHE-109.322.551 MWST	BH-27-00094
 tax-representative/valid-cii.xml	-
 tax-representative/valid-ubl.xml	-
 trade-fair-five-categories/valid-cii.xml	VAT	DE555666771	MB-2026-11-0412

@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A Swiss mountain hotel bills a company in Zurich a team retreat in
+     francs at the three Swiss rates, all with a decimal: rooms at the
+     special rate for accommodation of 3.8 %, the packed lunches to take
+     away at the reduced 2.6 % and meals, the seminar room and ski rental
+     at 8.1 %. The amount due is rounded to five centimes with a rounding
+     amount (BT-114), and it is paid by QR-bill: credit transfer (30) to a
+     QR-IBAN with the QR reference as remittance information. The seller's
+     VAT identifier is the UID with the suffix MWST, written with dots and
+     hyphens. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>BH-27-00094</DocumentNumber>
+  <IssueDate>2027-01-25</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>CHF</DocumentCurrencyCode>
+  <PaymentDueDate>2027-02-24</PaymentDueDate>
+  <BuyerReference>Teamretreat Informatik 2027</BuyerReference>
+  <PurchaseOrderReference>4500182736</PurchaseOrderReference>
+  <PaymentTerms>Zahlbar innert 30 Tagen netto mit QR-Rechnung.</PaymentTerms>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Berghotel Arvenhof AG</Name>
+    <LegalRegistrationIdentifier>CHE-109.322.551</LegalRegistrationIdentifier>
+    <VATIdentifier>CHE-109.322.551 MWST</VATIdentifier>
+    <PostalAddress><Line1>Dorfstrasse 41</Line1><City>Arosa</City><PostCode>7050</PostCode><CountryCode>CH</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Gruppenbüro</ContactPoint><Telephone>+41 81 378 52 00</Telephone><Email>gruppen@arvenhof.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Limmat Datensysteme AG</Name>
+    <VATIdentifier>CHE-117.429.613 MWST</VATIdentifier>
+    <PostalAddress><Line1>Hardturmstrasse 161</Line1><City>Zürich</City><PostCode>8005</PostCode><CountryCode>CH</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <BillingPeriod><StartDate>2027-01-21</StartDate><EndDate>2027-01-23</EndDate></BillingPeriod>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>30</PaymentMeansCode>
+    <RemittanceInformation>210000000003139471430009017</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>CH4431999123000889012</AccountIdentifier><AccountName>Berghotel Arvenhof AG</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentTotals>
+    <LineNetTotal>6762.73</LineNetTotal>
+    <TotalWithoutVAT>6762.73</TotalWithoutVAT>
+    <VATTotal>363.38</VATTotal>
+    <TotalWithVAT>7126.11</TotalWithVAT>
+    <RoundingAmount>-0.01</RoundingAmount>
+    <AmountDue>7126.10</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>3985.80</TaxableAmount><VATAmount>151.46</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>3.8</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>2540.33</TaxableAmount><VATAmount>205.77</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>8.1</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>236.60</TaxableAmount><VATAmount>6.15</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>2.6</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>28</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>3985.80</NetAmount>
+    <BillingPeriod><StartDate>2027-01-21</StartDate><EndDate>2027-01-23</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>142.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>3.8</VATRate></VATInformation>
+    <ItemInformation><Name>Übernachtung Doppelzimmer Einzelbelegung mit Frühstück</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>14</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>819.00</NetAmount>
+    <PriceDetails><NetPrice>58.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>8.1</VATRate></VATInformation>
+    <ItemInformation><Name>Fondue-Abend im Restaurant, Menu Arvenstube</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>14</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>501.48</NetAmount>
+    <Allowance><Amount>55.72</Amount><BaseAmount>557.20</BaseAmount><Percentage>10</Percentage><Reason>Gruppenrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>39.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>8.1</VATRate></VATInformation>
+    <ItemInformation><Name>Mittagessen Bergrestaurant, Tagesmenu</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>14</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>236.60</NetAmount>
+    <PriceDetails><NetPrice>16.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>2.6</VATRate></VATInformation>
+    <ItemInformation><Name>Lunchpaket zum Mitnehmen</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>845.00</NetAmount>
+    <Charge><Amount>85.00</Amount><Reason>Beamer und Flipchart</Reason></Charge>
+    <PriceDetails><NetPrice>380.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>8.1</VATRate></VATInformation>
+    <ItemInformation><Name>Seminarraum Bergkristall, Tagespauschale</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>6</LineIdentifier>
+    <Quantity>9</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>374.85</NetAmount>
+    <Allowance><Amount>66.15</Amount><BaseAmount>441.00</BaseAmount><Percentage>15</Percentage><Reason>Hotelgäste-Rabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>49.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>8.1</VATRate></VATInformation>
+    <ItemInformation><Name>Skimiete Tagespass Set</Name></ItemInformation>
+  </Line>
+</BillingDocument>
