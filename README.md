@@ -2096,7 +2096,12 @@ and e-mail addresses, and fails the run if it finds one.
   negative net price (BR-27) or the bikes a negative gross price
   (BR-28), add the battery to the line total instead of deducting it
   (BR-CO-10, BR-CO-13) or leave the rate off the allowance (BR-S-06,
-  BR-S-08).
+  BR-S-08); a florist's credit note (381) in BASIC for wilted roses at 7 %
+  and broken vases at 19 %, naming the invoice (BG-3) and refunded by
+  credit transfer, whose variants add what BASIC leaves out, an item
+  attribute, an item description or the account name (structural, CII
+  only, reject), or put the VAT at 19 % one euro too high (BR-S-09, and
+  BR-CO-17 in UBL).
   One case
   cannot be a variant: CEN does not report BR-CO-25 (an amount due
   without due date or payment terms). CEN checks a VAT amount only to

@@ -1460,6 +1460,18 @@ var scenarios = []scenario{
 		{name: "fleet-allowance-rate", about: "the fleet allowance in S without VAT rate (BT-96)",
 			edits: []edit{{"<VATRate>19</VATRate><Reason>Flottenrabatt", "<Reason>Flottenrabatt"}}, expect: rulesFor("BR-S-06", "BR-S-08")},
 	}},
+	// A credit note in BASIC: the UBL is a plain credit note of EN 16931.
+	{name: "zugferd-basic-florist-credit-note", cius: map[string]string{"cii": "ZUGFeRD 2.5.2 BASIC"}, key: vatKey("DE260931458", "BG-GS-2026-0031"), variants: []scenarioVariant{
+		{name: "item-attribute", about: "an item attribute (BG-32), which BASIC leaves out",
+			edits: []edit{{"<Name>Rosen Avalanche, 60 cm, welk geliefert</Name>", "<Name>Rosen Avalanche, 60 cm, welk geliefert</Name><Attribute><Name>Farbe</Name><Value>weiß</Value></Attribute>"}}, expect: rulesFor("(structural)"), only: "cii", reject: true},
+		{name: "item-description", about: "an item description (BT-154), which BASIC leaves out",
+			edits: []edit{{"<Name>Glasvase Zylinder 30 cm, Bruch</Name>", "<Name>Glasvase Zylinder 30 cm, Bruch</Name><Description>Beim Aufbau des Banketts zerbrochen</Description>"}}, expect: rulesFor("(structural)"), only: "cii", reject: true},
+		{name: "vat-one-euro-high", about: "the VAT of 19 % (BT-117) one euro too high, the totals with it",
+			edits: []edit{{"<VATAmount>4.90</VATAmount>", "<VATAmount>5.90</VATAmount>"}, {"<VATTotal>8.96</VATTotal>", "<VATTotal>9.96</VATTotal>"}, {"<TotalWithVAT>92.76</TotalWithVAT>", "<TotalWithVAT>93.76</TotalWithVAT>"}, {"<AmountDue>92.76</AmountDue>", "<AmountDue>93.76</AmountDue>"}},
+			expect: map[string][]string{"ubl": {"BR-CO-17", "BR-S-09"}, "cii": {"BR-S-09"}}},
+		{name: "account-name", about: "the name of the refund account (BT-85), which BASIC leaves out",
+			edits: []edit{{"<AccountIdentifier>DE39240501100065117342</AccountIdentifier>", "<AccountIdentifier>DE39240501100065117342</AccountIdentifier><AccountName>Hotel Elbufer GmbH</AccountName>"}}, expect: rulesFor("(structural)"), only: "cii", reject: true},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,
