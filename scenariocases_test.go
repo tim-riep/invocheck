@@ -1086,6 +1086,20 @@ var scenarios = []scenario{
 		{name: "total-less-deposit", about: "the deposit (BT-113) deducted from the total with VAT (BT-112) as well",
 			edits: []edit{{"<TotalWithVAT>660.31</TotalWithVAT>", "<TotalWithVAT>460.31</TotalWithVAT>"}, {"<AmountDue>460.31</AmountDue>", "<AmountDue>260.31</AmountDue>"}}, expect: rulesFor("BR-CO-15")},
 	}},
+	// A factored credit note (396), settled with the factoring bank as
+	// payee by clearing against the corrected invoice.
+	{name: "factored-credit-note-packaging", cius: zugferdEN16931, key: vatKey("DE293847107", "WP-GS-2026-00117"), variants: []scenarioVariant{
+		{name: "type-code", about: "no document type code (BT-3)",
+			edits: []edit{{"<DocumentTypeCode>396</DocumentTypeCode>", ""}}, expect: map[string][]string{"ubl": {"BR-04"}, "cii": {"BR-04", "(structural)", "CII-SR-014", "FX-SCH-A-000020"}}},
+		{name: "currency", about: "no document currency (BT-5)",
+			edits: []edit{{"<DocumentCurrencyCode>EUR</DocumentCurrencyCode>", ""}}, expect: map[string][]string{"ubl": {"BR-05", "BR-CL-03"}, "cii": {"BR-05", "BR-CL-03", "(structural)", "FX-SCH-A-000038"}}},
+		{name: "no-lines", about: "a credit note without lines (BG-25)",
+			// The lines are commented out.
+			edits: []edit{{"  <Line>\n    <LineIdentifier>1</LineIdentifier>", "  <!-- <Line>\n    <LineIdentifier>1</LineIdentifier>"}, {"</Line>\n</BillingDocument>", "</Line> -->\n</BillingDocument>"}},
+			// Without lines the breakdown of S has no line to stand for; the
+			// CII Schematron of CEN checks BR-S-01 from the lines only.
+			expect: map[string][]string{"ubl": {"BR-16", "BR-CO-10", "BR-S-01", "BR-S-08"}, "cii": {"BR-16", "BR-CO-10", "BR-S-08", "(structural)", "FX-SCH-A-000265"}}},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

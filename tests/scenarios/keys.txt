@@ -52,6 +52,8 @@ export-norway-hydraulics/valid-cii.xml	VAT	DE294817367	HX-2026-11-0207
 export-norway-hydraulics/valid-ubl.xml	VAT	DE294817367	HX-2026-11-0207
 export-switzerland-chf/valid-cii.xml	VAT	DE357913577	EXP-CH-2026-0093
 export-switzerland-chf/valid-ubl.xml	VAT	DE357913577	EXP-CH-2026-0093
+factored-credit-note-packaging/valid-cii.xml	VAT	DE293847107	WP-GS-2026-00117
+factored-credit-note-packaging/valid-ubl.xml	VAT	DE293847107	WP-GS-2026-00117
 factoring/valid-cii.xml	VAT	DE271828180	F-2026-3317
 factoring/valid-ubl.xml	VAT	DE271828180	F-2026-3317
 factur-x-paid/valid-cii.xml	VAT	FR32123456789	FA-2026-11-0093

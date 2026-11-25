@@ -1811,7 +1811,13 @@ and e-mail addresses, and fails the run if it finds one.
   out the line charge's amount (BR-43), the breakdown's VAT amount (BR-46),
   the document number (BR-02, so the server could not count it) and the
   issue date (BR-03), and deduct the deposit from the total with VAT as
-  well (BR-CO-15). Two cases cannot be
+  well (BR-CO-15); a factored credit note (396) of a packaging maker for
+  misprinted boxes at a price of three decimals, damaged cartons and
+  returned pallets, with the corrected invoice (BG-3), the factoring bank
+  as payee (BG-10) and settlement by clearing (97), whose variants leave
+  out the type code (BR-04), the currency (BR-05, BR-CL-03) and all lines
+  (BR-16, BR-CO-10, BR-S-08; BR-S-01 only in UBL, since the CII
+  Schematron of CEN checks it from the lines). Two cases cannot be
   variants:
   CEN does not
   report BR-CO-25 (an amount due without due date or payment terms), and a
