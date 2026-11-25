@@ -1285,30 +1285,35 @@ are its finding numbers.
   Owners see their tenant's at `/panel/audit` (an administrator's
   address hidden, AC5), administrators all at `/admin/audit`, the CLI
   with `audit list`.
-- Backup and restore: `db backup` copies `main.db` (or `-db measure`,
-  `outbox`) online with `VACUUM INTO`, readable by its owner only (AC2).
-  `db restore -yes` runs with the server stopped: it checks integrity
-  and schema version, keeps the replaced file and migrates an older
-  backup. From the replaced database it keeps the ids of tenants the
-  backup lacks taken (AD4) and the keys revoked, users disabled or
-  unlinked from single sign-on (or linked to another account) and
-  tenants disabled or deleted since (AF1, AK2, AM1); it ends every session (AE1).
-  `retention reconcile` then records the archives made after the backup,
-  whose rows the restore lost (AH1): only keys with the server's job ids
-  (AJ1), and not those younger than ten minutes, which a running server
-  may still be writing (AI1). The buffer's files of jobs without a row
-  go at the next start (AH2). No online restore; the buffer is not
-  backed up, the archives with the providers' own means (README).
-- Tenant data: `tenant export`, the admin panel and the owners' "Data
-  export" page write one ZIP of all rows and files of a tenant without
-  secrets, a page of rows at a time (AD1); the panels write and hand out
-  one export of a tenant at a time, two at most, with an hour for it
-  (AC1, AE2); a crash's leftover goes at the next start (AD3).
-  `tenant delete -confirm` and the admin panel (type the slug) disable
-  the tenant, delete its objects below `{slug}/` in every provider (as
-  they are listed, AE3), its buffer and its rows, and the buffer and
-  the objects again after the rows (AC3, AF2); its id is never given again (the measurement keeps counts by
-  id). A failing provider leaves it disabled for a second run.
+- Backup: `db backup` copies `main.db` (or `-db measure`, `outbox`)
+  online with `VACUUM INTO`, readable by its owner only (AC2). The
+  buffer is not backed up, the archives with the providers' own means
+  (README).
+- Restore: `db restore -yes` runs with the server stopped; there is no
+  online restore. It checks integrity and schema version, keeps the
+  replaced file and migrates an older backup. It ends every session
+  (AE1). From the replaced database it keeps:
+  - the ids of tenants the backup lacks, as taken (AD4);
+  - keys revoked, users disabled and tenants disabled or deleted since
+    (AF1);
+  - single sign-on links removed or replaced since, as removed (AK2,
+    AM1).
+- After a restore, `retention reconcile` records the archives made
+  after the backup, whose rows were lost (AH1). It takes only keys with
+  the server's job ids (AJ1) and leaves those younger than ten minutes,
+  which a running server may still be writing (AI1). The buffer's files
+  of jobs without a row go at the next start (AH2).
+- Tenant export: `tenant export`, the admin panel and the owners' "Data
+  export" page write one ZIP of all rows and files of a tenant, without
+  secrets, a page of rows at a time (AD1). The panels write one export
+  of a tenant at a time, two at most, with an hour for each (AC1, AE2);
+  a crash's leftover goes at the next start (AD3).
+- Tenant deletion: `tenant delete -confirm` and the admin panel (type
+  the slug) disable the tenant, then delete its objects below `{slug}/`
+  in every provider (as they are listed, AE3), its buffer and its rows,
+  and the buffer and objects once more after the rows (AC3, AF2). A
+  failing provider leaves it disabled for a second run. Its id is never
+  given again, as the measurement keeps counts by id.
 - Prometheus metrics on a separate `metrics.listen` with an optional
   bearer, tenant labels bounded by `metrics.max_tenants`, status as
   class.
