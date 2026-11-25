@@ -112,11 +112,19 @@ type Registry struct {
 	stores   map[string]Store
 	def      string
 	overlaps []string
+	// shadows maps the first name below an outer place to the inner
+	// providers there (AM2).
+	shadows map[string][]string
 }
 
 // Overlaps names the providers whose places overlap, one inside the
 // other (Open); the server warns of them at its start.
 func (r *Registry) Overlaps() []string { return r.overlaps }
+
+// Shadowed describes the providers whose place lies below slug/ in
+// another provider, so that the objects below that slug include every
+// object of theirs; a tenant of the slug must not be deleted (AM2).
+func (r *Registry) Shadowed(slug string) []string { return r.shadows[slug] }
 
 // NewRegistry returns a registry of the stores; def names the default.
 func NewRegistry(stores map[string]Store, def string) (*Registry, error) {

@@ -512,6 +512,10 @@ func copyFile(src, name string, file func(string) (io.Writer, error)) error {
 	return err
 }
 
+// ErrShadowed: a tenant's deletion refused, as the objects below its slug
+// include another provider's place (AM2).
+var ErrShadowed = errors.New("the objects below the slug include another provider's place, of every tenant")
+
 // DeleteTenant removes the tenant and all its data: it disables the
 // tenant first (its sessions end, its keys stop working), then removes
 // its buffer directory, every object below the tenant's slug in every
@@ -522,7 +526,17 @@ func copyFile(src, name string, file func(string) (io.Writer, error)) error {
 // manager checks after the rows are gone fails to record its result and
 // removes its files. If a provider fails, the tenant stays (disabled)
 // and the deletion can be run again.
+//
+// A tenant whose slug is the name of the directory (or prefix) another
+// provider's place lies in, inside an outer provider's, is not deleted,
+// nothing changed: below its slug in the outer provider are all objects
+// of the inner one, every tenant's (AM2).
 func (m *Manager) DeleteTenant(ctx context.Context, t *store.Tenant) error {
+	if m.o.Blobs != nil {
+		if inner := m.o.Blobs.Shadowed(t.Slug); len(inner) > 0 {
+			return fmt.Errorf("retention: delete %s: %w: blob provider %s; give each provider a place of its own first", t.Slug, ErrShadowed, strings.Join(inner, ", "))
+		}
+	}
 	if err := m.o.DB.SetTenantEnabled(ctx, t.ID, false); err != nil {
 		return fmt.Errorf("retention: delete %s: %w", t.Slug, err)
 	}

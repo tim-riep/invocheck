@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/tim-riep/invocheck/server/blob"
+	"github.com/tim-riep/invocheck/server/config"
 	"github.com/tim-riep/invocheck/server/retention"
 	"github.com/tim-riep/invocheck/server/store"
 	"github.com/tim-riep/invocheck/server/tenancy"
@@ -154,5 +155,44 @@ func TestAdminDeleteOutlivesTheRequest(t *testing.T) {
 	}
 	for o := range fs.List(ctx, "acme/") {
 		t.Errorf("left: %s", o.Key)
+	}
+}
+
+// A deletion refused because another provider's place lies below the
+// tenant's slug is shown to the administrator (409), not as an internal
+// error (AM2).
+func TestAdminDeleteShadowed(t *testing.T) {
+	ctx := context.Background()
+	dir := t.TempDir()
+	db, err := store.Open(ctx, filepath.Join(dir, "main.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	tn, err := db.CreateTenant(ctx, "acme", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	reg, err := blob.Open(config.Blob{Default: "outer", Providers: map[string]config.BlobProvider{
+		"outer": {Type: "fs", Root: filepath.Join(dir, "archive")},
+		"inner": {Type: "fs", Root: filepath.Join(dir, "archive", "acme")},
+	}}, dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer reg.Close()
+	p := New(Options{DB: db, Retention: retention.New(retention.Options{DB: db, Blobs: reg, BufferDir: filepath.Join(dir, "buffer")})})
+	a := p.Admin(AdminOptions{})
+	r := httptest.NewRequest(http.MethodPost, "/admin/tenants/acme/delete", strings.NewReader("confirm=acme"))
+	r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	r.SetPathValue("slug", "acme")
+	rq := &request{r: r, tenant: &tenancy.Tenant{ID: store.Platform}, session: &store.Session{User: store.User{Email: "root@platform.test"}}, lang: "en"}
+	w := httptest.NewRecorder()
+	a.deleteTenant(w, r, rq)
+	if w.Code != http.StatusConflict || !strings.Contains(w.Body.String(), "Not deleted") {
+		t.Errorf("status %d; want 409 with the reason", w.Code)
+	}
+	if got, err := db.Tenant(ctx, tn.ID); err != nil || !got.Enabled {
+		t.Errorf("acme: %+v, %v; want it as it was", got, err)
 	}
 }

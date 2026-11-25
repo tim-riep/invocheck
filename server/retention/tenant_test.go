@@ -17,6 +17,7 @@ import (
 	"testing"
 
 	"github.com/tim-riep/invocheck/server/blob"
+	"github.com/tim-riep/invocheck/server/config"
 	"github.com/tim-riep/invocheck/server/retention"
 	"github.com/tim-riep/invocheck/server/store"
 )
@@ -392,5 +393,57 @@ func TestStartRemovesStaleExports(t *testing.T) {
 	}
 	if _, err := os.Stat(other); err != nil {
 		t.Errorf("other file: %v", err)
+	}
+}
+
+// A tenant whose slug names the directory another provider's place lies
+// in, inside an outer provider's, is not deleted, nothing changed: below
+// its slug in the outer provider are the inner one's objects of every
+// tenant (AM2).
+func TestDeleteTenantRefusedOverAnInnerPlace(t *testing.T) {
+	ctx := context.Background()
+	dir := t.TempDir()
+	db, err := store.Open(ctx, filepath.Join(dir, "main.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	reg, err := blob.Open(config.Blob{Default: "outer", Providers: map[string]config.BlobProvider{
+		"outer": {Type: "fs", Root: filepath.Join(dir, "archive")},
+		"inner": {Type: "fs", Root: filepath.Join(dir, "archive", "acme", "inner")},
+	}}, dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer reg.Close()
+	m := retention.New(retention.Options{DB: db, Blobs: reg, BufferDir: filepath.Join(dir, "buffer")})
+	acme, err := db.CreateTenant(ctx, "acme", "acme")
+	if err != nil {
+		t.Fatal(err)
+	}
+	beta, err := db.CreateTenant(ctx, "beta", "beta")
+	if err != nil {
+		t.Fatal(err)
+	}
+	inner, _, _ := reg.Get("inner")
+	key := "beta/2026/11/02/thejobaaaaaaaaaaaaaaaaaaaa/invoice.xml"
+	if err := inner.Put(ctx, key, strings.NewReader("<Invoice/>"), 10); err != nil {
+		t.Fatal(err)
+	}
+	err = m.DeleteTenant(ctx, acme)
+	if !errors.Is(err, retention.ErrShadowed) || !strings.Contains(err.Error(), `"inner"`) {
+		t.Fatalf("delete: %v; want ErrShadowed naming the inner provider", err)
+	}
+	if got, err := db.Tenant(ctx, acme.ID); err != nil || !got.Enabled {
+		t.Errorf("acme: %+v, %v; want it enabled, nothing changed", got, err)
+	}
+	if rc, _, err := inner.Get(ctx, key); err != nil {
+		t.Errorf("beta's object in the inner provider: %v", err)
+	} else {
+		rc.Close()
+	}
+	// Another tenant is deleted as ever.
+	if err := m.DeleteTenant(ctx, beta); err != nil {
+		t.Fatal(err)
 	}
 }

@@ -240,6 +240,11 @@ func (a *Admin) deleteTenant(w http.ResponseWriter, r *http.Request, rq *request
 	// Not cut off when the administrator leaves the page: past its rows,
 	// a deletion cannot be run again (AF3).
 	if err := a.p.o.Retention.DeleteTenant(context.WithoutCancel(r.Context()), t); err != nil {
+		if errors.Is(err, retention.ErrShadowed) {
+			a.p.o.Log.Warn("admin tenant not deleted", "tenant", t.Slug, "error", err.Error())
+			a.tenantView(w, rq, http.StatusConflict, t, a.formOf(t), "", text(rq.lang, "admin.delete_shadowed", t.Slug))
+			return
+		}
 		a.internal(w, rq, err)
 		return
 	}

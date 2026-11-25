@@ -2742,3 +2742,14 @@ the server as a whole.
   out: the next login of that account with the user's verified address
   links it again. To keep an account taken over out, disable the user
   (README says so).
+- **AM2 Deleting a tenant could delete another provider's objects of
+  every tenant.** With one provider's place inside another's (AL3, only
+  warned of), the outer provider lists all of the inner one's objects
+  below the slug named like the inner directory, and the deletion of a
+  tenant of that slug deleted them. `blob.Registry.Shadowed` names, per
+  slug, the inner places below it; `retention.DeleteTenant` refuses such
+  a tenant before changing anything (`ErrShadowed`), the CLI prints why
+  and the admin panel answers 409 with the reason. Creating such a
+  tenant is still allowed: it only miscounts (warned of). Tests
+  `TestDeleteTenantRefusedOverAnInnerPlace`, `TestAdminDeleteShadowed`,
+  `TestOpenOverlaps`.

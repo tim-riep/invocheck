@@ -100,7 +100,7 @@ func Open(c config.Blob, dataDir string) (*Registry, error) {
 	if err != nil {
 		return fail(err)
 	}
-	r.overlaps = overlaps(c, dataDir, stores, names)
+	r.overlaps, r.shadows = overlaps(c, dataDir, stores, names)
 	return r, nil
 }
 
@@ -110,7 +110,8 @@ func Open(c config.Blob, dataDir string) (*Registry, error) {
 // objects below the slug that is the name of the inner directory: they
 // are counted twice, and deleting the tenant of that slug deletes them
 // all, of every tenant (AL3). Each provider is named by its first name.
-func overlaps(c config.Blob, dataDir string, stores map[string]Store, names []string) []string {
+// The second result maps that slug to the inner providers (AM2).
+func overlaps(c config.Blob, dataDir string, stores map[string]Store, names []string) ([]string, map[string][]string) {
 	type place struct{ name, base, dir string }
 	var ps []place
 	seen := map[Store]bool{}
@@ -150,14 +151,18 @@ func overlaps(c config.Blob, dataDir string, stores map[string]Store, names []st
 		return dir != outer && strings.HasPrefix(dir, strings.TrimSuffix(outer, "/")+"/")
 	}
 	var out []string
+	shadows := map[string][]string{}
 	for _, a := range ps {
 		for _, b := range ps {
 			if a.base == b.base && inside(b.dir, a.dir) {
 				out = append(out, fmt.Sprintf("the place of blob provider %q is inside the one of %q", b.name, a.name))
+				rel := strings.TrimPrefix(b.dir, strings.TrimSuffix(a.dir, "/")+"/")
+				first, _, _ := strings.Cut(rel, "/")
+				shadows[first] = append(shadows[first], fmt.Sprintf("%q (below %s/ in %q)", b.name, first, a.name))
 			}
 		}
 	}
-	return out
+	return out, shadows
 }
 
 // sftpPlace names the directory of an sftp provider: server, login and

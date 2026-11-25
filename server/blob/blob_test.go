@@ -384,5 +384,12 @@ func TestOpenOverlaps(t *testing.T) {
 	}
 	if strings.Join(got, "\n") != strings.Join(want, "\n") {
 		t.Errorf("overlaps:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
+	} // The slugs whose tenants must not be deleted (AM2).
+	for slug, want := range map[string]string{
+		"acme": `"acme" (below acme/ in "a")`, "in": `"s2" (below in/ in "s1")`, "inner": `"s3" (below inner/ in "s1")`, "other": "", "archive2": "",
+	} {
+		if got := strings.Join(r.Shadowed(slug), ", "); got != want {
+			t.Errorf("Shadowed(%q) = %q, want %q", slug, got, want)
+		}
 	}
 }
