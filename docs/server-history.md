@@ -2545,8 +2545,11 @@ a whole.
   expiring the tenant's retention days later, mode, name and verdict from
   the job's row if any. A copy of a job that has an archive under another
   key (checked again after the restore) is deleted; archives of a tenant
-  with retention off are left (their expiry is unknown) and logged; other
-  keys are left alone. The restore says to run it. Decided against
+  with retention off are left (their expiry is unknown) and logged, and
+  so are those whose job has no row below a slug another tenant had
+  before (deleted, or forgotten by the restore: `DB.SlugTakenBefore`),
+  which may be that tenant's; other keys are left alone. The restore says to run it. Decided against
   running it inside the restore, which runs without the providers'
   network and must not fail on them. Tests
-  `TestReconcileAdoptsArchivesWithoutRows`, `TestBackupRestoreExportDelete`.
+  `TestReconcileAdoptsArchivesWithoutRows`,
+  `TestReconcileLeavesArchivesOfAFormerTenant`, `TestBackupRestoreExportDelete`.

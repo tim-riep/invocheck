@@ -1034,8 +1034,10 @@ by its key `{slug}/{yyyy}/{mm}/{dd}/{job id}/`, created on that day and
 expiring the tenant's retention days later (the next sweep deletes one
 already past its date), with mode, name and verdict from the job if its
 record is there; a second copy of a job archived under another key is
-deleted, an archive of a tenant with retention off is left (its expiry
-is not known) and named in the log, and other objects are left alone:
+deleted; an archive of a tenant with retention off (its expiry is not
+known), and one without its job's record below a slug another tenant had
+before (it may be that tenant's), is left and named in the log; other
+objects are left alone:
 
 | Provider | Backup |
 |---|---|

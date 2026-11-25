@@ -360,3 +360,12 @@ func (d *DB) TenantsBack(ctx context.Context, deleted map[int64]string) ([]strin
 	slices.Sort(back)
 	return back, nil
 }
+
+// SlugTakenBefore reports whether a tenant other than tenantID had slug
+// before (a deleted tenant, or one a restore forgot): objects below the
+// slug that no row names may be that tenant's.
+func (d *DB) SlugTakenBefore(ctx context.Context, slug string, tenantID int64) (bool, error) {
+	var n int
+	err := d.sql.QueryRowContext(ctx, `SELECT count(*) FROM deleted_tenants WHERE slug = ? AND id != ?`, slug, tenantID).Scan(&n)
+	return n > 0, err
+}

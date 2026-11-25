@@ -20,7 +20,8 @@ type ReconcileResult struct {
 	// in another provider) that were deleted.
 	Duplicates int
 	// Left are the archives without a row that were not adopted: of a
-	// tenant with retention off, whose expiry is not known.
+	// tenant with retention off, whose expiry is not known, or, without
+	// the job's row, below a slug another tenant had before.
 	Left int
 	// Unknown are the objects below a tenant's slug that are no file of
 	// an archive by their key; they are left alone.
@@ -49,7 +50,9 @@ type orphan struct {
 // the job still has one. A job that has an archive under another key
 // (checked again after the restore) keeps that one; the other copy is
 // deleted. The archives of a tenant with retention off are left (their
-// expiry is not known) and counted.
+// expiry is not known) and counted, and so are those whose job has no row
+// when another tenant had the slug before (deleted, or forgotten by a
+// restore): they may be that tenant's.
 func (m *Manager) Reconcile(ctx context.Context) (ReconcileResult, error) {
 	m.sweepMu.Lock()
 	defer m.sweepMu.Unlock()
@@ -164,6 +167,27 @@ func (m *Manager) adopt(ctx context.Context, t *store.Tenant, x *orphan, res *Re
 		res.Left++
 		return nil
 	}
+	j, err := m.o.DB.Job(ctx, t.ID, x.jobID)
+	if errors.Is(err, store.ErrNotFound) {
+		j = nil
+	} else if err != nil {
+		return err
+	}
+	if j == nil {
+		// Without the job's row, the archive is the tenant's only if no
+		// other tenant had the slug: a tenant created after the backup
+		// with the slug of one deleted before it, or the late objects of
+		// a deleted tenant, are not the present tenant's.
+		other, err := m.o.DB.SlugTakenBefore(ctx, t.Slug, t.ID)
+		if err != nil {
+			return err
+		}
+		if other {
+			m.o.Log.Warn("retention: an archive without a record left, another tenant had the slug", "tenant", t.Slug, "provider", x.provider, "prefix", x.prefix)
+			res.Left++
+			return nil
+		}
+	}
 	a := &store.Archive{TenantID: t.ID, JobID: x.jobID, Provider: x.provider, KeyPrefix: x.prefix, CreatedAt: x.day}
 	for _, f := range Files {
 		if n, ok := x.files[f]; ok {
@@ -173,10 +197,8 @@ func (m *Manager) adopt(ctx context.Context, t *store.Tenant, x *orphan, res *Re
 	}
 	a.Objects = len(a.Files)
 	a.ExpiresAt = a.CreatedAt.Add(time.Duration(t.RetentionDays) * 24 * time.Hour)
-	if j, err := m.o.DB.Job(ctx, t.ID, x.jobID); err == nil {
+	if j != nil {
 		a.Mode, a.InputName, a.Verdict = j.Mode, j.InputName, j.Summary.Verdict
-	} else if !errors.Is(err, store.ErrNotFound) {
-		return err
 	}
 	if err := m.o.DB.CreateArchive(ctx, a); err != nil {
 		if errors.Is(err, store.ErrConflict) {

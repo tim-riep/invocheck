@@ -107,3 +107,35 @@ func TestReconcileAdoptsArchivesWithoutRows(t *testing.T) {
 		t.Errorf("second run: %+v, %v", res, err)
 	}
 }
+
+// Below a slug another tenant had before, an archive without a record is
+// adopted only if the job's row is the tenant's: the others may be the
+// former tenant's (AH1).
+func TestReconcileLeavesArchivesOfAFormerTenant(t *testing.T) {
+	e := setup(t)
+	ctx := context.Background()
+	old := e.tenant("acme", 10)
+	if err := e.db.DeleteTenant(ctx, old.ID); err != nil {
+		t.Fatal(err)
+	}
+	acme := e.tenant("acme", 10)
+	for _, key := range []string{"acme/2026/11/02/old-job/invoice.xml", "acme/2026/11/03/new-job/invoice.xml"} {
+		if err := e.fs.Put(ctx, key, strings.NewReader("<Invoice/>"), 10); err != nil {
+			t.Fatal(err)
+		}
+	}
+	e.job(acme, "new-job", false)
+	res, err := e.m.Reconcile(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := (retention.ReconcileResult{Adopted: 1, Left: 1}); res != want {
+		t.Errorf("reconcile: %+v, want %+v", res, want)
+	}
+	if _, err := e.db.ArchiveOfJob(ctx, acme.ID, "old-job"); err != store.ErrNotFound {
+		t.Errorf("the former tenant's archive adopted: %v", err)
+	}
+	if _, err := e.db.ArchiveOfJob(ctx, acme.ID, "new-job"); err != nil {
+		t.Errorf("the tenant's own archive: %v", err)
+	}
+}
