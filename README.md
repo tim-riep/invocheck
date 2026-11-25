@@ -2101,7 +2101,15 @@ and e-mail addresses, and fails the run if it finds one.
   credit transfer, whose variants add what BASIC leaves out, an item
   attribute, an item description or the account name (structural, CII
   only, reject), or put the VAT at 19 % one euro too high (BR-S-09, and
-  BR-CO-17 in UBL).
+  BR-CO-17 in UBL); a caterer's wedding invoice in EN16931 with the
+  buffet at 7 % and a line allowance in percent that rounds half up, a
+  night surcharge as a line charge, a regular customer allowance on 7 %
+  and a travel charge on 19 % on document level, a deposit deducted
+  (BT-113) and the rest collected by SEPA direct debit, whose variants
+  leave the line allowance out of the line amount (BR-CO-10, BR-S-08),
+  deduct too little of the deposit (BR-CO-16), drop the reasons of the
+  document allowance (BR-33, BR-CO-21) or of the line charge (BR-44,
+  BR-CO-24), or put the allowance on 19 % (BR-S-08).
   One case
   cannot be a variant: CEN does not report BR-CO-25 (an amount due
   without due date or payment terms). CEN checks a VAT amount only to

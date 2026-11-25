@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A caterer in Bamberg bills a wedding: the buffet delivered without
+     service at 7 % with a line allowance in percent that rounds half up
+     (163.625), bread at 7 %, drinks, staff hours with a night surcharge as
+     a line charge and tableware hire at 19 %, a regular customer allowance
+     on the 7 % part and a travel charge at 19 % on document level. The
+     deposit already paid (BT-113) is deducted and the rest is collected by
+     SEPA direct debit (59) under the couple's mandate, the event day as
+     the invoicing period. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>FK-2026-0614</DocumentNumber>
+  <IssueDate>2026-11-24</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-04</PaymentDueDate>
+  <PaymentTerms>Der Restbetrag wird am 04.12.2026 per SEPA-Lastschrift eingezogen.</PaymentTerms>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Festküche Regnitzufer GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 8814</LegalRegistrationIdentifier>
+    <VATIdentifier>DE293716041</VATIdentifier>
+    <PostalAddress><Line1>Untere Mühlbrücke 4</Line1><City>Bamberg</City><PostCode>96049</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Veranstaltungsbüro</ContactPoint><Telephone>+49 951 4071 220</Telephone><Email>feste@festkueche-regnitz.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Lena Hofmann und Jonas Erl</Name>
+    <PostalAddress><Line1>Kapellenstraße 11</Line1><City>Hallstadt</City><PostCode>96103</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <ActualDeliveryDate>2026-11-21</ActualDeliveryDate>
+    <BillingPeriod><StartDate>2026-11-21</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>59</PaymentMeansCode>
+    <RemittanceInformation>FK-2026-0614</RemittanceInformation>
+    <DirectDebit><MandateReference>FKR-M-2026-0388</MandateReference><CreditorIdentifier>DE98ZZZ09999999999</CreditorIdentifier><DebitedAccountIdentifier>DE75512108001245126199</DebitedAccountIdentifier></DirectDebit>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>63.13</Amount><BaseAmount>3156.27</BaseAmount><Percentage>2</Percentage><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate><Reason>Stammkundenrabatt</Reason><ReasonCode>95</ReasonCode></DocumentAllowance>
+  <DocumentCharge><Amount>65.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Anfahrt und Aufbau</Reason></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>5494.02</LineNetTotal>
+    <AllowanceTotal>63.13</AllowanceTotal>
+    <ChargeTotal>65.00</ChargeTotal>
+    <TotalWithoutVAT>5495.89</TotalWithoutVAT>
+    <VATTotal>673.04</VATTotal>
+    <TotalWithVAT>6168.93</TotalWithVAT>
+    <PaidAmount>1500.00</PaidAmount>
+    <AmountDue>4668.93</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>3093.14</TaxableAmount><VATAmount>216.52</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>2402.75</TaxableAmount><VATAmount>456.52</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>85</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>3108.87</NetAmount>
+    <Allowance><Amount>163.63</Amount><BaseAmount>3272.50</BaseAmount><Percentage>5</Percentage><Reason>Rabatt ab 80 Gästen</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>38.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Fränkisches Hochzeitsbuffet, geliefert ohne Service, je Gast</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>47.40</NetAmount>
+    <PriceDetails><NetPrice>3.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Bauernbrot 1 kg</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>85</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1266.50</NetAmount>
+    <PriceDetails><NetPrice>14.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Getränkepauschale Abend, je Gast</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>19.5</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>871.50</NetAmount>
+    <Charge><Amount>52.50</Amount><Reason>Nachtzuschlag ab 23 Uhr</Reason></Charge>
+    <PriceDetails><NetPrice>42.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Servicepersonal, drei Kräfte</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Quantity>85</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>199.75</NetAmount>
+    <PriceDetails><NetPrice>2.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Geschirr- und Besteckleihe, je Gedeck</Name></ItemInformation>
+  </Line>
+</BillingDocument>

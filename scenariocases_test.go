@@ -1467,10 +1467,25 @@ var scenarios = []scenario{
 		{name: "item-description", about: "an item description (BT-154), which BASIC leaves out",
 			edits: []edit{{"<Name>Glasvase Zylinder 30 cm, Bruch</Name>", "<Name>Glasvase Zylinder 30 cm, Bruch</Name><Description>Beim Aufbau des Banketts zerbrochen</Description>"}}, expect: rulesFor("(structural)"), only: "cii", reject: true},
 		{name: "vat-one-euro-high", about: "the VAT of 19 % (BT-117) one euro too high, the totals with it",
-			edits: []edit{{"<VATAmount>4.90</VATAmount>", "<VATAmount>5.90</VATAmount>"}, {"<VATTotal>8.96</VATTotal>", "<VATTotal>9.96</VATTotal>"}, {"<TotalWithVAT>92.76</TotalWithVAT>", "<TotalWithVAT>93.76</TotalWithVAT>"}, {"<AmountDue>92.76</AmountDue>", "<AmountDue>93.76</AmountDue>"}},
+			edits:  []edit{{"<VATAmount>4.90</VATAmount>", "<VATAmount>5.90</VATAmount>"}, {"<VATTotal>8.96</VATTotal>", "<VATTotal>9.96</VATTotal>"}, {"<TotalWithVAT>92.76</TotalWithVAT>", "<TotalWithVAT>93.76</TotalWithVAT>"}, {"<AmountDue>92.76</AmountDue>", "<AmountDue>93.76</AmountDue>"}},
 			expect: map[string][]string{"ubl": {"BR-CO-17", "BR-S-09"}, "cii": {"BR-S-09"}}},
 		{name: "account-name", about: "the name of the refund account (BT-85), which BASIC leaves out",
 			edits: []edit{{"<AccountIdentifier>DE39240501100065117342</AccountIdentifier>", "<AccountIdentifier>DE39240501100065117342</AccountIdentifier><AccountName>Hotel Elbufer GmbH</AccountName>"}}, expect: rulesFor("(structural)"), only: "cii", reject: true},
+	}},
+	// Line and document allowances and charges on two rates, a line
+	// allowance that rounds half up, a deposit deducted (BT-113) and the
+	// rest collected by SEPA direct debit.
+	{name: "wedding-caterer-deposit-direct-debit", cius: zugferdEN16931, key: vatKey("DE293716041", "FK-2026-0614"), variants: []scenarioVariant{
+		{name: "line-allowance-not-deducted", about: "the buffet line (BT-131) without its allowance deducted, the sums kept",
+			edits: []edit{{"<NetAmount>3108.87</NetAmount>", "<NetAmount>3272.50</NetAmount>"}}, expect: rulesFor("BR-CO-10", "BR-S-08")},
+		{name: "deposit-not-deducted", about: "an amount due (BT-115) that deducts only 1400.00 of the deposit of 1500.00",
+			edits: []edit{{"<AmountDue>4668.93</AmountDue>", "<AmountDue>4768.93</AmountDue>"}}, expect: rulesFor("BR-CO-16")},
+		{name: "allowance-reason", about: "the regular customer allowance without reason and reason code",
+			edits: []edit{{"<Reason>Stammkundenrabatt</Reason><ReasonCode>95</ReasonCode>", ""}}, expect: rulesFor("BR-33", "BR-CO-21")},
+		{name: "line-charge-reason", about: "the night surcharge of the staff line without reason",
+			edits: []edit{{"<Reason>Nachtzuschlag ab 23 Uhr</Reason>", ""}}, expect: rulesFor("BR-44", "BR-CO-24")},
+		{name: "allowance-on-wrong-rate", about: "the regular customer allowance put on 19 %, the breakdown kept",
+			edits: []edit{{"<VATRate>7</VATRate><Reason>Stammkundenrabatt", "<VATRate>19</VATRate><Reason>Stammkundenrabatt"}}, expect: rulesFor("BR-S-08")},
 	}},
 }
 

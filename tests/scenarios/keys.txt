@@ -166,6 +166,8 @@ utility-settlement-refund/valid-cii.xml	VAT	DE147258365	JA-2026-00481516
 utility-settlement-refund/valid-ubl.xml	VAT	DE147258365	JA-2026-00481516
 webshop-online-payment/valid-cii.xml	VAT	DE264815372	WS-26-118204
 webshop-online-payment/valid-ubl.xml	VAT	DE264815372	WS-26-118204
+wedding-caterer-deposit-direct-debit/valid-cii.xml	VAT	DE293716041	FK-2026-0614
+wedding-caterer-deposit-direct-debit/valid-ubl.xml	VAT	DE293716041	FK-2026-0614
 wholesale-references/valid-cii.xml	VAT	DE577553312	SC-2026-1001
 wholesale-references/valid-ubl.xml	VAT	DE577553312	SC-2026-1001
 wind-parts-dkk/valid-cii.xml	VAT	DE938271606	WT-2026-DK-0093
