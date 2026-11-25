@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The invoice of hungary-eur-vat-in-huf sent again by the printing
+     house's billing service, which adds the domestic tax number (adószám,
+     BT-32) and writes the VAT identifier as on the paper invoice, with a
+     space and a hyphen, and the document number in lower case. The server
+     counts a document by the VAT identifier where there is one, so it is
+     the same document and counts once. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>dn-2026/004318</DocumentNumber>
+  <IssueDate>2026-11-19</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <TaxCurrencyCode>HUF</TaxCurrencyCode>
+  <TaxPointDate>2026-11-18</TaxPointDate>
+  <PaymentDueDate>2026-12-19</PaymentDueDate>
+  <BuyerReference>Gyártás / Kovács Anna</BuyerReference>
+  <ContractReference>NYK-2026-017</ContractReference>
+  <PurchaseOrderReference>MK-2026-0912</PurchaseOrderReference>
+  <PaymentTerms>Fizetési határidő: 30 nap.</PaymentTerms>
+  <Note><Content>Árfolyam: 1 EUR = 389,47 HUF (MNB, 2026.11.18).</Content></Note>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Duna Nyomda Kft.</Name>
+    <LegalRegistrationIdentifier>01-09-246802</LegalRegistrationIdentifier>
+    <VATIdentifier>HU 2468-0242</VATIdentifier>
+    <TaxRegistrationIdentifier>24680242-2-43</TaxRegistrationIdentifier>
+    <PostalAddress><Line1>Soroksári út 158</Line1><City>Budapest</City><PostCode>1095</PostCode><CountryCode>HU</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Számlázás</ContactPoint><Telephone>+36 1 555 0182</Telephone><Email>szamla@dunanyomda.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Magyar Kiskönyv Kiadó Zrt.</Name>
+    <VATIdentifier>HU13579131</VATIdentifier>
+    <PostalAddress><Line1>Andrássy út 41</Line1><City>Budapest</City><PostCode>1061</PostCode><CountryCode>HU</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <ActualDeliveryDate>2026-11-18</ActualDeliveryDate>
+    <Address><Line1>Gyömrői út 99, raktár C</Line1><City>Budapest</City><PostCode>1103</PostCode><CountryCode>HU</CountryCode></Address>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>42</PaymentMeansCode>
+    <RemittanceInformation>dn-2026/004318</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>HU42117730161111101800000000</AccountIdentifier><AccountName>Duna Nyomda Kft.</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentCharge><Amount>145.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>27</VATRate><Reason>Szállítás Budapestre, raklaponként</Reason><ReasonCode>DL</ReasonCode></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>9767.83</LineNetTotal>
+    <ChargeTotal>145.00</ChargeTotal>
+    <TotalWithoutVAT>9912.83</TotalWithoutVAT>
+    <VATTotal>731.92</VATTotal>
+    <VATTotalInAccountingCurrency>285061</VATTotalInAccountingCurrency>
+    <TotalWithVAT>10644.75</TotalWithVAT>
+    <AmountDue>10644.75</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>8838.83</TaxableAmount><VATAmount>441.94</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>5</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>1074.00</TaxableAmount><VATAmount>289.98</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>27</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>1500</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>6998.40</NetAmount>
+    <Allowance><Amount>291.60</Amount><BaseAmount>7290.00</BaseAmount><Percentage>4</Percentage><Reason>Mennyiségi kedvezmény 1000 példány felett</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>4.86</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>5</VATRate></VATInformation>
+    <ItemInformation><Name>Könyv nyomtatása: "A Duna-kanyar ösvényei", 248 oldal, keménytábla</Name><SellerIdentifier>DN-K-248-KT</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>795</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1840.43</NetAmount>
+    <PriceDetails><NetPrice>2.315</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>5</VATRate></VATInformation>
+    <ItemInformation><Name>Könyv nyomtatása: "Kerti madarak", 96 oldal, puhatábla</Name><SellerIdentifier>DN-K-096-PT</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>2000</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>77.00</NetAmount>
+    <PriceDetails><NetPrice>38.50</NetPrice><BaseQuantity>1000</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>27</VATRate></VATInformation>
+    <ItemInformation><Name>Szórólap A5, 4+4 színes</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>14</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>588.00</NetAmount>
+    <PriceDetails><NetPrice>42.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>27</VATRate></VATInformation>
+    <ItemInformation><Name>Tördelés és nyomdai előkészítés</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>195.00</NetAmount>
+    <PriceDetails><NetPrice>65.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>27</VATRate></VATInformation>
+    <ItemInformation><Name>Digitális proof, színhelyes</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>6</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>69.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-01</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>11.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>27</VATRate></VATInformation>
+    <ItemInformation><Name>Raklapos tárolás, havi díj</Name></ItemInformation>
+  </Line>
+</BillingDocument>

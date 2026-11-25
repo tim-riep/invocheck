@@ -1136,6 +1136,7 @@ var scenarios = []scenario{
 	// VAT identifier and the number in lower case: one document for the
 	// server.
 	{name: "resend-car-repair", cius: zugferdEN16931, key: vatKey("DE318472059", "ws-26-11-0742")},
+	{name: "resend-hungarian-printer", cius: zugferdEN16931, key: vatKey("HU 2468-0242", "dn-2026/004318")},
 	// A final invoice after two partial invoices; CII D16B holds only one
 	// preceding invoice (BG-3), so the first is named in the note.
 	{name: "xrechnung-final-it-migration", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: vatKey("DE408172636", "NL-SR-2026-0187"), variants: []scenarioVariant{

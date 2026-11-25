@@ -88,6 +88,8 @@ resend-car-repair/valid-cii.xml	VAT	DE318472059	ws-26-11-0742
 resend-car-repair/valid-ubl.xml	VAT	DE318472059	ws-26-11-0742
 resend-duplicate/valid-cii.xml	VAT	DE 987 654 328	usd-2026-0042
 resend-duplicate/valid-ubl.xml	VAT	DE 987 654 328	usd-2026-0042
+resend-hungarian-printer/valid-cii.xml	VAT	HU 2468-0242	dn-2026/004318
+resend-hungarian-printer/valid-ubl.xml	VAT	HU 2468-0242	dn-2026/004318
 resend-lab-supplies/valid-cii.xml	VAT	DE-135.724.680	LV-2026-48213
 resend-lab-supplies/valid-ubl.xml	VAT	DE-135.724.680	LV-2026-48213
 resend-tax-number/valid-cii.xml	TAX	25 / 200 / 12345	fl-gs-2026-0009
