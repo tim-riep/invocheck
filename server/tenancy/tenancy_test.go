@@ -72,3 +72,18 @@ func TestSubdomain(t *testing.T) {
 		}
 	}
 }
+
+// A trusted network written IPv4-mapped (::ffff:10.0.0.0/104) holds the
+// IPv4 proxy, whose X-Forwarded-Host names the tenant.
+func TestSubdomainMappedTrust(t *testing.T) {
+	rs := NewResolver(config.Tenancy{Addressing: "subdomain", BaseDomain: "example.com"}, []string{"::ffff:10.0.0.0/104"}, NewStatic([]string{"acme", "beta"}))
+	for _, remote := range []string{"10.1.2.3:5000", "[::ffff:10.1.2.3]:5000"} {
+		r := httptest.NewRequest("GET", "/api/v1/check", nil)
+		r.Host = "proxy.local"
+		r.RemoteAddr = remote
+		r.Header.Set("X-Forwarded-Host", "beta.example.com")
+		if got := rs.Resolve(r); got.Kind != TenantKind || got.Slug != "beta" {
+			t.Errorf("from %s: %+v", remote, got)
+		}
+	}
+}

@@ -2835,3 +2835,21 @@ Reviewed AN1, AN2 and AN3, and the server as a whole.
   which takes those of jobs whose archiving failed for good and that
   no archive names (counted as `Temps`). Tests `TestFSRemoveTemps`,
   `TestSFTPRemoveTemps`, `TestTemporaryFilesGo`.
+
+## Thirty-seventh review after M14 (AP)
+
+Reviewed AO1 and AO2 (and the follow-ups to AN3), and the server as a
+whole. AO1 and AO2 are correct.
+
+- **AP1 A trusted proxy written as an IPv4-mapped network was not
+  trusted.** The configuration takes `http.trust_proxy` with
+  `net.ParseCIDR`, which accepts `::ffff:10.0.0.0/104`; the client
+  address (`httpx.RealClient`) and the tenant of a subdomain
+  (`tenancy.Resolver`) unmap the peer's address before they check it,
+  and the mapped network holds no unmapped address. The proxy was not
+  believed: every client behind it was the proxy, so one client's
+  failed logins locked out all others, and in subdomain mode its
+  `X-Forwarded-Host` was ignored. `httpx.TrustedNetworks` parses the
+  networks for both now and turns a mapped one into its IPv4 network, as
+  `callback.ParseNetworks` does for the callback networks (Q1). Tests
+  in `TestRealClient`, `TestSubdomainMappedTrust`.

@@ -91,6 +91,21 @@ func TestRealClient(t *testing.T) {
 			t.Errorf("%s via %q: %q, want %q", c.remote, c.xff, rec.Body.String(), c.want)
 		}
 	}
+	// A trusted network written IPv4-mapped holds the IPv4 proxy: the
+	// addresses are unmapped before they are checked.
+	mapped := RealClient([]string{"::ffff:10.0.0.0/104"})(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Write([]byte(ClientAddr(r)))
+	}))
+	for _, remote := range []string{"10.1.2.3:1234", "[::ffff:10.1.2.3]:1234"} {
+		rec := httptest.NewRecorder()
+		req := httptest.NewRequest("GET", "/", nil)
+		req.RemoteAddr = remote
+		req.Header.Set("X-Forwarded-For", "198.51.100.1")
+		mapped.ServeHTTP(rec, req)
+		if rec.Body.String() != "198.51.100.1" {
+			t.Errorf("mapped trust, %s: %q, want the client behind the proxy", remote, rec.Body.String())
+		}
+	}
 	req := httptest.NewRequest("GET", "/", nil)
 	req.RemoteAddr = "192.0.2.1:9"
 	if ClientAddr(req) != "192.0.2.1" {

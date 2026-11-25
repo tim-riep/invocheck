@@ -224,6 +224,27 @@ func ClientAddr(r *http.Request) string {
 	return r.RemoteAddr
 }
 
+// TrustedNetworks parses the CIDRs of http.trust_proxy (validated by the
+// configuration; an invalid one is left out). An IPv4-mapped network
+// (::ffff:10.0.0.0/104) becomes its IPv4 network: the addresses are
+// unmapped before they are checked, and the mapped form would hold none,
+// so the proxy would not be trusted and every client behind it would be
+// the proxy, sharing its login limits.
+func TrustedNetworks(cidrs []string) []netip.Prefix {
+	var nets []netip.Prefix
+	for _, s := range cidrs {
+		p, err := netip.ParsePrefix(s)
+		if err != nil {
+			continue
+		}
+		if p.Addr().Is4In6() && p.Bits() >= 96 {
+			p = netip.PrefixFrom(p.Addr().Unmap(), p.Bits()-96)
+		}
+		nets = append(nets, p.Masked())
+	}
+	return nets
+}
+
 // RealClient finds the address of the client of each request for
 // ClientAddr: the direct peer, unless the peer is in one of the trusted
 // networks (http.trust_proxy); then X-Forwarded-For is read from the
@@ -232,12 +253,7 @@ func ClientAddr(r *http.Request) string {
 // is the proxy's. The address is added to the request's log line as
 // "client" when it differs from the peer.
 func RealClient(trust []string) func(http.Handler) http.Handler {
-	var nets []netip.Prefix
-	for _, s := range trust {
-		if p, err := netip.ParsePrefix(s); err == nil {
-			nets = append(nets, p.Masked())
-		}
-	}
+	nets := TrustedNetworks(trust)
 	trusted := func(a netip.Addr) bool {
 		a = a.Unmap()
 		for _, p := range nets {

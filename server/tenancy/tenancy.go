@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/tim-riep/invocheck/server/config"
+	"github.com/tim-riep/invocheck/server/httpx"
 )
 
 // Tenant is a customer of the server, as the request handlers see it.
@@ -107,11 +108,7 @@ type Resolver struct {
 // CIDRs).
 func NewResolver(c config.Tenancy, trustProxy []string, dir Directory) *Resolver {
 	r := &Resolver{subdomain: c.Addressing == "subdomain", base: strings.ToLower(strings.Trim(c.BaseDomain, ".")), dir: dir, isReserved: map[string]bool{}}
-	for _, s := range trustProxy {
-		if p, err := netip.ParsePrefix(s); err == nil {
-			r.trust = append(r.trust, p.Masked())
-		}
-	}
+	r.trust = httpx.TrustedNetworks(trustProxy)
 	for _, s := range config.Reserved {
 		r.isReserved[s] = true
 	}
