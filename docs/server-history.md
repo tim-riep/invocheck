@@ -2544,7 +2544,8 @@ a whole.
   its key (`{slug}/{yyyy}/{mm}/{dd}/{job id}/`): created on that day,
   expiring the tenant's retention days later, mode, name and verdict from
   the job's row if any. A copy of a job that has an archive under another
-  key (checked again after the restore) is deleted; archives of a tenant
+  key (checked again after the restore) is deleted if the archive's own
+  objects are found (not when its row names a provider since renamed); archives of a tenant
   with retention off are left (their expiry is unknown) and logged, and
   so are those whose job has no row below a slug another tenant had
   before (deleted, or forgotten by the restore: `DB.SlugTakenBefore`),
@@ -2553,7 +2554,8 @@ a whole.
   running it inside the restore, which runs without the providers'
   network and must not fail on them. Tests
   `TestReconcileAdoptsArchivesWithoutRows`,
-  `TestReconcileLeavesArchivesOfAFormerTenant`, `TestBackupRestoreExportDelete`.
+  `TestReconcileLeavesArchivesOfAFormerTenant`, `TestReconcileKeepsTheOnlyCopy`,
+  `TestBackupRestoreExportDelete`.
 - **AH2 After a restore, the buffer kept the files of newer jobs for
   good.** The buffer sweep goes by the rows: a restore of `main.db`
   left the directories of the jobs made after the backup, invoices

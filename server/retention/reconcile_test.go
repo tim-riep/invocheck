@@ -139,3 +139,30 @@ func TestReconcileLeavesArchivesOfAFormerTenant(t *testing.T) {
 		t.Errorf("the tenant's own archive: %v", err)
 	}
 }
+
+// The objects of an archive whose row names a provider no longer
+// configured (renamed) are not taken for a second copy and deleted.
+func TestReconcileKeepsTheOnlyCopy(t *testing.T) {
+	e := setup(t)
+	ctx := context.Background()
+	acme := e.tenant("acme", 10)
+	key := "acme/2026/11/02/the-job/invoice.xml"
+	if err := e.fs.Put(ctx, key, strings.NewReader("<Invoice/>"), 10); err != nil {
+		t.Fatal(err)
+	}
+	a := &store.Archive{TenantID: acme.ID, JobID: "the-job", Provider: "renamed", KeyPrefix: "acme/2026/11/02/the-job/",
+		Files: []string{"invoice.xml"}, Objects: 1, Size: 10, ExpiresAt: e.now.Add(time.Hour)}
+	if err := e.db.CreateArchive(ctx, a); err != nil {
+		t.Fatal(err)
+	}
+	res, err := e.m.Reconcile(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := (retention.ReconcileResult{Left: 1}); res != want {
+		t.Errorf("reconcile: %+v, want %+v", res, want)
+	}
+	if got := e.keys("acme/"); !slices.Equal(got, []string{key}) {
+		t.Errorf("objects: %v", got)
+	}
+}

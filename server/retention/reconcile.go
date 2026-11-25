@@ -21,7 +21,8 @@ type ReconcileResult struct {
 	Duplicates int
 	// Left are the archives without a row that were not adopted: of a
 	// tenant with retention off, whose expiry is not known, or, without
-	// the job's row, below a slug another tenant had before.
+	// the job's row, below a slug another tenant had before; and the
+	// second copies of an archived job whose own objects were not found.
 	Left int
 	// Unknown are the objects below a tenant's slug that are no file of
 	// an archive by their key; they are left alone.
@@ -149,7 +150,26 @@ func (m *Manager) covered(ctx context.Context, tenantID int64, jobID, prefix str
 // adopt records the archive x has no row for, or deletes it if its job
 // has an archive elsewhere.
 func (m *Manager) adopt(ctx context.Context, t *store.Tenant, x *orphan, res *ReconcileResult) error {
-	if _, err := m.o.DB.ArchiveOfJob(ctx, t.ID, x.jobID); err == nil {
+	if a, err := m.o.DB.ArchiveOfJob(ctx, t.ID, x.jobID); err == nil {
+		// The other copy only goes if the archive's own is there: a
+		// provider renamed in the configuration names the same objects
+		// as one the archive's row does not resolve.
+		abs, _, err := m.o.Blobs.Get(a.Provider)
+		if err == nil {
+			var has bool
+			if has, err = hasObjects(ctx, abs, a.KeyPrefix); err != nil {
+				return fmt.Errorf("retention: reconcile %s: %w", t.Slug, &ProviderError{Provider: a.Provider, Err: err})
+			}
+			if !has {
+				err = errors.New("none")
+			}
+		}
+		if err != nil {
+			m.o.Log.Warn("retention: a second copy of an archived job left, the archive's own objects are not found", "tenant", t.Slug,
+				"provider", x.provider, "prefix", x.prefix, "archive_provider", a.Provider, "archive_prefix", a.KeyPrefix)
+			res.Left++
+			return nil
+		}
 		for f := range x.files {
 			if err := x.bs.Delete(ctx, x.prefix+f); err != nil {
 				return fmt.Errorf("retention: reconcile %s: %w", t.Slug, &ProviderError{Provider: x.provider, Err: err})
@@ -223,4 +243,12 @@ func splitKey(slug, key string) (prefix, jobID string, day time.Time, file strin
 		return "", "", time.Time{}, "", false
 	}
 	return strings.Join(parts[:5], "/") + "/", parts[4], day, parts[5], true
+}
+
+// hasObjects reports whether bs holds an object below prefix.
+func hasObjects(ctx context.Context, bs blob.Store, prefix string) (bool, error) {
+	for _, err := range bs.List(ctx, prefix) {
+		return err == nil, err
+	}
+	return false, nil
 }
