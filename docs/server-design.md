@@ -1083,8 +1083,8 @@ build, `deploy/` final review (read-only root filesystem, volumes,
 healthcheck), `docs/server-design.md` brought in line with what was built,
 README "Server" complete with a "Known limits" paragraph.
 
-**Reviews after M14.** Twenty-six review rounds so far (R, S, T, U/V, W, X/Y,
-Z, Q, P, O, N, L, K, J, I, H, G, F, E, C, B, A, AA, AB, AC, AD), each recorded in server-history.md with its findings; every finding was
+**Reviews after M14.** Twenty-seven review rounds so far (R, S, T, U/V, W, X/Y,
+Z, Q, P, O, N, L, K, J, I, H, G, F, E, C, B, A, AA, AB, AC, AD, AE), each recorded in server-history.md with its findings; every finding was
 fixed with a test or is listed there as reviewed and left as it is.
 
 ## 5. Deviations and additions: summary
@@ -1266,54 +1266,44 @@ are its finding numbers.
 
 ### Operations
 
-- Audit log, backup and tenant data (additions, not in the milestones):
-  - `audit_log` in `main.db` records logins, failed logins (not the
-    refusals of the login limits), logouts and every change in the
-    panels and by the subcommands, never a secret. Owners see their
-    tenant's entries at `/panel/audit`, an administrator's changes to
-    the tenant included but without the administrator's address (AC5);
-    administrators see all at `/admin/audit`, the CLI with `audit list`.
-    `audit.retention` (365 days) bounds it; writing an entry never fails
-    the request.
-  - `db backup` copies `main.db` online with `VACUUM INTO` (`-db` for
-    `measure.db` and `outbox.db`), readable by its owner only (AC2).
-    `db restore -yes` runs offline: it checks integrity and schema
-    version, keeps the replaced file, migrates an older backup and keeps
-    the ids of tenants the backup lacks taken (AD4) and ends every
-    session of the backup (AE1). Decided: no online
-    restore (the server holds caches and connections) and no detection
-    of a running server (documented). The buffer is not backed up; the
-    archives are backed up with the providers' own means (README).
-  - `tenant export`, the admin panel and the owners' "Data export" page
-    write one ZIP of all rows and files of a tenant without secrets, a
-    page of rows at a time (AD1); the panels write and hand out one
-    export of a tenant at a time, two at most, with an hour to write and
-    download it (AC1, AE2), and a crash's leftover is removed at the next start (AD3).
-  - `tenant delete -confirm` and the admin panel's delete form (type the
-    slug) disable the tenant, delete its objects below `{slug}/` in every
-    provider, its buffer (again after its rows, AC3) and its rows; a
-    deleted tenant's id is never given again (the measurement keeps its
-    counts by id for billing). A failing provider leaves the tenant
-    disabled for a second run.
+- Audit log (`audit_log` in `main.db`, kept `audit.retention`, 365
+  days): logins, failed logins, logouts and every change by the panels
+  and the subcommands, never a secret; writing it never fails a request.
+  Owners see their tenant's at `/panel/audit` (an administrator's
+  address hidden, AC5), administrators all at `/admin/audit`, the CLI
+  with `audit list`.
+- Backup and restore: `db backup` copies `main.db` (or `-db measure`,
+  `outbox`) online with `VACUUM INTO`, readable by its owner only (AC2).
+  `db restore -yes` runs with the server stopped: it checks integrity
+  and schema version, keeps the replaced file, migrates an older backup,
+  keeps the ids of tenants the backup lacks taken (AD4) and ends every
+  session (AE1). No online restore; the buffer is not backed up, the
+  archives with the providers' own means (README).
+- Tenant data: `tenant export`, the admin panel and the owners' "Data
+  export" page write one ZIP of all rows and files of a tenant without
+  secrets, a page of rows at a time (AD1); the panels write and hand out
+  one export of a tenant at a time, two at most, with an hour for it
+  (AC1, AE2); a crash's leftover goes at the next start (AD3).
+  `tenant delete -confirm` and the admin panel (type the slug) disable
+  the tenant, delete its objects below `{slug}/` in every provider (as
+  they are listed, AE3), its buffer (again after its rows, AC3) and its
+  rows; its id is never given again (the measurement keeps counts by
+  id). A failing provider leaves it disabled for a second run.
 - Prometheus metrics on a separate `metrics.listen` with an optional
   bearer, tenant labels bounded by `metrics.max_tenants`, status as
   class.
-- The container image is `scratch` with `-healthcheck URL`; the compose
+- Deployment: a `scratch` image with `-healthcheck URL`; the compose
   stack (gateway, two workers, measurement, MinIO, SFTP) is tested end
-  to end by `deploy/e2e/run.sh`, which found two deployment faults
-  (`/tmp` under a tmpfs, the SFTP upload directory's owner).
-- Linux packages (.deb, .rpm, tarball; reproducible) run the server as
-  the system user `invocheck` under a hardened unit, with optional
-  socket activation of the main listener; the CI installs the .deb under
+  to end by `deploy/e2e/run.sh`; Linux packages (.deb, .rpm, tarball,
+  reproducible) run as the user `invocheck` under a hardened unit with
+  optional socket activation, and the CI installs the .deb under
   systemd and checks an invoice.
-
-- `invocheck-server loadtest` measures the throughput and latency of
-  sync checks and jobs, against a running server or one in the process
-  (with CPU and allocation profiles). It showed the checks bound by the
-  CPU with half the CPUs idle on 4 cores: `jobs.workers` and
-  `workers.slots` default to 0, the CPUs of the process from 2 to 4
-  (were 2 and 4), which doubled the throughput there (README, Load test).
-  The rest of the time is go-xslt's (docs/go-xslt-notes.md).
+- `invocheck-server loadtest` measures sync checks and jobs against a
+  running server or one in the process (with profiles). It showed the
+  checks CPU-bound with half the CPUs idle on 4 cores, so `jobs.workers`
+  and `workers.slots` default to the process's CPUs, 2 to 4, which
+  doubled the throughput there; the rest is go-xslt's
+  (docs/go-xslt-notes.md).
 
 ### Left as they are (the main ones)
 

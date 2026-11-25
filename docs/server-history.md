@@ -2403,3 +2403,43 @@ deletion finds its buffer gone and writes nothing; the in-memory queue,
 limits and metrics of a deleted tenant are keyed by an id never given
 again; the shared login's failed logins are not recorded (no tenant is
 known for an unknown domain).
+
+## Twenty-seventh review after M14
+
+A twenty-seventh pass (AE for its findings) over the server as a whole,
+with the backup and restore, the tenant export and deletion in focus;
+the night's commits since AD were test scenarios only. `go test -race
+./...` in `server/` passed before the changes. Found and fixed:
+
+- **AE1 A restore brought ended sessions back.** The backup's sessions
+  include those ended after it was written: a logout, a new password
+  (W2), a disabled user or tenant (A1), an unlinked single sign-on
+  account (AB1). A cookie stolen and ended in between worked again.
+  The restore deletes every session of the panels; everyone logs in
+  again. Left: API keys revoked after the backup are valid again (the
+  README says to revoke them once more). Test
+  `TestBackupRestoreExportDelete`.
+- **AE2 The export slot ended before the download.** One export of a
+  tenant at a time (AC1) held only while the ZIP was written to the
+  data directory; its download, up to an hour, ran outside the slot.
+  An owner who started export after export and read each slowly had a
+  copy of the tenant's whole archive on the disk for each. The panels
+  take the slot (`retention.Manager.BeginExport`) before writing and
+  give it back after the download and the removal of the file. Test
+  `TestExportSlotHeldDuringTheDownload`.
+- **AE3 A deletion read all keys of a tenant first.** `DeleteTenant`
+  collected every key below the tenant's slug of a provider before it
+  deleted one: with S3, which lists page by page, memory grew with the
+  tenant's whole archive. Each object is deleted as it is listed. Test
+  `TestDeleteBelowAsListed`.
+
+Also: `TestTenantSlots` failed now and then under `-race`: a runner
+gives the slot back after it recorded the job's end, and the test read
+the slots at once; it waits for them now.
+
+Reviewed and left as they are: the fs and SFTP providers list their
+whole walk before the first object (memory by the objects below the
+prefix, as before); failed logins write an entry each, bounded by the
+login limits per address and user; an archiving that runs when a
+deletion starts finishes first (the count lock) and its objects are
+deleted with the rest.
