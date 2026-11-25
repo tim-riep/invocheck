@@ -10,6 +10,8 @@ import (
 	"time"
 
 	_ "modernc.org/sqlite" // the database/sql driver "sqlite"
+
+	"github.com/tim-riep/invocheck/server/internal/sqliteuri"
 )
 
 // schema is the measurement database. Each statement is idempotent;
@@ -144,7 +146,7 @@ func Open(ctx context.Context, path string) (*Store, error) {
 		q.Add("_pragma", p)
 	}
 	q.Set("_txlock", "immediate")
-	db, err := sql.Open("sqlite", "file:"+path+"?"+q.Encode())
+	db, err := sql.Open("sqlite", sqliteuri.DSN(path, q))
 	if err != nil {
 		return nil, fmt.Errorf("measure: %w", err)
 	}

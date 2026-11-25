@@ -2433,6 +2433,15 @@ the night's commits since AD were test scenarios only. `go test -race
   tenant's whole archive. Each object is deleted as it is listed. Test
   `TestDeleteBelowAsListed`.
 
+- **AE4 A path with `?`, `#` or `%` opened another database.** The
+  SQLite URIs were `"file:" + path + "?" + query`: a backup named
+  `main#1.db` was written by `VACUUM INTO` (which takes the name as it
+  is) but checked as `main`, so `db backup` failed, and `db restore`
+  checked another file than the one it put in place; a data directory
+  with such a character opened databases elsewhere. The paths are
+  escaped (`internal/sqliteuri`). Tests `TestDSNOpensTheNamedFile`,
+  `TestBackupRestoreExportDelete`.
+
 Also: `TestTenantSlots` failed now and then under `-race`: a runner
 gives the slot back after it recorded the job's end, and the test read
 the slots at once; it waits for them now.

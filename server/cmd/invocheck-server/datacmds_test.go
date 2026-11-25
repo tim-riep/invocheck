@@ -50,7 +50,9 @@ func TestBackupRestoreExportDelete(t *testing.T) {
 	if err := live.CreateSession(ctx, sess, "", ""); err != nil {
 		t.Fatal(err)
 	}
-	backup := filepath.Join(dir, "backup.db")
+	// A name with characters of a URI: the backup, its check and the
+	// restore read that file, not "backup" (AE4).
+	backup := filepath.Join(dir, "backup#1?.db")
 	if out := mustOK("db", "backup", backup); !strings.Contains(out, "database written to") {
 		t.Errorf("backup: %q", out)
 	}

@@ -1109,7 +1109,9 @@ are its finding numbers.
   `metrics`, `limits`.
 - `main.db` is SQLite (WAL, `busy_timeout` 10 s, immediate
   transactions, at most 8 connections) with numbered migrations;
-  `measure.db` and `outbox.db` use `PRAGMA user_version` instead.
+  `measure.db` and `outbox.db` use `PRAGMA user_version` instead. The
+  paths are escaped in their URIs (`internal/sqliteuri`), so a name with
+  `?`, `#` or `%` opens that file (AE4).
 - Dependencies are kept few: no Prometheus client (a hand-written
   exporter), no web framework; versions are the newest that build with
   the module's Go 1.25.

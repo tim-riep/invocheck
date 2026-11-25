@@ -21,6 +21,8 @@ import (
 	"time"
 
 	_ "modernc.org/sqlite" // the database/sql driver "sqlite"
+
+	"github.com/tim-riep/invocheck/server/internal/sqliteuri"
 )
 
 //go:embed migrations/*.sql
@@ -49,7 +51,7 @@ func Open(ctx context.Context, path string) (*DB, error) {
 		q.Add("_pragma", p)
 	}
 	q.Set("_txlock", "immediate") // writers take the lock at BEGIN, not on the first write
-	db, err := sql.Open("sqlite", "file:"+path+"?"+q.Encode())
+	db, err := sql.Open("sqlite", sqliteuri.DSN(path, q))
 	if err != nil {
 		return nil, fmt.Errorf("store: %w", err)
 	}

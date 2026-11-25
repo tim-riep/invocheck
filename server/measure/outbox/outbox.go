@@ -32,6 +32,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/tim-riep/invocheck/server/internal/sqliteuri"
 	"github.com/tim-riep/invocheck/server/measure"
 
 	_ "modernc.org/sqlite" // the database/sql driver "sqlite"
@@ -171,7 +172,7 @@ func Open(ctx context.Context, path string, sink Sink, opts Options) (*Outbox, e
 		q.Add("_pragma", p)
 	}
 	q.Set("_txlock", "immediate")
-	db, err := sql.Open("sqlite", "file:"+path+"?"+q.Encode())
+	db, err := sql.Open("sqlite", sqliteuri.DSN(path, q))
 	if err != nil {
 		return nil, fmt.Errorf("outbox: %w", err)
 	}

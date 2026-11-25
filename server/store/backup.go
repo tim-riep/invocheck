@@ -8,6 +8,8 @@ import (
 	"net/url"
 	"os"
 	"slices"
+
+	"github.com/tim-riep/invocheck/server/internal/sqliteuri"
 )
 
 // Backup writes a consistent copy of the database to dest with VACUUM
@@ -45,7 +47,7 @@ func CheckBackup(ctx context.Context, path string) (int, error) {
 	q := url.Values{}
 	q.Set("mode", "ro")
 	q.Add("_pragma", "busy_timeout(10000)")
-	db, err := sql.Open("sqlite", "file:"+path+"?"+q.Encode())
+	db, err := sql.Open("sqlite", sqliteuri.DSN(path, q))
 	if err != nil {
 		return 0, fmt.Errorf("store: %w", err)
 	}
@@ -97,7 +99,7 @@ func BackupFile(ctx context.Context, src, dest string) error {
 	}
 	q := url.Values{}
 	q.Add("_pragma", "busy_timeout(10000)")
-	db, err := sql.Open("sqlite", "file:"+src+"?"+q.Encode())
+	db, err := sql.Open("sqlite", sqliteuri.DSN(src, q))
 	if err != nil {
 		return fmt.Errorf("store: %w", err)
 	}
@@ -116,7 +118,7 @@ func KnownTenants(ctx context.Context, path string) (map[int64]string, error) {
 	q := url.Values{}
 	q.Set("mode", "ro")
 	q.Add("_pragma", "busy_timeout(10000)")
-	db, err := sql.Open("sqlite", "file:"+path+"?"+q.Encode())
+	db, err := sql.Open("sqlite", sqliteuri.DSN(path, q))
 	if err != nil {
 		return nil, fmt.Errorf("store: %w", err)
 	}
