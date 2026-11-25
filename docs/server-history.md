@@ -2818,3 +2818,20 @@ Reviewed AN1, AN2 and AN3, and the server as a whole.
   copy is written minutes or more after the archive (its row was lost
   by a restore). Test
   `TestReconcileKeepsAnArchiveOfAnUntoldSecondNameOfOtherPrecision`.
+- **AO2 Parts of invoices outlived their archive and their tenant.**
+  The `fs` and `sftp` providers write an object to a `.tmp-` file and
+  rename it in place; a failed Put removes the file, but not after a
+  crash, and over SFTP not when the connection was lost, the most
+  likely failure. The file, with part of an invoice or report in it,
+  stayed below the job's directory, where List does not show it: the
+  archive's deletion at its date and the deletion of its tenant only
+  delete what List names, and left it and its directories for good.
+  The two providers implement `blob.TempRemover` now: `RemoveTemps`
+  removes the temporary files below a prefix written before a time,
+  and the directories they leave empty. The sweep calls it for an
+  archive at its date, the deletion of a tenant for its slug, and
+  `retention reconcile` for each tenant's slug with the files older
+  than `ReconcileGrace` (ten minutes; a file being written is newer),
+  which takes those of jobs whose archiving failed for good and that
+  no archive names (counted as `Temps`). Tests `TestFSRemoveTemps`,
+  `TestSFTPRemoveTemps`, `TestTemporaryFilesGo`.

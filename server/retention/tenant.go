@@ -585,6 +585,13 @@ func (m *Manager) deleteObjects(ctx context.Context, t *store.Tenant) error {
 		if err := deleteBelow(ctx, bs, t.Slug+"/"); err != nil {
 			return fmt.Errorf("retention: delete %s: %w", t.Slug, &ProviderError{Provider: name, Err: err})
 		}
+		// The temporary files of Puts cut off by a crash or a lost
+		// connection hold parts of the tenant's invoices too (AO2).
+		if tr, ok := bs.(blob.TempRemover); ok {
+			if _, err := tr.RemoveTemps(ctx, t.Slug+"/", time.Time{}); err != nil {
+				return fmt.Errorf("retention: delete %s: %w", t.Slug, &ProviderError{Provider: name, Err: err})
+			}
+		}
 	}
 	return nil
 }

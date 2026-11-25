@@ -472,6 +472,14 @@ func (m *Manager) delete(ctx context.Context, a *store.Archive) error {
 			return perr(err)
 		}
 	}
+	// And the temporary files of a Put cut off by a crash or a lost
+	// connection: parts of the invoice, past its date too (AO2). Nothing
+	// writes to the prefix of an archive at its date.
+	if tr, ok := bs.(blob.TempRemover); ok {
+		if _, err := tr.RemoveTemps(ctx, a.KeyPrefix, time.Time{}); err != nil {
+			return perr(err)
+		}
+	}
 	if err := m.o.DB.DeleteArchive(ctx, a.TenantID, a.ID); err != nil && !errors.Is(err, store.ErrNotFound) {
 		return err
 	}

@@ -940,8 +940,8 @@ blob:
 
 | Type | Keys | Notes |
 |---|---|---|
-| `fs` | `root` | Objects are files below the root (directories 0700, files 0600, written to a temporary file and renamed). Every access goes through an `os.Root`, so a symbolic link does not lead outside the root either. |
-| `sftp` | `host` (port 22 if missing), `user`, `password` / `password_file` and/or `key` / `key_file` (unencrypted OpenSSH or PEM private key, tried first), `host_key` (required), `root` (default: the login directory), `timeout` (15s) | The server's host key must be the pinned one (its `authorized_keys` line or its SHA256 fingerprint); any other is refused before logging in. Directories are made as needed; an object is written to a `.tmp-` file and renamed in place (POSIX rename where the server offers it); deleting the last object of a directory removes the empty directories up to the root. One SSH connection, dialled on first use and again after it broke. `timeout` bounds the connection and every wait for the server: a request or transfer without progress for that long drops the connection and fails, so a server that hangs cannot hold the retention sweep or a download. |
+| `fs` | `root` | Objects are files below the root (directories 0700, files 0600, written to a `.tmp-` file and renamed). Every access goes through an `os.Root`, so a symbolic link does not lead outside the root either. |
+| `sftp` | `host` (port 22 if missing), `user`, `password` / `password_file` and/or `key` / `key_file` (unencrypted OpenSSH or PEM private key, tried first), `host_key` (required), `root` (default: the login directory), `timeout` (15s) | The server's host key must be the pinned one (its `authorized_keys` line or its SHA256 fingerprint); any other is refused before logging in. Directories are made as needed; an object is written to a `.tmp-` file and renamed in place (POSIX rename where the server offers it); deleting the last object of a directory removes the empty directories up to the root. A `.tmp-` file that a crash or a connection lost mid-way left (with part of an invoice in it) is removed with the archive at its date, with its tenant, and by `retention reconcile` once it is ten minutes old; the same holds for `fs`. One SSH connection, dialled on first use and again after it broke. `timeout` bounds the connection and every wait for the server: a request or transfer without progress for that long drops the connection and fails, so a server that hangs cannot hold the retention sweep or a download. |
 | `s3` | `endpoint`, `region` (default: asked from the server), `bucket`, `prefix`, `access_key` / `access_key_file`, `secret_key` / `secret_key_file`, `path_style`, `secure` (default `true`), `timeout` (1m) | AWS S3 and compatible servers (MinIO: `path_style: true`). Nothing is created: the bucket must exist. A connection that makes no progress in either direction for `timeout` is dropped, so an answer that stalls mid-way cannot hold the retention sweep, the recount or a download. |
 
 Several names may stand for one place, for example a provider renamed
@@ -1076,7 +1076,8 @@ and named in the log); an archive of a tenant with retention off (its expiry is 
 known), and one without its job's record below a slug another tenant had
 before (it may be that tenant's), is left and named in the log; an
 archive whose newest object is younger than ten minutes is left for a
-later run, as a running server may be writing it; other
+later run, as a running server may be writing it; the `.tmp-` files
+of interrupted writes (fs, sftp) older than ten minutes are removed; other
 objects, also those whose job id in the key is not one the server
 makes, are left alone:
 

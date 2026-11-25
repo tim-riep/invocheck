@@ -33,6 +33,11 @@ type ReconcileResult struct {
 	// running server, which puts the objects first and records the row
 	// after them; a later run takes them.
 	Recent int
+	// Temps are the temporary files older than ReconcileGrace that Puts
+	// cut off by a crash or a lost connection left below a tenant's slug
+	// (fs and sftp providers), removed: parts of invoices of jobs whose
+	// archiving failed, which no archive's date or row names (AO2).
+	Temps int
 }
 
 // ReconcileGrace is how old the newest object of an archive without a
@@ -72,7 +77,8 @@ type orphan struct {
 // deleted. The archives of a tenant with retention off are left (their
 // expiry is not known) and counted, and so are those whose job has no row
 // when another tenant had the slug before (deleted, or forgotten by a
-// restore): they may be that tenant's.
+// restore): they may be that tenant's. The temporary files of
+// interrupted writes older than ReconcileGrace go (AO2).
 func (m *Manager) Reconcile(ctx context.Context) (ReconcileResult, error) {
 	m.sweepMu.Lock()
 	defer m.sweepMu.Unlock()
@@ -90,7 +96,7 @@ func (m *Manager) Reconcile(ctx context.Context) (ReconcileResult, error) {
 		}
 	}
 	if res != (ReconcileResult{}) {
-		m.o.Log.Info("retention reconciled", "adopted", res.Adopted, "duplicates", res.Duplicates, "left", res.Left, "unknown", res.Unknown, "recent", res.Recent)
+		m.o.Log.Info("retention reconciled", "adopted", res.Adopted, "duplicates", res.Duplicates, "left", res.Left, "unknown", res.Unknown, "recent", res.Recent, "temps", res.Temps)
 	}
 	return res, nil
 }
@@ -151,6 +157,13 @@ func (m *Manager) reconcile(ctx context.Context, t *store.Tenant, res *Reconcile
 		}
 		if err := flush(); err != nil {
 			return err
+		}
+		if tr, ok := bs.(blob.TempRemover); ok {
+			n, err := tr.RemoveTemps(ctx, t.Slug+"/", time.Now().Add(-ReconcileGrace))
+			res.Temps += n
+			if err != nil {
+				return fmt.Errorf("retention: reconcile %s in %s: %w", t.Slug, name, &ProviderError{Provider: name, Err: err})
+			}
 		}
 	}
 	return nil

@@ -1277,7 +1277,9 @@ are its finding numbers.
   without progress (U1, W5). Every provider lists in key order as it
   walks, a page or a directory at a time, never all keys first (AE3,
   AI2); names no key can have, and a prefix below an object, list
-  nothing (AJ2, AJ3). The S3 bucket is not created by the
+  nothing (AJ2, AJ3). The `.tmp-` files of an interrupted write go
+  with the archive at its date, with the tenant and by `retention
+  reconcile` (AO2). The S3 bucket is not created by the
   server.
 - Archivings and recounts are serialised per tenant so the usage stays
   right (N1).

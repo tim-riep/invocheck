@@ -674,3 +674,83 @@ func TestDeleteTenantDeletesLateObjects(t *testing.T) {
 		t.Errorf("objects left: %v", ks)
 	}
 }
+
+// The temporary files a Put cut off by a crash or a lost connection
+// leaves (fs and sftp providers) hold parts of invoices: they go with the
+// archive at its date, with the tenant, and with a reconcile of the
+// tenant's archives, which takes those of jobs never archived (AO2).
+func TestTemporaryFilesGo(t *testing.T) {
+	noGrace := retention.ReconcileGrace
+	t.Cleanup(func() { retention.ReconcileGrace = noGrace })
+	e := setup(t)
+	ctx := context.Background()
+	acme := e.tenant("acme", 10)
+	e.tenant("beta", 10)
+	root := e.fs.Dir()
+	temp := func(dir, name string) string {
+		t.Helper()
+		d := filepath.Join(root, filepath.FromSlash(dir))
+		if err := os.MkdirAll(d, 0o700); err != nil {
+			t.Fatal(err)
+		}
+		p := filepath.Join(d, name)
+		if err := os.WriteFile(p, []byte("<Invoice>part of"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		old := time.Now().Add(-time.Hour)
+		if err := os.Chtimes(p, old, old); err != nil {
+			t.Fatal(err)
+		}
+		return p
+	}
+	gone := func(p string) {
+		t.Helper()
+		if _, err := os.Stat(p); !os.IsNotExist(err) {
+			t.Errorf("%s left: %v", p, err)
+		}
+	}
+
+	// At its date, with the archive.
+	j := e.job(acme, "aaaaaaaaaaaaaaaaaaaaaaaaaa", false)
+	if err := e.m.Archive(ctx, j); err != nil {
+		t.Fatal(err)
+	}
+	beside := temp("acme/2026/11/04/aaaaaaaaaaaaaaaaaaaaaaaaaa", ".tmp-7-1")
+	e.now = e.now.Add(241 * time.Hour)
+	if res, err := e.m.SweepNow(ctx); err != nil || res.Deleted != 1 {
+		t.Fatalf("sweep %+v %v", res, err)
+	}
+	gone(beside)
+	if _, err := os.Stat(filepath.Join(root, "acme", "2026", "11", "04")); !os.IsNotExist(err) {
+		t.Errorf("empty directory left: %v", err)
+	}
+
+	// With a reconcile, those of a job never archived; the other
+	// tenant's go with its own reconcile, one being written stays.
+	retention.ReconcileGrace = time.Minute
+	never := temp("acme/2026/11/05/bbbbbbbbbbbbbbbbbbbbbbbbbb", ".tmp-7-2")
+	writing := temp("acme/2026/11/05/cccccccccccccccccccccccccc", ".tmp-7-3")
+	now := time.Now()
+	if err := os.Chtimes(writing, now, now); err != nil {
+		t.Fatal(err)
+	}
+	betas := temp("beta/2026/11/05/dddddddddddddddddddddddddd", ".tmp-7-4")
+	res, err := e.m.Reconcile(ctx)
+	if err != nil || res != (retention.ReconcileResult{Temps: 2}) {
+		t.Fatalf("reconcile %+v %v", res, err)
+	}
+	gone(never)
+	gone(betas)
+	if _, err := os.Stat(writing); err != nil {
+		t.Errorf("a temporary file being written: %v", err)
+	}
+
+	// With the tenant, all of them.
+	if err := e.m.DeleteTenant(ctx, acme); err != nil {
+		t.Fatal(err)
+	}
+	gone(writing)
+	if _, err := os.Stat(filepath.Join(root, "acme")); !os.IsNotExist(err) {
+		t.Errorf("the tenant's directory left: %v", err)
+	}
+}

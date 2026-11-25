@@ -280,7 +280,7 @@ func (c *cmd) retentionReconcile(ctx context.Context, args []string) error {
 	defer done()
 	res, err := rm.Reconcile(ctx)
 	if res != (retention.ReconcileResult{}) {
-		c.audit(ctx, store.Platform, store.AuditReconcile, "", fmt.Sprintf("adopted %d, duplicates %d, left %d, unknown %d, recent %d", res.Adopted, res.Duplicates, res.Left, res.Unknown, res.Recent))
+		c.audit(ctx, store.Platform, store.AuditReconcile, "", fmt.Sprintf("adopted %d, duplicates %d, left %d, unknown %d, recent %d, temporary files %d", res.Adopted, res.Duplicates, res.Left, res.Unknown, res.Recent, res.Temps))
 	}
 	fmt.Fprintf(c.out, "%d archives without a record recorded, %d second copies of archived jobs deleted\n", res.Adopted, res.Duplicates)
 	if res.Left > 0 {
@@ -291,6 +291,9 @@ func (c *cmd) retentionReconcile(ctx context.Context, args []string) error {
 	}
 	if res.Unknown > 0 {
 		fmt.Fprintf(c.out, "%d objects below the tenants' slugs are no archive's files; left alone\n", res.Unknown)
+	}
+	if res.Temps > 0 {
+		fmt.Fprintf(c.out, "%d temporary files of interrupted archivings removed\n", res.Temps)
 	}
 	return err
 }
