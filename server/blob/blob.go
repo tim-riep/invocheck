@@ -168,11 +168,15 @@ func (r *Registry) Names() []string {
 	return ns
 }
 
-// Close closes every provider.
+// Close closes every provider, once also when it has several names.
 func (r *Registry) Close() error {
 	var errs []error
+	closed := map[Store]bool{}
 	for _, s := range r.stores {
-		errs = append(errs, s.Close())
+		if !closed[s] {
+			closed[s] = true
+			errs = append(errs, s.Close())
+		}
 	}
 	return errors.Join(errs...)
 }

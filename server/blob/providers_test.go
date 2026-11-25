@@ -343,6 +343,10 @@ func TestOpenProviders(t *testing.T) {
 	if _, ok := mustGet(t, r, "minio").(*blob.S3); !ok {
 		t.Fatal("minio is no S3 provider")
 	}
+	// One server and directory under two names is one provider (AK1).
+	if mustGet(t, r, "sftp") != mustGet(t, r, "sftpkey") {
+		t.Error("sftp and sftpkey of one directory are two providers")
+	}
 	c.Providers["bad"] = config.BlobProvider{Type: "sftp", Host: srv.Addr, User: "u", PasswordFile: filepath.Join(dir, "missing"), HostKey: srv.HostKey}
 	if _, err := blob.Open(c, dir); err == nil {
 		t.Fatal("a missing password file was accepted")

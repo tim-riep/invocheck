@@ -3,11 +3,14 @@ package retention_test
 import (
 	"context"
 	"io"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/tim-riep/invocheck/server/blob"
+	"github.com/tim-riep/invocheck/server/config"
 	"github.com/tim-riep/invocheck/server/retention"
 	"github.com/tim-riep/invocheck/server/store"
 )
@@ -261,5 +264,60 @@ func TestReconcileTakesOnlyTheServersJobIDs(t *testing.T) {
 	}
 	if got := e.keys("acme/"); len(got) != 3 {
 		t.Errorf("objects: %v", got)
+	}
+}
+
+// Two provider names of one place (here two fs providers without a root,
+// both data_dir/archive; likewise the same sftp server and directory with
+// two logins) name the same objects: Reconcile took the archive's own
+// objects, listed under the other name, for a second copy and deleted
+// them, the only copy; Recount counted them twice (AK1).
+func TestReconcileKeepsAnArchiveOfTwoNames(t *testing.T) {
+	noGrace(t)
+	ctx := context.Background()
+	dir := t.TempDir()
+	db, err := store.Open(ctx, filepath.Join(dir, "main.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	reg, err := blob.Open(config.Blob{Default: "new", Providers: map[string]config.BlobProvider{
+		"new": {Type: "fs"}, "old": {Type: "fs", Root: filepath.Join(dir, "archive")},
+	}}, dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer reg.Close()
+	m := retention.New(retention.Options{DB: db, Blobs: reg, BufferDir: filepath.Join(dir, "buffer")})
+	acme, err := db.CreateTenant(ctx, "acme", "acme")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := db.UpdateTenantAdmin(ctx, acme.ID, store.TenantAdmin{Name: "acme", Enabled: true, RetentionDays: 10}); err != nil {
+		t.Fatal(err)
+	}
+	old, _, _ := reg.Get("old")
+	key := "acme/2026/11/02/thejobaaaaaaaaaaaaaaaaaaaa/invoice.xml"
+	if err := old.Put(ctx, key, strings.NewReader("<Invoice/>"), 10); err != nil {
+		t.Fatal(err)
+	}
+	a := &store.Archive{TenantID: acme.ID, JobID: "thejobaaaaaaaaaaaaaaaaaaaa", Provider: "old", KeyPrefix: "acme/2026/11/02/thejobaaaaaaaaaaaaaaaaaaaa/",
+		Files: []string{"invoice.xml"}, Objects: 1, Size: 10, ExpiresAt: time.Now().Add(time.Hour)}
+	if err := db.CreateArchive(ctx, a); err != nil {
+		t.Fatal(err)
+	}
+	res, err := m.Reconcile(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res != (retention.ReconcileResult{}) {
+		t.Errorf("reconcile: %+v, want nothing", res)
+	}
+	if _, _, err := old.Get(ctx, key); err != nil {
+		t.Fatalf("the archive's only copy: %v", err)
+	}
+	us, err := m.Recount(ctx)
+	if err != nil || len(us) != 1 || us[0].Objects != 1 || us[0].Bytes != 10 {
+		t.Errorf("recount: %+v, %v", us, err)
 	}
 }

@@ -250,6 +250,48 @@ func TestOpen(t *testing.T) {
 	}
 }
 
+// Names of one place share one provider (AK1): two fs providers of one
+// directory (here one without a root and one naming data_dir/archive
+// through a symbolic link), sftp providers of one server and directory,
+// s3 providers of one bucket and prefix; others are their own. The
+// registry closes a shared provider once.
+func TestOpenSharesAPlace(t *testing.T) {
+	dir := t.TempDir()
+	os.MkdirAll(filepath.Join(dir, "archive"), 0o700)
+	if err := os.Symlink(filepath.Join(dir, "archive"), filepath.Join(dir, "link")); err != nil {
+		t.Skip("no symbolic links:", err)
+	}
+	f := false
+	s3 := func(endpoint, prefix string) config.BlobProvider {
+		return config.BlobProvider{Type: "s3", Endpoint: endpoint, Bucket: "b", Prefix: prefix, AccessKey: "a", SecretKey: "s", PathStyle: true, Secure: &f}
+	}
+	r, err := blob.Open(config.Blob{Default: "a", Providers: map[string]config.BlobProvider{
+		"a": {Type: "fs"}, "b": {Type: "fs", Root: filepath.Join(dir, "link") + "/"}, "c": {Type: "fs", Root: filepath.Join(dir, "other")},
+		"s1": s3("127.0.0.1:1", "x/"), "s2": s3("127.0.0.1:1", "/x"), "s3": s3("127.0.0.1:1", "y"), "s4": s3("127.0.0.2:1", "x"),
+	}}, dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	get := func(name string) blob.Store {
+		s, _, err := r.Get(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return s
+	}
+	for _, c := range []struct {
+		a, b string
+		same bool
+	}{{"a", "b", true}, {"a", "c", false}, {"s1", "s2", true}, {"s1", "s3", false}, {"s1", "s4", false}} {
+		if got := get(c.a) == get(c.b); got != c.same {
+			t.Errorf("%s and %s one provider: %v, want %v", c.a, c.b, got, c.same)
+		}
+	}
+	if err := r.Close(); err != nil {
+		t.Errorf("close: %v", err)
+	}
+}
+
 // The fs provider lists as it walks, a directory at a time, not every
 // key read first (AI2): an object put in a directory the walk has not
 // read yet is listed.
