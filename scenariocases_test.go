@@ -229,6 +229,8 @@ var scenarios = []scenario{
 			edits: []edit{{`filename="speicher-2026-10.csv"`, `filename="stundennachweis-2026-10.pdf"`}}, expect: rulesFor("BR-DE-22"), reject: true},
 		{name: "seller-city", about: "an XRechnung without the city of the seller (BT-37)",
 			edits: []edit{{"<City>Köln</City><PostCode>50667</PostCode>", "<PostCode>50667</PostCode>"}}, expect: rulesFor("BR-DE-3"), reject: true},
+		{name: "debited-iban", about: "a SEPA direct debit from an IBAN (BT-91) with a wrong check digit",
+			edits: []edit{{"<DebitedAccountIdentifier>DE89370400440532013000</DebitedAccountIdentifier>", "<DebitedAccountIdentifier>DE89370400440532013001</DebitedAccountIdentifier>"}}, expect: rulesFor("BR-DE-20"), warn: true},
 	}},
 	// A corrected invoice (384) without BG-3 breaks only BR-DE-26, a
 	// warning: no variant.
@@ -654,7 +656,7 @@ var scenarios = []scenario{
 		{name: "paid-amount", about: "a card payment of the total of the first invoice, so the amount due is negative but given as zero",
 			edits: []edit{{"<PaidAmount>6541.11</PaidAmount>", "<PaidAmount>7061.07</PaidAmount>"}}, expect: rulesFor("BR-CO-16")},
 	}},
-	{name: "xrechnung-canteen-corrected", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: vatKey("DE271828180", "KB-2026-11-0417-K"), variants: []scenarioVariant{
+	{name: "xrechnung-canteen-corrected", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: vatKey("DE293571041", "KB-2026-11-0417-K"), variants: []scenarioVariant{
 		{name: "no-preceding", about: "a corrected invoice (384) that does not name the invoice it corrects (BG-3)",
 			edits: []edit{{"<PrecedingDocument><Reference>KB-2026-11-0417</Reference><IssueDate>2026-11-21</IssueDate></PrecedingDocument>", ""}}, expect: rulesFor("BR-DE-26"), warn: true},
 		{name: "debit-note", about: "the correction sent as a debit note (383), a type XRechnung does not list",
@@ -667,6 +669,8 @@ var scenarios = []scenario{
 			edits: []edit{{"<PriceDiscount>1.10</PriceDiscount>", "<PriceDiscount>1.20</PriceDiscount>"}}, expect: rulesFor("PEPPOL-EN16931-R046"), reject: true},
 		{name: "iban", about: "a SEPA credit transfer to an IBAN with a wrong check digit and a seller contact without digits",
 			edits: []edit{{"<AccountIdentifier>DE02120300000000202051</AccountIdentifier>", "<AccountIdentifier>DE02120300000000202052</AccountIdentifier>"}, {"<Telephone>+49 228 9930 1170</Telephone>", "<Telephone>Zentrale</Telephone>"}}, expect: rulesFor("BR-DE-19", "BR-DE-27"), warn: true},
+		{name: "email", about: "an e-mail address of the seller's contact (BT-43) with (at) instead of @",
+			edits: []edit{{"<Email>abrechnung@kantine-rheinaue.example</Email>", "<Email>abrechnung(at)kantine-rheinaue.example</Email>"}}, expect: rulesFor("BR-DE-28"), warn: true},
 	}},
 	{name: "french-wholesale-cheque", cius: zugferdEN16931, key: vatKey("FR96418732053", "F2026-004871"), variants: []scenarioVariant{
 		{name: "amount-due", about: "the amount due (BT-115) without the deposit paid with the order (BT-113)",

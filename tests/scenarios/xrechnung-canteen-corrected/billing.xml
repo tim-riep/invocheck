@@ -28,7 +28,7 @@
   <Seller>
     <Name>Kantinenbetrieb Rheinaue GmbH</Name>
     <LegalRegistrationIdentifier>HRB 23815</LegalRegistrationIdentifier>
-    <VATIdentifier>DE271828180</VATIdentifier>
+    <VATIdentifier>DE293571041</VATIdentifier>
     <ElectronicAddress schemeID="EM">rechnung@kantine-rheinaue.example</ElectronicAddress>
     <PostalAddress><Line1>Godesberger Allee 77</Line1><City>Bonn</City><PostCode>53175</PostCode><CountryCode>DE</CountryCode></PostalAddress>
     <Contact><ContactPoint>Abrechnung</ContactPoint><Telephone>+49 228 9930 1170</Telephone><Email>abrechnung@kantine-rheinaue.example</Email></Contact>

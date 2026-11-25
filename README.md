@@ -1986,8 +1986,10 @@ and e-mail addresses, and fails the run if it finds one.
   discount that is not the net price (PEPPOL-EN16931-R046, reject), and
   whose warning variants (see below) leave out BG-3 (BR-DE-26), send it
   as debit note 383 (BR-DE-17), write the seller's telephone without
-  digits (BR-DE-27) or with it an IBAN with a wrong check digit
-  (BR-DE-19); a French drinks wholesaler's invoice to a brasserie at all
+  digits (BR-DE-27), with it an IBAN with a wrong check digit
+  (BR-DE-19) or write the seller's e-mail with (at) (BR-DE-28; the
+  direct debit of `xrechnung-direct-debit` from an IBAN with a wrong
+  check digit is the warning BR-DE-20); a French drinks wholesaler's invoice to a brasserie at all
   four rates of mainland France (20 %, 10 %, 5.5 % and 2.1 %), with a line
   discount, a line charge, a loyalty discount on the document at 5.5 %, a
   deposit paid with the order (BT-113) and the rest by cheque (payment
@@ -2006,7 +2008,7 @@ and e-mail addresses, and fails the run if it finds one.
   comment, with the verdict invalid, or reject where only the CIUS breaks.
   A `warning-<variant>-<syntax>.xml` gets only the warnings of its `rules`
   comment and stays valid (rules of XRechnung such as BR-DE-17, BR-DE-19,
-  BR-DE-26 and BR-DE-27 are warnings); it has no line in `keys.txt`.
+  BR-DE-20, BR-DE-26, BR-DE-27 and BR-DE-28 are warnings); it has no line in `keys.txt`.
   `handwritten-prefixes` is written by hand instead, in UBL and CII with
   unusual namespace prefixes and a VAT identifier with spaces; both must map
   to the same values.
