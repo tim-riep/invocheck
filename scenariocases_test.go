@@ -954,6 +954,12 @@ var scenarios = []scenario{
 			edits: []edit{{"<AmountDue>2786.29</AmountDue>", ""}}, expect: map[string][]string{"ubl": {"BR-15", "BR-CO-16"}, "cii": {"BR-15", "BR-CO-16", "(structural)", "FX-SCH-A-000044"}}},
 		{name: "allowance-amount", about: "a document level allowance without amount (BT-92)",
 			edits: []edit{{"<Amount>47.00</Amount>", ""}}, expect: map[string][]string{"ubl": {"BR-31", "BR-CO-11", "BR-IG-08"}, "cii": {"BR-31", "BR-CO-11", "(structural)", "FX-SCH-A-000184"}}},
+		{name: "igic-breakdown", about: "the breakdowns of IGIC given as the category S",
+			edits: []edit{{"<VATCategoryCode>L</VATCategoryCode><VATRate>7</VATRate></VATBreakdown>", "<VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATBreakdown>"}, {"<VATCategoryCode>L</VATCategoryCode><VATRate>3</VATRate></VATBreakdown>", "<VATCategoryCode>S</VATCategoryCode><VATRate>3</VATRate></VATBreakdown>"}},
+			// The CII Schematron of CEN checks BR-IG-01 (as BR-IP-01) and
+			// BR-S-01 only from the breakdown to the lines, so it misses
+			// the lines in L without a breakdown of L.
+			expect: map[string][]string{"ubl": {"BR-IG-01", "BR-S-01", "BR-S-08"}, "cii": {"BR-S-08"}}},
 	}},
 	{name: "melilla-air-conditioning", cius: zugferdEN16931, key: vatKey("ESB52917366", "ML-2026-0391"), variants: []scenarioVariant{
 		{name: "allowance-rate", about: "the discount on the units with a negative IPSI rate",

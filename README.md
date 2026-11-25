@@ -1732,7 +1732,10 @@ and e-mail addresses, and fails the run if it finds one.
   the rates, identifiers, breakdown and exemption rules of IGIC (BR-IG-02
   to BR-IG-10) and leave out a line identifier, a net price, the sum of
   the line net amounts, the amount due and an allowance amount (BR-21,
-  BR-26, BR-12, BR-15, BR-31); an installer in Melilla billing air
+  BR-26, BR-12, BR-15, BR-31) and give its breakdowns the category S
+  (BR-IG-01, BR-S-01, BR-S-08; the CII Schematron of CEN checks the
+  first two only from the breakdown to the lines and reports BR-S-08
+  alone); an installer in Melilla billing air
   conditioners and their installation under IPSI (M) at 10 % and 4 %,
   with an allowance and a charge, issued before 15 November 2026 and so
   checked by CEN 1.3.16, whose variants break the rates, identifiers,
