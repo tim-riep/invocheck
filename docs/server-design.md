@@ -1083,8 +1083,8 @@ build, `deploy/` final review (read-only root filesystem, volumes,
 healthcheck), `docs/server-design.md` brought in line with what was built,
 README "Server" complete with a "Known limits" paragraph.
 
-**Reviews after M14.** Twenty-five review rounds so far (R, S, T, U/V, W, X/Y,
-Z, Q, P, O, N, L, K, J, I, H, G, F, E, C, B, A, AA, AB, AC), each recorded in server-history.md with its findings; every finding was
+**Reviews after M14.** Twenty-six review rounds so far (R, S, T, U/V, W, X/Y,
+Z, Q, P, O, N, L, K, J, I, H, G, F, E, C, B, A, AA, AB, AC, AD), each recorded in server-history.md with its findings; every finding was
 fixed with a test or is listed there as reviewed and left as it is.
 
 ## 5. Deviations and additions: summary
@@ -1266,37 +1266,34 @@ are its finding numbers.
 
 ### Operations
 
-- Audit log, backup and the data of a tenant (an addition, not in the
-  milestones): `audit_log` in `main.db` records logins, failed logins
-  (with the address tried; refusals of the login limits are not
-  recorded, so the log grows no faster than the limits allow), logouts
-  and every change in the panels and by the subcommands (users, API
-  keys, callback secret, OIDC, settings, tenants, retention, domains,
-  backups, exports, deletions), never a secret. Owners see their tenant's
-  entries (including an administrator's changes to it, without the
-  administrator's address, AC5) at
-  `/panel/audit`, administrators all at `/admin/audit`, the CLI with
-  `audit list`; `audit.retention` (365 days) bounds it, purged by the
-  panel's hourly sweep. Writing an entry never fails the request.
-  `db backup` copies `main.db` online with `VACUUM INTO` (also
-  `measure.db` and `outbox.db` with `-db`) and checks the copy;
-  `db restore -yes` runs offline, checks integrity and schema version,
-  keeps the replaced file and migrates an older backup. Decided: no
-  online restore (the server holds caches and connections; a stop is
-  simpler and safe) and no detection of a running server (documented
-  instead). The buffer is not backed up; the providers' archives are
-  backed up with the providers' own means (README table). `tenant
-  export` / the admin panel's export / the owners' "Data export" page
-  write one ZIP of all rows and
-  files of a tenant without secrets (one export of a tenant at a time,
-  two at most, an hour to write and download in the panels, AC1); `tenant delete -confirm` / the
-  admin panel's delete form (type the slug) disable the tenant, delete
-  its objects below `{slug}/` in every configured provider and its
-  buffer, then its rows by the foreign keys, and record the ids of
-  deleted tenants so a new tenant never takes one over (the measurement
-  keeps the counts by id, which stay for billing). A job checked at the
-  moment of the deletion fails to record and leaves nothing behind; a
-  provider that fails leaves the tenant disabled for a second run.
+- Audit log, backup and tenant data (additions, not in the milestones):
+  - `audit_log` in `main.db` records logins, failed logins (not the
+    refusals of the login limits), logouts and every change in the
+    panels and by the subcommands, never a secret. Owners see their
+    tenant's entries at `/panel/audit`, an administrator's changes to
+    the tenant included but without the administrator's address (AC5);
+    administrators see all at `/admin/audit`, the CLI with `audit list`.
+    `audit.retention` (365 days) bounds it; writing an entry never fails
+    the request.
+  - `db backup` copies `main.db` online with `VACUUM INTO` (`-db` for
+    `measure.db` and `outbox.db`), readable by its owner only (AC2).
+    `db restore -yes` runs offline: it checks integrity and schema
+    version, keeps the replaced file, migrates an older backup and keeps
+    the ids of tenants the backup lacks taken (AD4). Decided: no online
+    restore (the server holds caches and connections) and no detection
+    of a running server (documented). The buffer is not backed up; the
+    archives are backed up with the providers' own means (README).
+  - `tenant export`, the admin panel and the owners' "Data export" page
+    write one ZIP of all rows and files of a tenant without secrets, a
+    page of rows at a time (AD1); the panels write one export of a
+    tenant at a time, two at most, with an hour to write and download it
+    (AC1), and a crash's leftover is removed at the next start (AD3).
+  - `tenant delete -confirm` and the admin panel's delete form (type the
+    slug) disable the tenant, delete its objects below `{slug}/` in every
+    provider, its buffer (again after its rows, AC3) and its rows; a
+    deleted tenant's id is never given again (the measurement keeps its
+    counts by id for billing). A failing provider leaves the tenant
+    disabled for a second run.
 - Prometheus metrics on a separate `metrics.listen` with an optional
   bearer, tenant labels bounded by `metrics.max_tenants`, status as
   class.
@@ -1331,9 +1328,10 @@ are its finding numbers.
   like an XML; the API and the panel tell it by its first KiB and serve
   it as `application/pdf` named `.pdf`. The stored name stays, so the
   retention providers and links do not change.
-- A database restored from a backup made before a tenant was created
-  lets a new tenant take that tenant's id again, whose measurement
-  counts then add up (server-history.md, AC).
+- A restore records the tenants of the database it replaces that the
+  backup lacks as deleted, so their ids stay taken (AD4); restored on a
+  new host without that database, a new tenant can take the id of a
+  tenant created after the backup, whose measurement counts then add up.
 - Not done: weights per tenant in the queue, a history of the limits'
   usage, an apt/dnf repository and package signatures, per-tenant check
   durations on the workers.

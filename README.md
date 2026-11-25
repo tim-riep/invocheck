@@ -992,7 +992,11 @@ holds the latest changes. To restore, stop the server and run
 schema not newer than the binary), keeps the current database as
 `main.db.before-restore-{time}` (with its `-wal` and `-shm`), puts the
 backup in place and applies the migrations a backup of an older version
-lacks. The restore is recorded in the audit log. What `main.db` holds:
+lacks. The tenants of the replaced database that the backup lacks
+(created after it) are recorded as deleted, so a new tenant never takes
+one of their ids, by which the measurement keeps its counts. The restore
+is recorded in the audit log. An export interrupted by a crash leaves
+an `export-*.zip.tmp` in `data_dir`, removed at the next start. What `main.db` holds:
 tenants, users, sessions, API key hashes, jobs, callbacks, archive
 records and usage, the audit log. The measurement database
 (`measure.db` of the measurement role, the counts for billing) and the
@@ -1025,7 +1029,9 @@ OIDC login without its secret), `users.json` (no password hashes),
 the files of its checks in the buffer (`buffer/{job id}/`) and in the
 archive (`archive/{job id}/`, from whichever provider holds them),
 `archives.json`, `audit.json` and `missing.txt` for files the records
-name but no provider had. In the panels, one export of a tenant is
+name but no provider had (the first 1,000 and a count of the rest). The
+rows are read and written a page at a time, so an export's memory does
+not grow with the tenant's archive. In the panels, one export of a tenant is
 written at a time and two at most (else "try again in a few minutes");
 its writing and download may take an hour, beyond `http.write_timeout`.
 `tenant delete -confirm SLUG SLUG` and the
