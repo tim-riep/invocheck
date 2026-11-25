@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"os"
 	"path/filepath"
@@ -321,5 +322,37 @@ func TestFSListsAsItWalks(t *testing.T) {
 	}
 	if len(keys) != 3 || keys[2] != "t/2026/11/03/c/report.json" {
 		t.Errorf("listed %v", keys)
+	}
+}
+
+// A Put while the last object of a sibling directory is deleted: the
+// Delete removes the parents it emptied, which may be the directory the
+// Put has just made and not yet written into (AL2). Archiving a job and
+// deleting an expired archive of the same day do this.
+func TestFSPutWhileDeleting(t *testing.T) {
+	s, err := blob.NewFS(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	putWhileDeleting(t, s, 300)
+}
+
+func putWhileDeleting(t *testing.T, s blob.Store, n int) {
+	t.Helper()
+	ctx := context.Background()
+	for i := range n {
+		a := fmt.Sprintf("t/%d/a/x", i)
+		if err := s.Put(ctx, a, strings.NewReader("1"), 1); err != nil {
+			t.Fatal(err)
+		}
+		done := make(chan error, 1)
+		go func() { done <- s.Delete(ctx, a) }()
+		if err := s.Put(ctx, fmt.Sprintf("t/%d/b/y", i), strings.NewReader("1"), 1); err != nil {
+			t.Fatalf("put while deleting: %v", err)
+		}
+		if err := <-done; err != nil {
+			t.Fatal(err)
+		}
 	}
 }

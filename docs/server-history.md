@@ -2695,3 +2695,14 @@ whole.
   `sftpkey` shared `sftp`'s password login). Every name is opened now
   (nothing is dialled) and a duplicate closed again; the key login is
   tested on its own. Test `TestOpenProviders`.
+- **AL2 An archive written while another of the same day was deleted
+  could fail.** The fs and SFTP providers remove the directories a
+  Delete empties, up to the root; a Put made its directory first and
+  its temporary file after, so a Delete of the last object of a sibling
+  (an expired archive of the same tenant and day, or of the same month)
+  could remove the parent between the two, and the Put failed with "no
+  such file or directory" (the job was archived again at a later sweep).
+  Both providers now make the directory again and retry, a few times,
+  when it is gone before the temporary file is in it; once the file is
+  in it, the directory is not empty and stays. Tests
+  `TestFSPutWhileDeleting`, `TestSFTPPutWhileDeleting`.

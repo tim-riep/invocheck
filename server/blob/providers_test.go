@@ -126,6 +126,12 @@ func TestSFTPPassword(t *testing.T) {
 	}
 }
 
+// As TestFSPutWhileDeleting, over SFTP (AL2).
+func TestSFTPPutWhileDeleting(t *testing.T) {
+	srv := sftptest.New(t)
+	putWhileDeleting(t, sftpStore(t, srv, blob.SFTPOptions{Password: srv.Password}), 200)
+}
+
 func TestSFTPKeyAndFingerprint(t *testing.T) {
 	srv := sftptest.New(t)
 	pub, _, _, _, err := ssh.ParseAuthorizedKey([]byte(srv.HostKey))

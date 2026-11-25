@@ -51,15 +51,25 @@ func (f *FS) Put(ctx context.Context, key string, r io.Reader, size int64) error
 		return err
 	}
 	dir := path.Dir(key)
-	if dir != "." {
-		if err := f.root.MkdirAll(dir, 0o700); err != nil {
+	tmp := path.Join(dir, fmt.Sprintf(".tmp-%d-%d", os.Getpid(), tmpSeq.Add(1)))
+	var w *os.File
+	// A Delete of the last object of a sibling removes the parents it
+	// emptied, and may remove a directory made here before the
+	// temporary file is in it: then again (AL2). Once the file is in
+	// it, the directory is not empty and stays.
+	for try := 0; ; try++ {
+		if dir != "." {
+			err = f.root.MkdirAll(dir, 0o700)
+		}
+		if err == nil {
+			w, err = f.root.OpenFile(tmp, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+		}
+		if err == nil {
+			break
+		}
+		if !errors.Is(err, fs.ErrNotExist) || try == 9 {
 			return fmt.Errorf("blob: fs: %w", err)
 		}
-	}
-	tmp := path.Join(dir, fmt.Sprintf(".tmp-%d-%d", os.Getpid(), tmpSeq.Add(1)))
-	w, err := f.root.OpenFile(tmp, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
-	if err != nil {
-		return fmt.Errorf("blob: fs: %w", err)
 	}
 	n, err := io.Copy(w, ctxReader{ctx, r})
 	if err == nil && size >= 0 && n != size {

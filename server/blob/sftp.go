@@ -246,13 +246,24 @@ func (s *SFTP) Put(ctx context.Context, key string, r io.Reader, size int64) err
 	return s.do(ctx, false, func(c *sftp.Client, wd *watchdog) error {
 		p := s.path(key)
 		dir := path.Dir(p)
-		if err := c.MkdirAll(dir); err != nil {
-			return fmt.Errorf("blob: sftp: mkdir %s: %w", dir, err)
-		}
 		tmp := path.Join(dir, fmt.Sprintf(".tmp-%d-%d", os.Getpid(), tmpSeq.Add(1)))
-		w, err := c.OpenFile(tmp, os.O_WRONLY|os.O_CREATE|os.O_EXCL)
-		if err != nil {
-			return fmt.Errorf("blob: sftp: %w", err)
+		var w *sftp.File
+		// A Delete of the last object of a sibling may remove the
+		// directory made here before the temporary file is in it: then
+		// again, as the fs provider (AL2).
+		for try := 0; ; try++ {
+			if err := c.MkdirAll(dir); err != nil {
+				if errors.Is(err, fs.ErrNotExist) && try < 9 {
+					continue
+				}
+				return fmt.Errorf("blob: sftp: mkdir %s: %w", dir, err)
+			}
+			if w, err = c.OpenFile(tmp, os.O_WRONLY|os.O_CREATE|os.O_EXCL); err == nil {
+				break
+			}
+			if !errors.Is(err, fs.ErrNotExist) || try == 9 {
+				return fmt.Errorf("blob: sftp: %w", err)
+			}
 		}
 		// The writes are pipelined: the input is read as the server
 		// acknowledges, so reading is the progress of the transfer.
