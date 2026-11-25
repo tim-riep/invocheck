@@ -452,3 +452,87 @@ func TestSFTPStrays(t *testing.T) {
 	s := sftpStore(t, srv, blob.SFTPOptions{Password: srv.Password})
 	strays(t, s, filepath.Join(srv.Dir, "archive"))
 }
+
+// leftTemps puts temporary files next to objects, as a Put cut off by a
+// crash or a lost connection leaves them, and removes them with
+// RemoveTemps: those below the prefix written before the time, and the
+// directories they leave empty; nothing else.
+func leftTemps(t *testing.T, s blob.TempRemover, root string) {
+	t.Helper()
+	ctx := context.Background()
+	bs := s.(blob.Store)
+	for _, k := range []string{"acme/2026/11/04/j1/report.json", "acme/2026/11/05/j3/report.json", "beta/2026/11/04/j1/report.json"} {
+		if err := bs.Put(ctx, k, strings.NewReader("{}"), 2); err != nil {
+			t.Fatal(err)
+		}
+	}
+	old := time.Now().Add(-time.Hour)
+	temp := func(dir, name string, at time.Time) string {
+		t.Helper()
+		d := filepath.Join(root, filepath.FromSlash(dir))
+		if err := os.MkdirAll(d, 0o700); err != nil {
+			t.Fatal(err)
+		}
+		p := filepath.Join(d, name)
+		if err := os.WriteFile(p, []byte("<Invoice>part of"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Chtimes(p, at, at); err != nil {
+			t.Fatal(err)
+		}
+		return p
+	}
+	alone := temp("acme/2026/11/04/j2", ".tmp-1-1", old)         // a job never archived
+	beside := temp("acme/2026/11/04/j1", ".tmp-1-2", old)        // next to an archived file
+	recent := temp("acme/2026/11/05/j3", ".tmp-1-3", time.Now()) // a Put in progress
+	other := temp("beta/2026/11/04/j1", ".tmp-1-4", old)         // another tenant's
+	hidden := temp("acme/.cache", ".tmp-1-5", old)               // not in a key's directory
+	n, err := s.RemoveTemps(ctx, "acme/", time.Now().Add(-time.Minute))
+	if err != nil || n != 2 {
+		t.Fatalf("removed %d, %v; want 2", n, err)
+	}
+	for _, p := range []string{alone, beside} {
+		if _, err := os.Stat(p); !os.IsNotExist(err) {
+			t.Errorf("%s left: %v", p, err)
+		}
+	}
+	for _, p := range []string{recent, other, hidden} {
+		if _, err := os.Stat(p); err != nil {
+			t.Errorf("%s: %v", p, err)
+		}
+	}
+	// The directory of the job never archived went with its file; the
+	// archived one and its file stay.
+	if _, err := os.Stat(filepath.Join(root, "acme", "2026", "11", "04", "j2")); !os.IsNotExist(err) {
+		t.Errorf("empty directory left: %v", err)
+	}
+	if _, _, err := bs.Get(ctx, "acme/2026/11/04/j1/report.json"); err != nil {
+		t.Errorf("object: %v", err)
+	}
+	// The zero time removes every one of them, also of one prefix only.
+	if n, err := s.RemoveTemps(ctx, "acme/2026/11/05/j3/", time.Time{}); err != nil || n != 1 {
+		t.Fatalf("removed %d, %v; want 1", n, err)
+	}
+	if _, err := os.Stat(recent); !os.IsNotExist(err) {
+		t.Errorf("%s left: %v", recent, err)
+	}
+	if n, err := s.RemoveTemps(ctx, "nobody/", time.Time{}); err != nil || n != 0 {
+		t.Fatalf("removed %d, %v below a prefix without objects", n, err)
+	}
+}
+
+func TestFSRemoveTemps(t *testing.T) {
+	root := t.TempDir()
+	s, err := blob.NewFS(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	leftTemps(t, s, root)
+}
+
+func TestSFTPRemoveTemps(t *testing.T) {
+	srv := sftptest.New(t)
+	s := sftpStore(t, srv, blob.SFTPOptions{Password: srv.Password})
+	leftTemps(t, s, filepath.Join(srv.Dir, "archive"))
+}

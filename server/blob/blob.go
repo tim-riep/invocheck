@@ -46,6 +46,28 @@ type Store interface {
 	Close() error
 }
 
+// TempPrefix starts the names of the temporary files the fs and sftp
+// providers write an object to before they rename it in place.
+const TempPrefix = ".tmp-"
+
+// TempRemover is a Store whose Put writes through a temporary file next
+// to the object (TempPrefix). A crash, or a connection lost before the
+// failed Put removed it again, leaves the file behind with part of the
+// object in it, where List does not show it: nothing deleted it, not the
+// archive at its date nor the deletion of its tenant.
+type TempRemover interface {
+	// RemoveTemps removes the temporary files below prefix written
+	// before before (the zero time: all), and the directories they leave
+	// empty, as Delete does. It returns how many files it removed.
+	RemoveTemps(ctx context.Context, prefix string, before time.Time) (int, error)
+}
+
+// tempOf reports whether a file named name, written at mod, is a
+// temporary file RemoveTemps removes with before.
+func tempOf(name string, mod, before time.Time) bool {
+	return strings.HasPrefix(name, TempPrefix) && (before.IsZero() || mod.Before(before))
+}
+
 var (
 	// ErrNotFound: no object at the key.
 	ErrNotFound = errors.New("blob: not found")

@@ -12,6 +12,7 @@ import (
 	"net"
 	"os"
 	"path"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -478,6 +479,85 @@ func (s *SFTP) List(ctx context.Context, prefix string) iter.Seq2[Object, error]
 	}
 }
 
+// RemoveTemps implements TempRemover: it walks the remote directories of
+// the prefix as List does, each directory a request of its own.
+func (s *SFTP) RemoveTemps(ctx context.Context, prefix string, before time.Time) (int, error) {
+	prefix, err := CleanPrefix(prefix)
+	if err != nil {
+		return 0, err
+	}
+	start := ""
+	if i := strings.LastIndexByte(prefix, '/'); i > 0 {
+		start = prefix[:i]
+	}
+	n := 0
+	var walk func(dir string) error
+	walk = func(dir string) error {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		var subdirs []string
+		err := s.do(ctx, true, func(c *sftp.Client, wd *watchdog) error {
+			subdirs = subdirs[:0]
+			entries, err := c.ReadDir(s.path(dir))
+			if err != nil {
+				if errors.Is(err, fs.ErrNotExist) {
+					return nil
+				}
+				// An object where the prefix has a directory.
+				if fi, serr := c.Lstat(s.path(dir)); serr == nil && !fi.IsDir() {
+					return nil
+				}
+				return err
+			}
+			removed := false
+			for _, e := range entries {
+				k := e.Name()
+				if dir != "" {
+					k = dir + "/" + k
+				}
+				switch {
+				case e.IsDir():
+					if strings.HasPrefix(e.Name(), ".") || checkPath(k) != nil {
+						continue
+					}
+					if strings.HasPrefix(k+"/", prefix) || strings.HasPrefix(prefix, k+"/") {
+						subdirs = append(subdirs, k)
+					}
+				case e.Mode().IsRegular() && strings.HasPrefix(k, prefix) && tempOf(e.Name(), e.ModTime(), before):
+					wd.touch()
+					if err := c.Remove(s.path(k)); err != nil && !errors.Is(err, fs.ErrNotExist) {
+						return err
+					}
+					n++
+					removed = true
+				}
+			}
+			if removed && len(subdirs) == 0 {
+				for d := dir; d != "" && d != "."; d = path.Dir(d) {
+					if c.RemoveDirectory(s.path(d)) != nil {
+						break
+					}
+				}
+			}
+			return nil
+		})
+		if err != nil {
+			return err
+		}
+		for _, d := range slices.Clone(subdirs) {
+			if err := walk(d); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
+	if err := walk(start); err != nil {
+		return n, fmt.Errorf("blob: sftp: remove temporary files: %w", err)
+	}
+	return n, nil
+}
+
 // Close closes the connection.
 func (s *SFTP) Close() error {
 	s.mu.Lock()
@@ -492,7 +572,10 @@ func (s *SFTP) Close() error {
 	return nil
 }
 
-var _ Store = (*SFTP)(nil)
+var (
+	_ Store       = (*SFTP)(nil)
+	_ TempRemover = (*SFTP)(nil)
+)
 
 // DropConnection closes the connection as a network failure would (tests).
 func (s *SFTP) DropConnection() {

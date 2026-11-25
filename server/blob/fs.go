@@ -12,6 +12,7 @@ import (
 	"strings"
 	"sync/atomic"
 	"syscall"
+	"time"
 )
 
 // FS is the filesystem provider: objects are files below a root
@@ -207,6 +208,80 @@ func (f *FS) List(ctx context.Context, prefix string) iter.Seq2[Object, error] {
 	}
 }
 
+// RemoveTemps implements TempRemover: it walks the directories of the
+// prefix as List does.
+func (f *FS) RemoveTemps(ctx context.Context, prefix string, before time.Time) (int, error) {
+	prefix, err := CleanPrefix(prefix)
+	if err != nil {
+		return 0, err
+	}
+	start := "."
+	if i := strings.LastIndexByte(prefix, '/'); i > 0 {
+		start = prefix[:i]
+	}
+	fsys := f.root.FS()
+	n := 0
+	var walk func(dir string) error
+	walk = func(dir string) error {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		entries, err := fs.ReadDir(fsys, dir)
+		if err != nil {
+			if errors.Is(err, fs.ErrNotExist) || errors.Is(err, syscall.ENOTDIR) {
+				return nil
+			}
+			return err
+		}
+		removed := false
+		for _, e := range entries {
+			k := e.Name()
+			if dir != "." {
+				k = dir + "/" + k
+			}
+			switch {
+			case e.IsDir():
+				if strings.HasPrefix(e.Name(), ".") || checkPath(k) != nil {
+					continue
+				}
+				if strings.HasPrefix(k+"/", prefix) || strings.HasPrefix(prefix, k+"/") {
+					if err := walk(k); err != nil {
+						return err
+					}
+				}
+			case e.Type().IsRegular() && strings.HasPrefix(k, prefix):
+				info, err := e.Info()
+				if err != nil {
+					if errors.Is(err, fs.ErrNotExist) {
+						continue
+					}
+					return err
+				}
+				if !tempOf(e.Name(), info.ModTime(), before) {
+					continue
+				}
+				if err := f.root.Remove(k); err != nil && !errors.Is(err, fs.ErrNotExist) {
+					return err
+				}
+				n++
+				removed = true
+			}
+		}
+		if removed {
+			for d := dir; d != "."; d = path.Dir(d) {
+				if f.root.Remove(d) != nil {
+					break
+				}
+			}
+		}
+		return nil
+	}
+	if err := walk(start); err != nil {
+		return n, fmt.Errorf("blob: fs: %w", err)
+	}
+	return n, nil
+}
+
 // Close closes the root.
 func (f *FS) Close() error { return f.root.Close() }
 
@@ -223,4 +298,7 @@ func (c ctxReader) Read(p []byte) (int, error) {
 	return c.r.Read(p)
 }
 
-var _ Store = (*FS)(nil)
+var (
+	_ Store       = (*FS)(nil)
+	_ TempRemover = (*FS)(nil)
+)
