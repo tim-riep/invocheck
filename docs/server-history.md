@@ -2352,3 +2352,47 @@ configuration keeps a deleted tenant's objects; an export interrupted by
 a crash leaves its `export-*.zip.tmp` in the data directory; a
 deletion from the admin panel stops when the administrator's request is
 cancelled (the tenant stays disabled; run it again).
+
+## Twenty-sixth review after M14
+
+A twenty-sixth pass (AD for its findings) over the server as a whole,
+with the tenant data, the restore and the load test in focus; the
+night's commits were reviewed by AC up to then. `go test -race ./...`
+in `server/` passed before the changes. Found and fixed:
+
+- **AD1 An export held all of a tenant's rows in memory.** The jobs,
+  archives and audit entries were read in full and kept twice (rows
+  and JSON values) before they were written; a tenant with years of
+  archived checks needed hundreds of MiB per export, two at a time.
+  The export reads 500 rows at a time and writes the JSON arrays
+  element by element; `missing.txt` lists the first 1,000 files and
+  counts the rest. Test `TestExportPages`.
+- **AD2 The removal of a domain was not in the tenant's log.** Its
+  mapping was recorded in the tenant's log, its removal only on the
+  platform's. `DeleteTenantDomain` returns the tenant. Test
+  `TestAdminDomains`.
+- **AD3 Leftovers of exports.** An export cut off by a crash left its
+  `export-*.zip.tmp` (a tenant's invoices) in the data directory for
+  good (left as it was in AC). The retention manager's start removes
+  them. Test `TestStartRemovesStaleExports`.
+- **AD4 A restore gave the ids of newer tenants again.** A backup made
+  before a tenant was created lacks it; the next new tenant took its
+  id, and the measurement added the counts of the two up (left in AC).
+  The restore reads the tenants of the database it replaces (present
+  and deleted) and records those the backup lacks in
+  `deleted_tenants`. Left: a restore on a new host without the old
+  database cannot know them. Test `TestBackupRestoreExportDelete`.
+- **AD5 The load test reached out of its process.** Run with a
+  gateway's configuration (`-config` of production), the in-process
+  server sent its checks to the configured workers, reported them to
+  the measurement server as checks of tenant id 1 (its tenant "load"),
+  counted on the real tenant with that id, and opened the configured
+  providers and metrics listener. It runs all-in-one with a local
+  measurement, the default `fs` provider in its temporary `data_dir`
+  and no metrics listener. Test `TestLoadtestStaysInProcess`.
+
+Reviewed and left as they are: an archiving that waits for a tenant's
+deletion finds its buffer gone and writes nothing; the in-memory queue,
+limits and metrics of a deleted tenant are keyed by an id never given
+again; the shared login's failed logins are not recorded (no tenant is
+known for an unknown domain).
