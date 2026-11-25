@@ -183,6 +183,19 @@ func TestKeysOfScenarios(t *testing.T) {
 	if byScenario["resend-lab-supplies"] == "" || byScenario["resend-lab-supplies"] != byScenario["xrechnung-university-lab-supplies"] {
 		t.Errorf("resend-lab-supplies and xrechnung-university-lab-supplies have different keys")
 	}
+	// Sent again with the identifiers written differently: the same
+	// document (the domestic tax number added beside the VAT identifier; a
+	// number in Greek letters, lower case, and a VAT identifier with
+	// spaces).
+	for resend, first := range map[string]string{
+		"resend-car-repair":        "car-repair-fleet-deposit",
+		"resend-hungarian-printer": "hungary-eur-vat-in-huf",
+		"resend-greek-wholesaler":  "greek-wholesaler-el-prefix",
+	} {
+		if byScenario[resend] == "" || byScenario[resend] != byScenario[first] {
+			t.Errorf("%s and %s have different keys", resend, first)
+		}
+	}
 	// The same document number (BT-1) from another seller is another
 	// document.
 	if byScenario["wholesale-references"] == "" || byScenario["wholesale-references"] == byScenario["domestic-mixed-rates"] {
