@@ -318,6 +318,13 @@ func TestAdminDomains(t *testing.T) {
 	if resp.StatusCode != http.StatusSeeOther {
 		t.Errorf("delete: %s %s", resp.Status, body)
 	}
+	// The removal is in the log of the tenant the domain was mapped to,
+	// as the mapping is.
+	acme, _ := f.db.TenantBySlug(context.Background(), "acme")
+	if got := f.actions(t, store.AuditFilter{Tenant: acme.ID}); len(got) < 2 || got[len(got)-2] != "domain.change admin@platform.test acme.test" ||
+		got[len(got)-1] != "domain.change admin@platform.test acme.test" {
+		t.Errorf("acme's log: %q", got)
+	}
 	resp, body = b.post("/admin/domains/acme.test/delete", nil)
 	wantStatus(t, "delete twice", resp, body, 404)
 	resp, body = b.post("/admin/domains", url.Values{"domain": {"acme.test"}, "tenant": {"beta"}})

@@ -739,12 +739,14 @@ func (a *Admin) addDomain(w http.ResponseWriter, r *http.Request, rq *request) {
 
 func (a *Admin) deleteDomain(w http.ResponseWriter, r *http.Request, rq *request) {
 	d := r.PathValue("domain")
-	if err := a.p.o.DB.DeleteTenantDomain(r.Context(), d); err != nil {
+	tenantID, err := a.p.o.DB.DeleteTenantDomain(r.Context(), d)
+	if err != nil {
 		a.notFoundOr(w, rq, err)
 		return
 	}
 	a.p.o.Log.Info("admin domain removed", "domain", d, "user_id", rq.session.User.ID)
-	a.audit(rq, store.Platform, store.AuditDomainChange, d, "removed")
+	// In the log of the tenant it was mapped to, as its mapping was.
+	a.audit(rq, tenantID, store.AuditDomainChange, d, "removed")
 	http.Redirect(w, r, rq.base+"/domains", http.StatusSeeOther)
 }
 

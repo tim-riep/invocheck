@@ -32,10 +32,10 @@ func TestTenantDomains(t *testing.T) {
 	if _, err := d.TenantByDomain(ctx, "gamma.test"); !errors.Is(err, ErrNotFound) {
 		t.Errorf("unknown domain: %v", err)
 	}
-	if err := d.DeleteTenantDomain(ctx, "acme.test"); err != nil {
-		t.Fatal(err)
+	if id, err := d.DeleteTenantDomain(ctx, "acme.test"); err != nil || id != a.ID {
+		t.Fatalf("delete: %d %v", id, err)
 	}
-	if err := d.DeleteTenantDomain(ctx, "acme.test"); !errors.Is(err, ErrNotFound) {
+	if _, err := d.DeleteTenantDomain(ctx, "acme.test"); !errors.Is(err, ErrNotFound) {
 		t.Errorf("deleted twice: %v", err)
 	}
 	if ms, _ := d.TenantDomains(ctx); len(ms) != 1 {

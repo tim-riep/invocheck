@@ -2,6 +2,8 @@ package store
 
 import (
 	"context"
+	"database/sql"
+	"errors"
 	"fmt"
 	"time"
 )
@@ -25,10 +27,15 @@ func (d *DB) AddTenantDomain(ctx context.Context, domain string, tenantID int64)
 	return err
 }
 
-// DeleteTenantDomain removes the mapping of the domain.
-func (d *DB) DeleteTenantDomain(ctx context.Context, domain string) error {
-	res, err := d.sql.ExecContext(ctx, `DELETE FROM tenant_domains WHERE domain = ?`, domain)
-	return affected(res, err)
+// DeleteTenantDomain removes the mapping of the domain and returns the
+// tenant it was mapped to.
+func (d *DB) DeleteTenantDomain(ctx context.Context, domain string) (int64, error) {
+	var id int64
+	err := d.sql.QueryRowContext(ctx, `DELETE FROM tenant_domains WHERE domain = ? RETURNING tenant_id`, domain).Scan(&id)
+	if errors.Is(err, sql.ErrNoRows) {
+		return 0, ErrNotFound
+	}
+	return id, err
 }
 
 // TenantDomains lists the mappings by domain.
