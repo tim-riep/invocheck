@@ -237,7 +237,9 @@ func (a *Admin) deleteTenant(w http.ResponseWriter, r *http.Request, rq *request
 		a.tenantView(w, rq, http.StatusBadRequest, t, a.formOf(t), "", text(rq.lang, "admin.delete_confirm", t.Slug))
 		return
 	}
-	if err := a.p.o.Retention.DeleteTenant(r.Context(), t); err != nil {
+	// Not cut off when the administrator leaves the page: past its rows,
+	// a deletion cannot be run again (AF3).
+	if err := a.p.o.Retention.DeleteTenant(context.WithoutCancel(r.Context()), t); err != nil {
 		a.internal(w, rq, err)
 		return
 	}

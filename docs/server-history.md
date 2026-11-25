@@ -2483,6 +2483,11 @@ the night's commits since AE were test scenarios only. Found and fixed:
   deletes the tenant's objects once more after its rows. Tests
   `TestArchiveNotRecordedLeavesNoObjects`,
   `TestDeleteTenantDeletesLateObjects`.
+- **AF3 The admin panel's deletion ended with its request.** It ran
+  with the request's context: an administrator who left the page cut
+  it off, and past the tenant's rows (with AF2's second pass) a
+  deletion cannot be run again, so objects stayed. It runs to its end.
+  Test `TestAdminDeleteOutlivesTheRequest`.
 
 ## Twenty-eighth review after M14, second pass (AG)
 

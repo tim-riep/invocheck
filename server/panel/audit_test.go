@@ -4,15 +4,19 @@ import (
 	"context"
 	"errors"
 	"io"
+	"iter"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
+	"github.com/tim-riep/invocheck/server/blob"
 	"github.com/tim-riep/invocheck/server/retention"
 	"github.com/tim-riep/invocheck/server/store"
+	"github.com/tim-riep/invocheck/server/tenancy"
 )
 
 // Sweep removes the entries of the audit log past AuditRetention.
@@ -98,5 +102,57 @@ func TestExportSlotHeldDuringTheDownload(t *testing.T) {
 	}
 	if left, _ := filepath.Glob(filepath.Join(dir, retention.ExportTempPattern)); len(left) > 0 {
 		t.Errorf("temporary files left: %v", left)
+	}
+}
+
+// cancellingStore cancels the request at its first listing, as an
+// administrator who leaves the page while the tenant is deleted.
+type cancellingStore struct {
+	blob.Store
+	cancel context.CancelFunc
+}
+
+func (s *cancellingStore) List(ctx context.Context, prefix string) iter.Seq2[blob.Object, error] {
+	s.cancel()
+	return s.Store.List(context.WithoutCancel(ctx), prefix)
+}
+
+// A deletion in the admin panel is not cut off when the request ends: past
+// the tenant's rows it cannot be run again (AF3).
+func TestAdminDeleteOutlivesTheRequest(t *testing.T) {
+	ctx := context.Background()
+	dir := t.TempDir()
+	db, err := store.Open(ctx, filepath.Join(dir, "main.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	tn, err := db.CreateTenant(ctx, "acme", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	fs, err := blob.NewFS(filepath.Join(dir, "archive"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	fs.Put(ctx, "acme/2026/11/04/j1/invoice.xml", strings.NewReader("x"), 1)
+	rctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	reg, _ := blob.NewRegistry(map[string]blob.Store{"default": &cancellingStore{Store: fs, cancel: cancel}}, "default")
+	defer reg.Close()
+	buf := filepath.Join(dir, "buffer")
+	os.MkdirAll(buf, 0o700)
+	p := New(Options{DB: db, Retention: retention.New(retention.Options{DB: db, Blobs: reg, BufferDir: buf})})
+	a := p.Admin(AdminOptions{})
+	r := httptest.NewRequestWithContext(rctx, http.MethodPost, "/admin/tenants/acme/delete", strings.NewReader("confirm=acme"))
+	r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	r.SetPathValue("slug", "acme")
+	rq := &request{r: r, tenant: &tenancy.Tenant{ID: store.Platform}, session: &store.Session{User: store.User{Email: "root@platform.test"}}, lang: "en"}
+	a.deleteTenant(httptest.NewRecorder(), r, rq)
+	if _, err := db.Tenant(ctx, tn.ID); !errors.Is(err, store.ErrNotFound) {
+		t.Errorf("the tenant after a deletion whose request ended: %v", err)
+	}
+	for o := range fs.List(ctx, "acme/") {
+		t.Errorf("left: %s", o.Key)
 	}
 }
