@@ -2452,3 +2452,20 @@ prefix, as before); failed logins write an entry each, bounded by the
 login limits per address and user; an archiving that runs when a
 deletion starts finishes first (the count lock) and its objects are
 deleted with the rest.
+
+## Twenty-eighth review after M14
+
+A twenty-eighth pass (AF for its findings) over the server as a whole;
+the night's commits since AE were test scenarios only. Found and fixed:
+
+- **AF1 A restore made revoked keys valid again.** The backup's API
+  keys include those revoked after it was written, its users and
+  tenants those disabled since: a key revoked because it leaked worked
+  again, a user removed from a tenant by disabling logged in again. The
+  restore reads the replaced database and keeps its restrictions, in
+  that direction only (`store.ReadRestrictions`, `KeepRestrictions`):
+  keys revoked (by hash), users disabled (by id, tenant and address) and
+  tenants disabled or deleted (by id and slug) stay so; a tenant deleted
+  since comes back disabled, so the restore can still undo a deletion
+  (`tenant enable`) but no deleted tenant's keys and logins work again
+  on their own. Tests `TestKeepRestrictions`, `TestBackupRestoreExportDelete`.

@@ -1283,8 +1283,9 @@ are its finding numbers.
   `outbox`) online with `VACUUM INTO`, readable by its owner only (AC2).
   `db restore -yes` runs with the server stopped: it checks integrity
   and schema version, keeps the replaced file, migrates an older backup,
-  keeps the ids of tenants the backup lacks taken (AD4) and ends every
-  session (AE1). No online restore; the buffer is not backed up, the
+  keeps the ids of tenants the backup lacks taken (AD4), ends every
+  session (AE1) and keeps the keys revoked, the users disabled and the
+  tenants disabled or deleted since (AF1). No online restore; the buffer is not backed up, the
   archives with the providers' own means (README).
 - Tenant data: `tenant export`, the admin panel and the owners' "Data
   export" page write one ZIP of all rows and files of a tenant without

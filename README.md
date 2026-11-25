@@ -999,8 +999,12 @@ restore names them, and their files stay in `data_dir/buffer/{slug}` and
 below `{slug}/` in the providers until removed by hand. The restore
 ends every panel session of the backup (one ended after the backup, by
 a logout, a new password or a disabled user, would come back to life),
-so everyone logs in again; API keys revoked after the backup are valid
-again and need revoking once more. The restore is recorded in the audit log. An export interrupted by a crash leaves
+so everyone logs in again. API keys revoked, users disabled and tenants
+disabled or deleted in the replaced database stay so (a deleted one
+comes back disabled) (a key revoked because it
+leaked does not work again); keys and users created after the backup
+are gone, and one enabled again after it stays disabled until enabled
+once more. The restore is recorded in the audit log. An export interrupted by a crash leaves
 an `export-*.zip.tmp` in `data_dir`, removed at the next start. What `main.db` holds:
 tenants, users, sessions, API key hashes, jobs, callbacks, archive
 records and usage, the audit log. The measurement database

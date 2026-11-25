@@ -180,3 +180,148 @@ func (d *DB) ForgetTenants(ctx context.Context, known map[int64]string) ([]strin
 	slices.Sort(slugs)
 	return slugs, err
 }
+
+// Restrictions are what the database a restore replaces had shut that the
+// backup may have open: API keys revoked, users disabled and tenants
+// disabled or deleted after the backup was written. A restore keeps them (only in
+// that direction: a key created after the backup is gone, a user enabled
+// again after it stays disabled), so a key revoked because it leaked, or
+// a user or tenant disabled for abuse, does not come back with the
+// backup.
+type Restrictions struct {
+	// RevokedKeys maps the hash of a revoked key to its revocation time.
+	RevokedKeys map[string]int64
+	// DisabledUsers are the users disabled, by id with tenant and e-mail
+	// (an id of a user deleted with its tenant may be another's since).
+	DisabledUsers []UserRef
+	// DisabledTenants maps the id of a tenant disabled or deleted to its
+	// slug.
+	DisabledTenants map[int64]string
+}
+
+// UserRef names a user by id, tenant (Platform for administrators) and
+// e-mail address.
+type UserRef struct {
+	ID       int64
+	TenantID int64
+	Email    string
+}
+
+// ReadRestrictions reads the restrictions of the database file at path,
+// read-only (a restore reads the database it replaces).
+func ReadRestrictions(ctx context.Context, path string) (*Restrictions, error) {
+	if _, err := os.Stat(path); err != nil {
+		return nil, fmt.Errorf("store: %w", err)
+	}
+	q := url.Values{}
+	q.Set("mode", "ro")
+	q.Add("_pragma", "busy_timeout(10000)")
+	db, err := sql.Open("sqlite", sqliteuri.DSN(path, q))
+	if err != nil {
+		return nil, fmt.Errorf("store: %w", err)
+	}
+	defer db.Close()
+	r := &Restrictions{RevokedKeys: map[string]int64{}, DisabledTenants: map[int64]string{}}
+	each := func(query string, scan func(*sql.Rows) error) error {
+		rows, err := db.QueryContext(ctx, query)
+		if err != nil {
+			return fmt.Errorf("store: %s: %w", path, err)
+		}
+		defer rows.Close()
+		for rows.Next() {
+			if err := scan(rows); err != nil {
+				return err
+			}
+		}
+		return rows.Err()
+	}
+	if err := each(`SELECT key_hash, revoked_at FROM api_keys WHERE revoked_at IS NOT NULL`, func(rows *sql.Rows) error {
+		var h string
+		var at int64
+		if err := rows.Scan(&h, &at); err != nil {
+			return err
+		}
+		r.RevokedKeys[h] = at
+		return nil
+	}); err != nil {
+		return nil, err
+	}
+	if err := each(`SELECT id, ifnull(tenant_id, 0), email FROM users WHERE enabled = 0`, func(rows *sql.Rows) error {
+		var u UserRef
+		if err := rows.Scan(&u.ID, &u.TenantID, &u.Email); err != nil {
+			return err
+		}
+		r.DisabledUsers = append(r.DisabledUsers, u)
+		return nil
+	}); err != nil {
+		return nil, err
+	}
+	// A tenant deleted after the backup comes back disabled (deleted_tenants
+	// came with migration 9).
+	tenants := `SELECT id, slug FROM tenants WHERE enabled = 0`
+	var n int
+	if err := db.QueryRowContext(ctx, `SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = 'deleted_tenants'`).Scan(&n); err != nil {
+		return nil, fmt.Errorf("store: %s: %w", path, err)
+	}
+	if n > 0 {
+		tenants += ` UNION SELECT id, slug FROM deleted_tenants`
+	}
+	if err := each(tenants, func(rows *sql.Rows) error {
+		var id int64
+		var slug string
+		if err := rows.Scan(&id, &slug); err != nil {
+			return err
+		}
+		r.DisabledTenants[id] = slug
+		return nil
+	}); err != nil {
+		return nil, err
+	}
+	return r, nil
+}
+
+// KeepRestrictions applies r to the database: it revokes the keys,
+// disables the users and the tenants that r has and the database has
+// open, and ends the sessions of those users and tenants. It returns how
+// many keys, users and tenants it changed.
+func (d *DB) KeepRestrictions(ctx context.Context, r *Restrictions) (keys, users, tenants int, err error) {
+	err = d.tx(ctx, func(tx *sql.Tx) error {
+		keys, users, tenants = 0, 0, 0
+		count := func(res sql.Result, err error) (int, error) {
+			if err != nil {
+				return 0, err
+			}
+			n, err := res.RowsAffected()
+			return int(n), err
+		}
+		for h, at := range r.RevokedKeys {
+			n, err := count(tx.ExecContext(ctx, `UPDATE api_keys SET revoked_at = ? WHERE key_hash = ? AND revoked_at IS NULL`, at, h))
+			if err != nil {
+				return err
+			}
+			keys += n
+		}
+		for _, u := range r.DisabledUsers {
+			n, err := count(tx.ExecContext(ctx, `UPDATE users SET enabled = 0 WHERE id = ? AND ifnull(tenant_id, 0) = ? AND email = ? AND enabled = 1`, u.ID, u.TenantID, u.Email))
+			if err != nil {
+				return err
+			}
+			if _, err := tx.ExecContext(ctx, `DELETE FROM sessions WHERE user_id = ? AND ifnull(tenant_id, 0) = ?`, u.ID, u.TenantID); err != nil {
+				return err
+			}
+			users += n
+		}
+		for id, slug := range r.DisabledTenants {
+			n, err := count(tx.ExecContext(ctx, `UPDATE tenants SET enabled = 0 WHERE id = ? AND slug = ? AND enabled = 1`, id, slug))
+			if err != nil {
+				return err
+			}
+			if _, err := tx.ExecContext(ctx, `DELETE FROM sessions WHERE tenant_id = ?`, id); err != nil {
+				return err
+			}
+			tenants += n
+		}
+		return nil
+	})
+	return keys, users, tenants, err
+}

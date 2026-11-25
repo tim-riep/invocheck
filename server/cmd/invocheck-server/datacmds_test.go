@@ -26,6 +26,7 @@ func TestBackupRestoreExportDelete(t *testing.T) {
 	mustOK("tenant", "create", "beta")
 	mustOK("user", "create", "acme", "ann@acme.test")
 	mustOK("tenant", "set-limits", "-concurrent", "3", "beta")
+	mustOK("apikey", "create", "beta")
 	if out := mustOK("audit", "list", "-tenant", "beta", "-action", "tenant"); !strings.Contains(out, "limits:") {
 		t.Errorf("set-limits not in the audit log:\n%s", out)
 	}
@@ -76,6 +77,8 @@ func TestBackupRestoreExportDelete(t *testing.T) {
 	// A tenant created after the backup: its id stays taken once the
 	// backup is restored.
 	mustOK("tenant", "create", "gamma")
+	// A key revoked after the backup stays revoked (AF1).
+	mustOK("apikey", "revoke", "beta", "1")
 	tenantID := func(slug string) int64 {
 		t.Helper()
 		db, err := store.Open(ctx, filepath.Join(dir, "data", "main.db"))
@@ -126,11 +129,13 @@ func TestBackupRestoreExportDelete(t *testing.T) {
 		t.Errorf("beta's entries:\n%s", out)
 	}
 
-	// The restore brings acme back and keeps the database it replaced.
+	// The restore brings acme back, disabled as it was deleted since (AF1),
+	// and keeps the database it replaced.
 	if code, _, errs := cli(t, dir, "", "db", "restore", backup); code != 2 || !strings.Contains(errs, "-yes") {
 		t.Errorf("restore without -yes: exit %d %s", code, errs)
 	}
-	if out := mustOK("db", "restore", "-yes", backup); !strings.Contains(out, "kept as") || !strings.Contains(out, "1 tenants of the replaced database are not in the backup (gamma)") {
+	if out := mustOK("db", "restore", "-yes", backup); !strings.Contains(out, "kept as") || !strings.Contains(out, "1 tenants of the replaced database are not in the backup (gamma)") ||
+		!strings.Contains(out, "1 API keys revoked, 0 users and 1 tenants disabled") {
 		t.Errorf("restore: %q", out)
 	}
 	if out := mustOK("tenant", "list"); !strings.Contains(out, "acme") {
@@ -139,10 +144,21 @@ func TestBackupRestoreExportDelete(t *testing.T) {
 	if db, err := store.Open(ctx, filepath.Join(dir, "data", "main.db")); err != nil {
 		t.Fatal(err)
 	} else {
+		if a, err := db.TenantBySlug(ctx, "acme"); err != nil || a.Enabled {
+			t.Errorf("acme, deleted after the backup, restored enabled: %+v %v", a, err)
+		}
+		db.Close()
+	}
+	if db, err := store.Open(ctx, filepath.Join(dir, "data", "main.db")); err != nil {
+		t.Fatal(err)
+	} else {
 		if _, err := db.SessionByID(ctx, "s1"); err != store.ErrNotFound {
 			t.Errorf("a session of the backup outlives the restore: %v", err)
 		}
 		db.Close()
+	}
+	if lines := strings.Split(strings.TrimSpace(mustOK("apikey", "list", "beta")), "\n"); len(lines) != 2 || strings.HasSuffix(lines[1], "-") {
+		t.Errorf("beta's revoked key is open again: %q", lines)
 	}
 	mustOK("tenant", "create", "delta")
 	if delta := tenantID("delta"); delta <= gamma {

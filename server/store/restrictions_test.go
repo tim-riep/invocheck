@@ -1,0 +1,114 @@
+package store
+
+import (
+	"context"
+	"path/filepath"
+	"testing"
+	"time"
+)
+
+// A restore keeps what the database it replaces shut after the backup:
+// a key revoked because it leaked, a user or a tenant disabled, do not
+// come back with the backup; one enabled again after the backup, or
+// created after it, changes nothing (AF1).
+func TestKeepRestrictions(t *testing.T) {
+	ctx := context.Background()
+	cur := open(t)
+	acme, err := cur.CreateTenant(ctx, "acme", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	beta, err := cur.CreateTenant(ctx, "beta", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	leaked, err := cur.CreateAPIKey(ctx, acme.ID, "leaked", "h-leaked", "aaaa", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := cur.CreateAPIKey(ctx, acme.ID, "fine", "h-fine", "bbbb", nil); err != nil {
+		t.Fatal(err)
+	}
+	ann, err := cur.CreateUser(ctx, acme.ID, "ann@acme.test", "", "owner")
+	if err != nil {
+		t.Fatal(err)
+	}
+	bob, err := cur.CreateUser(ctx, acme.ID, "bob@acme.test", "", "member")
+	if err != nil {
+		t.Fatal(err)
+	}
+	backup := filepath.Join(t.TempDir(), "backup.db")
+	if err := cur.Backup(ctx, backup); err != nil {
+		t.Fatal(err)
+	}
+	// After the backup: the leaked key revoked, ann and beta disabled,
+	// bob disabled and enabled again, a new key revoked.
+	if err := cur.RevokeAPIKey(ctx, acme.ID, leaked.ID); err != nil {
+		t.Fatal(err)
+	}
+	if err := cur.SetUserEnabled(ctx, acme.ID, ann.ID, false); err != nil {
+		t.Fatal(err)
+	}
+	if err := cur.SetUserEnabled(ctx, acme.ID, bob.ID, false); err != nil {
+		t.Fatal(err)
+	}
+	if err := cur.SetUserEnabled(ctx, acme.ID, bob.ID, true); err != nil {
+		t.Fatal(err)
+	}
+	if err := cur.SetTenantEnabled(ctx, beta.ID, false); err != nil {
+		t.Fatal(err)
+	}
+	late, err := cur.CreateAPIKey(ctx, acme.ID, "late", "h-late", "cccc", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := cur.RevokeAPIKey(ctx, acme.ID, late.ID); err != nil {
+		t.Fatal(err)
+	}
+
+	r, err := ReadRestrictions(ctx, cur.path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	restored, err := Open(ctx, backup)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer restored.Close()
+	s := &Session{ID: "s-ann", TenantID: acme.ID, CSRFToken: "c", ExpiresAt: time.Now().Add(time.Hour), User: *ann}
+	if err := restored.CreateSession(ctx, s, "", ""); err != nil {
+		t.Fatal(err)
+	}
+	keys, users, tenants, err := restored.KeepRestrictions(ctx, r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if keys != 1 || users != 1 || tenants != 1 {
+		t.Errorf("kept %d keys, %d users, %d tenants; want 1, 1, 1", keys, users, tenants)
+	}
+	if k, err := restored.APIKeyByHash(ctx, acme.ID, "h-leaked"); err != nil || k.RevokedAt == nil {
+		t.Errorf("the leaked key: %+v, %v; want it revoked", k, err)
+	}
+	if k, err := restored.APIKeyByHash(ctx, acme.ID, "h-fine"); err != nil || k.RevokedAt != nil {
+		t.Errorf("the other key: %+v, %v; want it open", k, err)
+	}
+	if u, err := restored.UserByEmail(ctx, acme.ID, "ann@acme.test"); err != nil || u.Enabled {
+		t.Errorf("ann: %+v, %v; want her disabled", u, err)
+	}
+	if u, err := restored.UserByEmail(ctx, acme.ID, "bob@acme.test"); err != nil || !u.Enabled {
+		t.Errorf("bob: %+v, %v; want him enabled", u, err)
+	}
+	if b, err := restored.TenantBySlug(ctx, "beta"); err != nil || b.Enabled {
+		t.Errorf("beta: %+v, %v; want it disabled", b, err)
+	}
+	if a, err := restored.TenantBySlug(ctx, "acme"); err != nil || !a.Enabled {
+		t.Errorf("acme: %+v, %v; want it enabled", a, err)
+	}
+	if _, err := restored.SessionByID(ctx, "s-ann"); err != ErrNotFound {
+		t.Errorf("the session of a disabled user: %v", err)
+	}
+	// A second run changes nothing.
+	if keys, users, tenants, err := restored.KeepRestrictions(ctx, r); err != nil || keys+users+tenants != 0 {
+		t.Errorf("second run: %d %d %d %v", keys, users, tenants, err)
+	}
+}
