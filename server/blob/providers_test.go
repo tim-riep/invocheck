@@ -343,9 +343,42 @@ func TestOpenProviders(t *testing.T) {
 	if _, ok := mustGet(t, r, "minio").(*blob.S3); !ok {
 		t.Fatal("minio is no S3 provider")
 	}
-	// One server and directory under two names is one provider (AK1).
+	// One server, login and directory under two names is one provider
+	// (AK1).
 	if mustGet(t, r, "sftp") != mustGet(t, r, "sftpkey") {
 		t.Error("sftp and sftpkey of one directory are two providers")
+	}
+	// The key alone logs in: sftpkey above used sftp's password (AL1).
+	rk, err := blob.Open(config.Blob{Default: "sftpkey", Providers: map[string]config.BlobProvider{"sftpkey": c.Providers["sftpkey"]}}, dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer rk.Close()
+	if err := mustGet(t, rk, "sftpkey").Put(context.Background(), "key/x", strings.NewReader("1"), 1); err != nil {
+		t.Fatalf("sftpkey alone: %v", err)
+	}
+	// Another login of the same server and directory is a provider of its
+	// own: a server confining each login to its own directory has a "/x"
+	// for each (AL1).
+	other := c.Providers["sftp"]
+	other.User = "other"
+	c2 := config.Blob{Default: "sftp", Providers: map[string]config.BlobProvider{"sftp": c.Providers["sftp"], "other": other}}
+	r2, err := blob.Open(c2, dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if mustGet(t, r2, "sftp") == mustGet(t, r2, "other") {
+		t.Error("two logins of one server and directory are one provider")
+	}
+	r2.Close()
+	// A second name of a place is checked as the first: its missing key
+	// file is refused (AL1).
+	badKey := c.Providers["sftpkey"]
+	badKey.KeyFile = filepath.Join(dir, "missing")
+	c2.Providers["other"] = badKey
+	if r2, err := blob.Open(c2, dir); err == nil {
+		r2.Close()
+		t.Fatal("a missing key file of a second name of a place was accepted")
 	}
 	c.Providers["bad"] = config.BlobProvider{Type: "sftp", Host: srv.Addr, User: "u", PasswordFile: filepath.Join(dir, "missing"), HostKey: srv.HostKey}
 	if _, err := blob.Open(c, dir); err == nil {

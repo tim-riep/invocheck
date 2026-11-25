@@ -2665,3 +2665,23 @@ below an object and of stray names) and the server as a whole.
   `""` and `x/`) are not detected; README says to keep providers apart.
   Tests `TestReconcileKeepsAnArchiveOfTwoNames`, `TestOpenSharesAPlace`,
   `TestOpenProviders`.
+
+## Thirty-third review after M14 (AL)
+
+Reviewed AK1 (names of one place share one provider) and the server as a
+whole.
+
+- **AL1 Two SFTP logins of one absolute directory became one provider.**
+  AK1 left the login out of an SFTP place when its `root` was absolute,
+  so `/archive` of login `a` and `/archive` of login `b` shared `a`'s
+  connection. A server that confines each login to its own directory
+  (OpenSSH `ChrootDirectory`, a common way to host SFTP storage) has a
+  `/archive` per login: the archives whose rows name `b` were looked for
+  in `a`'s directory and not found, new archives of `b`'s tenants went
+  to `a`'s, and `b`'s objects were no longer counted. The login is now
+  always part of an SFTP place. Also: the second name of a place was
+  never opened, so its missing password or key file passed unnoticed,
+  and `TestOpenProviders` no longer tested logging in by key (its
+  `sftpkey` shared `sftp`'s password login). Every name is opened now
+  (nothing is dialled) and a duplicate closed again; the key login is
+  tested on its own. Test `TestOpenProviders`.

@@ -946,10 +946,13 @@ blob:
 
 Several names may stand for one place, for example a provider renamed
 while archives still name the old one: fs providers of the same
-directory, sftp providers of the same server and directory, and s3
-providers of the same endpoint, bucket and prefix are one provider (the
-settings of the name first in alphabetical order, such as its login,
-are used). Do not let the
+directory, sftp providers of the same server, login and directory, and
+s3 providers of the same endpoint, bucket and prefix are one provider
+(the settings of the name first in alphabetical order, such as its
+password or key, are used; every name's secrets must still be readable).
+Two logins of one SFTP server are always two places, as a server may
+confine each login to a directory of its own, so do not give one
+directory to two logins. Do not let the
 places of different providers overlap (one `root` inside another, or
 prefixes `""` and `x/` in one bucket): their objects would be listed
 under both, counted twice by the recount and taken for second copies by

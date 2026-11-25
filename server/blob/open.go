@@ -15,7 +15,7 @@ import (
 
 // Open opens the providers of the configuration. An fs provider without a
 // root uses dataDir/archive. Names of one place (fs providers of the same
-// directory, sftp providers of the same server and directory, s3
+// directory, sftp providers of the same server, login and directory, s3
 // providers of the same endpoint, bucket and prefix) share one provider,
 // the first by name: the retention lists each provider once, so the
 // objects of one place under two names (a provider renamed with the old
@@ -71,10 +71,9 @@ func Open(c config.Blob, dataDir string) (*Registry, error) {
 			if p.Type == "s3" {
 				place = s3Place(p)
 			}
-			if s, ok := byPlace[place]; ok {
-				stores[name] = s
-				continue
-			}
+			// Every name is opened, neither dialling nor sending
+			// anything, so a missing secret of a second name is refused
+			// too; the one of a known place is closed again.
 			var s Store
 			var err error
 			if p.Type == "sftp" {
@@ -84,6 +83,11 @@ func Open(c config.Blob, dataDir string) (*Registry, error) {
 			}
 			if err != nil {
 				return fail(fmt.Errorf("blob.providers.%s: %w", name, err))
+			}
+			if first, ok := byPlace[place]; ok {
+				s.Close()
+				stores[name] = first
+				continue
 			}
 			byPlace[place] = s
 			opened = append(opened, s)
@@ -99,8 +103,11 @@ func Open(c config.Blob, dataDir string) (*Registry, error) {
 	return r, nil
 }
 
-// sftpPlace names the directory of an sftp provider: server and
-// directory, and the login for a directory relative to its home.
+// sftpPlace names the directory of an sftp provider: server, login and
+// directory. The login is part of it also for an absolute directory: an
+// SFTP server commonly confines each login to a directory of its own
+// (OpenSSH's ChrootDirectory), where "/archive" of one login is not
+// "/archive" of another (AL1).
 func sftpPlace(p config.BlobProvider) string {
 	addr := strings.ToLower(p.Host)
 	if _, _, err := net.SplitHostPort(addr); err != nil {
@@ -108,9 +115,9 @@ func sftpPlace(p config.BlobProvider) string {
 	}
 	root := path.Clean("/" + strings.TrimPrefix(p.Root, "/"))
 	if !strings.HasPrefix(p.Root, "/") {
-		root = p.User + "\x00~" + root
+		root = "~" + root
 	}
-	return "sftp\x00" + addr + "\x00" + root
+	return "sftp\x00" + addr + "\x00" + p.User + "\x00" + root
 }
 
 // s3Place names the objects of an s3 provider: endpoint, bucket and
