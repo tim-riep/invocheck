@@ -208,6 +208,11 @@ func TestKeysOfScenarios(t *testing.T) {
 	if byScenario["lithuanian-medical-number-compacted"] == "" || byScenario["lithuanian-medical-number-compacted"] == byScenario["lithuanian-medical-wholesale-base-quantity"] {
 		t.Errorf("lithuanian-medical-number-compacted and lithuanian-medical-wholesale-base-quantity share a key")
 	}
+	// A VAT identifier added beside the tax number moves the key from
+	// BT-32 to BT-31: the same credit note counts as another document.
+	if byScenario["resend-pottery-vat-id"] == "" || byScenario["resend-pottery-vat-id"] == byScenario["small-business-pottery-credit-note"] {
+		t.Errorf("resend-pottery-vat-id and small-business-pottery-credit-note share a key")
+	}
 	// A credit note of the same seller has a number of its own: another
 	// document.
 	if byScenario["solar-credit-note"] == "" || byScenario["solar-credit-note"] == byScenario["solar-installer-many-lines"] {

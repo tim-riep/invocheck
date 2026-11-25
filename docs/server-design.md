@@ -591,7 +591,11 @@ and dots are dropped, so it counts once too. `resend-car-repair` is
 `car-repair-fleet-deposit` sent again with a tax number added besides the
 VAT identifier and the number in lower case: the VAT identifier wins, so
 it counts once. (Sent again with the tax number only, it would be keyed
-by BT-32 and count twice; no fixture, the rule is as specified.)
+by BT-32 and count twice; the converse has a fixture:
+`resend-pottery-vat-id` is the credit note of
+`small-business-pottery-credit-note`, keyed by its tax number, sent again
+with a VAT identifier added, so it is keyed by BT-31 and counts as a
+second document, as specified.)
 `resend-lithuanian-medical` is `lithuanian-medical-wholesale-base-quantity`
 sent again with `LT 215-438-711` and the number `kmd 2026 nr. 018442` in
 lower case between spaces: it counts once. `lithuanian-medical-number-compacted`

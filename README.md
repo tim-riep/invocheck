@@ -2086,7 +2086,17 @@ and e-mail addresses, and fails the run if it finds one.
   reject) or the IBAN (BR-50), take exactly one euro off the VAT
   (BR-S-09, and BR-CO-17 in UBL: CII allows one unit there as well) or
   link the offer by a drive path (BR-TMP-2, an error since the Summer
-  2026 Bugfix, reject).
+  2026 Bugfix, reject); `resend-pottery-vat-id`, the pottery's credit
+  note sent again with a VAT identifier besides the tax number, which the
+  server counts by BT-31 and so as another document; a bicycle dealer in
+  Münster billing three cargo bikes at a gross price with its discount,
+  taking back a battery as a line with a negative quantity and a positive
+  price, with two sample helmets free of charge, a fleet allowance in
+  percent and a transfer charge, whose variants give the battery a
+  negative net price (BR-27) or the bikes a negative gross price
+  (BR-28), add the battery to the line total instead of deducting it
+  (BR-CO-10, BR-CO-13) or leave the rate off the allowance (BR-S-06,
+  BR-S-08).
   One case
   cannot be a variant: CEN does not report BR-CO-25 (an amount due
   without due date or payment terms). CEN checks a VAT amount only to

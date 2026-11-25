@@ -1445,6 +1445,21 @@ var scenarios = []scenario{
 		{name: "external-location", about: "the offer linked by a drive path instead of an absolute URL (BT-124), an error since the Summer 2026 Bugfix of XRechnung",
 			edits: []edit{{"https://feinmess.example/angebote/ANG-2026-0871.pdf", `Laufwerk G:\Angebote\ANG-2026-0871.pdf`}}, expect: rulesFor("BR-TMP-2"), reject: true},
 	}},
+	// small-business-pottery-credit-note with a VAT identifier besides
+	// the tax number: counted by BT-31, so as another document.
+	{name: "resend-pottery-vat-id", cius: zugferdEN16931, key: vatKey("DE294058178", "GS-2026-007")},
+	// A return as a line with a negative quantity and a positive price, a
+	// line free of charge and a gross price with its discount.
+	{name: "cargo-bike-fleet-return", cius: zugferdEN16931, key: vatKey("DE318652079", "ZR-2026-11-1184"), variants: []scenarioVariant{
+		{name: "return-price-negative", about: "the returned battery as one piece at a negative net price (BT-146)",
+			edits: []edit{{"<Quantity>-1</Quantity>", "<Quantity>1</Quantity>"}, {"<NetPrice>689.00</NetPrice>", "<NetPrice>-689.00</NetPrice>"}}, expect: rulesFor("BR-27")},
+		{name: "gross-price-negative", about: "the cargo bikes at a negative gross price (BT-148)",
+			edits: []edit{{"<GrossPrice>4890.00</GrossPrice>", "<GrossPrice>-4890.00</GrossPrice>"}}, expect: rulesFor("BR-28")},
+		{name: "return-not-deducted", about: "a sum of the line net amounts (BT-106) that adds the returned battery instead of deducting it",
+			edits: []edit{{"<LineNetTotal>12988.00</LineNetTotal>", "<LineNetTotal>14366.00</LineNetTotal>"}}, expect: rulesFor("BR-CO-10", "BR-CO-13")},
+		{name: "fleet-allowance-rate", about: "the fleet allowance in S without VAT rate (BT-96)",
+			edits: []edit{{"<VATRate>19</VATRate><Reason>Flottenrabatt", "<Reason>Flottenrabatt"}}, expect: rulesFor("BR-S-06", "BR-S-08")},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

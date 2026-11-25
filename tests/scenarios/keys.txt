@@ -22,6 +22,8 @@ cancellation-negative/valid-cii.xml	VAT	DE314159279	ST-2026-0031
 cancellation-negative/valid-ubl.xml	VAT	DE314159279	ST-2026-0031
 car-repair-fleet-deposit/valid-cii.xml	VAT	DE318472059	WS-26-11-0742
 car-repair-fleet-deposit/valid-ubl.xml	VAT	DE318472059	WS-26-11-0742
+cargo-bike-fleet-return/valid-cii.xml	VAT	DE318652079	ZR-2026-11-1184
+cargo-bike-fleet-return/valid-ubl.xml	VAT	DE318652079	ZR-2026-11-1184
 carpenter-instalments/valid-cii.xml	VAT	DE817263547	TS-2026-0388
 carpenter-instalments/valid-ubl.xml	VAT	DE817263547	TS-2026-0388
 ceuta-ipsi/valid-cii.xml	VAT	ESA12345674	CE-2026-0208
@@ -124,6 +126,8 @@ resend-lab-supplies/valid-cii.xml	VAT	DE-135.724.680	LV-2026-48213
 resend-lab-supplies/valid-ubl.xml	VAT	DE-135.724.680	LV-2026-48213
 resend-lithuanian-medical/valid-cii.xml	VAT	LT 215-438-711	kmd 2026 nr. 018442
 resend-lithuanian-medical/valid-ubl.xml	VAT	LT 215-438-711	kmd 2026 nr. 018442
+resend-pottery-vat-id/valid-cii.xml	VAT	DE294058178	GS-2026-007
+resend-pottery-vat-id/valid-ubl.xml	VAT	DE294058178	GS-2026-007
 resend-tax-number/valid-cii.xml	TAX	25 / 200 / 12345	fl-gs-2026-0009
 resend-tax-number/valid-ubl.xml	TAX	25 / 200 / 12345	fl-gs-2026-0009
 reverse-charge/valid-cii.xml	VAT	DE314159262	RC-2026-0310
