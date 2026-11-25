@@ -2473,6 +2473,16 @@ the night's commits since AE were test scenarios only. Found and fixed:
   are the backup's again (carrying them over is not in the safe
   direction: after a break-in, the intruder's would stay); the README
   says to change them once more.
+- **AF2 A deletion next to an archiving left objects.** `tenant delete`
+  in the CLI runs next to the server and shares none of its locks. An
+  archiving of one of the tenant's jobs that put its objects after the
+  deletion listed the provider kept them: its row failed (the tenant
+  was gone) or went with the tenant, and the objects stayed below the
+  slug, counted in the usage of the slug's next tenant. An archiving
+  whose row cannot be recorded deletes its objects, and the deletion
+  deletes the tenant's objects once more after its rows. Tests
+  `TestArchiveNotRecordedLeavesNoObjects`,
+  `TestDeleteTenantDeletesLateObjects`.
 
 ## Twenty-eighth review after M14, second pass (AG)
 

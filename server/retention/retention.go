@@ -239,6 +239,14 @@ func (m *Manager) archive(ctx context.Context, job *store.Job, skip map[string]b
 	dir := filepath.Join(m.o.BufferDir, t.Slug, j.ID)
 	var files []string
 	var size int64
+	// undo deletes the objects put so far: an archive without its row
+	// is not served, deleted at its date or exported, and counts in the
+	// usage of the slug's next tenant.
+	undo := func() {
+		for _, f := range files {
+			bs.Delete(context.WithoutCancel(ctx), prefix+f)
+		}
+	}
 	for _, name := range Files {
 		n, err := put(ctx, bs, filepath.Join(dir, name), prefix+name, provider)
 		if errors.Is(err, fs.ErrNotExist) {
@@ -248,9 +256,7 @@ func (m *Manager) archive(ctx context.Context, job *store.Job, skip map[string]b
 			err = fmt.Errorf("%s is not in the buffer", name)
 		}
 		if err != nil {
-			for _, f := range files {
-				bs.Delete(context.WithoutCancel(ctx), prefix+f)
-			}
+			undo()
 			return fmt.Errorf("retention: %s: %w", j.ID, err)
 		}
 		files = append(files, name)
@@ -262,13 +268,20 @@ func (m *Manager) archive(ctx context.Context, job *store.Job, skip map[string]b
 		CreatedAt: m.o.DB.Now().UTC().Truncate(time.Second),
 	}
 	a.ExpiresAt = a.CreatedAt.Add(time.Duration(t.RetentionDays) * 24 * time.Hour)
-	err = m.o.DB.CreateArchive(ctx, a)
+	// Its objects are put: the row is recorded also when the process
+	// stops meanwhile, rather than the objects deleted again (undo).
+	err = m.o.DB.CreateArchive(context.WithoutCancel(ctx), a)
 	if errors.Is(err, store.ErrConflict) {
 		// Archived at the same time by the sweep: the same keys, the
 		// same content.
 		return nil
 	}
 	if err != nil {
+		// Its row could not be recorded: the tenant was deleted
+		// meanwhile (by the CLI, which takes no lock of this process),
+		// or the database failed; the next sweep archives it again
+		// (AF2).
+		undo()
 		return err
 	}
 	m.o.Log.Info("job archived", "tenant", t.Slug, "job_id", j.ID, "provider", provider, "bytes", size, "expires_at", a.ExpiresAt)

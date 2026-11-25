@@ -1294,8 +1294,8 @@ are its finding numbers.
   (AC1, AE2); a crash's leftover goes at the next start (AD3).
   `tenant delete -confirm` and the admin panel (type the slug) disable
   the tenant, delete its objects below `{slug}/` in every provider (as
-  they are listed, AE3), its buffer (again after its rows, AC3) and its
-  rows; its id is never given again (the measurement keeps counts by
+  they are listed, AE3), its buffer and its rows, and the buffer and
+  the objects again after the rows (AC3, AF2); its id is never given again (the measurement keeps counts by
   id). A failing provider leaves it disabled for a second run.
 - Prometheus metrics on a separate `metrics.listen` with an optional
   bearer, tenant labels bounded by `metrics.max_tenants`, status as

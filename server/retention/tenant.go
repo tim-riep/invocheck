@@ -515,8 +515,8 @@ func copyFile(src, name string, file func(string) (io.Writer, error)) error {
 // DeleteTenant removes the tenant and all its data: it disables the
 // tenant first (its sessions end, its keys stop working), then removes
 // its buffer directory, every object below the tenant's slug in every
-// provider, its rows (store.DB.DeleteTenant) and its buffer directory
-// once more: a check recorded after the first removal (a request
+// provider, its rows (store.DB.DeleteTenant), and its buffer directory
+// and objects once more: a check recorded after the first removal (a request
 // authorised before the tenant was disabled) left its files behind with
 // no row, and a new tenant given the slug exported them. A job the jobs
 // manager checks after the rows are gone fails to record its result and
@@ -533,12 +533,35 @@ func (m *Manager) DeleteTenant(ctx context.Context, t *store.Tenant) error {
 	if err := m.removeBuffer(t); err != nil {
 		return fmt.Errorf("retention: delete %s: %w", t.Slug, err)
 	}
-	seen := map[blob.Store]bool{}
-	var names []string
-	if m.o.Blobs != nil {
-		names = m.o.Blobs.Names()
+	if err := m.deleteObjects(ctx, t); err != nil {
+		return err
 	}
-	for _, name := range names {
+	if err := m.o.DB.DeleteTenant(ctx, t.ID); err != nil {
+		return fmt.Errorf("retention: delete %s: %w", t.Slug, err)
+	}
+	if err := m.removeBuffer(t); err != nil {
+		return fmt.Errorf("retention: delete %s: %w", t.Slug, err)
+	}
+	// The objects once more, after the rows: the CLI deletes next to a
+	// running server, whose archiving of a job of the tenant (not held by
+	// this process's locks) may have recorded its archive after the first
+	// pass; the row went with the tenant, the objects would stay. An
+	// archiving whose row comes too late removes its objects itself
+	// (AF2).
+	if err := m.deleteObjects(ctx, t); err != nil {
+		return fmt.Errorf("%w (the tenant's rows are deleted; remove what is left below %s/ by hand)", err, t.Slug)
+	}
+	return nil
+}
+
+// deleteObjects deletes every object below the tenant's slug in every
+// provider.
+func (m *Manager) deleteObjects(ctx context.Context, t *store.Tenant) error {
+	if m.o.Blobs == nil {
+		return nil
+	}
+	seen := map[blob.Store]bool{}
+	for _, name := range m.o.Blobs.Names() {
 		bs, _, err := m.o.Blobs.Get(name)
 		if err != nil || seen[bs] {
 			continue
@@ -547,12 +570,6 @@ func (m *Manager) DeleteTenant(ctx context.Context, t *store.Tenant) error {
 		if err := deleteBelow(ctx, bs, t.Slug+"/"); err != nil {
 			return fmt.Errorf("retention: delete %s: %w", t.Slug, &ProviderError{Provider: name, Err: err})
 		}
-	}
-	if err := m.o.DB.DeleteTenant(ctx, t.ID); err != nil {
-		return fmt.Errorf("retention: delete %s: %w", t.Slug, err)
-	}
-	if err := m.removeBuffer(t); err != nil {
-		return fmt.Errorf("retention: delete %s: %w", t.Slug, err)
 	}
 	return nil
 }

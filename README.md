@@ -1051,7 +1051,8 @@ its writing and download may take an hour, beyond `http.write_timeout`.
 delete form on the tenant page (type the slug) disable the tenant (its
 sessions end, its keys stop working), delete every object below
 `{slug}/` in every configured provider, its buffer directory and all its
-rows; if a provider fails, the tenant stays disabled and the deletion
+rows, then the buffer directory and the objects once more (for a check
+that ended meanwhile; the CLI may run next to the server); if a provider fails, the tenant stays disabled and the deletion
 can be run again. The platform's audit log keeps an entry of the
 deletion; the id of a deleted tenant is never given to a new one, as the
 measurement keeps its counts (checks per day and mode, no invoice

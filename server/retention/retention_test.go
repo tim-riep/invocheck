@@ -592,3 +592,85 @@ func TestArchiveDuringRecount(t *testing.T) {
 		t.Errorf("usage %d bytes in %d objects, the provider holds %d in %d", u.Bytes, u.Objects, bytes, objects)
 	}
 }
+
+// deletingStore deletes the tenant's rows at its first Put, as a `tenant
+// delete` run by the CLI next to the server does while the server
+// archives a job of the tenant.
+type deletingStore struct {
+	blob.Store
+	once   sync.Once
+	delete func()
+}
+
+func (s *deletingStore) Put(ctx context.Context, key string, r io.Reader, size int64) error {
+	s.once.Do(s.delete)
+	return s.Store.Put(ctx, key, r, size)
+}
+
+// An archive whose row cannot be recorded leaves no objects: a tenant
+// deleted (by the CLI) while one of its jobs was archived left them below
+// its slug, counted in the usage of the next tenant of the slug (AF2).
+func TestArchiveNotRecordedLeavesNoObjects(t *testing.T) {
+	e := setup(t)
+	ctx := context.Background()
+	acme := e.tenant("acme", 30)
+	j := e.job(acme, "j1", true)
+	ds := &deletingStore{Store: e.fs, delete: func() {
+		if err := e.db.DeleteTenant(ctx, acme.ID); err != nil {
+			t.Error(err)
+		}
+	}}
+	reg, _ := blob.NewRegistry(map[string]blob.Store{"default": ds}, "default")
+	defer reg.Close()
+	m := retention.New(retention.Options{DB: e.db, Blobs: reg, BufferDir: e.buffer})
+	if err := m.Archive(ctx, j); err == nil {
+		t.Fatal("an archive of a tenant deleted meanwhile was recorded")
+	}
+	if ks := e.keys("acme/"); len(ks) > 0 {
+		t.Errorf("objects left of an archive not recorded: %v", ks)
+	}
+}
+
+// lateStore puts an object below the prefix at the end of its first
+// listing, as a server's archiving does that ends while the CLI deletes
+// the tenant.
+type lateStore struct {
+	blob.Store
+	listed int
+}
+
+func (s *lateStore) List(ctx context.Context, prefix string) iter.Seq2[blob.Object, error] {
+	return func(yield func(blob.Object, error) bool) {
+		for o, err := range s.Store.List(ctx, prefix) {
+			if !yield(o, err) {
+				return
+			}
+		}
+		if s.listed++; s.listed == 1 {
+			s.Store.Put(ctx, prefix+"2026/11/04/late/invoice.xml", strings.NewReader("x"), 1)
+		}
+	}
+}
+
+// A tenant's deletion deletes its objects again after its rows: an
+// archive recorded after the first pass lost its row with the tenant and
+// kept its objects (AF2).
+func TestDeleteTenantDeletesLateObjects(t *testing.T) {
+	e := setup(t)
+	ctx := context.Background()
+	acme := e.tenant("acme", 30)
+	j := e.job(acme, "j1", false)
+	if err := e.m.Archive(ctx, j); err != nil {
+		t.Fatal(err)
+	}
+	ls := &lateStore{Store: e.fs}
+	reg, _ := blob.NewRegistry(map[string]blob.Store{"default": ls}, "default")
+	defer reg.Close()
+	m := retention.New(retention.Options{DB: e.db, Blobs: reg, BufferDir: e.buffer})
+	if err := m.DeleteTenant(ctx, acme); err != nil {
+		t.Fatal(err)
+	}
+	if ks := e.keys("acme/"); len(ks) > 0 {
+		t.Errorf("objects left: %v", ks)
+	}
+}
