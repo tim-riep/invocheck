@@ -2044,7 +2044,14 @@ and e-mail addresses, and fails the run if it finds one.
   and a transfer and courier at 19 %, paid by bank card (48), whose
   variants break the Cypriot check letter (BR-INVOCHECK-2), put the hotel
   at 19 % (BR-S-08) or give the zero-rated taxable amount before the
-  discount (BR-Z-08). One case
+  discount (BR-Z-08); a medical wholesaler in Kaunas billing a clinic
+  with gloves and syringes priced per 100 pieces (BT-149, BT-150), a
+  gross price and its discount (BT-148, BT-147), medicines with GTINs at
+  5 %, a document allowance and charge, a payment on account and an
+  invoice number with spaces, whose variants break the Lithuanian check
+  digit (BR-INVOCHECK-2), put the insulin at 21 % (BR-S-08), leave the
+  cold chain out of the charge total (BR-CO-12, BR-CO-13) or forget the
+  payment on account (BR-CO-16). One case
   cannot be a variant: CEN does not report BR-CO-25 (an amount due
   without due date or payment terms). CEN checks a VAT amount only to
   within one unit of the currency, so a VAT amount cut off at the cent

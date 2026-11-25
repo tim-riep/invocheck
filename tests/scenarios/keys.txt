@@ -90,6 +90,8 @@ leasing-standing-order/valid-cii.xml	VAT	DE662607013	LV-2027-Q1-00418
 leasing-standing-order/valid-ubl.xml	VAT	DE662607013	LV-2027-Q1-00418
 lisbon-hotel-conference-card/valid-cii.xml	VAT	PT509182739	FT 2026/1847
 lisbon-hotel-conference-card/valid-ubl.xml	VAT	PT509182739	FT 2026/1847
+lithuanian-medical-wholesale-base-quantity/valid-cii.xml	VAT	LT215438711	KMD 2026 Nr. 018442
+lithuanian-medical-wholesale-base-quantity/valid-ubl.xml	VAT	LT215438711	KMD 2026 Nr. 018442
 luxembourg-stationer-three-rates/valid-cii.xml	VAT	LU24061750	F-2026-12-00418
 luxembourg-stationer-three-rates/valid-ubl.xml	VAT	LU24061750	F-2026-12-00418
 machine-supply-austria/valid-cii.xml	VAT	DE293847560	MB-2026-0731

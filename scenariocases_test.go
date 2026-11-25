@@ -1360,6 +1360,19 @@ var scenarios = []scenario{
 		{name: "zero-taxable", about: "the zero-rated taxable amount (BT-116) before the discount on the agency fee",
 			edits: []edit{{"<TaxableAmount>4925.00</TaxableAmount>", "<TaxableAmount>5020.00</TaxableAmount>"}}, expect: rulesFor("BR-Z-08")},
 	}},
+	// Prices per 100 pieces (BT-149) and a gross price with its discount
+	// (BT-148, BT-147), a payment on account and an invoice number with
+	// spaces.
+	{name: "lithuanian-medical-wholesale-base-quantity", cius: zugferdEN16931, key: vatKey("LT215438711", "KMD 2026 Nr. 018442"), variants: []scenarioVariant{
+		{name: "seller-vat-check", about: "a Lithuanian VAT identifier of the seller with a wrong check digit",
+			edits: []edit{{"<VATIdentifier>LT215438711</VATIdentifier>", "<VATIdentifier>LT215438712</VATIdentifier>"}}, expect: rulesFor("BR-INVOCHECK-2")},
+		{name: "insulin-rate", about: "the insulin pens at 21 % in the line, the breakdown unchanged",
+			edits: []edit{{"<VATRate>5</VATRate></VATInformation>\n    <ItemInformation><Name>Insulino", "<VATRate>21</VATRate></VATInformation>\n    <ItemInformation><Name>Insulino"}}, expect: rulesFor("BR-S-08")},
+		{name: "charge-total", about: "a charge total (BT-108) without the cold chain",
+			edits: []edit{{"<ChargeTotal>25.00</ChargeTotal>", "<ChargeTotal>0.00</ChargeTotal>"}}, expect: rulesFor("BR-CO-12", "BR-CO-13")},
+		{name: "payment-on-account", about: "the payment on account (BT-113) not deducted from the amount due (BT-115)",
+			edits: []edit{{"<AmountDue>1976.83</AmountDue>", "<AmountDue>2976.83</AmountDue>"}}, expect: rulesFor("BR-CO-16")},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,
