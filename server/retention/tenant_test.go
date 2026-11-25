@@ -345,14 +345,24 @@ func TestExportPages(t *testing.T) {
 		t.Errorf("missing.txt: %d lines, last %q", len(lines), lines[len(lines)-1])
 	}
 
-	// An empty list is still an array.
+	// An empty list is still an array. Files in the tenant's buffer
+	// without a job (of an earlier tenant of the slug, after a restore)
+	// are not the tenant's.
 	beta := e.tenant("beta", 10)
+	orphan := filepath.Join(e.buffer, "beta", id(5000))
+	os.MkdirAll(orphan, 0o700)
+	os.WriteFile(filepath.Join(orphan, "invoice.xml"), []byte("<Invoice/>"), 0o600)
 	buf.Reset()
 	if err := e.m.Export(ctx, beta, &buf); err != nil {
 		t.Fatal(err)
 	}
 	if z, err = zip.NewReader(bytes.NewReader(buf.Bytes()), int64(buf.Len())); err != nil {
 		t.Fatal(err)
+	}
+	for _, f := range z.File {
+		if strings.HasPrefix(f.Name, "buffer/") {
+			t.Errorf("beta's export holds %s", f.Name)
+		}
 	}
 	js = nil
 	read("jobs.json", &js)

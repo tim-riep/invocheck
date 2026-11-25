@@ -263,28 +263,29 @@ func (m *Manager) export(ctx context.Context, t *store.Tenant, z *zip.Writer) er
 	if err := ja.close(); err != nil {
 		return err
 	}
-	// The buffer holds a directory per job; the files are copied as they
-	// are (a job that expires meanwhile is left out).
+	// The files in the buffer of the jobs above, as they are (a job that
+	// expires meanwhile is left out). By the rows, not the tenant's
+	// directory: after a restore of an older database it may hold the
+	// files of an earlier tenant of the slug, created after the backup.
 	if m.o.BufferDir != "" {
-		root := filepath.Join(m.o.BufferDir, t.Slug)
-		err := filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
+		lastJob = nil
+		for {
+			js, err := db.JobsAfter(ctx, t.ID, lastJob, exportPage)
 			if err != nil {
-				if errors.Is(err, fs.ErrNotExist) {
-					return nil
+				return err
+			}
+			for _, j := range js {
+				dir := filepath.Join(m.o.BufferDir, t.Slug, j.ID)
+				for _, name := range Files {
+					if err := copyFile(filepath.Join(dir, name), "buffer/"+j.ID+"/"+name, file); err != nil {
+						return err
+					}
 				}
-				return err
 			}
-			if !d.Type().IsRegular() {
-				return nil
+			if len(js) < exportPage {
+				break
 			}
-			rel, err := filepath.Rel(root, p)
-			if err != nil {
-				return err
-			}
-			return copyFile(p, "buffer/"+filepath.ToSlash(rel), file)
-		})
-		if err != nil {
-			return err
+			lastJob = js[len(js)-1]
 		}
 	}
 
