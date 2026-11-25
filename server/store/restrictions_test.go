@@ -46,7 +46,11 @@ func TestKeepRestrictions(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, u := range []*User{carl, dave} {
+	eve, err := cur.CreateUser(ctx, acme.ID, "eve@acme.test", "", "member")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, u := range []*User{carl, dave, eve} {
 		if err := cur.SetOIDCSubject(ctx, acme.ID, u.ID, "sub-"+u.Email); err != nil {
 			t.Fatal(err)
 		}
@@ -58,6 +62,13 @@ func TestKeepRestrictions(t *testing.T) {
 	// After the backup: carl's link removed (his account at the provider
 	// passed on), dave's kept.
 	if err := cur.ClearOIDCSubject(ctx, acme.ID, carl.ID, ""); err != nil {
+		t.Fatal(err)
+	}
+	// After the backup: eve's link replaced by one to another account.
+	if err := cur.ClearOIDCSubject(ctx, acme.ID, eve.ID, ""); err != nil {
+		t.Fatal(err)
+	}
+	if err := cur.SetOIDCSubject(ctx, acme.ID, eve.ID, "sub-eve-new"); err != nil {
 		t.Fatal(err)
 	}
 	// After the backup: the leaked key revoked, ann and beta disabled,
@@ -102,8 +113,11 @@ func TestKeepRestrictions(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if keys != 1 || users != 2 || tenants != 1 {
-		t.Errorf("kept %d keys, %d users, %d tenants; want 1, 2, 1", keys, users, tenants)
+	if keys != 1 || users != 3 || tenants != 1 {
+		t.Errorf("kept %d keys, %d users, %d tenants; want 1, 3, 1", keys, users, tenants)
+	}
+	if u, err := restored.UserByEmail(ctx, acme.ID, "eve@acme.test"); err != nil || u.OIDCSubject != "" || !u.Enabled {
+		t.Errorf("eve: %+v, %v; want her enabled without the old link", u, err)
 	}
 	if u, err := restored.UserByEmail(ctx, acme.ID, "carl@acme.test"); err != nil || u.OIDCSubject != "" || !u.Enabled {
 		t.Errorf("carl: %+v, %v; want him enabled without a link", u, err)

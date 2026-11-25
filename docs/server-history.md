@@ -2706,3 +2706,20 @@ whole.
   when it is gone before the temporary file is in it; once the file is
   in it, the directory is not empty and stays. Tests
   `TestFSPutWhileDeleting`, `TestSFTPPutWhileDeleting`.
+
+## Thirty-fourth review after M14 (AM)
+
+Reviewed AK2 (single sign-on links removed since the backup), AL1 and
+the server as a whole.
+
+- **AM1 A restore brought back a single sign-on link replaced since the
+  backup.** AK2 kept only the users the replaced database had without a
+  link. An owner who removes the link of an account taken over and the
+  user who then links another account leave the user linked, to a new
+  subject: the restore set the old subject again, so the account's new
+  holder could log in as the user. `ReadRestrictions` now reads every
+  tenant user's link, and `KeepRestrictions` removes the backup's link
+  of each user whose link in the replaced database is missing or
+  another; it does not set the replaced one (a restore opens nothing),
+  the user links again at the next login. Test `TestKeepRestrictions`
+  (eve).

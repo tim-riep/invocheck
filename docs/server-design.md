@@ -1291,8 +1291,8 @@ are its finding numbers.
   and schema version, keeps the replaced file and migrates an older
   backup. From the replaced database it keeps the ids of tenants the
   backup lacks taken (AD4) and the keys revoked, users disabled or
-  unlinked from single sign-on and tenants disabled or deleted since
-  (AF1, AK2); it ends every session (AE1).
+  unlinked from single sign-on (or linked to another account) and
+  tenants disabled or deleted since (AF1, AK2, AM1); it ends every session (AE1).
   `retention reconcile` then records the archives made after the backup,
   whose rows the restore lost (AH1): only keys with the server's job ids
   (AJ1), and not those younger than ten minutes, which a running server

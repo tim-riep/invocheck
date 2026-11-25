@@ -195,9 +195,10 @@ type Restrictions struct {
 	// DisabledUsers are the users disabled, by id with tenant and e-mail
 	// (an id of a user deleted with its tenant may be another's since).
 	DisabledUsers []UserRef
-	// Unlinked are the tenants' users without a single sign-on link: a
-	// link removed after the backup (its account at the provider taken
-	// over or passed on) stays removed.
+	// Unlinked are the tenants' users with their single sign-on link
+	// (Subject, empty without one): a link removed or replaced after the
+	// backup (its account at the provider taken over or passed on) does
+	// not come back.
 	Unlinked []UserRef
 	// DisabledTenants maps the id of a tenant disabled or deleted to its
 	// slug.
@@ -213,6 +214,8 @@ type UserRef struct {
 	ID       int64
 	TenantID int64
 	Email    string
+	// Subject is the user's single sign-on link, only in Unlinked.
+	Subject string
 }
 
 // ReadRestrictions reads the restrictions of the database file at path,
@@ -268,11 +271,11 @@ func ReadRestrictions(ctx context.Context, path string) (*Restrictions, error) {
 		query string
 		to    *[]UserRef
 	}{
-		{`SELECT id, tenant_id, email FROM users WHERE tenant_id IS NOT NULL AND ifnull(oidc_subject, '') = ''`, &r.Unlinked},
+		{`SELECT id, tenant_id, email, ifnull(oidc_subject, '') FROM users WHERE tenant_id IS NOT NULL`, &r.Unlinked},
 	} {
 		if err := each(q.query, func(rows *sql.Rows) error {
 			var u UserRef
-			if err := rows.Scan(&u.ID, &u.TenantID, &u.Email); err != nil {
+			if err := rows.Scan(&u.ID, &u.TenantID, &u.Email, &u.Subject); err != nil {
 				return err
 			}
 			*q.to = append(*q.to, u)
@@ -339,14 +342,22 @@ func (d *DB) KeepRestrictions(ctx context.Context, r *Restrictions) (keys, users
 		}
 		changed := map[int64]bool{}
 		for _, c := range []struct {
-			users []UserRef
-			query string
+			users   []UserRef
+			query   string
+			subject bool
 		}{
-			{r.DisabledUsers, `UPDATE users SET enabled = 0 WHERE id = ? AND ifnull(tenant_id, 0) = ? AND email = ? AND enabled = 1`},
-			{r.Unlinked, `UPDATE users SET oidc_subject = NULL WHERE id = ? AND tenant_id = ? AND email = ? AND oidc_subject IS NOT NULL`},
+			{r.DisabledUsers, `UPDATE users SET enabled = 0 WHERE id = ? AND ifnull(tenant_id, 0) = ? AND email = ? AND enabled = 1`, false},
+			// A link the replaced database does not have, or has to
+			// another account, goes; the replaced one is not set, as a
+			// restore opens nothing.
+			{r.Unlinked, `UPDATE users SET oidc_subject = NULL WHERE id = ? AND tenant_id = ? AND email = ? AND oidc_subject IS NOT NULL AND oidc_subject <> ?`, true},
 		} {
 			for _, u := range c.users {
-				n, err := count(tx.ExecContext(ctx, c.query, u.ID, u.TenantID, u.Email))
+				args := []any{u.ID, u.TenantID, u.Email}
+				if c.subject {
+					args = append(args, u.Subject)
+				}
+				n, err := count(tx.ExecContext(ctx, c.query, args...))
 				if err != nil {
 					return err
 				}
