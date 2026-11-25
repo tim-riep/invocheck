@@ -615,7 +615,7 @@ func (c *Config) Validate() error {
 	}
 	for _, w := range c.Workers.Remote {
 		if u, err := url.Parse(w); err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.User != nil ||
-			strings.Trim(u.Path, "/") != "" || u.RawQuery != "" {
+			strings.Trim(u.Path, "/") != "" || !appendable(w, u) {
 			add("workers.remote %q: use http(s)://host[:port]", w)
 		}
 	}
@@ -629,7 +629,12 @@ func (c *Config) Validate() error {
 		add("workers.health_interval must be at least 100ms and workers.check_timeout positive")
 	}
 	if c.Measurement.URL != "" {
-		if u, err := url.Parse(c.Measurement.URL); err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+		// The client appends its paths to the URL: a query or a fragment
+		// would take them in, and every batch would go to the wrong place
+		// until measurement.max_age dropped it. A path prefix (a proxy
+		// in front) works.
+		if u, err := url.Parse(c.Measurement.URL); err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" ||
+			u.User != nil || !appendable(c.Measurement.URL, u) {
 			add("measurement.url %q: use http(s)://host[:port]", c.Measurement.URL)
 		}
 	}
@@ -933,4 +938,11 @@ func checkNetwork(s string) error {
 		return fmt.Errorf("%q: an IPv4-mapped network needs a prefix of at least 96 bits (or write the IPv4 network)", s)
 	}
 	return nil
+}
+
+// appendable reports whether the paths of an internal API can be
+// appended to the base URL raw (parsed as u): no query, no fragment, not
+// even an empty one, and no opaque part.
+func appendable(raw string, u *url.URL) bool {
+	return u.RawQuery == "" && !u.ForceQuery && u.Fragment == "" && u.Opaque == "" && !strings.Contains(raw, "#")
 }

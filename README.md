@@ -573,7 +573,7 @@ with their defaults; the main ones:
 | `workers.health_interval` | `5s` | Gateway: how often each worker's health is polled; three failures in a row mark it down, one success up |
 | `workers.attempts` | `3` | Gateway: workers a check is tried on when a worker cannot be reached or answers 502/503 |
 | `workers.check_timeout` | `120s` | Gateway: one check on a remote worker; a check that runs out of it fails and is not retried |
-| `measurement.url` | | Empty: checks are counted in `data_dir/measure.db` of this process; else the base URL of the measurement server they are sent to |
+| `measurement.url` | | Empty: checks are counted in `data_dir/measure.db` of this process; else the base URL of the measurement server they are sent to (a path prefix is allowed; a query, a fragment or user information is refused, as the API paths are appended to it) |
 | `measurement.shared_secret` | | Bearer secret of the measurement API, at least 16 characters; required by the measurement role and with `measurement.url` |
 | `measurement.listen` | `:8082` | Address of the measurement role |
 | `measurement.batch_size` | `500` | The outbox closes a batch at this many events (1 to 10000) |

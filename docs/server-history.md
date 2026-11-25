@@ -2882,4 +2882,17 @@ server as a whole. AP1 and AP2 are correct.
   callback networks and held no address the server checks, since the
   addresses are unmapped first. The configuration checks every such
   CIDR as the server parses it now and refuses a mapped one shorter
-  than /96. Tests in `TestInvalid`, `TestNetworksAccepted`.
+  than /96. Tests in `TestInvalid`, `TestURLsAndNetworksAccepted`.
+- **AQ2 A measurement URL with a query or a fragment lost every
+  batch.** `measurement.url` was only checked for its scheme and host.
+  The client appends `/internal/v1/batches` to it, so with `?x=1`,
+  an empty `?` or a `#` the path went into the query or the fragment:
+  every batch was posted to the wrong place, retried, and dropped
+  after `measurement.max_age`, and the statistics of the admin panel
+  failed. `workers.remote` refused a query but not a fragment or an
+  empty `?`, with which every check and health probe went to `/`.
+  Both are refused at the start now, and user information in
+  `measurement.url` too (the bearer header is sent, the URL's
+  credentials never were). A path prefix stays allowed for the
+  measurement server. Tests in `TestInvalid`,
+  `TestURLsAndNetworksAccepted`.

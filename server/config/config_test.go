@@ -136,6 +136,13 @@ func TestInvalid(t *testing.T) {
 		{"role: measurement\n", "measurement.shared_secret"},
 		{"role: measurement\nmeasurement: {shared_secret: 0123456789abcdef, url: 'http://m:8082'}\n", "measurement.url"},
 		{"measurement: {url: 'ftp://m', shared_secret: 0123456789abcdef}\n", "measurement.url"},
+		// Its paths are appended: a query or a fragment would take them.
+		{"measurement: {url: 'http://m:8082?x=1', shared_secret: 0123456789abcdef}\n", "measurement.url"},
+		{"measurement: {url: 'http://m:8082?', shared_secret: 0123456789abcdef}\n", "measurement.url"},
+		{"measurement: {url: 'http://m:8082#', shared_secret: 0123456789abcdef}\n", "measurement.url"},
+		{"measurement: {url: 'http://u:p@m:8082', shared_secret: 0123456789abcdef}\n", "measurement.url"},
+		{"role: gateway\nworkers: {remote: ['http://w:8081#a'], shared_secret: 0123456789abcdef}\nmeasurement: {url: 'http://m:8082', shared_secret: 0123456789abcdef}\n", "workers.remote"},
+		{"role: gateway\nworkers: {remote: ['http://w:8081?'], shared_secret: 0123456789abcdef}\nmeasurement: {url: 'http://m:8082', shared_secret: 0123456789abcdef}\n", "workers.remote"},
 		{"measurement: {url: 'http://m:8082', shared_secret: short}\n", "measurement.shared_secret"},
 		{"metrics: {listen: ':9100', token: short}\n", "metrics.token"},
 		{"metrics: {token: 0123456789abcdef, token_file: /run/secrets/t}\n", "token_file"},
@@ -405,9 +412,13 @@ func TestDefaultSlots(t *testing.T) {
 	}
 }
 
-// The networks the server parses (netip) are accepted, an IPv4-mapped
-// one of at least 96 bits too.
-func TestNetworksAccepted(t *testing.T) {
+// A measurement URL with a path prefix is accepted, and the networks the
+// server parses (netip), an IPv4-mapped one of at least 96 bits too.
+func TestURLsAndNetworksAccepted(t *testing.T) {
+	// A measurement server behind a proxy under a path works.
+	if _, err := Load(write(t, "measurement: {url: 'https://m.internal/measure/', shared_secret: 0123456789abcdef}\n"), env(nil)); err != nil {
+		t.Fatal(err)
+	}
 	f := "http: {trust_proxy: ['10.0.0.0/8', '::ffff:10.0.0.0/104', 'fd00::/8']}\ncallback: {allow_networks: ['::ffff:192.168.0.0/112'], deny_networks: ['169.254.0.0/16']}\n"
 	if _, err := Load(write(t, f), env(nil)); err != nil {
 		t.Fatal(err)
