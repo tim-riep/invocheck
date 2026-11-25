@@ -416,6 +416,14 @@ func (s *SFTP) List(ctx context.Context, prefix string) iter.Seq2[Object, error]
 			err := s.do(ctx, true, func(c *sftp.Client, wd *watchdog) error {
 				var err error
 				entries, err = c.ReadDir(s.path(dir))
+				if err != nil && !errors.Is(err, fs.ErrNotExist) {
+					// An object where the prefix has a directory (the
+					// servers say "failure"): nothing below it, as with
+					// S3.
+					if fi, serr := c.Lstat(s.path(dir)); serr == nil && !fi.IsDir() {
+						entries, err = nil, nil
+					}
+				}
 				return err
 			})
 			if err != nil {

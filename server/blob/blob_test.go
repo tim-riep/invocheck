@@ -82,6 +82,14 @@ func conformance(t *testing.T, s blob.Store) {
 	if got := list("missing/"); len(got) != 0 {
 		t.Fatalf("List missing = %v", got)
 	}
+	// Below an object as if it were a directory: nothing, as with S3,
+	// not an error that would stop a tenant's deletion or recount.
+	if got := list("other/x/"); len(got) != 0 {
+		t.Fatalf("List below an object = %v", got)
+	}
+	if got := list("other/x/y"); len(got) != 0 {
+		t.Fatalf("List below an object = %v", got)
+	}
 	var size int64
 	for o, err := range s.List(ctx, "acme/2026/11/04/j1/") {
 		if err != nil {

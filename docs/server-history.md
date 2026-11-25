@@ -2619,3 +2619,13 @@ they walk) and the server as a whole.
   now `httpx.ValidID`, which the job manager uses too) are taken; other
   keys count as unknown objects and are left alone. Test
   `TestReconcileTakesOnlyTheServersJobIDs`.
+- **AJ2 The fs and SFTP providers failed a listing below an object.**
+  A prefix whose directory is an object (a file `acme` at the root, or
+  `other/x` listed as `other/x/`) is an empty listing with S3, but with
+  `fs` (since AI2's own walk; `fs.WalkDir` had taken it) and with SFTP
+  (always) reading it as a directory failed with "not a directory", so
+  one stray file named like a tenant's slug stopped that tenant's
+  deletion, recount and reconcile for good. Both now take it as nothing
+  below the prefix: `fs` by `ENOTDIR`, SFTP, whose servers only say
+  "failure", by a look at the path when the read fails. Test: the
+  providers' conformance lists below an object.

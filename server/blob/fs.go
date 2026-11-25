@@ -11,6 +11,7 @@ import (
 	"path"
 	"strings"
 	"sync/atomic"
+	"syscall"
 )
 
 // FS is the filesystem provider: objects are files below a root
@@ -145,7 +146,9 @@ func (f *FS) List(ctx context.Context, prefix string) iter.Seq2[Object, error] {
 			}
 			entries, err := fs.ReadDir(fsys, dir)
 			if err != nil {
-				if errors.Is(err, fs.ErrNotExist) {
+				// Gone, or an object where the prefix has a directory:
+				// nothing below it, as with S3.
+				if errors.Is(err, fs.ErrNotExist) || errors.Is(err, syscall.ENOTDIR) {
 					return nil
 				}
 				return err
