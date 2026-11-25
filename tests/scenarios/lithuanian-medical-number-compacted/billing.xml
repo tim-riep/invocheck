@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The invoice of lithuanian-medical-wholesale-base-quantity sent again
+     by an export that takes the spaces out of the document number. The
+     server keeps the inner characters of a number, since "2026-041" and
+     "2026041" may be two invoices, so this counts as another document.
+     Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>KMD2026Nr.018442</DocumentNumber>
+  <IssueDate>2026-11-12</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-12</PaymentDueDate>
+  <PurchaseOrderReference>VK-UZS-2026-1187</PurchaseOrderReference>
+  <PaymentTerms>Apmokėti per 30 dienų. Avansas 1 000,00 EUR įskaitytas.</PaymentTerms>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>UAB "Kauno medicinos tiekimas"</Name>
+    <LegalRegistrationIdentifier>302654187</LegalRegistrationIdentifier>
+    <VATIdentifier>LT215438711</VATIdentifier>
+    <PostalAddress><Line1>Savanorių pr. 271</Line1><City>Kaunas</City><PostCode>LT-50131</PostCode><CountryCode>LT</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Buhalterija</ContactPoint><Telephone>+370 37 409 115</Telephone><Email>saskaitos@kmt-medicina.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>VšĮ "Žvėryno klinika"</Name>
+    <VATIdentifier>LT192473611</VATIdentifier>
+    <PostalAddress><Line1>Vytauto g. 40</Line1><City>Vilnius</City><PostCode>LT-08118</PostCode><CountryCode>LT</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <ActualDeliveryDate>2026-11-11</ActualDeliveryDate>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>30</PaymentMeansCode>
+    <RemittanceInformation>KMD2026Nr.018442</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>LT157304400012345678</AccountIdentifier><AccountName>UAB "Kauno medicinos tiekimas"</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>8.84</Amount><BaseAmount>294.75</BaseAmount><Percentage>3</Percentage><VATCategoryCode>S</VATCategoryCode><VATRate>21</VATRate><Reason>Nuolaida vienkartinėms priemonėms</Reason><ReasonCode>95</ReasonCode></DocumentAllowance>
+  <DocumentCharge><Amount>25.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>5</VATRate><Reason>Šaltoji grandinė</Reason></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>2775.35</LineNetTotal>
+    <AllowanceTotal>8.84</AllowanceTotal>
+    <ChargeTotal>25.00</ChargeTotal>
+    <TotalWithoutVAT>2791.51</TotalWithoutVAT>
+    <VATTotal>185.32</VATTotal>
+    <TotalWithVAT>2976.83</TotalWithVAT>
+    <PaidAmount>1000.00</PaidAmount>
+    <AmountDue>1976.83</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>285.91</TaxableAmount><VATAmount>60.04</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>21</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>2505.60</TaxableAmount><VATAmount>125.28</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>5</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>2000</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>156.00</NetAmount>
+    <PriceDetails><NetPrice>7.80</NetPrice><PriceDiscount>0.60</PriceDiscount><GrossPrice>8.40</GrossPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>21</VATRate></VATInformation>
+    <ItemInformation><Name>Nitrilinės pirštinės, M, nesterilios</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>1500</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>138.75</NetAmount>
+    <PriceDetails><NetPrice>9.25</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>21</VATRate></VATInformation>
+    <ItemInformation><Name>Švirkštai 5 ml</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>240</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>448.80</NetAmount>
+    <PriceDetails><NetPrice>1.87</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>5</VATRate></VATInformation>
+    <ItemInformation><Name>Paracetamolis 500 mg, N20, kompensuojamas</Name><StandardIdentifier schemeID="0160">4770004123451</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>60</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1407.00</NetAmount>
+    <PriceDetails><NetPrice>23.45</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>5</VATRate></VATInformation>
+    <ItemInformation><Name>Insulino švirkštiklis, 3 ml</Name><StandardIdentifier schemeID="0160">4770004987657</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>624.80</NetAmount>
+    <PriceDetails><NetPrice>312.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>5</VATRate></VATInformation>
+    <ItemInformation><Name>Neįgaliojo vežimėlis, sulankstomas</Name></ItemInformation>
+  </Line>
+</BillingDocument>

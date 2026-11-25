@@ -186,11 +186,13 @@ func TestKeysOfScenarios(t *testing.T) {
 	// Sent again with the identifiers written differently: the same
 	// document (the domestic tax number added beside the VAT identifier; a
 	// number in Greek letters, lower case, and a VAT identifier with
-	// spaces).
+	// spaces; a number in lower case between spaces and a VAT identifier
+	// with a space and hyphens).
 	for resend, first := range map[string]string{
-		"resend-car-repair":        "car-repair-fleet-deposit",
-		"resend-hungarian-printer": "hungary-eur-vat-in-huf",
-		"resend-greek-wholesaler":  "greek-wholesaler-el-prefix",
+		"resend-car-repair":         "car-repair-fleet-deposit",
+		"resend-hungarian-printer":  "hungary-eur-vat-in-huf",
+		"resend-greek-wholesaler":   "greek-wholesaler-el-prefix",
+		"resend-lithuanian-medical": "lithuanian-medical-wholesale-base-quantity",
 	} {
 		if byScenario[resend] == "" || byScenario[resend] != byScenario[first] {
 			t.Errorf("%s and %s have different keys", resend, first)
@@ -200,6 +202,11 @@ func TestKeysOfScenarios(t *testing.T) {
 	// document.
 	if byScenario["wholesale-references"] == "" || byScenario["wholesale-references"] == byScenario["domestic-mixed-rates"] {
 		t.Errorf("wholesale-references and domestic-mixed-rates share a key")
+	}
+	// The number with its inner spaces taken out is another number, so
+	// another document: the server keeps the inner characters of BT-1.
+	if byScenario["lithuanian-medical-number-compacted"] == "" || byScenario["lithuanian-medical-number-compacted"] == byScenario["lithuanian-medical-wholesale-base-quantity"] {
+		t.Errorf("lithuanian-medical-number-compacted and lithuanian-medical-wholesale-base-quantity share a key")
 	}
 	// A credit note of the same seller has a number of its own: another
 	// document.

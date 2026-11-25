@@ -592,6 +592,11 @@ and dots are dropped, so it counts once too. `resend-car-repair` is
 VAT identifier and the number in lower case: the VAT identifier wins, so
 it counts once. (Sent again with the tax number only, it would be keyed
 by BT-32 and count twice; no fixture, the rule is as specified.)
+`resend-lithuanian-medical` is `lithuanian-medical-wholesale-base-quantity`
+sent again with `LT 215-438-711` and the number `kmd 2026 nr. 018442` in
+lower case between spaces: it counts once. `lithuanian-medical-number-compacted`
+is the same invoice with the number written `KMD2026Nr.018442`: the inner
+characters of a number are kept, so it counts as a second document.
 `debit-note-interest` shows a
 limit of the key: a debit note not subject to VAT (O) must not carry the
 seller's VAT identifier (BR-O-02), so its key is built from the tax

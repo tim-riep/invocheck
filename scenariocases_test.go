@@ -1373,6 +1373,12 @@ var scenarios = []scenario{
 		{name: "payment-on-account", about: "the payment on account (BT-113) not deducted from the amount due (BT-115)",
 			edits: []edit{{"<AmountDue>1976.83</AmountDue>", "<AmountDue>2976.83</AmountDue>"}}, expect: rulesFor("BR-CO-16")},
 	}},
+	// lithuanian-medical-wholesale-base-quantity once more, the
+	// identifier and the number written differently: the same key once
+	// normalised, see server/measure.
+	{name: "resend-lithuanian-medical", cius: zugferdEN16931, key: vatKey("LT 215-438-711", "kmd 2026 nr. 018442")},
+	// The same with the spaces taken out of the number: another key.
+	{name: "lithuanian-medical-number-compacted", cius: zugferdEN16931, key: vatKey("LT215438711", "KMD2026Nr.018442")},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

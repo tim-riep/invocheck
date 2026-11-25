@@ -2051,7 +2051,11 @@ and e-mail addresses, and fails the run if it finds one.
   invoice number with spaces, whose variants break the Lithuanian check
   digit (BR-INVOCHECK-2), put the insulin at 21 % (BR-S-08), leave the
   cold chain out of the charge total (BR-CO-12, BR-CO-13) or forget the
-  payment on account (BR-CO-16). One case
+  payment on account (BR-CO-16); `resend-lithuanian-medical`, that
+  invoice sent again with the VAT identifier written `LT 215-438-711` and
+  the number in lower case between spaces, which counts once, and
+  `lithuanian-medical-number-compacted`, the number without its spaces,
+  which counts as another document. One case
   cannot be a variant: CEN does not report BR-CO-25 (an amount due
   without due date or payment terms). CEN checks a VAT amount only to
   within one unit of the currency, so a VAT amount cut off at the cent
