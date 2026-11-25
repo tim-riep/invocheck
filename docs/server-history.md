@@ -2759,3 +2759,19 @@ the server as a whole.
   `TestDeleteTenantRefusedOverAnInnerPlace`,
   `TestDeleteTenantRefusedOverTheBuffer`, `TestAdminDeleteShadowed`,
   `TestOpenOverlaps`, `TestOpenDataDirInAPlace`.
+
+## Thirty-fifth review after M14 (AN)
+
+Reviewed AM1, AM2 and AL3, and the server as a whole.
+
+- **AN1 A restore could link a user to an account of another issuer.**
+  AM1 sets a link replaced since the backup again. When the tenant had
+  moved to another issuer (or client id) since the backup, the replaced
+  link is a subject of the new issuer, while the restored tenant signs
+  on at the backup's old one, where the same subject may be another
+  person's account: the one rule `SetOIDCConfig` keeps (V3) was broken
+  by the restore. `ReadRestrictions` now reads the issuer and client id
+  each link was made under, and `KeepRestrictions` sets a replaced link
+  again only where the restored tenant has the same ones; else the user
+  is left without a link, as a change of the issuer leaves them. Test
+  `TestKeepRestrictionsReplacedIssuer`.

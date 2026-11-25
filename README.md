@@ -1023,7 +1023,8 @@ ends every panel session of the backup (one ended after the backup, by
 a logout, a new password or a disabled user, would come back to life),
 so everyone logs in again. API keys revoked, users disabled or unlinked
 from their single sign-on account (or linked to another one, which
-is kept) and tenants disabled or deleted in the replaced database stay
+is kept while the backup's tenant signs on at the same issuer with the
+same client id, and else removed) and tenants disabled or deleted in the replaced database stay
 so, so a key revoked
 because it leaked does not work again; a deleted tenant comes back
 disabled, with its users and audit log but without its files, and the

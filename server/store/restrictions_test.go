@@ -232,3 +232,78 @@ func TestKeepRestrictionsTakenSubject(t *testing.T) {
 		t.Errorf("bob: %+v, %v; want his link", u, err)
 	}
 }
+
+// A link replaced since the backup under another issuer is not set again
+// when the backup's tenant signs on at the old issuer: there the subject
+// may be another person's account (V3); the user is left without a link
+// (AN1). Under the same issuer and client id it is set again.
+func TestKeepRestrictionsReplacedIssuer(t *testing.T) {
+	ctx := context.Background()
+	cur := open(t)
+	acme, err := cur.CreateTenant(ctx, "acme", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ann, err := cur.CreateUser(ctx, acme.ID, "ann@acme.test", "", "member")
+	if err != nil {
+		t.Fatal(err)
+	}
+	bob, err := cur.CreateUser(ctx, acme.ID, "bob@acme.test", "", "member")
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg := &OIDCConfig{TenantID: acme.ID, Enabled: true, Issuer: "https://old.example", ClientID: "c1", ClientSecret: "s"}
+	if err := cur.SetOIDCConfig(ctx, cfg); err != nil {
+		t.Fatal(err)
+	}
+	for _, u := range []*User{ann, bob} {
+		if err := cur.SetOIDCSubject(ctx, acme.ID, u.ID, "old-"+u.Email); err != nil {
+			t.Fatal(err)
+		}
+	}
+	backup := filepath.Join(t.TempDir(), "backup.db")
+	if err := cur.Backup(ctx, backup); err != nil {
+		t.Fatal(err)
+	}
+	// After the backup: the tenant moves to another issuer, and ann links
+	// her account there.
+	cfg.Issuer = "https://new.example"
+	if err := cur.SetOIDCConfig(ctx, cfg); err != nil {
+		t.Fatal(err)
+	}
+	if err := cur.SetOIDCSubject(ctx, acme.ID, ann.ID, "42"); err != nil {
+		t.Fatal(err)
+	}
+	r, err := ReadRestrictions(ctx, cur.Path())
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := Open(ctx, backup)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer b.Close()
+	if _, _, _, err := b.KeepRestrictions(ctx, r); err != nil {
+		t.Fatal(err)
+	}
+	for _, u := range []*User{ann, bob} {
+		got, err := b.UserByEmail(ctx, acme.ID, u.Email)
+		if err != nil || got.OIDCSubject != "" {
+			t.Errorf("%s: %+v, %v; want no link under the old issuer", u.Email, got, err)
+		}
+	}
+	// The same issuer and client id as the replaced database: the new
+	// link is set again.
+	if err := b.SetOIDCConfig(ctx, cfg); err != nil {
+		t.Fatal(err)
+	}
+	if err := b.SetOIDCSubject(ctx, acme.ID, ann.ID, "41"); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, _, err := b.KeepRestrictions(ctx, r); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := b.UserByEmail(ctx, acme.ID, ann.Email); err != nil || got.OIDCSubject != "42" {
+		t.Errorf("ann: %+v, %v; want the link 42 again", got, err)
+	}
+}

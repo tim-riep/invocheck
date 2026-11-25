@@ -214,8 +214,10 @@ type UserRef struct {
 	ID       int64
 	TenantID int64
 	Email    string
-	// Subject is the user's single sign-on link, only in Unlinked.
-	Subject string
+	// Subject is the user's single sign-on link, only in Unlinked, with
+	// the issuer and client id of the tenant's single sign-on it was
+	// made for: a subject names an account only at its issuer (V3).
+	Subject, Issuer, ClientID string
 }
 
 // ReadRestrictions reads the restrictions of the database file at path,
@@ -271,11 +273,12 @@ func ReadRestrictions(ctx context.Context, path string) (*Restrictions, error) {
 		query string
 		to    *[]UserRef
 	}{
-		{`SELECT id, tenant_id, email, ifnull(oidc_subject, '') FROM users WHERE tenant_id IS NOT NULL`, &r.Unlinked},
+		{`SELECT u.id, u.tenant_id, u.email, ifnull(u.oidc_subject, ''), ifnull(c.issuer, ''), ifnull(c.client_id, '')
+			FROM users u LEFT JOIN oidc_configs c ON c.tenant_id = u.tenant_id WHERE u.tenant_id IS NOT NULL`, &r.Unlinked},
 	} {
 		if err := each(q.query, func(rows *sql.Rows) error {
 			var u UserRef
-			if err := rows.Scan(&u.ID, &u.TenantID, &u.Email, &u.Subject); err != nil {
+			if err := rows.Scan(&u.ID, &u.TenantID, &u.Email, &u.Subject, &u.Issuer, &u.ClientID); err != nil {
 				return err
 			}
 			*q.to = append(*q.to, u)
@@ -379,13 +382,19 @@ func (d *DB) KeepRestrictions(ctx context.Context, r *Restrictions) (keys, users
 		// user of the tenant has it: the account linked before stays
 		// refused, while a user without a link would be linked by the
 		// next login with the address, whoever's account it is (AM1).
+		// Only while the restored tenant signs on at the issuer and with
+		// the client id the link was made for: at another issuer the same
+		// subject is another person's account (V3), so the user stays
+		// without a link, as a change of the issuer leaves them (AN1).
 		for _, u := range r.Unlinked {
 			if u.Subject == "" || !cleared[u.ID] {
 				continue
 			}
 			if _, err := tx.ExecContext(ctx, `UPDATE users SET oidc_subject = ? WHERE id = ? AND tenant_id = ? AND email = ? AND oidc_subject IS NULL
-				AND NOT EXISTS (SELECT 1 FROM users o WHERE o.tenant_id = ? AND o.oidc_subject = ?)`,
-				u.Subject, u.ID, u.TenantID, u.Email, u.TenantID, u.Subject); err != nil {
+				AND NOT EXISTS (SELECT 1 FROM users o WHERE o.tenant_id = ? AND o.oidc_subject = ?)
+				AND ifnull((SELECT issuer FROM oidc_configs WHERE tenant_id = ?), '') = ?
+				AND ifnull((SELECT client_id FROM oidc_configs WHERE tenant_id = ?), '') = ?`,
+				u.Subject, u.ID, u.TenantID, u.Email, u.TenantID, u.Subject, u.TenantID, u.Issuer, u.TenantID, u.ClientID); err != nil {
 				return err
 			}
 		}
