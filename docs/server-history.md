@@ -2775,3 +2775,14 @@ Reviewed AM1, AM2 and AL3, and the server as a whole.
   again only where the restored tenant has the same ones; else the user
   is left without a link, as a change of the issuer leaves them. Test
   `TestKeepRestrictionsReplacedIssuer`.
+- **AN2 Two names of one S3 endpoint, one with the scheme's port, were
+  two providers.** AK1 shares one provider among the names of one
+  place, but took `s3.example.com` and `s3.example.com:443` for two
+  places (and `[::1]` would not match `[::1]:80`). Then `retention
+  reconcile` found each job's archive under the other name too, not
+  covered by its row, and deleted it as a second copy: the only one.
+  The endpoint of a place is now in lower case with its port, 443 or,
+  with `secure: false`, 80 when none is given, as SFTP's has 22. Two
+  names of one server by different host names or addresses are still
+  two places; README says to give each provider a place of its own.
+  Test `TestOpenSharesAPlace` (s5 to s9).

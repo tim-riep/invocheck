@@ -134,7 +134,7 @@ func overlaps(c config.Blob, dataDir string, stores map[string]Store, names []st
 			login, root := sftpLoginRoot(p)
 			x = place{name, login, root}
 		case "s3":
-			x = place{name, "s3\x00" + strings.ToLower(p.Endpoint) + "\x00" + p.Bucket, "/" + strings.Trim(p.Prefix, "/")}
+			x = place{name, "s3\x00" + s3Endpoint(p) + "\x00" + p.Bucket, "/" + strings.Trim(p.Prefix, "/")}
 		default:
 			continue
 		}
@@ -225,7 +225,24 @@ func sftpLoginRoot(p config.BlobProvider) (string, string) {
 // s3Place names the objects of an s3 provider: endpoint, bucket and
 // prefix.
 func s3Place(p config.BlobProvider) string {
-	return "s3\x00" + strings.ToLower(p.Endpoint) + "\x00" + p.Bucket + "\x00" + strings.Trim(p.Prefix, "/")
+	return "s3\x00" + s3Endpoint(p) + "\x00" + p.Bucket + "\x00" + strings.Trim(p.Prefix, "/")
+}
+
+// s3Endpoint is the endpoint of an s3 provider in lower case with its
+// port, the scheme's default if it has none: "s3.example.com" and
+// "s3.example.com:443" name one place, and two names of it as two
+// providers took each other's archives for second copies and deleted
+// them (AK1, AN2).
+func s3Endpoint(p config.BlobProvider) string {
+	addr := strings.ToLower(p.Endpoint)
+	if _, _, err := net.SplitHostPort(addr); err != nil {
+		port := "443"
+		if p.Secure != nil && !*p.Secure {
+			port = "80"
+		}
+		addr = net.JoinHostPort(strings.TrimSuffix(strings.TrimPrefix(addr, "["), "]"), port)
+	}
+	return addr
 }
 
 func openSFTP(p config.BlobProvider) (*SFTP, error) {

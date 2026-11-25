@@ -1260,7 +1260,8 @@ are its finding numbers.
 
 - Providers are configured by name (`blob.providers`); the admin form
   offers the names, and names of one place (directory; server, login
-  and directory; bucket and prefix) share one provider (AK1, AL1);
+  and directory; endpoint, bucket and prefix) share one provider, a
+  default port spelled out or not (AK1, AL1, AN2);
   places one inside another are warned of at the start (AL3), and a
   tenant whose slug names the inner place's directory (or that of
   `data_dir` inside an fs root) is not deleted (AM2). Keys are
