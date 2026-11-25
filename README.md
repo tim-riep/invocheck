@@ -1539,7 +1539,9 @@ and e-mail addresses, and fails the run if it finds one.
   a hotel bill in the profile BASIC of ZUGFeRD (CII); a credit note; the advance payment
   invoice (386) the domestic invoice deducts; a claim sold to a factoring
   company (payee, BG-10); a foreign seller with a tax representative
-  (BG-11), which the server cannot count; an XRechnung with direct debit
+  (BG-11), which the server cannot count, whose variants leave out the
+  representative's VAT identifier, name and address (BR-56, BR-18, BR-19)
+  or its country (BR-20); an XRechnung with direct debit
   and attachments, and an XRechnung credit note; a corrected invoice (384)
   with the tax point as a code (BT-8), line allowances and charges and
   classified items; a self-billed invoice (389) of a seller with only a
@@ -1817,8 +1819,7 @@ and e-mail addresses, and fails the run if it finds one.
   as payee (BG-10) and settlement by clearing (97), whose variants leave
   out the type code (BR-04), the currency (BR-05, BR-CL-03) and all lines
   (BR-16, BR-CO-10, BR-S-08; BR-S-01 only in UBL, since the CII
-  Schematron of CEN checks it from the lines). Two cases cannot be
-  variants:
+  Schematron of CEN checks it from the lines). Two cases cannot be variants:
   CEN does not
   report BR-CO-25 (an amount due without due date or payment terms), and a
   type code XRechnung does not list (BR-DE-17) is a warning only. CEN

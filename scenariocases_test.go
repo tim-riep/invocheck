@@ -181,6 +181,12 @@ var scenarios = []scenario{
 		{name: "representative-country", about: "a tax representative without country in the address",
 			edits:  []edit{{"<City>Mainz</City><PostCode>55116</PostCode><CountryCode>DE</CountryCode>", "<City>Mainz</City><PostCode>55116</PostCode>"}},
 			expect: map[string][]string{"ubl": {"BR-20"}, "cii": {"BR-20", "(structural)", "FX-SCH-A-000433"}}},
+		{name: "representative-name", about: "a tax representative without name (BT-62)",
+			edits: []edit{{"<Name>Fiskalvertretung Mainz GmbH</Name>", ""}}, expect: map[string][]string{"ubl": {"BR-18"}, "cii": {"BR-18", "FX-SCH-A-000431"}}},
+		{name: "representative-address", about: "a tax representative without postal address (BG-12)",
+			edits: []edit{{"<PostalAddress><Line1>Rheinstraße 50</Line1><City>Mainz</City><PostCode>55116</PostCode><CountryCode>DE</CountryCode></PostalAddress>", ""}},
+			// CII asks for the country (BR-20) of the address itself.
+			expect: map[string][]string{"ubl": {"BR-19"}, "cii": {"BR-19", "BR-20", "FX-SCH-A-000432"}}},
 	}},
 	{name: "ceuta-ipsi", cius: zugferdEN16931, key: vatKey("ESA12345674", "CE-2026-0208"), variants: []scenarioVariant{
 		{name: "line-without-rate", about: "an IPSI line without VAT rate (BT-152)",
