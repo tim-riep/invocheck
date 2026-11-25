@@ -1288,15 +1288,16 @@ are its finding numbers.
 - Backup and restore: `db backup` copies `main.db` (or `-db measure`,
   `outbox`) online with `VACUUM INTO`, readable by its owner only (AC2).
   `db restore -yes` runs with the server stopped: it checks integrity
-  and schema version, keeps the replaced file, migrates an older backup,
-  keeps the ids of tenants the backup lacks taken (AD4), ends every
-  session (AE1) and keeps the keys revoked, the users disabled and the
-  tenants disabled or deleted since (AF1); `retention reconcile`
-  records the archives made after the backup, whose rows the restore
-  lost (AH1), by keys with the server's job ids only (AJ1), those
-  younger than ten minutes left for a later run (AI1); the buffer's files of jobs without a row go at the next
-  start (AH2). No online restore; the buffer is not backed up, the
-  archives with the providers' own means (README).
+  and schema version, keeps the replaced file and migrates an older
+  backup. From the replaced database it keeps the ids of tenants the
+  backup lacks taken (AD4) and the keys revoked, users disabled and
+  tenants disabled or deleted since (AF1); it ends every session (AE1).
+  `retention reconcile` then records the archives made after the backup,
+  whose rows the restore lost (AH1): only keys with the server's job ids
+  (AJ1), and not those younger than ten minutes, which a running server
+  may still be writing (AI1). The buffer's files of jobs without a row
+  go at the next start (AH2). No online restore; the buffer is not
+  backed up, the archives with the providers' own means (README).
 - Tenant data: `tenant export`, the admin panel and the owners' "Data
   export" page write one ZIP of all rows and files of a tenant without
   secrets, a page of rows at a time (AD1); the panels write and hand out
