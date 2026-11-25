@@ -23,7 +23,6 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
-	"regexp"
 	"runtime/debug"
 	"slices"
 	"strings"
@@ -409,12 +408,10 @@ func (m *Manager) RecordSync(ctx context.Context, s Submission, id string, rep *
 	return j, nil
 }
 
-var validID = regexp.MustCompile(`^[a-z2-7]{26}$`)
-
 // Get returns the tenant's job. ErrNotFound if there is none, ErrExpired
 // (with the job) if it is expired or finished and past its expiry.
 func (m *Manager) Get(ctx context.Context, tenantID int64, id string) (*store.Job, error) {
-	if !validID.MatchString(id) {
+	if !httpx.ValidID(id) {
 		return nil, ErrNotFound
 	}
 	j, err := m.o.DB.Job(ctx, tenantID, id)
@@ -820,7 +817,7 @@ func (m *Manager) SweepOrphans(ctx context.Context) (int, error) {
 		for ctx.Err() == nil {
 			entries, err := f.ReadDir(1000)
 			for _, e := range entries {
-				if !e.IsDir() || !validID.MatchString(e.Name()) {
+				if !e.IsDir() || !httpx.ValidID(e.Name()) {
 					continue
 				}
 				if info, err := e.Info(); err != nil || info.ModTime().After(cutoff) {

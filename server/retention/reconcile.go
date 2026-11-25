@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/tim-riep/invocheck/server/blob"
+	"github.com/tim-riep/invocheck/server/httpx"
 	"github.com/tim-riep/invocheck/server/store"
 )
 
@@ -258,10 +259,13 @@ func (m *Manager) adopt(ctx context.Context, t *store.Tenant, x *orphan, res *Re
 
 // splitKey splits the key of an archived file, {slug}/{yyyy}/{mm}/{dd}/{job
 // id}/{file}, into its prefix (up to the job id's slash), the job id, the
-// day and the file; ok is false for any other key.
+// day and the file; ok is false for any other key, also one whose job id
+// is not of the form of the server's ids: a job id from a provider's key
+// goes into the archive's row, the panels' file names and the export, so
+// a stranger's object below a slug (spaces, quotes) is no archive (AJ1).
 func splitKey(slug, key string) (prefix, jobID string, day time.Time, file string, ok bool) {
 	parts := strings.Split(key, "/")
-	if len(parts) != 6 || parts[0] != slug || parts[4] == "" || !slices.Contains(Files, parts[5]) {
+	if len(parts) != 6 || parts[0] != slug || !httpx.ValidID(parts[4]) || !slices.Contains(Files, parts[5]) {
 		return "", "", time.Time{}, "", false
 	}
 	day, err := time.Parse("2006/01/02", parts[1]+"/"+parts[2]+"/"+parts[3])

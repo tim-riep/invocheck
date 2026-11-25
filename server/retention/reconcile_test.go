@@ -30,7 +30,7 @@ func TestReconcileAdoptsArchivesWithoutRows(t *testing.T) {
 	}
 
 	// kept: archived, its row lost by the restore, the job's row is back.
-	kept := e.job(acme, "kept-job", true)
+	kept := e.job(acme, "keptjobaaaaaaaaaaaaaaaaaaa", true)
 	if err := e.m.Archive(ctx, kept); err != nil {
 		t.Fatal(err)
 	}
@@ -43,18 +43,18 @@ func TestReconcileAdoptsArchivesWithoutRows(t *testing.T) {
 	}
 	// gone: archived 20 days ago by a job the backup does not have; past
 	// the tenant's 10 days.
-	put("acme/2026/10/15/gone-job/invoice.xml", "<Invoice/>")
-	put("acme/2026/10/15/gone-job/report.json", "{}")
+	put("acme/2026/10/15/gonejobaaaaaaaaaaaaaaaaaaa/invoice.xml", "<Invoice/>")
+	put("acme/2026/10/15/gonejobaaaaaaaaaaaaaaaaaaa/report.json", "{}")
 	// twice: archived (row) and an older copy under another day.
-	twice := e.job(acme, "twice-job", false)
+	twice := e.job(acme, "twicejobaaaaaaaaaaaaaaaaaa", false)
 	if err := e.m.Archive(ctx, twice); err != nil {
 		t.Fatal(err)
 	}
-	put("acme/2026/11/01/twice-job/invoice.xml", "<Invoice/>")
+	put("acme/2026/11/01/twicejobaaaaaaaaaaaaaaaaaa/invoice.xml", "<Invoice/>")
 	// Not an archive's file: left alone.
 	put("acme/notes.txt", "x")
 	// A tenant with retention off: left, counted.
-	put("beta/2026/11/01/beta-job/invoice.xml", "<Invoice/>")
+	put("beta/2026/11/01/betajobaaaaaaaaaaaaaaaaaaa/invoice.xml", "<Invoice/>")
 
 	res, err := e.m.Reconcile(ctx)
 	if err != nil {
@@ -91,7 +91,7 @@ func TestReconcileAdoptsArchivesWithoutRows(t *testing.T) {
 		t.Errorf("beta's objects: %v", got)
 	}
 	// gone is past its date: the sweep deletes it.
-	if _, err := e.db.ArchiveOfJob(ctx, acme.ID, "gone-job"); err != nil {
+	if _, err := e.db.ArchiveOfJob(ctx, acme.ID, "gonejobaaaaaaaaaaaaaaaaaaa"); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := e.m.SweepNow(ctx); err != nil {
@@ -100,7 +100,7 @@ func TestReconcileAdoptsArchivesWithoutRows(t *testing.T) {
 	if got := e.keys("acme/2026/10/15/"); len(got) != 0 {
 		t.Errorf("the expired archive's objects are left: %v", got)
 	}
-	if _, err := e.db.ArchiveOfJob(ctx, acme.ID, "gone-job"); err != store.ErrNotFound {
+	if _, err := e.db.ArchiveOfJob(ctx, acme.ID, "gonejobaaaaaaaaaaaaaaaaaaa"); err != store.ErrNotFound {
 		t.Errorf("the expired archive's row: %v", err)
 	}
 	// A second run changes nothing.
@@ -121,12 +121,12 @@ func TestReconcileLeavesArchivesOfAFormerTenant(t *testing.T) {
 		t.Fatal(err)
 	}
 	acme := e.tenant("acme", 10)
-	for _, key := range []string{"acme/2026/11/02/old-job/invoice.xml", "acme/2026/11/03/new-job/invoice.xml"} {
+	for _, key := range []string{"acme/2026/11/02/oldjobaaaaaaaaaaaaaaaaaaaa/invoice.xml", "acme/2026/11/03/newjobaaaaaaaaaaaaaaaaaaaa/invoice.xml"} {
 		if err := e.fs.Put(ctx, key, strings.NewReader("<Invoice/>"), 10); err != nil {
 			t.Fatal(err)
 		}
 	}
-	e.job(acme, "new-job", false)
+	e.job(acme, "newjobaaaaaaaaaaaaaaaaaaaa", false)
 	res, err := e.m.Reconcile(ctx)
 	if err != nil {
 		t.Fatal(err)
@@ -134,10 +134,10 @@ func TestReconcileLeavesArchivesOfAFormerTenant(t *testing.T) {
 	if want := (retention.ReconcileResult{Adopted: 1, Left: 1}); res != want {
 		t.Errorf("reconcile: %+v, want %+v", res, want)
 	}
-	if _, err := e.db.ArchiveOfJob(ctx, acme.ID, "old-job"); err != store.ErrNotFound {
+	if _, err := e.db.ArchiveOfJob(ctx, acme.ID, "oldjobaaaaaaaaaaaaaaaaaaaa"); err != store.ErrNotFound {
 		t.Errorf("the former tenant's archive adopted: %v", err)
 	}
-	if _, err := e.db.ArchiveOfJob(ctx, acme.ID, "new-job"); err != nil {
+	if _, err := e.db.ArchiveOfJob(ctx, acme.ID, "newjobaaaaaaaaaaaaaaaaaaaa"); err != nil {
 		t.Errorf("the tenant's own archive: %v", err)
 	}
 }
@@ -149,11 +149,11 @@ func TestReconcileKeepsTheOnlyCopy(t *testing.T) {
 	e := setup(t)
 	ctx := context.Background()
 	acme := e.tenant("acme", 10)
-	key := "acme/2026/11/02/the-job/invoice.xml"
+	key := "acme/2026/11/02/thejobaaaaaaaaaaaaaaaaaaaa/invoice.xml"
 	if err := e.fs.Put(ctx, key, strings.NewReader("<Invoice/>"), 10); err != nil {
 		t.Fatal(err)
 	}
-	a := &store.Archive{TenantID: acme.ID, JobID: "the-job", Provider: "renamed", KeyPrefix: "acme/2026/11/02/the-job/",
+	a := &store.Archive{TenantID: acme.ID, JobID: "thejobaaaaaaaaaaaaaaaaaaaa", Provider: "renamed", KeyPrefix: "acme/2026/11/02/thejobaaaaaaaaaaaaaaaaaaaa/",
 		Files: []string{"invoice.xml"}, Objects: 1, Size: 10, ExpiresAt: e.now.Add(time.Hour)}
 	if err := e.db.CreateArchive(ctx, a); err != nil {
 		t.Fatal(err)
@@ -186,19 +186,19 @@ func TestReconcileLeavesRecentArchives(t *testing.T) {
 	e := setup(t)
 	ctx := context.Background()
 	acme := e.tenant("acme", 10)
-	j := e.job(acme, "busy-job", true)
+	j := e.job(acme, "busyjobaaaaaaaaaaaaaaaaaaa", true)
 	// The server has put two of the three files and not yet the row.
 	for _, f := range []string{"invoice.xml", "report.json"} {
-		if err := e.fs.Put(ctx, "acme/2026/11/04/busy-job/"+f, strings.NewReader("x"), 1); err != nil {
+		if err := e.fs.Put(ctx, "acme/2026/11/04/busyjobaaaaaaaaaaaaaaaaaaa/"+f, strings.NewReader("x"), 1); err != nil {
 			t.Fatal(err)
 		}
 	}
 	// And a second copy of an archived job, just written.
-	twice := e.job(acme, "twice-job", false)
+	twice := e.job(acme, "twicejobaaaaaaaaaaaaaaaaaa", false)
 	if err := e.m.Archive(ctx, twice); err != nil {
 		t.Fatal(err)
 	}
-	if err := e.fs.Put(ctx, "acme/2026/11/01/twice-job/invoice.xml", strings.NewReader("x"), 1); err != nil {
+	if err := e.fs.Put(ctx, "acme/2026/11/01/twicejobaaaaaaaaaaaaaaaaaa/invoice.xml", strings.NewReader("x"), 1); err != nil {
 		t.Fatal(err)
 	}
 	res, err := e.m.Reconcile(ctx)
@@ -229,5 +229,37 @@ func TestReconcileLeavesRecentArchives(t *testing.T) {
 	noGrace(t)
 	if res, err := e.m.Reconcile(ctx); err != nil || res != (retention.ReconcileResult{Duplicates: 1}) {
 		t.Errorf("later run: %+v, %v", res, err)
+	}
+}
+
+// A key in the form of an archive's whose job id is not one the server
+// makes is a stranger's object, not an archive: its job id would go into
+// the row, the panels' file names and the export (AJ1).
+func TestReconcileTakesOnlyTheServersJobIDs(t *testing.T) {
+	noGrace(t)
+	e := setup(t)
+	ctx := context.Background()
+	acme := e.tenant("acme", 10)
+	for _, key := range []string{
+		`acme/2026/11/02/a" b/invoice.xml`,
+		"acme/2026/11/02/JOBJOBAAAAAAAAAAAAAAAAAAAA/invoice.xml",
+		"acme/2026/11/02/short/report.json",
+	} {
+		if err := e.fs.Put(ctx, key, strings.NewReader("x"), 1); err != nil {
+			t.Fatal(err)
+		}
+	}
+	res, err := e.m.Reconcile(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := (retention.ReconcileResult{Unknown: 3}); res != want {
+		t.Errorf("reconcile: %+v, want %+v", res, want)
+	}
+	if as, err := e.db.Archives(ctx, acme.ID, 100, 0); err != nil || len(as) != 0 {
+		t.Errorf("archives: %v, %v", as, err)
+	}
+	if got := e.keys("acme/"); len(got) != 3 {
+		t.Errorf("objects: %v", got)
 	}
 }

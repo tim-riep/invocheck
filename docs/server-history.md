@@ -2602,3 +2602,20 @@ as a whole.
   with SFTP each directory is a request of its own, tried again once on
   a lost connection. Tests `TestFSListsAsItWalks` and the providers'
   conformance (key order, deleting while listing, stopping early).
+
+## Thirty-first review after M14 (AJ)
+
+Reviewed the AI commits (reconcile's grace, the providers' listing as
+they walk) and the server as a whole.
+
+- **AJ1 `retention reconcile` took any name in a key's job place for a
+  job id.** A key of the form `{slug}/{yyyy}/{mm}/{dd}/{x}/invoice.xml`
+  was recorded as an archive of job `x` whatever `x` was: an object put
+  into a bucket or directory by someone else (a sync tool, a person)
+  became a row whose job id, with spaces or quotes, went into the
+  panel's `Content-Disposition` file name, the tenant export and the
+  archive list, and could never be found by the API, whose job ids are
+  checked. Only the server's ids (26 characters of lower case base32,
+  now `httpx.ValidID`, which the job manager uses too) are taken; other
+  keys count as unknown objects and are left alone. Test
+  `TestReconcileTakesOnlyTheServersJobIDs`.

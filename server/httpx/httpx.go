@@ -64,6 +64,12 @@ func NewID() string {
 	return idEncoding.EncodeToString(b[:])
 }
 
+// ValidID reports whether id has the form of an id of NewID: 26
+// characters of lower case base32.
+func ValidID(id string) bool { return validID.MatchString(id) }
+
+var validID = regexp.MustCompile(`^[a-z2-7]{26}$`)
+
 var idEncoding = base32.NewEncoding("abcdefghijklmnopqrstuvwxyz234567").WithPadding(base32.NoPadding)
 
 type ctxKey int
