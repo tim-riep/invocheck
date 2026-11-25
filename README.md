@@ -2060,7 +2060,12 @@ and e-mail addresses, and fails the run if it finds one.
   advance payment invoice (BG-3) and deducting what was paid on it,
   whose variants break the Estonian or the Finnish check digit
   (BR-INVOCHECK-2), put the windows at 24 % (BR-IC-05), leave out the
-  exemption reason (BR-IC-10) or the deduction (BR-CO-16).
+  exemption reason (BR-IC-10) or the deduction (BR-CO-16); a language
+  school in Malta billing a German company's course with exempt tuition
+  (E) and a corporate discount in E beside residence at 7 %, books at 5 %
+  and transfers at 18 %, whose variants break the Maltese check digits
+  (BR-INVOCHECK-2), give the tuition a rate (BR-E-05), the exempt taxable
+  amount before the discount (BR-E-08) or the books the 7 % (BR-S-08).
   One case
   cannot be a variant: CEN does not report BR-CO-25 (an amount due
   without due date or payment terms). CEN checks a VAT amount only to

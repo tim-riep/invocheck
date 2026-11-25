@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- An English language school in St Julian's bills a German company for
+     a two-week course of four employees: the tuition exempt (E) with a
+     corporate discount of 5 % on it as a document allowance in E, the
+     residence at 7 %, the course books at 5 % and the airport transfers
+     at 18 %, so four VAT categories and rates beside each other. Paid by
+     SEPA credit transfer to a Maltese IBAN. A Maltese VAT identifier has
+     eight digits whose weighted sum is divisible by 37. Made up for
+     invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>INV/SJ/26/2294</DocumentNumber>
+  <IssueDate>2026-11-02</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-11-30</PaymentDueDate>
+  <BuyerReference>HR-Weiterbildung 2026/41</BuyerReference>
+  <PaymentTerms>Payment within 28 days by bank transfer.</PaymentTerms>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Spinola Bay English Academy Ltd</Name>
+    <LegalRegistrationIdentifier>C 84127</LegalRegistrationIdentifier>
+    <VATIdentifier>MT20461742</VATIdentifier>
+    <PostalAddress><Line1>Triq San Gorg 41</Line1><City>San Ġiljan</City><PostCode>STJ 3208</PostCode><CountryCode>MT</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Accounts Office</ContactPoint><Telephone>+356 2138 4410</Telephone><Email>accounts@spinola-academy.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Nordlicht Logistik AG</Name>
+    <VATIdentifier>DE148250735</VATIdentifier>
+    <PostalAddress><Line1>Am Sandtorkai 50</Line1><City>Hamburg</City><PostCode>20457</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Personalentwicklung</ContactPoint><Email>weiterbildung@nordlicht-logistik.example</Email></Contact>
+  </Buyer>
+  <Delivery>
+    <BillingPeriod><StartDate>2026-10-18</StartDate><EndDate>2026-10-31</EndDate></BillingPeriod>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>INV/SJ/26/2294</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>MT22VALL22013000000040012345678</AccountIdentifier><AccountName>Spinola Bay English Academy Ltd</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>114.00</Amount><BaseAmount>2280.00</BaseAmount><Percentage>5</Percentage><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate><Reason>Corporate discount on tuition</Reason><ReasonCode>95</ReasonCode></DocumentAllowance>
+  <DocumentTotals>
+    <LineNetTotal>4607.60</LineNetTotal>
+    <AllowanceTotal>114.00</AllowanceTotal>
+    <TotalWithoutVAT>4493.60</TotalWithoutVAT>
+    <VATTotal>179.30</VATTotal>
+    <TotalWithVAT>4672.90</TotalWithVAT>
+    <AmountDue>4672.90</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>2166.00</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Exempt without credit, Fifth Schedule Part Two item 7 VAT Act</ExemptionReason></VATBreakdown>
+  <VATBreakdown><TaxableAmount>1976.00</TaxableAmount><VATAmount>138.32</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>171.60</TaxableAmount><VATAmount>8.58</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>5</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>180.00</TaxableAmount><VATAmount>32.40</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>18</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Note>4 participants, 2 weeks each</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>WEE</UnitCode>
+    <NetAmount>2280.00</NetAmount>
+    <PriceDetails><NetPrice>285.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>General English, 20 lessons a week</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>52</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1976.00</NetAmount>
+    <PriceDetails><NetPrice>38.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Student residence, single room, per night</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>171.60</NetAmount>
+    <PriceDetails><NetPrice>42.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>5</VATRate></VATInformation>
+    <ItemInformation><Name>Course book with workbook, B2</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>8</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>180.00</NetAmount>
+    <PriceDetails><NetPrice>22.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>18</VATRate></VATInformation>
+    <ItemInformation><Name>Airport transfer, one way</Name></ItemInformation>
+  </Line>
+</BillingDocument>

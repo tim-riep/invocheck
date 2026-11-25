@@ -100,6 +100,8 @@ luxembourg-stationer-three-rates/valid-cii.xml	VAT	LU24061750	F-2026-12-00418
 luxembourg-stationer-three-rates/valid-ubl.xml	VAT	LU24061750	F-2026-12-00418
 machine-supply-austria/valid-cii.xml	VAT	DE293847560	MB-2026-0731
 machine-supply-austria/valid-ubl.xml	VAT	DE293847560	MB-2026-0731
+maltese-language-school-exempt/valid-cii.xml	VAT	MT20461742	INV/SJ/26/2294
+maltese-language-school-exempt/valid-ubl.xml	VAT	MT20461742	INV/SJ/26/2294
 melilla-air-conditioning/valid-cii.xml	VAT	ESB52917366	ML-2026-0391
 melilla-air-conditioning/valid-ubl.xml	VAT	ESB52917366	ML-2026-0391
 northern-ireland-goods/valid-cii.xml	VAT	DE441333223	HT-2026-04471

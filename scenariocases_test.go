@@ -1393,6 +1393,18 @@ var scenarios = []scenario{
 		{name: "advance-not-deducted", about: "the amount due (BT-115) without the advance payment (BT-113) deducted",
 			edits: []edit{{"<AmountDue>33447.50</AmountDue>", "<AmountDue>45447.50</AmountDue>"}}, expect: rulesFor("BR-CO-16")},
 	}},
+	// Exempt tuition with a document allowance in E beside three
+	// standard rates.
+	{name: "maltese-language-school-exempt", cius: zugferdEN16931, key: vatKey("MT20461742", "INV/SJ/26/2294"), variants: []scenarioVariant{
+		{name: "seller-vat-check", about: "a Maltese VAT identifier of the seller with wrong check digits",
+			edits: []edit{{"<VATIdentifier>MT20461742</VATIdentifier>", "<VATIdentifier>MT20461743</VATIdentifier>"}}, expect: rulesFor("BR-INVOCHECK-2")},
+		{name: "tuition-rate", about: "the tuition exempt with a VAT rate of 18 % in the line",
+			edits: []edit{{"<VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate></VATInformation>", "<VATCategoryCode>E</VATCategoryCode><VATRate>18</VATRate></VATInformation>"}}, expect: rulesFor("BR-E-05")},
+		{name: "exempt-taxable", about: "the exempt taxable amount (BT-116) before the corporate discount",
+			edits: []edit{{"<TaxableAmount>2166.00</TaxableAmount>", "<TaxableAmount>2280.00</TaxableAmount>"}}, expect: rulesFor("BR-E-08")},
+		{name: "book-rate", about: "the course books at the 7 % of the residence, the breakdown unchanged",
+			edits: []edit{{"<VATRate>5</VATRate></VATInformation>", "<VATRate>7</VATRate></VATInformation>"}}, expect: rulesFor("BR-S-08")},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,
