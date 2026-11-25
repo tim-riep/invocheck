@@ -18,6 +18,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
+	"io/fs"
 	"log/slog"
 	"os"
 	"path/filepath"
@@ -751,6 +753,13 @@ func (m *Manager) finish(log *slog.Logger, j *store.Job, rep *invocheck.Report, 
 
 func (m *Manager) sweeper(ctx context.Context) {
 	defer m.wg.Done()
+	// Once a start: the files a restore of main.db or a crash left
+	// without their job (AH2).
+	if n, err := m.SweepOrphans(ctx); err != nil && ctx.Err() == nil {
+		m.o.Log.Error("buffer: files without their job", "error", err.Error())
+	} else if n > 0 {
+		m.o.Log.Info("buffer: files without their job removed", "jobs", n)
+	}
 	t := time.NewTicker(m.o.Sweep)
 	defer t.Stop()
 	for {
@@ -763,6 +772,84 @@ func (m *Manager) sweeper(ctx context.Context) {
 			}
 		}
 	}
+}
+
+// OrphanGrace is how old a job's directory in the buffer must be before
+// SweepOrphans takes it for one without its job: a submission writes the
+// files first and records the job right after.
+const OrphanGrace = 10 * time.Minute
+
+// SweepOrphans removes the directories of the buffer whose job has no row
+// or is expired: after a restore of main.db, the jobs made since the
+// backup, whose files no sweep removed since the sweeps go by the rows
+// (the invoices stayed on the disk for good); after a crash between the
+// files of a submission and its row, likewise. A tenant's directory whose
+// slug has no tenant (one a restore forgot, AD4) is left. It returns the
+// number of directories removed.
+func (m *Manager) SweepOrphans(ctx context.Context) (int, error) {
+	if m.o.Dir == "" {
+		return 0, nil
+	}
+	tenants, err := os.ReadDir(m.o.Dir)
+	if errors.Is(err, fs.ErrNotExist) {
+		return 0, nil
+	}
+	if err != nil {
+		return 0, err
+	}
+	removed := 0
+	var errs []error
+	cutoff := time.Now().Add(-OrphanGrace)
+	for _, td := range tenants {
+		if !td.IsDir() || ctx.Err() != nil {
+			continue
+		}
+		t, err := m.o.DB.TenantBySlug(ctx, td.Name())
+		if errors.Is(err, store.ErrNotFound) {
+			continue
+		}
+		if err != nil {
+			return removed, err
+		}
+		f, err := os.Open(filepath.Join(m.o.Dir, td.Name()))
+		if err != nil {
+			errs = append(errs, err)
+			continue
+		}
+		// In chunks: a tenant's buffer may hold many jobs.
+		for ctx.Err() == nil {
+			entries, err := f.ReadDir(1000)
+			for _, e := range entries {
+				if !e.IsDir() || !validID.MatchString(e.Name()) {
+					continue
+				}
+				if info, err := e.Info(); err != nil || info.ModTime().After(cutoff) {
+					continue
+				}
+				j, err := m.o.DB.Job(ctx, t.ID, e.Name())
+				if err != nil && !errors.Is(err, store.ErrNotFound) {
+					errs = append(errs, err)
+					continue
+				}
+				if err == nil && j.State != store.StateExpired {
+					continue
+				}
+				if err := os.RemoveAll(m.dir(t.Slug, e.Name())); err != nil {
+					errs = append(errs, err)
+					continue
+				}
+				removed++
+			}
+			if err != nil {
+				if !errors.Is(err, io.EOF) {
+					errs = append(errs, err)
+				}
+				break
+			}
+		}
+		f.Close()
+	}
+	return removed, errors.Join(errs...)
 }
 
 // SweepBatch is the most jobs a sweep expires, or whose rows it

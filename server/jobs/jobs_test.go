@@ -574,3 +574,52 @@ func TestSweepInBatches(t *testing.T) {
 		}
 	}
 }
+
+// The buffer's directories without their job (a restore of main.db, a
+// crash between a submission's files and its row) are removed once a
+// start; a fresh one, one of a slug without a tenant and a job's own are
+// left (AH2).
+func TestSweepOrphans(t *testing.T) {
+	ctx := context.Background()
+	db, tn, dir := setup(t)
+	m := manager(db, &fake{}, dir)
+	kept, err := m.RecordSync(ctx, Submission{TenantID: tn.ID, TenantSlug: tn.Slug, Data: []byte("<x/>")}, "aaaaaaaaaaaaaaaaaaaaaaaaaa",
+		&invocheck.Report{Verdict: invocheck.VerdictValid, Valid: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	old := time.Now().Add(-time.Hour)
+	mk := func(slug, id string, at time.Time) string {
+		t.Helper()
+		p := filepath.Join(dir, slug, id)
+		if err := os.MkdirAll(p, 0o700); err != nil {
+			t.Fatal(err)
+		}
+		os.WriteFile(filepath.Join(p, InvoiceFile), []byte("<x/>"), 0o600)
+		if err := os.Chtimes(p, at, at); err != nil {
+			t.Fatal(err)
+		}
+		return p
+	}
+	orphan := mk(tn.Slug, "bbbbbbbbbbbbbbbbbbbbbbbbbb", old)
+	fresh := mk(tn.Slug, "cccccccccccccccccccccccccc", time.Now())
+	other := mk("gone", "dddddddddddddddddddddddddd", old)
+	odd := mk(tn.Slug, "not-a-job", old)
+	os.Chtimes(filepath.Join(dir, tn.Slug, kept.ID), old, old)
+	n, err := m.SweepOrphans(ctx)
+	if err != nil || n != 1 {
+		t.Errorf("SweepOrphans: %d, %v; want 1", n, err)
+	}
+	if _, err := os.Stat(orphan); !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("the orphan: %v, want it gone", err)
+	}
+	for _, p := range []string{fresh, other, odd, filepath.Join(dir, tn.Slug, kept.ID)} {
+		if _, err := os.Stat(p); err != nil {
+			t.Errorf("%s: %v, want it left", p, err)
+		}
+	}
+	// No buffer at all is no error.
+	if n, err := manager(db, &fake{}, filepath.Join(dir, "none")).SweepOrphans(ctx); n != 0 || err != nil {
+		t.Errorf("no buffer: %d %v", n, err)
+	}
+}
