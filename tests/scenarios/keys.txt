@@ -86,6 +86,8 @@ intra-community/valid-cii.xml	VAT	DE123456788	IG-2026-0077
 intra-community/valid-ubl.xml	VAT	DE123456788	IG-2026-0077
 italy-split-payment/valid-cii.xml	VAT	IT00142370378	2026/PA/0187
 italy-split-payment/valid-ubl.xml	VAT	IT00142370378	2026/PA/0187
+japan-optics-export-jpy/valid-cii.xml	VAT	DE293176049	WO-JP-2026-0063
+japan-optics-export-jpy/valid-ubl.xml	VAT	DE293176049	WO-JP-2026-0063
 latvian-dairy-direct-debit/valid-cii.xml	VAT	LV40003628718	PPK-26-004417
 latvian-dairy-direct-debit/valid-ubl.xml	VAT	LV40003628718	PPK-26-004417
 leasing-standing-order/valid-cii.xml	VAT	DE662607013	LV-2027-Q1-00418
@@ -136,6 +138,8 @@ self-billing/valid-cii.xml	TAX	231/250/30417	GU-2026-10-117
 self-billing/valid-ubl.xml	TAX	231/250/30417	GU-2026-10-117
 slovenian-school-camp-week/valid-cii.xml	VAT	SI58932178	2026-AC-00318
 slovenian-school-camp-week/valid-ubl.xml	VAT	SI58932178	2026-AC-00318
+small-business-pottery-credit-note/valid-cii.xml	TAX	33/140/07215	GS-2026-007
+small-business-pottery-credit-note/valid-ubl.xml	TAX	33/140/07215	GS-2026-007
 small-business/valid-cii.xml	TAX	201/123/45678	2026-041
 small-business/valid-ubl.xml	TAX	201/123/45678	2026-041
 solar-credit-note/valid-cii.xml	VAT	DE246813573	SOL-GS-2026-0041
@@ -198,6 +202,8 @@ xrechnung-payee-delivery/valid-cii.xml	VAT	DE732050804	CAT-2026-1107
 xrechnung-payee-delivery/valid-ubl.xml	VAT	DE732050804	CAT-2026-1107
 xrechnung-plumber-partial-875/valid-cii.xml	TAX	103/5071/2284	SH-AR-2026-0457-2
 xrechnung-plumber-partial-875/valid-ubl.xml	TAX	103/5071/2284	SH-AR-2026-0457-2
+xrechnung-prepayment-microscope/valid-cii.xml	VAT	DE274182904	FMI-AZ-2026-0219
+xrechnung-prepayment-microscope/valid-ubl.xml	VAT	DE274182904	FMI-AZ-2026-0219
 xrechnung-saas-subscription/valid-cii.xml	VAT	DE812457300	CW-2026-12-0042
 xrechnung-saas-subscription/valid-ubl.xml	VAT	DE812457300	CW-2026-12-0042
 xrechnung-skonto/valid-cii.xml	VAT	DE161803398	2026-T-00412

@@ -2065,7 +2065,28 @@ and e-mail addresses, and fails the run if it finds one.
   (E) and a corporate discount in E beside residence at 7 %, books at 5 %
   and transfers at 18 %, whose variants break the Maltese check digits
   (BR-INVOCHECK-2), give the tuition a rate (BR-E-05), the exempt taxable
-  amount before the discount (BR-E-08) or the books the 7 % (BR-S-08).
+  amount before the discount (BR-E-08) or the books the 7 % (BR-S-08);
+  an optics maker in Wetzlar exporting (G) to Osaka in yen, every amount
+  ending in .00, with a line allowance in percent, filters priced per ten
+  pieces, an allowance in percent and air freight on document level,
+  credit transfer (30) to a yen account and the export certificate linked
+  by URI, whose variants break the German check digit (BR-INVOCHECK-2),
+  leave out the exemption (BR-G-10), put the cameras at 10 % (BR-G-05) or
+  give a net amount three decimals (BR-DEC-23, and UBL-DT-01 in UBL); a
+  credit note (381) of a pottery under § 19 UStG (E) for the invoice it
+  names, its seller identified only by the tax number (BT-32) besides an
+  identifier (BT-29), so counted by BT-32, whose variants leave out the
+  number of the preceding invoice (BR-55), the exemption reason (BR-E-10)
+  or the postage from the exempt taxable amount (BR-E-08); an XRechnung
+  prepayment invoice (386) of 30 % of a microscope to a university,
+  valid with the warning BR-DE-17 of XRechnung on its type, with the
+  order confirmation embedded as a PDF and the offer linked by URI, whose
+  variants leave out the electronic address of the seller
+  (PEPPOL-EN16931-R020, reject) or the buyer (PEPPOL-EN16931-R010,
+  reject) or the IBAN (BR-50), take exactly one euro off the VAT
+  (BR-S-09, and BR-CO-17 in UBL: CII allows one unit there as well) or
+  link the offer by a drive path (BR-TMP-2, an error since the Summer
+  2026 Bugfix, reject).
   One case
   cannot be a variant: CEN does not report BR-CO-25 (an amount due
   without due date or payment terms). CEN checks a VAT amount only to

@@ -1405,6 +1405,46 @@ var scenarios = []scenario{
 		{name: "book-rate", about: "the course books at the 7 % of the residence, the breakdown unchanged",
 			edits: []edit{{"<VATRate>5</VATRate></VATInformation>", "<VATRate>7</VATRate></VATInformation>"}}, expect: rulesFor("BR-S-08")},
 	}},
+	// An export invoiced in yen, a currency without minor unit, with
+	// allowances and a charge in percent on line and document level.
+	{name: "japan-optics-export-jpy", cius: zugferdEN16931, key: vatKey("DE293176049", "WO-JP-2026-0063"), variants: []scenarioVariant{
+		{name: "seller-vat-check", about: "a German VAT identifier of the seller with a wrong check digit",
+			edits: []edit{{"<VATIdentifier>DE293176049</VATIdentifier>", "<VATIdentifier>DE293176048</VATIdentifier>"}}, expect: rulesFor("BR-INVOCHECK-2")},
+		{name: "exemption", about: "the export without exemption reason or code",
+			edits: []edit{{"<ExemptionReason>Steuerfreie Ausfuhrlieferung nach § 4 Nr. 1 Buchst. a UStG</ExemptionReason><ExemptionReasonCode>VATEX-EU-G</ExemptionReasonCode>", ""}}, expect: rulesFor("BR-G-10")},
+		{name: "camera-rate", about: "the cameras in G with the Japanese consumption tax of 10 %",
+			edits: []edit{{"<VATRate>0</VATRate></VATInformation>\n    <ItemInformation><Name>Measuring camera", "<VATRate>10</VATRate></VATInformation>\n    <ItemInformation><Name>Measuring camera"}}, expect: rulesFor("BR-G-05")},
+		{name: "yen-fraction", about: "the filters at a net amount (BT-131) with three decimals",
+			edits: []edit{{"<NetAmount>8100.00</NetAmount>", "<NetAmount>8100.000</NetAmount>"}}, expect: map[string][]string{"ubl": {"BR-DEC-23", "UBL-DT-01"}, "cii": {"BR-DEC-23"}}},
+	}},
+	// A credit note of a small business counted by its tax number (BT-32).
+	{name: "small-business-pottery-credit-note", cius: zugferdEN16931, key: taxKey("33/140/07215", "GS-2026-007"), variants: []scenarioVariant{
+		{name: "preceding-reference", about: "a preceding invoice (BG-3) with its date but without its number (BT-25)",
+			edits: []edit{{"<Reference>2026-088</Reference>", ""}}, expect: map[string][]string{"ubl": {"BR-55", "UBL-SR-07"}, "cii": {"BR-55", "FX-SCH-A-000415"}}},
+		{name: "exemption", about: "the credit note of a small business without exemption reason",
+			edits: []edit{{"<ExemptionReason>Kleinunternehmer gemäß § 19 UStG</ExemptionReason>", ""}}, expect: rulesFor("BR-E-10")},
+		{name: "exempt-taxable", about: "the exempt taxable amount (BT-116) without the postage",
+			edits: []edit{{"<TaxableAmount>98.40</TaxableAmount>", "<TaxableAmount>91.50</TaxableAmount>"}}, expect: rulesFor("BR-E-08")},
+	}},
+	// An XRechnung prepayment invoice (386) with an embedded and a linked
+	// supporting document. XRechnung only warns of the type (BR-DE-17),
+	// so it stays valid.
+	{name: "xrechnung-prepayment-microscope", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: vatKey("DE274182904", "FMI-AZ-2026-0219"), variants: []scenarioVariant{
+		{name: "seller-address", about: "an XRechnung without the electronic address of the seller (BT-34)",
+			edits: []edit{{`<ElectronicAddress schemeID="EM">rechnung@feinmess.example</ElectronicAddress>`, ""}}, expect: rulesFor("PEPPOL-EN16931-R020"), reject: true},
+		{name: "buyer-address", about: "an XRechnung without the electronic address of the buyer (BT-49)",
+			edits: []edit{{`<ElectronicAddress schemeID="0204">06411000-HBS-PHYS-37</ElectronicAddress>`, ""}}, expect: rulesFor("PEPPOL-EN16931-R010"), reject: true},
+		{name: "iban", about: "a SEPA credit transfer without the IBAN (BT-84)",
+			edits: []edit{{"<AccountIdentifier>DE75512108001245126199</AccountIdentifier>", ""}}, expect: map[string][]string{"ubl": {"BR-50", "PEPPOL-EN16931-R008"}, "cii": {"BR-50", "BR-61", "CII-SR-470"}}},
+		// BR-S-09 allows a difference below one unit of the currency: a
+		// cent off passes, exactly one euro off does not.
+		{name: "vat-one-euro-low", about: "the VAT of 19 % (BT-117) exactly one euro too low, the totals with it",
+			edits: []edit{{"<VATAmount>11354.40</VATAmount>", "<VATAmount>11353.40</VATAmount>"}, {"<VATTotal>11354.40</VATTotal>", "<VATTotal>11353.40</VATTotal>"}, {"<TotalWithVAT>71114.40</TotalWithVAT>", "<TotalWithVAT>71113.40</TotalWithVAT>"}, {"<AmountDue>71114.40</AmountDue>", "<AmountDue>71113.40</AmountDue>"}},
+			// CII allows exactly one unit in BR-CO-17 as well, UBL does not.
+			expect: map[string][]string{"ubl": {"BR-CO-17", "BR-S-09"}, "cii": {"BR-S-09"}}},
+		{name: "external-location", about: "the offer linked by a drive path instead of an absolute URL (BT-124), an error since the Summer 2026 Bugfix of XRechnung",
+			edits: []edit{{"https://feinmess.example/angebote/ANG-2026-0871.pdf", `Laufwerk G:\Angebote\ANG-2026-0871.pdf`}}, expect: rulesFor("BR-TMP-2"), reject: true},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,
