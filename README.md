@@ -2038,7 +2038,13 @@ and e-mail addresses, and fails the run if it finds one.
   VAT identifier (not divisible by 11, BR-INVOCHECK-2), leave out the
   buyer's VAT identifier (BR-AE-02, BR-AE-04), the exemption reason
   (BR-AE-10), the buyer reference (BR-DE-15, reject) or the seller's
-  telephone (BR-DE-6, reject). One case
+  telephone (BR-DE-6, reject); a ship agency in Limassol billing a
+  Hamburg shipping company for a port call, with port dues, pilotage and
+  the discounted agency fee zero-rated (Z) beside the crew hotel at 9 %
+  and a transfer and courier at 19 %, paid by bank card (48), whose
+  variants break the Cypriot check letter (BR-INVOCHECK-2), put the hotel
+  at 19 % (BR-S-08) or give the zero-rated taxable amount before the
+  discount (BR-Z-08). One case
   cannot be a variant: CEN does not report BR-CO-25 (an amount due
   without due date or payment terms). CEN checks a VAT amount only to
   within one unit of the currency, so a VAT amount cut off at the cent

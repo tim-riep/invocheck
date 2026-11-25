@@ -40,6 +40,8 @@ credit-note/valid-cii.xml	VAT	DE123456788	GS-2026-0042
 credit-note/valid-ubl.xml	VAT	DE123456788	GS-2026-0042
 croatian-hotel-team-event/valid-cii.xml	VAT	HR58301749263	412-2-1
 croatian-hotel-team-event/valid-ubl.xml	VAT	HR58301749263	412-2-1
+cyprus-ship-agency-port-call/valid-cii.xml	VAT	CY10418273Z	LMS-PC-26-0719
+cyprus-ship-agency-port-call/valid-ubl.xml	VAT	CY10418273Z	LMS-PC-26-0719
 czech-eur-vat-in-czk/valid-cii.xml	VAT	CZ27082156	2026110187
 czech-eur-vat-in-czk/valid-ubl.xml	VAT	CZ27082156	2026110187
 debit-note-interest/valid-cii.xml	TAX	26/672/10394	MZ-2026-0219

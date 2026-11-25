@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A ship agency in Limassol bills a Hamburg shipping company for the
+     port call of a container vessel in international traffic: port dues,
+     pilotage and the agency fee, with a frame contract discount on the
+     line, are zero-rated (Z) as services for such vessels; the crew's
+     hotel nights at 9 % and the crew transfer at 19 %, with a courier
+     charge for the ship's papers at 19 %. Paid by bank card (48), so only
+     the last digits of the card appear. A Cypriot VAT identifier is eight
+     digits and a check letter. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>LMS-PC-26-0719</DocumentNumber>
+  <IssueDate>2026-10-07</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-10-07</PaymentDueDate>
+  <ContractReference>AG-FRAME-2025-03</ContractReference>
+  <PurchaseOrderReference>VOY 2641E LIMASSOL</PurchaseOrderReference>
+  <PaymentTerms>Charged to the card on file on the date of the invoice.</PaymentTerms>
+  <Note><Content>Port call of MV Elbe Trader, IMO 9412873, 3 to 5 October 2026.</Content></Note>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Amathus Ship Agency Ltd</Name>
+    <LegalRegistrationIdentifier>HE 418273</LegalRegistrationIdentifier>
+    <VATIdentifier>CY10418273Z</VATIdentifier>
+    <PostalAddress><Line1>Franklin Roosevelt Avenue 141</Line1><City>Limassol</City><PostCode>3011</PostCode><CountryCode>CY</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Accounts</ContactPoint><Telephone>+357 25 820 410</Telephone><Email>accounts@amathus-agency.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Elbe Feeder Reederei GmbH &amp; Co. KG</Name>
+    <VATIdentifier>DE290618443</VATIdentifier>
+    <PostalAddress><Line1>Großer Grasbrook 12</Line1><City>Hamburg</City><PostCode>20457</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Port Cost Control</ContactPoint><Email>portcosts@elbe-feeder.example</Email></Contact>
+  </Buyer>
+  <Delivery>
+    <BillingPeriod><StartDate>2026-10-03</StartDate><EndDate>2026-10-05</EndDate></BillingPeriod>
+    <Address><Line1>Limassol New Port, Berth 7</Line1><City>Limassol</City><PostCode>3601</PostCode><CountryCode>CY</CountryCode></Address>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>48</PaymentMeansCode>
+    <RemittanceInformation>LMS-PC-26-0719</RemittanceInformation>
+    <PaymentCard><PrimaryAccountNumber>7731</PrimaryAccountNumber><HolderName>Elbe Feeder Reederei</HolderName></PaymentCard>
+  </PaymentInstructions>
+  <DocumentCharge><Amount>45.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Courier of ship's papers</Reason></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>6119.00</LineNetTotal>
+    <ChargeTotal>45.00</ChargeTotal>
+    <TotalWithoutVAT>6164.00</TotalWithoutVAT>
+    <VATTotal>134.01</VATTotal>
+    <TotalWithVAT>6298.01</TotalWithVAT>
+    <AmountDue>6298.01</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>4925.00</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>1014.00</TaxableAmount><VATAmount>91.26</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>9</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>225.00</TaxableAmount><VATAmount>42.75</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>LS</UnitCode>
+    <NetAmount>2840.00</NetAmount>
+    <PriceDetails><NetPrice>2840.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Port and light dues, 9,940 GT</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1230.00</NetAmount>
+    <PriceDetails><NetPrice>615.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Pilotage, inbound and outbound</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>LS</UnitCode>
+    <NetAmount>855.00</NetAmount>
+    <Allowance><Amount>95.00</Amount><BaseAmount>950.00</BaseAmount><Percentage>10</Percentage><Reason>Frame contract discount</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>950.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Agency fee, port call</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Note>6 rooms, 2 nights, crew change</Note>
+    <Quantity>12</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1014.00</NetAmount>
+    <PriceDetails><NetPrice>84.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>9</VATRate></VATInformation>
+    <ItemInformation><Name>Crew hotel, Limassol</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>LS</UnitCode>
+    <NetAmount>180.00</NetAmount>
+    <PriceDetails><NetPrice>180.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Crew transfer Larnaca airport and port</Name></ItemInformation>
+  </Line>
+</BillingDocument>

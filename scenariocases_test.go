@@ -1350,6 +1350,16 @@ var scenarios = []scenario{
 		{name: "seller-telephone", about: "an XRechnung without the telephone of the seller contact (BT-42)",
 			edits: []edit{{"<Telephone>+421 2 5810 4410</Telephone>", ""}}, expect: rulesFor("BR-DE-6"), reject: true},
 	}},
+	// Zero-rated services for a vessel in international traffic beside two
+	// standard rates, paid by bank card (48).
+	{name: "cyprus-ship-agency-port-call", cius: zugferdEN16931, key: vatKey("CY10418273Z", "LMS-PC-26-0719"), variants: []scenarioVariant{
+		{name: "seller-vat-check", about: "a Cypriot VAT identifier of the seller with a wrong check letter",
+			edits: []edit{{"<VATIdentifier>CY10418273Z</VATIdentifier>", "<VATIdentifier>CY10418273A</VATIdentifier>"}}, expect: rulesFor("BR-INVOCHECK-2")},
+		{name: "hotel-rate", about: "the crew hotel at 19 % in the line, the breakdown unchanged",
+			edits: []edit{{"<VATRate>9</VATRate></VATInformation>", "<VATRate>19</VATRate></VATInformation>"}}, expect: rulesFor("BR-S-08")},
+		{name: "zero-taxable", about: "the zero-rated taxable amount (BT-116) before the discount on the agency fee",
+			edits: []edit{{"<TaxableAmount>4925.00</TaxableAmount>", "<TaxableAmount>5020.00</TaxableAmount>"}}, expect: rulesFor("BR-Z-08")},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,
