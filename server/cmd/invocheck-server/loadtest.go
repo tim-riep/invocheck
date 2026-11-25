@@ -158,6 +158,16 @@ func startInProcess(ctx context.Context, cfg config.Config, conc int, stderr io.
 		return "", "", nil, err
 	}
 	cfg.DataDir = dir
+	// Nothing of it leaves the process, also with the configuration of a
+	// production gateway: no remote workers and no measurement server
+	// (they would count the checks of the tenant "load", id 1, as the
+	// checks of the real tenant with that id), no storage provider but
+	// the temporary directory's, no metrics listener.
+	cfg.Role = config.RoleAllInOne
+	cfg.Workers.Remote, cfg.Workers.Local = nil, false
+	cfg.Measurement.URL = ""
+	cfg.Blob = config.Default().Blob
+	cfg.Metrics.Listen = ""
 	cfg.HTTP.RatePerKey = 0
 	cfg.TenantLimits = config.TenantLimits{}
 	cfg.HTTP.MaxUploads = max(cfg.HTTP.MaxUploads, 2*conc)

@@ -1360,7 +1360,9 @@ status and code.
 ```sh
 cd server && go build -o /tmp/ics ./cmd/invocheck-server && cd ..
 # A server of its own in this process: temporary data_dir, a tenant
-# without limits; -cpuprofile/-memprofile profile it.
+# without limits; -cpuprofile/-memprofile profile it. Whatever -config
+# says, it runs all-in-one with nothing leaving the process: no remote
+# workers, no measurement server, no other storage provider, no metrics.
 /tmp/ics loadtest -c 8 -n 300 -async 0.5 -cpuprofile cpu.out
 go tool pprof -top -cum /tmp/ics cpu.out
 # A running server, e.g. the compose stack (the key of a tenant).

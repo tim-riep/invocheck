@@ -2,10 +2,14 @@ package main
 
 import (
 	"bytes"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
+	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/tim-riep/invocheck/server/config"
 )
@@ -48,5 +52,39 @@ func TestLoadtestUsage(t *testing.T) {
 		if code := command(cfg, args, nil, &out, &errb); code == 0 {
 			t.Errorf("%v: exit 0", args)
 		}
+	}
+}
+
+// TestLoadtestStaysInProcess: run with the configuration of a production
+// gateway, the load test reaches none of its workers and does not report
+// to its measurement server, which would count the checks of the test's
+// tenant (id 1) as those of the real tenant with that id.
+func TestLoadtestStaysInProcess(t *testing.T) {
+	var hits atomic.Int64
+	ext := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hits.Add(1)
+		http.Error(w, "no", http.StatusServiceUnavailable)
+	}))
+	defer ext.Close()
+	cfg := config.Default()
+	cfg.DataDir = t.TempDir()
+	cfg.Role = config.RoleGateway
+	cfg.Workers.Remote = []string{ext.URL}
+	cfg.Workers.SharedSecret = "0123456789abcdef0123"
+	cfg.Measurement.URL = ext.URL
+	cfg.Measurement.SharedSecret = "0123456789abcdef0123"
+	cfg.Measurement.BatchInterval = config.Duration(time.Millisecond)
+	cfg.Metrics.Listen = "127.0.0.1:1" // would fail to listen
+	cfg.Jobs.NoWorkerWait = 0          // without a worker, fail at once
+	var out, errb bytes.Buffer
+	code := command(cfg, []string{"loadtest", "-invoices", "../../../tests/scenarios/advance-payment/valid-*.xml", "-c", "2", "-n", "4", "-async", "0.5", "-poll", "10ms", "-lang", "en"}, nil, &out, &errb)
+	if code != 0 {
+		t.Fatalf("exit %d: %s %s", code, out.String(), errb.String())
+	}
+	if !strings.Contains(out.String(), "4 checks with a report") {
+		t.Errorf("output:\n%s\n%s", out.String(), errb.String())
+	}
+	if n := hits.Load(); n > 0 {
+		t.Errorf("the load test reached the configured workers or measurement server %d times", n)
 	}
 }
