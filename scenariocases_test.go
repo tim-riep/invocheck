@@ -24,6 +24,9 @@ var updateScenarios = flag.Bool("update-scenarios", false, "rewrite the generate
 //	tests/scenarios/<scenario>/invalid-<variant>-<syntax>.xml
 //	                                                a variant that breaks the rules of
 //	                                                its comment <!-- rules: ... -->
+//	tests/scenarios/<scenario>/warning-<variant>-<syntax>.xml
+//	                                                a variant that only gets the warnings
+//	                                                of its rules comment, so it stays valid
 //
 // A scenario marked handwritten has no billing.xml: its documents are
 // written by hand, to try what the mappings never write (other prefixes,
@@ -67,6 +70,9 @@ type scenarioVariant struct {
 	// reject: only rules of the CIUS break, so the invoice is valid under
 	// EN 16931 and the verdict is reject.
 	reject bool
+	// warn: the rules are warnings only, so the document stays valid; it
+	// is written as warning-<variant>-<syntax>.xml.
+	warn bool
 }
 
 func (v scenarioVariant) rules(syntax string) []string {
@@ -647,6 +653,30 @@ var scenarios = []scenario{
 			edits: []edit{{`mimeCode="image/png"`, `mimeCode="application/zip"`}}, expect: rulesFor("BR-CL-24")},
 		{name: "paid-amount", about: "a card payment of the total of the first invoice, so the amount due is negative but given as zero",
 			edits: []edit{{"<PaidAmount>6541.11</PaidAmount>", "<PaidAmount>7061.07</PaidAmount>"}}, expect: rulesFor("BR-CO-16")},
+	}},
+	{name: "xrechnung-canteen-corrected", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: vatKey("DE271828180", "KB-2026-11-0417-K"), variants: []scenarioVariant{
+		{name: "no-preceding", about: "a corrected invoice (384) that does not name the invoice it corrects (BG-3)",
+			edits: []edit{{"<PrecedingDocument><Reference>KB-2026-11-0417</Reference><IssueDate>2026-11-21</IssueDate></PrecedingDocument>", ""}}, expect: rulesFor("BR-DE-26"), warn: true},
+		{name: "debit-note", about: "the correction sent as a debit note (383), a type XRechnung does not list",
+			edits: []edit{{"<DocumentTypeCode>384</DocumentTypeCode>", "<DocumentTypeCode>383</DocumentTypeCode>"}}, expect: rulesFor("BR-DE-17"), warn: true},
+		{name: "telephone", about: "a telephone number of the seller's contact (BT-42) without digits",
+			edits: []edit{{"<Telephone>+49 228 9930 1170</Telephone>", "<Telephone>Zentrale</Telephone>"}}, expect: rulesFor("BR-DE-27"), warn: true},
+		{name: "line-charge", about: "the staff line's net amount (BT-131) without its line charge, the totals with it",
+			edits: []edit{{"<NetAmount>1417.50</NetAmount>", "<NetAmount>1323.00</NetAmount>"}}, expect: rulesFor("BR-CO-10", "BR-S-08")},
+		{name: "gross-price", about: "a gross price (BT-148) minus the price discount (BT-147) that is not the net price (BT-146)",
+			edits: []edit{{"<PriceDiscount>1.10</PriceDiscount>", "<PriceDiscount>1.20</PriceDiscount>"}}, expect: rulesFor("PEPPOL-EN16931-R046"), reject: true},
+		{name: "iban", about: "a SEPA credit transfer to an IBAN with a wrong check digit and a seller contact without digits",
+			edits: []edit{{"<AccountIdentifier>DE02120300000000202051</AccountIdentifier>", "<AccountIdentifier>DE02120300000000202052</AccountIdentifier>"}, {"<Telephone>+49 228 9930 1170</Telephone>", "<Telephone>Zentrale</Telephone>"}}, expect: rulesFor("BR-DE-19", "BR-DE-27"), warn: true},
+	}},
+	{name: "french-wholesale-cheque", cius: zugferdEN16931, key: vatKey("FR96418732053", "F2026-004871"), variants: []scenarioVariant{
+		{name: "amount-due", about: "the amount due (BT-115) without the deposit paid with the order (BT-113)",
+			edits: []edit{{"<AmountDue>759.68</AmountDue>", "<AmountDue>1059.68</AmountDue>"}}, expect: rulesFor("BR-CO-16")},
+		{name: "allowance-rate", about: "the loyalty discount on the document without its VAT rate (BT-96)",
+			edits: []edit{{"<VATRate>5.5</VATRate><Reason>Remise fidélité", "<Reason>Remise fidélité"}}, expect: rulesFor("BR-S-06", "BR-S-08")},
+		{name: "press-taxable", about: "the newspaper at 2.1 % in the breakdown at the price of one copy too much (BT-116)",
+			edits: []edit{{"<TaxableAmount>33.80</TaxableAmount>", "<TaxableAmount>35.10</TaxableAmount>"}}, expect: rulesFor("BR-S-08")},
+		{name: "seller-vat-check", about: "a French VAT identifier (BT-31) whose key does not match the SIREN",
+			edits: []edit{{"<VATIdentifier>FR96418732053</VATIdentifier>", "<VATIdentifier>FR69418732053</VATIdentifier>"}}, expect: rulesFor("BR-INVOCHECK-2")},
 	}},
 	// xrechnung-collective-credit-note once more, written differently and
 	// without XRechnung: the same key once normalised, see server/measure.
@@ -1364,6 +1394,8 @@ func TestScenarios(t *testing.T) {
 		src := string(b)
 		if *updateScenarios {
 			old, _ := filepath.Glob(filepath.Join(dir, "*valid-*.xml"))
+			warned, _ := filepath.Glob(filepath.Join(dir, "warning-*.xml"))
+			old = append(old, warned...)
 			for _, f := range old {
 				os.Remove(f)
 			}
@@ -1385,6 +1417,10 @@ func TestScenarios(t *testing.T) {
 				if v.reject {
 					verdict = VerdictReject
 				}
+				if v.warn {
+					write(filepath.Join(dir, "warning-"+v.name+"-"+syntax+".xml"), doc, expectation{rules: rules, verdict: VerdictValid, cius: s.cius[syntax], key: s.key})
+					continue
+				}
 				write(filepath.Join(dir, "invalid-"+v.name+"-"+syntax+".xml"), doc, expectation{rules: rules, verdict: verdict, cius: s.cius[syntax]})
 			}
 		}
@@ -1394,7 +1430,7 @@ func TestScenarios(t *testing.T) {
 	// none, for the tests of the server's measurements.
 	var keys []string
 	for f, e := range want {
-		if e.verdict == VerdictValid {
+		if e.verdict == VerdictValid && len(e.rules) == 0 {
 			k := e.key
 			if k == "" {
 				k = "-"

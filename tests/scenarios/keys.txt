@@ -64,6 +64,8 @@ foreign-currency-vat/valid-cii.xml	VAT	DE987654328	USD-2026-0042
 foreign-currency-vat/valid-ubl.xml	VAT	DE987654328	USD-2026-0042
 forwarder-seven-categories/valid-cii.xml	VAT	DE246813573	HL-2026-10-0912
 forwarder-seven-categories/valid-ubl.xml	VAT	DE246813573	HL-2026-10-0912
+french-wholesale-cheque/valid-cii.xml	VAT	FR96418732053	F2026-004871
+french-wholesale-cheque/valid-ubl.xml	VAT	FR96418732053	F2026-004871
 greek-wholesaler-el-prefix/valid-cii.xml	VAT	EL800715345	ΤΔΑ-Α-2026-3187
 greek-wholesaler-el-prefix/valid-ubl.xml	VAT	EL800715345	ΤΔΑ-Α-2026-3187
 handwritten-prefixes/valid-cii.xml	VAT	DE 314 159 262	HW-2026-0001
@@ -142,6 +144,8 @@ wine-free-goods/valid-cii.xml	VAT	DE515253540	WH-26-11-0731
 wine-free-goods/valid-ubl.xml	VAT	DE515253540	WH-26-11-0731
 xrechnung-austrian-consultant/valid-cii.xml	VAT	ATU24680245	2026-AT-0917
 xrechnung-austrian-consultant/valid-ubl.xml	VAT	ATU24680245	2026-AT-0917
+xrechnung-canteen-corrected/valid-cii.xml	VAT	DE271828180	KB-2026-11-0417-K
+xrechnung-canteen-corrected/valid-ubl.xml	VAT	DE271828180	KB-2026-11-0417-K
 xrechnung-cleaning-skonto-tiers/valid-cii.xml	TAX	35/118/40921	GW-2026-11-0118
 xrechnung-cleaning-skonto-tiers/valid-ubl.xml	TAX	35/118/40921	GW-2026-11-0118
 xrechnung-collective-credit-note/valid-cii.xml	TAX	25/200/12345	FL-GS-2026-0009

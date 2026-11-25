@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A French drinks and grocery wholesaler bills a brasserie (Factur-X
+     EN 16931 in CII) at all four rates of mainland France: wine and
+     champagne at 20 % (a line discount of 5 % on the wine and a wooden
+     case as line charge on the champagne), firewood for the pizza oven at
+     10 %, water and juice at 5.5 % with a loyalty discount of 2 % on the
+     document (116.64 x 2 % = 2.3328), and the daily newspaper at 2.1 %
+     (33.80 x 2.1 % = 0.7098). Delivery as document charge at 20 %. A
+     deposit of 300.00 was paid with the order (BT-113) and the rest is
+     paid by cheque (payment means 20), with the French notes on late
+     payment and early payment. A SIREN (scheme 0002) for the seller and a
+     SIRET (scheme 0009) for the buyer. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>F2026-004871</DocumentNumber>
+  <IssueDate>2026-11-20</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-31</PaymentDueDate>
+  <PurchaseOrderReference>BDP-1142</PurchaseOrderReference>
+  <PaymentTerms>Paiement à 30 jours fin de mois par chèque à l'ordre de Comptoir des Chartrons SAS.</PaymentTerms>
+  <Note><SubjectCode>PMD</SubjectCode><Content>Pénalités de retard : trois fois le taux d'intérêt légal. Indemnité forfaitaire pour frais de recouvrement : 40 euros.</Content></Note>
+  <Note><SubjectCode>AAB</SubjectCode><Content>Pas d'escompte pour paiement anticipé.</Content></Note>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Comptoir des Chartrons SAS</Name>
+    <LegalRegistrationIdentifier schemeID="0002">418732053</LegalRegistrationIdentifier>
+    <VATIdentifier>FR96418732053</VATIdentifier>
+    <AdditionalLegalInformation>SAS au capital de 150 000 EUR, RCS Bordeaux 418 732 053</AdditionalLegalInformation>
+    <PostalAddress><Line1>27 quai des Chartrons</Line1><City>Bordeaux</City><PostCode>33000</PostCode><CountryCode>FR</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Service clients</ContactPoint><Telephone>+33 5 56 00 41 87</Telephone><Email>factures@comptoir-chartrons.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Brasserie du Port SARL</Name>
+    <LegalRegistrationIdentifier schemeID="0009">52914786000017</LegalRegistrationIdentifier>
+    <PostalAddress><Line1>5 place de la Bourse</Line1><City>Bordeaux</City><PostCode>33000</PostCode><CountryCode>FR</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <ActualDeliveryDate>2026-11-18</ActualDeliveryDate>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>20</PaymentMeansCode>
+    <PaymentMeansText>Chèque</PaymentMeansText>
+    <RemittanceInformation>F2026-004871</RemittanceInformation>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>2.33</Amount><BaseAmount>116.64</BaseAmount><Percentage>2</Percentage><VATCategoryCode>S</VATCategoryCode><VATRate>5.5</VATRate><Reason>Remise fidélité</Reason><ReasonCode>95</ReasonCode></DocumentAllowance>
+  <DocumentCharge><Amount>15.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>20</VATRate><Reason>Frais de livraison</Reason><ReasonCode>FC</ReasonCode></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>904.08</LineNetTotal>
+    <AllowanceTotal>2.33</AllowanceTotal>
+    <ChargeTotal>15.00</ChargeTotal>
+    <TotalWithoutVAT>916.75</TotalWithoutVAT>
+    <VATTotal>142.93</VATTotal>
+    <TotalWithVAT>1059.68</TotalWithVAT>
+    <PaidAmount>300.00</PaidAmount>
+    <AmountDue>759.68</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>590.64</TaxableAmount><VATAmount>118.13</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>20</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>178.00</TaxableAmount><VATAmount>17.80</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>10</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>114.31</TaxableAmount><VATAmount>6.29</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>5.5</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>33.80</TaxableAmount><VATAmount>0.71</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>2.1</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>48</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>314.64</NetAmount>
+    <Allowance><Amount>16.56</Amount><BaseAmount>331.20</BaseAmount><Percentage>5</Percentage><Reason>Remise quantité</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>6.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>20</VATRate></VATInformation>
+    <ItemInformation><Name>Bordeaux AOC rouge 75 cl</Name><SellerIdentifier>VR-BX-75</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>261.00</NetAmount>
+    <Charge><Amount>3.60</Amount><Reason>Caisse bois</Reason></Charge>
+    <PriceDetails><NetPrice>21.45</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>20</VATRate></VATInformation>
+    <ItemInformation><Name>Champagne brut 75 cl</Name><SellerIdentifier>CH-BR-75</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>144</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>54.72</NetAmount>
+    <PriceDetails><NetPrice>0.38</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>5.5</VATRate></VATInformation>
+    <ItemInformation><Name>Eau minérale plate 1 l</Name><SellerIdentifier>EM-1L</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>36</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>61.92</NetAmount>
+    <PriceDetails><NetPrice>1.72</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>5.5</VATRate></VATInformation>
+    <ItemInformation><Name>Jus d'orange pressé 1 l</Name><SellerIdentifier>JO-1L</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>MTQ</UnitCode>
+    <NetAmount>178.00</NetAmount>
+    <PriceDetails><NetPrice>89.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>10</VATRate></VATInformation>
+    <ItemInformation><Name>Bois de chauffage chêne pour four à pizza, stère</Name><SellerIdentifier>BC-CH</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>6</LineIdentifier>
+    <Quantity>26</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>33.80</NetAmount>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1.30</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>2.1</VATRate></VATInformation>
+    <ItemInformation><Name>Quotidien régional, livraison novembre</Name><SellerIdentifier>PR-QR</SellerIdentifier></ItemInformation>
+  </Line>
+</BillingDocument>

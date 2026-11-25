@@ -1974,18 +1974,37 @@ and e-mail addresses, and fails the run if it finds one.
   rebate for a quarter with its period, refunded to the buyer's account,
   whose variants put the biscuits at 23 % (BR-S-08), leave out the number
   of the corrected invoice (BR-55 with UBL-SR-07 in UBL, FX-SCH-A-000415
-  in CII) or break the Polish check digit. Two cases cannot be
-  variants:
-  CEN does not
-  report BR-CO-25 (an amount due without due date or payment terms), and a
-  type code XRechnung does not list (BR-DE-17) is a warning only. CEN
-  checks a VAT amount only to within one unit of the currency, so a VAT
-  amount cut off at the cent instead of rounded breaks no rule.
+  in CII) or break the Polish check digit; an XRechnung corrected invoice
+  (384) of a canteen caterer to a federal authority, naming the invoice it
+  replaces (BG-3): meals at 7 % with a volume discount per line, salad by
+  weight, coffee with gross price and price discount, staff with a
+  Saturday supplement as line charge, delivery as document charge at 7 %
+  and a reduction at 19 %, whose variants leave the line charge out of
+  the line net amount (BR-CO-10, BR-S-08) or give a gross price minus
+  discount that is not the net price (PEPPOL-EN16931-R046, reject), and
+  whose warning variants (see below) leave out BG-3 (BR-DE-26), send it
+  as debit note 383 (BR-DE-17), write the seller's telephone without
+  digits (BR-DE-27) or with it an IBAN with a wrong check digit
+  (BR-DE-19); a French drinks wholesaler's invoice to a brasserie at all
+  four rates of mainland France (20 %, 10 %, 5.5 % and 2.1 %), with a line
+  discount, a line charge, a loyalty discount on the document at 5.5 %, a
+  deposit paid with the order (BT-113) and the rest by cheque (payment
+  means 20), whose variants forget the deposit in the amount due
+  (BR-CO-16), leave the rate out of the document allowance (BR-S-06,
+  BR-S-08), put one newspaper too many into the 2.1 % breakdown (BR-S-08)
+  or break the key of the French VAT identifier (BR-INVOCHECK-2). One case
+  cannot be a variant: CEN does not report BR-CO-25 (an amount due
+  without due date or payment terms). CEN checks a VAT amount only to
+  within one unit of the currency, so a VAT amount cut off at the cent
+  instead of rounded breaks no rule.
   `billing.xml` is the BillingDocument written by hand, `valid-ubl.xml` and
   `valid-cii.xml` are written from it by the mappings and must be valid
   and map back to the same values, and every `invalid-<variant>-<syntax>.xml`
   breaks it on purpose and must report exactly the rules of its `rules`
   comment, with the verdict invalid, or reject where only the CIUS breaks.
+  A `warning-<variant>-<syntax>.xml` gets only the warnings of its `rules`
+  comment and stays valid (rules of XRechnung such as BR-DE-17, BR-DE-19,
+  BR-DE-26 and BR-DE-27 are warnings); it has no line in `keys.txt`.
   `handwritten-prefixes` is written by hand instead, in UBL and CII with
   unusual namespace prefixes and a VAT identifier with spaces; both must map
   to the same values.

@@ -20,6 +20,8 @@ func TestCENOneToOne(t *testing.T) {
 	files = append(files, cii...)
 	scenarios, _ := filepath.Glob(scenariosDir + "/*/*valid-*.xml")
 	files = append(files, scenarios...)
+	warned, _ := filepath.Glob(scenariosDir + "/*/warning-*.xml")
+	files = append(files, warned...)
 	if dir := os.Getenv("EN16931_CEN_EXAMPLES"); dir != "" {
 		filepath.WalkDir(dir, func(p string, d os.DirEntry, err error) error {
 			if err == nil && !d.IsDir() && strings.HasSuffix(p, ".xml") {
