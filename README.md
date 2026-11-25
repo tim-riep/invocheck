@@ -1043,7 +1043,8 @@ known), and one without its job's record below a slug another tenant had
 before (it may be that tenant's), is left and named in the log; an
 archive whose newest object is younger than ten minutes is left for a
 later run, as a running server may be writing it; other
-objects are left alone:
+objects, also those whose job id in the key is not one the server
+makes, are left alone:
 
 | Provider | Backup |
 |---|---|
