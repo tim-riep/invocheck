@@ -2011,7 +2011,16 @@ and e-mail addresses, and fails the run if it finds one.
   cereals (AE), whose variants leave out the buyer's VAT identifier
   (BR-AE-02), break the Romanian check digit (BR-INVOCHECK-2), put VAT on
   the wheat in the breakdown only (BR-AE-09, BR-CO-14, BR-CO-17) or the
-  wholemeal flour at 21 % (BR-S-08). One case
+  wholemeal flour at 21 % (BR-S-08); an outdoor centre in Kranjska Gora
+  billing a German school's support association (no VAT identifier) for
+  a camp week at 9.5 % and 22 % with an exempt tourist tax, a line
+  discount, a document allowance and charge at 9.5 %, a VAT amount that
+  ends in a half cent and a deposit, whose variants break the Slovenian
+  check digit (BR-INVOCHECK-2), put the bike rental at 9.5 % (BR-S-08),
+  leave out the exemption reason (BR-E-10) or the reason of the line
+  discount (BR-42, BR-CO-23), or drop the teachers' free places from
+  the allowance total (BR-CO-11,
+  BR-CO-13). One case
   cannot be a variant: CEN does not report BR-CO-25 (an amount due
   without due date or payment terms). CEN checks a VAT amount only to
   within one unit of the currency, so a VAT amount cut off at the cent

@@ -1293,6 +1293,20 @@ var scenarios = []scenario{
 		{name: "seller-vat-check", about: "a Finnish VAT identifier of the seller with a wrong check digit",
 			edits: []edit{{"<VATIdentifier>FI24681357</VATIdentifier>", "<VATIdentifier>FI24681358</VATIdentifier>"}}, expect: rulesFor("BR-INVOCHECK-2")},
 	}},
+	// Slovenia: a decimal rate of 9.5 % with a VAT amount that ends in a
+	// half cent, an exempt tourist tax and a buyer without VAT identifier.
+	{name: "slovenian-school-camp-week", cius: zugferdEN16931, key: vatKey("SI58932178", "2026-AC-00318"), variants: []scenarioVariant{
+		{name: "seller-vat-check", about: "a Slovenian VAT identifier of the seller with a wrong check digit",
+			edits: []edit{{"<VATIdentifier>SI58932178</VATIdentifier>", "<VATIdentifier>SI58932179</VATIdentifier>"}}, expect: rulesFor("BR-INVOCHECK-2")},
+		{name: "rental-rate", about: "the rental of bikes at the 9.5 % of the chairlift, the breakdown unchanged",
+			edits: []edit{{"<VATRate>22</VATRate></VATInformation>\n    <ItemInformation><Name>Izposoja", "<VATRate>9.5</VATRate></VATInformation>\n    <ItemInformation><Name>Izposoja"}}, expect: rulesFor("BR-S-08")},
+		{name: "tourist-tax-reason", about: "the tourist tax as exempt without exemption reason or code",
+			edits: []edit{{"<ExemptionReason>Turistična taksa, oproščeno DDV</ExemptionReason>", ""}}, expect: rulesFor("BR-E-10")},
+		{name: "line-allowance-reason", about: "the group discount on the half board without reason (BT-139) or reason code (BT-140)",
+			edits: []edit{{"<Reason>Skupinski popust</Reason><ReasonCode>95</ReasonCode>", ""}}, expect: rulesFor("BR-42", "BR-CO-23")},
+		{name: "allowance-total", about: "an allowance total (BT-107) without the free places of the teachers",
+			edits: []edit{{"<AllowanceTotal>460.00</AllowanceTotal>", "<AllowanceTotal>0.00</AllowanceTotal>"}}, expect: rulesFor("BR-CO-11", "BR-CO-13")},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- An outdoor centre in Kranjska Gora bills a German school's support
+     association for a camp week of 30 pupils: half board with a group
+     discount of 5 % on the line and the chairlift passes at 9.5 %,
+     guided climbing and the rental of bikes at 22 %, the tourist tax as
+     exempt, the bus from the airport as a document charge at 9.5 % and
+     the free places of the two teachers as a document allowance at
+     9.5 %; 9315.00 x 9.5 % = 884.925, rounded up. A deposit of 4000.00
+     was paid on booking (BT-113), the rest by SEPA credit transfer. The
+     buyer has no VAT identifier. The Slovenian VAT identifier has eight
+     digits, the last a check digit modulo 11. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>2026-AC-00318</DocumentNumber>
+  <IssueDate>2026-09-19</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-10-07</PaymentDueDate>
+  <PurchaseOrderReference>Bergwoche 8. Klassen 2026</PurchaseOrderReference>
+  <PaymentTerms>Plačilo v 18 dneh na TRR.</PaymentTerms>
+  <Note><Content>Ara v znesku 4.000,00 EUR plačana 15.07.2026. Dva spremljevalca brezplačno.</Content></Note>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Alpski center Vitranc d.o.o.</Name>
+    <LegalRegistrationIdentifier>8412763000</LegalRegistrationIdentifier>
+    <VATIdentifier>SI58932178</VATIdentifier>
+    <PostalAddress><Line1>Borovška cesta 103</Line1><City>Kranjska Gora</City><PostCode>4280</PostCode><CountryCode>SI</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Računovodstvo</ContactPoint><Telephone>+386 4 588 14 20</Telephone><Email>racuni@vitranc-center.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Förderverein Gymnasium am Inn e.V.</Name>
+    <PostalAddress><Line1>Innstraße 12</Line1><City>Rosenheim</City><PostCode>83022</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Herr Brandl</ContactPoint><Email>bergwoche@gymnasium-am-inn.example</Email></Contact>
+  </Buyer>
+  <Delivery>
+    <BillingPeriod><StartDate>2026-09-14</StartDate><EndDate>2026-09-19</EndDate></BillingPeriod>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>SI00 2026-AC-00318</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>SI44029000045612338</AccountIdentifier><AccountName>Alpski center Vitranc d.o.o.</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>460.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>9.5</VATRate><Reason>Brezplačno bivanje dveh spremljevalcev</Reason></DocumentAllowance>
+  <DocumentCharge><Amount>280.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>9.5</VATRate><Reason>Avtobusni prevoz Ljubljana–Kranjska Gora</Reason></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>13852.50</LineNetTotal>
+    <AllowanceTotal>460.00</AllowanceTotal>
+    <ChargeTotal>280.00</ChargeTotal>
+    <TotalWithoutVAT>13672.50</TotalWithoutVAT>
+    <VATTotal>1802.33</VATTotal>
+    <TotalWithVAT>15474.83</TotalWithVAT>
+    <PaidAmount>4000.00</PaidAmount>
+    <AmountDue>11474.83</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>9315.00</TaxableAmount><VATAmount>884.93</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>9.5</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>4170.00</TaxableAmount><VATAmount>917.40</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>22</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>187.50</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Turistična taksa, oproščeno DDV</ExemptionReason></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Note>30 učencev, 5 noči</Note>
+    <Quantity>150</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>6555.00</NetAmount>
+    <Allowance><Amount>345.00</Amount><BaseAmount>6900.00</BaseAmount><Percentage>5</Percentage><Reason>Skupinski popust</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>46.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>9.5</VATRate></VATInformation>
+    <ItemInformation><Name>Polpenzion, večposteljna soba</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>30</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2940.00</NetAmount>
+    <BillingPeriod><StartDate>2026-09-15</StartDate><EndDate>2026-09-19</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>98.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>9.5</VATRate></VATInformation>
+    <ItemInformation><Name>Vozovnica za sedežnico Vitranc, 5 dni, mladina</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>150</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>3300.00</NetAmount>
+    <PriceDetails><NetPrice>22.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>22</VATRate></VATInformation>
+    <ItemInformation><Name>Vodeno plezanje in pohodništvo v skupini</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>60</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>870.00</NetAmount>
+    <PriceDetails><NetPrice>14.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>22</VATRate></VATInformation>
+    <ItemInformation><Name>Izposoja gorskih koles in čelad</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Quantity>150</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>187.50</NetAmount>
+    <PriceDetails><NetPrice>1.25</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Turistična taksa, mladi od 7 do 18 let</Name></ItemInformation>
+  </Line>
+</BillingDocument>
