@@ -1132,6 +1132,10 @@ var scenarios = []scenario{
 		{name: "charge-negative", about: "the delivery charge (BT-99) with a negative amount, the totals unchanged",
 			edits: []edit{{"<DocumentCharge><Amount>30.00</Amount>", "<DocumentCharge><Amount>-30.00</Amount>"}}, expect: rulesFor("BR-CO-12", "BR-S-08")},
 	}},
+	// car-repair-fleet-deposit sent again with a tax number besides the
+	// VAT identifier and the number in lower case: one document for the
+	// server.
+	{name: "resend-car-repair", cius: zugferdEN16931, key: vatKey("DE318472059", "ws-26-11-0742")},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

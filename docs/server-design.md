@@ -587,7 +587,12 @@ same for a key of BT-32: the credit note of
 counts once (normalisation drops the spaces, but keeps the slashes).
 `resend-lab-supplies` is `xrechnung-university-lab-supplies` sent again as
 a plain EN 16931 invoice with the VAT identifier `DE-135.724.680`: hyphen
-and dots are dropped, so it counts once too. `debit-note-interest` shows a
+and dots are dropped, so it counts once too. `resend-car-repair` is
+`car-repair-fleet-deposit` sent again with a tax number added besides the
+VAT identifier and the number in lower case: the VAT identifier wins, so
+it counts once. (Sent again with the tax number only, it would be keyed
+by BT-32 and count twice; no fixture, the rule is as specified.)
+`debit-note-interest` shows a
 limit of the key: a debit note not subject to VAT (O) must not carry the
 seller's VAT identifier (BR-O-02), so its key is built from the tax
 number, while the seller's invoices are keyed by the VAT identifier. That

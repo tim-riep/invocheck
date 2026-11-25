@@ -80,6 +80,8 @@ northern-ireland-goods/valid-cii.xml	VAT	DE441333223	HT-2026-04471
 northern-ireland-goods/valid-ubl.xml	VAT	DE441333223	HT-2026-04471
 not-countable/valid-cii.xml	-
 not-countable/valid-ubl.xml	-
+resend-car-repair/valid-cii.xml	VAT	DE318472059	ws-26-11-0742
+resend-car-repair/valid-ubl.xml	VAT	DE318472059	ws-26-11-0742
 resend-duplicate/valid-cii.xml	VAT	DE 987 654 328	usd-2026-0042
 resend-duplicate/valid-ubl.xml	VAT	DE 987 654 328	usd-2026-0042
 resend-lab-supplies/valid-cii.xml	VAT	DE-135.724.680	LV-2026-48213

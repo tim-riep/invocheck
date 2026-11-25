@@ -1841,7 +1841,10 @@ and e-mail addresses, and fails the run if it finds one.
   invoicing period, whose variants use what BASIC leaves out (a purchase
   order line reference BT-132, a buyer accounting reference of a line
   BT-133; a line note and a line period are part of BASIC) and give the
-  charge a negative amount (BR-CO-12, BR-S-08). Two cases cannot be
+  charge a negative amount (BR-CO-12, BR-S-08); `resend-car-repair`, the
+  car repair shop's invoice sent again with a tax number besides the VAT
+  identifier and the document number in lower case (one document for the
+  server, keyed by the VAT identifier). Two cases cannot be
   variants:
   CEN does not
   report BR-CO-25 (an amount due without due date or payment terms), and a
