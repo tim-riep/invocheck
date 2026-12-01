@@ -1336,7 +1336,10 @@ Retention reads a job's files for its archive and deletes a tenant's
 buffer through the same store (`retention.Options.BufferDir` becomes a
 store). Then `buffer.provider` names a provider of `blob.providers`
 (sealed like archives when `blob.encryption` is on) and
-`deploy/ha/compose.ha.yml` drops its shared volume for MinIO. Until
+`deploy/ha/compose.ha.yml` drops its shared volume for MinIO. Mind that
+`blob.FS.Put` syncs every file to the disk (right for archives): the
+buffer's default should skip that (an option of `blob.FS`), or every
+sync check pays three syncs it does not pay today. Until
 then, several gateways need `data_dir/buffer` on a shared volume, as
 the HA compose file has it.
 
