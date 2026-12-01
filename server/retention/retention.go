@@ -176,6 +176,14 @@ func (m *Manager) Start(ctx context.Context) {
 // database runs the retention sweep (HA milestone H6).
 const LeaseSweep = "retention.sweep"
 
+// SweepGrace is how long ago a job must have finished before the sweep
+// of a shared database archives it: until then the gateway that ran it
+// archives it (Enqueue). The two would otherwise put the same objects at
+// once, and the one whose provider failed midway deleted again what it
+// had put, which were the other's objects of a recorded archive. In one
+// process the two are kept apart by the jobs being archived (claim).
+const SweepGrace = 10 * time.Minute
+
 // lead reports whether this process runs the sweep now: always on its
 // own database; with Options.Shared, while it holds LeaseSweep (three
 // sweep intervals, renewed by each sweep). The sweep is idempotent, so a
@@ -306,6 +314,11 @@ func (m *Manager) archive(ctx context.Context, job *store.Job, skip map[string]b
 	// is not served, deleted at its date or exported, and counts in the
 	// usage of the slug's next tenant.
 	undo := func() {
+		// Another gateway's archiving of the job put the same keys and
+		// recorded them: they are its objects now.
+		if _, err := m.o.DB.ArchiveOfJob(context.WithoutCancel(ctx), j.TenantID, j.ID); err == nil {
+			return
+		}
 		for _, f := range files {
 			bs.Delete(context.WithoutCancel(ctx), prefix+f)
 		}
@@ -430,6 +443,7 @@ func (m *Manager) SweepNow(ctx context.Context) (SweepResult, error) {
 	// does not keep the jobs of other providers from their archive.
 	down := map[string]bool{}
 	skipped := 0
+	now := m.o.DB.Now()
 	var lastJob *store.Job
 	for ctx.Err() == nil {
 		var missed []*store.Job
@@ -443,6 +457,11 @@ func (m *Manager) SweepNow(ctx context.Context) (SweepResult, error) {
 			return res, err
 		}
 		for _, j := range missed {
+			if m.o.Shared && j.FinishedAt != nil && now.Sub(*j.FinishedAt) < SweepGrace {
+				// Its gateway archives it (Enqueue); the next sweep
+				// takes it if that failed.
+				continue
+			}
 			err := m.archive(ctx, j, down)
 			var pe *ProviderError
 			switch {

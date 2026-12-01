@@ -764,6 +764,7 @@ func TestSharedSweepUnderLease(t *testing.T) {
 	ctx := context.Background()
 	acme := e.tenant("acme", 3)
 	e.job(acme, "aaaaaaaaaaaaaaaaaaaaaaaaaa", false)
+	e.now = e.now.Add(retention.SweepGrace) // a job its gateway did not archive
 	if _, held, err := e.db.HoldLease(ctx, retention.LeaseSweep, "other-gateway", time.Hour); err != nil || !held {
 		t.Fatalf("the other gateway's lease: %v %v", held, err)
 	}
@@ -790,4 +791,75 @@ func TestSharedSweepUnderLease(t *testing.T) {
 	if _, held, err := e.db.HoldLease(ctx, retention.LeaseSweep, "third-gateway", time.Hour); err != nil || !held {
 		t.Errorf("the lease after the stop: %v %v", held, err)
 	}
+}
+
+// With Shared the sweep leaves a job that finished less than SweepGrace
+// ago to the gateway that ran it, which archives it itself: both would
+// put the same objects at once, and the one whose provider failed midway
+// deleted the other's objects of a recorded archive.
+func TestSharedSweepLeavesFreshJobs(t *testing.T) {
+	e := setup(t)
+	ctx := context.Background()
+	acme := e.tenant("acme", 3)
+	e.job(acme, "aaaaaaaaaaaaaaaaaaaaaaaaaa", false)
+	reg, _ := blob.NewRegistry(map[string]blob.Store{"default": e.fs}, "default")
+	m := retention.New(retention.Options{DB: e.db, Blobs: reg, BufferDir: e.buffer, Shared: true})
+	e.now = e.now.Add(retention.SweepGrace - time.Second)
+	if res, err := m.SweepNow(ctx); err != nil || res.Archived != 0 {
+		t.Fatalf("sweep of a fresh job: %+v %v", res, err)
+	}
+	if got := e.keys("acme/"); len(got) != 0 {
+		t.Fatalf("a fresh job archived by the sweep: %v", got)
+	}
+	e.now = e.now.Add(time.Second)
+	if res, err := m.SweepNow(ctx); err != nil || res.Archived != 1 {
+		t.Fatalf("sweep after the grace: %+v %v", res, err)
+	}
+	if got := e.keys("acme/"); len(got) != 2 {
+		t.Fatalf("keys: %v", got)
+	}
+}
+
+// An archiving that fails midway after another gateway archived the same
+// job and recorded it leaves the objects in its undo: they are the other
+// gateway's (the same keys).
+func TestUndoLeavesRecordedArchive(t *testing.T) {
+	e := setup(t)
+	ctx := context.Background()
+	kilo := e.tenant("kilo", 3)
+	j := e.job(kilo, "bbbbbbbbbbbbbbbbbbbbbbbbbb", false)
+	hs := &hookStore{Store: e.fs, put: func(key string) error {
+		if !strings.HasSuffix(key, "/report.json") {
+			return nil
+		}
+		if err := e.m.Archive(ctx, j); err != nil { // the other gateway
+			t.Error(err)
+		}
+		return errors.New("connection reset")
+	}}
+	reg, _ := blob.NewRegistry(map[string]blob.Store{"default": hs}, "default")
+	defer reg.Close()
+	m := retention.New(retention.Options{DB: e.db, Blobs: reg, BufferDir: e.buffer, Shared: true})
+	if err := m.Archive(ctx, j); err == nil {
+		t.Fatal("no error of the failed put")
+	}
+	if _, err := e.db.ArchiveOfJob(ctx, kilo.ID, j.ID); err != nil {
+		t.Fatalf("the other gateway's archive: %v", err)
+	}
+	if got := e.keys("kilo/"); len(got) != 2 {
+		t.Fatalf("the other gateway's objects after the undo: %v", got)
+	}
+}
+
+// hookStore calls put before each Put; its error fails the Put.
+type hookStore struct {
+	blob.Store
+	put func(key string) error
+}
+
+func (s *hookStore) Put(ctx context.Context, key string, r io.Reader, size int64) error {
+	if err := s.put(key); err != nil {
+		return err
+	}
+	return s.Store.Put(ctx, key, r, size)
 }
