@@ -1476,7 +1476,10 @@ schema of SQLite's version 3 in one transaction under an advisory lock
 IGNORE` became `ON CONFLICT DO NOTHING`, the daily upsert qualifies its
 columns, and on PostgreSQL the document row of a key is read `FOR
 UPDATE`, as two servers may count checks of one key at once (SQLite's
-transactions are immediate). Configuration: `measurement.database`
+transactions are immediate). A batch takes its locks in one order (its
+events and documents sorted by tenant, key and check, then each daily
+row once with the batch's sum, sorted), so concurrent batches do not
+deadlock (AT4). Configuration: `measurement.database`
 (`driver`, `dsn`, `dsn_file`, checked like `database`); its own setting
 rather than the main database's, so a measurement server needs no access
 to the tenants' data, and the measurement tables (`daily`, `events`)
@@ -1752,6 +1755,8 @@ are its finding numbers.
   first event over the limit (Q4).
 - A document counts in the group of its earliest check, also when that
   check arrives after a later one (E1).
+- On PostgreSQL concurrent batches take their row locks in one order, so
+  they do not deadlock (AT4).
 
 ### Retention and storage
 
@@ -1906,6 +1911,10 @@ are its finding numbers.
   backup lacks as deleted, so their ids stay taken (AD4); restored on a
   new host without that database, a new tenant can take the id of a
   tenant created after the backup, whose measurement counts then add up.
+- Across gateways, a recount of the archive usage (admin panel) is not
+  kept apart from an archiving on another gateway (N1 holds in one
+  process): the usage may be off by that archive until the next
+  recount.
 - Not done: weights per tenant in the queue, a history of the limits'
   usage, an apt/dnf repository and package signatures, per-tenant check
   durations on the workers.

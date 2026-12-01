@@ -2968,7 +2968,7 @@ Three findings.
 
 Reviewed the night's commits since `0bcf3c7` once more, against several
 gateways on one database and against the PostgreSQL versions the
-README names. Three findings.
+README names. Four findings.
 
 - **AT1 The turns of the round robin were taken on each gateway's
   clock.** The queue orders the tenants by their `turn`, written by
@@ -2995,6 +2995,22 @@ README names. Three findings.
   PostgreSQL takes only from 16; CI ran on 17 only. The subquery has an
   alias; the server suite passes on 13 and 15, and CI's PostgreSQL is
   13, the oldest version the README names.
+- **AT4 Concurrent batches deadlocked on a PostgreSQL measurement
+  database.** A batch changed its rows in the order of its events: the
+  event, its document, the daily row of its group, and for a document
+  taken over from a later check that check's daily row. Two batches
+  whose events met the same groups in another order (two measurement
+  servers on one database, or one server taking the batches of several
+  reporters at once) locked each other's rows; PostgreSQL aborted one of
+  them a second later. In a test of 200 batches from two servers 189
+  failed so and took three minutes; the outboxes send them again, so no
+  check was lost, but the measurement fell behind under load. A batch
+  now takes its locks in one order: its events and documents sorted by
+  tenant, key and check, then each daily row once, with the batch's sum,
+  sorted by its key (a group with only documents taken back is updated,
+  never made, and never counts below zero). Test
+  `TestConcurrentBatchesInAnyOrder` (60 batches in opposite orders over
+  two stores; it failed on PostgreSQL before).
 
 ## Forty-second review after M14 (AU)
 
