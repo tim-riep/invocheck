@@ -345,6 +345,9 @@ func TestAdmitShared(t *testing.T) {
 	if err != nil || no != nil {
 		t.Fatal(no, err)
 	}
+	if u, err := g1.Usage(ctx, id); err != nil || u.Running != 2 {
+		t.Fatalf("usage on one gateway: %+v %v, want 2 running", u, err)
+	}
 	if _, no, err := g1.Admit(ctx, id, true); err != nil || no == nil || no.Code != "too_many_checks" {
 		t.Fatalf("a third check at once was admitted: %v %v", no, err)
 	}

@@ -406,7 +406,8 @@ func (g *Guard) RefundJob(ctx context.Context, tenantID int64, accepted time.Tim
 // Usage is what a tenant uses now, for the panels.
 type Usage struct {
 	Limits store.Limits
-	// Running are the checks running; Today the checks counted today
+	// Running are the checks running (with Share and a limit of checks
+	// at once: on every gateway); Today the checks counted today
 	// (UTC); Left the requests the tenant may make now (-1: no limit).
 	Running, Today, Left int
 }
@@ -417,7 +418,14 @@ func (g *Guard) Usage(ctx context.Context, tenantID int64) (Usage, error) {
 		return Usage{Left: -1}, nil
 	}
 	today, err := g.db.DailyChecks(ctx, tenantID)
-	return Usage{Limits: g.Limits(tenantID), Running: g.Running(tenantID), Today: today, Left: g.Left(tenantID)}, err
+	l, running := g.Limits(tenantID), g.Running(tenantID)
+	// Shared with a limit: the checks of every gateway (ShareSlot).
+	if g.shared && l.Concurrent > 0 {
+		if n, err := g.db.Slots(ctx, tenantID); err == nil {
+			running = max(running, n)
+		}
+	}
+	return Usage{Limits: l, Running: running, Today: today, Left: g.Left(tenantID)}, err
 }
 
 // RetryAfter is d as the seconds of a Retry-After header, at least 1.
