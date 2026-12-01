@@ -3014,6 +3014,10 @@ README names. Four findings.
 
 ## Forty-second review after M14 (AU)
 
+Reviewed the server against what PostgreSQL refuses and SQLite takes:
+text with a NUL byte or bytes that are not UTF-8, from clients, forms,
+headers and reporters. Six findings.
+
 - **AU1 On PostgreSQL the login limit per user counted nothing across
   the gateways, and text a client chose could fail a request.**
   PostgreSQL refuses a NUL byte and bytes that are not UTF-8 in text;

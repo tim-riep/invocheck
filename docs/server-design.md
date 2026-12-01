@@ -1679,7 +1679,9 @@ are its finding numbers.
   login form uses a double-submit cookie.
 - Login limits per address (the real client behind a trusted proxy,
   IPv6 by /64) and per user; the user's bucket is charged only when the
-  address has attempts left (V1). At most four password hashes are
+  address has attempts left (V1); on PostgreSQL both are counted across
+  the gateways too, and a successful login forgets the user's count
+  there as in memory (H4, AU5). At most four password hashes are
   computed at once (S5); an unknown user and a user without a password
   cost one hash too (S6).
 - A new password ends the user's other sessions (W2), and so does
@@ -1746,8 +1748,9 @@ are its finding numbers.
 - Every process reports through the durable outbox, also all-in-one
   into its own store, so there is one path with batch ids and
   idempotence. A batch the server refuses (400, 413, 422) is dropped at
-  once instead of blocking the order (R1); unknown fields are ignored,
-  so newer workers can report to an older server (S1).
+  once instead of blocking the order (R1), as is one whose text
+  PostgreSQL could not store (AU6); unknown fields are ignored, so newer
+  workers can report to an older server (S1).
 - Events carry the check id, so a failover or a restarted job counts
   once (P2). Events and batch ids are kept for `measurement.keep_events`
   and pruned in chunks (T3, V6); `daily` and `documents` stay. Events
