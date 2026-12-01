@@ -1216,6 +1216,27 @@ Decisions (the owner was not available; these are the defaults taken):
   (`VACUUM INTO`); on PostgreSQL the operator uses `pg_dump`/PITR and
   `admin backup` says so. Tenant export works on both.
 
+State a gateway keeps in its own memory today (inventory taken with
+H1; each item names the milestone that moves it):
+
+| State | Where | Moves with |
+|---|---|---|
+| Queue of waiting jobs, per-tenant round robin | `jobs.Manager` (`queues`, `pending`) | H2 |
+| Running checks per tenant (limit `concurrent`) | `limits.Guard.running` | H2: counted from the running job rows (sync checks are job rows too, D3) inside the claim |
+| Requests per minute per tenant, per API key | `limits.Guard.buckets`, `auth.LimitPerKey` | H4 |
+| Login attempts per address and account | `auth.Limiter` | H4 |
+| Job inputs and reports | `data_dir/buffer` | H3 |
+| Callback attempts in flight | `callback.Deliverer.inflight` | H6 (delivery leases) |
+| One export per tenant at a time | `retention.Manager.exporting` | H6 (a lease row `export:{tenant}`) |
+| Limits of a tenant (5 s), OIDC discovery | caches | stay: a short cache is fine on each gateway |
+| Sessions, CSRF tokens | `sessions` table; `last_seen_at` written at most once a minute | already shared (H5 only adds the test) |
+
+The sweepers move under leases only once what they touch is shared:
+the retention sweep archives jobs from the local buffer and the buffer
+sweep deletes local files, so both stay per gateway until H3; the panel
+sweep (sessions, audit log) touches only the database and runs under a
+lease already.
+
 Milestones (each about one engineer-hour):
 
 **H1 Store abstraction and the PostgreSQL driver.** *Done.* Dialect layer
@@ -1503,6 +1524,13 @@ are its finding numbers.
 
 ### Operations
 
+- PostgreSQL as an optional main database (H1, `database.driver`): the
+  same repositories and migration versions as SQLite; `db backup` and
+  `db restore` of the main database refuse there (pg_dump or PITR
+  instead). Sweepers that must run once among several gateways take a
+  lease row (`leader_leases`, H6) rather than a PostgreSQL advisory lock,
+  which would be tied to one pooled connection; only the migrations use
+  an advisory lock, scoped to their transaction.
 - Audit log (`audit_log` in `main.db`, kept `audit.retention`, 365
   days): logins, failed logins, logouts and every change by the panels
   and the subcommands, never a secret; writing it never fails a request.
