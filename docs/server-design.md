@@ -46,7 +46,7 @@ serves every job. H7 is done: the measurement database can be
 PostgreSQL (`measurement.database`), shared by several measurement
 servers. H9 is done: `db copy` moves a single node's databases to
 PostgreSQL. H6 is done: the sweepers run under leader leases and
-callback deliveries are claimed. H5 is mostly done. H8 is done:
+callback deliveries are claimed. H5 is done. H8 is done:
 `deploy/ha/` runs two gateways behind Caddy on one PostgreSQL with the
 buffer in MinIO and one measurement database, and kills one mid-run.
 The limit of checks at once per tenant is counted across the gateways
@@ -1410,13 +1410,17 @@ middleware of two gateways over one store, a failing store.
 
 **H5 Sessions and panel state audit.** No per-gateway state left in the
 panels and OIDC; touch throttling; a test that logs in on one panel
-instance and continues on another. *Mostly done:* the inventory above
+instance and continues on another. *Done:* the inventory above
 found no session, CSRF or OIDC state in a gateway's memory (OIDC state
 and nonce are in cookies), `last_seen_at` is written at most once a
 minute already, and `TestPanelSessionAcrossGateways` logs in on one
 gateway, uses the session and a CSRF token of the first on a second
 gateway over the same database, logs out there and finds the session
 gone on the first. The login limiter is shared since H4.
+`TestOIDCLoginAcrossGateways` starts an OIDC login on one gateway and
+lets the provider's redirect land on another under the same address
+(as behind a balancer): the second finishes it from the flow cookie and
+the session works on both.
 
 **H6 Leader leases for sweepers and callback claims.** `leader_leases`,
 the sweepers under it, deliveries claimed with a lease; tests with two

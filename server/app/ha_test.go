@@ -6,9 +6,11 @@ import (
 	"crypto/rand"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"testing"
 	"time"
 
@@ -121,6 +123,49 @@ func TestJobAcrossGateways(t *testing.T) {
 		}
 		if _, err := os.Stat(filepath.Join(dir, "acme", id, "invoice.xml")); !os.IsNotExist(err) {
 			t.Errorf("the input after DELETE: %v", err)
+		}
+	}
+}
+
+// An OIDC login that starts on one gateway and comes back from the
+// provider to another (HA milestone H5): the flow's state, nonce and
+// verifier are in the browser's cookie, not in a gateway's memory, so the
+// second gateway finishes it and the session works on both.
+func TestOIDCLoginAcrossGateways(t *testing.T) {
+	a, _ := newOIDCServer(t, nil)
+	c := testConfig(func(c *config.Config) { c.OIDC.AllowPrivate, c.OIDC.AllowInsecure = true, true })
+	pn := panel.New(panel.Options{
+		DB: a.db, Worker: local(t), Jobs: a.jobs, SyncTimeout: c.HTTP.SyncTimeout.D(),
+		BufferTTL: c.Buffer.TTL.D(), BufferMaxTTL: c.Buffer.MaxTTL.D(), Password: cheap,
+		OIDC: NewOIDC(c, a.db, nil), Origin: Origin(c),
+	})
+	d := Deps{Worker: local(t), Jobs: a.jobs, Directory: DBDirectory{DB: a.db}, Keys: a.db, Panel: pn,
+		Admin: NewAdmin(c, pn, nil, a.jobs), Shared: NewShared(c, pn, testSharedDelay), Log: testLogger(&syncBuffer{})}
+	bs := httptest.NewTLSServer(New(c, d))
+	t.Cleanup(bs.Close)
+	b := &panelFixture{Server: bs, db: a.db, jobs: a.jobs, keys: a.keys, users: a.users, clock: a.clock}
+
+	onA := a.browser(t)
+	onB := &browser{t: t, f: b, c: onA.c}
+	// The callback goes to gateway B under the address of A, as behind
+	// a balancer (the redirect URI is made from the address).
+	var cb *url.URL
+	// (oidcLogin's own request of the callback goes to a path of A that
+	// does nothing.)
+	onA.oidcLogin("acme", func(u *url.URL) { cb = u; u.Path = "/not-sent" })
+	bURL, _ := url.Parse(b.URL)
+	host := cb.Host
+	cb.Host = bURL.Host
+	cb.Path = "/acme/panel/oidc/callback"
+	req, _ := http.NewRequest("GET", cb.String(), nil)
+	req.Host = host
+	resp, body := onB.do(req)
+	wantStatus(t, "callback on gateway B", resp, body, http.StatusSeeOther)
+	for name, br := range map[string]*browser{"A": onA, "B": onB} {
+		resp, body = br.get("/acme/panel/")
+		wantStatus(t, "panel on gateway "+name, resp, body, http.StatusOK)
+		if !strings.Contains(body, "new.user@acme.test") {
+			t.Errorf("gateway %s does not show the user", name)
 		}
 	}
 }
