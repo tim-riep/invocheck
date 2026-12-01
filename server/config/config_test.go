@@ -376,6 +376,9 @@ func TestBlobConfig(t *testing.T) {
 		"blob:\n  providers:\n    default: {type: s3, endpoint: e, bucket: b, access_key: a}\n",
 		"blob:\n  providers:\n    default: {type: s3, endpoint: 'http://e', bucket: b, access_key: a, secret_key: s}\n",
 		"blob:\n  providers:\n    default: {type: s3, endpoint: e, bucket: b, access_key: a, secret_key: s, prefix: ../x}\n",
+		// The buffer's provider is checked the same way.
+		"buffer:\n  provider: {type: s3, endpoint: e, bucket: b}\n",
+		"buffer:\n  provider: {type: ftp}\n",
 	} {
 		if _, err := Load(write(t, text), env(nil)); err == nil {
 			t.Errorf("accepted:\n%s", text)
@@ -498,5 +501,29 @@ func TestDatabase(t *testing.T) {
 	}
 	if d := Default().Database.Driver; d != DatabaseSQLite {
 		t.Errorf("default driver %q", d)
+	}
+}
+
+// buffer.provider from the environment, as deploy/ha sets it, with the
+// optional secure.
+func TestBufferProviderFromEnv(t *testing.T) {
+	c, err := Load("", env(map[string]string{
+		"INVOCHECK_BUFFER_PROVIDER_TYPE": "s3", "INVOCHECK_BUFFER_PROVIDER_ENDPOINT": "minio:9000",
+		"INVOCHECK_BUFFER_PROVIDER_BUCKET": "buffer", "INVOCHECK_BUFFER_PROVIDER_ACCESS_KEY": "a",
+		"INVOCHECK_BUFFER_PROVIDER_SECRET_KEY": "s", "INVOCHECK_BUFFER_PROVIDER_SECURE": "false",
+		"INVOCHECK_BUFFER_PROVIDER_PATH_STYLE": "true",
+	}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := c.Buffer.Provider
+	if p.Type != "s3" || p.Endpoint != "minio:9000" || p.Bucket != "buffer" || !p.PathStyle || p.Secure == nil || *p.Secure {
+		t.Errorf("%+v", p)
+	}
+	if c, err := Load("", env(nil)); err != nil || c.Buffer.Provider.Type != "" {
+		t.Errorf("default: %+v, %v", c.Buffer.Provider, err)
+	}
+	if _, err := Load("", env(map[string]string{"INVOCHECK_BUFFER_PROVIDER_SECURE": "maybe"})); err == nil {
+		t.Error("secure: maybe: no error")
 	}
 }

@@ -13,7 +13,7 @@
 #   HA_KEEP=1 deploy/ha/run.sh   # leave the stack running
 #
 # Environment: HA_PORT (8090), HA_BUILD_CA (a CA bundle for the build
-# behind a TLS-intercepting proxy), HA_CADDY_IMAGE, HA_POSTGRES_IMAGE,
+# behind a TLS-intercepting proxy), HA_CADDY_IMAGE, HA_POSTGRES_IMAGE, HA_MINIO_IMAGE,
 # HA_JOBS (jobs per round, 200).
 set -euo pipefail
 

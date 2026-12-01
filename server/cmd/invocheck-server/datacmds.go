@@ -202,11 +202,11 @@ func (c *cmd) retention() (*retention.Manager, func(), error) {
 	if c.cfg == nil {
 		return nil, nil, errors.New("no configuration")
 	}
-	rm, reg, err := app.NewRetention(*c.cfg, c.db, slog.New(slog.NewTextHandler(c.err, &slog.HandlerOptions{Level: slog.LevelWarn})))
+	rm, cl, err := app.NewRetention(*c.cfg, c.db, slog.New(slog.NewTextHandler(c.err, &slog.HandlerOptions{Level: slog.LevelWarn})))
 	if err != nil {
 		return nil, nil, err
 	}
-	return rm, func() { reg.Close() }, nil
+	return rm, func() { cl.Close() }, nil
 }
 
 // tenantExport writes all data of a tenant as a ZIP file.

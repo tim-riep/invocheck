@@ -667,6 +667,7 @@ with their defaults; the main ones:
 | `buffer.sweep` | `5m` | Interval of the sweeper that removes expired jobs |
 | `buffer.keep_expired` | `168h` | How long an expired job still answers 410 (then 404) |
 | `buffer.max_ttl` | `720h` | The longest buffer TTL a tenant's owner may set in the panel; lowered later, it also shortens the TTLs owners chose before; the admin panel can set a lower cap per tenant |
+| `buffer.provider` | none | Where the jobs' inputs and reports are kept: without a `type`, in `data_dir/buffer`; otherwise a provider with the fields of a `blob.providers` entry (`type: s3`, `endpoint`, `bucket`, `prefix`, ...; `sftp`; `fs` with `root`), which several gateways share. It must be a place of its own, apart from every provider of `blob.providers` (the start refuses an overlap). With `blob.encryption` on, its files are sealed with the tenant's data key like archives (those in `data_dir/buffer` stay in the clear). Environment: `INVOCHECK_BUFFER_PROVIDER_TYPE`, `..._ENDPOINT`, `..._BUCKET`, ... |
 | `callback.schedule` | `30s,2m,10m,30m,2h,6h,12h,24h` | Waits before the retries of a callback: one attempt at once, one after each wait (9 in all), then `failed` |
 | `callback.timeout` | `10s` | One callback attempt, connecting included |
 | `callback.concurrency` | `4` | Callback attempts at once; while other tenants' callbacks wait, one tenant gets half of them (at least one) |
@@ -674,7 +675,7 @@ with their defaults; the main ones:
 | `callback.allow_networks` | none | CIDRs a callback may reach although they are not public (a receiver in the internal network), without `callback.allow_private` opening every private address |
 | `callback.deny_networks` | none | CIDRs a callback never reaches, also with `callback.allow_private` or `callback.allow_networks` (for example the server's own public addresses) |
 | `callback.allow_insecure` | `false` | Allow `http://` callback URLs |
-| `database.driver` | `sqlite` | The main database (tenants, users, sessions, keys, jobs, archives, audit): `sqlite` is `data_dir/main.db`; `postgres` is a PostgreSQL server (13 or later) at `database.dsn`, its schema created and migrated at the start like SQLite's. The measurement database and the outbox stay SQLite files. On PostgreSQL `db backup` and `db restore` of the main database refuse: use `pg_dump` or point-in-time recovery. The job queue and the rate limits are shared on PostgreSQL; several gateways on one PostgreSQL are not supported yet (the buffers and the limit of checks at once are still in each process; see [Known limits](#known-limits-of-the-server)) |
+| `database.driver` | `sqlite` | The main database (tenants, users, sessions, keys, jobs, archives, audit): `sqlite` is `data_dir/main.db`; `postgres` is a PostgreSQL server (13 or later) at `database.dsn`, its schema created and migrated at the start like SQLite's. The measurement database and the outbox stay SQLite files. On PostgreSQL `db backup` and `db restore` of the main database refuse: use `pg_dump` or point-in-time recovery. The job queue and the rate limits are shared on PostgreSQL; several gateways on one PostgreSQL share a job buffer in `buffer.provider`; the limit of checks at once is still counted in each process (see [Known limits](#known-limits-of-the-server)) |
 | `database.dsn`, `database.dsn_file` | | With `postgres`: the connection string, `postgres://user:password@host:5432/invocheck?sslmode=verify-full` or `key=value` pairs (masked by `-print-config`) |
 | `role` | `all-in-one` | `all-in-one`, `gateway`, `worker` or `measurement`, see [Roles](#roles) |
 | `workers.remote` | none | Gateway: base URLs of the workers (`http://worker1:8081`; comma separated in the environment) |
@@ -1201,7 +1202,8 @@ Without master keys, nothing is encrypted by invocheck; use the
 provider's own encryption (encrypted disk, S3 server-side encryption) as
 well or instead. The encryption protects the archive at the provider. It
 does not cover the job buffer in `data_dir/buffer` or `main.db`, which
-stay on the server's own disk.
+stay on the server's own disk; a buffer in a provider of its own
+(`buffer.provider`) is sealed too.
 
 ### Audit log, backup and tenant data
 
@@ -1703,11 +1705,10 @@ an experiment).
   the check runs), a job whose gateway died is queued again once its
   lease ran out, and a gateway that stops hands its running checks back
   at once. This is the high-availability design (milestones H1 to H9 in
-  [docs/server-design.md](docs/server-design.md)), not finished yet: the
-  job buffers are still files in `data_dir/buffer` (several gateways
-  would need it on a shared volume) and the limit of checks at once per
-  tenant is counted in each process, so run one gateway until those are
-  shared as well. The rate limits (per tenant, per API key, logins) are
+  [docs/server-design.md](docs/server-design.md)), not finished yet:
+  several gateways need one job buffer (`buffer.provider`: an s3 or
+  sftp provider, or an fs provider on a shared volume), and the limit of
+  checks at once per tenant is counted in each process. The rate limits (per tenant, per API key, logins) are
   shared on PostgreSQL: each gateway's buckets in memory and then a
   counter a minute in the database. Workers can be added.
 - **No worker for long, no job.** When a gateway has no healthy worker,
@@ -1743,8 +1744,9 @@ an experiment).
 - **Retention** archives a job when it is done; a provider that is down at
   that moment is retried by the sweeper (once per sweep: after its first
   failure the sweep leaves its other jobs for the next one), but there is no replication.
-  Encryption at rest is optional (`blob.encryption`); the job buffer and
-  `main.db` are not encrypted by invocheck.
+  Encryption at rest is optional (`blob.encryption`); the job buffer in
+  `data_dir/buffer` and `main.db` are not encrypted by invocheck (a buffer
+  in `buffer.provider` is).
 
 ## Tests
 
@@ -1776,18 +1778,21 @@ then `INVOCHECK_TEST_PG='postgres://postgres:pw@localhost:55432/postgres?sslmode
 The tests of backup and restore stay on SQLite.
 
 `deploy/ha/run.sh` tests high availability so far (the job queue and
-the rate limits on PostgreSQL, milestones H2 and H4): it builds the
+the rate limits on PostgreSQL and the shared job buffer, milestones H2
+to H4): it builds the
 image (`HA_SKIP_BUILD=1` skips that), brings up
 `deploy/ha/compose.ha.yml` (PostgreSQL, two all-in-one gateways sharing
-it and, until H3, a volume for the job buffers, and Caddy as the balancer
-on port 8090), creates a tenant and a key with the CLI, submits jobs
+it and a job buffer in MinIO (`buffer.provider`), and Caddy as the
+balancer on port 8090), creates a tenant and a key with the CLI, submits jobs
 through the balancer, kills one gateway with SIGKILL and expects every
 job done once its leases ran out (about 30 s), then starts it again,
 stops the other gracefully and expects the jobs submitted meanwhile done
 too, and a sync check through the balancer. Where Docker Hub refuses
 pulls, `HA_CADDY_IMAGE=mirror.gcr.io/library/caddy:2.8-alpine` and
 `HA_POSTGRES_IMAGE=mirror.gcr.io/library/postgres:17` name other
-registries; behind a TLS-intercepting proxy pass its CA with
+registries (`HA_MINIO_IMAGE` the MinIO image, by default
+`bitnamilegacy/minio`, which holds the server and `mc`); behind a
+TLS-intercepting proxy pass its CA with
 `HA_BUILD_CA=/path/ca.crt`.
 
 `deploy/e2e/run.sh` tests the compose stack end to end (Docker with

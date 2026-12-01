@@ -352,6 +352,15 @@ type Buffer struct {
 	// MaxTTL caps the buffer TTL a tenant may choose in its panel; an
 	// administrator may set a lower cap per tenant.
 	MaxTTL Duration `yaml:"max_ttl"`
+	// Provider keeps the files of the jobs (HA milestone H3). Without a
+	// type, they are in data_dir/buffer; several gateways share one
+	// buffer in an s3 or sftp provider (or an fs provider on a shared
+	// volume). It takes the fields of a blob provider and must be a place
+	// of its own, apart from every provider of blob.providers. With
+	// blob.encryption on, the files of a provider are sealed like the
+	// archive's objects (those in data_dir/buffer stay in the clear, as
+	// before).
+	Provider BlobProvider `yaml:"provider"`
 }
 
 // Callback configures the delivery of callback jobs.
@@ -568,6 +577,13 @@ func setString(f reflect.Value, s string) error {
 		return u.UnmarshalText([]byte(s))
 	}
 	switch f.Kind() {
+	case reflect.Pointer:
+		// An optional value (blob provider's secure).
+		v := reflect.New(f.Type().Elem())
+		if err := setString(v.Elem(), s); err != nil {
+			return err
+		}
+		f.Set(v)
 	case reflect.String:
 		f.SetString(s)
 	case reflect.Bool:
@@ -925,51 +941,10 @@ func (c *Config) Validate() error {
 		if !blobName.MatchString(name) {
 			add("blob.providers: name %q: use 1 to 32 letters, digits, hyphens or underscores", name)
 		}
-		both := func(field, inline, file string) {
-			if inline != "" && file != "" {
-				add("blob.providers.%s: set %s or %s_file, not both", name, field, field)
-			}
-		}
-		switch p.Type {
-		case "fs":
-		case "sftp":
-			if p.Host == "" || p.User == "" {
-				add("blob.providers.%s: an sftp provider needs host and user", name)
-			}
-			if p.HostKey == "" {
-				add("blob.providers.%s: an sftp provider needs host_key (the server's public key or its SHA256 fingerprint)", name)
-			}
-			if p.Password == "" && p.PasswordFile == "" && p.Key == "" && p.KeyFile == "" {
-				add("blob.providers.%s: an sftp provider needs a password or a key", name)
-			}
-			both("password", p.Password, p.PasswordFile)
-			both("key", p.Key, p.KeyFile)
-			if p.Timeout < 0 {
-				add("blob.providers.%s: timeout must not be negative", name)
-			}
-		case "s3":
-			if p.Endpoint == "" || p.Bucket == "" {
-				add("blob.providers.%s: an s3 provider needs endpoint and bucket", name)
-			}
-			if strings.Contains(p.Endpoint, "://") {
-				add("blob.providers.%s: endpoint %q: give host[:port] without a scheme (secure: false for http)", name, p.Endpoint)
-			}
-			if (p.AccessKey == "" && p.AccessKeyFile == "") || (p.SecretKey == "" && p.SecretKeyFile == "") {
-				add("blob.providers.%s: an s3 provider needs access_key and secret_key", name)
-			}
-			both("access_key", p.AccessKey, p.AccessKeyFile)
-			both("secret_key", p.SecretKey, p.SecretKeyFile)
-			if p.Timeout < 0 {
-				add("blob.providers.%s: timeout must not be negative", name)
-			}
-			if p.Prefix != "" {
-				if _, err := cleanPrefix(p.Prefix); err != nil {
-					add("blob.providers.%s: prefix %q: %v", name, p.Prefix, err)
-				}
-			}
-		default:
-			add("blob.providers.%s: type %q: use fs, sftp or s3", name, p.Type)
-		}
+		checkBlobProvider("blob.providers."+name, p, add)
+	}
+	if c.Buffer.Provider.Type != "" {
+		checkBlobProvider("buffer.provider", c.Buffer.Provider, add)
 	}
 	if len(errs) > 0 {
 		return fmt.Errorf("config: %w", errors.Join(errs...))
@@ -1080,4 +1055,54 @@ func loopbackHost(host string) bool {
 	}
 	a, err := netip.ParseAddr(host)
 	return err == nil && a.Unmap().IsLoopback()
+}
+
+// checkBlobProvider checks the fields of the provider at name (as the
+// configuration names it, "blob.providers.x" or "buffer.provider").
+func checkBlobProvider(name string, p BlobProvider, add func(string, ...any)) {
+	both := func(field, inline, file string) {
+		if inline != "" && file != "" {
+			add("%s: set %s or %s_file, not both", name, field, field)
+		}
+	}
+	switch p.Type {
+	case "fs":
+	case "sftp":
+		if p.Host == "" || p.User == "" {
+			add("%s: an sftp provider needs host and user", name)
+		}
+		if p.HostKey == "" {
+			add("%s: an sftp provider needs host_key (the server's public key or its SHA256 fingerprint)", name)
+		}
+		if p.Password == "" && p.PasswordFile == "" && p.Key == "" && p.KeyFile == "" {
+			add("%s: an sftp provider needs a password or a key", name)
+		}
+		both("password", p.Password, p.PasswordFile)
+		both("key", p.Key, p.KeyFile)
+		if p.Timeout < 0 {
+			add("%s: timeout must not be negative", name)
+		}
+	case "s3":
+		if p.Endpoint == "" || p.Bucket == "" {
+			add("%s: an s3 provider needs endpoint and bucket", name)
+		}
+		if strings.Contains(p.Endpoint, "://") {
+			add("%s: endpoint %q: give host[:port] without a scheme (secure: false for http)", name, p.Endpoint)
+		}
+		if (p.AccessKey == "" && p.AccessKeyFile == "") || (p.SecretKey == "" && p.SecretKeyFile == "") {
+			add("%s: an s3 provider needs access_key and secret_key", name)
+		}
+		both("access_key", p.AccessKey, p.AccessKeyFile)
+		both("secret_key", p.SecretKey, p.SecretKeyFile)
+		if p.Timeout < 0 {
+			add("%s: timeout must not be negative", name)
+		}
+		if p.Prefix != "" {
+			if _, err := cleanPrefix(p.Prefix); err != nil {
+				add("%s: prefix %q: %v", name, p.Prefix, err)
+			}
+		}
+	default:
+		add("%s: type %q: use fs, sftp or s3", name, p.Type)
+	}
 }

@@ -40,12 +40,13 @@ done: the main database can be PostgreSQL (`database.driver`), with the
 tests of the store and the packages on it run there in CI. H2 is done:
 the jobs table is the queue, claimed under leases. H4 is done for
 PostgreSQL: the per-tenant, per-key and login rate limits count in a
-shared table. H5 is mostly done, and H6 has the leader leases (used by
-the panel sweep and the job lease recovery) and claims callback
+shared table. H3 is done: the job buffer can be a blob provider
+(`buffer.provider`, sealed with `blob.encryption`), so every gateway
+serves every job. H5 is mostly done, and H6 has the leader leases (used
+by the panel sweep and the job lease recovery) and claims callback
 deliveries. H8 has begun: `deploy/ha/` runs two gateways behind Caddy
-on one PostgreSQL and kills one mid-run. Several gateways are not
-supported until H3 (buffers in a blob provider; until then a shared
-volume) and the rest of H6 are done.
+on one PostgreSQL and kills one mid-run. The concurrent-checks limit is
+still counted per gateway.
 Milestones are listed at the end with their status; each milestone
 updates this document where it changes a decision, and section 5 (with
 server-history.md in detail) records
@@ -1236,7 +1237,7 @@ H1; each item names the milestone that moves it):
 | Running checks per tenant (limit `concurrent`) | `limits.Guard.running` | H2 left it: the claim asks the guard (`accept`), so the limit holds per gateway; counting it across gateways needs the sync checks, which have no row while they run, as rows or as a lease (with H4) |
 | Requests per minute per tenant, per API key | `limits.Guard.buckets`, `auth.LimitPerKey` in front, `rate_counters` on PostgreSQL | done (H4) |
 | Login attempts per address and account | `auth.Limiter` in front, `rate_counters` on PostgreSQL | done (H4) |
-| Job inputs and reports | `data_dir/buffer` | H3 |
+| Job inputs and reports | `buffer.Buffer` over a blob provider (`buffer.provider`; default `data_dir/buffer`) | done (H3) |
 | Callback attempts in flight | `callback.Deliverer.inflight` in front, a claim on the delivery row (`ClaimDelivery`) | done (H6) |
 | One export per tenant at a time | `retention.Manager.exporting` in front, the lease row `export:{tenant id}` | done (H6); `MaxExports` stays per gateway (its disk) |
 | Limits of a tenant (5 s), OIDC discovery | caches | stay: a short cache is fine on each gateway |
@@ -1322,6 +1323,37 @@ SQLite and PostgreSQL.
 **H3 Buffers in a blob provider.** `buffer.provider`, inputs and reports
 through `blob`, sweeper by rows; encryption at rest applies as for
 archives. Tests: a job created on gateway A is read on gateway B.
+*Done.* As built: package `buffer` keeps a job's files as the objects
+`{slug}/{job id}/{file}` of a `blob.Store`; the jobs manager writes and
+removes them, the API, the panels, the callbacks and the retention
+(archive, export, tenant deletion) read them through the same
+`buffer.Buffer` (`Open` returns a reader and the plaintext size; the
+API sniffs a PDF input from a 1 KiB read-ahead instead of `ReadAt`;
+`buffer.ErrNotFound` matches `fs.ErrNotExist`, so the 410 path is
+unchanged). `buffer.provider` takes the fields of a blob provider (fs,
+sftp, s3; validated like `blob.providers`); without a type the buffer
+is `data_dir/buffer` as before, an fs provider without a sync of each
+file (`blob.FS.NoSync`; the archive keeps its syncs). A configured
+provider must be a place of its own: `blob.OpenBuffer` refuses a place
+that is, holds or lies inside one of `blob.providers` (the retention
+lists and reconciles those by slug and would take the buffer's files
+for archives); the default buffer is not refused, as before (Open warns
+of an archive around the data directory). With `blob.encryption` on,
+the files of a configured provider are sealed with the tenant's data
+key like archives; those in `data_dir/buffer` stay in the clear (they
+sit next to `main.db` on the server's disk; decision: no change for
+single nodes), and files written in the clear before are read as they
+are. `SweepOrphans` walks the provider's listing (a job's time is its
+newest file's) and removes old temporary files of fs and sftp
+providers; the expiry sweep deletes by the rows, as before. The
+retention's exports are written to `data_dir` (`retention.Options.TempDir`).
+Tests: the buffer over an fs provider, a provider without a directory
+and sealed; `TestJobAcrossGateways` (two gateways, one database, one
+sealed buffer: submitted on A, served by both, deleted on B); the
+overlap refusals of `OpenBuffer`; all on SQLite and PostgreSQL.
+`deploy/ha` keeps the buffer in MinIO (H8) and `run.sh` passes with it.
+Left: the expiry and orphan sweeps still run on every gateway (idempotent;
+under a lease next, H6).
 *Plan, as found after H2:* the jobs manager is the one writer; give it a
 `blob.Store` for the buffer (`blob.NewFS(data_dir/buffer)` by default,
 which keeps today's layout `{slug}/{job id}/{file}`, so its tests and
@@ -1409,8 +1441,8 @@ availability"; metrics per gateway with the queue depth from the
 database. *Started:* `deploy/ha/compose.ha.yml` runs
 PostgreSQL, two all-in-one gateways and Caddy as the balancer (round
 robin, `/readyz` health checks, a refused connection tried on the other
-gateway); until H3 the gateways share the job buffers on a volume
-instead of MinIO. `deploy/ha/run.sh` submits jobs through the balancer,
+gateway) and MinIO as the job buffer of both (`buffer.provider` from
+the environment; the bucket made by `mc` of the same image). `deploy/ha/run.sh` submits jobs through the balancer,
 kills a gateway with SIGKILL and expects every job done by the other
 after the leases ran out, then stops the other gateway gracefully (it
 hands its checks back at once) and expects the jobs submitted meanwhile

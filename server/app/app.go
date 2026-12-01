@@ -4,13 +4,14 @@ package app
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"io"
 	"log/slog"
 	"net"
 	"net/http"
 	"net/url"
 	"path"
-	"path/filepath"
 	"strings"
 	"time"
 
@@ -18,6 +19,7 @@ import (
 	"github.com/tim-riep/invocheck/server/auth"
 	"github.com/tim-riep/invocheck/server/auth/oidc"
 	"github.com/tim-riep/invocheck/server/blob"
+	"github.com/tim-riep/invocheck/server/buffer"
 	"github.com/tim-riep/invocheck/server/callback"
 	"github.com/tim-riep/invocheck/server/checker"
 	"github.com/tim-riep/invocheck/server/config"
@@ -247,10 +249,11 @@ func Origin(c config.Config) func(r *http.Request, slug string) string {
 	}
 }
 
-// NewRetention opens the storage providers of the configuration and
-// returns the retention manager over them; the registry is to be closed
-// after the manager has stopped.
-func NewRetention(c config.Config, db *store.DB, log *slog.Logger) (*retention.Manager, *blob.Registry, error) {
+// NewRetention opens the storage providers of the configuration and the
+// job buffer (buffer.provider) and returns the retention manager over
+// them; its Buffer is the jobs manager's too. The closer closes the
+// providers and the buffer, after the managers have stopped.
+func NewRetention(c config.Config, db *store.DB, log *slog.Logger) (*retention.Manager, io.Closer, error) {
 	reg, err := blob.Open(c.Blob, c.DataDir)
 	if err != nil {
 		return nil, nil, err
@@ -266,7 +269,33 @@ func NewRetention(c config.Config, db *store.DB, log *slog.Logger) (*retention.M
 	if keys != nil {
 		log.Info("archive encrypted at rest", "active_master_key", keys.Master().Active(), "master_keys", len(keys.Master().IDs()))
 	}
-	return retention.New(retention.Options{DB: db, Blobs: reg, Keys: keys, BufferDir: filepath.Join(c.DataDir, "buffer"), Log: log}), reg, nil
+	bs, err := blob.OpenBuffer(c.Buffer.Provider, c.Blob, c.DataDir)
+	if err != nil {
+		reg.Close()
+		return nil, nil, err
+	}
+	// The files of a provider are sealed like the archive's; those in
+	// data_dir/buffer stay in the clear, next to the database, as before
+	// H3.
+	var bufKeys *seal.Keys
+	if c.Buffer.Provider.Type != "" {
+		bufKeys = keys
+		log.Info("job buffer in a provider", "type", c.Buffer.Provider.Type, "sealed", keys != nil)
+	}
+	buf := buffer.New(bs, bufKeys)
+	rm := retention.New(retention.Options{DB: db, Blobs: reg, Keys: keys, Buffer: buf, TempDir: c.DataDir, Log: log})
+	return rm, closers{reg, buf}, nil
+}
+
+// closers closes each of its closers.
+type closers []io.Closer
+
+func (cs closers) Close() error {
+	var errs []error
+	for _, c := range cs {
+		errs = append(errs, c.Close())
+	}
+	return errors.Join(errs...)
 }
 
 // NewKeys returns the data keys under the master keys of

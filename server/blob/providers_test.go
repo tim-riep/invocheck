@@ -578,3 +578,43 @@ func TestSFTPPutBesideStaleTemps(t *testing.T) {
 	srv := sftptest.New(t)
 	staleTemps(t, sftpStore(t, srv, blob.SFTPOptions{Password: srv.Password}), filepath.Join(srv.Dir, "archive"))
 }
+
+func TestOpenBuffer(t *testing.T) {
+	dir := t.TempDir()
+	arch := config.Blob{Default: "default", Providers: map[string]config.BlobProvider{
+		"default": {Type: "fs"},
+		"shared":  {Type: "fs", Root: filepath.Join(dir, "shared")},
+		"s3":      {Type: "s3", Endpoint: "s3.example.com", Bucket: "b", Prefix: "archive/", AccessKey: "a", SecretKey: "s"},
+	}}
+	// The default: data_dir/buffer, without a sync of each file.
+	s, err := blob.OpenBuffer(config.BlobProvider{}, arch, dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if f, ok := s.(*blob.FS); !ok || !f.NoSync || f.Dir() != filepath.Join(dir, "buffer") {
+		t.Errorf("default buffer: %#v", s)
+	}
+	s.Close()
+	s, err = blob.OpenBuffer(config.BlobProvider{Type: "s3", Endpoint: "s3.example.com:443", Bucket: "b", Prefix: "buffer/", AccessKey: "a", SecretKey: "s"}, arch, dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := s.(*blob.S3); !ok {
+		t.Errorf("s3 buffer: %T", s)
+	}
+	s.Close()
+	// A place of an archive provider, inside one or around one is
+	// refused.
+	for _, p := range []config.BlobProvider{
+		{Type: "fs", Root: filepath.Join(dir, "archive")},
+		{Type: "fs", Root: filepath.Join(dir, "shared", "buffer")},
+		{Type: "fs", Root: dir},
+		{Type: "s3", Endpoint: "S3.example.com", Bucket: "b", Prefix: "archive/buffer", AccessKey: "a", SecretKey: "s"},
+		{Type: "s3", Endpoint: "s3.example.com", Bucket: "b", AccessKey: "a", SecretKey: "s"},
+	} {
+		if s, err := blob.OpenBuffer(p, arch, dir); err == nil {
+			s.Close()
+			t.Errorf("%+v: no error", p)
+		}
+	}
+}

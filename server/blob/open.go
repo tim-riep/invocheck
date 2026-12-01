@@ -121,25 +121,11 @@ func overlaps(c config.Blob, dataDir string, stores map[string]Store, names []st
 			continue
 		}
 		seen[stores[name]] = true
-		p := c.Providers[name]
-		var x place
-		switch p.Type {
-		case "fs":
-			root := p.Root
-			if root == "" {
-				root = filepath.Join(dataDir, "archive")
-			}
-			x = place{name, "fs", fsDir(root)}
-		case "sftp":
-			login, root := sftpLoginRoot(p)
-			x = place{name, login, root}
-		case "s3":
-			x = place{name, "s3\x00" + s3Endpoint(p) + "\x00" + p.Bucket, "/" + strings.Trim(p.Prefix, "/")}
-		default:
+		base, dir, ok := placeOf(c.Providers[name], filepath.Join(dataDir, "archive"))
+		if !ok {
 			continue
 		}
-		x.dir = path.Clean(x.dir)
-		ps = append(ps, x)
+		ps = append(ps, place{name, base, dir})
 	}
 	inside := func(dir, outer string) bool {
 		return dir != outer && strings.HasPrefix(dir, strings.TrimSuffix(outer, "/")+"/")
@@ -184,6 +170,84 @@ func overlaps(c config.Blob, dataDir string, stores map[string]Store, names []st
 		}
 	}
 	return out, shadows
+}
+
+// placeOf splits the place of a provider into its base (the kind and,
+// for sftp and s3, server, login or bucket) and a directory in it, so
+// that places of one base can be compared by their directories. An fs
+// provider without a root is in defaultRoot. False for an unknown type.
+func placeOf(p config.BlobProvider, defaultRoot string) (base, dir string, ok bool) {
+	switch p.Type {
+	case "fs":
+		root := p.Root
+		if root == "" {
+			root = defaultRoot
+		}
+		base, dir = "fs", fsDir(root)
+	case "sftp":
+		base, dir = sftpLoginRoot(p)
+	case "s3":
+		base, dir = "s3\x00"+s3Endpoint(p)+"\x00"+p.Bucket, "/"+strings.Trim(p.Prefix, "/")
+	default:
+		return "", "", false
+	}
+	return base, path.Clean(dir), true
+}
+
+// OpenBuffer opens the provider of the job buffer (buffer.provider; an
+// fs provider without a root in dataDir/buffer, without a sync of each
+// object). It refuses a place that is, holds or is inside the place of
+// a provider of c (blob.providers): the retention lists and reconciles
+// those by tenant slug and would take the buffer's files for archives,
+// and the buffer's sweep would take archives for orphaned jobs. The
+// default buffer (no type) is not refused, as before H3: Open warns of an
+// archive around the data directory.
+func OpenBuffer(p config.BlobProvider, c config.Blob, dataDir string) (Store, error) {
+	check := p.Type != ""
+	if !check {
+		p = config.BlobProvider{Type: "fs"}
+	}
+	base, dir, ok := placeOf(p, filepath.Join(dataDir, "buffer"))
+	if !ok {
+		return nil, fmt.Errorf("buffer.provider: unknown type %q", p.Type)
+	}
+	names := make([]string, 0, len(c.Providers))
+	for name := range c.Providers {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	within := func(a, b string) bool { return a == b || strings.HasPrefix(a, strings.TrimSuffix(b, "/")+"/") }
+	for _, name := range names {
+		b, d, ok := placeOf(c.Providers[name], filepath.Join(dataDir, "archive"))
+		if check && ok && b == base && (within(dir, d) || within(d, dir)) {
+			return nil, fmt.Errorf("buffer.provider: its place overlaps the one of blob provider %q: give the buffer a place of its own", name)
+		}
+	}
+	switch p.Type {
+	case "fs":
+		root := p.Root
+		if root == "" {
+			root = filepath.Join(dataDir, "buffer")
+		}
+		s, err := NewFS(root)
+		if err != nil {
+			return nil, fmt.Errorf("buffer.provider: %w", err)
+		}
+		s.NoSync = true
+		return s, nil
+	case "sftp":
+		s, err := openSFTP(p)
+		if err != nil {
+			return nil, fmt.Errorf("buffer.provider: %w", err)
+		}
+		return s, nil
+	default:
+		s, err := openS3(p)
+		if err != nil {
+			return nil, fmt.Errorf("buffer.provider: %w", err)
+		}
+		return s, nil
+	}
 }
 
 // fsDir is the absolute directory dir is, links resolved, with slashes.

@@ -1,11 +1,23 @@
 package app
 
 import (
+	"bytes"
+	"context"
+	"crypto/rand"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strconv"
 	"testing"
+	"time"
 
+	"github.com/tim-riep/invocheck/server/blob"
+	"github.com/tim-riep/invocheck/server/buffer"
+	"github.com/tim-riep/invocheck/server/config"
+	"github.com/tim-riep/invocheck/server/jobs"
 	"github.com/tim-riep/invocheck/server/panel"
+	"github.com/tim-riep/invocheck/server/seal"
 )
 
 // A second gateway on the same database (HA milestone H5): a session
@@ -42,5 +54,73 @@ func TestPanelSessionAcrossGateways(t *testing.T) {
 	resp, _ = onA.get("/acme/panel/")
 	if resp.StatusCode != http.StatusSeeOther {
 		t.Fatalf("the session ended on B still works on A: %s", resp.Status)
+	}
+}
+
+// remoteStore hides that a store is an fs provider, so the buffer takes
+// the path of a provider without a directory (s3, sftp).
+type remoteStore struct{ blob.Store }
+
+// Two gateways on one database and one buffer in a provider (HA
+// milestone H3): a job submitted on gateway A is checked by either and
+// its report and input are served by both; the files are sealed in the
+// provider.
+func TestJobAcrossGateways(t *testing.T) {
+	c := testConfig(func(c *config.Config) { c.Jobs.Workers = 1 })
+	a := newServer(t, c, nil)
+	stopJobs(a.jobs)
+	dir := t.TempDir()
+	fs, err := blob.NewFS(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	k := make([]byte, seal.KeyLen)
+	rand.Read(k)
+	master, err := seal.NewMaster(map[string][]byte{"k1": k}, "k1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	buf := buffer.New(remoteStore{fs}, seal.NewKeys(a.db, master))
+	t.Cleanup(func() { buf.Close() })
+	gateway := func() *fixture {
+		jm := jobs.New(jobs.Options{DB: a.db, Worker: local(t), Buffer: buf, Runners: 1, Queue: c.Jobs.Queue, TenantQueue: c.Jobs.TenantQueue, TTL: c.Buffer.TTL.D(), CheckTimeout: c.Jobs.CheckTimeout.D(), MaxAttempts: c.Jobs.MaxAttempts})
+		ctx, cancel := context.WithCancel(context.Background())
+		if err := jm.Start(ctx); err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { cancel(); jm.Stop(5 * time.Second) })
+		log := testLogger(nil)
+		s := httptest.NewServer(New(c, Deps{Worker: local(t), Jobs: jm, Directory: DBDirectory{DB: a.db, Log: log}, Keys: a.db, Log: log}))
+		t.Cleanup(s.Close)
+		return &fixture{Server: s, db: a.db, jobs: jm, clock: a.clock, keys: a.keys}
+	}
+	ga, gb := gateway(), gateway()
+	invoice := read(t, validCase)
+	for i := range 4 {
+		id := ga.submit(t, "acme", invoice, "")
+		if j := gb.wait(t, "acme", id); j.Status != "done" || j.Report == nil {
+			t.Fatalf("job %d on gateway B: %+v", i, j)
+		}
+		for _, g := range []*fixture{ga, gb} {
+			resp, b := g.do(t, "GET", "acme", "/api/v1/jobs/"+id+"/report.html")
+			if resp.StatusCode != 200 || !bytes.Contains(b, []byte("<html")) {
+				t.Errorf("report.html: %s %.100s", resp.Status, b)
+			}
+			resp, b = g.do(t, "GET", "acme", "/api/v1/jobs/"+id+"/invoice.xml")
+			if resp.StatusCode != 200 || !bytes.Equal(b, invoice) || resp.Header.Get("Content-Length") != strconv.Itoa(len(invoice)) {
+				t.Errorf("invoice.xml: %s, %d bytes", resp.Status, len(b))
+			}
+		}
+		raw, err := os.ReadFile(filepath.Join(dir, "acme", id, "invoice.xml"))
+		if err != nil || !seal.IsSealed(raw) {
+			t.Errorf("the input in the provider: sealed %v, %v", seal.IsSealed(raw), err)
+		}
+		// A deletion on B removes the files A wrote.
+		if resp, b := gb.do(t, "DELETE", "acme", "/api/v1/jobs/"+id); resp.StatusCode != http.StatusNoContent {
+			t.Fatalf("DELETE on B: %s %s", resp.Status, b)
+		}
+		if _, err := os.Stat(filepath.Join(dir, "acme", id, "invoice.xml")); !os.IsNotExist(err) {
+			t.Errorf("the input after DELETE: %v", err)
+		}
 	}
 }
