@@ -834,7 +834,7 @@ Pages:
 | OIDC login | owners | the redirect URI to register; on/off, issuer, client ID and secret (write only), scopes, e-mail/name/groups claims, allowed groups, auto provisioning (only if an administrator allows OIDC for the tenant) |
 | Settings | owners | default report language; buffer TTL (`48h`, `7d`; empty is `buffer.ttl`; at most `buffer.max_ttl`) |
 | Audit log | owners | the tenant's [audit log](#audit-log-backup-and-tenant-data), newest first, filtered by action |
-| Data export | owners | all data of the tenant as a ZIP file, as the administrators' export (see [Audit log, backup and tenant data](#audit-log-backup-and-tenant-data)) |
+| Data export | owners | all data of the tenant as a ZIP file, as the administrators' export (see [Audit log, backup and tenant data](#audit-log-backup-and-tenant-data)); in the navigation only when the retention service runs, which the export needs |
 
 The panel is German or English: the first of the two in the browser's
 `Accept-Language`, else the tenant's default language. It is server
@@ -942,6 +942,30 @@ the tenant panel; an administrator's session is no session on a tenant's
 panel and an owner's session none on the admin panel. Path mode has one
 session cookie per host, so a browser is logged in either to the admin
 panel or to one tenant panel at a time.
+
+### Panel layout and accessibility
+
+The panels work without JavaScript, at phone width (the navigation wraps
+below the name, wide tables scroll sideways) and in the browser's dark
+scheme (`prefers-color-scheme`). They have a "skip to content" link as
+the first stop of the keyboard, a visible focus ring, a label for every
+form control and a named main navigation. Every chart is an image with a
+name and a tooltip per bar, and below it a folded table "Numbers of the
+chart" with the same numbers for screen readers and keyboard users. The
+text colours of both schemes meet WCAG AA contrast (4.5:1). The tests
+(`server/app/a11y_test.go`) render every page in both languages and
+check these rules on the HTML.
+
+| | |
+|---|---|
+| ![Admin statistics, English](docs/admin-stats-en.png) | ![Tenant overview, German](docs/panel-dashboard-de.png) |
+| ![Admin statistics, dark](docs/admin-stats-dark-en.png) | ![Admin statistics on a phone, German](docs/admin-stats-phone-de.png) ![Checks on a phone, dark](docs/panel-jobs-phone-en.png) |
+
+The screenshots in `docs/` come from `node tools/panelshots/shoot.js docs`
+(Go and Playwright with Chromium), which starts a server with sample
+data (the test `TestPanelDemoServer`); `node tools/panelshots/shoot.js
+all <dir>` takes every page in both languages, at desktop and phone
+width, light and dark, and the first Tab, for a review.
 
 ### Tenant limits and fair scheduling
 

@@ -523,6 +523,17 @@ range of more than 400 periods shows a note instead of a chart.
 The language of the panels follows the tenant default and the user's
 `Accept-Language`, German and English, with texts in a map like the CLI.
 
+Accessibility and layout: a skip link, a named main navigation, a
+visible focus ring, labels for every control; each chart is `role="img"`
+with a name, a `<title>` per bar and a folded table of its numbers in
+its figure. The stylesheet's colours are custom properties with a dark
+set under `prefers-color-scheme: dark` (text pairs at WCAG AA in both);
+at phone width the navigation wraps below the brand and tables scroll.
+`server/app/a11y_test.go` checks the rules on every rendered page in
+both languages (no browser); the screenshots in `docs/` come from
+`tools/panelshots` (Playwright) against the test server
+`TestPanelDemoServer` with sample data.
+
 ### 2.10 Gateway, workers, internal protocol
 
 The gateway forwards a check to a worker over HTTP:
@@ -1256,7 +1267,13 @@ are its finding numbers.
   choices made before (N3); the forms show the value as it applies (L1);
   `buffer.ttl` above `buffer.max_ttl` is refused (L2); days above 36,500
   are refused (X5); the CLI's `tenant set-buffer-ttl` refuses a TTL above
-  the tenant's cap as the panel does (G1).
+  the tenant's cap as the panel does (G1). The panels write TTLs short (7d, 36h,
+  1h30m), in a form `parseTTL` reads back.
+- Accessibility (on top of 2.9): skip link, focus ring, labelled
+  controls and navigation, a table of every chart's numbers in its
+  figure, a dark scheme, a phone layout; checked on every page by
+  `a11y_test.go`. The "Data export" link shows only when the retention
+  service runs (the page needs it; it was a link to a 404 before).
 
 ### Gateway and workers
 
