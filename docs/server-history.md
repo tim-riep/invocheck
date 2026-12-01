@@ -3060,3 +3060,11 @@ README names. Four findings.
   A reset now also deletes the key's shared counts
   (`store.DB.ResetRate`). Tests `TestLimiterSharedReset`,
   `TestTakeRate`.
+- **AU6 A measurement batch with such text held back its reporter's
+  later batches.** With the measurement database on PostgreSQL (H7), a
+  batch whose verdict, format, worker or source held a NUL (JSON's
+  `\u0000`) or bytes that are not UTF-8 failed its ingest with a 500;
+  the outbox sends such a batch again and again, in order, so none of
+  the reporter's later checks were counted. Such a batch is refused as
+  invalid now (400), which the outbox drops at once (R1). Test
+  `TestSameCheckTwice`.

@@ -366,6 +366,22 @@ func TestSameCheckTwice(t *testing.T) {
 	if err := bad.Validate(); err == nil {
 		t.Error("a check id with a space validated")
 	}
+	// Text PostgreSQL cannot hold is refused (so the outbox drops the
+	// batch) instead of failing the ingest with a 500 the outbox retries
+	// for ever, holding back the later batches.
+	for _, e := range []Event{{Worker: "w\x00"}, {Format: "\xff"}, {Verdict: "valid\x00"}} {
+		x := a
+		x.Check, x.Worker, x.Format = "", e.Worker, e.Format
+		if e.Verdict != "" {
+			x.Verdict = e.Verdict
+		}
+		if err := s.Ingest(ctx, Batch{ID: "batch-0003", Events: []Event{x}}); !errors.Is(err, ErrRejected) {
+			t.Errorf("%+v: %v", e, err)
+		}
+	}
+	if err := s.Ingest(ctx, Batch{ID: "batch-0003", Source: "gw\x00", Events: []Event{plain}}); !errors.Is(err, ErrRejected) {
+		t.Errorf("a source with a NUL: %v", err)
+	}
 }
 
 // A database of version 1 (without events.check_id) is migrated when it

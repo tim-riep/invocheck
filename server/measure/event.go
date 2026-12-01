@@ -5,7 +5,9 @@ import (
 	"errors"
 	"fmt"
 	"regexp"
+	"strings"
 	"time"
+	"unicode/utf8"
 )
 
 // Modes of a check, the same words as the modes of a job.
@@ -68,9 +70,18 @@ func (e Event) Validate() error {
 		return errors.New("format or worker too long")
 	case e.Check != "" && !checkID.MatchString(e.Check):
 		return errors.New("check: 1 to 64 letters, digits, _ and -")
+	case !text(e.Verdict) || !text(e.Format) || !text(e.Worker):
+		return errors.New("verdict, format and worker must be UTF-8 without NUL")
 	}
 	return nil
 }
+
+// text reports whether s can be stored on both databases: PostgreSQL
+// refuses a NUL byte and bytes that are not UTF-8 (JSON's \u0000 decodes
+// to a NUL). Its error was a 500, so the outbox sent the batch again and
+// again, and every later batch of the reporter waited behind it; a
+// refused batch (400) is dropped at once.
+func text(s string) bool { return utf8.ValidString(s) && !strings.ContainsRune(s, 0) }
 
 // minAt and maxAt bound the time of an event: 2000-01-01 and the last
 // second of 9999, in Unix seconds.
@@ -97,8 +108,8 @@ func (b Batch) Validate() error {
 	if !batchID.MatchString(b.ID) {
 		return errors.New("id: 8 to 128 letters, digits and _.:-")
 	}
-	if len(b.Source) > 128 {
-		return errors.New("source too long")
+	if len(b.Source) > 128 || !text(b.Source) {
+		return errors.New("source too long, or not UTF-8 without NUL")
 	}
 	if len(b.Events) > MaxBatchEvents {
 		return fmt.Errorf("more than %d events", MaxBatchEvents)
