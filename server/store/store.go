@@ -138,8 +138,15 @@ func readMigrations(dir string) ([]Migration, error) {
 // Migrate applies the migrations not yet recorded in schema_version, each
 // in its own transaction. Running it again changes nothing.
 func (d *DB) Migrate(ctx context.Context) error {
-	if _, err := d.sql.ExecContext(ctx, `CREATE TABLE IF NOT EXISTS schema_version (
-		version INTEGER PRIMARY KEY, name TEXT NOT NULL, applied_at BIGINT NOT NULL)`); err != nil {
+	err := d.tx(ctx, func(tx *dbTx) error {
+		if err := lockMigrations(ctx, tx); err != nil {
+			return err
+		}
+		_, err := tx.ExecContext(ctx, `CREATE TABLE IF NOT EXISTS schema_version (
+		version INTEGER PRIMARY KEY, name TEXT NOT NULL, applied_at BIGINT NOT NULL)`)
+		return err
+	})
+	if err != nil {
 		return fmt.Errorf("store: %w", err)
 	}
 	ms, err := Migrations()
@@ -151,11 +158,8 @@ func (d *DB) Migrate(ctx context.Context) error {
 	}
 	for _, m := range ms {
 		err := d.tx(ctx, func(tx *dbTx) error {
-			if d.sql.pg {
-				// Two gateways starting at once apply each migration once.
-				if _, err := tx.ExecContext(ctx, `SELECT pg_advisory_xact_lock(?)`, migrationLock); err != nil {
-					return err
-				}
+			if err := lockMigrations(ctx, tx); err != nil {
+				return err
 			}
 			var n int
 			if err := tx.QueryRowContext(ctx, `SELECT count(*) FROM schema_version WHERE version = ?`, m.Version).Scan(&n); err != nil {
@@ -175,6 +179,18 @@ func (d *DB) Migrate(ctx context.Context) error {
 		}
 	}
 	return nil
+}
+
+// lockMigrations makes the migration transaction tx wait for any other
+// process migrating the same PostgreSQL database (a lock held until tx
+// ends), so gateways starting at once apply each migration once. SQLite
+// needs none: its transactions take the write lock at BEGIN.
+func lockMigrations(ctx context.Context, tx *dbTx) error {
+	if !tx.c.pg {
+		return nil
+	}
+	_, err := tx.ExecContext(ctx, `SELECT pg_advisory_xact_lock(?)`, migrationLock)
+	return err
 }
 
 // SchemaVersion is the highest applied migration.

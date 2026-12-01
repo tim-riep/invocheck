@@ -99,3 +99,37 @@ func TestPostgresMigrationsMatch(t *testing.T) {
 		}
 	}
 }
+
+// Gateways starting together on an empty database apply every migration
+// once (the advisory lock of Migrate).
+func TestPostgresConcurrentMigrate(t *testing.T) {
+	d, schema := openPGSchema(t)
+	ctx := context.Background()
+	if _, err := d.sql.ExecContext(ctx, `DROP SCHEMA `+schema+` CASCADE`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := d.sql.ExecContext(ctx, `CREATE SCHEMA `+schema); err != nil {
+		t.Fatal(err)
+	}
+	errs := make(chan error, 4)
+	for range 4 {
+		go func() {
+			e, err := openPostgres(ctx, os.Getenv("INVOCHECK_TEST_PG"), schema)
+			if err == nil {
+				e.Close()
+			}
+			errs <- err
+		}()
+	}
+	for range 4 {
+		if err := <-errs; err != nil {
+			t.Error(err)
+		}
+	}
+	ms, _ := PostgresMigrations()
+	var n int
+	d.sql.QueryRow(`SELECT count(*) FROM schema_version`).Scan(&n)
+	if n != len(ms) {
+		t.Errorf("%d rows in schema_version for %d migrations", n, len(ms))
+	}
+}
