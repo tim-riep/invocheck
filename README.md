@@ -2264,12 +2264,43 @@ Each package also holds `README.md`, `LICENSE` and `THIRD_PARTY_NOTICES.md`.
 The Docker image of the server (`deploy/Dockerfile`, linux/amd64 and
 linux/arm64) is pushed to `ghcr.io/<owner>/invocheck-server:<version>`
 and `:latest`.
-The pipeline first vets and tests the library and the server (with the
-race detector) on Linux, checks the licences and runs `govulncheck` on
-both modules, then builds on `macos-14` and `windows-latest` (the app with
-Wails, its version taken from the tag), tests the app on each, and
-releases. Started by hand it builds without releasing; the packages are
-artifacts of the run.
+The pipeline first checks the formatting, vets and tests the library and
+the server (with the race detector) on Linux, checks the licences and runs
+`govulncheck` on all three modules (the app's for Windows, the platform
+on which it needs no cgo), then builds on `macos-14` and `windows-latest`
+(the app with Wails, its version taken from the tag), tests the app on
+each, and releases. Started by hand it builds without releasing; the
+packages are artifacts of the run. The workflows use the latest patch
+release of the Go minor version of `go.mod` (`GO_VERSION: 1.25.x`), not
+the exact `go` line, so the programs carry the fixes of the standard
+library; `deploy/Dockerfile` (`GO_VERSION=1.25`) likewise. The image's
+build stage runs on the builder's platform and cross-compiles, so the
+arm64 image needs no emulation.
+
+### Release dry run
+
+Most of the release can be reproduced without a tag (1 December 2026, on
+Linux amd64):
+
+```sh
+actionlint                                    # with shellcheck installed
+for a in amd64 arm64; do deploy/linux/package.sh 0.0.0-dev "$a" dist; done
+dpkg-deb --info dist/*_amd64.deb; dpkg-deb --contents dist/*_amd64.deb
+for a in amd64 arm64; do
+  docker buildx build --platform "linux/$a" -f deploy/Dockerfile -t "invocheck-server:$a" --load .
+done
+go run ./tools/licenses -check
+govulncheck ./...; (cd server && govulncheck ./...)
+(cd cmd/invocheck-app && GOOS=windows govulncheck ./...)
+CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build ./cmd/invocheck   # and windows/amd64
+```
+
+Not reproducible locally: the app for macOS (Wails needs cgo and the
+macOS SDK), the installation of the .deb under systemd
+(`deploy/linux/smoke-test.sh` needs a machine that boots systemd, as the
+GitHub runner does), the push to ghcr.io and `gh release create`.
+`govulncheck` needs `vuln.go.dev`; where that host is blocked it cannot
+run (no local copy of the database is used).
 
 The programs are not signed yet. macOS asks before the first start of
 the app (open it with a right click → Open, or remove the quarantine with

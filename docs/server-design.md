@@ -930,11 +930,16 @@ than reported as 0.
   right, skipping trusted hops; a malformed hop stops the walk. IPv6
   clients are limited by /64. The address also goes into the sessions'
   record and the request log (`client`).
-- **D21 CI and release.** `ci.yml` runs on every push: library vet and
-  tests, server gofmt, vet and `go test -race`, the licences. The release
-  adds `govulncheck` (pinned) on both modules, static Linux amd64 and
-  arm64 tarballs of the server, and a multi-arch image pushed to GHCR on
-  tags only.
+- **D21 CI and release.** `ci.yml` runs on every push: library and
+  server gofmt and vet, library tests, server `go test -race`, the
+  licences. The release adds `govulncheck` (pinned) on all three modules
+  (the app's for Windows), static Linux amd64 and arm64 tarballs and
+  .deb/.rpm packages of the server, and a multi-arch image pushed to GHCR
+  on tags only. Both workflows build with the latest patch release of the
+  Go minor version (`1.25.x`), not the exact `go` line of go.mod; the
+  image's build stage cross-compiles on the builder's platform (no QEMU).
+  A local dry run of the release (1 December 2026) is in README.md,
+  "Release dry run", with what it cannot check.
 
 ## 4. Milestones
 

@@ -10,6 +10,11 @@ on:
 permissions:
   contents: read
 
+env:
+  # The latest patch release of the minor version of go.mod, as in
+  # release.yml.
+  GO_VERSION: "1.25.x"
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -17,15 +22,16 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
-          go-version-file: go.mod
+          go-version: ${{ env.GO_VERSION }}
+          check-latest: true
           cache-dependency-path: |
             go.sum
             server/go.sum
       - name: Vet and test the library
-        run: go vet ./... && go test ./...
+        run: test -z "$(gofmt -l . | tee /dev/stderr)" && go vet ./... && go test ./...
       - name: Vet the server
         working-directory: server
-        run: test -z "$(gofmt -l .)" && go vet ./...
+        run: test -z "$(gofmt -l . | tee /dev/stderr)" && go vet ./...
       - name: Test the server with the race detector
         working-directory: server
         run: go test -race -timeout 15m ./...
@@ -43,12 +49,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
-          go-version-file: go.mod
+          go-version: ${{ env.GO_VERSION }}
+          check-latest: true
           cache-dependency-path: |
             go.sum
             server/go.sum
       - name: Install nfpm
-        run: go install github.com/goreleaser/nfpm/v2/cmd/nfpm@${NFPM_VERSION}
+        run: go install "github.com/goreleaser/nfpm/v2/cmd/nfpm@${NFPM_VERSION}"
       - name: Build the packages
         run: deploy/linux/package.sh "0.0.0-ci.${GITHUB_SHA::7}" amd64 dist
       - name: Install and run the .deb under systemd

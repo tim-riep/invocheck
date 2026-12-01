@@ -27,6 +27,11 @@ permissions:
   contents: read
 
 env:
+  # The Go release the programs are built with: the latest patch release
+  # of the minor version of go.mod (setup-go with go-version-file would
+  # install exactly the go line, 1.25.0, with the standard library's
+  # vulnerabilities fixed since). deploy/Dockerfile uses the same minor.
+  GO_VERSION: "1.25.x"
   WAILS_VERSION: v2.17.0
   GOVULNCHECK_VERSION: v1.5.0
   NFPM_VERSION: v2.43.0
@@ -38,24 +43,29 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
-          go-version-file: go.mod
+          go-version: ${{ env.GO_VERSION }}
+          check-latest: true
           cache-dependency-path: |
             go.sum
             cmd/invocheck-app/go.sum
             server/go.sum
-      - name: Vet
-        run: go vet ./...
+      - name: Format and vet
+        run: test -z "$(gofmt -l . | tee /dev/stderr)" && go vet ./...
       - name: Test
         run: go test ./...
       - name: Vet and test the server
         working-directory: server
-        run: go vet ./... && go test -race -timeout 15m ./...
+        run: test -z "$(gofmt -l . | tee /dev/stderr)" && go vet ./... && go test -race -timeout 15m ./...
       - name: Licences are current
         run: go run ./tools/licenses -check
-      - name: Known vulnerabilities (library and server)
+      - name: Known vulnerabilities (library and CLI, server, app)
         run: |
-          go run golang.org/x/vuln/cmd/govulncheck@${GOVULNCHECK_VERSION} ./...
-          cd server && go run golang.org/x/vuln/cmd/govulncheck@${GOVULNCHECK_VERSION} ./...
+          go install "golang.org/x/vuln/cmd/govulncheck@${GOVULNCHECK_VERSION}"
+          govulncheck ./...
+          (cd server && govulncheck ./...)
+          # The app needs cgo on Linux and macOS (WebKit); its Windows
+          # build is pure Go and has the same Go dependencies.
+          (cd cmd/invocheck-app && GOOS=windows GOARCH=amd64 govulncheck ./...)
 
   server:
     needs: test
@@ -67,7 +77,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
-          go-version-file: go.mod
+          go-version: ${{ env.GO_VERSION }}
+          check-latest: true
           cache-dependency-path: |
             go.sum
             server/go.sum
@@ -81,7 +92,7 @@ jobs:
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - name: Install nfpm
-        run: go install github.com/goreleaser/nfpm/v2/cmd/nfpm@${NFPM_VERSION}
+        run: go install "github.com/goreleaser/nfpm/v2/cmd/nfpm@${NFPM_VERSION}"
       - name: Build the tarball, .deb and .rpm
         run: deploy/linux/package.sh "${{ steps.version.outputs.version }}" "${{ matrix.arch }}" dist
       - name: Inspect the packages
@@ -110,7 +121,8 @@ jobs:
       packages: write
     steps:
       - uses: actions/checkout@v4
-      - uses: docker/setup-qemu-action@v3
+      # No QEMU: the build stage of deploy/Dockerfile runs on the runner's
+      # platform and cross-compiles for linux/arm64.
       - uses: docker/setup-buildx-action@v3
       - name: Log in to the container registry
         if: startsWith(github.ref, 'refs/tags/v')
@@ -156,7 +168,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
-          go-version-file: go.mod
+          go-version: ${{ env.GO_VERSION }}
+          check-latest: true
           cache-dependency-path: |
             go.sum
             cmd/invocheck-app/go.sum
@@ -171,16 +184,17 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "package=invocheck-$version-${{ matrix.target }}" >> "$GITHUB_OUTPUT"
       - name: Install Wails
-        run: go install github.com/wailsapp/wails/v2/cmd/wails@${WAILS_VERSION}
+        run: go install "github.com/wailsapp/wails/v2/cmd/wails@${WAILS_VERSION}"
       - name: Test the app
         working-directory: cmd/invocheck-app
         run: go test ./...
       - name: Build the CLI
         env:
           CGO_ENABLED: "0"
+          PLATFORM: ${{ matrix.platform }}
         run: |
           exe=""
-          [[ "${{ matrix.platform }}" == windows/* ]] && exe=".exe"
+          [[ "$PLATFORM" == windows/* ]] && exe=".exe"
           # The app is invocheck too: the CLI goes into cli/.
           mkdir -p "dist/${{ steps.version.outputs.package }}/cli"
           go build -trimpath -ldflags "-s -w" -o "dist/${{ steps.version.outputs.package }}/cli/invocheck$exe" ./cmd/invocheck
@@ -223,7 +237,7 @@ jobs:
           path: dist
           merge-multiple: true
       - name: Checksums
-        run: cd dist && sha256sum *.zip *.tar.gz *.deb *.rpm > SHA256SUMS.txt
+        run: cd dist && sha256sum -- *.zip *.tar.gz *.deb *.rpm > SHA256SUMS.txt
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
