@@ -2,9 +2,13 @@ package store
 
 import (
 	"context"
+	"crypto/sha256"
 	"database/sql"
+	"encoding/hex"
 	"errors"
+	"strings"
 	"time"
+	"unicode/utf8"
 )
 
 // TakeRate counts one request of key in the current fixed window of the
@@ -17,6 +21,7 @@ func (d *DB) TakeRate(ctx context.Context, key string, window time.Duration, lim
 	if limit <= 0 {
 		return true, 0, nil
 	}
+	key = rateKey(key)
 	w := max(int64(window/time.Second), 1)
 	now := d.now()
 	start := now - now%w
@@ -31,6 +36,26 @@ func (d *DB) TakeRate(ctx context.Context, key string, window time.Duration, lim
 		return false, 0, err
 	}
 	return true, 0, nil
+}
+
+// rateKey is key as it is stored: a key PostgreSQL cannot hold as text (a
+// NUL byte, as the login limit's tenant\x00address, or bytes that are not
+// UTF-8, from a client's input) by its SHA-256, so it is counted there
+// too instead of failing (and letting every attempt through); a key that
+// looks like such a hash is hashed as well, so no two keys share a row.
+func rateKey(key string) string {
+	if Storable(key) && !strings.HasPrefix(key, "sha256:") {
+		return key
+	}
+	h := sha256.Sum256([]byte(key))
+	return "sha256:" + hex.EncodeToString(h[:])
+}
+
+// Storable reports whether s can be stored as text on both databases:
+// UTF-8 without a NUL byte (PostgreSQL refuses either; SQLite stores
+// them).
+func Storable(s string) bool {
+	return utf8.ValidString(s) && !strings.ContainsRune(s, 0)
 }
 
 // PurgeRateCounters deletes the counters of windows that started before

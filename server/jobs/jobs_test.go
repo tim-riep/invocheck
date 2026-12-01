@@ -210,6 +210,7 @@ func TestCleanName(t *testing.T) {
 		"../../etc/passwd":             "passwd",
 		"dir/":                         "",
 		string([]byte{0xff}) + "c.xml": "c.xml",
+		"d\x00e\x1b[2J\tf.xml":         "de[2Jf.xml",
 	} {
 		if got := cleanName(in); got != want {
 			t.Errorf("cleanName(%q) = %q, want %q", in, got, want)

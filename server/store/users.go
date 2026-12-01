@@ -67,10 +67,13 @@ func NormalizeEmail(s string) string { return strings.ToLower(strings.TrimSpace(
 const MaxEmail = 254
 
 // ValidEmail reports whether the normalised address email may be a
-// user's: it has an @ and at most MaxEmail bytes. The panels and the
+// user's: it has an @, at most MaxEmail bytes and is text both databases
+// hold (Storable). The panels and the
 // command line create users only with such addresses, so each of them
 // can log in.
-func ValidEmail(email string) bool { return strings.Contains(email, "@") && len(email) <= MaxEmail }
+func ValidEmail(email string) bool {
+	return strings.Contains(email, "@") && len(email) <= MaxEmail && Storable(email)
+}
 
 // CreateUser adds a user to the tenant (Platform with role admin for a
 // platform administrator). The e-mail address is unique per tenant.
@@ -90,6 +93,11 @@ func (d *DB) CreateUser(ctx context.Context, tenantID int64, email, passwordHash
 
 // UserByEmail returns the tenant's user with the address.
 func (d *DB) UserByEmail(ctx context.Context, tenantID int64, email string) (*User, error) {
+	// No user has an address PostgreSQL cannot hold (ValidEmail), which
+	// it would refuse with an error instead of finding none.
+	if !Storable(email) {
+		return nil, ErrNotFound
+	}
 	return scanUser(d.sql.QueryRowContext(ctx, `SELECT `+userCols+` FROM users WHERE coalesce(tenant_id, 0) = ? AND email = ?`,
 		tenantID, NormalizeEmail(email)))
 }

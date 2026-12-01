@@ -164,6 +164,9 @@ func (d *DB) CreateTenant(ctx context.Context, slug, name string) (*Tenant, erro
 
 // TenantBySlug returns the tenant with the slug, enabled or not.
 func (d *DB) TenantBySlug(ctx context.Context, slug string) (*Tenant, error) {
+	if !Storable(slug) { // from a path; PostgreSQL would refuse it
+		return nil, ErrNotFound
+	}
 	return scanTenant(d.sql.QueryRowContext(ctx, `SELECT `+tenantCols+` FROM tenants WHERE slug = ?`, slug))
 }
 

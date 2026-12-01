@@ -403,7 +403,7 @@ func TestCheckURL(t *testing.T) {
 	for _, bad := range []string{
 		"http://example.com/x", "ftp://example.com", "https://", "https://user:pw@example.com/",
 		"https://127.0.0.1/x", "https://[::1]/x", "https://10.0.0.1/", "https://example.com:0/", "https://example.com:99999/",
-		"https://example.com/#frag", "/relative", "https://" + strings.Repeat("a", MaxURL) + ".com",
+		"https://example.com/#frag", "/relative", "https://example.com/a\xffb", "https://example.com/?x=\xfe", "https://example.com/\x00", "https://" + strings.Repeat("a", MaxURL) + ".com",
 	} {
 		if _, err := p.CheckURL(bad, nil); err == nil {
 			t.Errorf("%q accepted", bad)

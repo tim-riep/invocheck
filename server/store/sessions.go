@@ -25,9 +25,10 @@ func (d *DB) CreateSession(ctx context.Context, s *Session, ip, userAgent string
 	now := d.now()
 	s.CreatedAt = time.Unix(now, 0).UTC()
 	s.LastSeenAt = s.CreatedAt
-	if len(userAgent) > 200 {
-		userAgent = userAgent[:200]
-	}
+	// The client's header, bounded and made UTF-8 (a cut in a character
+	// or a byte of another encoding was refused by PostgreSQL, and the
+	// login failed with it).
+	userAgent = field(userAgent, 200)
 	res, err := d.sql.ExecContext(ctx, `INSERT INTO sessions (id, user_id, tenant_id, csrf_token, created_at, expires_at, last_seen_at, ip, user_agent)
 		SELECT CAST(? AS TEXT), u.id, u.tenant_id, CAST(? AS TEXT), CAST(? AS BIGINT), CAST(? AS BIGINT), CAST(? AS BIGINT), CAST(? AS TEXT), CAST(? AS TEXT) FROM users u WHERE u.id = ? AND coalesce(u.tenant_id, 0) = ?`,
 		s.ID, s.CSRFToken, now, s.ExpiresAt.Unix(), now, ip, userAgent, s.User.ID, s.TenantID)

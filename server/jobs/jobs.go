@@ -30,6 +30,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
+	"unicode"
 
 	"github.com/tim-riep/invocheck"
 	"github.com/tim-riep/invocheck/server/buffer"
@@ -1095,7 +1096,14 @@ func cleanName(s string) string {
 	if len(s) > 200 {
 		s = s[:200]
 	}
-	return strings.ToValidUTF8(s, "")
+	// Control characters go too: a NUL byte made PostgreSQL refuse the
+	// job (500), and a name is only shown.
+	return strings.Map(func(r rune) rune {
+		if unicode.IsControl(r) {
+			return -1
+		}
+		return r
+	}, strings.ToValidUTF8(s, ""))
 }
 
 // Dir is the root of the buffer if it is a directory, else "".

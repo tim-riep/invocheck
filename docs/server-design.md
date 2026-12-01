@@ -1795,7 +1795,11 @@ are its finding numbers.
   instead). Sweepers that must run once among several gateways take a
   lease row (`leader_leases`, H6) rather than a PostgreSQL advisory lock,
   which would be tied to one pooled connection; only the migrations use
-  an advisory lock, scoped to their transaction.
+  an advisory lock, scoped to their transaction. Text from clients that
+  PostgreSQL cannot hold (a NUL byte, bytes that are not UTF-8) is
+  refused, cleaned, or looked up as not found before it reaches the
+  database, and rate keys with it are stored hashed, so both drivers
+  answer alike (AU1).
 - Rate limits across gateways (H4) count in `rate_counters` only on
   PostgreSQL, behind the buckets in memory, and fail open on a database
   error.

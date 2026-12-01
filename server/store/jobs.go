@@ -130,6 +130,11 @@ func summaryArgs(s Summary) (valid, dur any) {
 
 // Job returns the job with the id of the tenant.
 func (d *DB) Job(ctx context.Context, tenantID int64, id string) (*Job, error) {
+	// An id from a client's path that PostgreSQL cannot hold names no
+	// job (it would refuse the query with an error).
+	if !Storable(id) {
+		return nil, ErrNotFound
+	}
 	return scanJob(d.sql.QueryRowContext(ctx, `SELECT `+jobCols+jobFrom+`WHERE j.tenant_id = ? AND j.id = ?`, tenantID, id))
 }
 
@@ -177,6 +182,12 @@ const pastExpiry = `(j.state IN ('done', 'failed') AND j.expires_at <= ?)`
 // expired, not by done or failed).
 func (d *DB) Jobs(ctx context.Context, tenantID int64, f JobFilter) ([]*Job, error) {
 	now := d.now()
+	if !Storable(f.Before) {
+		return nil, ErrNotFound
+	}
+	if !Storable(f.Mode) || !Storable(f.State) || !Storable(f.Verdict) {
+		return nil, nil
+	}
 	where := []string{"j.tenant_id = ?"}
 	args := []any{tenantID}
 	if f.Mode != "" {
@@ -343,6 +354,9 @@ func (d *DB) FinishJob(ctx context.Context, tenantID int64, id, owner string, s 
 
 // DeleteJob removes the job's row.
 func (d *DB) DeleteJob(ctx context.Context, tenantID int64, id string) error {
+	if !Storable(id) {
+		return ErrNotFound
+	}
 	res, err := d.sql.ExecContext(ctx, `DELETE FROM jobs WHERE tenant_id = ? AND id = ?`, tenantID, id)
 	return affected(res, err)
 }

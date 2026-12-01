@@ -8,6 +8,7 @@ import (
 	"net/netip"
 	"net/url"
 	"strings"
+	"unicode/utf8"
 )
 
 // MaxURL is the longest callback URL accepted.
@@ -90,7 +91,10 @@ func (p Policy) CheckURL(raw string, hosts []string) (*url.URL, error) {
 		return nil, fmt.Errorf("%w: longer than %d bytes", ErrURL, MaxURL)
 	}
 	u, err := url.Parse(raw)
-	if err != nil {
+	// Bytes that are not UTF-8 (url.Parse takes them in the path and
+	// the query) are refused too: the URL is stored with the job, which
+	// PostgreSQL refused with an internal error.
+	if err != nil || !utf8.ValidString(raw) {
 		return nil, fmt.Errorf("%w: not a URL", ErrURL)
 	}
 	switch {

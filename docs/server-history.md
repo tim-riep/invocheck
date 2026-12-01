@@ -2995,3 +2995,26 @@ README names. Three findings.
   PostgreSQL takes only from 16; CI ran on 17 only. The subquery has an
   alias; the server suite passes on 13 and 15, and CI's PostgreSQL is
   13, the oldest version the README names.
+
+## Forty-second review after M14 (AU)
+
+- **AU1 On PostgreSQL the login limit per user counted nothing across
+  the gateways, and text a client chose could fail a request.**
+  PostgreSQL refuses a NUL byte and bytes that are not UTF-8 in text;
+  SQLite stores both. The key of the shared login limit per user is
+  `login.user:` plus the tenant's slug, a NUL and the address, so every
+  attempt's count failed and the limiter let it through (it fails
+  open): across N gateways a user's password could be tried N times as
+  often as meant, and no test saw it, since the shared limiter's tests
+  use a fake store. Likewise a login with a NUL in the address, a
+  browser whose user agent was cut at 200 bytes inside a character (or
+  sent Latin-1), a file name or a callback URL with such bytes, and a
+  job id with `%00` in the path or the list's cursor were internal
+  errors there. Now the rate counters store such a key by its SHA-256
+  (`store.Storable`), a user, a job or a page of jobs looked up by such
+  text is not found without a query (as a tenant by a slug from the path),
+  `ValidEmail` refuses such addresses (also from an OIDC provider), the session's user agent is
+  bounded on a character and made UTF-8, a job's file name loses its
+  control characters, and a callback URL that is not UTF-8 is refused
+  as `bad_callback_url`. Tests `TestTextPostgreSQLCannotHold` (fails
+  on PostgreSQL without the fix), `TestCleanName`, `TestCheckURL`.
