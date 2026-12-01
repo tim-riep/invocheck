@@ -2572,6 +2572,15 @@ and e-mail addresses, and fails the run if it finds one.
   of the sum of charges (BR-CO-12, BR-CO-13), the allowance without
   reason (BR-33, BR-CO-21), the waybill number under a scheme of no list
   (BR-CL-07) and the type code 781 (BR-CL-01).
+  A mutual insurer's invoice (575) to that haulier for the fleet insurance
+  of 2027 has exempt premiums (E) with no-claims discounts in percent and
+  the year as line period, and the insurance tax of 19 %, which is no VAT,
+  as a charge in E beside an instalment surcharge, so the VAT total is
+  0.00; the insurer has only a tax number (BT-32), so the server counts it
+  by that. Its variants give the tax's charge a rate of 19 % (BR-E-07),
+  put the tax in the VAT total too (BR-CO-14, and in UBL BR-CO-15: the CII
+  Schematron of CEN lets BR-CO-15 pass when the grand total equals the
+  total without VAT) and drop the tax number (BR-E-02, BR-E-04).
   One case
   cannot be a variant: CEN does not report BR-CO-25 (an amount due
   without due date or payment terms). CEN checks a VAT amount only to

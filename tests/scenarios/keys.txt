@@ -90,6 +90,8 @@ handwritten-prefixes/valid-cii.xml	VAT	DE 314 159 262	HW-2026-0001
 handwritten-prefixes/valid-ubl.xml	VAT	DE 314 159 262	HW-2026-0001
 hungary-eur-vat-in-huf/valid-cii.xml	VAT	HU24680242	DN-2026/004318
 hungary-eur-vat-in-huf/valid-ubl.xml	VAT	HU24680242	DN-2026/004318
+insurer-fleet-premium-575/valid-cii.xml	TAX	60/231/40877	BR-2027-KF-0061174
+insurer-fleet-premium-575/valid-ubl.xml	TAX	60/231/40877	BR-2027-KF-0061174
 intra-community-brewery-tanks/valid-cii.xml	VAT	DE173640529	BT-2026-0614
 intra-community-brewery-tanks/valid-ubl.xml	VAT	DE173640529	BT-2026-0614
 intra-community/valid-cii.xml	VAT	DE123456788	IG-2026-0077

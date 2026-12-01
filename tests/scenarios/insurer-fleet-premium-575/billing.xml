@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A mutual insurer bills the road haulier of
+     road-haulier-freight-invoice-780 for the fleet insurance of 2027 in
+     an insurer's invoice (type code 575). Insurance is exempt from VAT
+     (E, § 4 Nr. 10 UStG), but bears insurance tax of 19 %, which is no
+     VAT: it is a charge on the document in E, as is the surcharge of 3 %
+     for paying in instalments, so the VAT total is 0.00 while the tax of
+     19 % is in the amount due. One line per vehicle for the year as line
+     period, each with its no-claims discount in percent, and the carrier's
+     liability insurance. The insurer has no VAT identifier, only its tax
+     number (BT-32), so the server counts it by that. Collected by SEPA
+     direct debit. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>BR-2027-KF-0061174</DocumentNumber>
+  <IssueDate>2026-12-01</IssueDate>
+  <DocumentTypeCode>575</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2027-01-02</PaymentDueDate>
+  <ContractReference>KF-0061174</ContractReference>
+  <PaymentTerms>Der Jahresbeitrag 2027 wird am 02.01.2027 per SEPA-Lastschrift eingezogen.</PaymentTerms>
+  <Note><SubjectCode>AAI</SubjectCode><Content>Die Versicherungsteuer von 19 % ist keine Umsatzsteuer; sie wird an das Bundeszentralamt für Steuern abgeführt (Versicherungsteuernummer 802/V9001234).</Content></Note>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Hanseatische Transportversicherung VVaG</Name>
+    <LegalRegistrationIdentifier>HRB 6113 HB</LegalRegistrationIdentifier>
+    <TaxRegistrationIdentifier>60/231/40877</TaxRegistrationIdentifier>
+    <PostalAddress><Line1>Langenstraße 61</Line1><City>Bremen</City><PostCode>28195</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Kraftfahrt Gewerbe</ContactPoint><Telephone>+49 421 3021 600</Telephone><Email>kraftfahrt@hanseatische-transport.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Spedition Tiedemann Transporte GmbH</Name>
+    <Identifier>VN-0061174</Identifier>
+    <VATIdentifier>DE141421358</VATIdentifier>
+    <PostalAddress><Line1>Am Fallturm 12</Line1><City>Bremen</City><PostCode>28359</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <BillingPeriod><StartDate>2027-01-01</StartDate><EndDate>2027-12-31</EndDate></BillingPeriod>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>59</PaymentMeansCode>
+    <RemittanceInformation>BR-2027-KF-0061174 Jahresbeitrag 2027</RemittanceInformation>
+    <DirectDebit><MandateReference>HTV-KF-0061174</MandateReference><CreditorIdentifier>DE98ZZZ09999999999</CreditorIdentifier><DebitedAccountIdentifier>DE75512108001245126199</DebitedAccountIdentifier></DirectDebit>
+  </PaymentInstructions>
+  <DocumentCharge><Amount>240.80</Amount><BaseAmount>8026.57</BaseAmount><Percentage>3</Percentage><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate><Reason>Ratenzahlungszuschlag</Reason></DocumentCharge>
+  <DocumentCharge><Amount>1570.80</Amount><BaseAmount>8267.37</BaseAmount><Percentage>19</Percentage><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate><Reason>Versicherungsteuer 19 %</Reason></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>8026.57</LineNetTotal>
+    <ChargeTotal>1811.60</ChargeTotal>
+    <TotalWithoutVAT>9838.17</TotalWithoutVAT>
+    <VATTotal>0.00</VATTotal>
+    <TotalWithVAT>9838.17</TotalWithVAT>
+    <AmountDue>9838.17</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>9838.17</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Steuerfrei nach § 4 Nr. 10 Buchst. a UStG</ExemptionReason></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>ANN</UnitCode>
+    <NetAmount>2782.00</NetAmount>
+    <BillingPeriod><StartDate>2027-01-01</StartDate><EndDate>2027-12-31</EndDate></BillingPeriod>
+    <Allowance><Amount>1498.00</Amount><BaseAmount>4280.00</BaseAmount><Percentage>35</Percentage><Reason>Schadenfreiheitsrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>4280.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Kfz-Haftpflicht und Vollkasko Sattelzugmaschine HB-TT 4410</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>ANN</UnitCode>
+    <NetAmount>2782.00</NetAmount>
+    <BillingPeriod><StartDate>2027-01-01</StartDate><EndDate>2027-12-31</EndDate></BillingPeriod>
+    <Allowance><Amount>1498.00</Amount><BaseAmount>4280.00</BaseAmount><Percentage>35</Percentage><Reason>Schadenfreiheitsrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>4280.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Kfz-Haftpflicht und Vollkasko Sattelzugmaschine HB-TT 4411</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>ANN</UnitCode>
+    <NetAmount>1197.50</NetAmount>
+    <BillingPeriod><StartDate>2027-01-01</StartDate><EndDate>2027-12-31</EndDate></BillingPeriod>
+    <Allowance><Amount>1197.50</Amount><BaseAmount>2395.00</BaseAmount><Percentage>50</Percentage><Reason>Schadenfreiheitsrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>2395.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Kfz-Haftpflicht und Vollkasko Lkw 7,5 t HB-TT 2207</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>ANN</UnitCode>
+    <NetAmount>653.07</NetAmount>
+    <BillingPeriod><StartDate>2027-01-01</StartDate><EndDate>2027-12-31</EndDate></BillingPeriod>
+    <Allowance><Amount>534.33</Amount><BaseAmount>1187.40</BaseAmount><Percentage>45</Percentage><Reason>Schadenfreiheitsrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>1187.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Kfz-Haftpflicht und Vollkasko Transporter 3,5 t HB-TT 118</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>ANN</UnitCode>
+    <NetAmount>612.00</NetAmount>
+    <BillingPeriod><StartDate>2027-01-01</StartDate><EndDate>2027-12-31</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>612.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Verkehrshaftungsversicherung für Frachtführer</Name></ItemInformation>
+  </Line>
+</BillingDocument>

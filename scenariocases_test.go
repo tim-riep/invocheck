@@ -1757,6 +1757,20 @@ var scenarios = []scenario{
 			edits:  []edit{{"<DocumentTypeCode>780</DocumentTypeCode>", "<DocumentTypeCode>781</DocumentTypeCode>"}},
 			expect: map[string][]string{"ubl": {"BR-CL-01"}, "cii": {"BR-CL-01", "FX-SCH-A-000555"}}},
 	}},
+	// An insurer's invoice (575): exempt premiums and the insurance tax,
+	// which is no VAT, as a charge in E; keyed by the tax number.
+	{name: "insurer-fleet-premium-575", cius: zugferdEN16931, key: taxKey("60/231/40877", "BR-2027-KF-0061174"), variants: []scenarioVariant{
+		{name: "insurance-tax-rate", about: "the insurance tax as a charge in E at a VAT rate of 19 %",
+			edits: []edit{{"<VATRate>0</VATRate><Reason>Versicherungsteuer", "<VATRate>19</VATRate><Reason>Versicherungsteuer"}}, expect: rulesFor("BR-E-07")},
+		{name: "insurance-tax-as-vat", about: "the insurance tax given as VAT total (BT-110) as well, the breakdown without VAT",
+			edits: []edit{{"<VATTotal>0.00</VATTotal>", "<VATTotal>1570.80</VATTotal>"}},
+			// The CII Schematron of CEN lets BR-CO-15 pass when the
+			// grand total (BT-112) equals the total without VAT (BT-109),
+			// whatever the VAT total.
+			expect: map[string][]string{"ubl": {"BR-CO-14", "BR-CO-15"}, "cii": {"BR-CO-14"}}},
+		{name: "seller-tax-number", about: "an exempt insurer without its tax number (BT-32) or a VAT identifier",
+			edits: []edit{{"<TaxRegistrationIdentifier>60/231/40877</TaxRegistrationIdentifier>", ""}}, expect: rulesFor("BR-E-02", "BR-E-04")},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,
