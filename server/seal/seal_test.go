@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/tim-riep/invocheck/server/blob"
+	"github.com/tim-riep/invocheck/server/internal/storetest"
 	"github.com/tim-riep/invocheck/server/store"
 )
 
@@ -162,7 +163,7 @@ func TestParseKey(t *testing.T) {
 
 func openDB(t *testing.T) *store.DB {
 	t.Helper()
-	db, err := store.Open(context.Background(), filepath.Join(t.TempDir(), "main.db"))
+	db, err := storetest.Open(t, filepath.Join(t.TempDir(), "main.db"))
 	if err != nil {
 		t.Fatal(err)
 	}

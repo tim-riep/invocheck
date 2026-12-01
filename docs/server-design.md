@@ -1240,9 +1240,14 @@ explicit `rowid` column, which SQLite has implicitly) and a test checks
 the two lists match by name. Migrations take a transaction-scoped
 advisory lock, so gateways starting together apply each once. A smoke
 run of the binary on PostgreSQL (tenant and key by the CLI, a
-synchronous check and a polled job) passed. The other packages' tests
-(jobs, panel, API) still run on SQLite only; they will move to the
-`open` helper as their milestones touch them.
+synchronous check and a polled job) passed. The tests of the packages
+on the main database (app with the API and panels, auth, blob, callback,
+jobs, limits, panel, retention, seal) open it through
+`internal/storetest`, so they run on PostgreSQL too with
+`INVOCHECK_TEST_PG` (a schema per test and path; a reopen at the same
+path is a restart on the same schema) and pass there; only the
+command-line tests (`cmd/invocheck-server`, which open `data_dir`
+through the configuration) stay on SQLite.
 
 **H2 Job queue in the database.** Lease columns, claim with `SKIP
 LOCKED`, lease renewal and recovery, fairness in the query, NOTIFY

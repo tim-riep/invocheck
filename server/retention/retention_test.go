@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/tim-riep/invocheck/server/blob"
+	"github.com/tim-riep/invocheck/server/internal/storetest"
 	"github.com/tim-riep/invocheck/server/retention"
 	"github.com/tim-riep/invocheck/server/store"
 )
@@ -29,9 +30,8 @@ type env struct {
 
 func setup(t *testing.T) *env {
 	t.Helper()
-	ctx := context.Background()
 	dir := t.TempDir()
-	db, err := store.Open(ctx, filepath.Join(dir, "main.db"))
+	db, err := storetest.Open(t, filepath.Join(dir, "main.db"))
 	if err != nil {
 		t.Fatal(err)
 	}

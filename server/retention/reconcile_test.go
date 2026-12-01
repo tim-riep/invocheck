@@ -13,6 +13,7 @@ import (
 	"github.com/tim-riep/invocheck/server/blob"
 	"github.com/tim-riep/invocheck/server/blob/sftptest"
 	"github.com/tim-riep/invocheck/server/config"
+	"github.com/tim-riep/invocheck/server/internal/storetest"
 	"github.com/tim-riep/invocheck/server/retention"
 	"github.com/tim-riep/invocheck/server/store"
 )
@@ -305,7 +306,7 @@ func TestReconcileKeepsAnArchiveOfTwoNames(t *testing.T) {
 	noGrace(t)
 	ctx := context.Background()
 	dir := t.TempDir()
-	db, err := store.Open(ctx, filepath.Join(dir, "main.db"))
+	db, err := storetest.Open(t, filepath.Join(dir, "main.db"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -360,7 +361,7 @@ func TestReconcileKeepsAnArchiveOfAnUntoldSecondName(t *testing.T) {
 	noGrace(t)
 	ctx := context.Background()
 	dir := t.TempDir()
-	db, err := store.Open(ctx, filepath.Join(dir, "main.db"))
+	db, err := storetest.Open(t, filepath.Join(dir, "main.db"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -432,7 +433,7 @@ func TestReconcileKeepsAnArchiveOfAnUntoldSecondNameOfOtherPrecision(t *testing.
 	noGrace(t)
 	ctx := context.Background()
 	dir := t.TempDir()
-	db, err := store.Open(ctx, filepath.Join(dir, "main.db"))
+	db, err := storetest.Open(t, filepath.Join(dir, "main.db"))
 	if err != nil {
 		t.Fatal(err)
 	}

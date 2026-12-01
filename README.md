@@ -1759,12 +1759,13 @@ INVOCHECK_TEST_S3_SECRET_KEY=... go test ./blob` in `server/` (bucket
 `INVOCHECK_TEST_S3_BUCKET`, default `invocheck`; `INVOCHECK_TEST_S3_SECURE=true`
 for TLS). The test writes below a fresh prefix and deletes what it wrote.
 
-The store's tests (`go test ./store` in `server/`) run on SQLite, and on
-PostgreSQL as well when `INVOCHECK_TEST_PG` holds a DSN; each test
-creates a schema of its own and drops it at the end. CI runs them
+The tests of the store and of the packages on top of it (API, panels,
+jobs, callbacks, limits, retention) run on SQLite, and on PostgreSQL
+instead when `INVOCHECK_TEST_PG` holds a DSN; each test creates a schema
+of its own and drops it at the end. CI runs them
 against a PostgreSQL service container. Locally:
 `docker run -d --rm -p 55432:5432 -e POSTGRES_PASSWORD=pw postgres:17-alpine`,
-then `INVOCHECK_TEST_PG='postgres://postgres:pw@localhost:55432/postgres?sslmode=disable' go test ./store`.
+then `INVOCHECK_TEST_PG='postgres://postgres:pw@localhost:55432/postgres?sslmode=disable' go test ./...`.
 The tests of backup and restore stay on SQLite.
 
 `deploy/e2e/run.sh` tests the compose stack end to end (Docker with

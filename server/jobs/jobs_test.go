@@ -15,6 +15,7 @@ import (
 
 	"github.com/tim-riep/invocheck"
 	"github.com/tim-riep/invocheck/server/checker"
+	"github.com/tim-riep/invocheck/server/internal/storetest"
 	"github.com/tim-riep/invocheck/server/store"
 )
 
@@ -49,7 +50,7 @@ func (f *fake) Check(ctx context.Context, req checker.Request) (*invocheck.Repor
 func setup(t *testing.T) (*store.DB, *store.Tenant, string) {
 	t.Helper()
 	dir := t.TempDir()
-	db, err := store.Open(context.Background(), filepath.Join(dir, "main.db"))
+	db, err := storetest.Open(t, filepath.Join(dir, "main.db"))
 	if err != nil {
 		t.Fatal(err)
 	}

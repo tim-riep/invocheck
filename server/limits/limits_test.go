@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/tim-riep/invocheck/server/internal/storetest"
 	"github.com/tim-riep/invocheck/server/metrics"
 	"github.com/tim-riep/invocheck/server/store"
 	"github.com/tim-riep/invocheck/server/tenancy"
@@ -19,7 +20,7 @@ import (
 func setup(t *testing.T, l store.Limits) (*Guard, *store.DB, int64, *time.Time) {
 	t.Helper()
 	ctx := context.Background()
-	db, err := store.Open(ctx, filepath.Join(t.TempDir(), "main.db"))
+	db, err := storetest.Open(t, filepath.Join(t.TempDir(), "main.db"))
 	if err != nil {
 		t.Fatal(err)
 	}

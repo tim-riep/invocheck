@@ -9,8 +9,8 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/tim-riep/invocheck/server/internal/storetest"
 	"github.com/tim-riep/invocheck/server/seal"
-	"github.com/tim-riep/invocheck/server/store"
 )
 
 // Sealed objects through the S3 provider: the sealed size is the size
@@ -19,7 +19,7 @@ import (
 func TestSealedS3(t *testing.T) {
 	ctx := context.Background()
 	f, s := newFakeS3(t, "")
-	db, err := store.Open(ctx, filepath.Join(t.TempDir(), "main.db"))
+	db, err := storetest.Open(t, filepath.Join(t.TempDir(), "main.db"))
 	if err != nil {
 		t.Fatal(err)
 	}

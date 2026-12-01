@@ -25,6 +25,7 @@ import (
 	"github.com/tim-riep/invocheck/server/checker"
 	"github.com/tim-riep/invocheck/server/config"
 	"github.com/tim-riep/invocheck/server/httpx"
+	"github.com/tim-riep/invocheck/server/internal/storetest"
 	"github.com/tim-riep/invocheck/server/jobs"
 	"github.com/tim-riep/invocheck/server/store"
 )
@@ -122,7 +123,7 @@ func testDeps(t *testing.T, c config.Config, w checker.Worker) (Deps, *store.DB,
 		w = local(t)
 	}
 	ctx := context.Background()
-	db, err := store.Open(ctx, filepath.Join(t.TempDir(), "main.db"))
+	db, err := storetest.Open(t, filepath.Join(t.TempDir(), "main.db"))
 	if err != nil {
 		t.Fatal(err)
 	}

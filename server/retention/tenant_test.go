@@ -18,6 +18,7 @@ import (
 
 	"github.com/tim-riep/invocheck/server/blob"
 	"github.com/tim-riep/invocheck/server/config"
+	"github.com/tim-riep/invocheck/server/internal/storetest"
 	"github.com/tim-riep/invocheck/server/retention"
 	"github.com/tim-riep/invocheck/server/store"
 )
@@ -403,7 +404,7 @@ func TestStartRemovesStaleExports(t *testing.T) {
 func TestDeleteTenantRefusedOverAnInnerPlace(t *testing.T) {
 	ctx := context.Background()
 	dir := t.TempDir()
-	db, err := store.Open(ctx, filepath.Join(dir, "main.db"))
+	db, err := storetest.Open(t, filepath.Join(dir, "main.db"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -453,7 +454,7 @@ func TestDeleteTenantRefusedOverAnInnerPlace(t *testing.T) {
 func TestDeleteTenantRefusedOverTheBuffer(t *testing.T) {
 	ctx := context.Background()
 	dir := t.TempDir()
-	db, err := store.Open(ctx, filepath.Join(dir, "main.db"))
+	db, err := storetest.Open(t, filepath.Join(dir, "main.db"))
 	if err != nil {
 		t.Fatal(err)
 	}
