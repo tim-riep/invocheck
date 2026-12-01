@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -13,8 +14,10 @@ import (
 
 	"github.com/tim-riep/invocheck/server/auth"
 	"github.com/tim-riep/invocheck/server/blob"
+	"github.com/tim-riep/invocheck/server/config"
 	"github.com/tim-riep/invocheck/server/panel"
 	"github.com/tim-riep/invocheck/server/retention"
+	"github.com/tim-riep/invocheck/server/seal"
 	"github.com/tim-riep/invocheck/server/store"
 )
 
@@ -33,6 +36,13 @@ func newRetentionServer(t *testing.T) (*panelFixture, *retention.Manager, *blob.
 // newRetentionServerWith is newRetentionServer with the provider second.
 func newRetentionServerWith(t *testing.T, second blob.Store) (*panelFixture, *retention.Manager) {
 	t.Helper()
+	return newRetentionServerEnc(t, second, false)
+}
+
+// newRetentionServerEnc is newRetentionServerWith, with encryption at
+// rest if encrypt.
+func newRetentionServerEnc(t *testing.T, second blob.Store, encrypt bool) (*panelFixture, *retention.Manager) {
+	t.Helper()
 	c := testConfig(nil)
 	d, db, keys := testDeps(t, c, nil)
 	clk := &clock{}
@@ -42,7 +52,14 @@ func newRetentionServerWith(t *testing.T, second blob.Store) (*panelFixture, *re
 		t.Fatal(err)
 	}
 	reg, _ := blob.NewRegistry(map[string]blob.Store{"default": def, "second": second}, "default")
-	rm := retention.New(retention.Options{DB: db, Blobs: reg, BufferDir: d.Jobs.Dir(), Log: d.Log})
+	var sk *seal.Keys
+	if encrypt {
+		c.Blob.Encryption = config.BlobEncryption{Active: "k1", MasterKeys: map[string]config.MasterKey{"k1": {Key: seal.NewKey()}}}
+		if sk, err = NewKeys(c, db); err != nil {
+			t.Fatal(err)
+		}
+	}
+	rm := retention.New(retention.Options{DB: db, Blobs: reg, Keys: sk, BufferDir: d.Jobs.Dir(), Log: d.Log})
 	pn := panel.New(panel.Options{
 		DB: db, Worker: d.Worker, Jobs: d.Jobs, InsecureCookies: c.HTTP.InsecureCookies, SyncTimeout: c.HTTP.SyncTimeout.D(),
 		BufferTTL: c.Buffer.TTL.D(), BufferMaxTTL: c.Buffer.MaxTTL.D(), Password: cheap, Retention: rm, Log: d.Log,
@@ -196,4 +213,54 @@ func TestRetentionPanelAndUsage(t *testing.T) {
 	}
 	resp, body = m.get(match[1])
 	wantStatus(t, "download after the expiry", resp, body, 404)
+}
+
+func TestRetentionEncryptedPanel(t *testing.T) {
+	fs, err := blob.NewFS(filepath.Join(t.TempDir(), "archive"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	f, rm := newRetentionServerEnc(t, fs, true)
+	ctx := context.Background()
+	admin := f.english(t)
+	admin.adminLogin()
+	resp, body := admin.post("/admin/tenants/acme", url.Values{"name": {"Acme"}, "enabled": {"on"}, "password_login": {"on"},
+		"retention_days": {"7"}, "blob_provider": {"second"}})
+	wantStatus(t, "save tenant", resp, body, 200)
+	m := f.english(t)
+	m.login("acme", "member@acme.test")
+	uploadInvoice(t, m, "acme")
+	if _, err := rm.SweepNow(ctx); err != nil {
+		t.Fatal(err)
+	}
+	for o, err := range fs.List(ctx, "acme/") {
+		if err != nil {
+			t.Fatal(err)
+		}
+		rc, _, _ := fs.Get(ctx, o.Key)
+		b, _ := io.ReadAll(rc)
+		rc.Close()
+		if !seal.IsSealed(b) || strings.Contains(string(b), "Invoice") {
+			t.Fatalf("%s stored in the clear", o.Key)
+		}
+	}
+	resp, body = m.get("/acme/panel/retention")
+	wantStatus(t, "archive page", resp, body, 200)
+	if !strings.Contains(body, "Encryption at rest is on: the archives are encrypted") {
+		t.Fatalf("archive page:\n%.3000s", body)
+	}
+	match := archiveLink.FindStringSubmatch(body)
+	if match == nil {
+		t.Fatalf("no download link:\n%.3000s", body)
+	}
+	resp, body = m.get(match[1])
+	wantStatus(t, "download", resp, body, 200)
+	if !strings.Contains(body, "Invoice") || resp.Header.Get("Content-Length") != itoa(int64(len(body))) {
+		t.Fatalf("download: %v %.200s", resp.Header, body)
+	}
+	resp, body = admin.get("/admin/usage")
+	wantStatus(t, "usage", resp, body, 200)
+	if !strings.Contains(body, "Encryption at rest is on") || !strings.Contains(body, "<td>1</td>\n  <td>1</td>") {
+		t.Fatalf("usage page:\n%.3000s", body)
+	}
 }

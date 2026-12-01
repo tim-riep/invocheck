@@ -1,5 +1,6 @@
 {{define "content"}}
 {{if gt (or .Data.Days 0) 0}}<p>{{.T "retention.on" .Data.Days}}</p>{{else}}<p>{{.T "retention.off"}}</p>{{end}}
+{{with .Data.Encryption}}<p class="note">{{.}}</p>{{end}}
 <table>
 <thead><tr><th>{{.T "col.archived"}}</th><th>{{.T "col.file"}}</th><th>{{.T "col.mode"}}</th><th>{{.T "col.verdict"}}</th><th>{{.T "col.size"}}</th><th>{{.T "col.expires"}}</th><th>{{.T "col.files"}}</th></tr></thead>
 <tbody>

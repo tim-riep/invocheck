@@ -1,8 +1,9 @@
 {{define "content"}}
 <p>{{.T "usage.note"}}</p>
+<p class="note">{{if .Data.Encrypting}}{{.T "usage.enc_on"}}{{else}}{{.T "usage.enc_off"}}{{end}}</p>
 {{if .Data.Rows}}
 <table>
-<thead><tr><th>{{.T "col.tenant"}}</th><th>{{.T "usage.days"}}</th><th>{{.T "usage.provider"}}</th><th>{{.T "usage.archives"}}</th><th>{{.T "usage.objects"}}</th><th>{{.T "usage.bytes"}}</th><th>{{.T "usage.updated"}}</th></tr></thead>
+<thead><tr><th>{{.T "col.tenant"}}</th><th>{{.T "usage.days"}}</th><th>{{.T "usage.provider"}}</th><th>{{.T "usage.archives"}}</th><th>{{.T "usage.encrypted"}}</th><th>{{.T "usage.objects"}}</th><th>{{.T "usage.bytes"}}</th><th>{{.T "usage.updated"}}</th></tr></thead>
 <tbody>
 {{range .Data.Rows}}
 <tr>
@@ -10,13 +11,14 @@
   <td>{{if gt .Days 0}}{{.Days}}{{else}}–{{end}}</td>
   <td>{{if .Provider}}{{.Provider}}{{else}}{{$.T "admin.provider_default"}}{{end}}</td>
   <td>{{.Archives}}</td>
+  <td>{{.Encrypted}}</td>
   <td>{{.Objects}}</td>
   <td title="{{.Bytes}}">{{size .Bytes}}</td>
   <td>{{date .UpdatedAt}}</td>
 </tr>
 {{end}}
 </tbody>
-<tfoot><tr><th>{{.T "usage.total"}}</th><td></td><td></td><td>{{.Data.Total.Archives}}</td><td>{{.Data.Total.Objects}}</td><td title="{{.Data.Total.Bytes}}">{{size .Data.Total.Bytes}}</td><td></td></tr></tfoot>
+<tfoot><tr><th>{{.T "usage.total"}}</th><td></td><td></td><td>{{.Data.Total.Archives}}</td><td>{{.Data.Total.Encrypted}}</td><td>{{.Data.Total.Objects}}</td><td title="{{.Data.Total.Bytes}}">{{size .Data.Total.Bytes}}</td><td></td></tr></tfoot>
 </table>
 <form class="below" method="post" action="{{.Base}}/usage/recount">
   <input type="hidden" name="csrf" value="{{.CSRF}}">
