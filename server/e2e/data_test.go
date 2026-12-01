@@ -11,6 +11,7 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"regexp"
 	"strconv"
@@ -195,6 +196,13 @@ func (e *env) backupRestore(t *testing.T) {
 	if out := e.dc(t, "", "exec", "-T", "worker1", "/invocheck-server", "db", "backup", "-db", "outbox", "/var/lib/invocheck/e2e-outbox.db"); !strings.Contains(out, "outbox.db written") {
 		t.Errorf("backup of outbox.db: %q", out)
 	}
+	// A backup of measure.db or outbox.db made no main.db there.
+	for _, svc := range []string{"measurement", "worker1"} {
+		if err := e.dcErr("", "cp", svc+":/var/lib/invocheck/main.db", t.TempDir()); err == nil {
+			t.Errorf("%s has a main.db after the backup of its own database", svc)
+		}
+	}
+
 	before := e.usageOf(t, "acme")
 	for _, f := range []string{"intra-community/valid-cii.xml", "intra-community/valid-ubl.xml"} {
 		var rep struct{ Verdict string }
@@ -331,5 +339,30 @@ func (e *env) deleteTenants(t *testing.T) {
 	// The other tenant's data stays.
 	if out := e.cli(t, "", "retention", "reconcile"); !strings.Contains(out, "0 archives without a record recorded") {
 		t.Errorf("reconcile after the deletion: %q", out)
+	}
+}
+
+// dcErr runs a compose command that may fail.
+func (e *env) dcErr(stdin string, args ...string) error {
+	a := append(append([]string{}, e.compose[1:]...), args...)
+	c := exec.Command(e.compose[0], a...)
+	c.Stdin = strings.NewReader(stdin)
+	return c.Run()
+}
+
+// minioStaleUploads checks that MinIO runs with the expiry of incomplete
+// multipart uploads of deploy/docker-compose.yml.
+func (e *env) minioStaleUploads(t *testing.T) {
+	script := `export PATH=/opt/bitnami/minio-client/bin:$PATH MC_CONFIG_DIR=/tmp/mc
+command -v mc >/dev/null || { echo no-mc; exit 0; }
+mc alias set l http://127.0.0.1:9000 "$(cat /run/secrets/s3_access_key)" "$(cat /run/secrets/s3_secret_key)" >/dev/null && mc admin config get l api`
+	out := e.dc(t, "", "exec", "-T", "minio", "sh", "-c", script)
+	if strings.TrimSpace(out) == "no-mc" {
+		t.Skip("the MinIO image has no mc")
+	}
+	for _, want := range []string{"stale_uploads_expiry=24h", "stale_uploads_cleanup_interval=6h"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("MinIO's api configuration without %s: %q", want, out)
+		}
 	}
 }
