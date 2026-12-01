@@ -84,6 +84,13 @@ blob:                           # storage providers of the archive (retention, p
   default: default              # the provider of a tenant without one
   providers:
     default: {type: fs, root: ""}   # fs: a directory; root empty: data_dir/archive
+  # Encryption at rest of the archive (README, "Encryption at rest"): off
+  # without master keys. A key: invocheck-server keys generate. Back the
+  # master keys up apart from main.db and the archive.
+  # encryption:
+  #   active: "2026-12"
+  #   master_keys:
+  #     "2026-12": {key_file: /run/secrets/master_key}   # or key: ${INVOCHECK_MASTER_KEY}
 
 oidc:                           # requests to the tenants' OIDC providers
   allow_private: false          # true allows IdPs on loopback, private and link-local addresses (SSRF guard)
