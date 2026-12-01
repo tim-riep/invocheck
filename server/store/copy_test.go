@@ -37,6 +37,12 @@ func TestCopyToPostgres(t *testing.T) {
 		ExpiresAt: time.Now().Add(time.Hour)}); err != nil {
 		t.Fatal(err)
 	}
+	// Text SQLite took that PostgreSQL refuses (a NUL, bytes that are not
+	// UTF-8; written by an older version) is copied made valid, instead
+	// of failing the copy.
+	if _, err := src.sql.ExecContext(ctx, `UPDATE jobs SET input_name = ? WHERE id = ?`, "a\x00b\xff.xml", "job00000000000000000000001"); err != nil {
+		t.Fatal(err)
+	}
 	if err := src.AddAudit(ctx, &AuditEvent{TenantID: tn.ID, Actor: "cli", Action: AuditSettings, Target: "acme"}); err != nil {
 		t.Fatal(err)
 	}
@@ -55,7 +61,7 @@ func TestCopyToPostgres(t *testing.T) {
 	if err != nil || !bytes.Equal(dk.Wrapped, wrapped) {
 		t.Errorf("data key: %+v, %v", dk, err)
 	}
-	if j, err := dst.Job(ctx, beta.ID, "job00000000000000000000001"); err != nil || j.State != StateQueued {
+	if j, err := dst.Job(ctx, beta.ID, "job00000000000000000000001"); err != nil || j.State != StateQueued || j.InputName != "ab\uFFFD.xml" {
 		t.Errorf("job: %+v, %v", j, err)
 	}
 	// The sequences go on after the copied ids.

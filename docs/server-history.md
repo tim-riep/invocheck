@@ -3018,3 +3018,9 @@ README names. Three findings.
   control characters, and a callback URL that is not UTF-8 is refused
   as `bad_callback_url`. Tests `TestTextPostgreSQLCannotHold` (fails
   on PostgreSQL without the fix), `TestCleanName`, `TestCheckURL`.
+- **AU2 `db copy` failed on such text in the SQLite database.** A file
+  name with a NUL or a user agent cut inside a character, stored by an
+  earlier version, ended the copy into PostgreSQL with "invalid byte
+  sequence" and no hint which row. The copy now drops NULs from text and
+  replaces bytes that are not UTF-8 by U+FFFD; blobs are copied as they
+  are. Test `TestCopyToPostgres`.

@@ -7,6 +7,7 @@ import (
 	"slices"
 	"sort"
 	"strings"
+	"unicode/utf8"
 )
 
 // copyBatch is the most rows of one INSERT of Copy.
@@ -264,18 +265,30 @@ func copyTable(ctx context.Context, src *sql.DB, tx *sql.Tx, table string) (int6
 }
 
 // convert turns a value of SQLite into one of the PostgreSQL column's
-// type: text and blobs may be stored as either in SQLite.
+// type: text and blobs may be stored as either in SQLite. Text that
+// PostgreSQL refuses, which SQLite took (a NUL byte, bytes that are not
+// UTF-8: a file name or a user agent stored by an older version), is
+// made valid: the NULs go, other bytes become U+FFFD; the copy failed on
+// it before.
 func convert(v any, typ string) any {
 	switch x := v.(type) {
 	case string:
 		if typ == "bytea" {
 			return []byte(x)
 		}
+		return validText(x)
 	case []byte:
 		if typ != "bytea" {
-			return string(x)
+			return validText(string(x))
 		}
 		return slices.Clone(x)
 	}
 	return v
+}
+
+func validText(s string) string {
+	if utf8.ValidString(s) && !strings.ContainsRune(s, 0) {
+		return s
+	}
+	return strings.ReplaceAll(strings.ToValidUTF8(s, "\uFFFD"), "\x00", "")
 }
