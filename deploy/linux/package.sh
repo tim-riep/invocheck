@@ -13,7 +13,7 @@
 #       (rpm names arm64 aarch64 and amd64 x86_64)
 #
 # nfpm is taken from $NFPM, else from PATH, else run with go run in the
-# pinned version below. Needs Go; no root, no Docker.
+# pinned version below (installed into a temporary directory). Needs Go; no root, no Docker.
 set -euo pipefail
 
 NFPM_VERSION=v2.43.0
@@ -32,12 +32,19 @@ cd "$root"
 # commit, unless SOURCE_DATE_EPOCH is set (nfpm reads it as well).
 export SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH:-$(git log -1 --format=%ct 2>/dev/null || date +%s)}
 
-nfpm=(${NFPM:-})
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+read -ra nfpm <<<"${NFPM:-}"
 if [[ ${#nfpm[@]} -eq 0 ]]; then
 	if command -v nfpm >/dev/null 2>&1; then
 		nfpm=(nfpm)
 	else
-		nfpm=(go run "github.com/goreleaser/nfpm/v2/cmd/nfpm@$NFPM_VERSION")
+		# Built for this machine: go run would take GOARCH, which is set
+		# to the package's architecture below, and build an nfpm that
+		# cannot run here.
+		GOBIN="$tmp" GOOS='' GOARCH='' go install "github.com/goreleaser/nfpm/v2/cmd/nfpm@$NFPM_VERSION"
+		nfpm=("$tmp/nfpm")
 	fi
 fi
 
@@ -66,8 +73,7 @@ tar -C "$out" --sort=name --mtime="@$SOURCE_DATE_EPOCH" --owner=0 --group=0 --nu
 
 # The packages. nfpm expands the environment in version and arch, not in
 # the sources of the contents: the binary's path is filled in here.
-cfg=$(mktemp)
-trap 'rm -f "$cfg"' EXIT
+cfg="$tmp/nfpm.yaml"
 sed "s|\${BINARY}|$dir/invocheck-server|" deploy/linux/nfpm.yaml >"$cfg"
 for packager in deb rpm; do
 	VERSION=$version GOARCH=$arch \
