@@ -930,9 +930,9 @@ than reported as 0.
   right, skipping trusted hops; a malformed hop stops the walk. IPv6
   clients are limited by /64. The address also goes into the sessions'
   record and the request log (`client`).
-- **D21 CI and release.** `ci.yml` runs on every push: library and
-  server gofmt and vet, library tests, server `go test -race`, the
-  licences. The release adds `govulncheck` (pinned) on all three modules
+- **D21 CI and release.** `ci.yml` runs on every push: library, app
+  (its Windows build) and server gofmt and vet, library tests, server
+  `go test -race`, the licences. The release adds `govulncheck` (pinned) on all three modules
   (the app's for Windows), static Linux amd64 and arm64 tarballs and
   .deb/.rpm packages of the server, and a multi-arch image pushed to GHCR
   on tags only. Both workflows build with the latest patch release of a

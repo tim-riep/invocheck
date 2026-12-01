@@ -1,5 +1,5 @@
 # Vets and tests the library and the server on every push and pull
-# request; the server's tests run with the race detector.
+# request (the server's tests with the race detector) and vets the app.
 
 name: ci
 
@@ -25,9 +25,13 @@ jobs:
           check-latest: true
           cache-dependency-path: |
             go.sum
+            cmd/invocheck-app/go.sum
             server/go.sum
       - name: Vet and test the library
         run: test -z "$(gofmt -l . | tee /dev/stderr)" && go vet ./... && go test ./...
+      - name: Vet the app (its Windows build, which needs no cgo)
+        working-directory: cmd/invocheck-app
+        run: test -z "$(gofmt -l . | tee /dev/stderr)" && GOOS=windows GOARCH=amd64 go vet ./...
       - name: Vet the server
         working-directory: server
         run: test -z "$(gofmt -l . | tee /dev/stderr)" && go vet ./...
