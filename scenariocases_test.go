@@ -1606,6 +1606,17 @@ var scenarios = []scenario{
 		{name: "delivery-country-an", about: "the delivery to Willemstad, Netherlands Antilles (AN), which CEN 1.3.17 knows in neither syntax",
 			edits: []edit{{"<Line1>Juba Teaching Hospital, Lager 3</Line1><City>Juba</City><CountryCode>SS</CountryCode>", "<Line1>Juba Teaching Hospital, Lager 3</Line1><City>Willemstad</City><CountryCode>AN</CountryCode>"}}, expect: map[string][]string{"ubl": {"BR-CL-14"}, "cii": {"BR-CL-14", "FX-SCH-A-000586"}}},
 	}},
+	// The Spanish exemption codes (VATEX-ES-n) came with CEN 1.3.17.
+	{name: "madrid-dental-clinic-cen-1316", key: vatKey("ESB86412079", "CDR-2026-0938"), variants: []scenarioVariant{
+		{name: "exemption-code-es", about: "the exemption coded VATEX-ES-IVA20, which CEN 1.3.16 does not know yet",
+			edits: []edit{{"<ExemptionReasonCode>VATEX-EU-132-1E<", "<ExemptionReasonCode>VATEX-ES-IVA20<"}}, expect: rulesFor("BR-CL-22")},
+	}},
+	{name: "madrid-dental-clinic-vatex-es-cen-1317", key: vatKey("ESB86412079", "CDR-2026-1041"), variants: []scenarioVariant{
+		{name: "exemption-code", about: "the exemption coded VATEX-ES-IVA99, a code of no list",
+			edits: []edit{{"<ExemptionReasonCode>VATEX-ES-IVA20<", "<ExemptionReasonCode>VATEX-ES-IVA99<"}}, expect: rulesFor("BR-CL-22")},
+		{name: "exemption-reason", about: "the exempt breakdown with neither exemption reason nor code",
+			edits: []edit{{"<ExemptionReason>Exenta, art. 20.Uno.3º LIVA</ExemptionReason><ExemptionReasonCode>VATEX-ES-IVA20</ExemptionReasonCode>", ""}}, expect: rulesFor("BR-E-10")},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

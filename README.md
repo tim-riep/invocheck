@@ -2421,6 +2421,11 @@ and e-mail addresses, and fails the run if it finds one.
   buyer in the withdrawn Netherlands Antilles (AN) in UBL only; issued in
   November 2026 to Juba (CEN 1.3.17, ZUGFeRD in CII), SS is valid in both
   syntaxes and AN breaks BR-CL-14 in both (in CII also FX-SCH-A-000586).
+  A dental clinic in Madrid bills exempt dental care (E) besides 21 %,
+  written for Peppol BIS, so no CIUS applies: in October 2026 (CEN
+  1.3.16) with the exemption code VATEX-EU-132-1E, as VATEX-ES-IVA20
+  breaks BR-CL-22 there; in November 2026 (CEN 1.3.17, which takes the
+  Spanish codes over) with VATEX-ES-IVA20.
   One case
   cannot be a variant: CEN does not report BR-CO-25 (an amount due
   without due date or payment terms). CEN checks a VAT amount only to
