@@ -7,10 +7,11 @@
 <link rel="stylesheet" href="{{.Base}}/static/panel.css">
 </head>
 <body>
+<a class="skip" href="#main">{{.T "nav.skip"}}</a>
 <header>
   <a class="brand" href="{{.Base}}/login">invocheck</a>
 </header>
-<main>
+<main id="main" tabindex="-1">
 <h1>{{.Title}}</h1>
 {{if .Error}}<p class="error" role="alert">{{.Error}}</p>{{end}}
 {{template "content" .}}

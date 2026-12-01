@@ -7,10 +7,11 @@
 <link rel="stylesheet" href="{{.Base}}/static/panel.css">
 </head>
 <body>
+<a class="skip" href="#main">{{.T "nav.skip"}}</a>
 <header class="admin">
   <a class="brand" href="{{.Base}}/">invocheck <span>{{.T "admin.brand"}}</span></a>
   {{if .User}}
-  <nav>
+  <nav aria-label="{{.T "nav.label"}}">
     <a href="{{.Base}}/"{{if eq .Nav "status"}} aria-current="page"{{end}}>{{.T "admin.nav.status"}}</a>
     <a href="{{.Base}}/tenants"{{if or (eq .Nav "tenants") (eq .Nav "tenant")}} aria-current="page"{{end}}>{{.T "admin.nav.tenants"}}</a>
     <a href="{{.Base}}/stats"{{if eq .Nav "stats"}} aria-current="page"{{end}}>{{.T "admin.nav.stats"}}</a>
@@ -26,7 +27,7 @@
   </form>
   {{end}}
 </header>
-<main>
+<main id="main" tabindex="-1">
 <h1>{{.Title}}</h1>
 {{if .Error}}<p class="error" role="alert">{{.Error}}</p>{{end}}
 {{if .Flash}}<p class="flash" role="status">{{.Flash}}</p>{{end}}

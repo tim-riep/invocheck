@@ -8,6 +8,8 @@ var texts = map[string]map[string]string{
 	"en": {
 		"app":                     "invocheck",
 		"nav.dashboard":           "Overview",
+		"nav.label":               "Main navigation",
+		"nav.skip":                "Skip to content",
 		"nav.upload":              "Check an invoice",
 		"nav.jobs":                "Checks",
 		"nav.users":               "Users",
@@ -263,6 +265,8 @@ var texts = map[string]map[string]string{
 	},
 	"de": {
 		"nav.dashboard":           "Übersicht",
+		"nav.label":               "Hauptnavigation",
+		"nav.skip":                "Zum Inhalt springen",
 		"nav.upload":              "Rechnung prüfen",
 		"nav.jobs":                "Prüfungen",
 		"nav.users":               "Benutzer",

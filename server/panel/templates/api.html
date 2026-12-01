@@ -24,7 +24,7 @@
 </tbody></table>{{end}}
 {{if .Body}}<h3>Body</h3><ul>{{range .Body}}<li>{{.}}</li>{{end}}</ul>{{end}}
 <h3>Responses</h3>
-<table><tbody>
+<table><thead><tr><th>Status</th><th></th></tr></thead><tbody>
 {{range .Responses}}<tr><td><code>{{.Name}}</code></td><td>{{.Description}}</td></tr>{{end}}
 </tbody></table>
 {{range .Callbacks}}<div class="callback"><h3>Callback</h3>{{template "apiop" .}}</div>{{end}}
