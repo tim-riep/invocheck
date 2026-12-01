@@ -17,6 +17,9 @@
 #                       TLS-intercepting proxy (passed as build secret)
 #   E2E_PORT            the gateway's port on the host (8080)
 #   E2E_MINIO_PORT      MinIO's port on 127.0.0.1 (19000)
+#   E2E_ENCRYPT=1       the gateway encrypts the archive at rest: its
+#                       configuration is compose-server.yaml with
+#                       blob.encryption and a random master key added
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/../.." && pwd)
@@ -35,6 +38,18 @@ if [ "${E2E_MINIO:-}" = "" ] && ! docker image inspect minio/minio >/dev/null 2>
 fi
 if [ "${E2E_MINIO:-}" = legacy ]; then
 	files+=(-f "$root/deploy/e2e/compose.minio-legacy.yml")
+fi
+if [ "${E2E_ENCRYPT:-}" = 1 ]; then
+	enc=$(mktemp -d)
+	chmod 755 "$enc"
+	key=$(head -c 32 /dev/urandom | base64)
+	sed "s|^blob:\$|blob:\n  encryption:\n    active: e2e\n    master_keys:\n      e2e: {key: \"$key\"}|" \
+		"$root/deploy/compose-server.yaml" >"$enc/server.yaml"
+	grep -q 'active: e2e' "$enc/server.yaml" || { echo "e2e: no blob: in compose-server.yaml" >&2; exit 2; }
+	chmod 644 "$enc/server.yaml"
+	printf 'services:\n  server:\n    volumes:\n      - %s/server.yaml:/etc/invocheck/server.yaml:ro\n' "$enc" >"$enc/compose.yml"
+	files+=(-f "$enc/compose.yml")
+	export E2E_ENCRYPTED=1
 fi
 compose=(docker compose -p invocheck-e2e "${files[@]}")
 if [ "$port" != 8080 ]; then

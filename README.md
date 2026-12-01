@@ -1752,8 +1752,12 @@ the statistics. Where
 on Docker Hub) the script uses `bitnamilegacy/minio` through
 `deploy/e2e/compose.minio-legacy.yml` (or set `E2E_MINIO=legacy`); behind
 a TLS-intercepting proxy pass its CA with `E2E_BUILD_CA=/path/ca.crt`
-(a build secret of `deploy/Dockerfile`, kept out of the image). The
-gateway must be free on port 8080.
+(a build secret of `deploy/Dockerfile`, kept out of the image).
+`E2E_ENCRYPT=1` runs the stack with encryption at rest (the gateway's
+`compose-server.yaml` plus `blob.encryption` with a random master key):
+the test then expects every object in MinIO and on the SFTP server to be
+sealed, and the usage to count the sealed bytes, while downloads and the
+export give the plaintext. The gateway must be free on port 8080.
 
 The server's tests (`server/app`) include three that guard properties
 rather than features: `TestTenantIsolation` walks every route the API,

@@ -21,6 +21,7 @@ import (
 
 	"github.com/tim-riep/invocheck/internal/pdfattach/pdfgen"
 	"github.com/tim-riep/invocheck/server/blob"
+	"github.com/tim-riep/invocheck/server/seal"
 )
 
 // pdf checks a ZUGFeRD (Factur-X) PDF: the invoice XML embedded in it is
@@ -278,7 +279,13 @@ func (e *env) export(t *testing.T, slug string) {
 		names[f.Name] = true
 		if strings.HasPrefix(f.Name, "archive/") {
 			archived++
-			size += int64(f.UncompressedSize64)
+			// The export holds the plaintext, the panel counts what is
+			// stored: sealed, if the archive is encrypted at rest.
+			if encrypted() {
+				size += seal.SealedSize(int64(f.UncompressedSize64))
+			} else {
+				size += int64(f.UncompressedSize64)
+			}
 		}
 	}
 	for _, n := range []string{"README.txt", "tenant.json", "users.json", "api_keys.json", "jobs.json", "archives.json"} {

@@ -14,6 +14,9 @@
 //	E2E_S3_ACCESS_KEY, E2E_S3_SECRET_KEY
 //	E2E_METRICS_URL    the gateway's metrics (http://127.0.0.1:9100/metrics);
 //	                   optional
+//	E2E_ENCRYPTED      1 if the gateway encrypts the archive at rest
+//	                   (blob.encryption): the objects in MinIO and on the
+//	                   SFTP server must be sealed, else plain
 //
 // It expects a fresh stack (no admin, no tenants yet). Its last
 // subtests restore main.db (stopping and starting the gateway) and
@@ -42,6 +45,7 @@ import (
 
 	"github.com/tim-riep/invocheck/server/blob"
 	"github.com/tim-riep/invocheck/server/callback"
+	"github.com/tim-riep/invocheck/server/seal"
 )
 
 const (
@@ -110,6 +114,9 @@ func waitFor(t *testing.T, what string, d time.Duration, f func() (bool, string)
 	}
 	t.Fatalf("%s: not reached in %v; last: %s", what, d, last)
 }
+
+// encrypted reports whether the stack encrypts the archive (E2E_ENCRYPTED).
+func encrypted() bool { return os.Getenv("E2E_ENCRYPTED") == "1" }
 
 func TestStack(t *testing.T) {
 	e := &env{
@@ -586,6 +593,22 @@ func (e *env) retention(t *testing.T) {
 	if n != acme.objects || size != acme.bytes {
 		t.Errorf("MinIO holds %d objects, %d bytes under acme/; the panel shows %+v", n, size, acme)
 	}
+	// Sealed or plain as configured, by the first bytes of each object.
+	for o, err := range s3.List(context.Background(), "acme/") {
+		if err != nil {
+			t.Fatal(err)
+		}
+		rc, _, err := s3.Get(context.Background(), o.Key)
+		if err != nil {
+			t.Fatal(err)
+		}
+		head := make([]byte, seal.MagicLen)
+		io.ReadFull(rc, head)
+		rc.Close()
+		if seal.IsSealed(head) != encrypted() {
+			t.Errorf("MinIO object %s: sealed %t, encryption at rest %t", o.Key, seal.IsSealed(head), encrypted())
+		}
+	}
 	// The SFTP server holds beta's.
 	beta := e.usageOf(t, "beta")
 	out := e.dc(t, "", "exec", "-T", "sftp", "find", "/home/invocheck/upload/beta", "-type", "f", "-printf", "%s\n")
@@ -597,6 +620,13 @@ func (e *env) retention(t *testing.T) {
 	}
 	if n != beta.objects || size != beta.bytes {
 		t.Errorf("SFTP holds %d files, %d bytes under beta/; the panel shows %+v", n, size, beta)
+	}
+	heads := e.dc(t, "", "exec", "-T", "sftp", "sh", "-c", `for f in $(find /home/invocheck/upload/beta -type f); do head -c 4 "$f" | od -An -tx1; done`)
+	const sealedHead = "00 49 43 53" // "\0ICS", the magic of a sealed object
+	for _, l := range strings.Split(strings.TrimSpace(heads), "\n") {
+		if got := strings.Join(strings.Fields(l), " ") == sealedHead; got != encrypted() {
+			t.Errorf("SFTP file starting %q: sealed %t, encryption at rest %t", l, got, encrypted())
+		}
 	}
 }
 
