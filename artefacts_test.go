@@ -1,9 +1,14 @@
 package invocheck
 
 import (
+	"crypto/sha256"
+	"flag"
+	"fmt"
 	"io/fs"
 	"os"
 	"path"
+	"path/filepath"
+	"sort"
 	"strings"
 	"testing"
 	"time"
@@ -155,6 +160,75 @@ func TestArtefactInventory(t *testing.T) {
 			if !strings.Contains(string(notices), dir) {
 				t.Errorf("%s is missing in THIRD_PARTY_NOTICES.md: go run ./tools/licenses", dir)
 			}
+		}
+	}
+}
+
+var updateArtefactSums = flag.Bool("update-artefact-sums", false, "write testdata/artefacts.sha256 from the embedded artefacts")
+
+const artefactSums = "testdata/artefacts.sha256"
+
+// TestArtefactsUnchanged makes sure that the artefacts of the publishers
+// stay as they were taken over: every embedded file under cen/ and cius/
+// (but the texts of invocheck, messages.xml) and every licence has the
+// SHA-256 in testdata/artefacts.sha256, in the form of sha256sum, so that
+// `sha256sum -c testdata/artefacts.sha256` checks them too. A new release
+// is added with -update-artefact-sums.
+func TestArtefactsUnchanged(t *testing.T) {
+	var files []string
+	for _, top := range []string{cenDir, ciusDir} {
+		err := fs.WalkDir(assets, top, func(p string, d fs.DirEntry, err error) error {
+			if err == nil && !d.IsDir() && path.Base(p) != "messages.xml" {
+				files = append(files, p)
+			}
+			return err
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		licences, _ := filepath.Glob(filepath.Join(top, "*", "LICENSE*"))
+		files = append(files, licences...)
+	}
+	sort.Strings(files)
+	var sums strings.Builder
+	for _, f := range files {
+		b, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		fmt.Fprintf(&sums, "%x  %s\n", sha256.Sum256(b), f)
+	}
+	if *updateArtefactSums {
+		if err := os.WriteFile(artefactSums, []byte(sums.String()), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return
+	}
+	want, err := os.ReadFile(artefactSums)
+	if err != nil {
+		t.Fatalf("%v: run with -update-artefact-sums", err)
+	}
+	parse := func(s string) map[string]string {
+		m := map[string]string{}
+		for _, l := range strings.Split(strings.TrimSpace(s), "\n") {
+			if sum, file, ok := strings.Cut(strings.TrimRight(l, "\r"), "  "); ok {
+				m[file] = sum
+			}
+		}
+		return m
+	}
+	wantSums, gotSums := parse(string(want)), parse(sums.String())
+	for file, sum := range gotSums {
+		switch w, ok := wantSums[file]; {
+		case !ok:
+			t.Errorf("%s is new: a new release is added with -update-artefact-sums", file)
+		case w != sum:
+			t.Errorf("%s changed: the artefacts are taken over unchanged", file)
+		}
+	}
+	for file := range wantSums {
+		if _, ok := gotSums[file]; !ok {
+			t.Errorf("%s is missing", file)
 		}
 	}
 }

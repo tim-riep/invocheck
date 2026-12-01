@@ -210,7 +210,8 @@ A new release gets a directory `cen/en16931-<version>` with the two XSLT of
 its ZIPs and the `LICENSE.txt` of the repository at its tag, an entry in
 `en16931.go` (ending the validity of the one before), German texts with
 `go test -run TestCENMessages -update-cen-messages` (and by hand for texts
-of no known form), and new licences with `go run ./tools/licenses`. Run
+of no known form), new licences with `go run ./tools/licenses`, and its
+checksums with `go test -run TestArtefactsUnchanged -update-artefact-sums`. Run
 `TestCENUnitTests` with the folder `test` of its tag.
 
 Tests guard what a release brings along. `TestCENValidity` and
@@ -219,7 +220,11 @@ overlap and that each applies on its first and last day.
 `TestArtefactInventory` checks that every directory under `cen/` and
 `cius/` is used by a release, embedded, has the licence of its publisher
 and its entry in `THIRD_PARTY_NOTICES.md`, and that the tables of this
-README and of `cen/README.md` name every release. `TestCENCodesHaveNames`
+README and of `cen/README.md` name every release. `TestArtefactsUnchanged`
+checks every embedded file of the publishers and their licences against
+`testdata/artefacts.sha256` (also `sha256sum -c testdata/artefacts.sha256`);
+a new release is added with `-update-artefact-sums`, and `.gitattributes`
+keeps git from changing their line endings. `TestCENCodesHaveNames`
 reads the codes of the rules BR-CL-n of every release and checks that the
 HTML view has a name for each (see [Code lists](#code-lists)); codes that
 CEN accepts beyond the genericode lists (currencies MRO and STD, VAT
@@ -433,7 +438,8 @@ A new release with the same identifier gets its own directory under
 with its validity (ending the validity of the one before), and a suite in
 `ciuscases_test.go`; then rewrite the cases and run the tests with
 `XRECHNUNG_GENERATED` and with `XRECHNUNG_KOSIT_TESTS` set to the unit tests
-of its tag.
+of its tag. Its checksums go into `testdata/artefacts.sha256` with
+`-update-artefact-sums`.
 
 ### Newer artefacts
 
@@ -448,9 +454,9 @@ Where to look for new releases, and the last check:
 | European Commission, code lists | "Genericode files" in the Registry of supporting artefacts (see [Code lists](#code-lists)) | 18.0, effective 15 November 2026 | no, see Code lists |
 
 Last checked on 1 December 2026: CEN, KoSIT and FeRD have published nothing
-newer than what is embedded. The master branch of eInvoicing-EN16931 has a
-new rule UBL-SR-59 (12 October 2026) after 1.3.17, not yet released; FeRD
-announces a release for the new revision of EN 16931 without a date. The
+newer than what is embedded. The stylesheets of the ZIPs of CEN 1.3.17
+are those of the master branch of eInvoicing-EN16931 (with UBL-SR-59, added
+after the tag), so its unit tests are those of master; FeRD announces a release for the new revision of EN 16931 without a date. The
 code lists 18.0 are newer than those of the HTML view (see Code lists).
 The master branch of xrechnung-schematron has an unreleased section only.
 KoSIT builds the bundle v2026-08-31 with its Schematron 2.6.0 and the rules

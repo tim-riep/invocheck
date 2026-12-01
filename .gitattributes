@@ -1,0 +1,4 @@
+# The validation artefacts are taken over byte for byte (see
+# testdata/artefacts.sha256): no line ending conversion on checkout.
+cen/** -text
+cius/** -text
