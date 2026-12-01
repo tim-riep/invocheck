@@ -1622,7 +1622,7 @@ var scenarios = []scenario{
 			edits:  []edit{{"<BusinessProcess>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</BusinessProcess>", ""}},
 			expect: rulesFor("PEPPOL-EN16931-R001"), reject: true},
 		{name: "base-quantity-price", about: "the work wear at 64.60 per 100 pieces, the line net amount (BT-131) still at 64.50",
-			edits:  []edit{{"<NetPrice>64.50</NetPrice>", "<NetPrice>64.60</NetPrice>"}},
+			edits: []edit{{"<NetPrice>64.50</NetPrice>", "<NetPrice>64.60</NetPrice>"}},
 			// PEPPOL-EN16931-R120 is a warning in XRechnung.
 			expect: rulesFor("PEPPOL-EN16931-R120"), warn: true},
 		{name: "charge-percentage", about: "the energy surcharge at 2.6 % of its base, its amount still at 2.5 %",
@@ -1631,6 +1631,25 @@ var scenarios = []scenario{
 		{name: "paid-amount", about: "an instalment (BT-113) the amount due (BT-115) does not account for",
 			edits:  []edit{{"<PaidAmount>9000.00</PaidAmount>", "<PaidAmount>9500.00</PaidAmount>"}},
 			expect: rulesFor("BR-CO-16")},
+	}},
+	{name: "ceuta-ship-chandler-credit-note-81", cius: zugferdEN16931, key: vatKey("ESB51023877", "SNE-AB-26/0093"), variants: []scenarioVariant{
+		{name: "ipsi-line-rate", about: "the returned gloves at 3 %, for which the credit note has no breakdown",
+			edits: []edit{{"<VATCategoryCode>M</VATCategoryCode><VATRate>10</VATRate></VATInformation>\n    <ItemInformation><Name>Guantes", "<VATCategoryCode>M</VATCategoryCode><VATRate>3</VATRate></VATInformation>\n    <ItemInformation><Name>Guantes"}},
+			// EN 16931 has no rule that a rate of M in a line has a breakdown
+			// of its own: only the taxable amount at 10 % no longer adds up.
+			// The CII Schematron of CEN never reports BR-IP-08 (see
+			// canary-islands), so in CII the credit note passes.
+			expect: rulesFor("BR-IP-08"), only: "ubl"},
+	}},
+	// Outside XRechnung no rule asks a direct debit for its mandate
+	// reference (BT-89), see xrechnung-direct-debit.
+	{name: "water-utility-metered-services-82", cius: zugferdEN16931, key: vatKey("DE281063496", "WA-2026-0417733"), variants: []scenarioVariant{
+		{name: "settlement-period", about: "a settlement period (BG-14) that ends before it starts",
+			edits:  []edit{{"<StartDate>2025-12-01</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>\n    <Address>", "<StartDate>2026-11-30</StartDate><EndDate>2025-12-01</EndDate></BillingPeriod>\n    <Address>"}},
+			expect: rulesFor("BR-29")},
+		{name: "standpipe-period", about: "the standpipe's line period (BG-26) ending before it starts",
+			edits:  []edit{{"<StartDate>2026-04-07</StartDate><EndDate>2026-04-27</EndDate>", "<StartDate>2026-04-27</StartDate><EndDate>2026-04-07</EndDate>"}},
+			expect: rulesFor("BR-30")},
 	}},
 	// CEN 1.3.16 names the IGIC rules BR-AF (1.3.17 BR-IG, see
 	// canary-restaurant-supplies).

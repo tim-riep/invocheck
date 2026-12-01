@@ -2495,7 +2495,18 @@ and e-mail addresses, and fails the run if it finds one.
   1.3.16) with a corrective invoice (384, BT-25/BT-26) under IGIC (L) at
   7 % and 15 % with an exempt insurance (E) besides, paid by SEPA direct
   debit; its variants break BR-AF-01 and BR-AF-09 (UBL only), BR-E-10 and
-  BR-55 (with UBL-SR-07 or FX-SCH-A-000415).
+  BR-55 (with UBL-SR-07 or FX-SCH-A-000415). The ship chandler then
+  credits returned rope and gloves with the type code 81 (a credit note
+  related to goods or services, a CreditNote in UBL) against its invoice;
+  moving the gloves to 3 % without a breakdown of 3 % only breaks the
+  taxable amount at 10 % (BR-IP-08), which the CII Schematron of CEN does
+  not check, so in CII that credit note passes.
+  A water utility's annual settlement is a metered services invoice (type
+  code 82) with two line periods split by a price change, a monthly base
+  fee, a standpipe rented for some days at 19 %, eleven instalments
+  deducted and the rest collected by SEPA direct debit; its variants turn
+  the settlement period (BR-29) and a line period (BR-30) around. Outside
+  XRechnung no rule asks a direct debit for its mandate reference.
   An industrial laundry's XRechnung to a hospital for November 2026 bills
   linen by the kilogram, work wear at a price per 100 pieces, a line
   allowance and a line charge in percent, a negative line for a wrong

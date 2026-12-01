@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The ship chandler in Ceuta credits the ferry for returned goods of
+     its invoice SNE-26/1187 (BT-25, BT-26), with the type code 81 (a credit
+     note related to goods or services), which UBL writes as a CreditNote:
+     40 m of rope and 6 pairs of gloves under IPSI (M) at 10 %, the share of
+     the volume discount of 2 % taken back (2.406), and the amount refunded
+     to the shipping line's card. Issued after 14 November 2026, it is
+     checked by CEN 1.3.17. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>SNE-AB-26/0093</DocumentNumber>
+  <IssueDate>2026-11-27</IssueDate>
+  <DocumentTypeCode>81</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <BuyerReference>BUQUE CIUDAD DE CEUTA</BuyerReference>
+  <PurchaseOrderReference>PED-NV-2026-3318</PurchaseOrderReference>
+  <PaymentTerms>Abono en la tarjeta de la naviera.</PaymentTerms>
+  <Note><Content>Devolución de material no utilizado, albarán de devolución DV-26/0412.</Content></Note>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <PrecedingDocument><Reference>SNE-26/1187</Reference><IssueDate>2026-11-24</IssueDate></PrecedingDocument>
+  <Seller>
+    <Name>Suministros Navales del Estrecho S.L.</Name>
+    <LegalRegistrationIdentifier>Registro Mercantil de Ceuta, hoja CE-1983</LegalRegistrationIdentifier>
+    <VATIdentifier>ESB51023877</VATIdentifier>
+    <PostalAddress><Line1>Muelle Cañonero Dato 6</Line1><City>Ceuta</City><PostCode>51001</PostCode><Region>Ceuta</Region><CountryCode>ES</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Facturación</ContactPoint><Telephone>+34 956 512 340</Telephone><Email>facturas@navales-estrecho.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Naviera Puerta de África S.A.</Name>
+    <VATIdentifier>ESA51007714</VATIdentifier>
+    <PostalAddress><Line1>Avenida Muelle Cañonero Dato 1</Line1><City>Ceuta</City><PostCode>51001</PostCode><Region>Ceuta</Region><CountryCode>ES</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <ActualDeliveryDate>2026-11-26</ActualDeliveryDate>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>48</PaymentMeansCode>
+    <RemittanceInformation>SNE-AB-26/0093</RemittanceInformation>
+    <PaymentCard><PrimaryAccountNumber>7781</PrimaryAccountNumber><HolderName>Naviera Puerta de África S.A.</HolderName></PaymentCard>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>2.41</Amount><BaseAmount>120.30</BaseAmount><Percentage>2</Percentage><VATCategoryCode>M</VATCategoryCode><VATRate>10</VATRate><Reason>Descuento por volumen</Reason><ReasonCode>95</ReasonCode></DocumentAllowance>
+  <DocumentTotals>
+    <LineNetTotal>120.30</LineNetTotal>
+    <AllowanceTotal>2.41</AllowanceTotal>
+    <TotalWithoutVAT>117.89</TotalWithoutVAT>
+    <VATTotal>11.79</VATTotal>
+    <TotalWithVAT>129.68</TotalWithVAT>
+    <AmountDue>129.68</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>117.89</TaxableAmount><VATAmount>11.79</VATAmount><VATCategoryCode>M</VATCategoryCode><VATRate>10</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>40</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>95.40</NetAmount>
+    <PriceDetails><NetPrice>2.385</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>M</VATCategoryCode><VATRate>10</VATRate></VATInformation>
+    <ItemInformation><Name>Cabo de amarre poliéster 24 mm</Name><SellerIdentifier>CAB-PE24</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>24.90</NetAmount>
+    <PriceDetails><NetPrice>4.15</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>M</VATCategoryCode><VATRate>10</VATRate></VATInformation>
+    <ItemInformation><Name>Guantes de seguridad</Name></ItemInformation>
+  </Line>
+</BillingDocument>

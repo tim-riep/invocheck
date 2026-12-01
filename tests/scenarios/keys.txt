@@ -32,6 +32,8 @@ carpenter-instalments/valid-cii.xml	VAT	DE817263547	TS-2026-0388
 carpenter-instalments/valid-ubl.xml	VAT	DE817263547	TS-2026-0388
 ceuta-ipsi/valid-cii.xml	VAT	ESA12345674	CE-2026-0208
 ceuta-ipsi/valid-ubl.xml	VAT	ESA12345674	CE-2026-0208
+ceuta-ship-chandler-credit-note-81/valid-cii.xml	VAT	ESB51023877	SNE-AB-26/0093
+ceuta-ship-chandler-credit-note-81/valid-ubl.xml	VAT	ESB51023877	SNE-AB-26/0093
 ceuta-ship-chandler-ipsi-cen-1317/valid-cii.xml	VAT	ESB51023877	SNE-26/1187
 ceuta-ship-chandler-ipsi-cen-1317/valid-ubl.xml	VAT	ESB51023877	SNE-26/1187
 club-membership-fees/valid-cii.xml	TAX	232/141/08815	BSG-2027-004
@@ -184,6 +186,8 @@ used-van-margin-scheme/valid-cii.xml	VAT	DE271828456	AH-26-04417
 used-van-margin-scheme/valid-ubl.xml	VAT	DE271828456	AH-26-04417
 utility-settlement-refund/valid-cii.xml	VAT	DE147258365	JA-2026-00481516
 utility-settlement-refund/valid-ubl.xml	VAT	DE147258365	JA-2026-00481516
+water-utility-metered-services-82/valid-cii.xml	VAT	DE281063496	WA-2026-0417733
+water-utility-metered-services-82/valid-ubl.xml	VAT	DE281063496	WA-2026-0417733
 webshop-online-payment/valid-cii.xml	VAT	DE264815372	WS-26-118204
 webshop-online-payment/valid-ubl.xml	VAT	DE264815372	WS-26-118204
 wedding-caterer-deposit-direct-debit/valid-cii.xml	VAT	DE293716041	FK-2026-0614

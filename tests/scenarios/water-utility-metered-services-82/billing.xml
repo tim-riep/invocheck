@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A municipal water utility's annual settlement for a bakery as a
+     metered services invoice (type code 82): the water in two line
+     periods split by a price change on 1 July 2026, quantities in cubic
+     metres with one decimal, the meter's monthly base fee at 7 % and the
+     rental of a standpipe for building water at 19 % for the days it was
+     used; eleven instalments paid by direct debit are deducted (BT-113)
+     and the rest is collected by SEPA direct debit with mandate (59). Made
+     up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>WA-2026-0417733</DocumentNumber>
+  <IssueDate>2026-12-01</IssueDate>
+  <DocumentTypeCode>82</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-15</PaymentDueDate>
+  <BuyerReference>Vertragskonto 4100 2287 63</BuyerReference>
+  <BilledObjectIdentifier>19-0884312</BilledObjectIdentifier>
+  <PaymentTerms>Der Restbetrag wird am 15.12.2026 per SEPA-Lastschrift eingezogen. Abschläge ab Januar 2027: 65,00 EUR monatlich.</PaymentTerms>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Stadtwerke Lindenau Wasser GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 4410</LegalRegistrationIdentifier>
+    <VATIdentifier>DE281063496</VATIdentifier>
+    <PostalAddress><Line1>Brunnenstraße 1</Line1><City>Lindenau</City><PostCode>01945</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Kundenservice</ContactPoint><Telephone>+49 35752 600 0</Telephone><Email>kundenservice@sw-lindenau.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Bäckerei Krause OHG</Name>
+    <PostalAddress><Line1>Markt 7</Line1><City>Lindenau</City><PostCode>01945</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <BillingPeriod><StartDate>2025-12-01</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+    <Address><Line1>Markt 7</Line1><City>Lindenau</City><PostCode>01945</PostCode><CountryCode>DE</CountryCode></Address>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>59</PaymentMeansCode>
+    <RemittanceInformation>WA-2026-0417733</RemittanceInformation>
+    <DirectDebit><MandateReference>SWL-W-4100228763</MandateReference><CreditorIdentifier>DE98ZZZ09999999999</CreditorIdentifier><DebitedAccountIdentifier>DE02100500000054540402</DebitedAccountIdentifier></DirectDebit>
+  </PaymentInstructions>
+  <DocumentTotals>
+    <LineNetTotal>659.46</LineNetTotal>
+    <TotalWithoutVAT>659.46</TotalWithoutVAT>
+    <VATTotal>54.73</VATTotal>
+    <TotalWithVAT>714.19</TotalWithVAT>
+    <PaidAmount>660.00</PaidAmount>
+    <AmountDue>54.19</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>588.06</TaxableAmount><VATAmount>41.16</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>71.40</TaxableAmount><VATAmount>13.57</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>112.5</Quantity>
+    <UnitCode>MTQ</UnitCode>
+    <NetAmount>245.25</NetAmount>
+    <BillingPeriod><StartDate>2025-12-01</StartDate><EndDate>2026-06-30</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>2.18</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Trinkwasser, Arbeitspreis bis 30.06.2026</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>96.5</Quantity>
+    <UnitCode>MTQ</UnitCode>
+    <NetAmount>225.81</NetAmount>
+    <BillingPeriod><StartDate>2026-07-01</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>2.34</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Trinkwasser, Arbeitspreis ab 01.07.2026</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>MON</UnitCode>
+    <NetAmount>117.00</NetAmount>
+    <PriceDetails><NetPrice>9.75</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Grundpreis Wasserzähler Qn 2,5</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>21</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>71.40</NetAmount>
+    <BillingPeriod><StartDate>2026-04-07</StartDate><EndDate>2026-04-27</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>3.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Miete Standrohr mit Wasserzähler (Bauwasser)</Name></ItemInformation>
+  </Line>
+</BillingDocument>
