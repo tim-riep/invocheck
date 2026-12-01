@@ -111,7 +111,7 @@ func (d *DB) CreateJob(ctx context.Context, j *Job) error {
 		duration_ms, error, callback_url, turn) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		j.ID, j.TenantID, j.Mode, j.State, j.Language, j.HTML, j.InputSize, j.InputName, j.Attempts, now, finished,
 		finished, j.ExpiresAt.Unix(), j.Summary.Verdict, valid, j.Summary.Format, j.Summary.EN16931, j.Summary.CIUS,
-		dur, j.Error, j.CallbackURL, turnNow())
+		dur, j.Error, j.CallbackURL, d.turnNow())
 	if isUnique(err) {
 		return ErrConflict
 	}

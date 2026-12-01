@@ -14,8 +14,12 @@ import (
 // turnNow is the turn of a job entering the queue or claimed now (Unix
 // nanoseconds of the process's clock, not DB.Now: the round robin needs
 // an order finer than a second, and a test's frozen clock would tie
-// every turn).
-func turnNow() int64 { return time.Now().UnixNano() }
+// every turn). On PostgreSQL the clock is corrected by the offset from
+// the database server's (ClockOffset), as for the leases: the turns of
+// several gateways are compared with each other, and those of a gateway
+// whose clock ran a minute ahead put the tenants it claimed last behind
+// every other tenant for that minute.
+func (d *DB) turnNow() int64 { return time.Now().Add(d.ClockOffset()).UnixNano() }
 
 // claimOrder orders the claimable jobs: the tenant whose turn came longest
 // ago first, the later of its last claim and its oldest queued job (a
@@ -72,7 +76,7 @@ func (d *DB) ClaimJob(ctx context.Context, owner string, lease time.Duration, ac
 				continue
 			}
 			if _, err := tx.ExecContext(ctx, `UPDATE jobs SET state = 'running', started_at = ?, attempts = attempts + 1,
-				lease_owner = ?, lease_until = ?, turn = ? WHERE id = ? AND state = 'queued'`, now, owner, now+leaseSeconds(lease), turnNow(), id); err != nil {
+				lease_owner = ?, lease_until = ?, turn = ? WHERE id = ? AND state = 'queued'`, now, owner, now+leaseSeconds(lease), d.turnNow(), id); err != nil {
 				return err
 			}
 			var err error

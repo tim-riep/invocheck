@@ -318,3 +318,44 @@ func TestClaimJobManyFinished(t *testing.T) {
 		t.Fatalf("10 claims took %v", took)
 	}
 }
+
+// TestTurnOnDatabaseClock checks that a job's turn, which the round robin
+// compares across the gateways, is taken on the database server's clock
+// (the process's clock corrected by ClockOffset), as the leases are: the
+// turns of a gateway whose clock ran ahead put the tenants it claimed
+// behind every other tenant for as long as it ran ahead.
+func TestTurnOnDatabaseClock(t *testing.T) {
+	ctx := context.Background()
+	d := open(t)
+	a, _ := d.CreateTenant(ctx, "acme", "")
+	// This process's clock runs an hour ahead of the database server's.
+	// (On PostgreSQL the offset measured at the open is replaced; the
+	// next measurement is a minute away.)
+	if d.clock == nil {
+		d.clock = &dbClock{stop: make(chan struct{})}
+	}
+	d.clock.off.Store(int64(-time.Hour))
+	turn := func(id string) time.Time {
+		t.Helper()
+		var n int64
+		if err := d.sql.QueryRowContext(ctx, `SELECT turn FROM jobs WHERE id = ?`, id).Scan(&n); err != nil {
+			t.Fatal(err)
+		}
+		return time.Unix(0, n)
+	}
+	near := func(what string, got time.Time) {
+		t.Helper()
+		want := time.Now().Add(-time.Hour)
+		if d := got.Sub(want); d < -time.Minute || d > time.Minute {
+			t.Errorf("%s: turn %v, want about %v (the database's clock)", what, got, want)
+		}
+	}
+	if err := d.CreateJob(ctx, &Job{ID: "a1", TenantID: a.ID, Mode: ModePoll, State: StateQueued, ExpiresAt: d.Now().Add(time.Hour)}); err != nil {
+		t.Fatal(err)
+	}
+	near("created", turn("a1"))
+	if _, err := d.ClaimJob(ctx, "gw1", time.Minute, nil); err != nil {
+		t.Fatal(err)
+	}
+	near("claimed", turn("a1"))
+}
