@@ -223,3 +223,28 @@ Compose-Stacks aus `deploy/` mehr.
 5. Die Review-Runden abschließen: die Befunde der letzten Runden betrafen
    nur noch Randfälle; ein letzter Gesamtblick auf Restore und Reconcile
    genügt.
+
+## Verifikationslauf 2026-12-01 (22:39–22:55 UTC)
+
+Vollständige Prüfung des Stands `805404c` (alle HA-Meilensteine H1–H9
+erledigt), ohne Codeänderungen nötig. Umgebung: Go 1.25.0, Docker 29.9.2,
+Compose v5.6.1, 4 CPUs; MinIO über `bitnamilegacy/minio` (Fallback, da
+`minio/minio` nicht ladbar war).
+
+| Lauf | Ergebnis |
+| --- | --- |
+| `gofmt -l .`, `go vet ./...` in Wurzel, `server/`, `cmd/invocheck-app/` | sauber |
+| `go test ./...` Wurzelmodul und `cmd/invocheck-app` | grün |
+| `go test -race ./...` in `server/` (SQLite, 26 Pakete) | grün, 4 min 17 s |
+| `INVOCHECK_TEST_PG=… go test -count=1 ./...` in `server/` (postgres:17-alpine) | grün, 26 Pakete |
+| `INVOCHECK_TEST_PG=… go test -race -count=1` für die Store-Pakete der CI (store, app, auth, blob, buffer, callback, jobs, limits, panel, retention, seal, measure, cmd/invocheck-server) | grün |
+| `deploy/e2e/run.sh` | PASS: `TestS3` gegen MinIO, `TestStack` mit allen 15 Teiltests (sync, async-poll, async-callback, retention, statistics, measurement-outage, failover, measurement-complete, metrics, minio-stale-uploads, pdf, limits, backup-restore-reconcile, export, delete) |
+| `E2E_ENCRYPT=1 deploy/e2e/run.sh` (Archiv at rest verschlüsselt) | PASS, dieselben 15 Teiltests |
+| `deploy/ha/run.sh` (PostgreSQL, Caddy, MinIO, zwei Gateways) | PASS: 200 Jobs fertig nach SIGKILL von gw1 (88 waren offen), 200 weitere nach geordnetem Stopp von gw2, 401 Prüfungen in der gemeinsamen Messdatenbank gezählt, Limit von 2 gleichzeitigen Prüfungen hielt unter Last über beide Gateways (169 Prüfungen mit Bericht, 71 synchrone mit 429 `too_many_checks` abgewiesen wie erwartet) |
+
+Damit ist die Lücke „kein E2E-Lauf nach Restore, Retention und
+Blob-Providern“ aus der zweiten Nacht geschlossen: Backup/Restore mit
+Reconcile, Export und Löschung laufen jetzt im Stack gegen MinIO und
+SFTP, auch mit Verschlüsselung. Nach dem Lauf kam nur ein Commit mit
+Testszenarien hinzu (`c543289`); dafür wurden die Szenariotests des
+Wurzelmoduls erneut ausgeführt.
