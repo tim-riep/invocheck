@@ -200,11 +200,18 @@ stylesheet of CEN fails on an invoice, for example on a charge indicator
 with `EN16931_CEN_EXAMPLES`) and compares rule, severity and place with
 invocheck: they agree on all of them.
 
+`TestCENUnitTests` runs the unit tests of CEN of a release (1140 tests of
+1.3.17, `EN16931_CEN_TESTS`) on the engine of invocheck: they all give what
+CEN expects, for every release; only two expectations of CEN 1.3.13 and
+1.3.15 are wrong in CEN itself (codes in BR-CL-10 that the release already
+knows).
+
 A new release gets a directory `cen/en16931-<version>` with the two XSLT of
 its ZIPs and the `LICENSE.txt` of the repository at its tag, an entry in
 `en16931.go` (ending the validity of the one before), German texts with
 `go test -run TestCENMessages -update-cen-messages` (and by hand for texts
-of no known form), and new licences with `go run ./tools/licenses`.
+of no known form), and new licences with `go run ./tools/licenses`. Run
+`TestCENUnitTests` with the folder `test` of its tag.
 
 Tests guard what a release brings along. `TestCENValidity` and
 `TestCIUSValidity` check that the releases follow each other without gap or
@@ -2203,6 +2210,7 @@ and e-mail addresses, and fails the run if it finds one.
 | `EN16931_UBL_SCHEMA_DIR` | Validates every UBL document the mapping writes against the UBL 2.1 schemas. |
 | `EN16931_CII_SCHEMA_DIR` | Validates every CII document the mapping writes against `CrossIndustryInvoice_100pD16B.xsd` in that directory. |
 | `EN16931_CEN_EXAMPLES` | A directory of invoices, for example the `examples` folders of the ZIPs of CEN: `TestCENOneToOne` compares invocheck with CEN on them too. |
+| `EN16931_CEN_TESTS` | The folder `test` of eInvoicing-EN16931 at the tag of a release: `TestCENUnitTests` runs its unit tests (`Invoice-unit-UBL`, `CreditNote-unit-UBL`, `cii`) with the stylesheets of that release and checks the expectations of CEN (`success`, `error`, `warning` and their number). The release is the latest, or `EN16931_CEN_TESTS_RELEASE`. Tests of CEN that its own release does not meet are listed in `cenUnitTestsWrong`. |
 | `MAPGEN_UBL`, `MAPGEN_CII` | Schemas of the syntaxes for the tests of `tools/mapgen`. |
 | `CODELISTGEN_INPUT` | Genericode releases for the tests of `tools/codelistgen`. |
 | `XRECHNUNG_GENERATED` | `generated/` of the release `xrechnung-3.0.2-schematron-2.1.0` of KoSIT: compares invocheck with the Schematron of every release on these documents. |
