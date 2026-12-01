@@ -51,9 +51,14 @@ jobs:
         run: test -z "$(gofmt -l . | tee /dev/stderr)" && go vet ./...
       - name: Test the server with the race detector
         working-directory: server
+        run: go test -race -timeout 15m ./...
+      # The same tests once more with the main database on PostgreSQL
+      # (the packages that open it through store or internal/storetest).
+      - name: Test the server on PostgreSQL
+        working-directory: server
         env:
           INVOCHECK_TEST_PG: postgres://postgres:invocheck@localhost:5432/invocheck?sslmode=disable
-        run: go test -race -timeout 15m ./...
+        run: go test -timeout 15m ./store ./app ./auth ./blob ./callback ./jobs ./limits ./panel ./retention ./seal
       - name: Licences are current
         run: go run ./tools/licenses -check
 

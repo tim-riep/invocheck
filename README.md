@@ -1762,8 +1762,9 @@ for TLS). The test writes below a fresh prefix and deletes what it wrote.
 The tests of the store and of the packages on top of it (API, panels,
 jobs, callbacks, limits, retention) run on SQLite, and on PostgreSQL
 instead when `INVOCHECK_TEST_PG` holds a DSN; each test creates a schema
-of its own and drops it at the end. CI runs them
-against a PostgreSQL service container. Locally:
+of its own and drops it at the end. CI runs them on both: the whole
+suite with the race detector on SQLite, then these packages again against
+a PostgreSQL service container. Locally:
 `docker run -d --rm -p 55432:5432 -e POSTGRES_PASSWORD=pw postgres:17-alpine`,
 then `INVOCHECK_TEST_PG='postgres://postgres:pw@localhost:55432/postgres?sslmode=disable' go test ./...`.
 The tests of backup and restore stay on SQLite.
