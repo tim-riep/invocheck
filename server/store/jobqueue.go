@@ -21,11 +21,18 @@ func turnNow() int64 { return time.Now().UnixNano() }
 // ago first, the later of its last claim and its oldest queued job (a
 // tenant whose queue ran empty gets its turn after the tenants already
 // waiting), then the job that entered the queue first.
-const claimOrder = ` ORDER BY CASE WHEN
-		(SELECT coalesce(max(r.turn), 0) FROM jobs r WHERE r.tenant_id = j.tenant_id AND r.state <> 'queued') >
-		(SELECT min(q.turn) FROM jobs q WHERE q.tenant_id = j.tenant_id AND q.state = 'queued')
-	THEN (SELECT coalesce(max(r.turn), 0) FROM jobs r WHERE r.tenant_id = j.tenant_id AND r.state <> 'queued')
-	ELSE (SELECT min(q.turn) FROM jobs q WHERE q.tenant_id = j.tenant_id AND q.state = 'queued') END,
+//
+// Each part of a tenant's turn is a min or max of one state of the
+// tenant, which both databases read from the index jobs_tenant_turn
+// (tenant_id, state, turn) in a lookup: the last claim as one max over
+// every state but queued scanned all the tenant's finished jobs, for each
+// queued job, so a claim took seconds with some ten thousand jobs kept.
+const claimOrder = ` ORDER BY (SELECT max(x.m) FROM (
+		SELECT min(q.turn) AS m FROM jobs q WHERE q.tenant_id = j.tenant_id AND q.state = 'queued'
+		UNION ALL SELECT max(r.turn) FROM jobs r WHERE r.tenant_id = j.tenant_id AND r.state = 'running'
+		UNION ALL SELECT max(r.turn) FROM jobs r WHERE r.tenant_id = j.tenant_id AND r.state = 'done'
+		UNION ALL SELECT max(r.turn) FROM jobs r WHERE r.tenant_id = j.tenant_id AND r.state = 'failed'
+		UNION ALL SELECT max(r.turn) FROM jobs r WHERE r.tenant_id = j.tenant_id AND r.state = 'expired') x),
 	j.turn, j.created_at, j.id LIMIT 1`
 
 // ClaimJob takes the next queued job for owner (round robin over the

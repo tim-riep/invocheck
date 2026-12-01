@@ -266,3 +266,55 @@ func TestJobEndFencedByLease(t *testing.T) {
 		t.Fatalf("finish of a deleted job: %v", err)
 	}
 }
+
+// A claim stays quick when the tenants keep many finished jobs: the
+// order of the tenants once read every finished job of a tenant for each
+// queued job, about a second a claim with 40 000 jobs kept and 200
+// queued, while the claim held the database's write lock.
+func TestClaimJobManyFinished(t *testing.T) {
+	if testing.Short() {
+		t.Skip("seeds 40 000 jobs")
+	}
+	ctx := context.Background()
+	d := open(t)
+	now := time.Date(2026, 12, 1, 10, 0, 0, 0, time.UTC)
+	d.Now = func() time.Time { return now }
+	a, _ := d.CreateTenant(ctx, "acme", "")
+	b, _ := d.CreateTenant(ctx, "beta", "")
+	err := d.tx(ctx, func(tx *dbTx) error {
+		for i := 0; i < 40000; i += 500 {
+			q := `INSERT INTO jobs (id, tenant_id, mode, state, created_at, expires_at, turn) VALUES `
+			var args []any
+			for k := i; k < i+500; k++ {
+				if k > i {
+					q += ", "
+				}
+				q += "(?, ?, 'poll', ?, ?, ?, ?)"
+				state, tenant := StateDone, a.ID
+				if k%200 == 0 {
+					state = StateQueued
+				}
+				if k%2 == 1 {
+					tenant = b.ID
+				}
+				args = append(args, fmt.Sprintf("j%05d", k), tenant, state, now.Unix(), now.Add(time.Hour).Unix(), int64(k+1))
+			}
+			if _, err := tx.ExecContext(ctx, q, args...); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	start := time.Now()
+	for range 10 {
+		if _, err := d.ClaimJob(ctx, "gw1", time.Minute, nil); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if took := time.Since(start); took > 5*time.Second {
+		t.Fatalf("10 claims took %v", took)
+	}
+}
