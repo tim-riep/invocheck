@@ -14,7 +14,12 @@
 
 ARG GO_VERSION=1.25
 
-FROM golang:${GO_VERSION}-alpine AS build
+# The build stage runs on the platform of the builder and cross-compiles
+# for the target (docker buildx --platform linux/arm64 on an amd64 host
+# needs no emulation): the binary is static and the final image has no
+# programs to run.
+FROM --platform=$BUILDPLATFORM golang:${GO_VERSION}-alpine AS build
+ARG TARGETOS TARGETARCH
 WORKDIR /src
 # The modules first, so they are cached apart from the sources.
 COPY go.mod go.sum ./
@@ -26,7 +31,7 @@ RUN --mount=type=secret,id=build_ca,required=false \
     if [ -s /run/secrets/build_ca ]; then export SSL_CERT_FILE=/run/secrets/build_ca; fi; \
     cd server && go mod download
 COPY . .
-RUN cd server && CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -buildid=" \
+RUN cd server && CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -ldflags "-s -w -buildid=" \
       -o /out/invocheck-server ./cmd/invocheck-server
 # The directories the server writes to, owned by the user it runs as.
 # They are copied as part of a tree: COPY of a directory copies its
