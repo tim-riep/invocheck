@@ -333,13 +333,13 @@ func (m *Manager) export(ctx context.Context, t *store.Tenant, z *zip.Writer) er
 			}
 			for _, name := range a.Files {
 				key := a.KeyPrefix + name
-				rc, _, err := bs.Get(ctx, key)
+				rc, _, err := m.openObject(ctx, a, bs, key)
 				if errors.Is(err, blob.ErrNotFound) {
 					miss("archive/" + a.JobID + "/" + name)
 					continue
 				}
 				if err != nil {
-					return &ProviderError{Provider: a.Provider, Err: err}
+					return fmt.Errorf("archive/%s/%s: %w", a.JobID, name, &ProviderError{Provider: a.Provider, Err: err})
 				}
 				f, err := file("archive/" + a.JobID + "/" + path.Base(name))
 				if err == nil {

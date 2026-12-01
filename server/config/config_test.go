@@ -454,3 +454,28 @@ func TestURLsAndNetworksAccepted(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestBlobEncryption(t *testing.T) {
+	p := write(t, "blob:\n  encryption:\n    active: k1\n    master_keys:\n      k1: {key: '${MK}'}\n      old: {key_file: /run/secrets/old}\n")
+	c, err := Load(p, env(map[string]string{"MK": "secret-key"}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !c.Blob.Encryption.On() || c.Blob.Encryption.MasterKeys["k1"].Key != "secret-key" {
+		t.Fatalf("%+v", c.Blob.Encryption)
+	}
+	if out, _ := c.Print(); strings.Contains(string(out), "secret-key") {
+		t.Errorf("the master key is printed: %s", out)
+	}
+	for _, tc := range []struct{ file, want string }{
+		{"blob: {encryption: {active: k2, master_keys: {k1: {key: x}}}}\n", "blob.encryption.active"},
+		{"blob: {encryption: {active: k1, master_keys: {k1: {}}}}\n", "set key or key_file"},
+		{"blob: {encryption: {active: k1, master_keys: {k1: {key: x, key_file: y}}}}\n", "set key or key_file"},
+		{"blob: {encryption: {active: 'a b', master_keys: {'a b': {key: x}}}}\n", "id \"a b\""},
+		{"blob: {encryption: {active: k1}}\n", "no blob.encryption.master_keys"},
+	} {
+		if _, err := Load(write(t, tc.file), env(nil)); err == nil || !strings.Contains(err.Error(), tc.want) {
+			t.Errorf("%q: %v, want %q", tc.file, err, tc.want)
+		}
+	}
+}

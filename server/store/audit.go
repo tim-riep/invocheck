@@ -63,6 +63,8 @@ const (
 	AuditJobDelete      = "job.delete"
 	AuditBackup         = "db.backup"
 	AuditReconcile      = "retention.reconcile"
+	AuditEncrypt        = "retention.encrypt"
+	AuditKeysRotate     = "keys.rotate"
 )
 
 // field bounds a text of an event, so a client cannot fill the log with

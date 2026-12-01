@@ -4,12 +4,14 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"slices"
 	"strings"
 	"time"
 
 	"github.com/tim-riep/invocheck/server/blob"
 	"github.com/tim-riep/invocheck/server/httpx"
+	"github.com/tim-riep/invocheck/server/seal"
 	"github.com/tim-riep/invocheck/server/store"
 )
 
@@ -284,6 +286,15 @@ func (m *Manager) adopt(ctx context.Context, t *store.Tenant, x *orphan, grace t
 	if j != nil {
 		a.Mode, a.InputName, a.Verdict = j.Mode, j.InputName, j.Summary.Verdict
 	}
+	// Sealed objects make an encrypted archive, whose objects must stay
+	// sealed; the archiving seals all of an archive's objects or none.
+	if len(a.Files) > 0 {
+		sealed, err := sealedObject(ctx, x.bs, x.prefix+a.Files[0])
+		if err != nil {
+			return fmt.Errorf("retention: reconcile %s: %w", t.Slug, &ProviderError{Provider: x.provider, Err: err})
+		}
+		a.Encrypted = sealed
+	}
 	if err := m.o.DB.CreateArchive(ctx, a); err != nil {
 		if errors.Is(err, store.ErrConflict) {
 			return nil // archived meanwhile by another process
@@ -293,6 +304,21 @@ func (m *Manager) adopt(ctx context.Context, t *store.Tenant, x *orphan, grace t
 	m.o.Log.Info("retention: an archive without a record recorded", "tenant", t.Slug, "provider", x.provider, "prefix", x.prefix, "expires_at", a.ExpiresAt)
 	res.Adopted++
 	return nil
+}
+
+// sealedObject reports whether the object at key is sealed.
+func sealedObject(ctx context.Context, bs blob.Store, key string) (bool, error) {
+	rc, _, err := bs.Get(ctx, key)
+	if err != nil {
+		return false, err
+	}
+	defer rc.Close()
+	b := make([]byte, seal.MagicLen)
+	n, err := io.ReadFull(rc, b)
+	if err != nil && !errors.Is(err, io.EOF) && !errors.Is(err, io.ErrUnexpectedEOF) {
+		return false, err
+	}
+	return seal.IsSealed(b[:n]), nil
 }
 
 // splitKey splits the key of an archived file, {slug}/{yyyy}/{mm}/{dd}/{job

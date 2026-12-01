@@ -49,6 +49,12 @@ commands (they work on data_dir/main.db of the configuration):
                     restore; deletes a second copy of an archived job;
                     -grace: how old they must be, 10m; less only while
                     the server is stopped)
+  retention encrypt   (seals the archives written before encryption at
+                    rest was turned on; can run while the server runs)
+  keys generate   (prints a new random master key)
+  keys status   (master keys, the data keys they wrap, encrypted archives)
+  keys rotate [-data-keys]   (rewraps every data key with the active
+                    master key; -data-keys: new data keys for new archives)
   loadtest [-url URL -key KEY] [-c N] [-n N] [-async SHARE] ...
                     (concurrent checks and their latencies; without -url
                     against a server in this process: loadtest -h)
@@ -179,6 +185,14 @@ func (c *cmd) run(ctx context.Context, args []string) error {
 		return c.dbBackup(ctx, rest)
 	case "retention reconcile":
 		return c.retentionReconcile(ctx, rest)
+	case "retention encrypt":
+		return c.retentionEncrypt(ctx, rest)
+	case "keys generate":
+		return c.keysGenerate(ctx, rest)
+	case "keys status":
+		return c.keysStatus(ctx, rest)
+	case "keys rotate":
+		return c.keysRotate(ctx, rest)
 	}
 	return usageError(fmt.Sprintf("unknown command %q", name))
 }

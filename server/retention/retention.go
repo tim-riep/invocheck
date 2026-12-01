@@ -25,6 +25,7 @@ import (
 	"time"
 
 	"github.com/tim-riep/invocheck/server/blob"
+	"github.com/tim-riep/invocheck/server/seal"
 	"github.com/tim-riep/invocheck/server/store"
 )
 
@@ -36,6 +37,10 @@ var Files = []string{"invoice.xml", "report.json", "report.html"}
 type Options struct {
 	DB    *store.DB
 	Blobs *blob.Registry
+	// Keys, if set, seal the objects of new archives with the tenant's
+	// data key (encryption at rest); without, objects are stored plain
+	// and sealed ones do not open.
+	Keys *seal.Keys
 	// BufferDir is the root of the job buffer, data_dir/buffer.
 	BufferDir string
 	// Sweep is the interval of the sweeper (default an hour).
@@ -248,7 +253,7 @@ func (m *Manager) archive(ctx context.Context, job *store.Job, skip map[string]b
 		}
 	}
 	for _, name := range Files {
-		n, err := put(ctx, bs, filepath.Join(dir, name), prefix+name, provider)
+		n, err := m.put(ctx, bs, t.ID, filepath.Join(dir, name), prefix+name, provider)
 		if errors.Is(err, fs.ErrNotExist) {
 			if name == "report.html" {
 				continue
@@ -265,7 +270,7 @@ func (m *Manager) archive(ctx context.Context, job *store.Job, skip map[string]b
 	a := &store.Archive{
 		TenantID: t.ID, JobID: j.ID, Provider: provider, KeyPrefix: prefix, Files: files, Objects: len(files),
 		Size: size, Mode: j.Mode, InputName: j.InputName, Verdict: j.Summary.Verdict,
-		CreatedAt: m.o.DB.Now().UTC().Truncate(time.Second),
+		CreatedAt: m.o.DB.Now().UTC().Truncate(time.Second), Encrypted: m.o.Keys != nil,
 	}
 	a.ExpiresAt = a.CreatedAt.Add(time.Duration(t.RetentionDays) * 24 * time.Hour)
 	// Its objects are put: the row is recorded also when the process
@@ -288,9 +293,10 @@ func (m *Manager) archive(ctx context.Context, job *store.Job, skip map[string]b
 	return nil
 }
 
-// put copies the file at path to key; an error of the provider is a
-// *ProviderError.
-func put(ctx context.Context, bs blob.Store, path, key, provider string) (int64, error) {
+// put copies the file at path to key, sealed with the tenant's data key
+// if encryption is on, and returns the size of the stored object; an
+// error of the provider is a *ProviderError.
+func (m *Manager) put(ctx context.Context, bs blob.Store, tenantID int64, path, key, provider string) (int64, error) {
 	f, err := os.Open(path)
 	if err != nil {
 		return 0, err
@@ -300,10 +306,38 @@ func put(ctx context.Context, bs blob.Store, path, key, provider string) (int64,
 	if err != nil {
 		return 0, err
 	}
+	if m.o.Keys != nil {
+		n, err := m.o.Keys.Put(ctx, bs, tenantID, key, f, st.Size())
+		if err != nil {
+			return 0, &ProviderError{Provider: provider, Err: err}
+		}
+		return n, nil
+	}
 	if err := bs.Put(ctx, key, f, st.Size()); err != nil {
 		return 0, &ProviderError{Provider: provider, Err: err}
 	}
 	return st.Size(), nil
+}
+
+// ErrPlainObject: an object of an encrypted archive is not sealed: put
+// there in its place by someone with access to the provider.
+var ErrPlainObject = fmt.Errorf("retention: an object of an encrypted archive is stored in the clear: %w", seal.ErrTampered)
+
+// openObject opens the object at key of the archive a in bs and returns
+// a reader of its plaintext and the plaintext's size: a sealed object is
+// decrypted (a read fails with seal.ErrTampered where it does not
+// authenticate), a plain one is read as it is unless the archive is
+// encrypted (ErrPlainObject).
+func (m *Manager) openObject(ctx context.Context, a *store.Archive, bs blob.Store, key string) (io.ReadCloser, int64, error) {
+	rc, n, sealed, err := seal.Open(ctx, m.o.Keys, bs, a.TenantID, key)
+	if err != nil {
+		return nil, 0, err
+	}
+	if !sealed && a.Encrypted {
+		rc.Close()
+		return nil, 0, ErrPlainObject
+	}
+	return rc, n, nil
 }
 
 // maxSweepErrors is the most errors a sweep returns one by one.
@@ -509,7 +543,7 @@ func (m *Manager) Open(ctx context.Context, tenantID, archiveID int64, file stri
 	if err != nil {
 		return nil, 0, a, err
 	}
-	rc, n, err := bs.Get(ctx, a.KeyPrefix+file)
+	rc, n, err := m.openObject(ctx, a, bs, a.KeyPrefix+file)
 	if errors.Is(err, blob.ErrNotFound) {
 		return nil, 0, a, ErrNoFile
 	}
@@ -557,6 +591,10 @@ func (m *Manager) recount(ctx context.Context, t *store.Tenant) error {
 	}
 	return m.o.DB.SetUsage(ctx, t.ID, bytes, objects)
 }
+
+// Encrypting reports whether new archives are sealed (encryption at
+// rest).
+func (m *Manager) Encrypting() bool { return m.o.Keys != nil }
 
 // Usages returns the usage of every tenant as recorded.
 func (m *Manager) Usages(ctx context.Context) ([]store.Usage, error) { return m.o.DB.Usages(ctx) }

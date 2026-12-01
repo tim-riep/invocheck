@@ -4,6 +4,7 @@ package app
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
 	"net"
 	"net/http"
@@ -26,6 +27,7 @@ import (
 	"github.com/tim-riep/invocheck/server/metrics"
 	"github.com/tim-riep/invocheck/server/panel"
 	"github.com/tim-riep/invocheck/server/retention"
+	"github.com/tim-riep/invocheck/server/seal"
 	"github.com/tim-riep/invocheck/server/store"
 	"github.com/tim-riep/invocheck/server/tenancy"
 )
@@ -245,7 +247,41 @@ func NewRetention(c config.Config, db *store.DB, log *slog.Logger) (*retention.M
 	for _, o := range reg.Overlaps() {
 		log.Warn(o + ": the outer place lists what is in the inner one below a slug and counts it, and a tenant of that slug is not deleted; give each provider a place of its own, apart from the data directory")
 	}
-	return retention.New(retention.Options{DB: db, Blobs: reg, BufferDir: filepath.Join(c.DataDir, "buffer"), Log: log}), reg, nil
+	keys, err := NewKeys(c, db)
+	if err != nil {
+		reg.Close()
+		return nil, nil, err
+	}
+	if keys != nil {
+		log.Info("archive encrypted at rest", "active_master_key", keys.Master().Active(), "master_keys", len(keys.Master().IDs()))
+	}
+	return retention.New(retention.Options{DB: db, Blobs: reg, Keys: keys, BufferDir: filepath.Join(c.DataDir, "buffer"), Log: log}), reg, nil
+}
+
+// NewKeys returns the data keys under the master keys of
+// blob.encryption, nil if encryption is off.
+func NewKeys(c config.Config, db *store.DB) (*seal.Keys, error) {
+	e := c.Blob.Encryption
+	if !e.On() {
+		return nil, nil
+	}
+	keys := map[string][]byte{}
+	for id, k := range e.MasterKeys {
+		s, err := config.Secret(k.Key, k.KeyFile)
+		if err != nil {
+			return nil, fmt.Errorf("blob.encryption.master_keys.%s: %w", id, err)
+		}
+		b, err := seal.ParseKey(s)
+		if err != nil {
+			return nil, fmt.Errorf("blob.encryption.master_keys.%s: %w", id, err)
+		}
+		keys[id] = b
+	}
+	m, err := seal.NewMaster(keys, e.Active)
+	if err != nil {
+		return nil, err
+	}
+	return seal.NewKeys(db, m), nil
 }
 
 // NewAdmin returns the admin panel of the configuration, with the state of

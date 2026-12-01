@@ -89,7 +89,31 @@ type Blob struct {
 	// Providers by name. Without any, there is one provider "default"
 	// of type fs in data_dir/archive.
 	Providers map[string]BlobProvider `yaml:"providers"`
+	// Encryption seals the archive's objects at rest; off without master
+	// keys.
+	Encryption BlobEncryption `yaml:"encryption"`
 }
+
+// BlobEncryption configures the encryption at rest of the archive: each
+// tenant's objects are sealed with its data key, which the database keeps
+// wrapped by a master key from here.
+type BlobEncryption struct {
+	// Active names the master key that wraps new data keys and those
+	// rewrapped by "keys rotate"; required with master keys.
+	Active string `yaml:"active,omitempty"`
+	// MasterKeys by id; the others than the active one only unwrap.
+	MasterKeys map[string]MasterKey `yaml:"master_keys,omitempty"`
+}
+
+// MasterKey is a master key: 32 bytes in base64 (or 64 hex digits),
+// inline (or as a ${NAME} reference) or in a file (Docker secrets).
+type MasterKey struct {
+	Key     string `yaml:"key,omitempty" secret:"true"`
+	KeyFile string `yaml:"key_file,omitempty"`
+}
+
+// On reports whether the archive is encrypted.
+func (e BlobEncryption) On() bool { return len(e.MasterKeys) > 0 }
 
 // BlobProvider is one storage provider. Which fields apply depends on the
 // type; every credential can be given inline (or as a ${NAME} reference)
@@ -844,6 +868,21 @@ func (c *Config) Validate() error {
 	}
 	if _, ok := c.Blob.Providers[c.Blob.Default]; !ok {
 		add("blob.default %q is not one of blob.providers", c.Blob.Default)
+	}
+	if e := c.Blob.Encryption; e.On() {
+		if _, ok := e.MasterKeys[e.Active]; !ok {
+			add("blob.encryption.active %q is not one of blob.encryption.master_keys", e.Active)
+		}
+		for id, k := range e.MasterKeys {
+			if !blobName.MatchString(id) {
+				add("blob.encryption.master_keys: id %q: use 1 to 32 letters, digits, hyphens or underscores", id)
+			}
+			if (k.Key == "") == (k.KeyFile == "") {
+				add("blob.encryption.master_keys.%s: set key or key_file", id)
+			}
+		}
+	} else if e.Active != "" {
+		add("blob.encryption.active is set, but there are no blob.encryption.master_keys")
 	}
 	for name, p := range c.Blob.Providers {
 		if !blobName.MatchString(name) {
