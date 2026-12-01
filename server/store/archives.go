@@ -27,6 +27,9 @@ type Archive struct {
 	Verdict   string
 	CreatedAt time.Time
 	ExpiresAt time.Time
+	// Encrypted: the objects are sealed (package seal); a plain object
+	// in its place is refused as tampered with.
+	Encrypted bool
 }
 
 // Usage is the storage a tenant's archive uses.
@@ -42,7 +45,7 @@ type Usage struct {
 }
 
 const archiveCols = `a.id, a.tenant_id, t.slug, a.job_id, a.provider, a.key_prefix, a.files, a.objects, a.size_bytes,
-	a.mode, a.input_name, a.verdict, a.created_at, a.expires_at`
+	a.mode, a.input_name, a.verdict, a.created_at, a.expires_at, a.encrypted`
 
 const archiveFrom = ` FROM archives a JOIN tenants t ON t.id = a.tenant_id `
 
@@ -51,7 +54,7 @@ func scanArchive(row interface{ Scan(...any) error }) (*Archive, error) {
 	var files string
 	var created, expires int64
 	err := row.Scan(&a.ID, &a.TenantID, &a.TenantSlug, &a.JobID, &a.Provider, &a.KeyPrefix, &files, &a.Objects, &a.Size,
-		&a.Mode, &a.InputName, &a.Verdict, &created, &expires)
+		&a.Mode, &a.InputName, &a.Verdict, &created, &expires, &a.Encrypted)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound
 	}
@@ -99,9 +102,9 @@ func (d *DB) CreateArchive(ctx context.Context, a *Archive) error {
 	}
 	return d.tx(ctx, func(tx *sql.Tx) error {
 		res, err := tx.ExecContext(ctx, `INSERT INTO archives (tenant_id, job_id, provider, key_prefix, files, objects,
-			size_bytes, mode, input_name, verdict, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+			size_bytes, mode, input_name, verdict, created_at, expires_at, encrypted) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 			a.TenantID, a.JobID, a.Provider, a.KeyPrefix, strings.Join(a.Files, ","), a.Objects, a.Size, a.Mode,
-			a.InputName, a.Verdict, a.CreatedAt.Unix(), a.ExpiresAt.Unix())
+			a.InputName, a.Verdict, a.CreatedAt.Unix(), a.ExpiresAt.Unix(), a.Encrypted)
 		if isUnique(err) {
 			return ErrConflict
 		}
