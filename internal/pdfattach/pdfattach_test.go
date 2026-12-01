@@ -306,3 +306,37 @@ func FuzzRead(f *testing.F) {
 		Read(b, Limits{MaxObjects: 10000, MaxStream: 1 << 20, MaxTotal: 4 << 20})
 	})
 }
+
+// An incremental update that writes a new version of the embedded file
+// under its number replaces it: the newest version is read, also when the
+// cross-reference has to be rebuilt by a scan.
+func TestReplacedFile(t *testing.T) {
+	old := []byte(`<?xml version="1.0"?><old/>`)
+	for _, tc := range []struct {
+		name string
+		o    pdfgen.Options
+	}{
+		{"classic", pdfgen.Options{}},
+		{"compact", pdfgen.Options{Compact: true}},
+		{"after-update", pdfgen.Options{Update: true}},
+		{"compact-after-update", pdfgen.Options{Compact: true, Update: true}},
+		{"bad-xref", pdfgen.Options{BadXref: true}},
+		{"bad-xref-compact", pdfgen.Options{BadXref: true, Compact: true}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			o := tc.o
+			o.Attachments = []pdfgen.Attachment{{Name: "factur-x.xml", Data: old, AFRelationship: "Data"}, {Name: "b.xml", Data: old}}
+			o.Replace = [][]byte{invoice}
+			d := read(t, pdfgen.Build(o))
+			if len(d.Files) != 2 {
+				t.Fatalf("%d files", len(d.Files))
+			}
+			if f := d.Files[0]; f.Err != nil || !bytes.Equal(f.Data, invoice) || f.Name != "factur-x.xml" {
+				t.Errorf("replaced: %+v", f)
+			}
+			if f := d.Files[1]; f.Err != nil || !bytes.Equal(f.Data, old) {
+				t.Errorf("kept: %+v", f)
+			}
+		})
+	}
+}

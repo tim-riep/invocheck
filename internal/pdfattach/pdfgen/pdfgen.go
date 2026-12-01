@@ -50,6 +50,16 @@ type Options struct {
 	Encrypt bool
 	// NamesKids puts the name tree into a kid node.
 	NamesKids bool
+	// Replace appends an incremental update that writes new versions of
+	// the embedded file streams, under the numbers of the old ones:
+	// Replace[i] is the new data of attachment i, nil keeps it. It goes
+	// after the update of Update.
+	Replace [][]byte
+	// Pages is the number of pages, 1 if 0.
+	Pages int
+	// Padding adds an image of that many bytes of uncompressible data to
+	// the first page, to make a large file.
+	Padding int
 }
 
 // XMP returns metadata of Factur-X with the given conformance level and
@@ -118,11 +128,35 @@ func Build(o Options) []byte {
 	pages := add(object{})
 	content := []byte("BT /F1 12 Tf 72 720 Td (Invoice) Tj ET")
 	contents := add(object{body: fmt.Sprintf("<< /Length %d /Filter /FlateDecode >>", len(deflate(content))), stream: deflate(content)})
-	page := add(object{body: fmt.Sprintf("<< /Type /Page /Parent %d 0 R /MediaBox [0 0 595 842] /Contents %d 0 R >>", pages, contents)})
-	objs[pages] = object{body: fmt.Sprintf("<< /Type /Pages /Kids [%d 0 R] /Count 1 >>", page)}
+	res := ""
+	if o.Padding > 0 {
+		// A gray image of pseudo-random bytes, which no filter makes
+		// smaller.
+		data := make([]byte, o.Padding)
+		x := uint32(2463534242)
+		for i := range data {
+			x ^= x << 13
+			x ^= x >> 17
+			x ^= x << 5
+			data[i] = byte(x)
+		}
+		im := add(object{body: fmt.Sprintf("<< /Type /XObject /Subtype /Image /Width %d /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 8 /Length %d >>", o.Padding, len(data)), stream: data})
+		res = fmt.Sprintf(" /Resources << /XObject << /Im0 %d 0 R >> >>", im)
+	}
+	n := max(o.Pages, 1)
+	kids := make([]string, n)
+	for i := range kids {
+		r := ""
+		if i == 0 {
+			r = res
+		}
+		kids[i] = fmt.Sprintf("%d 0 R", add(object{body: fmt.Sprintf("<< /Type /Page /Parent %d 0 R /MediaBox [0 0 595 842] /Contents %d 0 R%s >>", pages, contents, r)}))
+	}
+	objs[pages] = object{body: fmt.Sprintf("<< /Type /Pages /Kids [%s] /Count %d >>", strings.Join(kids, " "), n)}
 
 	var names, af []string
-	for _, a := range o.Attachments {
+	efs := make([]int, len(o.Attachments)) // the numbers of the embedded file streams
+	for i, a := range o.Attachments {
 		data, filter := a.Data, ""
 		if !a.Plain {
 			data, filter = deflate(a.Data), " /Filter /FlateDecode"
@@ -130,7 +164,8 @@ func Build(o Options) []byte {
 		if a.RawStream != nil {
 			data = a.RawStream
 		}
-		ef := add(object{body: fmt.Sprintf("<< /Type /EmbeddedFile /Subtype /text#2Fxml /Params << /Size %d >> /Length %d%s >>", len(a.Data), len(data), filter), stream: data})
+		ef := add(object{body: embeddedFile(len(a.Data), len(data), filter), stream: data})
+		efs[i] = ef
 		rel := ""
 		if a.AFRelationship != "" {
 			rel = " /AFRelationship /" + a.AFRelationship
@@ -261,6 +296,28 @@ func Build(o Options) []byte {
 		x := b.Len()
 		fmt.Fprintf(&b, "xref\n0 1\n0000000000 65535 f \n%d 1\n%010d 00000 n \n", catalog, off)
 		fmt.Fprintf(&b, "trailer\n<< /Size %d /Root %d 0 R /Prev %d >>\nstartxref\n%d\n%%%%EOF\n", size, catalog, xrefOff, x)
+		xrefOff = x
+	}
+	if len(o.Replace) > 0 {
+		var rows []string
+		for i, data := range o.Replace {
+			if data == nil || i >= len(efs) {
+				continue
+			}
+			off := b.Len()
+			enc := deflate(data)
+			fmt.Fprintf(&b, "%d 0 obj\n%s\nstream\n", efs[i], embeddedFile(len(data), len(enc), " /Filter /FlateDecode"))
+			b.Write(enc)
+			b.WriteString("\nendstream\nendobj\n")
+			rows = append(rows, fmt.Sprintf("%d 1\n%010d 00000 n \n", efs[i], off))
+		}
+		x := b.Len()
+		fmt.Fprintf(&b, "xref\n0 1\n0000000000 65535 f \n%s", strings.Join(rows, ""))
+		fmt.Fprintf(&b, "trailer\n<< /Size %d /Root %d 0 R /Prev %d >>\nstartxref\n%d\n%%%%EOF\n", size, catalog, xrefOff, x)
 	}
 	return b.Bytes()
+}
+
+func embeddedFile(size, length int, filter string) string {
+	return fmt.Sprintf("<< /Type /EmbeddedFile /Subtype /text#2Fxml /Params << /Size %d >> /Length %d%s >>", size, length, filter)
 }
