@@ -442,6 +442,14 @@ func (c *Checker) check(ctx context.Context, data []byte, lang string, skipHTML 
 func (c *Checker) checkCIUS(ctx context.Context, r *Report, billing, data []byte, format Format, lang string, found *[]Finding) ([]Finding, error) {
 	ci, applies := ciusFor(billing)
 	if ci == nil {
+		spec, _ := billingFacts(billing)
+		if name, ok := notIncluded[strings.TrimSpace(spec)]; ok {
+			*found = append(*found, Finding{
+				Severity: Warning, Source: SourceCIUS,
+				Message:  msg(lang, "cius-not-included", name),
+				Location: "/BillingDocument[1]/ProcessControl[1]/SpecificationIdentifier[1]",
+			})
+		}
 		return nil, nil
 	}
 	if !applies {

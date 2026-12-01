@@ -399,6 +399,24 @@ the release. The list is fixed in `cius.go`:
   invocheck reports what FeRD reports; `TestFeRDCodesBehindCEN` lists these
   codes and fails when a release changes them, see
   [docs/deviations.md](docs/deviations.md).
+- Peppol BIS Billing 3.0
+  (`urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0`)
+  is not included. OpenPeppol publishes its Schematron in
+  [peppol-bis-invoice-3](https://github.com/OpenPEPPOL/peppol-bis-invoice-3)
+  (newest tag 3.0.22, 4 November 2026) without any licence: the repository
+  has no licence file, the Schematron only says that it uses the terms of
+  EN 16931 with the permission of CEN, and the specification says that
+  OpenPeppol AISBL holds the copyright and that it "may not be modified,
+  re-distribute, sold or repackaged in any other way without the prior
+  consent of OpenPeppol AISBL". invocheck embeds its rules in every binary,
+  so it leaves them out until OpenPeppol grants a licence or consents (see
+  [docs/deviations.md](docs/deviations.md)). OpenPeppol also publishes no
+  compiled stylesheets there, only the Schematron. An invoice that names
+  Peppol BIS Billing 3.0 is checked as EN 16931, with a warning that the
+  rules of Peppol are not checked; `TestPeppolNotIncluded` checks this on
+  invoices in UBL and CII, also on ones that break PEPPOL-EN16931-R001 or
+  R010. The Peppol rules that XRechnung takes over are checked for an
+  XRechnung, in the version of KoSIT.
 - Findings have the source `cius`; `Report.CIUS` names the release checked,
   and the report and the command line tool show it.
 - The publisher writes some texts in one language only: KoSIT the Peppol
@@ -451,6 +469,7 @@ Where to look for new releases, and the last check:
 | KoSIT, Schematron | tags of [xrechnung-schematron](https://github.com/itplr-kosit/xrechnung-schematron) | 2.6.0 | yes |
 | KoSIT, validator configuration (the bundle that names the Schematron) | tags of [validator-configuration-xrechnung](https://github.com/itplr-kosit/validator-configuration-xrechnung) | v2026-08-31 (Schematron 2.6.0) | yes, through 2.6.0 |
 | FeRD | [ferd-net.de](https://www.ferd-net.de/) | ZUGFeRD 2.5.2 / Factur-X 1.09.2 (4 August 2026) | yes |
+| OpenPeppol, Peppol BIS Billing 3.0 | tags of [peppol-bis-invoice-3](https://github.com/OpenPEPPOL/peppol-bis-invoice-3) | 3.0.22 (4 November 2026) | no, no licence (see CIUS) |
 | European Commission, code lists | "Genericode files" in the Registry of supporting artefacts (see [Code lists](#code-lists)) | 18.0, effective 15 November 2026 | no, see Code lists |
 
 Last checked on 1 December 2026: CEN, KoSIT and FeRD have published nothing
@@ -2238,6 +2257,7 @@ and e-mail addresses, and fails the run if it finds one.
 | invocheck: code, schema, mappings, view, rules BR-INVOCHECK-n | Apache-2.0 (`LICENSE`) |
 | XRechnung Schematron of KoSIT, `cius/xrechnung-*` | Apache-2.0 (`LICENSE` in each release) |
 | ZUGFeRD / Factur-X profiles of FeRD, `cius/zugferd-*` | Apache-2.0, per the specification (`LICENSE` and `README.md` in each profile) |
+| Peppol BIS Billing 3.0 of OpenPeppol | not included: published without a licence, see CIUS |
 | EN 16931 code lists, from the genericode files of the European Commission | see the Registry of supporting artefacts; the codes come from ISO, UN/ECE and others |
 | Go modules linked into CLI, app and server | MIT, BSD-2-Clause, BSD-3-Clause, Apache-2.0, each listed with its text and, if it has one, its `NOTICE` file |
 

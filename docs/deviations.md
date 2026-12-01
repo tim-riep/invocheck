@@ -93,3 +93,44 @@ before and from 15 November 2026.
 **At the review.** Take over the new release of FeRD as usual (see CIUS in
 the README); `TestFeRDCodesBehindCEN` then fails for the codes it knows:
 remove them from `ferdBehindCEN`, and this entry when it is empty.
+
+## Peppol BIS Billing 3.0 is not checked: no licence
+
+- Since: 1 December 2026
+- Review: when OpenPeppol answers or publishes a licence, at the latest
+  March 2027
+
+**The point.** Peppol BIS Billing 3.0 is a CIUS of EN 16931 with the
+identifier `urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0`.
+OpenPeppol publishes its rules as Schematron (`rules/sch/PEPPOL-EN16931-UBL.sch`
+and `-CII.sch`) in
+[peppol-bis-invoice-3](https://github.com/OpenPEPPOL/peppol-bis-invoice-3);
+the newest tag on 1 December 2026 is 3.0.22 (4 November 2026, before it
+3.0.21 of 28 October 2026, v3.0.20 of 16 March 2026, v3.0.19 of 29 May
+2025, 3.0.18 of 2 December 2024). The repository has no licence file; the
+Schematron says only that it is reproduced with the permission of CEN; the
+specification (`guide/bis/introduction.adoc`) says that OpenPeppol AISBL
+holds the copyright and that the document "may not be modified,
+re-distribute, sold or repackaged in any other way without the prior
+consent of OpenPeppol AISBL". There are no compiled stylesheets in the
+repository; docs.peppol.eu, which publishes the release, was not reachable
+from the build environment. Others redistribute the Schematron (KoSIT takes
+over the Peppol rules into XRechnung under Apache-2.0), but invocheck has no
+licence of its own for them, and it embeds every rule in its binaries.
+
+**What invocheck does.** It does not include the rules of Peppol. An
+invoice that names Peppol BIS Billing 3.0 is checked as EN 16931 and gets a
+warning (source `cius`, no rule) that the rules of Peppol BIS Billing 3.0
+are not checked (`notIncluded` in `cius.go`, `TestPeppolNotIncluded`).
+
+**At the review.** Ask OpenPeppol (service desk, see the README of the
+repository) for a licence or consent to redistribute the Schematron
+unchanged in an Apache-2.0 tool. With it: put each release into
+`cius/peppol-bis-3.0.<n>` with the `.sch` files, the stylesheets compiled
+from them (with SchXslt, like KoSIT 2.6.0; record the compiler and version)
+and a `LICENSE`, add it to `cius` in `cius.go` with the validity of the
+release (OpenPeppol names the date a release becomes mandatory in its
+release notes), remove it from `notIncluded`, add a suite to
+`ciuscases_test.go` with cases of the PEPPOL-EN16931-Rnnn rules (the cases
+of XRechnung for R001 to R130 are a start) and record the licence in
+`tools/licenses`. Then remove this entry.

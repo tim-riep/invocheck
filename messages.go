@@ -178,6 +178,10 @@ var messages = map[string][2]string{
 		"Geprüft wird nur gegen EN 16931, nicht gegen die Regeln von %[1]s: Die Rechnung nennt zwar %[1]s (BT-24), aber diese CIUS ist %[2]s, und das Rechnungsdatum (BT-2) %[3]s liegt außerhalb. Prüfen Sie Rechnungsdatum und Spezifikationskennung.",
 		"Only EN 16931 is checked, not the rules of %[1]s: the invoice names %[1]s (BT-24), but this CIUS is %[2]s, and the issue date (BT-2) %[3]s is outside. Check the issue date and the specification identifier.",
 	},
+	"cius-not-included": {
+		"Geprüft wird nur gegen EN 16931, nicht gegen die Regeln von %[1]s: Die Rechnung nennt %[1]s (BT-24), aber invocheck enthält diese Regeln nicht.",
+		"Only EN 16931 is checked, not the rules of %[1]s: the invoice names %[1]s (BT-24), but invocheck does not include these rules.",
+	},
 	"ciusfailed": {
 		"Die Regeln der CIUS %s konnten nicht ausgeführt werden: %s",
 		"The rules of the CIUS %s could not be run: %s",

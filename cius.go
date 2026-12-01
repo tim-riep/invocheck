@@ -145,6 +145,20 @@ var cius = []CIUS{
 	},
 }
 
+// peppolBilling is the specification identifier (BT-24) of Peppol BIS
+// Billing 3.0.
+const peppolBilling = "urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0"
+
+// notIncluded are CIUS that invocheck knows by their identifier but whose
+// rules it does not include, by their specification identifier (BT-24). An
+// invoice that names one is checked as EN 16931, with a warning that the
+// rules of the CIUS are not. Peppol BIS Billing 3.0: OpenPeppol publishes
+// its Schematron without a licence, and the specification forbids
+// redistributing it without the consent of OpenPeppol; see the README.
+var notIncluded = map[string]string{
+	peppolBilling: "Peppol BIS Billing 3.0",
+}
+
 // KnownCIUS returns the list of the CIUS that invocheck checks.
 func KnownCIUS() []CIUS { return append([]CIUS(nil), cius...) }
 
