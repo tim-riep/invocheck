@@ -35,6 +35,10 @@ the same exact findings through `POST /api/v1/check` and as a job
 Optional encryption at rest of the archive is done too (2.12,
 `blob.encryption`: per-tenant data keys under configured master keys,
 `keys rotate`, `retention encrypt` for older archives).
+High availability is designed as milestones H1 to H9 (section 4); H1 is
+done: the main database can be PostgreSQL (`database.driver`), with the
+whole store test suite run on it in CI. Several gateways are not
+supported until H2 to H6 are done.
 Milestones are listed at the end with their status; each milestone
 updates this document where it changes a decision, and section 5 (with
 server-history.md in detail) records
@@ -1142,6 +1146,144 @@ README "Server" complete with a "Known limits" paragraph.
 Z, Q, P, O, N, L, K, J, I, H, G, F, E, C, B, A, AA to AR), each
 recorded in server-history.md with its findings; every finding was
 fixed with a test or is listed there as reviewed and left as it is.
+
+### High availability (H1 to H9)
+
+Until now the server has one main instance (`gateway` or `all-in-one`)
+with SQLite, an in-process queue, in-process rate limits and job buffers
+in its `data_dir`; workers are already stateless and scale out. The HA
+design lets several gateways run behind a load balancer on a shared
+PostgreSQL. SQLite stays the default and the only store a single node
+needs; every HA piece below also works on SQLite (with one gateway), so
+there is one code path, not two.
+
+**Shape.** Load balancer (any HTTP balancer, no sticky sessions) → N
+gateways (identical, each may also run in-process workers) → PostgreSQL
+(main database) + a shared blob provider (S3, SFTP or a shared `fs`
+volume) for job buffers and archives; remote workers as today; one or
+more measurement servers on PostgreSQL. A gateway holds no state that
+another gateway needs: every request can land anywhere.
+
+Decisions (the owner was not available; these are the defaults taken):
+
+- **Store, not ORM.** `store.DB` stays one concrete type; a small
+  dialect (placeholders `?` → `$n`, unique-violation detection, the few
+  SQL differences) sits under it, with one migration directory per
+  driver (`migrations/` for SQLite, `migrations/postgres/` for
+  PostgreSQL) carrying the same version numbers. Driver: pgx through
+  `database/sql` (`github.com/jackc/pgx/v5/stdlib`, pure Go, MIT).
+  Times stay Unix seconds in `BIGINT`, so the Go code is the same.
+- **Job queue in the database.** The `jobs` table becomes the queue:
+  a claim is `SELECT … FOR UPDATE SKIP LOCKED` on PostgreSQL (one
+  `UPDATE … RETURNING` in an immediate transaction on SQLite) that sets
+  `lease_owner` and `lease_until`; the holder renews the lease while the
+  check runs; a sweeper re-queues expired leases (the attempt counts, as
+  failover does today). Fairness keeps its rule (round robin over tenants
+  by the oldest last-served tenant with queued jobs) inside the claim
+  query. Wake-ups: `LISTEN/NOTIFY` on PostgreSQL, the in-process signal on
+  SQLite, and a poll every second as a floor.
+- **Buffers in shared storage.** Job inputs and reports move from
+  `data_dir` into a blob provider (`buffer.provider`; `fs` in `data_dir`
+  stays the default), so `GET /jobs/{id}/report.html` works on any
+  gateway. The buffer sweeper deletes by the job rows.
+- **Rate limits across gateways.** Daily quotas already count in the
+  database (`tenant_daily`). Per-key and login rate limits become fixed
+  window counters in a table (`rate_counters(key, window, n)`, one
+  UPSERT per request with `n < limit` in the `WHERE`), with a short local
+  pre-check so an abusive client is refused without a database round
+  trip. Drift is bounded by one window edge (up to 2× the limit across a
+  window boundary), which is accepted and documented. On SQLite the same
+  table is used; the in-process limiter stays only as the pre-check.
+- **Sessions in the database** already (M5); H5 checks that no panel,
+  OIDC or CSRF state is kept in a gateway's memory (OIDC state and nonce
+  live in cookies) and that session touches do not write on every
+  request (at most once a minute).
+- **One sweeper at a time.** Sweepers (buffer expiry, retention, audit,
+  callback scheduling, lease recovery) run under a lease row in a
+  `leader_leases(name, holder, fence, until)` table instead of
+  PostgreSQL advisory locks: advisory locks are tied to one connection of
+  the pool and are lost silently when the pool recycles it, while a lease
+  row works on both drivers, can be seen in the admin panel, and gives a
+  fencing number. Every sweeper is idempotent anyway, so two running at
+  once costs work, not data.
+- **Callbacks** are claimed like jobs (lease on the delivery row), so a
+  gateway dying mid-delivery hands the delivery to another.
+- **Measurement on PostgreSQL** with the same store layer; ingest is
+  idempotent by batch id already, so two measurement servers behind a
+  balancer are safe. Outboxes stay SQLite (local to each process by
+  design).
+- **Backup and restore** of the main database stay SQLite features
+  (`VACUUM INTO`); on PostgreSQL the operator uses `pg_dump`/PITR and
+  `admin backup` says so. Tenant export works on both.
+
+Milestones (each about one engineer-hour):
+
+**H1 Store abstraction and the PostgreSQL driver.** *Done.* Dialect layer
+in `store`, `database.driver` (`sqlite`, default; `postgres`) and
+`database.dsn` in the configuration, the PostgreSQL schema as migrations
+with the same numbers, the whole store test suite runs on PostgreSQL when
+`INVOCHECK_TEST_PG` is set (a DSN; each test gets its own schema) and in
+CI against a PostgreSQL service container. SQLite-only features
+(backup, restore, integrity check) refuse on PostgreSQL with a clear
+error and their tests stay on SQLite.
+As built: the repositories keep one SQL text for both drivers; a
+`conn`/`dbTx` wrapper around `database/sql` rewrites `?` to `$n` and Go
+booleans to 0/1 on PostgreSQL (flags stay integers on both, so scanning
+is unchanged). The few SQLite-only constructs were replaced by portable
+ones (`coalesce` for `ifnull`, `CASE` for the scalar `max`, `RETURNING id`
+for `LastInsertId`, `ON CONFLICT` for `INSERT OR REPLACE/IGNORE`, casts on
+the placeholders of `INSERT … SELECT ?`, the upserts' columns qualified);
+the JSON edits of `settings_json` are built per driver (`json_set` or
+`jsonb_set`). The PostgreSQL migrations were translated from the SQLite
+ones (`INTEGER` → `BIGINT`, identity keys, `BYTEA`; `data_keys` gets an
+explicit `rowid` column, which SQLite has implicitly) and a test checks
+the two lists match by name. Migrations take a transaction-scoped
+advisory lock, so gateways starting together apply each once. A smoke
+run of the binary on PostgreSQL (tenant and key by the CLI, a
+synchronous check and a polled job) passed. The other packages' tests
+(jobs, panel, API) still run on SQLite only; they will move to the
+`open` helper as their milestones touch them.
+
+**H2 Job queue in the database.** Lease columns, claim with `SKIP
+LOCKED`, lease renewal and recovery, fairness in the query, NOTIFY
+wake-ups; the in-memory queue goes. Tests: two managers on one database
+never run a job twice; a killed holder's job is re-run after the lease;
+fairness test unchanged.
+
+**H3 Buffers in a blob provider.** `buffer.provider`, inputs and reports
+through `blob`, sweeper by rows; encryption at rest applies as for
+archives. Tests: a job created on gateway A is read on gateway B.
+
+**H4 Shared rate limits and quotas.** `rate_counters`, per-key and login
+limits through the database with the local pre-check; tests with two
+guards on one database.
+
+**H5 Sessions and panel state audit.** No per-gateway state left in the
+panels and OIDC; touch throttling; a test that logs in on one panel
+instance and continues on another.
+
+**H6 Leader leases for sweepers and callback claims.** `leader_leases`,
+the sweepers under it, deliveries claimed with a lease; tests with two
+holders and a clock.
+
+**H7 Measurement server on PostgreSQL.** The measure store on the same
+dialect and migrations for both drivers; two ingest servers on one
+database.
+
+**H8 HA deployment and end-to-end test.** Compose file with PostgreSQL,
+two gateways behind a small balancer, MinIO for buffers; the e2e script
+stops one gateway mid-run and expects no lost job; README "High
+availability"; metrics per gateway with the queue depth from the
+database.
+
+**H9 Moving from SQLite to PostgreSQL.** `invocheck-server db copy`
+copies a stopped single node's `main.db` (and `measure.db`) into an
+empty PostgreSQL, checked by row counts; documented upgrade path.
+
+A second opinion on this design from another reviewer was asked for in the
+task but could not be obtained in this run (no subagent tool was
+available); the points above that most deserve one are the lease table
+instead of advisory locks and the fixed-window drift of H4.
 
 ## 5. Deviations and additions: summary
 
