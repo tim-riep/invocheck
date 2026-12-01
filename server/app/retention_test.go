@@ -14,6 +14,7 @@ import (
 
 	"github.com/tim-riep/invocheck/server/auth"
 	"github.com/tim-riep/invocheck/server/blob"
+	"github.com/tim-riep/invocheck/server/blob/sftptest"
 	"github.com/tim-riep/invocheck/server/config"
 	"github.com/tim-riep/invocheck/server/panel"
 	"github.com/tim-riep/invocheck/server/retention"
@@ -216,10 +217,27 @@ func TestRetentionPanelAndUsage(t *testing.T) {
 }
 
 func TestRetentionEncryptedPanel(t *testing.T) {
-	fs, err := blob.NewFS(filepath.Join(t.TempDir(), "archive"))
-	if err != nil {
-		t.Fatal(err)
-	}
+	t.Run("fs", func(t *testing.T) {
+		fs, err := blob.NewFS(filepath.Join(t.TempDir(), "archive"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		testRetentionEncrypted(t, fs)
+	})
+	t.Run("sftp", func(t *testing.T) {
+		srv := sftptest.New(t)
+		st, err := blob.NewSFTP(blob.SFTPOptions{Addr: srv.Addr, User: srv.User, Key: srv.ClientKey,
+			HostKey: srv.HostKey, Root: filepath.ToSlash(filepath.Join(srv.Dir, "upload")), Timeout: 5 * time.Second})
+		if err != nil {
+			t.Fatal(err)
+		}
+		testRetentionEncrypted(t, st)
+	})
+}
+
+// testRetentionEncrypted archives a check encrypted in fs and checks the
+// stored objects, the panels and the download.
+func testRetentionEncrypted(t *testing.T, fs blob.Store) {
 	f, rm := newRetentionServerEnc(t, fs, true)
 	ctx := context.Background()
 	admin := f.english(t)
