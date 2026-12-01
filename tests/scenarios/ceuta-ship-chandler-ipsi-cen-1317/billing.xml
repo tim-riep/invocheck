@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A ship chandler in Ceuta supplies a ferry under the local production,
+     services and import tax (IPSI, category M) at three rates: 10 % for
+     lubricant, rope and gloves, 3 % for fresh fish and the delivery on
+     board, 0.5 % for bread and water. Quantities in litres, kilograms and
+     metres, a price of three decimals (220 m x 2.385), a line allowance in
+     percent rounded half up (5 % of 256.50 = 12.825), a line charge for
+     cutting, a document allowance of 2 % on the lines at 10 % (17.6594), a
+     port access charge at 3 %, VAT rounded half up (865.31 x 10 % =
+     86.531), a deposit paid with the order (BT-113) and the rest charged to
+     the shipping line's card (48). Issued after 14 November 2026, it is
+     checked by CEN 1.3.17, which names the IPSI rules BR-IP. Made up for
+     invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>SNE-26/1187</DocumentNumber>
+  <IssueDate>2026-11-24</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-11-24</PaymentDueDate>
+  <BuyerReference>BUQUE CIUDAD DE CEUTA</BuyerReference>
+  <PurchaseOrderReference>PED-NV-2026-3318</PurchaseOrderReference>
+  <PaymentTerms>Anticipo de 500,00 EUR con el pedido; el resto se carga en la tarjeta de la naviera.</PaymentTerms>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Suministros Navales del Estrecho S.L.</Name>
+    <LegalRegistrationIdentifier>Registro Mercantil de Ceuta, hoja CE-1983</LegalRegistrationIdentifier>
+    <VATIdentifier>ESB51023877</VATIdentifier>
+    <PostalAddress><Line1>Muelle Cañonero Dato 6</Line1><City>Ceuta</City><PostCode>51001</PostCode><Region>Ceuta</Region><CountryCode>ES</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Facturación</ContactPoint><Telephone>+34 956 512 340</Telephone><Email>facturas@navales-estrecho.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Naviera Puerta de África S.A.</Name>
+    <VATIdentifier>ESA51007714</VATIdentifier>
+    <PostalAddress><Line1>Avenida Muelle Cañonero Dato 1</Line1><City>Ceuta</City><PostCode>51001</PostCode><Region>Ceuta</Region><CountryCode>ES</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <RecipientName>Buque Ciudad de Ceuta</RecipientName>
+    <ActualDeliveryDate>2026-11-23</ActualDeliveryDate>
+    <Address><Line1>Puerto de Ceuta, atraque 4</Line1><City>Ceuta</City><PostCode>51001</PostCode><CountryCode>ES</CountryCode></Address>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>48</PaymentMeansCode>
+    <RemittanceInformation>SNE-26/1187</RemittanceInformation>
+    <PaymentCard><PrimaryAccountNumber>7781</PrimaryAccountNumber><HolderName>Naviera Puerta de África S.A.</HolderName></PaymentCard>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>17.66</Amount><BaseAmount>882.97</BaseAmount><Percentage>2</Percentage><VATCategoryCode>M</VATCategoryCode><VATRate>10</VATRate><Reason>Descuento por volumen</Reason><ReasonCode>95</ReasonCode></DocumentAllowance>
+  <DocumentCharge><Amount>25.00</Amount><VATCategoryCode>M</VATCategoryCode><VATRate>3</VATRate><Reason>Tasa de acceso al puerto</Reason></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>1579.04</LineNetTotal>
+    <AllowanceTotal>17.66</AllowanceTotal>
+    <ChargeTotal>25.00</ChargeTotal>
+    <TotalWithoutVAT>1586.38</TotalWithoutVAT>
+    <VATTotal>105.61</VATTotal>
+    <TotalWithVAT>1691.99</TotalWithVAT>
+    <PaidAmount>500.00</PaidAmount>
+    <AmountDue>1191.99</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>865.31</TaxableAmount><VATAmount>86.53</VATAmount><VATCategoryCode>M</VATCategoryCode><VATRate>10</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>619.07</TaxableAmount><VATAmount>18.57</VATAmount><VATCategoryCode>M</VATCategoryCode><VATRate>3</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>102.00</TaxableAmount><VATAmount>0.51</VATAmount><VATCategoryCode>M</VATCategoryCode><VATRate>0.5</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>37.5</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>243.67</NetAmount>
+    <Allowance><Amount>12.83</Amount><BaseAmount>256.50</BaseAmount><Percentage>5</Percentage><Reason>Descuento cliente naviera</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>6.84</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>M</VATCategoryCode><VATRate>10</VATRate></VATInformation>
+    <ItemInformation><Name>Aceite lubricante marino SAE 40</Name><SellerIdentifier>LUB-M40</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>42.6</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>509.07</NetAmount>
+    <PriceDetails><NetPrice>11.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>M</VATCategoryCode><VATRate>3</VATRate></VATInformation>
+    <ItemInformation><Name>Pescado fresco del día</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>120</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>102.00</NetAmount>
+    <PriceDetails><NetPrice>0.85</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>M</VATCategoryCode><VATRate>0.5</VATRate></VATInformation>
+    <ItemInformation><Name>Pan y agua mineral, lote de a bordo</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>220</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>539.70</NetAmount>
+    <Charge><Amount>15.00</Amount><Reason>Corte y empalme</Reason></Charge>
+    <PriceDetails><NetPrice>2.385</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>M</VATCategoryCode><VATRate>10</VATRate></VATInformation>
+    <ItemInformation><Name>Cabo de amarre poliéster 24 mm</Name><SellerIdentifier>CAB-PE24</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Quantity>24</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>99.60</NetAmount>
+    <PriceDetails><NetPrice>4.15</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>M</VATCategoryCode><VATRate>10</VATRate></VATInformation>
+    <ItemInformation><Name>Guantes de seguridad</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>6</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>85.00</NetAmount>
+    <PriceDetails><NetPrice>85.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>M</VATCategoryCode><VATRate>3</VATRate></VATInformation>
+    <ItemInformation><Name>Entrega a bordo</Name></ItemInformation>
+  </Line>
+</BillingDocument>

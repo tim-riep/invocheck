@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A car hire firm in Lanzarote corrects its September invoice to a tour
+     operator (a corrective invoice, type 384, that names the invoice it
+     replaces, BT-25 and BT-26): the hire of compact cars and child seats
+     under the Canary Islands general indirect tax (IGIC, category L) at
+     7 % with a line allowance of 10 %, two convertibles at the increased
+     rate of 15 % with a document allowance of 3 % (24.273), the insurance
+     supplement exempt (E) besides IGIC, and the delivery at the airport
+     charged at 7 %; IGIC rounded half up (1862.20 x 7 % = 130.354), paid
+     by SEPA direct debit with mandate (59). Issued before 15 November
+     2026, it is checked by CEN 1.3.16, which names the IGIC rules BR-AF.
+     Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>RCL-2026-0907-R</DocumentNumber>
+  <IssueDate>2026-10-21</IssueDate>
+  <DocumentTypeCode>384</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-11-05</PaymentDueDate>
+  <BuyerReference>TO-LZ-2026</BuyerReference>
+  <ContractReference>CM-2026-014</ContractReference>
+  <PaymentTerms>Domiciliación SEPA el 05.11.2026. Sustituye a la factura RCL-2026-0907, que queda anulada.</PaymentTerms>
+  <Note><Content>Factura rectificativa: el seguro complementario se facturó por error con IGIC.</Content></Note>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <PrecedingDocument><Reference>RCL-2026-0907</Reference><IssueDate>2026-10-01</IssueDate></PrecedingDocument>
+  <Seller>
+    <Name>Rent a Car Timanfaya S.L.</Name>
+    <VATIdentifier>ESB35618404</VATIdentifier>
+    <PostalAddress><Line1>Avenida de las Playas 51</Line1><City>Puerto del Carmen</City><PostCode>35510</PostCode><Region>Las Palmas</Region><CountryCode>ES</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Administración</ContactPoint><Telephone>+34 928 512 600</Telephone><Email>admin@rentacar-timanfaya.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Viajes Volcán Tours S.L.</Name>
+    <VATIdentifier>ESB76293059</VATIdentifier>
+    <PostalAddress><Line1>Calle León y Castillo 14</Line1><City>Arrecife</City><PostCode>35500</PostCode><Region>Las Palmas</Region><CountryCode>ES</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <BillingPeriod><StartDate>2026-09-01</StartDate><EndDate>2026-09-30</EndDate></BillingPeriod>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>59</PaymentMeansCode>
+    <RemittanceInformation>RCL-2026-0907-R</RemittanceInformation>
+    <DirectDebit><MandateReference>TIM-SEPA-0042</MandateReference><CreditorIdentifier>ES52ZZZB35618404</CreditorIdentifier><DebitedAccountIdentifier>ES7921000813610123456789</DebitedAccountIdentifier></DirectDebit>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>24.27</Amount><BaseAmount>809.10</BaseAmount><Percentage>3</Percentage><VATCategoryCode>L</VATCategoryCode><VATRate>15</VATRate><Reason>Descuento temporada baja descapotables</Reason><ReasonCode>95</ReasonCode></DocumentAllowance>
+  <DocumentCharge><Amount>45.00</Amount><VATCategoryCode>L</VATCategoryCode><VATRate>7</VATRate><Reason>Entrega en el aeropuerto</Reason></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>3052.30</LineNetTotal>
+    <AllowanceTotal>24.27</AllowanceTotal>
+    <ChargeTotal>45.00</ChargeTotal>
+    <TotalWithoutVAT>3073.03</TotalWithoutVAT>
+    <VATTotal>248.07</VATTotal>
+    <TotalWithVAT>3321.10</TotalWithVAT>
+    <AmountDue>3321.10</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>1862.20</TaxableAmount><VATAmount>130.35</VATAmount><VATCategoryCode>L</VATCategoryCode><VATRate>7</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>784.83</TaxableAmount><VATAmount>117.72</VATAmount><VATCategoryCode>L</VATCategoryCode><VATRate>15</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>426.00</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Exento, art. 10.Uno.16º Ley 20/1991</ExemptionReason></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>62</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>1757.70</NetAmount>
+    <Allowance><Amount>195.30</Amount><BaseAmount>1953.00</BaseAmount><Percentage>10</Percentage><Reason>Tarifa mayorista</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>31.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>L</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Alquiler turismo compacto</Name><SellerIdentifier>GRP-B</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>9</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>809.10</NetAmount>
+    <PriceDetails><NetPrice>89.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>L</VATCategoryCode><VATRate>15</VATRate></VATInformation>
+    <ItemInformation><Name>Alquiler descapotable de alta gama</Name><SellerIdentifier>GRP-X</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>14</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>59.50</NetAmount>
+    <PriceDetails><NetPrice>4.25</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>L</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Silla infantil</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>71</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>426.00</NetAmount>
+    <PriceDetails><NetPrice>6.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seguro complementario sin franquicia</Name></ItemInformation>
+  </Line>
+</BillingDocument>

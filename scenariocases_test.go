@@ -1617,6 +1617,66 @@ var scenarios = []scenario{
 		{name: "exemption-reason", about: "the exempt breakdown with neither exemption reason nor code",
 			edits: []edit{{"<ExemptionReason>Exenta, art. 20.Uno.3º LIVA</ExemptionReason><ExemptionReasonCode>VATEX-ES-IVA20</ExemptionReasonCode>", ""}}, expect: rulesFor("BR-E-10")},
 	}},
+	{name: "xrechnung-2026-hospital-laundry-instalment", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: vatKey("DE314528677", "TW-2026-11-0418"), variants: []scenarioVariant{
+		{name: "business-process", about: "an XRechnung without business process (BT-23)",
+			edits:  []edit{{"<BusinessProcess>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</BusinessProcess>", ""}},
+			expect: rulesFor("PEPPOL-EN16931-R001"), reject: true},
+		{name: "base-quantity-price", about: "the work wear at 64.60 per 100 pieces, the line net amount (BT-131) still at 64.50",
+			edits:  []edit{{"<NetPrice>64.50</NetPrice>", "<NetPrice>64.60</NetPrice>"}},
+			// PEPPOL-EN16931-R120 is a warning in XRechnung.
+			expect: rulesFor("PEPPOL-EN16931-R120"), warn: true},
+		{name: "charge-percentage", about: "the energy surcharge at 2.6 % of its base, its amount still at 2.5 %",
+			edits:  []edit{{"<Percentage>2.5</Percentage>", "<Percentage>2.6</Percentage>"}},
+			expect: rulesFor("PEPPOL-EN16931-R040"), reject: true},
+		{name: "paid-amount", about: "an instalment (BT-113) the amount due (BT-115) does not account for",
+			edits:  []edit{{"<PaidAmount>9000.00</PaidAmount>", "<PaidAmount>9500.00</PaidAmount>"}},
+			expect: rulesFor("BR-CO-16")},
+	}},
+	// CEN 1.3.16 names the IGIC rules BR-AF (1.3.17 BR-IG, see
+	// canary-restaurant-supplies).
+	{name: "lanzarote-car-hire-corrective-igic-cen-1316", cius: zugferdEN16931, key: vatKey("ESB35618404", "RCL-2026-0907-R"), variants: []scenarioVariant{
+		{name: "igic-breakdown", about: "the two breakdowns of IGIC given as the category S",
+			edits:  []edit{{"<VATCategoryCode>L</VATCategoryCode><VATRate>7</VATRate></VATBreakdown>", "<VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATBreakdown>"}, {"<VATCategoryCode>L</VATCategoryCode><VATRate>15</VATRate></VATBreakdown>", "<VATCategoryCode>S</VATCategoryCode><VATRate>15</VATRate></VATBreakdown>"}},
+			expect: map[string][]string{"ubl": {"BR-AF-01", "BR-S-01", "BR-S-08"}, "cii": {"BR-S-08"}}},
+		{name: "igic-vat", about: "the IGIC at 7 % in the breakdown (BT-117) 9.00 too high, the totals following it",
+			edits: []edit{{"<VATAmount>130.35</VATAmount>", "<VATAmount>139.35</VATAmount>"}, {"<VATTotal>248.07</VATTotal>", "<VATTotal>257.07</VATTotal>"}, {"<TotalWithVAT>3321.10</TotalWithVAT>", "<TotalWithVAT>3330.10</TotalWithVAT>"}, {"<AmountDue>3321.10</AmountDue>", "<AmountDue>3330.10</AmountDue>"}},
+			// In CII only the Schematron of ZUGFeRD reports BR-CO-17, and none
+			// BR-AF-09 (see canary-islands).
+			expect: rulesFor("BR-AF-09", "BR-CO-17"), only: "ubl"},
+		{name: "exemption-reason", about: "the exempt insurance with neither exemption reason nor code",
+			edits:  []edit{{"<ExemptionReason>Exento, art. 10.Uno.16º Ley 20/1991</ExemptionReason>", ""}},
+			expect: rulesFor("BR-E-10")},
+		{name: "preceding-invoice", about: "the corrected invoice named without its number (BT-25), only its date",
+			edits:  []edit{{"<Reference>RCL-2026-0907</Reference>", ""}},
+			expect: map[string][]string{"ubl": {"BR-55", "UBL-SR-07"}, "cii": {"BR-55", "FX-SCH-A-000415"}}},
+	}},
+	// CEN 1.3.17 names the IPSI rules BR-IP (1.3.16 BR-AG, see
+	// melilla-air-conditioning).
+	{name: "ceuta-ship-chandler-ipsi-cen-1317", cius: zugferdEN16931, key: vatKey("ESB51023877", "SNE-26/1187"), variants: []scenarioVariant{
+		{name: "ipsi-breakdown", about: "the three breakdowns of IPSI given as the category S",
+			edits:  []edit{{"<VATCategoryCode>M</VATCategoryCode><VATRate>10</VATRate></VATBreakdown>", "<VATCategoryCode>S</VATCategoryCode><VATRate>10</VATRate></VATBreakdown>"}, {"<VATCategoryCode>M</VATCategoryCode><VATRate>3</VATRate></VATBreakdown>", "<VATCategoryCode>S</VATCategoryCode><VATRate>3</VATRate></VATBreakdown>"}, {"<VATCategoryCode>M</VATCategoryCode><VATRate>0.5</VATRate></VATBreakdown>", "<VATCategoryCode>S</VATCategoryCode><VATRate>0.5</VATRate></VATBreakdown>"}},
+			expect: map[string][]string{"ubl": {"BR-IP-01", "BR-S-01", "BR-S-08"}, "cii": {"BR-S-08"}}},
+		{name: "ipsi-taxable", about: "the breakdown at 3 % without the port access charge, its VAT and the totals following it",
+			edits: []edit{{"<TaxableAmount>619.07</TaxableAmount><VATAmount>18.57</VATAmount>", "<TaxableAmount>594.07</TaxableAmount><VATAmount>17.82</VATAmount>"}, {"<VATTotal>105.61</VATTotal>", "<VATTotal>104.86</VATTotal>"}, {"<TotalWithVAT>1691.99</TotalWithVAT>", "<TotalWithVAT>1691.24</TotalWithVAT>"}, {"<AmountDue>1191.99</AmountDue>", "<AmountDue>1191.24</AmountDue>"}},
+			// The CII Schematron of CEN never reports BR-IP-08 (see
+			// canary-islands).
+			expect: rulesFor("BR-IP-08"), only: "ubl"},
+		{name: "ipsi-vat", about: "the IPSI at 10 % in the breakdown (BT-117) 9.00 too high, the totals following it",
+			edits: []edit{{"<VATAmount>86.53</VATAmount>", "<VATAmount>95.53</VATAmount>"}, {"<VATTotal>105.61</VATTotal>", "<VATTotal>114.61</VATTotal>"}, {"<TotalWithVAT>1691.99</TotalWithVAT>", "<TotalWithVAT>1700.99</TotalWithVAT>"}, {"<AmountDue>1191.99</AmountDue>", "<AmountDue>1200.99</AmountDue>"}},
+			// CEN allows a VAT amount to be off by up to 1.00, so 0.10 would
+			// pass. In CII only the Schematron of ZUGFeRD reports BR-CO-17,
+			// and none BR-IP-09 (see canary-restaurant-supplies).
+			expect: rulesFor("BR-CO-17", "BR-IP-09"), only: "ubl"},
+		{name: "ipsi-vat-ferd", about: "the IPSI at 10 % in the breakdown (BT-117) 9.00 too high, the totals following it, which only ZUGFeRD finds in CII",
+			edits:  []edit{{"<VATAmount>86.53</VATAmount>", "<VATAmount>95.53</VATAmount>"}, {"<VATTotal>105.61</VATTotal>", "<VATTotal>114.61</VATTotal>"}, {"<TotalWithVAT>1691.99</TotalWithVAT>", "<TotalWithVAT>1700.99</TotalWithVAT>"}, {"<AmountDue>1191.99</AmountDue>", "<AmountDue>1200.99</AmountDue>"}},
+			expect: rulesFor("BR-CO-17"), only: "cii", reject: true},
+		{name: "ipsi-seller-vat", about: "IPSI from a seller without VAT identifier (BT-31), only a register entry",
+			edits: []edit{{"<VATIdentifier>ESB51023877</VATIdentifier>", ""}},
+			// The CII Schematron of CEN 1.3.17 checks the category M under
+			// the ids of IGIC (BR-IG), the copy of CEN in ZUGFeRD under the
+			// old ids (BR-AG): the mirror of canary-restaurant-supplies.
+			expect: map[string][]string{"ubl": {"BR-IP-02", "BR-IP-03", "BR-IP-04"}, "cii": {"BR-AG-02", "BR-AG-03", "BR-AG-04", "BR-IG-02", "BR-IG-03", "BR-IG-04"}}},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

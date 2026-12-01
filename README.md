@@ -2456,6 +2456,31 @@ and e-mail addresses, and fails the run if it finds one.
   1.3.16) with the exemption code VATEX-EU-132-1E, as VATEX-ES-IVA20
   breaks BR-CL-22 there; in November 2026 (CEN 1.3.17, which takes the
   Spanish codes over) with VATEX-ES-IVA20.
+  Two Spanish special territories pin the rule ids of their taxes across
+  the same switch: a ship chandler in Ceuta supplies a ferry in November
+  2026 (CEN 1.3.17) under IPSI (M) at 10 %, 3 % and 0.5 %, with litres,
+  kilograms and metres, a price of three decimals, a line allowance and a
+  line charge, a document allowance and charge, a deposit deducted and the
+  rest charged to a card (48); its variants break BR-IP-01 (breakdowns as
+  S; in CII only BR-S-08), BR-IP-08 (UBL only), BR-IP-09 with BR-CO-17 (in
+  CII only BR-CO-17 of ZUGFeRD, so the verdict is reject) and the seller's
+  identifier, which the CII Schematron of CEN 1.3.17 reports for M as
+  BR-IG-02 to BR-IG-04 and ZUGFeRD as BR-AG-02 to BR-AG-04. A car hire
+  firm in Lanzarote corrects its September invoice in October 2026 (CEN
+  1.3.16) with a corrective invoice (384, BT-25/BT-26) under IGIC (L) at
+  7 % and 15 % with an exempt insurance (E) besides, paid by SEPA direct
+  debit; its variants break BR-AF-01 and BR-AF-09 (UBL only), BR-E-10 and
+  BR-55 (with UBL-SR-07 or FX-SCH-A-000415).
+  An industrial laundry's XRechnung to a hospital for November 2026 bills
+  linen by the kilogram, work wear at a price per 100 pieces, a line
+  allowance and a line charge in percent, a negative line for a wrong
+  delivery, an energy surcharge in percent and a discount as an amount on
+  the document, and deducts an instalment (BT-113); its variants leave out
+  the business process (PEPPOL-EN16931-R001, reject), raise the price per
+  100 pieces without the line net amount (PEPPOL-EN16931-R120, only a
+  warning in XRechnung), the surcharge's percentage without its amount
+  (PEPPOL-EN16931-R040, reject) and the instalment without the amount due
+  (BR-CO-16).
   One case
   cannot be a variant: CEN does not report BR-CO-25 (an amount due
   without due date or payment terms). CEN checks a VAT amount only to

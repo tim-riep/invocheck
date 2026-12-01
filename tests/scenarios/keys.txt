@@ -32,6 +32,8 @@ carpenter-instalments/valid-cii.xml	VAT	DE817263547	TS-2026-0388
 carpenter-instalments/valid-ubl.xml	VAT	DE817263547	TS-2026-0388
 ceuta-ipsi/valid-cii.xml	VAT	ESA12345674	CE-2026-0208
 ceuta-ipsi/valid-ubl.xml	VAT	ESA12345674	CE-2026-0208
+ceuta-ship-chandler-ipsi-cen-1317/valid-cii.xml	VAT	ESB51023877	SNE-26/1187
+ceuta-ship-chandler-ipsi-cen-1317/valid-ubl.xml	VAT	ESB51023877	SNE-26/1187
 club-membership-fees/valid-cii.xml	TAX	232/141/08815	BSG-2027-004
 club-membership-fees/valid-ubl.xml	TAX	232/141/08815	BSG-2027-004
 commercial-rent-option/valid-cii.xml	TAX	143/215/50039	M-2026-12-0042
@@ -94,6 +96,8 @@ italy-split-payment/valid-cii.xml	VAT	IT00142370378	2026/PA/0187
 italy-split-payment/valid-ubl.xml	VAT	IT00142370378	2026/PA/0187
 japan-optics-export-jpy/valid-cii.xml	VAT	DE293176049	WO-JP-2026-0063
 japan-optics-export-jpy/valid-ubl.xml	VAT	DE293176049	WO-JP-2026-0063
+lanzarote-car-hire-corrective-igic-cen-1316/valid-cii.xml	VAT	ESB35618404	RCL-2026-0907-R
+lanzarote-car-hire-corrective-igic-cen-1316/valid-ubl.xml	VAT	ESB35618404	RCL-2026-0907-R
 latvian-dairy-direct-debit/valid-cii.xml	VAT	LV40003628718	PPK-26-004417
 latvian-dairy-direct-debit/valid-ubl.xml	VAT	LV40003628718	PPK-26-004417
 leasing-standing-order/valid-cii.xml	VAT	DE662607013	LV-2027-Q1-00418
@@ -198,6 +202,8 @@ xrechnung-2025-surveyor-attachment/valid-cii.xml	VAT	DE529301479	VB-2025-0213
 xrechnung-2025-surveyor-attachment/valid-ubl.xml	VAT	DE529301479	VB-2025-0213
 xrechnung-2026-carsharing-direct-debit/valid-cii.xml	VAT	DE618420759	SM-2026-02-04471
 xrechnung-2026-carsharing-direct-debit/valid-ubl.xml	VAT	DE618420759	SM-2026-02-04471
+xrechnung-2026-hospital-laundry-instalment/valid-cii.xml	VAT	DE314528677	TW-2026-11-0418
+xrechnung-2026-hospital-laundry-instalment/valid-ubl.xml	VAT	DE314528677	TW-2026-11-0418
 xrechnung-austrian-consultant/valid-cii.xml	VAT	ATU24680245	2026-AT-0917
 xrechnung-austrian-consultant/valid-ubl.xml	VAT	ATU24680245	2026-AT-0917
 xrechnung-canteen-corrected/valid-cii.xml	VAT	DE293571041	KB-2026-11-0417-K

@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- An XRechnung of an industrial laundry to a municipal hospital for
+     November 2026: linen by the kilogram, work wear at a price per 100
+     pieces (BaseQuantity 100: 3220 x 64.50 / 100), sterile surgical
+     textiles with a line allowance of 3 %, mattress disinfection with an
+     express charge of 5 %, a negative line crediting a wrong delivery, an
+     energy surcharge of 2.5 % on the document (380.8575) and a framework
+     discount as an amount, VAT rounded half up (15465.16 x 19 % =
+     2938.3804), an instalment paid on 15 November deducted (BT-113), and
+     the rest by SEPA credit transfer. The buyer is addressed by its
+     Leitweg-ID. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>TW-2026-11-0418</DocumentNumber>
+  <IssueDate>2026-11-30</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-30</PaymentDueDate>
+  <BuyerReference>04011000-77231-08</BuyerReference>
+  <ContractReference>RV-WAE-2024-03</ContractReference>
+  <PaymentTerms>Zahlbar bis 30.12.2026 ohne Abzug. Die Abschlagszahlung vom 15.11.2026 über 9.000,00 EUR ist abgezogen.</PaymentTerms>
+  <ProcessControl><BusinessProcess>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</BusinessProcess><SpecificationIdentifier>urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Textilservice Weser GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 21877</LegalRegistrationIdentifier>
+    <VATIdentifier>DE314528677</VATIdentifier>
+    <ElectronicAddress schemeID="EM">rechnung@textilservice-weser.example</ElectronicAddress>
+    <PostalAddress><Line1>Am Hafen 22</Line1><City>Bremen</City><PostCode>28217</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Debitorenbuchhaltung</ContactPoint><Telephone>+49 421 3398 120</Telephone><Email>debitoren@textilservice-weser.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Klinikum Bremen-Nord gGmbH</Name>
+    <ElectronicAddress schemeID="0204">04011000-77231-08</ElectronicAddress>
+    <PostalAddress><Line1>Hammersbecker Straße 228</Line1><City>Bremen</City><PostCode>28755</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <BillingPeriod><StartDate>2026-11-01</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>TW-2026-11-0418</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE89370400440532013000</AccountIdentifier><AccountName>Textilservice Weser GmbH</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>150.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Rahmenvertragsrabatt</Reason><ReasonCode>95</ReasonCode></DocumentAllowance>
+  <DocumentCharge><Amount>380.86</Amount><BaseAmount>15234.30</BaseAmount><Percentage>2.5</Percentage><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Energiekostenzuschlag</Reason></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>15234.30</LineNetTotal>
+    <AllowanceTotal>150.00</AllowanceTotal>
+    <ChargeTotal>380.86</ChargeTotal>
+    <TotalWithoutVAT>15465.16</TotalWithoutVAT>
+    <VATTotal>2938.38</VATTotal>
+    <TotalWithVAT>18403.54</TotalWithVAT>
+    <PaidAmount>9000.00</PaidAmount>
+    <AmountDue>9403.54</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>15465.16</TaxableAmount><VATAmount>2938.38</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>4860</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>6706.80</NetAmount>
+    <PriceDetails><NetPrice>1.38</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Flachwäsche waschen und mangeln</Name><SellerIdentifier>FW-KG</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>3220</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2076.90</NetAmount>
+    <PriceDetails><NetPrice>64.50</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Berufskleidung Wechselservice</Name><SellerIdentifier>BK-100</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>1140</Quantity>
+    <UnitCode>SET</UnitCode>
+    <NetAmount>4257.33</NetAmount>
+    <Allowance><Amount>131.67</Amount><BaseAmount>4389.00</BaseAmount><Percentage>3</Percentage><Reason>Mengenstaffel</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>3.85</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>OP-Textilien steril aufbereitet</Name><SellerIdentifier>OP-SET</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>86</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2248.47</NetAmount>
+    <Charge><Amount>107.07</Amount><BaseAmount>2141.40</BaseAmount><Percentage>5</Percentage><Reason>Expresszuschlag</Reason></Charge>
+    <PriceDetails><NetPrice>24.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Matratzendesinfektion</Name><SellerIdentifier>MD-01</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Quantity>-40</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>-55.20</NetAmount>
+    <PriceDetails><NetPrice>1.38</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gutschrift Fehllieferung Flachwäsche 12.11.2026</Name><SellerIdentifier>FW-KG</SellerIdentifier></ItemInformation>
+  </Line>
+</BillingDocument>
