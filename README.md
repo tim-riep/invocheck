@@ -33,7 +33,8 @@ licence: see [Licences](#licences) and
 
 ## Installation
 
-Requires Go 1.25 or newer.
+Requires Go 1.25 or newer (the library; the server and the desktop app
+need Go 1.26).
 
 ```bash
 go get github.com/tim-riep/invocheck
@@ -2296,10 +2297,13 @@ the server (with the race detector) on Linux, checks the licences and runs
 on which it needs no cgo), then builds on `macos-14` and `windows-latest`
 (the app with Wails, its version taken from the tag), tests the app on
 each, and releases. Started by hand it builds without releasing; the
-packages are artifacts of the run. The workflows use the latest patch
-release of the Go minor version of `go.mod` (`GO_VERSION: 1.25.x`), not
-the exact `go` line, so the programs carry the fixes of the standard
-library; `deploy/Dockerfile` (`GO_VERSION=1.25`) likewise. The image's
+packages are artifacts of the run. The workflows build with the latest
+patch release of a supported Go minor version (`GO_VERSION: 1.27.x`),
+not the exact `go` line of `go.mod` (setup-go would install 1.25.0, and
+Go 1.25 no longer gets security fixes), so the programs carry the fixes
+of the standard library; `deploy/Dockerfile` (`GO_VERSION=1.27`)
+likewise. Raise both when a new Go minor version comes out (Go supports
+the last two). The image's
 build stage runs on the builder's platform and cross-compiles, so the
 arm64 image needs no emulation.
 
@@ -2332,8 +2336,19 @@ Not reproducible locally: the app for macOS (Wails needs cgo and the
 macOS SDK), the installation of the .deb under systemd
 (`deploy/linux/smoke-test.sh` needs a machine that boots systemd, as the
 GitHub runner does), the push to ghcr.io and `gh release create`.
-`govulncheck` needs `vuln.go.dev`; where that host is blocked it cannot
-run (no local copy of the database is used).
+`govulncheck` needs `vuln.go.dev`, which the dry run could not reach.
+In its place the packages linked into the programs (`go list -deps` for
+each program and platform) were matched against the OSV records of the
+Go vulnerability database (github.com/golang/vulndb, `data/osv`, as of
+24 November 2026), by version and import path but without
+govulncheck's call graph. Built with Go 1.25.0 that found 58 records in
+the standard library (Go 1.25 is out of support; the fixes are in 1.26.11
+and 1.27.4) and five in modules: go-jose v4.1.3 (JWE panic, via
+go-oidc), golang.org/x/crypto/ssh v0.55.0 (two DoS, via the SFTP
+provider) and golang.org/x/net/html v0.56.0 (two, via Wails in the
+app). After raising those modules (go-jose v4.1.9, x/crypto v0.59.0,
+x/net v0.63.0) and the build to Go 1.27 nothing is left. govulncheck
+itself runs in the release workflow.
 
 The programs are not signed yet. macOS asks before the first start of
 the app (open it with a right click → Open, or remove the quarantine with

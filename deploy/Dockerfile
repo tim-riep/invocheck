@@ -12,7 +12,8 @@
 # The checker unpacks its stylesheets to a temporary directory at start,
 # so /tmp must be writable (a tmpfs with a read-only root filesystem).
 
-ARG GO_VERSION=1.25
+# The Go minor version of GO_VERSION in .github/workflows/release.yml.
+ARG GO_VERSION=1.27
 
 # The build stage runs on the platform of the builder and cross-compiles
 # for the target (docker buildx --platform linux/arm64 on an amd64 host

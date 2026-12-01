@@ -935,8 +935,9 @@ than reported as 0.
   licences. The release adds `govulncheck` (pinned) on all three modules
   (the app's for Windows), static Linux amd64 and arm64 tarballs and
   .deb/.rpm packages of the server, and a multi-arch image pushed to GHCR
-  on tags only. Both workflows build with the latest patch release of the
-  Go minor version (`1.25.x`), not the exact `go` line of go.mod; the
+  on tags only. Both workflows build with the latest patch release of a
+  supported Go minor version (`1.27.x`), not the exact `go` line of
+  go.mod; the
   image's build stage cross-compiles on the builder's platform (no QEMU).
   A local dry run of the release (1 December 2026) is in README.md,
   "Release dry run", with what it cannot check.
@@ -1133,8 +1134,9 @@ are its finding numbers.
   paths are escaped in their URIs (`internal/sqliteuri`), so a name with
   `?`, `#` or `%` opens that file (AE4).
 - Dependencies are kept few: no Prometheus client (a hand-written
-  exporter), no web framework; versions are the newest that build with
-  the module's Go 1.25.
+  exporter), no web framework. The server module needs Go 1.26 (the
+  fixes of golang.org/x/crypto and x/net of late 2026 require it; Go 1.25
+  is no longer supported); the library stays at Go 1.25.
 
 ### API, jobs and callbacks
 

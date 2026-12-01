@@ -28,10 +28,12 @@ permissions:
 
 env:
   # The Go release the programs are built with: the latest patch release
-  # of the minor version of go.mod (setup-go with go-version-file would
-  # install exactly the go line, 1.25.0, with the standard library's
-  # vulnerabilities fixed since). deploy/Dockerfile uses the same minor.
-  GO_VERSION: "1.25.x"
+  # of a supported Go minor version, not the go line of go.mod (setup-go
+  # with go-version-file would install exactly that, e.g. 1.25.0, with
+  # the standard library's vulnerabilities fixed since; Go 1.25 is no
+  # longer supported). Raise it when a new minor version comes out
+  # (Go supports the last two); deploy/Dockerfile uses the same minor.
+  GO_VERSION: "1.27.x"
   WAILS_VERSION: v2.17.0
   GOVULNCHECK_VERSION: v1.5.0
   NFPM_VERSION: v2.43.0

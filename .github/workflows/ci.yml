@@ -11,9 +11,8 @@ permissions:
   contents: read
 
 env:
-  # The latest patch release of the minor version of go.mod, as in
-  # release.yml.
-  GO_VERSION: "1.25.x"
+  # The Go release of release.yml.
+  GO_VERSION: "1.27.x"
 
 jobs:
   test:
