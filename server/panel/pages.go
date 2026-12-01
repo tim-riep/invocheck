@@ -200,7 +200,7 @@ func (p *Panel) jobsPage(w http.ResponseWriter, r *http.Request, rq *request) {
 		return
 	}
 	v := p.view(rq, "jobs")
-	v.Data = map[string]any{"Jobs": js, "Next": next, "TTL": ttl.String(), "Filter": f,
+	v.Data = map[string]any{"Jobs": js, "Next": next, "TTL": formatTTL(ttl), "Filter": f,
 		"Modes": jobModes, "States": jobStates, "Verdicts": verdicts,
 		"Filtered": f.Mode != "" || f.State != "" || f.Verdict != ""}
 	p.render(w, http.StatusOK, "jobs", v)
@@ -517,6 +517,23 @@ func (p *Panel) maxTTL(t *store.Tenant) time.Duration {
 	return m
 }
 
+// formatTTL writes a duration the way parseTTL reads it, short: whole
+// days as 7d, else without the zero minutes and seconds Go writes (36h,
+// 1h30m, not 36h0m0s).
+func formatTTL(d time.Duration) string {
+	if d > 0 && d%(24*time.Hour) == 0 {
+		return strconv.FormatInt(int64(d/(24*time.Hour)), 10) + "d"
+	}
+	s := d.String()
+	if strings.HasSuffix(s, "m0s") {
+		s = strings.TrimSuffix(s, "0s")
+	}
+	if strings.HasSuffix(s, "h0m") {
+		s = strings.TrimSuffix(s, "0m")
+	}
+	return s
+}
+
 // parseTTL reads a duration as Go writes it (36h) or as days (7d), at
 // most 36500 days: more days would wrap around in a time.Duration (some
 // 106,000 days) and come out as any other duration.
@@ -551,12 +568,12 @@ func (p *Panel) settingsView(w http.ResponseWriter, rq *request, status int, fla
 		if limit > 0 && own > limit {
 			own = limit
 		}
-		ttlInput = own.String()
+		ttlInput = formatTTL(own)
 	}
 	if limit > 0 && def > limit {
 		def = limit
 	}
-	v.Data = map[string]any{"Language": t.Language, "TTL": ttlInput, "Default": def.String(), "Max": limit.String()}
+	v.Data = map[string]any{"Language": t.Language, "TTL": ttlInput, "Default": formatTTL(def), "Max": formatTTL(limit)}
 	v.Flash, v.Error = flash, errText
 	p.render(w, status, "settings", v)
 }
@@ -585,7 +602,7 @@ func (p *Panel) saveSettings(w http.ResponseWriter, r *http.Request, rq *request
 			return
 		}
 		if m := p.maxTTL(t); m > 0 && ttl > m {
-			p.settingsView(w, rq, http.StatusBadRequest, "", text(rq.lang, "settings.ttl_too_long", m.String()), in)
+			p.settingsView(w, rq, http.StatusBadRequest, "", text(rq.lang, "settings.ttl_too_long", formatTTL(m)), in)
 			return
 		}
 	}

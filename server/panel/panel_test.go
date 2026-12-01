@@ -37,6 +37,19 @@ func TestParseTTL(t *testing.T) {
 	}
 }
 
+func TestFormatTTL(t *testing.T) {
+	for d, want := range map[time.Duration]string{7 * 24 * time.Hour: "7d", 36 * time.Hour: "36h", 90 * time.Minute: "1h30m",
+		45 * time.Minute: "45m", 90 * time.Second: "1m30s", 0: "0s"} {
+		got := formatTTL(d)
+		if got != want {
+			t.Errorf("formatTTL(%v) = %q, want %q", d, got, want)
+		}
+		if back, err := parseTTL(got); err != nil || back != d {
+			t.Errorf("parseTTL(formatTTL(%v)) = %v, %v", d, back, err)
+		}
+	}
+}
+
 // Every page template parses and every text key used by the code exists
 // in English; German may fall back.
 func TestTexts(t *testing.T) {

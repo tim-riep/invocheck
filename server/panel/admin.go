@@ -443,7 +443,7 @@ func (a *Admin) formOf(t *store.Tenant) tenantForm {
 		if m := a.p.o.BufferMaxTTL; m > 0 && d > m {
 			d = m
 		}
-		f.TTLMax = d.String()
+		f.TTLMax = formatTTL(d)
 	}
 	if t.RetentionDays > 0 {
 		f.Retention = strconv.Itoa(t.RetentionDays)
@@ -520,7 +520,7 @@ func (a *Admin) tenantViewSecret(w http.ResponseWriter, rq *request, status int,
 		return
 	}
 	v.Data = map[string]any{
-		"Tenant": t, "Address": address, "Form": f, "Providers": a.o.Providers, "ProviderKinds": kinds, "MaxTTL": a.p.o.BufferMaxTTL.String(),
+		"Tenant": t, "Address": address, "Form": f, "Providers": a.o.Providers, "ProviderKinds": kinds, "MaxTTL": formatTTL(a.p.o.BufferMaxTTL),
 		"Counts": counts, "Buffered": buffered, "Users": len(users), "Domains": domains,
 		"OIDC": oidcState, "Usage": usage, "LimitDefaults": defaultsText(rq.lang, a.p.o.Limits.Defaults()),
 	}
@@ -570,7 +570,7 @@ func (a *Admin) saveTenant(w http.ResponseWriter, r *http.Request, rq *request) 
 			return
 		}
 		if m := a.p.o.BufferMaxTTL; m > 0 && d > m {
-			bad("settings.ttl_too_long", m.String())
+			bad("settings.ttl_too_long", formatTTL(m))
 			return
 		}
 		set.BufferTTLMax = d

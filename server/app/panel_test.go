@@ -699,7 +699,7 @@ func TestPanelSecretAndSettings(t *testing.T) {
 	}
 	_, body = b.get("/acme/panel/settings")
 	m := regexp.MustCompile(`name="buffer_ttl" value="([^"]*)"`).FindStringSubmatch(body)
-	if m == nil || m[1] != "72h0m0s" {
+	if m == nil || m[1] != "3d" {
 		t.Fatalf("TTL shown above the cap: %v", m)
 	}
 	resp, body = b.post("/acme/panel/settings", url.Values{"language": {"en"}, "buffer_ttl": {m[1]}})
@@ -895,7 +895,7 @@ func TestPanelShowsTheCappedTTL(t *testing.T) {
 	for _, page := range []string{"/acme/panel/jobs", "/acme/panel/settings"} {
 		resp, body := b.get(page)
 		wantStatus(t, page, resp, body, 200)
-		if !strings.Contains(body, "2h0m0s") || strings.Contains(body, "24h0m0s") {
+		if !regexp.MustCompile(`\b2h\b`).MatchString(body) || regexp.MustCompile(`\b1d\b`).MatchString(body) {
 			t.Errorf("%s does not name the capped TTL of 2h:\n%.2000s", page, body)
 		}
 	}

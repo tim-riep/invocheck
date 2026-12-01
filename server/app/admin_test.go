@@ -217,7 +217,7 @@ func TestAdminTenantSettings(t *testing.T) {
 	}{
 		{with("buffer_ttl_max", "soon"), "48h or 7d"},
 		{with("buffer_ttl_max", "30s"), "48h or 7d"},
-		{with("buffer_ttl_max", "11d"), "At most 240h0m0s"},
+		{with("buffer_ttl_max", "11d"), "At most 10d"},
 		{with("retention_days", "-1"), "0 to 3650"},
 		{with("retention_days", "9999"), "0 to 3650"},
 		{with("blob_provider", "ftp"), "Unknown storage"},
@@ -244,7 +244,7 @@ func TestAdminTenantSettings(t *testing.T) {
 		!acme.Settings.OIDCAllowed || !acme.Settings.PasswordLoginOff || !acme.Enabled {
 		t.Errorf("stored: %+v", acme)
 	}
-	if !strings.Contains(body, `value="48h0m0s"`) || !strings.Contains(body, `<option value="s3" selected>`) {
+	if !strings.Contains(body, `value="2d"`) || !strings.Contains(body, `<option value="s3" selected>`) {
 		t.Errorf("form after save: %.2000s", body)
 	}
 
@@ -274,13 +274,13 @@ func TestAdminTenantSettings(t *testing.T) {
 		t.Fatal(err)
 	}
 	_, body = b.get("/admin/tenants/acme")
-	if !strings.Contains(body, `name="buffer_ttl_max" value="240h0m0s"`) {
+	if !strings.Contains(body, `name="buffer_ttl_max" value="10d"`) {
 		t.Fatalf("cap above buffer.max_ttl shown: %.3000s", body)
 	}
 	if !strings.Contains(body, `<a href="/admin/stats?tenant=acme">checks and documents of this tenant</a>`) {
 		t.Error("the tenant's page does not link its statistics")
 	}
-	resp, body = b.post("/admin/tenants/acme", url.Values{"name": {"Acme"}, "password_login": {"on"}, "buffer_ttl_max": {"240h0m0s"}})
+	resp, body = b.post("/admin/tenants/acme", url.Values{"name": {"Acme"}, "password_login": {"on"}, "buffer_ttl_max": {"10d"}})
 	wantStatus(t, "disable with the form as shown", resp, body, 200)
 	if acme, _ = f.db.TenantBySlug(ctx, "acme"); acme.Enabled {
 		t.Error("tenant still enabled")
