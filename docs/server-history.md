@@ -2925,3 +2925,33 @@ accepted but browsers used differently.
   is localhost or a loopback address, or insecure cookies are on; an
   empty `?` or `#` is refused like for `measurement.url`. Tests in
   `TestInvalid`, `TestURLsAndNetworksAccepted`.
+
+## Fortieth review after M14 (AS)
+
+Reviewed the high-availability work (H1 to H9) and the commits of the
+night since `0bcf3c7`: the job queue and its leases, the shared check
+slots and rate counters, the leader leases, the buffer in a blob store,
+the callback claims, the shared measurement database and `db copy`.
+Two findings.
+
+- **AS1 A renewal of the shared check slots overwrote a take or a
+  give-back.** On PostgreSQL each gateway renews its check slots every
+  ten seconds by setting its rows to a snapshot of the slots it holds.
+  A check admitted between the snapshot and the write was counted in
+  the database and then overwritten by the older count, so the gateways
+  together could run one check over the tenant's limit until the next
+  renewal; a give-back in that gap counted one check too few likewise.
+  The renewal now holds a lock that every take and give-back of a slot
+  holds shared, so it runs entirely before or after them. Test
+  `TestRenewSlotsOrdered`.
+- **AS2 A claim read every finished job of a tenant for each queued
+  job.** The round robin's order took a tenant's last claim as one max
+  of `turn` over every state but `queued`, which neither database reads
+  from the index `(tenant_id, state, turn)` in a lookup; as a correlated
+  subquery it ran for each queued job. With 40 000 jobs kept for their
+  buffer TTL and 200 queued, a claim took about a second on SQLite,
+  holding the write lock meanwhile, so the queue's throughput fell as
+  the jobs kept grew. The order now takes the max of each state apart
+  (and the min of the queued ones), each an index lookup: ten claims
+  take some 50 ms there. Same order as before. Test
+  `TestClaimJobManyFinished`.

@@ -1660,7 +1660,9 @@ are its finding numbers.
   accepted (K1, J1); a job is created with the time it was counted at
   (H1); a job refused for a full queue is not counted at all, the queue
   is asked first (AB2). The running counts
-  and buckets live in the gateway's memory.
+  and buckets live in the gateway's memory; on PostgreSQL the requests a
+  minute and the checks at once are also counted in the database, so
+  the limits hold across the gateways (H4, AS1).
 
 ### Panels and logins
 
