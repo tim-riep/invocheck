@@ -12,6 +12,10 @@ import (
 	"github.com/tim-riep/invocheck/server/store"
 )
 
+// EncryptTempPattern is the pattern of the temporary files of Encrypt in
+// TempDir, removed at the start like those of exports.
+const EncryptTempPattern = "encrypt-*.tmp"
+
 // EncryptResult is what Encrypt did.
 type EncryptResult struct {
 	// Archives are the archives now encrypted; Objects the objects
@@ -116,7 +120,7 @@ func (m *Manager) sealObject(ctx context.Context, bs blob.Store, tenantID int64,
 		rc.Close()
 		return seal.SealedSize(n), false, nil
 	}
-	tmp, err := os.CreateTemp(m.TempDir(), "encrypt-*.tmp")
+	tmp, err := os.CreateTemp(m.TempDir(), EncryptTempPattern)
 	if err != nil {
 		rc.Close()
 		return 0, false, err

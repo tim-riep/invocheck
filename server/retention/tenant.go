@@ -113,6 +113,9 @@ type exportArchive struct {
 	Verdict   string    `json:"verdict,omitempty"`
 	CreatedAt time.Time `json:"created_at"`
 	ExpiresAt time.Time `json:"expires_at"`
+	// Encrypted: stored encrypted at rest (the export holds the
+	// plaintext).
+	Encrypted bool `json:"encrypted,omitempty"`
 }
 
 type exportAudit struct {
@@ -369,7 +372,7 @@ func (m *Manager) export(ctx context.Context, t *store.Tenant, z *zip.Writer) er
 		}
 		for _, a := range as {
 			aa.add(exportArchive{JobID: a.JobID, Provider: a.Provider, Files: a.Files, Size: a.Size, Mode: a.Mode,
-				InputName: a.InputName, Verdict: a.Verdict, CreatedAt: a.CreatedAt, ExpiresAt: a.ExpiresAt})
+				InputName: a.InputName, Verdict: a.Verdict, CreatedAt: a.CreatedAt, ExpiresAt: a.ExpiresAt, Encrypted: a.Encrypted})
 		}
 		if len(as) < exportPage {
 			break
@@ -488,7 +491,9 @@ func (m *Manager) removeStaleExports() {
 		return
 	}
 	names, _ := filepath.Glob(filepath.Join(dir, ExportTempPattern))
-	for _, n := range names {
+	// And those of Encrypt (retention encrypt) cut off by a crash.
+	more, _ := filepath.Glob(filepath.Join(dir, EncryptTempPattern))
+	for _, n := range append(names, more...) {
 		if err := os.Remove(n); err != nil {
 			m.o.Log.Warn("removing an old export", "file", filepath.Base(n), "error", err.Error())
 		}

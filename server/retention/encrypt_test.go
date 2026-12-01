@@ -103,6 +103,16 @@ func TestEncryptedArchive(t *testing.T) {
 	if !found {
 		t.Fatal("the export lacks the decrypted invoice")
 	}
+	for _, f := range zr.File {
+		if f.Name == "archives.json" {
+			rc, _ := f.Open()
+			b, _ := io.ReadAll(rc)
+			rc.Close()
+			if !bytes.Contains(b, []byte(`"encrypted": true`)) {
+				t.Fatalf("archives.json: %s", b)
+			}
+		}
+	}
 	// Without the keys, the sealed object does not open.
 	if _, _, err := e.read(e.m, acme.ID, a.ID, "invoice.xml"); !errors.Is(err, seal.ErrNoKeys) {
 		t.Fatalf("without keys: %v", err)
@@ -144,6 +154,15 @@ func TestEncryptExistingArchives(t *testing.T) {
 		if err := e.m.Archive(ctx, e.job(acme, id, true)); err != nil {
 			t.Fatal(err)
 		}
+	}
+	// The temporary file of an encryption cut off by a crash goes at
+	// the start.
+	stale := filepath.Join(filepath.Dir(e.buffer), "encrypt-1.tmp")
+	os.WriteFile(stale, []byte("<Invoice/>"), 0o600)
+	e.m.Start(cancelled())
+	e.m.Wait()
+	if _, err := os.Stat(stale); err == nil {
+		t.Fatal("the stale temporary file of an encryption is left")
 	}
 	if _, err := e.m.Encrypt(ctx); !errors.Is(err, retention.ErrEncryptionOff) {
 		t.Fatalf("encrypt without keys: %v", err)
@@ -211,4 +230,10 @@ func TestReconcileAdoptsEncryptedArchive(t *testing.T) {
 	if s, _, err := e.read(m, acme.ID, as[0].ID, "report.json"); err != nil || s != `{"valid":true}` {
 		t.Fatalf("adopted: %q %v", s, err)
 	}
+}
+
+func cancelled() context.Context {
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	return ctx
 }
