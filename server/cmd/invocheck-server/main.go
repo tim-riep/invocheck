@@ -154,6 +154,11 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.List
 		return err
 	}
 	defer db.Close()
+	// On PostgreSQL the server keeps the database's time (leases are
+	// compared across the gateways); a large offset is worth fixing.
+	if off := db.ClockOffset(); off > 2*time.Second || off < -2*time.Second {
+		log.Warn("this machine's clock is off the database server's; the server keeps the database's time", "offset", off.Round(time.Millisecond).String())
+	}
 	if reg != nil {
 		app.InstrumentOutbox(reg, ob)
 		app.InstrumentRetention(reg, db)

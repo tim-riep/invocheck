@@ -45,8 +45,11 @@ var ErrConflict = errors.New("already exists")
 type DB struct {
 	sql  *conn
 	path string
-	// Now is the clock; tests replace it.
+	// Now is the clock; tests replace it. On PostgreSQL it is the
+	// database server's (see dbClock).
 	Now func() time.Time
+	// clock corrects Now on PostgreSQL (nil on SQLite).
+	clock *dbClock
 }
 
 // Open opens (and creates) the database file at path, in WAL mode with a
@@ -83,7 +86,12 @@ func (d *DB) Driver() string {
 }
 
 // Close closes the database.
-func (d *DB) Close() error { return d.sql.Close() }
+func (d *DB) Close() error {
+	if d.clock != nil {
+		d.clock.close()
+	}
+	return d.sql.Close()
+}
 
 // Ping checks the database is usable, for /healthz.
 func (d *DB) Ping(ctx context.Context) error { return d.sql.PingContext(ctx) }

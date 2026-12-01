@@ -1523,6 +1523,17 @@ for every lease). Tests: the store's slots with two holders, a dead one
 and eight racing takers (SQLite and PostgreSQL); two guards admitting
 sync checks; two job managers sharing a limit of one.
 
+**One clock for the gateways (after H8).** *Done.* Every lease (jobs,
+leader leases, callback claims, check slots) is a time one gateway
+writes and another compares with its own clock, so a gateway whose
+clock ran ahead took the others' leases early (no data is lost since
+the job ends are fenced, but checks were cut off and done twice). On
+PostgreSQL `store.DB.Now` is now the process's clock corrected by its
+offset from the server's (`clock_timestamp()`, measured at the open and
+every minute, a measurement with a round trip over a second skipped);
+the server warns at the start about an offset over 2 s. SQLite keeps
+the process's clock. Test: `TestPostgresClock`.
+
 **H9 Moving from SQLite to PostgreSQL.** `invocheck-server db copy`
 copies a stopped single node's `main.db` (and `measure.db`) into an
 empty PostgreSQL, checked by row counts; documented upgrade path. *Done.* As built: `sqldialect.Copy` takes the tables of the

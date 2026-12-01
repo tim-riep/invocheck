@@ -37,10 +37,15 @@ func openPostgres(ctx context.Context, dsn, schema string) (*DB, error) {
 	db := stdlib.OpenDB(*cfg)
 	db.SetMaxOpenConns(16)
 	db.SetConnMaxIdleTime(5 * time.Minute)
-	d := &DB{sql: &conn{DB: db, pg: true}, Now: time.Now}
+	clock := &dbClock{db: db, stop: make(chan struct{})}
+	d := &DB{sql: &conn{DB: db, pg: true}, Now: clock.now, clock: clock}
 	pctx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
 	if err := db.PingContext(pctx); err != nil {
+		db.Close()
+		return nil, fmt.Errorf("store: postgres: %w", err)
+	}
+	if err := clock.measure(pctx); err != nil {
 		db.Close()
 		return nil, fmt.Errorf("store: postgres: %w", err)
 	}
@@ -48,6 +53,7 @@ func openPostgres(ctx context.Context, dsn, schema string) (*DB, error) {
 		db.Close()
 		return nil, err
 	}
+	go clock.run()
 	return d, nil
 }
 

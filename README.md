@@ -1731,7 +1731,10 @@ no state that another needs. What they share:
 | Archive | `blob.providers` | as for one node |
 | Measurement | `measurement.database` on PostgreSQL, or `measurement.url` to measurement servers on one PostgreSQL | every check counted once |
 
-A gateway that dies hands its running jobs to the others once their
+The gateways keep the time of the PostgreSQL server (each measures its
+offset at the start and every minute and warns at the start when its own
+clock is more than 2 s off), since the leases below are written by one
+gateway and compared by another. A gateway that dies hands its running jobs to the others once their
 lease ran out (30 s); one that stops hands them back at once. The
 periodic tasks (lease recovery, buffer expiry, retention, panel sweep)
 run on one gateway at a time under a leader lease (shown on the admin

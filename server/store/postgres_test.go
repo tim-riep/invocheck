@@ -8,6 +8,7 @@ import (
 	"errors"
 	"os"
 	"testing"
+	"time"
 
 	_ "github.com/jackc/pgx/v5/stdlib" // the database/sql driver "pgx"
 )
@@ -131,5 +132,30 @@ func TestPostgresConcurrentMigrate(t *testing.T) {
 	d.sql.QueryRow(`SELECT count(*) FROM schema_version`).Scan(&n)
 	if n != len(ms) {
 		t.Errorf("%d rows in schema_version for %d migrations", n, len(ms))
+	}
+}
+
+// On PostgreSQL the clock is the server's: a measured offset moves it,
+// and it agrees with the server's time.
+func TestPostgresClock(t *testing.T) {
+	ctx := context.Background()
+	d, _ := openPGSchema(t)
+	var server int64
+	if err := d.sql.QueryRowContext(ctx, `SELECT extract(epoch FROM clock_timestamp())::bigint`).Scan(&server); err != nil {
+		t.Fatal(err)
+	}
+	if diff := d.Now().Unix() - server; diff < -1 || diff > 1 {
+		t.Fatalf("the clock is %d s off the server's", diff)
+	}
+	off := d.ClockOffset()
+	d.clock.off.Store(int64(time.Hour))
+	if got := d.Now().Sub(time.Now()); got < 59*time.Minute {
+		t.Fatalf("an offset of an hour moved the clock by %s", got)
+	}
+	if err := d.clock.measure(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if got := d.ClockOffset(); got-off > time.Second || off-got > time.Second {
+		t.Fatalf("measured again: %s, first %s", got, off)
 	}
 }
