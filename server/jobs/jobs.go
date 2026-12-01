@@ -215,6 +215,9 @@ const LeaseRecovery = "jobs.leases"
 // running jobs whose lease ran out, every third of a lease.
 func (m *Manager) recoverer(ctx context.Context) {
 	defer m.wg.Done()
+	// At the stop the lease goes to another gateway at once, not after
+	// it ran out.
+	defer releaseLease(m.o.DB, LeaseRecovery)
 	every := m.o.Lease / 3
 	t := time.NewTicker(every)
 	defer t.Stop()
@@ -242,6 +245,13 @@ func (m *Manager) recoverer(ctx context.Context) {
 			m.signal()
 		}
 	}
+}
+
+// releaseLease gives the leader lease name up, if this process holds it.
+func releaseLease(db *store.DB, name string) {
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	db.ReleaseLease(ctx, name, store.ProcessHolder())
 }
 
 // Stop waits for the runners until grace has passed, then cancels the

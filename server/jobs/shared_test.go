@@ -143,3 +143,33 @@ func TestSharedStopHandsJobOver(t *testing.T) {
 		t.Errorf("attempts %d, want 2", got.Attempts)
 	}
 }
+
+// A stopping gateway gives the lease recovery's leader lease up, so
+// another gateway takes it at once rather than when it runs out.
+func TestSharedStopReleasesLease(t *testing.T) {
+	db, _, dir := setup(t)
+	m, stop := shared(t, db, &fake{}, dir, 1)
+	held := func() bool {
+		ls, err := db.Leases(context.Background())
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, l := range ls {
+			if l.Name == LeaseRecovery && l.Holder == store.ProcessHolder() && l.Until.After(db.Now()) {
+				return true
+			}
+		}
+		return false
+	}
+	for i := 0; !held(); i++ {
+		if i == 300 {
+			t.Fatal("the lease recovery never took its lease")
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	stop()
+	m.Stop(time.Second)
+	if held() {
+		t.Fatal("the lease is still held after the stop")
+	}
+}

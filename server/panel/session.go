@@ -263,6 +263,12 @@ func SessionID(value string) string { return sessionID(value) }
 // Sweep removes the sessions past their timeouts, and the entries of the
 // audit log past Options.AuditRetention, every interval until ctx is done.
 func (p *Panel) Sweep(ctx context.Context, interval time.Duration) {
+	// At the end another gateway takes the sweep at its next tick.
+	defer func() {
+		rctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		p.o.DB.ReleaseLease(rctx, "panel.sweep", store.ProcessHolder())
+	}()
 	t := time.NewTicker(interval)
 	defer t.Stop()
 	for {

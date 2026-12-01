@@ -1370,8 +1370,10 @@ attempt's record sets it again; a gateway that died mid-attempt leaves
 it due after the claim ran out, so the receiver may get that attempt
 twice, as callbacks are at least once anyway); tested with two
 deliverers over one database and a dead claimer. The leases are on the
-admin status page. Left: the jobs and retention sweepers (they touch
-the local buffer until H3), the export lease, releasing at shutdown.
+admin status page. The job lease recovery and the panel sweep give
+their lease up when they stop, so another gateway takes over at its next
+tick. Left: the jobs and retention sweepers (they touch the local buffer
+until H3) and the export lease.
 
 **H7 Measurement server on PostgreSQL.** The measure store on the same
 dialect and migrations for both drivers; two ingest servers on one

@@ -54,6 +54,16 @@ func TestSweepPurgesTheAuditLog(t *testing.T) {
 	}
 	cancel()
 	<-done
+	// The sweep gave its lease up at its end, for another gateway.
+	ls, err := db.Leases(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, l := range ls {
+		if l.Name == "panel.sweep" && l.Until.After(now) {
+			t.Errorf("the lease is still held after the sweep ended: %+v", l)
+		}
+	}
 }
 
 // While another gateway holds the lease of the sweep, this one does not
