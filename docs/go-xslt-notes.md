@@ -120,3 +120,25 @@ default.
 Fewer pointer-rich temporaries in pattern matching and path evaluation
 (`evalPathNodes`, `collectDescendantsFiltered`, `appendMatches`) would
 help every check.
+
+## 5. xs:decimal values are compared as doubles (correctness)
+
+Found with the unit tests of KoSIT (`TestXRechnungKoSITUnitTests`,
+1 December 2026). Arithmetic on `xs:decimal` is exact in go-xslt v0.4.3
+(`xs:decimal(158) div xs:decimal(14)` gives `11.285714285714285714`), but
+the value comparisons (`=`, `<`, `<=`, ...) of two decimals are not:
+
+```xpath
+xs:decimal('563.2857142857143') <= xs:decimal('563.285714285714285714')  (: true, should be false :)
+xs:decimal('563.2857142857143')  = xs:decimal('563.285714285714285714')  (: true, should be false :)
+xs:decimal('1.00000000000000001') > 1                                    (: false, should be true :)
+```
+
+XPath 2.0 compares two `xs:decimal` (and `xs:integer`) values as decimals;
+only a comparison with an `xs:double` or `xs:float` promotes to double. The
+rules of the artefacts compare amounts with at most a few decimals, where a
+double is exact enough, so no case of invocheck differs. Only the HUF test
+of KoSIT for PEPPOL-EN16931-R120 hits it: a line net amount off by
+1.000000000000015 against a slack of 1 passes. `kositUnitTestsEngine` in
+`kosit_unittests_test.go` lists it and fails once the engine compares
+decimals exactly.

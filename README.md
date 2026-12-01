@@ -417,6 +417,12 @@ the release. The list is fixed in `cius.go`:
   and on the cases of the release: rule, severity and place agree on all
   documents of XRechnung 3.0. 21 documents of KoSIT are not well-formed
   XML (`--` in a comment) and are not compared.
+- `TestXRechnungKoSITUnitTests` runs the unit tests of KoSIT (written for
+  XML-Mutate) with the Schematron of each release on the engine of
+  invocheck (`XRECHNUNG_KOSIT_TESTS`): 1376 to 1754 mutated documents per
+  release from 2.1.0 to 2.6.0, all as KoSIT expects except one HUF case of
+  PEPPOL-EN16931-R120 in 2.6.0, where the engine compares decimals as
+  doubles (see [docs/go-xslt-notes.md](docs/go-xslt-notes.md)).
 - `TestZUGFeRDFeRD` does the same for BASIC and EN16931 with the
   Schematron of FeRD, on the examples of ZUGFeRD in CII (`ZUGFERD_EXAMPLES`),
   each declared in the profile, and on the cases in
@@ -2214,6 +2220,7 @@ and e-mail addresses, and fails the run if it finds one.
 | `MAPGEN_UBL`, `MAPGEN_CII` | Schemas of the syntaxes for the tests of `tools/mapgen`. |
 | `CODELISTGEN_INPUT` | Genericode releases for the tests of `tools/codelistgen`. |
 | `XRECHNUNG_GENERATED` | `generated/` of the release `xrechnung-3.0.2-schematron-2.1.0` of KoSIT: compares invocheck with the Schematron of every release on these documents. |
+| `XRECHNUNG_KOSIT_TESTS` | `test/instances` of xrechnung-schematron at the tag of a release: `TestXRechnungKoSITUnitTests` applies the instructions of XML-Mutate in its unit tests (`identity`, `remove`, `code`, `empty`) and checks the expectations of KoSIT (`schematron-valid`, `schematron-invalid`) with the Schematron of that release. The release is the latest, or `XRECHNUNG_KOSIT_TESTS_RELEASE` (for example `2.4.0`). |
 | `INVOCHECK_STDNUM_VAT` | `tests/test_eu_vat.doctest` of python-stdnum: its valid VAT identifiers must pass the rules. |
 | `ZUGFERD_EXAMPLES` | `Beispiele` of the German package of ZUGFeRD: the examples of MINIMUM and BASIC WL, and only those, break BR-INVOCHECK-4; compares invocheck with the Schematron of FeRD for BASIC and EN16931 on all of them. |
 
