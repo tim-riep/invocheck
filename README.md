@@ -791,6 +791,8 @@ $S tenant export acme /srv/acme.zip       # all data of acme as a ZIP file (GDPR
 $S tenant delete -confirm acme acme       # acme and all its data, for good
 $S db backup /srv/backup/main-$(date +%F).db   # online, while the server runs
 $S db restore -yes /srv/backup/main-2026-11-24.db   # server stopped
+$S db copy               # main.db into the empty PostgreSQL of database.dsn
+                         # (-db measure: measure.db; see Moving from SQLite to PostgreSQL)
 $S retention reconcile   # records the archives made after the backup
                          # (-grace 0s while the server is still stopped)
 $S keys generate         # a new master key for blob.encryption (printed once)
@@ -1274,6 +1276,28 @@ outbox (`outbox.db`, events not delivered yet) are separate files in
 their process's `data_dir`; `db backup -db measure FILE` and `-db outbox`
 copy them the same way (restore them by putting the file in place while
 the process is stopped).
+
+**Moving from SQLite to PostgreSQL.** A single node moves its main
+database (and its measurement database) to PostgreSQL with `db copy`:
+stop the server and back up `data_dir` (`main.db` is migrated to the
+version of this server first, as a start would); create an empty
+PostgreSQL database; set `database.driver: postgres` and `database.dsn`
+(and `measurement.database` the same way, best a database or a
+`search_path` of its own); then run
+
+```sh
+invocheck-server db copy                 # data_dir/main.db into database.dsn
+invocheck-server db copy -db measure     # data_dir/measure.db into measurement.database.dsn
+```
+
+Each copies every table in one transaction, refuses a destination that
+is not empty, continues the id sequences after the copied ids and
+counts the rows of each table on both sides (`-from FILE` names another
+SQLite file). Start the server on PostgreSQL afterwards; the old files
+stay as they were. The job buffer is not touched: keep `data_dir/buffer`
+(or set `buffer.provider` for several gateways, after the jobs in the
+buffer expired or were fetched, as files are not moved between
+providers).
 
 **Backup of the buffer and the archive.** The buffer (`data_dir/buffer`)
 holds checks for hours or days and is not worth a backup: after a

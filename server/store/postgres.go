@@ -7,6 +7,8 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/stdlib"
+
+	"github.com/tim-riep/invocheck/server/internal/sqldialect"
 )
 
 // migrationLock is the key of the PostgreSQL advisory lock taken while a
@@ -47,4 +49,25 @@ func openPostgres(ctx context.Context, dsn, schema string) (*DB, error) {
 		return nil, err
 	}
 	return d, nil
+}
+
+// CopyTo copies the rows of this SQLite database into dst, an empty main
+// database on PostgreSQL at the same schema version (HA milestone H9,
+// `db copy`), and returns the rows per table; see sqldialect.Copy.
+func (d *DB) CopyTo(ctx context.Context, dst *DB) (map[string]int64, error) {
+	if d.sql.pg || !dst.sql.pg {
+		return nil, fmt.Errorf("store: copy goes from SQLite to PostgreSQL")
+	}
+	a, err := d.SchemaVersion(ctx)
+	if err != nil {
+		return nil, err
+	}
+	b, err := dst.SchemaVersion(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if a != b {
+		return nil, fmt.Errorf("store: copy: schema version %d of the source, %d of the destination", a, b)
+	}
+	return sqldialect.Copy(ctx, d.sql.DB, dst.sql.DB, "schema_version")
 }

@@ -546,3 +546,49 @@ func TestTwoServersOneDatabase(t *testing.T) {
 		t.Errorf("stats = %+v", got)
 	}
 }
+
+// db copy of measure.db (HA milestone H9): the events, documents and
+// statistics on PostgreSQL are those of SQLite, and a batch known before
+// stays known.
+func TestCopyToPostgres(t *testing.T) {
+	if !storetest.Postgres() {
+		t.Skip("needs " + storetest.Env)
+	}
+	ctx := context.Background()
+	src, err := Open(ctx, filepath.Join(t.TempDir(), "measure.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer src.Close()
+	dst, err := openAt(t, "copy")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer dst.Close()
+	b := Batch{ID: "batch-copy-1", Source: "test", Events: []Event{ev(1, ModeSync, day1, "A", "valid"), ev(2, ModePoll, day2, "", "invalid")}}
+	if err := src.Ingest(ctx, b); err != nil {
+		t.Fatal(err)
+	}
+	if err := src.Record(ctx, ev(1, ModeSync, day2, "A", "valid")); err != nil {
+		t.Fatal(err)
+	}
+	counts, err := src.CopyTo(ctx, dst)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if counts["events"] != 3 || counts["batches"] != 1 || counts["documents"] != 1 {
+		t.Errorf("counts %v", counts)
+	}
+	q := Query{Group: []string{ByDay, ByTenant}}
+	want, _ := src.Stats(ctx, q)
+	got, err := dst.Stats(ctx, q)
+	if err != nil || !reflect.DeepEqual(got, want) {
+		t.Errorf("stats on PostgreSQL %+v, %v; want %+v", got, err, want)
+	}
+	if err := dst.Ingest(ctx, b); !errors.Is(err, ErrKnownBatch) {
+		t.Errorf("the copied batch again: %v", err)
+	}
+	if err := dst.Record(ctx, ev(1, ModeSync, day2, "B", "valid")); err != nil {
+		t.Errorf("a new event after the copy: %v", err)
+	}
+}

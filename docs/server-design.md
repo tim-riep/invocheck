@@ -44,7 +44,8 @@ shared table. H3 is done: the job buffer can be a blob provider
 (`buffer.provider`, sealed with `blob.encryption`), so every gateway
 serves every job. H7 is done: the measurement database can be
 PostgreSQL (`measurement.database`), shared by several measurement
-servers. H5 is mostly done, and H6 has the leader leases (used
+servers. H9 is done: `db copy` moves a single node's databases to
+PostgreSQL. H5 is mostly done, and H6 has the leader leases (used
 by the panel sweep and the job lease recovery) and claims callback
 deliveries. H8 has begun: `deploy/ha/` runs two gateways behind Caddy
 on one PostgreSQL and kills one mid-run. The concurrent-checks limit is
@@ -1472,7 +1473,27 @@ since H2.
 
 **H9 Moving from SQLite to PostgreSQL.** `invocheck-server db copy`
 copies a stopped single node's `main.db` (and `measure.db`) into an
-empty PostgreSQL, checked by row counts; documented upgrade path.
+empty PostgreSQL, checked by row counts; documented upgrade path. *Done.* As built: `sqldialect.Copy` takes the tables of the
+destination's schema (without the version table), requires the same set
+in SQLite and every destination table empty, orders the tables by their
+foreign keys (from `pg_constraint`), selects in SQLite the columns
+PostgreSQL has (so `data_keys.rowid` reads SQLite's implicit rowid) and
+inserts them in batches of 200 rows with `OVERRIDING SYSTEM VALUE`, all
+in one transaction; text and blobs are converted to the column's type;
+identity sequences are set after the largest copied id; then every
+table is counted on both sides. `store.DB.CopyTo` also requires the
+same schema version (the source is opened, and so migrated, by this
+version); `measure.Store.CopyTo` copies the measurement database.
+`invocheck-server db copy [-db main|measure] [-from FILE]` copies into
+the PostgreSQL of the configuration (`database` or
+`measurement.database`, which must say `postgres`), so the operator
+switches the configuration first and the same file then starts the
+server. The buffer stays where it is (files are not moved between
+providers). Tests: the copy of a main database with tenants, a user, a
+key, a data key with binary bytes, a job and an audit entry (the reads
+on PostgreSQL, a new tenant after the copy, a second copy refused); of a
+measurement database (statistics equal, a copied batch still known);
+the command for both and its refusals.
 
 A second opinion on this design from another reviewer was asked for in the
 task but could not be obtained in this run (no subagent tool was

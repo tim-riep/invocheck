@@ -44,6 +44,10 @@ commands (they work on data_dir/main.db of the configuration):
                     main.db, or measure.db or outbox.db, while the server runs)
   db restore [-yes] FILE   (replaces main.db by a backup; stop the server
                     first; the old one is kept beside it)
+  db copy [-db main|measure] [-from FILE]   (copies a stopped single
+                    node's main.db, or measure.db, into the empty
+                    PostgreSQL of database.dsn, or measurement.database.dsn;
+                    checked by row counts)
   retention reconcile [-grace DURATION]   (records the archives the
                     storage providers hold without a record, as after a
                     restore; deletes a second copy of an archived job;
@@ -107,6 +111,10 @@ func command(cfg config.Config, args []string, stdin io.Reader, stdout, stderr i
 		return loadtestCmd(cfg, args[1:], stdout, stderr)
 	}
 	ctx := context.Background()
+	if len(args) > 1 && args[0] == "db" && args[1] == "copy" {
+		// The source is the SQLite file, the destination PostgreSQL.
+		return exitCode(dbCopy(ctx, cfg, args[2:], stdout, stderr), stderr)
+	}
 	if len(args) > 1 && args[0] == "db" && args[1] == "restore" {
 		// Without the database open: it is replaced.
 		return exitCode(dbRestore(ctx, cfg, args[2:], stdout, stderr), stderr)

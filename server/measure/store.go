@@ -499,3 +499,13 @@ func (s *Store) Totals(ctx context.Context) (Totals, error) {
 	}
 	return t, nil
 }
+
+// CopyTo copies the rows of this SQLite measurement database into dst,
+// an empty one on PostgreSQL (HA milestone H9, `db copy`), and returns
+// the rows per table; see sqldialect.Copy.
+func (s *Store) CopyTo(ctx context.Context, dst *Store) (map[string]int64, error) {
+	if s.db.PG || !dst.db.PG {
+		return nil, errors.New("measure: copy goes from SQLite to PostgreSQL")
+	}
+	return sqldialect.Copy(ctx, s.db.DB, dst.db.DB, "measure_version")
+}
