@@ -4,7 +4,8 @@
 # queue in PostgreSQL, so a job submitted to one is checked by either,
 # and a gateway that dies hands its jobs to the other once their lease
 # ran out. The job buffer is a bucket in MinIO (buffer.provider, H3),
-# so either gateway serves the reports of every job. deploy/ha/run.sh
+# so either gateway serves the reports of every job, and both count the
+# checks in one measurement database on the same PostgreSQL (H7). deploy/ha/run.sh
 # brings it up, kills a gateway mid-run and checks that no job is lost.
 #
 #   docker build -f deploy/Dockerfile -t invocheck-server .
@@ -25,6 +26,10 @@ x-gateway: &gateway
     INVOCHECK_DATABASE_DSN: postgres://invocheck:ha-example-password@postgres:5432/invocheck?sslmode=disable
     INVOCHECK_HTTP_INSECURE_COOKIES: "true"
     INVOCHECK_JOBS_WORKERS: "1"
+    # The checks of both gateways are counted in one measurement
+    # database (H7), so the statistics are those of the whole service.
+    INVOCHECK_MEASUREMENT_DATABASE_DRIVER: postgres
+    INVOCHECK_MEASUREMENT_DATABASE_DSN: postgres://invocheck:ha-example-password@postgres:5432/invocheck_measure?sslmode=disable
     INVOCHECK_BUFFER_PROVIDER_TYPE: s3
     INVOCHECK_BUFFER_PROVIDER_ENDPOINT: minio:9000
     INVOCHECK_BUFFER_PROVIDER_BUCKET: buffer
@@ -60,7 +65,7 @@ services:
       POSTGRES_USER: invocheck
       POSTGRES_PASSWORD: ha-example-password
       POSTGRES_DB: invocheck
-    volumes: ["pg-data:/var/lib/postgresql/data"]
+    volumes: ["pg-data:/var/lib/postgresql/data", "./measure-db.sql:/docker-entrypoint-initdb.d/measure-db.sql:ro"]
     healthcheck:
       test: ["CMD", "pg_isready", "-U", "invocheck"]
       interval: 2s

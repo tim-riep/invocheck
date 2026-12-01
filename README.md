@@ -1718,6 +1718,31 @@ invoices with that CIUS take 190 ms on average, the others 20 to 25 ms.
 engine (an index of templates per mode made them three times faster in
 an experiment).
 
+### High availability
+
+Several gateways (or all-in-one processes) can serve one deployment
+behind any HTTP load balancer, without sticky sessions; a gateway keeps
+no state that another needs. What they share:
+
+| Piece | Setting | Shared how |
+|---|---|---|
+| Main database | `database.driver: postgres`, `database.dsn` | tenants, users, sessions, keys, the job queue (claimed under leases), rate limits, audit log |
+| Job buffer | `buffer.provider` (s3, sftp, or fs on a shared volume) | inputs and reports of the jobs, so every gateway serves every report; sealed with `blob.encryption` |
+| Archive | `blob.providers` | as for one node |
+| Measurement | `measurement.database` on PostgreSQL, or `measurement.url` to measurement servers on one PostgreSQL | every check counted once |
+
+A gateway that dies hands its running jobs to the others once their
+lease ran out (30 s); one that stops hands them back at once. The
+periodic tasks (lease recovery, buffer expiry, retention, panel sweep)
+run on one gateway at a time under a leader lease (shown on the admin
+status page). Still per gateway: the limit of checks at once per tenant
+(`concurrent`) and the number of tenant exports written at once (two per
+gateway; one export per tenant at a time across the gateways). `deploy/ha/compose.ha.yml`
+is an example with PostgreSQL, MinIO, two gateways and Caddy, and
+`deploy/ha/run.sh` its test (see [Tests](#tests)); an existing single
+node moves its databases with `db copy` (see "Moving from SQLite to
+PostgreSQL" above).
+
 ### Known limits of the server
 
 - **One main instance.** The all-in-one process (or the gateway) holds
@@ -1730,10 +1755,10 @@ an experiment).
   the check runs), a job whose gateway died is queued again once its
   lease ran out, and a gateway that stops hands its running checks back
   at once. This is the high-availability design (milestones H1 to H9 in
-  [docs/server-design.md](docs/server-design.md)), not finished yet:
-  several gateways need one job buffer (`buffer.provider`: an s3 or
-  sftp provider, or an fs provider on a shared volume), and the limit of
-  checks at once per tenant is counted in each process. The rate limits (per tenant, per API key, logins) are
+  [docs/server-design.md](docs/server-design.md); see [High
+  availability](#high-availability)): several gateways need one job
+  buffer (`buffer.provider`), and the limit of checks at once per tenant
+  is counted in each process. The rate limits (per tenant, per API key, logins) are
   shared on PostgreSQL: each gateway's buckets in memory and then a
   counter a minute in the database. Workers can be added.
 - **No worker for long, no job.** When a gateway has no healthy worker,

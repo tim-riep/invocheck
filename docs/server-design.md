@@ -46,9 +46,9 @@ serves every job. H7 is done: the measurement database can be
 PostgreSQL (`measurement.database`), shared by several measurement
 servers. H9 is done: `db copy` moves a single node's databases to
 PostgreSQL. H6 is done: the sweepers run under leader leases and
-callback deliveries are claimed. H5 is mostly done. H8 has begun:
+callback deliveries are claimed. H5 is mostly done. H8 is done:
 `deploy/ha/` runs two gateways behind Caddy on one PostgreSQL with the
-buffer in MinIO and kills one mid-run. The concurrent-checks limit is
+buffer in MinIO and one measurement database, and kills one mid-run. The concurrent-checks limit is
 still counted per gateway.
 Milestones are listed at the end with their status; each milestone
 updates this document where it changes a decision, and section 5 (with
@@ -1473,7 +1473,12 @@ kills a gateway with SIGKILL and expects every job done by the other
 after the leases ran out, then stops the other gateway gracefully (it
 hands its checks back at once) and expects the jobs submitted meanwhile
 done too. The queue depth in the metrics is counted in the database
-since H2.
+since H2. Both gateways count their checks in one measurement database
+on the same PostgreSQL (`measurement.database`, a database of its own
+made by `deploy/ha/measure-db.sql` at the first start), and `run.sh`
+expects every job and the sync check counted there once the outboxes
+sent their batches. README has a section "High availability". *Done*
+but for a load test across gateways (left for later).
 
 **H9 Moving from SQLite to PostgreSQL.** `invocheck-server db copy`
 copies a stopped single node's `main.db` (and `measure.db`) into an

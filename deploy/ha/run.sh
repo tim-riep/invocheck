@@ -114,4 +114,16 @@ echo "ha: PASS all ${#ids2[@]} jobs done after gw2 stopped"
 code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H "Authorization: Bearer $key" -H 'Content-Type: application/xml' \
 	--data-binary "@$invoice" "$base/acme/api/v1/check")
 [ "$code" = 200 ] || fail "sync check through the balancer: $code"
+
+# Both gateways counted their checks in the one measurement database
+# (H7): every job and the sync check, once the outboxes sent their
+# batches (every 10 s; gw1's after its restart).
+want=$((2 * jobs + 1))
+for i in $(seq 1 60); do
+	n=$("${compose[@]}" exec -T postgres psql -U invocheck -d invocheck_measure -tAc 'SELECT coalesce(sum(checks), 0) FROM daily' 2>/dev/null | tr -d '[:space:]' || true)
+	[ "${n:-0}" -ge "$want" ] && break
+	[ "$i" = 60 ] && fail "the measurement database counts ${n:-0} checks, want at least $want"
+	sleep 1
+done
+echo "ha: PASS $n checks counted in the shared measurement database"
 echo "ha: PASS"
