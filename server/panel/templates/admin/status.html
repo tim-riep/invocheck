@@ -14,5 +14,15 @@
     <p>{{if .Workers}}{{.Workers}}{{else}}{{$.T "admin.workers_local"}}{{end}}</p>
   </div>
   {{end}}{{end}}
+  <div><h2>{{.T "admin.database"}}</h2><dl>
+    <dt>{{.T "admin.db_driver"}}</dt><dd>{{.Data.Driver}}</dd>
+    <dt>{{.T "admin.this_process"}}</dt><dd><code>{{.Data.Holder}}</code></dd>
+  </dl>
+  {{if .Data.Leases}}<table>
+    <caption>{{.T "admin.leases"}}</caption>
+    <thead><tr><th scope="col">{{.T "admin.lease_task"}}</th><th scope="col">{{.T "admin.lease_holder"}}</th><th scope="col">{{.T "admin.lease_until"}}</th></tr></thead>
+    <tbody>{{range .Data.Leases}}<tr><td>{{.Name}}</td><td><code>{{.Holder}}</code></td><td>{{.Until.Format "2006-01-02 15:04:05"}} UTC</td></tr>{{end}}</tbody>
+  </table>{{else}}<p>{{.T "admin.leases_none"}}</p>{{end}}
+  </div>
 </div>
 {{end}}

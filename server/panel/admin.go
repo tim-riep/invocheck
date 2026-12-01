@@ -301,7 +301,13 @@ func (a *Admin) statusPage(w http.ResponseWriter, r *http.Request, rq *request) 
 		}
 	}
 	v := a.view(rq, "status")
-	data := map[string]any{"Tenants": len(ts), "Enabled": enabled, "HasStatus": a.o.Status != nil}
+	leases, err := a.p.o.DB.Leases(r.Context())
+	if err != nil {
+		a.internal(w, rq, err)
+		return
+	}
+	data := map[string]any{"Tenants": len(ts), "Enabled": enabled, "HasStatus": a.o.Status != nil,
+		"Driver": a.p.o.DB.Driver(), "Leases": leases, "Holder": store.ProcessHolder()}
 	if a.o.Status != nil {
 		data["Status"] = a.o.Status(r.Context())
 	}

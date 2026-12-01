@@ -923,7 +923,7 @@ owner manages the tenant's other users in the tenant panel. Pages:
 
 | Page | What |
 |---|---|
-| Server | tenants (total, enabled), the job queue (waiting / places), checks running (in the local worker, or on all workers of a gateway) |
+| Server | tenants (total, enabled), the job queue (waiting / places), checks running (in the local worker, or on all workers of a gateway); the driver of the main database (`sqlite` or `postgres`), the name of this process and the periodic tasks run under a leader lease with the process holding each and until when |
 | Workers | a gateway's workers: up or down, checks in flight, checks and failures since the start, the last health check and error (`?format=json` gives the same as JSON); without a pool, a note |
 | Tenants | the list with enable and disable buttons; create a tenant with its slug (a DNS label, not a reserved name, and fixed for good) and name |
 | Tenant | add an owner (password shown once); facts (slug, address, API key prefix, users, buffered checks by state, OIDC login state and issuer, mapped domains) and the settings: name; enabled; login with password on or off (off: the tenant panel shows no password form and refuses password logins; API keys still work); OIDC allowed (lets the owners set up an OIDC login); the cap of the buffer TTL the owners may choose (at most `buffer.max_ttl`; it also shortens a TTL chosen before); retention days (0 or empty: off) and storage provider (one of `blob.providers`, shown with its type; empty: `blob.default`), see [Retention](#retention); the tenant's [limits](#tenant-limits-and-fair-scheduling) (checks at once, API requests a minute, largest upload such as `10MiB`, checks a day; empty or 0: none) with the current usage beside the facts |

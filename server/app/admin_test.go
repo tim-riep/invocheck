@@ -480,3 +480,22 @@ func TestAdminTenantJobCountsAreStates(t *testing.T) {
 		t.Errorf("tenant page does not count the done job: %.4000s", body)
 	}
 }
+
+// The status page names the database driver and the leases of the
+// periodic tasks with their holders.
+func TestAdminStatusDatabase(t *testing.T) {
+	f := newPanelServer(t, nil, true)
+	b := f.english(t)
+	b.adminLogin()
+	_, body := b.get("/admin/")
+	if !strings.Contains(body, "No periodic task has run under a lease yet.") || !strings.Contains(body, "<dd>"+f.db.Driver()+"</dd>") {
+		t.Fatalf("status page without the database tile:\n%s", body)
+	}
+	if _, ok, err := f.db.HoldLease(context.Background(), "panel.sweep", "gw-2/17/abc", time.Hour); err != nil || !ok {
+		t.Fatal(ok, err)
+	}
+	_, body = b.get("/admin/")
+	if !strings.Contains(body, "<td>panel.sweep</td><td><code>gw-2/17/abc</code></td>") {
+		t.Fatalf("lease not listed:\n%s", body)
+	}
+}
