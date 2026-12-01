@@ -1274,7 +1274,19 @@ through the configuration) stay on SQLite.
 LOCKED`, lease renewal and recovery, fairness in the query, NOTIFY
 wake-ups; the in-memory queue goes. Tests: two managers on one database
 never run a job twice; a killed holder's job is re-run after the lease;
-fairness test unchanged.
+fairness test unchanged. *Started:* migration 0013 (`lease_owner`,
+`lease_until`, indexes for the claim) and the store primitives
+`ClaimJob` (the oldest queued job of the tenant whose last job started
+longest ago, `FOR UPDATE OF j SKIP LOCKED` on PostgreSQL, the immediate
+transaction on SQLite), `RenewJobLease` (refused once the lease is lost)
+and `RequeueExpiredLeases` (the attempt stays counted); tested on both
+drivers for round robin, renewal, loss and recovery, and six claimers
+racing over 60 jobs. The round robin is by the start second, so jobs of
+two tenants started in the same second fall back to their age. Left:
+the jobs manager on top of them (runners claim instead of popping the
+memory queue, a lease renewer beside each check, the recovery under a
+leader lease, `pending`/`tenant_queue` counted from the table), NOTIFY
+wake-ups, and the concurrent-checks limit counted in the claim.
 
 **H3 Buffers in a blob provider.** `buffer.provider`, inputs and reports
 through `blob`, sweeper by rows; encryption at rest applies as for
