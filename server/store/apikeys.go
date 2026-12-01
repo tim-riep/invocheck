@@ -84,7 +84,7 @@ func (d *DB) APIKeys(ctx context.Context, tenantID int64) ([]*APIKey, error) {
 // RevokeAPIKey revokes the tenant's key; revoking it again keeps the first
 // time.
 func (d *DB) RevokeAPIKey(ctx context.Context, tenantID, keyID int64) error {
-	res, err := d.sql.ExecContext(ctx, `UPDATE api_keys SET revoked_at = ifnull(revoked_at, ?) WHERE id = ? AND tenant_id = ?`, d.now(), keyID, tenantID)
+	res, err := d.sql.ExecContext(ctx, `UPDATE api_keys SET revoked_at = coalesce(revoked_at, ?) WHERE id = ? AND tenant_id = ?`, d.now(), keyID, tenantID)
 	return affected(res, err)
 }
 

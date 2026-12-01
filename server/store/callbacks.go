@@ -54,7 +54,7 @@ func scanDelivery(row interface{ Scan(...any) error }) (*Delivery, error) {
 
 // insertDelivery adds the pending delivery of a callback job that has
 // ended, due now; a job of another mode gets none.
-func (d *DB) insertDelivery(ctx context.Context, tx *sql.Tx, tenantID int64, jobID string) error {
+func (d *DB) insertDelivery(ctx context.Context, tx *dbTx, tenantID int64, jobID string) error {
 	now := d.now()
 	_, err := tx.ExecContext(ctx, `INSERT INTO callback_deliveries (tenant_id, job_id, next_at, created_at)
 		SELECT tenant_id, id, ?, ? FROM jobs WHERE tenant_id = ? AND id = ? AND mode = 'callback'

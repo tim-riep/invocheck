@@ -68,7 +68,7 @@ func TestAudit(t *testing.T) {
 
 func TestBackupAndDeleteTenant(t *testing.T) {
 	ctx := context.Background()
-	d := open(t)
+	d := openLite(t) // the backup is a SQLite feature
 	a, _ := d.CreateTenant(ctx, "acme", "")
 	if _, err := d.CreateUser(ctx, a.ID, "ann@acme.test", "", RoleOwner); err != nil {
 		t.Fatal(err)

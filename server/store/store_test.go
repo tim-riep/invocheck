@@ -3,12 +3,26 @@ package store
 import (
 	"context"
 	"errors"
+	"os"
 	"path/filepath"
 	"testing"
 	"time"
 )
 
+// open opens a fresh database for a test: SQLite in a temporary
+// directory, or, with INVOCHECK_TEST_PG set (a PostgreSQL DSN), a schema
+// of its own on that server, dropped at the end.
 func open(t *testing.T) *DB {
+	t.Helper()
+	if os.Getenv("INVOCHECK_TEST_PG") != "" {
+		return openPG(t)
+	}
+	return openLite(t)
+}
+
+// openLite opens a fresh SQLite database, for the tests of SQLite-only
+// features (backup and restore).
+func openLite(t *testing.T) *DB {
 	t.Helper()
 	d, err := Open(context.Background(), filepath.Join(t.TempDir(), "main.db"))
 	if err != nil {
@@ -194,11 +208,7 @@ func TestRandomString(t *testing.T) {
 
 func TestSessions(t *testing.T) {
 	ctx := context.Background()
-	d, err := Open(ctx, filepath.Join(t.TempDir(), "main.db"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer d.Close()
+	d := open(t)
 	a, _ := d.CreateTenant(ctx, "acme", "")
 	b, _ := d.CreateTenant(ctx, "beta", "")
 	u, _ := d.CreateUser(ctx, a.ID, "u@acme.test", "x", RoleOwner)

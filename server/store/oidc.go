@@ -55,7 +55,7 @@ func (d *DB) OIDCConfig(ctx context.Context, tenantID int64) (*OIDCConfig, error
 // other subjects for the same people. Each user links again on the next
 // login with a verified address.
 func (d *DB) SetOIDCConfig(ctx context.Context, c *OIDCConfig) error {
-	return d.tx(ctx, func(tx *sql.Tx) error {
+	return d.tx(ctx, func(tx *dbTx) error {
 		var old, oldClient string
 		err := tx.QueryRowContext(ctx, `SELECT issuer, client_id FROM oidc_configs WHERE tenant_id = ?`, c.TenantID).Scan(&old, &oldClient)
 		if err != nil && !errors.Is(err, sql.ErrNoRows) {
@@ -94,7 +94,7 @@ func (d *DB) UserByOIDCSubject(ctx context.Context, tenantID int64, subject stri
 // subject opened must not outlive the link, when the provider gave the
 // address to someone else, the very case an unlink is for.
 func (d *DB) ClearOIDCSubject(ctx context.Context, tenantID, userID int64, keep string) error {
-	return d.tx(ctx, func(tx *sql.Tx) error {
+	return d.tx(ctx, func(tx *dbTx) error {
 		res, err := tx.ExecContext(ctx, `UPDATE users SET oidc_subject = NULL WHERE id = ? AND tenant_id = ?`, userID, tenantID)
 		if err := affected(res, err); err != nil {
 			return err

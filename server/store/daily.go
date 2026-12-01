@@ -22,11 +22,11 @@ func (d *DB) TakeDailyCheckOn(ctx context.Context, tenantID int64, quota int, at
 	day := Day(at)
 	if quota <= 0 {
 		_, err := d.sql.ExecContext(ctx, `INSERT INTO tenant_daily (tenant_id, day, checks) VALUES (?, ?, 1)
-			ON CONFLICT (tenant_id, day) DO UPDATE SET checks = checks + 1`, tenantID, day)
+			ON CONFLICT (tenant_id, day) DO UPDATE SET checks = tenant_daily.checks + 1`, tenantID, day)
 		return err == nil, err
 	}
 	res, err := d.sql.ExecContext(ctx, `INSERT INTO tenant_daily (tenant_id, day, checks) VALUES (?, ?, 1)
-		ON CONFLICT (tenant_id, day) DO UPDATE SET checks = checks + 1 WHERE checks < ?`, tenantID, day, quota)
+		ON CONFLICT (tenant_id, day) DO UPDATE SET checks = tenant_daily.checks + 1 WHERE tenant_daily.checks < ?`, tenantID, day, quota)
 	if err != nil {
 		return false, err
 	}

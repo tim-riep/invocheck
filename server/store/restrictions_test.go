@@ -15,7 +15,7 @@ import (
 // new one again (AM1).
 func TestKeepRestrictions(t *testing.T) {
 	ctx := context.Background()
-	cur := open(t)
+	cur := openLite(t) // backup and restore are SQLite features
 	acme, err := cur.CreateTenant(ctx, "acme", "")
 	if err != nil {
 		t.Fatal(err)
@@ -157,7 +157,7 @@ func TestKeepRestrictions(t *testing.T) {
 // named by their id and slug (AG2).
 func TestTenantsBack(t *testing.T) {
 	ctx := context.Background()
-	cur := open(t)
+	cur := openLite(t)
 	gone, err := cur.CreateTenant(ctx, "gone", "")
 	if err != nil {
 		t.Fatal(err)
@@ -239,7 +239,7 @@ func TestKeepRestrictionsTakenSubject(t *testing.T) {
 // (AN1). Under the same issuer and client id it is set again.
 func TestKeepRestrictionsReplacedIssuer(t *testing.T) {
 	ctx := context.Background()
-	cur := open(t)
+	cur := openLite(t)
 	acme, err := cur.CreateTenant(ctx, "acme", "")
 	if err != nil {
 		t.Fatal(err)

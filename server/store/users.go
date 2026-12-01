@@ -34,7 +34,7 @@ type User struct {
 	OIDCSubject string
 }
 
-const userCols = `id, ifnull(tenant_id, 0), email, password_hash, role, enabled, created_at, last_login_at, ifnull(oidc_subject, '')`
+const userCols = `id, coalesce(tenant_id, 0), email, password_hash, role, enabled, created_at, last_login_at, coalesce(oidc_subject, '')`
 
 func scanUser(row interface{ Scan(...any) error }) (*User, error) {
 	var u User
@@ -90,13 +90,13 @@ func (d *DB) CreateUser(ctx context.Context, tenantID int64, email, passwordHash
 
 // UserByEmail returns the tenant's user with the address.
 func (d *DB) UserByEmail(ctx context.Context, tenantID int64, email string) (*User, error) {
-	return scanUser(d.sql.QueryRowContext(ctx, `SELECT `+userCols+` FROM users WHERE ifnull(tenant_id, 0) = ? AND email = ?`,
+	return scanUser(d.sql.QueryRowContext(ctx, `SELECT `+userCols+` FROM users WHERE coalesce(tenant_id, 0) = ? AND email = ?`,
 		tenantID, NormalizeEmail(email)))
 }
 
 // Users lists the tenant's users by e-mail address.
 func (d *DB) Users(ctx context.Context, tenantID int64) ([]*User, error) {
-	rows, err := d.sql.QueryContext(ctx, `SELECT `+userCols+` FROM users WHERE ifnull(tenant_id, 0) = ? ORDER BY email`, tenantID)
+	rows, err := d.sql.QueryContext(ctx, `SELECT `+userCols+` FROM users WHERE coalesce(tenant_id, 0) = ? ORDER BY email`, tenantID)
 	if err != nil {
 		return nil, err
 	}
@@ -115,26 +115,26 @@ func (d *DB) Users(ctx context.Context, tenantID int64) ([]*User, error) {
 // SetPasswordHash replaces the password hash of the tenant's user, after a
 // password change or a parameter upgrade on login.
 func (d *DB) SetPasswordHash(ctx context.Context, tenantID, userID int64, hash string) error {
-	res, err := d.sql.ExecContext(ctx, `UPDATE users SET password_hash = ? WHERE id = ? AND ifnull(tenant_id, 0) = ?`, hash, userID, tenantID)
+	res, err := d.sql.ExecContext(ctx, `UPDATE users SET password_hash = ? WHERE id = ? AND coalesce(tenant_id, 0) = ?`, hash, userID, tenantID)
 	return affected(res, err)
 }
 
 // TouchLogin records a login of the tenant's user.
 func (d *DB) TouchLogin(ctx context.Context, tenantID, userID int64) error {
-	res, err := d.sql.ExecContext(ctx, `UPDATE users SET last_login_at = ? WHERE id = ? AND ifnull(tenant_id, 0) = ?`, d.now(), userID, tenantID)
+	res, err := d.sql.ExecContext(ctx, `UPDATE users SET last_login_at = ? WHERE id = ? AND coalesce(tenant_id, 0) = ?`, d.now(), userID, tenantID)
 	return affected(res, err)
 }
 
 // User returns the tenant's user with the id.
 func (d *DB) User(ctx context.Context, tenantID, userID int64) (*User, error) {
-	return scanUser(d.sql.QueryRowContext(ctx, `SELECT `+userCols+` FROM users WHERE id = ? AND ifnull(tenant_id, 0) = ?`, userID, tenantID))
+	return scanUser(d.sql.QueryRowContext(ctx, `SELECT `+userCols+` FROM users WHERE id = ? AND coalesce(tenant_id, 0) = ?`, userID, tenantID))
 }
 
 // SetUserEnabled enables or disables the tenant's user; disabling also
 // ends the user's sessions.
 func (d *DB) SetUserEnabled(ctx context.Context, tenantID, userID int64, enabled bool) error {
-	return d.tx(ctx, func(tx *sql.Tx) error {
-		res, err := tx.ExecContext(ctx, `UPDATE users SET enabled = ? WHERE id = ? AND ifnull(tenant_id, 0) = ?`, enabled, userID, tenantID)
+	return d.tx(ctx, func(tx *dbTx) error {
+		res, err := tx.ExecContext(ctx, `UPDATE users SET enabled = ? WHERE id = ? AND coalesce(tenant_id, 0) = ?`, enabled, userID, tenantID)
 		if err := affected(res, err); err != nil {
 			return err
 		}

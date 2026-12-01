@@ -263,8 +263,8 @@ func (d *DB) RequeueJob(ctx context.Context, tenantID int64, id string, counted 
 	if counted {
 		undo = 0
 	}
-	res, err := d.sql.ExecContext(ctx, `UPDATE jobs SET state = 'queued', started_at = NULL, attempts = max(attempts - ?, 0)
-		WHERE tenant_id = ? AND id = ? AND state = 'running'`, undo, tenantID, id)
+	res, err := d.sql.ExecContext(ctx, `UPDATE jobs SET state = 'queued', started_at = NULL, attempts = CASE WHEN attempts > ? THEN attempts - ? ELSE 0 END
+		WHERE tenant_id = ? AND id = ? AND state = 'running'`, undo, undo, tenantID, id)
 	return affected(res, err)
 }
 
@@ -277,7 +277,7 @@ func (d *DB) FinishJob(ctx context.Context, tenantID int64, id string, s Summary
 		state = StateFailed
 	}
 	valid, dur := summaryArgs(s)
-	return d.tx(ctx, func(tx *sql.Tx) error {
+	return d.tx(ctx, func(tx *dbTx) error {
 		res, err := tx.ExecContext(ctx, `UPDATE jobs SET state = ?, finished_at = ?, expires_at = ?, verdict = ?,
 			valid = ?, format = ?, en16931 = ?, cius = ?, duration_ms = ?, error = ?
 			WHERE tenant_id = ? AND id = ? AND state = 'running'`,
@@ -314,7 +314,7 @@ func (d *DB) OverdueQueuedJobs(ctx context.Context, limit int) ([]*Job, error) {
 // of the end. ErrNotFound: the job is no longer queued (a runner took
 // it, or it was deleted).
 func (d *DB) FailQueuedJob(ctx context.Context, tenantID int64, id, errText string, expires time.Time) error {
-	return d.tx(ctx, func(tx *sql.Tx) error {
+	return d.tx(ctx, func(tx *dbTx) error {
 		res, err := tx.ExecContext(ctx, `UPDATE jobs SET state = 'failed', finished_at = ?, expires_at = ?, error = ?
 			WHERE tenant_id = ? AND id = ? AND state = 'queued'`, d.now(), expires.Unix(), errText, tenantID, id)
 		if err := affected(res, err); err != nil {
@@ -346,7 +346,7 @@ func (d *DB) ExpireJobs(ctx context.Context, limit int) ([]*Job, error) {
 		AND NOT (state = 'done' AND EXISTS (SELECT 1 FROM tenants t WHERE t.id = jobs.tenant_id AND t.retention_days > 0
 			AND jobs.finished_at > ? - t.retention_days * 86400)
 			AND NOT EXISTS (SELECT 1 FROM archives a WHERE a.tenant_id = jobs.tenant_id AND a.job_id = jobs.id))`
-	err := d.tx(ctx, func(tx *sql.Tx) error {
+	err := d.tx(ctx, func(tx *dbTx) error {
 		now := d.now()
 		rows, err := tx.QueryContext(ctx, `SELECT `+jobCols+jobFrom+`WHERE j.id IN (SELECT id FROM jobs WHERE `+due+`
 			ORDER BY expires_at, id LIMIT ?)`, now, now, limit)

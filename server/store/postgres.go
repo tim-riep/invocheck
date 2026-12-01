@@ -1,0 +1,50 @@
+package store
+
+import (
+	"context"
+	"fmt"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/stdlib"
+)
+
+// migrationLock is the key of the PostgreSQL advisory lock taken while a
+// migration is applied ("invochk" in ASCII).
+const migrationLock int64 = 0x696e766f63686b
+
+// OpenPostgres opens the main database on PostgreSQL (dsn as pgx takes
+// it: a postgres:// URL or key=value pairs) and applies the PostgreSQL
+// migrations not applied yet. The schema is the one of SQLite, with the
+// same migration versions; times are Unix seconds and flags 0 or 1 in
+// BIGINT columns, so the repositories are the same on both drivers.
+func OpenPostgres(ctx context.Context, dsn string) (*DB, error) {
+	return openPostgres(ctx, dsn, "")
+}
+
+// openPostgres is OpenPostgres with an optional search_path, which the
+// tests use to give every test a schema of its own.
+func openPostgres(ctx context.Context, dsn, schema string) (*DB, error) {
+	cfg, err := pgx.ParseConfig(dsn)
+	if err != nil {
+		return nil, fmt.Errorf("store: postgres dsn: %w", err)
+	}
+	if schema != "" {
+		cfg.RuntimeParams["search_path"] = schema
+	}
+	db := stdlib.OpenDB(*cfg)
+	db.SetMaxOpenConns(16)
+	db.SetConnMaxIdleTime(5 * time.Minute)
+	d := &DB{sql: &conn{DB: db, pg: true}, Now: time.Now}
+	pctx, cancel := context.WithTimeout(ctx, 30*time.Second)
+	defer cancel()
+	if err := db.PingContext(pctx); err != nil {
+		db.Close()
+		return nil, fmt.Errorf("store: postgres: %w", err)
+	}
+	if err := d.Migrate(ctx); err != nil {
+		db.Close()
+		return nil, err
+	}
+	return d, nil
+}

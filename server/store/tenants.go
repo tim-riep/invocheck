@@ -74,10 +74,10 @@ func (d *DB) SetTenantLimits(ctx context.Context, tenantID int64, l Limits) erro
 	var res sql.Result
 	var err error
 	if l == (Limits{}) {
-		res, err = d.sql.ExecContext(ctx, `UPDATE tenants SET settings_json = json_remove(settings_json, '$.limits') WHERE id = ?`, tenantID)
+		res, err = d.sql.ExecContext(ctx, `UPDATE tenants SET settings_json = `+d.sql.jsonText(d.sql.jsonRemove("settings_json", "limits"))+` WHERE id = ?`, tenantID)
 	} else {
 		b, _ := json.Marshal(l)
-		res, err = d.sql.ExecContext(ctx, `UPDATE tenants SET settings_json = json_set(settings_json, '$.limits', json(?)) WHERE id = ?`, string(b), tenantID)
+		res, err = d.sql.ExecContext(ctx, `UPDATE tenants SET settings_json = `+d.sql.jsonText(d.sql.jsonSetJSON("settings_json", "limits"))+` WHERE id = ?`, string(b), tenantID)
 	}
 	return affected(res, err)
 }
@@ -116,9 +116,9 @@ func (d *DB) SetTenantBufferTTL(ctx context.Context, tenantID int64, ttl time.Du
 	var res sql.Result
 	var err error
 	if ttl <= 0 {
-		res, err = d.sql.ExecContext(ctx, `UPDATE tenants SET settings_json = json_remove(settings_json, '$.buffer_ttl') WHERE id = ?`, tenantID)
+		res, err = d.sql.ExecContext(ctx, `UPDATE tenants SET settings_json = `+d.sql.jsonText(d.sql.jsonRemove("settings_json", "buffer_ttl"))+` WHERE id = ?`, tenantID)
 	} else {
-		res, err = d.sql.ExecContext(ctx, `UPDATE tenants SET settings_json = json_set(settings_json, '$.buffer_ttl', ?) WHERE id = ?`, ttl.String(), tenantID)
+		res, err = d.sql.ExecContext(ctx, `UPDATE tenants SET settings_json = `+d.sql.jsonText(d.sql.jsonSetText("settings_json", "buffer_ttl"))+` WHERE id = ?`, ttl.String(), tenantID)
 	}
 	return affected(res, err)
 }
@@ -129,10 +129,10 @@ func (d *DB) SetTenantCallbackHosts(ctx context.Context, tenantID int64, hosts [
 	var res sql.Result
 	var err error
 	if len(hosts) == 0 {
-		res, err = d.sql.ExecContext(ctx, `UPDATE tenants SET settings_json = json_remove(settings_json, '$.callback_hosts') WHERE id = ?`, tenantID)
+		res, err = d.sql.ExecContext(ctx, `UPDATE tenants SET settings_json = `+d.sql.jsonText(d.sql.jsonRemove("settings_json", "callback_hosts"))+` WHERE id = ?`, tenantID)
 	} else {
 		b, _ := json.Marshal(hosts)
-		res, err = d.sql.ExecContext(ctx, `UPDATE tenants SET settings_json = json_set(settings_json, '$.callback_hosts', json(?)) WHERE id = ?`, string(b), tenantID)
+		res, err = d.sql.ExecContext(ctx, `UPDATE tenants SET settings_json = `+d.sql.jsonText(d.sql.jsonSetJSON("settings_json", "callback_hosts"))+` WHERE id = ?`, string(b), tenantID)
 	}
 	return affected(res, err)
 }
@@ -148,7 +148,7 @@ func (d *DB) CreateTenant(ctx context.Context, slug, name string) (*Tenant, erro
 		// The id follows every id given before, a deleted tenant's too
 		// (deleted_tenants).
 		row := d.sql.QueryRowContext(ctx, `INSERT INTO tenants (id, slug, name, key_prefix, created_at)
-			VALUES (max(ifnull((SELECT max(id) FROM tenants), 0), ifnull((SELECT max(id) FROM deleted_tenants), 0)) + 1, ?, ?, ?, ?)
+			VALUES ((SELECT coalesce(max(id), 0) FROM (SELECT id FROM tenants UNION ALL SELECT id FROM deleted_tenants) AS ids) + 1, ?, ?, ?, ?)
 			RETURNING `+tenantCols, slug, name, prefix, d.now())
 		t, err := scanTenant(row)
 		if isUnique(err) {
@@ -199,7 +199,7 @@ func (d *DB) Tenants(ctx context.Context) ([]*Tenant, error) {
 // SetTenantEnabled enables or disables the tenant; disabling ends the
 // sessions of its users (endSessionsIfDisabled).
 func (d *DB) SetTenantEnabled(ctx context.Context, tenantID int64, enabled bool) error {
-	return d.tx(ctx, func(tx *sql.Tx) error {
+	return d.tx(ctx, func(tx *dbTx) error {
 		res, err := tx.ExecContext(ctx, `UPDATE tenants SET enabled = ? WHERE id = ?`, enabled, tenantID)
 		if err := affected(res, err); err != nil {
 			return err
@@ -212,7 +212,7 @@ func (d *DB) SetTenantEnabled(ctx context.Context, tenantID int64, enabled bool)
 // the tenant is disabled, in the transaction that disables it: whoever
 // disables it (the admin panel or the CLI), a session does not come back
 // to life when the tenant is enabled again.
-func endSessionsIfDisabled(ctx context.Context, tx *sql.Tx, tenantID int64, enabled bool) error {
+func endSessionsIfDisabled(ctx context.Context, tx *dbTx, tenantID int64, enabled bool) error {
 	if enabled {
 		return nil
 	}
@@ -237,15 +237,16 @@ type TenantAdmin struct {
 // The other keys of settings_json are kept; a disabled tenant's users
 // lose their sessions.
 func (d *DB) UpdateTenantAdmin(ctx context.Context, tenantID int64, a TenantAdmin) error {
-	settings := `json_set(json_remove(settings_json, '$.buffer_ttl_max'), '$.password_login_off', json(?), '$.oidc_allowed', json(?))`
+	c := d.sql
+	settings := c.jsonSetJSON(c.jsonSetJSON(c.jsonRemove("settings_json", "buffer_ttl_max"), "password_login_off"), "oidc_allowed")
 	args := []any{a.Name, a.Enabled, a.RetentionDays, a.BlobProvider, jsonBool(a.PasswordLoginOff), jsonBool(a.OIDCAllowed)}
 	if a.BufferTTLMax > 0 {
-		settings = `json_set(` + settings + `, '$.buffer_ttl_max', ?)`
+		settings = c.jsonSetText(settings, "buffer_ttl_max")
 		args = append(args, a.BufferTTLMax.String())
 	}
 	args = append(args, tenantID)
-	return d.tx(ctx, func(tx *sql.Tx) error {
-		res, err := tx.ExecContext(ctx, `UPDATE tenants SET name = ?, enabled = ?, retention_days = ?, blob_provider = ?, settings_json = `+settings+` WHERE id = ?`, args...)
+	return d.tx(ctx, func(tx *dbTx) error {
+		res, err := tx.ExecContext(ctx, `UPDATE tenants SET name = ?, enabled = ?, retention_days = ?, blob_provider = ?, settings_json = `+c.jsonText(settings)+` WHERE id = ?`, args...)
 		if err := affected(res, err); err != nil {
 			return err
 		}

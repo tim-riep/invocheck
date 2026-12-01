@@ -92,7 +92,7 @@ func (d *DB) PlainArchives(ctx context.Context, after int64, limit int) ([]*Arch
 // they have now, and changes the tenant's usage by the difference.
 // ErrNotFound if the archive is gone.
 func (d *DB) SetArchiveEncrypted(ctx context.Context, a *Archive, size int64) error {
-	return d.tx(ctx, func(tx *sql.Tx) error {
+	return d.tx(ctx, func(tx *dbTx) error {
 		var old int64
 		err := tx.QueryRowContext(ctx, `SELECT size_bytes FROM archives WHERE tenant_id = ? AND id = ?`, a.TenantID, a.ID).Scan(&old)
 		if errors.Is(err, sql.ErrNoRows) {

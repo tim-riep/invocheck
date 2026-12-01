@@ -29,7 +29,7 @@ func (d *DB) CreateSession(ctx context.Context, s *Session, ip, userAgent string
 		userAgent = userAgent[:200]
 	}
 	res, err := d.sql.ExecContext(ctx, `INSERT INTO sessions (id, user_id, tenant_id, csrf_token, created_at, expires_at, last_seen_at, ip, user_agent)
-		SELECT ?, u.id, u.tenant_id, ?, ?, ?, ?, ?, ? FROM users u WHERE u.id = ? AND ifnull(u.tenant_id, 0) = ?`,
+		SELECT CAST(? AS TEXT), u.id, u.tenant_id, CAST(? AS TEXT), CAST(? AS BIGINT), CAST(? AS BIGINT), CAST(? AS BIGINT), CAST(? AS TEXT), CAST(? AS TEXT) FROM users u WHERE u.id = ? AND coalesce(u.tenant_id, 0) = ?`,
 		s.ID, s.CSRFToken, now, s.ExpiresAt.Unix(), now, ip, userAgent, s.User.ID, s.TenantID)
 	return affected(res, err)
 }
@@ -39,8 +39,8 @@ func (d *DB) CreateSession(ctx context.Context, s *Session, ip, userAgent string
 func (d *DB) SessionByID(ctx context.Context, id string) (*Session, error) {
 	var s Session
 	var created, expires, seen int64
-	row := d.sql.QueryRowContext(ctx, `SELECT s.id, ifnull(s.tenant_id, 0), s.csrf_token, s.created_at, s.expires_at, s.last_seen_at,
-		u.id, ifnull(u.tenant_id, 0), u.email, u.password_hash, u.role, u.enabled, u.created_at, u.last_login_at, ifnull(u.oidc_subject, '')
+	row := d.sql.QueryRowContext(ctx, `SELECT s.id, coalesce(s.tenant_id, 0), s.csrf_token, s.created_at, s.expires_at, s.last_seen_at,
+		u.id, coalesce(u.tenant_id, 0), u.email, u.password_hash, u.role, u.enabled, u.created_at, u.last_login_at, coalesce(u.oidc_subject, '')
 		FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id = ?`, id)
 	var uc int64
 	var last sql.NullInt64
@@ -73,7 +73,7 @@ func (d *DB) DeleteSession(ctx context.Context, id string) error {
 // DeleteUserSessions removes the sessions of the tenant's user, after the
 // user was disabled or got a new password.
 func (d *DB) DeleteUserSessions(ctx context.Context, tenantID, userID int64) error {
-	_, err := d.sql.ExecContext(ctx, `DELETE FROM sessions WHERE user_id = ? AND ifnull(tenant_id, 0) = ?`, userID, tenantID)
+	_, err := d.sql.ExecContext(ctx, `DELETE FROM sessions WHERE user_id = ? AND coalesce(tenant_id, 0) = ?`, userID, tenantID)
 	return err
 }
 
@@ -81,7 +81,7 @@ func (d *DB) DeleteUserSessions(ctx context.Context, tenantID, userID int64) err
 // one with the id keep: the user set a new password of their own, and
 // a session elsewhere (a forgotten browser, a stolen cookie) ends.
 func (d *DB) DeleteOtherSessions(ctx context.Context, tenantID, userID int64, keep string) error {
-	_, err := d.sql.ExecContext(ctx, `DELETE FROM sessions WHERE user_id = ? AND ifnull(tenant_id, 0) = ? AND id <> ?`, userID, tenantID, keep)
+	_, err := d.sql.ExecContext(ctx, `DELETE FROM sessions WHERE user_id = ? AND coalesce(tenant_id, 0) = ? AND id <> ?`, userID, tenantID, keep)
 	return err
 }
 

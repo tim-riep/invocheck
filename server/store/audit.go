@@ -94,13 +94,9 @@ func field(s string, n int) string {
 // AddAudit records e; At is now, ID is set.
 func (d *DB) AddAudit(ctx context.Context, e *AuditEvent) error {
 	e.At = time.Unix(d.now(), 0).UTC()
-	res, err := d.sql.ExecContext(ctx, `INSERT INTO audit_log (at, tenant_id, actor, action, target, detail, ip, by_admin) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-		e.At.Unix(), tenantArg(e.TenantID), field(e.Actor, 200), field(e.Action, 50), field(e.Target, 200), field(e.Detail, 500), field(e.IP, 64), e.ByAdmin)
-	if err != nil {
-		return err
-	}
-	e.ID, err = res.LastInsertId()
-	return err
+	return d.sql.QueryRowContext(ctx, `INSERT INTO audit_log (at, tenant_id, actor, action, target, detail, ip, by_admin) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+		RETURNING id`,
+		e.At.Unix(), tenantArg(e.TenantID), field(e.Actor, 200), field(e.Action, 50), field(e.Target, 200), field(e.Detail, 500), field(e.IP, 64), e.ByAdmin).Scan(&e.ID)
 }
 
 // AuditFilter selects events of the audit log, newest first.
@@ -140,7 +136,7 @@ func (d *DB) AuditEvents(ctx context.Context, f AuditFilter) ([]*AuditEvent, err
 		where = append(where, "a.id < ?")
 		args = append(args, f.Before)
 	}
-	q := `SELECT a.id, a.at, ifnull(a.tenant_id, 0), ifnull(t.slug, ''), a.actor, a.action, a.target, a.detail, a.ip, a.by_admin
+	q := `SELECT a.id, a.at, coalesce(a.tenant_id, 0), coalesce(t.slug, ''), a.actor, a.action, a.target, a.detail, a.ip, a.by_admin
 		FROM audit_log a LEFT JOIN tenants t ON t.id = a.tenant_id`
 	if len(where) > 0 {
 		q += " WHERE " + strings.Join(where, " AND ")

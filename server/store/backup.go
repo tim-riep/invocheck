@@ -20,6 +20,9 @@ import (
 // secrets; VACUUM INTO alone created it by the umask, world-readable as a
 // rule.
 func (d *DB) Backup(ctx context.Context, dest string) error {
+	if d.sql.pg {
+		return ErrUnsupported
+	}
 	// VACUUM INTO writes into an empty file that exists; O_EXCL refuses
 	// one that exists already, also a link.
 	f, err := os.OpenFile(dest, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
@@ -74,7 +77,7 @@ func (d *DB) DeleteTenant(ctx context.Context, tenantID int64) error {
 	if tenantID == Platform {
 		return ErrNotFound
 	}
-	return d.tx(ctx, func(tx *sql.Tx) error {
+	return d.tx(ctx, func(tx *dbTx) error {
 		var slug string
 		err := tx.QueryRowContext(ctx, `SELECT slug FROM tenants WHERE id = ?`, tenantID).Scan(&slug)
 		if errors.Is(err, sql.ErrNoRows) {
@@ -83,7 +86,8 @@ func (d *DB) DeleteTenant(ctx context.Context, tenantID int64) error {
 		if err != nil {
 			return err
 		}
-		if _, err := tx.ExecContext(ctx, `INSERT OR REPLACE INTO deleted_tenants (id, slug, deleted_at) VALUES (?, ?, ?)`, tenantID, slug, d.now()); err != nil {
+		if _, err := tx.ExecContext(ctx, `INSERT INTO deleted_tenants (id, slug, deleted_at) VALUES (?, ?, ?)
+			ON CONFLICT (id) DO UPDATE SET slug = excluded.slug, deleted_at = excluded.deleted_at`, tenantID, slug, d.now()); err != nil {
 			return err
 		}
 		return affected(tx.ExecContext(ctx, `DELETE FROM tenants WHERE id = ?`, tenantID))
@@ -104,7 +108,7 @@ func BackupFile(ctx context.Context, src, dest string) error {
 		return fmt.Errorf("store: %w", err)
 	}
 	defer db.Close()
-	d := &DB{sql: db, path: src}
+	d := &DB{sql: &conn{DB: db}, path: src}
 	return d.Backup(ctx, dest)
 }
 
@@ -163,11 +167,12 @@ func KnownTenants(ctx context.Context, path string) (map[int64]string, error) {
 // counts by id, which a new tenant given the id would add to.
 func (d *DB) ForgetTenants(ctx context.Context, known map[int64]string) ([]string, error) {
 	var slugs []string
-	err := d.tx(ctx, func(tx *sql.Tx) error {
+	err := d.tx(ctx, func(tx *dbTx) error {
 		slugs = nil
 		for id, slug := range known {
-			res, err := tx.ExecContext(ctx, `INSERT OR IGNORE INTO deleted_tenants (id, slug, deleted_at)
-				SELECT ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM tenants WHERE id = ?)`, id, slug, d.now(), id)
+			res, err := tx.ExecContext(ctx, `INSERT INTO deleted_tenants (id, slug, deleted_at)
+				SELECT CAST(? AS BIGINT), CAST(? AS TEXT), CAST(? AS BIGINT) WHERE NOT EXISTS (SELECT 1 FROM tenants WHERE id = ?)
+				ON CONFLICT DO NOTHING`, id, slug, d.now(), id)
 			if err != nil {
 				return err
 			}
@@ -259,7 +264,7 @@ func ReadRestrictions(ctx context.Context, path string) (*Restrictions, error) {
 	}); err != nil {
 		return nil, err
 	}
-	if err := each(`SELECT id, ifnull(tenant_id, 0), email FROM users WHERE enabled = 0`, func(rows *sql.Rows) error {
+	if err := each(`SELECT id, coalesce(tenant_id, 0), email FROM users WHERE enabled = 0`, func(rows *sql.Rows) error {
 		var u UserRef
 		if err := rows.Scan(&u.ID, &u.TenantID, &u.Email); err != nil {
 			return err
@@ -273,7 +278,7 @@ func ReadRestrictions(ctx context.Context, path string) (*Restrictions, error) {
 		query string
 		to    *[]UserRef
 	}{
-		{`SELECT u.id, u.tenant_id, u.email, ifnull(u.oidc_subject, ''), ifnull(c.issuer, ''), ifnull(c.client_id, '')
+		{`SELECT u.id, u.tenant_id, u.email, coalesce(u.oidc_subject, ''), coalesce(c.issuer, ''), coalesce(c.client_id, '')
 			FROM users u LEFT JOIN oidc_configs c ON c.tenant_id = u.tenant_id WHERE u.tenant_id IS NOT NULL`, &r.Unlinked},
 	} {
 		if err := each(q.query, func(rows *sql.Rows) error {
@@ -327,7 +332,7 @@ func ReadRestrictions(ctx context.Context, path string) (*Restrictions, error) {
 // open, removes the single sign-on links r does not have, and ends the sessions of those users and
 // tenants. It returns how many keys, users and tenants it changed.
 func (d *DB) KeepRestrictions(ctx context.Context, r *Restrictions) (keys, users, tenants int, err error) {
-	err = d.tx(ctx, func(tx *sql.Tx) error {
+	err = d.tx(ctx, func(tx *dbTx) error {
 		keys, users, tenants = 0, 0, 0
 		count := func(res sql.Result, err error) (int, error) {
 			if err != nil {
@@ -349,7 +354,7 @@ func (d *DB) KeepRestrictions(ctx context.Context, r *Restrictions) (keys, users
 			query   string
 			subject bool
 		}{
-			{r.DisabledUsers, `UPDATE users SET enabled = 0 WHERE id = ? AND ifnull(tenant_id, 0) = ? AND email = ? AND enabled = 1`, false},
+			{r.DisabledUsers, `UPDATE users SET enabled = 0 WHERE id = ? AND coalesce(tenant_id, 0) = ? AND email = ? AND enabled = 1`, false},
 			// A link the replaced database does not have, or has to
 			// another account, goes.
 			{r.Unlinked, `UPDATE users SET oidc_subject = NULL WHERE id = ? AND tenant_id = ? AND email = ? AND oidc_subject IS NOT NULL AND oidc_subject <> ?`, true},
@@ -369,7 +374,7 @@ func (d *DB) KeepRestrictions(ctx context.Context, r *Restrictions) (keys, users
 				if c.subject {
 					cleared[u.ID] = true
 				}
-				if _, err := tx.ExecContext(ctx, `DELETE FROM sessions WHERE user_id = ? AND ifnull(tenant_id, 0) = ?`, u.ID, u.TenantID); err != nil {
+				if _, err := tx.ExecContext(ctx, `DELETE FROM sessions WHERE user_id = ? AND coalesce(tenant_id, 0) = ?`, u.ID, u.TenantID); err != nil {
 					return err
 				}
 				if !changed[u.ID] {
@@ -392,8 +397,8 @@ func (d *DB) KeepRestrictions(ctx context.Context, r *Restrictions) (keys, users
 			}
 			if _, err := tx.ExecContext(ctx, `UPDATE users SET oidc_subject = ? WHERE id = ? AND tenant_id = ? AND email = ? AND oidc_subject IS NULL
 				AND NOT EXISTS (SELECT 1 FROM users o WHERE o.tenant_id = ? AND o.oidc_subject = ?)
-				AND ifnull((SELECT issuer FROM oidc_configs WHERE tenant_id = ?), '') = ?
-				AND ifnull((SELECT client_id FROM oidc_configs WHERE tenant_id = ?), '') = ?`,
+				AND coalesce((SELECT issuer FROM oidc_configs WHERE tenant_id = ?), '') = ?
+				AND coalesce((SELECT client_id FROM oidc_configs WHERE tenant_id = ?), '') = ?`,
 				u.Subject, u.ID, u.TenantID, u.Email, u.TenantID, u.Subject, u.TenantID, u.Issuer, u.TenantID, u.ClientID); err != nil {
 				return err
 			}

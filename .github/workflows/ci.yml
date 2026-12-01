@@ -17,6 +17,20 @@ env:
 jobs:
   test:
     runs-on: ubuntu-latest
+    # The store's tests run on PostgreSQL as well (INVOCHECK_TEST_PG).
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: invocheck
+          POSTGRES_DB: invocheck
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -37,6 +51,8 @@ jobs:
         run: test -z "$(gofmt -l . | tee /dev/stderr)" && go vet ./...
       - name: Test the server with the race detector
         working-directory: server
+        env:
+          INVOCHECK_TEST_PG: postgres://postgres:invocheck@localhost:5432/invocheck?sslmode=disable
         run: go test -race -timeout 15m ./...
       - name: Licences are current
         run: go run ./tools/licenses -check

@@ -22,21 +22,28 @@ import (
 
 	_ "modernc.org/sqlite" // the database/sql driver "sqlite"
 
+	"github.com/jackc/pgx/v5/pgconn"
+
 	"github.com/tim-riep/invocheck/server/internal/sqliteuri"
 )
 
-//go:embed migrations/*.sql
+//go:embed migrations/*.sql migrations/postgres/*.sql
 var migrations embed.FS
 
 // ErrNotFound is returned when no row matches.
 var ErrNotFound = errors.New("not found")
+
+// ErrUnsupported is returned by the features that only SQLite has (the
+// backup with VACUUM INTO); on PostgreSQL its own tools (pg_dump,
+// point-in-time recovery) take their place.
+var ErrUnsupported = errors.New("not supported on PostgreSQL: use pg_dump or point-in-time recovery")
 
 // ErrConflict is returned when a unique value is taken.
 var ErrConflict = errors.New("already exists")
 
 // DB is the main database.
 type DB struct {
-	sql  *sql.DB
+	sql  *conn
 	path string
 	// Now is the clock; tests replace it.
 	Now func() time.Time
@@ -56,7 +63,7 @@ func Open(ctx context.Context, path string) (*DB, error) {
 		return nil, fmt.Errorf("store: %w", err)
 	}
 	db.SetMaxOpenConns(8)
-	d := &DB{sql: db, path: path, Now: time.Now}
+	d := &DB{sql: &conn{DB: db}, path: path, Now: time.Now}
 	if err := d.Migrate(ctx); err != nil {
 		db.Close()
 		return nil, err
@@ -64,8 +71,16 @@ func Open(ctx context.Context, path string) (*DB, error) {
 	return d, nil
 }
 
-// Path is the database file.
+// Path is the database file; empty on PostgreSQL.
 func (d *DB) Path() string { return d.path }
+
+// Driver is the driver of the database: DriverSQLite or DriverPostgres.
+func (d *DB) Driver() string {
+	if d.sql.pg {
+		return DriverPostgres
+	}
+	return DriverSQLite
+}
 
 // Close closes the database.
 func (d *DB) Close() error { return d.sql.Close() }
@@ -82,21 +97,30 @@ type Migration struct {
 	SQL     string
 }
 
-// Migrations returns the embedded migrations in order. A file is named
-// NNNN_name.sql.
-func Migrations() ([]Migration, error) {
-	entries, err := fs.ReadDir(migrations, "migrations")
+// Migrations returns the embedded SQLite migrations in order. A file is
+// named NNNN_name.sql.
+func Migrations() ([]Migration, error) { return readMigrations("migrations") }
+
+// PostgresMigrations returns the embedded PostgreSQL migrations in order;
+// they carry the same versions as the SQLite ones.
+func PostgresMigrations() ([]Migration, error) { return readMigrations("migrations/postgres") }
+
+func readMigrations(dir string) ([]Migration, error) {
+	entries, err := fs.ReadDir(migrations, dir)
 	if err != nil {
 		return nil, err
 	}
 	var ms []Migration
 	for _, e := range entries {
+		if e.IsDir() {
+			continue
+		}
 		num, _, ok := strings.Cut(e.Name(), "_")
 		v, err := strconv.Atoi(num)
 		if !ok || err != nil || v <= 0 {
 			return nil, fmt.Errorf("store: migration %s: name is not NNNN_name.sql", e.Name())
 		}
-		b, err := migrations.ReadFile("migrations/" + e.Name())
+		b, err := migrations.ReadFile(dir + "/" + e.Name())
 		if err != nil {
 			return nil, err
 		}
@@ -115,15 +139,24 @@ func Migrations() ([]Migration, error) {
 // in its own transaction. Running it again changes nothing.
 func (d *DB) Migrate(ctx context.Context) error {
 	if _, err := d.sql.ExecContext(ctx, `CREATE TABLE IF NOT EXISTS schema_version (
-		version INTEGER PRIMARY KEY, name TEXT NOT NULL, applied_at INTEGER NOT NULL)`); err != nil {
+		version INTEGER PRIMARY KEY, name TEXT NOT NULL, applied_at BIGINT NOT NULL)`); err != nil {
 		return fmt.Errorf("store: %w", err)
 	}
 	ms, err := Migrations()
+	if d.sql.pg {
+		ms, err = PostgresMigrations()
+	}
 	if err != nil {
 		return err
 	}
 	for _, m := range ms {
-		err := d.tx(ctx, func(tx *sql.Tx) error {
+		err := d.tx(ctx, func(tx *dbTx) error {
+			if d.sql.pg {
+				// Two gateways starting at once apply each migration once.
+				if _, err := tx.ExecContext(ctx, `SELECT pg_advisory_xact_lock(?)`, migrationLock); err != nil {
+					return err
+				}
+			}
 			var n int
 			if err := tx.QueryRowContext(ctx, `SELECT count(*) FROM schema_version WHERE version = ?`, m.Version).Scan(&n); err != nil {
 				return err
@@ -151,8 +184,8 @@ func (d *DB) SchemaVersion(ctx context.Context) (int, error) {
 	return int(v.Int64), err
 }
 
-func (d *DB) tx(ctx context.Context, fn func(*sql.Tx) error) error {
-	tx, err := d.sql.BeginTx(ctx, nil)
+func (d *DB) tx(ctx context.Context, fn func(*dbTx) error) error {
+	tx, err := d.sql.begin(ctx)
 	if err != nil {
 		return err
 	}
@@ -163,9 +196,17 @@ func (d *DB) tx(ctx context.Context, fn func(*sql.Tx) error) error {
 	return tx.Commit()
 }
 
-// isUnique reports whether err is a violated UNIQUE constraint.
+// isUnique reports whether err is a violated UNIQUE constraint (SQLite's
+// message, PostgreSQL's SQLSTATE 23505).
 func isUnique(err error) bool {
-	return err != nil && strings.Contains(err.Error(), "UNIQUE constraint failed")
+	if err == nil {
+		return false
+	}
+	var pg *pgconn.PgError
+	if errors.As(err, &pg) {
+		return pg.Code == "23505"
+	}
+	return strings.Contains(err.Error(), "UNIQUE constraint failed")
 }
 
 func nullTime(v sql.NullInt64) *time.Time {

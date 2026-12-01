@@ -85,10 +85,10 @@ func scanArchives(rows *sql.Rows, err error) ([]*Archive, error) {
 }
 
 // addUsage changes a tenant's usage by the deltas.
-func (d *DB) addUsage(ctx context.Context, tx *sql.Tx, tenantID, bytes, objects int64) error {
+func (d *DB) addUsage(ctx context.Context, tx *dbTx, tenantID, bytes, objects int64) error {
 	_, err := tx.ExecContext(ctx, `INSERT INTO usage (tenant_id, bytes, objects, updated_at) VALUES (?, ?, ?, ?)
-		ON CONFLICT (tenant_id) DO UPDATE SET bytes = max(0, bytes + excluded.bytes),
-		objects = max(0, objects + excluded.objects), updated_at = excluded.updated_at`,
+		ON CONFLICT (tenant_id) DO UPDATE SET bytes = CASE WHEN usage.bytes + excluded.bytes > 0 THEN usage.bytes + excluded.bytes ELSE 0 END,
+		objects = CASE WHEN usage.objects + excluded.objects > 0 THEN usage.objects + excluded.objects ELSE 0 END, updated_at = excluded.updated_at`,
 		tenantID, bytes, objects, d.now())
 	return err
 }
@@ -100,18 +100,16 @@ func (d *DB) CreateArchive(ctx context.Context, a *Archive) error {
 	if a.CreatedAt.IsZero() {
 		a.CreatedAt = d.Now().UTC().Truncate(time.Second)
 	}
-	return d.tx(ctx, func(tx *sql.Tx) error {
-		res, err := tx.ExecContext(ctx, `INSERT INTO archives (tenant_id, job_id, provider, key_prefix, files, objects,
-			size_bytes, mode, input_name, verdict, created_at, expires_at, encrypted) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+	return d.tx(ctx, func(tx *dbTx) error {
+		err := tx.QueryRowContext(ctx, `INSERT INTO archives (tenant_id, job_id, provider, key_prefix, files, objects,
+			size_bytes, mode, input_name, verdict, created_at, expires_at, encrypted) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+			RETURNING id`,
 			a.TenantID, a.JobID, a.Provider, a.KeyPrefix, strings.Join(a.Files, ","), a.Objects, a.Size, a.Mode,
-			a.InputName, a.Verdict, a.CreatedAt.Unix(), a.ExpiresAt.Unix(), a.Encrypted)
+			a.InputName, a.Verdict, a.CreatedAt.Unix(), a.ExpiresAt.Unix(), a.Encrypted).Scan(&a.ID)
 		if isUnique(err) {
 			return ErrConflict
 		}
 		if err != nil {
-			return err
-		}
-		if a.ID, err = res.LastInsertId(); err != nil {
 			return err
 		}
 		return d.addUsage(ctx, tx, a.TenantID, a.Size, int64(a.Objects))
@@ -175,7 +173,7 @@ func (d *DB) DueArchivesAfter(ctx context.Context, after *Archive, limit int) ([
 // DeleteArchive deletes the tenant's archive row and takes its size off
 // the tenant's usage.
 func (d *DB) DeleteArchive(ctx context.Context, tenantID, id int64) error {
-	return d.tx(ctx, func(tx *sql.Tx) error {
+	return d.tx(ctx, func(tx *dbTx) error {
 		var size, objects int64
 		err := tx.QueryRowContext(ctx, `DELETE FROM archives WHERE tenant_id = ? AND id = ? RETURNING size_bytes, objects`, tenantID, id).Scan(&size, &objects)
 		if errors.Is(err, sql.ErrNoRows) {
