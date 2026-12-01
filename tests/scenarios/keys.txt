@@ -208,6 +208,8 @@ xrechnung-2026-carsharing-direct-debit/valid-cii.xml	VAT	DE618420759	SM-2026-02-
 xrechnung-2026-carsharing-direct-debit/valid-ubl.xml	VAT	DE618420759	SM-2026-02-04471
 xrechnung-2026-hospital-laundry-instalment/valid-cii.xml	VAT	DE314528677	TW-2026-11-0418
 xrechnung-2026-hospital-laundry-instalment/valid-ubl.xml	VAT	DE314528677	TW-2026-11-0418
+xrechnung-2026-school-roof-partial-final-876/valid-cii.xml	VAT	DE273849154	DH-2026-0311-SR
+xrechnung-2026-school-roof-partial-final-876/valid-ubl.xml	VAT	DE273849154	DH-2026-0311-SR
 xrechnung-austrian-consultant/valid-cii.xml	VAT	ATU24680245	2026-AT-0917
 xrechnung-austrian-consultant/valid-ubl.xml	VAT	ATU24680245	2026-AT-0917
 xrechnung-canteen-corrected/valid-cii.xml	VAT	DE293571041	KB-2026-11-0417-K

@@ -1651,6 +1651,14 @@ var scenarios = []scenario{
 			edits:  []edit{{"<StartDate>2026-04-07</StartDate><EndDate>2026-04-27</EndDate>", "<StartDate>2026-04-27</StartDate><EndDate>2026-04-07</EndDate>"}},
 			expect: rulesFor("BR-30")},
 	}},
+	{name: "xrechnung-2026-school-roof-partial-final-876", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: vatKey("DE273849154", "DH-2026-0311-SR"), variants: []scenarioVariant{
+		{name: "type-code", about: "the type code 82 (a metered services invoice), which EN 16931 allows and XRechnung does not",
+			edits:  []edit{{"<DocumentTypeCode>876</DocumentTypeCode>", "<DocumentTypeCode>82</DocumentTypeCode>"}},
+			expect: rulesFor("BR-DE-17"), warn: true},
+		{name: "allowance-base", about: "the discount of 3 % without its base amount (BT-93)",
+			edits:  []edit{{"<BaseAmount>79407.60</BaseAmount>", ""}},
+			expect: rulesFor("PEPPOL-EN16931-R041"), reject: true},
+	}},
 	// CEN 1.3.16 names the IGIC rules BR-AF (1.3.17 BR-IG, see
 	// canary-restaurant-supplies).
 	{name: "lanzarote-car-hire-corrective-igic-cen-1316", cius: zugferdEN16931, key: vatKey("ESB35618404", "RCL-2026-0907-R"), variants: []scenarioVariant{

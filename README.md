@@ -2507,6 +2507,13 @@ and e-mail addresses, and fails the run if it finds one.
   deducted and the rest collected by SEPA direct debit; its variants turn
   the settlement period (BR-29) and a line period (BR-30) around. Outside
   XRechnung no rule asks a direct debit for its mandate reference.
+  A roofer's partial final construction invoice (876) to a district, as
+  XRechnung, bills the positions of a bill of quantities (a lump sum,
+  square metres, metres, hours) with a discount of 3 % on the whole, names
+  the two partial invoices before it (BT-25, BT-26) and deducts their
+  payments; its variants use the type code 82, which EN 16931 allows and
+  XRechnung only warns about (BR-DE-17), and leave out the discount's base
+  amount (PEPPOL-EN16931-R041, reject).
   An industrial laundry's XRechnung to a hospital for November 2026 bills
   linen by the kilogram, work wear at a price per 100 pieces, a line
   allowance and a line charge in percent, a negative line for a wrong
