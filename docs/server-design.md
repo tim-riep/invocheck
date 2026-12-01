@@ -689,6 +689,23 @@ admin panel shows `usage` per tenant and the total, and a "recount" button
 that lists the provider (`List`) to reconcile. When retention is switched
 off, existing archives stay until their date (decision D13).
 
+Encryption at rest (optional, `blob.encryption`; package `seal`):
+envelope encryption above the providers, in the retention manager, so
+every provider gets it alike. Master keys (id, 32 bytes) come from the
+configuration (inline, `${NAME}` or `*_file`); `data_keys` in `main.db`
+holds each tenant's data keys (id, tenant, master key id, the key
+wrapped with AES-256-GCM, its id and tenant as additional data); the
+newest is the current one. An object is a header (magic `\0ICS`,
+version, data key id, 7-byte nonce prefix) and AES-256-GCM chunks of
+64 KiB; the nonce is the prefix, the chunk counter and a last-chunk flag,
+and each chunk authenticates the header and the object key (STREAM
+construction: truncation, reordering, extension and moving to another
+key fail). `archives.encrypted` marks an archive written sealed; a plain
+object in its place is refused. Reads take plain and sealed objects
+(migration: `retention encrypt` re-puts plain archives sealed). Rotation
+(`keys rotate`) rewraps the data keys only; `-data-keys` starts new data
+keys for new objects. The usage and `size_bytes` count stored bytes.
+
 ### 2.13 Configuration
 
 One YAML file (`-config /etc/invocheck/server.yaml`,
@@ -1303,6 +1320,13 @@ are its finding numbers.
   server.
 - Archivings and recounts are serialised per tenant so the usage stays
   right (N1).
+- Encryption at rest (added, not in the original plan): optional
+  envelope encryption of the archive (2.12), per-tenant data keys wrapped
+  by configured master keys, rotation without re-encrypting objects, a
+  migration command for plain archives, and the state in both panels and
+  `keys status`. The master key is a configuration secret, not a KMS;
+  the job buffer and `main.db` are not encrypted (the callback secret
+  stays in clear, D7).
 
 ### Operations
 

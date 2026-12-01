@@ -786,6 +786,10 @@ $S db backup /srv/backup/main-$(date +%F).db   # online, while the server runs
 $S db restore -yes /srv/backup/main-2026-11-24.db   # server stopped
 $S retention reconcile   # records the archives made after the backup
                          # (-grace 0s while the server is still stopped)
+$S keys generate         # a new master key for blob.encryption (printed once)
+$S keys status           # master keys, data keys, encrypted archives per tenant
+$S keys rotate           # rewraps the data keys with the active master key (-data-keys: new ones too)
+$S retention encrypt     # encrypts the archives written before encryption was on
 ```
 
 With the systemd unit, run them as the service's user so that the
@@ -1088,6 +1092,87 @@ connect at start, so a provider that is down only delays its archives to
 the next sweep. Keys are checked by every provider (relative, no `..`,
 `.`, empty or dot-prefixed segments, no backslash, colon or control
 characters), so no key leads outside a provider's root or prefix.
+
+#### Encryption at rest
+
+With master keys configured, invocheck encrypts every object it archives
+before it reaches the provider (envelope encryption), whatever the
+provider (`fs`, `sftp`, `s3`):
+
+```yaml
+blob:
+  encryption:
+    active: "2026-12"                                # wraps new data keys
+    master_keys:
+      "2026-12": {key_file: /run/secrets/master_key}  # or key: ${INVOCHECK_MASTER_KEY}
+      "2025-06": {key: "${OLD_MASTER_KEY}"}           # only unwraps, until rotated
+```
+
+- A master key is 32 random bytes in base64 (or 64 hex digits):
+  `invocheck-server keys generate` prints one. Ids are 1 to 32 letters,
+  digits, `-` or `_`. `-print-config` masks the keys.
+- Each tenant gets a random data key (AES-256) on its first encrypted
+  archive. `main.db` keeps it only wrapped (AES-256-GCM) by the active
+  master key, bound to its id and tenant. The master keys are never
+  stored by invocheck.
+- An object is sealed in 64 KiB chunks with AES-256-GCM. Each chunk
+  authenticates the header (format version, data key id, random nonce
+  prefix) and the object's key. A changed byte, chunks reordered,
+  dropped or appended, an object cut off at a chunk boundary, or an
+  object moved to another key or another tenant does not decrypt. A
+  download then breaks off and an export fails; nothing unauthenticated
+  is served. An archive written encrypted is marked so in `main.db`, and
+  a plain object put in its place is refused as well.
+- Retention, downloads, exports, deletion, the recount and
+  `retention reconcile` work as before; the usage counts the stored
+  (encrypted) bytes, 28 bytes plus 16 per 64 KiB more than the
+  plaintext. An archive adopted by `retention reconcile` is marked
+  encrypted if its objects are.
+- **Existing archives.** Archives written before encryption was switched
+  on stay readable as they are (both kinds are read).
+  `invocheck-server retention encrypt` seals them: each object is copied
+  to a temporary file in `data_dir` and put again encrypted under its
+  key, and the archive is then marked encrypted. It can run while the
+  server runs; an interrupted run is continued by the next.
+- **Rotation.** Add the new master key, make it `active`, restart, then
+  run `invocheck-server keys rotate`. It rewraps every data key with the
+  active master key; the objects are not touched. Once every server
+  runs with the new key active and `keys status` shows no data key under
+  the old one, remove the old key from the configuration. `keys rotate
+  -data-keys` also gives each tenant a new data key for its new
+  archives; the old data keys stay for the old archives, and a running
+  server uses the new one within five minutes. Rotations are in the
+  audit log.
+- `invocheck-server keys status` shows the master keys, how many data
+  keys each wraps (a master key that is not configured is flagged), and
+  how many of each tenant's archives are encrypted. The tenant panel's
+  archive page says whether the tenant's archive is encrypted (and how
+  many older archives are not yet); the admin panel's storage page has a
+  column for it.
+- **Backups.** The objects can only be read with `main.db` (the wrapped
+  data keys) *and* the master key that wraps them. Back up the master
+  keys separately from both, for example in a password manager or a
+  KMS, never next to the database backups: a backup of `main.db` plus
+  the bucket is unreadable without them, which is the point. Losing a
+  master key loses every archive whose data keys it wraps. A `main.db`
+  restored from a backup older than a tenant's newest data key cannot
+  read the archives sealed with that key; after a restore,
+  `retention reconcile` adopts such archives, but their downloads fail.
+  With `keys rotate -data-keys`, take a database backup right after it.
+  Keep a retired master key until every backup of `main.db` that still
+  has data keys wrapped by it has expired, or rotate those keys again
+  after a restore. Deleting a tenant deletes its data keys with its
+  rows, so its objects left in a provider's backup can no longer be
+  read.
+- **Switching it off** (no master keys) stores new archives in the
+  clear; encrypted archives then cannot be read until the keys are
+  configured again.
+
+Without master keys, nothing is encrypted by invocheck; use the
+provider's own encryption (encrypted disk, S3 server-side encryption) as
+well or instead. The encryption protects the archive at the provider. It
+does not cover the job buffer in `data_dir/buffer` or `main.db`, which
+stay on the server's own disk.
 
 ### Audit log, backup and tenant data
 
@@ -1618,8 +1703,9 @@ an experiment).
   it holds one check slot for at most that long.
 - **Retention** archives a job when it is done; a provider that is down at
   that moment is retried by the sweeper (once per sweep: after its first
-  failure the sweep leaves its other jobs for the next one), but there is no replication and
-  no encryption at rest beyond what the provider offers.
+  failure the sweep leaves its other jobs for the next one), but there is no replication.
+  Encryption at rest is optional (`blob.encryption`); the job buffer and
+  `main.db` are not encrypted by invocheck.
 
 ## Tests
 
