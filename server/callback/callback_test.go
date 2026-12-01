@@ -712,3 +712,27 @@ func TestDeliveryClaimedOnce(t *testing.T) {
 		t.Fatalf("after the lease: %+v, %d requests", got, rc.count())
 	}
 }
+
+// A report that cannot be read within Timeout (a stalled blob provider)
+// ends the attempt within its claim instead of holding it past it.
+func TestDeliveryBodyBounded(t *testing.T) {
+	e := newEnv(t)
+	rc := newReceiver(t, 200)
+	id := e.finished(t, rc.URL+"/hook")
+	d := e.deliverer(Options{Policy: insecureLocal, Timeout: 100 * time.Millisecond})
+	d.o.Body = func(ctx context.Context, _ *store.Job) ([]byte, error) {
+		<-ctx.Done()
+		return nil, ctx.Err()
+	}
+	start := time.Now()
+	if err := d.RunDue(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if took := time.Since(start); took > 5*time.Second {
+		t.Fatalf("the attempt took %s", took)
+	}
+	x := e.delivery(t, id)
+	if x.Attempts != 1 || x.LastError != "the job's report cannot be read" || rc.count() != 0 {
+		t.Fatalf("%+v, %d requests", x, rc.count())
+	}
+}

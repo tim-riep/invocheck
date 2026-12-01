@@ -1429,7 +1429,9 @@ the job lease recovery of H2 under `jobs.leases`. Callback deliveries
 are claimed before each attempt (`ClaimDelivery`: the due row's
 `next_at` moves three attempt timeouts ahead where it still has the
 attempts the process read, so no other gateway finds it due; the
-attempt's record sets it again; a gateway that died mid-attempt leaves
+attempt's record sets it again; the attempt reads the report within
+`callback.timeout` too (since the review after H8; a stalled blob
+provider held it past its claim before); a gateway that died mid-attempt leaves
 it due after the claim ran out, so the receiver may get that attempt
 twice, as callbacks are at least once anyway); tested with two
 deliverers over one database and a dead claimer. The leases are on the

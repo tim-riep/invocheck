@@ -423,7 +423,11 @@ func (d *Deliverer) send(ctx context.Context, x *store.Delivery) (int, string) {
 	if err != nil {
 		return 0, err.Error()
 	}
-	body, err := d.o.Body(ctx, j)
+	// The report is read within Timeout too (from a blob provider it
+	// may be slow), so the attempt ends within its claim (3 Timeouts).
+	bctx, bcancel := context.WithTimeout(ctx, d.o.Timeout)
+	body, err := d.o.Body(bctx, j)
+	bcancel()
 	if err != nil {
 		d.o.Log.Error("callback body", "job_id", j.ID, "error", err.Error())
 		return 0, "the job's report cannot be read"
