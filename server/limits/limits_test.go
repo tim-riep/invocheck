@@ -392,3 +392,38 @@ func TestAdmitShared(t *testing.T) {
 	}
 	d5(false)
 }
+
+// A check slot taken while a renewal of the slots is under way is not
+// overwritten by the renewal's older count.
+func TestRenewSlotsOrdered(t *testing.T) {
+	ctx := context.Background()
+	g, db, id, _ := setup(t, store.Limits{Concurrent: 3})
+	g.Share()
+	d1, no, err := g.Admit(ctx, id, true)
+	if err != nil || no != nil {
+		t.Fatal(no, err)
+	}
+	admitted := make(chan func(bool), 1)
+	g.renewHook = func() {
+		// A second check is admitted after the renewal's snapshot.
+		go func() {
+			d, no, err := g.Admit(ctx, id, true)
+			if err != nil || no != nil {
+				t.Error(no, err)
+			}
+			admitted <- d
+		}()
+		time.Sleep(50 * time.Millisecond)
+	}
+	g.renewSlots(ctx)
+	g.renewHook = nil
+	d2 := <-admitted
+	if n, _ := db.Slots(ctx, id); n != 2 {
+		t.Fatalf("%d slots in the database with two checks running, want 2", n)
+	}
+	d1(false)
+	d2(false)
+	if n, _ := db.Slots(ctx, id); n != 0 {
+		t.Fatalf("%d slots after the checks, want 0", n)
+	}
+}

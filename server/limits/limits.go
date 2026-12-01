@@ -42,6 +42,16 @@ type Guard struct {
 	shared bool
 	// holder names this process's check slots in the database.
 	holder string
+	// slotsMu orders the renewal of the slots in the database
+	// (KeepSlots, write lock) after or before every take and give-back
+	// (read lock): a renewal sets the count from a snapshot of held, so a
+	// take or give-back between the snapshot and the renewal would be
+	// overwritten (a gateway then allowed a check over the limit, or
+	// counted one too few, until the next renewal).
+	slotsMu sync.RWMutex
+	// renewHook, if set (tests), runs between the snapshot and the
+	// renewal.
+	renewHook func()
 
 	mu      sync.Mutex
 	cache   map[int64]cached
@@ -108,6 +118,8 @@ func (g *Guard) ShareSlot(ctx context.Context, tenantID int64) bool {
 	}
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 2*time.Second)
 	defer cancel()
+	g.slotsMu.RLock()
+	defer g.slotsMu.RUnlock()
 	ok, err := g.db.TakeSlot(ctx, tenantID, g.holder, max, SlotTTL)
 	if err != nil {
 		g.log.Error("limits: shared check slot", "tenant_id", tenantID, "error", err.Error())
@@ -135,24 +147,38 @@ func (g *Guard) KeepSlots(ctx context.Context) {
 		select {
 		case <-ctx.Done():
 			c, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-			if err := g.db.HoldSlots(c, g.holder, nil, SlotTTL); err != nil {
+			g.slotsMu.Lock()
+			err := g.db.HoldSlots(c, g.holder, nil, SlotTTL)
+			g.slotsMu.Unlock()
+			if err != nil {
 				g.log.Error("limits: check slots", "error", err.Error())
 			}
 			cancel()
 			return
 		case <-t.C:
 		}
-		g.mu.Lock()
-		held := make(map[int64]int, len(g.held))
-		for id, n := range g.held {
-			held[id] = min(n, g.running[id])
-		}
-		g.mu.Unlock()
-		c, cancel := context.WithTimeout(ctx, 5*time.Second)
-		if err := g.db.HoldSlots(c, g.holder, held, SlotTTL); err != nil && ctx.Err() == nil {
-			g.log.Error("limits: check slots", "error", err.Error())
-		}
-		cancel()
+		g.renewSlots(ctx)
+	}
+}
+
+// renewSlots sets this process's check slots in the database to the
+// count it holds, renewing them for SlotTTL.
+func (g *Guard) renewSlots(ctx context.Context) {
+	g.slotsMu.Lock()
+	defer g.slotsMu.Unlock()
+	g.mu.Lock()
+	held := make(map[int64]int, len(g.held))
+	for id, n := range g.held {
+		held[id] = min(n, g.running[id])
+	}
+	g.mu.Unlock()
+	if g.renewHook != nil {
+		g.renewHook()
+	}
+	c, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+	if err := g.db.HoldSlots(c, g.holder, held, SlotTTL); err != nil && ctx.Err() == nil {
+		g.log.Error("limits: check slots", "error", err.Error())
 	}
 }
 
@@ -256,6 +282,12 @@ func (g *Guard) Acquire(tenantID int64) bool {
 func (g *Guard) Release(tenantID int64) {
 	if g == nil {
 		return
+	}
+	// Without slots in the database (no Share) there is nothing to order
+	// against a renewal.
+	if g.shared {
+		g.slotsMu.RLock()
+		defer g.slotsMu.RUnlock()
 	}
 	g.mu.Lock()
 	if g.running[tenantID]--; g.running[tenantID] <= 0 {
