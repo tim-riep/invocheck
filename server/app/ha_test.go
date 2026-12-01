@@ -14,6 +14,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/tim-riep/invocheck/server/auth"
 	"github.com/tim-riep/invocheck/server/blob"
 	"github.com/tim-riep/invocheck/server/buffer"
 	"github.com/tim-riep/invocheck/server/config"
@@ -167,5 +168,47 @@ func TestOIDCLoginAcrossGateways(t *testing.T) {
 		if !strings.Contains(body, "new.user@acme.test") {
 			t.Errorf("gateway %s does not show the user", name)
 		}
+	}
+}
+
+// The login limit per user across two gateways on one database (H4,
+// review AU1 and AU5): failed attempts on either count against the one
+// limit, and successful logins forget the count, so a user who logs in
+// often is not refused. On PostgreSQL the key with its NUL failed to
+// count, and every attempt passed.
+func TestLoginLimitAcrossGateways(t *testing.T) {
+	a := newPanelServer(t, nil, true)
+	c := testConfig(nil)
+	gateway := func() *panelFixture {
+		user, ip := auth.NewLimiter(5, time.Minute), auth.NewLimiter(1000, time.Millisecond)
+		user.Shared, user.Name = a.db, "login.user"
+		pn := panel.New(panel.Options{
+			DB: a.db, Worker: local(t), Jobs: a.jobs, SyncTimeout: c.HTTP.SyncTimeout.D(),
+			BufferTTL: c.Buffer.TTL.D(), BufferMaxTTL: c.Buffer.MaxTTL.D(), Password: cheap,
+			OIDC: NewOIDC(c, a.db, nil), Origin: Origin(c), UserLimit: user, IPLimit: ip,
+		})
+		d := Deps{Worker: local(t), Jobs: a.jobs, Directory: DBDirectory{DB: a.db}, Keys: a.db, Panel: pn,
+			Admin: NewAdmin(c, pn, nil, a.jobs), Shared: NewShared(c, pn, testSharedDelay), Log: testLogger(&syncBuffer{})}
+		s := httptest.NewTLSServer(New(c, d))
+		t.Cleanup(s.Close)
+		return &panelFixture{Server: s, db: a.db, jobs: a.jobs, keys: a.keys, users: a.users, clock: a.clock}
+	}
+	// A browser of its own for each attempt, without a session.
+	gws := []*panelFixture{gateway(), gateway()}
+	for i := range 6 {
+		br := gws[i%2].browser(t)
+		br.get("/acme/panel/login")
+		resp, body := br.post("/acme/panel/login", url.Values{"email": {"owner@acme.test"}, "password": {testPassword}})
+		wantStatus(t, "login "+strconv.Itoa(i), resp, body, http.StatusSeeOther)
+	}
+	for i := range 6 {
+		br := gws[i%2].browser(t)
+		br.get("/acme/panel/login")
+		resp, body := br.post("/acme/panel/login", url.Values{"email": {"owner@acme.test"}, "password": {"wrong password!"}})
+		want := http.StatusUnauthorized
+		if i == 5 {
+			want = http.StatusTooManyRequests
+		}
+		wantStatus(t, "failed login "+strconv.Itoa(i), resp, body, want)
 	}
 }

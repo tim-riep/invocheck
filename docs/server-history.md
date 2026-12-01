@@ -3063,7 +3063,9 @@ headers and reporters. Six findings.
   many attempts on every gateway, where a single node let the user in.
   A reset now also deletes the key's shared counts
   (`store.DB.ResetRate`). Tests `TestLimiterSharedReset`,
-  `TestTakeRate`.
+  `TestTakeRate`, and `TestLoginLimitAcrossGateways` (two gateways on
+  one database; it fails on PostgreSQL without AU1, and anywhere
+  without AU5).
 - **AU6 A measurement batch with such text held back its reporter's
   later batches.** With the measurement database on PostgreSQL (H7), a
   batch whose verdict, format, worker or source held a NUL (JSON's
