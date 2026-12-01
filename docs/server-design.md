@@ -1882,6 +1882,11 @@ are its finding numbers.
   downloads work; it has `default-src 'none'`.
 - A disabled tenant's queued jobs still run; its callbacks fail and say
   why.
+- Across gateways, `jobs.queue` and `jobs.tenant_queue` count the queued
+  jobs in the table but only this gateway's submissions still being
+  written, so several gateways together can take a few jobs over the
+  cap; a tenant's limits changed in the admin panel reach the other
+  gateways within five seconds (their cache).
 - A PDF input is stored as `invoice.xml` in the buffer and the archive,
   like an XML; the API and the panel tell it by its first KiB and serve
   it as `application/pdf` named `.pdf`. The stored name stays, so the
