@@ -112,6 +112,15 @@ type clock struct{ offset atomic.Int64 }
 func (c *clock) Now() time.Time          { return time.Now().Add(time.Duration(c.offset.Load())) }
 func (c *clock) Advance(d time.Duration) { c.offset.Add(int64(d)) }
 
+// clocks are the clocks of the databases of testDeps.
+var clocks sync.Map
+
+// clockOf is the clock testDeps gave db.
+func clockOf(db *store.DB) *clock {
+	c, _ := clocks.Load(db)
+	return c.(*clock)
+}
+
 // bearer is the Authorization header with the key of the tenant.
 func (f *fixture) bearer(slug string) string { return "Bearer " + f.keys[slug] }
 
@@ -128,6 +137,12 @@ func testDeps(t *testing.T, c config.Config, w checker.Worker) (Deps, *store.DB,
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { db.Close() })
+	// The clock is set before the jobs manager starts: its runners read
+	// it while they poll the queue.
+	clk := &clock{}
+	db.Now = clk.Now
+	clocks.Store(db, clk)
+	t.Cleanup(func() { clocks.Delete(db) })
 	keys := map[string]string{}
 	for _, slug := range []string{"acme", "beta"} {
 		tn, err := db.CreateTenant(ctx, slug, "")
@@ -160,15 +175,27 @@ func newJobs(t *testing.T, c config.Config, db *store.DB, w checker.Worker, dir 
 	if err := jm.Start(ctx); err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { cancel(); jm.Stop(5 * time.Second) })
+	stop := func() { cancel(); jm.Stop(5 * time.Second) }
+	stops.Store(jm, stop)
+	t.Cleanup(func() { stops.Delete(jm); stop() })
 	return jm
+}
+
+// stops are the stop functions of the managers of newJobs.
+var stops sync.Map
+
+// stopJobs stops a manager of newJobs before the test ends: one that a
+// test replaces must not claim the jobs of the table meanwhile.
+func stopJobs(jm *jobs.Manager) {
+	if f, ok := stops.Load(jm); ok {
+		f.(func())()
+	}
 }
 
 func newServer(t *testing.T, c config.Config, w checker.Worker) *fixture {
 	t.Helper()
 	d, db, keys := testDeps(t, c, w)
-	clk := &clock{}
-	db.Now = clk.Now
+	clk := clockOf(db)
 	s := httptest.NewServer(New(c, d))
 	t.Cleanup(s.Close)
 	return &fixture{Server: s, db: db, jobs: d.Jobs, cb: d.Callbacks, clock: clk, keys: keys}

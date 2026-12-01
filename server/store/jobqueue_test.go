@@ -29,7 +29,7 @@ func TestClaimJobRoundRobin(t *testing.T) {
 	mk("b1", b.ID)
 	var got []string
 	for {
-		j, err := d.ClaimJob(ctx, "gw1", time.Minute)
+		j, err := d.ClaimJob(ctx, "gw1", time.Minute, nil)
 		if errors.Is(err, ErrNotFound) {
 			break
 		}
@@ -56,7 +56,7 @@ func TestJobLeases(t *testing.T) {
 	if err := d.CreateJob(ctx, &Job{ID: "j1", TenantID: a.ID, Mode: ModePoll, State: StateQueued, ExpiresAt: now.Add(time.Hour)}); err != nil {
 		t.Fatal(err)
 	}
-	j, err := d.ClaimJob(ctx, "gw1", 30*time.Second)
+	j, err := d.ClaimJob(ctx, "gw1", 30*time.Second, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -78,7 +78,7 @@ func TestJobLeases(t *testing.T) {
 	if err := d.RenewJobLease(ctx, a.ID, j.ID, "gw1", time.Minute); !errors.Is(err, ErrNotFound) {
 		t.Fatalf("the lost lease was renewed: %v", err)
 	}
-	j, err = d.ClaimJob(ctx, "gw2", time.Minute)
+	j, err = d.ClaimJob(ctx, "gw2", time.Minute, nil)
 	if err != nil || j.ID != "j1" || j.Attempts != 2 {
 		t.Fatalf("%+v %v", j, err)
 	}
@@ -117,7 +117,7 @@ func TestClaimJobConcurrent(t *testing.T) {
 			defer wg.Done()
 			owner := fmt.Sprintf("gw%d", g)
 			for {
-				j, err := d.ClaimJob(ctx, owner, time.Minute)
+				j, err := d.ClaimJob(ctx, owner, time.Minute, nil)
 				if errors.Is(err, ErrNotFound) {
 					return
 				}
@@ -137,5 +137,82 @@ func TestClaimJobConcurrent(t *testing.T) {
 	wg.Wait()
 	if len(seen) != jobs {
 		t.Fatalf("%d of %d jobs claimed", len(seen), jobs)
+	}
+}
+
+// A tenant passed over by accept leaves its jobs queued for the next
+// claim; a job requeued to wait is not claimed before its time, unless
+// it is made ready; a tenant whose queue ran empty waits behind the
+// tenants already waiting.
+func TestClaimJobAcceptAndWait(t *testing.T) {
+	ctx := context.Background()
+	d := open(t)
+	now := time.Date(2026, 12, 1, 10, 0, 0, 0, time.UTC)
+	d.Now = func() time.Time { return now }
+	a, _ := d.CreateTenant(ctx, "acme", "")
+	b, _ := d.CreateTenant(ctx, "beta", "")
+	mk := func(id string, tenant int64) {
+		t.Helper()
+		if err := d.CreateJob(ctx, &Job{ID: id, TenantID: tenant, Mode: ModePoll, State: StateQueued, ExpiresAt: now.Add(time.Hour)}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	mk("a1", a.ID)
+	mk("b1", b.ID)
+	notA := func(id int64) bool { return id != a.ID }
+	j, err := d.ClaimJob(ctx, "gw1", time.Minute, notA)
+	if err != nil || j.ID != "b1" {
+		t.Fatalf("%+v %v", j, err)
+	}
+	if _, err := d.ClaimJob(ctx, "gw1", time.Minute, notA); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("claimed a passed-over tenant's job: %v", err)
+	}
+	// b1 finds no worker and waits ten seconds.
+	if err := d.RequeueJob(ctx, b.ID, "b1", false, now.Add(10*time.Second)); err != nil {
+		t.Fatal(err)
+	}
+	if n, err := d.QueuedCount(ctx, 0); err != nil || n != 2 {
+		t.Fatalf("queued %d, %v", n, err)
+	}
+	if n, err := d.QueuedCount(ctx, b.ID); err != nil || n != 1 {
+		t.Fatalf("queued of beta %d, %v", n, err)
+	}
+	if _, err := d.ClaimJob(ctx, "gw1", time.Minute, notA); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("claimed a waiting job: %v", err)
+	}
+	now = now.Add(10 * time.Second)
+	if j, err := d.ClaimJob(ctx, "gw1", time.Minute, notA); err != nil || j.ID != "b1" || j.Attempts != 1 {
+		t.Fatalf("%+v %v", j, err)
+	}
+	if err := d.RequeueJob(ctx, b.ID, "b1", true, now.Add(time.Hour)); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.ReadyJob(ctx, b.ID, "b1"); err != nil {
+		t.Fatal(err)
+	}
+	if j, err := d.ClaimJob(ctx, "gw1", time.Minute, notA); err != nil || j.ID != "b1" || j.Attempts != 2 {
+		t.Fatalf("%+v %v", j, err)
+	}
+	// acme waited since a1; beta's queue ran empty and its new job waits
+	// behind acme's although beta's last claim is older than nothing.
+	mk("b2", b.ID)
+	mk("a2", a.ID)
+	var got []string
+	for {
+		j, err := d.ClaimJob(ctx, "gw1", time.Minute, nil)
+		if errors.Is(err, ErrNotFound) {
+			break
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+		got = append(got, j.ID)
+	}
+	if fmt.Sprint(got) != "[a1 b2 a2]" {
+		t.Fatalf("claimed %v", got)
+	}
+	// A single node's start queues the running jobs again.
+	if n, err := d.RequeueAllJobs(ctx); err != nil || n != 4 {
+		t.Fatalf("requeued to %d queued, %v", n, err)
 	}
 }

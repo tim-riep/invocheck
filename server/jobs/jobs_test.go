@@ -395,10 +395,10 @@ func TestOverdueQueuedJobFails(t *testing.T) {
 	if ended.Load() != 1 {
 		t.Errorf("Ended called %d times, want 1", ended.Load())
 	}
-	// The failed jobs left the queue; the one started behind the
-	// manager's back is still in it.
-	if d := m.Depth(); d != 1 {
-		t.Errorf("depth after the overdue jobs failed: %d, want 1", d)
+	// The failed jobs left the queue, which is the table's queued jobs;
+	// the one started behind the manager's back is running, not queued.
+	if d := m.Depth(); d != 0 {
+		t.Errorf("depth after the overdue jobs failed: %d, want 0", d)
 	}
 	if j, _ := db.Job(ctx, tn.ID, running.ID); j.State != store.StateRunning {
 		t.Errorf("running job: %s, want running", j.State)

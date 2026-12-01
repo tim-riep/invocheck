@@ -57,7 +57,9 @@ func limitsServer(t *testing.T, c config.Config, w checker.Worker, l store.Limit
 	}
 	g := limits.New(db, nil, nil)
 	d.Limits = g
-	// The jobs manager of testDeps stays idle; this one uses the guard.
+	// This manager uses the guard; the one of testDeps stops, as it would
+	// claim the jobs of the table too.
+	stopJobs(d.Jobs)
 	jm := jobs.New(jobs.Options{
 		DB: db, Worker: d.Worker, Dir: filepath.Join(t.TempDir(), "buffer"), Runners: c.Jobs.Workers, Queue: c.Jobs.Queue, TenantQueue: c.Jobs.TenantQueue,
 		CheckTimeout: c.Jobs.CheckTimeout.D(), MaxAttempts: 1, TTL: c.Buffer.TTL.D(), KeepExpired: c.Buffer.KeepExpired.D(),

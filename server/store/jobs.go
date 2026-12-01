@@ -108,10 +108,10 @@ func (d *DB) CreateJob(ctx context.Context, j *Job) error {
 	valid, dur := summaryArgs(j.Summary)
 	_, err := d.sql.ExecContext(ctx, `INSERT INTO jobs (id, tenant_id, mode, state, language, html, input_size,
 		input_name, attempts, created_at, started_at, finished_at, expires_at, verdict, valid, format, en16931, cius,
-		duration_ms, error, callback_url) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		duration_ms, error, callback_url, turn) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		j.ID, j.TenantID, j.Mode, j.State, j.Language, j.HTML, j.InputSize, j.InputName, j.Attempts, now, finished,
 		finished, j.ExpiresAt.Unix(), j.Summary.Verdict, valid, j.Summary.Format, j.Summary.EN16931, j.Summary.CIUS,
-		dur, j.Error, j.CallbackURL)
+		dur, j.Error, j.CallbackURL, turnNow())
 	if isUnique(err) {
 		return ErrConflict
 	}
@@ -255,16 +255,21 @@ func (d *DB) StartJob(ctx context.Context, tenantID int64, id string) error {
 }
 
 // RequeueJob moves a running job back to queued, to wait for a healthy
-// worker. Its start counts as an attempt only if counted (the check may
-// have begun on a worker that failed); otherwise the check did not begin.
-// ErrNotFound: the job was deleted or expired meanwhile.
-func (d *DB) RequeueJob(ctx context.Context, tenantID int64, id string, counted bool) error {
+// worker; no process claims it before notBefore (rounded up to the
+// second; zero: at once). Its start counts as an attempt only if counted
+// (the check may have begun on a worker that failed); otherwise the check
+// did not begin. ErrNotFound: the job was deleted or expired meanwhile.
+func (d *DB) RequeueJob(ctx context.Context, tenantID int64, id string, counted bool, notBefore time.Time) error {
 	undo := 1
 	if counted {
 		undo = 0
 	}
-	res, err := d.sql.ExecContext(ctx, `UPDATE jobs SET state = 'queued', started_at = NULL, attempts = CASE WHEN attempts > ? THEN attempts - ? ELSE 0 END
-		WHERE tenant_id = ? AND id = ? AND state = 'running'`, undo, undo, tenantID, id)
+	var nb int64
+	if !notBefore.IsZero() {
+		nb = (notBefore.UnixNano() + int64(time.Second) - 1) / int64(time.Second)
+	}
+	res, err := d.sql.ExecContext(ctx, `UPDATE jobs SET state = 'queued', started_at = NULL, attempts = CASE WHEN attempts > ? THEN attempts - ? ELSE 0 END,
+		lease_owner = '', lease_until = ? WHERE tenant_id = ? AND id = ? AND state = 'running'`, undo, undo, nb, tenantID, id)
 	return affected(res, err)
 }
 

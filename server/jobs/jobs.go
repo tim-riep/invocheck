@@ -3,14 +3,18 @@
 // buffer, data_dir/buffer/{tenant slug}/{job id}/, with the input
 // (invoice.xml) and the reports (report.json, report.html).
 //
-// Asynchronous jobs wait in a bounded in-memory queue that is rebuilt from
-// the table when the server starts, and a fixed number of runners checks
-// them. The queue is fair between tenants: each tenant has its own FIFO
-// queue and the runners take from the tenants in turn (round robin), so a
-// tenant with a long backlog delays another tenant's job by at most one
-// job per runner; a tenant at its limit of checks at once (Options.Slots)
-// is passed over until one of its checks ends. A sweeper expires finished jobs after the buffer TTL (per tenant
-// overridable), removes their files, and later deletes their rows.
+// Asynchronous jobs wait in the jobs table, which is the queue (HA
+// milestone H2): a fixed number of runners claims them (store.ClaimJob),
+// so several gateways on one database share one queue and never check a
+// job twice. The claim is fair between tenants (round robin by the turn
+// of each tenant), so a tenant with a long backlog delays another
+// tenant's job by at most one job per runner; a tenant at its limit of
+// checks at once (Options.Slots) is passed over until one of its checks
+// ends. A claimed job is held under a lease that its runner renews while
+// the check runs; with Options.Shared, a job whose lease ran out (its
+// gateway died) is queued again by whichever gateway leads the lease
+// recovery. A sweeper expires finished jobs after the buffer TTL (per
+// tenant overridable), removes their files, and later deletes their rows.
 package jobs
 
 import (
@@ -24,9 +28,9 @@ import (
 	"os"
 	"path/filepath"
 	"runtime/debug"
-	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/tim-riep/invocheck"
@@ -98,6 +102,20 @@ type Options struct {
 	// takes a job of a tenant only if Acquire is true and calls Release
 	// when the check ends (limits.Guard).
 	Slots Slots
+	// Shared says other processes may run jobs from the same database
+	// (several gateways on PostgreSQL). Without it the manager is the only
+	// one: its start queues every running job again at once (they were cut
+	// off by its last stop). With it, a running job is queued again only
+	// when its lease ran out, and a job cut off by a stop is queued again
+	// at once for the other gateways.
+	Shared bool
+	// Lease is how long a claimed job stays held without a renewal
+	// (default 30 s); the runner renews it every third of it.
+	Lease time.Duration
+	// Poll is how often an idle runner looks into the table for jobs it
+	// was not woken for: submitted on another gateway, or passed over for
+	// want of a slot (default SlotPoll).
+	Poll time.Duration
 	// Refund, if set, is called for a job that failed by the server's
 	// fault (the check could not be done, the input or the report could
 	// not be read or stored, still queued at its expiry), with the time
@@ -117,32 +135,20 @@ type Slots interface {
 // Manager owns the jobs.
 type Manager struct {
 	o Options
+	// owner names this manager's leases of the jobs it claims.
+	owner string
 
 	mu sync.Mutex
-	// queues are the waiting jobs of each tenant, in order; ring the
-	// tenants with waiting jobs in turn, next the index of the tenant
-	// whose turn is next; queued counts the jobs of queues.
-	queues   map[int64][]ref
-	ring     []int64
-	next     int
-	queued   int
-	reserved int // places taken by submissions being written
-	waiting  int // jobs waiting for a healthy worker (later)
-	// pending counts the places of each tenant: in queue, reserved and
-	// waiting.
-	pending map[int64]int
-	wake    chan struct{}
+	// reserved counts the places taken by submissions being written, all
+	// and of each tenant: they are not in the table yet.
+	reserved   int
+	reservedOf map[int64]int
+	wake       chan struct{}
 
 	wg       sync.WaitGroup
 	runCtx   context.Context // the context of Start: done, no new work
 	checkCtx context.Context // the checks run under it; cancelled by Stop
 	cancel   context.CancelFunc
-}
-
-// ref is a job in the queue.
-type ref struct {
-	tenantID int64
-	slug, id string
 }
 
 // New returns a Manager; Start starts its runners and its sweeper.
@@ -159,28 +165,36 @@ func New(o Options) *Manager {
 	if o.NoWorkerRetry <= 0 {
 		o.NoWorkerRetry = 5 * time.Second
 	}
+	if o.Lease <= 0 {
+		o.Lease = 30 * time.Second
+	}
+	if o.Poll <= 0 {
+		o.Poll = SlotPoll
+	}
 	ctx, cancel := context.WithCancel(context.Background())
-	return &Manager{o: o, wake: make(chan struct{}, o.Runners), checkCtx: ctx, cancel: cancel, pending: map[int64]int{}, queues: map[int64][]ref{}}
+	return &Manager{o: o, owner: store.ProcessHolder() + "/" + httpx.NewID(), wake: make(chan struct{}, o.Runners),
+		checkCtx: ctx, cancel: cancel, reservedOf: map[int64]int{}}
 }
 
-// Start re-queues the queued and running jobs of the table (a running job
-// was cut off by a stop) and starts the runners and, if Options.Sweep is
-// positive, the sweeper. They take no new work once ctx is done; Stop
-// waits for them.
+// Start starts the runners and, if Options.Sweep is positive, the
+// sweeper. Without Options.Shared it first queues again the jobs its last
+// stop cut off; with it, the lease recovery runs beside the runners. They
+// take no new work once ctx is done; Stop waits for them.
 func (m *Manager) Start(ctx context.Context) error {
-	pending, err := m.o.DB.PendingJobs(ctx)
-	if err != nil {
-		return fmt.Errorf("jobs: %w", err)
-	}
 	m.mu.Lock()
 	m.runCtx = ctx
-	for _, j := range pending {
-		m.push(ref{j.TenantID, j.TenantSlug, j.ID})
-		m.pending[j.TenantID]++
-	}
 	m.mu.Unlock()
-	if len(pending) > 0 {
-		m.o.Log.Info("jobs re-queued", "count", len(pending))
+	if !m.o.Shared {
+		n, err := m.o.DB.RequeueAllJobs(ctx)
+		if err != nil {
+			return fmt.Errorf("jobs: %w", err)
+		}
+		if n > 0 {
+			m.o.Log.Info("jobs queued", "count", n)
+		}
+	} else {
+		m.wg.Add(1)
+		go m.recoverer(ctx)
 	}
 	for range m.o.Runners {
 		m.wg.Add(1)
@@ -193,9 +207,47 @@ func (m *Manager) Start(ctx context.Context) error {
 	return nil
 }
 
+// LeaseRecovery is the leader lease under which one gateway queues again
+// the jobs whose lease ran out.
+const LeaseRecovery = "jobs.leases"
+
+// recoverer queues again, under the leader lease LeaseRecovery, the
+// running jobs whose lease ran out, every third of a lease.
+func (m *Manager) recoverer(ctx context.Context) {
+	defer m.wg.Done()
+	every := m.o.Lease / 3
+	t := time.NewTicker(every)
+	defer t.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-t.C:
+		}
+		if lead, err := m.o.DB.Lead(ctx, LeaseRecovery, 3*every); err != nil || !lead {
+			if err != nil && ctx.Err() == nil {
+				m.o.Log.Error("jobs: lease recovery", "error", err.Error())
+			}
+			continue
+		}
+		n, err := m.o.DB.RequeueExpiredLeases(ctx)
+		if err != nil {
+			if ctx.Err() == nil {
+				m.o.Log.Error("jobs: lease recovery", "error", err.Error())
+			}
+			continue
+		}
+		if n > 0 {
+			m.o.Log.Warn("jobs whose lease ran out queued again", "count", n)
+			m.signal()
+		}
+	}
+}
+
 // Stop waits for the runners until grace has passed, then cancels the
-// checks in flight; their jobs stay running and are re-queued at the next
-// start. The context given to Start must be done before.
+// checks in flight; their jobs stay running and are queued again at the
+// next start (with Options.Shared: queued again at once). The context
+// given to Start must be done before.
 func (m *Manager) Stop(grace time.Duration) {
 	done := make(chan struct{})
 	go func() { m.wg.Wait(); close(done) }()
@@ -208,75 +260,30 @@ func (m *Manager) Stop(grace time.Duration) {
 	m.cancel()
 }
 
-// unpend gives a place of the tenant back; m.mu is held.
-func (m *Manager) unpend(tenantID int64) {
-	if m.pending[tenantID]--; m.pending[tenantID] <= 0 {
-		delete(m.pending, tenantID)
-	}
-}
-
 // Depth is the number of jobs waiting, for a runner or for a healthy
-// worker.
+// worker, on every gateway.
 func (m *Manager) Depth() int {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	return m.queued + m.waiting
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	n, err := m.o.DB.QueuedCount(ctx, 0)
+	if err != nil {
+		m.o.Log.Error("jobs: queue depth", "error", err.Error())
+	}
+	return n
 }
 
 // TenantDepth is the number of the tenant's jobs waiting, for a runner
 // or for a healthy worker, and being submitted.
 func (m *Manager) TenantDepth(tenantID int64) int {
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	n, err := m.o.DB.QueuedCount(ctx, tenantID)
+	if err != nil {
+		m.o.Log.Error("jobs: queue depth", "error", err.Error())
+	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	return m.pending[tenantID]
-}
-
-// push appends r to its tenant's queue; m.mu is held.
-func (m *Manager) push(r ref) {
-	q := m.queues[r.tenantID]
-	if len(q) == 0 {
-		// A tenant new to the ring gets its turn last, after the
-		// tenants already waiting.
-		if m.next > 0 && m.next <= len(m.ring) {
-			m.ring = append(m.ring[:m.next], append([]int64{r.tenantID}, m.ring[m.next:]...)...)
-			m.next++
-		} else {
-			m.ring = append(m.ring, r.tenantID)
-		}
-	}
-	m.queues[r.tenantID] = append(q, r)
-	m.queued++
-}
-
-// pop takes the first job of the next tenant in turn whose check slot is
-// free; m.mu is held. ok is false if there is none.
-func (m *Manager) pop() (r ref, ok bool) {
-	n := len(m.ring)
-	for i := range n {
-		idx := (m.next + i) % n
-		tid := m.ring[idx]
-		if m.o.Slots != nil && !m.o.Slots.Acquire(tid) {
-			continue
-		}
-		q := m.queues[tid]
-		r, q = q[0], q[1:]
-		m.queued--
-		if len(q) == 0 {
-			delete(m.queues, tid)
-			m.ring = append(m.ring[:idx], m.ring[idx+1:]...)
-			m.next = idx
-		} else {
-			m.queues[tid] = q
-			m.next = idx + 1
-		}
-		if len(m.ring) > 0 {
-			m.next %= len(m.ring)
-		} else {
-			m.next = 0
-		}
-		return r, true
-	}
-	return ref{}, false
+	return n + m.reservedOf[tenantID]
 }
 
 // Submission is an invoice to check as a job.
@@ -302,20 +309,32 @@ type Submission struct {
 // now: ErrQueueFull or ErrTenantQueueFull if not. It takes no place;
 // Submit checks again. The API asks before it counts a job against the
 // tenant's daily quota, so a full queue refuses a job without a count
-// and its refund.
+// and its refund. The queue is counted in the table, so it is the queue
+// of every gateway on the database (two gateways admitting at once may
+// overshoot it by the jobs being submitted).
 func (m *Manager) Room(tenantID int64) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	return m.room(tenantID)
 }
 
-// room is Room; m.mu is held.
+// room is Room; m.mu is held. A database error leaves the room to
+// Submit, whose insert then fails as well.
 func (m *Manager) room(tenantID int64) error {
-	if m.queued+m.reserved+m.waiting >= m.o.Queue {
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	all, err := m.o.DB.QueuedCount(ctx, 0)
+	if err != nil {
+		return nil
+	}
+	if all+m.reserved >= m.o.Queue {
 		return ErrQueueFull
 	}
-	if m.o.TenantQueue > 0 && m.pending[tenantID] >= m.o.TenantQueue {
-		return ErrTenantQueueFull
+	if m.o.TenantQueue > 0 {
+		n, err := m.o.DB.QueuedCount(ctx, tenantID)
+		if err == nil && n+m.reservedOf[tenantID] >= m.o.TenantQueue {
+			return ErrTenantQueueFull
+		}
 	}
 	return nil
 }
@@ -329,14 +348,13 @@ func (m *Manager) Submit(ctx context.Context, s Submission) (*store.Job, error) 
 		return nil, err
 	}
 	m.reserved++
-	m.pending[s.TenantID]++
+	m.reservedOf[s.TenantID]++
 	m.mu.Unlock()
-	queued := false
 	defer func() {
 		m.mu.Lock()
 		m.reserved--
-		if !queued {
-			m.unpend(s.TenantID)
+		if m.reservedOf[s.TenantID]--; m.reservedOf[s.TenantID] <= 0 {
+			delete(m.reservedOf, s.TenantID)
 		}
 		m.mu.Unlock()
 	}()
@@ -365,14 +383,7 @@ func (m *Manager) Submit(ctx context.Context, s Submission) (*store.Job, error) 
 		os.RemoveAll(dir)
 		return nil, err
 	}
-	m.mu.Lock()
-	m.push(ref{j.TenantID, j.TenantSlug, j.ID})
-	queued = true
-	m.mu.Unlock()
-	select {
-	case m.wake <- struct{}{}:
-	default: // every runner has a wake-up pending already
-	}
+	m.signal()
 	return j, nil
 }
 
@@ -454,40 +465,9 @@ func (m *Manager) Delete(ctx context.Context, tenantID int64, id string) error {
 		}
 		return err
 	}
-	// A queued job gives its place back now, not when a runner takes it:
-	// with the runners busy, a tenant that deleted its queued jobs would
-	// get 429 tenant_queue_full for new ones.
-	m.drop(tenantID, id)
+	// A queued job gives its place back with its row: the queue is
+	// counted in the table.
 	return os.RemoveAll(m.dir(j.TenantSlug, j.ID))
-}
-
-// drop takes the job out of its tenant's queue, if it is there, and
-// gives its place back.
-func (m *Manager) drop(tenantID int64, id string) {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	q := m.queues[tenantID]
-	i := slices.IndexFunc(q, func(r ref) bool { return r.id == id })
-	if i < 0 {
-		return
-	}
-	m.queued--
-	m.unpend(tenantID)
-	if q = slices.Delete(q, i, i+1); len(q) > 0 {
-		m.queues[tenantID] = q
-		return
-	}
-	delete(m.queues, tenantID)
-	idx := slices.Index(m.ring, tenantID)
-	m.ring = slices.Delete(m.ring, idx, idx+1)
-	if idx < m.next {
-		m.next--
-	}
-	if len(m.ring) > 0 {
-		m.next %= len(m.ring)
-	} else {
-		m.next = 0
-	}
 }
 
 // Open opens a file of the job (InvoiceFile, ReportFile, ReportHTMLFile).
@@ -530,45 +510,58 @@ func (m *Manager) ttl(ctx context.Context, tenantID int64) (time.Duration, error
 func (m *Manager) runner(ctx context.Context) {
 	defer m.wg.Done()
 	for {
-		m.mu.Lock()
-		if r, ok := m.pop(); ok {
-			m.unpend(r.tenantID)
-			m.mu.Unlock()
-			m.run(r)
-			if m.o.Slots != nil {
-				m.o.Slots.Release(r.tenantID)
-				// A job of this tenant passed over for want of a
-				// slot may run now.
-				m.signal()
-			}
-			if ctx.Err() != nil {
-				return
-			}
-			continue
-		}
-		// Jobs passed over for want of a slot: a slot freed elsewhere
-		// (a sync check of the tenant) wakes a runner with Wake; the
-		// timer is the fallback for Slots that do not.
-		blocked := m.queued > 0
-		m.mu.Unlock()
-		var retry <-chan time.Time
-		var t *time.Timer
-		if blocked {
-			t = time.NewTimer(SlotPoll)
-			retry = t.C
-		}
-		select {
-		case <-m.wake:
-		case <-retry:
-		case <-ctx.Done():
-		}
-		if t != nil {
-			t.Stop()
-		}
 		if ctx.Err() != nil {
 			return
 		}
+		j, err := m.claim(ctx)
+		if err == nil {
+			m.run(j)
+			if m.o.Slots != nil {
+				m.o.Slots.Release(j.TenantID)
+				// A job of this tenant passed over for want of a slot
+				// may run now.
+				m.signal()
+			}
+			continue
+		}
+		if !errors.Is(err, store.ErrNotFound) && ctx.Err() == nil {
+			m.o.Log.Error("job claim", "error", err.Error())
+		}
+		// Nothing to claim: a submission or a freed slot wakes a runner
+		// (Wake); the poll finds jobs submitted on another gateway and
+		// those passed over for want of a slot whose Slots do not wake.
+		t := time.NewTimer(m.o.Poll)
+		select {
+		case <-m.wake:
+		case <-t.C:
+		case <-ctx.Done():
+		}
+		t.Stop()
 	}
+}
+
+// claim claims the next job whose tenant has a free slot.
+func (m *Manager) claim(ctx context.Context) (*store.Job, error) {
+	var accept func(int64) bool
+	held := int64(-1)
+	if m.o.Slots != nil {
+		accept = func(tenantID int64) bool {
+			if held >= 0 { // a claim tried again: the slot of the first try goes back
+				m.o.Slots.Release(held)
+				held = -1
+			}
+			if !m.o.Slots.Acquire(tenantID) {
+				return false
+			}
+			held = tenantID
+			return true
+		}
+	}
+	j, err := m.o.DB.ClaimJob(ctx, m.owner, m.o.Lease, accept)
+	if err != nil && held >= 0 {
+		m.o.Slots.Release(held)
+	}
+	return j, err
 }
 
 // SlotPoll is how often an idle runner looks again at the jobs it passed
@@ -579,23 +572,11 @@ const SlotPoll = time.Second
 // manager.
 func (m *Manager) Wake() { m.signal() }
 
-// run checks one job of the queue.
-func (m *Manager) run(r ref) {
+// run checks a job claimed from the queue, holding its lease meanwhile.
+func (m *Manager) run(j *store.Job) {
 	ctx := m.checkCtx
-	log := m.o.Log.With("tenant", r.slug, "job_id", r.id)
-	if err := m.o.DB.StartJob(ctx, r.tenantID, r.id); err != nil {
-		if !errors.Is(err, store.ErrNotFound) { // deleted or expired meanwhile: nothing to do
-			log.Error("job start", "error", err.Error())
-		}
-		return
-	}
-	j, err := m.o.DB.Job(ctx, r.tenantID, r.id)
-	if err != nil {
-		log.Error("job read", "error", err.Error())
-		return
-	}
-	log = log.With("mode", j.Mode)
-	dir := m.dir(r.slug, r.id)
+	log := m.o.Log.With("tenant", j.TenantSlug, "job_id", j.ID, "mode", j.Mode)
+	dir := m.dir(j.TenantSlug, j.ID)
 	if j.Attempts > m.o.MaxAttempts {
 		m.finish(log, j, nil, nil, fmt.Sprintf("gave up after %d attempts", m.o.MaxAttempts))
 		return
@@ -606,25 +587,38 @@ func (m *Manager) run(r ref) {
 		return
 	}
 	cctx, cancel := context.WithTimeout(ctx, m.o.CheckTimeout)
+	lost := m.hold(cctx, cancel, j)
 	rep, err := m.check(cctx, log, checker.Request{Data: data, Language: j.Language, HTML: j.HTML, TenantID: j.TenantID, Mode: j.Mode, ID: j.ID})
 	cancel()
+	if lost() {
+		// Deleted, or its lease ran out and the job is another
+		// gateway's now: this check's result is not recorded.
+		log.Warn("job lease lost; the check's result is dropped")
+		return
+	}
 	if err != nil {
 		switch {
+		case ctx.Err() != nil && m.o.Shared:
+			if err := m.o.DB.RequeueJob(context.WithoutCancel(ctx), j.TenantID, j.ID, true, time.Time{}); err != nil && !errors.Is(err, store.ErrNotFound) {
+				log.Error("job requeue", "error", err.Error())
+			}
+			log.Warn("job cut off by the shutdown; it is queued again for the other gateways")
 		case ctx.Err() != nil:
-			log.Warn("job cut off by the shutdown; it is re-queued at the next start")
+			log.Warn("job cut off by the shutdown; it is queued again at the next start")
 		case errors.Is(err, checker.ErrNoWorker) && m.o.NoWorkerWait > 0 && m.o.DB.Now().Sub(j.CreatedAt) < m.o.NoWorkerWait:
 			// A check whose worker broke off may be what broke it: it
 			// counts towards MaxAttempts, so such an invoice is not
 			// sent to the workers again and again until NoWorkerWait.
 			counted := errors.Is(err, checker.ErrWorkersFailed)
-			if err := m.o.DB.RequeueJob(context.WithoutCancel(ctx), j.TenantID, j.ID, counted); err != nil {
+			notBefore := m.o.DB.Now().Add(m.o.NoWorkerRetry)
+			if err := m.o.DB.RequeueJob(context.WithoutCancel(ctx), j.TenantID, j.ID, counted, notBefore); err != nil {
 				if !errors.Is(err, store.ErrNotFound) {
 					log.Error("job requeue", "error", err.Error())
 				}
 				return
 			}
 			log.Warn("no healthy worker; the job waits for one", "retry_in", m.o.NoWorkerRetry.String())
-			m.later(r)
+			m.later(j)
 		case errors.Is(err, context.DeadlineExceeded):
 			m.finish(log, j, nil, nil, fmt.Sprintf("the check did not finish within %s", m.o.CheckTimeout))
 		default:
@@ -665,14 +659,42 @@ func (m *Manager) check(ctx context.Context, log *slog.Logger, req checker.Reque
 	return m.o.Worker.Check(ctx, req)
 }
 
-// later puts r back into the queue after NoWorkerRetry, unless the
-// manager stops first (the job stays queued in the table and is
-// re-queued at the next start).
-func (m *Manager) later(r ref) {
+// hold renews the lease of the claimed job j every third of a lease
+// while ctx (the check's) lasts. Once a renewal finds the lease lost (the
+// job was deleted, or the lease ran out and another gateway took it), it
+// cancels the check; lost then reports true.
+func (m *Manager) hold(ctx context.Context, cancel context.CancelFunc, j *store.Job) (lost func() bool) {
+	var gone atomic.Bool
+	go func() {
+		t := time.NewTicker(m.o.Lease / 3)
+		defer t.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-t.C:
+			}
+			err := m.o.DB.RenewJobLease(ctx, j.TenantID, j.ID, m.owner, m.o.Lease)
+			if errors.Is(err, store.ErrNotFound) {
+				gone.Store(true)
+				cancel()
+				return
+			}
+			if err != nil && ctx.Err() == nil {
+				m.o.Log.Error("job lease renewal", "job_id", j.ID, "error", err.Error())
+			}
+		}
+	}()
+	return gone.Load
+}
+
+// later lets the job, queued again to wait for a healthy worker, be
+// claimed after NoWorkerRetry, unless the manager stops first (the job
+// stays queued in the table: the next start, or another gateway after
+// the wait, takes it).
+func (m *Manager) later(j *store.Job) {
 	m.mu.Lock()
 	stop := m.runCtx
-	m.waiting++
-	m.pending[r.tenantID]++
 	m.mu.Unlock()
 	if stop == nil {
 		stop = m.checkCtx
@@ -682,17 +704,12 @@ func (m *Manager) later(r ref) {
 		defer t.Stop()
 		select {
 		case <-stop.Done():
-			m.mu.Lock()
-			m.waiting--
-			m.unpend(r.tenantID)
-			m.mu.Unlock()
 			return
 		case <-t.C:
 		}
-		m.mu.Lock()
-		m.waiting--
-		m.push(r)
-		m.mu.Unlock()
+		if err := m.o.DB.ReadyJob(context.WithoutCancel(stop), j.TenantID, j.ID); err != nil {
+			m.o.Log.Error("job ready", "job_id", j.ID, "error", err.Error())
+		}
 		m.signal()
 	}()
 }
@@ -881,7 +898,6 @@ func (m *Manager) SweepNow(ctx context.Context) error {
 		case err != nil:
 			errs = append(errs, err)
 		default:
-			m.drop(j.TenantID, j.ID)
 			m.o.Log.Warn("job failed: still queued at its expiry", "tenant", j.TenantSlug, "job_id", j.ID, "mode", j.Mode)
 			if m.o.Refund != nil {
 				m.o.Refund(ctx, j.TenantID, j.CreatedAt)

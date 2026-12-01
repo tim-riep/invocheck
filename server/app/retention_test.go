@@ -46,8 +46,7 @@ func newRetentionServerEnc(t *testing.T, second blob.Store, encrypt bool) (*pane
 	t.Helper()
 	c := testConfig(nil)
 	d, db, keys := testDeps(t, c, nil)
-	clk := &clock{}
-	db.Now = clk.Now
+	clk := clockOf(db)
 	def, err := blob.NewFS(filepath.Join(t.TempDir(), "default"))
 	if err != nil {
 		t.Fatal(err)

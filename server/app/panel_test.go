@@ -75,8 +75,7 @@ func newPanelServerWith(t *testing.T, mod func(*config.Config), tls bool, w chec
 	t.Helper()
 	c := testConfig(mod)
 	d, db, keys := testDeps(t, c, w)
-	clk := &clock{}
-	db.Now = clk.Now
+	clk := clockOf(db)
 	logs := &syncBuffer{}
 	d.Log = testLogger(logs)
 	pn := panel.New(panel.Options{
