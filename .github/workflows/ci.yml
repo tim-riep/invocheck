@@ -17,10 +17,13 @@ env:
 jobs:
   test:
     runs-on: ubuntu-latest
-    # The store's tests run on PostgreSQL as well (INVOCHECK_TEST_PG).
+    # The store's tests run on PostgreSQL as well (INVOCHECK_TEST_PG), on
+    # the oldest version the README names (13): SQL that only newer
+    # versions take (a subquery in FROM without an alias needs 16) fails
+    # here rather than at an operator's. The HA test runs on 17.
     services:
       postgres:
-        image: postgres:17-alpine
+        image: postgres:13-alpine
         env:
           POSTGRES_PASSWORD: invocheck
           POSTGRES_DB: invocheck

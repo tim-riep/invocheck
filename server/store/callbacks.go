@@ -77,7 +77,7 @@ func (d *DB) DueDeliveries(ctx context.Context, limit, perTenant int) ([]*Delive
 		perTenant = limit
 	}
 	rows, err := d.sql.QueryContext(ctx, `SELECT `+deliveryCols+` FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY tenant_id ORDER BY next_at, id) AS n
-		FROM callback_deliveries WHERE state = 'pending' AND next_at <= ?) WHERE n <= ? ORDER BY next_at, id LIMIT ?`, d.now(), perTenant, limit)
+		FROM callback_deliveries WHERE state = 'pending' AND next_at <= ?) due WHERE n <= ? ORDER BY next_at, id LIMIT ?`, d.now(), perTenant, limit)
 	if err != nil {
 		return nil, err
 	}
