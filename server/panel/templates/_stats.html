@@ -17,7 +17,11 @@
     </g>{{end}}
     <line class="axis" x1="{{$c.Left}}" x2="{{$c.Right}}" y1="{{$c.Bottom}}" y2="{{$c.Bottom}}"></line>
   </svg>
-  {{if .Empty}}<p class="note">{{$.T "stats.empty"}}</p>{{end}}
+  {{if .Empty}}<p class="note">{{$.T "stats.empty"}}</p>{{else}}
+  <details class="chartdata"><summary>{{$.T "stats.chart_table"}}</summary>
+  <table><thead><tr><th>{{$.T "stats.chart_bar"}}</th><th>{{$.T "stats.checks"}}</th><th>{{$.T "stats.new_documents"}}</th><th>{{$.T "stats.duplicates"}}</th><th>{{$.T "stats.uncountable"}}</th></tr></thead>
+  <tbody>{{range .Bars}}<tr><td>{{.Label}}</td><td>{{.Row.Checks}}</td><td>{{.Row.Documents}}</td><td>{{dups .Row}}</td><td>{{.Row.Uncountable}}</td></tr>{{end}}</tbody></table>
+  </details>{{end}}
 </figure>
 {{end}}
 </div>

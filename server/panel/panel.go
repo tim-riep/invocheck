@@ -364,6 +364,9 @@ type view struct {
 	// Secret is shown once (a new API key, password or callback secret).
 	Secret string
 	Data   any
+	// Export is whether the tenant's data export is on (it needs the
+	// retention service).
+	Export bool
 }
 
 // T returns the text of key in the page's language, formatted with args.
@@ -373,7 +376,7 @@ func (v *view) T(key string, args ...any) string { return text(v.Lang, key, args
 func (v *view) IsOwner() bool { return v.User != nil && v.User.Role == store.RoleOwner }
 
 func (p *Panel) view(rq *request, nav string) *view {
-	v := &view{Lang: rq.lang, Base: rq.base, Tenant: rq.tenant, User: rq.user(), Nav: nav}
+	v := &view{Lang: rq.lang, Base: rq.base, Tenant: rq.tenant, User: rq.user(), Nav: nav, Export: p.o.Retention != nil}
 	if rq.session != nil {
 		v.CSRF = rq.session.CSRFToken
 	}

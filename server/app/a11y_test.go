@@ -186,6 +186,21 @@ func a11yProblems(body, lang string) []string {
 			if role != "img" || !(named(n) || hasTitle) {
 				add("svg is neither hidden nor an image with a name: %s", desc(n))
 			}
+			// A chart in a figure carries its numbers as a table too, or
+			// the note that it has none.
+			if fig := inside(n, atom.Figure); fig != nil {
+				hasTable := false
+				for _, m := range all {
+					cls, _ := attr(m, "class")
+					if (m.DataAtom == atom.Table || m.DataAtom == atom.P && cls == "note") && inside(m, atom.Figure) == fig {
+						hasTable = true
+						break
+					}
+				}
+				if !hasTable {
+					add("chart without a table of its numbers: %s", desc(n))
+				}
+			}
 			charts++
 		}
 	}
@@ -201,12 +216,12 @@ func a11yProblems(body, lang string) []string {
 func TestA11yRules(t *testing.T) {
 	bad := `<!doctype html><html><head><title></title></head><body><nav><a href="/x"></a></nav>
 <input name="q"><select name="s"></select><button></button><img src="a.png"><iframe src="r"></iframe>
-<svg viewBox="0 0 1 1"></svg><table><tr><td>1</td></tr></table></body></html>`
+<svg viewBox="0 0 1 1"></svg><figure><svg role="img" aria-label="C"></svg></figure><table><tr><td>1</td></tr></table></body></html>`
 	got := strings.Join(a11yProblems(bad, "en"), "\n")
 	for _, want := range []string{`<html lang="">`, "empty <title>", "form control without a label: <input name=\"q\"/>",
 		"form control without a label: <select name=\"s\">", "button without a name", "link without a name",
 		"image without alt", "frame without a title", "navigation without a name", "table without header cells",
-		"svg is neither hidden", "0 headings of level one"} {
+		"svg is neither hidden", "chart without a table of its numbers", "0 headings of level one"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("no %q in\n%s", want, got)
 		}
@@ -214,7 +229,7 @@ func TestA11yRules(t *testing.T) {
 	good := `<!doctype html><html lang="en"><head><title>T</title></head><body><nav aria-label="Main"><a href="/x">X</a></nav><h1>T</h1>
 <label>Q <input name="q"></label><label for="s">S</label><select id="s" name="s"></select><input type="search" aria-label="Find">
 <button>Go</button><button aria-label="Close"><svg aria-hidden="true"></svg></button><img src="a.png" alt="">
-<iframe src="r" title="Report"></iframe><svg role="img" aria-label="Chart"><title>Bar</title></svg>
+<iframe src="r" title="Report"></iframe><figure><svg role="img" aria-label="Chart"><title>Bar</title></svg><table><tr><th>N</th></tr></table></figure>
 <table><tr><th>N</th></tr><tr><td>1</td></tr></table></body></html>`
 	if p := a11yProblems(good, "en"); len(p) != 0 {
 		t.Errorf("problems in a good page: %q", p)
@@ -267,12 +282,14 @@ func TestPanelsAccessible(t *testing.T) {
 		for _, p := range tenantIn {
 			check(t, b, "/acme/panel/"+p, lang)
 		}
+		checkNav(t, b, "/acme/panel/")
 		a := pf.browser(t)
 		a.lang = lang
 		a.adminLogin()
 		for _, p := range adminIn {
 			check(t, a, "/admin/"+p, lang)
 		}
+		checkNav(t, a, "/admin/")
 	}
 	// The shared entry point is not on the measured server.
 	sp := newPanelServer(t, nil, true)
@@ -280,6 +297,26 @@ func TestPanelsAccessible(t *testing.T) {
 		b := sp.browser(t)
 		b.lang = lang
 		check(t, b, "/shared/login", lang)
+	}
+}
+
+var navLinks = regexp.MustCompile(`(?s)<nav aria-label="[^"]*">(.*?)</nav>`)
+var hrefs = regexp.MustCompile(`href="([^"#]+)"`)
+
+// checkNav follows every link of the main navigation of page: none of
+// them may lead to a page that is not there.
+func checkNav(t *testing.T, b *browser, page string) {
+	t.Helper()
+	_, body := b.get(page)
+	m := navLinks.FindStringSubmatch(body)
+	if m == nil {
+		t.Errorf("%s: no main navigation", page)
+		return
+	}
+	for _, h := range hrefs.FindAllStringSubmatch(m[1], -1) {
+		if resp, _ := b.get(h[1]); resp.StatusCode != http.StatusOK {
+			t.Errorf("%s: the navigation links %s: %s", page, h[1], resp.Status)
+		}
 	}
 }
 

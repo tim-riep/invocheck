@@ -68,6 +68,10 @@ figure.chart svg { display: block; width: 100%; height: auto; }
 .s1 { fill: #2a78d6; background: #2a78d6; }
 .s2 { fill: #eb6834; background: #eb6834; }
 .s3 { fill: #1baf7a; background: #1baf7a; }
+details.chartdata { margin-top: .5rem; }
+details.chartdata summary { color: var(--accent); cursor: pointer; }
+details.chartdata table { margin-top: .5rem; }
+form.card + table, form.card + p { margin-top: 1rem; }
 .note { color: var(--muted); font-size: .9rem; }
 form.filters { max-width: none; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); align-items: end; }
 form.filters fieldset { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin: 0; border: 1px solid var(--line); border-radius: 4px; }
