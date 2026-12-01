@@ -1306,7 +1306,13 @@ a leader lease.
 
 **H5 Sessions and panel state audit.** No per-gateway state left in the
 panels and OIDC; touch throttling; a test that logs in on one panel
-instance and continues on another.
+instance and continues on another. *Mostly done:* the inventory above
+found no session, CSRF or OIDC state in a gateway's memory (OIDC state
+and nonce are in cookies), `last_seen_at` is written at most once a
+minute already, and `TestPanelSessionAcrossGateways` logs in on one
+gateway, uses the session and a CSRF token of the first on a second
+gateway over the same database, logs out there and finds the session
+gone on the first. Left: the login limiter (H4).
 
 **H6 Leader leases for sweepers and callback claims.** `leader_leases`,
 the sweepers under it, deliveries claimed with a lease; tests with two
