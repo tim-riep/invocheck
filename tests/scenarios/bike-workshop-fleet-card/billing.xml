@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A bicycle workshop in Bremen services six electric cargo bikes of a
+     courier cooperative: the inspection with a fleet allowance of 7.5 % on
+     the line, a frame repair in quarter hours with a welding charge on the
+     line, spokes priced per ten pieces (35 spokes, 8.715 rounded half up to
+     8.72), brake pads at a gross price with a discount, the disposal of old
+     tyres, and two workshop manuals at the reduced rate of 7 % with a
+     regular customer allowance of 2 % (0.996, rounded to 1.00) on the
+     document. An express charge at 19 % for the repair within 24 hours.
+     The courier pays by card when collecting the bikes (48). Made up for
+     invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>SW-2026-11-0412</DocumentNumber>
+  <IssueDate>2026-11-25</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-11-25</PaymentDueDate>
+  <BuyerReference>Flotte Nord, Wartung November</BuyerReference>
+  <PurchaseOrderReference>HK-W-2026-118</PurchaseOrderReference>
+  <PaymentTerms>Bezahlt mit Karte bei Abholung am 25.11.2026.</PaymentTerms>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Speichenwerk Fahrradmanufaktur GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 38812 HB</LegalRegistrationIdentifier>
+    <VATIdentifier>DE481516239</VATIdentifier>
+    <PostalAddress><Line1>Am Speicher XI 7</Line1><City>Bremen</City><PostCode>28217</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Werkstatt</ContactPoint><Telephone>+49 421 3364120</Telephone><Email>werkstatt@speichenwerk.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Hansekurier Lastenrad eG</Name>
+    <VATIdentifier>DE369120580</VATIdentifier>
+    <PostalAddress><Line1>Stephanikirchweide 3</Line1><City>Bremen</City><PostCode>28195</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <ActualDeliveryDate>2026-11-25</ActualDeliveryDate>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>48</PaymentMeansCode>
+    <RemittanceInformation>SW-2026-11-0412</RemittanceInformation>
+    <PaymentCard><PrimaryAccountNumber>4417</PrimaryAccountNumber><HolderName>Hansekurier Lastenrad eG</HolderName></PaymentCard>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>1.00</Amount><BaseAmount>49.80</BaseAmount><Percentage>2</Percentage><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate><Reason>Stammkundenrabatt Fachliteratur</Reason><ReasonCode>95</ReasonCode></DocumentAllowance>
+  <DocumentCharge><Amount>45.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Expresszuschlag Fertigstellung binnen 24 Stunden</Reason></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>932.89</LineNetTotal>
+    <AllowanceTotal>1.00</AllowanceTotal>
+    <ChargeTotal>45.00</ChargeTotal>
+    <TotalWithoutVAT>976.89</TotalWithoutVAT>
+    <VATTotal>179.76</VATTotal>
+    <TotalWithVAT>1156.65</TotalWithVAT>
+    <AmountDue>1156.65</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>928.09</TaxableAmount><VATAmount>176.34</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>48.80</TaxableAmount><VATAmount>3.42</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>493.95</NetAmount>
+    <Allowance><Amount>40.05</Amount><BaseAmount>534.00</BaseAmount><Percentage>7.5</Percentage><Reason>Flottenrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>89.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Inspektion E-Lastenrad, Pauschale</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>2.75</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>199.50</NetAmount>
+    <Charge><Amount>12.50</Amount><Reason>Zuschlag Schweißarbeiten Rahmen</Reason></Charge>
+    <PriceDetails><NetPrice>68.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Arbeitszeit Rahmenreparatur, je Stunde</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>35</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>8.72</NetAmount>
+    <PriceDetails><NetPrice>2.49</NetPrice><BaseQuantity>10</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Speiche Edelstahl 2,0 mm, je 10 Stück</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>160.92</NetAmount>
+    <PriceDetails><NetPrice>13.41</NetPrice><PriceDiscount>1.49</PriceDiscount><GrossPrice>14.90</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bremsbeläge Scheibenbremse, Satz</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>49.80</NetAmount>
+    <PriceDetails><NetPrice>24.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Werkstatthandbuch Lastenräder, 3. Auflage</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>6</LineIdentifier>
+    <Quantity>8</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>20.00</NetAmount>
+    <PriceDetails><NetPrice>2.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Entsorgung Altreifen</Name></ItemInformation>
+  </Line>
+</BillingDocument>

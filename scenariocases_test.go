@@ -1497,6 +1497,67 @@ var scenarios = []scenario{
 		{name: "charge-exempt", about: "the travel charge put on E, the breakdown kept",
 			edits: []edit{{"<VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Anfahrt", "<VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate><Reason>Anfahrt"}}, expect: rulesFor("BR-E-08", "BR-S-08")},
 	}},
+	// Many lines with allowances and charges on lines and document and
+	// amounts that round half up, paid by card.
+	{name: "bike-workshop-fleet-card", cius: zugferdEN16931, key: vatKey("DE481516239", "SW-2026-11-0412"), variants: []scenarioVariant{
+		{name: "second-card", about: "a second card (BG-18) in the payment instructions",
+			edits: []edit{{"</PaymentCard>", "</PaymentCard><PaymentCard><PrimaryAccountNumber>0815</PrimaryAccountNumber><HolderName>J. Petersen</HolderName></PaymentCard>"}},
+			// UBL-SR-54 and CII-SR-495 say what BR-66 says; BR-66 does not
+			// fire, as it counts the payment instructions; CII allows one
+			// card per payment means in its schema too.
+			expect: map[string][]string{"ubl": {"UBL-SR-54"}, "cii": {"(structural)", "CII-SR-495"}}},
+		{name: "payment-means-code", about: "a card payment with an empty payment means code (BT-81)",
+			edits: []edit{{"<PaymentMeansCode>48</PaymentMeansCode>", "<PaymentMeansCode></PaymentMeansCode>"}},
+			// The element is there, so BR-49 holds; R008 of FeRD is a warning.
+			expect: rulesFor("BR-CL-16")},
+		{name: "express-charge-rate", about: "the express charge at 7 % like the manuals, the breakdown unchanged",
+			edits: []edit{{"<VATRate>19</VATRate><Reason>Expresszuschlag", "<VATRate>7</VATRate><Reason>Expresszuschlag"}}, expect: rulesFor("BR-S-08")},
+		{name: "allowance-rounded-down", about: "the regular customer allowance cut off to 0.99 instead of rounded to 1.00, the totals kept",
+			edits: []edit{{"<DocumentAllowance><Amount>1.00</Amount>", "<DocumentAllowance><Amount>0.99</Amount>"}},
+			// BR-S-08 of CEN for UBL allows the taxable amount to differ by
+			// less than one unit, the one for CII does not.
+			expect: map[string][]string{"ubl": {"BR-CO-11"}, "cii": {"BR-CO-11", "BR-S-08"}}},
+	}},
+	// A credit note in a currency other than the accounting currency. It
+	// credits two invoices but names only one in BG-3: the CII of CEN
+	// allows one ram:InvoiceReferencedDocument, and the way back from CII
+	// takes only the first, without a finding for the second (ZUGFeRD
+	// allows more).
+	{name: "toy-wholesale-credit-note-usd", cius: zugferdEN16931, key: vatKey("DE527183644", "GS-USD-2026-0142"), variants: []scenarioVariant{
+		{name: "accounting-vat-total", about: "the accounting currency (BT-6) without the VAT total in it (BT-111)",
+			edits: []edit{{"<VATTotalInAccountingCurrency>196.00</VATTotalInAccountingCurrency>", ""}},
+			// BR-DEC-15 of CEN for CII wants a total in the accounting
+			// currency with two decimals as soon as there is one in any
+			// currency, so it fails too.
+			expect: map[string][]string{"ubl": {"BR-53"}, "cii": {"BR-53", "BR-DEC-15"}}},
+		{name: "preceding-number", about: "the preceding invoice with its date but without number (BT-25)",
+			edits:  []edit{{"<Reference>RE-USD-2026-0981</Reference>", ""}},
+			expect: map[string][]string{"ubl": {"BR-55", "UBL-SR-07"}, "cii": {"BR-55", "FX-SCH-A-000415"}}},
+		{name: "refund-account", about: "a refund by SEPA credit transfer without the account (BT-84)",
+			edits:  []edit{{"<AccountIdentifier>DE50760501010007364829</AccountIdentifier>", ""}},
+			expect: map[string][]string{"ubl": {"BR-50"}, "cii": {"BR-50", "BR-61", "CII-SR-470"}}},
+	}},
+	// Three supporting documents: two embedded, one external. EN 16931
+	// does not check a charge against its base and percentage, so a base
+	// of the expenses that includes the copies (5 % of 20977.10 is not
+	// 1040.00) is no variant.
+	{name: "architect-final-fee-attachments", cius: zugferdEN16931, key: vatKey("DE618033981", "HI-2026-0219"), variants: []scenarioVariant{
+		{name: "attachment-filename", about: "the embedded photo without file name",
+			edits:  []edit{{` filename="aufmass-giebel.png"`, ""}},
+			expect: map[string][]string{"ubl": {"UBL-DT-07"}, "cii": {"(structural)", "CII-DT-106", "FX-SCH-A-000286"}}},
+		{name: "attachment-reference", about: "the external plans without the identifier of the supporting document (BT-122)",
+			edits:  []edit{{"<Reference>PLANSATZ-A-2026-11</Reference>", ""}},
+			expect: map[string][]string{"ubl": {"BR-52"}, "cii": {"BR-52", "FX-SCH-A-000563"}}},
+	}},
+	// An XRechnung whose only service dates are the periods of its lines.
+	{name: "xrechnung-music-school-line-periods", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: taxKey("60/231/14408", "KW-2026-11-0087"), variants: []scenarioVariant{
+		{name: "line-period", about: "the sheet music without period, so no line, no period and no delivery date of the document date the service",
+			edits: []edit{{"<BillingPeriod><StartDate>2026-11-03</StartDate><EndDate>2026-11-03</EndDate></BillingPeriod>", ""}}, expect: rulesFor("BR-DE-TMP-32"), warn: true},
+		{name: "creditor-identifier", about: "a direct debit without the creditor identifier (BT-90)",
+			edits: []edit{{"<CreditorIdentifier>DE90ZZZ0000412345</CreditorIdentifier>", ""}}, expect: rulesFor("BR-DE-30"), reject: true},
+		{name: "exempt-rate", about: "the orchestra exempt (E) with a VAT rate of 7 %",
+			edits: []edit{{"<VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate></VATInformation>\n    <ItemInformation><Name>Leitung", "<VATCategoryCode>E</VATCategoryCode><VATRate>7</VATRate></VATInformation>\n    <ItemInformation><Name>Leitung"}}, expect: rulesFor("BR-E-05")},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

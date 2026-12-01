@@ -2357,7 +2357,26 @@ and e-mail addresses, and fails the run if it finds one.
   prescribed therapy (E) and a back training course at 19 % with a travel
   charge whose VAT rounds half up, whose variants drop the exemption reason
   (BR-E-10) or the tax number (BR-E-02, BR-S-02, BR-S-04) or put the
-  charge on E (BR-E-08, BR-S-08).
+  charge on E (BR-E-08, BR-S-08). A bicycle workshop paid by card has
+  allowances and charges on lines and document, a price per ten pieces and
+  amounts that round half up; its variants add a second card (UBL-SR-54,
+  CII-SR-495, which say what BR-66 says), empty the payment means code
+  (BR-CL-16), put the express charge on 7 % (BR-S-08) or cut the allowance
+  off at the cent (BR-CO-11, and BR-S-08 only in CII, as BR-S-08 of CEN
+  for UBL allows a difference below one unit). An XRechnung of a music
+  school with only its tax number dates its service only by the periods of
+  all its lines; without one the variant gets the information BR-DE-TMP-32
+  and stays valid. A credit note in US dollars with the VAT also in euro
+  (BT-6) breaks BR-53 (and in CII BR-DEC-15 of CEN, which wants a total in
+  the accounting currency as soon as there is one), BR-55 or BR-50. It
+  names only one of the two invoices it credits in BG-3: the way back from
+  CII takes only the first ram:InvoiceReferencedDocument (the CII of CEN
+  allows one) and reports no finding for a second one, which ZUGFeRD
+  allows. An architects' final invoice deducts two instalments and carries
+  an embedded PDF and PNG and an external URI (three BG-24); its variants
+  leave out a file name (UBL-DT-07, CII-DT-106) or the reference of an
+  external document (BR-52). EN 16931 does not check a charge against its
+  base amount and percentage.
   One case
   cannot be a variant: CEN does not report BR-CO-25 (an amount due
   without due date or payment terms). CEN checks a VAT amount only to

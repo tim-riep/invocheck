@@ -4,6 +4,8 @@
 # Written by TestScenarios.
 advance-payment/valid-cii.xml	VAT	DE123456788	SC-2026-0950
 advance-payment/valid-ubl.xml	VAT	DE123456788	SC-2026-0950
+architect-final-fee-attachments/valid-cii.xml	VAT	DE618033981	HI-2026-0219
+architect-final-fee-attachments/valid-ubl.xml	VAT	DE618033981	HI-2026-0219
 austria-garden-centre/valid-cii.xml	VAT	ATU76543215	RE-2026-11-0233
 austria-garden-centre/valid-ubl.xml	VAT	ATU76543215	RE-2026-11-0233
 balcony-solar-cash/valid-cii.xml	VAT	DE265358974	K3-2026-118734
@@ -12,6 +14,8 @@ belgian-clearing/valid-cii.xml	VAT	BE0123456749	VF/2026/11/0418
 belgian-clearing/valid-ubl.xml	VAT	BE0123456749	VF/2026/11/0418
 beverage-wholesale-empties/valid-cii.xml	VAT	DE415926530	GH-2026-11-03318
 beverage-wholesale-empties/valid-ubl.xml	VAT	DE415926530	GH-2026-11-03318
+bike-workshop-fleet-card/valid-cii.xml	VAT	DE481516239	SW-2026-11-0412
+bike-workshop-fleet-card/valid-ubl.xml	VAT	DE481516239	SW-2026-11-0412
 bulgarian-printer-credit-note-euro/valid-cii.xml	VAT	BG204187364	0000000412
 bulgarian-printer-credit-note-euro/valid-ubl.xml	VAT	BG204187364	0000000412
 canary-islands/valid-cii.xml	VAT	ESA12345674	LP-2026/0457
@@ -158,6 +162,8 @@ swiss-mountain-hotel-qr-bill/valid-cii.xml	VAT	CHE-109.322.551 MWST	BH-27-00094
 swiss-mountain-hotel-qr-bill/valid-ubl.xml	VAT	CHE-109.322.551 MWST	BH-27-00094
 tax-representative/valid-cii.xml	-
 tax-representative/valid-ubl.xml	-
+toy-wholesale-credit-note-usd/valid-cii.xml	VAT	DE527183644	GS-USD-2026-0142
+toy-wholesale-credit-note-usd/valid-ubl.xml	VAT	DE527183644	GS-USD-2026-0142
 trade-fair-five-categories/valid-cii.xml	VAT	DE555666771	MB-2026-11-0412
 trade-fair-five-categories/valid-ubl.xml	VAT	DE555666771	MB-2026-11-0412
 travel-agency-credit-note/valid-cii.xml	VAT	DE577215669	NL-GS-2026-0031
@@ -202,6 +208,8 @@ xrechnung-heat-direct-debit-payee/valid-cii.xml	VAT	DE334455664	WV-2026-10-55102
 xrechnung-heat-direct-debit-payee/valid-ubl.xml	VAT	DE334455664	WV-2026-10-55102
 xrechnung-heating-oil-gross-prices/valid-cii.xml	VAT	DE207531866	HO-2026-11-3381
 xrechnung-heating-oil-gross-prices/valid-ubl.xml	VAT	DE207531866	HO-2026-11-3381
+xrechnung-music-school-line-periods/valid-cii.xml	TAX	60/231/14408	KW-2026-11-0087
+xrechnung-music-school-line-periods/valid-ubl.xml	TAX	60/231/14408	KW-2026-11-0087
 xrechnung-occupational-physician/valid-cii.xml	TAX	203/250/61147	AM-2026-1031
 xrechnung-occupational-physician/valid-ubl.xml	TAX	203/250/61147	AM-2026-1031
 xrechnung-partial-invoice/valid-cii.xml	VAT	DE135792460	AR-2026-0312-02

@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- An architects' partnership bills a housing cooperative the detailed
+     design of a building as a lump sum, a measured survey by the hour and
+     plan copies, plus the flat charge for expenses of 5 % of the fees (not
+     of the copies) agreed in the contract. Two instalments paid before are
+     deducted (BT-113). The invoice carries the fee calculation as an
+     embedded PDF, a photo of the survey as an embedded PNG and refers to
+     the plans by an external URI (three BG-24). Paid by SEPA credit
+     transfer (58). Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>HI-2026-0219</DocumentNumber>
+  <IssueDate>2026-11-27</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-11</PaymentDueDate>
+  <BuyerReference>Bauabteilung, Herr Okafor</BuyerReference>
+  <ProjectReference>WBG-NEUBAU-AM-STADTGRABEN</ProjectReference>
+  <ContractReference>ArchV-2025-07</ContractReference>
+  <PaymentTerms>Zahlbar bis 11.12.2026 ohne Abzug. Abschlagszahlungen vom 15.07.2026 und 30.09.2026 abgezogen.</PaymentTerms>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Hollmann + Ilic Architekten PartGmbB</Name>
+    <LegalRegistrationIdentifier>PR 1187</LegalRegistrationIdentifier>
+    <VATIdentifier>DE618033981</VATIdentifier>
+    <PostalAddress><Line1>Am Stadtgraben 12</Line1><City>Münster</City><PostCode>48143</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Büro</ContactPoint><Telephone>+49 251 4890210</Telephone><Email>buero@hollmann-ilic.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Wohnungsbaugenossenschaft Münsterland eG</Name>
+    <PostalAddress><Line1>Hammer Straße 140</Line1><City>Münster</City><PostCode>48153</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <BillingPeriod><StartDate>2026-07-01</StartDate><EndDate>2026-11-20</EndDate></BillingPeriod>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>HI-2026-0219</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE42300500000071234567</AccountIdentifier><AccountName>Hollmann + Ilic Architekten PartGmbB</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentCharge><Amount>1040.00</Amount><BaseAmount>20800.00</BaseAmount><Percentage>5</Percentage><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Nebenkostenpauschale nach Architektenvertrag</Reason></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>20977.10</LineNetTotal>
+    <ChargeTotal>1040.00</ChargeTotal>
+    <TotalWithoutVAT>22017.10</TotalWithoutVAT>
+    <VATTotal>4183.25</VATTotal>
+    <TotalWithVAT>26200.35</TotalWithVAT>
+    <PaidAmount>15000.00</PaidAmount>
+    <AmountDue>11200.35</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>22017.10</TaxableAmount><VATAmount>4183.25</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <SupportingDocument><Reference>HB-2026-0219</Reference><Description>Honorarberechnung Leistungsphase 5</Description><Attachment mimeCode="application/pdf" filename="honorarberechnung-lph5.pdf">JVBERi0xLjQKMSAwIG9iajw8L1R5cGUvQ2F0YWxvZz4+ZW5kb2JqCnRyYWlsZXI8PC9Sb290IDEgMCBSPj4KJSVFT0YK</Attachment></SupportingDocument>
+  <SupportingDocument><Reference>FOTO-AUFMASS-03</Reference><Description>Foto Bestandsaufmaß Giebelwand</Description><Attachment mimeCode="image/png" filename="aufmass-giebel.png">iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4z8DwHwAFAAIBpdCh8QAAAABJRU5ErkJggg==</Attachment></SupportingDocument>
+  <SupportingDocument><Reference>PLANSATZ-A-2026-11</Reference><Description>Ausführungspläne, Planstand A</Description><ExternalLocation>https://plaene.hollmann-ilic.example/stadtgraben/planstand-a</ExternalLocation></SupportingDocument>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>LS</UnitCode>
+    <NetAmount>18640.00</NetAmount>
+    <PriceDetails><NetPrice>18640.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Honorar Leistungsphase 5, Ausführungsplanung</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>22.5</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>2160.00</NetAmount>
+    <PriceDetails><NetPrice>96.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Besondere Leistung Bestandsaufmaß, je Stunde</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>46</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>177.10</NetAmount>
+    <PriceDetails><NetPrice>3.85</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Plankopien DIN A1, farbig</Name></ItemInformation>
+  </Line>
+</BillingDocument>

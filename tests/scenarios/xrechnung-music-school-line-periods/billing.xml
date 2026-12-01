@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A music school (a GmbH with only its tax number, BT-32) bills a public
+     school for the wind band class of November in an XRechnung: group
+     lessons and the leading of the school orchestra exempt as teaching
+     (E), rented clarinets at 19 % with a cooperation allowance of 5 % on
+     the document, and sheet music at 7 %. There is neither a delivery date
+     nor an invoicing period of the document: every line has its own
+     period, which meets BR-DE-TMP-32 of XRechnung. Paid by SEPA direct
+     debit (59) with mandate, creditor identifier and debited account.
+     Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>KW-2026-11-0087</DocumentNumber>
+  <IssueDate>2026-12-01</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-15</PaymentDueDate>
+  <BuyerReference>04011000-1234512345-06</BuyerReference>
+  <ContractReference>KOOP-BLAESERKLASSE-2026</ContractReference>
+  <PaymentTerms>Der Betrag wird am 15.12.2026 per SEPA-Lastschrift eingezogen.</PaymentTerms>
+  <ProcessControl><BusinessProcess>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</BusinessProcess><SpecificationIdentifier>urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Klangwerk Weser Musikschule GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 41207 HB</LegalRegistrationIdentifier>
+    <TaxRegistrationIdentifier>60/231/14408</TaxRegistrationIdentifier>
+    <ElectronicAddress schemeID="EM">rechnung@klangwerk-weser.example</ElectronicAddress>
+    <PostalAddress><Line1>Faulenstraße 48</Line1><City>Bremen</City><PostCode>28195</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Verwaltung</ContactPoint><Telephone>+49 421 6960440</Telephone><Email>verwaltung@klangwerk-weser.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Oberschule am Waller Ring</Name>
+    <ElectronicAddress schemeID="0204">04011000-1234512345-06</ElectronicAddress>
+    <PostalAddress><Line1>Waller Ring 2</Line1><City>Bremen</City><PostCode>28219</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Sekretariat</ContactPoint><Email>sekretariat@waller-ring.example</Email></Contact>
+  </Buyer>
+  <PaymentInstructions>
+    <PaymentMeansCode>59</PaymentMeansCode>
+    <RemittanceInformation>KW-2026-11-0087</RemittanceInformation>
+    <DirectDebit><MandateReference>KW-SEPA-0412</MandateReference><CreditorIdentifier>DE90ZZZ0000412345</CreditorIdentifier><DebitedAccountIdentifier>DE54290501010412345678</DebitedAccountIdentifier></DirectDebit>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>5.70</Amount><BaseAmount>114.00</BaseAmount><Percentage>5</Percentage><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Kooperationsrabatt Mietinstrumente</Reason><ReasonCode>95</ReasonCode></DocumentAllowance>
+  <DocumentTotals>
+    <LineNetTotal>1460.80</LineNetTotal>
+    <AllowanceTotal>5.70</AllowanceTotal>
+    <TotalWithoutVAT>1455.10</TotalWithoutVAT>
+    <VATTotal>35.62</VATTotal>
+    <TotalWithVAT>1490.72</TotalWithVAT>
+    <AmountDue>1490.72</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>1132.00</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Steuerfrei nach § 4 Nr. 21 Buchst. a Doppelbuchst. bb UStG</ExemptionReason></VATBreakdown>
+  <VATBreakdown><TaxableAmount>108.30</TaxableAmount><VATAmount>20.58</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>214.80</TaxableAmount><VATAmount>15.04</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>16</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>832.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-27</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>52.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Gruppenunterricht Bläserklasse 6b, je 45 Minuten</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>300.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-04</StartDate><EndDate>2026-11-25</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>75.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Leitung Schulorchester, je Probe</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>114.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-01</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>9.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Miete Klarinette in B, je Instrument und Monat</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>24</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>214.80</NetAmount>
+    <BillingPeriod><StartDate>2026-11-03</StartDate><EndDate>2026-11-03</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>8.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Notenheft Bläserklasse, Band 2</Name></ItemInformation>
+  </Line>
+</BillingDocument>
