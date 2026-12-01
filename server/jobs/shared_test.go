@@ -2,6 +2,7 @@ package jobs
 
 import (
 	"context"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -235,5 +236,93 @@ func TestSharedStalledGatewayDropsResult(t *testing.T) {
 	}
 	if n := done.Load(); n != 0 {
 		t.Errorf("done reported %d times by the stalled gateway", n)
+	}
+}
+
+// sharedSlots counts a tenant's checks on all gateways in one counter,
+// as limits.Guard does in the database with Share.
+type sharedSlots struct {
+	mu     sync.Mutex
+	limit  int
+	shared int // the checks on all gateways
+	peak   int
+}
+
+type gatewaySlots struct {
+	s   *sharedSlots
+	n   int // running here
+	got int // taken in shared
+}
+
+func (g *gatewaySlots) Acquire(int64) bool {
+	g.s.mu.Lock()
+	defer g.s.mu.Unlock()
+	g.n++
+	return true
+}
+
+func (g *gatewaySlots) ShareSlot(context.Context, int64) bool {
+	g.s.mu.Lock()
+	defer g.s.mu.Unlock()
+	if g.s.shared >= g.s.limit {
+		return false
+	}
+	g.s.shared++
+	g.got++
+	g.s.peak = max(g.s.peak, g.s.shared)
+	return true
+}
+
+func (g *gatewaySlots) Release(int64) {
+	g.s.mu.Lock()
+	defer g.s.mu.Unlock()
+	g.n--
+	if g.got > g.n {
+		g.got--
+		g.s.shared--
+	}
+}
+
+// Two gateways whose slots are counted together run no more of a
+// tenant's checks at once than its limit, and still check every job.
+func TestSharedSlotsAcrossGateways(t *testing.T) {
+	ctx := context.Background()
+	db, tn, dir := setup(t)
+	s := &sharedSlots{limit: 1}
+	var ms []*Manager
+	var stops []context.CancelFunc
+	for range 2 {
+		m := New(Options{DB: db, Worker: &fake{}, Dir: dir, Runners: 2, Queue: 1000, CheckTimeout: time.Minute,
+			MaxAttempts: 3, TTL: time.Hour, KeepExpired: time.Hour, Shared: true, Lease: time.Second, Poll: 20 * time.Millisecond,
+			Slots: &gatewaySlots{s: s}})
+		rctx, stop := context.WithCancel(context.Background())
+		if err := m.Start(rctx); err != nil {
+			t.Fatal(err)
+		}
+		ms, stops = append(ms, m), append(stops, stop)
+	}
+	defer func() {
+		for i, m := range ms {
+			stops[i]()
+			m.Stop(time.Second)
+		}
+	}()
+	var js []*store.Job
+	for i := range 6 {
+		j, err := ms[i%2].Submit(ctx, Submission{TenantID: tn.ID, TenantSlug: tn.Slug, Data: []byte("<x/>")})
+		if err != nil {
+			t.Fatal(err)
+		}
+		js = append(js, j)
+	}
+	for _, j := range js {
+		if got := waitState(t, db, tn.ID, j.ID, store.StateDone); got.Attempts != 1 {
+			t.Errorf("job %s: %d attempts, want 1 (a deferred claim is not an attempt)", j.ID, got.Attempts)
+		}
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.peak != 1 || s.shared != 0 {
+		t.Fatalf("peak %d, left %d: want 1 and 0", s.peak, s.shared)
 	}
 }

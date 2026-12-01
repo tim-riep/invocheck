@@ -183,7 +183,7 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.List
 	guard := limits.New(db, nil, log)
 	tl := cfg.TenantLimits
 	if cfg.Database.Driver == config.DatabasePostgres {
-		guard.Share() // the requests a minute across the gateways (H4)
+		guard.Share() // the requests a minute and the checks at once across the gateways
 	}
 	guard.SetDefaults(store.Limits{Concurrent: tl.Concurrent, PerMinute: tl.PerMinute, MaxUpload: int64(tl.MaxUpload), DailyQuota: tl.DailyQuota})
 	if reg != nil {
@@ -212,6 +212,12 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.List
 	defer dl.Wait()
 	// The runners take no new job once ctx is done; the HTTP shutdown and
 	// the jobs in flight share the grace period.
+	// The check slots taken across the gateways stay live until the jobs
+	// in flight ended, then go (the deferred calls run in reverse).
+	sctx, scancel := context.WithCancel(context.WithoutCancel(ctx))
+	slotsKept := make(chan struct{})
+	go func() { guard.KeepSlots(sctx); close(slotsKept) }()
+	defer func() { scancel(); <-slotsKept }()
 	if err := jm.Start(ctx); err != nil {
 		return err
 	}

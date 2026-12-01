@@ -48,8 +48,9 @@ servers. H9 is done: `db copy` moves a single node's databases to
 PostgreSQL. H6 is done: the sweepers run under leader leases and
 callback deliveries are claimed. H5 is mostly done. H8 is done:
 `deploy/ha/` runs two gateways behind Caddy on one PostgreSQL with the
-buffer in MinIO and one measurement database, and kills one mid-run. The concurrent-checks limit is
-still counted per gateway.
+buffer in MinIO and one measurement database, and kills one mid-run.
+The limit of checks at once per tenant is counted across the gateways
+on PostgreSQL too (`check_slots`, after the HA review).
 Milestones are listed at the end with their status; each milestone
 updates this document where it changes a decision, and section 5 (with
 server-history.md in detail) records
@@ -1237,7 +1238,7 @@ H1; each item names the milestone that moves it):
 | State | Where | Moves with |
 |---|---|---|
 | Queue of waiting jobs, per-tenant round robin | the `jobs` table (`jobs.Manager` keeps only the places of submissions being written) | done (H2) |
-| Running checks per tenant (limit `concurrent`) | `limits.Guard.running` | H2 left it: the claim asks the guard (`accept`), so the limit holds per gateway; counting it across gateways needs the sync checks, which have no row while they run, as rows or as a lease (with H4) |
+| Running checks per tenant (limit `concurrent`) | `limits.Guard.running` in front, a row per gateway and tenant in `check_slots` on PostgreSQL | done (after H8, see below) |
 | Requests per minute per tenant, per API key | `limits.Guard.buckets`, `auth.LimitPerKey` in front, `rate_counters` on PostgreSQL | done (H4) |
 | Login attempts per address and account | `auth.Limiter` in front, `rate_counters` on PostgreSQL | done (H4) |
 | Job inputs and reports | `buffer.Buffer` over a blob provider (`buffer.provider`; default `data_dir/buffer`) | done (H3) |
@@ -1322,8 +1323,9 @@ used to remove them when the other had finished the job first; found in
 the HA review after H8).
 Deviations: no `LISTEN/NOTIFY` (a job submitted on another gateway
 waits up to a second for an idle runner here; the poll is one indexed
-query per idle runner a second); the concurrent-checks limit stays per
-gateway (see the table above). Tests: two gateways over 40 jobs check
+query per idle runner a second); the concurrent-checks limit was per
+gateway until the review after H8 (see "Checks at once across
+gateways" below). Tests: two gateways over 40 jobs check
 each once and both work; a dead gateway's job is checked again after its
 lease with the attempt counted; a stopping gateway hands its job over;
 the store tests cover pass-over, not-before and the round robin; all on
@@ -1487,6 +1489,33 @@ made by `deploy/ha/measure-db.sql` at the first start), and `run.sh`
 expects every job and the sync check counted there once the outboxes
 sent their batches. README has a section "High availability". *Done*
 but for a load test across gateways (left for later).
+
+**Checks at once across gateways (after H8).** *Done.* The last state
+of the inventory: the limit `concurrent` of a tenant counted only the
+checks of one gateway, so N gateways ran up to N times it. Decision: a
+row per gateway and tenant (`check_slots(tenant_id, holder, n, until)`,
+migration 0016) rather than counting the running rows of the jobs
+table, since synchronous checks have no row while they run. As built:
+`TakeSlot` counts the tenant's live rows (`until` not passed) and adds
+one to the holder's row if they are below the limit, serialised per
+tenant by locking its row of `tenants` (PostgreSQL) or the immediate
+transaction (SQLite); `GiveSlot` takes one off; `HoldSlots` sets the
+holder's rows to what it holds and renews them. `limits.Guard` with
+`Share` (PostgreSQL) takes the slot in memory first (a refused tenant
+costs no round trip), then in the table (`ShareSlot`; a database error
+or 2 s let the check through, as for the shared rates); `Release`
+gives back what it holds there beyond what it runs; `KeepSlots` renews
+the rows every 10 s (`SlotTTL` 30 s, so a dead gateway's slots are free
+after at most 30 s) and gives them up after the jobs stopped. The jobs
+runner asks the table after its claim's transaction (the claim's
+`accept` stays in memory: a round trip inside it could exhaust the pool
+with many runners); a tenant without a free slot gets the job back in
+the queue, the attempt not counted, for any gateway after `SlotPoll`.
+Bounds: a renewal racing a take or give can be off by one until the
+next renewal; clocks of the gateways should agree within seconds (as
+for every lease). Tests: the store's slots with two holders, a dead one
+and eight racing takers (SQLite and PostgreSQL); two guards admitting
+sync checks; two job managers sharing a limit of one.
 
 **H9 Moving from SQLite to PostgreSQL.** `invocheck-server db copy`
 copies a stopped single node's `main.db` (and `measure.db`) into an

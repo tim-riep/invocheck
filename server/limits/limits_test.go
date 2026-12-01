@@ -326,3 +326,66 @@ func TestAllowShared(t *testing.T) {
 		t.Fatalf("%d allowed by two unshared gateways, want 8", allowed)
 	}
 }
+
+// Two gateways' guards on one database with Share together run the
+// tenant's checks at once, not twice them; a released slot is free on
+// the other gateway; KeepSlots gives a stopping gateway's slots up.
+func TestAdmitShared(t *testing.T) {
+	ctx := context.Background()
+	g1, db, id, _ := setup(t, store.Limits{Concurrent: 2})
+	g2 := New(db, nil, nil)
+	g1.Share()
+	g2.Share()
+	g1.holder, g2.holder = "gw1", "gw2"
+	d1, no, err := g1.Admit(ctx, id, true)
+	if err != nil || no != nil {
+		t.Fatal(no, err)
+	}
+	d2, no, err := g2.Admit(ctx, id, true)
+	if err != nil || no != nil {
+		t.Fatal(no, err)
+	}
+	if _, no, err := g1.Admit(ctx, id, true); err != nil || no == nil || no.Code != "too_many_checks" {
+		t.Fatalf("a third check at once was admitted: %v %v", no, err)
+	}
+	if g1.Running(id) != 1 {
+		t.Fatalf("the refused check kept its slot in memory: %d", g1.Running(id))
+	}
+	d2(false)
+	d3, no, err := g1.Admit(ctx, id, true)
+	if err != nil || no != nil {
+		t.Fatal("the slot given back on the other gateway is not free:", no, err)
+	}
+	if n, _ := db.Slots(ctx, id); n != 2 {
+		t.Fatalf("%d slots in the database, want 2", n)
+	}
+	d1(false)
+	d3(false)
+	if n, _ := db.Slots(ctx, id); n != 0 {
+		t.Fatalf("%d slots in the database after the checks, want 0", n)
+	}
+	// A gateway that stops gives its slots up.
+	d4, _, _ := g2.Admit(ctx, id, true)
+	kctx, stop := context.WithCancel(ctx)
+	kept := make(chan struct{})
+	go func() { g2.KeepSlots(kctx); close(kept) }()
+	stop()
+	<-kept
+	if n, _ := db.Slots(ctx, id); n != 0 {
+		t.Fatalf("%d slots after the stop, want 0", n)
+	}
+	d4(false)
+	// Without a limit nothing is counted in the database.
+	if err := db.SetTenantLimits(ctx, id, store.Limits{}); err != nil {
+		t.Fatal(err)
+	}
+	g1.Set(id, store.Limits{})
+	d5, no, err := g1.Admit(ctx, id, true)
+	if err != nil || no != nil {
+		t.Fatal(no, err)
+	}
+	if n, _ := db.Slots(ctx, id); n != 0 {
+		t.Fatalf("%d slots without a limit", n)
+	}
+	d5(false)
+}

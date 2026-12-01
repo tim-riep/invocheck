@@ -37,12 +37,17 @@ type Guard struct {
 	defaults store.Limits
 	// released, if set, is called after a slot is released.
 	released func()
-	// shared counts the requests a minute also in the database (H4).
+	// shared counts the requests a minute and the checks at once also in
+	// the database (H4).
 	shared bool
+	// holder names this process's check slots in the database.
+	holder string
 
 	mu      sync.Mutex
 	cache   map[int64]cached
 	running map[int64]int
+	// held are the slots of running taken in the database (shared).
+	held    map[int64]int
 	buckets map[int64]*bucket
 }
 
@@ -65,7 +70,8 @@ func New(db *store.DB, now func() time.Time, log *slog.Logger) *Guard {
 	if log == nil {
 		log = slog.New(slog.DiscardHandler)
 	}
-	return &Guard{db: db, now: now, log: log, cache: map[int64]cached{}, running: map[int64]int{}, buckets: map[int64]*bucket{}}
+	return &Guard{db: db, now: now, log: log, cache: map[int64]cached{}, running: map[int64]int{}, held: map[int64]int{},
+		buckets: map[int64]*bucket{}, holder: store.ProcessHolder()}
 }
 
 // Share counts each tenant's requests a minute also in the database
@@ -73,8 +79,82 @@ func New(db *store.DB, now func() time.Time, log *slog.Logger) *Guard {
 // one database together allow about the tenant's limit (up to twice it
 // across the edge of two windows). The bucket in memory stays in front of
 // it: a request it refuses costs no database round trip. A database error
-// lets the request through. Call it before the Guard is used.
+// lets the request through. The checks at once (Limits.Concurrent) count
+// across the gateways too: see ShareSlot and KeepSlots. Call it before the
+// Guard is used.
 func (g *Guard) Share() { g.shared = true }
+
+// SlotTTL is how long the check slots a gateway took in the database stay
+// live without a renewal (KeepSlots renews them every third of it): the
+// slots of a gateway that died are free again after it.
+const SlotTTL = 30 * time.Second
+
+// ShareSlot takes, for a slot of the tenant this process acquired
+// (Acquire is true), a slot in the database, where every gateway of a
+// shared Guard counts its checks (store.DB.TakeSlot); false: the tenant
+// runs Limits.Concurrent checks on all gateways together, and the caller
+// releases its slot (Release) and refuses or defers the check. Without
+// Share, or without a limit, it is true. A database error or a count
+// slower than 2 s lets the check through (the slot in memory still
+// holds), as for the shared rate. It must not be called inside a
+// transaction of the database (it takes a connection of its own).
+func (g *Guard) ShareSlot(ctx context.Context, tenantID int64) bool {
+	if g == nil || !g.shared {
+		return true
+	}
+	max := g.Limits(tenantID).Concurrent
+	if max <= 0 {
+		return true
+	}
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 2*time.Second)
+	defer cancel()
+	ok, err := g.db.TakeSlot(ctx, tenantID, g.holder, max, SlotTTL)
+	if err != nil {
+		g.log.Error("limits: shared check slot", "tenant_id", tenantID, "error", err.Error())
+		return true
+	}
+	if ok {
+		g.mu.Lock()
+		g.held[tenantID]++
+		g.mu.Unlock()
+	}
+	return ok
+}
+
+// KeepSlots renews this process's check slots in the database every
+// third of SlotTTL, setting them to the count it holds (which corrects a
+// give-back that failed), until ctx is done; then it gives them all up.
+// A shared Guard runs it for as long as it serves checks.
+func (g *Guard) KeepSlots(ctx context.Context) {
+	if g == nil || !g.shared {
+		return
+	}
+	t := time.NewTicker(SlotTTL / 3)
+	defer t.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			c, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			if err := g.db.HoldSlots(c, g.holder, nil, SlotTTL); err != nil {
+				g.log.Error("limits: check slots", "error", err.Error())
+			}
+			cancel()
+			return
+		case <-t.C:
+		}
+		g.mu.Lock()
+		held := make(map[int64]int, len(g.held))
+		for id, n := range g.held {
+			held[id] = min(n, g.running[id])
+		}
+		g.mu.Unlock()
+		c, cancel := context.WithTimeout(ctx, 5*time.Second)
+		if err := g.db.HoldSlots(c, g.holder, held, SlotTTL); err != nil && ctx.Err() == nil {
+			g.log.Error("limits: check slots", "error", err.Error())
+		}
+		cancel()
+	}
+}
 
 // Instrument registers the counter of refusals by limit: rate (requests
 // a minute), upload (by Content-Length; a body cut off while it is read
@@ -181,8 +261,27 @@ func (g *Guard) Release(tenantID int64) {
 	if g.running[tenantID]--; g.running[tenantID] <= 0 {
 		delete(g.running, tenantID)
 	}
+	// The slots this process holds in the database beyond the checks it
+	// runs are given back: a slot ShareSlot did not take (no limit, a
+	// database error) has none to give, and a release that came between
+	// another check's Acquire and its ShareSlot gives that one back later.
+	give := g.held[tenantID] - g.running[tenantID]
+	if give > 0 {
+		g.held[tenantID] -= give
+		if g.held[tenantID] <= 0 {
+			delete(g.held, tenantID)
+		}
+	}
 	f := g.released
 	g.mu.Unlock()
+	for range give {
+		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+		if err := g.db.GiveSlot(ctx, tenantID, g.holder); err != nil {
+			// KeepSlots corrects the count at its next renewal.
+			g.log.Error("limits: shared check slot", "tenant_id", tenantID, "error", err.Error())
+		}
+		cancel()
+	}
 	if f != nil {
 		f()
 	}
@@ -404,6 +503,12 @@ func (g *Guard) AdmitAt(ctx context.Context, tenantID int64, slot bool, at time.
 		return func(bool) {}, nil, nil
 	}
 	if slot && !g.Acquire(tenantID) {
+		g.refusals.Inc("too_many_checks")
+		return nil, &Refusal{Code: "too_many_checks", Retry: time.Second,
+			Message: "this tenant has " + strconv.Itoa(g.Limits(tenantID).Concurrent) + " checks running, its limit; try again in a moment"}, nil
+	}
+	if slot && !g.ShareSlot(ctx, tenantID) {
+		g.Release(tenantID)
 		g.refusals.Inc("too_many_checks")
 		return nil, &Refusal{Code: "too_many_checks", Retry: time.Second,
 			Message: "this tenant has " + strconv.Itoa(g.Limits(tenantID).Concurrent) + " checks running, its limit; try again in a moment"}, nil

@@ -675,7 +675,7 @@ with their defaults; the main ones:
 | `callback.allow_networks` | none | CIDRs a callback may reach although they are not public (a receiver in the internal network), without `callback.allow_private` opening every private address |
 | `callback.deny_networks` | none | CIDRs a callback never reaches, also with `callback.allow_private` or `callback.allow_networks` (for example the server's own public addresses) |
 | `callback.allow_insecure` | `false` | Allow `http://` callback URLs |
-| `database.driver` | `sqlite` | The main database (tenants, users, sessions, keys, jobs, archives, audit): `sqlite` is `data_dir/main.db`; `postgres` is a PostgreSQL server (13 or later) at `database.dsn`, its schema created and migrated at the start like SQLite's. The measurement database has a setting of its own (`measurement.database`); the outbox stays an SQLite file. On PostgreSQL `db backup` and `db restore` of the main database refuse: use `pg_dump` or point-in-time recovery. The job queue and the rate limits are shared on PostgreSQL; several gateways on one PostgreSQL share a job buffer in `buffer.provider`; the limit of checks at once is still counted in each process (see [Known limits](#known-limits-of-the-server)) |
+| `database.driver` | `sqlite` | The main database (tenants, users, sessions, keys, jobs, archives, audit): `sqlite` is `data_dir/main.db`; `postgres` is a PostgreSQL server (13 or later) at `database.dsn`, its schema created and migrated at the start like SQLite's. The measurement database has a setting of its own (`measurement.database`); the outbox stays an SQLite file. On PostgreSQL `db backup` and `db restore` of the main database refuse: use `pg_dump` or point-in-time recovery. The job queue and the rate limits are shared on PostgreSQL; several gateways on one PostgreSQL share a job buffer in `buffer.provider`; the limit of checks at once per tenant is counted across them too |
 | `database.dsn`, `database.dsn_file` | | With `postgres`: the connection string, `postgres://user:password@host:5432/invocheck?sslmode=verify-full` or `key=value` pairs (masked by `-print-config`) |
 | `role` | `all-in-one` | `all-in-one`, `gateway`, `worker` or `measurement`, see [Roles](#roles) |
 | `workers.remote` | none | Gateway: base URLs of the workers (`http://worker1:8081`; comma separated in the environment) |
@@ -1735,9 +1735,12 @@ A gateway that dies hands its running jobs to the others once their
 lease ran out (30 s); one that stops hands them back at once. The
 periodic tasks (lease recovery, buffer expiry, retention, panel sweep)
 run on one gateway at a time under a leader lease (shown on the admin
-status page). Still per gateway: the limit of checks at once per tenant
-(`concurrent`) and the number of tenant exports written at once (two per
-gateway; one export per tenant at a time across the gateways). `deploy/ha/compose.ha.yml`
+status page). The limit of checks at once per tenant (`concurrent`) holds
+across the gateways: each gateway keeps a row per tenant of the checks it
+runs (a dead gateway's are free after 30 s), and a job of a tenant at
+its limit waits in the queue. Still per gateway: the number of tenant
+exports written at once (two per gateway; one export per tenant at a
+time across the gateways). `deploy/ha/compose.ha.yml`
 is an example with PostgreSQL, MinIO, two gateways and Caddy, and
 `deploy/ha/run.sh` its test (see [Tests](#tests)); an existing single
 node moves its databases with `db copy` (see "Moving from SQLite to
@@ -1758,7 +1761,7 @@ PostgreSQL" above).
   [docs/server-design.md](docs/server-design.md); see [High
   availability](#high-availability)): several gateways need one job
   buffer (`buffer.provider`), and the limit of checks at once per tenant
-  is counted in each process. The rate limits (per tenant, per API key, logins) are
+  is counted across them. The rate limits (per tenant, per API key, logins) are
   shared on PostgreSQL: each gateway's buckets in memory and then a
   counter a minute in the database. Workers can be added.
 - **No worker for long, no job.** When a gateway has no healthy worker,
@@ -1774,7 +1777,8 @@ PostgreSQL" above).
   weights per tenant; synchronous checks are not queued and take the
   check slots in the order they come, bounded per tenant only by its
   limit of checks at once. The limits are in memory of the gateway
-  (or all-in-one) process, except the daily counts in `main.db`.
+  (or all-in-one) process, except the daily counts in `main.db` (and,
+  on PostgreSQL, the shared rates and checks at once).
 - **Best-effort measurements.** Counted checks go through a durable outbox
   and batches with idempotent ids, but a batch older than
   `measurement.max_age` or beyond `measurement.max_events` is dropped

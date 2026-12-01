@@ -130,8 +130,20 @@ type Options struct {
 
 // Slots are the check slots of the tenants.
 type Slots interface {
+	// Acquire is called inside the claim's transaction: it must be quick
+	// and must not use the database.
 	Acquire(tenantID int64) bool
 	Release(tenantID int64)
+}
+
+// SharedSlots are Slots also counted across the gateways of a database
+// (limits.Guard with Share): after a claim, the runner takes the slot
+// there too (ShareSlot, outside the claim's transaction); if the tenant
+// runs its limit of checks on all gateways together, the job goes back
+// to the queue for SlotPoll.
+type SharedSlots interface {
+	Slots
+	ShareSlot(ctx context.Context, tenantID int64) bool
 }
 
 // Manager owns the jobs.
@@ -555,6 +567,9 @@ func (m *Manager) runner(ctx context.Context) {
 			return
 		}
 		j, err := m.claim(ctx)
+		if err == nil && !m.share(ctx, j) {
+			continue
+		}
 		if err == nil {
 			m.run(j)
 			if m.o.Slots != nil {
@@ -603,6 +618,30 @@ func (m *Manager) claim(ctx context.Context) (*store.Job, error) {
 		m.o.Slots.Release(held)
 	}
 	return j, err
+}
+
+// share takes the slot of the claimed job j across the gateways
+// (SharedSlots). If the tenant has none free, it releases the slot in
+// memory and queues the job again (the attempt not counted) for any
+// gateway to claim after SlotPoll, and reports false.
+func (m *Manager) share(ctx context.Context, j *store.Job) bool {
+	ss, ok := m.o.Slots.(SharedSlots)
+	if !ok || ss.ShareSlot(ctx, j.TenantID) {
+		return true
+	}
+	ss.Release(j.TenantID)
+	err := m.o.DB.RequeueJob(context.WithoutCancel(ctx), j.TenantID, j.ID, m.owner, false, m.o.DB.Now().Add(SlotPoll))
+	if err != nil && !gone(err) {
+		m.o.Log.Error("job requeue", "job_id", j.ID, "error", err.Error())
+	}
+	// Wait a little: the job is not claimable before SlotPoll anyway.
+	t := time.NewTimer(m.o.Poll)
+	defer t.Stop()
+	select {
+	case <-t.C:
+	case <-ctx.Done():
+	}
+	return false
 }
 
 // SlotPoll is how often an idle runner looks again at the jobs it passed
