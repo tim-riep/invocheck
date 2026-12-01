@@ -109,7 +109,12 @@ func TestFailures(t *testing.T) {
 			p.Set(func(p *oidctest.Provider) { p.Nonce = "forged" })
 		}, oidc.ErrFlow},
 		{"wrong verifier", func(_ *oidctest.Provider, _ *store.OIDCConfig, f *oidc.Flow, _ url.Values) {
-			f.Verifier = "x" + f.Verifier[1:]
+			// Another first character (a random verifier may start with x).
+			first := "x"
+			if f.Verifier[0] == 'x' {
+				first = "y"
+			}
+			f.Verifier = first + f.Verifier[1:]
 		}, oidc.ErrProvider},
 		{"other tenant", func(_ *oidctest.Provider, _ *store.OIDCConfig, f *oidc.Flow, _ url.Values) { f.TenantID = 8 }, oidc.ErrFlow},
 		{"too old", func(_ *oidctest.Provider, _ *store.OIDCConfig, f *oidc.Flow, _ url.Values) {
