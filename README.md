@@ -2293,7 +2293,14 @@ go run ./tools/licenses -check
 govulncheck ./...; (cd server && govulncheck ./...)
 (cd cmd/invocheck-app && GOOS=windows govulncheck ./...)
 CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build ./cmd/invocheck   # and windows/amd64
+(cd cmd/invocheck-app && wails build -clean -skipbindings -platform windows/amd64)
 ```
+
+The dry run built all of these; the amd64 .deb and .rpm installed in
+Debian 12 and Fedora 41 containers (user, modes, a subcommand as
+`invocheck`, reinstall, removal), and the amd64 image answered
+`/healthz` read-only with all capabilities dropped. Two builds of a
+commit gave the same packages byte for byte.
 
 Not reproducible locally: the app for macOS (Wails needs cgo and the
 macOS SDK), the installation of the .deb under systemd
