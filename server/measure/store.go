@@ -325,8 +325,10 @@ type counts struct{ checks, documents, uncountable int }
 // several reporters at once) lock the same rows; taken in the order of
 // each batch they deadlocked, so most concurrent batches failed and were
 // sent again. The locks are taken in one order instead: the events and
-// their documents sorted by tenant, key and check, then the daily rows,
-// each changed once with the batch's sum, sorted by their key.
+// their documents sorted by tenant, key and time, then the daily rows,
+// each changed once with the batch's sum, sorted by their key. Events of
+// one key at the same time (a minute) keep the order of the batch: the
+// first of them is the document's first check, as before.
 func addEvents(ctx context.Context, tx *sqldialect.Tx, batch string, evs []Event) error {
 	var bid any
 	if batch != "" {
@@ -334,7 +336,7 @@ func addEvents(ctx context.Context, tx *sqldialect.Tx, batch string, evs []Event
 	}
 	evs = slices.Clone(evs)
 	slices.SortStableFunc(evs, func(a, b Event) int {
-		return cmp.Or(cmp.Compare(a.TenantID, b.TenantID), cmp.Compare(a.KeyHash, b.KeyHash), cmp.Compare(a.Check, b.Check))
+		return cmp.Or(cmp.Compare(a.TenantID, b.TenantID), cmp.Compare(a.KeyHash, b.KeyHash), cmp.Compare(a.At, b.At))
 	})
 	daily := map[group]*counts{}
 	add := func(g group) *counts {

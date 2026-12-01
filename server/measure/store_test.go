@@ -619,6 +619,33 @@ func TestConcurrentBatchesInAnyOrder(t *testing.T) {
 	}
 }
 
+// Checks of one document in the same minute of one batch: the first of
+// them in the batch is the document's first check, whatever the order
+// the batch's locks are taken in.
+func TestSameMinuteKeepsBatchOrder(t *testing.T) {
+	ctx := context.Background()
+	s := openStore(t)
+	b := Batch{ID: "batch-same-minute", Source: "test", Events: []Event{
+		ev(1, ModeSync, day2, "doc", "valid"),
+		ev(1, ModePoll, day2, "doc", "invalid"),
+	}}
+	b.Events[0].Check, b.Events[1].Check = "zzzzzzzz", "aaaaaaaa"
+	if err := s.Ingest(ctx, b); err != nil {
+		t.Fatal(err)
+	}
+	rows, err := s.Stats(ctx, Query{Group: []string{ByMode}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]int64{}
+	for _, r := range rows {
+		got[r.Mode] = r.Documents
+	}
+	if got[ModeSync] != 1 || got[ModePoll] != 0 {
+		t.Errorf("documents by mode %v, want the sync check's", got)
+	}
+}
+
 // db copy of measure.db (HA milestone H9): the events, documents and
 // statistics on PostgreSQL are those of SQLite, and a batch known before
 // stays known.
