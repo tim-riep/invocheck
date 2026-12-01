@@ -661,3 +661,54 @@ func TestNotifyDeliversAtOnce(t *testing.T) {
 		d.Notify()
 	}
 }
+
+// Two gateways' deliverers on one database make each attempt once: a
+// delivery one of them claimed is not due for the other; a claim whose
+// holder died is due again after the lease.
+func TestDeliveryClaimedOnce(t *testing.T) {
+	e := newEnv(t)
+	rc := newReceiver(t, 200)
+	const n = 12
+	for range n {
+		e.finished(t, rc.URL+"/hook")
+	}
+	d1 := e.deliverer(Options{Policy: insecureLocal})
+	d2 := e.deliverer(Options{Policy: insecureLocal})
+	var wg sync.WaitGroup
+	for _, d := range []*Deliverer{d1, d2} {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			if err := d.RunDue(context.Background()); err != nil {
+				t.Error(err)
+			}
+		}()
+	}
+	wg.Wait()
+	if c := rc.count(); c != n {
+		t.Fatalf("%d requests for %d deliveries", c, n)
+	}
+
+	// A gateway claimed the delivery and died before its record.
+	id := e.finished(t, rc.URL+"/hook")
+	x := e.delivery(t, id)
+	if err := e.db.ClaimDelivery(context.Background(), x.ID, x.Attempts, 30*time.Second); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.db.ClaimDelivery(context.Background(), x.ID, x.Attempts, 30*time.Second); !errors.Is(err, store.ErrNotFound) {
+		t.Fatalf("claimed twice: %v", err)
+	}
+	if err := d1.RunDue(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if c := rc.count(); c != n {
+		t.Fatalf("an attempt under another's claim: %d requests", c)
+	}
+	e.clock.Advance(31 * time.Second)
+	if err := d1.RunDue(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if got := e.delivery(t, id); got.State != store.DeliveryDelivered || rc.count() != n+1 {
+		t.Fatalf("after the lease: %+v, %d requests", got, rc.count())
+	}
+}

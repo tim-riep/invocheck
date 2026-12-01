@@ -93,6 +93,20 @@ func (d *DB) DueDeliveries(ctx context.Context, limit, perTenant int) ([]*Delive
 	return ds, rows.Err()
 }
 
+// ClaimDelivery takes the due pending delivery id, which made attempts
+// attempts so far, for one attempt: its next_at moves lease ahead, so no
+// other process on the database finds it due meanwhile (HA milestone H6).
+// The attempt's record sets next_at again; a process that dies during the
+// attempt leaves the delivery due again once the lease ran out (an
+// attempt may then reach the receiver twice: callbacks are at least
+// once). ErrNotFound: another process took it, or it is no longer due.
+func (d *DB) ClaimDelivery(ctx context.Context, id int64, attempts int, lease time.Duration) error {
+	now := d.now()
+	res, err := d.sql.ExecContext(ctx, `UPDATE callback_deliveries SET next_at = ?
+		WHERE id = ? AND state = 'pending' AND attempts = ? AND next_at <= ?`, now+leaseSeconds(lease), id, attempts, now)
+	return affected(res, err)
+}
+
 // Attempt is the outcome of one delivery attempt.
 type Attempt struct {
 	// Status is the HTTP status of the answer, 0 if there was none.

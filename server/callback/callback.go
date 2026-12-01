@@ -358,9 +358,17 @@ func (d *Deliverer) RunDue(ctx context.Context) error {
 	return nil
 }
 
-// attempt makes one attempt of the delivery x and records it.
+// attempt makes one attempt of the delivery x and records it, once it
+// claimed x (another gateway on the database may have taken it).
 func (d *Deliverer) attempt(ctx context.Context, x *store.Delivery) {
 	log := d.o.Log.With("job_id", x.JobID, "attempt", x.Attempts+1)
+	// The lease covers the attempt (bounded by Timeout) and its record.
+	if err := d.o.DB.ClaimDelivery(ctx, x.ID, x.Attempts, 3*d.o.Timeout); err != nil {
+		if !errors.Is(err, store.ErrNotFound) {
+			log.Error("callback claim", "error", err.Error())
+		}
+		return
+	}
 	status, errText := d.send(ctx, x)
 	a := store.Attempt{Status: status, Error: errText, State: store.DeliveryDelivered}
 	n := x.Attempts + 1
