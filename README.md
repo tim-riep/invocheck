@@ -651,7 +651,7 @@ with their defaults; the main ones:
 | `http.shutdown_timeout` | `70s` | On SIGTERM or SIGINT, how long checks in flight may finish |
 | `http.trust_proxy` | none | CIDRs of reverse proxies whose `X-Forwarded-Host` (the tenant in subdomain mode) and `X-Forwarded-For` (the client address of the login limits, sessions and the log) are believed; an IPv4-mapped network (`::ffff:10.0.0.0/104`) is its IPv4 network and needs at least 96 bits; a CIDR the server would not parse (`10.0.0.0/08`) is refused at the start |
 | `http.max_uploads` | `8` | Most requests with a large body (over 64 KiB or of unknown length: invoices) served at once; beyond, 503 `busy` with `Retry-After` at once. Shared by the API and the panel's upload, and taken only after the API key or the session is checked (on a worker, after the workers' secret); the login forms read at most 64 KiB. Bounds the memory of the bodies to about `max_uploads` × `max_body`; 0 is off |
-| `http.rate_per_key` | `0` (off) | Most API requests per minute and API key, with a burst of as many; beyond, 429 `rate_limited` with `Retry-After`. Counted in each process |
+| `http.rate_per_key` | `0` (off) | Most API requests per minute and API key, with a burst of as many; beyond, 429 `rate_limited` with `Retry-After`. Counted in each process; on PostgreSQL also across the gateways (a counter a minute in the database) |
 | `http.insecure_cookies` | `false` | Panel cookies without `Secure` and without the `__Host-` prefix, for development over plain HTTP only (the log warns on start) |
 | `http.public_url` | | `https://invocheck.example.com`: the origin browsers use; the OIDC redirect URI is built from it (subdomain mode: its scheme and port). Empty: https (http with insecure cookies) and the request's host. Set it behind a reverse proxy. A default port (`:443`) is left out; plain `http://` needs `http.insecure_cookies` unless browsers reach localhost |
 | `tenancy.addressing` | `path` | `path`: `/{tenant}/api/...`; `subdomain`: `{tenant}.{base_domain}/api/...` |
@@ -674,7 +674,7 @@ with their defaults; the main ones:
 | `callback.allow_networks` | none | CIDRs a callback may reach although they are not public (a receiver in the internal network), without `callback.allow_private` opening every private address |
 | `callback.deny_networks` | none | CIDRs a callback never reaches, also with `callback.allow_private` or `callback.allow_networks` (for example the server's own public addresses) |
 | `callback.allow_insecure` | `false` | Allow `http://` callback URLs |
-| `database.driver` | `sqlite` | The main database (tenants, users, sessions, keys, jobs, archives, audit): `sqlite` is `data_dir/main.db`; `postgres` is a PostgreSQL server (13 or later) at `database.dsn`, its schema created and migrated at the start like SQLite's. The measurement database and the outbox stay SQLite files. On PostgreSQL `db backup` and `db restore` of the main database refuse: use `pg_dump` or point-in-time recovery. Several gateways on one PostgreSQL are not supported yet (queue and limits are still in each process; see [Known limits](#known-limits-of-the-server)) |
+| `database.driver` | `sqlite` | The main database (tenants, users, sessions, keys, jobs, archives, audit): `sqlite` is `data_dir/main.db`; `postgres` is a PostgreSQL server (13 or later) at `database.dsn`, its schema created and migrated at the start like SQLite's. The measurement database and the outbox stay SQLite files. On PostgreSQL `db backup` and `db restore` of the main database refuse: use `pg_dump` or point-in-time recovery. The job queue and the rate limits are shared on PostgreSQL; several gateways on one PostgreSQL are not supported yet (the buffers and the limit of checks at once are still in each process; see [Known limits](#known-limits-of-the-server)) |
 | `database.dsn`, `database.dsn_file` | | With `postgres`: the connection string, `postgres://user:password@host:5432/invocheck?sslmode=verify-full` or `key=value` pairs (masked by `-print-config`) |
 | `role` | `all-in-one` | `all-in-one`, `gateway`, `worker` or `measurement`, see [Roles](#roles) |
 | `workers.remote` | none | Gateway: base URLs of the workers (`http://worker1:8081`; comma separated in the environment) |
@@ -1694,16 +1694,22 @@ an experiment).
 ### Known limits of the server
 
 - **One main instance.** The all-in-one process (or the gateway) holds
-  the tenants, sessions and jobs in its SQLite database and the waiting
-  jobs in an in-memory queue; it cannot run twice behind a load balancer.
-  After a restart the queued and running jobs are re-queued from the
-  database (up to `jobs.max_attempts`), but nothing is shared between two
-  such processes. Workers can be added; a second gateway cannot. The
-  rate limits are in memory of that process, too. The main database can
-  be PostgreSQL (`database.driver`), the first step of the
-  high-availability design (milestones H1 to H9 in
-  [docs/server-design.md](docs/server-design.md)); until the queue, the
-  buffers and the limits are shared as well, run one gateway on it.
+  the tenants, sessions and jobs in its database; the waiting jobs are
+  the queued rows of the jobs table, which the runners claim. On SQLite
+  the process is the only one: after a restart the jobs its stop cut off
+  are queued again at once (up to `jobs.max_attempts`). On PostgreSQL
+  (`database.driver`) the queue is shared: several gateways may claim
+  from it, each claimed job is held under a lease (30 s, renewed while
+  the check runs), a job whose gateway died is queued again once its
+  lease ran out, and a gateway that stops hands its running checks back
+  at once. This is the high-availability design (milestones H1 to H9 in
+  [docs/server-design.md](docs/server-design.md)), not finished yet: the
+  job buffers are still files in `data_dir/buffer` (several gateways
+  would need it on a shared volume) and the limit of checks at once per
+  tenant is counted in each process, so run one gateway until those are
+  shared as well. The rate limits (per tenant, per API key, logins) are
+  shared on PostgreSQL: each gateway's buckets in memory and then a
+  counter a minute in the database. Workers can be added.
 - **No worker for long, no job.** When a gateway has no healthy worker,
   an asynchronous job waits for one for `jobs.no_worker_wait` (10 min)
   after its submission and then fails ("the check could not be done");
@@ -1768,6 +1774,21 @@ a PostgreSQL service container. Locally:
 `docker run -d --rm -p 55432:5432 -e POSTGRES_PASSWORD=pw postgres:17-alpine`,
 then `INVOCHECK_TEST_PG='postgres://postgres:pw@localhost:55432/postgres?sslmode=disable' go test ./...`.
 The tests of backup and restore stay on SQLite.
+
+`deploy/ha/run.sh` tests high availability so far (the job queue and
+the rate limits on PostgreSQL, milestones H2 and H4): it builds the
+image (`HA_SKIP_BUILD=1` skips that), brings up
+`deploy/ha/compose.ha.yml` (PostgreSQL, two all-in-one gateways sharing
+it and, until H3, a volume for the job buffers, and Caddy as the balancer
+on port 8090), creates a tenant and a key with the CLI, submits jobs
+through the balancer, kills one gateway with SIGKILL and expects every
+job done once its leases ran out (about 30 s), then starts it again,
+stops the other gracefully and expects the jobs submitted meanwhile done
+too, and a sync check through the balancer. Where Docker Hub refuses
+pulls, `HA_CADDY_IMAGE=mirror.gcr.io/library/caddy:2.8-alpine` and
+`HA_POSTGRES_IMAGE=mirror.gcr.io/library/postgres:17` name other
+registries; behind a TLS-intercepting proxy pass its CA with
+`HA_BUILD_CA=/path/ca.crt`.
 
 `deploy/e2e/run.sh` tests the compose stack end to end (Docker with
 compose and Go on the host): it builds the image, brings up

@@ -1,0 +1,76 @@
+# Two gateways on one PostgreSQL behind a load balancer (HA milestones H2,
+# H4 and the start of H8 in docs/server-design.md). Each gateway is an
+# all-in-one process (in-process workers); both claim jobs from the
+# queue in PostgreSQL, so a job submitted to one is checked by either,
+# and a gateway that dies hands its jobs to the other once their lease
+# ran out. Until the job buffers move into a blob provider (H3), the
+# gateways share them on a volume (ha-buffer). deploy/ha/run.sh brings it
+# up, kills a gateway mid-run and checks that no job is lost.
+#
+#   docker build -f deploy/Dockerfile -t invocheck-server .
+#   docker compose -p invocheck-ha -f deploy/ha/compose.ha.yml up -d
+#
+# The password of PostgreSQL is an example: a deployment takes it from
+# a secret (database.dsn_file).
+x-gateway: &gateway
+  image: invocheck-server
+  read_only: true
+  tmpfs: ["/tmp"]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: "no"
+  stop_grace_period: 20s
+  environment:
+    INVOCHECK_DATABASE_DRIVER: postgres
+    INVOCHECK_DATABASE_DSN: postgres://invocheck:ha-example-password@postgres:5432/invocheck?sslmode=disable
+    INVOCHECK_HTTP_INSECURE_COOKIES: "true"
+    INVOCHECK_JOBS_WORKERS: "1"
+  expose: ["8080"]
+  depends_on:
+    postgres: {condition: service_healthy}
+    buffer-init: {condition: service_completed_successfully}
+
+services:
+  gw1:
+    <<: *gateway
+    volumes: ["gw1-data:/var/lib/invocheck", "ha-buffer:/var/lib/invocheck/buffer"]
+  gw2:
+    <<: *gateway
+    volumes: ["gw2-data:/var/lib/invocheck", "ha-buffer:/var/lib/invocheck/buffer"]
+
+  # The balancer: round robin without sticky sessions, a gateway that
+  # fails its readiness check or a request is passed over.
+  lb:
+    image: ${HA_CADDY_IMAGE:-caddy:2.8-alpine}
+    command: ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro"]
+    ports: ["${HA_PORT:-8090}:8080"]
+    depends_on: [gw1, gw2]
+
+  postgres:
+    image: ${HA_POSTGRES_IMAGE:-postgres:17}
+    environment:
+      POSTGRES_USER: invocheck
+      POSTGRES_PASSWORD: ha-example-password
+      POSTGRES_DB: invocheck
+    volumes: ["pg-data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "invocheck"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # The shared buffer volume belongs to the server's user (the image runs
+  # as 65532 and a new volume is root's).
+  buffer-init:
+    image: ${HA_POSTGRES_IMAGE:-postgres:17}
+    user: root
+    entrypoint: ["sh", "-c", "chown 65532:65532 /buffer && chmod 0700 /buffer"]
+    volumes: ["ha-buffer:/buffer"]
+    restart: "no"
+
+volumes:
+  gw1-data:
+  gw2-data:
+  ha-buffer:
+  pg-data:

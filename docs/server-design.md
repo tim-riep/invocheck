@@ -37,10 +37,15 @@ Optional encryption at rest of the archive is done too (2.12,
 `keys rotate`, `retention encrypt` for older archives).
 High availability is designed as milestones H1 to H9 (section 4); H1 is
 done: the main database can be PostgreSQL (`database.driver`), with the
-tests of the store and the packages on it run there in CI. H5 is mostly
-done, and the store primitives of H2 (job claims with leases), H4
-(shared rate counters) and H6 (leader leases, used by the panel sweep)
-are in. Several gateways are not supported until H2 to H6 are done.
+tests of the store and the packages on it run there in CI. H2 is done:
+the jobs table is the queue, claimed under leases. H4 is done for
+PostgreSQL: the per-tenant, per-key and login rate limits count in a
+shared table. H5 is mostly done, and H6 has the leader leases (used by
+the panel sweep and the job lease recovery) and claims callback
+deliveries. H8 has begun: `deploy/ha/` runs two gateways behind Caddy
+on one PostgreSQL and kills one mid-run. Several gateways are not
+supported until H3 (buffers in a blob provider; until then a shared
+volume) and the rest of H6 are done.
 Milestones are listed at the end with their status; each milestone
 updates this document where it changes a decision, and section 5 (with
 server-history.md in detail) records
@@ -166,7 +171,7 @@ that grow.
         |  httpx: request id, log, body limit, real client     |
         |  tenancy: path or subdomain -> tenant | admin | shared|
         |  auth: API key (+ rate_per_key) | session + CSRF      |
-        |  api, panel, admin, shared;  jobs (queue in memory)  |
+        |  api, panel, admin, shared;  jobs (queue in table)   |
         |  main.db, buffer/, retention -> blob providers       |
         +-----+----------------------------+-------------------+
               | in process or              | outbox.db, batches
@@ -383,9 +388,11 @@ client ───────────────▶ queued ─────�
                                                                                         buffer files removed)
 ```
 
-- The gateway keeps an in-memory queue fed from the `jobs` table (on start
-  it re-queues every `queued` and `running` job, as a crash may have lost
-  them; checks are pure so a repeat is harmless). Concurrency is bounded:
+- The gateway's runners claim the queued rows of the `jobs` table under
+  a lease (H2; before, an in-memory queue fed from the table). On SQLite
+  a start queues every `running` job again, as a crash may have cut it
+  off; on PostgreSQL a job whose lease ran out is queued again; checks
+  are pure so a repeat is harmless. Concurrency is bounded:
   `jobs.workers` in-process slots in all-in-one, and the number of healthy
   remote workers times `workers.slots_per_worker` with a gateway.
 - The buffer: input and results are files under `data_dir/buffer/{tenant}/
@@ -948,7 +955,9 @@ than reported as 0.
   overrides; JSON would need no dependency but is hostile to comments.
 - **D15 In-memory job queue over the table.** No message broker; the
   gateway's queue is in memory and rebuilt from `jobs` at start. Enough
-  for one gateway; a broker can come with a second gateway.
+  for one gateway; a broker can come with a second gateway. *Replaced by
+  H2:* the table itself is the queue, claimed with `SKIP LOCKED` on
+  PostgreSQL, still without a broker.
 - **D16 Languages.** API and panels in German and English, like the
   library; the tenant has a default, a request may override.
 - **D17 Timeouts fail, errors retry.** A worker that does not answer in
@@ -1223,12 +1232,12 @@ H1; each item names the milestone that moves it):
 
 | State | Where | Moves with |
 |---|---|---|
-| Queue of waiting jobs, per-tenant round robin | `jobs.Manager` (`queues`, `pending`) | H2 |
-| Running checks per tenant (limit `concurrent`) | `limits.Guard.running` | H2: counted from the running job rows (sync checks are job rows too, D3) inside the claim |
-| Requests per minute per tenant, per API key | `limits.Guard.buckets`, `auth.LimitPerKey` | H4 |
-| Login attempts per address and account | `auth.Limiter` | H4 |
+| Queue of waiting jobs, per-tenant round robin | the `jobs` table (`jobs.Manager` keeps only the places of submissions being written) | done (H2) |
+| Running checks per tenant (limit `concurrent`) | `limits.Guard.running` | H2 left it: the claim asks the guard (`accept`), so the limit holds per gateway; counting it across gateways needs the sync checks, which have no row while they run, as rows or as a lease (with H4) |
+| Requests per minute per tenant, per API key | `limits.Guard.buckets`, `auth.LimitPerKey` in front, `rate_counters` on PostgreSQL | done (H4) |
+| Login attempts per address and account | `auth.Limiter` in front, `rate_counters` on PostgreSQL | done (H4) |
 | Job inputs and reports | `data_dir/buffer` | H3 |
-| Callback attempts in flight | `callback.Deliverer.inflight` | H6 (delivery leases) |
+| Callback attempts in flight | `callback.Deliverer.inflight` in front, a claim on the delivery row (`ClaimDelivery`) | done (H6) |
 | One export per tenant at a time | `retention.Manager.exporting` | H6 (a lease row `export:{tenant}`) |
 | Limits of a tenant (5 s), OIDC discovery | caches | stay: a short cache is fine on each gateway |
 | Sessions, CSRF tokens | `sessions` table; `last_seen_at` written at most once a minute | already shared (H5 only adds the test) |
@@ -1272,39 +1281,69 @@ path is a restart on the same schema) and pass there; only the
 command-line tests (`cmd/invocheck-server`, which open `data_dir`
 through the configuration) stay on SQLite.
 
-**H2 Job queue in the database.** Lease columns, claim with `SKIP
-LOCKED`, lease renewal and recovery, fairness in the query, NOTIFY
-wake-ups; the in-memory queue goes. Tests: two managers on one database
-never run a job twice; a killed holder's job is re-run after the lease;
-fairness test unchanged. *Started:* migration 0013 (`lease_owner`,
-`lease_until`, indexes for the claim) and the store primitives
-`ClaimJob` (the oldest queued job of the tenant whose last job started
-longest ago, `FOR UPDATE OF j SKIP LOCKED` on PostgreSQL, the immediate
-transaction on SQLite), `RenewJobLease` (refused once the lease is lost)
-and `RequeueExpiredLeases` (the attempt stays counted); tested on both
-drivers for round robin, renewal, loss and recovery, and six claimers
-racing over 60 jobs. The round robin is by the start second, so jobs of
-two tenants started in the same second fall back to their age. Left:
-the jobs manager on top of them (runners claim instead of popping the
-memory queue, a lease renewer beside each check, the recovery under a
-leader lease, `pending`/`tenant_queue` counted from the table), NOTIFY
-wake-ups, and the concurrent-checks limit counted in the claim.
+**H2 Job queue in the database.** *Done.* Lease columns, claim with
+`SKIP LOCKED`, lease renewal and recovery, fairness in the query; the
+in-memory queue is gone. As built: migration 0013 (`lease_owner`,
+`lease_until`) and 0015 (`turn`); `ClaimJob` takes the oldest queued job
+of the tenant whose turn came longest ago, `FOR UPDATE OF j SKIP LOCKED`
+on PostgreSQL, the immediate transaction on SQLite. A tenant's turn is
+the later of its last claim and its oldest queued job (`turn` holds the
+Unix nanoseconds of a job's queueing and then of its claim), which is the
+ring of the old in-memory queue: a tenant whose queue ran empty waits
+behind the tenants already waiting, and the fairness tests pass
+unchanged. The claim asks the tenant's check slot (`limits.Guard`) for
+the job it is about to take and passes the tenant over if it is full.
+Each runner renews its job's lease (`jobs.Options.Lease`, 30 s) every
+third of it; a renewal that finds the lease lost (the job deleted, or
+its lease ran out and another gateway took it) cancels the check and
+drops its result. A job waiting for a healthy worker is queued with
+`lease_until` as the time before which it may not be claimed (another
+gateway may take it after `jobs.no_worker_wait`'s retry, rounded up to
+the second); its own gateway lets it go earlier (`ReadyJob`). Queue
+depth, `Room` and the tenant's queue are counted in the table, so the
+queue limits hold across gateways (two gateways admitting at once may
+overshoot by the submissions being written). `jobs.Options.Shared`
+(set on PostgreSQL) chooses the recovery: without it, the start queues
+every running job again at once, as before (a SQLite database has only
+this process); with it, one gateway under the leader lease `jobs.leases`
+queues again the jobs whose lease ran out, every third of a lease, and a
+gateway that stops queues its cut-off checks again at once. Runners are
+woken in process by a submission or a freed slot and poll the table
+every second for the rest (jobs submitted on another gateway).
+Deviations: no `LISTEN/NOTIFY` (a job submitted on another gateway
+waits up to a second for an idle runner here; the poll is one indexed
+query per idle runner a second); the concurrent-checks limit stays per
+gateway (see the table above). Tests: two gateways over 40 jobs check
+each once and both work; a dead gateway's job is checked again after its
+lease with the attempt counted; a stopping gateway hands its job over;
+the store tests cover pass-over, not-before and the round robin; all on
+SQLite and PostgreSQL.
 
 **H3 Buffers in a blob provider.** `buffer.provider`, inputs and reports
 through `blob`, sweeper by rows; encryption at rest applies as for
 archives. Tests: a job created on gateway A is read on gateway B.
 
-**H4 Shared rate limits and quotas.** `rate_counters`, per-key and login
-limits through the database with the local pre-check; tests with two
-guards on one database. *Started:* migration 0014 (`rate_counters` with
-the window start in `win`, as `window` is reserved in PostgreSQL),
-`TakeRate` (one upsert that counts only below the limit and says how
-long until the window ends) and `PurgeRateCounters`, tested on both
-drivers, with thirty requests racing against a limit of ten. Left: the
-limits guard, `auth.LimitPerKey` and the login limiter on top of them
-when the database is PostgreSQL (on SQLite, one process, the memory
-buckets stay: a write per request would only cost), and the purge under
-a leader lease.
+**H4 Shared rate limits and quotas.** *Done.* `rate_counters`, per-key
+and login limits through the database with the local pre-check; tests
+with two guards on one database. As built: migration 0014
+(`rate_counters` with the window start in `win`, as `window` is reserved
+in PostgreSQL) and `TakeRate` (one upsert that counts only below the
+limit and says how long until the window ends). On PostgreSQL
+(`database.driver`) the tenant's requests a minute (`limits.Guard.Share`,
+key `tenant:{id}`, window a minute), the per-key rate
+(`auth.LimitPerKeyShared`, `key:{id}`) and the panel's login limits
+(`auth.Limiter.Shared`: `login.user:` and `login.ip:`, Burst attempts in
+a window of Burst × Every) count in the table after the bucket in memory
+allowed the request, so a refused client costs no round trip. A
+database error or a count slower than 2 s lets the request through (the
+local bucket still holds): a limit is not worth an outage. A successful
+login resets only the local bucket; the shared window ends by itself.
+On SQLite, one process, only the buckets count (a write per request
+would only cost). The panel's hourly sweep (under `panel.sweep`) purges
+the counters of windows over an hour old. Daily quotas counted in the
+database already. Tests: two guards with `Share` allow the limit once
+between them (SQLite and PostgreSQL), limiters and the per-key
+middleware of two gateways over one store, a failing store.
 
 **H5 Sessions and panel state audit.** No per-gateway state left in the
 panels and OIDC; touch throttling; a test that logs in on one panel
@@ -1314,7 +1353,7 @@ and nonce are in cookies), `last_seen_at` is written at most once a
 minute already, and `TestPanelSessionAcrossGateways` logs in on one
 gateway, uses the session and a CSRF token of the first on a second
 gateway over the same database, logs out there and finds the session
-gone on the first. Left: the login limiter (H4).
+gone on the first. The login limiter is shared since H4.
 
 **H6 Leader leases for sweepers and callback claims.** `leader_leases`,
 the sweepers under it, deliveries claimed with a lease; tests with two
@@ -1322,9 +1361,17 @@ holders and a clock. *Started:* the table (migration 0012 on both
 drivers), `HoldLease`/`ReleaseLease`/`Leases` and `Lead` with a holder
 name per process (host, pid, random part), tested with a clock and with
 eight holders racing; the panel's hourly sweep (sessions, audit log)
-runs only under the lease `panel.sweep` (lease of three intervals). Left:
-the jobs, retention and callback sweepers, releasing at shutdown, and
-the leases on the admin status page.
+runs only under the lease `panel.sweep` (lease of three intervals), and
+the job lease recovery of H2 under `jobs.leases`. Callback deliveries
+are claimed before each attempt (`ClaimDelivery`: the due row's
+`next_at` moves three attempt timeouts ahead where it still has the
+attempts the process read, so no other gateway finds it due; the
+attempt's record sets it again; a gateway that died mid-attempt leaves
+it due after the claim ran out, so the receiver may get that attempt
+twice, as callbacks are at least once anyway); tested with two
+deliverers over one database and a dead claimer. The leases are on the
+admin status page. Left: the jobs and retention sweepers (they touch
+the local buffer until H3), the export lease, releasing at shutdown.
 
 **H7 Measurement server on PostgreSQL.** The measure store on the same
 dialect and migrations for both drivers; two ingest servers on one
@@ -1334,7 +1381,16 @@ database.
 two gateways behind a small balancer, MinIO for buffers; the e2e script
 stops one gateway mid-run and expects no lost job; README "High
 availability"; metrics per gateway with the queue depth from the
-database.
+database. *Started:* `deploy/ha/compose.ha.yml` runs
+PostgreSQL, two all-in-one gateways and Caddy as the balancer (round
+robin, `/readyz` health checks, a refused connection tried on the other
+gateway); until H3 the gateways share the job buffers on a volume
+instead of MinIO. `deploy/ha/run.sh` submits jobs through the balancer,
+kills a gateway with SIGKILL and expects every job done by the other
+after the leases ran out, then stops the other gateway gracefully (it
+hands its checks back at once) and expects the jobs submitted meanwhile
+done too. The queue depth in the metrics is counted in the database
+since H2.
 
 **H9 Moving from SQLite to PostgreSQL.** `invocheck-server db copy`
 copies a stopped single node's `main.db` (and `measure.db`) into an
@@ -1559,6 +1615,14 @@ are its finding numbers.
   lease row (`leader_leases`, H6) rather than a PostgreSQL advisory lock,
   which would be tied to one pooled connection; only the migrations use
   an advisory lock, scoped to their transaction.
+- Rate limits across gateways (H4) count in `rate_counters` only on
+  PostgreSQL, behind the buckets in memory, and fail open on a database
+  error.
+- The job queue is the jobs table (H2): runners claim jobs under leases
+  instead of popping an in-memory queue; the round robin over tenants is
+  kept by a `turn` column; no `LISTEN/NOTIFY`, idle runners poll the
+  table every second; on SQLite a start still queues every running job
+  again at once, on PostgreSQL only expired leases are (`jobs.leases`).
 - Audit log (`audit_log` in `main.db`, kept `audit.retention`, 365
   days): logins, failed logins, logouts and every change by the panels
   and the subcommands, never a secret; writing it never fails a request.

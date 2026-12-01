@@ -1,0 +1,14 @@
+# The load balancer of compose.ha.yml: both gateways in turn; a gateway
+# whose /readyz fails, or that refuses a connection, is passed over and
+# the request tried on the other.
+:8080 {
+	reverse_proxy gw1:8080 gw2:8080 {
+		lb_policy round_robin
+		lb_try_duration 10s
+		lb_try_interval 250ms
+		fail_duration 10s
+		health_uri /readyz
+		health_interval 2s
+		health_timeout 2s
+	}
+}
