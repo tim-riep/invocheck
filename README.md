@@ -320,7 +320,23 @@ at most `MaxInputSize`. Other filters (LZW, ASCII85, ...) are reported as
 an embedded file that cannot be decoded. invocheck does not validate
 PDF/A itself. The tests write their PDFs with `internal/pdfattach/pdfgen`;
 `go run ./tools/pdfgen -out invoice.pdf invoice.xml` makes one from any
-test case.
+test case (`-replace other.xml` adds an incremental update that replaces
+the XML, `-pages` and `-padding` make a large file).
+
+The scenarios of `internal/pdfscenarios` fix the exact findings (all of
+them, in order, in English), the verdict, the CIUS and the container of
+some 40 PDFs: each profile (MINIMUM, BASIC WL, BASIC, EN 16931, EXTENDED,
+XRECHNUNG) with the conformance level of the XMP matching, matching in
+another spelling and not matching; a missing, an invalid and each valid
+AFRelationship; two embedded XMLs (of the known names, of the same name,
+of other names); a PDF without XML and without any attachment; a broken
+cross-reference; incremental updates that replace the XML (the newest
+version is checked); encrypted PDFs (refused, verdict `unchecked`); a very
+large PDF (an image of 40 MiB, 2,000 pages, still checked); an XML that
+inflates beyond the limit. Classic and compact (object and
+cross-reference streams) files where it matters. `TestPDFScenarios` runs
+them through the library, `TestPDFScenariosAPI` of the server through
+`POST /api/v1/check` and as a job.
 
 ### CIUS
 

@@ -27,7 +27,11 @@ socket activation ("Linux packages" in server-history.md), and an
 OpenAPI 3.1 description of the public API with a reference page in the
 tenant panel and a client guide (2.5, [api.md](api.md)). The API and the
 panel also take a PDF of ZUGFeRD / Factur-X (2.5; the library reads the
-embedded XML).
+embedded XML); the PDF scenarios of the library (`internal/pdfscenarios`:
+each profile, XMP levels, AFRelationship, several XMLs, no XML, broken
+cross-reference, incremental updates, encryption, a very large file) give
+the same exact findings through `POST /api/v1/check` and as a job
+(`TestPDFScenariosAPI`).
 Milestones are listed at the end with their status; each milestone
 updates this document where it changes a decision, and section 5 (with
 server-history.md in detail) records
