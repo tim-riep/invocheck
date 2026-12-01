@@ -118,6 +118,9 @@ func (d *DB) AuditEvents(ctx context.Context, f AuditFilter) ([]*AuditEvent, err
 	if f.Limit <= 0 || f.Limit > 1000 {
 		f.Limit = 100
 	}
+	if !Storable(f.Action) { // no event has it; PostgreSQL would refuse it
+		return nil, nil
+	}
 	var where []string
 	var args []any
 	if !f.AllTenants {

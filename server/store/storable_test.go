@@ -41,6 +41,12 @@ func TestTextPostgreSQLCannotHold(t *testing.T) {
 	if _, err := d.TenantBySlug(ctx, "acme\x00"); !errors.Is(err, ErrNotFound) {
 		t.Errorf("tenant by a slug with a NUL: %v", err)
 	}
+	if es, err := d.AuditEvents(ctx, AuditFilter{AllTenants: true, Action: "login\x00"}); err != nil || len(es) != 0 {
+		t.Errorf("audit of an action with a NUL: %v %v", es, err)
+	}
+	if _, err := d.TenantByKeyPrefix(ctx, "ab\xffcdef"); !errors.Is(err, ErrNotFound) {
+		t.Errorf("tenant by a key prefix that is not UTF-8: %v", err)
+	}
 	u, err := d.CreateUser(ctx, a.ID, "ann@acme.test", "x", RoleOwner)
 	if err != nil {
 		t.Fatal(err)

@@ -173,6 +173,9 @@ func (d *DB) TenantBySlug(ctx context.Context, slug string) (*Tenant, error) {
 // TenantByKeyPrefix returns the tenant whose API keys start with
 // ick_<prefix>_, enabled or not.
 func (d *DB) TenantByKeyPrefix(ctx context.Context, prefix string) (*Tenant, error) {
+	if !Storable(prefix) { // from a client's header; PostgreSQL would refuse it
+		return nil, ErrNotFound
+	}
 	return scanTenant(d.sql.QueryRowContext(ctx, `SELECT `+tenantCols+` FROM tenants WHERE key_prefix = ?`, prefix))
 }
 

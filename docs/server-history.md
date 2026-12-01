@@ -3024,3 +3024,9 @@ README names. Three findings.
   sequence" and no hint which row. The copy now drops NULs from text and
   replaces bytes that are not UTF-8 by U+FFFD; blobs are copied as they
   are. Test `TestCopyToPostgres`.
+- **AU3 Two more lookups by a client's text.** The shared API's tenant
+  lookup by the key's prefix, from the `Authorization` header (whose
+  bytes need not be UTF-8), logged an error on PostgreSQL for each such
+  request of an anonymous client, and the audit log's action filter
+  from the query string was an internal error there. Both find nothing
+  now without a query. Test `TestTextPostgreSQLCannotHold`.
