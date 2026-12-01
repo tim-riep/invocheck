@@ -88,7 +88,7 @@
     <cbc:PaymentDueDate>2026-12-08</cbc:PaymentDueDate>
     <cbc:PaymentID>Gutschrift BL-GS-2026-0031 zu BL-2026-0418</cbc:PaymentID>
     <cac:PayeeFinancialAccount>
-      <cbc:ID>DE87250501800000002255</cbc:ID>
+      <cbc:ID>DE42250501800000002255</cbc:ID>
       <cbc:Name>Landeshauptstadt Hannover</cbc:Name>
     </cac:PayeeFinancialAccount>
   </cac:PaymentMeans>

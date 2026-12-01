@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A road haulier bills a shipper for the full loads of November in a
+     freight invoice (type code 780): one line per tour with its day as
+     line period and the waybill number as object identifier (BT-128,
+     scheme AAM), a toll surcharge of 12.5 % on every tour (of 968.35 that
+     is 121.04375, rounded to 121.04), waiting time in hours, pallets
+     exchanged and pallets not returned as a negative line, a discount in
+     percent on load securing, and on the document a diesel floater of
+     7.85 % on the tours and a goodwill allowance for a late delivery.
+     All at 19 %; the tour to Poznań is a transport for a business buyer
+     in Germany, so it is taxed there. Paid by SEPA credit transfer.
+     Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>FR-2026-11-0784</DocumentNumber>
+  <IssueDate>2026-11-30</IssueDate>
+  <DocumentTypeCode>780</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-14</PaymentDueDate>
+  <BuyerReference>LOG-EINKAUF-07</BuyerReference>
+  <ContractReference>FV-2026-HB-07</ContractReference>
+  <PaymentTerms>Zahlbar innerhalb von 14 Tagen ohne Abzug.</PaymentTerms>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Spedition Tiedemann Transporte GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 27741</LegalRegistrationIdentifier>
+    <VATIdentifier>DE141421358</VATIdentifier>
+    <PostalAddress><Line1>Am Fallturm 12</Line1><City>Bremen</City><PostCode>28359</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Abrechnung Fernverkehr</ContactPoint><Telephone>+49 421 3398 120</Telephone><Email>abrechnung@tiedemann-transporte.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Nordwest Agrarhandel AG</Name>
+    <VATIdentifier>DE577215669</VATIdentifier>
+    <PostalAddress><Line1>Hafenstraße 55</Line1><City>Bremen</City><PostCode>28217</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <BillingPeriod><StartDate>2026-11-01</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>FR-2026-11-0784</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE75512108001245126199</AccountIdentifier><AccountName>Spedition Tiedemann Transporte GmbH</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>50.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Kulanz verspätete Zustellung 12.11.2026</Reason></DocumentAllowance>
+  <DocumentCharge><Amount>378.49</Amount><BaseAmount>4821.58</BaseAmount><Percentage>7.85</Percentage><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Dieselfloater November</Reason><ReasonCode>FC</ReasonCode></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>5678.98</LineNetTotal>
+    <AllowanceTotal>50.00</AllowanceTotal>
+    <ChargeTotal>378.49</ChargeTotal>
+    <TotalWithoutVAT>6007.47</TotalWithoutVAT>
+    <VATTotal>1141.42</VATTotal>
+    <TotalWithVAT>7148.89</TotalWithVAT>
+    <AmountDue>7148.89</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>6007.47</TaxableAmount><VATAmount>1141.42</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <ObjectIdentifier schemeID="AAM">TO-26-11-0311</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>LS</UnitCode>
+    <NetAmount>770.63</NetAmount>
+    <BillingPeriod><StartDate>2026-11-03</StartDate><EndDate>2026-11-03</EndDate></BillingPeriod>
+    <Charge><Amount>85.63</Amount><BaseAmount>685.00</BaseAmount><Percentage>12.5</Percentage><Reason>Mautzuschlag</Reason><ReasonCode>ABK</ReasonCode></Charge>
+    <PriceDetails><NetPrice>685.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Komplettladung Bremen - Hannover, 13,6 Lademeter</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <ObjectIdentifier schemeID="AAM">TO-26-11-0352</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>LS</UnitCode>
+    <NetAmount>2126.25</NetAmount>
+    <BillingPeriod><StartDate>2026-11-05</StartDate><EndDate>2026-11-05</EndDate></BillingPeriod>
+    <Charge><Amount>236.25</Amount><BaseAmount>1890.00</BaseAmount><Percentage>12.5</Percentage><Reason>Mautzuschlag</Reason><ReasonCode>ABK</ReasonCode></Charge>
+    <PriceDetails><NetPrice>1890.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Komplettladung Bremen - Poznań (PL), 13,6 Lademeter</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <ObjectIdentifier schemeID="AAM">TO-26-11-0417</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>LS</UnitCode>
+    <NetAmount>835.31</NetAmount>
+    <BillingPeriod><StartDate>2026-11-12</StartDate><EndDate>2026-11-12</EndDate></BillingPeriod>
+    <Charge><Amount>92.81</Amount><BaseAmount>742.50</BaseAmount><Percentage>12.5</Percentage><Reason>Mautzuschlag</Reason><ReasonCode>ABK</ReasonCode></Charge>
+    <PriceDetails><NetPrice>742.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Komplettladung Bremen - Kassel, 13,6 Lademeter</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <ObjectIdentifier schemeID="AAM">TO-26-11-0498</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>LS</UnitCode>
+    <NetAmount>1089.39</NetAmount>
+    <BillingPeriod><StartDate>2026-11-19</StartDate><EndDate>2026-11-19</EndDate></BillingPeriod>
+    <Charge><Amount>121.04</Amount><BaseAmount>968.35</BaseAmount><Percentage>12.5</Percentage><Reason>Mautzuschlag</Reason><ReasonCode>ABK</ReasonCode></Charge>
+    <PriceDetails><NetPrice>968.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Komplettladung Bremen - Leipzig, 13,6 Lademeter</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Quantity>3.75</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>180.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-06</StartDate><EndDate>2026-11-06</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>48.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Standzeit Entladestelle Poznań über 2 Stunden hinaus</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>6</LineIdentifier>
+    <Quantity>66</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>785.40</NetAmount>
+    <PriceDetails><NetPrice>11.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Europaletten getauscht, Tauschgebühr</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>7</LineIdentifier>
+    <Quantity>-18</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>-171.00</NetAmount>
+    <PriceDetails><NetPrice>9.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Europaletten nicht zurückgegeben, gutgeschrieben bei Rückgabe am 24.11.2026</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>8</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>63.00</NetAmount>
+    <Allowance><Amount>7.00</Amount><BaseAmount>70.00</BaseAmount><Percentage>10</Percentage><Reason>Rahmenvertragsrabatt</Reason><ReasonCode>100</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>35.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladungssicherung mit Antirutschmatten</Name></ItemInformation>
+  </Line>
+</BillingDocument>

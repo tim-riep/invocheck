@@ -2563,6 +2563,15 @@ and e-mail addresses, and fails the run if it finds one.
   (BR-E-08, BR-S-08), embed the CSV as text/plain (BR-CL-24), embed a
   second file under the same name (BR-DE-22, reject) and leave out the
   buyer reference (BR-DE-15, reject).
+  A road haulier's freight invoice (780) bills one line per tour with its
+  day as line period and the waybill number as object identifier (BT-128,
+  scheme AAM), a toll surcharge of 12.5 % per tour, waiting hours, pallets
+  exchanged and pallets not returned as a negative line, a discount in
+  percent on a line, and on the document a diesel floater in percent of
+  the tours and a goodwill allowance; its variants leave the floater out
+  of the sum of charges (BR-CO-12, BR-CO-13), the allowance without
+  reason (BR-33, BR-CO-21), the waybill number under a scheme of no list
+  (BR-CL-07) and the type code 781 (BR-CL-01).
   One case
   cannot be a variant: CEN does not report BR-CO-25 (an amount due
   without due date or payment terms). CEN checks a VAT amount only to

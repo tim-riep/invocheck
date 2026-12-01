@@ -209,7 +209,7 @@
       <ram:SpecifiedTradeSettlementPaymentMeans>
         <ram:TypeCode>58</ram:TypeCode>
         <ram:PayeePartyCreditorFinancialAccount>
-          <ram:IBANID>DE87250501800000002255</ram:IBANID>
+          <ram:IBANID>DE42250501800000002255</ram:IBANID>
           <ram:AccountName>Landeshauptstadt Hannover</ram:AccountName>
         </ram:PayeePartyCreditorFinancialAccount>
       </ram:SpecifiedTradeSettlementPaymentMeans>

@@ -1742,6 +1742,21 @@ var scenarios = []scenario{
 		{name: "buyer-reference", about: "no buyer reference (BT-10), the Leitweg-ID only as electronic address",
 			edits: []edit{{"<BuyerReference>03241001-PERS-FB18</BuyerReference>", ""}}, expect: rulesFor("BR-DE-15"), reject: true},
 	}},
+	// A freight invoice (780) with one line per tour, percentages on lines
+	// and on the document and a negative line.
+	{name: "road-haulier-freight-invoice-780", cius: zugferdEN16931, key: vatKey("DE141421358", "FR-2026-11-0784"), variants: []scenarioVariant{
+		{name: "charge-total", about: "a sum of charges (BT-108) without the diesel floater",
+			edits: []edit{{"<ChargeTotal>378.49</ChargeTotal>", "<ChargeTotal>0.00</ChargeTotal>"}}, expect: rulesFor("BR-CO-12", "BR-CO-13")},
+		{name: "allowance-reason", about: "the goodwill allowance without reason (BT-97) or reason code (BT-98)",
+			edits: []edit{{"<Reason>Kulanz verspätete Zustellung 12.11.2026</Reason>", ""}}, expect: rulesFor("BR-33", "BR-CO-21")},
+		{name: "object-scheme", about: "a waybill number under a scheme (BT-128-1) of no list",
+			edits: []edit{{`<ObjectIdentifier schemeID="AAM">TO-26-11-0352</ObjectIdentifier>`, `<ObjectIdentifier schemeID="WAY">TO-26-11-0352</ObjectIdentifier>`}},
+			// CEN names BT-18 in its message, FeRD checks the list too.
+			expect: map[string][]string{"ubl": {"BR-CL-07"}, "cii": {"BR-CL-07", "FX-SCH-A-000617"}}},
+		{name: "type-code", about: "a type code (BT-3) that UNTDID 1001 does not list for invoices or credit notes",
+			edits:  []edit{{"<DocumentTypeCode>780</DocumentTypeCode>", "<DocumentTypeCode>781</DocumentTypeCode>"}},
+			expect: map[string][]string{"ubl": {"BR-CL-01"}, "cii": {"BR-CL-01", "FX-SCH-A-000555"}}},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

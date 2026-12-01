@@ -41,7 +41,7 @@
   <PaymentInstructions>
     <PaymentMeansCode>58</PaymentMeansCode>
     <RemittanceInformation>Gutschrift BL-GS-2026-0031 zu BL-2026-0418</RemittanceInformation>
-    <CreditTransfer><AccountIdentifier>DE87250501800000002255</AccountIdentifier><AccountName>Landeshauptstadt Hannover</AccountName></CreditTransfer>
+    <CreditTransfer><AccountIdentifier>DE42250501800000002255</AccountIdentifier><AccountName>Landeshauptstadt Hannover</AccountName></CreditTransfer>
   </PaymentInstructions>
   <DocumentAllowance><Amount>180.00</Amount><BaseAmount>3600.00</BaseAmount><Percentage>5</Percentage><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate><Reason>Rahmenvertragsrabatt anteilig</Reason><ReasonCode>100</ReasonCode></DocumentAllowance>
   <DocumentTotals>

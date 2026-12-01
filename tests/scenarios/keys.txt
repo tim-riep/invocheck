@@ -156,6 +156,8 @@ resend-tax-number/valid-cii.xml	TAX	25 / 200 / 12345	fl-gs-2026-0009
 resend-tax-number/valid-ubl.xml	TAX	25 / 200 / 12345	fl-gs-2026-0009
 reverse-charge/valid-cii.xml	VAT	DE314159262	RC-2026-0310
 reverse-charge/valid-ubl.xml	VAT	DE314159262	RC-2026-0310
+road-haulier-freight-invoice-780/valid-cii.xml	VAT	DE141421358	FR-2026-11-0784
+road-haulier-freight-invoice-780/valid-ubl.xml	VAT	DE141421358	FR-2026-11-0784
 romanian-mill-cereals-reverse-charge/valid-cii.xml	VAT	RO18472634	MS-2026-001938
 romanian-mill-cereals-reverse-charge/valid-ubl.xml	VAT	RO18472634	MS-2026-001938
 rounding-many-lines/valid-cii.xml	VAT	DE246813573	FG-2026-005512
