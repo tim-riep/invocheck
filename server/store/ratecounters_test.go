@@ -40,7 +40,19 @@ func TestTakeRate(t *testing.T) {
 	if ok, _, err := d.TakeRate(ctx, "tenant:1", time.Minute, 0); err != nil || !ok {
 		t.Fatalf("no limit: %v %v", ok, err)
 	}
-	if n, err := d.PurgeRateCounters(ctx, now); err != nil || n != 2 {
+	// A reset forgets the key's counts, not another's.
+	if err := d.ResetRate(ctx, "tenant:1"); err != nil {
+		t.Fatal(err)
+	}
+	for i := range 3 {
+		if ok, _ := take("tenant:1"); !ok {
+			t.Fatalf("request %d after the reset refused", i)
+		}
+	}
+	if err := d.ResetRate(ctx, "tenant:1"); err != nil {
+		t.Fatal(err)
+	}
+	if n, err := d.PurgeRateCounters(ctx, now); err != nil || n != 1 {
 		t.Fatalf("purged %d, %v", n, err)
 	}
 }

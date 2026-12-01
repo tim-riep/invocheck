@@ -132,6 +132,30 @@ func (r *rates) TakeRate(_ context.Context, key string, _ time.Duration, limit i
 	return true, 0, nil
 }
 
+func (r *rates) ResetRate(_ context.Context, key string) error {
+	delete(r.n, key)
+	return nil
+}
+
+// A reset (a successful login) forgets the key's shared count too, so a
+// user who logs in Burst times in a window is not refused the next time.
+func TestLimiterSharedReset(t *testing.T) {
+	shared := &rates{n: map[string]int{}}
+	a, b := NewLimiter(2, time.Minute), NewLimiter(2, time.Minute)
+	a.Shared, a.Name = shared, "login"
+	b.Shared, b.Name = shared, "login"
+	for i := range 5 {
+		l := []*Limiter{a, b}[i%2]
+		if !l.Allow("u") {
+			t.Fatalf("login %d refused", i)
+		}
+		l.Reset("u")
+	}
+	if !a.Allow("u") || !b.Allow("u") || a.Allow("u") {
+		t.Fatalf("without resets the burst holds across both: %v", shared.n)
+	}
+}
+
 // Limiters of two gateways sharing a store allow a key's burst once
 // between them; a failing store lets the local bucket decide.
 func TestLimiterShared(t *testing.T) {

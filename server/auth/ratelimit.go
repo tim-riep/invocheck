@@ -17,6 +17,12 @@ type RateStore interface {
 	TakeRate(ctx context.Context, key string, window time.Duration, limit int) (ok bool, retry time.Duration, err error)
 }
 
+// RateResetter is a RateStore that can forget the counts of a key
+// (store.DB.ResetRate), for Limiter.Reset.
+type RateResetter interface {
+	ResetRate(ctx context.Context, key string) error
+}
+
 // rateTimeout bounds a shared count; past it, or on any error of the
 // database, the request is let through (the local bucket still holds).
 const rateTimeout = 2 * time.Second
@@ -103,11 +109,20 @@ func (l *Limiter) shared(key string) bool {
 	return ok || err != nil
 }
 
-// Reset fills the bucket of key again (after a successful login).
+// Reset fills the bucket of key again (after a successful login), and
+// forgets its counts in the shared store: without that, every login (a
+// successful one too) stayed counted there for the window, so a user who
+// logged in Burst times in it was refused the next time, on every
+// gateway, where a single node let them in.
 func (l *Limiter) Reset(key string) {
 	l.mu.Lock()
-	defer l.mu.Unlock()
 	delete(l.buckets, key)
+	l.mu.Unlock()
+	if r, ok := l.Shared.(RateResetter); ok {
+		ctx, cancel := context.WithTimeout(context.Background(), rateTimeout)
+		defer cancel()
+		r.ResetRate(ctx, l.Name+":"+key) // an error leaves the window's count
+	}
 }
 
 func (l *Limiter) refill(b *bucket, now time.Time) {

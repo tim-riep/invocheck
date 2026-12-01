@@ -3035,3 +3035,12 @@ README names. Three findings.
   errors on PostgreSQL; they are refused as a bad name now. Test
   `TestPanelTextPostgreSQLCannotHold` (also the login with a NUL in the
   address of AU1).
+- **AU5 On PostgreSQL a user who logged in five times in five minutes
+  was refused the sixth.** A successful login fills the user's bucket
+  of the login limit again, but only the bucket in memory: the shared
+  count (H4) kept every attempt, the successful ones too, for its
+  window of five minutes, so a sixth login within it was refused as too
+  many attempts on every gateway, where a single node let the user in.
+  A reset now also deletes the key's shared counts
+  (`store.DB.ResetRate`). Tests `TestLimiterSharedReset`,
+  `TestTakeRate`.

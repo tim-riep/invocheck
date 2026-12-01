@@ -38,6 +38,13 @@ func (d *DB) TakeRate(ctx context.Context, key string, window time.Duration, lim
 	return true, 0, nil
 }
 
+// ResetRate forgets the counts of key in every window (TakeRate), as
+// after a successful login.
+func (d *DB) ResetRate(ctx context.Context, key string) error {
+	_, err := d.sql.ExecContext(ctx, `DELETE FROM rate_counters WHERE key = ?`, rateKey(key))
+	return err
+}
+
 // rateKey is key as it is stored: a key PostgreSQL cannot hold as text (a
 // NUL byte, as the login limit's tenant\x00address, or bytes that are not
 // UTF-8, from a client's input) by its SHA-256, so it is counted there
