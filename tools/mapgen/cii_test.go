@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 )
@@ -183,5 +184,31 @@ func TestExportConflicts(t *testing.T) {
 	// The VAT breakdown may repeat in CII as well.
 	if strings.Contains(out["export-checks"], "en:VATBreakdown") {
 		t.Errorf("no conflict for the VAT breakdown\n%s", out["export-checks"])
+	}
+}
+
+// TestReadAll checks that read="all" reads every occurrence of an element
+// the schema of the syntax allows once, as BG-3 in CII, while the export
+// still reports the second preceding invoice.
+func TestReadAll(t *testing.T) {
+	group := `<group cii="rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement">
+      <group id="BG-3" ours="en:PrecedingDocument" cii="ram:InvoiceReferencedDocument"%s>
+        <term id="BT-25" ours="en:Reference" cii="ram:IssuerAssignedID"/>
+      </group>
+    </group>`
+	first := `<xsl:for-each select="(rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:InvoiceReferencedDocument)[1]">`
+	every := `<xsl:for-each select="rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:InvoiceReferencedDocument">`
+	for _, c := range []struct{ attr, want, not string }{{"", first, every}, {` read="all"`, every, first}} {
+		out, err := ciiRun(t, fmt.Sprintf(group, c.attr), "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		from := out["from-syntax"]
+		if !strings.Contains(from, c.want) || strings.Contains(from, c.not) {
+			t.Errorf("%q: want %s\n%s", c.attr, c.want, from)
+		}
+		if !strings.Contains(out["export-checks"], `id="CII-EXP-0"`) {
+			t.Errorf("%q: no CII-EXP-0 for the second preceding invoice\n%s", c.attr, out["export-checks"])
+		}
 	}
 }

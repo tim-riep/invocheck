@@ -1307,7 +1307,7 @@
           else if ($root-level)
           then '(self::' || g:root-qname($roots[1]) || '/' || string-join($steps, '/') || ' | self::' || g:root-qname($variant) || '/' || string-join($cn-steps, '/') || ')'
           else '(' || string-join($steps, '/') || ' | ' || string-join($cn-steps, '/') || ')'"/>
-      <xsl:variable name="multiple" select="exists($steps)
+      <xsl:variable name="multiple" select="@read = 'all' or exists($steps)
           and (g:syn-multiple($parents[1], $steps) or g:syn-multiple($parents[last()], $cn-steps))"/>
       <xsl:choose>
         <xsl:when test="self::m:term and @select">
@@ -1370,7 +1370,8 @@
         taken over, even if our schema allows only one: the mapping does not
         check cardinalities, the validation of the result does. Where it
         allows it only once, only the first is taken. A term with
-        read="first" takes the first in any case.
+        read="first" takes the first in any case, a term or group with
+        read="all" every occurrence in any case.
       -->
       <xsl:variable name="select" select="if (@multiple = 'true' and not(@read = 'first')) then string(@path) else '(' || @path || ')[1]'"/>
       <xsl:choose>

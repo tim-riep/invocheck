@@ -93,7 +93,7 @@ templates and the rules of the checks carry it too.
 | `term/@select` | Instead of `ours`: an expression on our side that is only written, never read |
 | `term/@read-by` | On a term with `select`: what reads the value instead, a handler or a check. Its path then counts as read for the checks |
 | `term/@write-in` | Roots in which the term is written, if not in all. `none` makes a term read only |
-| `term/@read` | `first` reads only the first occurrence, also where the syntax allows more |
+| `term/@read` | `first` reads only the first occurrence, also where the syntax allows more; `all` (also on a group) reads every occurrence, also where the schema of the syntax allows one, as for BG-3 in CII: the CII of CEN allows one ram:InvoiceReferencedDocument, ZUGFeRD and Factur-X more, and EN 16931 any number |
 | `term/@convert` | Name of a conversion |
 | `term/@currency` | Expression for the currencyID of an amount. Without it, an amount whose type requires a currencyID gets the document currency (BT-5) |
 | `term/@rename` | Attributes that have another name in the syntax, `schemeID=listID` |
@@ -107,7 +107,8 @@ are copied in both directions under the same name.
 
 Where the syntax allows a value more than once, the way back takes every
 occurrence, even if our schema allows only one: the validation of the result
-reports it. Where it allows it only once, only the first is taken.
+reports it. Where it allows it only once, only the first is taken, unless
+`read="all"`.
 
 ### Checks
 

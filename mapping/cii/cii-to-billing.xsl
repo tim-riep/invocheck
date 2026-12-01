@@ -176,7 +176,7 @@
           </xsl:for-each>
         </ProcessControl>
       </xsl:if>
-      <xsl:for-each select="(rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:InvoiceReferencedDocument)[1]">
+      <xsl:for-each select="rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:InvoiceReferencedDocument">
         <xsl:processing-instruction name="src" select="string-join(for $n in ancestor-or-self::* return concat('/', name($n), '[', (key('src-position', generate-id($n), $src-positions)/@n, 1)[1], ']'), '')"/>
         <PrecedingDocument>
           <xsl:for-each select="(ram:IssuerAssignedID)[1]">

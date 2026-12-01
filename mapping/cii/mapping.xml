@@ -375,7 +375,8 @@
         <term id="BT-113" ours="en:PaidAmount" cii="ram:TotalPrepaidAmount"/>
         <term id="BT-115" ours="en:AmountDue" cii="ram:DuePayableAmount"/>
       </group>
-      <group id="BG-3" ours="en:PrecedingDocument" cii="ram:InvoiceReferencedDocument">
+      <!-- The CII of CEN allows one, ZUGFeRD and Factur-X more: every one is read. -->
+      <group id="BG-3" ours="en:PrecedingDocument" cii="ram:InvoiceReferencedDocument" read="all">
         <term id="BT-25" ours="en:Reference" cii="ram:IssuerAssignedID"/>
         <term id="BT-26" ours="en:IssueDate" cii="ram:FormattedIssueDateTime/qdt:DateTimeString[@format = '102']" convert="date102"/>
       </group>
