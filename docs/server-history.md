@@ -3030,3 +3030,8 @@ README names. Three findings.
   request of an anonymous client, and the audit log's action filter
   from the query string was an internal error there. Both find nothing
   now without a query. Test `TestTextPostgreSQLCannotHold`.
+- **AU4 Names from the panels' forms.** An API key's name and a
+  tenant's name with a NUL or bytes that are not UTF-8 were internal
+  errors on PostgreSQL; they are refused as a bad name now. Test
+  `TestPanelTextPostgreSQLCannotHold` (also the login with a NUL in the
+  address of AU1).

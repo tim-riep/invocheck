@@ -346,7 +346,7 @@ func (a *Admin) createTenant(w http.ResponseWriter, r *http.Request, rq *request
 		a.tenantsView(w, rq, http.StatusBadRequest, "", text(rq.lang, key), form)
 		return
 	}
-	if len(name) > 100 {
+	if len(name) > 100 || !store.Storable(name) {
 		a.tenantsView(w, rq, http.StatusBadRequest, "", text(rq.lang, "admin.bad_name"), form)
 		return
 	}
@@ -565,7 +565,7 @@ func (a *Admin) saveTenant(w http.ResponseWriter, r *http.Request, rq *request) 
 		a.tenantView(w, rq, http.StatusBadRequest, t, f, "", text(rq.lang, key, args...))
 	}
 	set := store.TenantAdmin{Name: f.Name, Enabled: f.Enabled, PasswordLoginOff: !f.PasswordLogin, OIDCAllowed: f.OIDCAllowed, BlobProvider: f.Provider}
-	if f.Name == "" || len(f.Name) > 100 {
+	if f.Name == "" || len(f.Name) > 100 || !store.Storable(f.Name) {
 		bad("admin.bad_name")
 		return
 	}

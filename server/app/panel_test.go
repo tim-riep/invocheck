@@ -929,3 +929,20 @@ func TestPanelAPIPage(t *testing.T) {
 		t.Error("api page has a script")
 	}
 }
+
+// Text PostgreSQL cannot hold, from a browser (review AU): a login with a
+// NUL in the address is a failed login, not an internal error, and a
+// key's name with one is refused as a bad name. With INVOCHECK_TEST_PG
+// this runs on PostgreSQL, where both were 500.
+func TestPanelTextPostgreSQLCannotHold(t *testing.T) {
+	f := newPanelServer(t, nil, true)
+	b := f.browser(t)
+	b.get("/acme/panel/login")
+	resp, body := b.post("/acme/panel/login", url.Values{"email": {"owner@acme.test\x00"}, "password": {testPassword}})
+	wantStatus(t, "login with a NUL", resp, body, http.StatusUnauthorized)
+	b.login("acme", "owner@acme.test")
+	resp, body = b.post("/acme/panel/keys", url.Values{"name": {"c\x00i"}})
+	wantStatus(t, "key name with a NUL", resp, body, http.StatusBadRequest)
+	resp, body = b.post("/acme/panel/keys", url.Values{"name": {"c\xffi"}})
+	wantStatus(t, "key name not UTF-8", resp, body, http.StatusBadRequest)
+}

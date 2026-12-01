@@ -443,7 +443,7 @@ func (p *Panel) keysPage(w http.ResponseWriter, r *http.Request, rq *request) {
 
 func (p *Panel) createKey(w http.ResponseWriter, r *http.Request, rq *request) {
 	name := strings.TrimSpace(r.FormValue("name"))
-	if name == "" || len(name) > 100 {
+	if name == "" || len(name) > 100 || !store.Storable(name) {
 		p.keysView(w, rq, http.StatusBadRequest, "", "keys.bad_name", "")
 		return
 	}
