@@ -83,7 +83,7 @@ func TestJobLeases(t *testing.T) {
 		t.Fatalf("%+v %v", j, err)
 	}
 	// A job finished or started the old way (no lease) is never requeued.
-	if err := d.FinishJob(ctx, a.ID, j.ID, Summary{Verdict: "valid"}, "", now.Add(time.Hour)); err != nil {
+	if err := d.FinishJob(ctx, a.ID, j.ID, "gw2", Summary{Verdict: "valid"}, "", now.Add(time.Hour)); err != nil {
 		t.Fatal(err)
 	}
 	now = now.Add(time.Hour)
@@ -168,7 +168,7 @@ func TestClaimJobAcceptAndWait(t *testing.T) {
 		t.Fatalf("claimed a passed-over tenant's job: %v", err)
 	}
 	// b1 finds no worker and waits ten seconds.
-	if err := d.RequeueJob(ctx, b.ID, "b1", false, now.Add(10*time.Second)); err != nil {
+	if err := d.RequeueJob(ctx, b.ID, "b1", "", false, now.Add(10*time.Second)); err != nil {
 		t.Fatal(err)
 	}
 	if n, err := d.QueuedCount(ctx, 0); err != nil || n != 2 {
@@ -184,7 +184,7 @@ func TestClaimJobAcceptAndWait(t *testing.T) {
 	if j, err := d.ClaimJob(ctx, "gw1", time.Minute, notA); err != nil || j.ID != "b1" || j.Attempts != 1 {
 		t.Fatalf("%+v %v", j, err)
 	}
-	if err := d.RequeueJob(ctx, b.ID, "b1", true, now.Add(time.Hour)); err != nil {
+	if err := d.RequeueJob(ctx, b.ID, "b1", "", true, now.Add(time.Hour)); err != nil {
 		t.Fatal(err)
 	}
 	if err := d.ReadyJob(ctx, b.ID, "b1"); err != nil {
@@ -214,5 +214,55 @@ func TestClaimJobAcceptAndWait(t *testing.T) {
 	// A single node's start queues the running jobs again.
 	if n, err := d.RequeueAllJobs(ctx); err != nil || n != 4 {
 		t.Fatalf("requeued to %d queued, %v", n, err)
+	}
+}
+
+// A gateway whose lease ran out cannot record the job's end or queue it
+// again once another gateway took it: the end is recorded once, by the
+// holder of the lease.
+func TestJobEndFencedByLease(t *testing.T) {
+	ctx := context.Background()
+	d := open(t)
+	now := time.Date(2026, 12, 1, 10, 0, 0, 0, time.UTC)
+	d.Now = func() time.Time { return now }
+	a, _ := d.CreateTenant(ctx, "acme", "")
+	if err := d.CreateJob(ctx, &Job{ID: "j1", TenantID: a.ID, Mode: ModePoll, State: StateQueued, ExpiresAt: now.Add(time.Hour)}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := d.ClaimJob(ctx, "gw1", 30*time.Second, nil); err != nil {
+		t.Fatal(err)
+	}
+	now = now.Add(time.Minute) // gw1 stalled: its lease ran out
+	if n, err := d.RequeueExpiredLeases(ctx); err != nil || n != 1 {
+		t.Fatalf("requeued %d, %v", n, err)
+	}
+	// Queued again, not yet claimed: gw1 may not finish it either.
+	if err := d.FinishJob(ctx, a.ID, "j1", "gw1", Summary{Verdict: "valid"}, "", now.Add(time.Hour)); !errors.Is(err, ErrLeaseLost) {
+		t.Fatalf("finish of a requeued job: %v", err)
+	}
+	if _, err := d.ClaimJob(ctx, "gw2", 30*time.Second, nil); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.FinishJob(ctx, a.ID, "j1", "gw1", Summary{Verdict: "invalid"}, "", now.Add(time.Hour)); !errors.Is(err, ErrLeaseLost) {
+		t.Fatalf("finish by the old holder: %v", err)
+	}
+	if err := d.RequeueJob(ctx, a.ID, "j1", "gw1", true, time.Time{}); !errors.Is(err, ErrLeaseLost) {
+		t.Fatalf("requeue by the old holder: %v", err)
+	}
+	if err := d.FinishJob(ctx, a.ID, "j1", "gw2", Summary{Verdict: "valid"}, "", now.Add(time.Hour)); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.FinishJob(ctx, a.ID, "j1", "gw1", Summary{Verdict: "invalid"}, "", now.Add(time.Hour)); !errors.Is(err, ErrLeaseLost) {
+		t.Fatalf("finish of a done job by the old holder: %v", err)
+	}
+	j, err := d.Job(ctx, a.ID, "j1")
+	if err != nil || j.State != StateDone || j.Summary.Verdict != "valid" || j.Attempts != 2 {
+		t.Fatalf("%+v %v", j, err)
+	}
+	if err := d.DeleteJob(ctx, a.ID, "j1"); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.FinishJob(ctx, a.ID, "j1", "gw2", Summary{}, "x", now.Add(time.Hour)); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("finish of a deleted job: %v", err)
 	}
 }

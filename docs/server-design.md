@@ -1312,6 +1312,14 @@ queues again the jobs whose lease ran out, every third of a lease, and a
 gateway that stops queues its cut-off checks again at once. Runners are
 woken in process by a submission or a freed slot and poll the table
 every second for the rest (jobs submitted on another gateway).
+The end of a job is fenced by its lease: `FinishJob` and `RequeueJob`
+take the runner's lease owner and match only a job still running under
+it (`store.ErrLeaseLost` otherwise), and the runner renews the lease once
+more before it writes the report; so a gateway that stalled past its
+lease while another took the job records no second end, no second
+callback and no refund, and leaves the other gateway's files alone (it
+used to remove them when the other had finished the job first; found in
+the HA review after H8).
 Deviations: no `LISTEN/NOTIFY` (a job submitted on another gateway
 waits up to a second for an idle runner here; the poll is one indexed
 query per idle runner a second); the concurrent-checks limit stays per

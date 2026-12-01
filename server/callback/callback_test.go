@@ -73,7 +73,7 @@ func (e *env) finished(t *testing.T, url string) string {
 	if err := e.db.StartJob(ctx, e.tenant.ID, id); err != nil {
 		t.Fatal(err)
 	}
-	if err := e.db.FinishJob(ctx, e.tenant.ID, id, store.Summary{Verdict: "valid"}, "", e.clock.Now().Add(time.Hour)); err != nil {
+	if err := e.db.FinishJob(ctx, e.tenant.ID, id, "", store.Summary{Verdict: "valid"}, "", e.clock.Now().Add(time.Hour)); err != nil {
 		t.Fatal(err)
 	}
 	return id

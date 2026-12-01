@@ -646,7 +646,7 @@ func (m *Manager) run(j *store.Job) {
 	if err != nil {
 		switch {
 		case ctx.Err() != nil && m.o.Shared:
-			if err := m.o.DB.RequeueJob(context.WithoutCancel(ctx), j.TenantID, j.ID, true, time.Time{}); err != nil && !errors.Is(err, store.ErrNotFound) {
+			if err := m.o.DB.RequeueJob(context.WithoutCancel(ctx), j.TenantID, j.ID, m.owner, true, time.Time{}); err != nil && !gone(err) {
 				log.Error("job requeue", "error", err.Error())
 			}
 			log.Warn("job cut off by the shutdown; it is queued again for the other gateways")
@@ -658,8 +658,8 @@ func (m *Manager) run(j *store.Job) {
 			// sent to the workers again and again until NoWorkerWait.
 			counted := errors.Is(err, checker.ErrWorkersFailed)
 			notBefore := m.o.DB.Now().Add(m.o.NoWorkerRetry)
-			if err := m.o.DB.RequeueJob(context.WithoutCancel(ctx), j.TenantID, j.ID, counted, notBefore); err != nil {
-				if !errors.Is(err, store.ErrNotFound) {
+			if err := m.o.DB.RequeueJob(context.WithoutCancel(ctx), j.TenantID, j.ID, m.owner, counted, notBefore); err != nil {
+				if !gone(err) {
 					log.Error("job requeue", "error", err.Error())
 				}
 				return
@@ -672,6 +672,13 @@ func (m *Manager) run(j *store.Job) {
 			log.Error("job check", "error", err.Error())
 			m.fail(log, j, "the check could not be done")
 		}
+		return
+	}
+	// The lease may have run out unnoticed between two renewals (a
+	// stalled process, a database out of reach): the files are another
+	// gateway's then, which may have written them already.
+	if err := m.o.DB.RenewJobLease(context.WithoutCancel(ctx), j.TenantID, j.ID, m.owner, m.o.Lease); errors.Is(err, store.ErrNotFound) {
+		log.Warn("job lease lost; the check's result is dropped")
 		return
 	}
 	files, err := reportFiles(j.ID, rep, j.HTML)
@@ -761,6 +768,12 @@ func (m *Manager) later(j *store.Job) {
 	}()
 }
 
+// gone reports whether err says the job is no longer this process's to
+// change: deleted or expired, or its lease lost to another process.
+func gone(err error) bool {
+	return errors.Is(err, store.ErrNotFound) || errors.Is(err, store.ErrLeaseLost)
+}
+
 // signal wakes a runner.
 func (m *Manager) signal() {
 	select {
@@ -791,8 +804,12 @@ func (m *Manager) finish(log *slog.Logger, j *store.Job, rep *invocheck.Report, 
 	if s != nil {
 		sum = *s
 	}
-	err = m.o.DB.FinishJob(ctx, j.TenantID, j.ID, sum, errText, m.o.DB.Now().Add(ttl))
+	err = m.o.DB.FinishJob(ctx, j.TenantID, j.ID, m.owner, sum, errText, m.o.DB.Now().Add(ttl))
 	switch {
+	case errors.Is(err, store.ErrLeaseLost):
+		// The lease ran out and another gateway took the job: the job
+		// and its files are that gateway's, so neither is touched.
+		log.Warn("job lease lost; the check's result is dropped")
 	case errors.Is(err, store.ErrNotFound):
 		// Deleted or expired while it ran: its files go too.
 		m.remove(ctx, j.TenantSlug, j.ID)

@@ -258,8 +258,10 @@ func (d *DB) StartJob(ctx context.Context, tenantID int64, id string) error {
 // worker; no process claims it before notBefore (rounded up to the
 // second; zero: at once). Its start counts as an attempt only if counted
 // (the check may have begun on a worker that failed); otherwise the check
-// did not begin. ErrNotFound: the job was deleted or expired meanwhile.
-func (d *DB) RequeueJob(ctx context.Context, tenantID int64, id string, counted bool, notBefore time.Time) error {
+// did not begin. owner, if not empty, must still hold the job's lease
+// (ClaimJob): ErrLeaseLost if the job is another's or finished meanwhile.
+// ErrNotFound: the job was deleted or expired meanwhile.
+func (d *DB) RequeueJob(ctx context.Context, tenantID int64, id, owner string, counted bool, notBefore time.Time) error {
 	undo := 1
 	if counted {
 		undo = 0
@@ -268,26 +270,69 @@ func (d *DB) RequeueJob(ctx context.Context, tenantID int64, id string, counted 
 	if !notBefore.IsZero() {
 		nb = (notBefore.UnixNano() + int64(time.Second) - 1) / int64(time.Second)
 	}
-	res, err := d.sql.ExecContext(ctx, `UPDATE jobs SET state = 'queued', started_at = NULL, attempts = CASE WHEN attempts > ? THEN attempts - ? ELSE 0 END,
-		lease_owner = '', lease_until = ? WHERE tenant_id = ? AND id = ? AND state = 'running'`, undo, undo, nb, tenantID, id)
-	return affected(res, err)
+	return d.tx(ctx, func(tx *dbTx) error {
+		q := `UPDATE jobs SET state = 'queued', started_at = NULL, attempts = CASE WHEN attempts > ? THEN attempts - ? ELSE 0 END,
+		lease_owner = '', lease_until = ? WHERE tenant_id = ? AND id = ? AND state = 'running'`
+		args := []any{undo, undo, nb, tenantID, id}
+		if owner != "" {
+			q += ` AND lease_owner = ?`
+			args = append(args, owner)
+		}
+		res, err := tx.ExecContext(ctx, q, args...)
+		return fenced(ctx, tx, tenantID, id, owner, res, err)
+	})
+}
+
+// ErrLeaseLost is returned when a job's lease holder records its end or
+// queues it again, but the job is no longer running under its lease: the
+// lease ran out and another process took the job (or finished it). The
+// job and its files are the other process's; the caller drops its result.
+var ErrLeaseLost = errors.New("job lease lost")
+
+// fenced turns the result of an update of a running job by owner into
+// nil, ErrNotFound (the job is gone or expired) or, with an owner,
+// ErrLeaseLost (the job is still there, but not running under owner).
+func fenced(ctx context.Context, tx *dbTx, tenantID int64, id, owner string, res sql.Result, err error) error {
+	err = affected(res, err)
+	if !errors.Is(err, ErrNotFound) || owner == "" {
+		return err
+	}
+	var state string
+	switch err := tx.QueryRowContext(ctx, `SELECT state FROM jobs WHERE tenant_id = ? AND id = ?`, tenantID, id).Scan(&state); {
+	case errors.Is(err, sql.ErrNoRows):
+		return ErrNotFound
+	case err != nil:
+		return err
+	case state == StateExpired:
+		return ErrNotFound
+	}
+	return ErrLeaseLost
 }
 
 // FinishJob moves a running job to done (err empty, with the summary) or
 // failed (with err), and sets its expiry; a callback job gets its pending
-// delivery. ErrNotFound: the job was deleted or expired meanwhile.
-func (d *DB) FinishJob(ctx context.Context, tenantID int64, id string, s Summary, errText string, expires time.Time) error {
+// delivery. owner, if not empty, must still hold the job's lease
+// (ClaimJob): ErrLeaseLost if the job is another's or finished meanwhile,
+// so a gateway whose lease ran out does not record a second end (and a
+// second callback) of a job another gateway took. ErrNotFound: the job
+// was deleted or expired meanwhile.
+func (d *DB) FinishJob(ctx context.Context, tenantID int64, id, owner string, s Summary, errText string, expires time.Time) error {
 	state := StateDone
 	if errText != "" {
 		state = StateFailed
 	}
 	valid, dur := summaryArgs(s)
 	return d.tx(ctx, func(tx *dbTx) error {
-		res, err := tx.ExecContext(ctx, `UPDATE jobs SET state = ?, finished_at = ?, expires_at = ?, verdict = ?,
+		q := `UPDATE jobs SET state = ?, finished_at = ?, expires_at = ?, verdict = ?,
 			valid = ?, format = ?, en16931 = ?, cius = ?, duration_ms = ?, error = ?
-			WHERE tenant_id = ? AND id = ? AND state = 'running'`,
-			state, d.now(), expires.Unix(), s.Verdict, valid, s.Format, s.EN16931, s.CIUS, dur, errText, tenantID, id)
-		if err := affected(res, err); err != nil {
+			WHERE tenant_id = ? AND id = ? AND state = 'running'`
+		args := []any{state, d.now(), expires.Unix(), s.Verdict, valid, s.Format, s.EN16931, s.CIUS, dur, errText, tenantID, id}
+		if owner != "" {
+			q += ` AND lease_owner = ?`
+			args = append(args, owner)
+		}
+		res, err := tx.ExecContext(ctx, q, args...)
+		if err := fenced(ctx, tx, tenantID, id, owner, res, err); err != nil {
 			return err
 		}
 		// A callback job gets its delivery in the same transaction, so a

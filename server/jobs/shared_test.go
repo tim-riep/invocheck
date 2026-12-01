@@ -2,6 +2,7 @@ package jobs
 
 import (
 	"context"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -176,5 +177,63 @@ func TestSharedStopReleasesLease(t *testing.T) {
 	m.Stop(time.Second)
 	if held() {
 		t.Fatal("the lease is still held after the stop")
+	}
+}
+
+// A gateway whose lease ran out while its check stalled, and whose job
+// another gateway took and finished meanwhile, drops its result: the
+// other gateway's end and report stay, nothing is removed, and the job
+// is not reported done twice.
+func TestSharedStalledGatewayDropsResult(t *testing.T) {
+	ctx := context.Background()
+	db, tn, dir := setup(t)
+	w := &fake{block: make(chan struct{})}
+	var done atomic.Int32
+	m := New(Options{DB: db, Worker: w, Dir: dir, Runners: 1, Queue: 10, CheckTimeout: time.Minute,
+		MaxAttempts: 3, TTL: time.Hour, KeepExpired: time.Hour, Shared: true, Lease: time.Minute, Poll: 20 * time.Millisecond,
+		Done: func(*store.Job) { done.Add(1) }})
+	runCtx, stop := context.WithCancel(context.Background())
+	if err := m.Start(runCtx); err != nil {
+		t.Fatal(err)
+	}
+	j, err := m.Submit(ctx, Submission{TenantID: tn.ID, TenantSlug: tn.Slug, Data: []byte("<x/>")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; w.calls.Load() == 0; i++ {
+		if i == 500 {
+			t.Fatal("the check did not start")
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	// The lease ran out (as if the recovery ran) and gw2 checked the job.
+	if err := db.RequeueJob(ctx, tn.ID, j.ID, "", true, time.Time{}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.ClaimJob(ctx, "gw2", time.Minute, nil); err != nil {
+		t.Fatal(err)
+	}
+	if err := m.Buffer().Write(ctx, tn.ID, tn.Slug, j.ID, map[string][]byte{ReportFile: []byte(`"gw2"`)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.FinishJob(ctx, tn.ID, j.ID, "gw2", store.Summary{Verdict: "invalid"}, "", time.Now().Add(time.Hour)); err != nil {
+		t.Fatal(err)
+	}
+	close(w.block)
+	stop()
+	m.Stop(5 * time.Second) // the runner ends its job first
+	got, err := db.Job(ctx, tn.ID, j.ID)
+	if err != nil || got.State != store.StateDone || got.Summary.Verdict != "invalid" {
+		t.Fatalf("%+v %v", got, err)
+	}
+	data, err := m.Buffer().ReadFile(ctx, tn.ID, tn.Slug, j.ID, ReportFile)
+	if err != nil || string(data) != `"gw2"` {
+		t.Fatalf("report %q, %v: want gw2's", data, err)
+	}
+	if _, err := m.Buffer().ReadFile(ctx, tn.ID, tn.Slug, j.ID, InvoiceFile); err != nil {
+		t.Fatalf("input: %v", err)
+	}
+	if n := done.Load(); n != 0 {
+		t.Errorf("done reported %d times by the stalled gateway", n)
 	}
 }

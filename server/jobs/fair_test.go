@@ -203,6 +203,18 @@ func (r *refunds) refund(_ context.Context, _ int64, at time.Time) {
 	r.calls = append(r.calls, at)
 }
 
+// wait waits up to five seconds for n refunds: the refund follows the
+// job's end in the table, so a test that saw the end may be early.
+func (r *refunds) wait(n int) int {
+	for range 500 {
+		if r.n() >= n {
+			break
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	return r.n()
+}
+
 func (r *refunds) n() int {
 	r.mu.Lock()
 	defer r.mu.Unlock()
@@ -238,6 +250,10 @@ func TestRefundFailedJobs(t *testing.T) {
 				t.Fatal(err)
 			}
 			waitState(t, db, tn.ID, j.ID, c.state)
+			// The refund follows the end in the table; stopping the
+			// manager waits for the runner to be through with the job.
+			stop()
+			m.Stop(time.Second)
 			if got := rf.n(); got != map[bool]int{false: 0, true: 1}[c.refund] {
 				t.Fatalf("%d refunds, want refund %v", got, c.refund)
 			}
@@ -292,9 +308,11 @@ func TestRefundDayOfAcceptance(t *testing.T) {
 		t.Errorf("created at %v, want the day it was accepted", j.CreatedAt)
 	}
 	waitState(t, db, tn.ID, j.ID, store.StateFailed)
-	if rf.n() != 1 {
-		t.Fatalf("%d refunds, want 1", rf.n())
+	if n := rf.wait(1); n != 1 {
+		t.Fatalf("%d refunds, want 1", n)
 	}
+	rf.mu.Lock()
+	defer rf.mu.Unlock()
 	if got := store.Day(rf.calls[0]); got != "2026-03-01" {
 		t.Errorf("refunded on %s, want 2026-03-01, the day the job was accepted", got)
 	}
