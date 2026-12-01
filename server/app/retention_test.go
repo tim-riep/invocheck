@@ -278,7 +278,7 @@ func testRetentionEncrypted(t *testing.T, fs blob.Store) {
 	}
 	resp, body = admin.get("/admin/usage")
 	wantStatus(t, "usage", resp, body, 200)
-	if !strings.Contains(body, "Encryption at rest is on") || !strings.Contains(body, "<td>1</td>\n  <td>1</td>") {
+	if !strings.Contains(body, "Encryption at rest is on") || !strings.Contains(body, `<td class="encrypted">1</td>`) {
 		t.Fatalf("usage page:\n%.3000s", body)
 	}
 }
