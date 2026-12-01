@@ -21,6 +21,11 @@ import (
 type FS struct {
 	root *os.Root
 	dir  string
+	// NoSync skips the sync of each object to the disk before its
+	// rename: for the job buffer, whose files live a day and are written
+	// on every check, where a crash costs the jobs in flight anyway. The
+	// archive keeps the sync.
+	NoSync bool
 }
 
 // NewFS opens (and creates, mode 0700) the root directory dir.
@@ -73,7 +78,7 @@ func (f *FS) Put(ctx context.Context, key string, r io.Reader, size int64) error
 	if err == nil && size >= 0 && n != size {
 		err = fmt.Errorf("blob: fs: %s: wrote %d bytes, expected %d", key, n, size)
 	}
-	if err == nil {
+	if err == nil && !f.NoSync {
 		err = w.Sync()
 	}
 	if cerr := w.Close(); err == nil {

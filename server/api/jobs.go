@@ -1,6 +1,7 @@
 package api
 
 import (
+	"bufio"
 	"context"
 	"encoding/json"
 	"errors"
@@ -240,7 +241,7 @@ func (o Options) job(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if j.State == store.StateDone {
-		f, err := o.Jobs.Open(j, jobs.ReportFile)
+		f, _, err := o.Jobs.Open(r.Context(), j, jobs.ReportFile)
 		if err == nil {
 			resp.Report, err = io.ReadAll(f)
 			f.Close()
@@ -279,7 +280,7 @@ func (o Options) jobFile(name string) http.HandlerFunc {
 				return
 			}
 		}
-		f, err := o.Jobs.Open(j, name)
+		f, size, err := o.Jobs.Open(r.Context(), j, name)
 		if err != nil {
 			if errors.Is(err, os.ErrNotExist) {
 				// As for GET /jobs/{id}: the row of a restore whose
@@ -292,6 +293,7 @@ func (o Options) jobFile(name string) http.HandlerFunc {
 			return
 		}
 		defer f.Close()
+		var body io.Reader = f
 		h := w.Header()
 		h.Set("X-Content-Type-Options", "nosniff")
 		h.Set("Referrer-Policy", "no-referrer")
@@ -303,20 +305,23 @@ func (o Options) jobFile(name string) http.HandlerFunc {
 			// The input is the client's own data; it is downloaded, never
 			// rendered in the server's origin.
 			ct, ext := "application/xml", ".xml"
-			var head [1024]byte
-			if n, _ := f.ReadAt(head[:], 0); invocheck.IsPDF(head[:n]) {
+			// The first KiB tells, read ahead and chained: the buffer
+			// may be a provider that does not seek.
+			br := bufio.NewReaderSize(f, 1024)
+			if head, _ := br.Peek(1024); invocheck.IsPDF(head) {
 				ct, ext = "application/pdf", ".pdf"
 			}
+			body = br
 			h.Set("Content-Type", ct)
 			h.Set("Content-Disposition", `attachment; filename="`+j.ID+ext+`"`)
 			h.Set("Content-Security-Policy", "default-src 'none'; sandbox")
 		}
-		if fi, err := f.Stat(); err == nil {
-			h.Set("Content-Length", strconv.FormatInt(fi.Size(), 10))
+		if size >= 0 {
+			h.Set("Content-Length", strconv.FormatInt(size, 10))
 		}
 		w.WriteHeader(http.StatusOK)
 		if r.Method != http.MethodHead {
-			io.Copy(w, f)
+			io.Copy(w, body)
 		}
 	}
 }
@@ -402,7 +407,7 @@ func CallbackBody(jm *jobs.Manager, base func(slug string) string) callback.Body
 	return func(ctx context.Context, j *store.Job) ([]byte, error) {
 		resp := baseJobResponse(base(j.TenantSlug), j)
 		if j.State == store.StateDone {
-			f, err := jm.Open(j, jobs.ReportFile)
+			f, _, err := jm.Open(ctx, j, jobs.ReportFile)
 			if err != nil {
 				return nil, err
 			}

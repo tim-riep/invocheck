@@ -20,13 +20,13 @@ import (
 	"io"
 	"io/fs"
 	"log/slog"
-	"os"
 	"path/filepath"
 	"slices"
 	"sync"
 	"time"
 
 	"github.com/tim-riep/invocheck/server/blob"
+	"github.com/tim-riep/invocheck/server/buffer"
 	"github.com/tim-riep/invocheck/server/seal"
 	"github.com/tim-riep/invocheck/server/store"
 )
@@ -43,8 +43,15 @@ type Options struct {
 	// data key (encryption at rest); without, objects are stored plain
 	// and sealed ones do not open.
 	Keys *seal.Keys
-	// BufferDir is the root of the job buffer, data_dir/buffer.
+	// Buffer is the job buffer the files of the jobs are archived and
+	// exported from. Without it, the buffer is the directory BufferDir
+	// (data_dir/buffer).
+	Buffer *buffer.Buffer
+	// BufferDir is the root of the job buffer when Buffer is not set.
 	BufferDir string
+	// TempDir is where exports are written before they are handed out
+	// (data_dir); default the parent of BufferDir.
+	TempDir string
 	// Sweep is the interval of the sweeper (default an hour).
 	Sweep time.Duration
 	// Concurrency is the most archivings at once in the background
@@ -96,6 +103,16 @@ func New(o Options) *Manager {
 	}
 	if o.Log == nil {
 		o.Log = slog.New(slog.DiscardHandler)
+	}
+	if o.Buffer == nil && o.BufferDir != "" {
+		b, err := buffer.OpenDir(o.BufferDir)
+		if err != nil {
+			o.Log.Error("retention: the buffer", "error", err.Error())
+		}
+		o.Buffer = b
+	}
+	if o.TempDir == "" && o.BufferDir != "" {
+		o.TempDir = filepath.Dir(o.BufferDir)
 	}
 	var r [8]byte
 	rand.Read(r[:])
@@ -248,7 +265,6 @@ func (m *Manager) archive(ctx context.Context, job *store.Job, skip map[string]b
 		finished = *j.FinishedAt
 	}
 	prefix := Prefix(t.Slug, finished, j.ID)
-	dir := filepath.Join(m.o.BufferDir, t.Slug, j.ID)
 	var files []string
 	var size int64
 	// undo deletes the objects put so far: an archive without its row
@@ -260,7 +276,7 @@ func (m *Manager) archive(ctx context.Context, job *store.Job, skip map[string]b
 		}
 	}
 	for _, name := range Files {
-		n, err := m.put(ctx, bs, t.ID, filepath.Join(dir, name), prefix+name, provider)
+		n, err := m.put(ctx, bs, t, j.ID, name, prefix+name, provider)
 		if errors.Is(err, fs.ErrNotExist) {
 			if name == "report.html" {
 				continue
@@ -303,27 +319,26 @@ func (m *Manager) archive(ctx context.Context, job *store.Job, skip map[string]b
 // put copies the file at path to key, sealed with the tenant's data key
 // if encryption is on, and returns the size of the stored object; an
 // error of the provider is a *ProviderError.
-func (m *Manager) put(ctx context.Context, bs blob.Store, tenantID int64, path, key, provider string) (int64, error) {
-	f, err := os.Open(path)
+func (m *Manager) put(ctx context.Context, bs blob.Store, t *store.Tenant, jobID, name, key, provider string) (int64, error) {
+	if m.o.Buffer == nil {
+		return 0, fs.ErrNotExist
+	}
+	f, size, err := m.o.Buffer.Open(ctx, t.ID, t.Slug, jobID, name)
 	if err != nil {
 		return 0, err
 	}
 	defer f.Close()
-	st, err := f.Stat()
-	if err != nil {
-		return 0, err
-	}
 	if m.o.Keys != nil {
-		n, err := m.o.Keys.Put(ctx, bs, tenantID, key, f, st.Size())
+		n, err := m.o.Keys.Put(ctx, bs, t.ID, key, f, size)
 		if err != nil {
 			return 0, &ProviderError{Provider: provider, Err: err}
 		}
 		return n, nil
 	}
-	if err := bs.Put(ctx, key, f, st.Size()); err != nil {
+	if err := bs.Put(ctx, key, f, size); err != nil {
 		return 0, &ProviderError{Provider: provider, Err: err}
 	}
-	return st.Size(), nil
+	return size, nil
 }
 
 // ErrPlainObject: an object of an encrypted archive is not sealed: put
@@ -611,3 +626,7 @@ func (m *Manager) Providers() []string { return m.o.Blobs.Names() }
 
 // ProviderKind is the type of the named provider (fs, sftp, s3).
 func (m *Manager) ProviderKind(name string) string { return m.o.Blobs.Kind(name) }
+
+// Buffer is the job buffer the manager archives and exports from (nil
+// without one).
+func (m *Manager) Buffer() *buffer.Buffer { return m.o.Buffer }

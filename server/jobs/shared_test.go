@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/tim-riep/invocheck/server/buffer"
 	"github.com/tim-riep/invocheck/server/store"
 )
 
@@ -84,7 +85,11 @@ func TestSharedDeadGatewaysJob(t *testing.T) {
 		State: store.StateQueued, ExpiresAt: time.Now().Add(time.Hour)}); err != nil {
 		t.Fatal(err)
 	}
-	if err := writeFiles(dir+"/acme/dead0000000000000000000000", map[string][]byte{InvoiceFile: []byte("<x/>")}); err != nil {
+	b, err := buffer.OpenDir(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := b.Write(ctx, tn.ID, "acme", "dead0000000000000000000000", map[string][]byte{InvoiceFile: []byte("<x/>")}); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := db.ClaimJob(ctx, "dead-gateway", time.Second, nil); err != nil {

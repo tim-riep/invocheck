@@ -1,7 +1,8 @@
 // Package jobs runs the checks of the server as jobs: every check, sync
-// or asynchronous, is a row of the jobs table and a directory in the
-// buffer, data_dir/buffer/{tenant slug}/{job id}/, with the input
-// (invoice.xml) and the reports (report.json, report.html).
+// or asynchronous, is a row of the jobs table and the files in the
+// buffer (package buffer), {tenant slug}/{job id}/ in data_dir/buffer or
+// in the provider of buffer.provider, with the input (invoice.xml) and
+// the reports (report.json, report.html).
 //
 // Asynchronous jobs wait in the jobs table, which is the queue (HA
 // milestone H2): a fixed number of runners claims them (store.ClaimJob),
@@ -23,10 +24,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"io/fs"
 	"log/slog"
-	"os"
-	"path/filepath"
 	"runtime/debug"
 	"strings"
 	"sync"
@@ -34,6 +32,7 @@ import (
 	"time"
 
 	"github.com/tim-riep/invocheck"
+	"github.com/tim-riep/invocheck/server/buffer"
 	"github.com/tim-riep/invocheck/server/checker"
 	"github.com/tim-riep/invocheck/server/httpx"
 	"github.com/tim-riep/invocheck/server/store"
@@ -63,7 +62,10 @@ var (
 type Options struct {
 	DB     *store.DB
 	Worker checker.Worker
-	// Dir is the root of the buffer, data_dir/buffer.
+	// Buffer keeps the files of the jobs. Without it, the buffer is the
+	// directory Dir (data_dir/buffer).
+	Buffer *buffer.Buffer
+	// Dir is the root of the buffer when Buffer is not set.
 	Dir string
 	// Runners is the number of asynchronous jobs checked at once.
 	Runners int
@@ -170,6 +172,13 @@ func New(o Options) *Manager {
 	}
 	if o.Poll <= 0 {
 		o.Poll = SlotPoll
+	}
+	if o.Buffer == nil && o.Dir != "" {
+		b, err := buffer.OpenDir(o.Dir)
+		if err != nil {
+			o.Log.Error("jobs: the buffer", "error", err.Error())
+		}
+		o.Buffer = b
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	return &Manager{o: o, owner: store.ProcessHolder() + "/" + httpx.NewID(), wake: make(chan struct{}, o.Runners),
@@ -384,13 +393,12 @@ func (m *Manager) Submit(ctx context.Context, s Submission) (*store.Job, error) 
 		// (and leaves the buffer a TTL later).
 		ExpiresAt: m.o.DB.Now().Add(ttl),
 	}
-	dir := m.dir(s.TenantSlug, j.ID)
-	if err := writeFiles(dir, map[string][]byte{InvoiceFile: s.Data}); err != nil {
-		os.RemoveAll(dir)
+	if err := m.write(ctx, s.TenantID, s.TenantSlug, j.ID, map[string][]byte{InvoiceFile: s.Data}); err != nil {
+		m.remove(ctx, s.TenantSlug, j.ID)
 		return nil, err
 	}
 	if err := m.o.DB.CreateJob(ctx, j); err != nil {
-		os.RemoveAll(dir)
+		m.remove(ctx, s.TenantSlug, j.ID)
 		return nil, err
 	}
 	m.signal()
@@ -409,9 +417,8 @@ func (m *Manager) RecordSync(ctx context.Context, s Submission, id string, rep *
 		return nil, err
 	}
 	files[InvoiceFile] = s.Data
-	dir := m.dir(s.TenantSlug, id)
-	if err := writeFiles(dir, files); err != nil {
-		os.RemoveAll(dir)
+	if err := m.write(ctx, s.TenantID, s.TenantSlug, id, files); err != nil {
+		m.remove(ctx, s.TenantSlug, id)
 		return nil, err
 	}
 	j := &store.Job{
@@ -420,7 +427,7 @@ func (m *Manager) RecordSync(ctx context.Context, s Submission, id string, rep *
 		InputName: cleanName(s.Name), Attempts: 1, ExpiresAt: m.o.DB.Now().Add(ttl), Summary: summary(rep),
 	}
 	if err := m.o.DB.CreateJob(ctx, j); err != nil {
-		os.RemoveAll(dir)
+		m.remove(ctx, s.TenantSlug, id)
 		return nil, err
 	}
 	if m.o.Done != nil {
@@ -477,17 +484,41 @@ func (m *Manager) Delete(ctx context.Context, tenantID int64, id string) error {
 	}
 	// A queued job gives its place back with its row: the queue is
 	// counted in the table.
-	return os.RemoveAll(m.dir(j.TenantSlug, j.ID))
+	return m.remove(ctx, j.TenantSlug, j.ID)
 }
 
-// Open opens a file of the job (InvoiceFile, ReportFile, ReportHTMLFile).
-func (m *Manager) Open(j *store.Job, name string) (*os.File, error) {
-	return os.Open(filepath.Join(m.dir(j.TenantSlug, j.ID), name))
+// Open opens a file of the job (InvoiceFile, ReportFile, ReportHTMLFile)
+// and returns a reader of it with its size. buffer.ErrNotFound (which is
+// also fs.ErrNotExist) if the file is not in the buffer.
+func (m *Manager) Open(ctx context.Context, j *store.Job, name string) (io.ReadCloser, int64, error) {
+	if m.o.Buffer == nil {
+		return nil, 0, errNoBuffer
+	}
+	return m.o.Buffer.Open(ctx, j.TenantID, j.TenantSlug, j.ID, name)
 }
 
-// dir is the buffer directory of a job. Slugs and ids are checked when
-// they are made (and ids again in Get), so they are single path elements.
-func (m *Manager) dir(slug, id string) string { return filepath.Join(m.o.Dir, slug, id) }
+// errNoBuffer: the manager has no buffer (its directory could not be
+// opened).
+var errNoBuffer = errors.New("jobs: no buffer")
+
+// write stores files of a job in the buffer. Slugs and ids are checked
+// when they are made (and ids again in Get), so they are single path
+// elements.
+func (m *Manager) write(ctx context.Context, tenantID int64, slug, id string, files map[string][]byte) error {
+	if m.o.Buffer == nil {
+		return errNoBuffer
+	}
+	return m.o.Buffer.Write(ctx, tenantID, slug, id, files)
+}
+
+// remove removes the files of a job from the buffer, also when ctx is
+// done.
+func (m *Manager) remove(ctx context.Context, slug, id string) error {
+	if m.o.Buffer == nil {
+		return nil
+	}
+	return m.o.Buffer.Remove(context.WithoutCancel(ctx), slug, id)
+}
 
 // TTL is the buffer TTL of the tenant's jobs: the tenant's own choice
 // (capped by MaxTTL) or the configured one, capped by the administrator's
@@ -586,13 +617,19 @@ func (m *Manager) Wake() { m.signal() }
 func (m *Manager) run(j *store.Job) {
 	ctx := m.checkCtx
 	log := m.o.Log.With("tenant", j.TenantSlug, "job_id", j.ID, "mode", j.Mode)
-	dir := m.dir(j.TenantSlug, j.ID)
 	if j.Attempts > m.o.MaxAttempts {
 		m.finish(log, j, nil, nil, fmt.Sprintf("gave up after %d attempts", m.o.MaxAttempts))
 		return
 	}
-	data, err := os.ReadFile(filepath.Join(dir, InvoiceFile))
+	var data []byte
+	err := errNoBuffer
+	if m.o.Buffer != nil {
+		data, err = m.o.Buffer.ReadFile(ctx, j.TenantID, j.TenantSlug, j.ID, InvoiceFile)
+	}
 	if err != nil {
+		if !errors.Is(err, buffer.ErrNotFound) {
+			log.Error("job input", "error", err.Error())
+		}
 		m.fail(log, j, "the input is missing from the buffer")
 		return
 	}
@@ -639,7 +676,7 @@ func (m *Manager) run(j *store.Job) {
 	}
 	files, err := reportFiles(j.ID, rep, j.HTML)
 	if err == nil {
-		err = writeFiles(dir, files)
+		err = m.write(context.WithoutCancel(ctx), j.TenantID, j.TenantSlug, j.ID, files)
 	}
 	if err != nil {
 		log.Error("job report", "error", err.Error())
@@ -758,7 +795,7 @@ func (m *Manager) finish(log *slog.Logger, j *store.Job, rep *invocheck.Report, 
 	switch {
 	case errors.Is(err, store.ErrNotFound):
 		// Deleted or expired while it ran: its files go too.
-		os.RemoveAll(m.dir(j.TenantSlug, j.ID))
+		m.remove(ctx, j.TenantSlug, j.ID)
 	case err != nil:
 		log.Error("job finish", "error", err.Error())
 	case errText != "":
@@ -811,67 +848,54 @@ const OrphanGrace = 10 * time.Minute
 // slug has no tenant (one a restore forgot, AD4) is left. It returns the
 // number of directories removed.
 func (m *Manager) SweepOrphans(ctx context.Context) (int, error) {
-	if m.o.Dir == "" {
+	if m.o.Buffer == nil {
 		return 0, nil
 	}
-	tenants, err := os.ReadDir(m.o.Dir)
-	if errors.Is(err, fs.ErrNotExist) {
-		return 0, nil
-	}
-	if err != nil {
-		return 0, err
+	cutoff := time.Now().Add(-OrphanGrace)
+	// What crashed writes left (temporary files of an fs or sftp
+	// provider), as old.
+	if _, err := m.o.Buffer.RemoveTemps(ctx, cutoff); err != nil {
+		m.o.Log.Warn("buffer: temporary files", "error", err.Error())
 	}
 	removed := 0
 	var errs []error
-	cutoff := time.Now().Add(-OrphanGrace)
-	for _, td := range tenants {
-		if !td.IsDir() || ctx.Err() != nil {
-			continue
+	tenants := map[string]*store.Tenant{}
+	err := m.o.Buffer.Jobs(ctx, func(bj buffer.Job) error {
+		if ctx.Err() != nil {
+			return ctx.Err()
 		}
-		t, err := m.o.DB.TenantBySlug(ctx, td.Name())
-		if errors.Is(err, store.ErrNotFound) {
-			continue
+		if !httpx.ValidID(bj.ID) || bj.Modified.After(cutoff) {
+			return nil
 		}
-		if err != nil {
-			return removed, err
+		t, ok := tenants[bj.Slug]
+		if !ok {
+			var err error
+			t, err = m.o.DB.TenantBySlug(ctx, bj.Slug)
+			if err != nil && !errors.Is(err, store.ErrNotFound) {
+				return err
+			}
+			tenants[bj.Slug] = t // nil: no tenant of the slug
 		}
-		f, err := os.Open(filepath.Join(m.o.Dir, td.Name()))
-		if err != nil {
+		if t == nil {
+			return nil
+		}
+		j, err := m.o.DB.Job(ctx, t.ID, bj.ID)
+		if err != nil && !errors.Is(err, store.ErrNotFound) {
 			errs = append(errs, err)
-			continue
+			return nil
 		}
-		// In chunks: a tenant's buffer may hold many jobs.
-		for ctx.Err() == nil {
-			entries, err := f.ReadDir(1000)
-			for _, e := range entries {
-				if !e.IsDir() || !httpx.ValidID(e.Name()) {
-					continue
-				}
-				if info, err := e.Info(); err != nil || info.ModTime().After(cutoff) {
-					continue
-				}
-				j, err := m.o.DB.Job(ctx, t.ID, e.Name())
-				if err != nil && !errors.Is(err, store.ErrNotFound) {
-					errs = append(errs, err)
-					continue
-				}
-				if err == nil && j.State != store.StateExpired {
-					continue
-				}
-				if err := os.RemoveAll(m.dir(t.Slug, e.Name())); err != nil {
-					errs = append(errs, err)
-					continue
-				}
-				removed++
-			}
-			if err != nil {
-				if !errors.Is(err, io.EOF) {
-					errs = append(errs, err)
-				}
-				break
-			}
+		if err == nil && j.State != store.StateExpired {
+			return nil
 		}
-		f.Close()
+		if err := m.remove(ctx, t.Slug, bj.ID); err != nil {
+			errs = append(errs, err)
+			return nil
+		}
+		removed++
+		return nil
+	})
+	if err != nil {
+		errs = append(errs, err)
 	}
 	return removed, errors.Join(errs...)
 }
@@ -926,7 +950,7 @@ func (m *Manager) SweepNow(ctx context.Context) error {
 			return errors.Join(append(errs, err)...)
 		}
 		for _, j := range js {
-			if err := os.RemoveAll(m.dir(j.TenantSlug, j.ID)); err != nil {
+			if err := m.remove(ctx, j.TenantSlug, j.ID); err != nil {
 				errs = append(errs, err)
 			}
 		}
@@ -990,19 +1014,6 @@ func summary(rep *invocheck.Report) store.Summary {
 	}
 }
 
-// writeFiles writes files into dir, created with mode 0700.
-func writeFiles(dir string, files map[string][]byte) error {
-	if err := os.MkdirAll(dir, 0o700); err != nil {
-		return err
-	}
-	for name, b := range files {
-		if err := os.WriteFile(filepath.Join(dir, name), b, 0o600); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
 // cleanName keeps the base of a client's file name, at most 200 bytes of
 // it; it is only shown, never used as a path.
 func cleanName(s string) string {
@@ -1015,5 +1026,14 @@ func cleanName(s string) string {
 	return strings.ToValidUTF8(s, "")
 }
 
-// Dir is the root of the buffer.
-func (m *Manager) Dir() string { return m.o.Dir }
+// Dir is the root of the buffer if it is a directory, else "".
+func (m *Manager) Dir() string {
+	if m.o.Buffer == nil {
+		return m.o.Dir
+	}
+	return m.o.Buffer.Dir()
+}
+
+// Buffer is the buffer of the jobs' files (nil if its directory could
+// not be opened).
+func (m *Manager) Buffer() *buffer.Buffer { return m.o.Buffer }

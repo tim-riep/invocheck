@@ -252,7 +252,7 @@ func (p *Panel) jobFile(w http.ResponseWriter, r *http.Request, rq *request) {
 	if !ok {
 		return
 	}
-	f, err := p.o.Jobs.Open(j, name)
+	f, _, err := p.o.Jobs.Open(r.Context(), j, name)
 	if err != nil {
 		p.fail(w, rq, http.StatusNotFound, "error.not_found")
 		return

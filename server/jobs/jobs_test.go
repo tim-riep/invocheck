@@ -597,7 +597,8 @@ func TestSweepOrphans(t *testing.T) {
 			t.Fatal(err)
 		}
 		os.WriteFile(filepath.Join(p, InvoiceFile), []byte("<x/>"), 0o600)
-		if err := os.Chtimes(p, at, at); err != nil {
+		// A provider knows the times of the objects, not of directories.
+		if err := os.Chtimes(filepath.Join(p, InvoiceFile), at, at); err != nil {
 			t.Fatal(err)
 		}
 		return p
@@ -606,7 +607,9 @@ func TestSweepOrphans(t *testing.T) {
 	fresh := mk(tn.Slug, "cccccccccccccccccccccccccc", time.Now())
 	other := mk("gone", "dddddddddddddddddddddddddd", old)
 	odd := mk(tn.Slug, "not-a-job", old)
-	os.Chtimes(filepath.Join(dir, tn.Slug, kept.ID), old, old)
+	for _, name := range []string{InvoiceFile, ReportFile} {
+		os.Chtimes(filepath.Join(dir, tn.Slug, kept.ID, name), old, old)
+	}
 	n, err := m.SweepOrphans(ctx)
 	if err != nil || n != 1 {
 		t.Errorf("SweepOrphans: %d, %v; want 1", n, err)

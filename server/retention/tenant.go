@@ -7,7 +7,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"io/fs"
 	"os"
 	"path"
 	"path/filepath"
@@ -17,6 +16,7 @@ import (
 	"time"
 
 	"github.com/tim-riep/invocheck/server/blob"
+	"github.com/tim-riep/invocheck/server/buffer"
 	"github.com/tim-riep/invocheck/server/store"
 )
 
@@ -346,7 +346,7 @@ func (m *Manager) export(ctx context.Context, t *store.Tenant, z *zip.Writer) er
 	// expires meanwhile is left out). By the rows, not the tenant's
 	// directory: after a restore of an older database it may hold the
 	// files of an earlier tenant of the slug, created after the backup.
-	if m.o.BufferDir != "" {
+	if m.o.Buffer != nil {
 		lastJob = nil
 		for {
 			js, err := db.JobsAfter(ctx, t.ID, lastJob, exportPage)
@@ -354,9 +354,8 @@ func (m *Manager) export(ctx context.Context, t *store.Tenant, z *zip.Writer) er
 				return err
 			}
 			for _, j := range js {
-				dir := filepath.Join(m.o.BufferDir, t.Slug, j.ID)
 				for _, name := range Files {
-					if err := copyFile(filepath.Join(dir, name), "buffer/"+j.ID+"/"+name, file); err != nil {
+					if err := m.copyFile(ctx, t, j.ID, name, "buffer/"+j.ID+"/"+name, file); err != nil {
 						return err
 					}
 				}
@@ -523,10 +522,7 @@ func (a *jsonArray) close() error {
 // data directory (the parent of the buffer), not /tmp, which is a small
 // tmpfs in the container; "" (the system's) without a buffer.
 func (m *Manager) TempDir() string {
-	if m.o.BufferDir == "" {
-		return ""
-	}
-	return filepath.Dir(m.o.BufferDir)
+	return m.o.TempDir
 }
 
 // ExportTempPattern is the pattern of the temporary files of exports in
@@ -552,16 +548,18 @@ func (m *Manager) removeStaleExports() {
 	}
 }
 
-func copyFile(src, name string, file func(string) (io.Writer, error)) error {
-	in, err := os.Open(src)
-	if errors.Is(err, fs.ErrNotExist) {
+// copyFile copies the file name of the job from the buffer into the
+// export's entry entry.
+func (m *Manager) copyFile(ctx context.Context, t *store.Tenant, jobID, name, entry string, file func(string) (io.Writer, error)) error {
+	in, _, err := m.o.Buffer.Open(ctx, t.ID, t.Slug, jobID, name)
+	if errors.Is(err, buffer.ErrNotFound) {
 		return nil // expired meanwhile
 	}
 	if err != nil {
 		return err
 	}
 	defer in.Close()
-	w, err := file(name)
+	w, err := file(entry)
 	if err != nil {
 		return err
 	}
@@ -602,7 +600,7 @@ func (m *Manager) DeleteTenant(ctx context.Context, t *store.Tenant) error {
 	defer m.sweepMu.Unlock()
 	m.countMu.Lock()
 	defer m.countMu.Unlock()
-	if err := m.removeBuffer(t); err != nil {
+	if err := m.removeBuffer(ctx, t); err != nil {
 		return fmt.Errorf("retention: delete %s: %w", t.Slug, err)
 	}
 	if err := m.deleteObjects(ctx, t); err != nil {
@@ -611,7 +609,7 @@ func (m *Manager) DeleteTenant(ctx context.Context, t *store.Tenant) error {
 	if err := m.o.DB.DeleteTenant(ctx, t.ID); err != nil {
 		return fmt.Errorf("retention: delete %s: %w", t.Slug, err)
 	}
-	if err := m.removeBuffer(t); err != nil {
+	if err := m.removeBuffer(ctx, t); err != nil {
 		return fmt.Errorf("retention: delete %s: %w", t.Slug, err)
 	}
 	// The objects once more, after the rows: the CLI deletes next to a
@@ -670,10 +668,10 @@ func deleteBelow(ctx context.Context, bs blob.Store, prefix string) error {
 	return nil
 }
 
-// removeBuffer removes the tenant's directory in the buffer.
-func (m *Manager) removeBuffer(t *store.Tenant) error {
-	if m.o.BufferDir == "" {
+// removeBuffer removes the tenant's files in the buffer.
+func (m *Manager) removeBuffer(ctx context.Context, t *store.Tenant) error {
+	if m.o.Buffer == nil {
 		return nil
 	}
-	return os.RemoveAll(filepath.Join(m.o.BufferDir, t.Slug))
+	return m.o.Buffer.RemoveTenant(ctx, t.Slug)
 }
