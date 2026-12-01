@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -544,6 +545,61 @@ func TestTwoServersOneDatabase(t *testing.T) {
 	}
 	if got := total(t, a, Query{}); got.Checks != 2*n || got.Documents != n+4 {
 		t.Errorf("stats = %+v", got)
+	}
+}
+
+// Batches taken at once whose events change the same rows in another
+// order (as the batches of two reporters do) do not deadlock on
+// PostgreSQL: each transaction locks the documents and the daily rows in
+// one order. Taken in the order of each batch, most of them failed with
+// "deadlock detected" and were sent again.
+func TestConcurrentBatchesInAnyOrder(t *testing.T) {
+	ctx := context.Background()
+	path := filepath.Join(t.TempDir(), "measure.db")
+	a, err := openAt(t, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer a.Close()
+	b, err := openAt(t, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer b.Close()
+	const n = 60
+	var wg sync.WaitGroup
+	errs := make(chan error, n)
+	for i := range n {
+		evs := []Event{
+			ev(1, ModeSync, day2, fmt.Sprintf("x-%d", i), "valid"),
+			ev(1, ModePoll, day2, fmt.Sprintf("y-%d", i), "invalid"),
+			ev(2, ModeSync, day2, fmt.Sprintf("z-%d", i), "valid"),
+			// A document of every batch, its first check going back.
+			ev(3, ModeSync, day2.Add(-time.Duration(i)*time.Minute), "shared", "valid"),
+		}
+		if i%2 == 1 {
+			slices.Reverse(evs)
+		}
+		batch := Batch{ID: fmt.Sprintf("batch-%04d", i), Source: "test", Events: evs}
+		s := []*Store{a, b}[i%2]
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			if err := s.Ingest(ctx, batch); err != nil {
+				errs <- err
+			}
+		}()
+	}
+	wg.Wait()
+	close(errs)
+	for err := range errs {
+		t.Fatal(err)
+	}
+	if got := total(t, a, Query{}); got.Checks != 4*n || got.Documents != 3*n+1 {
+		t.Errorf("stats = %+v, want %d checks, %d documents", got, 4*n, 3*n+1)
+	}
+	if got := total(t, a, Query{TenantID: 3}); got.Checks != n || got.Documents != 1 {
+		t.Errorf("the shared document: %+v", got)
 	}
 }
 

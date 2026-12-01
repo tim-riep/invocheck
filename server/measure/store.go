@@ -1,12 +1,15 @@
 package measure
 
 import (
+	"cmp"
 	"context"
 	"database/sql"
 	"errors"
 	"fmt"
 	"log/slog"
+	"maps"
 	"net/url"
+	"slices"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -307,10 +310,40 @@ func (s *Store) Record(ctx context.Context, e Event) error {
 	return s.tx(ctx, func(tx *sqldialect.Tx) error { return addEvents(ctx, tx, "", []Event{e}) })
 }
 
+// group is a row of daily.
+type group struct {
+	tenant             int64
+	day, mode, verdict string
+}
+
+// counts are the changes of a daily row by one batch.
+type counts struct{ checks, documents, uncountable int }
+
+// addEvents stores the events, their documents and the changes of the
+// daily rollups. Two transactions of the measurement database (two
+// measurement servers on one PostgreSQL, or one server taking batches of
+// several reporters at once) lock the same rows; taken in the order of
+// each batch they deadlocked, so most concurrent batches failed and were
+// sent again. The locks are taken in one order instead: the events and
+// their documents sorted by tenant, key and check, then the daily rows,
+// each changed once with the batch's sum, sorted by their key.
 func addEvents(ctx context.Context, tx *sqldialect.Tx, batch string, evs []Event) error {
 	var bid any
 	if batch != "" {
 		bid = batch
+	}
+	evs = slices.Clone(evs)
+	slices.SortStableFunc(evs, func(a, b Event) int {
+		return cmp.Or(cmp.Compare(a.TenantID, b.TenantID), cmp.Compare(a.KeyHash, b.KeyHash), cmp.Compare(a.Check, b.Check))
+	})
+	daily := map[group]*counts{}
+	add := func(g group) *counts {
+		c := daily[g]
+		if c == nil {
+			c = &counts{}
+			daily[g] = c
+		}
+		return c
 	}
 	for _, e := range evs {
 		var key, check any
@@ -330,42 +363,67 @@ func addEvents(ctx context.Context, tx *sqldialect.Tx, batch string, evs []Event
 		if n, _ := res.RowsAffected(); n == 0 {
 			continue
 		}
-		newDoc, uncountable := 0, 1
-		if e.Countable {
-			uncountable = 0
-			newDoc, err = firstOfDocument(ctx, tx, e)
-			if err != nil {
-				return err
-			}
+		c := add(group{e.TenantID, time.Unix(e.At, 0).UTC().Format(time.DateOnly), e.Mode, e.Verdict})
+		c.checks++
+		if !e.Countable {
+			c.uncountable++
+			continue
 		}
-		day := time.Unix(e.At, 0).UTC().Format(time.DateOnly)
-		if _, err := tx.ExecContext(ctx, `INSERT INTO daily (tenant_id, day, mode, verdict, checks, documents, uncountable)
-			VALUES (?, ?, ?, ?, 1, ?, ?)
-			ON CONFLICT (tenant_id, day, mode, verdict) DO UPDATE SET
-				checks = daily.checks + 1, documents = daily.documents + excluded.documents, uncountable = daily.uncountable + excluded.uncountable`,
-			e.TenantID, day, e.Mode, e.Verdict, newDoc, uncountable); err != nil {
+		first, from, err := firstOfDocument(ctx, tx, e)
+		if err != nil {
+			return err
+		}
+		if first {
+			c.documents++
+		}
+		if from != nil {
+			add(*from).documents--
+		}
+	}
+	groups := slices.Collect(maps.Keys(daily))
+	slices.SortFunc(groups, func(a, b group) int {
+		return cmp.Or(cmp.Compare(a.tenant, b.tenant), cmp.Compare(a.day, b.day), cmp.Compare(a.mode, b.mode), cmp.Compare(a.verdict, b.verdict))
+	})
+	for _, g := range groups {
+		c := daily[g]
+		var err error
+		if c.checks == 0 {
+			// Only documents taken back: a group without checks of
+			// this batch is not made, and never counts below zero.
+			_, err = tx.ExecContext(ctx, `UPDATE daily SET documents = CASE WHEN documents + ? < 0 THEN 0 ELSE documents + ? END
+				WHERE tenant_id = ? AND day = ? AND mode = ? AND verdict = ?`,
+				c.documents, c.documents, g.tenant, g.day, g.mode, g.verdict)
+		} else {
+			_, err = tx.ExecContext(ctx, `INSERT INTO daily (tenant_id, day, mode, verdict, checks, documents, uncountable)
+				VALUES (?, ?, ?, ?, ?, ?, ?)
+				ON CONFLICT (tenant_id, day, mode, verdict) DO UPDATE SET checks = daily.checks + excluded.checks,
+					documents = CASE WHEN daily.documents + ? < 0 THEN 0 ELSE daily.documents + ? END,
+					uncountable = daily.uncountable + excluded.uncountable`,
+				g.tenant, g.day, g.mode, g.verdict, c.checks, max(c.documents, 0), c.uncountable, c.documents, c.documents)
+		}
+		if err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-// firstOfDocument records the countable check e in documents and
-// returns 1 if it is the first check of its key: a key not seen before,
-// or a check before the one counted so far (batches of two reporters
-// need not arrive in the order of their checks). In that case the
-// document is taken back from the daily group of the later check, so it
-// is counted once, on the day and in the mode and verdict of its first
-// check. A document whose group is not known (counted before version 3,
-// its events pruned) stays where it is.
-func firstOfDocument(ctx context.Context, tx *sqldialect.Tx, e Event) (int, error) {
+// firstOfDocument records the countable check e in documents and reports
+// whether it is the first check of its key: a key not seen before, or a
+// check before the one counted so far (batches of two reporters need not
+// arrive in the order of their checks). In that case the document is to
+// be taken back from the daily group of the later check, which from
+// names, so it is counted once, on the day and in the mode and verdict
+// of its first check. A document whose group is not known (counted
+// before version 3, its events pruned) stays where it is.
+func firstOfDocument(ctx context.Context, tx *sqldialect.Tx, e Event) (first bool, from *group, err error) {
 	res, err := tx.ExecContext(ctx, `INSERT INTO documents (tenant_id, key_hash, first_at, mode, verdict) VALUES (?, ?, ?, ?, ?)
 		ON CONFLICT DO NOTHING`, e.TenantID, e.KeyHash, e.At, e.Mode, e.Verdict)
 	if err != nil {
-		return 0, err
+		return false, nil, err
 	}
 	if n, _ := res.RowsAffected(); n > 0 {
-		return 1, nil
+		return true, nil, nil
 	}
 	var (
 		firstAt       int64
@@ -379,22 +437,21 @@ func firstOfDocument(ctx context.Context, tx *sqldialect.Tx, e Event) (int, erro
 	}
 	if err := tx.QueryRowContext(ctx, `SELECT first_at, mode, verdict FROM documents WHERE tenant_id = ? AND key_hash = ?`+lock,
 		e.TenantID, e.KeyHash).Scan(&firstAt, &mode, &verdict); err != nil {
-		return 0, err
+		return false, nil, err
 	}
-	if e.At >= firstAt || !mode.Valid || !verdict.Valid {
-		return 0, nil
+	if e.At >= firstAt {
+		return false, nil, nil
 	}
-	day := time.Unix(firstAt, 0).UTC().Format(time.DateOnly)
-	if _, err := tx.ExecContext(ctx, `UPDATE daily SET documents = documents - 1
-		WHERE tenant_id = ? AND day = ? AND mode = ? AND verdict = ? AND documents > 0`,
-		e.TenantID, day, mode.String, verdict.String); err != nil {
-		return 0, err
+	if mode.Valid && verdict.Valid {
+		from = &group{e.TenantID, time.Unix(firstAt, 0).UTC().Format(time.DateOnly), mode.String, verdict.String}
+	} else {
+		return false, nil, nil
 	}
 	if _, err := tx.ExecContext(ctx, `UPDATE documents SET first_at = ?, mode = ?, verdict = ? WHERE tenant_id = ? AND key_hash = ?`,
 		e.At, e.Mode, e.Verdict, e.TenantID, e.KeyHash); err != nil {
-		return 0, err
+		return false, nil, err
 	}
-	return 1, nil
+	return true, from, nil
 }
 
 func (s *Store) tx(ctx context.Context, fn func(*sqldialect.Tx) error) error {
