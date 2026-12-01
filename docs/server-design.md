@@ -37,8 +37,10 @@ Optional encryption at rest of the archive is done too (2.12,
 `keys rotate`, `retention encrypt` for older archives).
 High availability is designed as milestones H1 to H9 (section 4); H1 is
 done: the main database can be PostgreSQL (`database.driver`), with the
-whole store test suite run on it in CI. Several gateways are not
-supported until H2 to H6 are done.
+tests of the store and the packages on it run there in CI. H5 is mostly
+done, and the store primitives of H2 (job claims with leases), H4
+(shared rate counters) and H6 (leader leases, used by the panel sweep)
+are in. Several gateways are not supported until H2 to H6 are done.
 Milestones are listed at the end with their status; each milestone
 updates this document where it changes a decision, and section 5 (with
 server-history.md in detail) records
