@@ -37,10 +37,26 @@ var (
 // that first opened it ends. The caller closes the database.
 func Open(t testing.TB, path string) (*store.DB, error) {
 	t.Helper()
+	dsn, err := DSN(t, path)
+	if err != nil {
+		return nil, err
+	}
+	if dsn == "" {
+		return store.Open(context.Background(), path)
+	}
+	return store.OpenPostgres(context.Background(), dsn)
+}
+
+// DSN returns the DSN of the test's PostgreSQL schema for path (see
+// Open), created empty on the first call of the test; "" on SQLite.
+// Other databases (the measurement database) open it with their own
+// driver code.
+func DSN(t testing.TB, path string) (string, error) {
+	t.Helper()
 	ctx := context.Background()
 	dsn := os.Getenv(Env)
 	if dsn == "" {
-		return store.Open(ctx, path)
+		return "", nil
 	}
 	sum := sha256.Sum256([]byte(t.Name() + "\x00" + path))
 	schema := "t_" + hex.EncodeToString(sum[:10])
@@ -51,11 +67,11 @@ func Open(t testing.TB, path string) (*store.DB, error) {
 	if !created {
 		admin, err := sql.Open("pgx", dsn)
 		if err != nil {
-			return nil, err
+			return "", err
 		}
 		defer admin.Close()
 		if _, err := admin.ExecContext(ctx, `DROP SCHEMA IF EXISTS `+schema+` CASCADE; CREATE SCHEMA `+schema); err != nil {
-			return nil, err
+			return "", err
 		}
 		t.Cleanup(func() {
 			if a, err := sql.Open("pgx", dsn); err == nil {
@@ -67,7 +83,7 @@ func Open(t testing.TB, path string) (*store.DB, error) {
 			mu.Unlock()
 		})
 	}
-	return store.OpenPostgres(ctx, withSearchPath(dsn, schema))
+	return withSearchPath(dsn, schema), nil
 }
 
 // withSearchPath adds search_path to dsn (a URL or key=value pairs).

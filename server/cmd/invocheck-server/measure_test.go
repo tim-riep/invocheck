@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/tim-riep/invocheck/server/config"
+	"github.com/tim-riep/invocheck/server/internal/storetest"
 	"github.com/tim-riep/invocheck/server/measure"
 	"github.com/tim-riep/invocheck/server/measure/outbox"
 )
@@ -145,4 +146,76 @@ func readFile(t *testing.T, path string) []byte {
 		t.Fatal(err)
 	}
 	return b
+}
+
+// Two measurement servers on one PostgreSQL (measurement.database, HA
+// milestone H7): a batch sent to one is known to the other, and either
+// answers the statistics of both. Runs with INVOCHECK_TEST_PG.
+func TestServeMeasurementPostgres(t *testing.T) {
+	if !storetest.Postgres() {
+		t.Skip("needs " + storetest.Env)
+	}
+	const secret = "0123456789abcdef-secret"
+	dsn, err := storetest.DSN(t, "measure")
+	if err != nil {
+		t.Fatal(err)
+	}
+	log := slog.New(slog.NewTextHandler(io.Discard, nil))
+	ctx, stop := context.WithCancel(context.Background())
+	var clients []*measure.Client
+	var dones []chan error
+	for range 2 {
+		cfg := config.Default()
+		cfg.Role = config.RoleMeasurement
+		cfg.DataDir = t.TempDir()
+		cfg.Measurement.SharedSecret = secret
+		cfg.Measurement.Database = config.Database{Driver: config.DatabasePostgres, DSN: dsn}
+		if err := cfg.Validate(); err != nil {
+			t.Fatal(err)
+		}
+		ln, err := net.Listen("tcp", "127.0.0.1:0")
+		if err != nil {
+			t.Fatal(err)
+		}
+		done := make(chan error, 1)
+		go func() { done <- serve(ctx, cfg, log, ln) }()
+		dones = append(dones, done)
+		clients = append(clients, &measure.Client{URL: "http://" + ln.Addr().String(), Secret: secret})
+	}
+	e := measure.Event{TenantID: 3, Mode: measure.ModeCallback, At: measure.Minute(time.Now()), Verdict: "valid", Format: "cii",
+		Countable: true, KeyHash: measure.Key{Scheme: "VAT", Identifier: "DE1", Number: "1"}.Hash(3)}
+	b := measure.Batch{ID: "batch-serve-pg-1", Source: "test", Events: []measure.Event{e, e}}
+	var sendErr error
+	for i := range 50 { // the second server may still be starting
+		if sendErr = clients[0].Send(ctx, b); sendErr == nil {
+			break
+		}
+		time.Sleep(time.Duration(i+1) * 10 * time.Millisecond)
+	}
+	if sendErr != nil {
+		t.Fatal(sendErr)
+	}
+	for i := range 50 {
+		err = clients[1].Send(ctx, b)
+		if errors.Is(err, measure.ErrKnownBatch) {
+			break
+		}
+		time.Sleep(time.Duration(i+1) * 10 * time.Millisecond)
+	}
+	if !errors.Is(err, measure.ErrKnownBatch) {
+		t.Errorf("the batch resent to the second server: %v", err)
+	}
+	rows, err := clients[1].Stats(ctx, measure.Query{Group: []string{measure.ByMode}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rows) != 1 || rows[0] != (measure.Row{Mode: "callback", Checks: 2, Countable: 2, Documents: 1}) {
+		t.Errorf("rows %+v", rows)
+	}
+	stop()
+	for _, done := range dones {
+		if err := <-done; err != nil {
+			t.Errorf("serve: %v", err)
+		}
+	}
 }

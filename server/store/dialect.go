@@ -3,8 +3,8 @@ package store
 import (
 	"context"
 	"database/sql"
-	"strconv"
-	"strings"
+
+	"github.com/tim-riep/invocheck/server/internal/sqldialect"
 )
 
 // Driver names of the main database.
@@ -76,80 +76,7 @@ func (c *conn) rebind(q string, args []any) (string, []any) {
 	if !c.pg {
 		return q, args
 	}
-	return rebindPostgres(q), intBools(args)
-}
-
-// rebindPostgres replaces the `?` placeholders of q by $1, $2, …, leaving
-// string literals, quoted identifiers and comments alone.
-func rebindPostgres(q string) string {
-	if !strings.Contains(q, "?") {
-		return q
-	}
-	var b strings.Builder
-	b.Grow(len(q) + 8)
-	n := 0
-	for i := 0; i < len(q); i++ {
-		switch ch := q[i]; ch {
-		case '\'', '"':
-			j := i + 1
-			for j < len(q) {
-				if q[j] == ch {
-					if j+1 < len(q) && q[j+1] == ch { // doubled quote
-						j += 2
-						continue
-					}
-					break
-				}
-				j++
-			}
-			if j >= len(q) {
-				j = len(q) - 1
-			}
-			b.WriteString(q[i : j+1])
-			i = j
-		case '-':
-			if i+1 < len(q) && q[i+1] == '-' {
-				j := strings.IndexByte(q[i:], '\n')
-				if j < 0 {
-					j = len(q) - i - 1
-				}
-				b.WriteString(q[i : i+j+1])
-				i += j
-				continue
-			}
-			b.WriteByte(ch)
-		case '?':
-			n++
-			b.WriteByte('$')
-			b.WriteString(strconv.Itoa(n))
-		default:
-			b.WriteByte(ch)
-		}
-	}
-	return b.String()
-}
-
-// intBools returns args with every bool replaced by 0 or 1.
-func intBools(args []any) []any {
-	var out []any
-	for i, a := range args {
-		v, ok := a.(bool)
-		if !ok {
-			continue
-		}
-		if out == nil {
-			out = append([]any(nil), args...)
-		}
-		if v {
-			out[i] = int64(1)
-		} else {
-			out[i] = int64(0)
-		}
-	}
-	if out == nil {
-		return args
-	}
-	return out
+	return sqldialect.Rebind(q), sqldialect.IntBools(args)
 }
 
 // The settings of a tenant are a JSON object in a TEXT column; these build

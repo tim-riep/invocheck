@@ -364,7 +364,7 @@ func measurement(ctx context.Context, cfg config.Config, w *checker.LocalWorker,
 		c := &measure.Client{URL: cfg.Measurement.URL, Secret: cfg.Measurement.SharedSecret}
 		src, sink = c, c
 	} else {
-		ms, err := measure.Open(ctx, filepath.Join(cfg.DataDir, "measure.db"))
+		ms, err := openMeasure(ctx, cfg)
 		if err != nil {
 			return nil, nil, nil, err
 		}
@@ -393,6 +393,19 @@ func measurement(ctx context.Context, cfg config.Config, w *checker.LocalWorker,
 	}, nil
 }
 
+// openMeasure opens the measurement database of measurement.database:
+// data_dir/measure.db or PostgreSQL (HA milestone H7).
+func openMeasure(ctx context.Context, cfg config.Config) (*measure.Store, error) {
+	if d := cfg.Measurement.Database; d.Driver == config.DatabasePostgres {
+		dsn, err := config.Secret(d.DSN, d.DSNFile)
+		if err != nil {
+			return nil, fmt.Errorf("measurement.database.dsn: %w", err)
+		}
+		return measure.OpenPostgres(ctx, dsn)
+	}
+	return measure.Open(ctx, filepath.Join(cfg.DataDir, "measure.db"))
+}
+
 // serveMeasurement runs the measurement role: the ingest and statistics
 // API and /healthz on measurement.listen (or ln), nothing else.
 func serveMeasurement(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.Listener) error {
@@ -408,7 +421,7 @@ func serveMeasurement(ctx context.Context, cfg config.Config, log *slog.Logger, 
 	if reg != nil {
 		hm = metrics.NewHTTP(reg, 0)
 	}
-	ms, err := measure.Open(ctx, filepath.Join(cfg.DataDir, "measure.db"))
+	ms, err := openMeasure(ctx, cfg)
 	if err != nil {
 		return err
 	}

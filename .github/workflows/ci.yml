@@ -53,12 +53,14 @@ jobs:
         working-directory: server
         run: go test -race -timeout 15m ./...
       # The same tests once more with the main database on PostgreSQL
-      # (the packages that open it through store or internal/storetest).
+      # (the packages that open it through store or internal/storetest),
+      # and the measurement database (measure, cmd for two measurement
+      # servers on one database).
       - name: Test the server on PostgreSQL
         working-directory: server
         env:
           INVOCHECK_TEST_PG: postgres://postgres:invocheck@localhost:5432/invocheck?sslmode=disable
-        run: go test -timeout 15m ./store ./app ./auth ./blob ./callback ./jobs ./limits ./panel ./retention ./seal
+        run: go test -timeout 15m ./store ./app ./auth ./blob ./buffer ./callback ./jobs ./limits ./panel ./retention ./seal ./measure ./cmd/invocheck-server
       - name: Licences are current
         run: go run ./tools/licenses -check
 

@@ -49,6 +49,9 @@ func (c *cmd) dbBackup(ctx context.Context, args []string) error {
 		fmt.Fprintf(c.out, "database written to %s (schema version %d)\n", a[0], v)
 		return nil
 	case "measure", "outbox":
+		if *which == "measure" && c.cfg.Measurement.Database.Driver == config.DatabasePostgres {
+			return errors.New("db backup: the measurement database is on PostgreSQL (measurement.database); use pg_dump or point-in-time recovery")
+		}
 		if err := store.BackupFile(ctx, filepath.Join(c.cfg.DataDir, *which+".db"), a[0]); err != nil {
 			return err
 		}

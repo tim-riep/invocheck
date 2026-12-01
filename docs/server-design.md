@@ -42,7 +42,9 @@ the jobs table is the queue, claimed under leases. H4 is done for
 PostgreSQL: the per-tenant, per-key and login rate limits count in a
 shared table. H3 is done: the job buffer can be a blob provider
 (`buffer.provider`, sealed with `blob.encryption`), so every gateway
-serves every job. H5 is mostly done, and H6 has the leader leases (used
+serves every job. H7 is done: the measurement database can be
+PostgreSQL (`measurement.database`), shared by several measurement
+servers. H5 is mostly done, and H6 has the leader leases (used
 by the panel sweep and the job lease recovery) and claims callback
 deliveries. H8 has begun: `deploy/ha/` runs two gateways behind Caddy
 on one PostgreSQL and kills one mid-run. The concurrent-checks limit is
@@ -1432,7 +1434,26 @@ the jobs and retention sweepers (they touch the local buffer until H3).
 
 **H7 Measurement server on PostgreSQL.** The measure store on the same
 dialect and migrations for both drivers; two ingest servers on one
-database.
+database. *Done.* As built: the `?` rewriting and the 0/1 flags moved from
+`store` into `internal/sqldialect` (`Rebind`, `IntBools`, and a `DB`/`Tx`
+wrapper that the measure store uses; the main store keeps its own
+`conn`, calling the same functions). `measure.OpenPostgres` creates the
+schema of SQLite's version 3 in one transaction under an advisory lock
+(`measure_version` records the version for later steps; SQLite keeps
+`user_version` and its migrations). The queries are shared: `INSERT OR
+IGNORE` became `ON CONFLICT DO NOTHING`, the daily upsert qualifies its
+columns, and on PostgreSQL the document row of a key is read `FOR
+UPDATE`, as two servers may count checks of one key at once (SQLite's
+transactions are immediate). Configuration: `measurement.database`
+(`driver`, `dsn`, `dsn_file`, checked like `database`); its own setting
+rather than the main database's, so a measurement server needs no access
+to the tenants' data, and the measurement tables (`daily`, `events`)
+stay apart from the main schema. `db backup -db measure` refuses on
+PostgreSQL. Tests: the measure store's suite runs on PostgreSQL with
+`INVOCHECK_TEST_PG` (`storetest.DSN` gives a schema per test), including
+`TestTwoServersOneDatabase` (two stores ingesting the same 40 batches at
+once count each batch and document once); `TestServeMeasurementPostgres`
+runs two measurement servers on one schema.
 
 **H8 HA deployment and end-to-end test.** Compose file with PostgreSQL,
 two gateways behind a small balancer, MinIO for buffers; the e2e script

@@ -69,8 +69,8 @@ const (
 )
 
 // Database configures the main database (tenants, users, sessions, keys,
-// jobs, archives, audit). The measurement database and the outbox stay
-// SQLite files in data_dir.
+// jobs, archives, audit) or, as measurement.database, the measurement
+// database. The outbox stays an SQLite file in data_dir.
 type Database struct {
 	// Driver is "sqlite" (data_dir/main.db, the default) or "postgres".
 	Driver string `yaml:"driver"`
@@ -230,6 +230,12 @@ type Measurement struct {
 	// documents are kept for good. 0 keeps the events for good too. It
 	// must exceed max_age by a day, so a resent batch is still known.
 	KeepEvents Duration `yaml:"keep_events"`
+	// Database is the measurement database of the measurement role and
+	// of a process without measurement.url: SQLite (data_dir/measure.db,
+	// the default) or PostgreSQL, which several measurement servers may
+	// share behind a balancer (HA milestone H7). Give it a database (or a
+	// search_path) of its own, apart from the main database.
+	Database Database `yaml:"database"`
 }
 
 // HTTP configures the public listener.
@@ -449,6 +455,7 @@ func Default() Config {
 		Measurement: Measurement{
 			Listen: ":8082", BatchSize: 500, BatchInterval: Duration(10 * time.Second),
 			MaxAge: Duration(7 * 24 * time.Hour), MaxEvents: 1_000_000, KeepEvents: Duration(90 * 24 * time.Hour),
+			Database: Database{Driver: DatabaseSQLite},
 		},
 		Blob:    Blob{Default: DefaultBlobProvider, Providers: map[string]BlobProvider{DefaultBlobProvider: {Type: "fs"}}},
 		OIDC:    OIDC{Timeout: Duration(10 * time.Second)},
@@ -644,21 +651,8 @@ func ValidSlug(s string) error {
 func (c *Config) Validate() error {
 	var errs []error
 	add := func(format string, a ...any) { errs = append(errs, fmt.Errorf(format, a...)) }
-	switch c.Database.Driver {
-	case "", DatabaseSQLite:
-		if c.Database.DSN != "" || c.Database.DSNFile != "" {
-			add("database.dsn is only used with database.driver postgres")
-		}
-	case DatabasePostgres:
-		if c.Database.DSN == "" && c.Database.DSNFile == "" {
-			add("database.dsn (or database.dsn_file) is required with database.driver postgres")
-		}
-		if c.Database.DSN != "" && c.Database.DSNFile != "" {
-			add("database.dsn and database.dsn_file are both set")
-		}
-	default:
-		add("database.driver must be sqlite or postgres, not %q", c.Database.Driver)
-	}
+	checkDatabase("database", c.Database, add)
+	checkDatabase("measurement.database", c.Measurement.Database, add)
 	switch c.Role {
 	case RoleAllInOne:
 	case RoleMeasurement:
@@ -1104,5 +1098,25 @@ func checkBlobProvider(name string, p BlobProvider, add func(string, ...any)) {
 		}
 	default:
 		add("%s: type %q: use fs, sftp or s3", name, p.Type)
+	}
+}
+
+// checkDatabase checks the database settings at key ("database",
+// "measurement.database").
+func checkDatabase(key string, d Database, add func(string, ...any)) {
+	switch d.Driver {
+	case "", DatabaseSQLite:
+		if d.DSN != "" || d.DSNFile != "" {
+			add("%s.dsn is only used with %s.driver postgres", key, key)
+		}
+	case DatabasePostgres:
+		if d.DSN == "" && d.DSNFile == "" {
+			add("%s.dsn (or %s.dsn_file) is required with %s.driver postgres", key, key, key)
+		}
+		if d.DSN != "" && d.DSNFile != "" {
+			add("%s.dsn and %s.dsn_file are both set", key, key)
+		}
+	default:
+		add("%s.driver must be sqlite or postgres, not %q", key, d.Driver)
 	}
 }

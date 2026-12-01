@@ -8,18 +8,36 @@ import (
 	"path/filepath"
 	"reflect"
 	"strings"
+	"sync"
 	"testing"
 	"time"
+
+	"github.com/tim-riep/invocheck/server/internal/storetest"
 )
 
 func openStore(t *testing.T) *Store {
 	t.Helper()
-	s, err := Open(context.Background(), filepath.Join(t.TempDir(), "measure.db"))
+	s, err := openAt(t, filepath.Join(t.TempDir(), "measure.db"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { s.Close() })
 	return s
+}
+
+// openAt opens the measurement database at path, or on PostgreSQL (with
+// INVOCHECK_TEST_PG) the test's schema named by path: opened again, the
+// same database (HA milestone H7).
+func openAt(t *testing.T, path string) (*Store, error) {
+	t.Helper()
+	dsn, err := storetest.DSN(t, path)
+	if err != nil {
+		return nil, err
+	}
+	if dsn != "" {
+		return OpenPostgres(context.Background(), dsn)
+	}
+	return Open(context.Background(), path)
 }
 
 var day1 = time.Date(2026, 11, 2, 10, 15, 0, 0, time.UTC) // Monday, week 45
@@ -193,7 +211,7 @@ func TestParseGroup(t *testing.T) {
 func TestReopenKeepsData(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "measure.db")
 	ctx := context.Background()
-	s, err := Open(ctx, path)
+	s, err := openAt(t, path)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -201,7 +219,7 @@ func TestReopenKeepsData(t *testing.T) {
 		t.Fatal(err)
 	}
 	s.Close()
-	s, err = Open(ctx, path)
+	s, err = openAt(t, path)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -471,5 +489,60 @@ func TestMigrateVersion2(t *testing.T) {
 	// A moved to day 1; B stays on day 2, its first check unknown.
 	if len(rows) != 2 || rows[0].Documents != 1 || rows[1].Documents != 1 {
 		t.Errorf("rows = %+v", rows)
+	}
+}
+
+// Two measurement servers on one database (HA milestone H7; on SQLite two
+// stores on one file): each batch is sent to both at once, as a reporter
+// retrying through a balancer may; every batch and every document counts
+// once.
+func TestTwoServersOneDatabase(t *testing.T) {
+	ctx := context.Background()
+	path := filepath.Join(t.TempDir(), "measure.db")
+	a, err := openAt(t, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer a.Close()
+	b, err := openAt(t, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer b.Close()
+	const n = 40
+	var wg sync.WaitGroup
+	errs := make(chan error, 2*n)
+	for i := range n {
+		// Each batch: a document of its own and one of four shared
+		// keys, at a time that goes back, so later batches take shared
+		// documents over (firstOfDocument under concurrency).
+		batch := Batch{ID: fmt.Sprintf("batch-%04d", i), Source: "test", Events: []Event{
+			ev(1, ModeSync, day2, fmt.Sprintf("own-%d", i), "valid"),
+			ev(1, ModePoll, day2.Add(-time.Duration(i)*time.Hour), fmt.Sprintf("shared-%d", i%4), "invalid"),
+		}}
+		for _, s := range []*Store{a, b} {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				if err := s.Ingest(ctx, batch); err != nil && !errors.Is(err, ErrKnownBatch) {
+					errs <- err
+				}
+			}()
+		}
+	}
+	wg.Wait()
+	close(errs)
+	for err := range errs {
+		t.Fatal(err)
+	}
+	tot, err := b.Totals(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if tot.Batches != n || tot.Events != 2*n || tot.Documents != n+4 {
+		t.Errorf("totals = %+v, want %d batches, %d events, %d documents", tot, n, 2*n, n+4)
+	}
+	if got := total(t, a, Query{}); got.Checks != 2*n || got.Documents != n+4 {
+		t.Errorf("stats = %+v", got)
 	}
 }
