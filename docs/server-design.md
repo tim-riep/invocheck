@@ -1320,7 +1320,9 @@ are its finding numbers.
   the server's job ids (AJ1) and leaves those younger than ten minutes,
   which a running server may still be writing (AI1), and a "second
   copy" that looks like the archive's own objects through another name
-  of their place, times compared to the second (AN3, AO1). The buffer's files
+  of their place, times compared to the second (AN3, AO1); `-grace`
+  sets another age than ten minutes for a server that is stopped, as
+  right after the restore. The buffer's files
   of jobs without a row go at the next start (AH2).
 - Tenant export: `tenant export`, the admin panel and the owners' "Data
   export" page write one ZIP of all rows and files of a tenant, without
@@ -1338,7 +1340,15 @@ are its finding numbers.
   class.
 - Deployment: a `scratch` image with `-healthcheck URL`; the compose
   stack (gateway, two workers, measurement, MinIO, SFTP) is tested end
-  to end by `deploy/e2e/run.sh`; Linux packages (.deb, .rpm, tarball,
+  to end by `deploy/e2e/run.sh`: checks (XML and ZUGFeRD PDF), jobs with
+  polling and callbacks, archives in MinIO and SFTP, statistics,
+  failover, measurement outage, metrics, tenant limits (429, 413),
+  backup of the three databases, restore with `retention reconcile`,
+  tenant export and deletion. Incomplete S3 multipart uploads: MinIO
+  refuses the lifecycle rule `AbortIncompleteMultipartUpload` and
+  removes them after `MINIO_API_STALE_UPLOADS_EXPIRY` (set to 24h in the
+  compose file); other S3 services need the rule on the bucket (README).
+  Linux packages (.deb, .rpm, tarball,
   reproducible) run as the user `invocheck` under a hardened unit with
   optional socket activation, and the CI installs the .deb under
   systemd and checks an invoice.

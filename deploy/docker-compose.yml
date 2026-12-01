@@ -139,6 +139,14 @@ services:
     environment:
       MINIO_ROOT_USER_FILE: s3_access_key
       MINIO_ROOT_PASSWORD_FILE: s3_secret_key
+      # Multipart uploads the gateway began and never completed or
+      # aborted (a crash mid-way through a large archive) hold their
+      # parts until removed. MinIO refuses the S3 lifecycle rule for them
+      # (AbortIncompleteMultipartUpload) and removes them by these
+      # settings instead (its defaults, made explicit); on AWS S3 and
+      # others put the rule on the bucket (README, "Storage providers").
+      MINIO_API_STALE_UPLOADS_EXPIRY: 24h
+      MINIO_API_STALE_UPLOADS_CLEANUP_INTERVAL: 6h
     secrets: [s3_access_key, s3_secret_key]
     expose: ["9000"]
     volumes: ["minio-data:/data"]

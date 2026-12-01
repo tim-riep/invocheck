@@ -15,7 +15,9 @@
 //	E2E_METRICS_URL    the gateway's metrics (http://127.0.0.1:9100/metrics);
 //	                   optional
 //
-// It expects a fresh stack (no admin, no tenants yet).
+// It expects a fresh stack (no admin, no tenants yet). Its last
+// subtests restore main.db (stopping and starting the gateway) and
+// delete the tenants acme and beta: run it once per stack.
 package e2e
 
 import (
@@ -329,6 +331,16 @@ func TestStack(t *testing.T) {
 			}
 		}
 	})
+
+	t.Run("pdf", func(t *testing.T) { e.pdf(t) })
+	t.Run("limits", func(t *testing.T) { e.limits(t) })
+	// The archives made after the backup: recorded again by the reconcile.
+	t.Run("backup-restore-reconcile", func(t *testing.T) { e.backupRestore(t) })
+	t.Run("export", func(t *testing.T) {
+		e.export(t, "acme")
+		e.export(t, "beta")
+	})
+	t.Run("delete", func(t *testing.T) { e.deleteTenants(t) })
 }
 
 type workerState struct {

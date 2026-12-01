@@ -2,7 +2,10 @@
 # End-to-end test of deploy/docker-compose.yml: builds the image, brings up
 # the gateway, two workers, measurement, MinIO and SFTP with fresh
 # volumes, runs the S3 conformance test of server/blob against MinIO and
-# the end-to-end test in server/e2e (tag e2e), and tears the stack down.
+# the end-to-end test in server/e2e (tag e2e: checks of XML and ZUGFeRD
+# PDF, jobs, callbacks, archives in MinIO and SFTP, statistics, failover,
+# metrics, tenant limits, backup and restore with retention reconcile,
+# tenant export and deletion), and tears the stack down.
 #
 #   deploy/e2e/run.sh            # everything
 #   E2E_KEEP=1 deploy/e2e/run.sh # leave the stack running afterwards
