@@ -60,6 +60,19 @@ func TestLeaderLeases(t *testing.T) {
 	if err != nil || len(ls) != 2 || ls[0].Name != "other" || ls[1].Holder != "a" || ls[1].Fence != 3 || !ls[1].Until.Equal(now.Add(30*time.Second).UTC()) {
 		t.Fatalf("%+v %v", ls, err)
 	}
+	// A dropped lease is gone, only by its holder.
+	if err := d.DropLease(ctx, "other", "a"); err != nil {
+		t.Fatal(err)
+	}
+	if ls, _ := d.Leases(ctx); len(ls) != 2 {
+		t.Fatalf("a dropped b's lease: %+v", ls)
+	}
+	if err := d.DropLease(ctx, "other", "b"); err != nil {
+		t.Fatal(err)
+	}
+	if ls, _ := d.Leases(ctx); len(ls) != 1 || ls[0].Name != "sweep" {
+		t.Fatalf("after the drop: %+v", ls)
+	}
 }
 
 // Two processes asking at once: exactly one holds the lease.

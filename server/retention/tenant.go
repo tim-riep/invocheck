@@ -182,17 +182,22 @@ func (m *Manager) BeginExport(tenantID int64) (release func(), err error) {
 		}
 	}
 	m.exporting[tenantID] = true
-	stop := make(chan struct{})
+	stop, held := make(chan struct{}), make(chan struct{})
 	if m.o.DB != nil {
-		go m.holdExport(name, stop)
+		go func() { m.holdExport(name, stop); close(held) }()
+	} else {
+		close(held)
 	}
 	var once sync.Once
 	return func() {
 		once.Do(func() {
 			close(stop)
+			// A renewal under way would take the lease again after
+			// the drop, for another ExportLease.
+			<-held
 			if m.o.DB != nil {
 				ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-				m.o.DB.ReleaseLease(ctx, name, m.holder)
+				m.o.DB.DropLease(ctx, name, m.holder)
 				cancel()
 			}
 			m.exportMu.Lock()

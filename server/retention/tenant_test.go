@@ -525,4 +525,23 @@ func TestExportSlotAcrossGateways(t *testing.T) {
 		t.Fatalf("acme's export after the lease ran out: %v", err)
 	}
 	release3()
+	// A released export leaves no lease row behind (one a tenant ever
+	// exported otherwise).
+	ls, err := e.db.Leases(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n := countExportLeases(ls); n != 0 {
+		t.Fatalf("%d export leases after the releases: %+v", n, ls)
+	}
+}
+
+func countExportLeases(ls []store.Lease) int {
+	n := 0
+	for _, l := range ls {
+		if strings.HasPrefix(l.Name, "export:") {
+			n++
+		}
+	}
+	return n
 }

@@ -48,6 +48,15 @@ func (d *DB) ReleaseLease(ctx context.Context, name, holder string) error {
 	return err
 }
 
+// DropLease deletes the lease name if holder has it: a lease of a single
+// piece of work (a tenant's export, export:{id}), whose row would
+// otherwise stay for good, one for each tenant ever exported. Its fence
+// starts again from 1; such work does not carry it.
+func (d *DB) DropLease(ctx context.Context, name, holder string) error {
+	_, err := d.sql.ExecContext(ctx, `DELETE FROM leader_leases WHERE name = ? AND holder = ?`, name, holder)
+	return err
+}
+
 // Leases returns the leases by name, for the admin panel.
 func (d *DB) Leases(ctx context.Context) ([]Lease, error) {
 	rows, err := d.sql.QueryContext(ctx, `SELECT name, holder, fence, until FROM leader_leases ORDER BY name`)

@@ -2932,7 +2932,7 @@ Reviewed the high-availability work (H1 to H9) and the commits of the
 night since `0bcf3c7`: the job queue and its leases, the shared check
 slots and rate counters, the leader leases, the buffer in a blob store,
 the callback claims, the shared measurement database and `db copy`.
-Two findings.
+Three findings.
 
 - **AS1 A renewal of the shared check slots overwrote a take or a
   give-back.** On PostgreSQL each gateway renews its check slots every
@@ -2955,3 +2955,11 @@ Two findings.
   (and the min of the queued ones), each an index lookup: ten claims
   take some 50 ms there. Same order as before. Test
   `TestClaimJobManyFinished`.
+- **AS3 A released export's lease came back, and every tenant's stayed.**
+  The lease `export:{tenant id}` of a tenant's export (H6) was released
+  while its renewal might still be under way, which then took it again
+  for two minutes, so another gateway refused the tenant's next export
+  as busy meanwhile; and its row stayed for good, one for each tenant
+  ever exported, listed on the admin status page. The release now waits
+  for the renewal to end and deletes the row (`DropLease`). Tests in
+  `TestLeaderLeases`, `TestExportSlotAcrossGateways`.
