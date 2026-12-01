@@ -1738,7 +1738,9 @@ gateway and compared by another. A gateway that dies hands its running jobs to t
 lease ran out (30 s); one that stops hands them back at once. The
 periodic tasks (lease recovery, buffer expiry, retention, panel sweep)
 run on one gateway at a time under a leader lease (shown on the admin
-status page). The limit of checks at once per tenant (`concurrent`) holds
+status page); a finished job is archived by the gateway that ran it,
+and the retention sweep takes only jobs that finished ten minutes ago
+or earlier (one whose archiving failed). The limit of checks at once per tenant (`concurrent`) holds
 across the gateways: each gateway keeps a row per tenant of the checks it
 runs (a dead gateway's are free after 30 s), and a job of a tenant at
 its limit waits in the queue. Still per gateway: the number of tenant

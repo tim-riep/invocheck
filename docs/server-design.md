@@ -1477,7 +1477,7 @@ IGNORE` became `ON CONFLICT DO NOTHING`, the daily upsert qualifies its
 columns, and on PostgreSQL the document row of a key is read `FOR
 UPDATE`, as two servers may count checks of one key at once (SQLite's
 transactions are immediate). A batch takes its locks in one order (its
-events and documents sorted by tenant, key and check, then each daily
+events and documents sorted by tenant, key and time, then each daily
 row once with the batch's sum, sorted), so concurrent batches do not
 deadlock (AT4). Configuration: `measurement.database`
 (`driver`, `dsn`, `dsn_file`, checked like `database`); its own setting

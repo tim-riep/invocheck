@@ -3006,11 +3006,13 @@ README names. Four findings.
   failed so and took three minutes; the outboxes send them again, so no
   check was lost, but the measurement fell behind under load. A batch
   now takes its locks in one order: its events and documents sorted by
-  tenant, key and check, then each daily row once, with the batch's sum,
-  sorted by its key (a group with only documents taken back is updated,
-  never made, and never counts below zero). Test
-  `TestConcurrentBatchesInAnyOrder` (60 batches in opposite orders over
-  two stores; it failed on PostgreSQL before).
+  tenant, key and time (events of one key in the same minute keep the
+  batch's order, so the first of them stays the document's first
+  check), then each daily row once, with the batch's sum, sorted by its
+  key (a group with only documents taken back is updated, never made,
+  and never counts below zero). Tests `TestConcurrentBatchesInAnyOrder`
+  (60 batches in opposite orders over two stores; it failed on
+  PostgreSQL before), `TestSameMinuteKeepsBatchOrder`.
 
 ## Forty-second review after M14 (AU)
 
