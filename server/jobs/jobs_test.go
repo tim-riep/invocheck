@@ -627,3 +627,45 @@ func TestSweepOrphans(t *testing.T) {
 		t.Errorf("no buffer: %d %v", n, err)
 	}
 }
+
+// With Shared the expiry sweep runs only under the lease jobs.sweep (HA
+// milestone H6): while another gateway holds it, an expired job keeps its
+// files here; once it is free, this gateway sweeps.
+func TestSharedSweepUnderLease(t *testing.T) {
+	ctx := context.Background()
+	db, tn, dir := setup(t)
+	start := time.Now()
+	db.Now = func() time.Time { return start }
+	m := New(Options{DB: db, Worker: &fake{}, Dir: dir, Runners: 1, Queue: 10, CheckTimeout: time.Minute,
+		MaxAttempts: 2, TTL: time.Hour, KeepExpired: time.Hour, Shared: true, Sweep: 20 * time.Millisecond})
+	j, err := m.RecordSync(ctx, Submission{TenantID: tn.ID, TenantSlug: tn.Slug, Data: []byte("<x/>")}, fmt.Sprintf("%026d", 1),
+		&invocheck.Report{Verdict: invocheck.VerdictValid, Valid: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	later := start.Add(90 * time.Minute)
+	db.Now = func() time.Time { return later }
+	if _, held, err := db.HoldLease(ctx, LeaseSweep, "other-gateway", 3*time.Hour); err != nil || !held {
+		t.Fatalf("the other gateway's lease: %v %v", held, err)
+	}
+	sctx, cancel := context.WithCancel(ctx)
+	if err := m.Start(sctx); err != nil {
+		t.Fatal(err)
+	}
+	defer func() { cancel(); m.Stop(5 * time.Second) }()
+	time.Sleep(200 * time.Millisecond)
+	if got, _ := db.Job(ctx, tn.ID, j.ID); got == nil || got.State == store.StateExpired {
+		t.Errorf("swept under another gateway's lease: %+v", got)
+	}
+	if err := db.ReleaseLease(ctx, LeaseSweep, "other-gateway"); err != nil {
+		t.Fatal(err)
+	}
+	waitState(t, db, tn.ID, j.ID, store.StateExpired)
+	for range 200 {
+		if _, err := os.Stat(filepath.Join(dir, tn.Slug, j.ID)); errors.Is(err, os.ErrNotExist) {
+			return
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	t.Error("the expired job's files stayed")
+}

@@ -754,3 +754,40 @@ func TestTemporaryFilesGo(t *testing.T) {
 		t.Errorf("the tenant's directory left: %v", err)
 	}
 }
+
+// With Shared (several gateways on one database) the sweep runs only
+// under the lease retention.sweep (HA milestone H6): while another
+// gateway holds it, a missed job is not archived here; once it is given
+// up, this gateway sweeps; stopping gives the lease up.
+func TestSharedSweepUnderLease(t *testing.T) {
+	e := setup(t)
+	ctx := context.Background()
+	acme := e.tenant("acme", 3)
+	e.job(acme, "aaaaaaaaaaaaaaaaaaaaaaaaaa", false)
+	if _, held, err := e.db.HoldLease(ctx, retention.LeaseSweep, "other-gateway", time.Hour); err != nil || !held {
+		t.Fatalf("the other gateway's lease: %v %v", held, err)
+	}
+	reg, _ := blob.NewRegistry(map[string]blob.Store{"default": e.fs}, "default")
+	m := retention.New(retention.Options{DB: e.db, Blobs: reg, BufferDir: e.buffer, Shared: true, Sweep: 20 * time.Millisecond})
+	sctx, cancel := context.WithCancel(ctx)
+	m.Start(sctx)
+	time.Sleep(200 * time.Millisecond)
+	if got := e.keys("acme/"); len(got) != 0 {
+		t.Errorf("swept under another gateway's lease: %v", got)
+	}
+	if err := e.db.ReleaseLease(ctx, retention.LeaseSweep, "other-gateway"); err != nil {
+		t.Fatal(err)
+	}
+	deadline := time.Now().Add(5 * time.Second)
+	for len(e.keys("acme/")) < 2 && time.Now().Before(deadline) {
+		time.Sleep(10 * time.Millisecond)
+	}
+	cancel()
+	m.Wait()
+	if got := e.keys("acme/"); len(got) != 2 {
+		t.Fatalf("keys after the lease was free: %v", got)
+	}
+	if _, held, err := e.db.HoldLease(ctx, retention.LeaseSweep, "third-gateway", time.Hour); err != nil || !held {
+		t.Errorf("the lease after the stop: %v %v", held, err)
+	}
+}

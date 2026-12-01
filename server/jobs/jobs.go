@@ -812,8 +812,15 @@ func (m *Manager) finish(log *slog.Logger, j *store.Job, rep *invocheck.Report, 
 	return err == nil
 }
 
+// LeaseSweep is the leader lease under which one gateway of a shared
+// database runs the buffer's expiry sweep.
+const LeaseSweep = "jobs.sweep"
+
 func (m *Manager) sweeper(ctx context.Context) {
 	defer m.wg.Done()
+	if m.o.Shared {
+		defer releaseLease(m.o.DB, LeaseSweep)
+	}
 	// Once a start: the files a restore of main.db or a crash left
 	// without their job (AH2).
 	if n, err := m.SweepOrphans(ctx); err != nil && ctx.Err() == nil {
@@ -828,6 +835,15 @@ func (m *Manager) sweeper(ctx context.Context) {
 		case <-ctx.Done():
 			return
 		case <-t.C:
+			if m.o.Shared {
+				// One gateway of a shared database sweeps (H6); the
+				// sweep is idempotent, so an error of the lease lets
+				// it run.
+				lead, err := m.o.DB.Lead(ctx, LeaseSweep, 3*m.o.Sweep)
+				if err == nil && !lead {
+					continue
+				}
+			}
 			if err := m.SweepNow(ctx); err != nil {
 				m.o.Log.Error("buffer sweep", "error", err.Error())
 			}

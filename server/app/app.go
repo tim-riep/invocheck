@@ -283,7 +283,9 @@ func NewRetention(c config.Config, db *store.DB, log *slog.Logger) (*retention.M
 		log.Info("job buffer in a provider", "type", c.Buffer.Provider.Type, "sealed", keys != nil)
 	}
 	buf := buffer.New(bs, bufKeys)
-	rm := retention.New(retention.Options{DB: db, Blobs: reg, Keys: keys, Buffer: buf, TempDir: c.DataDir, Log: log})
+	rm := retention.New(retention.Options{DB: db, Blobs: reg, Keys: keys, Buffer: buf, TempDir: c.DataDir, Log: log,
+		// On PostgreSQL several gateways share the database: one sweeps.
+		Shared: c.Database.Driver == config.DatabasePostgres})
 	return rm, closers{reg, buf}, nil
 }
 

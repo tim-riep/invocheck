@@ -45,10 +45,10 @@ shared table. H3 is done: the job buffer can be a blob provider
 serves every job. H7 is done: the measurement database can be
 PostgreSQL (`measurement.database`), shared by several measurement
 servers. H9 is done: `db copy` moves a single node's databases to
-PostgreSQL. H5 is mostly done, and H6 has the leader leases (used
-by the panel sweep and the job lease recovery) and claims callback
-deliveries. H8 has begun: `deploy/ha/` runs two gateways behind Caddy
-on one PostgreSQL and kills one mid-run. The concurrent-checks limit is
+PostgreSQL. H6 is done: the sweepers run under leader leases and
+callback deliveries are claimed. H5 is mostly done. H8 has begun:
+`deploy/ha/` runs two gateways behind Caddy on one PostgreSQL with the
+buffer in MinIO and kills one mid-run. The concurrent-checks limit is
 still counted per gateway.
 Milestones are listed at the end with their status; each milestone
 updates this document where it changes a decision, and section 5 (with
@@ -1246,11 +1246,9 @@ H1; each item names the milestone that moves it):
 | Limits of a tenant (5 s), OIDC discovery | caches | stay: a short cache is fine on each gateway |
 | Sessions, CSRF tokens | `sessions` table; `last_seen_at` written at most once a minute | already shared (H5 only adds the test) |
 
-The sweepers move under leases only once what they touch is shared:
-the retention sweep archives jobs from the local buffer and the buffer
-sweep deletes local files, so both stay per gateway until H3; the panel
-sweep (sessions, audit log) touches only the database and runs under a
-lease already.
+The sweepers run under leases on PostgreSQL: the panel sweep
+(sessions, audit log), the job lease recovery, and since the buffer is
+shared (H3) the buffer's expiry sweep and the retention sweep.
 
 Milestones (each about one engineer-hour):
 
@@ -1355,8 +1353,8 @@ and sealed; `TestJobAcrossGateways` (two gateways, one database, one
 sealed buffer: submitted on A, served by both, deleted on B); the
 overlap refusals of `OpenBuffer`; all on SQLite and PostgreSQL.
 `deploy/ha` keeps the buffer in MinIO (H8) and `run.sh` passes with it.
-Left: the expiry and orphan sweeps still run on every gateway (idempotent;
-under a lease next, H6).
+The expiry sweep runs under a lease since (H6); the orphan sweep runs
+once at each gateway's start.
 *Plan, as found after H2:* the jobs manager is the one writer; give it a
 `blob.Store` for the buffer (`blob.NewFS(data_dir/buffer)` by default,
 which keeps today's layout `{slug}/{job id}/{file}`, so its tests and
@@ -1430,8 +1428,14 @@ their lease up when they stop, so another gateway takes over at its next
 tick. A tenant's export slot is also the lease `export:{tenant id}`
 (two minutes, renewed while the export is written and downloaded, given
 up with the slot), so another gateway refuses that tenant's export
-meanwhile; tested with two retention managers and a dead holder. Left:
-the jobs and retention sweepers (they touch the local buffer until H3).
+meanwhile; tested with two retention managers and a dead holder. Since H3 the
+buffer is shared, so on PostgreSQL (`Shared`) the buffer's expiry sweep
+runs under the lease `jobs.sweep` and the retention sweep under
+`retention.sweep` (each three sweep intervals, given up at the stop; an
+error of the lease lets the idempotent sweep run rather than skip);
+tested with another holder keeping the lease and then giving it up. The
+orphan sweep at a start still runs on each gateway (once a start, by
+the rows). *Done* with that.
 
 **H7 Measurement server on PostgreSQL.** The measure store on the same
 dialect and migrations for both drivers; two ingest servers on one
@@ -1722,6 +1726,14 @@ are its finding numbers.
   kept by a `turn` column; no `LISTEN/NOTIFY`, idle runners poll the
   table every second; on SQLite a start still queues every running job
   again at once, on PostgreSQL only expired leases are (`jobs.leases`).
+- The job buffer is a blob store (H3, `buffer.provider`): the default
+  stays `data_dir/buffer` in the clear and without a sync per file; a
+  configured provider must be apart from the archive's providers and is
+  sealed with `blob.encryption`.
+- The measurement database may be PostgreSQL (H7,
+  `measurement.database`), a setting of its own rather than the main
+  database's; `db copy` (H9) moves `main.db` and `measure.db` of a
+  stopped single node into empty PostgreSQL databases.
 - Audit log (`audit_log` in `main.db`, kept `audit.retention`, 365
   days): logins, failed logins, logouts and every change by the panels
   and the subcommands, never a secret; writing it never fails a request.

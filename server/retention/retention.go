@@ -49,6 +49,9 @@ type Options struct {
 	Buffer *buffer.Buffer
 	// BufferDir is the root of the job buffer when Buffer is not set.
 	BufferDir string
+	// Shared runs the sweep only under the leader lease LeaseSweep:
+	// several gateways share the database and the buffer (PostgreSQL).
+	Shared bool
 	// TempDir is where exports are written before they are handed out
 	// (data_dir); default the parent of BufferDir.
 	TempDir string
@@ -146,9 +149,19 @@ func (m *Manager) Start(ctx context.Context) {
 		defer m.wg.Done()
 		t := time.NewTicker(m.o.Sweep)
 		defer t.Stop()
+		if m.o.Shared {
+			// At the stop the lease goes to another gateway at once.
+			defer func() {
+				rctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+				defer cancel()
+				m.o.DB.ReleaseLease(rctx, LeaseSweep, store.ProcessHolder())
+			}()
+		}
 		for {
-			if _, err := m.SweepNow(ctx); err != nil && ctx.Err() == nil {
-				m.o.Log.Error("retention sweep", "error", err.Error())
+			if m.lead(ctx) {
+				if _, err := m.SweepNow(ctx); err != nil && ctx.Err() == nil {
+					m.o.Log.Error("retention sweep", "error", err.Error())
+				}
 			}
 			select {
 			case <-ctx.Done():
@@ -157,6 +170,28 @@ func (m *Manager) Start(ctx context.Context) {
 			}
 		}
 	}()
+}
+
+// LeaseSweep is the leader lease under which one gateway of a shared
+// database runs the retention sweep (HA milestone H6).
+const LeaseSweep = "retention.sweep"
+
+// lead reports whether this process runs the sweep now: always on its
+// own database; with Options.Shared, while it holds LeaseSweep (three
+// sweep intervals, renewed by each sweep). The sweep is idempotent, so a
+// database error lets it run rather than skip.
+func (m *Manager) lead(ctx context.Context) bool {
+	if !m.o.Shared {
+		return true
+	}
+	ok, err := m.o.DB.Lead(ctx, LeaseSweep, 3*m.o.Sweep)
+	if err != nil {
+		if ctx.Err() == nil {
+			m.o.Log.Warn("retention sweep: the lease", "error", err.Error())
+		}
+		return true
+	}
+	return ok
 }
 
 // Wait waits for the background work after the context of Start is done.
