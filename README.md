@@ -432,7 +432,8 @@ A new release with the same identifier gets its own directory under
 `cius/` with the files of KoSIT and a `messages.xml`, an entry in `cius.go`
 with its validity (ending the validity of the one before), and a suite in
 `ciuscases_test.go`; then rewrite the cases and run the tests with
-`XRECHNUNG_GENERATED`.
+`XRECHNUNG_GENERATED` and with `XRECHNUNG_KOSIT_TESTS` set to the unit tests
+of its tag.
 
 ### Newer artefacts
 
