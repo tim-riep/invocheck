@@ -44,9 +44,11 @@ commands (they work on data_dir/main.db of the configuration):
                     main.db, or measure.db or outbox.db, while the server runs)
   db restore [-yes] FILE   (replaces main.db by a backup; stop the server
                     first; the old one is kept beside it)
-  retention reconcile   (records the archives the storage providers hold
-                    without a record, as after a restore; deletes a
-                    second copy of an archived job)
+  retention reconcile [-grace DURATION]   (records the archives the
+                    storage providers hold without a record, as after a
+                    restore; deletes a second copy of an archived job;
+                    -grace: how old they must be, 10m; less only while
+                    the server is stopped)
   loadtest [-url URL -key KEY] [-c N] [-n N] [-async SHARE] ...
                     (concurrent checks and their latencies; without -url
                     against a server in this process: loadtest -h)

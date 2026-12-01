@@ -237,6 +237,33 @@ func TestReconcileLeavesRecentArchives(t *testing.T) {
 	}
 }
 
+// With a shorter grace (the CLI's -grace, while the server is stopped),
+// Reconcile records the archives it leaves for later by default.
+func TestReconcileAfterShorterGrace(t *testing.T) {
+	e := setup(t)
+	ctx := context.Background()
+	acme := e.tenant("acme", 10)
+	j := e.job(acme, "fresharchaaaaaaaaaaaaaaaaa", true)
+	for _, f := range retention.Files {
+		if err := e.fs.Put(ctx, "acme/2026/11/04/fresharchaaaaaaaaaaaaaaaaa/"+f, strings.NewReader("x"), 1); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if res, err := e.m.Reconcile(ctx); err != nil || res != (retention.ReconcileResult{Recent: 1}) {
+		t.Fatalf("reconcile with the default grace: %+v %v", res, err)
+	}
+	if res, err := e.m.ReconcileAfter(ctx, 0); err != nil || res != (retention.ReconcileResult{Adopted: 1}) {
+		t.Fatalf("reconcile without grace: %+v %v", res, err)
+	}
+	a, err := e.db.ArchiveOfJob(ctx, acme.ID, j.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if a.Objects != len(retention.Files) {
+		t.Errorf("archive %+v", a)
+	}
+}
+
 // A key in the form of an archive's whose job id is not one the server
 // makes is a stranger's object, not an archive: its job id would go into
 // the row, the panels' file names and the export (AJ1).

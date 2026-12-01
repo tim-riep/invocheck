@@ -270,15 +270,20 @@ func (c *cmd) tenantDelete(ctx context.Context, args []string) error {
 // row (retention.Manager.Reconcile): after a restore, those made since
 // the backup (AH1).
 func (c *cmd) retentionReconcile(ctx context.Context, args []string) error {
-	if _, err := parse(c.flags("retention reconcile"), args, 0, ""); err != nil {
+	fs := c.flags("retention reconcile")
+	grace := fs.Duration("grace", retention.ReconcileGrace, "how old an archive without a record must be (its newest object); shorter only while the server is stopped")
+	if _, err := parse(fs, args, 0, ""); err != nil {
 		return err
+	}
+	if *grace < 0 {
+		return usageError("retention reconcile: -grace is negative")
 	}
 	rm, done, err := c.retention()
 	if err != nil {
 		return err
 	}
 	defer done()
-	res, err := rm.Reconcile(ctx)
+	res, err := rm.ReconcileAfter(ctx, *grace)
 	if res != (retention.ReconcileResult{}) {
 		c.audit(ctx, store.Platform, store.AuditReconcile, "", fmt.Sprintf("adopted %d, duplicates %d, left %d, unknown %d, recent %d, temporary files %d", res.Adopted, res.Duplicates, res.Left, res.Unknown, res.Recent, res.Temps))
 	}
@@ -287,7 +292,7 @@ func (c *cmd) retentionReconcile(ctx context.Context, args []string) error {
 		fmt.Fprintf(c.out, "%d archives without a record left: their tenant's retention is off, another tenant had the slug, the archive's own copy is not found, or it looks like the archive itself under a second name of its place (see the log)\n", res.Left)
 	}
 	if res.Recent > 0 {
-		fmt.Fprintf(c.out, "%d archives without a record left for now: their objects are younger than %v and may be in the making; run it again later\n", res.Recent, retention.ReconcileGrace)
+		fmt.Fprintf(c.out, "%d archives without a record left for now: their objects are younger than %v and may be in the making; run it again later\n", res.Recent, *grace)
 	}
 	if res.Unknown > 0 {
 		fmt.Fprintf(c.out, "%d objects below the tenants' slugs are no archive's files; left alone\n", res.Unknown)

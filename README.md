@@ -678,6 +678,7 @@ $S tenant delete -confirm acme acme       # acme and all its data, for good
 $S db backup /srv/backup/main-$(date +%F).db   # online, while the server runs
 $S db restore -yes /srv/backup/main-2026-11-24.db   # server stopped
 $S retention reconcile   # records the archives made after the backup
+                         # (-grace 0s while the server is still stopped)
 ```
 
 With the systemd unit, run them as the service's user so that the
@@ -1077,7 +1078,9 @@ known), and one without its job's record below a slug another tenant had
 before (it may be that tenant's), is left and named in the log; an
 archive whose newest object is younger than ten minutes is left for a
 later run, as a running server may be writing it; the `.tmp-` files
-of interrupted writes (fs, sftp) older than ten minutes are removed; other
+of interrupted writes (fs, sftp) older than ten minutes are removed
+(`-grace DURATION` sets another age than ten minutes: shorter only
+while the server is stopped, as right after a restore); other
 objects, also those whose job id in the key is not one the server
 makes, are left alone:
 

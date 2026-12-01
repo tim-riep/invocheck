@@ -166,6 +166,12 @@ func TestBackupRestoreExportDelete(t *testing.T) {
 	if out := mustOK("retention", "reconcile"); !strings.Contains(out, "0 archives without a record recorded") {
 		t.Errorf("reconcile: %q", out)
 	}
+	if code, _, _ := cli(t, dir, "", "retention", "reconcile", "-grace", "-1s"); code != 2 {
+		t.Errorf("reconcile -grace -1s: exit code %d", code)
+	}
+	if out := mustOK("retention", "reconcile", "-grace", "0s"); !strings.Contains(out, "0 archives without a record recorded") {
+		t.Errorf("reconcile -grace 0s: %q", out)
+	}
 	mustOK("tenant", "create", "delta")
 	if delta := tenantID("delta"); delta <= gamma {
 		t.Errorf("a new tenant took the id %d of a tenant created after the backup (%d)", delta, gamma)

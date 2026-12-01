@@ -80,6 +80,18 @@ type orphan struct {
 // restore): they may be that tenant's. The temporary files of
 // interrupted writes older than ReconcileGrace go (AO2).
 func (m *Manager) Reconcile(ctx context.Context) (ReconcileResult, error) {
+	return m.ReconcileAfter(ctx, ReconcileGrace)
+}
+
+// ReconcileAfter is Reconcile with another grace than ReconcileGrace: an
+// archive without a row is recorded (or deleted as a second copy) and a
+// temporary file removed once its newest object is older than grace.
+// A grace shorter than ReconcileGrace is for a server that is stopped,
+// whose archivings cannot be in the making.
+func (m *Manager) ReconcileAfter(ctx context.Context, grace time.Duration) (ReconcileResult, error) {
+	if grace < 0 {
+		grace = 0
+	}
 	m.sweepMu.Lock()
 	defer m.sweepMu.Unlock()
 	var res ReconcileResult
@@ -91,7 +103,7 @@ func (m *Manager) Reconcile(ctx context.Context) (ReconcileResult, error) {
 		return res, err
 	}
 	for _, t := range tenants {
-		if err := m.reconcile(ctx, t, &res); err != nil {
+		if err := m.reconcile(ctx, t, grace, &res); err != nil {
 			return res, err
 		}
 	}
@@ -103,7 +115,7 @@ func (m *Manager) Reconcile(ctx context.Context) (ReconcileResult, error) {
 
 // reconcile is Reconcile for one tenant, with no archiving or deletion
 // of it meanwhile (countMu).
-func (m *Manager) reconcile(ctx context.Context, t *store.Tenant, res *ReconcileResult) error {
+func (m *Manager) reconcile(ctx context.Context, t *store.Tenant, grace time.Duration, res *ReconcileResult) error {
 	m.countMu.Lock()
 	defer m.countMu.Unlock()
 	seen := map[blob.Store]bool{}
@@ -124,7 +136,7 @@ func (m *Manager) reconcile(ctx context.Context, t *store.Tenant, res *Reconcile
 			if x == nil {
 				return nil
 			}
-			return m.adopt(ctx, t, x, res)
+			return m.adopt(ctx, t, x, grace, res)
 		}
 		for o, err := range bs.List(ctx, t.Slug+"/") {
 			if err != nil {
@@ -159,7 +171,7 @@ func (m *Manager) reconcile(ctx context.Context, t *store.Tenant, res *Reconcile
 			return err
 		}
 		if tr, ok := bs.(blob.TempRemover); ok {
-			n, err := tr.RemoveTemps(ctx, t.Slug+"/", time.Now().Add(-ReconcileGrace))
+			n, err := tr.RemoveTemps(ctx, t.Slug+"/", time.Now().Add(-grace))
 			res.Temps += n
 			if err != nil {
 				return fmt.Errorf("retention: reconcile %s in %s: %w", t.Slug, name, &ProviderError{Provider: name, Err: err})
@@ -185,9 +197,9 @@ func (m *Manager) covered(ctx context.Context, tenantID int64, jobID, prefix str
 
 // adopt records the archive x has no row for, or deletes it if its job
 // has an archive elsewhere.
-func (m *Manager) adopt(ctx context.Context, t *store.Tenant, x *orphan, res *ReconcileResult) error {
+func (m *Manager) adopt(ctx context.Context, t *store.Tenant, x *orphan, grace time.Duration, res *ReconcileResult) error {
 	// The objects' times are the providers' clocks, not the database's.
-	if time.Since(x.newest) < ReconcileGrace {
+	if time.Since(x.newest) < grace {
 		m.o.Log.Warn("retention: an archive without a record left for now, its objects are recent and may be in the making", "tenant", t.Slug,
 			"provider", x.provider, "prefix", x.prefix, "written", x.newest)
 		res.Recent++
