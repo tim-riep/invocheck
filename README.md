@@ -2415,6 +2415,12 @@ and e-mail addresses, and fails the run if it finds one.
   warning (the error of 2.6.0 is in the scenarios of today), the bill
   without any period or delivery date gets the note BR-DE-TMP-32 and the
   missing mandate reference breaks PEPPOL-EN16931-R061.
+  Two exports (G) of surgical instruments to an aid organisation pin the
+  releases of CEN: issued in June 2026 to Nairobi (CEN 1.3.16, no CIUS
+  yet), a delivery to South Sudan (SS) breaks BR-CL-14 in CII only and a
+  buyer in the withdrawn Netherlands Antilles (AN) in UBL only; issued in
+  November 2026 to Juba (CEN 1.3.17, ZUGFeRD in CII), SS is valid in both
+  syntaxes and AN breaks BR-CL-14 in both (in CII also FX-SCH-A-000586).
   One case
   cannot be a variant: CEN does not report BR-CO-25 (an amount due
   without due date or payment terms). CEN checks a VAT amount only to

@@ -1593,6 +1593,19 @@ var scenarios = []scenario{
 		{name: "mandate", about: "a direct debit without the mandate reference (BT-89)",
 			edits: []edit{{"<MandateReference>SML-FK-0019</MandateReference>", ""}}, expect: rulesFor("PEPPOL-EN16931-R061"), reject: true},
 	}},
+	// Releases of CEN by issue date: up to 1.3.16 the CII stylesheet
+	// knows the withdrawn country AN instead of SS, 1.3.17 aligned it with
+	// UBL.
+	{name: "medical-export-nairobi-cen-1316", key: vatKey("DE730519286", "EX-2026-0611"), variants: []scenarioVariant{
+		{name: "delivery-country-ss", about: "the delivery to Juba, South Sudan (SS), which the CII of CEN 1.3.16 does not know",
+			edits: []edit{{"<City>Mombasa</City><PostCode>80100</PostCode><CountryCode>KE</CountryCode>", "<City>Juba</City><CountryCode>SS</CountryCode>"}}, expect: rulesFor("BR-CL-14"), only: "cii"},
+		{name: "buyer-country-an", about: "the buyer in Willemstad, Netherlands Antilles (AN), which the UBL of CEN 1.3.16 does not know",
+			edits: []edit{{"<City>Nairobi</City><PostCode>00100</PostCode><CountryCode>KE</CountryCode>", "<City>Willemstad</City><CountryCode>AN</CountryCode>"}}, expect: rulesFor("BR-CL-14"), only: "ubl"},
+	}},
+	{name: "medical-export-juba-cen-1317", cius: zugferdEN16931, key: vatKey("DE730519286", "EX-2026-1187"), variants: []scenarioVariant{
+		{name: "delivery-country-an", about: "the delivery to Willemstad, Netherlands Antilles (AN), which CEN 1.3.17 knows in neither syntax",
+			edits: []edit{{"<Line1>Juba Teaching Hospital, Lager 3</Line1><City>Juba</City><CountryCode>SS</CountryCode>", "<Line1>Juba Teaching Hospital, Lager 3</Line1><City>Willemstad</City><CountryCode>AN</CountryCode>"}}, expect: map[string][]string{"ubl": {"BR-CL-14"}, "cii": {"BR-CL-14", "FX-SCH-A-000586"}}},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

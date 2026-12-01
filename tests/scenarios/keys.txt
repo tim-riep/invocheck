@@ -110,6 +110,10 @@ machine-supply-austria/valid-cii.xml	VAT	DE293847560	MB-2026-0731
 machine-supply-austria/valid-ubl.xml	VAT	DE293847560	MB-2026-0731
 maltese-language-school-exempt/valid-cii.xml	VAT	MT20461742	INV/SJ/26/2294
 maltese-language-school-exempt/valid-ubl.xml	VAT	MT20461742	INV/SJ/26/2294
+medical-export-juba-cen-1317/valid-cii.xml	VAT	DE730519286	EX-2026-1187
+medical-export-juba-cen-1317/valid-ubl.xml	VAT	DE730519286	EX-2026-1187
+medical-export-nairobi-cen-1316/valid-cii.xml	VAT	DE730519286	EX-2026-0611
+medical-export-nairobi-cen-1316/valid-ubl.xml	VAT	DE730519286	EX-2026-0611
 melilla-air-conditioning/valid-cii.xml	VAT	ESB52917366	ML-2026-0391
 melilla-air-conditioning/valid-ubl.xml	VAT	ESB52917366	ML-2026-0391
 northern-ireland-goods/valid-cii.xml	VAT	DE441333223	HT-2026-04471
