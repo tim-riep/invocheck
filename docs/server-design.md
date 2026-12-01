@@ -1238,7 +1238,7 @@ H1; each item names the milestone that moves it):
 | Login attempts per address and account | `auth.Limiter` in front, `rate_counters` on PostgreSQL | done (H4) |
 | Job inputs and reports | `data_dir/buffer` | H3 |
 | Callback attempts in flight | `callback.Deliverer.inflight` in front, a claim on the delivery row (`ClaimDelivery`) | done (H6) |
-| One export per tenant at a time | `retention.Manager.exporting` | H6 (a lease row `export:{tenant}`) |
+| One export per tenant at a time | `retention.Manager.exporting` in front, the lease row `export:{tenant id}` | done (H6); `MaxExports` stays per gateway (its disk) |
 | Limits of a tenant (5 s), OIDC discovery | caches | stay: a short cache is fine on each gateway |
 | Sessions, CSRF tokens | `sessions` table; `last_seen_at` written at most once a minute | already shared (H5 only adds the test) |
 
@@ -1372,8 +1372,11 @@ twice, as callbacks are at least once anyway); tested with two
 deliverers over one database and a dead claimer. The leases are on the
 admin status page. The job lease recovery and the panel sweep give
 their lease up when they stop, so another gateway takes over at its next
-tick. Left: the jobs and retention sweepers (they touch the local buffer
-until H3) and the export lease.
+tick. A tenant's export slot is also the lease `export:{tenant id}`
+(two minutes, renewed while the export is written and downloaded, given
+up with the slot), so another gateway refuses that tenant's export
+meanwhile; tested with two retention managers and a dead holder. Left:
+the jobs and retention sweepers (they touch the local buffer until H3).
 
 **H7 Measurement server on PostgreSQL.** The measure store on the same
 dialect and migrations for both drivers; two ingest servers on one

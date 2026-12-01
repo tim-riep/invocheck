@@ -13,6 +13,8 @@ package retention
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"io"
@@ -77,6 +79,8 @@ type Manager struct {
 	// out (MaxExports at most; BeginExport).
 	exportMu  sync.Mutex
 	exporting map[int64]bool
+	// holder names this manager's export leases.
+	holder string
 }
 
 // New returns a Manager; Start starts its background work.
@@ -93,7 +97,10 @@ func New(o Options) *Manager {
 	if o.Log == nil {
 		o.Log = slog.New(slog.DiscardHandler)
 	}
-	return &Manager{o: o, queue: make(chan *store.Job, o.Queue), busy: map[string]bool{}, exporting: map[int64]bool{}}
+	var r [8]byte
+	rand.Read(r[:])
+	return &Manager{o: o, queue: make(chan *store.Job, o.Queue), busy: map[string]bool{}, exporting: map[int64]bool{},
+		holder: store.ProcessHolder() + "/" + hex.EncodeToString(r[:])}
 }
 
 // Start starts the archivers and the sweeper (the first sweep at once).

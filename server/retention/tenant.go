@@ -11,6 +11,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -156,21 +157,72 @@ func (m *Manager) Export(ctx context.Context, t *store.Tenant, w io.Writer) erro
 // and a slot freed before its download ended let an owner who started
 // download after download, each read slowly, fill the disk with copies of
 // the tenant's archive (AE2).
+//
+// Across gateways on one database the slot is also the leader lease
+// export:{tenant id} (HA milestone H6), renewed while the slot is held
+// and given up with it: another gateway refuses the tenant's export with
+// ErrExportBusy meanwhile. MaxExports stays per process (it bounds this
+// gateway's disk).
 func (m *Manager) BeginExport(tenantID int64) (release func(), err error) {
 	m.exportMu.Lock()
 	defer m.exportMu.Unlock()
 	if m.exporting[tenantID] || len(m.exporting) >= MaxExports {
 		return nil, ErrExportBusy
 	}
+	name := "export:" + strconv.FormatInt(tenantID, 10)
+	if m.o.DB != nil {
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		_, held, err := m.o.DB.HoldLease(ctx, name, m.holder, ExportLease)
+		cancel()
+		if err != nil {
+			return nil, err
+		}
+		if !held {
+			return nil, ErrExportBusy
+		}
+	}
 	m.exporting[tenantID] = true
+	stop := make(chan struct{})
+	if m.o.DB != nil {
+		go m.holdExport(name, stop)
+	}
 	var once sync.Once
 	return func() {
 		once.Do(func() {
+			close(stop)
+			if m.o.DB != nil {
+				ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+				m.o.DB.ReleaseLease(ctx, name, m.holder)
+				cancel()
+			}
 			m.exportMu.Lock()
 			delete(m.exporting, tenantID)
 			m.exportMu.Unlock()
 		})
 	}, nil
+}
+
+// ExportLease is how long the lease of an export slot lasts without a
+// renewal (a gateway that died while it wrote an export frees the
+// tenant's slot after it); it is renewed every third of it.
+const ExportLease = 2 * time.Minute
+
+// holdExport renews the lease name until stop is closed.
+func (m *Manager) holdExport(name string, stop <-chan struct{}) {
+	t := time.NewTicker(ExportLease / 3)
+	defer t.Stop()
+	for {
+		select {
+		case <-stop:
+			return
+		case <-t.C:
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		if _, held, err := m.o.DB.HoldLease(ctx, name, m.holder, ExportLease); err != nil || !held {
+			m.o.Log.Warn("export lease not renewed", "lease", name, "held", held, "error", fmt.Sprint(err))
+		}
+		cancel()
+	}
 }
 
 // WriteExport writes the export of the tenant as Export does, in the slot

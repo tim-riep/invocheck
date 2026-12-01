@@ -15,6 +15,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/tim-riep/invocheck/server/blob"
 	"github.com/tim-riep/invocheck/server/config"
@@ -485,4 +486,43 @@ func TestDeleteTenantRefusedOverTheBuffer(t *testing.T) {
 	if _, err := os.Stat(job); err != nil {
 		t.Errorf("acme's buffer: %v", err)
 	}
+}
+
+// Two gateways on one database: a tenant's export slot taken on one is
+// busy on the other until it is released, or until its lease ran out
+// (the gateway died while it wrote the export).
+func TestExportSlotAcrossGateways(t *testing.T) {
+	e := setup(t)
+	acme := e.tenant("acme", 10)
+	beta := e.tenant("beta", 10)
+	other := retention.New(retention.Options{DB: e.db, BufferDir: e.buffer})
+	release, err := e.m.BeginExport(acme.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := other.BeginExport(acme.ID); !errors.Is(err, retention.ErrExportBusy) {
+		t.Fatalf("acme's export on the other gateway: %v", err)
+	}
+	releaseBeta, err := other.BeginExport(beta.ID)
+	if err != nil {
+		t.Fatalf("beta's export on the other gateway: %v", err)
+	}
+	releaseBeta()
+	release()
+	release2, err := other.BeginExport(acme.ID)
+	if err != nil {
+		t.Fatalf("acme's export after the release: %v", err)
+	}
+	// The other gateway dies holding the slot: it is free once the lease
+	// ran out.
+	_ = release2
+	if _, err := e.m.BeginExport(acme.ID); !errors.Is(err, retention.ErrExportBusy) {
+		t.Fatalf("acme's export under the other's lease: %v", err)
+	}
+	e.now = e.now.Add(retention.ExportLease + time.Second)
+	release3, err := e.m.BeginExport(acme.ID)
+	if err != nil {
+		t.Fatalf("acme's export after the lease ran out: %v", err)
+	}
+	release3()
 }
