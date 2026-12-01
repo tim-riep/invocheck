@@ -46,6 +46,7 @@ const (
 	xmlBasic    = "tests/cius/zugferd-2.5.2-basic/SCHEMA/valid-basic-cii.xml"
 	xmlEN16931  = "tests/cius/zugferd-2.5.2-en16931/SCHEMA/valid-en16931-cii.xml"
 	xmlXRechung = "tests/cius/xrechnung-3.0.2-schematron-2.6.0/BR-DE-1/valid-payment-cii.xml"
+	xmlUBL      = "tests/cius/xrechnung-3.0.2-schematron-2.6.0/BR-DE-1/valid-payment-ubl.xml"
 )
 
 // The specification identifiers (BT-24) of the invoices.
@@ -88,7 +89,7 @@ const LargePadding = 40 << 20
 func All(root string) ([]Scenario, error) {
 	read := func(p string) ([]byte, error) { return os.ReadFile(filepath.Join(root, filepath.FromSlash(p))) }
 	files := map[string][]byte{}
-	for _, p := range []string{xmlMinimum, xmlBasicWL, xmlBasic, xmlEN16931, xmlXRechung} {
+	for _, p := range []string{xmlMinimum, xmlBasicWL, xmlBasic, xmlEN16931, xmlXRechung, xmlUBL} {
 		b, err := read(p)
 		if err != nil {
 			return nil, err
@@ -128,7 +129,8 @@ func All(root string) ([]Scenario, error) {
 	}
 	var out []Scenario
 	// add adds a scenario whose container has the level of the XMP;
-	// unread one whose PDF is refused before the XMP is read.
+	// unread one whose PDF is refused before the XMP is read, or whose
+	// XMP is given, with the level of the scenario.
 	add := func(name string, o pdfgen.Options, s Scenario) {
 		s.Name, s.PDF, s.Level = name, pdfgen.Build(o), o.Level
 		out = append(out, s)
@@ -253,6 +255,70 @@ func All(root string) ([]Scenario, error) {
 	add("update-adds-then-replaces", o, Scenario{
 		Verdict: "valid", CIUS: ciusEN16931, File: "factur-x.xml", AFRelationship: "Alternative", Attachments: []string{"factur-x.xml"},
 		Findings: []Finding{r008},
+	})
+
+	// The names of the other standards, and the XMP that goes with them.
+	for _, name := range []string{"zugferd-invoice.xml", "ZUGFeRD-invoice.xml"} {
+		add("name-"+name, pdfgen.Options{
+			Attachments: []pdfgen.Attachment{{Name: name, Data: en, AFRelationship: "Alternative"}},
+			Level:       "EN 16931", FileName: name,
+		}, Scenario{
+			Verdict: "valid", CIUS: ciusEN16931, File: name, AFRelationship: "Alternative", Attachments: []string{name},
+			Findings: []Finding{r008},
+		})
+	}
+	// An XRechnung in UBL embedded as xrechnung.xml: the level of the XMP
+	// is compared with CII only.
+	add("xrechnung-ubl", pdfgen.Options{
+		Attachments: []pdfgen.Attachment{{Name: "xrechnung.xml", Data: files[xmlUBL], AFRelationship: "Alternative"}},
+		Level:       "EN 16931", FileName: "xrechnung.xml",
+	}, Scenario{
+		Verdict: "valid", CIUS: ciusXRechnung, File: "xrechnung.xml", AFRelationship: "Alternative", Attachments: []string{"xrechnung.xml"},
+	})
+	// A single XML of another name is checked.
+	add("other-name", pdfgen.Options{
+		Attachments: []pdfgen.Attachment{{Name: "invoice.xml", Data: en, AFRelationship: "Alternative"}, {Name: "logo.png", Data: []byte("\x89PNG"), AFRelationship: "Supplement"}},
+		Level:       "EN 16931", FileName: "invoice.xml",
+	}, Scenario{
+		Verdict: "valid", CIUS: ciusEN16931, File: "invoice.xml", AFRelationship: "Alternative", Attachments: []string{"invoice.xml", "logo.png"},
+		Findings: []Finding{pdfWarning(`The embedded XML file "invoice.xml" has none of the names of the standards (` + names + `); it was checked as the invoice.`), r008},
+	})
+	// The file is not in AF of the catalog.
+	add("not-in-af", pdfgen.Options{
+		Attachments: []pdfgen.Attachment{{Name: "factur-x.xml", Data: en, AFRelationship: "Alternative", NotInAF: true}},
+		Level:       "EN 16931", FileName: "factur-x.xml",
+	}, Scenario{
+		Verdict: "valid", CIUS: ciusEN16931, File: "factur-x.xml", AFRelationship: "Alternative", Attachments: []string{"factur-x.xml"},
+		Findings: []Finding{pdfWarning(`The embedded file "factur-x.xml" is not listed in the associated files (AF) of the document, as PDF/A-3 requires.`), r008},
+	})
+	// XMP metadata.
+	add("xmp-missing", pdfgen.Options{
+		Attachments: []pdfgen.Attachment{{Name: "factur-x.xml", Data: en, AFRelationship: "Alternative"}},
+	}, Scenario{
+		Verdict: "valid", CIUS: ciusEN16931, File: "factur-x.xml", AFRelationship: "Alternative", Attachments: []string{"factur-x.xml"},
+		Findings: []Finding{pdfWarning("The XMP metadata of the PDF file hold no data of ZUGFeRD / Factur-X (ConformanceLevel, DocumentFileName)."), r008},
+	})
+	unread("xmp-pdfa-2", pdfgen.Options{
+		Attachments: []pdfgen.Attachment{{Name: "factur-x.xml", Data: en, AFRelationship: "Alternative"}},
+		XMP:         bytes.Replace(pdfgen.XMP("EN 16931", "factur-x.xml"), []byte("<pdfaid:part>3<"), []byte("<pdfaid:part>2<"), 1),
+	}, Scenario{
+		Verdict: "valid", CIUS: ciusEN16931, File: "factur-x.xml", AFRelationship: "Alternative", Attachments: []string{"factur-x.xml"}, Level: "EN 16931",
+		Findings: []Finding{pdfWarning("The XMP metadata do not declare the PDF file as PDF/A-3 (pdfaid:part 2). ZUGFeRD and Factur-X require PDF/A-3, which alone allows attachments of any kind."), r008},
+	})
+	add("xmp-filename-mismatch", pdfgen.Options{
+		Attachments: []pdfgen.Attachment{{Name: "factur-x.xml", Data: en, AFRelationship: "Alternative"}},
+		Level:       "EN 16931", FileName: "zugferd-invoice.xml",
+	}, Scenario{
+		Verdict: "valid", CIUS: ciusEN16931, File: "factur-x.xml", AFRelationship: "Alternative", Attachments: []string{"factur-x.xml"},
+		Findings: []Finding{pdfWarning(`The XMP metadata name the file "zugferd-invoice.xml", the embedded file is "factur-x.xml".`), r008},
+	})
+	// An embedded stream that does not inflate.
+	add("xml-stream-broken", pdfgen.Options{
+		Attachments: []pdfgen.Attachment{{Name: "factur-x.xml", Data: en, AFRelationship: "Alternative", RawStream: []byte("garbage")}},
+		Level:       "EN 16931", FileName: "factur-x.xml",
+	}, Scenario{
+		Verdict: "unchecked", File: "factur-x.xml", AFRelationship: "Alternative", Attachments: []string{"factur-x.xml"},
+		Findings: []Finding{pdfFatal(`The embedded file "factur-x.xml" could not be read: FlateDecode: zlib: invalid header`)},
 	})
 
 	// Encryption is refused.

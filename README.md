@@ -325,11 +325,14 @@ the XML, `-pages` and `-padding` make a large file).
 
 The scenarios of `internal/pdfscenarios` fix the exact findings (all of
 them, in order, in English), the verdict, the CIUS and the container of
-some 40 PDFs: each profile (MINIMUM, BASIC WL, BASIC, EN 16931, EXTENDED,
+some 50 PDFs: each profile (MINIMUM, BASIC WL, BASIC, EN 16931, EXTENDED,
 XRECHNUNG) with the conformance level of the XMP matching, matching in
 another spelling and not matching; a missing, an invalid and each valid
-AFRelationship; two embedded XMLs (of the known names, of the same name,
-of other names); a PDF without XML and without any attachment; a broken
+AFRelationship; each name of the standards, an XRechnung in UBL, one XML
+of another name; a file missing from AF; missing XMP, PDF/A-2 in the XMP,
+another file name in the XMP; an embedded stream that does not inflate;
+two embedded XMLs (of the known names, of the same name, of other
+names); a PDF without XML and without any attachment; a broken
 cross-reference; incremental updates that replace the XML (the newest
 version is checked); encrypted PDFs (refused, verdict `unchecked`); a very
 large PDF (an image of 40 MiB, 2,000 pages, still checked); an XML that
