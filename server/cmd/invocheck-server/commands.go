@@ -64,10 +64,18 @@ An API key is printed once and only its hash is stored. A generated
 callback secret is printed once.
 `
 
-// openDB opens main.db in the data directory, creating the directory.
+// openDB opens the main database: main.db in the data directory
+// (creating the directory), or PostgreSQL with database.driver postgres.
 func openDB(ctx context.Context, cfg config.Config) (*store.DB, error) {
 	if err := os.MkdirAll(cfg.DataDir, 0o700); err != nil {
 		return nil, err
+	}
+	if cfg.Database.Driver == config.DatabasePostgres {
+		dsn, err := config.Secret(cfg.Database.DSN, cfg.Database.DSNFile)
+		if err != nil {
+			return nil, fmt.Errorf("database.dsn: %w", err)
+		}
+		return store.OpenPostgres(ctx, dsn)
 	}
 	return store.Open(ctx, filepath.Join(cfg.DataDir, "main.db"))
 }

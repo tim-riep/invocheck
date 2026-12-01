@@ -11,6 +11,10 @@
 role: all-in-one                # gateway, worker or measurement (README, Roles)
 data_dir: /var/lib/invocheck     # main.db (tenants, users, API keys)
 
+database:
+  driver: sqlite                # sqlite: data_dir/main.db; postgres: database.dsn (one gateway until HA milestone H6)
+  # dsn: postgres://invocheck:${PGPASSWORD}@db:5432/invocheck?sslmode=verify-full
+  # dsn_file: /run/secrets/invocheck_dsn
 http:
   listen: ":8080"
   read_header_timeout: 10s

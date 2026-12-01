@@ -104,6 +104,10 @@ func TestInvalid(t *testing.T) {
 		{"role: gateway\nworkers: {remote: ['w:8081'], shared_secret: 0123456789abcdef}\nmeasurement: {url: 'http://m:8082', shared_secret: 0123456789abcdef}\n", "workers.remote"},
 		{"workers: {slots: -1}\n", "workers.slots"},
 		{"role: boss\n", "role"},
+		{"database: {driver: mysql}\n", "database.driver"},
+		{"database: {driver: postgres}\n", "database.dsn"},
+		{"database: {dsn: 'postgres://h/db'}\n", "only used with database.driver postgres"},
+		{"database: {driver: postgres, dsn: 'postgres://h/db', dsn_file: /run/dsn}\n", "both set"},
 		{"tenancy: {addressing: subdomain}\n", "base_domain"},
 		{"tenancy: {addressing: subdomain, base_domain: 'example.com:8443'}\n", "tenancy.base_domain"},
 		{"tenancy: {addressing: subdomain, base_domain: 'https://example.com'}\n", "tenancy.base_domain"},
@@ -477,5 +481,22 @@ func TestBlobEncryption(t *testing.T) {
 		if _, err := Load(write(t, tc.file), env(nil)); err == nil || !strings.Contains(err.Error(), tc.want) {
 			t.Errorf("%q: %v, want %q", tc.file, err, tc.want)
 		}
+	}
+}
+
+func TestDatabase(t *testing.T) {
+	c, err := Load(write(t, "database: {driver: postgres, dsn: 'postgres://u:hunter2@db/invocheck'}\n"), env(nil))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.Database.Driver != DatabasePostgres {
+		t.Errorf("driver %q", c.Database.Driver)
+	}
+	b, err := c.Print()
+	if err != nil || strings.Contains(string(b), "hunter2") {
+		t.Errorf("the DSN is not masked:\n%s %v", b, err)
+	}
+	if d := Default().Database.Driver; d != DatabaseSQLite {
+		t.Errorf("default driver %q", d)
 	}
 }

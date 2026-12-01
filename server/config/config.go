@@ -57,6 +57,27 @@ type Config struct {
 	// Metrics configures the Prometheus metrics of the process.
 	Metrics Metrics `yaml:"metrics"`
 	Audit   Audit   `yaml:"audit"`
+	// Database selects the main database: SQLite in data_dir (the
+	// default) or PostgreSQL.
+	Database Database `yaml:"database"`
+}
+
+// Database drivers of the main database.
+const (
+	DatabaseSQLite   = "sqlite"
+	DatabasePostgres = "postgres"
+)
+
+// Database configures the main database (tenants, users, sessions, keys,
+// jobs, archives, audit). The measurement database and the outbox stay
+// SQLite files in data_dir.
+type Database struct {
+	// Driver is "sqlite" (data_dir/main.db, the default) or "postgres".
+	Driver string `yaml:"driver"`
+	// DSN (or DSNFile) is the PostgreSQL connection string, a
+	// postgres:// URL or key=value pairs; it may hold the password.
+	DSN     string `yaml:"dsn,omitempty" secret:"true"`
+	DSNFile string `yaml:"dsn_file,omitempty"`
 }
 
 // Audit configures the audit log of the panels (logins, changes to
@@ -387,8 +408,9 @@ func DefaultSlots() int {
 // Default returns the configuration without a file or environment.
 func Default() Config {
 	return Config{
-		Role:    RoleAllInOne,
-		DataDir: "/var/lib/invocheck",
+		Role:     RoleAllInOne,
+		DataDir:  "/var/lib/invocheck",
+		Database: Database{Driver: DatabaseSQLite},
 		HTTP: HTTP{
 			Listen:            ":8080",
 			ReadHeaderTimeout: Duration(10 * time.Second),
@@ -606,6 +628,21 @@ func ValidSlug(s string) error {
 func (c *Config) Validate() error {
 	var errs []error
 	add := func(format string, a ...any) { errs = append(errs, fmt.Errorf(format, a...)) }
+	switch c.Database.Driver {
+	case "", DatabaseSQLite:
+		if c.Database.DSN != "" || c.Database.DSNFile != "" {
+			add("database.dsn is only used with database.driver postgres")
+		}
+	case DatabasePostgres:
+		if c.Database.DSN == "" && c.Database.DSNFile == "" {
+			add("database.dsn (or database.dsn_file) is required with database.driver postgres")
+		}
+		if c.Database.DSN != "" && c.Database.DSNFile != "" {
+			add("database.dsn and database.dsn_file are both set")
+		}
+	default:
+		add("database.driver must be sqlite or postgres, not %q", c.Database.Driver)
+	}
 	switch c.Role {
 	case RoleAllInOne:
 	case RoleMeasurement:

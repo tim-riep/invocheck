@@ -674,6 +674,8 @@ with their defaults; the main ones:
 | `callback.allow_networks` | none | CIDRs a callback may reach although they are not public (a receiver in the internal network), without `callback.allow_private` opening every private address |
 | `callback.deny_networks` | none | CIDRs a callback never reaches, also with `callback.allow_private` or `callback.allow_networks` (for example the server's own public addresses) |
 | `callback.allow_insecure` | `false` | Allow `http://` callback URLs |
+| `database.driver` | `sqlite` | The main database (tenants, users, sessions, keys, jobs, archives, audit): `sqlite` is `data_dir/main.db`; `postgres` is a PostgreSQL server (13 or later) at `database.dsn`, its schema created and migrated at the start like SQLite's. The measurement database and the outbox stay SQLite files. On PostgreSQL `db backup` and `db restore` of the main database refuse: use `pg_dump` or point-in-time recovery. Several gateways on one PostgreSQL are not supported yet (queue and limits are still in each process; see [Known limits](#known-limits-of-the-server)) |
+| `database.dsn`, `database.dsn_file` | | With `postgres`: the connection string, `postgres://user:password@host:5432/invocheck?sslmode=verify-full` or `key=value` pairs (masked by `-print-config`) |
 | `role` | `all-in-one` | `all-in-one`, `gateway`, `worker` or `measurement`, see [Roles](#roles) |
 | `workers.remote` | none | Gateway: base URLs of the workers (`http://worker1:8081`; comma separated in the environment) |
 | `workers.local` | `false` | Gateway: also check in this process (with `jobs.workers` slots), next to the remote workers |
@@ -1697,7 +1699,11 @@ an experiment).
   After a restart the queued and running jobs are re-queued from the
   database (up to `jobs.max_attempts`), but nothing is shared between two
   such processes. Workers can be added; a second gateway cannot. The
-  rate limits are in memory of that process, too.
+  rate limits are in memory of that process, too. The main database can
+  be PostgreSQL (`database.driver`), the first step of the
+  high-availability design (milestones H1 to H9 in
+  [docs/server-design.md](docs/server-design.md)); until the queue, the
+  buffers and the limits are shared as well, run one gateway on it.
 - **No worker for long, no job.** When a gateway has no healthy worker,
   an asynchronous job waits for one for `jobs.no_worker_wait` (10 min)
   after its submission and then fails ("the check could not be done");
@@ -1752,6 +1758,14 @@ compose file published on a local port:
 INVOCHECK_TEST_S3_SECRET_KEY=... go test ./blob` in `server/` (bucket
 `INVOCHECK_TEST_S3_BUCKET`, default `invocheck`; `INVOCHECK_TEST_S3_SECURE=true`
 for TLS). The test writes below a fresh prefix and deletes what it wrote.
+
+The store's tests (`go test ./store` in `server/`) run on SQLite, and on
+PostgreSQL as well when `INVOCHECK_TEST_PG` holds a DSN; each test
+creates a schema of its own and drops it at the end. CI runs them
+against a PostgreSQL service container. Locally:
+`docker run -d --rm -p 55432:5432 -e POSTGRES_PASSWORD=pw postgres:17-alpine`,
+then `INVOCHECK_TEST_PG='postgres://postgres:pw@localhost:55432/postgres?sslmode=disable' go test ./store`.
+The tests of backup and restore stay on SQLite.
 
 `deploy/e2e/run.sh` tests the compose stack end to end (Docker with
 compose and Go on the host): it builds the image, brings up

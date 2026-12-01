@@ -69,6 +69,9 @@ func dbRestore(ctx context.Context, cfg config.Config, args []string, stdout, st
 	if err != nil {
 		return err
 	}
+	if cfg.Database.Driver == config.DatabasePostgres {
+		return fmt.Errorf("db restore: the main database is on PostgreSQL (database.driver): restore it with pg_restore or point-in-time recovery")
+	}
 	v, err := store.CheckBackup(ctx, a[0])
 	if err != nil {
 		return err
