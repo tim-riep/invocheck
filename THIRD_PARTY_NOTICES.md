@@ -23,7 +23,7 @@ invocheck is licensed under the Apache License 2.0. It embeds rules and code lis
 | github.com/cespare/xxhash/v2 | v2.3.0 | library | MIT | Server |
 | github.com/coreos/go-oidc/v3 | v3.17.0 | library | Apache-2.0 | Server |
 | github.com/dustin/go-humanize | v1.0.1 | library | MIT | Server |
-| github.com/go-jose/go-jose/v4 | v4.1.3 | library | Apache-2.0 | Server |
+| github.com/go-jose/go-jose/v4 | v4.1.9 | library | Apache-2.0 | Server |
 | github.com/google/uuid | v1.6.0 | library | BSD-3-Clause | Server |
 | github.com/klauspost/compress | v1.19.2 | library | Apache-2.0 | Server |
 | github.com/klauspost/cpuid/v2 | v2.3.0 | library | MIT | Server |
@@ -47,11 +47,11 @@ invocheck is licensed under the Apache License 2.0. It embeds rules and code lis
 | github.com/wailsapp/wails/v2 | v2.17.0 | library | MIT | App |
 | github.com/zeebo/xxh3 | v1.1.0 | library | BSD-2-Clause | Server |
 | go.yaml.in/yaml/v3 | v3.0.5 | library | Apache-2.0 | Server |
-| golang.org/x/crypto | v0.53.0 | library | BSD-3-Clause | Server |
-| golang.org/x/net | v0.56.0 | library | BSD-3-Clause | Server |
+| golang.org/x/crypto | v0.59.0 | library | BSD-3-Clause | Server |
+| golang.org/x/net | v0.63.0 | library | BSD-3-Clause | Server |
 | golang.org/x/oauth2 | v0.34.0 | library | BSD-3-Clause | Server |
-| golang.org/x/sys | v0.46.0 (App), v0.47.0 (Server) | library | BSD-3-Clause | App (Windows), Server |
-| golang.org/x/text | v0.39.0 (App), v0.39.0 (CLI), v0.41.0 (Server) | library | BSD-3-Clause | CLI, App, Server |
+| golang.org/x/sys | v0.50.0 | library | BSD-3-Clause | App (Windows), Server |
+| golang.org/x/text | v0.39.0 (CLI), v0.44.0 (App), v0.44.0 (Server) | library | BSD-3-Clause | CLI, App, Server |
 | gopkg.in/ini.v1 | v1.67.3 | library | Apache-2.0 | Server |
 | gopkg.in/yaml.v3 | v3.0.1 | library | Apache-2.0 | Server |
 | modernc.org/libc | v1.75.6 | library | BSD-3-Clause | Server |
@@ -3058,7 +3058,7 @@ SOFTWARE.
 <http://www.opensource.org/licenses/mit-license.php>
 ```
 
-## github.com/go-jose/go-jose/v4 v4.1.3
+## github.com/go-jose/go-jose/v4 v4.1.9
 
 Source: https://github.com/go-jose/go-jose/v4
 
@@ -5184,7 +5184,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 ```
 
-## golang.org/x/crypto v0.53.0
+## golang.org/x/crypto v0.59.0
 
 Source: https://golang.org/x/crypto
 
@@ -5220,7 +5220,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
-## golang.org/x/net v0.56.0
+## golang.org/x/net v0.63.0
 
 Source: https://golang.org/x/net
 
@@ -5292,7 +5292,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
-## golang.org/x/sys v0.46.0 (App), v0.47.0 (Server)
+## golang.org/x/sys v0.50.0
 
 Source: https://golang.org/x/sys
 
@@ -5328,7 +5328,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
-## golang.org/x/text v0.39.0 (App), v0.39.0 (CLI), v0.41.0 (Server)
+## golang.org/x/text v0.39.0 (CLI), v0.44.0 (App), v0.44.0 (Server)
 
 Source: https://golang.org/x/text
 

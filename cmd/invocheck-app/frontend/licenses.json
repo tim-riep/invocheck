@@ -211,7 +211,7 @@
   },
   {
     "name": "golang.org/x/sys",
-    "version": "v0.46.0 (App), v0.47.0 (Server)",
+    "version": "v0.50.0",
     "kind": "library",
     "license": "BSD-3-Clause",
     "usedIn": "App (Windows), Server",
@@ -220,7 +220,7 @@
   },
   {
     "name": "golang.org/x/text",
-    "version": "v0.39.0 (App), v0.39.0 (CLI), v0.41.0 (Server)",
+    "version": "v0.39.0 (CLI), v0.44.0 (App), v0.44.0 (Server)",
     "kind": "library",
     "license": "BSD-3-Clause",
     "usedIn": "CLI, App, Server",
