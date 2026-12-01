@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- An adult education provider credits a city for three course days it
+     cancelled in October, in an XRechnung credit note (381) under the
+     bugfix of summer 2026 (KoSIT 2.6.0), which refers to the invoice of
+     the course block (BG-3, BT-25 and BT-26). The course days are exempt
+     (E, § 4 Nr. 21 UStG) with their own line periods, the catering at
+     19 % and the workbooks at 7 % (74.70 x 7 % = 5.229, 536.40 x 19 % =
+     101.916), and the share of the framework discount of 5 % on the
+     exempt days is taken off on the document in E. The list of the
+     participants concerned is embedded as CSV, the cancellation notice
+     linked by URL. The refund goes by SEPA credit transfer to the city's
+     account. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>BL-GS-2026-0031</DocumentNumber>
+  <IssueDate>2026-11-24</IssueDate>
+  <DocumentTypeCode>381</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-08</PaymentDueDate>
+  <BuyerReference>03241001-PERS-FB18</BuyerReference>
+  <ContractReference>RV-FB18-2026-004</ContractReference>
+  <PaymentTerms>Der Gutschriftsbetrag wird bis zum 08.12.2026 auf das Konto der Landeshauptstadt überwiesen.</PaymentTerms>
+  <Note><SubjectCode>ACB</SubjectCode><Content>Ausfall der Kurstage 13.10., 14.10. (26H-204) und 20.10.2026 (26H-311) wegen Erkrankung der Dozentin; die Tage werden nicht nachgeholt.</Content></Note>
+  <ProcessControl><BusinessProcess>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</BusinessProcess><SpecificationIdentifier>urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</SpecificationIdentifier></ProcessControl>
+  <PrecedingDocument><Reference>BL-2026-0418</Reference><IssueDate>2026-09-15</IssueDate></PrecedingDocument>
+  <Seller>
+    <Name>Bildungswerk Leinetal gGmbH</Name>
+    <LegalRegistrationIdentifier>HRB 219044</LegalRegistrationIdentifier>
+    <VATIdentifier>DE161803398</VATIdentifier>
+    <ElectronicAddress schemeID="EM">rechnung@bildungswerk-leinetal.example</ElectronicAddress>
+    <PostalAddress><Line1>Am Küchengarten 9</Line1><City>Hannover</City><PostCode>30449</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Firmenseminare</ContactPoint><Telephone>+49 511 2133 870</Telephone><Email>seminare@bildungswerk-leinetal.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Landeshauptstadt Hannover, Fachbereich Personal und Organisation</Name>
+    <ElectronicAddress schemeID="0204">03241001-PERS-FB18</ElectronicAddress>
+    <PostalAddress><Line1>Trammplatz 2</Line1><City>Hannover</City><PostCode>30159</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <BillingPeriod><StartDate>2026-10-13</StartDate><EndDate>2026-10-20</EndDate></BillingPeriod>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>Gutschrift BL-GS-2026-0031 zu BL-2026-0418</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE87250501800000002255</AccountIdentifier><AccountName>Landeshauptstadt Hannover</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>180.00</Amount><BaseAmount>3600.00</BaseAmount><Percentage>5</Percentage><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate><Reason>Rahmenvertragsrabatt anteilig</Reason><ReasonCode>100</ReasonCode></DocumentAllowance>
+  <DocumentTotals>
+    <LineNetTotal>4211.10</LineNetTotal>
+    <AllowanceTotal>180.00</AllowanceTotal>
+    <TotalWithoutVAT>4031.10</TotalWithoutVAT>
+    <VATTotal>107.15</VATTotal>
+    <TotalWithVAT>4138.25</TotalWithVAT>
+    <AmountDue>4138.25</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>3420.00</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Steuerfrei nach § 4 Nr. 21 Buchst. a Doppelbuchst. bb UStG</ExemptionReason></VATBreakdown>
+  <VATBreakdown><TaxableAmount>536.40</TaxableAmount><VATAmount>101.92</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>74.70</TaxableAmount><VATAmount>5.23</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATBreakdown>
+  <SupportingDocument><Reference>TN-26H-AUSFALL</Reference><Description>Betroffene Teilnehmende</Description><Attachment mimeCode="text/csv" filename="teilnehmende-ausfall.csv">TmFjaG5hbWU7Vm9ybmFtZTtLdXJzO0F1c2ZhbGwKQXlkaW47U2VsaW47MjZILTIwNDsyMDI2LTEwLTEzCkJyYW5kdDtKb25hczsyNkgtMjA0OzIwMjYtMTAtMTMKS293YWxza2k7RXdhOzI2SC0zMTE7MjAyNi0xMC0yMAo=</Attachment></SupportingDocument>
+  <SupportingDocument><Reference>AUSFALL-2026-10</Reference><Description>Ausfallmitteilung vom 12.10.2026</Description><ExternalLocation>https://bildungswerk-leinetal.example/firmen/RV-FB18-2026-004/ausfall-2026-10.pdf</ExternalLocation></SupportingDocument>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>2360.00</NetAmount>
+    <BillingPeriod><StartDate>2026-10-13</StartDate><EndDate>2026-10-14</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1180.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Kurstag 26H-204 Tabellenkalkulation für Fortgeschrittene</Name><SellerIdentifier>26H-204</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>1240.00</NetAmount>
+    <BillingPeriod><StartDate>2026-10-20</StartDate><EndDate>2026-10-20</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1240.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Kurstag 26H-311 Verwaltungsrecht kompakt</Name><SellerIdentifier>26H-311</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>36</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>536.40</NetAmount>
+    <PriceDetails><NetPrice>14.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Tagesverpflegung je Person und Kurstag</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>74.70</NetAmount>
+    <PriceDetails><NetPrice>24.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Arbeitsheft Verwaltungsrecht, nicht ausgegeben</Name><StandardIdentifier schemeID="0160">9783000000034</StandardIdentifier></ItemInformation>
+  </Line>
+</BillingDocument>

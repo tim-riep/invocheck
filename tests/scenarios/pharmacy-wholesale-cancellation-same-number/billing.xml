@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The wholesaler of pharmacy-wholesale-payment-date-vat cancels that
+     invoice two days later because the deliveries of 20 November went to
+     another branch: its billing system writes a credit note (381) with the
+     lines and amounts of the invoice under the invoice's own number,
+     refers to it (BG-3) and stops the direct debit. The key of the server
+     is the seller's VAT identifier and BT-1, not the type code (BT-3), so
+     the credit note has the key of the invoice and the two count as one
+     document. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>PGW-2026-11-30117</DocumentNumber>
+  <IssueDate>2026-12-03</IssueDate>
+  <DocumentTypeCode>381</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <TaxPointDateCode>432</TaxPointDateCode>
+  <BuyerReference>APO-26871</BuyerReference>
+  <ContractReference>LV-2023-26871</ContractReference>
+  <PaymentTerms>Die Lastschrift vom 11.12.2026 entfällt. Die Teilzahlung vom 16.11.2026 wird mit der berichtigten Rechnung verrechnet.</PaymentTerms>
+  <Note><SubjectCode>ACB</SubjectCode><Content>Storno der Rechnung PGW-2026-11-30117 vom 01.12.2026: die Lieferung vom 20.11.2026 ging an die Filiale Hafen-Apotheke.</Content></Note>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <PrecedingDocument><Reference>PGW-2026-11-30117</Reference><IssueDate>2026-12-01</IssueDate></PrecedingDocument>
+  <Seller>
+    <Name>Pharma-Großhandel Weser-Ems GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 210447</LegalRegistrationIdentifier>
+    <VATIdentifier>DE271828180</VATIdentifier>
+    <TaxRegistrationIdentifier>64/203/18822</TaxRegistrationIdentifier>
+    <PostalAddress><Line1>Stedinger Straße 120</Line1><City>Oldenburg</City><PostCode>26135</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Debitorenbuchhaltung</ContactPoint><Telephone>+49 441 9330 400</Telephone><Email>debitoren@pharma-weser-ems.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Löwen-Apotheke Inhaberin Dr. Merle Janssen e.K.</Name>
+    <Identifier>26871</Identifier>
+    <VATIdentifier>DE314271825</VATIdentifier>
+    <PostalAddress><Line1>Lange Straße 44</Line1><City>Leer</City><PostCode>26789</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <BillingPeriod><StartDate>2026-11-01</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+    <Address><Line1>Lange Straße 44</Line1><City>Leer</City><PostCode>26789</PostCode><CountryCode>DE</CountryCode></Address>
+  </Delivery>
+  <DocumentAllowance><Amount>24.34</Amount><BaseAmount>1217.03</BaseAmount><Percentage>2</Percentage><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Monatsbonus</Reason><ReasonCode>88</ReasonCode></DocumentAllowance>
+  <DocumentAllowance><Amount>7.24</Amount><BaseAmount>362.00</BaseAmount><Percentage>2</Percentage><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate><Reason>Monatsbonus</Reason><ReasonCode>88</ReasonCode></DocumentAllowance>
+  <DocumentCharge><Amount>4.81</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Eilbotendienst</Reason><ReasonCode>FC</ReasonCode></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>1579.03</LineNetTotal>
+    <AllowanceTotal>31.58</AllowanceTotal>
+    <ChargeTotal>4.81</ChargeTotal>
+    <TotalWithoutVAT>1552.26</TotalWithoutVAT>
+    <VATTotal>252.36</VATTotal>
+    <TotalWithVAT>1804.62</TotalWithVAT>
+    <AmountDue>1804.62</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>1197.50</TaxableAmount><VATAmount>227.53</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>354.76</TaxableAmount><VATAmount>24.83</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>166.40</NetAmount>
+    <Allowance><Amount>6.04</Amount><BaseAmount>172.44</BaseAmount><Percentage>3.5</Percentage><Reason>Großhandelsrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>14.37</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ibuprofen 400 mg, 50 Filmtabletten</Name><SellerIdentifier>PZN 10340001</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>283.22</NetAmount>
+    <Allowance><Amount>10.27</Amount><BaseAmount>293.49</BaseAmount><Percentage>3.5</Percentage><Reason>Großhandelsrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>48.915</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Insulin-Pen-Nadeln 4 mm, 100 Stück</Name><SellerIdentifier>PZN 10340002</SellerIdentifier><StandardIdentifier schemeID="0160">4012345000108</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>645.10</NetAmount>
+    <Charge><Amount>7.90</Amount><Reason>Kühlkettenversand</Reason><ReasonCode>ABN</ReasonCode></Charge>
+    <PriceDetails><NetPrice>212.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Impfstoff saisonal, 10 Fertigspritzen</Name><SellerIdentifier>PZN 10340003</SellerIdentifier><Attribute><Name>Lagerung</Name><Value>2 bis 8 °C</Value></Attribute><Attribute><Name>Charge</Name><Value>VX-26-1187</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>24</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>78.96</NetAmount>
+    <PriceDetails><NetPrice>3.29</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wundpflaster Sortiment</Name><SellerIdentifier>PZN 10340004</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Quantity>2.5</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>46.50</NetAmount>
+    <PriceDetails><NetPrice>18.60</NetPrice><BaseQuantity>1</BaseQuantity><BaseQuantityUnitCode>LTR</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Desinfektionsmittel Hände, Kanister</Name><SellerIdentifier>PZN 10340005</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>6</LineIdentifier>
+    <Quantity>1250</Quantity>
+    <UnitCode>GRM</UnitCode>
+    <NetAmount>52.25</NetAmount>
+    <PriceDetails><NetPrice>41.80</NetPrice><BaseQuantity>1000</BaseQuantity><BaseQuantityUnitCode>GRM</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Arzneimittel-Ausgangsstoff Zinkoxid, Rezeptur</Name><SellerIdentifier>PZN 10340006</SellerIdentifier><ClassificationIdentifier schemeID="HS">28170000</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>7</LineIdentifier>
+    <Quantity>-2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>-94.40</NetAmount>
+    <PriceDetails><NetPrice>47.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Retoure Insulin-Pen-Nadeln aus der Lieferung vom 06.11.2026, zum rabattierten Preis</Name><SellerIdentifier>PZN 10340002</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>8</LineIdentifier>
+    <Quantity>8</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>195.60</NetAmount>
+    <Allowance><Amount>4.00</Amount><Reason>Aktionsnachlass Herbst</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>24.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Säuglingsanfangsnahrung 800 g</Name><SellerIdentifier>PZN 10340007</SellerIdentifier><StandardIdentifier schemeID="0160">4012345000115</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>9</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>77.40</NetAmount>
+    <PriceDetails><NetPrice>6.45</NetPrice><PriceDiscount>0.50</PriceDiscount><GrossPrice>6.95</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kräutertee-Mischung, 20 Beutel</Name><SellerIdentifier>PZN 10340008</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>10</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>89.00</NetAmount>
+    <PriceDetails><NetPrice>89.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Fachbuch Arzneimittelwechselwirkungen, 12. Auflage</Name><StandardIdentifier schemeID="0160">9783000000027</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>11</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>MON</UnitCode>
+    <NetAmount>39.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-01</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>39.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Miete Medikamentenkühlschrank</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>12</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>0.00</NetAmount>
+    <PriceDetails><NetPrice>0.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kundenmagazin, Gratisexemplare</Name></ItemInformation>
+  </Line>
+</BillingDocument>

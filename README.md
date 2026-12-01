@@ -2537,6 +2537,32 @@ and e-mail addresses, and fails the run if it finds one.
   warning in XRechnung), the surcharge's percentage without its amount
   (PEPPOL-EN16931-R040, reject) and the instalment without the amount due
   (BR-CO-16).
+  A pharmaceutical wholesaler's collective invoice to a pharmacy for
+  November has VAT due on the date of payment (BT-8, code 432), twelve
+  lines at 19 % and 7 % with a wholesale allowance in percent, a cold
+  chain charge, a gross price with a discount, a price per 1000 grams, a
+  return as a negative line, a rented fridge with its line period and a
+  line at a price of 0.00, a bonus of 2 % per rate and a courier charge on
+  the document (which make the VAT at 19 % a case of rounding half up),
+  and a partial payment (BT-113) before the SEPA direct debit; its
+  variants drop the bonus at 7 % from the sum of allowances (BR-CO-11,
+  BR-CO-13), make the return positive (BR-CO-10, BR-S-08), ignore the
+  partial payment (BR-CO-16), add a tax point date (BR-CO-03), classify
+  the substance under a scheme ATC (BR-CL-13) and round the VAT at 19 %
+  down in the breakdown only: CEN accepts the rounding, not the sum
+  (BR-CO-14). `pharmacy-wholesale-cancellation-same-number` cancels that
+  invoice by a credit note (381) under the invoice's own number: the key
+  of the server has no type code, so both count as one document.
+  An adult education provider's XRechnung credit note (381) under the
+  rules of summer 2026 credits a city for three cancelled course days
+  (exempt, E, with line periods), the catering at 19 % and workbooks at
+  7 %, takes the framework discount off in E, refers to the invoice of
+  the course block (BG-3), embeds the list of participants as CSV and
+  links the cancellation notice; its variants drop the exemption reason
+  (BR-E-10), give an exempt line a rate (BR-E-05), put the discount in S
+  (BR-E-08, BR-S-08), embed the CSV as text/plain (BR-CL-24), embed a
+  second file under the same name (BR-DE-22, reject) and leave out the
+  buyer reference (BR-DE-15, reject).
   One case
   cannot be a variant: CEN does not report BR-CO-25 (an amount due
   without due date or payment terms). CEN checks a VAT amount only to

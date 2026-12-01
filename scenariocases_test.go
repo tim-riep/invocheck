@@ -1704,6 +1704,44 @@ var scenarios = []scenario{
 			// old ids (BR-AG): the mirror of canary-restaurant-supplies.
 			expect: map[string][]string{"ubl": {"BR-IP-02", "BR-IP-03", "BR-IP-04"}, "cii": {"BR-AG-02", "BR-AG-03", "BR-AG-04", "BR-IG-02", "BR-IG-03", "BR-IG-04"}}},
 	}},
+	// A collective invoice with VAT due on payment (BT-8 432), allowances
+	// and charges on lines and the document, a return as a negative line,
+	// a VAT amount rounded half up and a partial payment (BT-113).
+	{name: "pharmacy-wholesale-payment-date-vat", cius: zugferdEN16931, key: vatKey("DE271828180", "PGW-2026-11-30117"), variants: []scenarioVariant{
+		{name: "allowance-total", about: "a sum of allowances (BT-107) without the bonus at 7 %",
+			edits: []edit{{"<AllowanceTotal>31.58</AllowanceTotal>", "<AllowanceTotal>24.34</AllowanceTotal>"}}, expect: rulesFor("BR-CO-11", "BR-CO-13")},
+		{name: "return-sign", about: "the return as a positive line net amount (BT-131), the sum of lines (BT-106) and the breakdown unchanged",
+			edits: []edit{{"<NetAmount>-94.40</NetAmount>", "<NetAmount>94.40</NetAmount>"}}, expect: rulesFor("BR-CO-10", "BR-S-08")},
+		{name: "partial-payment", about: "an amount due (BT-115) that ignores the partial payment (BT-113)",
+			edits: []edit{{"<AmountDue>1304.62</AmountDue>", "<AmountDue>1804.62</AmountDue>"}}, expect: rulesFor("BR-CO-16")},
+		{name: "tax-point-date", about: "a tax point date (BT-7) besides the code for VAT due on payment (BT-8)",
+			edits: []edit{{"<TaxPointDateCode>432</TaxPointDateCode>", "<TaxPointDate>2026-11-30</TaxPointDate><TaxPointDateCode>432</TaxPointDateCode>"}}, expect: rulesFor("BR-CO-03")},
+		{name: "classification-scheme", about: "the substance classified by its ATC code under a scheme ATC, which UNTDID 7143 does not list",
+			edits: []edit{{`<ClassificationIdentifier schemeID="HS">28170000</ClassificationIdentifier>`, `<ClassificationIdentifier schemeID="ATC">D02AB</ClassificationIdentifier>`}},
+			// FeRD allows only the codes of UNTDID 7143 as well.
+			expect: map[string][]string{"ubl": {"BR-CL-13"}, "cii": {"BR-CL-13", "FX-SCH-A-000297"}}},
+		{name: "breakdown-rounded-down", about: "the VAT at 19 % in the breakdown (BT-117) rounded down to 227.52: CEN tolerates the rounding (BR-CO-17), not the sum differing from the VAT total (BT-110)",
+			edits: []edit{{"<VATAmount>227.53</VATAmount>", "<VATAmount>227.52</VATAmount>"}}, expect: rulesFor("BR-CO-14")},
+	}},
+	// The invoice of pharmacy-wholesale-payment-date-vat cancelled by a
+	// credit note under its own number: the same key, so one document.
+	{name: "pharmacy-wholesale-cancellation-same-number", cius: zugferdEN16931, key: vatKey("DE271828180", "PGW-2026-11-30117")},
+	// An XRechnung credit note with one preceding invoice, exempt and taxed
+	// lines, an allowance in E and an embedded CSV beside a linked document.
+	{name: "xrechnung-2026-adult-education-credit-note", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: vatKey("DE161803398", "BL-GS-2026-0031"), variants: []scenarioVariant{
+		{name: "exemption-reason", about: "the exempt course days without exemption reason (BT-120) or code (BT-121)",
+			edits: []edit{{"<ExemptionReason>Steuerfrei nach § 4 Nr. 21 Buchst. a Doppelbuchst. bb UStG</ExemptionReason>", ""}}, expect: rulesFor("BR-E-10")},
+		{name: "exempt-rate", about: "an exempt course day with a VAT rate of 7 %",
+			edits: []edit{{"<NetPrice>1240.00</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate>", "<NetPrice>1240.00</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>E</VATCategoryCode><VATRate>7</VATRate>"}}, expect: rulesFor("BR-E-05")},
+		{name: "allowance-category", about: "the framework discount in S at 19 % instead of E, the breakdown unchanged",
+			edits: []edit{{"<VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate><Reason>Rahmenvertragsrabatt", "<VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Rahmenvertragsrabatt"}}, expect: rulesFor("BR-E-08", "BR-S-08")},
+		{name: "attachment-mime", about: "the list of participants embedded as text/plain, which EN 16931 does not allow",
+			edits: []edit{{`mimeCode="text/csv"`, `mimeCode="text/plain"`}}, expect: rulesFor("BR-CL-24")},
+		{name: "attachment-filename", about: "the cancellation notice embedded under the file name of the list of participants",
+			edits: []edit{{"<ExternalLocation>https://bildungswerk-leinetal.example/firmen/RV-FB18-2026-004/ausfall-2026-10.pdf</ExternalLocation>", `<Attachment mimeCode="text/csv" filename="teilnehmende-ausfall.csv">QXVzZmFsbDsyMDI2LTEwLTEyCg==</Attachment>`}}, expect: rulesFor("BR-DE-22"), reject: true},
+		{name: "buyer-reference", about: "no buyer reference (BT-10), the Leitweg-ID only as electronic address",
+			edits: []edit{{"<BuyerReference>03241001-PERS-FB18</BuyerReference>", ""}}, expect: rulesFor("BR-DE-15"), reject: true},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

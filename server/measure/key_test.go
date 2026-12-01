@@ -208,6 +208,12 @@ func TestKeysOfScenarios(t *testing.T) {
 	if byScenario["lithuanian-medical-number-compacted"] == "" || byScenario["lithuanian-medical-number-compacted"] == byScenario["lithuanian-medical-wholesale-base-quantity"] {
 		t.Errorf("lithuanian-medical-number-compacted and lithuanian-medical-wholesale-base-quantity share a key")
 	}
+	// A credit note under the number of the invoice it cancels has the
+	// invoice's key: the key does not hold the type code (BT-3), so the
+	// two count as one document.
+	if byScenario["pharmacy-wholesale-cancellation-same-number"] == "" || byScenario["pharmacy-wholesale-cancellation-same-number"] != byScenario["pharmacy-wholesale-payment-date-vat"] {
+		t.Errorf("pharmacy-wholesale-cancellation-same-number and pharmacy-wholesale-payment-date-vat have different keys")
+	}
 	// A VAT identifier added beside the tax number moves the key from
 	// BT-32 to BT-31: the same credit note counts as another document.
 	if byScenario["resend-pottery-vat-id"] == "" || byScenario["resend-pottery-vat-id"] == byScenario["small-business-pottery-credit-note"] {

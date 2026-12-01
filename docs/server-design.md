@@ -644,6 +644,13 @@ number, while the seller's invoices are keyed by the VAT identifier. That
 counts nothing twice (the debit note has a number of its own), but the
 key does not identify a seller across documents; the server never groups
 by seller, so the key stays as specified (BT-31, else BT-32).
+`pharmacy-wholesale-cancellation-same-number` shows another: a credit note
+(381) that cancels `pharmacy-wholesale-payment-date-vat` under the
+invoice's own number has the invoice's key, since the key does not hold
+the type code (BT-3), so invoice and cancellation count as one document.
+Sellers number their credit notes apart almost always, and a cancellation
+under the same number is the same business case, so the key stays without
+BT-3.
 
 **Events** carry: tenant id, mode, time (UTC, truncated to the minute),
 countable, key hash (if countable), verdict, format, worker id. As JSON
