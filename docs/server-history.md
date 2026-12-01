@@ -2963,3 +2963,35 @@ Three findings.
   ever exported, listed on the admin status page. The release now waits
   for the renewal to end and deletes the row (`DropLease`). Tests in
   `TestLeaderLeases`, `TestExportSlotAcrossGateways`.
+
+## Forty-first review after M14 (AT)
+
+Reviewed the night's commits since `0bcf3c7` once more, against several
+gateways on one database and against the PostgreSQL versions the
+README names. Three findings.
+
+- **AT1 The turns of the round robin were taken on each gateway's
+  clock.** The queue orders the tenants by their `turn`, written by
+  whichever gateway claimed or submitted a job, but taken on that
+  process's own clock while the leases already keep the database
+  server's time (`ClockOffset`). A gateway whose clock ran a minute
+  ahead put the tenants it served last behind every other tenant for
+  that minute. `turnNow` adds the offset now. Test
+  `TestTurnOnDatabaseClock`.
+- **AT2 The retention sweep and the archiving of a job's gateway could
+  undo each other.** The gateway that finishes a job archives it at
+  once, and the sweep of the gateway that holds `retention.sweep`
+  archives every job not archived yet, the fresh ones too. Both put the
+  same keys; the one whose provider failed midway deleted what it had
+  put, which were then the objects of the other's recorded archive, so
+  an archived invoice could lose its objects. In one process the jobs
+  being archived keep the two apart (U2); across gateways nothing did.
+  The sweep of a shared database leaves jobs that finished less than
+  `SweepGrace` (10 minutes) ago, and an undo deletes nothing once an
+  archive of the job is recorded. Tests `TestSharedSweepLeavesFreshJobs`,
+  `TestUndoLeavesRecordedArchive`.
+- **AT3 No callback was delivered on PostgreSQL 13 to 15.** The due
+  deliveries were read from a subquery in FROM without an alias, which
+  PostgreSQL takes only from 16; CI ran on 17 only. The subquery has an
+  alias; the server suite passes on 13 and 15, and CI's PostgreSQL is
+  13, the oldest version the README names.

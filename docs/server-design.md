@@ -1456,7 +1456,11 @@ buffer is shared, so on PostgreSQL (`Shared`) the buffer's expiry sweep
 runs under the lease `jobs.sweep` and the retention sweep under
 `retention.sweep` (each three sweep intervals, given up at the stop; an
 error of the lease lets the idempotent sweep run rather than skip);
-tested with another holder keeping the lease and then giving it up. The
+tested with another holder keeping the lease and then giving it up.
+The retention sweep of a shared database leaves the jobs that finished
+less than `SweepGrace` (10 minutes) ago to the gateway that ran them,
+which archives them at once, and an archiving that fails midway deletes
+nothing once an archive of the job is recorded (AT2). The
 orphan sweep at a start still runs on each gateway (once a start, by
 the rows). *Done* with that.
 
@@ -1797,9 +1801,11 @@ are its finding numbers.
   error.
 - The job queue is the jobs table (H2): runners claim jobs under leases
   instead of popping an in-memory queue; the round robin over tenants is
-  kept by a `turn` column; no `LISTEN/NOTIFY`, idle runners poll the
+  kept by a `turn` column, taken on the database server's clock like
+  the leases (AT1); no `LISTEN/NOTIFY`, idle runners poll the
   table every second; on SQLite a start still queues every running job
   again at once, on PostgreSQL only expired leases are (`jobs.leases`).
+  PostgreSQL 13 or later; CI tests 13, the HA test 17 (AT3).
 - The job buffer is a blob store (H3, `buffer.provider`): the default
   stays `data_dir/buffer` in the clear and without a sync per file; a
   configured provider must be apart from the archive's providers and is
