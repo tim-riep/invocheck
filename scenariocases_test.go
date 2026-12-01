@@ -1518,20 +1518,18 @@ var scenarios = []scenario{
 			// less than one unit, the one for CII does not.
 			expect: map[string][]string{"ubl": {"BR-CO-11"}, "cii": {"BR-CO-11", "BR-S-08"}}},
 	}},
-	// A credit note in a currency other than the accounting currency. It
-	// credits two invoices but names only one in BG-3: the CII of CEN
-	// allows one ram:InvoiceReferencedDocument, and the way back from CII
-	// takes only the first, without a finding for the second (ZUGFeRD
-	// allows more).
-	{name: "toy-wholesale-credit-note-usd", cius: zugferdEN16931, key: vatKey("DE527183644", "GS-USD-2026-0142"), variants: []scenarioVariant{
+	// A credit note for two invoices (two BG-3; the CII of CEN allows one
+	// ram:InvoiceReferencedDocument, ZUGFeRD more) in a currency other
+	// than the accounting currency.
+	{name: "toy-wholesale-credit-note-usd-two-invoices", cius: zugferdEN16931, key: vatKey("DE527183644", "GS-USD-2026-0142"), variants: []scenarioVariant{
 		{name: "accounting-vat-total", about: "the accounting currency (BT-6) without the VAT total in it (BT-111)",
 			edits: []edit{{"<VATTotalInAccountingCurrency>196.00</VATTotalInAccountingCurrency>", ""}},
 			// BR-DEC-15 of CEN for CII wants a total in the accounting
 			// currency with two decimals as soon as there is one in any
 			// currency, so it fails too.
 			expect: map[string][]string{"ubl": {"BR-53"}, "cii": {"BR-53", "BR-DEC-15"}}},
-		{name: "preceding-number", about: "the preceding invoice with its date but without number (BT-25)",
-			edits:  []edit{{"<Reference>RE-USD-2026-0981</Reference>", ""}},
+		{name: "second-preceding-number", about: "the second preceding invoice with its date but without number (BT-25)",
+			edits:  []edit{{"<Reference>RE-USD-2026-1044</Reference>", ""}},
 			expect: map[string][]string{"ubl": {"BR-55", "UBL-SR-07"}, "cii": {"BR-55", "FX-SCH-A-000415"}}},
 		{name: "refund-account", about: "a refund by SEPA credit transfer without the account (BT-84)",
 			edits:  []edit{{"<AccountIdentifier>DE50760501010007364829</AccountIdentifier>", ""}},

@@ -2,11 +2,9 @@
 <!-- A toy wholesaler in Nuremberg credits a German retail chain that buys
      in US dollars: wooden railway sets and damaged puzzles sent back from
      one invoice (19 %), and a later price reduction on picture books of
-     another invoice (7 %). The credit note (381) names the invoice of
-     the returned goods (BG-3) and the other one in a note and in the line,
-     as the CII of CEN holds only one preceding invoice, and gives the VAT
-     also in euro, the accounting currency (BT-6, BT-111, at 1.085 USD per
-     EUR). The amount is refunded by SEPA
+     another invoice (7 %). The credit note (381) names both invoices
+     (two BG-3) and gives the VAT also in euro, the accounting currency
+     (BT-6, BT-111, at 1.085 USD per EUR). The amount is refunded by SEPA
      credit transfer (58) to the buyer's account. Made up for invocheck. -->
 <BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
   <DocumentNumber>GS-USD-2026-0142</DocumentNumber>
@@ -16,9 +14,10 @@
   <TaxCurrencyCode>EUR</TaxCurrencyCode>
   <BuyerReference>EK-SPIELWAREN-NORD</BuyerReference>
   <PaymentTerms>Der Betrag wird bis 14.12.2026 auf Ihr Konto erstattet.</PaymentTerms>
-  <Note><SubjectCode>AAI</SubjectCode><Content>Rücksendung RMA-2026-3381 und nachträglicher Preisnachlass Bilderbücher aus Rechnung RE-USD-2026-1044 vom 29.10.2026.</Content></Note>
+  <Note><SubjectCode>AAI</SubjectCode><Content>Rücksendung RMA-2026-3381 und nachträglicher Preisnachlass Bilderbücher.</Content></Note>
   <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
   <PrecedingDocument><Reference>RE-USD-2026-0981</Reference><IssueDate>2026-10-08</IssueDate></PrecedingDocument>
+  <PrecedingDocument><Reference>RE-USD-2026-1044</Reference><IssueDate>2026-10-29</IssueDate></PrecedingDocument>
   <Seller>
     <Name>Pegnitz Spielwaren Großhandel GmbH</Name>
     <LegalRegistrationIdentifier>HRB 30418</LegalRegistrationIdentifier>

@@ -162,8 +162,8 @@ swiss-mountain-hotel-qr-bill/valid-cii.xml	VAT	CHE-109.322.551 MWST	BH-27-00094
 swiss-mountain-hotel-qr-bill/valid-ubl.xml	VAT	CHE-109.322.551 MWST	BH-27-00094
 tax-representative/valid-cii.xml	-
 tax-representative/valid-ubl.xml	-
-toy-wholesale-credit-note-usd/valid-cii.xml	VAT	DE527183644	GS-USD-2026-0142
-toy-wholesale-credit-note-usd/valid-ubl.xml	VAT	DE527183644	GS-USD-2026-0142
+toy-wholesale-credit-note-usd-two-invoices/valid-cii.xml	VAT	DE527183644	GS-USD-2026-0142
+toy-wholesale-credit-note-usd-two-invoices/valid-ubl.xml	VAT	DE527183644	GS-USD-2026-0142
 trade-fair-five-categories/valid-cii.xml	VAT	DE555666771	MB-2026-11-0412
 trade-fair-five-categories/valid-ubl.xml	VAT	DE555666771	MB-2026-11-0412
 travel-agency-credit-note/valid-cii.xml	VAT	DE577215669	NL-GS-2026-0031

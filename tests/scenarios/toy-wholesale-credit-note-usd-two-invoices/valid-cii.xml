@@ -13,7 +13,7 @@
       <udt:DateTimeString format="102">20261130</udt:DateTimeString>
     </ram:IssueDateTime>
     <ram:IncludedNote>
-      <ram:Content>Rücksendung RMA-2026-3381 und nachträglicher Preisnachlass Bilderbücher aus Rechnung RE-USD-2026-1044 vom 29.10.2026.</ram:Content>
+      <ram:Content>Rücksendung RMA-2026-3381 und nachträglicher Preisnachlass Bilderbücher.</ram:Content>
       <ram:SubjectCode>AAI</ram:SubjectCode>
     </ram:IncludedNote>
   </rsm:ExchangedDocument>
@@ -176,6 +176,12 @@
         <ram:IssuerAssignedID>RE-USD-2026-0981</ram:IssuerAssignedID>
         <ram:FormattedIssueDateTime>
           <qdt:DateTimeString format="102">20261008</qdt:DateTimeString>
+        </ram:FormattedIssueDateTime>
+      </ram:InvoiceReferencedDocument>
+      <ram:InvoiceReferencedDocument>
+        <ram:IssuerAssignedID>RE-USD-2026-1044</ram:IssuerAssignedID>
+        <ram:FormattedIssueDateTime>
+          <qdt:DateTimeString format="102">20261029</qdt:DateTimeString>
         </ram:FormattedIssueDateTime>
       </ram:InvoiceReferencedDocument>
     </ram:ApplicableHeaderTradeSettlement>

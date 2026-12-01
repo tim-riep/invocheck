@@ -2368,11 +2368,10 @@ and e-mail addresses, and fails the run if it finds one.
   all its lines; without one the variant gets the information BR-DE-TMP-32
   and stays valid. A credit note in US dollars with the VAT also in euro
   (BT-6) breaks BR-53 (and in CII BR-DEC-15 of CEN, which wants a total in
-  the accounting currency as soon as there is one), BR-55 or BR-50. It
-  names only one of the two invoices it credits in BG-3: the way back from
-  CII takes only the first ram:InvoiceReferencedDocument (the CII of CEN
-  allows one) and reports no finding for a second one, which ZUGFeRD
-  allows. An architects' final invoice deducts two instalments and carries
+  the accounting currency as soon as there is one), BR-55 for the second
+  of its two preceding invoices (BG-3) or BR-50. The CII of CEN allows one
+  ram:InvoiceReferencedDocument, ZUGFeRD and Factur-X more; the way back
+  from CII reads every one. An architects' final invoice deducts two instalments and carries
   an embedded PDF and PNG and an external URI (three BG-24); its variants
   leave out a file name (UBL-DT-07, CII-DT-106) or the reference of an
   external document (BR-52). EN 16931 does not check a charge against its

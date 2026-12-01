@@ -5,7 +5,7 @@
   <cbc:ID>GS-USD-2026-0142</cbc:ID>
   <cbc:IssueDate>2026-11-30</cbc:IssueDate>
   <cbc:CreditNoteTypeCode>381</cbc:CreditNoteTypeCode>
-  <cbc:Note>#AAI#Rücksendung RMA-2026-3381 und nachträglicher Preisnachlass Bilderbücher aus Rechnung RE-USD-2026-1044 vom 29.10.2026.</cbc:Note>
+  <cbc:Note>#AAI#Rücksendung RMA-2026-3381 und nachträglicher Preisnachlass Bilderbücher.</cbc:Note>
   <cbc:DocumentCurrencyCode>USD</cbc:DocumentCurrencyCode>
   <cbc:TaxCurrencyCode>EUR</cbc:TaxCurrencyCode>
   <cbc:BuyerReference>EK-SPIELWAREN-NORD</cbc:BuyerReference>
@@ -13,6 +13,12 @@
     <cac:InvoiceDocumentReference>
       <cbc:ID>RE-USD-2026-0981</cbc:ID>
       <cbc:IssueDate>2026-10-08</cbc:IssueDate>
+    </cac:InvoiceDocumentReference>
+  </cac:BillingReference>
+  <cac:BillingReference>
+    <cac:InvoiceDocumentReference>
+      <cbc:ID>RE-USD-2026-1044</cbc:ID>
+      <cbc:IssueDate>2026-10-29</cbc:IssueDate>
     </cac:InvoiceDocumentReference>
   </cac:BillingReference>
   <cac:AccountingSupplierParty>
