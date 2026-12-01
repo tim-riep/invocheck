@@ -1294,7 +1294,15 @@ archives. Tests: a job created on gateway A is read on gateway B.
 
 **H4 Shared rate limits and quotas.** `rate_counters`, per-key and login
 limits through the database with the local pre-check; tests with two
-guards on one database.
+guards on one database. *Started:* migration 0014 (`rate_counters` with
+the window start in `win`, as `window` is reserved in PostgreSQL),
+`TakeRate` (one upsert that counts only below the limit and says how
+long until the window ends) and `PurgeRateCounters`, tested on both
+drivers, with thirty requests racing against a limit of ten. Left: the
+limits guard, `auth.LimitPerKey` and the login limiter on top of them
+when the database is PostgreSQL (on SQLite, one process, the memory
+buckets stay: a write per request would only cost), and the purge under
+a leader lease.
 
 **H5 Sessions and panel state audit.** No per-gateway state left in the
 panels and OIDC; touch throttling; a test that logs in on one panel
