@@ -32,6 +32,9 @@ each profile, XMP levels, AFRelationship, several XMLs, no XML, broken
 cross-reference, incremental updates, encryption, a very large file) give
 the same exact findings through `POST /api/v1/check` and as a job
 (`TestPDFScenariosAPI`).
+Optional encryption at rest of the archive is done too (2.12,
+`blob.encryption`: per-tenant data keys under configured master keys,
+`keys rotate`, `retention encrypt` for older archives).
 Milestones are listed at the end with their status; each milestone
 updates this document where it changes a decision, and section 5 (with
 server-history.md in detail) records
