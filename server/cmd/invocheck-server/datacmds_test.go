@@ -189,3 +189,25 @@ func TestBackupRestoreExportDelete(t *testing.T) {
 		t.Errorf("a bad restore changed the database: %s", out)
 	}
 }
+
+// A backup of outbox.db on a worker (or measure.db on a measurement
+// server) leaves no main.db behind in its data directory.
+func TestBackupOfOutboxOpensNoMainDB(t *testing.T) {
+	dir := t.TempDir()
+	ctx := context.Background()
+	if err := os.MkdirAll(filepath.Join(dir, "data"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	ob, err := store.Open(ctx, filepath.Join(dir, "data", "outbox.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	ob.Close()
+	code, out, errs := cli(t, dir, "", "db", "backup", "-db=outbox", filepath.Join(dir, "o.db"))
+	if code != 0 || !strings.Contains(out, "outbox.db written") {
+		t.Fatalf("outbox backup: exit %d: %s %s", code, out, errs)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "data", "main.db")); !os.IsNotExist(err) {
+		t.Errorf("main.db made by a backup of outbox.db: %v", err)
+	}
+}

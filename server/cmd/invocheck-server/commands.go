@@ -66,6 +66,18 @@ func openDB(ctx context.Context, cfg config.Config) (*store.DB, error) {
 	return store.Open(ctx, filepath.Join(cfg.DataDir, "main.db"))
 }
 
+// backupOfOther reports whether the arguments of db backup name another
+// database than main.db with -db.
+func backupOfOther(args []string) bool {
+	fs := flag.NewFlagSet("", flag.ContinueOnError)
+	fs.SetOutput(io.Discard)
+	which := fs.String("db", "main", "")
+	if fs.Parse(args) != nil {
+		return false
+	}
+	return *which == "measure" || *which == "outbox"
+}
+
 // usageError is a wrong command line: exit code 2.
 type usageError string
 
@@ -84,6 +96,12 @@ func command(cfg config.Config, args []string, stdin io.Reader, stdout, stderr i
 	if len(args) > 1 && args[0] == "db" && args[1] == "restore" {
 		// Without the database open: it is replaced.
 		return exitCode(dbRestore(ctx, cfg, args[2:], stdout, stderr), stderr)
+	}
+	if len(args) > 1 && args[0] == "db" && args[1] == "backup" && backupOfOther(args[2:]) {
+		// measure.db or outbox.db, on a measurement server or a worker:
+		// without opening (and so creating) a main.db there.
+		c := &cmd{cfg: &cfg, stdin: stdin, out: stdout, err: stderr}
+		return exitCode(c.dbBackup(ctx, args[2:]), stderr)
 	}
 	db, err := openDB(ctx, cfg)
 	if err != nil {
