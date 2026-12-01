@@ -1269,7 +1269,13 @@ instance and continues on another.
 
 **H6 Leader leases for sweepers and callback claims.** `leader_leases`,
 the sweepers under it, deliveries claimed with a lease; tests with two
-holders and a clock.
+holders and a clock. *Started:* the table (migration 0012 on both
+drivers), `HoldLease`/`ReleaseLease`/`Leases` and `Lead` with a holder
+name per process (host, pid, random part), tested with a clock and with
+eight holders racing; the panel's hourly sweep (sessions, audit log)
+runs only under the lease `panel.sweep` (lease of three intervals). Left:
+the jobs, retention and callback sweepers, releasing at shutdown, and
+the leases on the admin status page.
 
 **H7 Measurement server on PostgreSQL.** The measure store on the same
 dialect and migrations for both drivers; two ingest servers on one

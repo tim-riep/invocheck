@@ -56,6 +56,51 @@ func TestSweepPurgesTheAuditLog(t *testing.T) {
 	<-done
 }
 
+// While another gateway holds the lease of the sweep, this one does not
+// purge; once that lease is given up, it does.
+func TestSweepOnlyWithTheLease(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	db, err := storetest.Open(t, filepath.Join(t.TempDir(), "main.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	now := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	db.Now = func() time.Time { return now }
+	db.AddAudit(ctx, &store.AuditEvent{Actor: "old", Action: store.AuditLogin})
+	now = now.Add(30 * 24 * time.Hour)
+	if _, ok, err := db.HoldLease(ctx, "panel.sweep", "other-gateway", time.Hour); err != nil || !ok {
+		t.Fatal(ok, err)
+	}
+	p := New(Options{DB: db, AuditRetention: 7 * 24 * time.Hour})
+	done := make(chan struct{})
+	go func() { p.Sweep(ctx, time.Millisecond); close(done) }()
+	time.Sleep(100 * time.Millisecond)
+	if es, _ := db.AuditEvents(ctx, store.AuditFilter{AllTenants: true}); len(es) != 1 {
+		t.Fatalf("purged without the lease: %+v", es)
+	}
+	if err := db.ReleaseLease(ctx, "panel.sweep", "other-gateway"); err != nil {
+		t.Fatal(err)
+	}
+	deadline := time.Now().Add(5 * time.Second)
+	for {
+		es, err := db.AuditEvents(ctx, store.AuditFilter{AllTenants: true})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(es) == 0 {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("not purged after the lease was given up: %+v", es)
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+	cancel()
+	<-done
+}
+
 // exportProbe is a ResponseWriter that, at the first write of the body,
 // tries another export of the tenant.
 type exportProbe struct {

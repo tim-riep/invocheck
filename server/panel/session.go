@@ -270,6 +270,13 @@ func (p *Panel) Sweep(ctx context.Context, interval time.Duration) {
 		case <-ctx.Done():
 			return
 		case <-t.C:
+			// Of several gateways on one database, one purges (H6).
+			if lead, err := p.o.DB.Lead(ctx, "panel.sweep", 3*interval); err != nil || !lead {
+				if err != nil && ctx.Err() == nil {
+					p.o.Log.Error("leader lease of the panel sweep", "error", err.Error())
+				}
+				continue
+			}
 			if _, err := p.o.DB.PurgeSessions(ctx, p.now().Add(-IdleTimeout)); err != nil && ctx.Err() == nil {
 				p.o.Log.Error("purging sessions", "error", err.Error())
 			}
