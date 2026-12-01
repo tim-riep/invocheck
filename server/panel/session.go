@@ -280,6 +280,10 @@ func (p *Panel) Sweep(ctx context.Context, interval time.Duration) {
 			if _, err := p.o.DB.PurgeSessions(ctx, p.now().Add(-IdleTimeout)); err != nil && ctx.Err() == nil {
 				p.o.Log.Error("purging sessions", "error", err.Error())
 			}
+			// Shared rate counters (H4) of windows over an hour ago.
+			if _, err := p.o.DB.PurgeRateCounters(ctx, p.now().Add(-time.Hour)); err != nil && ctx.Err() == nil {
+				p.o.Log.Error("purging the rate counters", "error", err.Error())
+			}
 			if p.o.AuditRetention > 0 {
 				if _, err := p.o.DB.PurgeAudit(ctx, p.now().Add(-p.o.AuditRetention)); err != nil && ctx.Err() == nil {
 					p.o.Log.Error("purging the audit log", "error", err.Error())

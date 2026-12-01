@@ -32,6 +32,7 @@ import (
 
 	"github.com/tim-riep/invocheck"
 	"github.com/tim-riep/invocheck/server/app"
+	"github.com/tim-riep/invocheck/server/auth"
 	"github.com/tim-riep/invocheck/server/callback"
 	"github.com/tim-riep/invocheck/server/checker"
 	"github.com/tim-riep/invocheck/server/config"
@@ -181,6 +182,9 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.List
 	var dl *callback.Deliverer
 	guard := limits.New(db, nil, log)
 	tl := cfg.TenantLimits
+	if cfg.Database.Driver == config.DatabasePostgres {
+		guard.Share() // the requests a minute across the gateways (H4)
+	}
 	guard.SetDefaults(store.Limits{Concurrent: tl.Concurrent, PerMinute: tl.PerMinute, MaxUpload: int64(tl.MaxUpload), DailyQuota: tl.DailyQuota})
 	if reg != nil {
 		guard.Instrument(reg)
@@ -222,12 +226,17 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.List
 	if pool != nil {
 		ready = pool.Ready
 	}
+	var rates auth.RateStore
+	if cfg.Database.Driver == config.DatabasePostgres {
+		rates = db
+	}
 	h := app.New(cfg, app.Deps{
 		Worker:    w,
 		Jobs:      jm,
 		Callbacks: dl,
 		Directory: app.DBDirectory{DB: db, Log: log},
 		Keys:      db,
+		Rates:     rates,
 		Panel:     pn,
 		Admin:     adm,
 		Shared:    app.NewShared(cfg, pn, 0),

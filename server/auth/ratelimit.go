@@ -1,6 +1,7 @@
 package auth
 
 import (
+	"context"
 	"log/slog"
 	"net/http"
 	"strconv"
@@ -10,14 +11,34 @@ import (
 	"github.com/tim-riep/invocheck/server/httpx"
 )
 
+// RateStore counts requests by key in fixed windows shared by every
+// process on the database (store.DB.TakeRate, HA milestone H4).
+type RateStore interface {
+	TakeRate(ctx context.Context, key string, window time.Duration, limit int) (ok bool, retry time.Duration, err error)
+}
+
+// rateTimeout bounds a shared count; past it, or on any error of the
+// database, the request is let through (the local bucket still holds).
+const rateTimeout = 2 * time.Second
+
 // Limiter is a set of token buckets by key, in memory: each key may do
 // Burst attempts at once and gets one more every Every. Buckets that are
 // full again are forgotten, so the map stays small.
+//
+// With Shared, an attempt the local bucket allows is also counted in the
+// shared store, Burst attempts in a window of Burst × Every under the key
+// Name:key, so several gateways together allow about what one does (up
+// to twice Burst across the edge of two windows). The local bucket stays
+// in front: an abusive client is refused without a database round trip.
 type Limiter struct {
 	Burst int
 	Every time.Duration
 	// Now is the clock (nil: time.Now).
 	Now func() time.Time
+	// Shared, if set, counts the attempts across processes; Name
+	// prefixes its keys.
+	Shared RateStore
+	Name   string
 
 	mu      sync.Mutex
 	buckets map[string]*bucket
@@ -66,7 +87,20 @@ func (l *Limiter) Allow(key string) bool {
 		return false
 	}
 	b.tokens--
-	return true
+	if l.Shared == nil {
+		return true
+	}
+	l.mu.Unlock()
+	defer l.mu.Lock()
+	return l.shared(key)
+}
+
+// shared counts an attempt of key in the shared store; l.mu is not held.
+func (l *Limiter) shared(key string) bool {
+	ctx, cancel := context.WithTimeout(context.Background(), rateTimeout)
+	defer cancel()
+	ok, _, err := l.Shared.TakeRate(ctx, l.Name+":"+key, time.Duration(l.Burst)*l.Every, l.Burst)
+	return ok || err != nil
 }
 
 // Reset fills the bucket of key again (after a successful login).
@@ -101,11 +135,18 @@ func (l *Limiter) forget(now time.Time) {
 // this process. perMinute <= 0 returns next unchanged; requests without a
 // key in the context pass.
 func LimitPerKey(perMinute int, now func() time.Time) func(http.Handler) http.Handler {
+	return LimitPerKeyShared(perMinute, now, nil)
+}
+
+// LimitPerKeyShared is LimitPerKey whose counts are also shared by the
+// processes on shared (nil: in memory only), as Limiter.Shared.
+func LimitPerKeyShared(perMinute int, now func() time.Time, shared RateStore) func(http.Handler) http.Handler {
 	if perMinute <= 0 {
 		return func(next http.Handler) http.Handler { return next }
 	}
 	l := NewLimiter(perMinute, time.Minute/time.Duration(perMinute))
 	l.Now = now
+	l.Shared, l.Name = shared, "key"
 	retry := strconv.Itoa(max(1, int((time.Minute/time.Duration(perMinute)+time.Second-1)/time.Second)))
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

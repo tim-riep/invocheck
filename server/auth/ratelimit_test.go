@@ -113,3 +113,67 @@ func TestLimitPerKey(t *testing.T) {
 		t.Fatal("0 does not switch the limit off")
 	}
 }
+
+// rates is a RateStore in memory: fixed windows of the store's kind,
+// without the clock (one window), or failing.
+type rates struct {
+	n    map[string]int
+	fail bool
+}
+
+func (r *rates) TakeRate(_ context.Context, key string, _ time.Duration, limit int) (bool, time.Duration, error) {
+	if r.fail {
+		return false, 0, fmt.Errorf("database down")
+	}
+	if r.n[key] >= limit {
+		return false, time.Second, nil
+	}
+	r.n[key]++
+	return true, 0, nil
+}
+
+// Limiters of two gateways sharing a store allow a key's burst once
+// between them; a failing store lets the local bucket decide.
+func TestLimiterShared(t *testing.T) {
+	shared := &rates{n: map[string]int{}}
+	a, b := NewLimiter(3, time.Minute), NewLimiter(3, time.Minute)
+	a.Shared, a.Name = shared, "login"
+	b.Shared, b.Name = shared, "login"
+	allowed := 0
+	for range 3 {
+		for _, l := range []*Limiter{a, b} {
+			if l.Allow("x") {
+				allowed++
+			}
+		}
+	}
+	if allowed != 3 {
+		t.Fatalf("%d attempts allowed by two gateways, want 3", allowed)
+	}
+	if shared.n["login:x"] != 3 {
+		t.Fatalf("shared counts %v", shared.n)
+	}
+	shared.fail = true
+	c := NewLimiter(1, time.Minute)
+	c.Shared = shared
+	if !c.Allow("y") || c.Allow("y") {
+		t.Fatal("with the store down the local bucket decides")
+	}
+}
+
+func TestLimitPerKeyShared(t *testing.T) {
+	shared := &rates{n: map[string]int{}}
+	h1 := LimitPerKeyShared(2, nil, shared)(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
+	h2 := LimitPerKeyShared(2, nil, shared)(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
+	codes := []int{}
+	for _, h := range []http.Handler{h1, h2, h1} {
+		r := httptest.NewRequest("GET", "/", nil)
+		r = r.WithContext(context.WithValue(r.Context(), keyCtx{}, &store.APIKey{ID: 7}))
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		codes = append(codes, w.Code)
+	}
+	if fmt.Sprint(codes) != "[200 200 429]" {
+		t.Fatalf("codes %v", codes)
+	}
+}

@@ -37,6 +37,8 @@ type Guard struct {
 	defaults store.Limits
 	// released, if set, is called after a slot is released.
 	released func()
+	// shared counts the requests a minute also in the database (H4).
+	shared bool
 
 	mu      sync.Mutex
 	cache   map[int64]cached
@@ -65,6 +67,14 @@ func New(db *store.DB, now func() time.Time, log *slog.Logger) *Guard {
 	}
 	return &Guard{db: db, now: now, log: log, cache: map[int64]cached{}, running: map[int64]int{}, buckets: map[int64]*bucket{}}
 }
+
+// Share counts each tenant's requests a minute also in the database
+// (store.DB.TakeRate, a fixed window of a minute), so several gateways on
+// one database together allow about the tenant's limit (up to twice it
+// across the edge of two windows). The bucket in memory stays in front of
+// it: a request it refuses costs no database round trip. A database error
+// lets the request through. Call it before the Guard is used.
+func (g *Guard) Share() { g.shared = true }
 
 // Instrument registers the counter of refusals by limit: rate (requests
 // a minute), upload (by Content-Length; a body cut off while it is read
@@ -211,6 +221,21 @@ func (g *Guard) Allow(tenantID int64) (bool, time.Duration) {
 	if per <= 0 {
 		return true, 0
 	}
+	if ok, wait := g.allowLocal(tenantID, per); !ok || !g.shared {
+		return ok, wait
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	ok, wait, err := g.db.TakeRate(ctx, "tenant:"+strconv.FormatInt(tenantID, 10), time.Minute, per)
+	if err != nil {
+		g.log.Error("limits: shared rate", "tenant_id", tenantID, "error", err.Error())
+		return true, 0
+	}
+	return ok, wait
+}
+
+// allowLocal is Allow on the bucket in memory.
+func (g *Guard) allowLocal(tenantID int64, per int) (bool, time.Duration) {
 	now := g.now()
 	every := time.Minute / time.Duration(per)
 	g.mu.Lock()

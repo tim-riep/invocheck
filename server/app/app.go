@@ -41,6 +41,9 @@ type Deps struct {
 	Callbacks *callback.Deliverer
 	Directory tenancy.Directory
 	Keys      auth.KeyStore
+	// Rates, if set, shares the per-key rate limit with the other
+	// gateways on the database (PostgreSQL, H4).
+	Rates auth.RateStore
 	// Panel serves the tenant panel below /panel (nil: no panel).
 	Panel http.Handler
 	// Admin serves the admin panel at /admin or admin.{base domain}
@@ -79,7 +82,7 @@ func New(c config.Config, d Deps) http.Handler {
 	}); ok {
 		p.SetUploads(uploads)
 	}
-	tenantAPI := auth.RequireAPIKey(d.Keys, nil)(auth.LimitPerKey(c.HTTP.RatePerKey, nil)(d.Limits.Middleware(uploads(api.Handler(api.Options{Worker: d.Worker, Jobs: d.Jobs, Callbacks: d.Callbacks, SyncTimeout: c.HTTP.SyncTimeout.D(), Limits: d.Limits, Log: d.Log})))))
+	tenantAPI := auth.RequireAPIKey(d.Keys, nil)(auth.LimitPerKeyShared(c.HTTP.RatePerKey, nil, d.Rates)(d.Limits.Middleware(uploads(api.Handler(api.Options{Worker: d.Worker, Jobs: d.Jobs, Callbacks: d.Callbacks, SyncTimeout: c.HTTP.SyncTimeout.D(), Limits: d.Limits, Log: d.Log})))))
 	var sharedAPI http.Handler
 	if kd, ok := d.Directory.(tenancy.KeyDirectory); ok {
 		sharedAPI = auth.SharedAPIKey(kd)(tenantAPI)
@@ -195,7 +198,15 @@ func cleanPath(p string) string {
 // NewPanel returns the tenant panel of the configuration; rm (may be nil)
 // serves the archive pages.
 func NewPanel(c config.Config, db *store.DB, w checker.Worker, jm *jobs.Manager, rm *retention.Manager, log *slog.Logger) *panel.Panel {
+	// The login limits of panel.New; on PostgreSQL shared by the
+	// gateways (H4).
+	user, ip := auth.NewLimiter(5, time.Minute), auth.NewLimiter(20, 6*time.Second)
+	if c.Database.Driver == config.DatabasePostgres {
+		user.Shared, user.Name = db, "login.user"
+		ip.Shared, ip.Name = db, "login.ip"
+	}
 	return panel.New(panel.Options{
+		UserLimit: user, IPLimit: ip,
 		DB: db, Worker: w, Jobs: jm, InsecureCookies: c.HTTP.InsecureCookies, SyncTimeout: c.HTTP.SyncTimeout.D(),
 		BufferTTL: c.Buffer.TTL.D(), BufferMaxTTL: c.Buffer.MaxTTL.D(), Retention: rm, Log: log,
 		OIDC: NewOIDC(c, db, log), Origin: Origin(c), AuditRetention: c.Audit.Retention.D(),

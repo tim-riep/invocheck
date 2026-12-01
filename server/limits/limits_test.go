@@ -281,3 +281,48 @@ func TestAdmitAtAcceptedTime(t *testing.T) {
 		t.Error("a nil guard's Now is not the zero time")
 	}
 }
+
+// Two gateways' guards on one database with Share together allow the
+// tenant's requests a minute, not twice them; the next window allows
+// again.
+func TestAllowShared(t *testing.T) {
+	g1, db, id, now := setup(t, store.Limits{PerMinute: 4})
+	*now = time.Date(2026, 5, 1, 12, 0, 0, 0, time.UTC) // a window's start
+	g2 := New(db, nil, nil)
+	g1.Share()
+	g2.Share()
+	allowed := 0
+	for i := range 8 {
+		g := g1
+		if i%2 == 1 {
+			g = g2
+		}
+		if ok, _ := g.Allow(id); ok {
+			allowed++
+		}
+	}
+	if allowed != 4 {
+		t.Fatalf("%d requests allowed by two gateways, want 4", allowed)
+	}
+	ok, wait := g1.Allow(id)
+	if ok || wait <= 0 || wait > time.Minute {
+		t.Fatalf("over the shared limit: %v %s", ok, wait)
+	}
+	*now = now.Add(time.Minute)
+	if ok, _ := g2.Allow(id); !ok {
+		t.Fatal("the next window refused")
+	}
+	// Without Share each gateway counts on its own.
+	g3, g4 := New(db, nil, nil), New(db, nil, nil)
+	allowed = 0
+	for range 4 {
+		for _, g := range []*Guard{g3, g4} {
+			if ok, _ := g.Allow(id); ok {
+				allowed++
+			}
+		}
+	}
+	if allowed != 8 {
+		t.Fatalf("%d allowed by two unshared gateways, want 8", allowed)
+	}
+}
