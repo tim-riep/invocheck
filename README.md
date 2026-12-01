@@ -206,6 +206,23 @@ its ZIPs and the `LICENSE.txt` of the repository at its tag, an entry in
 `go test -run TestCENMessages -update-cen-messages` (and by hand for texts
 of no known form), and new licences with `go run ./tools/licenses`.
 
+Tests guard what a release brings along. `TestCENValidity` and
+`TestCIUSValidity` check that the releases follow each other without gap or
+overlap and that each applies on its first and last day.
+`TestArtefactInventory` checks that every directory under `cen/` and
+`cius/` is used by a release, embedded, has the licence of its publisher
+and its entry in `THIRD_PARTY_NOTICES.md`, and that the tables of this
+README and of `cen/README.md` name every release. `TestCENCodesHaveNames`
+reads the codes of the rules BR-CL-n of every release and checks that the
+HTML view has a name for each (see [Code lists](#code-lists)); codes that
+CEN accepts beyond the genericode lists (currencies MRO and STD, VAT
+category B, ICD `SEPA` in UBL, country `AN` in CII, EAS 0219 and 0220) are
+listed in the test. `TestCENCodesUBLAndCII` compares the code lists of the
+UBL and the CII stylesheet of each release: BR-CL-06 differs by design
+(UNTDID 2005 against 2475) and `SEPA` is in UBL only; up to CEN 1.3.16 the
+CII stylesheet also accepts the country `AN` but not `SS`, and the old text
+subject codes BAT to CCO (BR-CL-08). invocheck inherits these differences.
+
 ### Rules of invocheck
 
 Besides EN 16931, invocheck has rules of its own, BR-INVOCHECK-n, in
@@ -361,6 +378,15 @@ the release. The list is fixed in `cius.go`:
   gets the warning R008 of FeRD, as CII requires an empty
   `ram:ApplicableHeaderTradeDelivery` then. A UBL invoice or one issued
   before 1 September 2026 is checked as EN 16931 alone, without a warning.
+- The code lists of the profiles of FeRD are those of the release of CEN
+  they were made for. Codes that a later release of CEN adds are unknown to
+  them until FeRD publishes a new release: from 15 November 2026 (CEN
+  1.3.17, code lists 18.0) a CII invoice of ZUGFeRD 2.5.2 with ICD 0249 to
+  0251, EAS 9960 or an exemption reason `VATEX-ES-*` conforms to EN 16931
+  but breaks the rules FX-SCH-A-n of FeRD, so its verdict is reject.
+  invocheck reports what FeRD reports; `TestFeRDCodesBehindCEN` lists these
+  codes and fails when a release changes them, see
+  [docs/deviations.md](docs/deviations.md).
 - Findings have the source `cius`; `Report.CIUS` names the release checked,
   and the report and the command line tool show it.
 - The publisher writes some texts in one language only: KoSIT the Peppol
@@ -394,6 +420,31 @@ A new release with the same identifier gets its own directory under
 with its validity (ending the validity of the one before), and a suite in
 `ciuscases_test.go`; then rewrite the cases and run the tests with
 `XRECHNUNG_GENERATED`.
+
+### Newer artefacts
+
+Where to look for new releases, and the last check:
+
+| Publisher | Where | Newest release | Embedded |
+|---|---|---|---|
+| CEN | tags `validation-*` of [eInvoicing-EN16931](https://github.com/ConnectingEurope/eInvoicing-EN16931) | 1.3.17 (12 October 2026) | yes |
+| KoSIT, Schematron | tags of [xrechnung-schematron](https://github.com/itplr-kosit/xrechnung-schematron) | 2.6.0 | yes |
+| KoSIT, validator configuration (the bundle that names the Schematron) | tags of [validator-configuration-xrechnung](https://github.com/itplr-kosit/validator-configuration-xrechnung) | v2026-08-31 (Schematron 2.6.0) | yes, through 2.6.0 |
+| FeRD | [ferd-net.de](https://www.ferd-net.de/) | ZUGFeRD 2.5.2 / Factur-X 1.09.2 (4 August 2026) | yes |
+| European Commission, code lists | "Genericode files" in the Registry of supporting artefacts (see [Code lists](#code-lists)) | 18.0, effective 15 November 2026 | no, see Code lists |
+
+Last checked on 1 December 2026: CEN, KoSIT and FeRD have published nothing
+newer than what is embedded. The master branch of eInvoicing-EN16931 has a
+new rule UBL-SR-59 (12 October 2026) after 1.3.17, not yet released; FeRD
+announces a release for the new revision of EN 16931 without a date. The
+code lists 18.0 are newer than those of the HTML view (see Code lists).
+The master branch of xrechnung-schematron has an unreleased section only.
+KoSIT builds the bundle v2026-08-31 with its Schematron 2.6.0 and the rules
+of CEN 1.3.16, and downloads the Schematron from its package registry at
+projekte.kosit.org; invocheck checks an XRechnung issued from 15 November
+2026 with CEN 1.3.17 next to 2.6.0, as it takes the release of CEN by the
+issue date for every invoice. The validator of KoSIT may differ there until
+KoSIT names 1.3.17 in a bundle.
 
 ### How a finding is linked to a value
 
@@ -2235,6 +2286,14 @@ CODELISTGEN_INPUT=<releases> go test ./tools/codelistgen
 
 `TestGeneratedUpToDate` makes sure the generated file is not edited by hand;
 it needs `CODELISTGEN_INPUT`.
+
+The code lists 18.0 (published 12 October 2026, effective 15 November 2026)
+are not read yet: the registry could not be reached when they were checked
+for (1 December 2026). The checks are not affected, as CEN 1.3.17 has their
+codes; but the HTML view shows the new codes without a name: ICD 0249 to
+0251, EAS 9960 and the Spanish exemption reasons `VATEX-ES-*`.
+`TestCENCodesHaveNames` lists them in `cenCodesAwaitingList`; generate the
+names with all ten releases and empty that list.
 
 ## Layout
 
