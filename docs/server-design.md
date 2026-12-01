@@ -1487,8 +1487,14 @@ since H2. Both gateways count their checks in one measurement database
 on the same PostgreSQL (`measurement.database`, a database of its own
 made by `deploy/ha/measure-db.sql` at the first start), and `run.sh`
 expects every job and the sync check counted there once the outboxes
-sent their batches. README has a section "High availability". *Done*
-but for a load test across gateways (left for later).
+sent their batches. README has a section "High availability". *Done.*
+The load test across the gateways came after the review: a third round
+of `run.sh` sets the tenant's limit of checks at once to two and runs
+`invocheck-server loadtest` (12 clients, 240 checks, half jobs) through
+the balancer, sampling `check_slots` meanwhile; it passed with at most
+two slots counted, 68 sync checks refused with 429 `too_many_checks`,
+no other failure and every job done (10 checks a second on 4 shared
+CPUs).
 
 **Checks at once across gateways (after H8).** *Done.* The last state
 of the inventory: the limit `concurrent` of a tenant counted only the

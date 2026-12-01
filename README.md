@@ -1831,9 +1831,9 @@ a PostgreSQL service container. Locally:
 then `INVOCHECK_TEST_PG='postgres://postgres:pw@localhost:55432/postgres?sslmode=disable' go test ./...`.
 The tests of backup and restore stay on SQLite.
 
-`deploy/ha/run.sh` tests high availability so far (the job queue and
-the rate limits on PostgreSQL and the shared job buffer, milestones H2
-to H4): it builds the
+`deploy/ha/run.sh` tests high availability (the job queue, the shared
+job buffer, the measurement database and the limits of checks at once
+on PostgreSQL): it builds the
 image (`HA_SKIP_BUILD=1` skips that), brings up
 `deploy/ha/compose.ha.yml` (PostgreSQL, two all-in-one gateways sharing
 it and a job buffer in MinIO (`buffer.provider`), and Caddy as the
@@ -1841,7 +1841,13 @@ balancer on port 8090), creates a tenant and a key with the CLI, submits jobs
 through the balancer, kills one gateway with SIGKILL and expects every
 job done once its leases ran out (about 30 s), then starts it again,
 stops the other gracefully and expects the jobs submitted meanwhile done
-too, and a sync check through the balancer. Where Docker Hub refuses
+too, and a sync check through the balancer; both gateways' checks
+counted in the one measurement database; and a load test through the
+balancer (`invocheck-server loadtest`, built on the host with Go; 12
+clients, 240 checks, half jobs; `HA_SKIP_LOAD=1` skips it) with a limit
+of two checks at once for the tenant, expecting the slots in the
+database never above two, sync checks beyond them refused with 429
+`too_many_checks` and every job done. Where Docker Hub refuses
 pulls, `HA_CADDY_IMAGE=mirror.gcr.io/library/caddy:2.8-alpine` and
 `HA_POSTGRES_IMAGE=mirror.gcr.io/library/postgres:17` name other
 registries (`HA_MINIO_IMAGE` the MinIO image, by default

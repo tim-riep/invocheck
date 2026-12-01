@@ -6,7 +6,9 @@
 # surviving gateway once the dead gateway's leases ran out (30 s). Then it
 # starts the dead gateway again, stops the other one gracefully (it hands
 # its checks back at once) and expects the jobs submitted meanwhile to be
-# done as well. It tears the stack down at the end.
+# done as well. Then it puts a load on both gateways with a limit of two
+# checks at once for the tenant and expects the limit to hold across
+# them. It tears the stack down at the end.
 #
 #   deploy/ha/run.sh             # builds the image first
 #   HA_SKIP_BUILD=1 deploy/ha/run.sh
@@ -14,7 +16,9 @@
 #
 # Environment: HA_PORT (8090), HA_BUILD_CA (a CA bundle for the build
 # behind a TLS-intercepting proxy), HA_CADDY_IMAGE, HA_POSTGRES_IMAGE, HA_MINIO_IMAGE,
-# HA_JOBS (jobs per round, 200).
+# HA_JOBS (jobs per round, 200), HA_CLIENTS and HA_LOAD (clients and
+# checks of the load test of round 3, 12 and 240; it needs Go on the
+# host), HA_SKIP_LOAD=1 (no round 3).
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/../.." && pwd)
@@ -126,4 +130,48 @@ for i in $(seq 1 60); do
 	sleep 1
 done
 echo "ha: PASS $n checks counted in the shared measurement database"
+
+# Round 3: load through the balancer on both gateways with a limit of
+# two checks at once for the tenant, which holds across the gateways:
+# the slots in the database (check_slots) never count more than two,
+# synchronous checks beyond them are refused (429 too_many_checks), and
+# every job is done.
+if [ "${HA_SKIP_LOAD:-}" != 1 ]; then
+	"${compose[@]}" start gw2 >/dev/null
+	for i in $(seq 1 60); do
+		if "${compose[@]}" exec -T gw2 /invocheck-server -healthcheck http://127.0.0.1:8080/readyz >/dev/null 2>&1; then break; fi
+		[ "$i" = 60 ] && fail "gw2 did not come back"
+		sleep 1
+	done
+	"${compose[@]}" exec -T gw1 /invocheck-server tenant set-limits -concurrent 2 acme >/dev/null
+	sleep 6 # the gateways read a tenant's limits again after 5 s
+	ics=$(mktemp -d)/ics
+	(cd "$root/server" && go build -o "$ics" ./cmd/invocheck-server)
+	peak=$(mktemp)
+	echo 0 >"$peak"
+	(
+		while :; do
+			n=$("${compose[@]}" exec -T postgres psql -U invocheck -d invocheck -tAc \
+				"SELECT coalesce(sum(n), 0) FROM check_slots WHERE until > extract(epoch FROM now())" 2>/dev/null | tr -d '[:space:]' || true)
+			[ "${n:-0}" -gt "$(cat "$peak")" ] && echo "$n" >"$peak"
+			sleep 0.2
+		done
+	) &
+	sampler=$!
+	out=$(cd "$root" && "$ics" loadtest -url "$base/acme/api/v1" -key "$key" -c "${HA_CLIENTS:-12}" -n "${HA_LOAD:-240}" -async 0.5 2>&1) || {
+		kill $sampler 2>/dev/null
+		fail "loadtest: $out"
+	}
+	kill $sampler 2>/dev/null || true
+	wait $sampler 2>/dev/null || true
+	echo "$out" | sed 's/^/ha: loadtest: /'
+	if echo "$out" | grep 'failed (' | grep -qv 'sync failed (429 too_many_checks)'; then
+		fail "the load test failed otherwise than by the limit of checks at once"
+	fi
+	p=$(cat "$peak")
+	[ "$p" -le 2 ] || fail "$p checks at once counted across the gateways, want at most 2"
+	[ "$p" -ge 1 ] || fail "no check slot was ever counted in the database"
+	"${compose[@]}" exec -T gw1 /invocheck-server tenant set-limits acme >/dev/null
+	echo "ha: PASS at most $p checks at once across the gateways under load"
+fi
 echo "ha: PASS"
