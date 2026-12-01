@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A surveying office bills a municipality in an XRechnung issued on 20
+     May 2025, under the hotfix of spring 2025 (KoSIT 2.3.0), the first
+     release with BR-TMP-2 (an absolute URL in BT-124), a warning then: a
+     site plan, the staking out of a building in quarter hours and two
+     trips, the survey's report linked by URL and an advance payment of
+     1,000.00 deducted as prepaid amount (BT-113). Paid by SEPA credit
+     transfer (58). Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>VB-2025-0213</DocumentNumber>
+  <IssueDate>2025-05-20</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2025-06-19</PaymentDueDate>
+  <BuyerReference>08115045-BAU-2025-17</BuyerReference>
+  <ProjectReference>Kita Lerchenweg</ProjectReference>
+  <PaymentTerms>Zahlbar innerhalb von 30 Tagen; die Abschlagszahlung vom 07.04.2025 ist abgezogen.</PaymentTerms>
+  <ProcessControl><BusinessProcess>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</BusinessProcess><SpecificationIdentifier>urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Vermessungsbüro Albkante Partnerschaft mbB</Name>
+    <LegalRegistrationIdentifier>PR 720115</LegalRegistrationIdentifier>
+    <VATIdentifier>DE529301479</VATIdentifier>
+    <ElectronicAddress schemeID="EM">rechnung@albkante-vermessung.example</ElectronicAddress>
+    <PostalAddress><Line1>Bahnhofstraße 22</Line1><City>Böblingen</City><PostCode>71032</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Sekretariat</ContactPoint><Telephone>+49 7031 418820</Telephone><Email>info@albkante-vermessung.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Gemeinde Ehningen, Bauamt</Name>
+    <ElectronicAddress schemeID="0204">08115045-BAU-2025-17</ElectronicAddress>
+    <PostalAddress><Line1>Königstraße 29</Line1><City>Ehningen</City><PostCode>71139</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <ActualDeliveryDate>2025-05-14</ActualDeliveryDate>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>VB-2025-0213</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE34200505501234567890</AccountIdentifier></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentTotals>
+    <LineNetTotal>3300.00</LineNetTotal>
+    <TotalWithoutVAT>3300.00</TotalWithoutVAT>
+    <VATTotal>627.00</VATTotal>
+    <TotalWithVAT>3927.00</TotalWithVAT>
+    <PaidAmount>1000.00</PaidAmount>
+    <AmountDue>2927.00</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>3300.00</TaxableAmount><VATAmount>627.00</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <SupportingDocument><Reference>VB-2025-0213-BER</Reference><Description>Vermessungsbericht mit Absteckprotokoll</Description><ExternalLocation>https://albkante-vermessung.example/berichte/VB-2025-0213.pdf</ExternalLocation></SupportingDocument>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2450.00</NetAmount>
+    <PriceDetails><NetPrice>2450.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Amtlicher Lageplan zum Bauantrag, Pauschale</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>7.5</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>720.00</NetAmount>
+    <PriceDetails><NetPrice>96.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gebäudeabsteckung, je Stunde Messtrupp</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>130.00</NetAmount>
+    <PriceDetails><NetPrice>65.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Fahrt Messfahrzeug mit Ausrüstung</Name></ItemInformation>
+  </Line>
+</BillingDocument>

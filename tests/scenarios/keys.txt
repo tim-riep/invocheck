@@ -182,6 +182,14 @@ wind-parts-dkk/valid-cii.xml	VAT	DE938271606	WT-2026-DK-0093
 wind-parts-dkk/valid-ubl.xml	VAT	DE938271606	WT-2026-DK-0093
 wine-free-goods/valid-cii.xml	VAT	DE515253540	WH-26-11-0731
 wine-free-goods/valid-ubl.xml	VAT	DE515253540	WH-26-11-0731
+xrechnung-2024-translation-agency/valid-cii.xml	VAT	DE407182632	LN-2024-1187
+xrechnung-2024-translation-agency/valid-ubl.xml	VAT	DE407182632	LN-2024-1187
+xrechnung-2025-print-credit-note/valid-cii.xml	TAX	143/552/81077	GS-2025-0007
+xrechnung-2025-print-credit-note/valid-ubl.xml	TAX	143/552/81077	GS-2025-0007
+xrechnung-2025-surveyor-attachment/valid-cii.xml	VAT	DE529301479	VB-2025-0213
+xrechnung-2025-surveyor-attachment/valid-ubl.xml	VAT	DE529301479	VB-2025-0213
+xrechnung-2026-carsharing-direct-debit/valid-cii.xml	VAT	DE618420759	SM-2026-02-04471
+xrechnung-2026-carsharing-direct-debit/valid-ubl.xml	VAT	DE618420759	SM-2026-02-04471
 xrechnung-austrian-consultant/valid-cii.xml	VAT	ATU24680245	2026-AT-0917
 xrechnung-austrian-consultant/valid-ubl.xml	VAT	ATU24680245	2026-AT-0917
 xrechnung-canteen-corrected/valid-cii.xml	VAT	DE293571041	KB-2026-11-0417-K

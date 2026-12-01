@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A translation agency in Hamburg bills a state office in an XRechnung
+     issued on 12 November 2024, so the first release of the rules for
+     XRechnung 3.0.2 (KoSIT 2.1.0) applies, not that of today: a court
+     expert opinion translated per standard line (2,412.5 lines at 1.60),
+     three certifications, six and a half hours of interpreting with the
+     framework contract's allowance of 10 % on the line and two glossaries
+     at the reduced rate of 7 %. An express charge of 15 % of the
+     translation on the document. Paid by SEPA credit transfer (58).
+     Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>LN-2024-1187</DocumentNumber>
+  <IssueDate>2024-11-12</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2024-12-12</PaymentDueDate>
+  <BuyerReference>02000000-LSB-UEB-24</BuyerReference>
+  <ContractReference>RV-UEB-2023-04</ContractReference>
+  <PurchaseOrderReference>LSB-2024-AZ-0931</PurchaseOrderReference>
+  <PaymentTerms>Zahlbar innerhalb von 30 Tagen ohne Abzug.</PaymentTerms>
+  <ProcessControl><BusinessProcess>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</BusinessProcess><SpecificationIdentifier>urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Lingua Nord Fachübersetzungen GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 170442</LegalRegistrationIdentifier>
+    <VATIdentifier>DE407182632</VATIdentifier>
+    <ElectronicAddress schemeID="EM">rechnung@lingua-nord.example</ElectronicAddress>
+    <PostalAddress><Line1>Großer Burstah 31</Line1><City>Hamburg</City><PostCode>20457</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Projektbüro</ContactPoint><Telephone>+49 40 3008170</Telephone><Email>projekte@lingua-nord.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Landesamt für Soziale Dienste, Rechtsabteilung</Name>
+    <ElectronicAddress schemeID="0204">02000000-LSB-UEB-24</ElectronicAddress>
+    <PostalAddress><Line1>Adolph-Schönfelder-Straße 5</Line1><City>Hamburg</City><PostCode>22083</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <BillingPeriod><StartDate>2024-10-01</StartDate><EndDate>2024-10-31</EndDate></BillingPeriod>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>LN-2024-1187</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE66370501980012345678</AccountIdentifier><AccountName>Lingua Nord Fachübersetzungen GmbH</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentCharge><Amount>579.00</Amount><BaseAmount>3860.00</BaseAmount><Percentage>15</Percentage><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Eilzuschlag Übersetzung binnen fünf Werktagen</Reason></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>4512.05</LineNetTotal>
+    <ChargeTotal>579.00</ChargeTotal>
+    <TotalWithoutVAT>5091.05</TotalWithoutVAT>
+    <VATTotal>957.73</VATTotal>
+    <TotalWithVAT>6048.78</TotalWithVAT>
+    <AmountDue>6048.78</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>5011.25</TaxableAmount><VATAmount>952.14</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>79.80</TaxableAmount><VATAmount>5.59</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>2412.5</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>3860.00</NetAmount>
+    <PriceDetails><NetPrice>1.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Fachübersetzung Gutachten Deutsch-Englisch, je Normzeile</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>75.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bestätigung der Richtigkeit und Vollständigkeit</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>6.5</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>497.25</NetAmount>
+    <Allowance><Amount>55.25</Amount><BaseAmount>552.50</BaseAmount><Percentage>10</Percentage><Reason>Rahmenvertragsrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>85.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Dolmetschen Anhörung, je Stunde</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>79.80</NetAmount>
+    <PriceDetails><NetPrice>39.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Fachglossar Sozialrecht Deutsch-Englisch, gedruckt</Name></ItemInformation>
+  </Line>
+</BillingDocument>

@@ -2376,6 +2376,24 @@ and e-mail addresses, and fails the run if it finds one.
   leave out a file name (UBL-DT-07, CII-DT-106) or the reference of an
   external document (BR-52). EN 16931 does not check a charge against its
   base amount and percentage.
+  Four XRechnung scenarios pin the releases of KoSIT that the issue date
+  selects: a translation agency's invoice of 12 November 2024 (2.1.0), with
+  a line allowance in percent and an express charge (before the oldest
+  release of CEN invocheck has, so with the warning BR-INVOCHECK-5), where a missing
+  electronic address of the seller (PEPPOL-EN16931-R020) and a line
+  allowance that is not its percentage of its base (PEPPOL-EN16931-R040)
+  are errors in UBL but only warnings in CII, and PEPPOL-EN16931-R120
+  (the line net amount) is not checked in CII at all; a print shop's
+  credit note of February 2025 (2.2.0) against its invoice, from a seller
+  with only a tax number, where the missing electronic address breaks
+  CII as well, and a refund without payment instructions breaks BR-DE-1;
+  a surveyor's invoice of May 2025 (2.3.0) with an advance payment
+  deducted and its report linked by URL, where a URL without scheme gets
+  the warning BR-TMP-2; and a car sharing provider's bill of March 2026
+  (2.4.0) collected by direct debit, where a URL without scheme is still a
+  warning (the error of 2.6.0 is in the scenarios of today), the bill
+  without any period or delivery date gets the note BR-DE-TMP-32 and the
+  missing mandate reference breaks PEPPOL-EN16931-R061.
   One case
   cannot be a variant: CEN does not report BR-CO-25 (an amount due
   without due date or payment terms). CEN checks a VAT amount only to

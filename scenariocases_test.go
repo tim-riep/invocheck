@@ -1556,6 +1556,43 @@ var scenarios = []scenario{
 		{name: "exempt-rate", about: "the orchestra exempt (E) with a VAT rate of 7 %",
 			edits: []edit{{"<VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate></VATInformation>\n    <ItemInformation><Name>Leitung", "<VATCategoryCode>E</VATCategoryCode><VATRate>7</VATRate></VATInformation>\n    <ItemInformation><Name>Leitung"}}, expect: rulesFor("BR-E-05")},
 	}},
+	// XRechnung releases by issue date: the same rules of KoSIT change
+	// from one release to the next, and the issue date (BT-2) selects
+	// the release.
+	{name: "xrechnung-2024-translation-agency", cius: map[string]string{"ubl": "XRechnung 3.0.2", "cii": "XRechnung 3.0.2"}, key: vatKey("DE407182632", "LN-2024-1187"), variants: []scenarioVariant{
+		{name: "seller-address-warning", about: "no electronic address of the seller (BT-34), a warning in CII before 20 November 2024",
+			edits: []edit{{`<ElectronicAddress schemeID="EM">rechnung@lingua-nord.example</ElectronicAddress>`, ""}}, expect: rulesFor("PEPPOL-EN16931-R020"), only: "cii", warn: true},
+		{name: "seller-address", about: "no electronic address of the seller (BT-34), an error in UBL already",
+			edits: []edit{{`<ElectronicAddress schemeID="EM">rechnung@lingua-nord.example</ElectronicAddress>`, ""}}, expect: rulesFor("PEPPOL-EN16931-R020"), only: "ubl", reject: true},
+		{name: "buyer-reference", about: "no buyer reference (BT-10), though the Leitweg-ID is the buyer's electronic address",
+			edits: []edit{{"<BuyerReference>02000000-LSB-UEB-24</BuyerReference>", ""}}, expect: rulesFor("BR-DE-15"), reject: true},
+		// The rules of Peppol were warnings in CII until 2.2.0, and
+		// PEPPOL-EN16931-R120 came to CII only with 2.6.0.
+		{name: "line-allowance-amount", about: "the line allowance 0.05 short of 10 % of its base, the line net amount unchanged",
+			edits: []edit{{"<Amount>55.25</Amount>", "<Amount>55.20</Amount>"}}, expect: rulesFor("PEPPOL-EN16931-R040", "PEPPOL-EN16931-R120"), only: "ubl", reject: true},
+		{name: "line-allowance-amount-warning", about: "the line allowance 0.05 short of 10 % of its base, the line net amount unchanged",
+			edits: []edit{{"<Amount>55.25</Amount>", "<Amount>55.20</Amount>"}}, expect: rulesFor("PEPPOL-EN16931-R040"), only: "cii", warn: true},
+	}},
+	{name: "xrechnung-2025-print-credit-note", cius: map[string]string{"ubl": "XRechnung 3.0.2 HF Fall 24", "cii": "XRechnung 3.0.2 HF Fall 24"}, key: taxKey("143/552/81077", "GS-2025-0007"), variants: []scenarioVariant{
+		{name: "seller-address", about: "no electronic address of the seller (BT-34), an error in CII too from 20 November 2024",
+			edits: []edit{{`<ElectronicAddress schemeID="EM">buchhaltung@isarbogen-druck.example</ElectronicAddress>`, ""}}, expect: rulesFor("PEPPOL-EN16931-R020"), reject: true},
+		{name: "payment-instructions", about: "no payment instructions (BG-16) for the refund",
+			edits: []edit{{"<PaymentMeansCode>58</PaymentMeansCode>\n    <RemittanceInformation>GS-2025-0007</RemittanceInformation>\n    <CreditTransfer><AccountIdentifier>DE76430609670098765432</AccountIdentifier><AccountName>Stadtkasse München</AccountName></CreditTransfer>", ""}, {"<PaymentInstructions>\n    \n  </PaymentInstructions>\n", ""}}, expect: rulesFor("BR-DE-1"), reject: true},
+	}},
+	{name: "xrechnung-2025-surveyor-attachment", cius: map[string]string{"ubl": "XRechnung 3.0.2 HF Spring 25", "cii": "XRechnung 3.0.2 HF Spring 25"}, key: vatKey("DE529301479", "VB-2025-0213"), variants: []scenarioVariant{
+		{name: "attachment-url", about: "the report at a URL without scheme (BT-124), a warning in this release",
+			edits: []edit{{"<ExternalLocation>https://albkante-vermessung.example/", "<ExternalLocation>albkante-vermessung.example/"}}, expect: rulesFor("BR-TMP-2"), warn: true},
+		{name: "prepaid-amount", about: "an advance payment of 1,100.00 the amount due (BT-115) does not account for",
+			edits: []edit{{"<PaidAmount>1000.00</PaidAmount>", "<PaidAmount>1100.00</PaidAmount>"}}, expect: rulesFor("BR-CO-16")},
+	}},
+	{name: "xrechnung-2026-carsharing-direct-debit", cius: map[string]string{"ubl": "XRechnung 3.0.2 Winter 2025/26 Bugfix", "cii": "XRechnung 3.0.2 Winter 2025/26 Bugfix"}, key: vatKey("DE618420759", "SM-2026-02-04471"), variants: []scenarioVariant{
+		{name: "no-period", about: "no invoicing period, delivery date or line period",
+			edits: []edit{{"<Delivery>\n    <BillingPeriod><StartDate>2026-02-01</StartDate><EndDate>2026-02-28</EndDate></BillingPeriod>\n  </Delivery>\n", ""}}, expect: rulesFor("BR-DE-TMP-32"), warn: true},
+		{name: "attachment-url", about: "the log at a URL without scheme (BT-124), still a warning in this release",
+			edits: []edit{{"<ExternalLocation>https://stadtmobil-leine.example/", "<ExternalLocation>stadtmobil-leine.example/"}}, expect: rulesFor("BR-TMP-2"), warn: true},
+		{name: "mandate", about: "a direct debit without the mandate reference (BT-89)",
+			edits: []edit{{"<MandateReference>SML-FK-0019</MandateReference>", ""}}, expect: rulesFor("PEPPOL-EN16931-R061"), reject: true},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,
