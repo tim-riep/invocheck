@@ -1322,6 +1322,23 @@ SQLite and PostgreSQL.
 **H3 Buffers in a blob provider.** `buffer.provider`, inputs and reports
 through `blob`, sweeper by rows; encryption at rest applies as for
 archives. Tests: a job created on gateway A is read on gateway B.
+*Plan, as found after H2:* the jobs manager is the one writer; give it a
+`blob.Store` for the buffer (`blob.NewFS(data_dir/buffer)` by default,
+which keeps today's layout `{slug}/{job id}/{file}`, so its tests and
+the files on disk stay as they are) and route `writeFiles`, the input's
+`os.ReadFile`, the `os.RemoveAll`s (finish, Delete, SweepNow) and
+`Open` through it; `Open` then returns an `io.ReadCloser` with its size
+instead of an `*os.File` (the API's `ReadAt` sniffing of a PDF reads the
+first KiB and chains it, as the panel's `sniffInput` does), and
+`blob.ErrNotFound` replaces `os.ErrNotExist` in the API's 410 path.
+`SweepOrphans` lists the store by prefix instead of reading directories.
+Retention reads a job's files for its archive and deletes a tenant's
+buffer through the same store (`retention.Options.BufferDir` becomes a
+store). Then `buffer.provider` names a provider of `blob.providers`
+(sealed like archives when `blob.encryption` is on) and
+`deploy/ha/compose.ha.yml` drops its shared volume for MinIO. Until
+then, several gateways need `data_dir/buffer` on a shared volume, as
+the HA compose file has it.
 
 **H4 Shared rate limits and quotas.** *Done.* `rate_counters`, per-key
 and login limits through the database with the local pre-check; tests
