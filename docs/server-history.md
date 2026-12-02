@@ -3578,3 +3578,33 @@ ends without stopping; a check slot taken in the database by one check
 while another of the tenant is released stays held until the later
 release or the next renewal, which sets it to the checks running; a
 callback attempt for a disabled tenant counts as a failed attempt.
+
+## Fifty-fourth review after M14 (BG)
+
+Reviewed in a second checkout next to BF: the night's HA code once more
+(the job queue's claim with its slot check, the check slots and rate
+counters shared by the gateways, the leader leases and the export lease,
+the callback claim, `db copy`), the encryption at rest (per-object keys,
+version 1 objects), the measurement ingest and the outbox, the OIDC
+client's address guard, the panels' sessions, login limits and content
+policies, and the buffer's orphan sweep. The full server suite ran on
+PostgreSQL 17 (`INVOCHECK_TEST_PG`, all packages green) and with `-race`
+on SQLite.
+
+- **BG1 A read of a tenant's limits had no time limit.** `limits.Guard`
+  reads a tenant's limits again every 5 s with `context.Background()`;
+  every API request of the tenant and every claim of its jobs waits for
+  it. A database that does not answer (a failover, a partition without a
+  reset) held them until the connection gave up, minutes on PostgreSQL,
+  while every other read of the guard is bounded (2 s for the shared
+  counts). The read now waits at most 2 s, and the limits read last stay
+  (BF2). Test `TestLimitsReadBounded` (PostgreSQL only, where a table
+  lock holds the read up; it times out without the fix).
+- `store.DB.PendingJobs` removed: unused since the jobs table became the
+  queue (H2).
+
+Reviewed and left as they are: `db copy` makes text that PostgreSQL
+refuses valid and checks the counts after its commit, so it must run
+with the server stopped, as README says; a tenant's limits set in the
+admin panel can be overwritten in another request's cache by a read
+that began before the change, for at most 5 s.
