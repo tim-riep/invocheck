@@ -3172,3 +3172,45 @@ by the address limit only (it logs in no one); a tenant's owner may
 reset another owner's password (owners are equals); the expiry of an
 API key is read on the gateway's clock, not the database's (a minute of
 skew moves the end of a key by a minute).
+
+## Forty-fifth review after M14 (AX)
+
+Reviewed the night's commits not looked at yet (the AW fixes, the test
+of the deployment files' variables) and the server once more: the OIDC
+flow across gateways, the shared rate counters and check slots, the
+job claim with its slots, the leader leases, the measurement's ingest
+and its schema start on PostgreSQL, the outbox's batch ids, the
+callback claims, the orphan sweep of the buffer, the shared retention
+sweep, `db copy`, the tenant statistics' isolation and the size bounds
+of bodies and answers. The full server suite passed with `-race` on
+SQLite and on PostgreSQL 17 before the changes. One finding, one error
+of the README, and section 5 of the design condensed.
+
+- **AX1 An `INVOCHECK_` variable that is no key was ignored without a
+  word.** AW tested the deployment files for it, but an operator's own
+  compose file, unit or shell has the same trap: a typo
+  (`INVOCHECK_DATABASE_DNS`) left the setting at its default, for a
+  gateway its database on SQLite instead of the shared PostgreSQL. The
+  YAML file refuses an unknown key; the environment cannot (it holds
+  the variables of other programs too), so the server warns instead:
+  `config.UnknownEnv` names every variable with the prefix that is no
+  key, none of the programs' own (`INVOCHECK_CONFIG`,
+  `INVOCHECK_LOADTEST_KEY`, `INVOCHECK_TEST_*`) and not referred to as
+  `${NAME}` in the configuration file; the server logs a warning for
+  each at its start, a command prints it on stderr. Tests
+  `TestUnknownEnv`, `TestUnknownEnvironmentWarned`.
+- **README.** It said the shared rate limits keep "a counter a minute"
+  in the database; the login limits count in windows of five minutes
+  (per user) and two (per address), the bucket's refill span, and a
+  client can get up to twice a limit across the edge of two windows.
+- **Section 5 of the design** is now a summary by topic of about half
+  its former length; the details stay here.
+
+Reviewed and left as they are: the retention sweep of a shared database
+and a gateway whose own archiving of a job takes longer than ten
+minutes may archive the same job at once; the keys are the same, the
+second record is a conflict and leaves the objects (sealed anew, both
+readable), and an undo leaves a recorded archive's objects (AT2). A
+job's report written after the job was deleted meanwhile is removed by
+the runner's own finish (the job is not found), not only by the orphan
+sweep at the next start.
