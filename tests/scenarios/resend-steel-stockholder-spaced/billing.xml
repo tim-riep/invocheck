@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The invoice of steel-stockholder-tonnes-alloy-surcharge sent again,
+     the seller's VAT identifier written in groups (DE 284 573 913) and
+     the document number in lower case: the server counts both as one
+     document. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>sk-re-2026-11-2093</DocumentNumber>
+  <IssueDate>2026-11-30</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <TaxPointDateCode>35</TaxPointDateCode>
+  <PaymentDueDate>2026-12-30</PaymentDueDate>
+  <BuyerReference>Einkauf Blech / Herr Otte</BuyerReference>
+  <PurchaseOrderReference>4500187342</PurchaseOrderReference>
+  <SalesOrderReference>AB-26-08817</SalesOrderReference>
+  <DespatchAdviceReference>LS-26-114502</DespatchAdviceReference>
+  <PaymentTerms>Zahlbar bis 30.12.2026 netto.</PaymentTerms>
+  <Note><SubjectCode>AAI</SubjectCode><Content>Abrechnung nach Ist-Gewicht laut Wiegeschein; Legierungszuschlag nach Tagesnotierung vom 02.11.2026.</Content></Note>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Stahlhandel Krüger &amp; Söhne GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 4417</LegalRegistrationIdentifier>
+    <VATIdentifier>DE 284 573 913</VATIdentifier>
+    <PostalAddress><Line1>Eckeseyer Straße 140</Line1><City>Hagen</City><PostCode>58089</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Verkauf Flachstahl</ContactPoint><Telephone>+49 2331 90880</Telephone><Email>flachstahl@krueger-stahl.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Lindner Maschinenbau GmbH</Name>
+    <Identifier>D-20417</Identifier>
+    <VATIdentifier>DE318629047</VATIdentifier>
+    <PostalAddress><Line1>Industriestraße 22</Line1><City>Siegen</City><PostCode>57076</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <ActualDeliveryDate>2026-11-24</ActualDeliveryDate>
+    <Address><Line1>Industriestraße 22, Tor 3</Line1><City>Siegen</City><PostCode>57076</PostCode><CountryCode>DE</CountryCode></Address>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>SK-RE-2026-11-2093 D-20417</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE89370400440532013000</AccountIdentifier><AccountName>Stahlhandel Krüger &amp; Söhne GmbH</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>133.55</Amount><BaseAmount>8903.46</BaseAmount><Percentage>1.5</Percentage><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Treuerabatt</Reason><ReasonCode>95</ReasonCode></DocumentAllowance>
+  <DocumentCharge><Amount>185.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Fracht Hagen - Siegen</Reason><ReasonCode>FC</ReasonCode></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>8903.46</LineNetTotal>
+    <AllowanceTotal>133.55</AllowanceTotal>
+    <ChargeTotal>185.00</ChargeTotal>
+    <TotalWithoutVAT>8954.91</TotalWithoutVAT>
+    <VATTotal>1701.43</VATTotal>
+    <TotalWithVAT>10656.34</TotalWithVAT>
+    <AmountDue>10656.34</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>8954.91</TaxableAmount><VATAmount>1701.43</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>2345</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>3005.65</NetAmount>
+    <PurchaseOrderLineReference>10</PurchaseOrderLineReference>
+    <Charge><Amount>228.00</Amount><Reason>Brennzuschnitt 6 Stück à 38,00</Reason></Charge>
+    <PriceDetails><NetPrice>1184.50</NetPrice><BaseQuantity>1000</BaseQuantity><BaseQuantityUnitCode>KGM</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Grobblech S355J2+N 20 mm, Zuschnitt 1250 x 2500 mm</Name><SellerIdentifier>GB-S355-20</SellerIdentifier><OriginCountryCode>DE</OriginCountryCode><Attribute><Name>Schmelze</Name><Value>H-7741902</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>812.5</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>4149.44</NetAmount>
+    <PurchaseOrderLineReference>20</PurchaseOrderLineReference>
+    <Charge><Amount>1500.69</Amount><Reason>Legierungszuschlag 1847,00 EUR/t</Reason></Charge>
+    <PriceDetails><NetPrice>3260.00</NetPrice><BaseQuantity>1000</BaseQuantity><BaseQuantityUnitCode>KGM</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Edelstahlblech 1.4301 3 mm, kaltgewalzt, 2B</Name><SellerIdentifier>EB-14301-3</SellerIdentifier><OriginCountryCode>FI</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>1.236</Quantity>
+    <UnitCode>TNE</UnitCode>
+    <NetAmount>1692.87</NetAmount>
+    <PurchaseOrderLineReference>30</PurchaseOrderLineReference>
+    <Allowance><Amount>52.36</Amount><BaseAmount>1745.23</BaseAmount><Percentage>3</Percentage><Reason>Mengenrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>1412.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Rundstahl 42CrMo4+QT Ø 80 mm, gesägt</Name><SellerIdentifier>RS-42CRMO4-80</SellerIdentifier><OriginCountryCode>IT</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>55.50</NetAmount>
+    <PriceDetails><NetPrice>18.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Abnahmeprüfzeugnis 3.1 nach EN 10204</Name></ItemInformation>
+  </Line>
+</BillingDocument>

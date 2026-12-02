@@ -2136,6 +2136,52 @@ var scenarios = []scenario{
 	// and BR-67 of EN 16931, under other rule IDs since CEN 1.3.15),
 	// which a BillingDocument cannot hold.
 	{name: "handwritten-hotel-split-cards", cius: zugferdEN16931, key: vatKey("DE318527690", "HR-2026-118204"), handwritten: true},
+	// A steel stockholder's invoice priced per tonne: quantities in
+	// kilograms with a base quantity of 1000 and in tonnes with three
+	// decimals, the flame cutting and an alloy surcharge as line charges,
+	// a quantity discount on a line, a loyalty discount and the freight on
+	// the document, and the VAT due on the delivery date (BT-8).
+	{name: "steel-stockholder-tonnes-alloy-surcharge", cius: zugferdEN16931, key: vatKey("DE284573913", "SK-RE-2026-11-2093"), variants: []scenarioVariant{
+		{name: "tax-point-both", about: "a VAT point date (BT-7) besides its code (BT-8)",
+			edits: []edit{{"<TaxPointDateCode>35</TaxPointDateCode>", "<TaxPointDate>2026-11-24</TaxPointDate><TaxPointDateCode>35</TaxPointDateCode>"}}, expect: rulesFor("BR-CO-03")},
+		{name: "alloy-surcharge-reason", about: "the alloy surcharge without reason (BT-144) or code (BT-145)",
+			edits: []edit{{"<Reason>Legierungszuschlag 1847,00 EUR/t</Reason>", ""}}, expect: rulesFor("BR-44", "BR-CO-24")},
+		{name: "profile-minimum", about: "the specification identifier (BT-24) of the profile MINIMUM of Factur-X, which is no invoice",
+			edits: []edit{{"<SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier>", "<SpecificationIdentifier>urn:factur-x.eu:1p0:minimum</SpecificationIdentifier>"}}, expect: rulesFor("BR-INVOCHECK-4"),
+			// In CII the identifier names that profile, so the rules of EN16931
+			// do not apply as the CIUS.
+			only: "ubl"},
+		{name: "tax-point-code", about: "a VAT point date code (BT-8) of no list",
+			edits: []edit{{"<TaxPointDateCode>35</TaxPointDateCode>", "<TaxPointDateCode>1</TaxPointDateCode>"}}, expect: map[string][]string{"ubl": {"BR-CL-06"}, "cii": {"BR-CL-06", "FX-SCH-A-000588"}}},
+	}},
+	// The steel invoice sent again with the VAT identifier in groups and
+	// the number in lower case: the server counts it once with the first.
+	{name: "resend-steel-stockholder-spaced", cius: zugferdEN16931, key: vatKey("DE 284 573 913", "sk-re-2026-11-2093")},
+	// A winery's export invoice in Australian dollars with the VAT in euros
+	// (BT-6, BT-111): wines under G, guest rooms at 7 % and breakfasts at
+	// 19 %, a deposit deducted and an international credit transfer (30).
+	{name: "rheingau-winery-export-aud-guest-rooms", cius: zugferdEN16931, key: vatKey("DE271394650", "WH-EX-2026-0093"), variants: []scenarioVariant{
+		{name: "wine-at-19", about: "the Spätburgunder exported (G) with a VAT rate of 19 % on its line",
+			edits: []edit{{"<NetPrice>27.40</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>G</VATCategoryCode><VATRate>0</VATRate>", "<NetPrice>27.40</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>G</VATCategoryCode><VATRate>19</VATRate>"}}, expect: rulesFor("BR-G-05")},
+		{name: "buyer-country", about: "the buyer's country (BT-55) as AUS, not of ISO 3166-1 alpha-2",
+			edits: []edit{{"<Region>NSW</Region><CountryCode>AU</CountryCode></PostalAddress>", "<Region>NSW</Region><CountryCode>AUS</CountryCode></PostalAddress>"}}, expect: map[string][]string{"ubl": {"BR-CL-14"}, "cii": {"BR-CL-14", "FX-SCH-A-000568"}}},
+		{name: "payment-means-code", about: "a payment means code (BT-81) of no list",
+			edits: []edit{{"<PaymentMeansCode>30</PaymentMeansCode>", "<PaymentMeansCode>99</PaymentMeansCode>"}}, expect: map[string][]string{"ubl": {"BR-CL-16"}, "cii": {"BR-CL-16", "FX-SCH-A-000609"}}},
+		{name: "export-papers-category", about: "the export papers charged without VAT category (BT-102)",
+			edits: []edit{{"<Amount>95.00</Amount><VATCategoryCode>G</VATCategoryCode><VATRate>0</VATRate>", "<Amount>95.00</Amount><VATRate>0</VATRate>"}}, expect: map[string][]string{"ubl": {"BR-37", "BR-G-08"}, "cii": {"(structural)", "BR-37", "BR-G-08", "FX-SCH-A-000481"}}},
+	}},
+	// An XRechnung for a quarter of waste collection with a period per
+	// line within the quarter's, three monthly instalments deducted.
+	{name: "xrechnung-2026-waste-collection-quarter-prepaid", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: vatKey("DE293184768", "RE-Q3-2026-04471"), variants: []scenarioVariant{
+		{name: "skip-period-late", about: "the skip's line period (BG-26) ending after the quarter (BG-14)",
+			edits: []edit{{"<NetAmount>128.00</NetAmount>\n    <BillingPeriod><StartDate>2026-08-17</StartDate><EndDate>2026-08-21</EndDate>", "<NetAmount>128.00</NetAmount>\n    <BillingPeriod><StartDate>2026-08-17</StartDate><EndDate>2026-10-02</EndDate>"}}, expect: rulesFor("PEPPOL-EN16931-R111"), reject: true},
+		{name: "instalments", about: "a paid amount (BT-113) of one instalment only, the amount due (BT-115) unchanged",
+			edits: []edit{{"<PaidAmount>1800.00</PaidAmount>", "<PaidAmount>600.00</PaidAmount>"}}, expect: rulesFor("BR-CO-16")},
+		{name: "seller-postcode", about: "the seller's address without post code (BT-38)",
+			edits: []edit{{"<City>Koblenz</City><PostCode>56070</PostCode>", "<City>Koblenz</City>"}}, expect: rulesFor("BR-DE-4"), reject: true},
+		{name: "buyer-city", about: "the buyer's address without city (BT-52)",
+			edits: []edit{{"<City>Lahnstein</City>", ""}}, expect: rulesFor("BR-DE-8"), reject: true},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

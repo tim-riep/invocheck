@@ -186,12 +186,16 @@ resend-pottery-vat-id/valid-cii.xml	VAT	DE294058178	GS-2026-007
 resend-pottery-vat-id/valid-ubl.xml	VAT	DE294058178	GS-2026-007
 resend-scaffolding-tax-number-only/valid-cii.xml	TAX	249/118/30715	GV-MR-2026-1104
 resend-scaffolding-tax-number-only/valid-ubl.xml	TAX	249/118/30715	GV-MR-2026-1104
+resend-steel-stockholder-spaced/valid-cii.xml	VAT	DE 284 573 913	sk-re-2026-11-2093
+resend-steel-stockholder-spaced/valid-ubl.xml	VAT	DE 284 573 913	sk-re-2026-11-2093
 resend-swiss-watchmaker-own-vat-id/valid-cii.xml	VAT	DE275193849	AV-DE-2026-0318
 resend-swiss-watchmaker-own-vat-id/valid-ubl.xml	VAT	DE275193849	AV-DE-2026-0318
 resend-tax-number/valid-cii.xml	TAX	25 / 200 / 12345	fl-gs-2026-0009
 resend-tax-number/valid-ubl.xml	TAX	25 / 200 / 12345	fl-gs-2026-0009
 reverse-charge/valid-cii.xml	VAT	DE314159262	RC-2026-0310
 reverse-charge/valid-ubl.xml	VAT	DE314159262	RC-2026-0310
+rheingau-winery-export-aud-guest-rooms/valid-cii.xml	VAT	DE271394650	WH-EX-2026-0093
+rheingau-winery-export-aud-guest-rooms/valid-ubl.xml	VAT	DE271394650	WH-EX-2026-0093
 road-haulier-freight-invoice-780/valid-cii.xml	VAT	DE141421358	FR-2026-11-0784
 road-haulier-freight-invoice-780/valid-ubl.xml	VAT	DE141421358	FR-2026-11-0784
 romanian-mill-cereals-reverse-charge/valid-cii.xml	VAT	RO18472634	MS-2026-001938
@@ -218,6 +222,8 @@ solar-credit-note/valid-cii.xml	VAT	DE246813573	SOL-GS-2026-0041
 solar-credit-note/valid-ubl.xml	VAT	DE246813573	SOL-GS-2026-0041
 solar-installer-many-lines/valid-cii.xml	VAT	DE246813573	SOL-2026-0733
 solar-installer-many-lines/valid-ubl.xml	VAT	DE246813573	SOL-2026-0733
+steel-stockholder-tonnes-alloy-surcharge/valid-cii.xml	VAT	DE284573913	SK-RE-2026-11-2093
+steel-stockholder-tonnes-alloy-surcharge/valid-ubl.xml	VAT	DE284573913	SK-RE-2026-11-2093
 swedish-conference-exempt/valid-cii.xml	VAT	SE556677889901	KG-260981
 swedish-conference-exempt/valid-ubl.xml	VAT	SE556677889901	KG-260981
 swedish-publisher-credit-note-eur-sek/valid-cii.xml	VAT	SE556784312201	KF-2026-0412
@@ -280,6 +286,8 @@ xrechnung-2026-school-roof-partial-final-876/valid-cii.xml	VAT	DE273849154	DH-20
 xrechnung-2026-school-roof-partial-final-876/valid-ubl.xml	VAT	DE273849154	DH-2026-0311-SR
 xrechnung-2026-school-trip-coach-7-and-19/valid-cii.xml	VAT	DE294617388	BR-2026-11-0387
 xrechnung-2026-school-trip-coach-7-and-19/valid-ubl.xml	VAT	DE294617388	BR-2026-11-0387
+xrechnung-2026-waste-collection-quarter-prepaid/valid-cii.xml	VAT	DE293184768	RE-Q3-2026-04471
+xrechnung-2026-waste-collection-quarter-prepaid/valid-ubl.xml	VAT	DE293184768	RE-Q3-2026-04471
 xrechnung-austrian-consultant/valid-cii.xml	VAT	ATU24680245	2026-AT-0917
 xrechnung-austrian-consultant/valid-ubl.xml	VAT	ATU24680245	2026-AT-0917
 xrechnung-canteen-corrected/valid-cii.xml	VAT	DE293571041	KB-2026-11-0417-K

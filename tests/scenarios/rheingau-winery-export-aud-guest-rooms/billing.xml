@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A Rheingau winery invoices an Australian importer in Australian
+     dollars: three wines shipped to Sydney as an export (G, exempt under
+     § 4 Nr. 1a UStG) with an early order discount of 2 % on the wines
+     (506.88) and the export papers charged on the document, both also
+     under G, and, from the buyer's visit to the estate, six nights in the
+     winery's guest rooms at 7 % and the breakfasts at 19 %, which are
+     taxed where the estate lies. The VAT is accounted for in euros
+     (BT-6): AUD 95.64 at 1.7412 AUD per EUR is EUR 54.93 (BT-111). The
+     importer paid a deposit of AUD 7500.00 when ordering (BT-113); the
+     rest goes by an international credit transfer (30) with IBAN and
+     BIC. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>WH-EX-2026-0093</DocumentNumber>
+  <IssueDate>2026-11-27</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>AUD</DocumentCurrencyCode>
+  <TaxCurrencyCode>EUR</TaxCurrencyCode>
+  <PaymentDueDate>2027-01-11</PaymentDueDate>
+  <BuyerReference>PO SC-2026-311</BuyerReference>
+  <PurchaseOrderReference>SC-2026-311</PurchaseOrderReference>
+  <PaymentTerms>Payable within 45 days by bank transfer; deposit of AUD 7,500.00 received on 2026-09-14.</PaymentTerms>
+  <Note><Content>VAT in EUR at the rate of the European Central Bank of 26 November 2026: 1 EUR = 1.7412 AUD.</Content></Note>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Weingut Hohenstein GbR</Name>
+    <VATIdentifier>DE271394650</VATIdentifier>
+    <PostalAddress><Line1>Rheinallee 41</Line1><City>Eltville am Rhein</City><PostCode>65343</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Export</ContactPoint><Telephone>+49 6123 70415</Telephone><Email>export@weingut-hohenstein.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Southern Cellars Pty Ltd</Name>
+    <LegalRegistrationIdentifier>51 824 753 556</LegalRegistrationIdentifier>
+    <PostalAddress><Line1>88 Bourke Street</Line1><City>Surry Hills</City><PostCode>2010</PostCode><Region>NSW</Region><CountryCode>AU</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Accounts Payable</ContactPoint><Email>ap@southerncellars.example</Email></Contact>
+  </Buyer>
+  <Delivery>
+    <RecipientName>Southern Cellars Pty Ltd, Bonded Warehouse</RecipientName>
+    <ActualDeliveryDate>2026-11-20</ActualDeliveryDate>
+    <Address><Line1>14 Coal Pier Road</Line1><City>Port Botany</City><PostCode>2036</PostCode><Region>NSW</Region><CountryCode>AU</CountryCode></Address>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>30</PaymentMeansCode>
+    <RemittanceInformation>WH-EX-2026-0093</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE45510500150037151526</AccountIdentifier><AccountName>Weingut Hohenstein GbR</AccountName><ServiceProviderIdentifier>NASSDE55XXX</ServiceProviderIdentifier></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>506.88</Amount><BaseAmount>25344.00</BaseAmount><Percentage>2</Percentage><VATCategoryCode>G</VATCategoryCode><VATRate>0</VATRate><Reason>Early order discount</Reason><ReasonCode>95</ReasonCode></DocumentAllowance>
+  <DocumentCharge><Amount>95.00</Amount><VATCategoryCode>G</VATCategoryCode><VATRate>0</VATRate><Reason>Export declaration and certificate of origin</Reason></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>26484.00</LineNetTotal>
+    <AllowanceTotal>506.88</AllowanceTotal>
+    <ChargeTotal>95.00</ChargeTotal>
+    <TotalWithoutVAT>26072.12</TotalWithoutVAT>
+    <VATTotal>95.64</VATTotal>
+    <VATTotalInAccountingCurrency>54.93</VATTotalInAccountingCurrency>
+    <TotalWithVAT>26167.76</TotalWithVAT>
+    <PaidAmount>7500.00</PaidAmount>
+    <AmountDue>18667.76</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>24932.12</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>G</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Steuerfreie Ausfuhrlieferung, § 4 Nr. 1a UStG</ExemptionReason><ExemptionReasonCode>VATEX-EU-G</ExemptionReasonCode></VATBreakdown>
+  <VATBreakdown><TaxableAmount>1008.00</TaxableAmount><VATAmount>70.56</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>132.00</TaxableAmount><VATAmount>25.08</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>720</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>10692.00</NetAmount>
+    <PriceDetails><NetPrice>14.85</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>G</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>2024 Hattenheimer Riesling Kabinett trocken, 0.75 l</Name><SellerIdentifier>R-KAB-24</SellerIdentifier><ClassificationIdentifier schemeID="HS">22042109</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>360</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>9864.00</NetAmount>
+    <PriceDetails><NetPrice>27.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>G</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>2022 Assmannshäuser Spätburgunder, 0.75 l</Name><SellerIdentifier>SB-22</SellerIdentifier><ClassificationIdentifier schemeID="HS">22042179</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>240</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>4788.00</NetAmount>
+    <PriceDetails><NetPrice>19.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>G</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Riesling Sekt brut, traditionelle Flaschengärung, 0.75 l</Name><SellerIdentifier>SEKT-RB</SellerIdentifier><ClassificationIdentifier schemeID="HS">22041093</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>1008.00</NetAmount>
+    <BillingPeriod><StartDate>2026-09-14</StartDate><EndDate>2026-09-20</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>168.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Guest room, double, per night</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>132.00</NetAmount>
+    <PriceDetails><NetPrice>22.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Breakfast</Name></ItemInformation>
+  </Line>
+</BillingDocument>

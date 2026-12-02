@@ -680,6 +680,10 @@ spaces are dropped from a tax number as from a VAT identifier (the
 slashes are kept), so it counts once. A self-billed invoice is keyed like
 any other, by the seller's identifier (the contractor's, not that of the
 buyer who issues it) and BT-1.
+`resend-steel-stockholder-spaced` is the invoice of
+`steel-stockholder-tonnes-alloy-surcharge` sent again with the VAT
+identifier written `DE 284 573 913` and the number in lower case: it
+counts once.
 `debit-note-interest` shows a
 limit of the key: a debit note not subject to VAT (O) must not carry the
 seller's VAT identifier (BR-O-02), so its key is built from the tax

@@ -2836,6 +2836,32 @@ and e-mail addresses, and fails the run if it finds one.
   CII-DT-106). `resend-forestry-self-billed-spaced` is that invoice sent
   again with its number in lower case and the tax number with spaces
   around the slashes: one document for the server.
+  A steel stockholder bills a machine builder per tonne: plates in
+  kilograms with a base quantity of 1000 KGM, a bar in tonnes with three
+  decimals, the flame cutting and an alloy surcharge of 1500.6875 rounded
+  as line charges, a quantity discount on a line, a loyalty discount of
+  1.5 % and the freight on the document, and the VAT due on the delivery
+  date (BT-8 code 35); its variants add a VAT point date besides the code
+  (BR-CO-03), write the code as 1 (BR-CL-06, in CII also
+  FX-SCH-A-000588), drop the surcharge's reason (BR-44, BR-CO-24) and, in
+  UBL, name the profile MINIMUM of Factur-X in BT-24 (BR-INVOCHECK-4).
+  `resend-steel-stockholder-spaced` is that invoice sent again with the
+  VAT identifier in groups and the number in lower case: one document.
+  A Rheingau winery bills an Australian importer in AUD with the VAT
+  accounted for in EUR (BT-6, BT-111): wines exported (G) with an early
+  order discount and the export papers on the document under G, guest
+  rooms at 7 % and breakfasts at 19 % from the importer's visit, a
+  deposit deducted and an international credit transfer (30) with BIC;
+  its variants put a wine at 19 % (BR-G-05), write the buyer's country as
+  AUS (BR-CL-14), the payment means as 99 (BR-CL-16) and charge the export
+  papers without VAT category (BR-37, BR-G-08; in CII also the schema and
+  FX-SCH-A-000481), each in CII with the code list rule of ZUGFeRD. A
+  waste disposal company bills a town in XRechnung for a quarter (BG-14),
+  each line with a period within it, a skip of rubble by weight in
+  tonnes, three monthly instalments deducted (BT-113); its variants let
+  the skip's transport end after the quarter (PEPPOL-EN16931-R111,
+  reject), deduct one instalment only (BR-CO-16) and drop the seller's
+  post code (BR-DE-4) or the buyer's city (BR-DE-8), both reject.
   One case
   cannot be a variant: CEN does not report BR-CO-25 (an amount due
   without due date or payment terms). Nor does CEN check that the amount
