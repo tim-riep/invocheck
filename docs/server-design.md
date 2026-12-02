@@ -1828,7 +1828,9 @@ are its finding numbers.
   `measurement.database`), a setting of its own rather than the main
   database's; `db copy` (H9) moves `main.db` and `measure.db` of a
   stopped single node into empty PostgreSQL databases, text PostgreSQL
-  refuses made valid (AU2).
+  refuses made valid (AU2); a measurement server leaves a schema
+  made already alone at its start, so it cannot deadlock with another
+  server's ingest (AV4).
 - Audit log (`audit_log` in `main.db`, kept `audit.retention`, 365
   days): logins, failed logins, logouts and every change by the panels
   and the subcommands, never a secret; writing it never fails a request.

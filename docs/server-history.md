@@ -3082,8 +3082,9 @@ headers and reporters. Six findings.
 Reviewed the night's commits since `0bcf3c7` not reviewed yet (the
 measurement's lock order and its fix) and the server for text from
 outside the server that reaches the database: the answers of callback
-receivers and OIDC providers, and the panels' remaining forms. Three
-findings, all of the class of AU.
+receivers and OIDC providers, and the panels' remaining forms; a full
+run on PostgreSQL found the fourth. Four findings, three of the class
+of AU.
 
 - **AV1 An OIDC subject PostgreSQL cannot hold failed the login with an
   internal error.** AU made `ValidEmail` refuse an address with a NUL or
@@ -3108,6 +3109,18 @@ findings, all of the class of AU.
   groups of the tenant's OIDC page are refused as `oidc.bad_text` (400)
   when they hold a NUL or bytes that are not UTF-8. Test
   `TestOIDCSettingsPage`.
+
+- **AV4 A measurement server starting next to one taking batches could
+  fail to start on PostgreSQL.** Every start ran the schema's statements
+  (`CREATE TABLE` and `CREATE INDEX ... IF NOT EXISTS`) under the schema
+  lock. On tables that exist they still lock them, one after another
+  (an index a share lock), while another server's ingest locks the same
+  tables in its own order: the two deadlocked and the starting server
+  ended with "deadlock detected" (seen as `TestServeMeasurementPostgres`
+  failing now and then in a full PostgreSQL run). The schema is now
+  made only when `measure_version` does not record it yet. Test
+  `TestOpenPostgresBesideIngest` (it timed out without the fix); the
+  test of two servers now also reports a server's error when it fails.
 
 Reviewed and left as they are: the measurement's sort by tenant, key and
 time (`fbbc0aa`) keeps the batch's order within a key's minute and the
