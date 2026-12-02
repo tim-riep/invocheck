@@ -216,6 +216,9 @@ func (a *Admin) fail(w http.ResponseWriter, rq *request, status int, key string)
 }
 
 func (a *Admin) internal(w http.ResponseWriter, rq *request, err error) {
+	if a.p.clientGone(w, rq.r, err) {
+		return
+	}
 	a.p.o.Log.Error("admin panel", "path", rq.r.URL.Path, "error", err.Error())
 	a.fail(w, rq, http.StatusInternalServerError, "error.internal")
 }

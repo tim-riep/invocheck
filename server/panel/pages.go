@@ -144,14 +144,6 @@ func (p *Panel) upload(w http.ResponseWriter, r *http.Request, rq *request) {
 	done(err != nil && !errors.Is(err, context.DeadlineExceeded) && r.Context().Err() == nil)
 	if err != nil {
 		switch {
-		case r.Context().Err() != nil:
-			// The browser left (the tab closed, the upload given up):
-			// nobody reads the answer, and it is no error of the
-			// server. It was answered as an internal error, logged
-			// and counted among the 5xx answers; the API answers
-			// 499 too.
-			w.WriteHeader(StatusClientClosed)
-			return
 		case errors.Is(err, context.DeadlineExceeded):
 			again(http.StatusServiceUnavailable, "upload.timeout")
 			return

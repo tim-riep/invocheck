@@ -5,6 +5,7 @@ import (
 	"errors"
 	"io"
 	"iter"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -306,5 +307,34 @@ func TestAdminDeleteLeftovers(t *testing.T) {
 	es, err := db.AuditEvents(ctx, store.AuditFilter{AllTenants: true})
 	if err != nil || len(es) != 1 || es[0].Action != store.AuditTenantDelete {
 		t.Errorf("audit log %v %v: want the deletion", es, err)
+	}
+}
+
+// An export whose owner left before it was written is answered 499 and
+// logged at level INFO, not as the server's error (BN1): every panel's
+// internal error of a request whose client has left is.
+func TestExportOfAClientThatLeft(t *testing.T) {
+	db, err := storetest.Open(t, filepath.Join(t.TempDir(), "main.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	tn, err := db.CreateTenant(context.Background(), "acme", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var logs strings.Builder
+	rm := retention.New(retention.Options{DB: db, BufferDir: t.TempDir()})
+	p := New(Options{DB: db, Retention: rm, Log: slog.New(slog.NewTextHandler(&logs, nil))})
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	r := httptest.NewRequestWithContext(ctx, http.MethodPost, "/panel/export", nil)
+	w := httptest.NewRecorder()
+	p.export(w, r, &request{r: r, tenant: &tenancy.Tenant{ID: tn.ID, Slug: tn.Slug}, lang: "en"})
+	if w.Code != StatusClientClosed {
+		t.Errorf("status %d, want %d", w.Code, StatusClientClosed)
+	}
+	if strings.Contains(logs.String(), "level=ERROR") || !strings.Contains(logs.String(), "the client left") {
+		t.Errorf("logs:\n%s", logs.String())
 	}
 }

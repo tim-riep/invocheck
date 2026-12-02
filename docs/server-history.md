@@ -3890,4 +3890,12 @@ outbox, proxy, checker) four times in a row.
   such a request 499 already. The panel now answers 499
   (`panel.StatusClientClosed`) without an error log; the check stays
   counted against the daily quota, as in the API. Test:
-  `TestPanelUploadBrowserLeaves` (fails without the fix).
+  `TestPanelUploadBrowserLeaves` (fails without the fix). The same held
+  for every other page whose work ended with the request (an owner or
+  administrator who left an export of a large archive while it was
+  written): both panels' internal errors that are the cancellation of a
+  request whose client has left are now answered 499 and logged at level
+  INFO. Work that goes on without the request's context (a tenant's
+  deletion, the record of a check) still fails as an internal error.
+  Test:
+  `TestExportOfAClientThatLeft` (fails without the fix).

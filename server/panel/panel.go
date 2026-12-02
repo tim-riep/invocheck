@@ -6,6 +6,7 @@ package panel
 
 import (
 	"bytes"
+	"context"
 	"crypto/subtle"
 	"embed"
 	"errors"
@@ -412,7 +413,14 @@ func (p *Panel) fail(w http.ResponseWriter, rq *request, status int, key string)
 }
 
 // internal logs err and answers 500.
+// A request whose client has left is answered StatusClientClosed instead
+// (clientGone): a browser that left an upload during its check, or an
+// export while it was written, was logged as the server's error and
+// counted among the 5xx answers (BN1).
 func (p *Panel) internal(w http.ResponseWriter, rq *request, err error) {
+	if p.clientGone(w, rq.r, err) {
+		return
+	}
 	p.o.Log.Error("panel", "tenant", rq.tenant.Slug, "path", rq.r.URL.Path, "error", err.Error())
 	p.fail(w, rq, http.StatusInternalServerError, "error.internal")
 }
@@ -434,3 +442,19 @@ func clientIP(r *http.Request) string { return httpx.ClientAddr(r) }
 // its answer (nginx's 499): it is written for the log line and the
 // metrics, not for the client.
 const StatusClientClosed = 499
+
+// clientGone answers StatusClientClosed if the request's client has left
+// and err is what that did to the request's work (context.Canceled), and
+// reports whether it did: nobody reads the answer, and it is no error of
+// the server, so it is logged at level INFO, not as an internal error.
+// An error of work that went on without the request's context (a tenant's
+// deletion, the record of a check) stays an internal error. The API
+// answers such a request 499 too.
+func (p *Panel) clientGone(w http.ResponseWriter, r *http.Request, err error) bool {
+	if r.Context().Err() == nil || !errors.Is(err, context.Canceled) {
+		return false
+	}
+	p.o.Log.Info("panel: the client left", "path", r.URL.Path, "error", err.Error())
+	w.WriteHeader(StatusClientClosed)
+	return true
+}

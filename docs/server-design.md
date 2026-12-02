@@ -1707,8 +1707,9 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   again (V3, U3).
 - Shared entry: exact e-mail domains, a neutral 401 and a fixed delay
   for every address; the shared API takes the tenant from the key.
-- A panel upload whose browser leaves during the check is answered 499
-  and not logged as an error, as in the API (BN1).
+- A panel request whose browser has left (an upload during its check,
+  an export while it is written) is answered 499 and logged at INFO, not
+  as an internal error, as in the API (BN1).
 - Statistics on the tenant panel too, counts of the own tenant only;
   the overview's chart waits at most 3 s for the measurement (F2).
 - The HTML report is shown in a sandboxed frame with its own CSP;
