@@ -406,7 +406,10 @@ client ───────────────▶ queued ─────�
   `expires_at = finished_at + buffer.ttl` (default 24 h; per-tenant
   override `settings.buffer_ttl`). A sweeper runs every `buffer.sweep`
   (default 5 min) and deletes expired rows and files; a GET of an expired
-  job is 410. A job whose input cannot be read from the buffer, or whose
+  job is 410. A job is marked expired only once its files are removed,
+  so files the buffer could not remove (a shared provider out of reach)
+  are tried again by the next sweep, not left until the next start
+  (BD1). A job whose input cannot be read from the buffer, or whose
   report cannot be stored, for an error that may pass (a shared buffer's
   provider out of reach) is queued again after 5 s, counted towards
   `jobs.max_attempts`, and fails (refunded) only after them; a missing
@@ -1390,7 +1393,8 @@ sealed buffer: submitted on A, served by both, deleted on B); the
 overlap refusals of `OpenBuffer`; all on SQLite and PostgreSQL.
 `deploy/ha` keeps the buffer in MinIO (H8) and `run.sh` passes with it.
 The expiry sweep runs under a lease since (H6); the orphan sweep runs
-once at each gateway's start.
+once at each gateway's start, and every six hours by the gateway that
+holds the sweep's lease (BD2).
 *Plan, as found after H2:* the jobs manager is the one writer; give it a
 `blob.Store` for the buffer (`blob.NewFS(data_dir/buffer)` by default,
 which keeps today's layout `{slug}/{job id}/{file}`, so its tests and
@@ -1722,6 +1726,9 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   same place share one provider, nested places are warned of, keys are
   refused rather than repaired, `fs` opens everything through an
   `os.Root` (AK1, AL1, AL3, AM2, AN2).
+- The buffer's expiry sweep marks a job expired only after its files
+  are gone, so a removal that failed is tried again (BD1); files
+  without their job go every six hours, not only at a start (BD2).
 - Done jobs are archived right after they end and by an hourly sweep;
   a failing provider is skipped without holding the others (U2, R5, Z1,
   Z2). On a shared database the sweep leaves jobs younger than ten

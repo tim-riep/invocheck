@@ -671,7 +671,7 @@ with their defaults; the main ones:
 | `jobs.no_worker_wait` | `10m` | How long after its submission an asynchronous job waits for a healthy worker (gateway) before it fails; tried again every 5 s meanwhile. 0 fails at once |
 | `jobs.max_attempts` | `3` | Starts of a job (a restart re-queues the jobs that were running; a check whose workers broke the connection counts too, as does a start whose input could not be read from, or report not stored in, a buffer provider out of reach) before it fails |
 | `buffer.ttl` | `24h` | How long a finished job, its input and its reports are kept; per tenant with `tenant set-buffer-ttl`; at most `buffer.max_ttl` |
-| `buffer.sweep` | `5m` | Interval of the sweeper that removes expired jobs |
+| `buffer.sweep` | `5m` | Interval of the sweeper that removes expired jobs (and, every six hours, files without their job) |
 | `buffer.keep_expired` | `168h` | How long an expired job still answers 410 (then 404) |
 | `buffer.max_ttl` | `720h` | The longest buffer TTL a tenant's owner may set in the panel; lowered later, it also shortens the TTLs owners chose before; the admin panel can set a lower cap per tenant |
 | `buffer.provider` | none | Where the jobs' inputs and reports are kept: without a `type`, in `data_dir/buffer`; otherwise a provider with the fields of a `blob.providers` entry (`type: s3`, `endpoint`, `bucket`, `prefix`, ...; `sftp`; `fs` with `root`), which several gateways share. It must be a place of its own, apart from every provider of `blob.providers` (the start refuses an overlap). With `blob.encryption` on, its files are sealed with the tenant's data key like archives (those in `data_dir/buffer` stay in the clear). Environment: `INVOCHECK_BUFFER_PROVIDER_TYPE`, `..._ENDPOINT`, `..._BUCKET`, ... |
@@ -1318,9 +1318,13 @@ providers).
 holds checks for hours or days and is not worth a backup: after a
 restore, jobs whose files are missing answer 410 like expired ones, and
 the files of jobs the restored database does not have (made after the
-backup) are removed at the next start, as are those a crash left between
-a submission's files and its record (directories older than ten minutes
-without their job; a directory of a slug without a tenant is left). The
+backup) are removed at the next start and every six hours by the
+sweeping gateway, as are those a crash left between a submission's files
+and its record or a removal that failed (directories older than ten
+minutes without their job; a directory of a slug without a tenant is
+left). A job past its expiry whose files the buffer could not remove
+stays unexpired (answered 410 all the same) until a later sweep removes
+them. The
 archive is the storage providers'; back them up with their own means and
 keep the restore in step with the database's (an archive record without
 its objects is listed but its download is 404). Objects without a

@@ -3448,3 +3448,52 @@ to one ends the session of another (documented by the path mode's one
 origin); the outbox drops a whole batch the measurement server refuses
 (400), which only events of a different server version could cause,
 since the outbox validates each event as it is recorded.
+
+## Fifty-first review after M14 (BD)
+
+Reviewed the night's newest commits (BC1 and the flake fix of the
+deleted job's files) and the server once more, with an eye on what
+stays behind in the buffer and the daily quota: the jobs manager's
+runner, retries, finish and sweeps, the store's queue, expiry and
+purge, the worker protocol and the gateway's pool, the callback guard,
+dialer and dispatch, the tenant limits and shared check slots, the API's
+sync and job handlers, the panels' uploads, job files, sessions, logins,
+OIDC flow and shared login, the measurement ingest and outbox, the
+sealing and its escape, the retention archive and sweep, the tenancy
+resolver and the path cleaning's redirect. The full server suite ran
+with `-race` on SQLite and once more on PostgreSQL 17 (all 26 packages
+green); the store and jobs packages also with `-race` on PostgreSQL.
+
+- **BD1 A job whose files could not be removed at its expiry kept them
+  until the next start.** The buffer's expiry sweep marked a batch of
+  jobs expired and then removed their files; a removal that failed (a
+  shared provider out of reach for the moment) was logged, but the job
+  was expired already, and no later sweep looked at it again: the
+  client's invoice and report stayed in the buffer past its TTL until
+  the next start's sweep of orphans, which may be months away. The
+  sweep now removes the files first and marks only the jobs whose files
+  are gone (`store.DB.ExpiringJobs`, paging past the failures, and
+  `MarkExpired`); the others stay finished past their expiry (answered
+  410 as expired all the same) and the next sweep tries again. After 20
+  failed removals a sweep leaves the rest to the next one, as each
+  would wait for the provider's timeout. Tests `TestSweepRemoveRetried`
+  (fails without the fix) and `TestExpiringJobsAndMarkExpired`.
+- **BD2 Files without their job were removed only at a start.** A job
+  deleted by its client while the buffer could not remove its files
+  (the row goes first, so the runner's finish and the deletion agree)
+  left them, with the client's data, until the next start. The gateway
+  that sweeps now also removes the files without their job every six
+  hours (`jobs.OrphanSweep`). Test `TestSweepOrphansPeriodically`
+  (fails without it).
+- **Docs:** the API guide and the README say that a job given up after
+  `jobs.max_attempts` starts and a sync check whose client went away
+  stay counted against the daily quota, as the code does (and
+  `TestBrokenWorkersCountAttempts` now checks it).
+
+Reviewed and left as they are: a job failed after its report was
+partly stored keeps the stored report file until its expiry (the
+panel's links and the API serve a report of a done job only); the panel's
+uploads are bounded by the checks at once and the daily quota, not by
+the requests a minute of the API; a callback attempt that cannot read
+its job, tenant or report (a database or buffer out of reach) counts as
+an attempt, as the schedule spans hours.
