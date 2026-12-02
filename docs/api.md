@@ -44,8 +44,11 @@ Programs branch on `code`; `message` is for people. The codes:
 Every 429 and 503 carries `Retry-After` in seconds: wait that long and
 try again. A check the server failed (5xx, `failed` job) does not count
 against the daily quota, except one that ran out of time (`sync_timeout`,
-or a job past `jobs.check_timeout`); an invalid invoice is a successful
-check with verdict `invalid`.
+or a job past `jobs.check_timeout`), a job given up after
+`jobs.max_attempts` starts (`gave up after N attempts`: its invoice may
+be what broke the workers) and a synchronous check whose client went
+away before the answer; an invalid invoice is a successful check with
+verdict `invalid`.
 
 ## PDF (ZUGFeRD, Factur-X)
 

@@ -427,13 +427,16 @@ func (w *brokenWorkers) Check(ctx context.Context, req checker.Request) (*invoch
 // A job whose workers broke off its check waits for another worker, but
 // each such start counts as an attempt: after MaxAttempts it fails,
 // instead of being sent to the workers every few seconds until
-// NoWorkerWait.
+// NoWorkerWait. Such a job stays counted against the daily quota (its
+// invoice may be what broke the workers), as the API guide says.
 func TestBrokenWorkersCountAttempts(t *testing.T) {
 	ctx := context.Background()
 	db, tn, dir := setup(t)
 	w := &brokenWorkers{}
+	rf := &refunds{}
 	m := New(Options{DB: db, Worker: w, Dir: dir, Runners: 1, Queue: 10, CheckTimeout: time.Minute,
-		MaxAttempts: 2, TTL: time.Hour, KeepExpired: time.Hour, NoWorkerWait: time.Hour, NoWorkerRetry: 10 * time.Millisecond})
+		MaxAttempts: 2, TTL: time.Hour, KeepExpired: time.Hour, NoWorkerWait: time.Hour, NoWorkerRetry: 10 * time.Millisecond,
+		Refund: rf.refund})
 	cctx, cancel := context.WithCancel(ctx)
 	defer func() { cancel(); m.Stop(time.Second) }()
 	if err := m.Start(cctx); err != nil {
@@ -446,6 +449,13 @@ func TestBrokenWorkersCountAttempts(t *testing.T) {
 	got := waitState(t, db, tn.ID, j.ID, store.StateFailed)
 	if w.calls.Load() != 2 || !strings.Contains(got.Error, "gave up after 2 attempts") {
 		t.Errorf("calls %d, error %q: want 2 calls, then given up", w.calls.Load(), got.Error)
+	}
+	// The refund would follow the end in the table: stopping the
+	// manager waits for the runner to be through with the job.
+	cancel()
+	m.Stop(time.Second)
+	if rf.n() != 0 {
+		t.Errorf("%d refunds of a job given up after its attempts, want 0", rf.n())
 	}
 }
 
