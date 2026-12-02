@@ -129,11 +129,16 @@ func NewResolver(c config.Tenancy, trustProxy []string, dir Directory) *Resolver
 
 // Host is the host name the request was sent to, lower case without port:
 // X-Forwarded-Host if the request comes from a trusted proxy, else Host.
+// Of several values the last is taken: the one the trusted proxy wrote. A
+// proxy that appends to the header (Apache's mod_proxy) leaves the
+// client's own values before it, and the first let a client of
+// acme.example.com name admin.example.com, past a proxy that keeps the
+// admin panel's host to its own network (review BL2).
 func (rs *Resolver) Host(r *http.Request) string {
 	h := r.Host
-	if fh := r.Header.Get("X-Forwarded-Host"); fh != "" && rs.trusted(r.RemoteAddr) {
-		h, _, _ = strings.Cut(fh, ",")
-		h = strings.TrimSpace(h)
+	if vs := r.Header.Values("X-Forwarded-Host"); len(vs) > 0 && rs.trusted(r.RemoteAddr) {
+		all := strings.Join(vs, ",")
+		h = strings.TrimSpace(all[strings.LastIndexByte(all, ',')+1:])
 	}
 	if host, _, err := net.SplitHostPort(h); err == nil {
 		h = host

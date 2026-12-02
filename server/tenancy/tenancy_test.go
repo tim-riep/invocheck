@@ -59,6 +59,10 @@ func TestSubdomain(t *testing.T) {
 		// X-Forwarded-Host only from a trusted proxy.
 		{"proxy.local", "10.1.2.3:5000", "beta.example.com", "beta", "", TenantKind},
 		{"acme.example.com", "192.0.2.1:5000", "beta.example.com", "acme", "", TenantKind},
+		// A proxy that appends: the last value is the proxy's, those
+		// before it the client's own (BL2).
+		{"proxy.local", "10.1.2.3:5000", "admin.example.com, beta.example.com", "beta", "", TenantKind},
+		{"proxy.local", "10.1.2.3:5000", "admin.example.com,acme.example.com:8443", "acme", "", TenantKind},
 	} {
 		r := httptest.NewRequest("GET", "/api/v1/check", nil)
 		r.Host = tc.host

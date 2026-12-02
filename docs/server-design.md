@@ -317,7 +317,9 @@ process): `outbox_events(id, batch_id NULL, created_at, payload_json)` and
   panel and the bare base domain the shared entry point. The paths below
   the host are the same as in path mode without the slug. Behind a proxy,
   the `Host` header is used; `X-Forwarded-Host` only when
-  `http.trust_proxy` names the proxy's network.
+  `http.trust_proxy` names the proxy's network, and of several values the
+  last, which the proxy wrote (one that appends leaves the client's own
+  before it, BL2).
 
 A slug is a DNS label, `^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$`, unique,
 immutable once created (the admin can rename the tenant, not the slug;

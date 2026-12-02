@@ -25,7 +25,7 @@ http:
   max_body: 64MiB               # largest request, also the largest invoice
   max_nodes: 1000000            # most nodes (elements, attributes, texts) of an invoice; a check holds them as a tree of some hundred bytes each. 0: 4,000,000; negative: no limit
   sync_timeout: 60s             # a synchronous check that takes longer answers 503
-  trust_proxy: []               # CIDRs of reverse proxies whose X-Forwarded-Host is believed
+  trust_proxy: []               # CIDRs of reverse proxies whose X-Forwarded-Host and -For are believed
   insecure_cookies: false       # true only for development over plain http (panel cookies without Secure)
   public_url: ""                # e.g. https://invocheck.example.com; the OIDC redirect URI is built from it (empty: from the request)
   rate_per_key: 0               # API requests per minute and API key (burst as many); beyond: 429. 0 is off
