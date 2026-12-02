@@ -248,3 +248,86 @@ Reconcile, Export und Löschung laufen jetzt im Stack gegen MinIO und
 SFTP, auch mit Verschlüsselung. Nach dem Lauf kam nur ein Commit mit
 Testszenarien hinzu (`c543289`); dafür wurden die Szenariotests des
 Wurzelmoduls erneut ausgeführt.
+
+## Dritte Nacht
+
+Stand: 2. Dezember 2026, 08:35 UTC. Umfang: 226 Commits seit `0bcf3c7`
+(1. Dezember etwa 19:30 UTC bis 2. Dezember 08:33 UTC). Gegen 21:45 UTC
+wurde der Container neu gestartet; die Arbeit lief danach auf demselben
+Branch weiter. Ein weiterer Neustart ist nicht bekannt (die Commit-Historie
+zeigt nur Pausen von 20 bis 30 Minuten, z. B. 05:12–05:35 und
+07:00–07:26 UTC). Die Arbeit lief in zwei Spuren (zweite Spur im Worktree
+`invocheck-laneb`, Branch `laneb`). Bei der Zusammenführung war die zweite
+Spur vollständig gepusht und ohne offene Änderungen; es musste nichts
+verworfen werden. Worktree und lokaler Branch `laneb` wurden entfernt. Es
+liefen keine Compose-Stacks aus `deploy/`.
+
+### Was dazugekommen ist
+
+- **Hochverfügbarkeit (HA-Meilensteine H1–H9 erledigt):** PostgreSQL als
+  zweiter Treiber der Hauptdatenbank (`database.driver`, `database.dsn`,
+  Migrationen unter Advisory Lock), die Tabelle `jobs` als Warteschlange
+  mit Leases (SKIP LOCKED, Round Robin über Mandanten), gemeinsame
+  Rate-Limits und Login-Limits über Gateways, Leader-Leases für Sweeps,
+  Export und Callback-Zustellung, Buffer in einem gemeinsamen Blob-Provider
+  (`buffer.provider`), gemeinsame Messdatenbank auf PostgreSQL, OIDC-Login
+  über Gateways hinweg, `db copy` von SQLite nach PostgreSQL, Compose-Setup
+  `deploy/ha` mit zwei Gateways hinter Caddy und Failover-Test.
+- **Reviews AS bis BR (40. bis 65. Review nach M14):** rund 100 Commits mit
+  Korrekturen, u. a. Fencing von Job-Enden über die Lease, Zeit vom
+  Datenbankserver, Lock-Reihenfolge der Messung (Deadlocks auf PostgreSQL),
+  Text, den PostgreSQL nicht speichern kann (NUL, kein UTF-8), Mandanten-
+  Limits bei Datenbankfehlern (letzte bekannte Werte, 2-s-Timeout, Lesen
+  im Hintergrund statt im Claim), Upload-Slots pro Mandant begrenzt,
+  X-Forwarded-For/-Host hinter vertrauenswürdigen Proxys, 503 statt 401/404
+  bei Datenbankfehlern, 499 für abgebrochene Clients, Ablauf- und
+  Lösch-Sweeps des Buffers bei nicht entfernbaren Dateien, `db restore`
+  mit WAL (`VACUUM INTO`), Steuerzeichen in CLI-Ausgaben, sowie Rennen
+  zwischen Login/Owner-Aktionen und Deaktivierung, Passwortwechsel oder
+  SSO-Unlink (BN, BR).
+- **Verschlüsselung at rest** (bereits vor dem Neustart begonnen): Paket
+  `seal` mit eigenem Schlüssel je Objekt (HKDF), Escape für Klartext, der
+  wie ein versiegeltes Objekt beginnt, Datenschlüssel bleiben nach Restore
+  erhalten.
+- **Konfiguration:** Warnung bei unbekannten `INVOCHECK_`-Variablen; Test,
+  dass alle Variablen der Deploy-Dateien gültige Schlüssel sind.
+- **Testszenarien:** etwa 50 Commits mit neuen Szenarien (u. a. Norwegen,
+  Ungarn, Tschechien, Slowakei, Irland, Schweden, Schweiz, Italien,
+  XRechnung-Releases 2.1.0–2.4.0, Rechnungsarten 384/387/393/394/395/575/
+  780/876, IPSI/IGIC, Reverse Charge, Skonto, Lastschrift).
+- **CI:** Store-Pakete zusätzlich auf PostgreSQL, auch auf der ältesten im
+  README genannten Version (13); der Race-Lauf bleibt auf SQLite.
+
+### Was geprüft wurde
+
+- Docker-E2E **wirklich gelaufen, aber nur einmal**: Verifikationslauf
+  22:39–22:55 UTC auf `805404c` (siehe Abschnitt oben): `deploy/e2e/run.sh`,
+  `E2E_ENCRYPT=1 deploy/e2e/run.sh` und `deploy/ha/run.sh` alle PASS. Die
+  rund 190 späteren Commits (Reviews AS–BR) wurden **nicht** mehr im
+  Docker-Stack geprüft.
+- Je Review: `go test -race -count=1 ./...` des Servers auf SQLite und die
+  betroffenen Pakete auf einem lokalen PostgreSQL (in den Review-Abschnitten
+  von `docs/server-history.md` vermerkt).
+- Abschluss: `go build ./...` und `go vet ./...` in Wurzel und `server/`
+  auf dem Endstand sauber; Arbeitsbaum sauber, alles gepusht.
+
+### Bekannte Lücken
+
+- Kein Docker-E2E- und kein HA-Compose-Lauf nach `805404c`.
+- Der Race-Lauf in CI deckt PostgreSQL nicht ab; auf PostgreSQL laufen
+  nur die Store-Pakete ohne `-race`.
+- Punkte, die die Reviews bewusst so gelassen haben (z. B. Warteschlangen-
+  Obergrenzen und Limit-Cache über Gateways, Neuberechnung der Messung
+  über Gateways), stehen in `docs/server-history.md` und in der
+  Zusammenfassung von `docs/server-design.md`.
+- Peppol BIS Billing 3.0 fehlt weiterhin mangels Lizenz.
+
+### Empfohlene nächste Schritte
+
+1. Vollständigen Verifikationslauf wiederholen: `deploy/e2e/run.sh`, mit
+   `E2E_ENCRYPT=1`, und `deploy/ha/run.sh` auf dem aktuellen Stand.
+2. `go test -race` der Store-Pakete auf PostgreSQL in CI aufnehmen.
+3. Lasttest der HA-Konfiguration mit mehreren Mandanten (Fairness der
+   Warteschlange, Upload-Slots, Limit-Cache).
+4. Reviews in größeren Abständen und stärker auf neue Funktionen statt auf
+   Rennbedingungen am Rand ausrichten; die Szenarien-Sammlung konsolidieren.
