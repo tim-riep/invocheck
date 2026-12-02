@@ -182,6 +182,9 @@ func (s *Shared) login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err != nil {
+		if p.clientGone(w, r, err) {
+			return
+		}
 		p.o.Log.Error("shared login", "error", err.Error())
 		s.fail(w, r, http.StatusInternalServerError, "error.internal")
 		return
@@ -189,6 +192,9 @@ func (s *Shared) login(w http.ResponseWriter, r *http.Request) {
 	target := s.o.TenantURL(r, t.Slug) + "/panel/login"
 	cfg, err := p.oidcLogin(r.Context(), t.ID)
 	if err != nil {
+		if p.clientGone(w, r, err) {
+			return
+		}
 		p.o.Log.Error("shared login", "tenant", t.Slug, "error", err.Error())
 		s.fail(w, r, http.StatusInternalServerError, "error.internal")
 		return

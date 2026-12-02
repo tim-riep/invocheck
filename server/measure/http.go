@@ -55,6 +55,10 @@ func Handler(store *Store, secret string, log *slog.Logger) http.Handler {
 		switch err := store.Ingest(r.Context(), b); {
 		case errors.Is(err, ErrKnownBatch):
 			writeJSON(w, http.StatusConflict, map[string]any{"id": b.ID, "status": "known"})
+		case err != nil && r.Context().Err() != nil:
+			// The reporter left (its timeout, its stop): it sends the
+			// batch again, and it is no error of this server (BO1).
+			jsonError(w, StatusClientClosed, "request cancelled")
 		case err != nil:
 			log.Error("measurement ingest", "batch", b.ID, "error", err.Error())
 			jsonError(w, http.StatusInternalServerError, "the batch could not be stored")
@@ -70,6 +74,10 @@ func Handler(store *Store, secret string, log *slog.Logger) http.Handler {
 			return
 		}
 		rows, err := store.Stats(r.Context(), q)
+		if err != nil && r.Context().Err() != nil {
+			jsonError(w, StatusClientClosed, "request cancelled")
+			return
+		}
 		if err != nil {
 			log.Error("measurement stats", "error", err.Error())
 			jsonError(w, http.StatusInternalServerError, "the statistics could not be read")
@@ -88,6 +96,10 @@ func Handler(store *Store, secret string, log *slog.Logger) http.Handler {
 		mux.ServeHTTP(w, r)
 	})
 }
+
+// StatusClientClosed is the status of a request whose client left before
+// its answer (nginx's 499), as httpx.StatusClientClosed.
+const StatusClientClosed = 499
 
 // errTooManyEvents: a batch with more than MaxBatchEvents events.
 var errTooManyEvents = fmt.Errorf("more than %d events", MaxBatchEvents)

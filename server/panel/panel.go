@@ -300,6 +300,11 @@ func (p *Panel) wrap(need role, fn func(http.ResponseWriter, *http.Request, *req
 		rq.session, err = p.session(r, t.ID)
 		rq.lang = language(r.Header.Get("Accept-Language"), t.Language)
 		if err != nil {
+			// A read that ended with a browser that left is no
+			// outage (BO1).
+			if p.clientGone(w, r, err) {
+				return
+			}
 			unavailable(w)
 			p.fail(w, rq, http.StatusServiceUnavailable, "error.unavailable")
 			return
@@ -441,7 +446,7 @@ func clientIP(r *http.Request) string { return httpx.ClientAddr(r) }
 // StatusClientClosed is the status of a request whose client left before
 // its answer (nginx's 499): it is written for the log line and the
 // metrics, not for the client.
-const StatusClientClosed = 499
+const StatusClientClosed = httpx.StatusClientClosed
 
 // clientGone answers StatusClientClosed if the request's client has left
 // and err is what that did to the request's work (context.Canceled), and

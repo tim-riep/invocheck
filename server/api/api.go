@@ -46,7 +46,7 @@ type Options struct {
 // StatusClientClosed is the status of a request whose client left before
 // its answer (nginx's 499): it is written for the log line and the
 // metrics, not for the client.
-const StatusClientClosed = 499
+const StatusClientClosed = httpx.StatusClientClosed
 
 // internal answers err, an error of the server, with 500 and the message,
 // and logs it at level ERROR as msg with the attributes. An error that is

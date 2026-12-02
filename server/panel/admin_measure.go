@@ -76,6 +76,9 @@ func (a *Admin) measurementPage(w http.ResponseWriter, r *http.Request, rq *requ
 	}
 	st, err := a.outbox.Status(r.Context())
 	if err != nil {
+		if a.p.clientGone(w, r, err) {
+			return
+		}
 		a.p.o.Log.Error("admin measurement", "error", err.Error())
 		a.fail(w, rq, http.StatusInternalServerError, "measurement.unavailable")
 		return

@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"io"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"reflect"
@@ -195,5 +196,35 @@ func TestClientUsesNoEnvironmentProxy(t *testing.T) {
 	}
 	if defaultClient.Timeout != 30*time.Second {
 		t.Errorf("timeout %v", defaultClient.Timeout)
+	}
+}
+
+// A batch or a statistics request whose reporter left while it was
+// stored or read is answered 499 without an error logged, not 500 (review
+// BO1): the reporter sends the batch again, and the store did nothing
+// wrong.
+func TestHTTPClientThatLeft(t *testing.T) {
+	s := openStore(t)
+	var logs strings.Builder
+	h := Handler(s, "s3cret-s3cret", slog.New(slog.NewTextHandler(&logs, nil)))
+	for _, r := range []*http.Request{
+		httptest.NewRequest(http.MethodPost, BatchesPath, strings.NewReader(`{"id":"batch-0001","events":[]}`)),
+		httptest.NewRequest(http.MethodGet, StatsPath, nil),
+	} {
+		ctx, cancel := context.WithCancel(context.Background())
+		cancel()
+		r = r.WithContext(ctx)
+		r.Header.Set("Authorization", "Bearer s3cret-s3cret")
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		if w.Code != StatusClientClosed {
+			t.Errorf("%s %s: status %d, want %d: %s", r.Method, r.URL.Path, w.Code, StatusClientClosed, w.Body)
+		}
+	}
+	if strings.Contains(logs.String(), "level=ERROR") {
+		t.Errorf("logs:\n%s", logs.String())
+	}
+	if tot, _ := s.Totals(context.Background()); tot != (Totals{}) {
+		t.Errorf("totals = %+v", tot)
 	}
 }

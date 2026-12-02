@@ -167,6 +167,24 @@ func Middleware(h http.Handler, log *slog.Logger, maxBody int64) http.Handler {
 	})
 }
 
+// StatusClientClosed is the status of a request whose client left before
+// its answer (nginx's 499): it is written for the log line and the
+// metrics, not for the client.
+const StatusClientClosed = 499
+
+// ClientLeft answers StatusClientClosed and reports true if the client
+// of r has left (its context is cancelled): a lookup whose only reader
+// was the client, failed because the client went away (the driver's
+// error need not say so), is no outage of the server. Answered 503, it
+// counted among the 5xx answers that alerts watch.
+func ClientLeft(w http.ResponseWriter, r *http.Request) bool {
+	if r.Context().Err() == nil {
+		return false
+	}
+	Error(w, StatusClientClosed, "cancelled", "request cancelled")
+	return true
+}
+
 // ErrorBody is the JSON of an error response.
 type ErrorBody struct {
 	Error struct {

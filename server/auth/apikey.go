@@ -119,10 +119,12 @@ func RequireAPIKey(ks KeyStore, now func() time.Time) func(http.Handler) http.Ha
 			if err != nil {
 				// The database out of reach (a fail-over): a client is to
 				// try again, as when the tenant cannot be looked up (AZ1),
-				// and the error was not even logged (BA3).
-				if r.Context().Err() == nil {
-					slog.Default().Error("api key lookup", "tenant", t.Slug, "error", err.Error())
+				// and the error was not even logged (BA3). A lookup that
+				// ended with a client that left is no outage (BO1).
+				if httpx.ClientLeft(w, r) {
+					return
 				}
+				slog.Default().Error("api key lookup", "tenant", t.Slug, "error", err.Error())
 				w.Header().Set("Retry-After", "5")
 				httpx.Error(w, http.StatusServiceUnavailable, "unavailable", "the API key cannot be checked now; try again in a few seconds")
 				return
@@ -179,6 +181,9 @@ func SharedAPIKey(dir tenancy.KeyDirectory) func(http.Handler) http.Handler {
 				return
 			}
 			if err != nil {
+				if httpx.ClientLeft(w, r) {
+					return
+				}
 				// Not a 401, which a client may take as a revoked key.
 				w.Header().Set("Retry-After", "5")
 				httpx.Error(w, http.StatusServiceUnavailable, "unavailable", "the API key cannot be checked now; try again in a few seconds")

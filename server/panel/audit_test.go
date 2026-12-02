@@ -3,6 +3,7 @@ package panel
 import (
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"iter"
 	"log/slog"
@@ -17,6 +18,7 @@ import (
 	"github.com/tim-riep/invocheck/server/blob"
 	"github.com/tim-riep/invocheck/server/config"
 	"github.com/tim-riep/invocheck/server/internal/storetest"
+	"github.com/tim-riep/invocheck/server/measure"
 	"github.com/tim-riep/invocheck/server/retention"
 	"github.com/tim-riep/invocheck/server/store"
 	"github.com/tim-riep/invocheck/server/tenancy"
@@ -336,5 +338,50 @@ func TestExportOfAClientThatLeft(t *testing.T) {
 	}
 	if strings.Contains(logs.String(), "level=ERROR") || !strings.Contains(logs.String(), "the client left") {
 		t.Errorf("logs:\n%s", logs.String())
+	}
+}
+
+// leavingStats is a statistics source whose client leaves while it is
+// asked: it cancels the request's context and fails with it, as a
+// measurement server's answer cut off by the request does.
+type leavingStats struct{ cancel context.CancelFunc }
+
+func (s leavingStats) Stats(ctx context.Context, _ measure.Query) ([]measure.Row, error) {
+	s.cancel()
+	<-ctx.Done()
+	return nil, fmt.Errorf("measure: %w", ctx.Err())
+}
+
+// A statistics page whose browser left while the measurement server was
+// asked is answered 499 and logged at level INFO, not 502 with an error
+// (review BO1), in both panels.
+func TestStatsOfAClientThatLeft(t *testing.T) {
+	db, err := storetest.Open(t, filepath.Join(t.TempDir(), "main.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	tn, err := db.CreateTenant(context.Background(), "acme", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var logs strings.Builder
+	p := New(Options{DB: db, Log: slog.New(slog.NewTextHandler(&logs, nil))})
+	a := p.Admin(AdminOptions{})
+	for name, page := range map[string]func(http.ResponseWriter, *http.Request, *request){
+		"tenant": p.statsPage, "admin": a.statsPage,
+	} {
+		logs.Reset()
+		ctx, cancel := context.WithCancel(context.Background())
+		a.SetStats(leavingStats{cancel})
+		r := httptest.NewRequestWithContext(ctx, http.MethodGet, "/panel/stats", nil)
+		w := httptest.NewRecorder()
+		page(w, r, &request{r: r, tenant: &tenancy.Tenant{ID: tn.ID, Slug: tn.Slug}, lang: "en"})
+		if w.Code != StatusClientClosed {
+			t.Errorf("%s: status %d, want %d", name, w.Code, StatusClientClosed)
+		}
+		if strings.Contains(logs.String(), "level=ERROR") || !strings.Contains(logs.String(), "the client left") {
+			t.Errorf("%s: logs:\n%s", name, logs.String())
+		}
 	}
 }

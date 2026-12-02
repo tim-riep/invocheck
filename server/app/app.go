@@ -179,6 +179,10 @@ func New(c config.Config, d Deps) http.Handler {
 			// The tenant may exist: a client is to try again, not to take
 			// a 404 as final (a database fail-over takes seconds).
 			metrics.SetRoute(r.Context(), "unavailable")
+			if httpx.ClientLeft(rw, r) {
+				// The lookup ended with the client, who has left (BO1).
+				return
+			}
 			rw.Header().Set("Retry-After", "5")
 			httpx.Error(rw, http.StatusServiceUnavailable, "unavailable", "the tenant cannot be looked up now; try again in a few seconds")
 		default:

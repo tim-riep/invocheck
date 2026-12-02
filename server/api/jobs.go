@@ -233,7 +233,7 @@ func (o Options) job(w http.ResponseWriter, r *http.Request) {
 			if x.State == store.DeliveryPending {
 				c.NextAt = &x.NextAt
 			}
-		case !errors.Is(err, store.ErrNotFound):
+		case !errors.Is(err, store.ErrNotFound) && r.Context().Err() == nil:
 			o.Log.Error("reading a callback delivery", "job_id", j.ID, "error", err.Error())
 		}
 	}

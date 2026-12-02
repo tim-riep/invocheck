@@ -58,6 +58,9 @@ func (p *Panel) statsPage(w http.ResponseWriter, r *http.Request, rq *request) {
 	ctx := r.Context()
 	rows, err := p.o.Stats.Stats(ctx, q)
 	if err != nil {
+		if p.clientGone(w, r, err) {
+			return
+		}
 		p.o.Log.Error("tenant statistics", "error", err.Error())
 		p.fail(w, rq, http.StatusBadGateway, "stats.unavailable")
 		return
@@ -72,6 +75,9 @@ func (p *Panel) statsPage(w http.ResponseWriter, r *http.Request, rq *request) {
 	}
 	sum, err := statsSummary(ctx, p.o.Stats, v, f, q)
 	if err != nil {
+		if p.clientGone(w, r, err) {
+			return
+		}
 		p.o.Log.Error("tenant statistics", "error", err.Error())
 		p.fail(w, rq, http.StatusBadGateway, "stats.unavailable")
 		return

@@ -163,6 +163,9 @@ func (a *Admin) wrap(need role, fn func(http.ResponseWriter, *http.Request, *req
 		}
 		rq.lang = language(r.Header.Get("Accept-Language"), "")
 		if err != nil {
+			if a.p.clientGone(w, r, err) {
+				return
+			}
 			unavailable(w)
 			a.fail(w, rq, http.StatusServiceUnavailable, "error.unavailable")
 			return

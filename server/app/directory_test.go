@@ -3,15 +3,18 @@ package app
 import (
 	"context"
 	"errors"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"path/filepath"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
 
 	"github.com/tim-riep/invocheck/server/auth"
+	"github.com/tim-riep/invocheck/server/httpx"
 	"github.com/tim-riep/invocheck/server/internal/storetest"
 	"github.com/tim-riep/invocheck/server/store"
 	"github.com/tim-riep/invocheck/server/tenancy"
@@ -206,6 +209,72 @@ func TestAPIKeyLookupUnavailable(t *testing.T) {
 		fail.Store(false)
 		if resp, b := apiReq(t, "GET", s.URL+path, nil, "Authorization", "Bearer "+keys["acme"]); resp.StatusCode != http.StatusOK {
 			t.Errorf("%s with the keys back: %s %s", path, resp.Status, b)
+		}
+	}
+}
+
+// A request whose client has left while its tenant, API key or session
+// was looked up is answered 499 (httpx.StatusClientClosed), not 503: the
+// lookup ended with the client, it is no outage of the database, and the
+// 503 counted among the 5xx answers that alerts watch (review BO1). So is
+// the shared entry's lookup of a domain, which answered 500 and logged
+// an error.
+func TestLookupsOfAClientThatLeft(t *testing.T) {
+	f := newPanelServerDeps(t, nil, false, nil, func(d *Deps) {
+		d.Directory = &cachingDirectory{DBDirectory: d.Directory.(DBDirectory), seen: map[string]*tenancy.Tenant{}}
+	})
+	mapDomain(t, f.db, "acme.test", "acme")
+	b := f.browser(t)
+	b.login("acme", "owner@acme.test")
+	a := f.browser(t)
+	a.adminLogin()
+	s := f.browser(t)
+	s.get("/shared/login")
+	h := f.Config.Handler
+	key := "Bearer " + f.keys["acme"]
+	cookies := func(br *browser, path string) []*http.Cookie {
+		u, _ := url.Parse(f.URL + path)
+		return br.c.Jar.Cookies(u)
+	}
+	for _, tc := range []struct {
+		name, method, path string
+		br                 *browser
+		hdr                []string
+		form               url.Values
+	}{
+		{"tenant lookup", "GET", "/beta/api/v1/jobs", nil, []string{"Authorization", key}, nil},
+		{"key lookup", "GET", "/acme/api/v1/jobs", nil, []string{"Authorization", key}, nil},
+		{"key prefix lookup", "GET", "/shared/api/v1/jobs", nil, []string{"Authorization", key}, nil},
+		{"tenant session", "GET", "/acme/panel/", b, nil, nil},
+		{"admin session", "GET", "/admin/", a, nil, nil},
+		{"shared login", "POST", "/shared/login", s, nil, url.Values{"email": {"owner@acme.test"}, "csrf": {s.csrf}}},
+	} {
+		before := len(f.logs.String())
+		ctx, cancel := context.WithCancel(context.Background())
+		cancel()
+		var body io.Reader
+		if tc.form != nil {
+			body = strings.NewReader(tc.form.Encode())
+		}
+		r := httptest.NewRequestWithContext(ctx, tc.method, tc.path, body)
+		if tc.form != nil {
+			r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		}
+		for i := 0; i+1 < len(tc.hdr); i += 2 {
+			r.Header.Set(tc.hdr[i], tc.hdr[i+1])
+		}
+		if tc.br != nil {
+			for _, c := range cookies(tc.br, tc.path) {
+				r.AddCookie(c)
+			}
+		}
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		if w.Code != httpx.StatusClientClosed {
+			t.Errorf("%s: status %d, want %d: %.300s", tc.name, w.Code, httpx.StatusClientClosed, w.Body)
+		}
+		if logs := f.logs.String()[before:]; strings.Contains(logs, "level=ERROR") {
+			t.Errorf("%s: an error logged:\n%s", tc.name, logs)
 		}
 	}
 }

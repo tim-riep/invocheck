@@ -237,6 +237,9 @@ func (a *Admin) statsPage(w http.ResponseWriter, r *http.Request, rq *request) {
 	}
 	rows, err := a.o.Stats.Stats(ctx, q)
 	if err != nil {
+		if a.p.clientGone(w, r, err) {
+			return
+		}
 		a.p.o.Log.Error("admin statistics", "error", err.Error())
 		a.fail(w, rq, http.StatusBadGateway, "stats.unavailable")
 		return
@@ -254,6 +257,9 @@ func (a *Admin) statsPage(w http.ResponseWriter, r *http.Request, rq *request) {
 	}
 	sum, err := statsSummary(ctx, a.o.Stats, v, f, q)
 	if err != nil {
+		if a.p.clientGone(w, r, err) {
+			return
+		}
 		a.p.o.Log.Error("admin statistics", "error", err.Error())
 		a.fail(w, rq, http.StatusBadGateway, "stats.unavailable")
 		return
@@ -263,6 +269,9 @@ func (a *Admin) statsPage(w http.ResponseWriter, r *http.Request, rq *request) {
 	if f.Tenant == "" {
 		trows, err := a.o.Stats.Stats(ctx, measure.Query{From: q.From, To: q.To, Group: []string{measure.ByTenant}})
 		if err != nil {
+			if a.p.clientGone(w, r, err) {
+				return
+			}
 			a.p.o.Log.Error("admin statistics", "error", err.Error())
 			a.fail(w, rq, http.StatusBadGateway, "stats.unavailable")
 			return
