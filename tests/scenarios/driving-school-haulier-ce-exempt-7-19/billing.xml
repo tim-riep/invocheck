@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A driving school trains two drivers of a haulier for the licence class
+     CE and in the five modules of the further training for professional
+     drivers, both exempt as vocational training certified by the state
+     authority (§ 4 Nr. 21 UStG, VATEX-EU-132-1I), with an allowance of
+     5 % for business customers on the exempt training on the document
+     (174.80 at E). The textbooks are at 7 %, the lessons for the licence
+     class B of an apprentice, which is no vocational training, at 19 %
+     with the allowance of a ten-lesson card on the line. Two instalments of
+     1000.00 each were paid during the courses (BT-113). Made up for
+     invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>FS-2026-0442</DocumentNumber>
+  <IssueDate>2026-11-24</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-08</PaymentDueDate>
+  <BuyerReference>Fahrerausbildung 2026/2</BuyerReference>
+  <ContractReference>Ausbildungsvertrag 2026-17</ContractReference>
+  <PaymentTerms>Zahlbar innerhalb von 14 Tagen; die Abschläge vom 15.09. und 15.10.2026 sind abgezogen.</PaymentTerms>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Fahrschule Brenner GmbH &amp; Co. KG</Name>
+    <LegalRegistrationIdentifier>HRA 17204</LegalRegistrationIdentifier>
+    <VATIdentifier>DE318520475</VATIdentifier>
+    <PostalAddress><Line1>Herforder Straße 140</Line1><City>Bielefeld</City><PostCode>33609</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Verwaltung</ContactPoint><Telephone>+49 521 3290417</Telephone><Email>verwaltung@fahrschule-brenner.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Spedition Teutoburg GmbH</Name>
+    <VATIdentifier>DE147203950</VATIdentifier>
+    <PostalAddress><Line1>Am Stadion 22</Line1><City>Gütersloh</City><PostCode>33332</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <BillingPeriod><StartDate>2026-09-01</StartDate><EndDate>2026-11-20</EndDate></BillingPeriod>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>FS-2026-0442</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE1048050169000072418306</AccountIdentifier><AccountName>Fahrschule Brenner GmbH &amp; Co. KG</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>174.80</Amount><BaseAmount>3496.00</BaseAmount><Percentage>5</Percentage><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate><Reason>Firmenkundenrabatt Berufsausbildung</Reason><ReasonCode>95</ReasonCode></DocumentAllowance>
+  <DocumentTotals>
+    <LineNetTotal>4133.80</LineNetTotal>
+    <AllowanceTotal>174.80</AllowanceTotal>
+    <TotalWithoutVAT>3959.00</TotalWithoutVAT>
+    <VATTotal>111.61</VATTotal>
+    <TotalWithVAT>4070.61</TotalWithVAT>
+    <PaidAmount>2000.00</PaidAmount>
+    <AmountDue>2070.61</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>558.00</TaxableAmount><VATAmount>106.02</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>79.80</TaxableAmount><VATAmount>5.59</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>3321.20</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Steuerfrei nach § 4 Nr. 21 Buchst. a Doppelbuchst. bb UStG</ExemptionReason><ExemptionReasonCode>VATEX-EU-132-1I</ExemptionReasonCode></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>24</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2136.00</NetAmount>
+    <PriceDetails><NetPrice>89.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Fahrstunde Klasse CE, 45 Minuten</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>990.00</NetAmount>
+    <BillingPeriod><StartDate>2026-10-05</StartDate><EndDate>2026-10-09</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>495.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Weiterbildung Berufskraftfahrer, Module 1 bis 5, je Teilnehmer</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>370.00</NetAmount>
+    <PriceDetails><NetPrice>185.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Vorstellung zur praktischen Prüfung Klasse CE</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>79.80</NetAmount>
+    <PriceDetails><NetPrice>39.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Lehrbuch Berufskraftfahrer Güterverkehr</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>558.00</NetAmount>
+    <Allowance><Amount>62.00</Amount><BaseAmount>620.00</BaseAmount><Percentage>10</Percentage><Reason>Zehnerkarte</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>62.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Fahrstunde Klasse B, 45 Minuten, Auszubildender</Name></ItemInformation>
+  </Line>
+</BillingDocument>

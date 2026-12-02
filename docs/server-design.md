@@ -684,6 +684,10 @@ buyer who issues it) and BT-1.
 `steel-stockholder-tonnes-alloy-surcharge` sent again with the VAT
 identifier written `DE 284 573 913` and the number in lower case: it
 counts once.
+`resend-belgian-caterer-dotted` is the invoice of
+`belgian-caterer-event-12-21-6-direct-debit` sent again with the VAT
+identifier in the usual Belgian notation `BE 0471.832.546`: the space and
+the dots are dropped, so it counts once.
 `debit-note-interest` shows a
 limit of the key: a debit note not subject to VAT (O) must not carry the
 seller's VAT identifier (BR-O-02), so its key is built from the tax

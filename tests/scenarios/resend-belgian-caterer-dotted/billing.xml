@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The invoice of belgian-caterer-event-12-21-6-direct-debit sent again
+     with the seller's VAT identifier written as Belgians often do, with a
+     space and dots (BE 0471.832.546): the server takes them out, so it is
+     the same document. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>2026/0874</DocumentNumber>
+  <IssueDate>2026-11-23</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-07</PaymentDueDate>
+  <BuyerReference>HR-EVENT-2026</BuyerReference>
+  <PurchaseOrderReference>PO-26-7710</PurchaseOrderReference>
+  <PaymentTerms>Domiciliëring op 07/12/2026 volgens mandaat ARD-0042.</PaymentTerms>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Traiteur Van Damme BV</Name>
+    <LegalRegistrationIdentifier schemeID="0208">0471832546</LegalRegistrationIdentifier>
+    <VATIdentifier>BE 0471.832.546</VATIdentifier>
+    <PostalAddress><Line1>Coupure Links 211</Line1><City>Gent</City><PostCode>9000</PostCode><CountryCode>BE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Boekhouding</ContactPoint><Telephone>+32 9 223 41 70</Telephone><Email>facturatie@traiteur-vandamme.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Ardena Logistics NV</Name>
+    <LegalRegistrationIdentifier schemeID="0208">0762319436</LegalRegistrationIdentifier>
+    <VATIdentifier>BE0762319436</VATIdentifier>
+    <PostalAddress><Line1>Skaldenstraat 61</Line1><City>Gent</City><PostCode>9042</PostCode><CountryCode>BE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <ActualDeliveryDate>2026-11-20</ActualDeliveryDate>
+    <Address><Line1>Skaldenstraat 61, Hal 3</Line1><City>Gent</City><PostCode>9042</PostCode><CountryCode>BE</CountryCode></Address>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>59</PaymentMeansCode>
+    <RemittanceInformation>+++090/9337/55493+++</RemittanceInformation>
+    <DirectDebit><MandateReference>ARD-0042</MandateReference><CreditorIdentifier>BE16ZZZ0471832546</CreditorIdentifier><DebitedAccountIdentifier>BE87063184529094</DebitedAccountIdentifier></DirectDebit>
+  </PaymentInstructions>
+  <DocumentCharge><Amount>65.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>12</VATRate><Reason>Verplaatsingskosten</Reason></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>6177.27</LineNetTotal>
+    <ChargeTotal>65.00</ChargeTotal>
+    <TotalWithoutVAT>6242.27</TotalWithoutVAT>
+    <VATTotal>893.82</VATTotal>
+    <TotalWithVAT>7136.09</TotalWithVAT>
+    <AmountDue>7136.09</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>4408.87</TaxableAmount><VATAmount>529.06</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>12</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>1698.40</TaxableAmount><VATAmount>356.66</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>21</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>135.00</TaxableAmount><VATAmount>8.10</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>6</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>85</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>3431.87</NetAmount>
+    <Allowance><Amount>180.63</Amount><BaseAmount>3612.50</BaseAmount><Percentage>5</Percentage><Reason>Groepskorting vanaf 80 personen</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>42.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>12</VATRate></VATInformation>
+    <ItemInformation><Name>Walking dinner, zes gangen, per persoon</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>85</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1530.00</NetAmount>
+    <PriceDetails><NetPrice>18.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>21</VATRate></VATInformation>
+    <ItemInformation><Name>Drankenforfait vier uur, per persoon</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>24</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>912.00</NetAmount>
+    <PriceDetails><NetPrice>38.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>12</VATRate></VATInformation>
+    <ItemInformation><Name>Bediening, vier kelners van 18 tot 24 uur</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>168.40</NetAmount>
+    <Charge><Amount>23.40</Amount><Reason>Breuk: 9 wijnglazen, 3 borden</Reason></Charge>
+    <PriceDetails><NetPrice>145.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>21</VATRate></VATInformation>
+    <ItemInformation><Name>Huur servies en glazen, pakket 100 personen</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Quantity>20</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>135.00</NetAmount>
+    <PriceDetails><NetPrice>6.75</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>6</VATRate></VATInformation>
+    <ItemInformation><Name>Broodjespakket om mee te nemen, nachtploeg</Name></ItemInformation>
+  </Line>
+</BillingDocument>

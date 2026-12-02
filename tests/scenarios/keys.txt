@@ -72,6 +72,8 @@ dental-lab-prostheses-direct-debit/valid-cii.xml	VAT	DE409277168	DL-2026-11-0815
 dental-lab-prostheses-direct-debit/valid-ubl.xml	VAT	DE409277168	DL-2026-11-0815
 domestic-mixed-rates/valid-cii.xml	VAT	DE123456788	SC-2026-1001
 domestic-mixed-rates/valid-ubl.xml	VAT	DE123456788	SC-2026-1001
+driving-school-haulier-ce-exempt-7-19/valid-cii.xml	VAT	DE318520475	FS-2026-0442
+driving-school-haulier-ce-exempt-7-19/valid-ubl.xml	VAT	DE318520475	FS-2026-0442
 dutch-bike-shop-returned-battery-9-21/valid-cii.xml	VAT	NL814739027B01	F2026-1187
 dutch-bike-shop-returned-battery-9-21/valid-ubl.xml	VAT	NL814739027B01	F2026-1187
 dutch-identifier-schemes/valid-cii.xml	VAT	NL812345678B01	2026-NL-004417
@@ -172,6 +174,8 @@ polish-coffee-credit-note/valid-cii.xml	VAT	PL5252481622	KOR/2026/11/0093
 polish-coffee-credit-note/valid-ubl.xml	VAT	PL5252481622	KOR/2026/11/0093
 porto-cork-stoppers-per-thousand-two-rates/valid-cii.xml	VAT	PT507318420	FT 2026/1847
 porto-cork-stoppers-per-thousand-two-rates/valid-ubl.xml	VAT	PT507318420	FT 2026/1847
+resend-belgian-caterer-dotted/valid-cii.xml	VAT	BE 0471.832.546	2026/0874
+resend-belgian-caterer-dotted/valid-ubl.xml	VAT	BE 0471.832.546	2026/0874
 resend-car-repair/valid-cii.xml	VAT	DE318472059	ws-26-11-0742
 resend-car-repair/valid-ubl.xml	VAT	DE318472059	ws-26-11-0742
 resend-caterer-tax-number-federal-format/valid-cii.xml	TAX	2243011204718	2026-0318

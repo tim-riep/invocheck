@@ -2907,6 +2907,17 @@ and e-mail addresses, and fails the run if it finds one.
   checks exactly in CII but to within one unit in UBL), count the breakage
   again in the charge total (BR-CO-12, BR-CO-13) and register the seller
   under a scheme of no list (BR-CL-11, in CII also FX-SCH-A-000581).
+  `resend-belgian-caterer-dotted` is that invoice sent again with the VAT
+  identifier as BE 0471.832.546 (the same document for the server). A
+  driving school trains a haulier's drivers for the licence class CE and
+  as professional drivers, exempt as vocational training (E, VATEX-EU-132-1I,
+  with an allowance of 5 % on the document), besides textbooks at 7 % and
+  the class B lessons of an apprentice at 19 % with a line allowance, two
+  instalments paid; its variants exempt the class B lessons on their line
+  or book the allowance at 19 % (BR-E-08, BR-S-08), give the exempt lessons
+  a rate of 19 % (BR-E-05), drop the exemption reason (BR-E-10), use an
+  exemption code of no list (BR-CL-22, in CII also FX-SCH-A-000589), deduct
+  only one instalment (BR-CO-16) and reverse a line period (BR-30).
   One case
   cannot be a variant: CEN does not report BR-CO-25 (an amount due
   without due date or payment terms). Nor does CEN check that the amount

@@ -2274,6 +2274,29 @@ var scenarios = []scenario{
 		{name: "legal-registration-scheme", about: "the seller's company number under a scheme (KBO) of no list",
 			edits: []edit{{`<LegalRegistrationIdentifier schemeID="0208">0471832546</LegalRegistrationIdentifier>`, `<LegalRegistrationIdentifier schemeID="KBO">0471832546</LegalRegistrationIdentifier>`}}, expect: map[string][]string{"ubl": {"BR-CL-11"}, "cii": {"BR-CL-11", "FX-SCH-A-000581"}}},
 	}},
+	// The Belgian invoice sent again, the VAT identifier with a space and
+	// dots: the same document.
+	{name: "resend-belgian-caterer-dotted", cius: zugferdEN16931, key: vatKey("BE 0471.832.546", "2026/0874")},
+	// A driving school trains a haulier's drivers for the licence class CE
+	// and as professional drivers, exempt as vocational training (E, with
+	// an allowance on the document), besides textbooks at 7 % and the
+	// licence class B of an apprentice at 19 %; two instalments paid.
+	{name: "driving-school-haulier-ce-exempt-7-19", cius: zugferdEN16931, key: vatKey("DE318520475", "FS-2026-0442"), variants: []scenarioVariant{
+		{name: "class-b-exempt", about: "the class B lessons of the apprentice exempt on their line, the breakdowns unchanged",
+			edits: []edit{{"<NetPrice>62.00</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate>", "<NetPrice>62.00</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate>"}}, expect: rulesFor("BR-E-08", "BR-S-08")},
+		{name: "exempt-at-19", about: "the CE lessons exempt (E) with a VAT rate of 19 % on their line",
+			edits: []edit{{"<NetPrice>89.00</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate>", "<NetPrice>89.00</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>E</VATCategoryCode><VATRate>19</VATRate>"}}, expect: rulesFor("BR-E-05")},
+		{name: "exemption-reason", about: "the exempt breakdown without exemption reason (BT-120) or code (BT-121)",
+			edits: []edit{{"<ExemptionReason>Steuerfrei nach § 4 Nr. 21 Buchst. a Doppelbuchst. bb UStG</ExemptionReason><ExemptionReasonCode>VATEX-EU-132-1I</ExemptionReasonCode>", ""}}, expect: rulesFor("BR-E-10")},
+		{name: "exemption-code", about: "an exemption reason code (BT-121) of no list, VATEX-EU-132-1Z",
+			edits: []edit{{"<ExemptionReasonCode>VATEX-EU-132-1I</ExemptionReasonCode>", "<ExemptionReasonCode>VATEX-EU-132-1Z</ExemptionReasonCode>"}}, expect: map[string][]string{"ubl": {"BR-CL-22"}, "cii": {"BR-CL-22", "FX-SCH-A-000589"}}},
+		{name: "allowance-at-19", about: "the business customers' allowance on the exempt training booked at 19 %, the breakdowns unchanged",
+			edits: []edit{{"<VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate><Reason>Firmenkundenrabatt", "<VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Firmenkundenrabatt"}}, expect: rulesFor("BR-E-08", "BR-S-08")},
+		{name: "one-instalment", about: "only one instalment of 1000.00 as paid (BT-113), the amount due (BT-115) unchanged",
+			edits: []edit{{"<PaidAmount>2000.00</PaidAmount>", "<PaidAmount>1000.00</PaidAmount>"}}, expect: rulesFor("BR-CO-16")},
+		{name: "course-period-reversed", about: "the period of the further training on its line (BG-26) ending before it starts",
+			edits: []edit{{"<StartDate>2026-10-05</StartDate><EndDate>2026-10-09</EndDate>", "<StartDate>2026-10-09</StartDate><EndDate>2026-10-05</EndDate>"}}, expect: rulesFor("BR-30")},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,
