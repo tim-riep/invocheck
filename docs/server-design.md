@@ -1191,7 +1191,7 @@ healthcheck), `docs/server-design.md` brought in line with what was built,
 README "Server" complete with a "Known limits" paragraph.
 
 **Reviews after M14.** The review rounds so far (R, S, T, U/V, W, X/Y,
-Z, Q, P, O, N, L, K, J, I, H, G, F, E, C, B, A, AA to AZ, BA to BI), each
+Z, Q, P, O, N, L, K, J, I, H, G, F, E, C, B, A, AA to AZ, BA to BJ), each
 recorded in server-history.md with its findings; every finding was
 fixed with a test or is listed there as reviewed and left as it is.
 
@@ -1660,7 +1660,8 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
 - Per tenant (admin panel, `tenant set-limits`, defaults in
   `tenant_limits`): checks at once (sync 429, jobs wait), API requests a
   minute, largest upload, and a daily quota counted at acceptance and
-  taken back when the server failed the check (K1, J1, H1, AB2); a
+  taken back when the server failed the check (K1, J1, H1, AB2), also
+  for a panel upload whose check could not be recorded (BJ1); a
   tenant whose limits cannot be read keeps those read last, and a read
   waits at most 2 s (BF2, BG1); a job's claim takes the limits read last
   and reads them again in the background, so its transaction never waits

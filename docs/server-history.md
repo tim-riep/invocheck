@@ -3685,3 +3685,36 @@ tests.
   `http.max_uploads` was moved back to the sentence it belongs to; a
   worker has no share per tenant. The design's count of the review
   rounds named them only up to AR.
+
+## Fifty-seventh review after M14 (BJ)
+
+Reviewed the night's newest commits (BI1: the first claim of a tenant
+passed over while its limits are read in the background; the
+scenarios of the second lane) and the server once more: the claim's
+slots and their release inside the claim's transaction, the shared
+check slots, the panels' upload, sessions, CSRF checks, OIDC flow and
+user actions, the admin panel's tenant actions, the shared API key's
+tenant, the callback guard and deliverer, the worker protocol and the
+gateway's pool, the measurement ingest, outbox and dedup by check id,
+the tenant export, the archiving and its undo, and the buffer. The full
+server suite ran with `-race` on SQLite before the changes (green), and
+the root module's tests; `TestClaimSlots*` ran 20 times with `-race`
+(green).
+
+- **BJ1 A panel upload whose check could not be recorded stayed
+  counted.** The panel checks the upload, then records it as a sync job
+  (`jobs.Manager.RecordSync`, the buffer's files and the row) and shows
+  the job's page. If the record failed (the buffer or the database out
+  of reach), the user got an internal error and no report, but the
+  check stayed counted against the tenant's daily quota: a user who
+  tried again paid twice for one report. The API, which answers the
+  report whatever happens to its record, keeps the count; the panel now
+  takes it back from the day it was accepted (`limits.Guard.RefundJob`).
+  Test `TestPanelUploadNotRecordedIsRefunded` (fails without the fix).
+
+Reviewed and left as they are: turning a tenant's password login off,
+or its OIDC login, keeps the sessions begun with it until their idle or
+absolute timeout (sessions do not record how they began; disabling the
+users or the tenant ends them); every request of a tenant whose cached
+limits are older than 5 s reads them, also several at once (each read
+is one indexed row, bounded by 2 s).
