@@ -1808,10 +1808,12 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   tenant's, administrators all (AC5).
 - Backup: `db backup` with `VACUUM INTO`, owner-readable (AC2).
   Restore: offline only (`db restore -yes`); it checks integrity and
-  version, keeps the replaced file, ends every session, and keeps from
+  version, puts in place a copy as the check read it (a WAL beside the
+  file included), keeps the replaced file with its WAL (also a WAL
+  without its file), ends every session, and keeps from
   the replaced database what was revoked, disabled, deleted or unlinked
   since, the ids it gave and the data keys it made (AD4, AE1, AF1, AK2,
-  AM1, AN1, AY4). Then
+  AM1, AN1, AY4, BM1, BM2). Then
   `retention reconcile` records the archives made after the backup,
   leaving recent and foreign-looking objects alone (AH1, AI1, AJ1, AN3,
   AO1).

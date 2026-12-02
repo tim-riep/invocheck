@@ -3856,3 +3856,13 @@ nothing outside the tests.
   show control characters as `?` (the audit log's fields were cleaned
   when written already). Test: `TestListingsShowNoControlCharacters`
   (fails without the fix).
+
+Reviewed and left as they are: the jobs manager counts the queue
+(`jobs.queue`, `jobs.tenant_queue`) in the database under its mutex, so
+under a slow database the async submissions of one gateway wait for
+each other (each count is bounded by 5 s; outside the mutex two
+submissions could both take the last place); an API key's name and a
+user's address may hold control characters (the panels escape them,
+the command line now shows them as `?`); `db backup -db measure` and
+`-db outbox` have no restore command (README: move the `-wal` and `-shm`
+aside when putting the file in place).
