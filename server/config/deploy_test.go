@@ -2,6 +2,7 @@ package config
 
 import (
 	"os"
+	"reflect"
 	"regexp"
 	"strings"
 	"testing"
@@ -104,4 +105,27 @@ func TestLinuxPackagingConsistent(t *testing.T) {
 	// The default listener of the socket unit is http.listen's.
 	has("invocheck-server.socket", readDeploy(t, "linux/invocheck-server.socket"), "\nListenStream=8080\n")
 	has("server.example.yaml", example, "listen: \":8080\"")
+}
+
+// Every INVOCHECK_ variable the deployment files set or name is a key of
+// the configuration (or one of the few the programs read themselves): an
+// unknown one is ignored by Load without a word, so a typo in a compose
+// file would leave the setting at its default (the HA stack on SQLite, a
+// worker without its secret) and only show at run time.
+func TestDeployEnvironmentKnown(t *testing.T) {
+	known := map[string]bool{
+		"INVOCHECK_CONFIG":     true, // -config
+		"INVOCHECK_MASTER_KEY": true, // a ${} reference in the examples
+	}
+	var c Config
+	walk(reflect.ValueOf(&c).Elem(), "", func(_ reflect.Value, key string) { known[EnvName(key)] = true })
+	name := regexp.MustCompile(`INVOCHECK_[A-Z0-9_]+`)
+	for _, f := range []string{"docker-compose.yml", "compose-server.yaml", "ha/compose.ha.yml", "e2e/compose.e2e.yml",
+		"e2e/run.sh", "Dockerfile", "linux/invocheck-server.service", "server.example.yaml"} {
+		for _, v := range name.FindAllString(readDeploy(t, f), -1) {
+			if !known[v] && !strings.HasPrefix(v, "INVOCHECK_TEST_") {
+				t.Errorf("%s: %s is no configuration key", f, v)
+			}
+		}
+	}
 }
