@@ -98,6 +98,8 @@ french-wholesale-cheque/valid-cii.xml	VAT	FR96418732053	F2026-004871
 french-wholesale-cheque/valid-ubl.xml	VAT	FR96418732053	F2026-004871
 greek-wholesaler-el-prefix/valid-cii.xml	VAT	EL800715345	ΤΔΑ-Α-2026-3187
 greek-wholesaler-el-prefix/valid-ubl.xml	VAT	EL800715345	ΤΔΑ-Α-2026-3187
+handwritten-hotel-split-cards/valid-cii.xml	VAT	DE318527690	HR-2026-118204
+handwritten-hotel-split-cards/valid-ubl.xml	VAT	DE318527690	HR-2026-118204
 handwritten-prefixes/valid-cii.xml	VAT	DE 314 159 262	HW-2026-0001
 handwritten-prefixes/valid-ubl.xml	VAT	DE 314 159 262	HW-2026-0001
 hospital-consignment-stock-395/valid-cii.xml	VAT	DE819473626	KL-2026-11-0047

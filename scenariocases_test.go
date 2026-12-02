@@ -2131,6 +2131,11 @@ var scenarios = []scenario{
 	// The self-billed invoice sent again, its number in lower case and the
 	// tax number with spaces: the server counts it once with the first.
 	{name: "resend-forestry-self-billed-spaced", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: taxKey("151 / 208 / 12345", "tf-gs-2026-10-0412")},
+	// A hotel bill paid by one card, written by hand to split the payment
+	// in UBL and CII over two cards or two direct debit mandates (BR-66
+	// and BR-67 of EN 16931, under other rule IDs since CEN 1.3.15),
+	// which a BillingDocument cannot hold.
+	{name: "handwritten-hotel-split-cards", cius: zugferdEN16931, key: vatKey("DE318527690", "HR-2026-118204"), handwritten: true},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

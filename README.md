@@ -2855,6 +2855,14 @@ and e-mail addresses, and fails the run if it finds one.
   `handwritten-prefixes` is written by hand instead, in UBL and CII with
   unusual namespace prefixes and a VAT identifier with spaces; both must map
   to the same values.
+  `handwritten-hotel-split-cards` is a hotel bill paid by one card, written
+  by hand as a BillingDocument holds one payment means: its invalid
+  documents split the payment over two payment means, two cards
+  (UBL-SR-54, CII-SR-495) or two SEPA direct debit mandates (UBL-SR-55; in
+  CII CII-SR-496 and CII-SR-497 of the two mandate references, and the
+  schema and FX-SCH-A-000174 of ZUGFeRD, which allow the payment terms
+  once). These are BR-66 and BR-67 of EN 16931, which CEN checks under
+  these IDs since its release 1.3.15.
   The test also checks the key the server counts a document by (BT-31 or
   else BT-32, plus BT-1): the UBL and the CII of a scenario have the same
   key, so they count once; `not-countable` has none. `keys.txt` lists the
