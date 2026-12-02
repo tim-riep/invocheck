@@ -2712,6 +2712,30 @@ and e-mail addresses, and fails the run if it finds one.
   variants add an item attribute (BG-32, which BASIC leaves out, as it does
   the seller's item identifier BT-155; a line period is allowed) and
   compute the document allowance from the wrong base (BR-CO-13, BR-S-08).
+  An IT reseller's XRechnung to a municipal utility mixes tablets and
+  smartphones under the domestic reverse charge for mobile devices (§ 13b
+  Abs. 2 Nr. 10 UStG, AE) with accessories, set-up work with a weekend
+  charge and a licence for the next year (line period) at 19 %, a
+  discount on the devices only, an embedded CSV of serial numbers and a
+  linked delivery note; its variants put the tablets at 19 % (BR-AE-05),
+  drop the buyer's VAT identifier (BR-AE-02, BR-AE-03) or the exemption
+  reason (BR-AE-10), move the discount to S (BR-AE-08, BR-S-08) and embed
+  a ZIP (BR-CL-24). A Swedish publisher's credit note in euros gives the
+  VAT again in kronor (BT-6, BT-111), names the invoice it credits and has
+  rates of 25, 12 and 6 % with a VAT of half a cent rounded up; its
+  variants give the kronor to three decimals (in UBL UBL-DT-01, in CII
+  BR-DEC-15), a VAT amount more than one unit off (BR-CO-17, BR-S-09) and
+  a line or the document allowance at the rate of another breakdown
+  (BR-S-08). A caterer with only a tax number (BT-32) and the supplier
+  number the buyer gave her (BT-29) bills a company party with food at
+  7 % and drinks and service at 19 % in eleven lines, a weight rounded
+  half up, a discount on the food only, a deposit deducted (BT-113) and
+  the rest by card (48); its variants leave the weight unrounded
+  (BR-DEC-23, in UBL also UBL-DT-01), do not deduct the deposit
+  (BR-CO-16), put the soft drinks at 7 % (BR-S-08), drop the tax number
+  (BR-S-02 to BR-S-04; the invoice could not be counted either) or the
+  supplier number (BR-CO-26: with only a tax number nothing else
+  identifies the seller to the buyer).
   One case
   cannot be a variant: CEN does not report BR-CO-25 (an amount due
   without due date or payment terms). Nor does CEN check that the amount

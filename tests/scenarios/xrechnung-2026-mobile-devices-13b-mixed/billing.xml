@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- An XRechnung of an IT reseller in Kiel to a municipal utility for the
+     roll-out of field tablets: tablets and smartphones of 12659.37 net,
+     at least 5000 in one supply, so the buyer owes the VAT (§ 13b Abs. 2
+     Nr. 10 UStG, AE) although both are German, and in the same invoice
+     cases, screen protectors, the set-up of the device management with a
+     weekend charge of 25 % on its line and a licence for 2027 (line
+     period, 408 device months) at 19 % (S). A project discount of 2 % on
+     the devices only (AE, 253.1874), freight at 19 %, VAT rounded half
+     up (2990.83 x 19 % = 568.2577). The list of serial numbers and IMEIs
+     is embedded as CSV, the signed delivery note is linked. Made up for
+     invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>NL-RE-2026-11-2207</DocumentNumber>
+  <IssueDate>2026-11-27</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-27</PaymentDueDate>
+  <BuyerReference>BANF-2026-4471</BuyerReference>
+  <ContractReference>RV-IT-HW-2025-07</ContractReference>
+  <PurchaseOrderReference>4500118826</PurchaseOrderReference>
+  <PaymentTerms>Zahlbar innerhalb von 30 Tagen ohne Abzug.</PaymentTerms>
+  <Note><SubjectCode>AAI</SubjectCode><Content>Für Tablets und Smartphones schuldet der Leistungsempfänger die Umsatzsteuer (§ 13b Abs. 2 Nr. 10 UStG).</Content></Note>
+  <ProcessControl><BusinessProcess>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</BusinessProcess><SpecificationIdentifier>urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Nordlicht IT-Systemhaus GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 19733 KI</LegalRegistrationIdentifier>
+    <VATIdentifier>DE274619034</VATIdentifier>
+    <ElectronicAddress schemeID="EM">rechnung@nordlicht-it.example</ElectronicAddress>
+    <PostalAddress><Line1>Wischhofstraße 1-3</Line1><City>Kiel</City><PostCode>24148</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Buchhaltung</ContactPoint><Telephone>+49 431 9902 40</Telephone><Email>buchhaltung@nordlicht-it.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Stadtwerke Eckernförde GmbH</Name>
+    <VATIdentifier>DE135820461</VATIdentifier>
+    <ElectronicAddress schemeID="EM">eingangsrechnungen@stadtwerke-eckernfoerde.example</ElectronicAddress>
+    <PostalAddress><Line1>Gaswerkstraße 2</Line1><City>Eckernförde</City><PostCode>24340</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <RecipientName>Stadtwerke Eckernförde, Netzleitstelle</RecipientName>
+    <ActualDeliveryDate>2026-11-20</ActualDeliveryDate>
+    <Address><Line1>Rendsburger Straße 81</Line1><City>Eckernförde</City><PostCode>24340</PostCode><CountryCode>DE</CountryCode></Address>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>NL-RE-2026-11-2207</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE68210501700012345678</AccountIdentifier><AccountName>Nordlicht IT-Systemhaus GmbH</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>253.19</Amount><BaseAmount>12659.37</BaseAmount><Percentage>2</Percentage><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate><Reason>Projektrabatt Endgeräte</Reason><ReasonCode>95</ReasonCode></DocumentAllowance>
+  <DocumentCharge><Amount>48.50</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Versand und Verpackung</Reason><ReasonCode>FC</ReasonCode></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>15601.70</LineNetTotal>
+    <AllowanceTotal>253.19</AllowanceTotal>
+    <ChargeTotal>48.50</ChargeTotal>
+    <TotalWithoutVAT>15397.01</TotalWithoutVAT>
+    <VATTotal>568.26</VATTotal>
+    <TotalWithVAT>15965.27</TotalWithVAT>
+    <AmountDue>15965.27</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>12406.18</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Steuerschuldnerschaft des Leistungsempfängers (§ 13b Abs. 2 Nr. 10 UStG)</ExemptionReason><ExemptionReasonCode>VATEX-EU-AE</ExemptionReasonCode></VATBreakdown>
+  <VATBreakdown><TaxableAmount>2990.83</TaxableAmount><VATAmount>568.26</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <SupportingDocument><Reference>SN-IMEI-2026-11-2207</Reference><Description>Seriennummern und IMEI der gelieferten Geräte</Description><Attachment mimeCode="text/csv" filename="seriennummern-2207.csv">UG9zO0dlcmFldDtTZXJpZW5udW1tZXI7SU1FSQoxO1RhYmxldCAxMSI7VDExLTAwMDE7MzU0ODEyMDkxNDQ3MjE2Cg==</Attachment></SupportingDocument>
+  <SupportingDocument><Reference>LS-2026-11-0981</Reference><Description>Lieferschein, gegengezeichnet</Description><ExternalLocation>https://portal.nordlicht-it.example/belege/LS-2026-11-0981</ExternalLocation></SupportingDocument>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>24</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>9909.60</NetAmount>
+    <PriceDetails><NetPrice>412.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Tablet 11 Zoll, 256 GB, LTE, robust</Name><SellerIdentifier>TAB-11-256-R</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2749.77</NetAmount>
+    <Allowance><Amount>144.73</Amount><BaseAmount>2894.50</BaseAmount><Percentage>5</Percentage><Reason>Aktionsrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>289.45</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Smartphone 6,1 Zoll, 128 GB</Name><SellerIdentifier>SP-61-128</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>34</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>624.58</NetAmount>
+    <PriceDetails><NetPrice>18.37</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Schutzhülle mit Handschlaufe</Name><SellerIdentifier>ZB-HUELLE-11</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>34</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>236.30</NetAmount>
+    <PriceDetails><NetPrice>6.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Displayschutzglas</Name><SellerIdentifier>ZB-GLAS</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Quantity>6.5</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>796.25</NetAmount>
+    <Charge><Amount>159.25</Amount><BaseAmount>637.00</BaseAmount><Percentage>25</Percentage><Reason>Wochenendzuschlag</Reason></Charge>
+    <PriceDetails><NetPrice>98.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Einrichtung Mobile-Device-Management, Samstag 21.11.2026</Name><SellerIdentifier>DL-MDM</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>6</LineIdentifier>
+    <Quantity>408</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1285.20</NetAmount>
+    <BillingPeriod><StartDate>2027-01-01</StartDate><EndDate>2027-12-31</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>3.15</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>MDM-Lizenz je Gerät und Monat, 34 Geräte</Name><SellerIdentifier>LIZ-MDM-M</SellerIdentifier></ItemInformation>
+  </Line>
+</BillingDocument>

@@ -1925,6 +1925,59 @@ var scenarios = []scenario{
 		{name: "allowance-base", about: "the framework allowance computed from the Euro pallets only (440.30 x 2.5 % = 11.01), the totals with it",
 			edits: []edit{{"<DocumentAllowance><Amount>3.15</Amount><BaseAmount>126.08</BaseAmount>", "<DocumentAllowance><Amount>11.01</Amount><BaseAmount>440.30</BaseAmount>"}, {"<AllowanceTotal>3.15</AllowanceTotal>", "<AllowanceTotal>11.01</AllowanceTotal>"}}, expect: rulesFor("BR-CO-13", "BR-S-08")},
 	}},
+	// An XRechnung mixing reverse charge on mobile devices (§ 13b Abs. 2
+	// Nr. 10 UStG, AE) with accessories, services and a licence at 19 % in
+	// one invoice, the discount on the devices only, an embedded CSV and a
+	// linked delivery note.
+	{name: "xrechnung-2026-mobile-devices-13b-mixed", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: vatKey("DE274619034", "NL-RE-2026-11-2207"), variants: []scenarioVariant{
+		{name: "tablets-at-19", about: "the tablets in reverse charge at 19 % on their line",
+			edits: []edit{{"<NetPrice>412.90</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate>", "<NetPrice>412.90</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>19</VATRate>"}}, expect: rulesFor("BR-AE-05")},
+		{name: "buyer-vat", about: "reverse charge to a buyer without VAT identifier (BT-48)",
+			edits: []edit{{"<VATIdentifier>DE135820461</VATIdentifier>", ""}}, expect: rulesFor("BR-AE-02", "BR-AE-03")},
+		{name: "exemption-reason", about: "the breakdown of AE with neither exemption reason (BT-120) nor its code (BT-121)",
+			edits: []edit{{"<ExemptionReason>Steuerschuldnerschaft des Leistungsempfängers (§ 13b Abs. 2 Nr. 10 UStG)</ExemptionReason><ExemptionReasonCode>VATEX-EU-AE</ExemptionReasonCode>", ""}}, expect: rulesFor("BR-AE-10")},
+		{name: "discount-in-s", about: "the project discount on the devices put in the category S at 19 %, the breakdowns unchanged",
+			edits: []edit{{"<Percentage>2</Percentage><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate>", "<Percentage>2</Percentage><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate>"}}, expect: rulesFor("BR-AE-08", "BR-S-08")},
+		{name: "attachment-type", about: "the serial numbers embedded as a ZIP archive, a MIME code EN 16931 does not allow",
+			edits: []edit{{`mimeCode="text/csv" filename="seriennummern-2207.csv"`, `mimeCode="application/zip" filename="seriennummern-2207.zip"`}}, expect: rulesFor("BR-CL-24")},
+	}},
+	// A Swedish credit note in euros with the VAT again in kronor (BT-6,
+	// BT-111), the invoice it corrects (BG-3), three rates and VAT of half
+	// a cent rounded up.
+	{name: "swedish-publisher-credit-note-eur-sek", cius: zugferdEN16931, key: vatKey("SE556784312201", "KF-2026-0412"), variants: []scenarioVariant{
+		{name: "kronor-decimals", about: "the VAT total in kronor (BT-111) unrounded to three decimals",
+			edits: []edit{{"<VATTotalInAccountingCurrency>1635.48</VATTotalInAccountingCurrency>", "<VATTotalInAccountingCurrency>1635.476</VATTotalInAccountingCurrency>"}},
+			// UBL checks the decimals of every amount (UBL-DT-01), CEN's
+			// CII rules those of the total in the accounting currency.
+			expect: map[string][]string{"ubl": {"UBL-DT-01"}, "cii": {"BR-DEC-15"}}},
+		// BR-CO-17 allows a VAT amount of a breakdown to differ by up to
+		// one unit from its rate times its base: 25.99 instead of 26.00
+		// passes, 27.10 does not.
+		{name: "vat-beyond-tolerance", about: "the VAT at 6 % of 433.25 (25.995) as 27.10, the totals with it",
+			edits: []edit{{"<VATAmount>26.00</VATAmount>", "<VATAmount>27.10</VATAmount>"}, {"<VATTotal>148.36</VATTotal>", "<VATTotal>149.46</VATTotal>"}, {"<TotalWithVAT>1185.71</TotalWithVAT>", "<TotalWithVAT>1186.81</TotalWithVAT>"}, {"<AmountDue>1185.71</AmountDue>", "<AmountDue>1186.81</AmountDue>"}}, expect: rulesFor("BR-CO-17", "BR-S-09")},
+		{name: "lunch-at-6", about: "the lunches at 6 % on their line, the breakdown of 12 % unchanged",
+			edits: []edit{{"<NetPrice>31.50</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>12</VATRate>", "<NetPrice>31.50</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>6</VATRate>"}}, expect: rulesFor("BR-S-08")},
+		{name: "allowance-rate", about: "the handling fee at 9 %, a rate without breakdown",
+			edits: []edit{{"<VATRate>6</VATRate><Reason>Returhanteringsavgift", "<VATRate>9</VATRate><Reason>Returhanteringsavgift"}}, expect: rulesFor("BR-S-08")},
+	}},
+	// A caterer with only a tax number (BT-32) and the supplier number the
+	// buyer gave her (BT-29, which BR-CO-26 wants without BT-30 or BT-31):
+	// food at 7 %, drinks and service at 19 %, eleven lines with a weight
+	// rounded half up, a discount on the food only, a deposit deducted and
+	// the rest by card.
+	{name: "caterer-food-7-drinks-19-tax-number-card", cius: zugferdEN16931, key: taxKey("43/112/04718", "2026-0318"), variants: []scenarioVariant{
+		{name: "cheese-unrounded", about: "the cheese platter's amount (BT-131) unrounded, 495.975",
+			edits:  []edit{{"<NetAmount>495.98</NetAmount>", "<NetAmount>495.975</NetAmount>"}},
+			expect: map[string][]string{"ubl": {"BR-DEC-23", "UBL-DT-01"}, "cii": {"BR-DEC-23"}}},
+		{name: "deposit-not-deducted", about: "the deposit (BT-113) given but not deducted from the amount due (BT-115)",
+			edits: []edit{{"<AmountDue>5652.49</AmountDue>", "<AmountDue>7652.49</AmountDue>"}}, expect: rulesFor("BR-CO-16")},
+		{name: "softdrinks-at-7", about: "the soft drinks at 7 % like the food, the breakdowns unchanged",
+			edits: []edit{{"<NetPrice>4.20</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate>", "<NetPrice>4.20</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate>"}}, expect: rulesFor("BR-S-08")},
+		{name: "seller-tax-number", about: "the caterer without tax number, so with neither VAT identifier nor tax number, and not countable",
+			edits: []edit{{"<TaxRegistrationIdentifier>43/112/04718</TaxRegistrationIdentifier>", ""}}, expect: rulesFor("BR-S-02", "BR-S-03", "BR-S-04")},
+		{name: "seller-identifier", about: "the caterer without the supplier number the buyer gave her (BT-29): with only a tax number nothing identifies the seller to the buyer",
+			edits: []edit{{"<Identifier>K-70418</Identifier>", ""}}, expect: rulesFor("BR-CO-26")},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,
