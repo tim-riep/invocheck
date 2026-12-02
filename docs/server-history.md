@@ -3899,3 +3899,25 @@ outbox, proxy, checker) four times in a row.
   deletion, the record of a check) still fails as an internal error.
   Test:
   `TestExportOfAClientThatLeft` (fails without the fix).
+- **BN2 An API client that left was the server's error too.** The
+  API answered a sync check whose client left 499, but every other
+  handler answered a database query that ended with its request's
+  context (a client that hung up while its job was read, listed,
+  deleted or stored, or its check admitted) as an internal error: logged
+  at level ERROR and answered 500. They now answer 499 cancelled and log
+  at level INFO (`api.Options.internal`); an error that is not that
+  cancellation is still a 500. The API's description says so. Test:
+  `TestClientThatLeftIsNoServerError` (fails without the fix; also on
+  PostgreSQL).
+
+The full server suite also ran green on a local PostgreSQL 16
+(`INVOCHECK_TEST_PG`) after BN1.
+
+Reviewed and left as they are: the API's internal errors for a database
+out of reach stay 500 (the session and key lookups answer 503 with
+Retry-After, BA2, AZ1; a job's read can be retried as it is); a
+successful login resets the user's bucket of the login limit, so a user
+logging in gives an attacker of that account a fresh burst (the address
+limit still holds); the panels' and the shared entry's login pages take
+the client's `Host` for the OIDC redirect URI without
+`http.public_url` (the provider accepts only the registered URI).

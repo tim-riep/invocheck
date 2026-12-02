@@ -43,13 +43,34 @@ type Options struct {
 	Log *slog.Logger
 }
 
+// StatusClientClosed is the status of a request whose client left before
+// its answer (nginx's 499): it is written for the log line and the
+// metrics, not for the client.
+const StatusClientClosed = 499
+
+// internal answers err, an error of the server, with 500 and the message,
+// and logs it at level ERROR as msg with the attributes. An error that is
+// the cancellation of a request whose client has left (its context
+// canceled a database query) is answered StatusClientClosed and logged at
+// level INFO: nobody reads the answer, and it is no error of the server,
+// though it was logged as one and counted among the 5xx answers (BN2).
+func (o Options) internal(w http.ResponseWriter, r *http.Request, err error, msg, message string, attrs ...any) {
+	attrs = append(attrs, "error", err.Error())
+	if r.Context().Err() != nil && errors.Is(err, context.Canceled) {
+		o.Log.Info(msg+": the client left", attrs...)
+		httpx.Error(w, StatusClientClosed, "cancelled", "request cancelled")
+		return
+	}
+	o.Log.Error(msg, attrs...)
+	httpx.Error(w, http.StatusInternalServerError, "internal", message)
+}
+
 // admit admits a check of the tenant accepted at the time at
 // (limits.Guard.AdmitAt) or answers 429 and returns nil.
 func (o Options) admit(w http.ResponseWriter, r *http.Request, tenantID int64, slot bool, at time.Time) func(refund bool) {
 	done, no, err := o.Limits.AdmitAt(r.Context(), tenantID, slot, at)
 	if err != nil {
-		o.Log.Error("tenant limits", "tenant_id", tenantID, "error", err.Error())
-		httpx.Error(w, http.StatusInternalServerError, "internal", "the check could not be admitted")
+		o.internal(w, r, err, "tenant limits", "the check could not be admitted", "tenant_id", tenantID)
 		return nil
 	}
 	if no != nil {
@@ -175,7 +196,7 @@ func (o Options) check(w http.ResponseWriter, r *http.Request) {
 				fmt.Sprintf("the check did not finish within %s; check large invoices asynchronously", o.SyncTimeout))
 		case r.Context().Err() != nil:
 			// The client is gone; nobody reads the answer.
-			httpx.Error(w, 499, "cancelled", "request cancelled")
+			httpx.Error(w, StatusClientClosed, "cancelled", "request cancelled")
 		case errors.Is(err, checker.ErrNoWorker):
 			w.Header().Set("Retry-After", "30")
 			httpx.Error(w, http.StatusServiceUnavailable, "no_worker", "no worker is available; try again later")

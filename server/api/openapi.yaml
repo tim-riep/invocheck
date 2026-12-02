@@ -24,9 +24,9 @@ info:
     Errors. Every error is JSON {"error": {"code": "...", "message": "..."}}
     with the HTTP status. The code is stable and meant for programs; the
     message is English text for people. A job or tenant that is not the
-    caller's is always 404, never 403. A sync check whose client went
-    away before the answer ends with 499 cancelled, which only the logs
-    see.
+    caller's is always 404, never 403. A request whose client went away
+    before the answer (a sync check, or a job read, listed or stored)
+    ends with 499 cancelled, which only the logs see.
 
     Limits. Requests beyond a limit are answered 429 with a Retry-After
     header in seconds. The limits are: requests a minute per API key

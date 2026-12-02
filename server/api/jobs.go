@@ -124,8 +124,7 @@ func (o Options) submit(w http.ResponseWriter, r *http.Request) {
 			httpx.Error(w, http.StatusBadRequest, "bad_callback_url", err.Error())
 			return
 		case err != nil:
-			o.Log.Error("checking a callback URL", "tenant", t.Slug, "error", err.Error())
-			httpx.Error(w, http.StatusInternalServerError, "internal", "the callback could not be checked")
+			o.internal(w, r, err, "checking a callback URL", "the callback could not be checked", "tenant", t.Slug)
 			return
 		}
 	}
@@ -169,8 +168,7 @@ func (o Options) submit(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err != nil {
-		o.Log.Error("submitting a job", "tenant", t.Slug, "error", err.Error())
-		httpx.Error(w, http.StatusInternalServerError, "internal", "the job could not be stored")
+		o.internal(w, r, err, "submitting a job", "the job could not be stored", "tenant", t.Slug)
 		return
 	}
 	httpx.AddLogAttrs(r.Context(), slog.String("tenant", t.Slug), slog.String("job_id", j.ID), slog.String("mode", j.Mode))
@@ -213,8 +211,7 @@ func (o Options) getJob(w http.ResponseWriter, r *http.Request) *store.Job {
 	case errors.Is(err, jobs.ErrExpired):
 		httpx.Error(w, http.StatusGone, "expired", "the job has expired and its files are deleted")
 	default:
-		o.Log.Error("reading a job", "tenant", t.Slug, "error", err.Error())
-		httpx.Error(w, http.StatusInternalServerError, "internal", "the job could not be read")
+		o.internal(w, r, err, "reading a job", "the job could not be read", "tenant", t.Slug)
 	}
 	return nil
 }
@@ -254,8 +251,7 @@ func (o Options) job(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if err != nil {
-			o.Log.Error("reading a report", "job_id", j.ID, "error", err.Error())
-			httpx.Error(w, http.StatusInternalServerError, "internal", "the report could not be read")
+			o.internal(w, r, err, "reading a report", "the report could not be read", "job_id", j.ID)
 			return
 		}
 	}
@@ -288,8 +284,7 @@ func (o Options) jobFile(name string) http.HandlerFunc {
 				httpx.Error(w, http.StatusGone, "expired", "the job's files are deleted")
 				return
 			}
-			o.Log.Error("opening a job file", "job_id", j.ID, "error", err.Error())
-			httpx.Error(w, http.StatusInternalServerError, "internal", "the file could not be read")
+			o.internal(w, r, err, "opening a job file", "the file could not be read", "job_id", j.ID)
 			return
 		}
 		defer f.Close()
@@ -336,8 +331,7 @@ func (o Options) deleteJob(w http.ResponseWriter, r *http.Request) {
 	case errors.Is(err, jobs.ErrNotFound):
 		httpx.Error(w, http.StatusNotFound, "not_found", "no such job")
 	default:
-		o.Log.Error("deleting a job", "tenant", t.Slug, "error", err.Error())
-		httpx.Error(w, http.StatusInternalServerError, "internal", "the job could not be deleted")
+		o.internal(w, r, err, "deleting a job", "the job could not be deleted", "tenant", t.Slug)
 	}
 }
 
@@ -385,8 +379,7 @@ func (o Options) list(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err != nil {
-		o.Log.Error("listing jobs", "tenant", t.Slug, "error", err.Error())
-		httpx.Error(w, http.StatusInternalServerError, "internal", "the jobs could not be listed")
+		o.internal(w, r, err, "listing jobs", "the jobs could not be listed", "tenant", t.Slug)
 		return
 	}
 	resp := ListResponse{Jobs: []JobResponse{}}

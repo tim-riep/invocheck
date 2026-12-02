@@ -1709,7 +1709,8 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   for every address; the shared API takes the tenant from the key.
 - A panel request whose browser has left (an upload during its check,
   an export while it is written) is answered 499 and logged at INFO, not
-  as an internal error, as in the API (BN1).
+  as an internal error; so is an API request whose database query ended
+  with the client (BN1, BN2).
 - Statistics on the tenant panel too, counts of the own tenant only;
   the overview's chart waits at most 3 s for the measurement (F2).
 - The HTML report is shown in a sandboxed frame with its own CSP;
