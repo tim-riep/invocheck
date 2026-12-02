@@ -469,6 +469,40 @@ func TestSessionNotForADisabledUser(t *testing.T) {
 	}
 }
 
+// Nor for a user of a tenant an administrator disabled after the login
+// read the user: the session came back when the tenant was enabled again
+// (BQ1). The platform's administrators have no tenant to be disabled.
+func TestSessionNotInADisabledTenant(t *testing.T) {
+	ctx := context.Background()
+	d := open(t)
+	a, _ := d.CreateTenant(ctx, "acme", "")
+	u, _ := d.CreateUser(ctx, a.ID, "u@acme.test", "pw", RoleOwner)
+	if err := d.SetTenantEnabled(ctx, a.ID, false); err != nil {
+		t.Fatal(err)
+	}
+	s := &Session{ID: "late", TenantID: a.ID, CSRFToken: "c", ExpiresAt: time.Now().Add(time.Hour), User: *u}
+	if err := d.CreateSession(ctx, s, "", ""); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("a session in the disabled tenant: %v, want ErrNotFound", err)
+	}
+	if err := d.SetTenantEnabled(ctx, a.ID, true); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := d.SessionByID(ctx, "late"); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("the late session after the tenant was enabled again: %v, want ErrNotFound", err)
+	}
+	if err := d.CreateSession(ctx, s, "", ""); err != nil {
+		t.Fatalf("a session in the enabled tenant: %v", err)
+	}
+	admin, err := d.CreateUser(ctx, Platform, "admin@platform.test", "pw", RoleAdmin)
+	if err != nil {
+		t.Fatal(err)
+	}
+	as := &Session{ID: "admin", TenantID: Platform, CSRFToken: "c", ExpiresAt: time.Now().Add(time.Hour), User: *admin}
+	if err := d.CreateSession(ctx, as, "", ""); err != nil {
+		t.Fatalf("a session of the platform's administrator: %v", err)
+	}
+}
+
 // An OIDC login links its subject only under the configuration it used:
 // an owner who moved the tenant to another issuer or client id meanwhile
 // removed the links, and the old issuer's subject must not be set after
