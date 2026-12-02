@@ -98,16 +98,27 @@ func dbRestore(ctx context.Context, cfg config.Config, args []string, stdout, st
 		os.Remove(tmp)
 		return err
 	}
-	kept := ""
-	if _, err := os.Stat(dst); err == nil {
-		kept = dst + ".before-restore-" + time.Now().UTC().Format("20060102T150405Z")
-		// The WAL and its index belong to the database they go with.
-		for _, suffix := range []string{"", "-wal", "-shm"} {
-			if err := os.Rename(dst+suffix, kept+suffix); err != nil && !errors.Is(err, os.ErrNotExist) {
-				os.Remove(tmp)
-				return err
-			}
+	// The WAL and its index belong to the database they go with: they are
+	// moved aside with it, and also without it. A -wal left behind when
+	// main.db was moved away by hand is another database's; SQLite
+	// replays its pages into whatever file it finds as main.db, so the
+	// restored database became that other one, integrity check and all.
+	kept, stray := "", false
+	aside := dst + ".before-restore-" + time.Now().UTC().Format("20060102T150405Z")
+	for _, suffix := range []string{"", "-wal", "-shm"} {
+		err := os.Rename(dst+suffix, aside+suffix)
+		switch {
+		case err == nil && suffix == "":
+			kept = aside
+		case err == nil:
+			stray = stray || kept == ""
+		case !errors.Is(err, os.ErrNotExist):
+			os.Remove(tmp)
+			return err
 		}
+	}
+	if stray {
+		fmt.Fprintf(stdout, "main.db-wal or main.db-shm without its database moved aside as %s-wal, -shm: they belong to another database\n", aside)
 	}
 	if err := os.Rename(tmp, dst); err != nil {
 		return err

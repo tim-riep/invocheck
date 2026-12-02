@@ -1260,7 +1260,9 @@ Do not copy `main.db` with `cp` while the server runs: the WAL beside it
 holds the latest changes. To restore, stop the server and run
 `invocheck-server db restore -yes FILE`: it checks the file (integrity,
 schema not newer than the binary), keeps the current database as
-`main.db.before-restore-{time}` (with its `-wal` and `-shm`), puts the
+`main.db.before-restore-{time}` (with its `-wal` and `-shm`; a `-wal`
+or `-shm` left without its `main.db` is moved aside too, as it belongs
+to another database), puts the
 backup in place and applies the migrations a backup of an older version
 lacks. The tenants of the replaced database that the backup lacks
 (created after it) are recorded as deleted, so a new tenant never takes

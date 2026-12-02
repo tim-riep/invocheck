@@ -235,3 +235,64 @@ func TestBackupOfOutboxOpensNoMainDB(t *testing.T) {
 		t.Errorf("main.db made by a backup of outbox.db: %v", err)
 	}
 }
+
+// A WAL left in the data directory without its main.db (the database
+// moved away by hand, its -wal and -shm not) belongs to another
+// database: the restore moves it aside with the database it replaces, as
+// SQLite would otherwise replay its pages into the restored file.
+func TestRestoreMovesAStrayWALAside(t *testing.T) {
+	dir := t.TempDir()
+	mustOK := func(args ...string) string {
+		t.Helper()
+		code, out, errs := cli(t, dir, "", args...)
+		if code != 0 {
+			t.Fatalf("%v: exit %d: %s", args, code, errs)
+		}
+		return out
+	}
+	mustOK("tenant", "create", "acme")
+	backup := filepath.Join(dir, "backup.db")
+	mustOK("db", "backup", backup)
+
+	// Another database with pages in its WAL: its -wal copied while it is
+	// open, as the files a crash leaves.
+	ctx := context.Background()
+	data := filepath.Join(dir, "data")
+	other, err := store.Open(ctx, filepath.Join(dir, "other.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer other.Close()
+	for _, s := range []string{"o1", "o2", "o3"} {
+		if _, err := other.CreateTenant(ctx, s, s); err != nil {
+			t.Fatal(err)
+		}
+	}
+	wal, err := os.ReadFile(filepath.Join(dir, "other.db-wal"))
+	if err != nil || len(wal) == 0 {
+		t.Fatalf("no WAL of the other database: %v", err)
+	}
+	if err := os.Rename(filepath.Join(data, "main.db"), filepath.Join(dir, "moved.db")); err != nil {
+		t.Fatal(err)
+	}
+	os.Remove(filepath.Join(data, "main.db-wal"))
+	os.Remove(filepath.Join(data, "main.db-shm"))
+	if err := os.WriteFile(filepath.Join(data, "main.db-wal"), wal, 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	out := mustOK("db", "restore", "-yes", backup)
+	if !strings.Contains(out, "without its database") {
+		t.Errorf("the stray WAL is not named: %q", out)
+	}
+	if _, err := store.CheckBackup(ctx, filepath.Join(data, "main.db")); err != nil {
+		t.Fatalf("restored database: %v", err)
+	}
+	list := mustOK("tenant", "list")
+	if !strings.Contains(list, "acme") || strings.Contains(list, "o1") {
+		t.Errorf("the restored database holds the stray WAL's pages:\n%s", list)
+	}
+	if kept, _ := filepath.Glob(filepath.Join(data, "main.db.before-restore-*-wal")); len(kept) != 1 {
+		t.Errorf("the stray WAL is not kept aside: %v", kept)
+	}
+}
