@@ -3922,6 +3922,19 @@ outbox, proxy, checker) four times in a row.
   `DeleteOtherSessions`, unused since, are removed. Test:
   `TestResetPasswordEndsSessions`; the panel's tests of W2 pass as they
   were.
+- **BN4 A login with the old password could undo a new one.** A
+  password login whose stored hash was made with older argon2id
+  parameters writes the password's hash again with the current ones.
+  It read the user, verified the password and then wrote the new hash
+  unconditionally: an owner's new password for the user (BN3), set
+  between the read and the write, was overwritten with a hash of the
+  old password, so the old password (perhaps the stolen one the reset
+  was for) worked again for good, and its login went through. The
+  upgrade now replaces only the hash it verified
+  (`store.DB.UpgradePasswordHash`, in place of `SetPasswordHash`), and
+  a login that finds the hash changed meanwhile fails as a wrong
+  password. Test: `TestPasswordUpgradeKeepsANewPassword` (fails
+  without the fix).
 
 The full server suite also ran green on a local PostgreSQL 16
 (`INVOCHECK_TEST_PG`) after BN1.
@@ -3933,4 +3946,8 @@ successful login resets the user's bucket of the login limit, so a user
 logging in gives an attacker of that account a fresh burst (the address
 limit still holds); the panels' and the shared entry's login pages take
 the client's `Host` for the OIDC redirect URI without
-`http.public_url` (the provider accepts only the registered URI).
+`http.public_url` (the provider accepts only the registered URI); a
+password login that verified the old password just before an owner's
+new password ended the sessions may still start its session just after
+(a window of one login's database round trips; the hash itself is no
+longer overwritten, BN4).

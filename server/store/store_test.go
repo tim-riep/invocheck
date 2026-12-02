@@ -136,10 +136,13 @@ func TestUsersScopedByTenant(t *testing.T) {
 	if _, err := d.CreateUser(ctx, a.ID, "x@example.com", "h", RoleAdmin); err == nil {
 		t.Error("admin in a tenant")
 	}
-	if err := d.SetPasswordHash(ctx, b.ID, u.ID, "h2"); !errors.Is(err, ErrNotFound) {
+	if err := d.UpgradePasswordHash(ctx, b.ID, u.ID, "h1", "h2"); !errors.Is(err, ErrNotFound) {
 		t.Errorf("tenant b changed a user of a: %v", err)
 	}
-	if err := d.SetPasswordHash(ctx, a.ID, u.ID, "h2"); err != nil {
+	if err := d.UpgradePasswordHash(ctx, a.ID, u.ID, "other", "h2"); !errors.Is(err, ErrNotFound) {
+		t.Errorf("a hash that is no longer the user's was replaced: %v", err)
+	}
+	if err := d.UpgradePasswordHash(ctx, a.ID, u.ID, "h1", "h2"); err != nil {
 		t.Error(err)
 	}
 	got, _ := d.UserByEmail(ctx, a.ID, "ANN@example.com")

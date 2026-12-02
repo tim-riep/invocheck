@@ -120,17 +120,22 @@ func (d *DB) Users(ctx context.Context, tenantID int64) ([]*User, error) {
 	return us, rows.Err()
 }
 
-// SetPasswordHash replaces the password hash of the tenant's user, after a
-// password change or a parameter upgrade on login.
-func (d *DB) SetPasswordHash(ctx context.Context, tenantID, userID int64, hash string) error {
-	res, err := d.sql.ExecContext(ctx, `UPDATE users SET password_hash = ? WHERE id = ? AND coalesce(tenant_id, 0) = ?`, hash, userID, tenantID)
+// UpgradePasswordHash replaces the password hash old of the tenant's user
+// by hash, a hash of the same password with the current parameters (on
+// login). ErrNotFound: the user is not the tenant's, or its hash is no
+// longer old. A login that read the hash before an owner set a new
+// password (ResetPassword) wrote the old password's new hash over it, and
+// the old password, perhaps a stolen one, worked again (review BN4).
+func (d *DB) UpgradePasswordHash(ctx context.Context, tenantID, userID int64, old, hash string) error {
+	res, err := d.sql.ExecContext(ctx, `UPDATE users SET password_hash = ? WHERE id = ? AND coalesce(tenant_id, 0) = ? AND password_hash = ?`,
+		hash, userID, tenantID, old)
 	return affected(res, err)
 }
 
 // ResetPassword replaces the password hash of the tenant's user and ends
 // the user's sessions but the one with the id keep ("" ends all), in one
-// transaction. Two writes in turn (SetPasswordHash, then
-// DeleteUserSessions) left the sessions alive when the second failed or
+// transaction. Two writes in turn (the hash, then the sessions) left
+// the sessions alive when the second failed or
 // the request was cancelled between them: the new password was set, the
 // owner saw an error, and a stolen session the reset was to end went on
 // (review BN3).

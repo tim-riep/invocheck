@@ -14,7 +14,7 @@ var ErrBadCredentials = errors.New("auth: wrong e-mail address or password")
 // UserStore is the part of the store a password login uses.
 type UserStore interface {
 	UserByEmail(ctx context.Context, tenantID int64, email string) (*store.User, error)
-	SetPasswordHash(ctx context.Context, tenantID, userID int64, hash string) error
+	UpgradePasswordHash(ctx context.Context, tenantID, userID int64, old, hash string) error
 	TouchLogin(ctx context.Context, tenantID, userID int64) error
 }
 
@@ -45,7 +45,14 @@ func PasswordLogin(ctx context.Context, us UserStore, tenantID int64, email, pas
 	}
 	if rehash {
 		h := HashPassword(password, p)
-		if err := us.SetPasswordHash(ctx, tenantID, u.ID, h); err != nil {
+		// Only over the hash just verified: a new password set meanwhile
+		// is not overwritten with the old one's hash, and the login with
+		// the old password fails (BN4).
+		err := us.UpgradePasswordHash(ctx, tenantID, u.ID, u.PasswordHash, h)
+		if errors.Is(err, store.ErrNotFound) {
+			return nil, ErrBadCredentials
+		}
+		if err != nil {
 			return nil, err
 		}
 		u.PasswordHash = h

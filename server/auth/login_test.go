@@ -72,3 +72,50 @@ func TestPasswordLoginWithoutPasswordVerifies(t *testing.T) {
 		}
 	}
 }
+
+// resetDuringLogin is the store of a login during which an owner sets the
+// user a new password: after the login read the user, before it upgrades
+// the hash.
+type resetDuringLogin struct {
+	*store.DB
+	hash string
+}
+
+func (s resetDuringLogin) UserByEmail(ctx context.Context, tenantID int64, email string) (*store.User, error) {
+	u, err := s.DB.UserByEmail(ctx, tenantID, email)
+	if err == nil {
+		err = s.DB.ResetPassword(ctx, tenantID, u.ID, s.hash, "")
+	}
+	return u, err
+}
+
+// A login with the old password that upgrades its hash does not write it
+// over a new password set meanwhile (BN4): the old password, perhaps the
+// stolen one the reset was for, worked again, for good.
+func TestPasswordUpgradeKeepsANewPassword(t *testing.T) {
+	ctx := context.Background()
+	db, err := storetest.Open(t, filepath.Join(t.TempDir(), "main.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	a, _ := db.CreateTenant(ctx, "acme", "")
+	if _, err := db.CreateUser(ctx, a.ID, "ann@example.com", HashPassword("old secret", cheap), store.RoleOwner); err != nil {
+		t.Fatal(err)
+	}
+	stronger := cheap
+	stronger.Memory = 2048
+	newHash := HashPassword("new secret", stronger)
+	if _, err := PasswordLogin(ctx, resetDuringLogin{db, newHash}, a.ID, "ann@example.com", "old secret", stronger); !errors.Is(err, ErrBadCredentials) {
+		t.Errorf("login with the old password while a new one was set: %v, want ErrBadCredentials", err)
+	}
+	if u, _ := db.UserByEmail(ctx, a.ID, "ann@example.com"); u == nil || u.PasswordHash != newHash {
+		t.Fatalf("the new password was overwritten: %+v", u)
+	}
+	if _, err := PasswordLogin(ctx, db, a.ID, "ann@example.com", "old secret", stronger); !errors.Is(err, ErrBadCredentials) {
+		t.Errorf("the old password works again: %v", err)
+	}
+	if _, err := PasswordLogin(ctx, db, a.ID, "ann@example.com", "new secret", stronger); err != nil {
+		t.Errorf("the new password: %v", err)
+	}
+}
