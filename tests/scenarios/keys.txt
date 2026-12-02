@@ -10,6 +10,8 @@ austria-garden-centre/valid-cii.xml	VAT	ATU76543215	RE-2026-11-0233
 austria-garden-centre/valid-ubl.xml	VAT	ATU76543215	RE-2026-11-0233
 austrian-costume-maker-factored-393/valid-cii.xml	VAT	ATU58392171	WT-2026-0612
 austrian-costume-maker-factored-393/valid-ubl.xml	VAT	ATU58392171	WT-2026-0612
+azores-hotel-supplier-16-9-4/valid-cii.xml	VAT	PT512847363	FT AZ2026/1873
+azores-hotel-supplier-16-9-4/valid-ubl.xml	VAT	PT512847363	FT AZ2026/1873
 balcony-solar-cash/valid-cii.xml	VAT	DE265358974	K3-2026-118734
 balcony-solar-cash/valid-ubl.xml	VAT	DE265358974	K3-2026-118734
 belgian-caterer-event-12-21-6-direct-debit/valid-cii.xml	VAT	BE0471832546	2026/0874

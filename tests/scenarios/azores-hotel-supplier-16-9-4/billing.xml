@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A food wholesaler on São Miguel supplies a hotel in Ponta Delgada at
+     the rates of the Azores, lower than those of the mainland: pineapples
+     and São Jorge cheese at the reduced rate of 4 %, wine from Pico at the
+     intermediate rate of 9 % and paper napkins at the standard rate of
+     16 %. A trade discount of 2 % on the food at 4 % on the document (2 %
+     of 397.00 is 7.94); 4 % of 389.06 is 15.5624. Paid by SEPA credit
+     transfer (58). Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>FT AZ2026/1873</DocumentNumber>
+  <IssueDate>2026-11-25</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-25</PaymentDueDate>
+  <PurchaseOrderReference>ENC-HTL-2026-0611</PurchaseOrderReference>
+  <PaymentTerms>Pagamento a 30 dias.</PaymentTerms>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Distribuidora Atlântica Micaelense, Lda.</Name>
+    <VATIdentifier>PT512847363</VATIdentifier>
+    <PostalAddress><Line1>Rua do Contador 41</Line1><City>Ponta Delgada</City><PostCode>9500-050</PostCode><Region>Região Autónoma dos Açores</Region><CountryCode>PT</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Faturação</ContactPoint><Telephone>+351 296 284 117</Telephone><Email>faturacao@atlantica-micaelense.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Hotel Caldeira Velha, S.A.</Name>
+    <VATIdentifier>PT509173420</VATIdentifier>
+    <PostalAddress><Line1>Avenida Infante Dom Henrique 112</Line1><City>Ponta Delgada</City><PostCode>9500-150</PostCode><Region>Região Autónoma dos Açores</Region><CountryCode>PT</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <ActualDeliveryDate>2026-11-24</ActualDeliveryDate>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>FT AZ2026/1873</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>PT06001800034117283501957</AccountIdentifier><AccountName>Distribuidora Atlântica Micaelense, Lda.</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>7.94</Amount><BaseAmount>397.00</BaseAmount><Percentage>2</Percentage><VATCategoryCode>S</VATCategoryCode><VATRate>4</VATRate><Reason>Desconto comercial</Reason><ReasonCode>95</ReasonCode></DocumentAllowance>
+  <DocumentTotals>
+    <LineNetTotal>822.00</LineNetTotal>
+    <AllowanceTotal>7.94</AllowanceTotal>
+    <TotalWithoutVAT>814.06</TotalWithoutVAT>
+    <VATTotal>64.24</VATTotal>
+    <TotalWithVAT>878.30</TotalWithVAT>
+    <AmountDue>878.30</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>389.06</TaxableAmount><VATAmount>15.56</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>4</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>276.00</TaxableAmount><VATAmount>24.84</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>9</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>149.00</TaxableAmount><VATAmount>23.84</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>16</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>40</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>192.00</NetAmount>
+    <PriceDetails><NetPrice>4.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>4</VATRate></VATInformation>
+    <ItemInformation><Name>Ananás dos Açores DOP</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>12.5</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>205.00</NetAmount>
+    <PriceDetails><NetPrice>16.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>4</VATRate></VATInformation>
+    <ItemInformation><Name>Queijo São Jorge DOP, 12 meses</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>24</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>276.00</NetAmount>
+    <PriceDetails><NetPrice>11.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>9</VATRate></VATInformation>
+    <ItemInformation><Name>Vinho branco Pico DOP, 0,75 l</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>149.00</NetAmount>
+    <PriceDetails><NetPrice>14.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>16</VATRate></VATInformation>
+    <ItemInformation><Name>Guardanapos de papel, caixa de 2000</Name></ItemInformation>
+  </Line>
+</BillingDocument>

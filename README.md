@@ -2929,6 +2929,12 @@ and e-mail addresses, and fails the run if it finds one.
   (BT-25, BT-26) and refunded to the card; its variants credit the book at
   20 % (BR-S-08), compute the VAT at 20 % (BR-CO-17, BR-S-09) and name the
   invoice by its date only (BR-55, UBL-SR-07, in CII FX-SCH-A-000415).
+  A wholesaler in the Azores supplies a hotel at the region's rates of
+  4 %, 9 % and 16 %, lower than the mainland's, with a trade discount on
+  the food at 4 % on the document; its variants put the wine at the
+  mainland's 13 % or the discount at 16 % (BR-S-08), raise the VAT total a
+  cent above the breakdowns (BR-CO-14) and break the check digit of the
+  seller's NIF (BR-INVOCHECK-2).
   One case
   cannot be a variant: CEN does not report BR-CO-25 (an amount due
   without due date or payment terms). Nor does CEN check that the amount

@@ -2329,6 +2329,18 @@ var scenarios = []scenario{
 			// CEN, FX-SCH-A-000415 of ZUGFeRD.
 			expect: map[string][]string{"ubl": {"BR-55", "UBL-SR-07"}, "cii": {"BR-55", "FX-SCH-A-000415"}}},
 	}},
+	// A wholesaler in the Azores at the rates of the region, lower than on
+	// the mainland: 4 %, 9 % and 16 %, a trade discount on the food at 4 %.
+	{name: "azores-hotel-supplier-16-9-4", cius: zugferdEN16931, key: vatKey("PT512847363", "FT AZ2026/1873"), variants: []scenarioVariant{
+		{name: "wine-at-mainland-13", about: "the wine at the mainland's intermediate rate of 13 % on its line, the breakdowns unchanged",
+			edits: []edit{{"<NetPrice>11.50</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>9</VATRate>", "<NetPrice>11.50</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>13</VATRate>"}}, expect: rulesFor("BR-S-08")},
+		{name: "discount-at-16", about: "the trade discount on the food booked at 16 %, the breakdowns unchanged",
+			edits: []edit{{"<VATRate>4</VATRate><Reason>Desconto comercial</Reason>", "<VATRate>16</VATRate><Reason>Desconto comercial</Reason>"}}, expect: rulesFor("BR-S-08")},
+		{name: "vat-total", about: "a VAT total (BT-110) of 64.25, the breakdowns' sum 64.24",
+			edits: []edit{{"<VATTotal>64.24</VATTotal>", "<VATTotal>64.25</VATTotal>"}, {"<TotalWithVAT>878.30</TotalWithVAT>", "<TotalWithVAT>878.31</TotalWithVAT>"}, {"<AmountDue>878.30</AmountDue>", "<AmountDue>878.31</AmountDue>"}}, expect: rulesFor("BR-CO-14")},
+		{name: "seller-vat-check-digit", about: "the seller's NIF with a wrong check digit (PT512847364)",
+			edits: []edit{{"<VATIdentifier>PT512847363</VATIdentifier>", "<VATIdentifier>PT512847364</VATIdentifier>"}}, expect: rulesFor("BR-INVOCHECK-2")},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,
