@@ -4109,3 +4109,47 @@ check slots' renewal (`HoldSlots`) may deadlock on PostgreSQL with
 another gateway's `TakeSlot` only over a slot row an hour stale, and
 PostgreSQL ends one of them, whose check then passes as on any error of
 the shared count.
+
+## Sixty-fifth review after M14 (BR)
+
+Review of the night's commits since `0bcf3c7` and of the server overall,
+with `go test -race ./...` on SQLite and the store's tests on a local
+PostgreSQL 16 (`INVOCHECK_TEST_PG`).
+
+- **BR1 An owner's change raced its own end.** The panel checks an
+  owner's session when a request arrives, and the change it asks for is
+  written later, with nothing tying the two together. Two owners who
+  disabled each other at once both passed the check (a live session,
+  not oneself) and were both disabled; so was an owner who disabled
+  another while that one set the first one's password, whose new
+  password only the disabled owner had seen. Either way the tenant was
+  left without an owner who could log in, and only an administrator
+  could help. Likewise an owner disabled while its request ran still
+  added a user with a password of its choosing, an API key, a callback
+  secret it was shown, or single sign-on settings with a provider of its
+  own, and so kept a way in. The review BQ had left these last ones as
+  they are, reasoning that they bring back no access that was ended; a
+  new owner's password, a key or a provider of one's own is exactly
+  such access, so this decision is revised. The store's changes on
+  behalf of a user (`DisableUserBy`, `ResetPasswordBy`,
+  `ClearOIDCSubjectBy`, `CreateUserBy`, `CreateAPIKeyBy`,
+  `SetTenantCallbackSecretBy`, `SetOIDCConfigBy`, with a `store.Actor`
+  of the request's user and session) lock the rows of the acting and the
+  changed user (in the order of their ids on PostgreSQL; SQLite's
+  transactions are immediate) and go ahead only while the actor is
+  enabled and its session is alive (`ErrActorGone`, answered 403 as
+  logged out). Every change that ends a user's sessions writes the
+  user's row, so of two such changes of each other one waits for the
+  other and then finds its own session ended. The single sign-on
+  settings check the actor after writing the configuration's row, the
+  lock order of a login's link, so the two cannot deadlock. Tests:
+  `TestChangesByAnActorNeedItsSession`,
+  `TestChangesByActorsOfEachOtherAtOnce` (fails on PostgreSQL without
+  the row locks), `TestCreationsByAnActorNeedItsSession` (store).
+
+Left as they are: an administrator's disable of a tenant is not ordered
+against an owner's change in the same way (it locks no user rows); the
+tenant is disabled as a whole, and its sessions end with it. The
+revocation of a key, a job's deletion, the tenant's settings and an
+export by a request that passed its session check just before the
+owner was disabled still go ahead: they give the owner no way back in.
