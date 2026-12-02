@@ -442,3 +442,71 @@ func TestSessionNotAfterAnUnlink(t *testing.T) {
 		t.Fatalf("a session for the removed link: %v, want ErrNotFound", err)
 	}
 }
+
+// An OIDC login links its subject only under the configuration it used:
+// an owner who moved the tenant to another issuer or client id meanwhile
+// removed the links, and the old issuer's subject must not be set after
+// that, where the new issuer's subject of the same value would log in as
+// the user (BP1).
+func TestLinkOIDCSubjectUnderItsConfiguration(t *testing.T) {
+	ctx := context.Background()
+	d := open(t)
+	a, _ := d.CreateTenant(ctx, "acme", "")
+	u, _ := d.CreateUser(ctx, a.ID, "u@acme.test", "", RoleMember)
+	v, _ := d.CreateUser(ctx, a.ID, "v@acme.test", "", RoleMember)
+	if err := d.LinkOIDCSubject(ctx, a.ID, u.ID, "42", "https://old.example", "c"); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("without a configuration: %v, want ErrNotFound", err)
+	}
+	cfg := &OIDCConfig{TenantID: a.ID, Enabled: true, Issuer: "https://old.example", ClientID: "c"}
+	if err := d.SetOIDCConfig(ctx, cfg); err != nil {
+		t.Fatal(err)
+	}
+	// The login read the old configuration; the owner changes the issuer
+	// before it links.
+	cfg.Issuer = "https://new.example"
+	if err := d.SetOIDCConfig(ctx, cfg); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.LinkOIDCSubject(ctx, a.ID, u.ID, "42", "https://old.example", "c"); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("under a replaced issuer: %v, want ErrNotFound", err)
+	}
+	if err := d.LinkOIDCSubject(ctx, a.ID, u.ID, "42", "https://new.example", "other"); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("under a replaced client id: %v, want ErrNotFound", err)
+	}
+	if _, err := d.UserByOIDCSubject(ctx, a.ID, "42"); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("subject 42 is linked: %v", err)
+	}
+	// Under the configuration in force it links, a second login of the
+	// same subject is no error, another subject is a conflict.
+	if err := d.LinkOIDCSubject(ctx, a.ID, u.ID, "42", "https://new.example", "c"); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.LinkOIDCSubject(ctx, a.ID, u.ID, "42", "https://new.example", "c"); err != nil {
+		t.Fatalf("the same subject again: %v", err)
+	}
+	if err := d.LinkOIDCSubject(ctx, a.ID, u.ID, "43", "https://new.example", "c"); !errors.Is(err, ErrConflict) {
+		t.Fatalf("another subject for a linked user: %v, want ErrConflict", err)
+	}
+	if err := d.LinkOIDCSubject(ctx, a.ID, v.ID, "42", "https://new.example", "c"); !errors.Is(err, ErrConflict) {
+		t.Fatalf("a subject linked to another user: %v, want ErrConflict", err)
+	}
+	if got, err := d.UserByOIDCSubject(ctx, a.ID, "42"); err != nil || got.ID != u.ID {
+		t.Fatalf("subject 42: %+v, %v; want user %d", got, err, u.ID)
+	}
+	// A configuration switched off meanwhile links nobody.
+	cfg.Enabled = false
+	if err := d.SetOIDCConfig(ctx, cfg); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.LinkOIDCSubject(ctx, a.ID, v.ID, "44", "https://new.example", "c"); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("under a configuration switched off: %v, want ErrNotFound", err)
+	}
+	// Another tenant's user is not found.
+	b, _ := d.CreateTenant(ctx, "beta", "")
+	if err := d.SetOIDCConfig(ctx, &OIDCConfig{TenantID: b.ID, Enabled: true, Issuer: "https://new.example", ClientID: "c"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.LinkOIDCSubject(ctx, b.ID, v.ID, "45", "https://new.example", "c"); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("a user of another tenant: %v, want ErrNotFound", err)
+	}
+}

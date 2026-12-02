@@ -36,6 +36,10 @@ type Provider struct {
 	Nonce string
 	// Down makes discovery answer 503.
 	Down bool
+	// OnToken, if set, runs before the token endpoint answers a code
+	// it issues a token for: what happens while a login waits for its
+	// token.
+	OnToken func()
 	// Requests counts the requests by path.
 	Requests map[string]int
 	// TokenErrors records why token requests were refused.
@@ -171,7 +175,7 @@ func (p *Provider) token(w http.ResponseWriter, r *http.Request) {
 	for k, v := range p.Claims {
 		claims[k] = v
 	}
-	sub, nonce := p.Subject, p.Nonce
+	sub, nonce, onToken := p.Subject, p.Nonce, p.OnToken
 	p.mu.Unlock()
 	if r.PostForm.Get("grant_type") != "authorization_code" || !found {
 		p.refuse(w, "code")
@@ -188,6 +192,9 @@ func (p *Provider) token(w http.ResponseWriter, r *http.Request) {
 	}
 	if nonce == "" {
 		nonce = g.nonce
+	}
+	if onToken != nil {
+		onToken()
 	}
 	now := time.Now()
 	claims["iss"], claims["sub"], claims["aud"] = p.URL, sub, p.ClientID

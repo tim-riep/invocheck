@@ -465,3 +465,37 @@ func TestOIDCNewIssuerDoesNotReuseSubjects(t *testing.T) {
 	resp, body = m.get("/acme/panel/users")
 	wantStatus(t, "the new issuer's user is a new member, not the owner", resp, body, 403)
 }
+
+// An owner who moves the tenant to another issuer while a login at the
+// old one waits for its token: the login links nobody and starts no
+// session, so the old issuer's subject cannot be linked under the new
+// issuer, where the same subject may be someone else (BP1).
+func TestOIDCLoginRacingAnIssuerChangeLinksNobody(t *testing.T) {
+	f, old := newOIDCServer(t, nil)
+	old.Claims = map[string]any{"email": "owner@acme.test", "email_verified": true}
+	owner := f.users["owner@acme.test"]
+	ctx := context.Background()
+	old.Set(func(p *oidctest.Provider) {
+		p.OnToken = func() {
+			c, err := f.db.OIDCConfig(ctx, owner.TenantID)
+			if err != nil {
+				t.Error(err)
+				return
+			}
+			c.Issuer = "https://new.example"
+			if err := f.db.SetOIDCConfig(ctx, c); err != nil {
+				t.Error(err)
+			}
+		}
+	})
+	b := f.browser(t)
+	resp, body := b.oidcLogin("acme", nil)
+	wantStatus(t, "login at the replaced issuer", resp, body, 403)
+	if u, err := f.db.User(ctx, owner.TenantID, owner.ID); err != nil || u.OIDCSubject != "" {
+		t.Fatalf("owner linked under the replaced issuer: %+v %v", u, err)
+	}
+	resp, body = b.get("/acme/panel/")
+	if resp.StatusCode == 200 {
+		t.Fatalf("a session after the refused login: %.300s", body)
+	}
+}

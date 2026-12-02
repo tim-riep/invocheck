@@ -113,3 +113,59 @@ func (d *DB) SetOIDCSubject(ctx context.Context, tenantID, userID int64, subject
 	}
 	return affected(res, err)
 }
+
+// LinkOIDCSubject links the tenant's user to the subject an OIDC login
+// read at the issuer and client id of its configuration, only while that
+// configuration is still the tenant's, enabled, and the user has no link
+// yet. A configuration changed meanwhile (SetOIDCConfig removed the
+// links, as the old issuer's subject "42" may be another person at the
+// new one) or a user gone is ErrNotFound; a user linked to another
+// subject meanwhile, or a subject linked to another user, is ErrConflict.
+// The same subject linked meanwhile (a second login) is no error. An
+// unconditional link set the old issuer's subject after the change had
+// removed the links, and the new issuer's subject of that value then
+// logged in as the user.
+func (d *DB) LinkOIDCSubject(ctx context.Context, tenantID, userID int64, subject, issuer, clientID string) error {
+	if tenantID == Platform || subject == "" {
+		return ErrNotFound
+	}
+	lock := ""
+	if d.sql.pg {
+		// SetOIDCConfig writes the configuration's row first: a link
+		// waits for it and reads what it committed.
+		lock = " FOR UPDATE"
+	}
+	return d.tx(ctx, func(tx *dbTx) error {
+		var iss, cid string
+		var enabled bool
+		err := tx.QueryRowContext(ctx, `SELECT issuer, client_id, enabled FROM oidc_configs WHERE tenant_id = ?`+lock, tenantID).Scan(&iss, &cid, &enabled)
+		if errors.Is(err, sql.ErrNoRows) {
+			return ErrNotFound
+		}
+		if err != nil {
+			return err
+		}
+		if !enabled || iss != issuer || cid != clientID {
+			return ErrNotFound
+		}
+		var cur sql.NullString
+		err = tx.QueryRowContext(ctx, `SELECT oidc_subject FROM users WHERE id = ? AND tenant_id = ?`+lock, userID, tenantID).Scan(&cur)
+		if errors.Is(err, sql.ErrNoRows) {
+			return ErrNotFound
+		}
+		if err != nil {
+			return err
+		}
+		if cur.Valid && cur.String != "" {
+			if cur.String == subject {
+				return nil
+			}
+			return fmt.Errorf("oidc subject: %w", ErrConflict)
+		}
+		_, err = tx.ExecContext(ctx, `UPDATE users SET oidc_subject = ? WHERE id = ? AND tenant_id = ?`, subject, userID, tenantID)
+		if isUnique(err) {
+			return fmt.Errorf("oidc subject: %w", ErrConflict)
+		}
+		return err
+	})
+}

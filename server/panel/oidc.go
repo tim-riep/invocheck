@@ -229,10 +229,15 @@ func (p *Panel) oidcUser(ctx context.Context, cfg *store.OIDCConfig, id *oidc.Id
 		return nil, "", err
 	}
 	if u.OIDCSubject == "" {
-		if err := db.SetOIDCSubject(ctx, tid, u.ID, id.Subject); err != nil {
-			if errors.Is(err, store.ErrConflict) {
-				return nil, "oidc.subject", nil
-			}
+		// Linked only under the configuration this login used: an owner
+		// who changed the issuer or the client id meanwhile removed the
+		// links, and the old issuer's subject must not come back (BP1).
+		switch err := db.LinkOIDCSubject(ctx, tid, u.ID, id.Subject, cfg.Issuer, cfg.ClientID); {
+		case errors.Is(err, store.ErrConflict):
+			return nil, "oidc.subject", nil
+		case errors.Is(err, store.ErrNotFound):
+			return nil, "oidc.failed", nil
+		case err != nil:
 			return nil, "", err
 		}
 		u.OIDCSubject = id.Subject

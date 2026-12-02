@@ -4012,3 +4012,27 @@ background may put the limits read just before an administrator's
 change back into the cache, for at most `CacheFor` (five seconds), as
 across gateways; two owners who disable each other at once leave a
 tenant without an enabled owner (an administrator adds one).
+
+## Sixty-third review after M14 (BP)
+
+Review of the night's commits since `0bcf3c7` and of the server overall,
+with `go test -race ./...` on SQLite and the store, app and panel tests
+on PostgreSQL 16 (`INVOCHECK_TEST_PG`).
+
+- **BP1 An OIDC login racing an issuer change linked the old issuer's
+  subject.** A change of a tenant's issuer or client id removes every
+  user's link to an OIDC subject, as the new provider's subject "42"
+  may be another person (V3). A login that read the old configuration
+  and waited for its token while an owner made that change linked the
+  user afterwards to the old issuer's subject without looking again; the
+  new issuer's account with the same subject then logged in as that
+  user. The link is now made by `store.LinkOIDCSubject`, in one
+  transaction that locks the configuration's row on PostgreSQL, only
+  while the configuration is still enabled with the issuer and client
+  id the login used and the user has no link yet; otherwise the login
+  is refused (`oidc.failed`, or `oidc.subject` for a user linked to
+  another subject meanwhile) and starts no session. Tests:
+  `TestLinkOIDCSubjectUnderItsConfiguration` (store),
+  `TestOIDCLoginRacingAnIssuerChangeLinksNobody` (app, fails without
+  the fix; the fake provider's `OnToken` makes the change while the
+  login waits for its token).
