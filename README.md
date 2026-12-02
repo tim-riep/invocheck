@@ -657,7 +657,7 @@ with their defaults; the main ones:
 | `http.read_header_timeout`, `read_timeout`, `write_timeout`, `idle_timeout` | 10s, 60s, 180s, 120s | Timeouts of the HTTP server; `write_timeout` must be longer than `sync_timeout` (on a worker, than `workers.check_timeout`), since the answer of a check is written after it |
 | `http.shutdown_timeout` | `70s` | On SIGTERM or SIGINT, how long checks in flight may finish |
 | `http.trust_proxy` | none | CIDRs of reverse proxies whose `X-Forwarded-Host` (the tenant in subdomain mode) and `X-Forwarded-For` (the client address of the login limits, sessions and the log) are believed; an IPv4-mapped network (`::ffff:10.0.0.0/104`) is its IPv4 network and needs at least 96 bits; a CIDR the server would not parse (`10.0.0.0/08`) is refused at the start |
-| `http.max_uploads` | `8` | Most requests with a large body (over 64 KiB or of unknown length: invoices) served at once; beyond, 503 `busy` with `Retry-After` at once. Shared by the API and the panel's upload, and taken only after the API key or the session is checked (on a worker, after the workers' secret); the login forms read at most 64 KiB. Bounds the memory of the bodies to about `max_uploads` × `max_body`; 0 is off |
+| `http.max_uploads` | `8` | Most requests with a large body (over 64 KiB or of unknown length: invoices) served at once; beyond, 503 `busy` with `Retry-After` at once. Shared by the API and the panel's upload, and taken only after the API key or the session is checked; one tenant holds at most all but a quarter of them (at least one left to the others; 6 of 8, 1 of 2), so its slow uploads cannot leave the other tenants with 503 `busy` (on a worker, after the workers' secret); the login forms read at most 64 KiB. Bounds the memory of the bodies to about `max_uploads` × `max_body`; 0 is off |
 | `http.rate_per_key` | `0` (off) | Most API requests per minute and API key, with a burst of as many; beyond, 429 `rate_limited` with `Retry-After`. Counted in each process; on PostgreSQL also across the gateways (a counter a minute in the database) |
 | `http.insecure_cookies` | `false` | Panel cookies without `Secure` and without the `__Host-` prefix, for development over plain HTTP only (the log warns on start) |
 | `http.public_url` | | `https://invocheck.example.com`: the origin browsers use; the OIDC redirect URI is built from it (subdomain mode: its scheme and port). Empty: https (http with insecure cookies) and the request's host. Set it behind a reverse proxy. A default port (`:443`) is left out; plain `http://` needs `http.insecure_cookies` unless browsers reach localhost |
@@ -1640,7 +1640,7 @@ are JSON `{"error":{"code","message"}}`: 400 for an empty invoice or a bad
 parameter, 401/403/404 for API keys as above, 404 for an unknown tenant or path, 413 over `http.max_body`,
 415 for another content type (and 413 over the tenant's upload limit), 503 `sync_timeout` (with `Retry-After`)
 when the check takes longer than `http.sync_timeout`, 503 `busy` (with
-`Retry-After`) beyond `http.max_uploads` uploads at once, 503 `unavailable`
+`Retry-After`) beyond `http.max_uploads` uploads at once or the tenant's share of them, 503 `unavailable`
 (with `Retry-After`) while the database cannot be read to look the tenant,
 the shared API key's tenant or the API key up (not 404 or 401, which a client may take
 as final), 410 `expired` for an

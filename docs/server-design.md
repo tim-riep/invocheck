@@ -1706,7 +1706,8 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
 - `workers.check_timeout` bounds a check across attempts; write timeouts
   shorter than it are refused (W6).
 - `http.max_uploads` bounds the large bodies held at once, after the
-  credentials (R2, W4, T1). The format detection refuses deep nesting,
+  credentials (R2, W4, T1); one tenant holds at most all but a quarter
+  of them, at least one left to the others (BH1). The format detection refuses deep nesting,
   too many nodes or attributes, any DOCTYPE and namespace blow-ups (W3,
   X1, X2, Y1 to Y5), so a check's memory is bounded by its input; rules
   quadratic in repeated elements remain, bounded by the timeouts.

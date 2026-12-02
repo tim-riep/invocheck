@@ -77,8 +77,15 @@ func New(c config.Config, d Deps) http.Handler {
 	res := tenancy.NewResolver(c.Tenancy, c.HTTP.TrustProxy, d.Directory)
 	// The upload slots (http.max_uploads) are shared by the API and the
 	// panel, and taken after the key or the session is checked, so a
-	// client without either cannot hold them.
-	uploads := httpx.LimitUploads(c.HTTP.MaxUploads)
+	// client without either cannot hold them. A tenant holds at most
+	// httpx.UploadShare of them, so its slow uploads leave some to the
+	// other tenants (review BH1).
+	uploads := httpx.LimitUploadsBy(c.HTTP.MaxUploads, func(r *http.Request) string {
+		if t := tenancy.FromContext(r.Context()); t != nil {
+			return t.Slug
+		}
+		return ""
+	})
 	if p, ok := d.Panel.(interface {
 		SetUploads(func(http.Handler) http.Handler)
 	}); ok {

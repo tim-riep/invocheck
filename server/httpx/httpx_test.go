@@ -182,3 +182,63 @@ func TestLimitUploads(t *testing.T) {
 		t.Error("off must pass the handler through")
 	}
 }
+
+// The requests of one key hold at most UploadShare of the slots: one
+// tenant's slow uploads leave a slot to the others (review BH1).
+func TestLimitUploadsShare(t *testing.T) {
+	for n, want := range map[int]int{1: 1, 2: 1, 3: 2, 4: 3, 8: 6, 32: 24} {
+		if got := UploadShare(n); got != want {
+			t.Errorf("UploadShare(%d) = %d, want %d", n, got, want)
+		}
+	}
+	entered, release := make(chan struct{}), make(chan struct{})
+	h := LimitUploadsBy(4, func(r *http.Request) string { return r.Header.Get("X-Tenant") })(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/block" {
+			entered <- struct{}{}
+			<-release
+		}
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	big := strings.Repeat("x", SmallBody+1)
+	post := func(path, tenant string) int {
+		req := httptest.NewRequest("POST", path, strings.NewReader(big))
+		if tenant != "" {
+			req.Header.Set("X-Tenant", tenant)
+		}
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		return rec.Code
+	}
+	done := make(chan int, 4)
+	block := func(tenant string) {
+		go func() { done <- post("/block", tenant) }()
+		<-entered
+	}
+	for range UploadShare(4) {
+		block("a")
+	}
+	if code := post("/", "a"); code != http.StatusServiceUnavailable {
+		t.Errorf("tenant a past its share: %d, want 503", code)
+	}
+	if code := post("/", "b"); code != http.StatusNoContent {
+		t.Errorf("tenant b while a holds its share: %d, want 204", code)
+	}
+	// The last slot taken by b, nobody gets one: neither b nor a request
+	// without a key.
+	block("b")
+	if code := post("/", "c"); code != http.StatusServiceUnavailable {
+		t.Errorf("tenant c with every slot held: %d, want 503", code)
+	}
+	if code := post("/", ""); code != http.StatusServiceUnavailable {
+		t.Errorf("no key with every slot held: %d, want 503", code)
+	}
+	close(release)
+	for range UploadShare(4) + 1 {
+		if code := <-done; code != http.StatusNoContent {
+			t.Errorf("blocked request: %d", code)
+		}
+	}
+	if code := post("/", "a"); code != http.StatusNoContent {
+		t.Errorf("tenant a after release: %d", code)
+	}
+}

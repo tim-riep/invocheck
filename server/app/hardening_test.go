@@ -2,14 +2,18 @@ package app
 
 import (
 	"bytes"
+	"context"
 	"io"
 	"net/http"
 	"net/url"
 	"regexp"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
 
+	"github.com/tim-riep/invocheck"
+	"github.com/tim-riep/invocheck/server/checker"
 	"github.com/tim-riep/invocheck/server/config"
 )
 
@@ -340,4 +344,60 @@ func TestUploadSlotsAfterAuth(t *testing.T) {
 	wantStatus(t, "large login form", resp, body, http.StatusForbidden)
 	resp, body = lb.post("/acme/panel/login", url.Values{"email": {"owner@acme.test"}, "password": {"wrong"}})
 	wantStatus(t, "small login form", resp, body, http.StatusUnauthorized)
+}
+
+// holdFirst holds the first check until release; the others pass.
+type holdFirst struct {
+	w                checker.Worker
+	once             sync.Once
+	started, release chan struct{}
+}
+
+func (h *holdFirst) Check(ctx context.Context, req checker.Request) (*invocheck.Report, error) {
+	first := false
+	h.once.Do(func() { first = true })
+	if first {
+		close(h.started)
+		<-h.release
+	}
+	return h.w.Check(ctx, req)
+}
+
+// A tenant holds at most httpx.UploadShare of the upload slots: while
+// acme's large upload holds its share (one of two), its next one is
+// refused with 503 busy and beta's still passes (review BH1).
+func TestUploadSlotsShare(t *testing.T) {
+	g := &holdFirst{w: local(t), started: make(chan struct{}), release: make(chan struct{})}
+	f := newServer(t, testConfig(func(c *config.Config) { c.HTTP.MaxUploads = 2 }), g)
+	invoice := read(t, validCase)
+	chunked := func(slug string) (*http.Response, []byte) {
+		t.Helper()
+		req, _ := http.NewRequest("POST", f.URL+"/"+slug+"/api/v1/check", io.MultiReader(bytes.NewReader(invoice)))
+		req.Header.Set("Content-Type", "application/xml")
+		req.Header.Set("Authorization", f.bearer(slug))
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Error(err)
+			return &http.Response{}, nil
+		}
+		defer resp.Body.Close()
+		b, _ := io.ReadAll(resp.Body)
+		return resp, b
+	}
+	first := make(chan int, 1)
+	go func() {
+		resp, _ := chunked("acme")
+		first <- resp.StatusCode
+	}()
+	<-g.started
+	if resp, b := chunked("acme"); resp.StatusCode != http.StatusServiceUnavailable || errorCode(t, b) != "busy" {
+		t.Errorf("acme's second upload: %s %s", resp.Status, b)
+	}
+	if resp, b := chunked("beta"); resp.StatusCode != http.StatusOK {
+		t.Errorf("beta's upload while acme holds its share: %s %s", resp.Status, b)
+	}
+	close(g.release)
+	if code := <-first; code != http.StatusOK {
+		t.Errorf("acme's first upload: %d", code)
+	}
 }

@@ -16,6 +16,7 @@ import (
 	"regexp"
 	"runtime/debug"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/tim-riep/invocheck/server/config"
@@ -321,11 +322,39 @@ const SmallBody = 64 << 10
 // by about n times the largest body. A request beyond the limit is not
 // queued: it gets 503 "busy" with Retry-After at once and its body is
 // not read. n <= 0 returns h unchanged.
-func LimitUploads(n int) func(http.Handler) http.Handler {
+func LimitUploads(n int) func(http.Handler) http.Handler { return LimitUploadsBy(n, nil) }
+
+// UploadShare is the most of n upload slots the requests of one key (a
+// tenant) may hold at once: all but a quarter of them, at least one
+// kept for the others, so one tenant's large uploads (slow ones held up
+// to http.read_timeout) cannot leave every other tenant with 503 busy;
+// one slot is all of it.
+func UploadShare(n int) int {
+	if n <= 1 {
+		return n
+	}
+	return n - max(1, n/4)
+}
+
+// LimitUploadsBy is LimitUploads whose requests of one key (key of the
+// request; "" for none) hold at most UploadShare(n) of the slots; a
+// request of a key at its share gets 503 "busy" as one beyond n does.
+// key nil: one pool for all.
+func LimitUploadsBy(n int, key func(*http.Request) string) func(http.Handler) http.Handler {
 	if n <= 0 {
 		return func(h http.Handler) http.Handler { return h }
 	}
 	slots := make(chan struct{}, n)
+	share := UploadShare(n)
+	var mu sync.Mutex
+	held := map[string]int{}
+	busy := func(w http.ResponseWriter, r *http.Request) {
+		AddLogAttrs(r.Context(), slog.Bool("busy", true))
+		w.Header().Set("Retry-After", "5")
+		w.Header().Set("Connection", "close")
+		Error(w, http.StatusServiceUnavailable, "busy",
+			"too many uploads at once; try again in a few seconds")
+	}
 	return func(h http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			switch r.Method {
@@ -338,14 +367,31 @@ func LimitUploads(n int) func(http.Handler) http.Handler {
 				h.ServeHTTP(w, r)
 				return
 			}
+			k := ""
+			if key != nil {
+				k = key(r)
+			}
+			if k != "" {
+				mu.Lock()
+				if held[k] >= share {
+					mu.Unlock()
+					busy(w, r)
+					return
+				}
+				held[k]++
+				mu.Unlock()
+				defer func() {
+					mu.Lock()
+					if held[k]--; held[k] <= 0 {
+						delete(held, k)
+					}
+					mu.Unlock()
+				}()
+			}
 			select {
 			case slots <- struct{}{}:
 			default:
-				AddLogAttrs(r.Context(), slog.Bool("busy", true))
-				w.Header().Set("Retry-After", "5")
-				w.Header().Set("Connection", "close")
-				Error(w, http.StatusServiceUnavailable, "busy",
-					"too many uploads at once; try again in a few seconds")
+				busy(w, r)
 				return
 			}
 			defer func() { <-slots }()

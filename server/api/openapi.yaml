@@ -178,8 +178,9 @@ paths:
               schema: {$ref: "#/components/schemas/Error"}
         "503":
           description: >-
-            The server reads too many uploads at once (busy, before the
-            body is read); try again after Retry-After.
+            The server reads too many uploads at once, of all tenants or
+            of this one (busy, before the body is read); try again after
+            Retry-After.
           headers:
             Retry-After: {$ref: "#/components/headers/RetryAfter"}
           content:
@@ -490,7 +491,8 @@ components:
       description: >-
         The check did not finish within the sync timeout (sync_timeout), no
         worker is available (no_worker), the server reads too many
-        uploads at once (busy, before the body is read), or its database
+        uploads at once, of all tenants or of this one (busy, before the
+        body is read), or its database
         is out of reach while it looks the tenant, the key's tenant or the
         key up (unavailable; any path of a tenant).
       headers:
