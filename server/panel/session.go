@@ -215,6 +215,12 @@ func (p *Panel) login(w http.ResponseWriter, r *http.Request, rq *request) {
 		p.o.DB.DeleteSession(r.Context(), sessionID(old.Value))
 	}
 	if err := p.startSession(r.Context(), w, r, u); err != nil {
+		// The password changed since it was verified (BN5).
+		if errors.Is(err, store.ErrNotFound) {
+			p.record(r, rq.tenant.ID, email, store.AuditLoginFailed, "", "password")
+			again(http.StatusUnauthorized, "login.failed")
+			return
+		}
 		p.internal(w, rq, err)
 		return
 	}

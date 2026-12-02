@@ -20,7 +20,11 @@ type Session struct {
 }
 
 // CreateSession records a session of the user; s.ID, s.CSRFToken and
-// s.ExpiresAt are set by the caller. The user must belong to s.TenantID.
+// s.ExpiresAt are set by the caller. The user must belong to s.TenantID
+// and still have the password hash of s.User, which the login read
+// (ErrNotFound otherwise): a login that verified the old password just
+// before an owner set a new one and ended the sessions (ResetPassword)
+// started its session just after, with the old password (review BN5).
 func (d *DB) CreateSession(ctx context.Context, s *Session, ip, userAgent string) error {
 	now := d.now()
 	s.CreatedAt = time.Unix(now, 0).UTC()
@@ -30,8 +34,8 @@ func (d *DB) CreateSession(ctx context.Context, s *Session, ip, userAgent string
 	// login failed with it).
 	userAgent = field(userAgent, 200)
 	res, err := d.sql.ExecContext(ctx, `INSERT INTO sessions (id, user_id, tenant_id, csrf_token, created_at, expires_at, last_seen_at, ip, user_agent)
-		SELECT CAST(? AS TEXT), u.id, u.tenant_id, CAST(? AS TEXT), CAST(? AS BIGINT), CAST(? AS BIGINT), CAST(? AS BIGINT), CAST(? AS TEXT), CAST(? AS TEXT) FROM users u WHERE u.id = ? AND coalesce(u.tenant_id, 0) = ?`,
-		s.ID, s.CSRFToken, now, s.ExpiresAt.Unix(), now, ip, userAgent, s.User.ID, s.TenantID)
+		SELECT CAST(? AS TEXT), u.id, u.tenant_id, CAST(? AS TEXT), CAST(? AS BIGINT), CAST(? AS BIGINT), CAST(? AS BIGINT), CAST(? AS TEXT), CAST(? AS TEXT) FROM users u WHERE u.id = ? AND coalesce(u.tenant_id, 0) = ? AND u.password_hash = ?`,
+		s.ID, s.CSRFToken, now, s.ExpiresAt.Unix(), now, ip, userAgent, s.User.ID, s.TenantID, s.User.PasswordHash)
 	return affected(res, err)
 }
 

@@ -279,6 +279,12 @@ func (a *Admin) login(w http.ResponseWriter, r *http.Request, rq *request) {
 		p.o.DB.DeleteSession(r.Context(), sessionID(old.Value))
 	}
 	if err := p.startSession(r.Context(), w, r, u); err != nil {
+		// The password changed since it was verified (BN5).
+		if errors.Is(err, store.ErrNotFound) {
+			p.record(r, store.Platform, email, store.AuditLoginFailed, "admin", "password")
+			again(http.StatusUnauthorized, "login.failed")
+			return
+		}
 		a.internal(w, rq, err)
 		return
 	}

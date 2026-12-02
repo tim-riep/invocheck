@@ -3935,6 +3935,14 @@ outbox, proxy, checker) four times in a row.
   a login that finds the hash changed meanwhile fails as a wrong
   password. Test: `TestPasswordUpgradeKeepsANewPassword` (fails
   without the fix).
+- **BN5 A login could start its session after a new password.** A
+  password login that verified the old password just before an owner
+  set a new one (which ends the user's sessions, BN3) made its session
+  just after, so the old password got one more session past the reset.
+  `CreateSession` now makes the session only if the user still has the
+  password hash the login read, else `ErrNotFound`, which the tenant's
+  and the admin's login answer as a wrong password (an OIDC login as a
+  failed one). Test: `TestSessionNotAfterANewPassword`.
 
 The full server suite also ran green on a local PostgreSQL 16
 (`INVOCHECK_TEST_PG`) after BN1.
@@ -3946,8 +3954,4 @@ successful login resets the user's bucket of the login limit, so a user
 logging in gives an attacker of that account a fresh burst (the address
 limit still holds); the panels' and the shared entry's login pages take
 the client's `Host` for the OIDC redirect URI without
-`http.public_url` (the provider accepts only the registered URI); a
-password login that verified the old password just before an owner's
-new password ended the sessions may still start its session just after
-(a window of one login's database round trips; the hash itself is no
-longer overwritten, BN4).
+`http.public_url` (the provider accepts only the registered URI).

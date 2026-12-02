@@ -175,6 +175,11 @@ func (p *Panel) oidcCallback(w http.ResponseWriter, r *http.Request, rq *request
 		p.o.DB.DeleteSession(r.Context(), sessionID(old.Value))
 	}
 	if err := p.startSession(r.Context(), w, r, u); err != nil {
+		// The user's password changed since the user was read (BN5).
+		if errors.Is(err, store.ErrNotFound) {
+			p.loginError(w, r, rq, http.StatusBadGateway, "oidc.failed")
+			return
+		}
 		p.internal(w, rq, err)
 		return
 	}

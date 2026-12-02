@@ -393,3 +393,28 @@ func TestResetPasswordEndsSessions(t *testing.T) {
 		t.Errorf("after a reset keeping none: s1 %v (want gone), another user's %v (want kept)", has("s1"), has("o1"))
 	}
 }
+
+// A session is made only for the password hash its login verified: a
+// login that read the user before an owner set a new password, which
+// ended the user's sessions, starts none after it (BN5).
+func TestSessionNotAfterANewPassword(t *testing.T) {
+	ctx := context.Background()
+	d := open(t)
+	a, _ := d.CreateTenant(ctx, "acme", "")
+	u, _ := d.CreateUser(ctx, a.ID, "u@acme.test", "old", RoleOwner)
+	if err := d.ResetPassword(ctx, a.ID, u.ID, "new", ""); err != nil {
+		t.Fatal(err)
+	}
+	s := &Session{ID: "late", TenantID: a.ID, CSRFToken: "c", ExpiresAt: time.Now().Add(time.Hour), User: *u}
+	if err := d.CreateSession(ctx, s, "", ""); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("a session for the old password: %v, want ErrNotFound", err)
+	}
+	fresh, err := d.User(ctx, a.ID, u.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.User = *fresh
+	if err := d.CreateSession(ctx, s, "", ""); err != nil {
+		t.Fatalf("a session for the new password: %v", err)
+	}
+}
