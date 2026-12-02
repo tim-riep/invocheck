@@ -1994,6 +1994,16 @@ var scenarios = []scenario{
 	// The caterer's invoice sent again with her tax number in the federal
 	// format of ELSTER: the same tax number, another key.
 	{name: "resend-caterer-tax-number-federal-format", cius: zugferdEN16931, key: taxKey("2243011204718", "2026-0318")},
+	// An intra-community supply of wine (K) and, in the same invoice, a
+	// tasting and a night at the winery in Germany at 19 % and 7 % (S).
+	{name: "winery-belgium-intra-community-tasting", cius: zugferdEN16931, key: vatKey("DE319472857", "WG-2026-0587"), variants: []scenarioVariant{
+		{name: "riesling-at-19", about: "the Riesling in the category K at 19 % on its line",
+			edits: []edit{{"<NetPrice>8.90</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate>", "<NetPrice>8.90</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>19</VATRate>"}}, expect: rulesFor("BR-IC-05")},
+		{name: "buyer-vat", about: "the intra-community supply to a buyer without VAT identifier (BT-48)",
+			edits: []edit{{"<VATIdentifier>BE0471826311</VATIdentifier>", ""}}, expect: rulesFor("BR-IC-02", "BR-IC-04")},
+		{name: "freight-at-19", about: "the freight at 19 % (S), the breakdowns unchanged",
+			edits: []edit{{"<Amount>95.00</Amount><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate>", "<Amount>95.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate>"}}, expect: rulesFor("BR-IC-08", "BR-S-08")},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

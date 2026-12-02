@@ -2748,7 +2748,12 @@ and e-mail addresses, and fails the run if it finds one.
   break the seller's VAT identifier (not divisible by 11,
   BR-INVOCHECK-2), put the accommodation at the old rate of 10 %
   (BR-S-08), leave a line charge without reason (BR-44, BR-CO-24) and
-  deduct the advance payment twice (BR-CO-16).
+  deduct the advance payment twice (BR-CO-16). A winery ships wine to a
+  restaurant in Ghent as an intra-community supply (K, the freight in K
+  too) and bills, in the same invoice, a tasting and a night at its guest
+  house in Germany at 19 % and 7 % (S); its variants put a wine at 19 %
+  (BR-IC-05), drop the buyer's VAT identifier (BR-IC-02, BR-IC-04) and
+  move the freight to S (BR-IC-08, BR-S-08).
   One case
   cannot be a variant: CEN does not report BR-CO-25 (an amount due
   without due date or payment terms). Nor does CEN check that the amount

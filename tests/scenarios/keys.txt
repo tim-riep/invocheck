@@ -240,6 +240,8 @@ wind-parts-dkk/valid-cii.xml	VAT	DE938271606	WT-2026-DK-0093
 wind-parts-dkk/valid-ubl.xml	VAT	DE938271606	WT-2026-DK-0093
 wine-free-goods/valid-cii.xml	VAT	DE515253540	WH-26-11-0731
 wine-free-goods/valid-ubl.xml	VAT	DE515253540	WH-26-11-0731
+winery-belgium-intra-community-tasting/valid-cii.xml	VAT	DE319472857	WG-2026-0587
+winery-belgium-intra-community-tasting/valid-ubl.xml	VAT	DE319472857	WG-2026-0587
 xrechnung-2024-translation-agency/valid-cii.xml	VAT	DE407182632	LN-2024-1187
 xrechnung-2024-translation-agency/valid-ubl.xml	VAT	DE407182632	LN-2024-1187
 xrechnung-2025-print-credit-note/valid-cii.xml	TAX	143/552/81077	GS-2025-0007
