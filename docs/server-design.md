@@ -409,7 +409,10 @@ client ───────────────▶ queued ─────�
   job is 410. A job is marked expired only once its files are removed,
   so files the buffer could not remove (a shared provider out of reach)
   are tried again by the next sweep, not left until the next start
-  (BD1). A job whose input cannot be read from the buffer, or whose
+  (BD1); a sweep stopped by 20 failed removals marks where it stopped,
+  and the next starts after the mark and wraps round, so jobs whose
+  files cannot be removed for good do not hold up the later ones (BE1).
+  A job whose input cannot be read from the buffer, or whose
   report cannot be stored, for an error that may pass (a shared buffer's
   provider out of reach) is queued again after 5 s, counted towards
   `jobs.max_attempts`, and fails (refunded) only after them; a missing
@@ -1727,7 +1730,9 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   refused rather than repaired, `fs` opens everything through an
   `os.Root` (AK1, AL1, AL3, AM2, AN2).
 - The buffer's expiry sweep marks a job expired only after its files
-  are gone, so a removal that failed is tried again (BD1); files
+  are gone, so a removal that failed is tried again, and jobs whose
+  files cannot be removed for good do not hold up the later ones
+  (BD1, BE1); files
   without their job go every six hours, not only at a start (BD2).
 - Done jobs are archived right after they end and by an hourly sweep;
   a failing provider is skipped without holding the others (U2, R5, Z1,
@@ -1787,7 +1792,9 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   secrets, page by page, one at a time per tenant (AD1, AC1, AE2).
   Tenant deletion disables the tenant, then removes objects, buffer and
   rows, and objects once more; a failing provider leaves it disabled for
-  a second run; its id is never given again (AC3, AF2).
+  a second run; a failure past the rows still runs both passes, is
+  audited and names the leftovers (BE2); its id is never given again
+  (AC3, AF2).
 - Metrics on `metrics.listen` with optional bearer and bounded tenant
   labels.
 - Deployment: a `scratch` image; the compose stack and the HA stack are

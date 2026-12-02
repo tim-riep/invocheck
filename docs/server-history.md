@@ -3497,3 +3497,45 @@ uploads are bounded by the checks at once and the daily quota, not by
 the requests a minute of the API; a callback attempt that cannot read
 its job, tenant or report (a database or buffer out of reach) counts as
 an attempt, as the schedule spans hours.
+
+## Fifty-second review after M14 (BE)
+
+Reviewed the night's newest commits (BD1, BD2: the expiry sweep that
+removes a job's files before it marks the job expired, and the orphan
+sweep every six hours) and the server once more: the jobs manager's
+sweeps and retries, the store's expiry and job list, the measurement
+ingest and its dedup by check id, the callback guard, the rate
+limiters, the panel's sessions, the tenant statistics and the tenant
+deletion. The full server suite ran with `-race` on SQLite; staticcheck
+found nothing outside the tests.
+
+- **BE1 Jobs whose files could not be removed for good stopped every
+  expiry sweep.** Since BD1 a sweep stops after 20 failed removals, as
+  a provider that is down would make each wait for its timeout. The
+  sweep starts at the job that expired first, so 20 jobs whose files
+  cannot be removed for good (a directory the server may not write, an
+  object the provider refuses to delete) stopped every sweep before any
+  later job: no job expired again, and every client's invoice stayed in
+  the buffer past its TTL. A sweep stopped by failures now marks where
+  it stopped; the next starts after the mark, goes on at the first job
+  when it gets to the last, up to the mark, and then starts at the first
+  again. Test `TestSweepRemoveStuck` (fails without the fix).
+- **BE2 A tenant's deletion that failed past its rows was neither
+  finished nor recorded.** After the rows the deletion removes the
+  buffer directory and the objects once more; a failure of the buffer's
+  pass returned before the objects' pass, and either failure reached
+  the panel as an internal error and the CLI as a failed command, both
+  without the audit entry, though the tenant was gone and the deletion
+  could not be run again. Both passes now run, their error wraps
+  `retention.ErrLeftovers`, and the panel and the CLI record the
+  deletion and name what is left below the slug to remove by hand.
+  Tests `TestDeleteTenantLeftovers` and `TestAdminDeleteLeftovers` (fail
+  without it).
+
+Reviewed and left as they are: a buffer directory of a slug without a
+tenant stays (AD4: a restore's forgotten tenant cannot be told apart
+from a deleted one by `deleted_tenants`); a callback resend does not
+exist, so a done job past its expiry gets no new pending delivery
+between the sweep's removal of its files and their mark; the job ids
+are lower-case base32, so the sweep's order in Go and in PostgreSQL's
+collation agree.
