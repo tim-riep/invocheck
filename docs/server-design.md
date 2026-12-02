@@ -1190,8 +1190,8 @@ build, `deploy/` final review (read-only root filesystem, volumes,
 healthcheck), `docs/server-design.md` brought in line with what was built,
 README "Server" complete with a "Known limits" paragraph.
 
-**Reviews after M14.** Thirty-nine review rounds so far (R, S, T, U/V, W, X/Y,
-Z, Q, P, O, N, L, K, J, I, H, G, F, E, C, B, A, AA to AR), each
+**Reviews after M14.** The review rounds so far (R, S, T, U/V, W, X/Y,
+Z, Q, P, O, N, L, K, J, I, H, G, F, E, C, B, A, AA to AZ, BA to BI), each
 recorded in server-history.md with its findings; every finding was
 fixed with a test or is listed there as reviewed and left as it is.
 
@@ -1664,7 +1664,9 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   tenant whose limits cannot be read keeps those read last, and a read
   waits at most 2 s (BF2, BG1); a job's claim takes the limits read last
   and reads them again in the background, so its transaction never waits
-  for that read (BH2).
+  for that read (BH2); a tenant never read is passed over for that claim
+  until the read in the background is done, which wakes the runners
+  (BI1).
 - On PostgreSQL the requests a minute, the checks at once and the login
   limits are also counted in the database (`rate_counters`,
   `check_slots`), so they hold across gateways; a database error lets

@@ -3654,3 +3654,31 @@ in path mode the tenants and the admin panel share the one session
 cookie of the host, so a login to one ends the session of another (no
 access across tenants: a session is checked against the tenant of the
 address).
+
+## Fifty-sixth review after M14 (BI)
+
+Reviewed the night's newest commits (BH1: a tenant's share of the
+upload slots; BH2: the limits of a job's claim read in the background)
+and the server once more: the callback guard and deliverer's fairness,
+the shared queue's claim, the expiry sweep's mark (BE1), the deletion of
+a job past a failing buffer (BF3), the outbox's batches and drops, the
+sealing of objects, the panels' sessions and CSRF checks, the job API's
+tenant scoping and cursor, and the bounds of the bodies read. The full
+server suite ran with `-race` on SQLite before the changes (green);
+`staticcheck` found nothing outside the tests.
+
+- **BI1 The first claim of a tenant still read its limits inside the
+  claim's transaction.** BH2 left one case: a tenant whose limits were
+  never read (its first job after a start, a queue restored from the
+  last run) was read at once, inside the transaction, with the stall
+  BH2 describes (on SQLite the write lock held up to 2 s) and, if the
+  pool had no connection left, the platform's defaults cached for the
+  tenant in place of its own limits. `ClaimSlots.Acquire` now passes
+  such a tenant over for this claim and reads its limits in the
+  background; the read wakes the runners (`Guard.OnRelease`, the jobs
+  manager's `Wake`), so its job is claimed right after. Test
+  `TestClaimSlotsFirstReadInBackground` (fails without the fix).
+- README: the note "on a worker, after the workers' secret" of
+  `http.max_uploads` was moved back to the sentence it belongs to; a
+  worker has no share per tenant. The design's count of the review
+  rounds named them only up to AR.
