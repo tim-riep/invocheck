@@ -1152,9 +1152,11 @@ blob:
   archive. `main.db` keeps it only wrapped (AES-256-GCM) by the active
   master key, bound to its id and tenant. The master keys are never
   stored by invocheck.
-- An object is sealed in 64 KiB chunks with AES-256-GCM. Each chunk
-  authenticates the header (format version, data key id, random nonce
-  prefix) and the object's key. A changed byte, chunks reordered,
+- An object is sealed in 64 KiB chunks with AES-256-GCM, under a key of
+  its own derived from the tenant's data key and a random 32-byte salt
+  (HKDF-SHA256), so no two objects share a key and nonce however many a
+  tenant has. Each chunk authenticates the header (format version, data
+  key id, salt, random nonce prefix) and the object's key. A changed byte, chunks reordered,
   dropped or appended, an object cut off at a chunk boundary, or an
   object moved to another key or another tenant does not decrypt. A
   download then breaks off and an export fails; nothing unauthenticated
@@ -1162,8 +1164,9 @@ blob:
   a plain object put in its place is refused as well.
 - Retention, downloads, exports, deletion, the recount and
   `retention reconcile` work as before; the usage counts the stored
-  (encrypted) bytes, 28 bytes plus 16 per 64 KiB more than the
-  plaintext. An archive adopted by `retention reconcile` is marked
+  (encrypted) bytes, 60 bytes plus 16 per 64 KiB more than the
+  plaintext (28 for objects sealed before December 2026 in version 1 of
+  the format, which are still read). An archive adopted by `retention reconcile` is marked
   encrypted if its objects are.
 - **Existing archives.** Archives written before encryption was switched
   on stay readable as they are (both kinds are read).

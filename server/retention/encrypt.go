@@ -117,8 +117,14 @@ func (m *Manager) sealObject(ctx context.Context, bs blob.Store, tenantID int64,
 		return 0, false, err
 	}
 	if sealed {
+		// Its stored size: an object of an older version has another
+		// header than SealedSize's.
+		stored := seal.StoredSize(rc)
 		rc.Close()
-		return seal.SealedSize(n), false, nil
+		if stored < 0 {
+			stored = seal.SealedSize(n)
+		}
+		return stored, false, nil
 	}
 	tmp, err := os.CreateTemp(m.TempDir(), EncryptTempPattern)
 	if err != nil {

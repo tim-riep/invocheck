@@ -283,3 +283,107 @@ func TestNewMaster(t *testing.T) {
 		t.Error("short key: no error")
 	}
 }
+
+// sealV1 seals p in version 1 of the format: no salt, every object
+// sealed with the data key itself.
+func sealV1(t *testing.T, id string, p, key []byte, objKey string) []byte {
+	t.Helper()
+	gcm, err := newGCM(key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := []byte(magic + "\x01" + id)
+	prefix := make([]byte, prefixLen)
+	rand.Read(prefix)
+	h = append(h, prefix...)
+	aad := append(bytes.Clone(h), objKey...)
+	out := bytes.Clone(h)
+	for i := 0; ; i++ {
+		n := min(len(p), ChunkSize)
+		last := len(p) == n
+		out = gcm.Seal(out, nonce(prefix, uint32(i), last), p[:n], aad)
+		p = p[n:]
+		if last {
+			return out
+		}
+	}
+}
+
+// Objects sealed in version 1, before each object had a key of its own,
+// still open, with their plaintext size and their stored size.
+func TestVersion1StillOpens(t *testing.T) {
+	ctx := context.Background()
+	db := openDB(t)
+	acme, err := db.CreateTenant(ctx, "acme", "Acme")
+	if err != nil {
+		t.Fatal(err)
+	}
+	m, _ := NewMaster(map[string][]byte{"m": testKey()}, "m")
+	k := NewKeys(db, m)
+	id, dek, err := k.Current(ctx, acme.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fs, err := blob.NewFS(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, n := range []int{0, 10, ChunkSize, 2*ChunkSize + 3} {
+		p := make([]byte, n)
+		rand.Read(p)
+		key := "acme/1/" + itoa(n)
+		c := sealV1(t, id, p, dek, key)
+		fs.Put(ctx, key, bytes.NewReader(c), int64(len(c)))
+		rc, plain, sealed, err := Open(ctx, k, fs, acme.ID, key)
+		if err != nil || !sealed || plain != int64(n) {
+			t.Fatalf("%d: open: %d %t %v", n, plain, sealed, err)
+		}
+		if s := StoredSize(rc); s != int64(len(c)) {
+			t.Errorf("%d: stored size %d, want %d", n, s, len(c))
+		}
+		b, err := io.ReadAll(rc)
+		rc.Close()
+		if err != nil || !bytes.Equal(b, p) {
+			t.Fatalf("%d: read: %v", n, err)
+		}
+	}
+	// A version 1 object cut off, or under another name, is refused as
+	// ever.
+	v1key := testKey()
+	c := sealV1(t, testID, []byte("<Invoice/>"), v1key, "x")
+	if b, err := openBytes(c, v1key, "x"); err != nil || string(b) != "<Invoice/>" {
+		t.Errorf("open: %q %v", b, err)
+	}
+	if _, err := openBytes(c[:len(c)-1], v1key, "x"); !errors.Is(err, ErrTampered) {
+		t.Errorf("cut off: %v", err)
+	}
+}
+
+// Every object is sealed with a key of its own (version 2): two objects
+// whose nonces met (7 random bytes of prefix: likely among some hundred
+// million objects of one data key) no longer share a GCM key and nonce,
+// which would give away the authentication key. The data key itself does
+// not open an object's chunks.
+func TestObjectsHaveKeysOfTheirOwn(t *testing.T) {
+	key := testKey()
+	p := []byte("<Invoice/>")
+	a, b := sealBytes(t, p, key, "acme/a"), sealBytes(t, p, key, "acme/a")
+	if a[len(magic)] != version || len(a) != HeaderLen+len(p)+tagLen {
+		t.Fatalf("version %d, %d bytes", a[len(magic)], len(a))
+	}
+	// The nonce prefix of b made that of a: the chunks still differ.
+	copy(b[HeaderLen-prefixLen:HeaderLen], a[HeaderLen-prefixLen:HeaderLen])
+	if bytes.Equal(a[HeaderLen:], b[HeaderLen:]) {
+		t.Fatal("the same plaintext and nonce gave the same chunk: no key of its own")
+	}
+	gcm, _ := newGCM(key)
+	aad := append(bytes.Clone(a[:HeaderLen]), "acme/a"...)
+	if _, err := gcm.Open(nil, nonce(a[HeaderLen-prefixLen:HeaderLen], 0, true), a[HeaderLen:], aad); err == nil {
+		t.Fatal("the data key opens the object's chunk")
+	}
+	ka, _ := objectKey(a[:HeaderLen], key)
+	kb, _ := objectKey(b[:HeaderLen], key)
+	if bytes.Equal(ka, kb) || bytes.Equal(ka, key) {
+		t.Fatal("objects share a key")
+	}
+}

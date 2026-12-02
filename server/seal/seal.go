@@ -5,12 +5,23 @@
 //
 // A sealed object is a header and a sequence of chunks:
 //
-//	header: "\x00ICS" | version (1) | data key id (16 ASCII) | nonce prefix (7)
+//	header: "\x00ICS" | version (2) | data key id (16 ASCII) | salt (32) | nonce prefix (7)
 //	chunk:  AES-256-GCM(up to 64 KiB of plaintext) with its 16-byte tag
 //
-// The nonce of chunk i is the nonce prefix, i as a big-endian uint32 and
-// a byte that is 1 for the last chunk, else 0; every chunk authenticates
-// the header and the object's key as additional data. So a changed byte,
+// Each object is sealed with a key of its own, derived from the data key
+// and the object's random salt with HKDF-SHA256 (the construction of
+// Tink's AES-GCM-HKDF streaming AEAD). The nonce of chunk i is the nonce
+// prefix, i as a big-endian uint32 and a byte that is 1 for the last
+// chunk, else 0; every chunk authenticates the header and the object's
+// key as additional data.
+//
+// Version 1 had no salt and sealed every object with the data key
+// itself, so the 7 random bytes of the nonce prefix were all that kept
+// two objects' nonces apart: among the many objects of a tenant (every
+// job's files in a sealed buffer and archive) two would share a nonce
+// after some hundred million, and GCM with a nonce used twice gives away
+// its authentication key. Version 1 objects are still read; new objects
+// are always version 2. So a changed byte,
 // chunks reordered, dropped or appended, an object cut off at a chunk
 // boundary, or an object moved to another key all fail to open
 // (ErrTampered). An object that does not start with the magic is a plain
@@ -24,7 +35,9 @@ import (
 	"bufio"
 	"crypto/aes"
 	"crypto/cipher"
+	"crypto/hkdf"
 	"crypto/rand"
+	"crypto/sha256"
 	"encoding/binary"
 	"errors"
 	"fmt"
@@ -33,12 +46,18 @@ import (
 
 const (
 	magic   = "\x00ICS"
-	version = 1
+	version = 2
 	// IDLen is the length of a data key id.
 	IDLen = 16
-	// HeaderLen is the length of the header of a sealed object.
-	HeaderLen = len(magic) + 1 + IDLen + prefixLen
-	prefixLen = 7
+	// HeaderLen is the length of the header of a sealed object of the
+	// current version.
+	HeaderLen = len(magic) + 1 + IDLen + saltLen + prefixLen
+	// headerLenV1 is the length of the header of version 1, without salt.
+	headerLenV1 = len(magic) + 1 + IDLen + prefixLen
+	saltLen     = 32
+	prefixLen   = 7
+	// hkdfInfo is the context of the objects' keys.
+	hkdfInfo = "invocheck seal v2 object key"
 	// ChunkSize is the plaintext of a full chunk.
 	ChunkSize = 64 << 10
 	tagLen    = 16
@@ -65,28 +84,59 @@ func IsSealed(b []byte) bool {
 // MagicLen is how many bytes IsSealed needs.
 const MagicLen = len(magic)
 
-// SealedSize is the size of the sealed object of n bytes of plaintext.
-func SealedSize(n int64) int64 {
+// headerLen is the length of the header of version v; false for a
+// version not known.
+func headerLen(v byte) (int, bool) {
+	switch v {
+	case 1:
+		return headerLenV1, true
+	case version:
+		return HeaderLen, true
+	}
+	return 0, false
+}
+
+// SealedSize is the size of the sealed object of n bytes of plaintext
+// (sealed now, in the current version).
+func SealedSize(n int64) int64 { return sealedSize(n, HeaderLen) }
+
+func sealedSize(n int64, header int) int64 {
 	chunks := (n + ChunkSize - 1) / ChunkSize
 	if chunks == 0 {
 		chunks = 1
 	}
-	return int64(HeaderLen) + n + chunks*tagLen
+	return int64(header) + n + chunks*tagLen
 }
 
-// PlainSize is the size of the plaintext of a sealed object of n bytes;
-// an error if no plaintext seals to n bytes.
-func PlainSize(n int64) (int64, error) {
-	c := n - int64(HeaderLen)
+// PlainSize is the size of the plaintext of a sealed object of n bytes
+// of the current version; an error if no plaintext seals to n bytes.
+func PlainSize(n int64) (int64, error) { return plainSize(n, HeaderLen) }
+
+func plainSize(n int64, header int) (int64, error) {
+	c := n - int64(header)
 	if c < tagLen {
 		return 0, ErrTampered
 	}
 	chunks := (c + ChunkSize + tagLen - 1) / (ChunkSize + tagLen)
 	p := c - chunks*tagLen
-	if p < 0 || SealedSize(p) != n {
+	if p < 0 || sealedSize(p, header) != n {
 		return 0, ErrTampered
 	}
 	return p, nil
+}
+
+// objectKey is the key the object of header h (of a known version) is
+// sealed with: the data key itself in version 1, else the key derived
+// from it and the object's salt.
+func objectKey(h, dataKey []byte) ([]byte, error) {
+	if h[len(magic)] == 1 {
+		return dataKey, nil
+	}
+	if len(dataKey) != KeyLen {
+		return nil, fmt.Errorf("seal: a key of %d bytes, want %d", len(dataKey), KeyLen)
+	}
+	salt := h[len(magic)+1+IDLen : len(magic)+1+IDLen+saltLen]
+	return hkdf.Key(sha256.New, dataKey, salt, hkdfInfo, KeyLen)
 }
 
 func newGCM(key []byte) (cipher.AEAD, error) {
@@ -129,23 +179,26 @@ func NewWriter(w io.Writer, id string, key []byte, objKey string) (io.WriteClose
 	if len(id) != IDLen {
 		return nil, fmt.Errorf("seal: a key id of %d characters, want %d", len(id), IDLen)
 	}
-	gcm, err := newGCM(key)
+	h := make([]byte, HeaderLen)
+	copy(h, magic)
+	h[len(magic)] = version
+	copy(h[len(magic)+1:], id)
+	if _, err := rand.Read(h[len(magic)+1+IDLen:]); err != nil { // salt and nonce prefix
+		return nil, err
+	}
+	ok, err := objectKey(h, key)
 	if err != nil {
 		return nil, err
 	}
-	h := make([]byte, 0, HeaderLen)
-	h = append(h, magic...)
-	h = append(h, version)
-	h = append(h, id...)
-	var p [prefixLen]byte
-	if _, err := rand.Read(p[:]); err != nil {
+	gcm, err := newGCM(ok)
+	if err != nil {
 		return nil, err
 	}
-	h = append(h, p[:]...)
+	p := h[HeaderLen-prefixLen:]
 	if _, err := w.Write(h); err != nil {
 		return nil, err
 	}
-	return &writer{w: w, gcm: gcm, prefix: p[:], aad: append(h, objKey...), buf: make([]byte, 0, ChunkSize), out: make([]byte, 0, ChunkSize+tagLen)}, nil
+	return &writer{w: w, gcm: gcm, prefix: p, aad: append(h, objKey...), buf: make([]byte, 0, ChunkSize), out: make([]byte, 0, ChunkSize+tagLen)}, nil
 }
 
 func (s *writer) Write(p []byte) (int, error) {
@@ -194,14 +247,18 @@ func (s *writer) Close() error {
 // KeyFunc returns the data key of an id.
 type KeyFunc func(id string) ([]byte, error)
 
-// Header reads the header of a sealed object from r and returns its data
-// key id.
+// Header returns the data key id of the header h of a sealed object (of
+// any version read).
 func Header(h []byte) (string, error) {
-	if len(h) < HeaderLen || !IsSealed(h) {
+	if len(h) <= len(magic) || !IsSealed(h) {
 		return "", ErrFormat
 	}
-	if h[len(magic)] != version {
+	n, ok := headerLen(h[len(magic)])
+	if !ok {
 		return "", fmt.Errorf("%w (version %d)", ErrFormat, h[len(magic)])
+	}
+	if len(h) < n {
+		return "", ErrFormat
 	}
 	return string(h[len(magic)+1 : len(magic)+1+IDLen]), nil
 }
@@ -225,8 +282,22 @@ type reader struct {
 // chunks before a broken one have been returned, so a caller must not
 // trust what it read before the reader's EOF.
 func NewReader(r io.Reader, objKey string, key KeyFunc) (io.Reader, error) {
-	h := make([]byte, HeaderLen)
+	h := make([]byte, len(magic)+1, HeaderLen)
 	if _, err := io.ReadFull(r, h); err != nil {
+		if errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) {
+			return nil, ErrTampered
+		}
+		return nil, err
+	}
+	if !IsSealed(h) {
+		return nil, ErrFormat
+	}
+	n, ok := headerLen(h[len(magic)])
+	if !ok {
+		return nil, fmt.Errorf("%w (version %d)", ErrFormat, h[len(magic)])
+	}
+	h = h[:n]
+	if _, err := io.ReadFull(r, h[len(magic)+1:]); err != nil {
 		if errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) {
 			return nil, ErrTampered
 		}
@@ -236,7 +307,11 @@ func NewReader(r io.Reader, objKey string, key KeyFunc) (io.Reader, error) {
 	if err != nil {
 		return nil, err
 	}
-	k, err := key(id)
+	dk, err := key(id)
+	if err != nil {
+		return nil, err
+	}
+	k, err := objectKey(h, dk)
 	if err != nil {
 		return nil, err
 	}

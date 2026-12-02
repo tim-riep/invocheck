@@ -47,6 +47,22 @@ type readCloser struct {
 	io.Closer
 }
 
+// sealedReader is Open's reader of a sealed object.
+type sealedReader struct {
+	readCloser
+	stored int64
+}
+
+// StoredSize is the size of the stored object of a reader Open returned
+// for a sealed object (-1 if not known), which depends on the version it
+// was sealed in; for a plain object, -1.
+func StoredSize(rc io.ReadCloser) int64 {
+	if s, ok := rc.(sealedReader); ok {
+		return s.stored
+	}
+	return -1
+}
+
 // Open opens the object at key in bs, sealed or plain, and returns a
 // reader of its plaintext, the size of the plaintext and whether it was
 // sealed. k may be nil (no master keys): a sealed object then fails with
@@ -58,7 +74,7 @@ func Open(ctx context.Context, k *Keys, bs blob.Store, tenantID int64, key strin
 		return nil, 0, false, err
 	}
 	br := bufio.NewReader(rc)
-	head, err := br.Peek(MagicLen)
+	head, err := br.Peek(MagicLen + 1)
 	if err != nil && !errors.Is(err, io.EOF) {
 		rc.Close()
 		return nil, 0, false, err
@@ -70,9 +86,18 @@ func Open(ctx context.Context, k *Keys, bs blob.Store, tenantID int64, key strin
 		rc.Close()
 		return nil, 0, true, ErrNoKeys
 	}
+	if len(head) <= MagicLen {
+		rc.Close()
+		return nil, 0, true, ErrTampered // cut off in the header
+	}
+	header, ok := headerLen(head[MagicLen])
+	if !ok {
+		rc.Close()
+		return nil, 0, true, ErrFormat
+	}
 	plain := int64(-1)
 	if n >= 0 {
-		if plain, err = PlainSize(n); err != nil {
+		if plain, err = plainSize(n, header); err != nil {
 			rc.Close()
 			return nil, 0, true, err
 		}
@@ -82,5 +107,5 @@ func Open(ctx context.Context, k *Keys, bs blob.Store, tenantID int64, key strin
 		rc.Close()
 		return nil, 0, true, err
 	}
-	return readCloser{r, rc}, plain, true, nil
+	return sealedReader{readCloser{r, rc}, n}, plain, true, nil
 }
