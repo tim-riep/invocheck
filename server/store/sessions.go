@@ -20,13 +20,16 @@ type Session struct {
 }
 
 // CreateSession records a session of the user; s.ID, s.CSRFToken and
-// s.ExpiresAt are set by the caller. The user must belong to s.TenantID
-// and still have the password hash and the single sign-on link of
-// s.User, which the login read (ErrNotFound otherwise): a login that
-// verified the old password just before an owner set a new one and ended
-// the sessions (ResetPassword) started its session just after, with the
-// old password (review BN5), and so did an OIDC login just before an
-// owner unlinked the user (ClearOIDCSubject).
+// s.ExpiresAt are set by the caller. The user must belong to s.TenantID,
+// be enabled and still have the password hash and the single sign-on
+// link of s.User, which the login read (ErrNotFound otherwise): a login
+// that verified the old password just before an owner set a new one and
+// ended the sessions (ResetPassword) started its session just after, with
+// the old password (review BN5), and so did an OIDC login just before an
+// owner unlinked the user (ClearOIDCSubject). Likewise a login that read
+// the user just before an owner disabled it (SetUserEnabled, which ends
+// the sessions) left a session that its user's being disabled hid, and
+// that came back when the owner enabled the user again (review BQ1).
 func (d *DB) CreateSession(ctx context.Context, s *Session, ip, userAgent string) error {
 	now := d.now()
 	s.CreatedAt = time.Unix(now, 0).UTC()
@@ -36,7 +39,7 @@ func (d *DB) CreateSession(ctx context.Context, s *Session, ip, userAgent string
 	// login failed with it).
 	userAgent = field(userAgent, 200)
 	res, err := d.sql.ExecContext(ctx, `INSERT INTO sessions (id, user_id, tenant_id, csrf_token, created_at, expires_at, last_seen_at, ip, user_agent)
-		SELECT CAST(? AS TEXT), u.id, u.tenant_id, CAST(? AS TEXT), CAST(? AS BIGINT), CAST(? AS BIGINT), CAST(? AS BIGINT), CAST(? AS TEXT), CAST(? AS TEXT) FROM users u WHERE u.id = ? AND coalesce(u.tenant_id, 0) = ? AND u.password_hash = ? AND coalesce(u.oidc_subject, '') = ?`,
+		SELECT CAST(? AS TEXT), u.id, u.tenant_id, CAST(? AS TEXT), CAST(? AS BIGINT), CAST(? AS BIGINT), CAST(? AS BIGINT), CAST(? AS TEXT), CAST(? AS TEXT) FROM users u WHERE u.id = ? AND coalesce(u.tenant_id, 0) = ? AND u.enabled <> 0 AND u.password_hash = ? AND coalesce(u.oidc_subject, '') = ?`,
 		s.ID, s.CSRFToken, now, s.ExpiresAt.Unix(), now, ip, userAgent, s.User.ID, s.TenantID, s.User.PasswordHash, s.User.OIDCSubject)
 	return affected(res, err)
 }

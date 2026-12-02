@@ -443,6 +443,32 @@ func TestSessionNotAfterAnUnlink(t *testing.T) {
 	}
 }
 
+// Nor is a session made for a user an owner disabled after the login read
+// it: disabling ended the user's sessions, and a session made after it
+// came back when the user was enabled again (BQ1).
+func TestSessionNotForADisabledUser(t *testing.T) {
+	ctx := context.Background()
+	d := open(t)
+	a, _ := d.CreateTenant(ctx, "acme", "")
+	u, _ := d.CreateUser(ctx, a.ID, "u@acme.test", "pw", RoleMember)
+	if err := d.SetUserEnabled(ctx, a.ID, u.ID, false); err != nil {
+		t.Fatal(err)
+	}
+	s := &Session{ID: "late", TenantID: a.ID, CSRFToken: "c", ExpiresAt: time.Now().Add(time.Hour), User: *u}
+	if err := d.CreateSession(ctx, s, "", ""); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("a session for the disabled user: %v, want ErrNotFound", err)
+	}
+	if err := d.SetUserEnabled(ctx, a.ID, u.ID, true); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := d.SessionByID(ctx, "late"); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("the late session after the user was enabled again: %v, want ErrNotFound", err)
+	}
+	if err := d.CreateSession(ctx, s, "", ""); err != nil {
+		t.Fatalf("a session for the enabled user: %v", err)
+	}
+}
+
 // An OIDC login links its subject only under the configuration it used:
 // an owner who moved the tenant to another issuer or client id meanwhile
 // removed the links, and the old issuer's subject must not be set after
