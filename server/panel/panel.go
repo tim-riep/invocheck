@@ -429,3 +429,8 @@ func (p *Panel) notFoundOr(w http.ResponseWriter, rq *request, err error) {
 // clientIP is the address of the client: the direct peer, or behind a
 // trusted proxy the address it forwarded (httpx.RealClient).
 func clientIP(r *http.Request) string { return httpx.ClientAddr(r) }
+
+// StatusClientClosed is the status of a request whose client left before
+// its answer (nginx's 499): it is written for the log line and the
+// metrics, not for the client.
+const StatusClientClosed = 499

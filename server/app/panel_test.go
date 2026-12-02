@@ -983,3 +983,58 @@ func TestPanelTextPostgreSQLCannotHold(t *testing.T) {
 	resp, body = b.post("/acme/panel/keys", url.Values{"name": {"c\xffi"}})
 	wantStatus(t, "key name not UTF-8", resp, body, http.StatusBadRequest)
 }
+
+// waitingWorker is a pool whose check waits until its request ends.
+type waitingWorker struct{ started, returned chan struct{} }
+
+func (w waitingWorker) Check(ctx context.Context, _ checker.Request) (*invocheck.Report, error) {
+	close(w.started)
+	<-ctx.Done()
+	defer close(w.returned)
+	return nil, ctx.Err()
+}
+
+// A panel upload whose browser leaves during the check is no error of
+// the server: it was logged as an internal error and answered 500, so it
+// counted among the server's 5xx answers. It is 499, as in the API.
+func TestPanelUploadBrowserLeaves(t *testing.T) {
+	w := waitingWorker{started: make(chan struct{}), returned: make(chan struct{})}
+	f := newPanelServerWith(t, nil, true, w)
+	b := f.browser(t)
+	b.login("acme", "member@acme.test")
+	b.get("/acme/panel/upload")
+	ct, body := multipartBody(t, map[string]string{"csrf": b.csrf, "lang": "en"}, read(t, validCase))
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	req, _ := http.NewRequestWithContext(ctx, "POST", f.URL+"/acme/panel/upload", strings.NewReader(string(body)))
+	req.Header.Set("Content-Type", ct)
+	errc := make(chan error, 1)
+	go func() {
+		resp, err := b.c.Do(req)
+		if err == nil {
+			resp.Body.Close()
+		}
+		errc <- err
+	}()
+	select {
+	case <-w.started:
+	case <-time.After(10 * time.Second):
+		t.Fatal("the check did not start")
+	}
+	cancel()
+	<-errc
+	select {
+	case <-w.returned:
+	case <-time.After(10 * time.Second):
+		t.Fatal("the check did not end with its request")
+	}
+	// Close waits for the handler to finish, and its log line.
+	f.Close()
+	logs := f.logs.String()
+	if strings.Contains(logs, "level=ERROR") || strings.Contains(logs, "status=500") {
+		t.Errorf("a browser that left is logged as the server's error:\n%s", logs)
+	}
+	if !strings.Contains(logs, "status=499") {
+		t.Errorf("no request logged with status 499:\n%s", logs)
+	}
+}

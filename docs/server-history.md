@@ -3866,3 +3866,28 @@ user's address may hold control characters (the panels escape them,
 the command line now shows them as `?`); `db backup -db measure` and
 `-db outbox` have no restore command (README: move the `-wal` and `-shm`
 aside when putting the file in place).
+
+## Sixty-first review after M14 (BN)
+
+Reviewed what the rounds of this night had not looked at again: the
+fixes of BL and BM (the client address and host behind a trusted proxy,
+the restore's WAL handling, the listings of the command line), the
+internal protocol of the workers, the callbacks' dialler and the record
+of their attempts, the OIDC flow and the mapping of identities, the
+shared entry, the measurement server's ingest and its documents, the
+daily quota and its refunds, the upload slots, the panels' downloads,
+statistics and CSV, and the tenant export. The full server suite ran
+green with `-race` on SQLite before the changes, and the packages with
+the most concurrency (jobs, limits, callback, panel, httpx, tenancy,
+outbox, proxy, checker) four times in a row.
+
+- **BN1 A browser that left a panel upload was an internal error.** The
+  panel checks an upload synchronously; when the browser left during
+  the check (the tab closed, the upload given up), the check ended with
+  the request's `context canceled`, which the panel answered as an
+  internal error: logged at level ERROR and answered 500, so it counted
+  among the server's 5xx answers that alerts watch. The API answered
+  such a request 499 already. The panel now answers 499
+  (`panel.StatusClientClosed`) without an error log; the check stays
+  counted against the daily quota, as in the API. Test:
+  `TestPanelUploadBrowserLeaves` (fails without the fix).
