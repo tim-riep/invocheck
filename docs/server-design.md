@@ -990,7 +990,8 @@ than reported as 0.
   would put every client behind a reverse proxy into one bucket. The
   networks of `http.trust_proxy` (already trusted for
   `X-Forwarded-Host`) are trusted for `X-Forwarded-For` too, read from the
-  right, skipping trusted hops; a malformed hop stops the walk. IPv6
+  right, skipping trusted hops; a malformed hop (no address, or one
+  with an IPv6 zone, AW1) stops the walk. IPv6
   clients are limited by /64. The address also goes into the sessions'
   record and the request log (`client`).
 - **D21 CI and release.** `ci.yml` runs on every push: library, app
@@ -1810,7 +1811,8 @@ are its finding numbers.
   database, and rate keys with it are stored hashed, so both drivers
   answer alike (AU1); so is text from outside, a callback receiver's
   reason phrase (bounded to 300 bytes) and an OIDC provider's subject
-  (at most 255 bytes) (AV1 to AV3).
+  (at most 255 bytes) (AV1 to AV3), and a domain the admin panel
+  removes by its path (AW2).
 - Rate limits across gateways (H4) count in `rate_counters` only on
   PostgreSQL, behind the buckets in memory, and fail open on a database
   error.

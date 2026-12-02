@@ -3128,3 +3128,42 @@ daily rows are changed in one order after the documents, so two batches
 cannot wait on each other's rows; an IPv6 zone in `X-Forwarded-For`
 reaches the session's address only if the client's address is itself
 in `http.trust_proxy`.
+
+## Forty-fourth review after M14 (AW)
+
+Reviewed the server as a whole once more (tenant isolation of the API,
+the panels and the archive, sessions and CSRF, the outbound guards, the
+job queue and its leases, the shared check slots, the measurement's
+ingest, the export and deletion of a tenant) and the documents. The
+full server suite passed with `-race` on SQLite and on PostgreSQL 17
+before the changes. Two small findings and two errors of the design
+document.
+
+- **AW1 An IPv6 zone in `X-Forwarded-For` could become the client's
+  address.** AV left it, as only a client whose own address is in
+  `http.trust_proxy` can put one there. The zone is any text (a NUL,
+  bytes that are not UTF-8), and the client's address goes into the
+  session's row, which PostgreSQL refuses for such text, and into the
+  log. A hop with a zone is now malformed, like one that is no address:
+  the search ends there and the proxy is the client. Test
+  `TestRealClient`.
+- **AW2 Removing a domain PostgreSQL cannot hold was an internal
+  error.** The admin panel's `POST /admin/domains/{domain}/delete` takes
+  the domain from the path; with bytes that are not UTF-8 PostgreSQL
+  refused the query (500). `store.DB.DeleteTenantDomain` finds no
+  mapping for such text now (404), as the other lookups by a client's
+  text do since AU. Test `TestTextPostgreSQLCannotHold` (it fails on
+  PostgreSQL without the fix).
+- **Documents.** The design named the outbox's settings
+  `measure.batch_size`, `measure.batch_interval`, `measure.max_age` and
+  `measure.max_events`; they are `measurement.*`. It bounded a gateway's
+  checks by "healthy workers times `workers.slots_per_worker`", a key
+  that does not exist: a gateway runs `jobs.workers` runners, and each
+  worker at most `workers.slots` checks at once (more are answered busy
+  and tried on another worker).
+
+Reviewed and left as they are: the shared entry point's login refuses
+by the address limit only (it logs in no one); a tenant's owner may
+reset another owner's password (owners are equals); the expiry of an
+API key is read on the gateway's clock, not the database's (a minute of
+skew moves the end of a key by a minute).
