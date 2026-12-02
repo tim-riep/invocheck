@@ -361,11 +361,25 @@ func TestJobWaitsForSyncSlot(t *testing.T) {
 	if s := <-done; s != 200 {
 		t.Fatalf("sync check: %d", s)
 	}
+	// The time until the job leaves the queue, not until it is done: its
+	// check itself took most of the 900 ms under the race detector and a
+	// full suite (a flake).
 	start := time.Now()
+	var started time.Duration
+	for {
+		if _, j := f.job(t, "acme", id); j.Status != "queued" {
+			started = time.Since(start)
+			break
+		}
+		if time.Since(start) > 5*time.Second {
+			t.Fatal("the job did not start")
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
 	if j := f.wait(t, "acme", id); j.Status != "done" {
 		t.Fatalf("job: %+v", j)
 	}
-	if d := time.Since(start); d > 900*time.Millisecond {
-		t.Errorf("the job started %s after the slot was freed: not woken", d)
+	if started > 900*time.Millisecond {
+		t.Errorf("the job started %s after the slot was freed: not woken", started)
 	}
 }
