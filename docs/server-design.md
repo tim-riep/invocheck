@@ -936,7 +936,7 @@ than reported as 0.
   (`http.rate_per_key`, requests per minute with a burst of as many,
   default off). The client address is the peer, or behind a proxy in
   `http.trust_proxy` the right-most address of `X-Forwarded-For` that is
-  not a trusted proxy, or the left-most if all are (D20).
+  not a trusted proxy, or the right-most if all are (D20).
 - Verified by tests in `server/app`: the isolation walk over every
   registered route, the CSP of the served report and panel pages, and the
   info log of the whole test run grepped for keys, passwords, secrets and
@@ -1023,9 +1023,13 @@ than reported as 0.
   networks of `http.trust_proxy` (already trusted for
   `X-Forwarded-Host`) are trusted for `X-Forwarded-For` too, read from the
   right, skipping trusted hops; a malformed hop (no address, or one
-  with an IPv6 zone, AW1) stops the walk. If every hop is trusted
-  (clients in a trusted network themselves), the left-most is the
-  client, not the proxy (BK1). IPv6
+  with an IPv6 zone, AW1) stops the walk. If no hop is untrusted
+  (clients in a trusted network themselves), the right-most hop is the
+  client, not the proxy (BK1): the address the trusted peer saw, not the
+  left-most, which the client wrote itself and could change with every
+  attempt, past the login limits and into the audit log (BL1). Behind
+  two trusted proxies in a row such clients share the outer proxy's
+  bucket. IPv6
   clients are limited by /64. The address also goes into the sessions'
   record and the request log (`client`).
 - **D21 CI and release.** `ci.yml` runs on every push: library, app
@@ -1202,7 +1206,7 @@ healthcheck), `docs/server-design.md` brought in line with what was built,
 README "Server" complete with a "Known limits" paragraph.
 
 **Reviews after M14.** The review rounds so far (R, S, T, U/V, W, X/Y,
-Z, Q, P, O, N, L, K, J, I, H, G, F, E, C, B, A, AA to AZ, BA to BK), each
+Z, Q, P, O, N, L, K, J, I, H, G, F, E, C, B, A, AA to AZ, BA to BL), each
 recorded in server-history.md with its findings; every finding was
 fixed with a test or is listed there as reviewed and left as it is.
 
@@ -1692,7 +1696,7 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   sessions concerned (W2, AB1, A1).
 - Login limits per address (IPv6 by /64, the real client behind a
   trusted proxy, also one in a trusted network itself) and per user; at most four password hashes at once, and
-  an unknown user costs a hash too (V1, S5, S6, AU5, BK1).
+  an unknown user costs a hash too (V1, S5, S6, AU5, BK1, BL1).
 - OIDC: the flow (state, nonce, PKCE verifier) lives in a `__Host-`
   cookie bound to the tenant and used once, so any gateway finishes it
   (H5); providers are reached only on public addresses, answers capped

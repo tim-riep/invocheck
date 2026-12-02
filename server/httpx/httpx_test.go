@@ -77,16 +77,19 @@ func TestRealClient(t *testing.T) {
 		{"10.1.2.3:1234", "198.51.100.1", "198.51.100.1"},
 		{"10.1.2.3:1234", "1.2.3.4, 198.51.100.1, 10.9.9.9", "198.51.100.1"}, // the client cannot spoof left of the proxy
 		{"10.1.2.3:1234", "", "10.1.2.3"},
-		{"10.1.2.3:1234", "garbage, 10.9.9.9", "10.1.2.3"},
+		{"10.1.2.3:1234", "garbage, 10.9.9.9", "10.9.9.9"}, // the trusted hop the proxy wrote
+		{"10.1.2.3:1234", "10.9.9.9, garbage", "10.1.2.3"},
 		{"10.1.2.3:1234", "fe80::1%\xff", "10.1.2.3"}, // a zone is no client's address
 		{"10.1.2.3:1234", "198.51.100.1, fe80::1%a\x00b", "10.1.2.3"},
 		{"[fd00::1]:1234", "2001:db8::7", "2001:db8::7"},
 		// Every hop trusted (clients in a trusted network, behind the
-		// proxy): the left-most, not the proxy, so the clients do not
-		// share the proxy's login limits (BK1).
+		// proxy): the right-most, not the proxy, so the clients do not
+		// share the proxy's login limits (BK1); not the left-most,
+		// which the client sent itself and may choose freely (BL1).
 		{"10.1.2.3:1234", "10.5.5.5", "10.5.5.5"},
-		{"10.1.2.3:1234", "10.5.5.5, 10.9.9.9", "10.5.5.5"},
-		{"10.1.2.3:1234", "garbage, 10.5.5.5, 10.9.9.9", "10.1.2.3"},
+		{"10.1.2.3:1234", "10.5.5.5, 10.9.9.9", "10.9.9.9"},
+		{"10.1.2.3:1234", "10.66.6.6, 10.5.5.5", "10.5.5.5"},
+		{"10.1.2.3:1234", "garbage, 10.5.5.5, 10.9.9.9", "10.9.9.9"},
 		{"[fd00::1]:1234", "::ffff:10.5.5.6", "10.5.5.6"},
 	} {
 		rec := httptest.NewRecorder()

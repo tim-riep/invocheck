@@ -656,7 +656,7 @@ with their defaults; the main ones:
 | `http.sync_timeout` | `60s` | A synchronous check that takes longer, waiting included, is 503 |
 | `http.read_header_timeout`, `read_timeout`, `write_timeout`, `idle_timeout` | 10s, 60s, 180s, 120s | Timeouts of the HTTP server; `write_timeout` must be longer than `sync_timeout` (on a worker, than `workers.check_timeout`), since the answer of a check is written after it |
 | `http.shutdown_timeout` | `70s` | On SIGTERM or SIGINT, how long checks in flight may finish |
-| `http.trust_proxy` | none | CIDRs of reverse proxies whose `X-Forwarded-Host` (the tenant in subdomain mode) and `X-Forwarded-For` (the client address of the login limits, sessions and the log) are believed; an IPv4-mapped network (`::ffff:10.0.0.0/104`) is its IPv4 network and needs at least 96 bits; a CIDR the server would not parse (`10.0.0.0/08`) is refused at the start |
+| `http.trust_proxy` | none | CIDRs of reverse proxies whose `X-Forwarded-Host` (the tenant in subdomain mode) and `X-Forwarded-For` (the client address of the login limits, sessions and the log) are believed (a client in such a network that reaches the server directly may set them at will: list the proxies, not more); an IPv4-mapped network (`::ffff:10.0.0.0/104`) is its IPv4 network and needs at least 96 bits; a CIDR the server would not parse (`10.0.0.0/08`) is refused at the start |
 | `http.max_uploads` | `8` | Most requests with a large body (over 64 KiB or of unknown length: invoices) served at once; beyond, 503 `busy` with `Retry-After` at once. Shared by the API and the panel's upload, and taken only after the API key or the session is checked (on a worker, after the workers' secret); on a gateway or all-in-one, one tenant holds at most all but a quarter of them (at least one left to the others; 6 of 8, 1 of 2), so its slow uploads cannot leave the other tenants with 503 `busy`; the login forms read at most 64 KiB. Bounds the memory of the bodies to about `max_uploads` × `max_body`; 0 is off |
 | `http.rate_per_key` | `0` (off) | Most API requests per minute and API key, with a burst of as many; beyond, 429 `rate_limited` with `Retry-After`. Counted in each process; on PostgreSQL also across the gateways (a counter a minute in the database) |
 | `http.insecure_cookies` | `false` | Panel cookies without `Secure` and without the `__Host-` prefix, for development over plain HTTP only (the log warns on start) |
@@ -1682,10 +1682,13 @@ be.
 - **Rate limits.** Logins: 5 attempts per user and minute and a burst of
   20 per client address (one more every 6 s; IPv6 by /64); the client
   address is the peer, or behind a proxy in `http.trust_proxy` the last
-  address of `X-Forwarded-For` that is not a trusted proxy, or the
-  first address if every one is in `http.trust_proxy` (clients in a
-  trusted network behind the proxy); a hop that is no address, or one
-  with an IPv6 zone, ends the search: the proxy is the client then. API:
+  address of `X-Forwarded-For` that is not a trusted proxy; if there is
+  none (clients in a trusted network behind the proxy), the last
+  address, the one the proxy saw, not an earlier one the client may have
+  sent itself. A hop that is no address, or one with an IPv6 zone, ends
+  the search; if the last address is such a hop, the proxy is the
+  client. Behind two trusted proxies in a row, clients in a trusted
+  network share the outer proxy's limits. API:
   `http.rate_per_key` per API key (off by default).
 - **Outbound requests.** Callbacks and OIDC providers must be public
   `https` hosts unless allowed otherwise (`callback.allow_*`,

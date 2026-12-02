@@ -250,9 +250,11 @@ func TrustedNetworks(cidrs []string) []netip.Prefix {
 // ClientAddr: the direct peer, unless the peer is in one of the trusted
 // networks (http.trust_proxy); then X-Forwarded-For is read from the
 // right, skipping trusted addresses, and the first other address is the
-// client; if every hop is trusted, the left-most is. A request through a
-// trusted proxy without X-Forwarded-For, or whose walk ends at a
-// malformed hop, is the proxy's. The address is added to the request's log line as
+// client; if there is none (every hop trusted, or trusted hops up to a
+// malformed one), the right-most hop is: the address the trusted peer saw
+// connecting, which a client cannot choose. A request through a trusted
+// proxy without X-Forwarded-For, or whose right-most hop is malformed, is
+// the proxy's. The address is added to the request's log line as
 // "client" when it differs from the peer.
 func RealClient(trust []string) func(http.Handler) http.Handler {
 	nets := TrustedNetworks(trust)
@@ -274,6 +276,10 @@ func RealClient(trust []string) func(http.Handler) http.Handler {
 			client := peer
 			if a, err := netip.ParseAddr(peer); err == nil && len(nets) > 0 && trusted(a) {
 				hops := strings.Split(strings.Join(r.Header.Values("X-Forwarded-For"), ","), ",")
+				// nearest is the right-most hop: the address the trusted
+				// peer saw connecting to it, which it wrote itself.
+				nearest := ""
+				found := false
 				for i := len(hops) - 1; i >= 0; i-- {
 					h, err := netip.ParseAddr(strings.TrimSpace(hops[i]))
 					// A zone (fe80::1%eth0) names an interface of the
@@ -284,17 +290,27 @@ func RealClient(trust []string) func(http.Handler) http.Handler {
 					if err != nil || h.Zone() != "" {
 						break // a malformed hop: trust nothing left of it
 					}
-					if !trusted(h) || i == 0 {
-						// The first address that is no trusted proxy;
-						// or, if every hop is one, the left-most: the
-						// client the first proxy saw, itself in a
-						// trusted network (an office behind the proxy
-						// of 10.0.0.0/8). Taking the proxy then put
-						// every such client into the proxy's bucket of
-						// the login limits (review BK1).
-						client = h.Unmap().String()
+					if i == len(hops)-1 {
+						nearest = h.Unmap().String()
+					}
+					if !trusted(h) {
+						// The first address that is no trusted proxy.
+						client, found = h.Unmap().String(), true
 						break
 					}
+				}
+				if !found && nearest != "" {
+					// Every hop is trusted (a client in a trusted
+					// network, an office behind the proxy of
+					// 10.0.0.0/8): the nearest hop, not the proxy, so
+					// such clients do not share the proxy's login
+					// limits (review BK1). Not the left-most: the hops
+					// left of the nearest are what the client sent
+					// itself, and taking them let a client in a trusted
+					// network choose its address with every request,
+					// past the login limits and into the audit log
+					// (review BL1).
+					client = nearest
 				}
 			}
 			if client != peer {

@@ -244,6 +244,25 @@ func TestLoginLimitBehindProxy(t *testing.T) {
 	if n, other := run([]string{"127.0.0.0/8", "::1/128", "10.0.0.0/8"}, "10.5.5.7", "10.5.5.8"); n < 20 || n > 25 || other != http.StatusUnauthorized {
 		t.Errorf("clients in a trusted network: limited after %d attempts, the other client gets %d", n, other)
 	}
+	// Such a client sending an X-Forwarded-For of its own, another
+	// address of the trusted network with every attempt, to which the
+	// proxy appends its real address: it is still limited after its
+	// burst, as the real address (BL1).
+	{
+		f := newPanelServer(t, func(c *config.Config) { c.HTTP.TrustProxy = []string{"127.0.0.0/8", "::1/128", "10.0.0.0/8"} }, true)
+		b := f.browser(t)
+		b.get("/acme/panel/login")
+		n := 0
+		for i := range 30 {
+			if s := attempt(f, b, i, "10.66.0."+strconv.Itoa(i+1)+", 10.5.5.7"); s == http.StatusTooManyRequests {
+				n = i
+				break
+			}
+		}
+		if n < 20 || n > 25 {
+			t.Errorf("a client choosing its address: limited after %d attempts", n)
+		}
+	}
 	// Without trust, the header is ignored: both are the one peer.
 	if n, other := run(nil); n < 20 || n > 25 || other != http.StatusTooManyRequests {
 		t.Errorf("untrusted: limited after %d attempts, the other \"client\" gets %d", n, other)
