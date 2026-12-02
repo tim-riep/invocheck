@@ -396,20 +396,15 @@ func (p *Panel) userAction(w http.ResponseWriter, r *http.Request, rq *request) 
 		http.Redirect(w, r, rq.base+"/users", http.StatusSeeOther)
 	case "password":
 		pw := newPassword()
-		if err := p.o.DB.SetPasswordHash(r.Context(), rq.tenant.ID, u.ID, auth.HashPassword(pw, p.o.Password)); err != nil {
-			p.internal(w, rq, err)
-			return
-		}
-		// The user's sessions end; for an owner's own password, all but
-		// the session of this request.
-		var end error
+		// The user's sessions end with the new password, in the same
+		// transaction (BN3); for an owner's own password, all but the
+		// session of this request.
+		keep := ""
 		if u.ID == rq.session.User.ID {
-			end = p.o.DB.DeleteOtherSessions(r.Context(), rq.tenant.ID, u.ID, rq.session.ID)
-		} else {
-			end = p.o.DB.DeleteUserSessions(r.Context(), rq.tenant.ID, u.ID)
+			keep = rq.session.ID
 		}
-		if end != nil {
-			p.internal(w, rq, end)
+		if err := p.o.DB.ResetPassword(r.Context(), rq.tenant.ID, u.ID, auth.HashPassword(pw, p.o.Password), keep); err != nil {
+			p.internal(w, rq, err)
 			return
 		}
 		p.audit(rq, store.AuditUserChange, u.Email, "new password")

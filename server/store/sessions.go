@@ -71,21 +71,6 @@ func (d *DB) DeleteSession(ctx context.Context, id string) error {
 	return err
 }
 
-// DeleteUserSessions removes the sessions of the tenant's user, after the
-// user was disabled or got a new password.
-func (d *DB) DeleteUserSessions(ctx context.Context, tenantID, userID int64) error {
-	_, err := d.sql.ExecContext(ctx, `DELETE FROM sessions WHERE user_id = ? AND coalesce(tenant_id, 0) = ?`, userID, tenantID)
-	return err
-}
-
-// DeleteOtherSessions removes the sessions of the tenant's user but the
-// one with the id keep: the user set a new password of their own, and
-// a session elsewhere (a forgotten browser, a stolen cookie) ends.
-func (d *DB) DeleteOtherSessions(ctx context.Context, tenantID, userID int64, keep string) error {
-	_, err := d.sql.ExecContext(ctx, `DELETE FROM sessions WHERE user_id = ? AND coalesce(tenant_id, 0) = ? AND id <> ?`, userID, tenantID, keep)
-	return err
-}
-
 // DeleteAllSessions removes every session of the panels, the
 // administrators' too, and returns how many there were. A restore runs
 // it: the sessions of the backup include those ended since (a new

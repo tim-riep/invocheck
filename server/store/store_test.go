@@ -342,3 +342,51 @@ func TestDisablingTenantEndsSessions(t *testing.T) {
 		t.Fatalf("unknown tenant: %v", err)
 	}
 }
+
+// A new password ends the user's sessions in the same transaction, all
+// but the one kept (an owner's own request): the password and the end of
+// the sessions it is to end cannot come apart (BN3). Another tenant's
+// reset changes nothing, and other users' sessions stay.
+func TestResetPasswordEndsSessions(t *testing.T) {
+	ctx := context.Background()
+	d := open(t)
+	a, _ := d.CreateTenant(ctx, "acme", "")
+	b, _ := d.CreateTenant(ctx, "beta", "")
+	u, _ := d.CreateUser(ctx, a.ID, "u@acme.test", "old", RoleOwner)
+	other, _ := d.CreateUser(ctx, a.ID, "o@acme.test", "x", RoleMember)
+	for _, x := range []struct {
+		id string
+		u  *User
+	}{{"s1", u}, {"s2", u}, {"s3", u}, {"o1", other}} {
+		s := &Session{ID: x.id, TenantID: a.ID, CSRFToken: "c", ExpiresAt: time.Now().Add(time.Hour), User: *x.u}
+		if err := d.CreateSession(ctx, s, "", ""); err != nil {
+			t.Fatal(err)
+		}
+	}
+	has := func(id string) bool {
+		_, err := d.SessionByID(ctx, id)
+		return err == nil
+	}
+	if err := d.ResetPassword(ctx, b.ID, u.ID, "new", ""); err != ErrNotFound {
+		t.Fatalf("a reset of acme's user as beta: %v", err)
+	}
+	if !has("s1") || !has("s2") {
+		t.Fatal("a refused reset ended sessions")
+	}
+	if err := d.ResetPassword(ctx, a.ID, u.ID, "new", "s1"); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := d.User(ctx, a.ID, u.ID); got == nil || got.PasswordHash != "new" {
+		t.Fatalf("the password was not set: %+v", got)
+	}
+	if !has("s1") || has("s2") || has("s3") || !has("o1") {
+		t.Errorf("after the reset keeping s1: s1 %v (want kept), s2 %v, s3 %v (want gone), another user's %v (want kept)",
+			has("s1"), has("s2"), has("s3"), has("o1"))
+	}
+	if err := d.ResetPassword(ctx, a.ID, u.ID, "newer", ""); err != nil {
+		t.Fatal(err)
+	}
+	if has("s1") || !has("o1") {
+		t.Errorf("after a reset keeping none: s1 %v (want gone), another user's %v (want kept)", has("s1"), has("o1"))
+	}
+}

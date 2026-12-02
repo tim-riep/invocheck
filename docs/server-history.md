@@ -3909,6 +3909,19 @@ outbox, proxy, checker) four times in a row.
   cancellation is still a 500. The API's description says so. Test:
   `TestClientThatLeftIsNoServerError` (fails without the fix; also on
   PostgreSQL).
+- **BN3 A new password could leave the sessions it was to end.** An
+  owner's "new password" for a user set the password hash and then, in
+  a second write, ended the user's sessions (W2). A database error
+  between the two, or the owner's request cancelled between them, left
+  the new password set (the owner saw an error, not the password) and
+  the user's sessions alive, a stolen one too, which the reset was to
+  end. Disabling a user or tenant and unlinking single sign-on did both
+  in one transaction already. The password and the end of the sessions
+  are now one transaction too (`store.DB.ResetPassword`, keeping only
+  the session of an owner's own request); `DeleteUserSessions` and
+  `DeleteOtherSessions`, unused since, are removed. Test:
+  `TestResetPasswordEndsSessions`; the panel's tests of W2 pass as they
+  were.
 
 The full server suite also ran green on a local PostgreSQL 16
 (`INVOCHECK_TEST_PG`) after BN1.

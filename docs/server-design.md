@@ -1700,7 +1700,8 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
 - Session ids are stored hashed, in one `__Host-` cookie per host; the
   login form uses a double-submit cookie. A new password, an unlinked
   single sign-on account, or disabling a user or tenant ends the
-  sessions concerned (W2, AB1, A1).
+  sessions concerned, in the transaction of the change (W2, AB1, A1,
+  BN3).
 - Login limits per address (IPv6 by /64, the real client behind a
   trusted proxy, also one in a trusted network itself) and per user; at most four password hashes at once, and
   an unknown user costs a hash too (V1, S5, S6, AU5, BK1, BL1).

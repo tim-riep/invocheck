@@ -127,6 +127,24 @@ func (d *DB) SetPasswordHash(ctx context.Context, tenantID, userID int64, hash s
 	return affected(res, err)
 }
 
+// ResetPassword replaces the password hash of the tenant's user and ends
+// the user's sessions but the one with the id keep ("" ends all), in one
+// transaction. Two writes in turn (SetPasswordHash, then
+// DeleteUserSessions) left the sessions alive when the second failed or
+// the request was cancelled between them: the new password was set, the
+// owner saw an error, and a stolen session the reset was to end went on
+// (review BN3).
+func (d *DB) ResetPassword(ctx context.Context, tenantID, userID int64, hash, keep string) error {
+	return d.tx(ctx, func(tx *dbTx) error {
+		res, err := tx.ExecContext(ctx, `UPDATE users SET password_hash = ? WHERE id = ? AND coalesce(tenant_id, 0) = ?`, hash, userID, tenantID)
+		if err := affected(res, err); err != nil {
+			return err
+		}
+		_, err = tx.ExecContext(ctx, `DELETE FROM sessions WHERE user_id = ? AND coalesce(tenant_id, 0) = ? AND id <> ?`, userID, tenantID, keep)
+		return err
+	})
+}
+
 // TouchLogin records a login of the tenant's user.
 func (d *DB) TouchLogin(ctx context.Context, tenantID, userID int64) error {
 	res, err := d.sql.ExecContext(ctx, `UPDATE users SET last_login_at = ? WHERE id = ? AND coalesce(tenant_id, 0) = ?`, d.now(), userID, tenantID)
