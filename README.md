@@ -2861,7 +2861,21 @@ and e-mail addresses, and fails the run if it finds one.
   tonnes, three monthly instalments deducted (BT-113); its variants let
   the skip's transport end after the quarter (PEPPOL-EN16931-R111,
   reject), deduct one instalment only (BR-CO-16) and drop the seller's
-  post code (BR-DE-4) or the buyer's city (BR-DE-8), both reject.
+  post code (BR-DE-4) or the buyer's city (BR-DE-8), both reject. A cash
+  and carry grants a grocer its annual bonus as a credit note related to
+  financial adjustments (83, a CreditNote in UBL) for a period (BG-14),
+  at the rates of the purchases (7 % and 19 %) and referring to no single
+  invoice; its variants put the food bonus at 19 % (BR-S-08), reverse
+  the period (BR-29), drop the grocer's account (BR-50, in CII BR-61 and
+  CII-SR-470) and give a VAT total of one rate only (BR-CO-14, BR-CO-15).
+  A locksmith with only a tax number and the supplier number the town
+  gave it (BT-29) bills a library in XRechnung for a night call paid on
+  site by debit card (girocard, 55): a night surcharge of 50 % as a line
+  charge, the whole amount paid (BT-113) and 0.00 due; its variants drop
+  the card (BR-DE-24-a), add a credit transfer account besides it
+  (BR-DE-24-b), state the surcharge as 40 % of its base
+  (PEPPOL-EN16931-R040), all reject, and deduct too little as paid
+  (BR-CO-16).
   One case
   cannot be a variant: CEN does not report BR-CO-25 (an amount due
   without due date or payment terms). Nor does CEN check that the amount

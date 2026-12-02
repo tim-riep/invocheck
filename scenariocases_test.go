@@ -2182,6 +2182,31 @@ var scenarios = []scenario{
 		{name: "buyer-city", about: "the buyer's address without city (BT-52)",
 			edits: []edit{{"<City>Lahnstein</City>", ""}}, expect: rulesFor("BR-DE-8"), reject: true},
 	}},
+	// A cash and carry's annual bonus to a grocer as a credit note related
+	// to financial adjustments (83), at the two rates of the purchases.
+	{name: "cash-and-carry-annual-bonus-credit-note-83", cius: zugferdEN16931, key: vatKey("DE247183906", "BG-2026-00418"), variants: []scenarioVariant{
+		{name: "food-bonus-at-19", about: "the bonus on the food at 19 % on its line, the breakdowns unchanged",
+			edits: []edit{{"<NetPrice>2107.81</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate>", "<NetPrice>2107.81</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate>"}}, expect: rulesFor("BR-S-08")},
+		{name: "bonus-period-reversed", about: "the bonus period (BG-14) ending before it starts",
+			edits: []edit{{"<StartDate>2026-01-01</StartDate><EndDate>2026-11-30</EndDate>", "<StartDate>2026-11-30</StartDate><EndDate>2026-01-01</EndDate>"}}, expect: rulesFor("BR-29")},
+		{name: "grocer-account", about: "the transfer of the bonus without the grocer's account (BT-84)",
+			edits: []edit{{"<AccountIdentifier>DE94370501980019274466</AccountIdentifier>", ""}}, expect: map[string][]string{"ubl": {"BR-50"}, "cii": {"BR-50", "BR-61", "CII-SR-470"}}},
+		{name: "vat-total", about: "the VAT total (BT-110) of the food bonus only",
+			edits: []edit{{"<VATTotal>208.68</VATTotal>", "<VATTotal>147.55</VATTotal>"}}, expect: rulesFor("BR-CO-14", "BR-CO-15")},
+	}},
+	// An XRechnung of a locksmith with only a tax number for a night call,
+	// paid on site by debit card (55): a night surcharge as a line charge
+	// in percent, the whole amount paid and nothing due.
+	{name: "xrechnung-2026-locksmith-night-call-girocard-55", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: taxKey("32/218/40917", "2026-1187"), variants: []scenarioVariant{
+		{name: "no-card", about: "payment by debit card (55) without the card's information (BG-18)",
+			edits: []edit{{"<PaymentCard><PrimaryAccountNumber>8812</PrimaryAccountNumber><HolderName>Stadt Neuwied</HolderName></PaymentCard>", ""}}, expect: rulesFor("BR-DE-24-a"), reject: true},
+		{name: "card-and-account", about: "payment by debit card (55) with a credit transfer account (BG-17) besides the card",
+			edits: []edit{{"<HolderName>Stadt Neuwied</HolderName></PaymentCard>", "<HolderName>Stadt Neuwied</HolderName></PaymentCard><CreditTransfer><AccountIdentifier>DE31570501200000184411</AccountIdentifier></CreditTransfer>"}}, expect: rulesFor("BR-DE-24-b"), reject: true},
+		{name: "surcharge-percent", about: "the night surcharge of 51.00 given as 40 % of 102.00",
+			edits: []edit{{"<Percentage>50</Percentage>", "<Percentage>40</Percentage>"}}, expect: rulesFor("PEPPOL-EN16931-R040"), reject: true},
+		{name: "paid-short", about: "a paid amount (BT-113) of 309.08, the amount due (BT-115) still 0.00",
+			edits: []edit{{"<PaidAmount>390.08</PaidAmount>", "<PaidAmount>309.08</PaidAmount>"}}, expect: rulesFor("BR-CO-16")},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

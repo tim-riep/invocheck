@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- An XRechnung of a locksmith to a town library for an emergency call
+     on a Saturday night after a break-in: the call-out flat rate, an hour
+     and a half of work with a night surcharge of 50 % as a charge on the
+     line (51.00 of 102.00) and two new cylinder locks, all at 19 %
+     (327.80 x 19 % = 62.282). The caretaker paid on site with the town's
+     debit card (girocard, payment means 55), so the whole amount is paid
+     (BT-113) and nothing is due. The locksmith has only a tax number
+     (BT-32) and the supplier number the town gave it (BT-29), as a tax
+     number does not identify a seller. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>2026-1187</DocumentNumber>
+  <IssueDate>2026-11-30</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <BuyerReference>07138045-BIB-77</BuyerReference>
+  <PaymentTerms>Bezahlt vor Ort mit girocard am 28.11.2026.</PaymentTerms>
+  <ProcessControl><BusinessProcess>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</BusinessProcess><SpecificationIdentifier>urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Schlüsseldienst Brehm</Name>
+    <Identifier>K-70412</Identifier>
+    <TaxRegistrationIdentifier>32/218/40917</TaxRegistrationIdentifier>
+    <ElectronicAddress schemeID="EM">rechnung@schluessel-brehm.example</ElectronicAddress>
+    <PostalAddress><Line1>Engerser Landstraße 61</Line1><City>Neuwied</City><PostCode>56564</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Jens Brehm</ContactPoint><Telephone>+49 2631 39 47 12</Telephone><Email>info@schluessel-brehm.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Stadt Neuwied, Stadtbibliothek</Name>
+    <ElectronicAddress schemeID="0204">07138045-BIB-77</ElectronicAddress>
+    <PostalAddress><Line1>Marktstraße 54</Line1><City>Neuwied</City><PostCode>56564</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <ActualDeliveryDate>2026-11-28</ActualDeliveryDate>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>55</PaymentMeansCode>
+    <PaymentMeansText>girocard</PaymentMeansText>
+    <PaymentCard><PrimaryAccountNumber>8812</PrimaryAccountNumber><HolderName>Stadt Neuwied</HolderName></PaymentCard>
+  </PaymentInstructions>
+  <DocumentTotals>
+    <LineNetTotal>327.80</LineNetTotal>
+    <TotalWithoutVAT>327.80</TotalWithoutVAT>
+    <VATTotal>62.28</VATTotal>
+    <TotalWithVAT>390.08</TotalWithVAT>
+    <PaidAmount>390.08</PaidAmount>
+    <AmountDue>0.00</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>327.80</TaxableAmount><VATAmount>62.28</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>45.00</NetAmount>
+    <PriceDetails><NetPrice>45.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Anfahrtspauschale Notdienst Stadtgebiet</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>1.5</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>153.00</NetAmount>
+    <Charge><Amount>51.00</Amount><BaseAmount>102.00</BaseAmount><Percentage>50</Percentage><Reason>Nachtzuschlag 22-6 Uhr</Reason></Charge>
+    <PriceDetails><NetPrice>68.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Türöffnung und Austausch Schließzylinder, Arbeitszeit</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>129.80</NetAmount>
+    <PriceDetails><NetPrice>64.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Profilzylinder 30/35 mit Not- und Gefahrenfunktion, 3 Schlüssel</Name><SellerIdentifier>PZ-3035-NG</SellerIdentifier></ItemInformation>
+  </Line>
+</BillingDocument>
