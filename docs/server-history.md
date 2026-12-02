@@ -3758,3 +3758,46 @@ counted against the daily quota is answered 500 `internal`, not 503
 is not under the tenant's limit of API requests a minute (README names
 it a limit of the API; panel uploads have the checks at once, the
 daily quota and the upload slots).
+
+## Fifty-ninth review after M14 (BL)
+
+Reviewed the night's newest commits (BK1: the client address when every
+hop of `X-Forwarded-For` is trusted; the scenarios of the second lane)
+and the server once more: the client address and the tenant's host
+behind a proxy, the panels' sessions, login, CSRF and OIDC flow, the
+admin panel's wrapper, the API's keys, sync check and job submission
+with their quota counts and refunds, the job runner, its retries, lease
+and claims with the tenants' slots, the upload slots per tenant, the
+worker protocol and the gateway's remote worker, the measurement outbox,
+the ingest with its dedup by check id and the pruning of events, the
+statistics pages and their CSV, the callback guard, the archives'
+downloads, recount and reconcile, the data keys, the tenant export and
+the backups. The full server suite ran green before the change with
+`-race` on SQLite and without it on PostgreSQL 16 (`INVOCHECK_TEST_PG`);
+`staticcheck` found nothing outside the tests.
+
+- **BL1 A client in a trusted network chose its own address (BK1).**
+  If every hop of `X-Forwarded-For` was trusted, BK1 took the left-most
+  hop as the client. Behind a proxy that appends the address it saw (as
+  proxies do), every hop left of the right-most one is what the client
+  sent itself: a client in a trusted network (`trust_proxy` covering
+  `10.0.0.0/8`) sending `X-Forwarded-For: 10.66.0.N` with a new N for
+  every attempt was a new client each time, past the login limit per
+  address (only the 5 a minute per user held), could spend another
+  client's bucket by naming its address, and wrote any address of the
+  trusted network into the sessions and the audit log. The client is
+  now the right-most hop when no hop is untrusted: the address the
+  trusted peer saw connecting, which BK1's case (an office behind one
+  proxy) needs, and which no client can choose. Behind two trusted
+  proxies in a row such clients share the outer proxy's bucket again
+  (README and D20 say so); a trusted hop right of a malformed one is now
+  the client too, as the proxy wrote it. Tests: new cases in
+  `TestRealClient` and `TestLoginLimitBehindProxy` (fail without the
+  fix).
+
+Reviewed and left as they are: `X-Forwarded-Host` from a trusted proxy
+is read by its first value (the Host of a request names the tenant
+anyway; the panel's OIDC redirect URI built from it only fails at the
+provider if it is wrong); a trusted network that holds clients which
+reach the server directly lets them set `X-Forwarded-For` at will, as
+any trusted proxy may (README: list the proxies' networks).
