@@ -3608,3 +3608,49 @@ refuses valid and checks the counts after its commit, so it must run
 with the server stopped, as README says; a tenant's limits set in the
 admin panel can be overwritten in another request's cache by a read
 that began before the change, for at most 5 s.
+
+## Fifty-fifth review after M14 (BH)
+
+Reviewed the night's newest commits (BG1: the read of a tenant's limits
+bounded to 2 s; the scenarios of the second lane) and the server once
+more: the tenant isolation of the API keys, the shared API and the
+panels' sessions and OIDC flow, the job queue's claim and its slot
+check, the expiry and orphan sweeps, the callback guard and deliverer,
+the measurement ingest and outbox, the export and deletion of a tenant,
+the encryption's escape of plain objects and the request limits. The
+full server suite ran with `-race` on SQLite and on PostgreSQL 17
+(`INVOCHECK_TEST_PG`), both green, before the changes; the changed
+packages again after them.
+
+- **BH1 One tenant could hold every upload slot.** `http.max_uploads`
+  (8) large bodies are read at once, for all tenants together. A tenant
+  sending large or chunked invoices slowly (each held up to
+  `http.read_timeout`) took every slot, and every other tenant's upload,
+  API or panel, was answered 503 `busy` meanwhile. A tenant now holds at
+  most all but a quarter of the slots (`httpx.UploadShare`: 6 of 8, 1 of
+  2; one slot is all of it), so at least one stays for the others.
+  Tests `TestLimitUploadsShare` and `TestUploadSlotsShare` (fail
+  without the fix).
+- **BH2 A job's claim read the tenant's limits inside its
+  transaction.** `jobs.Slots.Acquire` is documented as not using the
+  database, as it runs inside the claim's transaction; `limits.Guard`'s
+  read the tenant's limits there whenever they were older than 5 s. On
+  SQLite every writer waits for that transaction while holding a
+  connection, and with the pool's 8 connections all waiting the read
+  had none: the claim stalled until the read gave up (2 s since BG1,
+  before until the writers' busy timeout of 10 s failed them). The
+  manager now gets `Guard.Claims()`, whose `Acquire` takes the limits
+  read last and reads them again in the background; only a tenant never
+  read is read at once. Test `TestClaimSlotsReadInBackground` (fails
+  without the fix).
+
+Reviewed and left as they are: the sync checks of a tenant without a
+limit of checks at once can fill a worker's slots while other tenants'
+checks wait for one (`tenant_limits.concurrent` bounds it; a share per
+tenant in the worker would also slow the runners of a single tenant);
+`Manager.Submit` counts the queue under the manager's lock, so a slow
+database serialises the submissions (it keeps the reservation exact);
+in path mode the tenants and the admin panel share the one session
+cookie of the host, so a login to one ends the session of another (no
+access across tenants: a session is checked against the tenant of the
+address).
