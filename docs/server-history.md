@@ -3699,7 +3699,8 @@ gateway's pool, the measurement ingest, outbox and dedup by check id,
 the tenant export, the archiving and its undo, and the buffer. The full
 server suite ran with `-race` on SQLite before the changes (green), and
 the root module's tests; `TestClaimSlots*` ran 20 times with `-race`
-(green).
+(green). After the change panel, app, limits and jobs ran with `-race`
+on SQLite and on PostgreSQL 17 (`INVOCHECK_TEST_PG`), green.
 
 - **BJ1 A panel upload whose check could not be recorded stayed
   counted.** The panel checks the upload, then records it as a sync job
