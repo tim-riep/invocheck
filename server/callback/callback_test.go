@@ -624,8 +624,15 @@ func TestInstrument(t *testing.T) {
 	}
 	e.clock.Advance(15 * time.Second)
 	want(`invocheck_callback_attempts_total{result="delivered"} 0`, "invocheck_callback_pending 2")
-	// The table keeps seconds; the clock of the test has a fraction.
-	if out := scrape(); !strings.Contains(out, "invocheck_callback_oldest_pending_age_seconds 45") {
+	// The table keeps seconds and the clock of the test runs on from a
+	// fraction of one (under the race detector the test may take more
+	// than the rest of that second): 45 s and less than 3 s more.
+	out := scrape()
+	var age float64
+	if _, after, ok := strings.Cut(out, "\ninvocheck_callback_oldest_pending_age_seconds "); ok {
+		fmt.Sscan(after, &age)
+	}
+	if age < 45 || age >= 48 {
 		t.Errorf("oldest pending delivery not 45 s old:\n%s", out)
 	}
 	d.RunDue(context.Background())
