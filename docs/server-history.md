@@ -3795,12 +3795,23 @@ the backups. The full server suite ran green before the change with
   `TestRealClient` and `TestLoginLimitBehindProxy` (fail without the
   fix).
 
-Reviewed and left as they are: `X-Forwarded-Host` from a trusted proxy
-is read by its first value (the Host of a request names the tenant
-anyway; the panel's OIDC redirect URI built from it only fails at the
-provider if it is wrong); a trusted network that holds clients which
-reach the server directly lets them set `X-Forwarded-For` at will, as
-any trusted proxy may (README: list the proxies' networks).
+- **BL2 A client chose the host behind a proxy that appends
+  `X-Forwarded-Host`.** In subdomain mode the tenant (or the admin panel)
+  is the host of the request, from `X-Forwarded-Host` if the peer is a
+  trusted proxy; of several values the first was taken. A proxy that
+  appends the host it saw to the header the client sent (Apache's
+  `mod_proxy` does) leaves the client's own values first: a client of
+  `acme.example.com` sending `X-Forwarded-Host: admin.example.com`
+  reached the admin panel past a proxy that keeps `admin.example.com`
+  to the office's network. The last value, the one the trusted proxy
+  wrote, is taken now; a proxy that sets the header, as nginx and Caddy
+  do, gives one value and is not changed. Tests: new cases in
+  `TestSubdomain` (fail without the fix).
+
+Reviewed and left as they are: a trusted network that holds clients
+which reach the server directly lets them set `X-Forwarded-For` and
+`X-Forwarded-Host` at will, as any trusted proxy may (README: list the
+proxies, not more).
 
 ## Sixtieth review after M14 (BM)
 
