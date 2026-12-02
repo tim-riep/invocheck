@@ -44,6 +44,12 @@ func TestTextPostgreSQLCannotHold(t *testing.T) {
 	if es, err := d.AuditEvents(ctx, AuditFilter{AllTenants: true, Action: "login\x00"}); err != nil || len(es) != 0 {
 		t.Errorf("audit of an action with a NUL: %v %v", es, err)
 	}
+	// The admin panel's removal of a domain takes it from the path.
+	for _, dom := range []string{"acme.test\x00", "acme\xff.test"} {
+		if _, err := d.DeleteTenantDomain(ctx, dom); !errors.Is(err, ErrNotFound) {
+			t.Errorf("delete the domain %q: %v", dom, err)
+		}
+	}
 	if _, err := d.TenantByKeyPrefix(ctx, "ab\xffcdef"); !errors.Is(err, ErrNotFound) {
 		t.Errorf("tenant by a key prefix that is not UTF-8: %v", err)
 	}

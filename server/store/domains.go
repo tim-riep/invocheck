@@ -30,6 +30,11 @@ func (d *DB) AddTenantDomain(ctx context.Context, domain string, tenantID int64)
 // DeleteTenantDomain removes the mapping of the domain and returns the
 // tenant it was mapped to.
 func (d *DB) DeleteTenantDomain(ctx context.Context, domain string) (int64, error) {
+	// The admin panel takes the domain from the path: one PostgreSQL
+	// cannot hold maps to no tenant (it would refuse the query).
+	if !Storable(domain) {
+		return 0, ErrNotFound
+	}
 	var id int64
 	err := d.sql.QueryRowContext(ctx, `DELETE FROM tenant_domains WHERE domain = ? RETURNING tenant_id`, domain).Scan(&id)
 	if errors.Is(err, sql.ErrNoRows) {
