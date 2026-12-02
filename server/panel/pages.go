@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"html/template"
 	"io"
+	"io/fs"
 	"net/http"
 	"net/url"
 	"slices"
@@ -254,7 +255,15 @@ func (p *Panel) jobFile(w http.ResponseWriter, r *http.Request, rq *request) {
 	}
 	f, _, err := p.o.Jobs.Open(r.Context(), j, name)
 	if err != nil {
-		p.fail(w, rq, http.StatusNotFound, "error.not_found")
+		// Only a file not in the buffer is not found (not written yet,
+		// or gone with a restore). A buffer out of reach, or a sealed
+		// file that cannot be opened, is the server's error, logged: it
+		// was shown as a file not found, as if the job had none.
+		if errors.Is(err, fs.ErrNotExist) {
+			p.fail(w, rq, http.StatusNotFound, "error.not_found")
+			return
+		}
+		p.internal(w, rq, err)
 		return
 	}
 	defer f.Close()

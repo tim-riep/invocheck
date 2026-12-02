@@ -10,6 +10,8 @@ import (
 	"net/http/cookiejar"
 	"net/http/httptest"
 	"net/url"
+	"os"
+	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
@@ -525,6 +527,31 @@ func TestPanelUploadAndJobs(t *testing.T) {
 	wantStatus(t, "delete", resp, body, 303)
 	resp, body = b.get("/acme/panel/jobs/" + id)
 	wantStatus(t, "deleted job", resp, body, 404)
+}
+
+// A file of a job that the buffer has but cannot open (here an object
+// that reads as sealed in a buffer in the clear: no keys) is the server's
+// error, logged, not a file not found; a file the buffer does not have is
+// not found (review BC1).
+func TestPanelJobFileBufferError(t *testing.T) {
+	f := newPanelServer(t, nil, true)
+	b := f.browser(t)
+	b.login("acme", "member@acme.test")
+	id := uploadInvoice(t, b, "acme")
+	dir := filepath.Join(f.jobs.Buffer().Dir(), "acme", id)
+	if err := os.WriteFile(filepath.Join(dir, "invoice.xml"), []byte("\x00ICS\x02 written past the buffer"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	resp, body := b.get("/acme/panel/jobs/" + id + "/invoice.xml")
+	wantStatus(t, "an input that cannot be opened", resp, body, 500)
+	if !strings.Contains(f.logs.String(), "/acme/panel/jobs/"+id+"/invoice.xml") {
+		t.Errorf("the error is not logged: %s", f.logs.String())
+	}
+	if err := os.Remove(filepath.Join(dir, "report.html")); err != nil {
+		t.Fatal(err)
+	}
+	resp, body = b.get("/acme/panel/jobs/" + id + "/report.html")
+	wantStatus(t, "a report not in the buffer", resp, body, 404)
 }
 
 // TestPanelJobFilters: the job list filters by mode, state and verdict,
