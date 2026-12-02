@@ -111,13 +111,17 @@ func (d *DB) UserByOIDCLogin(ctx context.Context, tenantID int64, subject, issue
 // address to someone else, the very case an unlink is for.
 func (d *DB) ClearOIDCSubject(ctx context.Context, tenantID, userID int64, keep string) error {
 	return d.tx(ctx, func(tx *dbTx) error {
-		res, err := tx.ExecContext(ctx, `UPDATE users SET oidc_subject = NULL WHERE id = ? AND tenant_id = ?`, userID, tenantID)
-		if err := affected(res, err); err != nil {
-			return err
-		}
-		_, err = tx.ExecContext(ctx, `DELETE FROM sessions WHERE user_id = ? AND id <> ?`, userID, keep)
-		return err
+		return clearOIDCSubject(ctx, tx, tenantID, userID, keep)
 	})
+}
+
+func clearOIDCSubject(ctx context.Context, tx *dbTx, tenantID, userID int64, keep string) error {
+	res, err := tx.ExecContext(ctx, `UPDATE users SET oidc_subject = NULL WHERE id = ? AND tenant_id = ?`, userID, tenantID)
+	if err := affected(res, err); err != nil {
+		return err
+	}
+	_, err = tx.ExecContext(ctx, `DELETE FROM sessions WHERE user_id = ? AND id <> ?`, userID, keep)
+	return err
 }
 
 // SetOIDCSubject links the tenant's user to an OIDC subject, whatever

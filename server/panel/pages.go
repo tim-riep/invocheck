@@ -381,6 +381,7 @@ func (p *Panel) userAction(w http.ResponseWriter, r *http.Request, rq *request) 
 		p.notFoundOr(w, rq, err)
 		return
 	}
+	by := store.Actor{UserID: rq.session.User.ID, Session: rq.session.ID}
 	switch r.PathValue("action") {
 	case "disable", "enable":
 		enable := r.PathValue("action") == "enable"
@@ -388,19 +389,17 @@ func (p *Panel) userAction(w http.ResponseWriter, r *http.Request, rq *request) 
 			p.usersView(w, rq, http.StatusBadRequest, "", "users.not_self", "")
 			return
 		}
-		// A disable holds only while the owner acting is still enabled:
-		// two owners disabling each other at once left none (BR1).
+		// A disable, a new password and an unlink hold only while the
+		// owner acting is still enabled and logged in: two owners
+		// disabling each other at once, or one setting the other's
+		// password while being disabled, left none (BR1).
 		if enable {
 			err = p.o.DB.SetUserEnabled(r.Context(), rq.tenant.ID, u.ID, true)
 		} else {
-			err = p.o.DB.DisableUserBy(r.Context(), rq.tenant.ID, u.ID, rq.session.User.ID)
+			err = p.o.DB.DisableUserBy(r.Context(), rq.tenant.ID, u.ID, by)
 		}
-		switch {
-		case errors.Is(err, store.ErrActorDisabled):
-			p.fail(w, rq, http.StatusForbidden, "error.logged_out")
-			return
-		case err != nil:
-			p.notFoundOr(w, rq, err)
+		if err != nil {
+			p.userActionFailed(w, rq, err)
 			return
 		}
 		p.audit(rq, store.AuditUserChange, u.Email, r.PathValue("action"))
@@ -410,12 +409,8 @@ func (p *Panel) userAction(w http.ResponseWriter, r *http.Request, rq *request) 
 		// The user's sessions end with the new password, in the same
 		// transaction (BN3); for an owner's own password, all but the
 		// session of this request.
-		keep := ""
-		if u.ID == rq.session.User.ID {
-			keep = rq.session.ID
-		}
-		if err := p.o.DB.ResetPassword(r.Context(), rq.tenant.ID, u.ID, auth.HashPassword(pw, p.o.Password), keep); err != nil {
-			p.internal(w, rq, err)
+		if err := p.o.DB.ResetPasswordBy(r.Context(), rq.tenant.ID, u.ID, auth.HashPassword(pw, p.o.Password), by); err != nil {
+			p.userActionFailed(w, rq, err)
 			return
 		}
 		p.audit(rq, store.AuditUserChange, u.Email, "new password")
@@ -423,8 +418,8 @@ func (p *Panel) userAction(w http.ResponseWriter, r *http.Request, rq *request) 
 	case "unlink":
 		// The user's sessions end with the link; an owner's own, all but
 		// the session of this request.
-		if err := p.o.DB.ClearOIDCSubject(r.Context(), rq.tenant.ID, u.ID, rq.session.ID); err != nil {
-			p.internal(w, rq, err)
+		if err := p.o.DB.ClearOIDCSubjectBy(r.Context(), rq.tenant.ID, u.ID, by); err != nil {
+			p.userActionFailed(w, rq, err)
 			return
 		}
 		p.audit(rq, store.AuditUserChange, u.Email, "oidc unlinked")
@@ -432,6 +427,17 @@ func (p *Panel) userAction(w http.ResponseWriter, r *http.Request, rq *request) 
 	default:
 		p.fail(w, rq, http.StatusNotFound, "error.not_found")
 	}
+}
+
+// userActionFailed answers a change of a user that failed: the owner's
+// own session ended meanwhile (store.ErrActorGone) as logged out, a user
+// gone as not found, else an internal error.
+func (p *Panel) userActionFailed(w http.ResponseWriter, rq *request, err error) {
+	if errors.Is(err, store.ErrActorGone) {
+		p.fail(w, rq, http.StatusForbidden, "error.logged_out")
+		return
+	}
+	p.notFoundOr(w, rq, err)
 }
 
 func (p *Panel) keysView(w http.ResponseWriter, rq *request, status int, flash, errKey, secret string) {

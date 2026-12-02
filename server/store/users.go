@@ -141,13 +141,17 @@ func (d *DB) UpgradePasswordHash(ctx context.Context, tenantID, userID int64, ol
 // (review BN3).
 func (d *DB) ResetPassword(ctx context.Context, tenantID, userID int64, hash, keep string) error {
 	return d.tx(ctx, func(tx *dbTx) error {
-		res, err := tx.ExecContext(ctx, `UPDATE users SET password_hash = ? WHERE id = ? AND coalesce(tenant_id, 0) = ?`, hash, userID, tenantID)
-		if err := affected(res, err); err != nil {
-			return err
-		}
-		_, err = tx.ExecContext(ctx, `DELETE FROM sessions WHERE user_id = ? AND coalesce(tenant_id, 0) = ? AND id <> ?`, userID, tenantID, keep)
-		return err
+		return resetPassword(ctx, tx, tenantID, userID, hash, keep)
 	})
+}
+
+func resetPassword(ctx context.Context, tx *dbTx, tenantID, userID int64, hash, keep string) error {
+	res, err := tx.ExecContext(ctx, `UPDATE users SET password_hash = ? WHERE id = ? AND coalesce(tenant_id, 0) = ?`, hash, userID, tenantID)
+	if err := affected(res, err); err != nil {
+		return err
+	}
+	_, err = tx.ExecContext(ctx, `DELETE FROM sessions WHERE user_id = ? AND coalesce(tenant_id, 0) = ? AND id <> ?`, userID, tenantID, keep)
+	return err
 }
 
 // TouchLogin records a login of the tenant's user.
@@ -161,59 +165,119 @@ func (d *DB) User(ctx context.Context, tenantID, userID int64) (*User, error) {
 	return scanUser(d.sql.QueryRowContext(ctx, `SELECT `+userCols+` FROM users WHERE id = ? AND coalesce(tenant_id, 0) = ?`, userID, tenantID))
 }
 
-// ErrActorDisabled is returned by DisableUserBy when the user acting is
-// no longer enabled.
-var ErrActorDisabled = errors.New("the acting user is disabled")
+// ErrActorGone is returned by the changes made on behalf of a user
+// (Actor) when that user is no longer enabled or its session has ended.
+var ErrActorGone = errors.New("the acting user's session has ended")
 
-// DisableUserBy disables the tenant's user, as SetUserEnabled, on behalf
-// of the tenant's user by, and only while by is still enabled
-// (ErrActorDisabled otherwise). Two owners disabling each other at once
-// both passed the panel's checks (a session alive, not oneself) and both
-// were disabled, leaving the tenant without an owner who could log in
-// (review BR1); now the second finds its actor disabled. Both rows are
-// locked in the order of their ids on PostgreSQL (SQLite's transactions
-// are immediate), so the two run one after the other.
-func (d *DB) DisableUserBy(ctx context.Context, tenantID, userID, by int64) error {
+// Actor is the user on whose behalf a change is made, by the session of
+// its request.
+type Actor struct {
+	UserID  int64
+	Session string // the session's (hashed) id
+}
+
+// lockActor locks the rows of the tenant's users target and by.UserID
+// (in the order of their ids on PostgreSQL; SQLite's transactions are
+// immediate) and checks that target exists (ErrNotFound) and that by is
+// still enabled with its session alive (ErrActorGone). Every change that
+// ends a user's sessions (a new password, a disable, an unlink) writes
+// the user's row first, so a change by an actor whose sessions such a
+// change ended meanwhile is refused. Two owners disabling each other at
+// once were both disabled, and an owner's disable of another who at the
+// same time set the first one's password left the tenant without an
+// owner who could log in (review BR1).
+func (d *DB) lockActor(ctx context.Context, tx *dbTx, tenantID, target int64, by Actor) error {
 	lock := ""
 	if d.sql.pg {
 		lock = " FOR UPDATE"
 	}
+	rows, err := tx.QueryContext(ctx, `SELECT id, enabled FROM users WHERE id IN (?, ?) AND coalesce(tenant_id, 0) = ? ORDER BY id`+lock, target, by.UserID, tenantID)
+	if err != nil {
+		return err
+	}
+	found, actor := false, false
+	for rows.Next() {
+		var id int64
+		var enabled bool
+		if err := rows.Scan(&id, &enabled); err != nil {
+			rows.Close()
+			return err
+		}
+		if id == target {
+			found = true
+		}
+		if id == by.UserID && enabled {
+			actor = true
+		}
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	if !found {
+		return ErrNotFound
+	}
+	if !actor {
+		return ErrActorGone
+	}
+	var n int
+	err = tx.QueryRowContext(ctx, `SELECT count(*) FROM sessions WHERE id = ? AND user_id = ? AND coalesce(tenant_id, 0) = ?`, by.Session, by.UserID, tenantID).Scan(&n)
+	if err != nil {
+		return err
+	}
+	if n == 0 {
+		return ErrActorGone
+	}
+	return nil
+}
+
+// DisableUserBy disables the tenant's user, as SetUserEnabled, on behalf
+// of by, and only while by is still enabled with its session alive
+// (lockActor).
+func (d *DB) DisableUserBy(ctx context.Context, tenantID, userID int64, by Actor) error {
 	return d.tx(ctx, func(tx *dbTx) error {
-		rows, err := tx.QueryContext(ctx, `SELECT id, enabled FROM users WHERE id IN (?, ?) AND coalesce(tenant_id, 0) = ? ORDER BY id`+lock, userID, by, tenantID)
-		if err != nil {
+		if err := d.lockActor(ctx, tx, tenantID, userID, by); err != nil {
 			return err
-		}
-		found, actor := false, false
-		for rows.Next() {
-			var id int64
-			var enabled bool
-			if err := rows.Scan(&id, &enabled); err != nil {
-				rows.Close()
-				return err
-			}
-			if id == userID {
-				found = true
-			}
-			if id == by && enabled {
-				actor = true
-			}
-		}
-		rows.Close()
-		if err := rows.Err(); err != nil {
-			return err
-		}
-		if !found {
-			return ErrNotFound
-		}
-		if !actor {
-			return ErrActorDisabled
 		}
 		if _, err := tx.ExecContext(ctx, `UPDATE users SET enabled = 0 WHERE id = ? AND coalesce(tenant_id, 0) = ?`, userID, tenantID); err != nil {
 			return err
 		}
-		_, err = tx.ExecContext(ctx, `DELETE FROM sessions WHERE user_id = ?`, userID)
+		_, err := tx.ExecContext(ctx, `DELETE FROM sessions WHERE user_id = ?`, userID)
 		return err
 	})
+}
+
+// ResetPasswordBy is ResetPassword on behalf of by, only while by is
+// still enabled with its session alive (lockActor); by's own session is
+// kept when it sets its own password.
+func (d *DB) ResetPasswordBy(ctx context.Context, tenantID, userID int64, hash string, by Actor) error {
+	return d.tx(ctx, func(tx *dbTx) error {
+		if err := d.lockActor(ctx, tx, tenantID, userID, by); err != nil {
+			return err
+		}
+		return resetPassword(ctx, tx, tenantID, userID, hash, keepOwn(userID, by))
+	})
+}
+
+// ClearOIDCSubjectBy is ClearOIDCSubject on behalf of by, only while by
+// is still enabled with its session alive (lockActor); by's own session
+// is kept when it unlinks its own account.
+func (d *DB) ClearOIDCSubjectBy(ctx context.Context, tenantID, userID int64, by Actor) error {
+	return d.tx(ctx, func(tx *dbTx) error {
+		if err := d.lockActor(ctx, tx, tenantID, userID, by); err != nil {
+			return err
+		}
+		return clearOIDCSubject(ctx, tx, tenantID, userID, keepOwn(userID, by))
+	})
+}
+
+// keepOwn is the session to keep in a change of userID by by: by's
+// session if the change is of by itself, else none.
+func keepOwn(userID int64, by Actor) string {
+	if userID == by.UserID {
+		return by.Session
+	}
+	return ""
 }
 
 // SetUserEnabled enables or disables the tenant's user; disabling also

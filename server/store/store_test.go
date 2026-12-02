@@ -605,9 +605,10 @@ func TestUserByOIDCLoginUnderItsConfiguration(t *testing.T) {
 }
 
 // Two owners disabling each other at once were both disabled, and the
-// tenant was left without an owner who could log in (BR1): a disable on
-// behalf of a user holds only while that user is still enabled.
-func TestDisableUserByNeedsAnEnabledActor(t *testing.T) {
+// tenant was left without an owner who could log in (BR1): a change on
+// behalf of a user holds only while that user is still enabled and its
+// session alive.
+func TestChangesByAnActorNeedItsSession(t *testing.T) {
 	ctx := context.Background()
 	d := open(t)
 	a, _ := d.CreateTenant(ctx, "acme", "")
@@ -615,47 +616,88 @@ func TestDisableUserByNeedsAnEnabledActor(t *testing.T) {
 	ann, _ := d.CreateUser(ctx, a.ID, "ann@acme.test", "pw", RoleOwner)
 	bob, _ := d.CreateUser(ctx, a.ID, "bob@acme.test", "pw", RoleOwner)
 	eve, _ := d.CreateUser(ctx, b.ID, "eve@beta.test", "pw", RoleOwner)
-	s := &Session{ID: "bob", TenantID: a.ID, CSRFToken: "c", ExpiresAt: time.Now().Add(time.Hour), User: *bob}
-	if err := d.CreateSession(ctx, s, "", ""); err != nil {
-		t.Fatal(err)
+	session := func(id string, u *User) Actor {
+		s := &Session{ID: id, TenantID: u.TenantID, CSRFToken: "c", ExpiresAt: time.Now().Add(time.Hour), User: *u}
+		if err := d.CreateSession(ctx, s, "", ""); err != nil {
+			t.Fatal(err)
+		}
+		return Actor{UserID: u.ID, Session: id}
 	}
+	byAnn, byBob, byEve := session("ann", ann), session("bob", bob), session("eve", eve)
 	// Another tenant's user is no actor, nor is a user of another tenant
-	// found.
-	if err := d.DisableUserBy(ctx, a.ID, bob.ID, eve.ID); !errors.Is(err, ErrActorDisabled) {
-		t.Fatalf("another tenant's actor: %v, want ErrActorDisabled", err)
+	// found; a session not the actor's is none.
+	if err := d.DisableUserBy(ctx, a.ID, bob.ID, byEve); !errors.Is(err, ErrActorGone) {
+		t.Fatalf("another tenant's actor: %v, want ErrActorGone", err)
 	}
-	if err := d.DisableUserBy(ctx, b.ID, bob.ID, eve.ID); !errors.Is(err, ErrNotFound) {
+	if err := d.DisableUserBy(ctx, b.ID, bob.ID, byEve); !errors.Is(err, ErrNotFound) {
 		t.Fatalf("another tenant's user: %v, want ErrNotFound", err)
 	}
-	if err := d.DisableUserBy(ctx, a.ID, bob.ID, ann.ID); err != nil {
+	if err := d.DisableUserBy(ctx, a.ID, bob.ID, Actor{UserID: ann.ID, Session: "bob"}); !errors.Is(err, ErrActorGone) {
+		t.Fatalf("another user's session: %v, want ErrActorGone", err)
+	}
+	// Bob sets Ann's password, which ends Ann's session: her disable of
+	// Bob, sent before, is refused.
+	if err := d.ResetPasswordBy(ctx, a.ID, ann.ID, "new", byBob); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := d.SessionByID(ctx, "bob"); !errors.Is(err, ErrNotFound) {
-		t.Fatalf("the disabled user's session: %v, want ErrNotFound", err)
+	if err := d.DisableUserBy(ctx, a.ID, bob.ID, byAnn); !errors.Is(err, ErrActorGone) {
+		t.Fatalf("a disable by an owner whose session ended: %v, want ErrActorGone", err)
 	}
-	if err := d.DisableUserBy(ctx, a.ID, ann.ID, bob.ID); !errors.Is(err, ErrActorDisabled) {
-		t.Fatalf("a disable by a disabled owner: %v, want ErrActorDisabled", err)
+	if err := d.ClearOIDCSubjectBy(ctx, a.ID, bob.ID, byAnn); !errors.Is(err, ErrActorGone) {
+		t.Fatalf("an unlink by an owner whose session ended: %v, want ErrActorGone", err)
 	}
-	if u, _ := d.User(ctx, a.ID, ann.ID); u == nil || !u.Enabled {
-		t.Fatal("a disabled owner disabled the other one")
+	byAnn = session("ann2", &User{ID: ann.ID, TenantID: a.ID, PasswordHash: "new"})
+	// Her own password keeps her session; then she disables Bob, whose
+	// password reset of hers is refused after it.
+	if err := d.ResetPasswordBy(ctx, a.ID, ann.ID, "newer", byAnn); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := d.SessionByID(ctx, "ann2"); err != nil {
+		t.Fatalf("the owner's own session after her own new password: %v", err)
+	}
+	if err := d.DisableUserBy(ctx, a.ID, bob.ID, byAnn); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.ResetPasswordBy(ctx, a.ID, ann.ID, "x", byBob); !errors.Is(err, ErrActorGone) {
+		t.Fatalf("a new password by a disabled owner: %v, want ErrActorGone", err)
+	}
+	if err := d.DisableUserBy(ctx, a.ID, ann.ID, byBob); !errors.Is(err, ErrActorGone) {
+		t.Fatalf("a disable by a disabled owner: %v, want ErrActorGone", err)
+	}
+	if u, _ := d.User(ctx, a.ID, ann.ID); u == nil || !u.Enabled || u.PasswordHash != "newer" {
+		t.Fatalf("a disabled owner changed the other one: %+v", u)
 	}
 }
 
-// At once, exactly one of two owners disabling each other succeeds.
-func TestDisableUserByEachOtherAtOnce(t *testing.T) {
+// At once, exactly one of two owners disabling each other, or one
+// disabling the other while that one sets the first one's password,
+// succeeds.
+func TestChangesByActorsOfEachOtherAtOnce(t *testing.T) {
 	ctx := context.Background()
 	d := open(t)
 	a, _ := d.CreateTenant(ctx, "acme", "")
-	for i := range 10 {
-		ann, _ := d.CreateUser(ctx, a.ID, fmt.Sprintf("ann%d@acme.test", i), "pw", RoleOwner)
-		bob, _ := d.CreateUser(ctx, a.ID, fmt.Sprintf("bob%d@acme.test", i), "pw", RoleOwner)
+	for i := range 20 {
+		var us [2]*User
+		var by [2]Actor
+		for k, name := range []string{"ann", "bob"} {
+			u, _ := d.CreateUser(ctx, a.ID, fmt.Sprintf("%s%d@acme.test", name, i), "pw", RoleOwner)
+			id := fmt.Sprintf("%s%d", name, i)
+			if err := d.CreateSession(ctx, &Session{ID: id, TenantID: a.ID, CSRFToken: "c", ExpiresAt: time.Now().Add(time.Hour), User: *u}, "", ""); err != nil {
+				t.Fatal(err)
+			}
+			us[k], by[k] = u, Actor{UserID: u.ID, Session: id}
+		}
 		var wg sync.WaitGroup
 		errs := make([]error, 2)
-		for j, p := range [][2]int64{{ann.ID, bob.ID}, {bob.ID, ann.ID}} {
+		for k := range 2 {
 			wg.Add(1)
 			go func() {
 				defer wg.Done()
-				errs[j] = d.DisableUserBy(ctx, a.ID, p[0], p[1])
+				if k == 1 && i%2 == 1 {
+					errs[k] = d.ResetPasswordBy(ctx, a.ID, us[0].ID, "new", by[1])
+					return
+				}
+				errs[k] = d.DisableUserBy(ctx, a.ID, us[1-k].ID, by[k])
 			}()
 		}
 		wg.Wait()
@@ -664,12 +706,12 @@ func TestDisableUserByEachOtherAtOnce(t *testing.T) {
 			switch {
 			case err == nil:
 				ok++
-			case !errors.Is(err, ErrActorDisabled):
+			case !errors.Is(err, ErrActorGone):
 				t.Fatal(err)
 			}
 		}
 		if ok != 1 {
-			t.Fatalf("round %d: %d disables succeeded, want 1 (%v)", i, ok, errs)
+			t.Fatalf("round %d: %d changes succeeded, want 1 (%v)", i, ok, errs)
 		}
 	}
 }
