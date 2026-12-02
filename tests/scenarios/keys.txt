@@ -34,6 +34,8 @@ carpenter-instalments/valid-cii.xml	VAT	DE817263547	TS-2026-0388
 carpenter-instalments/valid-ubl.xml	VAT	DE817263547	TS-2026-0388
 caterer-food-7-drinks-19-tax-number-card/valid-cii.xml	TAX	43/112/04718	2026-0318
 caterer-food-7-drinks-19-tax-number-card/valid-ubl.xml	TAX	43/112/04718	2026-0318
+cello-maker-advance-refund-credit-note/valid-cii.xml	VAT	DE294371822	GS-2026-014
+cello-maker-advance-refund-credit-note/valid-ubl.xml	VAT	DE294371822	GS-2026-014
 ceuta-ipsi/valid-cii.xml	VAT	ESA12345674	CE-2026-0208
 ceuta-ipsi/valid-ubl.xml	VAT	ESA12345674	CE-2026-0208
 ceuta-ship-chandler-credit-note-81/valid-cii.xml	VAT	ESB51023877	SNE-AB-26/0093
@@ -158,12 +160,16 @@ physio-practice-tax-number-exempt-mixed/valid-cii.xml	TAX	19/283/40517	PT-26-110
 physio-practice-tax-number-exempt-mixed/valid-ubl.xml	TAX	19/283/40517	PT-26-1107
 polish-coffee-credit-note/valid-cii.xml	VAT	PL5252481622	KOR/2026/11/0093
 polish-coffee-credit-note/valid-ubl.xml	VAT	PL5252481622	KOR/2026/11/0093
+porto-cork-stoppers-per-thousand-two-rates/valid-cii.xml	VAT	PT507318420	FT 2026/1847
+porto-cork-stoppers-per-thousand-two-rates/valid-ubl.xml	VAT	PT507318420	FT 2026/1847
 resend-car-repair/valid-cii.xml	VAT	DE318472059	ws-26-11-0742
 resend-car-repair/valid-ubl.xml	VAT	DE318472059	ws-26-11-0742
 resend-caterer-tax-number-federal-format/valid-cii.xml	TAX	2243011204718	2026-0318
 resend-caterer-tax-number-federal-format/valid-ubl.xml	TAX	2243011204718	2026-0318
 resend-duplicate/valid-cii.xml	VAT	DE 987 654 328	usd-2026-0042
 resend-duplicate/valid-ubl.xml	VAT	DE 987 654 328	usd-2026-0042
+resend-forestry-self-billed-spaced/valid-cii.xml	TAX	151 / 208 / 12345	tf-gs-2026-10-0412
+resend-forestry-self-billed-spaced/valid-ubl.xml	TAX	151 / 208 / 12345	tf-gs-2026-10-0412
 resend-greek-wholesaler/valid-cii.xml	VAT	EL 800 715 345	τδα-α-2026-3187
 resend-greek-wholesaler/valid-ubl.xml	VAT	EL 800 715 345	τδα-α-2026-3187
 resend-hungarian-printer/valid-cii.xml	VAT	HU 2468-0242	dn-2026/004318
@@ -258,6 +264,8 @@ xrechnung-2026-adult-education-credit-note/valid-cii.xml	VAT	DE161803398	BL-GS-2
 xrechnung-2026-adult-education-credit-note/valid-ubl.xml	VAT	DE161803398	BL-GS-2026-0031
 xrechnung-2026-carsharing-direct-debit/valid-cii.xml	VAT	DE618420759	SM-2026-02-04471
 xrechnung-2026-carsharing-direct-debit/valid-ubl.xml	VAT	DE618420759	SM-2026-02-04471
+xrechnung-2026-forestry-self-billed-389/valid-cii.xml	TAX	151/208/12345	TF-GS-2026-10-0412
+xrechnung-2026-forestry-self-billed-389/valid-ubl.xml	TAX	151/208/12345	TF-GS-2026-10-0412
 xrechnung-2026-forklift-lease-corrected-384/valid-cii.xml	VAT	DE273184599	HK-MV-2026-11-0291-K
 xrechnung-2026-forklift-lease-corrected-384/valid-ubl.xml	VAT	DE273184599	HK-MV-2026-11-0291-K
 xrechnung-2026-hospital-laundry-instalment/valid-cii.xml	VAT	DE314528677	TW-2026-11-0418

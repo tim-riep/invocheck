@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A Portuguese cork stopper maker invoices a port wine house: stoppers
+     priced per thousand (BT-149 1000) with gross prices and a price
+     discount (BT-147, BT-148), 7250 colmated stoppers at 141.07 per
+     thousand give 1022.7575, rounded half up to 1022.76; a technical
+     stopper with a line allowance of 3 %, synthetic bar-tops with a line
+     charge for branding, a pack of free samples at 0.00, and wine guides
+     at the reduced rate of 6 % (471.75 x 6 % = 28.305, rounded up to
+     28.31). A quantity discount of 1.5 % on the natural and colmated
+     stoppers and the transport on the document at 23 %. Delivered to the
+     cellar in Vila Nova de Gaia, paid by SEPA credit transfer. Made up for
+     invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>FT 2026/1847</DocumentNumber>
+  <IssueDate>2026-11-27</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-27</PaymentDueDate>
+  <BuyerReference>Engarrafamento vindima 2026</BuyerReference>
+  <PurchaseOrderReference>EC-26-0932</PurchaseOrderReference>
+  <PaymentTerms>Pagamento a 30 dias da data da fatura.</PaymentTerms>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Rolhas do Douro, Lda.</Name>
+    <LegalRegistrationIdentifier>507318420</LegalRegistrationIdentifier>
+    <VATIdentifier>PT507318420</VATIdentifier>
+    <PostalAddress><Line1>Rua da Cortiça 118</Line1><City>Santa Maria da Feira</City><PostCode>4520-211</PostCode><CountryCode>PT</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Departamento comercial</ContactPoint><Telephone>+351 256 370 118</Telephone><Email>comercial@rolhas-douro.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Caves Ribeira Alta - Vinhos do Porto, S.A.</Name>
+    <Identifier>C-00418</Identifier>
+    <VATIdentifier>PT510942768</VATIdentifier>
+    <PostalAddress><Line1>Avenida da Boavista 1777</Line1><City>Porto</City><PostCode>4100-133</PostCode><CountryCode>PT</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <RecipientName>Caves Ribeira Alta, armazém de engarrafamento</RecipientName>
+    <ActualDeliveryDate>2026-11-25</ActualDeliveryDate>
+    <Address><Line1>Rua de Serpa Pinto 42</Line1><City>Vila Nova de Gaia</City><PostCode>4400-307</PostCode><CountryCode>PT</CountryCode></Address>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>FT 2026/1847</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>PT98003600000910012345678</AccountIdentifier><AccountName>Rolhas do Douro, Lda.</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>97.59</Amount><BaseAmount>6506.16</BaseAmount><Percentage>1.5</Percentage><VATCategoryCode>S</VATCategoryCode><VATRate>23</VATRate><Reason>Desconto de quantidade, rolhas naturais e colmatadas</Reason><ReasonCode>95</ReasonCode></DocumentAllowance>
+  <DocumentCharge><Amount>85.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>23</VATRate><Reason>Transporte</Reason><ReasonCode>FC</ReasonCode></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>9226.70</LineNetTotal>
+    <AllowanceTotal>97.59</AllowanceTotal>
+    <ChargeTotal>85.00</ChargeTotal>
+    <TotalWithoutVAT>9214.11</TotalWithoutVAT>
+    <VATTotal>2039.05</VATTotal>
+    <TotalWithVAT>11253.16</TotalWithVAT>
+    <AmountDue>11253.16</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>8742.36</TaxableAmount><VATAmount>2010.74</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>23</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>471.75</TaxableAmount><VATAmount>28.31</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>6</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>18500</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>5483.40</NetAmount>
+    <PriceDetails><NetPrice>296.40</NetPrice><PriceDiscount>15.60</PriceDiscount><GrossPrice>312.00</GrossPrice><BaseQuantity>1000</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>23</VATRate></VATInformation>
+    <ItemInformation><Name>Rolha natural 45 x 24 mm, classe superior</Name><SellerIdentifier>RN-4524-S</SellerIdentifier><ClassificationIdentifier schemeID="HS">450310</ClassificationIdentifier><OriginCountryCode>PT</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>7250</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1022.76</NetAmount>
+    <PriceDetails><NetPrice>141.07</NetPrice><PriceDiscount>7.43</PriceDiscount><GrossPrice>148.50</GrossPrice><BaseQuantity>1000</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>23</VATRate></VATInformation>
+    <ItemInformation><Name>Rolha colmatada 38 x 24 mm</Name><SellerIdentifier>RC-3824</SellerIdentifier><ClassificationIdentifier schemeID="HS">450310</ClassificationIdentifier><OriginCountryCode>PT</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>12000</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1144.79</NetAmount>
+    <Allowance><Amount>35.41</Amount><BaseAmount>1180.20</BaseAmount><Percentage>3</Percentage><Reason>Desconto de campanha</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>98.35</NetPrice><BaseQuantity>1000</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>23</VATRate></VATInformation>
+    <ItemInformation><Name>Rolha técnica 1+1, 38 x 24 mm</Name><SellerIdentifier>RT-11-3824</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>2400</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1104.00</NetAmount>
+    <Charge><Amount>120.00</Amount><Reason>Marcação a fogo do logótipo</Reason></Charge>
+    <PriceDetails><NetPrice>410.00</NetPrice><BaseQuantity>1000</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>23</VATRate></VATInformation>
+    <ItemInformation><Name>Rolha capsulada, cabeça de madeira de nogueira</Name><SellerIdentifier>RCP-NOG-33</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>0.00</NetAmount>
+    <PriceDetails><NetPrice>0.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>23</VATRate></VATInformation>
+    <ItemInformation><Name>Embalagem de amostras, 50 rolhas, oferta</Name><SellerIdentifier>AM-50</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>6</LineIdentifier>
+    <Quantity>25</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>471.75</NetAmount>
+    <PriceDetails><NetPrice>18.87</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>6</VATRate></VATInformation>
+    <ItemInformation><Name>Livro "A cortiça e o vinho do Porto"</Name><StandardIdentifier schemeID="0160">9789720000019</StandardIdentifier></ItemInformation>
+  </Line>
+</BillingDocument>

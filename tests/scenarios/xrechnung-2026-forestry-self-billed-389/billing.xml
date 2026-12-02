@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A state forestry enterprise bills itself, in the name of a forestry
+     contractor, for a month of timber harvesting: a self-billed invoice
+     (389, "Gutschrift" under § 14 Abs. 2 UStG) in XRechnung under the
+     bugfix of summer 2026. The contractor has only a tax number (BT-32),
+     so the document is counted by it, and the supplier number the forestry
+     enterprise gave it (BT-29) identifies it (BR-CO-26). Harvesting and forwarding per cubic
+     metre of solid wood with two decimals (642.35 m³ x 14.80 = 9506.78,
+     x 6.20 = 3982.57), repair of a forest road by the hour, a deduction for
+     damage to the remaining stand as an allowance on the document, all at
+     19 % (13849.35 x 19 % = 2631.3765). The tally of the logs is embedded
+     as CSV; payment by SEPA credit transfer to the contractor. Made up for
+     invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>TF-GS-2026-10-0412</DocumentNumber>
+  <IssueDate>2026-11-20</IssueDate>
+  <DocumentTypeCode>389</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-04</PaymentDueDate>
+  <BuyerReference>16-0518-52</BuyerReference>
+  <ContractReference>UV-FoA-Schleiz-2026-03</ContractReference>
+  <PaymentTerms>Zahlbar innerhalb von 14 Tagen ohne Abzug.</PaymentTerms>
+  <Note><SubjectCode>AAI</SubjectCode><Content>Gutschrift im Gutschriftsverfahren nach § 14 Abs. 2 Satz 2 UStG; Widerspruch binnen 14 Tagen.</Content></Note>
+  <ProcessControl><BusinessProcess>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</BusinessProcess><SpecificationIdentifier>urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Forstservice Kühn</Name>
+    <Identifier>K-70418</Identifier>
+    <TaxRegistrationIdentifier>151/208/12345</TaxRegistrationIdentifier>
+    <ElectronicAddress schemeID="EM">rechnung@forstservice-kuehn.example</ElectronicAddress>
+    <PostalAddress><Line1>Am Sägewerk 4</Line1><City>Tanna</City><PostCode>07922</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Martin Kühn</ContactPoint><Telephone>+49 36646 22417</Telephone><Email>info@forstservice-kuehn.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>ThüringenForst AöR, Forstamt Schleiz</Name>
+    <ElectronicAddress schemeID="0204">16-0518-52</ElectronicAddress>
+    <PostalAddress><Line1>Oschitzer Straße 3</Line1><City>Schleiz</City><PostCode>07907</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <RecipientName>Revier Saaldorf, Abteilungen 214 und 215</RecipientName>
+    <BillingPeriod><StartDate>2026-10-01</StartDate><EndDate>2026-10-31</EndDate></BillingPeriod>
+    <Address><Line1>Revier Saaldorf</Line1><City>Bad Lobenstein</City><PostCode>07356</PostCode><CountryCode>DE</CountryCode></Address>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>TF-GS-2026-10-0412</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE2825050000003104476110</AccountIdentifier><AccountName>Martin Kühn</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>150.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Abzug für Rindenschäden am verbleibenden Bestand</Reason></DocumentAllowance>
+  <DocumentTotals>
+    <LineNetTotal>13999.35</LineNetTotal>
+    <AllowanceTotal>150.00</AllowanceTotal>
+    <TotalWithoutVAT>13849.35</TotalWithoutVAT>
+    <VATTotal>2631.38</VATTotal>
+    <TotalWithVAT>16480.73</TotalWithVAT>
+    <AmountDue>16480.73</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>13849.35</TaxableAmount><VATAmount>2631.38</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <SupportingDocument><Reference>HAL-2026-10-214</Reference><Description>Holzaufnahmeliste Oktober 2026</Description><Attachment mimeCode="text/csv" filename="holzaufnahme-2026-10.csv">TG9zO0FidGVpbHVuZztIb2x6YXJ0O1NvcnRlO0Zlc3RtZXRlcgoxOzIxNCBhIDM7RmljaHRlO0wgMmI7MzE4LjQyCjI7MjE0IGEgMztGaWNodGU7SVM7MTIxLjcwCjM7MjE1IGIgMTtLaWVmZXI7TCAyYTsyMDIuMjMK</Attachment></SupportingDocument>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>642.35</Quantity>
+    <UnitCode>MTQ</UnitCode>
+    <NetAmount>9506.78</NetAmount>
+    <PriceDetails><NetPrice>14.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Holzernte mit Harvester, Fichte und Kiefer</Name><SellerIdentifier>HE-HV</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>642.35</Quantity>
+    <UnitCode>MTQ</UnitCode>
+    <NetAmount>3982.57</NetAmount>
+    <PriceDetails><NetPrice>6.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Rücken mit Forwarder an die Waldstraße</Name><SellerIdentifier>RU-FW</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>7.5</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>510.00</NetAmount>
+    <BillingPeriod><StartDate>2026-10-29</StartDate><EndDate>2026-10-30</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>68.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Instandsetzung Rückeweg nach Holzernte</Name></ItemInformation>
+  </Line>
+</BillingDocument>

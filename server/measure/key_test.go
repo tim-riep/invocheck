@@ -188,13 +188,15 @@ func TestKeysOfScenarios(t *testing.T) {
 	// number in Greek letters, lower case, and a VAT identifier with
 	// spaces; a number in lower case between spaces and a VAT identifier
 	// with a space and hyphens; a Norwegian VAT identifier with spaces and
-	// dots and a number in lower case).
+	// dots and a number in lower case; a self-billed invoice's number in
+	// lower case and its tax number with spaces around the slashes).
 	for resend, first := range map[string]string{
-		"resend-car-repair":         "car-repair-fleet-deposit",
-		"resend-hungarian-printer":  "hungary-eur-vat-in-huf",
-		"resend-greek-wholesaler":   "greek-wholesaler-el-prefix",
-		"resend-lithuanian-medical": "lithuanian-medical-wholesale-base-quantity",
-		"resend-norwegian-seafood":  "norwegian-seafood-nok-three-rates",
+		"resend-car-repair":                  "car-repair-fleet-deposit",
+		"resend-hungarian-printer":           "hungary-eur-vat-in-huf",
+		"resend-greek-wholesaler":            "greek-wholesaler-el-prefix",
+		"resend-lithuanian-medical":          "lithuanian-medical-wholesale-base-quantity",
+		"resend-norwegian-seafood":           "norwegian-seafood-nok-three-rates",
+		"resend-forestry-self-billed-spaced": "xrechnung-2026-forestry-self-billed-389",
 	} {
 		if byScenario[resend] == "" || byScenario[resend] != byScenario[first] {
 			t.Errorf("%s and %s have different keys", resend, first)

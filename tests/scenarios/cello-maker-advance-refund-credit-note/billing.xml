@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A violin maker's workshop had invoiced a music school an advance of
+     30 % on two cellos built to order and their cases (an advance payment
+     invoice, 386). The school cancels the second cello: this credit note
+     (381) refers to the advance invoice (BT-25, BT-26) and pays back the
+     advance on the cello (30 % of 8450.00) and its case (30 % of 1265.50
+     = 379.65), less a cancellation fee of 10 % of the refund as an
+     allowance on the document (291.465, rounded half up to 291.47), all
+     at 19 % (2623.18 x 19 % = 498.4042). The refund goes by SEPA credit
+     transfer to the school's account. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>GS-2026-014</DocumentNumber>
+  <IssueDate>2026-11-26</IssueDate>
+  <DocumentTypeCode>381</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-10</PaymentDueDate>
+  <BuyerReference>Instrumentenfonds 2026</BuyerReference>
+  <ContractReference>Werkvertrag 2026-07 vom 28.05.2026</ContractReference>
+  <PaymentTerms>Der Betrag wird bis zum 10.12.2026 auf Ihr Konto überwiesen.</PaymentTerms>
+  <Note><SubjectCode>ACB</SubjectCode><Content>Rücktritt vom Auftrag für das zweite Violoncello (Modell Montagnana) mit Schreiben vom 12.11.2026; das erste Instrument wird wie vereinbart gebaut.</Content></Note>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <PrecedingDocument><Reference>AZ-2026-0117</Reference><IssueDate>2026-06-04</IssueDate></PrecedingDocument>
+  <Seller>
+    <Name>Geigenbau Albrecht Wendt</Name>
+    <VATIdentifier>DE294371822</VATIdentifier>
+    <PostalAddress><Line1>Klingenthaler Straße 7</Line1><City>Markneukirchen</City><PostCode>08258</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Albrecht Wendt</ContactPoint><Telephone>+49 37422 4711</Telephone><Email>werkstatt@geigenbau-wendt.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Musikschule Am Elbufer gGmbH</Name>
+    <LegalRegistrationIdentifier>HRB 33817</LegalRegistrationIdentifier>
+    <PostalAddress><Line1>Leipziger Straße 32</Line1><City>Dresden</City><PostCode>01097</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>Gutschrift GS-2026-014 zu AZ-2026-0117</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE5252060000000428817356</AccountIdentifier><AccountName>Musikschule Am Elbufer gGmbH</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>291.47</Amount><BaseAmount>2914.65</BaseAmount><Percentage>10</Percentage><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Stornogebühr gemäß § 6 des Werkvertrags</Reason></DocumentAllowance>
+  <DocumentTotals>
+    <LineNetTotal>2914.65</LineNetTotal>
+    <AllowanceTotal>291.47</AllowanceTotal>
+    <TotalWithoutVAT>2623.18</TotalWithoutVAT>
+    <VATTotal>498.40</VATTotal>
+    <TotalWithVAT>3121.58</TotalWithVAT>
+    <AmountDue>3121.58</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>2623.18</TaxableAmount><VATAmount>498.40</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2535.00</NetAmount>
+    <PriceDetails><NetPrice>2535.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Anzahlung 30 % Violoncello Modell Montagnana, Instrument 2</Name><Description>Rückzahlung der Anzahlung auf 8450.00</Description><SellerIdentifier>VC-MONT-2026-02</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>379.65</NetAmount>
+    <PriceDetails><NetPrice>379.65</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Anzahlung 30 % Cellokasten Carbon, Instrument 2</Name><Description>Rückzahlung der Anzahlung auf 1265.50</Description><SellerIdentifier>KA-VC-CARB</SellerIdentifier></ItemInformation>
+  </Line>
+</BillingDocument>

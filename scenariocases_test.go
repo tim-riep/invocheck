@@ -2075,6 +2075,62 @@ var scenarios = []scenario{
 		{name: "account-name", about: "the name of the account to pay to (BT-85), which BASIC leaves out",
 			edits: []edit{{"<AccountIdentifier>DE58760020000012345678</AccountIdentifier>", "<AccountIdentifier>DE58760020000012345678</AccountIdentifier><AccountName>Carla Wiegand</AccountName>"}}, expect: rulesFor("(structural)"), only: "cii", reject: true},
 	}},
+	// A Portuguese cork stopper maker's invoice: prices per thousand with
+	// gross prices and discounts, an amount of a quarter cent and a VAT of
+	// half a cent rounded half up, a free line at 0.00, line and document
+	// allowances and charges at 23 % and books at 6 %.
+	{name: "porto-cork-stoppers-per-thousand-two-rates", cius: zugferdEN16931, key: vatKey("PT507318420", "FT 2026/1847"), variants: []scenarioVariant{
+		{name: "seller-vat-check", about: "a Portuguese VAT identifier of the seller (BT-31) with a wrong check digit",
+			edits: []edit{{"<VATIdentifier>PT507318420</VATIdentifier>", "<VATIdentifier>PT507318421</VATIdentifier>"}}, expect: rulesFor("BR-INVOCHECK-2")},
+		{name: "colmated-unrounded", about: "the colmated stoppers' amount (BT-131) unrounded, 1022.7575",
+			edits: []edit{{"<NetAmount>1022.76</NetAmount>", "<NetAmount>1022.7575</NetAmount>"}},
+			// UBL's data type rule finds the four decimals too.
+			expect: map[string][]string{"ubl": {"BR-DEC-23", "UBL-DT-01"}, "cii": {"BR-DEC-23"}}},
+		{name: "books-at-23", about: "the wine guides at 23 % on their line, the breakdowns unchanged",
+			edits: []edit{{"<NetPrice>18.87</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>6</VATRate>", "<NetPrice>18.87</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>23</VATRate>"}}, expect: rulesFor("BR-S-08")},
+		{name: "line-allowance-reason", about: "the campaign discount on the technical stoppers without reason (BT-139) or code (BT-140)",
+			edits: []edit{{"<Reason>Desconto de campanha</Reason><ReasonCode>95</ReasonCode>", ""}}, expect: rulesFor("BR-42", "BR-CO-23")},
+		{name: "allowance-total", about: "the sum of allowances (BT-107) without the quantity discount, the totals unchanged",
+			edits: []edit{{"<AllowanceTotal>97.59</AllowanceTotal>", "<AllowanceTotal>0.00</AllowanceTotal>"}}, expect: rulesFor("BR-CO-11", "BR-CO-13")},
+	}},
+	// A violin maker's credit note (381) that pays back part of an advance
+	// payment invoice (386) it refers to, less a cancellation fee.
+	{name: "cello-maker-advance-refund-credit-note", cius: zugferdEN16931, key: vatKey("DE294371822", "GS-2026-014"), variants: []scenarioVariant{
+		{name: "preceding-number", about: "the advance invoice referred to by its date only, without its number (BT-25)",
+			edits: []edit{{"<Reference>AZ-2026-0117</Reference>", ""}},
+			// The syntax's own rules find the empty reference too.
+			expect: map[string][]string{"ubl": {"BR-55", "UBL-SR-07"}, "cii": {"BR-55", "FX-SCH-A-000415"}}},
+		{name: "fee-reason", about: "the cancellation fee without reason (BT-97) or code (BT-98)",
+			edits: []edit{{"<Reason>Stornogebühr gemäß § 6 des Werkvertrags</Reason>", ""}}, expect: rulesFor("BR-33", "BR-CO-21")},
+		{name: "case-at-7", about: "the case's refund at 7 % on its line, the breakdown unchanged",
+			edits: []edit{{"<NetPrice>379.65</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate>", "<NetPrice>379.65</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate>"}}, expect: rulesFor("BR-S-08")},
+		{name: "fee-unrounded", about: "the cancellation fee (BT-92) unrounded, 291.465",
+			edits: []edit{{"<Amount>291.47</Amount>", "<Amount>291.465</Amount>"}},
+			// CEN's CII rule BR-CO-11 adds the allowance as it is (291.465
+			// against 291.47); in UBL the data type rule finds the decimals.
+			expect: map[string][]string{"ubl": {"BR-DEC-01", "UBL-DT-01"}, "cii": {"BR-CO-11", "BR-DEC-01"}}},
+	}},
+	// An XRechnung self-billed invoice (389) a state forestry enterprise
+	// issues for a contractor with only a tax number (BT-32).
+	{name: "xrechnung-2026-forestry-self-billed-389", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: taxKey("151/208/12345", "TF-GS-2026-10-0412"), variants: []scenarioVariant{
+		{name: "no-tax-number", about: "the contractor without tax number, so with no identifier for the VAT of 19 %",
+			edits: []edit{{"<TaxRegistrationIdentifier>151/208/12345</TaxRegistrationIdentifier>", ""}},
+			// XRechnung misses a VAT identifier or tax number too (BR-DE-16).
+			expect: rulesFor("BR-DE-16", "BR-S-02", "BR-S-03")},
+		{name: "leitweg-id", about: "without the Leitweg-ID as buyer reference (BT-10)",
+			edits: []edit{{"<BuyerReference>16-0518-52</BuyerReference>", ""}}, expect: rulesFor("BR-DE-15"), reject: true},
+		{name: "seller-phone", about: "the contractor's contact without telephone number (BT-42)",
+			edits: []edit{{"<Telephone>+49 36646 22417</Telephone>", ""}}, expect: rulesFor("BR-DE-6"), reject: true},
+		{name: "unit-code", about: "the cubic metres in a unit (BT-130) of no list, FMQ",
+			edits: []edit{{"<Quantity>642.35</Quantity>\n    <UnitCode>MTQ</UnitCode>\n    <NetAmount>3982.57</NetAmount>", "<Quantity>642.35</Quantity>\n    <UnitCode>FMQ</UnitCode>\n    <NetAmount>3982.57</NetAmount>"}}, expect: rulesFor("BR-CL-23")},
+		{name: "attachment-filename", about: "the tally embedded without file name",
+			edits: []edit{{` filename="holzaufnahme-2026-10.csv"`, ""}}, expect: map[string][]string{"ubl": {"UBL-DT-07"}, "cii": {"CII-DT-106"}}},
+		{name: "no-supplier-number", about: "the contractor without its supplier number (BT-29), so with no identifier the buyer could find it by: a tax number does not count",
+			edits: []edit{{"<Identifier>K-70418</Identifier>", ""}}, expect: rulesFor("BR-CO-26")},
+	}},
+	// The self-billed invoice sent again, its number in lower case and the
+	// tax number with spaces: the server counts it once with the first.
+	{name: "resend-forestry-self-billed-spaced", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: taxKey("151 / 208 / 12345", "tf-gs-2026-10-0412")},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

@@ -2805,6 +2805,36 @@ and e-mail addresses, and fails the run if it finds one.
   discount to S (BR-E-08, BR-S-08), drop the tax number (BR-E-02,
   BR-E-03, BR-S-02) and add an item attribute or an account name, which
   BASIC leaves out (structural, CII only, reject).
+  A Portuguese cork stopper maker bills a port wine house: stoppers
+  priced per thousand (BT-149) with gross prices and price discounts, an
+  amount of 1022.7575 rounded to 1022.76, a line allowance and a line
+  charge, a free line at 0.00, books at 6 % with a VAT of half a cent
+  rounded up, a quantity discount and the transport on the document at
+  23 %; its variants break the check digit of the Portuguese VAT
+  identifier (BR-INVOCHECK-2), leave the amount unrounded (BR-DEC-23, in
+  UBL also UBL-DT-01), put the books at 23 % (BR-S-08), drop the line
+  allowance's reason (BR-42, BR-CO-23) and leave the document allowance
+  out of its total (BR-CO-11, BR-CO-13). A violin maker's credit note
+  (381) refers to its advance payment invoice (386, BT-25, BT-26) and
+  pays back the advance on a cancelled cello and its case less a
+  cancellation fee of 10 % as a document allowance; its variants refer to
+  the advance invoice by date only (BR-55, with UBL-SR-07 or
+  FX-SCH-A-000415), drop the fee's reason (BR-33, BR-CO-21), put the case
+  at 7 % (BR-S-08) and leave the fee unrounded (BR-DEC-01, in UBL also
+  UBL-DT-01, in CII BR-CO-11, as CEN's CII rule adds it unrounded). A
+  state forestry enterprise bills itself in XRechnung for a contractor
+  with only a tax number (BT-32), a self-billed invoice (389) for timber
+  harvesting per cubic metre with two decimals, a road repair with a line
+  period, a deduction for damage on the document and the tally of logs
+  embedded as CSV. A tax number does not identify a seller for BR-CO-26,
+  so the contractor carries the supplier number the buyer gave it
+  (BT-29); the variants drop it (BR-CO-26), drop the tax number (BR-S-02,
+  BR-S-03, BR-DE-16), drop the Leitweg-ID (BR-DE-15) or the contact's
+  telephone (BR-DE-6), both reject, write the cubic metres as FMQ
+  (BR-CL-23) and embed the tally without file name (UBL-DT-07,
+  CII-DT-106). `resend-forestry-self-billed-spaced` is that invoice sent
+  again with its number in lower case and the tax number with spaces
+  around the slashes: one document for the server.
   One case
   cannot be a variant: CEN does not report BR-CO-25 (an amount due
   without due date or payment terms). Nor does CEN check that the amount
