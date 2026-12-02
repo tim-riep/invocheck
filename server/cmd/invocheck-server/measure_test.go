@@ -182,6 +182,17 @@ func TestServeMeasurementPostgres(t *testing.T) {
 		dones = append(dones, done)
 		clients = append(clients, &measure.Client{URL: "http://" + ln.Addr().String(), Secret: secret})
 	}
+	// The servers stop at the end, a failed test's too, and an error of
+	// theirs is reported (a server that ended early refuses connections,
+	// which alone does not say why).
+	defer func() {
+		stop()
+		for i, done := range dones {
+			if err := <-done; err != nil {
+				t.Errorf("serve %d: %v", i, err)
+			}
+		}
+	}()
 	e := measure.Event{TenantID: 3, Mode: measure.ModeCallback, At: measure.Minute(time.Now()), Verdict: "valid", Format: "cii",
 		Countable: true, KeyHash: measure.Key{Scheme: "VAT", Identifier: "DE1", Number: "1"}.Hash(3)}
 	b := measure.Batch{ID: "batch-serve-pg-1", Source: "test", Events: []measure.Event{e, e}}
@@ -211,11 +222,5 @@ func TestServeMeasurementPostgres(t *testing.T) {
 	}
 	if len(rows) != 1 || rows[0] != (measure.Row{Mode: "callback", Checks: 2, Countable: 2, Documents: 1}) {
 		t.Errorf("rows %+v", rows)
-	}
-	stop()
-	for _, done := range dones {
-		if err := <-done; err != nil {
-			t.Errorf("serve: %v", err)
-		}
 	}
 }
