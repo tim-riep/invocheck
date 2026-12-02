@@ -2683,9 +2683,32 @@ and e-mail addresses, and fails the run if it finds one.
   same document for the server); `resend-scaffolding-tax-number-only` is
   the hire invoice sent again with the tax number only, still valid, but
   keyed by BT-32 and so another document.
+  A forklift lessor's lease invoice (394) bills rents with a long-term
+  allowance on the line, operating hours and the machinery breakdown
+  insurance, a separate supply exempt under § 4 Nr. 10 Buchst. a UStG
+  (E), collected by direct debit (49); its variants put the insurance at
+  19 % on its line (BR-E-05) or as zero rated (BR-E-08, BR-Z-01, in CII
+  also BR-E-01). The lessor's XRechnung corrected invoice (384) to a
+  city's depot names the invoice it replaces and is collected by SEPA
+  direct debit (59); its variants pin the payment groups XRechnung allows
+  per payment means: no direct debit group (BR-DE-25-a,
+  PEPPOL-EN16931-R061), an account to pay to besides the mandate
+  (BR-DE-25-b), the code of a card (BR-DE-24-a, BR-DE-24-b) or of a SEPA
+  credit transfer (BR-DE-23-a, BR-DE-23-b, in UBL BR-61, in CII
+  CII-SR-470); sent as a lease invoice (394) it only gets the warning
+  BR-DE-17. A medical supplier's consignment invoice (395) at 19 % and
+  7 % has a price per ten pieces rounded half up, a gross price, a line
+  allowance, a line charge, a return to the stock with a negative
+  quantity and allowance and charge on the document; its variants put a
+  7 % line at 19 % (BR-S-08) and drop the category of the document charge
+  (BR-37, BR-S-08, in CII also the schema and FX-SCH-A-000481).
   One case
   cannot be a variant: CEN does not report BR-CO-25 (an amount due
-  without due date or payment terms). CEN checks a VAT amount only to
+  without due date or payment terms). Nor does CEN check that the amount
+  of an allowance or charge is its percentage of its base amount. The
+  mappings write the elements of the quantity (BT-129) and of the code of
+  the payment means (BT-81) even when they are empty, so leaving them out
+  of `billing.xml` breaks the schema or BR-CL-16, not BR-22 or BR-49. CEN checks a VAT amount only to
   within one unit of the currency, so a VAT amount cut off at the cent
   instead of rounded breaks no rule.
   `billing.xml` is the BillingDocument written by hand, `valid-ubl.xml` and

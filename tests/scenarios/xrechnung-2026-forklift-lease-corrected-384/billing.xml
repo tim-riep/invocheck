@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The forklift lessor of forklift-lease-394-insurance-exempt corrects
+     its November invoice to a city's depot in an XRechnung corrected
+     invoice (384), which names the invoice it replaces (BG-3): the first
+     one billed 21.25 operating hours beyond the contract instead of
+     12.25. A telescopic handler and a sweeper attachment at a monthly
+     rent, the hours at 6.80 and the machinery breakdown insurance, exempt
+     under § 4 Nr. 10 Buchst. a UStG (E). A framework contract allowance of
+     3 % on the two rents as document allowance (1455.00 x 3 % = 43.65);
+     VAT 1494.65 x 19 % = 283.9835. Collected by SEPA direct debit (59),
+     which in XRechnung allows no account to pay to (BG-17) and no card
+     (BG-18) besides the mandate. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>HK-MV-2026-11-0291-K</DocumentNumber>
+  <IssueDate>2026-12-03</IssueDate>
+  <DocumentTypeCode>384</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-17</PaymentDueDate>
+  <BuyerReference>06611000-BAUHOF-91</BuyerReference>
+  <ContractReference>RV-KS-2025-004</ContractReference>
+  <PaymentTerms>Der Betrag wird am 17.12.2026 per SEPA-Lastschrift eingezogen.</PaymentTerms>
+  <Note><SubjectCode>AAI</SubjectCode><Content>Ersetzt die Rechnung HK-MV-2026-11-0291 vom 02.11.2026: Mehrbetriebsstunden 12,25 statt 21,25.</Content></Note>
+  <ProcessControl><BusinessProcess>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</BusinessProcess><SpecificationIdentifier>urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</SpecificationIdentifier></ProcessControl>
+  <PrecedingDocument><Reference>HK-MV-2026-11-0291</Reference><IssueDate>2026-11-02</IssueDate></PrecedingDocument>
+  <Seller>
+    <Name>Hubkraft Flurfördertechnik Vermietung GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 17402</LegalRegistrationIdentifier>
+    <VATIdentifier>DE273184599</VATIdentifier>
+    <ElectronicAddress schemeID="EM">rechnung@hubkraft.example</ElectronicAddress>
+    <PostalAddress><Line1>Sandershäuser Straße 41</Line1><City>Kassel</City><PostCode>34123</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Mietabrechnung</ContactPoint><Telephone>+49 561 7398120</Telephone><Email>miete@hubkraft.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Stadt Kassel, Umwelt- und Gartenamt, Betriebshof</Name>
+    <ElectronicAddress schemeID="0204">06611000-BAUHOF-91</ElectronicAddress>
+    <PostalAddress><Line1>Schenkebier Stanne 20</Line1><City>Kassel</City><PostCode>34128</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <BillingPeriod><StartDate>2026-11-01</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>59</PaymentMeansCode>
+    <RemittanceInformation>HK-MV-2026-11-0291-K</RemittanceInformation>
+    <DirectDebit><MandateReference>HK-RV-KS-004</MandateReference><CreditorIdentifier>DE11ZZZ00000815347</CreditorIdentifier><DebitedAccountIdentifier>DE35500400000716244900</DebitedAccountIdentifier></DirectDebit>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>43.65</Amount><BaseAmount>1455.00</BaseAmount><Percentage>3</Percentage><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Rahmenvertragsrabatt Mietgeräte</Reason><ReasonCode>95</ReasonCode></DocumentAllowance>
+  <DocumentTotals>
+    <LineNetTotal>1621.80</LineNetTotal>
+    <AllowanceTotal>43.65</AllowanceTotal>
+    <TotalWithoutVAT>1578.15</TotalWithoutVAT>
+    <VATTotal>283.98</VATTotal>
+    <TotalWithVAT>1862.13</TotalWithVAT>
+    <AmountDue>1862.13</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>1494.65</TaxableAmount><VATAmount>283.98</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>83.50</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Steuerfrei nach § 4 Nr. 10 Buchst. a UStG</ExemptionReason></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>MON</UnitCode>
+    <NetAmount>1240.00</NetAmount>
+    <PriceDetails><NetPrice>1240.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Teleskoplader 4 t, Monatsmiete</Name><SellerIdentifier>TL-40</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>MON</UnitCode>
+    <NetAmount>215.00</NetAmount>
+    <PriceDetails><NetPrice>215.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kehrmaschine Anbaugerät, Monatsmiete</Name><SellerIdentifier>KM-AB-2</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>12.25</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>83.30</NetAmount>
+    <PriceDetails><NetPrice>6.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Mehrbetriebsstunden Oktober über 120 h</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>83.50</NetAmount>
+    <PriceDetails><NetPrice>41.75</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Maschinenbruchversicherung je Gerät und Monat</Name></ItemInformation>
+  </Line>
+</BillingDocument>

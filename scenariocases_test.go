@@ -1876,6 +1876,45 @@ var scenarios = []scenario{
 	// The Norwegian invoice sent again, the VAT identifier with spaces and
 	// dots, the number in lower case: the same document.
 	{name: "resend-norwegian-seafood", cius: zugferdEN16931, key: vatKey("NO 914.778.271 MVA", "ls-2026-11-0738")},
+	// A lease invoice (394) with an exempt insurance besides the rents,
+	// collected by direct debit (49).
+	{name: "forklift-lease-394-insurance-exempt", cius: zugferdEN16931, key: vatKey("DE273184599", "HK-MV-2026-12-0318"), variants: []scenarioVariant{
+		{name: "insurance-zero-rated", about: "the insurance as zero rated (Z) on its line, still exempt (E) in the breakdown",
+			edits: []edit{{"<VATInformation><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate></VATInformation>", "<VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>"}},
+			// CEN reports BR-E-01 (an E breakdown without E line) in CII only.
+			expect: map[string][]string{"ubl": {"BR-E-08", "BR-Z-01"}, "cii": {"BR-E-01", "BR-E-08", "BR-Z-01"}}},
+		{name: "insurance-taxed", about: "the insurance at 19 % on its line, still exempt in the breakdown",
+			edits: []edit{{"<VATInformation><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate></VATInformation>", "<VATInformation><VATCategoryCode>E</VATCategoryCode><VATRate>19</VATRate></VATInformation>"}}, expect: rulesFor("BR-E-05")},
+	}},
+	// Its corrected invoice (384) in XRechnung, collected by SEPA direct
+	// debit: the variants pin which payment groups XRechnung allows per
+	// payment means (BR-DE-23 to BR-DE-25).
+	{name: "xrechnung-2026-forklift-lease-corrected-384", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: vatKey("DE273184599", "HK-MV-2026-11-0291-K"), variants: []scenarioVariant{
+		{name: "no-mandate-group", about: "a SEPA direct debit (59) without the direct debit group (BG-19)",
+			edits: []edit{{"<DirectDebit><MandateReference>HK-RV-KS-004</MandateReference><CreditorIdentifier>DE11ZZZ00000815347</CreditorIdentifier><DebitedAccountIdentifier>DE35500400000716244900</DebitedAccountIdentifier></DirectDebit>", ""}}, expect: rulesFor("BR-DE-25-a", "PEPPOL-EN16931-R061"), reject: true},
+		{name: "direct-debit-and-account", about: "a SEPA direct debit (59) that names an account to pay to (BG-17) as well",
+			edits: []edit{{"<DirectDebit>", "<CreditTransfer><AccountIdentifier>DE70520500000183742611</AccountIdentifier></CreditTransfer><DirectDebit>"}}, expect: rulesFor("BR-DE-25-b"), reject: true},
+		{name: "card-with-mandate", about: "the payment means a card (48) without card (BG-18), the mandate still there",
+			edits: []edit{{"<PaymentMeansCode>59</PaymentMeansCode>", "<PaymentMeansCode>48</PaymentMeansCode>"}}, expect: rulesFor("BR-DE-24-a", "BR-DE-24-b"), reject: true},
+		{name: "credit-transfer-with-mandate", about: "the payment means a SEPA credit transfer (58) without account (BG-17), the mandate still there",
+			edits: []edit{{"<PaymentMeansCode>59</PaymentMeansCode>", "<PaymentMeansCode>58</PaymentMeansCode>"}},
+			// CEN checks the account to pay to in UBL (BR-61), in CII the
+			// identifier of an account (CII-SR-470), as in ciuscases_test.go.
+			expect: map[string][]string{"ubl": {"BR-61", "BR-DE-23-a", "BR-DE-23-b"}, "cii": {"BR-DE-23-a", "BR-DE-23-b", "CII-SR-470"}}},
+		{name: "lease-type", about: "the correction sent as a lease invoice (394), a type XRechnung does not list",
+			edits: []edit{{"<DocumentTypeCode>384</DocumentTypeCode>", "<DocumentTypeCode>394</DocumentTypeCode>"}}, expect: rulesFor("BR-DE-17"), warn: true},
+	}},
+	// A consignment invoice (395) at 19 % and 7 % with a price per ten
+	// pieces, a gross price, a line allowance, a line charge, a return
+	// with a negative quantity and allowance and charge on the document.
+	{name: "hospital-consignment-stock-395", cius: zugferdEN16931, key: vatKey("DE819473626", "KL-2026-11-0047"), variants: []scenarioVariant{
+		{name: "crutches-at-19", about: "the crutches at 19 % on their line, the breakdown unchanged",
+			edits: []edit{{"<ReasonCode>95</ReasonCode></Allowance>\n    <PriceDetails><NetPrice>23.40</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate>", "<ReasonCode>95</ReasonCode></Allowance>\n    <PriceDetails><NetPrice>23.40</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate>"}}, expect: rulesFor("BR-S-08")},
+		{name: "charge-without-category", about: "the restocking charge on the document without VAT category (BT-102)",
+			edits: []edit{{"<Amount>7.50</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate>", "<Amount>7.50</Amount><VATRate>19</VATRate>"}},
+			// The schema of the profile and FeRD require the category in CII.
+			expect: map[string][]string{"ubl": {"BR-37", "BR-S-08"}, "cii": {"(structural)", "BR-37", "BR-S-08", "FX-SCH-A-000481"}}},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

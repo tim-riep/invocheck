@@ -86,6 +86,8 @@ finland-wholesale-decimal-rates/valid-cii.xml	VAT	FI24681357	PT-2026-46-01187
 finland-wholesale-decimal-rates/valid-ubl.xml	VAT	FI24681357	PT-2026-46-01187
 foreign-currency-vat/valid-cii.xml	VAT	DE987654328	USD-2026-0042
 foreign-currency-vat/valid-ubl.xml	VAT	DE987654328	USD-2026-0042
+forklift-lease-394-insurance-exempt/valid-cii.xml	VAT	DE273184599	HK-MV-2026-12-0318
+forklift-lease-394-insurance-exempt/valid-ubl.xml	VAT	DE273184599	HK-MV-2026-12-0318
 forwarder-seven-categories/valid-cii.xml	VAT	DE246813573	HL-2026-10-0912
 forwarder-seven-categories/valid-ubl.xml	VAT	DE246813573	HL-2026-10-0912
 french-wholesale-cheque/valid-cii.xml	VAT	FR96418732053	F2026-004871
@@ -94,6 +96,8 @@ greek-wholesaler-el-prefix/valid-cii.xml	VAT	EL800715345	ΤΔΑ-Α-2026-3187
 greek-wholesaler-el-prefix/valid-ubl.xml	VAT	EL800715345	ΤΔΑ-Α-2026-3187
 handwritten-prefixes/valid-cii.xml	VAT	DE 314 159 262	HW-2026-0001
 handwritten-prefixes/valid-ubl.xml	VAT	DE 314 159 262	HW-2026-0001
+hospital-consignment-stock-395/valid-cii.xml	VAT	DE819473626	KL-2026-11-0047
+hospital-consignment-stock-395/valid-ubl.xml	VAT	DE819473626	KL-2026-11-0047
 hungarian-bakery-huf-cash-rounding/valid-cii.xml	VAT	HU13762548	SZP-2026/01893
 hungarian-bakery-huf-cash-rounding/valid-ubl.xml	VAT	HU13762548	SZP-2026/01893
 hungary-eur-vat-in-huf/valid-cii.xml	VAT	HU24680242	DN-2026/004318
@@ -238,6 +242,8 @@ xrechnung-2026-adult-education-credit-note/valid-cii.xml	VAT	DE161803398	BL-GS-2
 xrechnung-2026-adult-education-credit-note/valid-ubl.xml	VAT	DE161803398	BL-GS-2026-0031
 xrechnung-2026-carsharing-direct-debit/valid-cii.xml	VAT	DE618420759	SM-2026-02-04471
 xrechnung-2026-carsharing-direct-debit/valid-ubl.xml	VAT	DE618420759	SM-2026-02-04471
+xrechnung-2026-forklift-lease-corrected-384/valid-cii.xml	VAT	DE273184599	HK-MV-2026-11-0291-K
+xrechnung-2026-forklift-lease-corrected-384/valid-ubl.xml	VAT	DE273184599	HK-MV-2026-11-0291-K
 xrechnung-2026-hospital-laundry-instalment/valid-cii.xml	VAT	DE314528677	TW-2026-11-0418
 xrechnung-2026-hospital-laundry-instalment/valid-ubl.xml	VAT	DE314528677	TW-2026-11-0418
 xrechnung-2026-library-supplier-two-accounts/valid-cii.xml	VAT	DE527193461	BS-RE-2026-11-2093

@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A medical supplier bills a hospital pharmacy for what it took from the
+     supplier's consignment stock in November as a consignment invoice
+     (395): infusion sets at a gross price less a discount, compresses
+     priced per ten pieces (45 pieces, 4.5 x 12.95 = 58.275 rounded half up
+     to 58.28), disinfectant by the litre and ten infusion sets put back
+     into the stock as a line with a negative quantity, all at 19 %;
+     forearm crutches in pairs with an allowance of 3 % on the line (140.40
+     x 3 % = 4.212, 4.21) and two rollators with an assembly charge on the
+     line, medical aids at 7 %. A consignment allowance of 2 % on the goods
+     at 19 % (491.58 x 2 % = 9.8316, 9.83) and the restocking as document
+     charge at 19 %; VAT 489.25 x 19 % = 92.9575 and 529.19 x 7 % =
+     37.0433. Paid by credit transfer (30). Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>KL-2026-11-0047</DocumentNumber>
+  <IssueDate>2026-12-01</IssueDate>
+  <DocumentTypeCode>395</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-31</PaymentDueDate>
+  <BuyerReference>Apotheke Konsignationslager</BuyerReference>
+  <ContractReference>KV-2025-112</ContractReference>
+  <PaymentTerms>Zahlbar innerhalb von 30 Tagen ohne Abzug.</PaymentTerms>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Medivera Klinikbedarf GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 73418</LegalRegistrationIdentifier>
+    <VATIdentifier>DE819473626</VATIdentifier>
+    <PostalAddress><Line1>Höher Weg 230</Line1><City>Düsseldorf</City><PostCode>40231</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Konsignation</ContactPoint><Telephone>+49 211 47319020</Telephone><Email>konsignation@medivera.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>St. Lambertus Krankenhaus gGmbH</Name>
+    <VATIdentifier>DE146250784</VATIdentifier>
+    <PostalAddress><Line1>Lambertusstraße 3</Line1><City>Neuss</City><PostCode>41460</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <RecipientName>St. Lambertus Krankenhaus, Krankenhausapotheke</RecipientName>
+    <BillingPeriod><StartDate>2026-11-01</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+    <Address><Line1>Lambertusstraße 3, Haus C</Line1><City>Neuss</City><PostCode>41460</PostCode><CountryCode>DE</CountryCode></Address>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>30</PaymentMeansCode>
+    <RemittanceInformation>KL-2026-11-0047</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE95300500000047113690</AccountIdentifier><AccountName>Medivera Klinikbedarf GmbH</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>9.83</Amount><BaseAmount>491.58</BaseAmount><Percentage>2</Percentage><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Konsignationsrabatt Verbrauchsmaterial</Reason><ReasonCode>95</ReasonCode></DocumentAllowance>
+  <DocumentCharge><Amount>7.50</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Auffüllung Konsignationslager</Reason></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>1020.77</LineNetTotal>
+    <AllowanceTotal>9.83</AllowanceTotal>
+    <ChargeTotal>7.50</ChargeTotal>
+    <TotalWithoutVAT>1018.44</TotalWithoutVAT>
+    <VATTotal>130.00</VATTotal>
+    <TotalWithVAT>1148.44</TotalWithVAT>
+    <AmountDue>1148.44</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>489.25</TaxableAmount><VATAmount>92.96</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>529.19</TaxableAmount><VATAmount>37.04</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>250</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>342.50</NetAmount>
+    <PriceDetails><NetPrice>1.37</NetPrice><PriceDiscount>0.11</PriceDiscount><GrossPrice>1.48</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Infusionsbesteck mit Rückschlagventil</Name><SellerIdentifier>INF-RV-150</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>45</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>58.28</NetAmount>
+    <PriceDetails><NetPrice>12.95</NetPrice><BaseQuantity>10</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Vlieskompresse steril 10 x 10 cm, je 10 Stück</Name><SellerIdentifier>VK-1010-S</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>136.19</NetAmount>
+    <Allowance><Amount>4.21</Amount><BaseAmount>140.40</BaseAmount><Percentage>3</Percentage><Reason>Mengenrabatt Hilfsmittel</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>23.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Unterarmgehstützen höhenverstellbar, Paar</Name><SellerIdentifier>UAG-HV</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>393.00</NetAmount>
+    <Charge><Amount>15.00</Amount><Reason>Montage und Einweisung</Reason></Charge>
+    <PriceDetails><NetPrice>189.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Leichtgewicht-Rollator faltbar</Name><SellerIdentifier>ROL-LG-6</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Quantity>12.5</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>104.50</NetAmount>
+    <PriceDetails><NetPrice>8.36</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Händedesinfektion alkoholisch, lose abgefüllt</Name><SellerIdentifier>HD-ALK-L</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>6</LineIdentifier>
+    <Note>Zurück ins Konsignationslager, Entnahme vom 12.11.2026 storniert</Note>
+    <Quantity>-10</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>-13.70</NetAmount>
+    <PriceDetails><NetPrice>1.37</NetPrice><PriceDiscount>0.11</PriceDiscount><GrossPrice>1.48</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Infusionsbesteck mit Rückschlagventil</Name><SellerIdentifier>INF-RV-150</SellerIdentifier></ItemInformation>
+  </Line>
+</BillingDocument>

@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A lessor of forklifts in Kassel bills a drinks logistics company for
+     December 2026 as a lease invoice (394): two electric forklifts at a
+     monthly rent with a long-term allowance of 5 % on the line (1370.00 x
+     5 % = 68.50), a spare lithium battery, the maintenance flat rate and
+     the operating hours beyond the contract at 4.20 each, all at 19 %, and
+     the machinery breakdown insurance the lessor takes out for the
+     forklifts, a separate supply exempt under § 4 Nr. 10 Buchst. a UStG
+     (E). An administration fee as document charge at 19 %; VAT 1695.00 x
+     19 % = 322.05. Collected by direct debit (49) under a mandate. Made up
+     for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>HK-MV-2026-12-0318</DocumentNumber>
+  <IssueDate>2026-12-01</IssueDate>
+  <DocumentTypeCode>394</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-10</PaymentDueDate>
+  <BuyerReference>Lager Fulda-Nord</BuyerReference>
+  <ContractReference>MV-2024-0187</ContractReference>
+  <PaymentTerms>Der Betrag wird am 10.12.2026 per Lastschrift eingezogen.</PaymentTerms>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Hubkraft Flurfördertechnik Vermietung GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 17402</LegalRegistrationIdentifier>
+    <VATIdentifier>DE273184599</VATIdentifier>
+    <PostalAddress><Line1>Sandershäuser Straße 41</Line1><City>Kassel</City><PostCode>34123</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Mietabrechnung</ContactPoint><Telephone>+49 561 7398120</Telephone><Email>miete@hubkraft.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Getränkelogistik Fulda GmbH &amp; Co. KG</Name>
+    <VATIdentifier>DE507342162</VATIdentifier>
+    <PostalAddress><Line1>Am Rinnweg 12</Line1><City>Fulda</City><PostCode>36041</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <BillingPeriod><StartDate>2026-12-01</StartDate><EndDate>2026-12-31</EndDate></BillingPeriod>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>49</PaymentMeansCode>
+    <RemittanceInformation>HK-MV-2026-12-0318</RemittanceInformation>
+    <DirectDebit><MandateReference>HK-MV-2024-0187</MandateReference><CreditorIdentifier>DE11ZZZ00000815347</CreditorIdentifier><DebitedAccountIdentifier>DE04530700070427911300</DebitedAccountIdentifier></DirectDebit>
+  </PaymentInstructions>
+  <DocumentCharge><Amount>12.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Verwaltungspauschale Mietvertrag</Reason></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>1759.80</LineNetTotal>
+    <ChargeTotal>12.00</ChargeTotal>
+    <TotalWithoutVAT>1771.80</TotalWithoutVAT>
+    <VATTotal>322.05</VATTotal>
+    <TotalWithVAT>2093.85</TotalWithVAT>
+    <AmountDue>2093.85</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>1695.00</TaxableAmount><VATAmount>322.05</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>76.80</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Steuerfrei nach § 4 Nr. 10 Buchst. a UStG</ExemptionReason></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>MON</UnitCode>
+    <NetAmount>1301.50</NetAmount>
+    <Allowance><Amount>68.50</Amount><BaseAmount>1370.00</BaseAmount><Percentage>5</Percentage><Reason>Langzeitrabatt ab 24 Monaten</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>685.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Elektro-Gabelstapler 2,5 t, Monatsmiete</Name><SellerIdentifier>EGS-25-L</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>MON</UnitCode>
+    <NetAmount>129.00</NetAmount>
+    <PriceDetails><NetPrice>129.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Lithium-Ionen-Wechselbatterie 80 V, Monatsmiete</Name><SellerIdentifier>LIB-80</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>95.00</NetAmount>
+    <PriceDetails><NetPrice>47.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wartungspauschale je Gerät und Monat</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>37.5</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>157.50</NetAmount>
+    <PriceDetails><NetPrice>4.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Mehrbetriebsstunden November über 160 h je Gerät</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>76.80</NetAmount>
+    <PriceDetails><NetPrice>38.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Maschinenbruchversicherung je Gerät und Monat</Name></ItemInformation>
+  </Line>
+</BillingDocument>
