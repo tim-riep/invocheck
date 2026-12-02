@@ -398,8 +398,9 @@ client ───────────────▶ queued ─────�
   a start queues every `running` job again, as a crash may have cut it
   off; on PostgreSQL a job whose lease ran out is queued again; checks
   are pure so a repeat is harmless. Concurrency is bounded:
-  `jobs.workers` in-process slots in all-in-one, and the number of healthy
-  remote workers times `workers.slots_per_worker` with a gateway.
+  `jobs.workers` runners per gateway (in-process slots in all-in-one),
+  and each remote worker runs at most `workers.slots` checks at once
+  (more are answered busy and tried on another worker).
 - The buffer: input and results are files under `data_dir/buffer/{tenant}/
   {job}/` (`invoice.xml`, `report.json`, `report.html`), the row in `jobs`.
   `expires_at = finished_at + buffer.ttl` (default 24 h; per-tenant
@@ -666,8 +667,8 @@ spaces, dots and hyphens.
 directory of the process that checks (a worker, or all-in-one, where the
 sink is the measurement store of the same process). `Append` inserts the event in its own transaction (durable
 before the check's response is sent, see decision D11). A batcher closes a
-batch when it holds `measure.batch_size` (500) events or
-`measure.batch_interval` (10 s) has passed since the first event: it
+batch when it holds `measurement.batch_size` (500) events or
+`measurement.batch_interval` (10 s) has passed since the first event: it
 assigns a batch id (UUID v4) to those events and inserts the batch row.
 The sender posts open batches in order: `POST {measurement}/measure/v1/
 batches` with `Authorization: Bearer <measure.shared_secret>` and body
@@ -678,8 +679,8 @@ log and in the dropped count: a retry cannot succeed, and keeping it would
 hold every later batch back for `max_age` (review R1). Any other outcome
 (a network error, 401, 5xx) schedules a retry with exponential
 backoff from 5 s to 10 min, with jitter, forever while the batch is younger
-than `measure.max_age` (7 days); older batches are dropped with a warning,
-which is the "best effort". The outbox is capped at `measure.max_events`
+than `measurement.max_age` (7 days); older batches are dropped with a warning,
+which is the "best effort". The outbox is capped at `measurement.max_events`
 (1 million); beyond it the oldest batches are dropped first. Nothing about
 the outbox blocks a check.
 
