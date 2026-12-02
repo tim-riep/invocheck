@@ -691,3 +691,41 @@ func TestCopyToPostgres(t *testing.T) {
 		t.Errorf("a new event after the copy: %v", err)
 	}
 }
+
+// A measurement server starting next to one in the middle of an ingest
+// on the same PostgreSQL (H7) opens the schema without waiting for the
+// ingest: the schema's statements, if not exists, still locked its
+// tables one after another, and with an ingest taking them in its own
+// order the start deadlocked (review AV4).
+func TestOpenPostgresBesideIngest(t *testing.T) {
+	if !storetest.Postgres() {
+		t.Skip("needs " + storetest.Env)
+	}
+	path := filepath.Join(t.TempDir(), "measure.db")
+	s, err := openAt(t, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	ctx := context.Background()
+	tx, err := s.db.Begin(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer tx.Rollback()
+	// An ingest's first write, not committed: a lock on batches.
+	if _, err := tx.ExecContext(ctx, `INSERT INTO batches (id, source, received_at, events) VALUES (?, ?, ?, ?)`, "batch-open-beside", "test", 1, 0); err != nil {
+		t.Fatal(err)
+	}
+	octx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+	dsn, err := storetest.DSN(t, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s2, err := OpenPostgres(octx, dsn)
+	if err != nil {
+		t.Fatalf("opened beside an ingest: %v", err)
+	}
+	s2.Close()
+}

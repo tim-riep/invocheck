@@ -252,6 +252,23 @@ func OpenPostgres(ctx context.Context, dsn string) (*Store, error) {
 		if _, err := tx.ExecContext(ctx, `SELECT pg_advisory_xact_lock($1)`, schemaLock); err != nil {
 			return err
 		}
+		// A schema made already is left alone: its statements, if
+		// not exists, still lock the tables (CREATE INDEX takes a
+		// share lock), one after another, while another measurement
+		// server's ingest takes them in its own order, which
+		// deadlocked a server starting next to one taking batches.
+		var made bool
+		if err := tx.QueryRowContext(ctx, `SELECT to_regclass('measure_version') IS NOT NULL`).Scan(&made); err != nil {
+			return err
+		}
+		if made {
+			if err := tx.QueryRowContext(ctx, `SELECT EXISTS (SELECT 1 FROM measure_version WHERE version >= $1)`, version).Scan(&made); err != nil {
+				return err
+			}
+		}
+		if made {
+			return tx.Commit()
+		}
 		if _, err := tx.ExecContext(ctx, pgSchema); err != nil {
 			return fmt.Errorf("schema: %w", err)
 		}
