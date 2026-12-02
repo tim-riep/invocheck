@@ -3277,3 +3277,42 @@ the other lane in the same night (`04ba9b2`); a data key the backup has
 keeps the backup's wrapping, so a master key retired after a rotation
 since the backup is still needed (or `keys rotate` once more), as the
 README says.
+
+## Forty-seventh review after M14 (AZ)
+
+A second review lane of the same round as AY, on what AY did not take:
+the night's newest commits (AX1, the scenarios), the worker protocol
+and the gateway's proxy, the job runner with its leases and slots, the
+shared check slots and rate counters, the callbacks' dialler, the OIDC
+flow cookie, tenant resolution and the shared login, the panels' role
+and CSRF wrapper, file downloads and the export slot, the audit filter,
+the outbox and the measurement's prune. The full server suite ran with
+`-race` on SQLite, and store, jobs, limits, measure, callback,
+retention, auth, panel and app with `-race` on PostgreSQL 17 (own
+container, removed afterwards). No fault in the code; one flaky test
+and one noisy warning.
+
+- **A flaky test of the shared queue.** `TestSharedQueueTwoGateways`
+  failed once in the full `-race` run on a loaded machine: a job was
+  checked twice, with two attempts. Its two gateways held their jobs
+  under a lease of one second, renewed every third of it and once more
+  before the job's end; on a machine under load the lease ran out, the
+  other gateway took the job back, as it should, and the first one
+  dropped its result (the measurement counts the check once by its id).
+  No gateway dies in that test, so its gateways now hold a lease of a
+  minute; the tests of a dead or stalled gateway keep their short
+  leases. Production leases are 30 seconds.
+- **The warning of AX1 named variables of the repository itself.**
+  `INVOCHECK_KEY` is the API key of the client examples in
+  `docs/api.md`, `INVOCHECK_STDNUM_VAT` the input of a test of the
+  library; a shell that holds them and starts the server warned of them
+  at every start. Both are in `config.OtherEnv` now (README too);
+  `TestUnknownEnv` covers them.
+
+Reviewed and left as they are: a job's report written to a slow shared
+buffer provider (H3) after the lease's last renewal can outlast the
+lease (30 s), and another gateway checks the job again; the first one's
+end is fenced (ErrLeaseLost), so only the work is done twice. The
+measurement's `keep_events` and the reporters' `max_age` are set in
+different processes, so only the measurement server's own configuration
+checks that the first exceeds the second by a day.
