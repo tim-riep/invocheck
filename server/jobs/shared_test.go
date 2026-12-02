@@ -11,11 +11,17 @@ import (
 	"github.com/tim-riep/invocheck/server/store"
 )
 
-// shared starts a manager for a gateway among several on db.
+// shared starts a manager for a gateway among several on db, with a
+// lease of a second, so a dead gateway's job comes back quickly.
 func shared(t *testing.T, db *store.DB, w *fake, dir string, runners int) (*Manager, context.CancelFunc) {
+	return sharedLease(t, db, w, dir, runners, time.Second)
+}
+
+// sharedLease is shared with the lease given.
+func sharedLease(t *testing.T, db *store.DB, w *fake, dir string, runners int, lease time.Duration) (*Manager, context.CancelFunc) {
 	t.Helper()
 	m := New(Options{DB: db, Worker: w, Dir: dir, Runners: runners, Queue: 1000, CheckTimeout: time.Minute,
-		MaxAttempts: 3, TTL: time.Hour, KeepExpired: time.Hour, Shared: true, Lease: time.Second, Poll: 20 * time.Millisecond})
+		MaxAttempts: 3, TTL: time.Hour, KeepExpired: time.Hour, Shared: true, Lease: lease, Poll: 20 * time.Millisecond})
 	ctx, stop := context.WithCancel(context.Background())
 	if err := m.Start(ctx); err != nil {
 		t.Fatal(err)
@@ -30,8 +36,13 @@ func TestSharedQueueTwoGateways(t *testing.T) {
 	db, tn, dir := setup(t)
 	beta, _ := db.CreateTenant(ctx, "beta", "")
 	wa, wb := &fake{}, &fake{}
-	a, stopA := shared(t, db, wa, dir, 2)
-	b, stopB := shared(t, db, wb, dir, 2)
+	// No gateway dies here, so no lease has to run out: a lease of a
+	// second ran out on a machine under load (the race detector and
+	// other suites), between the renewals every third of it or after
+	// the last one before the job's end, and the other gateway checked
+	// the job again, as it should then (a flake, not a fault).
+	a, stopA := sharedLease(t, db, wa, dir, 2, time.Minute)
+	b, stopB := sharedLease(t, db, wb, dir, 2, time.Minute)
 	defer func() { stopA(); stopB(); a.Stop(time.Second); b.Stop(time.Second) }()
 	var ids []*store.Job
 	for i := range 40 {
