@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A farmer taxed at the average rates for agriculture (§ 24 UStG)
+     sells a riding stable hay and straw by weight (9.36 t x 165.00 and
+     6.12 t x 95.00) and delivers it with his tractor (3 hours x 55.00),
+     all at the flat rate of 7.8 % (2290.80 x 7.8 % = 178.6824), a VAT
+     rate with a decimal (S). The farmer has no VAT identifier, only a
+     tax number (BT-32), and is identified by his farm number of the
+     agricultural register (BT-29), as a tax number does not identify a
+     seller. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>2026/37</DocumentNumber>
+  <IssueDate>2026-11-30</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-14</PaymentDueDate>
+  <BuyerReference>Futter Winter 2026/27</BuyerReference>
+  <PaymentTerms>Zahlbar innerhalb von 14 Tagen ohne Abzug.</PaymentTerms>
+  <Note><SubjectCode>REG</SubjectCode><Content>Durchschnittssatz gemäß § 24 Abs. 1 UStG: 7,8 %.</Content></Note>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Hof Lüdeking, Heinrich Lüdeking</Name>
+    <Identifier>276 03 358 0417</Identifier>
+    <TaxRegistrationIdentifier>53/104/27719</TaxRegistrationIdentifier>
+    <PostalAddress><Line1>Am Brink 4</Line1><City>Bad Fallingbostel</City><PostCode>29683</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Heinrich Lüdeking</ContactPoint><Telephone>+49 5162 3317</Telephone><Email>hof@luedeking.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Reitanlage Böhmetal GmbH</Name>
+    <PostalAddress><Line1>Walsroder Straße 120</Line1><City>Bad Fallingbostel</City><PostCode>29683</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <ActualDeliveryDate>2026-11-27</ActualDeliveryDate>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>Rechnung 2026/37</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE31250501800004417311</AccountIdentifier><AccountName>Heinrich Lüdeking</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentTotals>
+    <LineNetTotal>2290.80</LineNetTotal>
+    <TotalWithoutVAT>2290.80</TotalWithoutVAT>
+    <VATTotal>178.68</VATTotal>
+    <TotalWithVAT>2469.48</TotalWithVAT>
+    <AmountDue>2469.48</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>2290.80</TaxableAmount><VATAmount>178.68</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>7.8</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Note>26 Rundballen, Wiegeschein 2026-11-27/1</Note>
+    <Quantity>9.36</Quantity>
+    <UnitCode>TNE</UnitCode>
+    <NetAmount>1544.40</NetAmount>
+    <PriceDetails><NetPrice>165.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7.8</VATRate></VATInformation>
+    <ItemInformation><Name>Heu, 1. Schnitt 2026, Rundballen</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Note>18 Quaderballen, Wiegeschein 2026-11-27/2</Note>
+    <Quantity>6.12</Quantity>
+    <UnitCode>TNE</UnitCode>
+    <NetAmount>581.40</NetAmount>
+    <PriceDetails><NetPrice>95.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7.8</VATRate></VATInformation>
+    <ItemInformation><Name>Weizenstroh, Quaderballen</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>165.00</NetAmount>
+    <PriceDetails><NetPrice>55.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7.8</VATRate></VATInformation>
+    <ItemInformation><Name>Anlieferung mit Schlepper und Ballenwagen</Name></ItemInformation>
+  </Line>
+</BillingDocument>

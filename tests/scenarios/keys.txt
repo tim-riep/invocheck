@@ -90,6 +90,8 @@ factur-x-paid/valid-cii.xml	VAT	FR32123456789	FA-2026-11-0093
 factur-x-paid/valid-ubl.xml	VAT	FR32123456789	FA-2026-11-0093
 finland-wholesale-decimal-rates/valid-cii.xml	VAT	FI24681357	PT-2026-46-01187
 finland-wholesale-decimal-rates/valid-ubl.xml	VAT	FI24681357	PT-2026-46-01187
+flat-rate-farmer-hay-straw-7-8/valid-cii.xml	TAX	53/104/27719	2026/37
+flat-rate-farmer-hay-straw-7-8/valid-ubl.xml	TAX	53/104/27719	2026/37
 foreign-currency-vat/valid-cii.xml	VAT	DE987654328	USD-2026-0042
 foreign-currency-vat/valid-ubl.xml	VAT	DE987654328	USD-2026-0042
 forklift-lease-394-insurance-exempt/valid-cii.xml	VAT	DE273184599	HK-MV-2026-12-0318

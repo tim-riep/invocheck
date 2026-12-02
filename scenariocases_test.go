@@ -2207,6 +2207,19 @@ var scenarios = []scenario{
 		{name: "paid-short", about: "a paid amount (BT-113) of 309.08, the amount due (BT-115) still 0.00",
 			edits: []edit{{"<PaidAmount>390.08</PaidAmount>", "<PaidAmount>309.08</PaidAmount>"}}, expect: rulesFor("BR-CO-16")},
 	}},
+	// A farmer taxed at the average rates of § 24 UStG: hay, straw and
+	// their delivery at the flat rate of 7.8 %, with only a tax number and
+	// the farm number as the seller's identifier (BT-29).
+	{name: "flat-rate-farmer-hay-straw-7-8", cius: zugferdEN16931, key: taxKey("53/104/27719", "2026/37"), variants: []scenarioVariant{
+		{name: "straw-at-7", about: "the straw at 7 % on its line, the breakdown at 7.8 % unchanged",
+			edits: []edit{{"<NetPrice>95.00</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7.8</VATRate>", "<NetPrice>95.00</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate>"}}, expect: rulesFor("BR-S-08")},
+		{name: "vat-at-7", about: "the breakdown's VAT (BT-117) and the VAT total computed at 7 % (160.36)",
+			edits: []edit{{"<VATAmount>178.68</VATAmount>", "<VATAmount>160.36</VATAmount>"}, {"<VATTotal>178.68</VATTotal>", "<VATTotal>160.36</VATTotal>"}, {"<TotalWithVAT>2469.48</TotalWithVAT>", "<TotalWithVAT>2451.16</TotalWithVAT>"}, {"<AmountDue>2469.48</AmountDue>", "<AmountDue>2451.16</AmountDue>"}}, expect: rulesFor("BR-CO-17", "BR-S-09")},
+		{name: "no-tax-number", about: "the farmer without tax number, so with no identifier for the VAT of 7.8 %",
+			edits: []edit{{"<TaxRegistrationIdentifier>53/104/27719</TaxRegistrationIdentifier>", ""}}, expect: rulesFor("BR-S-02")},
+		{name: "no-farm-number", about: "the farmer without the farm number (BT-29): a tax number does not identify a seller",
+			edits: []edit{{"<Identifier>276 03 358 0417</Identifier>", ""}}, expect: rulesFor("BR-CO-26")},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

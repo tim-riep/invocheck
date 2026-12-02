@@ -2875,7 +2875,12 @@ and e-mail addresses, and fails the run if it finds one.
   the card (BR-DE-24-a), add a credit transfer account besides it
   (BR-DE-24-b), state the surcharge as 40 % of its base
   (PEPPOL-EN16931-R040), all reject, and deduct too little as paid
-  (BR-CO-16).
+  (BR-CO-16). A farmer taxed at the average rates of § 24 UStG sells hay
+  and straw by the tonne and delivers it, all at the flat rate of 7.8 %
+  (S with a decimal rate), with only a tax number and the farm number
+  (BT-29) to identify him; its variants put the straw at 7 % (BR-S-08),
+  compute the VAT at 7 % (BR-CO-17, BR-S-09) and drop the tax number
+  (BR-S-02) or the farm number (BR-CO-26).
   One case
   cannot be a variant: CEN does not report BR-CO-25 (an amount due
   without due date or payment terms). Nor does CEN check that the amount
