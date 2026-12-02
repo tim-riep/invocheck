@@ -1754,7 +1754,8 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   Restore: offline only (`db restore -yes`); it checks integrity and
   version, keeps the replaced file, ends every session, and keeps from
   the replaced database what was revoked, disabled, deleted or unlinked
-  since, and the ids it gave (AD4, AE1, AF1, AK2, AM1, AN1). Then
+  since, the ids it gave and the data keys it made (AD4, AE1, AF1, AK2,
+  AM1, AN1, AY4). Then
   `retention reconcile` records the archives made after the backup,
   leaving recent and foreign-looking objects alone (AH1, AI1, AJ1, AN3,
   AO1).

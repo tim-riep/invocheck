@@ -307,3 +307,69 @@ func TestKeepRestrictionsReplacedIssuer(t *testing.T) {
 		t.Errorf("ann: %+v, %v; want the link 42 again", got, err)
 	}
 }
+
+// A restore keeps the data keys made after the backup: the objects
+// sealed with them were lost with the key, and a tenant's first sealed
+// object after the backup made one (review AY4).
+func TestKeepDataKeys(t *testing.T) {
+	ctx := context.Background()
+	cur := openLite(t)
+	acme, err := cur.CreateTenant(ctx, "acme", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	beta, err := cur.CreateTenant(ctx, "beta", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	old := &DataKey{ID: "0000000000000001", TenantID: acme.ID, MasterID: "m", Wrapped: []byte("old")}
+	if err := cur.CreateDataKey(ctx, old); err != nil {
+		t.Fatal(err)
+	}
+	backup := filepath.Join(t.TempDir(), "backup.db")
+	if err := cur.Backup(ctx, backup); err != nil {
+		t.Fatal(err)
+	}
+	// After the backup: acme's second key (keys rotate -data-keys),
+	// beta's first, and a tenant the backup does not have.
+	late := &DataKey{ID: "0000000000000002", TenantID: acme.ID, MasterID: "m", Wrapped: []byte("late")}
+	first := &DataKey{ID: "0000000000000003", TenantID: beta.ID, MasterID: "m", Wrapped: []byte("first")}
+	gamma, err := cur.CreateTenant(ctx, "gamma", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	other := &DataKey{ID: "0000000000000004", TenantID: gamma.ID, MasterID: "m", Wrapped: []byte("gamma")}
+	for _, k := range []*DataKey{late, first, other} {
+		if err := cur.CreateDataKey(ctx, k); err != nil {
+			t.Fatal(err)
+		}
+	}
+	r, err := ReadRestrictions(ctx, cur.path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	restored, err := Open(ctx, backup)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer restored.Close()
+	if n, err := restored.KeepDataKeys(ctx, r); err != nil || n != 2 {
+		t.Fatalf("kept %d data keys, %v; want 2", n, err)
+	}
+	for _, k := range []*DataKey{old, late, first} {
+		got, err := restored.DataKey(ctx, k.TenantID, k.ID)
+		if err != nil || string(got.Wrapped) != string(k.Wrapped) || got.MasterID != "m" || !got.CreatedAt.Equal(k.CreatedAt) {
+			t.Errorf("%s: %+v, %v", k.ID, got, err)
+		}
+	}
+	if _, err := restored.DataKey(ctx, gamma.ID, other.ID); err != ErrNotFound {
+		t.Errorf("the key of a tenant the backup lacks: %v", err)
+	}
+	if k, err := restored.CurrentDataKey(ctx, acme.ID); err != nil || k.ID != late.ID {
+		t.Errorf("acme's current key: %+v, %v; want the newer one", k, err)
+	}
+	// A second run changes nothing.
+	if n, err := restored.KeepDataKeys(ctx, r); err != nil || n != 0 {
+		t.Errorf("second run: %d, %v", n, err)
+	}
+}

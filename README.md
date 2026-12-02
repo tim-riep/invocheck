@@ -1194,11 +1194,14 @@ blob:
   keys separately from both, for example in a password manager or a
   KMS, never next to the database backups: a backup of `main.db` plus
   the bucket is unreadable without them, which is the point. Losing a
-  master key loses every archive whose data keys it wraps. A `main.db`
-  restored from a backup older than a tenant's newest data key cannot
-  read the archives sealed with that key; after a restore,
-  `retention reconcile` adopts such archives, but their downloads fail.
-  With `keys rotate -data-keys`, take a database backup right after it.
+  master key loses every archive whose data keys it wraps. `db restore`
+  keeps the data keys the replaced database made after the backup (a
+  tenant's first sealed object, `keys rotate -data-keys`), so the
+  objects sealed with them stay readable; a `main.db` restored without
+  the database it replaces (another host, a lost disk) cannot read the
+  archives sealed with a key newer than the backup: `retention
+  reconcile` adopts them, but their downloads fail. With `keys rotate
+  -data-keys`, take a database backup right after it.
   Keep a retired master key until every backup of `main.db` that still
   has data keys wrapped by it has expired, or rotate those keys again
   after a restore. Deleting a tenant deletes its data keys with its
@@ -1270,7 +1273,9 @@ so, so a key revoked
 because it leaked does not work again; a deleted tenant comes back
 disabled, with its users and audit log but without its files, and the
 restore names it: delete it again (`tenant delete`) if its deletion
-erased its data, or enable it to undo the deletion. Keys and users created after the backup are gone, and one
+erased its data, or enable it to undo the deletion. Data keys made
+after the backup (encryption at rest) are kept too, so what was sealed
+with them stays readable. Keys and users created after the backup are gone, and one
 enabled again after it stays disabled until enabled once more. Other settings are those of the backup: a password, a
 callback secret or an OIDC client secret changed since is the old one
 again (change it once more if it was changed because it leaked). The

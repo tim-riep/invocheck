@@ -93,6 +93,19 @@ func TestBackupRestoreExportDelete(t *testing.T) {
 		return tn.ID
 	}
 	gamma := tenantID("gamma")
+	// beta's first sealed object after the backup made its data key: the
+	// restore keeps it, or the object could not be read (AY4).
+	beta := tenantID("beta")
+	func() {
+		db, err := store.Open(ctx, filepath.Join(dir, "data", "main.db"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer db.Close()
+		if err := db.CreateDataKey(ctx, &store.DataKey{ID: "00000000000000be", TenantID: beta, MasterID: "m", Wrapped: []byte("w")}); err != nil {
+			t.Fatal(err)
+		}
+	}()
 
 	// Export, then delete a tenant.
 	export := filepath.Join(dir, "acme.zip")
@@ -137,9 +150,20 @@ func TestBackupRestoreExportDelete(t *testing.T) {
 	if out := mustOK("db", "restore", "-yes", backup); !strings.Contains(out, "kept as") || !strings.Contains(out, "1 tenants of the replaced database are not in the backup (gamma)") ||
 		!strings.Contains(out, "1 API keys revoked, 0 users disabled or unlinked from single sign-on and 1 tenants disabled") ||
 		!strings.Contains(out, "1 tenants deleted after the backup are back, disabled, with their rows but without their files (acme)") ||
-		!strings.Contains(out, "run retention reconcile") {
+		!strings.Contains(out, "run retention reconcile") ||
+		!strings.Contains(out, "1 data keys made after the backup") {
 		t.Errorf("restore: %q", out)
 	}
+	func() {
+		db, err := store.Open(ctx, filepath.Join(dir, "data", "main.db"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer db.Close()
+		if k, err := db.CurrentDataKey(ctx, beta); err != nil || k.ID != "00000000000000be" {
+			t.Errorf("beta's data key after the restore: %+v, %v", k, err)
+		}
+	}()
 	if out := mustOK("tenant", "list"); !strings.Contains(out, "acme") {
 		t.Errorf("acme not restored: %s", out)
 	}

@@ -3261,6 +3261,19 @@ server suite passed with `-race` on SQLite before the changes.
   Inputs of that kind stored before stay unreadable. Tests
   `TestJobInputLikeASealedObject`, `TestPlainBufferKeepsSealLookingInput`,
   `TestPutPlainEscapes`.
+- **AY4 A restore lost the data keys made after the backup.** A
+  tenant's data key is made with its first sealed object, and `keys
+  rotate -data-keys` makes new ones; `db restore` put the backup's
+  `data_keys` in place, so every object sealed after the backup with a
+  key newer than it (in the archive, and in a sealed buffer) could no
+  longer be read, and the tenant's next object got yet another key. The
+  restore keeps from the replaced database, as it keeps revoked keys
+  (AF1), the data keys the backup lacks, of the tenants it has
+  (`store.DB.KeepDataKeys`); the newest is the current key again. Tests
+  `TestKeepDataKeys`, `TestBackupRestoreExportDelete`.
 
 Reviewed and left as they are: section 5 of the design was condensed by
-the other lane in the same night (`04ba9b2`).
+the other lane in the same night (`04ba9b2`); a data key the backup has
+keeps the backup's wrapping, so a master key retired after a rotation
+since the backup is still needed (or `keys rotate` once more), as the
+README says.

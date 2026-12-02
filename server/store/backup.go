@@ -211,6 +211,10 @@ type Restrictions struct {
 	// DeletedTenants maps the id of a tenant deleted to its slug (a part
 	// of DisabledTenants): the restore names those it brings back.
 	DeletedTenants map[int64]string
+	// DataKeys are the tenants' data keys (encryption at rest): one made
+	// after the backup (a tenant's first sealed object, keys rotate
+	// -data-keys) seals objects the backup cannot read without it.
+	DataKeys []DataKey
 }
 
 // UserRef names a user by id, tenant (Platform for administrators) and
@@ -324,7 +328,50 @@ func ReadRestrictions(ctx context.Context, path string) (*Restrictions, error) {
 	}); err != nil {
 		return nil, err
 	}
+	// data_keys came with migration 11.
+	if err := db.QueryRowContext(ctx, `SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = 'data_keys'`).Scan(&n); err != nil {
+		return nil, fmt.Errorf("store: %s: %w", path, err)
+	}
+	if n > 0 {
+		if err := each(`SELECT `+dataKeyCols+` FROM data_keys ORDER BY created_at, rowid`, func(rows *sql.Rows) error {
+			k, err := scanDataKey(rows)
+			if err != nil {
+				return err
+			}
+			r.DataKeys = append(r.DataKeys, *k)
+			return nil
+		}); err != nil {
+			return nil, err
+		}
+	}
 	return r, nil
+}
+
+// KeepDataKeys records the data keys of r that the database lacks, of
+// its tenants, and returns how many: objects sealed after the backup
+// with a data key made after it (a tenant's first sealed object, or keys
+// rotate -data-keys) stay readable after a restore, instead of lost with
+// the key. A key the database has already is left as it is.
+func (d *DB) KeepDataKeys(ctx context.Context, r *Restrictions) (int, error) {
+	n := 0
+	err := d.tx(ctx, func(tx *dbTx) error {
+		n = 0
+		for _, k := range r.DataKeys {
+			res, err := tx.ExecContext(ctx, `INSERT INTO data_keys (`+dataKeyCols+`) SELECT ?, ?, ?, ?, ?
+				WHERE EXISTS (SELECT 1 FROM tenants WHERE id = ?) ON CONFLICT DO NOTHING`,
+				k.ID, k.TenantID, k.MasterID, k.Wrapped, k.CreatedAt.Unix(), k.TenantID)
+			if err != nil {
+				return err
+			}
+			m, err := res.RowsAffected()
+			if err != nil {
+				return err
+			}
+			n += int(m)
+		}
+		return nil
+	})
+	return n, err
 }
 
 // KeepRestrictions applies r to the database: it revokes the keys,
