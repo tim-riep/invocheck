@@ -162,3 +162,17 @@ func (d *DB) SetTenantCallbackSecret(ctx context.Context, tenantID int64, secret
 	res, err := d.sql.ExecContext(ctx, `UPDATE tenants SET callback_secret = ? WHERE id = ?`, secret, tenantID)
 	return affected(res, err)
 }
+
+// SetTenantCallbackSecretBy is SetTenantCallbackSecret on behalf of the
+// tenant's user by, only while by is still enabled with its session alive
+// (ErrActorGone): an owner disabled while its request ran learnt the new
+// secret that signs the tenant's callbacks (review BR1).
+func (d *DB) SetTenantCallbackSecretBy(ctx context.Context, tenantID int64, secret string, by Actor) error {
+	return d.tx(ctx, func(tx *dbTx) error {
+		if err := d.actorAlive(ctx, tx, tenantID, by); err != nil {
+			return err
+		}
+		res, err := tx.ExecContext(ctx, `UPDATE tenants SET callback_secret = ? WHERE id = ?`, secret, tenantID)
+		return affected(res, err)
+	})
+}

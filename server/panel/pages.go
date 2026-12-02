@@ -532,8 +532,8 @@ func (p *Panel) secretPage(w http.ResponseWriter, r *http.Request, rq *request) 
 
 func (p *Panel) newSecret(w http.ResponseWriter, r *http.Request, rq *request) {
 	s := store.RandomString(43, store.Base62) // about 256 bits, as the CLI
-	if err := p.o.DB.SetTenantCallbackSecret(r.Context(), rq.tenant.ID, s); err != nil {
-		p.internal(w, rq, err)
+	if err := p.o.DB.SetTenantCallbackSecretBy(r.Context(), rq.tenant.ID, s, actor(rq)); err != nil {
+		p.actionFailed(w, rq, err)
 		return
 	}
 	p.o.Log.Info("panel callback secret replaced", "tenant", rq.tenant.Slug, "user_id", rq.session.User.ID)

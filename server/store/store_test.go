@@ -746,6 +746,9 @@ func TestCreationsByAnActorNeedItsSession(t *testing.T) {
 	if err := d.SetOIDCConfigBy(ctx, cfg, by); err != nil {
 		t.Fatal(err)
 	}
+	if err := d.SetTenantCallbackSecretBy(ctx, a.ID, "s1", by); err != nil {
+		t.Fatal(err)
+	}
 	// Another tenant's owner acts for no tenant but its own.
 	byEve := Actor{UserID: eve.ID, Session: "eve"}
 	if _, err := d.CreateUserBy(ctx, a.ID, "mallory@acme.test", "pw", RoleOwner, byEve); !errors.Is(err, ErrActorGone) {
@@ -760,6 +763,9 @@ func TestCreationsByAnActorNeedItsSession(t *testing.T) {
 	if _, err := d.CreateAPIKeyBy(ctx, a.ID, "k2", "h2", "x", nil, by); !errors.Is(err, ErrActorGone) {
 		t.Fatalf("a key by a disabled owner: %v, want ErrActorGone", err)
 	}
+	if err := d.SetTenantCallbackSecretBy(ctx, a.ID, "s2", by); !errors.Is(err, ErrActorGone) {
+		t.Fatalf("a callback secret by a disabled owner: %v, want ErrActorGone", err)
+	}
 	evil := *cfg
 	evil.Issuer = "https://evil.test"
 	if err := d.SetOIDCConfigBy(ctx, &evil, by); !errors.Is(err, ErrActorGone) {
@@ -770,6 +776,9 @@ func TestCreationsByAnActorNeedItsSession(t *testing.T) {
 	}
 	if ks, _ := d.APIKeys(ctx, a.ID); len(ks) != 1 {
 		t.Fatalf("%d keys, want 1", len(ks))
+	}
+	if s, err := d.TenantCallbackSecret(ctx, a.ID); err != nil || s != "s1" {
+		t.Fatalf("the callback secret after a disabled owner's change: %q, %v", s, err)
 	}
 	if c, err := d.OIDCConfig(ctx, a.ID); err != nil || c.Issuer != "https://idp.test" {
 		t.Fatalf("the configuration after a disabled owner's change: %+v, %v", c, err)

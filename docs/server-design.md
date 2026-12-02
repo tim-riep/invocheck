@@ -1721,9 +1721,10 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   only if the password hash and the single sign-on link the login read
   are still the user's, and the user and its tenant are still enabled
   (BN4, BN5, BQ1). An owner's change of the tenant's users, keys and
-  single sign-on (disable, new password, unlink, new user, new key, OIDC
-  settings) holds only while the owner is still enabled and logged in,
-  checked in its transaction with the users' rows locked: two owners
+  single sign-on (disable, new password, unlink, new user, new key,
+  callback secret, OIDC settings) holds only while the owner is still
+  enabled and logged in, checked in its transaction with the users'
+  rows locked: two owners
   changing each other at once leave one who can log in, and an owner
   disabled while its request ran keeps no way in (BR1).
 - Login limits per address (IPv6 by /64, the real client behind a
