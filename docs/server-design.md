@@ -657,6 +657,15 @@ characters of a number are kept, so it counts as a second document.
 `resend-norwegian-seafood` is `norwegian-seafood-nok-three-rates` sent
 again with `NO 914.778.271 MVA` (a VAT identifier outside the EU with its
 suffix) and the number in lower case: it counts once.
+`resend-caterer-tax-number-federal-format` shows a limit of the
+normalisation: the invoice of `caterer-food-7-drinks-19-tax-number-card`
+sent again with the tax number in the 13-digit federal format of ELSTER
+(`2243011204718`) instead of the format of Hamburg (`43/112/04718`) is the
+same tax number, but the server does not convert between the formats of
+the states and the federal one, so it counts twice. Converting would need
+the table of every state's format and is left out; a seller who switches
+format within a few days is rare, and one with a VAT identifier is keyed
+by it anyway.
 `debit-note-interest` shows a
 limit of the key: a debit note not subject to VAT (O) must not carry the
 seller's VAT identifier (BR-O-02), so its key is built from the tax

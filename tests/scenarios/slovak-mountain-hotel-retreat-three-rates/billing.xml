@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A hotel in the High Tatras bills a Slovak company's retreat with the
+     three rates Slovakia has had since 2025: accommodation and books at
+     5 %, meals at 19 % (with a group discount of 10 % on the lunches) and
+     wine, wellness and the conference room (with a charge for the
+     equipment on its line) at 23 %. An early booking discount of 3 % on
+     the accommodation only (73.872), the airport transfer at 23 %, VAT
+     rounded half up (1888.50 x 23 % = 434.355, 2657.63 x 5 % =
+     132.8815), the advance payment of 2500.00 deducted (BT-113) and the
+     rest by SEPA credit transfer with the variable symbol as remittance
+     information. The local accommodation tax is not subject to VAT and is
+     billed separately. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>2026001947</DocumentNumber>
+  <IssueDate>2026-11-16</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-11-30</PaymentDueDate>
+  <BuyerReference>OBJ-2026-311</BuyerReference>
+  <PaymentTerms>Splatnosť 14 dní. Zálohová platba 2 500,00 EUR zo dňa 15.10.2026 je odpočítaná.</PaymentTerms>
+  <Note><SubjectCode>AAI</SubjectCode><Content>Miestna daň za ubytovanie sa fakturuje samostatne.</Content></Note>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Hotel Kamzík Tatry s.r.o.</Name>
+    <LegalRegistrationIdentifier>47315625</LegalRegistrationIdentifier>
+    <VATIdentifier>SK2120458736</VATIdentifier>
+    <AdditionalLegalInformation>Zapísaná v Obchodnom registri Okresného súdu Prešov, oddiel Sro, vložka 29874/P</AdditionalLegalInformation>
+    <PostalAddress><Line1>Tatranská Lomnica 14</Line1><City>Vysoké Tatry</City><PostCode>059 60</PostCode><CountryCode>SK</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Recepcia, fakturácia</ContactPoint><Telephone>+421 52 478 2210</Telephone><Email>fakturacia@hotel-kamzik.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Datavia Košice a.s.</Name>
+    <LegalRegistrationIdentifier>36218749</LegalRegistrationIdentifier>
+    <VATIdentifier>SK2022918480</VATIdentifier>
+    <PostalAddress><Line1>Hlavná 112</Line1><City>Košice</City><PostCode>040 01</PostCode><CountryCode>SK</CountryCode></PostalAddress>
+  </Buyer>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>VS2026001947</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>SK6409000000005123456789</AccountIdentifier><AccountName>Hotel Kamzík Tatry s.r.o.</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>73.87</Amount><BaseAmount>2462.40</BaseAmount><Percentage>3</Percentage><VATCategoryCode>S</VATCategoryCode><VATRate>5</VATRate><Reason>Zľava za včasnú rezerváciu</Reason></DocumentAllowance>
+  <DocumentCharge><Amount>120.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>23</VATRate><Reason>Transfer z letiska Poprad</Reason></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>7256.52</LineNetTotal>
+    <AllowanceTotal>73.87</AllowanceTotal>
+    <ChargeTotal>120.00</ChargeTotal>
+    <TotalWithoutVAT>7302.65</TotalWithoutVAT>
+    <VATTotal>1090.98</VATTotal>
+    <TotalWithVAT>8393.63</TotalWithVAT>
+    <PaidAmount>2500.00</PaidAmount>
+    <AmountDue>5893.63</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>1888.50</TaxableAmount><VATAmount>434.36</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>23</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>2756.52</TaxableAmount><VATAmount>523.74</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>2657.63</TaxableAmount><VATAmount>132.88</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>5</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>36</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>2462.40</NetAmount>
+    <BillingPeriod><StartDate>2026-11-12</StartDate><EndDate>2026-11-14</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>68.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>5</VATRate></VATInformation>
+    <ItemInformation><Name>Ubytovanie v dvojlôžkovej izbe s raňajkami, 18 izieb, 2 noci</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>72</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1613.52</NetAmount>
+    <Allowance><Amount>179.28</Amount><BaseAmount>1792.80</BaseAmount><Percentage>10</Percentage><Reason>Skupinová zľava</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>24.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Obedové menu</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>36</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1143.00</NetAmount>
+    <PriceDetails><NetPrice>31.75</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Slávnostná večera, štyri chody</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>27</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>607.50</NetAmount>
+    <PriceDetails><NetPrice>22.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>23</VATRate></VATInformation>
+    <ItemInformation><Name>Víno Frankovka modrá, 0,75 l</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Quantity>18</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>756.00</NetAmount>
+    <PriceDetails><NetPrice>42.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>23</VATRate></VATInformation>
+    <ItemInformation><Name>Vstup do wellness, celý deň</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>6</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>405.00</NetAmount>
+    <Charge><Amount>45.00</Amount><Reason>Projektor a ozvučenie</Reason></Charge>
+    <PriceDetails><NetPrice>180.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>23</VATRate></VATInformation>
+    <ItemInformation><Name>Prenájom konferenčnej miestnosti</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>7</LineIdentifier>
+    <Quantity>18</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>269.10</NetAmount>
+    <PriceDetails><NetPrice>14.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>5</VATRate></VATInformation>
+    <ItemInformation><Name>Kniha Sprievodca Vysokými Tatrami</Name></ItemInformation>
+  </Line>
+</BillingDocument>

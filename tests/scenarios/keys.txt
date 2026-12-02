@@ -158,6 +158,8 @@ polish-coffee-credit-note/valid-cii.xml	VAT	PL5252481622	KOR/2026/11/0093
 polish-coffee-credit-note/valid-ubl.xml	VAT	PL5252481622	KOR/2026/11/0093
 resend-car-repair/valid-cii.xml	VAT	DE318472059	ws-26-11-0742
 resend-car-repair/valid-ubl.xml	VAT	DE318472059	ws-26-11-0742
+resend-caterer-tax-number-federal-format/valid-cii.xml	TAX	2243011204718	2026-0318
+resend-caterer-tax-number-federal-format/valid-ubl.xml	TAX	2243011204718	2026-0318
 resend-duplicate/valid-cii.xml	VAT	DE 987 654 328	usd-2026-0042
 resend-duplicate/valid-ubl.xml	VAT	DE 987 654 328	usd-2026-0042
 resend-greek-wholesaler/valid-cii.xml	VAT	EL 800 715 345	τδα-α-2026-3187
@@ -192,6 +194,8 @@ seed-cooperative-intra-community-netherlands/valid-cii.xml	VAT	DE264319077	SG-20
 seed-cooperative-intra-community-netherlands/valid-ubl.xml	VAT	DE264319077	SG-2026-11-0457
 self-billing/valid-cii.xml	TAX	231/250/30417	GU-2026-10-117
 self-billing/valid-ubl.xml	TAX	231/250/30417	GU-2026-10-117
+slovak-mountain-hotel-retreat-three-rates/valid-cii.xml	VAT	SK2120458736	2026001947
+slovak-mountain-hotel-retreat-three-rates/valid-ubl.xml	VAT	SK2120458736	2026001947
 slovenian-school-camp-week/valid-cii.xml	VAT	SI58932178	2026-AC-00318
 slovenian-school-camp-week/valid-ubl.xml	VAT	SI58932178	2026-AC-00318
 small-business-pottery-credit-note/valid-cii.xml	TAX	33/140/07215	GS-2026-007

@@ -2736,6 +2736,18 @@ and e-mail addresses, and fails the run if it finds one.
   (BR-S-02 to BR-S-04; the invoice could not be counted either) or the
   supplier number (BR-CO-26: with only a tax number nothing else
   identifies the seller to the buyer).
+  `resend-caterer-tax-number-federal-format` is her invoice sent again
+  with the tax number in the 13-digit federal format of ELSTER: the same
+  tax number, but another key for the server, so another document.
+  A hotel in the High Tatras bills a
+  retreat at the three Slovak rates of 2025 (accommodation and books at
+  5 %, meals at 19 %, wine, wellness and the conference room at 23 %),
+  with an early booking discount on the accommodation only, an advance
+  payment deducted and a VAT of half a cent rounded up; its variants
+  break the seller's VAT identifier (not divisible by 11,
+  BR-INVOCHECK-2), put the accommodation at the old rate of 10 %
+  (BR-S-08), leave a line charge without reason (BR-44, BR-CO-24) and
+  deduct the advance payment twice (BR-CO-16).
   One case
   cannot be a variant: CEN does not report BR-CO-25 (an amount due
   without due date or payment terms). Nor does CEN check that the amount

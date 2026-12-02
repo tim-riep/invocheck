@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The invoice of caterer-food-7-drinks-19-tax-number-card sent once
+     more by the caterer's new accounting software, which writes her tax
+     number (BT-32) in the 13-digit federal format of ELSTER
+     (2243011204718) instead of the format of Hamburg (43/112/04718). It is
+     the same tax number, but the server only drops spaces, dots and
+     hyphens, so the key differs and the invoice counts twice. Made up for
+     invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>2026-0318</DocumentNumber>
+  <IssueDate>2026-11-23</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-03</PaymentDueDate>
+  <BuyerReference>Betriebsfest 2026</BuyerReference>
+  <PaymentTerms>Die Anzahlung vom 02.11.2026 über 2.000,00 EUR ist abgezogen. Der Restbetrag wird am 03.12.2026 der hinterlegten Firmenkreditkarte belastet.</PaymentTerms>
+  <Note><SubjectCode>AAI</SubjectCode><Content>Kopie der Rechnung 2026-0318 vom 23.11.2026.</Content></Note>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Brandt Feinkost &amp; Catering</Name>
+    <Identifier>K-70418</Identifier>
+    <TaxRegistrationIdentifier>2243011204718</TaxRegistrationIdentifier>
+    <PostalAddress><Line1>Ottenser Hauptstraße 61</Line1><City>Hamburg</City><PostCode>22765</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Jana Brandt</ContactPoint><Telephone>+49 40 3906 4471</Telephone><Email>kontakt@brandt-catering.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Werft Elbblick GmbH</Name>
+    <PostalAddress><Line1>Neuhöfer Damm 12</Line1><City>Hamburg</City><PostCode>21107</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Personalabteilung</ContactPoint></Contact>
+  </Buyer>
+  <Delivery>
+    <RecipientName>Werft Elbblick, Halle 3</RecipientName>
+    <ActualDeliveryDate>2026-11-20</ActualDeliveryDate>
+    <Address><Line1>Neuhöfer Damm 12</Line1><City>Hamburg</City><PostCode>21107</PostCode><CountryCode>DE</CountryCode></Address>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>48</PaymentMeansCode>
+    <RemittanceInformation>2026-0318</RemittanceInformation>
+    <PaymentCard><PrimaryAccountNumber>8821</PrimaryAccountNumber><HolderName>Werft Elbblick GmbH</HolderName></PaymentCard>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>95.58</Amount><BaseAmount>3186.03</BaseAmount><Percentage>3</Percentage><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate><Reason>Stammkundenrabatt Speisen</Reason><ReasonCode>95</ReasonCode></DocumentAllowance>
+  <DocumentCharge><Amount>45.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Anlieferung und Abholung</Reason><ReasonCode>DL</ReasonCode></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>6792.89</LineNetTotal>
+    <AllowanceTotal>95.58</AllowanceTotal>
+    <ChargeTotal>45.00</ChargeTotal>
+    <TotalWithoutVAT>6742.31</TotalWithoutVAT>
+    <VATTotal>910.18</VATTotal>
+    <TotalWithVAT>7652.49</TotalWithVAT>
+    <PaidAmount>2000.00</PaidAmount>
+    <AmountDue>5652.49</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>3651.86</TaxableAmount><VATAmount>693.85</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>3090.45</TaxableAmount><VATAmount>216.33</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>85</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2023.00</NetAmount>
+    <PriceDetails><NetPrice>23.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Fingerfood-Buffet je Person</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>85</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>548.25</NetAmount>
+    <PriceDetails><NetPrice>6.45</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Dessertbuffet je Person</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>118.80</NetAmount>
+    <PriceDetails><NetPrice>9.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kinderteller</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>12.75</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>495.98</NetAmount>
+    <PriceDetails><NetPrice>38.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Käseplatte nach Gewicht (12,75 kg)</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Quantity>97</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>407.40</NetAmount>
+    <PriceDetails><NetPrice>4.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Softdrinks, 0,33 l</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>6</LineIdentifier>
+    <Quantity>3.5</Quantity>
+    <UnitCode>HLT</UnitCode>
+    <NetAmount>1011.50</NetAmount>
+    <PriceDetails><NetPrice>289.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Pils vom Fass</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>7</LineIdentifier>
+    <Quantity>42</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>754.11</NetAmount>
+    <Allowance><Amount>39.69</Amount><BaseAmount>793.80</BaseAmount><Percentage>5</Percentage><Reason>Kistenrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>18.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Grauburgunder trocken, 0,75 l</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>8</LineIdentifier>
+    <Quantity>-6</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>-113.40</NetAmount>
+    <PriceDetails><NetPrice>18.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Rücknahme ungeöffnete Flaschen Grauburgunder</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>9</LineIdentifier>
+    <Quantity>85</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>199.75</NetAmount>
+    <PriceDetails><NetPrice>2.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kaffee und Tee je Person</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>10</LineIdentifier>
+    <Quantity>30</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>1190.25</NetAmount>
+    <Charge><Amount>155.25</Amount><BaseAmount>1035.00</BaseAmount><Percentage>15</Percentage><Reason>Zuschlag Abendveranstaltung</Reason></Charge>
+    <PriceDetails><NetPrice>34.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Servicepersonal, 4 Kräfte je 7,5 Stunden</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>11</LineIdentifier>
+    <Quantity>85</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>157.25</NetAmount>
+    <PriceDetails><NetPrice>1.85</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Mietgeschirr und Besteck je Gedeck</Name></ItemInformation>
+  </Line>
+</BillingDocument>

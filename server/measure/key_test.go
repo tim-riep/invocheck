@@ -223,6 +223,13 @@ func TestKeysOfScenarios(t *testing.T) {
 	if byScenario["pharmacy-wholesale-cancellation-same-number"] == "" || byScenario["pharmacy-wholesale-cancellation-same-number"] != byScenario["pharmacy-wholesale-payment-date-vat"] {
 		t.Errorf("pharmacy-wholesale-cancellation-same-number and pharmacy-wholesale-payment-date-vat have different keys")
 	}
+	// A tax number written in the 13-digit federal format of ELSTER
+	// (2243011204718) instead of the format of its state (43/112/04718) is
+	// the same tax number, but the key does not convert between the
+	// formats: the invoice sent again counts as a second document.
+	if byScenario["resend-caterer-tax-number-federal-format"] == "" || byScenario["resend-caterer-tax-number-federal-format"] == byScenario["caterer-food-7-drinks-19-tax-number-card"] {
+		t.Errorf("resend-caterer-tax-number-federal-format and caterer-food-7-drinks-19-tax-number-card share a key")
+	}
 	// A VAT identifier added beside the tax number moves the key from
 	// BT-32 to BT-31: the same credit note counts as another document.
 	if byScenario["resend-pottery-vat-id"] == "" || byScenario["resend-pottery-vat-id"] == byScenario["small-business-pottery-credit-note"] {

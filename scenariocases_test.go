@@ -1978,6 +1978,22 @@ var scenarios = []scenario{
 		{name: "seller-identifier", about: "the caterer without the supplier number the buyer gave her (BT-29): with only a tax number nothing identifies the seller to the buyer",
 			edits: []edit{{"<Identifier>K-70418</Identifier>", ""}}, expect: rulesFor("BR-CO-26")},
 	}},
+	// A Slovak hotel at the three rates of 2025 (5, 19 and 23 %), an early
+	// booking discount on the accommodation only, an advance payment
+	// deducted and a VAT of half a cent rounded up.
+	{name: "slovak-mountain-hotel-retreat-three-rates", cius: zugferdEN16931, key: vatKey("SK2120458736", "2026001947"), variants: []scenarioVariant{
+		{name: "seller-vat-check", about: "a Slovak VAT identifier of the seller (BT-31) not divisible by 11",
+			edits: []edit{{"<VATIdentifier>SK2120458736</VATIdentifier>", "<VATIdentifier>SK2120458737</VATIdentifier>"}}, expect: rulesFor("BR-INVOCHECK-2")},
+		{name: "accommodation-at-10", about: "the accommodation at 10 %, the reduced rate before 2025, its breakdown at 5 % unchanged",
+			edits: []edit{{"<NetPrice>68.40</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>5</VATRate>", "<NetPrice>68.40</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>10</VATRate>"}}, expect: rulesFor("BR-S-08")},
+		{name: "equipment-charge-reason", about: "the charge for the equipment on the conference room's line without reason (BT-144) or code (BT-145)",
+			edits: []edit{{"<Charge><Amount>45.00</Amount><Reason>Projektor a ozvučenie</Reason></Charge>", "<Charge><Amount>45.00</Amount></Charge>"}}, expect: rulesFor("BR-44", "BR-CO-24")},
+		{name: "advance-not-deducted", about: "the advance payment deducted twice from the amount due (BT-115)",
+			edits: []edit{{"<AmountDue>5893.63</AmountDue>", "<AmountDue>3393.63</AmountDue>"}}, expect: rulesFor("BR-CO-16")},
+	}},
+	// The caterer's invoice sent again with her tax number in the federal
+	// format of ELSTER: the same tax number, another key.
+	{name: "resend-caterer-tax-number-federal-format", cius: zugferdEN16931, key: taxKey("2243011204718", "2026-0318")},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,
