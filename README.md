@@ -1000,7 +1000,8 @@ unless configured; the server's own limits apply regardless):
 The overview of the tenant panel and the tenant's admin page show the
 limits with the usage: checks running and jobs waiting, checks today,
 requests left now. A change applies within 5 seconds (at once in the
-process that serves the admin panel). The counts of checks per day are
+process that serves the admin panel); while the database cannot be read,
+a tenant keeps the limits read last. The counts of checks per day are
 kept in `main.db` for 62 days; the rest is in the memory of the process
 and starts afresh with a restart.
 

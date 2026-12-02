@@ -7,6 +7,7 @@ package limits
 
 import (
 	"context"
+	"errors"
 	"log/slog"
 	"math"
 	"net/http"
@@ -226,8 +227,11 @@ func (g *Guard) withDefaults(l store.Limits) store.Limits {
 }
 
 // Limits returns the tenant's limits, cached for CacheFor, with the
-// defaults for those it has not set. A tenant that
-// cannot be read has no limits (the error is logged).
+// defaults for those it has not set. A tenant that cannot be read (the
+// error is logged) keeps the limits read last, if any, else it has only
+// the defaults: the platform's defaults in place of its own for a
+// database out of reach for a moment let a tenant run more checks than
+// it may, or refused one that may run more (review BF2).
 func (g *Guard) Limits(tenantID int64) store.Limits {
 	if g == nil {
 		return store.Limits{}
@@ -241,10 +245,14 @@ func (g *Guard) Limits(tenantID int64) store.Limits {
 	}
 	var l store.Limits
 	t, err := g.db.Tenant(context.Background(), tenantID)
-	if err != nil {
-		g.log.Error("tenant limits", "tenant_id", tenantID, "error", err.Error())
-	} else {
+	switch {
+	case err == nil:
 		l = t.Settings.Limits
+	default:
+		g.log.Error("tenant limits", "tenant_id", tenantID, "error", err.Error())
+		if ok && !errors.Is(err, store.ErrNotFound) {
+			l = c.l
+		}
 	}
 	g.Set(tenantID, l)
 	return g.withDefaults(l)

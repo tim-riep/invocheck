@@ -427,3 +427,25 @@ func TestRenewSlotsOrdered(t *testing.T) {
 		t.Fatalf("%d slots after the checks, want 0", n)
 	}
 }
+
+// A tenant's limits that cannot be read again (the database out of reach
+// for a moment) stay those read last, not the platform's defaults
+// (review BF2).
+func TestLimitsKeptOnError(t *testing.T) {
+	_, db, id, _ := setup(t, store.Limits{Concurrent: 5, DailyQuota: 100})
+	now := time.Date(2026, 5, 1, 12, 0, 0, 0, time.UTC)
+	g := New(db, func() time.Time { return now }, nil)
+	g.SetDefaults(store.Limits{Concurrent: 1, DailyQuota: 10})
+	want := store.Limits{Concurrent: 5, DailyQuota: 100}
+	if l := g.Limits(id); l != want {
+		t.Fatalf("limits %+v, want %+v", l, want)
+	}
+	db.Close()
+	now = now.Add(2 * CacheFor)
+	if l := g.Limits(id); l != want {
+		t.Errorf("limits with the database closed %+v, want those read last %+v", l, want)
+	}
+	if l := g.Limits(id + 1); l.Concurrent != 1 {
+		t.Errorf("limits of a tenant never read %+v, want the defaults", l)
+	}
+}
