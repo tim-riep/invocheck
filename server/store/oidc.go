@@ -79,7 +79,8 @@ func (d *DB) SetOIDCConfig(ctx context.Context, c *OIDCConfig) error {
 	})
 }
 
-// UserByOIDCSubject returns the tenant's user with the OIDC subject.
+// UserByOIDCSubject returns the tenant's user with the OIDC subject,
+// whatever the configuration; a login uses UserByOIDCLogin.
 func (d *DB) UserByOIDCSubject(ctx context.Context, tenantID int64, subject string) (*User, error) {
 	if tenantID == Platform || subject == "" {
 		return nil, ErrNotFound
@@ -119,8 +120,10 @@ func (d *DB) ClearOIDCSubject(ctx context.Context, tenantID, userID int64, keep 
 	})
 }
 
-// SetOIDCSubject links the tenant's user to an OIDC subject. A subject
-// linked to another user of the tenant is ErrConflict.
+// SetOIDCSubject links the tenant's user to an OIDC subject, whatever
+// the configuration and an earlier link (a login uses LinkOIDCSubject,
+// which checks both). A subject linked to another user of the tenant is
+// ErrConflict.
 func (d *DB) SetOIDCSubject(ctx context.Context, tenantID, userID int64, subject string) error {
 	res, err := d.sql.ExecContext(ctx, `UPDATE users SET oidc_subject = ? WHERE id = ? AND tenant_id = ?`, subject, userID, tenantID)
 	if isUnique(err) {
