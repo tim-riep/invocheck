@@ -3161,6 +3161,11 @@ document.
   that does not exist: a gateway runs `jobs.workers` runners, and each
   worker at most `workers.slots` checks at once (more are answered busy
   and tried on another worker).
+- **A missing test.** `config.Load` ignores an `INVOCHECK_` variable
+  that is no key without a word, so a typo in a compose file would
+  leave its setting at the default. `TestDeployEnvironmentKnown` checks
+  every such variable of the deployment files (compose files, the e2e
+  script, the Dockerfile, the systemd unit, the example configuration).
 
 Reviewed and left as they are: the shared entry point's login refuses
 by the address limit only (it logs in no one); a tenant's owner may
