@@ -217,23 +217,32 @@ func TestLoginLimitBehindProxy(t *testing.T) {
 		resp, _ := b.do(req)
 		return resp.StatusCode
 	}
-	run := func(trust []string) (first429 int, otherClient int) {
+	run := func(trust []string, clients ...string) (first429 int, otherClient int) {
+		if clients == nil {
+			clients = []string{"198.51.100.7", "198.51.100.8"}
+		}
 		f := newPanelServer(t, func(c *config.Config) { c.HTTP.TrustProxy = trust }, true)
 		b := f.browser(t)
 		b.get("/acme/panel/login")
 		for i := range 30 {
-			if s := attempt(f, b, i, "198.51.100.7"); s == http.StatusTooManyRequests {
+			if s := attempt(f, b, i, clients[0]); s == http.StatusTooManyRequests {
 				first429 = i
 				break
 			}
 		}
-		return first429, attempt(f, b, 99, "198.51.100.8")
+		return first429, attempt(f, b, 99, clients[1])
 	}
 	// Behind a trusted proxy: 198.51.100.7 is limited after its burst,
 	// 198.51.100.8 is not.
 	// The burst is 20; a slow run (-race) may see a token come back.
 	if n, other := run([]string{"127.0.0.0/8", "::1/128"}); n < 20 || n > 25 || other != http.StatusUnauthorized {
 		t.Errorf("trusted proxy: limited after %d attempts, the other client gets %d", n, other)
+	}
+	// Clients in a trusted network themselves (an office behind the
+	// proxy, trust_proxy covering both): each is its own client, not the
+	// proxy (BK1).
+	if n, other := run([]string{"127.0.0.0/8", "::1/128", "10.0.0.0/8"}, "10.5.5.7", "10.5.5.8"); n < 20 || n > 25 || other != http.StatusUnauthorized {
+		t.Errorf("clients in a trusted network: limited after %d attempts, the other client gets %d", n, other)
 	}
 	// Without trust, the header is ignored: both are the one peer.
 	if n, other := run(nil); n < 20 || n > 25 || other != http.StatusTooManyRequests {

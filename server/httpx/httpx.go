@@ -250,8 +250,9 @@ func TrustedNetworks(cidrs []string) []netip.Prefix {
 // ClientAddr: the direct peer, unless the peer is in one of the trusted
 // networks (http.trust_proxy); then X-Forwarded-For is read from the
 // right, skipping trusted addresses, and the first other address is the
-// client. A request through a trusted proxy that leaves no other address
-// is the proxy's. The address is added to the request's log line as
+// client; if every hop is trusted, the left-most is. A request through a
+// trusted proxy without X-Forwarded-For, or whose walk ends at a
+// malformed hop, is the proxy's. The address is added to the request's log line as
 // "client" when it differs from the peer.
 func RealClient(trust []string) func(http.Handler) http.Handler {
 	nets := TrustedNetworks(trust)
@@ -283,7 +284,14 @@ func RealClient(trust []string) func(http.Handler) http.Handler {
 					if err != nil || h.Zone() != "" {
 						break // a malformed hop: trust nothing left of it
 					}
-					if !trusted(h) {
+					if !trusted(h) || i == 0 {
+						// The first address that is no trusted proxy;
+						// or, if every hop is one, the left-most: the
+						// client the first proxy saw, itself in a
+						// trusted network (an office behind the proxy
+						// of 10.0.0.0/8). Taking the proxy then put
+						// every such client into the proxy's bucket of
+						// the login limits (review BK1).
 						client = h.Unmap().String()
 						break
 					}

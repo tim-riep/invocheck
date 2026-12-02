@@ -1682,9 +1682,10 @@ be.
 - **Rate limits.** Logins: 5 attempts per user and minute and a burst of
   20 per client address (one more every 6 s; IPv6 by /64); the client
   address is the peer, or behind a proxy in `http.trust_proxy` the last
-  address of `X-Forwarded-For` that is not a trusted proxy (a hop that
-  is no address, or one with an IPv6 zone, ends the search: the proxy
-  is the client then). API:
+  address of `X-Forwarded-For` that is not a trusted proxy, or the
+  first address if every one is in `http.trust_proxy` (clients in a
+  trusted network behind the proxy); a hop that is no address, or one
+  with an IPv6 zone, ends the search: the proxy is the client then. API:
   `http.rate_per_key` per API key (off by default).
 - **Outbound requests.** Callbacks and OIDC providers must be public
   `https` hosts unless allowed otherwise (`callback.allow_*`,

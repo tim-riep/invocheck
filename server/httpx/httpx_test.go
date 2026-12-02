@@ -81,6 +81,13 @@ func TestRealClient(t *testing.T) {
 		{"10.1.2.3:1234", "fe80::1%\xff", "10.1.2.3"}, // a zone is no client's address
 		{"10.1.2.3:1234", "198.51.100.1, fe80::1%a\x00b", "10.1.2.3"},
 		{"[fd00::1]:1234", "2001:db8::7", "2001:db8::7"},
+		// Every hop trusted (clients in a trusted network, behind the
+		// proxy): the left-most, not the proxy, so the clients do not
+		// share the proxy's login limits (BK1).
+		{"10.1.2.3:1234", "10.5.5.5", "10.5.5.5"},
+		{"10.1.2.3:1234", "10.5.5.5, 10.9.9.9", "10.5.5.5"},
+		{"10.1.2.3:1234", "garbage, 10.5.5.5, 10.9.9.9", "10.1.2.3"},
+		{"[fd00::1]:1234", "::ffff:10.5.5.6", "10.5.5.6"},
 	} {
 		rec := httptest.NewRecorder()
 		req := httptest.NewRequest("GET", "/", nil)
