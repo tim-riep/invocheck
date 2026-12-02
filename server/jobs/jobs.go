@@ -166,6 +166,12 @@ type Manager struct {
 	runCtx   context.Context // the context of Start: done, no new work
 	checkCtx context.Context // the checks run under it; cancelled by Stop
 	cancel   context.CancelFunc
+
+	// expireFrom is the job after which the next sweep starts to expire
+	// (nil: from the first): set where a sweep stopped for failed
+	// removals, so the jobs whose files cannot be removed do not keep
+	// the later ones from expiring (review BE1).
+	expireFrom atomic.Pointer[store.Job]
 }
 
 // New returns a Manager; Start starts its runners and its sweeper.
@@ -1050,6 +1056,13 @@ func (m *Manager) SweepOrphans(ctx context.Context) (int, error) {
 	return removed, errors.Join(errs...)
 }
 
+// jobBefore reports whether a comes before b in the order of
+// ExpiringJobs (expiry in seconds, then id).
+func jobBefore(a, b *store.Job) bool {
+	ea, eb := a.ExpiresAt.Unix(), b.ExpiresAt.Unix()
+	return ea < eb || ea == eb && a.ID < b.ID
+}
+
 // maxRemoveErrors is the most removals of expired jobs' files that may
 // fail in one sweep before it leaves the rest to the next.
 const maxRemoveErrors = 20
@@ -1105,18 +1118,32 @@ func (m *Manager) SweepNow(ctx context.Context) error {
 	// next sweep tries again. After maxRemoveErrors failures the rest
 	// waits for the next sweep: the provider is down, and each removal
 	// would wait for its timeout.
+	// A sweep stopped for failed removals leaves a mark, and the next
+	// one starts after it: the same jobs, whose files cannot be removed
+	// for good (a directory the server may not write), would otherwise
+	// stop each sweep before any later job expired (review BE1). A sweep
+	// that gets to the last job goes on at the first, up to the mark,
+	// and the next starts at the first again.
 	expired, failed := 0, 0
-	var after *store.Job
+	start := m.expireFrom.Load()
+	after, wrapped := start, false
+	var tried *store.Job
 	for ctx.Err() == nil && failed < maxRemoveErrors {
 		js, err := m.o.DB.ExpiringJobs(ctx, after, SweepBatch)
 		if err != nil {
 			return errors.Join(append(errs, err)...)
 		}
 		var gone []string
+		end := len(js) < SweepBatch
 		for _, j := range js {
 			if failed >= maxRemoveErrors {
 				break
 			}
+			if wrapped && jobBefore(start, j) {
+				end = true
+				break
+			}
+			tried = j
 			if err := m.remove(ctx, j.TenantSlug, j.ID); err != nil {
 				failed++
 				errs = append(errs, err)
@@ -1128,10 +1155,20 @@ func (m *Manager) SweepNow(ctx context.Context) error {
 			return errors.Join(append(errs, err)...)
 		}
 		expired += len(gone)
-		if len(js) < SweepBatch {
-			break
+		if end {
+			if start == nil || wrapped {
+				break
+			}
+			after, wrapped = nil, true
+			continue
 		}
 		after = js[len(js)-1]
+	}
+	switch {
+	case failed >= maxRemoveErrors:
+		m.expireFrom.Store(tried)
+	case ctx.Err() == nil:
+		m.expireFrom.Store(nil)
 	}
 	if failed >= maxRemoveErrors {
 		errs = append(errs, fmt.Errorf("jobs: %d removals failed; the other expired jobs wait for the next sweep", failed))

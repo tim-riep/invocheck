@@ -3,6 +3,7 @@ package jobs
 import (
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"os"
 	"path/filepath"
@@ -28,6 +29,8 @@ type flakyStore struct {
 	// delFails are the deletes that fail (-1: all).
 	delFails atomic.Int32
 	gets     atomic.Int32
+	// delFail, if set, fails the deletes of the keys it is true for.
+	delFail func(key string) bool
 	// beforeReport, if set, runs before a write of the report.
 	beforeReport func(key string)
 }
@@ -55,7 +58,7 @@ func (s *flakyStore) Get(ctx context.Context, key string) (io.ReadCloser, int64,
 }
 
 func (s *flakyStore) Delete(ctx context.Context, key string) error {
-	if take(&s.delFails) {
+	if take(&s.delFails) || s.delFail != nil && s.delFail(key) {
 		return s.err
 	}
 	return s.FS.Delete(ctx, key)
@@ -317,5 +320,85 @@ func TestSweepRemoveRetried(t *testing.T) {
 		if j, err := db.Job(ctx, tn.ID, id); err != nil || j.State != store.StateExpired || files(id) {
 			t.Errorf("job %s: %+v %v, files %v: want expired, its files gone", id, j, err, files(id))
 		}
+	}
+}
+
+// Jobs whose files cannot be removed for good, as many as stop a sweep,
+// do not keep the later jobs from expiring: the next sweep starts after
+// them. Each sweep stopped at the same first jobs, and no later job
+// expired again (review BE1).
+func TestSweepRemoveStuck(t *testing.T) {
+	ctx := context.Background()
+	db, tn, dir := setup(t)
+	now := time.Now()
+	db.Now = func() time.Time { return now }
+	fs, err := blob.NewFS(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := &flakyStore{FS: fs, err: errOutOfReach}
+	m := New(Options{DB: db, Worker: &fake{}, Buffer: buffer.New(s, nil), Runners: 1, Queue: 100, CheckTimeout: time.Minute,
+		MaxAttempts: 2, TTL: time.Hour, KeepExpired: time.Hour})
+	defer func(n int) { SweepBatch = n }(SweepBatch)
+	SweepBatch = 7
+	const stuck, free = maxRemoveErrors, 5
+	for i := range stuck + free {
+		if _, err := m.RecordSync(ctx, Submission{TenantID: tn.ID, TenantSlug: tn.Slug, Data: []byte("<x/>")}, fmt.Sprintf("%026d", i),
+			&invocheck.Report{Verdict: invocheck.VerdictValid, Valid: true}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	now = now.Add(90 * time.Minute)
+	order, err := db.ExpiringJobs(ctx, nil, 100)
+	if err != nil || len(order) != stuck+free {
+		t.Fatalf("%d jobs due, %v", len(order), err)
+	}
+	bad := map[string]bool{}
+	for _, j := range order[:stuck] {
+		bad[j.ID] = true
+	}
+	s.delFail = func(key string) bool {
+		for id := range bad {
+			if strings.Contains(key, "/"+id+"/") {
+				return true
+			}
+		}
+		return false
+	}
+	countExpired := func() int {
+		n := 0
+		for _, j := range order {
+			if j, _ := db.Job(ctx, tn.ID, j.ID); j.State == store.StateExpired {
+				n++
+			}
+		}
+		return n
+	}
+	// The first sweep stops at the stuck jobs, the second starts after
+	// them and tries them again at its end; so does the third.
+	for i := range 3 {
+		if err := m.SweepNow(ctx); !errors.Is(err, errOutOfReach) {
+			t.Errorf("sweep %d: %v", i, err)
+		}
+		want := free
+		if i == 0 {
+			want = 0
+		}
+		if n := countExpired(); n != want {
+			t.Errorf("%d jobs expired after sweep %d, want %d", n, i, want)
+		}
+	}
+	for _, j := range order {
+		if j, _ := db.Job(ctx, tn.ID, j.ID); bad[j.ID] && j.State == store.StateExpired {
+			t.Errorf("job %s expired with its files left", j.ID)
+		}
+	}
+	// Removable again: they go too.
+	s.delFail = nil
+	if err := m.SweepNow(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if n := countExpired(); n != stuck+free {
+		t.Errorf("%d jobs expired, want all %d", n, stuck+free)
 	}
 }
