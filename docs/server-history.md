@@ -4063,3 +4063,14 @@ on PostgreSQL 16 (`INVOCHECK_TEST_PG`).
   provider holds both logins at its token endpoint until both are
   there; fails without the fix, with a 500, and with only BP2's check,
   with a 403).
+
+Reviewed and left as they are (besides those of BO): sessions opened
+through the old issuer outlive a change of issuer or client id (they
+were made for the right person at the time; an owner who distrusts the
+old provider disables or unlinks the users concerned, which ends their
+sessions); an OIDC login under way while an administrator disallows OIDC
+for the tenant, or an owner switches auto provisioning off or changes
+the allowed groups, still finishes under the settings it read when it
+began its callback (seconds, and no identity is confused, unlike BP1);
+the warning of an API key's last use that could not be recorded is also
+written for a client that left meanwhile.
