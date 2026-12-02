@@ -637,7 +637,11 @@ an environment variable `INVOCHECK_` plus the key path in upper case
 `INVOCHECK_HTTP_TRUST_PROXY=10.0.0.0/8,192.168.0.0/16`). The environment wins over the file, the
 file over the defaults. String values in the file may refer to the
 environment as `${NAME}`. `-print-config` prints the effective
-configuration, with secrets masked. Unknown keys are errors.
+configuration, with secrets masked. Unknown keys in the file are errors;
+a variable starting with `INVOCHECK_` that is no key (a typo such as
+`INVOCHECK_DATABASE_DNS`) is ignored, and the server warns of it at its
+start (log) or on stderr for a command, unless the file refers to it as
+`${NAME}`.
 [deploy/server.example.yaml](deploy/server.example.yaml) lists all keys
 with their defaults; the main ones:
 

@@ -1,0 +1,47 @@
+package config
+
+import (
+	"os"
+	"reflect"
+	"slices"
+	"strings"
+)
+
+// OtherEnv are the variables with EnvPrefix that the programs read
+// themselves, outside the configuration.
+var OtherEnv = []string{
+	"INVOCHECK_CONFIG",       // invocheck-server -config
+	"INVOCHECK_LOADTEST_KEY", // invocheck-server loadtest -key
+}
+
+// UnknownEnv returns, sorted, the names of environ (as os.Environ gives
+// it) that start with EnvPrefix but are no configuration key, none of
+// OtherEnv and not referred to as ${NAME} in the configuration file at
+// path (if any). Load ignores such a variable, as it reads only the
+// variables of its keys, so a typo (INVOCHECK_DATABASE_DNS) leaves the
+// setting at its default without a word; the server warns of them at its
+// start instead. The YAML file, by contrast, refuses an unknown key.
+func UnknownEnv(path string, environ []string) []string {
+	known := map[string]bool{}
+	for _, n := range OtherEnv {
+		known[n] = true
+	}
+	var c Config
+	walk(reflect.ValueOf(&c).Elem(), "", func(_ reflect.Value, key string) { known[EnvName(key)] = true })
+	if path != "" {
+		if b, err := os.ReadFile(path); err == nil {
+			for _, m := range envRef.FindAllStringSubmatch(string(b), -1) {
+				known[m[1]] = true
+			}
+		}
+	}
+	var out []string
+	for _, kv := range environ {
+		name, _, _ := strings.Cut(kv, "=")
+		if strings.HasPrefix(name, EnvPrefix) && !known[name] && !strings.HasPrefix(name, EnvPrefix+"TEST_") {
+			out = append(out, name)
+		}
+	}
+	slices.Sort(out)
+	return slices.Compact(out)
+}

@@ -73,6 +73,14 @@ func run(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "invocheck-server:", err)
 		return 1
 	}
+	// A variable that is no key is ignored by Load: name it, so a typo
+	// does not leave a setting at its default unnoticed.
+	unknown := config.UnknownEnv(*path, os.Environ())
+	if fs.NArg() > 0 || *printConfig {
+		for _, n := range unknown {
+			fmt.Fprintf(stderr, "invocheck-server: warning: %s is no configuration key and is ignored\n", n)
+		}
+	}
 	if fs.NArg() > 0 {
 		return command(cfg, fs.Args(), os.Stdin, stdout, stderr)
 	}
@@ -86,6 +94,9 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return 0
 	}
 	log := newLogger(cfg.Log, stderr)
+	for _, n := range unknown {
+		log.Warn("environment variable is no configuration key and is ignored", "name", n)
+	}
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGTERM, os.Interrupt)
 	defer stop()
 	ln, err := activatedListener()

@@ -30,6 +30,23 @@ func TestPrintConfig(t *testing.T) {
 	}
 }
 
+// A variable with the prefix that is no key is named on stderr (Load
+// ignores it); the keys are not.
+func TestUnknownEnvironmentWarned(t *testing.T) {
+	t.Setenv("INVOCHECK_HTTP_MAX_BODY", "1MiB")
+	t.Setenv("INVOCHECK_HTTP_MAX_BDOY", "2MiB")
+	var out, errb bytes.Buffer
+	if code := run([]string{"-print-config"}, &out, &errb); code != 0 {
+		t.Fatalf("exit %d: %s", code, errb.String())
+	}
+	if !strings.Contains(errb.String(), "warning: INVOCHECK_HTTP_MAX_BDOY is no configuration key") {
+		t.Errorf("no warning of the unknown variable: %q", errb.String())
+	}
+	if strings.Contains(errb.String(), "INVOCHECK_HTTP_MAX_BODY") {
+		t.Errorf("a key is warned of: %q", errb.String())
+	}
+}
+
 func TestBadConfig(t *testing.T) {
 	t.Setenv("INVOCHECK_ROLE", "boss")
 	var out, errb bytes.Buffer

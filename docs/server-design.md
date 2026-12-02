@@ -754,7 +754,8 @@ One YAML file (`-config /etc/invocheck/server.yaml`,
 `INVOCHECK_HTTP_LISTEN`). Secrets may be given as `${ENV}` references in
 the file or as `*_file` keys pointing to files (for Docker secrets). The
 server prints the effective configuration on `-print-config` with secrets
-masked. Main keys:
+masked, and warns at its start of a variable `INVOCHECK_...` that is no key
+(the file refuses an unknown key; the environment cannot, it is shared). Main keys:
 
 ```yaml
 role: all-in-one            # gateway | worker | measurement

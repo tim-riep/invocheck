@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"runtime"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -528,5 +529,25 @@ func TestBufferProviderFromEnv(t *testing.T) {
 	}
 	if _, err := Load("", env(map[string]string{"INVOCHECK_BUFFER_PROVIDER_SECURE": "maybe"})); err == nil {
 		t.Error("secure: maybe: no error")
+	}
+}
+
+// An INVOCHECK_ variable that is no key is reported, so the server can
+// warn of a typo that Load ignores; keys, the programs' own variables,
+// the tests' and ${} references of the file are not.
+func TestUnknownEnv(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "c.yaml")
+	if err := os.WriteFile(path, []byte("blob:\n  encryption:\n    master_keys:\n      k1: ${INVOCHECK_MASTER_KEY}\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	env := []string{"PATH=/bin", "INVOCHECK_HTTP_LISTEN=:1", "INVOCHECK_DATABASE_DNS=x", "INVOCHECK_CONFIG=" + path,
+		"INVOCHECK_TEST_PG=x", "INVOCHECK_MASTER_KEY=k", "INVOCHECK_BUFFER_PROVIDER_BUCKET=b", "INVOCHECK_JOBS_WOKRERS=2",
+		"INVOCHECK_JOBS_WOKRERS=3", "INVOCHECK_DATABASE_DSN=x"}
+	got := UnknownEnv(path, env)
+	if want := []string{"INVOCHECK_DATABASE_DNS", "INVOCHECK_JOBS_WOKRERS"}; !slices.Equal(got, want) {
+		t.Errorf("UnknownEnv = %q, want %q", got, want)
+	}
+	if got := UnknownEnv("", env); !slices.Contains(got, "INVOCHECK_MASTER_KEY") {
+		t.Errorf("without the file, INVOCHECK_MASTER_KEY is not reported: %q", got)
 	}
 }
