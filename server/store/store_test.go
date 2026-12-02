@@ -418,3 +418,27 @@ func TestSessionNotAfterANewPassword(t *testing.T) {
 		t.Fatalf("a session for the new password: %v", err)
 	}
 }
+
+// Nor is a session made for a single sign-on link the user no longer
+// has: an OIDC login that read the user before an owner unlinked it,
+// which ended the user's sessions, starts none after it (BN5).
+func TestSessionNotAfterAnUnlink(t *testing.T) {
+	ctx := context.Background()
+	d := open(t)
+	a, _ := d.CreateTenant(ctx, "acme", "")
+	u, _ := d.CreateUser(ctx, a.ID, "u@acme.test", "", RoleMember)
+	if err := d.SetOIDCSubject(ctx, a.ID, u.ID, "sub-1"); err != nil {
+		t.Fatal(err)
+	}
+	linked, err := d.UserByOIDCSubject(ctx, a.ID, "sub-1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := d.ClearOIDCSubject(ctx, a.ID, u.ID, ""); err != nil {
+		t.Fatal(err)
+	}
+	s := &Session{ID: "late", TenantID: a.ID, CSRFToken: "c", ExpiresAt: time.Now().Add(time.Hour), User: *linked}
+	if err := d.CreateSession(ctx, s, "", ""); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("a session for the removed link: %v, want ErrNotFound", err)
+	}
+}

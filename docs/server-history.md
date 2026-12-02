@@ -3939,10 +3939,13 @@ outbox, proxy, checker) four times in a row.
   password login that verified the old password just before an owner
   set a new one (which ends the user's sessions, BN3) made its session
   just after, so the old password got one more session past the reset.
+  The same held for an OIDC login that read the user just before an
+  owner unlinked it from single sign-on (which ends its sessions too).
   `CreateSession` now makes the session only if the user still has the
-  password hash the login read, else `ErrNotFound`, which the tenant's
-  and the admin's login answer as a wrong password (an OIDC login as a
-  failed one). Test: `TestSessionNotAfterANewPassword`.
+  password hash and the single sign-on link the login read, else
+  `ErrNotFound`, which the tenant's and the admin's login answer as a
+  wrong password (an OIDC login as a failed one). Tests:
+  `TestSessionNotAfterANewPassword`, `TestSessionNotAfterAnUnlink`.
 
 The full server suite also ran green on a local PostgreSQL 16
 (`INVOCHECK_TEST_PG`) after BN1.
