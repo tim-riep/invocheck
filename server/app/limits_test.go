@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -381,5 +382,52 @@ func TestJobWaitsForSyncSlot(t *testing.T) {
 	}
 	if started > 900*time.Millisecond {
 		t.Errorf("the job started %s after the slot was freed: not woken", started)
+	}
+}
+
+// takenID is a worker that checks the invoice and then records a job of
+// the check's id, so the panel's record of the check fails.
+type takenID struct {
+	w   checker.Worker
+	db  *store.DB
+	off atomic.Bool
+}
+
+func (k *takenID) Check(ctx context.Context, req checker.Request) (*invocheck.Report, error) {
+	rep, err := k.w.Check(ctx, req)
+	if err == nil && !k.off.Load() {
+		err = k.db.CreateJob(ctx, &store.Job{ID: req.ID, TenantID: req.TenantID, Mode: store.ModeSync, State: store.StateDone,
+			ExpiresAt: k.db.Now().Add(time.Hour)})
+	}
+	return rep, err
+}
+
+// A panel upload whose check could not be recorded shows an error, not
+// the report, and is taken back from the daily quota: the user gets
+// nothing for it and may try again.
+func TestPanelUploadNotRecordedIsRefunded(t *testing.T) {
+	k := &takenID{w: local(t)}
+	f := newPanelServerWith(t, nil, true, k)
+	k.db = f.db
+	g := limits.New(f.db, nil, nil)
+	g.SetDefaults(store.Limits{DailyQuota: 5})
+	f.pn.SetLimits(g)
+	b := f.english(t)
+	b.login("acme", "owner@acme.test")
+	b.get("/acme/panel/upload")
+	ct, mb := multipartBody(t, map[string]string{"csrf": b.csrf, "lang": "en"}, read(t, validCase))
+	req, _ := http.NewRequest("POST", f.URL+"/acme/panel/upload", strings.NewReader(string(mb)))
+	req.Header.Set("Content-Type", ct)
+	resp, body := b.do(req)
+	wantStatus(t, "upload not recorded", resp, body, http.StatusInternalServerError)
+	acme, _ := f.db.TenantBySlug(context.Background(), "acme")
+	if n, err := f.db.DailyChecks(context.Background(), acme.ID); err != nil || n != 0 {
+		t.Errorf("checks counted today after an upload not recorded: %d, %v; want 0", n, err)
+	}
+	// A recorded upload counts.
+	k.off.Store(true)
+	uploadInvoiceAt(t, b, "/acme")
+	if n, err := f.db.DailyChecks(context.Background(), acme.ID); err != nil || n != 1 {
+		t.Errorf("checks counted today after a recorded upload: %d, %v; want 1", n, err)
 	}
 }

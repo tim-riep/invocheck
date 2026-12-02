@@ -126,7 +126,8 @@ func (p *Panel) upload(w http.ResponseWriter, r *http.Request, rq *request) {
 		again(http.StatusRequestEntityTooLarge, "upload.too_large")
 		return
 	}
-	done, no, err := p.o.Limits.Admit(r.Context(), rq.tenant.ID, true)
+	accepted := p.o.Limits.Now()
+	done, no, err := p.o.Limits.AdmitAt(r.Context(), rq.tenant.ID, true, accepted)
 	if err != nil {
 		p.internal(w, rq, err)
 		return
@@ -158,6 +159,11 @@ func (p *Panel) upload(w http.ResponseWriter, r *http.Request, rq *request) {
 	}
 	sub := jobs.Submission{TenantID: rq.tenant.ID, TenantSlug: rq.tenant.Slug, Data: data, Name: fh.Filename, HTML: true}
 	if _, err := p.o.Jobs.RecordSync(context.WithoutCancel(r.Context()), sub, id, rep); err != nil {
+		// The user gets an error, not the report (the panel shows a
+		// check by its record): the check is taken back from the daily
+		// quota, as one the server could not do. The API answers the
+		// report and keeps the count.
+		p.o.Limits.RefundJob(r.Context(), rq.tenant.ID, accepted)
 		p.internal(w, rq, err)
 		return
 	}
