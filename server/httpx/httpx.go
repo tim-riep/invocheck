@@ -274,7 +274,12 @@ func RealClient(trust []string) func(http.Handler) http.Handler {
 				hops := strings.Split(strings.Join(r.Header.Values("X-Forwarded-For"), ","), ",")
 				for i := len(hops) - 1; i >= 0; i-- {
 					h, err := netip.ParseAddr(strings.TrimSpace(hops[i]))
-					if err != nil {
+					// A zone (fe80::1%eth0) names an interface of the
+					// host that wrote it, never a client on the way;
+					// it is any text, and as a client address it went
+					// into the sessions' rows, which PostgreSQL
+					// refuses for a NUL or bytes that are not UTF-8.
+					if err != nil || h.Zone() != "" {
 						break // a malformed hop: trust nothing left of it
 					}
 					if !trusted(h) {
