@@ -1589,343 +1589,199 @@ instead of advisory locks and the fixed-window drift of H4.
 ## 5. Deviations and additions: summary
 
 What the build does differently from sections 1 to 4, and what came on
-top of the milestones, in short. The full record, milestone by milestone
-and review finding by finding with the reasons, is
-[server-history.md](server-history.md); the letters below (R1, U4, ...)
-are its finding numbers.
+top of the milestones, in short. The reasons, milestone by milestone and
+review finding by finding, are in [server-history.md](server-history.md);
+the letters in brackets (R1, AU1, ...) are its finding numbers.
 
-### Architecture and code layout
+### Code and dependencies
 
-- One `invocheck.Checker` serves all checks; the HTML report and the
-  language are chosen per check (`CheckWith`), not per Checker.
-- The wiring of resolver, API, panels and middleware is `server/app`, so
-  the whole stack is tested with `httptest`. Packages per concern:
-  `store` (one `*store.DB`, every tenant query has the tenant id in its
-  `WHERE`), `jobs`, `callback`, `panel` (tenant and admin panel in one
-  package, sharing sessions, CSRF, texts and headers), `auth/oidc`,
-  `measure` and `measure/outbox`, `workerapi` and `proxy` (the gateway's
-  `Pool` is itself a `checker.Worker`), `blob` and `retention`,
-  `metrics`, `limits`.
-- `main.db` is SQLite (WAL, `busy_timeout` 10 s, immediate
-  transactions, at most 8 connections) with numbered migrations;
-  `measure.db` and `outbox.db` use `PRAGMA user_version` instead. The
-  paths are escaped in their URIs (`internal/sqliteuri`), so a name with
-  `?`, `#` or `%` opens that file (AE4).
-- Dependencies are kept few: no Prometheus client (a hand-written
-  exporter), no web framework. The server module needs Go 1.26 (the
-  fixes of golang.org/x/crypto and x/net of late 2026 require it; Go 1.25
-  is no longer supported); the library stays at Go 1.25.
+- One `invocheck.Checker` serves every check; report language and HTML
+  are chosen per check. `server/app` wires resolver, API, panels and
+  middleware, so the whole stack is tested with `httptest`. One package
+  per concern (`store`, `jobs`, `callback`, `panel`, `auth/oidc`,
+  `measure`, `workerapi`, `proxy`, `blob`, `retention`, `limits`, ...).
+  Every tenant query of `store` has the tenant id in its `WHERE`.
+- `main.db` is SQLite (WAL, immediate transactions) with numbered
+  migrations; PostgreSQL has the same versions. No web framework, no
+  Prometheus client. The server module needs Go 1.26, the library Go 1.25.
+- The OpenAPI description is written by hand; tests keep its routes,
+  fields and error codes in step with the code.
 
 ### API, jobs and callbacks
 
-- The OpenAPI description is written by hand, not generated from the
-  code; tests keep its routes, schema fields and error codes in step
-  with the code (types and descriptions are kept by review). `/openapi.yaml` is open to everyone, as the routes and error
-  codes are no secret.
+- API keys carry a random 8-character prefix per tenant; another
+  tenant's key is 404 before any query; no or an unknown key is 401, a
+  revoked or expired one 403.
+- Sync checks are recorded as jobs; the check id is the job id and
+  travels to the worker and into the measurement (D3, P2).
+- `jobs.max_attempts` counts starts, so an input that kills its process
+  fails after a few tries (O1); a panicking check is an error of that
+  check (AA2); a job without a healthy worker waits
+  `jobs.no_worker_wait` without counting (R4).
+- Expiry: a job expires from its creation while it waits and from its
+  end afterwards; its row stays `buffer.keep_expired` so a GET answers
+  410; a job still queued at its expiry fails with its callback (U4). A
+  job is held while its callback is pending or its archive is due (Z3).
+- The job list pages by a cursor of id and creation time (C1).
+- Callbacks: 9 attempts with the same body; the guard resolves and dials
+  each address itself and refuses every non-public address in every
+  form, with `callback.allow_networks`/`deny_networks` as exceptions
+  (S2, Q1, Q2, Q5, Z4); no redirects; each tenant gets at most half of
+  the delivery slots while others wait (V5).
 
-- API keys carry an 8-character random prefix per tenant; a key of
-  another tenant is 404 before any query, and the shared API finds the
-  tenant from the key. No key or an unknown key is 401, a revoked or
-  expired one 403.
-- Expired jobs keep their row for `buffer.keep_expired` so a GET can
-  answer 410; a job's expiry runs from its creation while it waits and
-  from its end once it ends. A job still queued at its expiry is failed
-  with a message and gets its callback (U4); the list shows a job past
-  its expiry as `expired` (P3). The sweep expires jobs and deletes
-  their rows 1000 at a time, each batch its own transaction (AG3).
-- A job is held in the buffer while its callback is pending and, with
-  retention on, until it is archived (Z3).
-- `jobs.max_attempts` counts starts, so an invoice that kills its
-  process or its workers fails after a few tries (O1); a check that
-  panics is an error of its check, not a crash, and gives its tenant's
-  slot back (AA2); a job that finds
-  no healthy worker waits up to `jobs.no_worker_wait` without counting
-  (R4).
-- Callbacks: `len(schedule)+1` attempts (9), the same body at every
-  attempt, a refused host or a disabled tenant counts as a failed
-  attempt. The guard resolves and dials each address itself, refuses
-  every non-public address in all IPv4 and IPv6 forms (S2, Q2, Q5), and
-  errors name no internal address or resolver (S3, W1);
-  `callback.allow_networks` and `deny_networks` open or close single
-  networks (Z4, Q1). Each tenant gets at most half the delivery slots
-  while others wait (V5).
-- Sync checks are recorded as jobs (D3); the check id is the job id and
-  travels to the worker and into the measurement (P2).
-- The job list's `next` (API and panel) is a cursor of the last job's id
-  and creation time, so the paging goes on when that job is deleted
-  meanwhile, as by a client that fetches a page and deletes its jobs; a
-  bare job id is still taken (C1).
+### Fairness and limits
 
-### Fairness and tenant limits
-
-- The job queue is one FIFO per tenant taken in turn (round robin), with
-  `jobs.tenant_queue` as a cap of places per tenant (V4); a queued job
-  that is deleted or failed at its expiry gives its place back at once
-  (B1).
-- Limits per tenant, set in the admin panel or with `tenant set-limits`
-  and defaulted by `tenant_limits`: checks at once (sync checks are
-  refused with 429, jobs wait for a slot), API requests a minute (token
-  bucket), the largest upload, and a daily quota in `main.db` counted
-  when a check is accepted and taken back when the server failed it, from the day it was
-  accepted (K1, J1); a job is created with the time it was counted at
-  (H1); a job refused for a full queue is not counted at all, the queue
-  is asked first (AB2). The running counts
-  and buckets live in the gateway's memory; on PostgreSQL the requests a
-  minute and the checks at once are also counted in the database, so
-  the limits hold across the gateways (H4, AS1).
+- The queue is the jobs table, taken round robin by tenant, with
+  `jobs.tenant_queue` places per tenant (V4, B1).
+- Per tenant (admin panel, `tenant set-limits`, defaults in
+  `tenant_limits`): checks at once (sync 429, jobs wait), API requests a
+  minute, largest upload, and a daily quota counted at acceptance and
+  taken back when the server failed the check (K1, J1, H1, AB2).
+- On PostgreSQL the requests a minute, the checks at once and the login
+  limits are also counted in the database (`rate_counters`,
+  `check_slots`), so they hold across gateways; a database error lets
+  the request through and the gateway's own limit still holds (H4, AS1).
 
 ### Panels and logins
 
-- Session ids are stored hashed; one `__Host-` session cookie per host,
-  so in path mode a browser holds one panel session at a time (checked
-  against the tenant of the address, so a matter of convenience). The
-  login form uses a double-submit cookie.
-- Login limits per address (the real client behind a trusted proxy,
-  IPv6 by /64) and per user; the user's bucket is charged only when the
-  address has attempts left (V1); on PostgreSQL both are counted across
-  the gateways too, and a successful login forgets the user's count
-  there as in memory (H4, AU5). At most four password hashes are
-  computed at once (S5); an unknown user and a user without a password
-  cost one hash too (S6).
-- A new password ends the user's other sessions (W2), and so does
-  unlinking a user's single sign-on account (AB1); disabling a user,
-  or a tenant in the admin panel or with `tenant disable`, ends their
-  sessions in the same write, so enabling them again revives none (A1).
-- Statistics also on the tenant panel (`/panel/stats`, every member):
-  the admin's page with the tenant fixed; counts only, no other tenant
-  (D9 keeps invoices from admins, not counts from tenants). Duplicates
-  are derived, countable − documents per group, so a measurement server
-  of an older version needs no change. The overview's chart of the last
-  14 days waits at most 3 seconds for the measurement and is left out if
-  it cannot be read (F2).
-- The HTML report is shown in a sandboxed frame from its own URL with
-  its own CSP; downloads of the input and reports carry the API's
-  sandboxing policy (X3). The statistics CSV guards every cell against
-  formulas (X4).
-- OIDC: the flow lives in a `__Host-` cookie bound to the tenant and
-  used once, with state, nonce and PKCE; providers are reached through a
-  dialer that refuses non-public addresses and answers are capped at
-  1 MiB (S4). Users are found by subject, then by verified address;
-  another issuer or client id unlinks all users (V3) and asks for the
-  client secret again (U3).
-- Shared entry: exact e-mail domains, a neutral 401 and a fixed delay for
-  every address; the shared API takes the tenant from the key.
-- TTLs: `buffer.max_ttl` and the administrator's per-tenant cap apply to
-  choices made before (N3); the forms show the value as it applies (L1);
-  `buffer.ttl` above `buffer.max_ttl` is refused (L2); days above 36,500
-  are refused (X5); the CLI's `tenant set-buffer-ttl` refuses a TTL above
-  the tenant's cap as the panel does (G1). The panels write TTLs short (7d, 36h,
-  1h30m), in a form `parseTTL` reads back.
-- Accessibility (on top of 2.9): skip link, focus ring, labelled
-  controls and navigation, a table of every chart's numbers in its
-  figure, a dark scheme, a phone layout; checked on every page by
-  `a11y_test.go`. The "Data export" link shows only when the retention
-  service runs (the page needs it; it was a link to a 404 before).
+- Session ids are stored hashed, in one `__Host-` cookie per host; the
+  login form uses a double-submit cookie. A new password, an unlinked
+  single sign-on account, or disabling a user or tenant ends the
+  sessions concerned (W2, AB1, A1).
+- Login limits per address (IPv6 by /64, the real client behind a
+  trusted proxy) and per user; at most four password hashes at once, and
+  an unknown user costs a hash too (V1, S5, S6, AU5).
+- OIDC: the flow (state, nonce, PKCE verifier) lives in a `__Host-`
+  cookie bound to the tenant and used once, so any gateway finishes it
+  (H5); providers are reached only on public addresses, answers capped
+  at 1 MiB (S4). Users are found by subject, then by verified address; a
+  new issuer or client id unlinks every user and asks for the secret
+  again (V3, U3).
+- Shared entry: exact e-mail domains, a neutral 401 and a fixed delay
+  for every address; the shared API takes the tenant from the key.
+- Statistics on the tenant panel too, counts of the own tenant only;
+  the overview's chart waits at most 3 s for the measurement (F2).
+- The HTML report is shown in a sandboxed frame with its own CSP;
+  downloads carry the API's sandboxing policy; the statistics CSV guards
+  cells against formulas (X3, X4).
+- TTLs: `buffer.max_ttl` and the per-tenant cap bound every choice, also
+  older ones and the CLI's; the forms show the value that applies (N3,
+  L1, L2, X5, G1).
+- Accessibility beyond 2.9 (skip link, focus ring, labels, chart data as
+  tables, dark scheme, phone layout), checked on every page by
+  `a11y_test.go`.
 
-### Gateway and workers
+### Gateway, workers and input limits
 
-- A worker's healthz is 200 whenever it serves (a busy worker is not a
-  sick one); the gateway balances by its own in-flight count, and three
-  failures in a row mark a worker down.
-- Failover on a refused connection, on 502 and 503, and on an answer cut
-  off mid-way (P4); a worker's 503 `busy` is tried elsewhere without
-  counting against the worker (R2). A check whose workers broke after it
-  was sent counts as an attempt (O1).
-- `workers.check_timeout` bounds the whole check across attempts; write
-  timeouts shorter than the check timeouts are refused (W6).
-- The worker's upload slots are taken after its secret is checked (T1).
-
-### Input limits
-
-- `http.max_uploads` (8) bounds the large bodies held at once, after the
-  credentials are checked (R2, W4); anonymous forms are capped at 64 KiB.
-- The library's format detection refuses more than 10,000 levels of
-  nesting (W3), more than `http.max_nodes` nodes (X1), start tags of more
-  than 10,000 attributes in any encoding (X2, Y1, Y2), any DOCTYPE (Y4)
-  and more than 8 million copied namespace bindings (Y5), so a check's
-  memory and time are bounded by its input. Rules that grow with the
-  square of repeated elements remain, bounded by the check timeouts.
+- A busy worker's healthz is still 200; the gateway balances by its own
+  in-flight count and marks a worker down after three failures. It fails
+  over on refused connections, 502/503 and cut-off answers; a worker's
+  `busy` does not count against it (P4, R2, O1).
+- `workers.check_timeout` bounds a check across attempts; write timeouts
+  shorter than it are refused (W6).
+- `http.max_uploads` bounds the large bodies held at once, after the
+  credentials (R2, W4, T1). The format detection refuses deep nesting,
+  too many nodes or attributes, any DOCTYPE and namespace blow-ups (W3,
+  X1, X2, Y1 to Y5), so a check's memory is bounded by its input; rules
+  quadratic in repeated elements remain, bounded by the timeouts.
 
 ### Measurement
 
-- Every process reports through the durable outbox, also all-in-one
-  into its own store, so there is one path with batch ids and
-  idempotence. A batch the server refuses (400, 413, 422) is dropped at
-  once instead of blocking the order (R1), as is one whose text
-  PostgreSQL could not store (AU6); unknown fields are ignored, so newer
-  workers can report to an older server (S1).
-- Events carry the check id, so a failover or a restarted job counts
-  once (P2). Events and batch ids are kept for `measurement.keep_events`
-  and pruned in chunks (T3, V6); `daily` and `documents` stay. Events
-  outside 2000 to 9999 are refused (Z5); the ingest stops reading at the
-  first event over the limit (Q4).
-- A document counts in the group of its earliest check, also when that
-  check arrives after a later one (E1).
-- On PostgreSQL concurrent batches take their row locks in one order, so
-  they do not deadlock (AT4).
+- Every process reports through the durable outbox (all-in-one too),
+  with batch ids and idempotence; a batch the server refuses is dropped
+  instead of blocking the order (R1, AU6); unknown fields are ignored so
+  newer workers can report to an older server (S1).
+- The check id makes a failover or restart count once (P2); a document
+  counts in the group of its earliest check, whatever the arrival order
+  (E1). Events are pruned after `measurement.keep_events` in chunks;
+  `daily` and `documents` stay (T3, V6).
+- On PostgreSQL several measurement servers share one database:
+  batches lock rows in one order, and a server leaves an existing schema
+  alone at its start, so they do not deadlock (AT4, AV4).
 
 ### Retention and storage
 
-- Providers are configured by name (`blob.providers`); the admin form
-  offers the names, and names of one place (directory; server, login
-  and directory; endpoint, bucket and prefix) share one provider, a
-  default port spelled out or not (AK1, AL1, AN2);
-  places one inside another are warned of at the start (AL3), and a
-  tenant whose slug names the inner place's directory (or that of
-  `data_dir` inside an fs root) is not deleted (AM2). Keys are
-  refused, not repaired; the `fs` provider opens everything through an
-  `os.Root`.
-- Done jobs are archived in the background after they finish and by an
-  hourly sweep; one goroutine archives a job at a time (U2). A failing
-  provider is skipped for the rest of a sweep and does not hold the
-  others' archivings or deletions (R5, Z1, Z2). Archives past their date
-  are not served or listed (Q3, P1).
-- SFTP pins the host key; SFTP and S3 connections drop after `timeout`
-  without progress (U1, W5). Every provider lists in key order as it
-  walks, a page or a directory at a time, never all keys first (AE3,
-  AI2); names no key can have, and a prefix below an object, list
-  nothing (AJ2, AJ3). The `.tmp-` files of an interrupted write go
-  with the archive at its date, with the tenant and by `retention
-  reconcile` (AO2). The S3 bucket is not created by the
-  server.
-- Archivings and recounts are serialised per tenant so the usage stays
-  right (N1).
-- Encryption at rest (added, not in the original plan): optional
-  envelope encryption of the archive (2.12), per-tenant data keys wrapped
-  by configured master keys, rotation without re-encrypting objects, a
-  migration command for plain archives, and the state in both panels and
-  `keys status`. The master key is a configuration secret, not a KMS;
-  the job buffer and `main.db` are not encrypted (the callback secret
-  stays in clear, D7).
+- Providers are configured by name (`blob.providers`); names of the
+  same place share one provider, nested places are warned of, keys are
+  refused rather than repaired, `fs` opens everything through an
+  `os.Root` (AK1, AL1, AL3, AM2, AN2).
+- Done jobs are archived right after they end and by an hourly sweep;
+  a failing provider is skipped without holding the others (U2, R5, Z1,
+  Z2). On a shared database the sweep leaves jobs younger than ten
+  minutes to the gateway that ran them (AT2). Expired archives are not
+  served (Q3, P1).
+- SFTP pins the host key; SFTP and S3 time out without progress (U1,
+  W5). Listings walk in key order a page at a time (AE3, AI2); leftovers
+  of interrupted writes go with their archive (AO2). The S3 bucket is not
+  created by the server; stale multipart uploads need a lifecycle rule
+  (MinIO: `MINIO_API_STALE_UPLOADS_EXPIRY`, set in the compose file).
+- Archivings and recounts of a tenant's usage are serialised in a
+  process (N1).
+- Optional envelope encryption of the archive and of a buffer provider
+  (2.12, added): per-tenant data keys under configured master keys,
+  rotation without re-encryption, a migration command. `main.db` and the
+  default buffer are not encrypted (D7).
 
 ### Operations
 
-- PostgreSQL as an optional main database (H1, `database.driver`): the
-  same repositories and migration versions as SQLite; `db backup` and
-  `db restore` of the main database refuse there (pg_dump or PITR
-  instead). Sweepers that must run once among several gateways take a
-  lease row (`leader_leases`, H6) rather than a PostgreSQL advisory lock,
-  which would be tied to one pooled connection; only the migrations use
-  an advisory lock, scoped to their transaction. Text from clients that
-  PostgreSQL cannot hold (a NUL byte, bytes that are not UTF-8) is
-  refused, cleaned, or looked up as not found before it reaches the
-  database, and rate keys with it are stored hashed, so both drivers
-  answer alike (AU1); so is text from outside, a callback receiver's
-  reason phrase (bounded to 300 bytes) and an OIDC provider's subject
-  (at most 255 bytes) (AV1 to AV3), and a domain the admin panel
-  removes by its path (AW2).
-- Rate limits across gateways (H4) count in `rate_counters` only on
-  PostgreSQL, behind the buckets in memory, and fail open on a database
-  error.
-- The job queue is the jobs table (H2): runners claim jobs under leases
-  instead of popping an in-memory queue; the round robin over tenants is
-  kept by a `turn` column, taken on the database server's clock like
-  the leases (AT1); no `LISTEN/NOTIFY`, idle runners poll the
-  table every second; on SQLite a start still queues every running job
-  again at once, on PostgreSQL only expired leases are (`jobs.leases`).
-  PostgreSQL 13 or later; CI tests 13, the HA test 17 (AT3).
-- The job buffer is a blob store (H3, `buffer.provider`): the default
-  stays `data_dir/buffer` in the clear and without a sync per file; a
-  configured provider must be apart from the archive's providers and is
-  sealed with `blob.encryption`.
-- The measurement database may be PostgreSQL (H7,
-  `measurement.database`), a setting of its own rather than the main
-  database's; `db copy` (H9) moves `main.db` and `measure.db` of a
-  stopped single node into empty PostgreSQL databases, text PostgreSQL
-  refuses made valid (AU2); a measurement server leaves a schema
-  made already alone at its start, so it cannot deadlock with another
-  server's ingest (AV4).
-- Audit log (`audit_log` in `main.db`, kept `audit.retention`, 365
-  days): logins, failed logins, logouts and every change by the panels
-  and the subcommands, never a secret; writing it never fails a request.
-  Owners see their tenant's at `/panel/audit` (an administrator's
-  address hidden, AC5), administrators all at `/admin/audit`, the CLI
-  with `audit list`.
-- Backup: `db backup` copies `main.db` (or `-db measure`, `outbox`)
-  online with `VACUUM INTO`, readable by its owner only (AC2). The
-  buffer is not backed up, the archives with the providers' own means
-  (README).
-- Restore: `db restore -yes` runs with the server stopped; there is no
-  online restore. It checks integrity and schema version, keeps the
-  replaced file and migrates an older backup. It ends every session
-  (AE1). From the replaced database it keeps:
-  - the ids of tenants the backup lacks, as taken (AD4);
-  - keys revoked, users disabled and tenants disabled or deleted since
-    (AF1);
-  - single sign-on links removed since, as removed, and links replaced
-    since, as replaced, where the backup's tenant has the same issuer
-    and client id, else removed (AK2, AM1, AN1).
-- After a restore, `retention reconcile` records the archives made
-  after the backup, whose rows were lost (AH1). It takes only keys with
-  the server's job ids (AJ1) and leaves those younger than ten minutes,
-  which a running server may still be writing (AI1), and a "second
-  copy" that looks like the archive's own objects through another name
-  of their place, times compared to the second (AN3, AO1); `-grace`
-  sets another age than ten minutes for a server that is stopped, as
-  right after the restore. The buffer's files
-  of jobs without a row go at the next start (AH2).
-- Tenant export: `tenant export`, the admin panel and the owners' "Data
-  export" page write one ZIP of all rows and files of a tenant, without
-  secrets, a page of rows at a time (AD1). The panels write one export
-  of a tenant at a time, two at most, with an hour for each (AC1, AE2);
-  a crash's leftover goes at the next start (AD3).
-- Tenant deletion: `tenant delete -confirm` and the admin panel (type
-  the slug) disable the tenant, then delete its objects below `{slug}/`
-  in every provider (as they are listed, AE3), its buffer and its rows,
-  and the buffer and objects once more after the rows (AC3, AF2). A
-  failing provider leaves it disabled for a second run. Its id is never
-  given again, as the measurement keeps counts by id.
-- Prometheus metrics on a separate `metrics.listen` with an optional
-  bearer, tenant labels bounded by `metrics.max_tenants`, status as
-  class.
-- Deployment: a `scratch` image with `-healthcheck URL`; the compose
-  stack (gateway, two workers, measurement, MinIO, SFTP) is tested end
-  to end by `deploy/e2e/run.sh`: checks (XML and ZUGFeRD PDF), jobs with
-  polling and callbacks, archives in MinIO and SFTP, statistics,
-  failover, measurement outage, metrics, tenant limits (429, 413),
-  backup of the three databases, restore with `retention reconcile`,
-  tenant export and deletion. Incomplete S3 multipart uploads: MinIO
-  refuses the lifecycle rule `AbortIncompleteMultipartUpload` and
-  removes them after `MINIO_API_STALE_UPLOADS_EXPIRY` (set to 24h in the
-  compose file); other S3 services need the rule on the bucket (README).
-  Linux packages (.deb, .rpm, tarball,
-  reproducible) run as the user `invocheck` under a hardened unit with
-  optional socket activation, and the CI installs the .deb under
-  systemd and checks an invoice.
-- `invocheck-server loadtest` measures sync checks and jobs against a
-  running server or one in the process (with profiles). It showed the
-  checks CPU-bound with half the CPUs idle on 4 cores, so `jobs.workers`
-  and `workers.slots` default to the process's CPUs, 2 to 4, which
-  doubled the throughput there; the rest is go-xslt's
-  (docs/go-xslt-notes.md).
+- PostgreSQL is an optional main database (H1) with the same
+  repositories; `db backup`/`db restore` refuse there (use pg_dump or
+  PITR). Sweepers that must run once take a lease row
+  (`leader_leases`, H6), not an advisory lock. Text PostgreSQL cannot
+  hold (NUL, not UTF-8) from clients, callback receivers or OIDC
+  providers is refused, cleaned or treated as not found before it
+  reaches the database, so both drivers answer alike (AU1 to AU4, AV1 to
+  AV3, AW2).
+- Jobs are claimed from the table under leases (H2) with the turn and
+  the leases on the database server's clock (AT1); idle runners poll
+  every second. PostgreSQL 13 or later.
+- The job buffer can be a blob provider shared by the gateways (H3);
+  the measurement database can be PostgreSQL (H7); `db copy` moves a
+  stopped single node's databases to PostgreSQL (H9, AU2).
+- The server warns at its start of an `INVOCHECK_` variable that is no
+  configuration key (AX1).
+- Audit log in `main.db` (`audit.retention`, 365 days) of logins and
+  every change by panels and CLI, never a secret; owners see their
+  tenant's, administrators all (AC5).
+- Backup: `db backup` with `VACUUM INTO`, owner-readable (AC2).
+  Restore: offline only (`db restore -yes`); it checks integrity and
+  version, keeps the replaced file, ends every session, and keeps from
+  the replaced database what was revoked, disabled, deleted or unlinked
+  since, and the ids it gave (AD4, AE1, AF1, AK2, AM1, AN1). Then
+  `retention reconcile` records the archives made after the backup,
+  leaving recent and foreign-looking objects alone (AH1, AI1, AJ1, AN3,
+  AO1).
+- Tenant export (CLI and panels): one ZIP of all rows and files without
+  secrets, page by page, one at a time per tenant (AD1, AC1, AE2).
+  Tenant deletion disables the tenant, then removes objects, buffer and
+  rows, and objects once more; a failing provider leaves it disabled for
+  a second run; its id is never given again (AC3, AF2).
+- Metrics on `metrics.listen` with optional bearer and bounded tenant
+  labels.
+- Deployment: a `scratch` image; the compose stack and the HA stack are
+  tested end to end (`deploy/e2e/run.sh`, `deploy/ha/run.sh`); Linux
+  packages run under a hardened systemd unit and are installed in CI.
+  `invocheck-server loadtest` led to `jobs.workers` and `workers.slots`
+  defaulting to the CPUs (2 to 4).
 
 ### Left as they are (the main ones)
 
 - The document key is a hash without a secret (README, known limits).
 - A deleted check keeps its archive until its date; a provider removed
-  from the configuration holds its tenants' checks in the buffer until
-  their retention days pass.
-- The API serves the HTML report without `sandbox`, so its attachment
-  downloads work; it has `default-src 'none'`.
-- A disabled tenant's queued jobs still run; its callbacks fail and say
-  why.
-- Across gateways, `jobs.queue` and `jobs.tenant_queue` count the queued
-  jobs in the table but only this gateway's submissions still being
-  written, so several gateways together can take a few jobs over the
-  cap; a tenant's limits changed in the admin panel reach the other
-  gateways within five seconds (their cache).
-- A PDF input is stored as `invoice.xml` in the buffer and the archive,
-  like an XML; the API and the panel tell it by its first KiB and serve
-  it as `application/pdf` named `.pdf`. The stored name stays, so the
-  retention providers and links do not change.
-- A restore records the tenants of the database it replaces that the
-  backup lacks as deleted, so their ids stay taken (AD4); restored on a
-  new host without that database, a new tenant can take the id of a
-  tenant created after the backup, whose measurement counts then add up.
-- Across gateways, a recount of the archive usage (admin panel) is not
-  kept apart from an archiving on another gateway (N1 holds in one
-  process): the usage may be off by that archive until the next
-  recount.
-- Not done: weights per tenant in the queue, a history of the limits'
-  usage, an apt/dnf repository and package signatures, per-tenant check
-  durations on the workers.
+  from the configuration keeps its tenants' checks in the buffer until
+  their retention passes.
+- The API serves the HTML report without `sandbox` (it has
+  `default-src 'none'`), so its attachment downloads work.
+- A disabled tenant's queued jobs still run; their callbacks fail and
+  say why.
+- Across gateways the queue caps can be passed by a few jobs, a recount
+  of the archive usage is not kept apart from another gateway's
+  archiving, and changed tenant limits reach other gateways within
+  five seconds.
+- A PDF input is stored as `invoice.xml`; the API and the panel serve
+  it as `application/pdf`.
+- A restore on a new host without the replaced database can give a
+  tenant created after the backup an id again (AD4).
+- Not done: queue weights per tenant, a history of the limits' usage,
+  package repositories and signatures, per-tenant check durations on
+  the workers.
