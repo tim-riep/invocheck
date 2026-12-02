@@ -55,6 +55,20 @@ func (d *DB) OIDCConfig(ctx context.Context, tenantID int64) (*OIDCConfig, error
 // other subjects for the same people. Each user links again on the next
 // login with a verified address.
 func (d *DB) SetOIDCConfig(ctx context.Context, c *OIDCConfig) error {
+	return d.setOIDCConfig(ctx, c, nil)
+}
+
+// SetOIDCConfigBy is SetOIDCConfig on behalf of the tenant's user by,
+// only while by is still enabled with its session alive (ErrActorGone):
+// an owner whose disable came while its request ran could point the
+// tenant at a provider of its own choosing (review BR1). The actor is
+// checked after the configuration's row is written, the order of a
+// login's link (configuration, then user), so the two cannot deadlock.
+func (d *DB) SetOIDCConfigBy(ctx context.Context, c *OIDCConfig, by Actor) error {
+	return d.setOIDCConfig(ctx, c, &by)
+}
+
+func (d *DB) setOIDCConfig(ctx context.Context, c *OIDCConfig, by *Actor) error {
 	return d.tx(ctx, func(tx *dbTx) error {
 		var old, oldClient string
 		err := tx.QueryRowContext(ctx, `SELECT issuer, client_id FROM oidc_configs WHERE tenant_id = ?`, c.TenantID).Scan(&old, &oldClient)
@@ -70,6 +84,11 @@ func (d *DB) SetOIDCConfig(ctx context.Context, c *OIDCConfig) error {
 			c.TenantID, c.Enabled, c.Issuer, c.ClientID, c.ClientSecret, strings.Join(c.Scopes, " "), c.EmailClaim,
 			c.NameClaim, c.GroupsClaim, strings.Join(c.AllowedGroups, " "), c.AutoProvision, d.now()); err != nil {
 			return err
+		}
+		if by != nil {
+			if err := d.actorAlive(ctx, tx, c.TenantID, *by); err != nil {
+				return err
+			}
 		}
 		if old == c.Issuer && oldClient == c.ClientID {
 			return nil

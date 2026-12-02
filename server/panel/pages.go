@@ -355,13 +355,13 @@ func (p *Panel) createUser(w http.ResponseWriter, r *http.Request, rq *request) 
 		p.usersView(w, rq, http.StatusBadRequest, "", "users.short_password", "")
 		return
 	}
-	_, err := p.o.DB.CreateUser(r.Context(), rq.tenant.ID, email, auth.HashPassword(password, p.o.Password), role)
+	_, err := p.o.DB.CreateUserBy(r.Context(), rq.tenant.ID, email, auth.HashPassword(password, p.o.Password), role, actor(rq))
 	if errors.Is(err, store.ErrConflict) {
 		p.usersView(w, rq, http.StatusConflict, "", "users.exists", "")
 		return
 	}
 	if err != nil {
-		p.internal(w, rq, err)
+		p.actionFailed(w, rq, err)
 		return
 	}
 	p.audit(rq, store.AuditUserCreate, email, "role="+role)
@@ -381,7 +381,7 @@ func (p *Panel) userAction(w http.ResponseWriter, r *http.Request, rq *request) 
 		p.notFoundOr(w, rq, err)
 		return
 	}
-	by := store.Actor{UserID: rq.session.User.ID, Session: rq.session.ID}
+	by := actor(rq)
 	switch r.PathValue("action") {
 	case "disable", "enable":
 		enable := r.PathValue("action") == "enable"
@@ -399,7 +399,7 @@ func (p *Panel) userAction(w http.ResponseWriter, r *http.Request, rq *request) 
 			err = p.o.DB.DisableUserBy(r.Context(), rq.tenant.ID, u.ID, by)
 		}
 		if err != nil {
-			p.userActionFailed(w, rq, err)
+			p.actionFailed(w, rq, err)
 			return
 		}
 		p.audit(rq, store.AuditUserChange, u.Email, r.PathValue("action"))
@@ -410,7 +410,7 @@ func (p *Panel) userAction(w http.ResponseWriter, r *http.Request, rq *request) 
 		// transaction (BN3); for an owner's own password, all but the
 		// session of this request.
 		if err := p.o.DB.ResetPasswordBy(r.Context(), rq.tenant.ID, u.ID, auth.HashPassword(pw, p.o.Password), by); err != nil {
-			p.userActionFailed(w, rq, err)
+			p.actionFailed(w, rq, err)
 			return
 		}
 		p.audit(rq, store.AuditUserChange, u.Email, "new password")
@@ -419,7 +419,7 @@ func (p *Panel) userAction(w http.ResponseWriter, r *http.Request, rq *request) 
 		// The user's sessions end with the link; an owner's own, all but
 		// the session of this request.
 		if err := p.o.DB.ClearOIDCSubjectBy(r.Context(), rq.tenant.ID, u.ID, by); err != nil {
-			p.userActionFailed(w, rq, err)
+			p.actionFailed(w, rq, err)
 			return
 		}
 		p.audit(rq, store.AuditUserChange, u.Email, "oidc unlinked")
@@ -429,10 +429,16 @@ func (p *Panel) userAction(w http.ResponseWriter, r *http.Request, rq *request) 
 	}
 }
 
-// userActionFailed answers a change of a user that failed: the owner's
-// own session ended meanwhile (store.ErrActorGone) as logged out, a user
-// gone as not found, else an internal error.
-func (p *Panel) userActionFailed(w http.ResponseWriter, rq *request, err error) {
+// actor is the user of the request's session, on whose behalf it changes
+// the tenant's users, keys or single sign-on (store.Actor).
+func actor(rq *request) store.Actor {
+	return store.Actor{UserID: rq.session.User.ID, Session: rq.session.ID}
+}
+
+// actionFailed answers an owner's change that failed: the owner's own
+// session ended meanwhile (store.ErrActorGone) as logged out, a user gone
+// as not found, else an internal error.
+func (p *Panel) actionFailed(w http.ResponseWriter, rq *request, err error) {
 	if errors.Is(err, store.ErrActorGone) {
 		p.fail(w, rq, http.StatusForbidden, "error.logged_out")
 		return
@@ -485,9 +491,9 @@ func (p *Panel) createKey(w http.ResponseWriter, r *http.Request, rq *request) {
 		expires = &e
 	}
 	key, hash, hint := auth.NewAPIKey(rq.tenant.KeyPrefix)
-	k, err := p.o.DB.CreateAPIKey(r.Context(), rq.tenant.ID, name, hash, hint, expires)
+	k, err := p.o.DB.CreateAPIKeyBy(r.Context(), rq.tenant.ID, name, hash, hint, expires, actor(rq))
 	if err != nil {
-		p.internal(w, rq, err)
+		p.actionFailed(w, rq, err)
 		return
 	}
 	p.audit(rq, store.AuditAPIKeyCreate, name, fmt.Sprintf("id=%d hint=%s", k.ID, hint))

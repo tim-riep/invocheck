@@ -271,6 +271,45 @@ func (d *DB) ClearOIDCSubjectBy(ctx context.Context, tenantID, userID int64, by 
 	})
 }
 
+// actorAlive checks, inside tx, that by is still enabled with its session
+// alive (lockActor), locking its row.
+func (d *DB) actorAlive(ctx context.Context, tx *dbTx, tenantID int64, by Actor) error {
+	if err := d.lockActor(ctx, tx, tenantID, by.UserID, by); err != nil {
+		if errors.Is(err, ErrNotFound) {
+			return ErrActorGone
+		}
+		return err
+	}
+	return nil
+}
+
+// CreateUserBy is CreateUser on behalf of by, only while by is still
+// enabled with its session alive (ErrActorGone): an owner whose disable
+// came while its request to add a user ran kept a way in by the new user
+// (review BR1).
+func (d *DB) CreateUserBy(ctx context.Context, tenantID int64, email, passwordHash, role string, by Actor) (*User, error) {
+	if tenantID == Platform || role == RoleAdmin {
+		return nil, fmt.Errorf("store: role %q does not fit tenant %d", role, tenantID)
+	}
+	var u *User
+	err := d.tx(ctx, func(tx *dbTx) error {
+		if err := d.actorAlive(ctx, tx, tenantID, by); err != nil {
+			return err
+		}
+		var err error
+		u, err = scanUser(tx.QueryRowContext(ctx, `INSERT INTO users (tenant_id, email, password_hash, role, created_at) VALUES (?, ?, ?, ?, ?)
+			RETURNING `+userCols, tenantID, NormalizeEmail(email), passwordHash, role, d.now()))
+		if isUnique(err) {
+			return fmt.Errorf("user %q: %w", NormalizeEmail(email), ErrConflict)
+		}
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+	return u, nil
+}
+
 // keepOwn is the session to keep in a change of userID by by: by's
 // session if the change is of by itself, else none.
 func keepOwn(userID int64, by Actor) string {

@@ -57,6 +57,30 @@ func (d *DB) CreateAPIKey(ctx context.Context, tenantID int64, name, keyHash, hi
 	return k, err
 }
 
+// CreateAPIKeyBy is CreateAPIKey on behalf of the tenant's user by, only
+// while by is still enabled with its session alive (ErrActorGone): an
+// owner whose disable came while its request for a key ran kept a way in
+// by the key (review BR1).
+func (d *DB) CreateAPIKeyBy(ctx context.Context, tenantID int64, name, keyHash, hint string, expires *time.Time, by Actor) (*APIKey, error) {
+	var k *APIKey
+	err := d.tx(ctx, func(tx *dbTx) error {
+		if err := d.actorAlive(ctx, tx, tenantID, by); err != nil {
+			return err
+		}
+		var err error
+		k, err = scanKey(tx.QueryRowContext(ctx, `INSERT INTO api_keys (tenant_id, name, key_hash, hint, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?)
+			RETURNING `+keyCols, tenantID, name, keyHash, hint, d.now(), timeArg(expires)))
+		if isUnique(err) {
+			return fmt.Errorf("api key: %w", ErrConflict)
+		}
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+	return k, nil
+}
+
 // APIKeyByHash returns the tenant's key with the hash, revoked and
 // expired keys included (the caller tells 401 from 403).
 func (d *DB) APIKeyByHash(ctx context.Context, tenantID int64, keyHash string) (*APIKey, error) {

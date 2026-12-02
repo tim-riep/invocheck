@@ -715,3 +715,63 @@ func TestChangesByActorsOfEachOtherAtOnce(t *testing.T) {
 		}
 	}
 }
+
+// An owner whose session ended (disabled) while its request ran adds no
+// user, key or single sign-on configuration, which would have kept it a
+// way in (BR1).
+func TestCreationsByAnActorNeedItsSession(t *testing.T) {
+	ctx := context.Background()
+	d := open(t)
+	a, _ := d.CreateTenant(ctx, "acme", "")
+	b, _ := d.CreateTenant(ctx, "beta", "")
+	ann, _ := d.CreateUser(ctx, a.ID, "ann@acme.test", "pw", RoleOwner)
+	eve, _ := d.CreateUser(ctx, b.ID, "eve@beta.test", "pw", RoleOwner)
+	if err := d.CreateSession(ctx, &Session{ID: "ann", TenantID: a.ID, CSRFToken: "c", ExpiresAt: time.Now().Add(time.Hour), User: *ann}, "", ""); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.CreateSession(ctx, &Session{ID: "eve", TenantID: b.ID, CSRFToken: "c", ExpiresAt: time.Now().Add(time.Hour), User: *eve}, "", ""); err != nil {
+		t.Fatal(err)
+	}
+	by := Actor{UserID: ann.ID, Session: "ann"}
+	cfg := &OIDCConfig{TenantID: a.ID, Enabled: true, Issuer: "https://idp.test", ClientID: "c", Scopes: []string{"openid"}, EmailClaim: "email"}
+	if _, err := d.CreateUserBy(ctx, a.ID, "carl@acme.test", "pw", RoleOwner, by); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := d.CreateUserBy(ctx, a.ID, "carl@acme.test", "pw", RoleOwner, by); !errors.Is(err, ErrConflict) {
+		t.Fatalf("a second carl: %v, want ErrConflict", err)
+	}
+	if _, err := d.CreateAPIKeyBy(ctx, a.ID, "k1", "h1", "x", nil, by); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.SetOIDCConfigBy(ctx, cfg, by); err != nil {
+		t.Fatal(err)
+	}
+	// Another tenant's owner acts for no tenant but its own.
+	byEve := Actor{UserID: eve.ID, Session: "eve"}
+	if _, err := d.CreateUserBy(ctx, a.ID, "mallory@acme.test", "pw", RoleOwner, byEve); !errors.Is(err, ErrActorGone) {
+		t.Fatalf("a user by another tenant's owner: %v, want ErrActorGone", err)
+	}
+	if err := d.SetUserEnabled(ctx, a.ID, ann.ID, false); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := d.CreateUserBy(ctx, a.ID, "mallory@acme.test", "pw", RoleOwner, by); !errors.Is(err, ErrActorGone) {
+		t.Fatalf("a user by a disabled owner: %v, want ErrActorGone", err)
+	}
+	if _, err := d.CreateAPIKeyBy(ctx, a.ID, "k2", "h2", "x", nil, by); !errors.Is(err, ErrActorGone) {
+		t.Fatalf("a key by a disabled owner: %v, want ErrActorGone", err)
+	}
+	evil := *cfg
+	evil.Issuer = "https://evil.test"
+	if err := d.SetOIDCConfigBy(ctx, &evil, by); !errors.Is(err, ErrActorGone) {
+		t.Fatalf("single sign-on by a disabled owner: %v, want ErrActorGone", err)
+	}
+	if _, err := d.UserByEmail(ctx, a.ID, "mallory@acme.test"); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("the disabled owner's user: %v, want ErrNotFound", err)
+	}
+	if ks, _ := d.APIKeys(ctx, a.ID); len(ks) != 1 {
+		t.Fatalf("%d keys, want 1", len(ks))
+	}
+	if c, err := d.OIDCConfig(ctx, a.ID); err != nil || c.Issuer != "https://idp.test" {
+		t.Fatalf("the configuration after a disabled owner's change: %+v, %v", c, err)
+	}
+}

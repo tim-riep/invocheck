@@ -383,8 +383,8 @@ func (p *Panel) saveOIDC(w http.ResponseWriter, r *http.Request, rq *request) {
 	c := &store.OIDCConfig{TenantID: rq.tenant.ID, Enabled: f.Enabled, Issuer: f.Issuer, ClientID: f.ClientID,
 		ClientSecret: secret, Scopes: strings.Fields(f.Scopes), EmailClaim: f.EmailClaim, NameClaim: f.NameClaim,
 		GroupsClaim: f.GroupsClaim, AllowedGroups: strings.Fields(f.AllowedGroups), AutoProvision: f.AutoProvision}
-	if err := p.o.DB.SetOIDCConfig(ctx, c); err != nil {
-		p.internal(w, rq, err)
+	if err := p.o.DB.SetOIDCConfigBy(ctx, c, actor(rq)); err != nil {
+		p.actionFailed(w, rq, err)
 		return
 	}
 	p.o.OIDC.Forget(rq.tenant.ID)
