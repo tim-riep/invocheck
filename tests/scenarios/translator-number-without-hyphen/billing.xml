@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The translator of translator-tax-number-copyright-licence bills
+     another publisher under a number that differs from UE-2026-031 only by
+     the hyphen: UE2026-031. The server keeps the inner characters of a
+     number, so this is a document of its own under the same tax number.
+     Proofreading only, at 19 %. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>UE2026-031</DocumentNumber>
+  <IssueDate>2026-11-30</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-14</PaymentDueDate>
+  <PaymentTerms>Zahlbar innerhalb von 14 Tagen ohne Abzug.</PaymentTerms>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Dr. Mareike Sandvoß, Literaturübersetzungen</Name>
+    <Identifier>SANDVOSS-UE</Identifier>
+    <TaxRegistrationIdentifier>21/609/44718</TaxRegistrationIdentifier>
+    <PostalAddress><Line1>Lindenallee 14</Line1><City>Kiel</City><PostCode>24105</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Mareike Sandvoß</ContactPoint><Email>post@sandvoss-uebersetzungen.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Kranich &amp; Kiesel Hörbuch GbR</Name>
+    <PostalAddress><Line1>Brunswiker Straße 52</Line1><City>Kiel</City><PostCode>24105</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <ActualDeliveryDate>2026-11-28</ActualDeliveryDate>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>UE2026-031</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE83430609670012345678</AccountIdentifier><AccountName>Mareike Sandvoß</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentTotals>
+    <LineNetTotal>330.00</LineNetTotal>
+    <TotalWithoutVAT>330.00</TotalWithoutVAT>
+    <VATTotal>62.70</VATTotal>
+    <TotalWithVAT>392.70</TotalWithVAT>
+    <AmountDue>392.70</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>330.00</TaxableAmount><VATAmount>62.70</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>330.00</NetAmount>
+    <PriceDetails><NetPrice>55.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Korrektorat Hörbuchskript</Name></ItemInformation>
+  </Line>
+</BillingDocument>

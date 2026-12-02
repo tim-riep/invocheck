@@ -208,6 +208,13 @@ func TestKeysOfScenarios(t *testing.T) {
 	if byScenario["lithuanian-medical-number-compacted"] == "" || byScenario["lithuanian-medical-number-compacted"] == byScenario["lithuanian-medical-wholesale-base-quantity"] {
 		t.Errorf("lithuanian-medical-number-compacted and lithuanian-medical-wholesale-base-quantity share a key")
 	}
+	// Nor is a hyphen of the number taken out, unlike in an identifier:
+	// UE2026-031 is another invoice than UE-2026-031 of the same seller,
+	// who has only a tax number (BT-32) while the buyer has a VAT
+	// identifier.
+	if byScenario["translator-number-without-hyphen"] == "" || byScenario["translator-number-without-hyphen"] == byScenario["translator-tax-number-copyright-licence"] {
+		t.Errorf("translator-number-without-hyphen and translator-tax-number-copyright-licence share a key")
+	}
 	// A credit note under the number of the invoice it cancels has the
 	// invoice's key: the key does not hold the type code (BT-3), so the
 	// two count as one document.

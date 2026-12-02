@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A library supplier bills a city library in an XRechnung under the
+     bugfix of summer 2026: printed children's books with the library
+     discount of 10 % as a line allowance (55.315 rounded to 55.32),
+     e-book licences and journal subscriptions for 2027 with line periods,
+     all at 7 %; shelf-ready processing, the yearly maintenance of the
+     library software and RFID labels at a price of four decimals, at 19 %.
+     On the document an allowance of the framework contract in 7 % and the
+     shipping in 19 % (VAT 197.8221 and 286.5865, rounded half up). The
+     library may pay to either of two accounts (two BG-17); the delivery
+     note is embedded as PDF, the title list linked by URL. Made up for
+     invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>BS-RE-2026-11-2093</DocumentNumber>
+  <IssueDate>2026-11-26</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-28</PaymentDueDate>
+  <BuyerReference>05315000-STB-ERW</BuyerReference>
+  <ContractReference>RV-STB-2025-07</ContractReference>
+  <PurchaseOrderReference>STB-B-2026-0388</PurchaseOrderReference>
+  <PaymentTerms>Zahlbar bis 28.12.2026 ohne Abzug auf eines der angegebenen Konten.</PaymentTerms>
+  <ProcessControl><BusinessProcess>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</BusinessProcess><SpecificationIdentifier>urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Bibliotheksservice Rheinland GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 77120</LegalRegistrationIdentifier>
+    <VATIdentifier>DE527193461</VATIdentifier>
+    <ElectronicAddress schemeID="EM">e-rechnung@bibliotheksservice-rheinland.example</ElectronicAddress>
+    <PostalAddress><Line1>Am Buchhandelshof 4</Line1><City>Köln</City><PostCode>50829</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Kundenbetreuung Öffentliche Bibliotheken</ContactPoint><Telephone>+49 221 4980 3310</Telephone><Email>bibliotheken@bibliotheksservice-rheinland.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Stadt Köln, Stadtbibliothek, Erwerbung</Name>
+    <ElectronicAddress schemeID="0204">05315000-STB-ERW</ElectronicAddress>
+    <PostalAddress><Line1>Josef-Haubrich-Hof 1</Line1><City>Köln</City><PostCode>50676</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Erwerbung</ContactPoint><Email>erwerbung.stadtbibliothek@koeln.example</Email></Contact>
+  </Buyer>
+  <Delivery>
+    <ActualDeliveryDate>2026-11-24</ActualDeliveryDate>
+    <Address><Line1>Josef-Haubrich-Hof 1</Line1><City>Köln</City><PostCode>50676</PostCode><CountryCode>DE</CountryCode></Address>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>BS-RE-2026-11-2093</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE02370501980001802057</AccountIdentifier><AccountName>Bibliotheksservice Rheinland GmbH</AccountName></CreditTransfer>
+    <CreditTransfer><AccountIdentifier>DE62370400440532013001</AccountIdentifier><AccountName>Bibliotheksservice Rheinland GmbH</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>50.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate><Reason>Rahmenvertragsrabatt Medien</Reason><ReasonCode>100</ReasonCode></DocumentAllowance>
+  <DocumentCharge><Amount>12.90</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Versand</Reason><ReasonCode>DL</ReasonCode></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>4371.48</LineNetTotal>
+    <AllowanceTotal>50.00</AllowanceTotal>
+    <ChargeTotal>12.90</ChargeTotal>
+    <TotalWithoutVAT>4334.38</TotalWithoutVAT>
+    <VATTotal>484.41</VATTotal>
+    <TotalWithVAT>4818.79</TotalWithVAT>
+    <AmountDue>4818.79</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>2826.03</TaxableAmount><VATAmount>197.82</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>1508.35</TaxableAmount><VATAmount>286.59</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <SupportingDocument><Reference>LS-2026-11-7731</Reference><Description>Lieferschein</Description><Attachment mimeCode="application/pdf" filename="lieferschein-ls-2026-11-7731.pdf">JVBERi0xLjQKMSAwIG9iajw8L1R5cGUvQ2F0YWxvZz4+ZW5kb2JqCnRyYWlsZXI8PC9Sb290IDEgMCBSPj4KJSVFT0YK</Attachment></SupportingDocument>
+  <SupportingDocument><Reference>TL-2026-11-7731</Reference><Description>Titelliste mit ISBN</Description><ExternalLocation>https://bibliotheksservice-rheinland.example/kunden/stb-koeln/titelliste-7731.csv</ExternalLocation></SupportingDocument>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>37</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>497.83</NetAmount>
+    <PurchaseOrderLineReference>1</PurchaseOrderLineReference>
+    <Allowance><Amount>55.32</Amount><BaseAmount>553.15</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>14.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Medienpaket Kinder- und Jugendbuch Herbst 2026</Name><SellerIdentifier>MP-KJB-26H</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1840.00</NetAmount>
+    <PurchaseOrderLineReference>2</PurchaseOrderLineReference>
+    <BillingPeriod><StartDate>2027-01-01</StartDate><EndDate>2027-12-31</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1840.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>E-Book-Lizenzpaket Sachbuch, Ausleihe digital</Name><SellerIdentifier>EB-SB-2027</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>538.20</NetAmount>
+    <PurchaseOrderLineReference>3</PurchaseOrderLineReference>
+    <BillingPeriod><StartDate>2027-01-01</StartDate><EndDate>2027-12-31</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>89.70</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Zeitschriftenabonnements Jahrgang 2027</Name><Description>Sechs Fachzeitschriften, Druckausgabe</Description></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>37</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>68.45</NetAmount>
+    <PriceDetails><NetPrice>1.85</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ausleihfertige Bearbeitung: Folierung, Signaturschild</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>ANN</UnitCode>
+    <NetAmount>1290.00</NetAmount>
+    <BillingPeriod><StartDate>2027-01-01</StartDate><EndDate>2027-12-31</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1290.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wartung Bibliothekssoftware</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>6</LineIdentifier>
+    <Quantity>500</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>137.00</NetAmount>
+    <PriceDetails><NetPrice>0.2740</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>RFID-Etikett ISO 28560, rund</Name><StandardIdentifier schemeID="0160">4012345000078</StandardIdentifier></ItemInformation>
+  </Line>
+</BillingDocument>

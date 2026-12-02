@@ -2584,6 +2584,33 @@ and e-mail addresses, and fails the run if it finds one.
   put the tax in the VAT total too (BR-CO-14, and in UBL BR-CO-15: the CII
   Schematron of CEN lets BR-CO-15 pass when the grand total equals the
   total without VAT) and drop the tax number (BR-E-02, BR-E-04).
+  A seed cooperative delivers seed to a Dutch farm as an intra-community
+  supply (K): wheat and barley priced per 100 kg (base quantity), an early
+  order allowance in percent and a seed treatment charge on lines, a
+  loyalty bonus in percent and the freight on the document, all in K, paid
+  by credit transfer (30) with a BIC; its variants give a line a rate of
+  19 % (BR-IC-05), drop the exemption reason and code (BR-IC-10) and the
+  buyer's VAT identifier (BR-IC-02, BR-IC-03, BR-IC-04). CEN has no rule
+  that ties the exemption reason code to the category, so the code of an
+  export (VATEX-EU-G) in K is no finding.
+  A library supplier's XRechnung (summer 2026) bills books with the
+  library discount as line allowance, e-book licences and subscriptions
+  with line periods at 7 %, services, software maintenance and labels at a
+  price of four decimals at 19 %, an allowance and a shipping charge on the
+  document, two accounts to pay to (BG-17 twice), an embedded PDF and a
+  linked title list; its variants drop the IBAN of the second account
+  (BR-50, in UBL the empty element PEPPOL-EN16931-R008, in CII BR-61 and
+  CII-SR-470), charge the shipping at 7 % (BR-S-08) and leave out the
+  seller's telephone (BR-DE-6, reject).
+  A literary translator with only a tax number (BT-32) and an identifier
+  of her own (BT-29, for BR-CO-26) bills a publisher with a VAT identifier
+  for a translation as rights of use at 7 % and proofreading and travel at
+  19 %: the server counts it by her tax number, not by the buyer's VAT
+  identifier. Its variants drop the tax number (BR-S-02) and the country
+  prefix of the buyer's VAT identifier (BR-CO-09).
+  `translator-number-without-hyphen` is another invoice of hers numbered
+  UE2026-031 instead of UE-2026-031: the server keeps the inner characters
+  of a number, so it is a document of its own.
   One case
   cannot be a variant: CEN does not report BR-CO-25 (an amount due
   without due date or payment terms). CEN checks a VAT amount only to

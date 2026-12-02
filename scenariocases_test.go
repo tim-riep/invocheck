@@ -1771,6 +1771,45 @@ var scenarios = []scenario{
 		{name: "seller-tax-number", about: "an exempt insurer without its tax number (BT-32) or a VAT identifier",
 			edits: []edit{{"<TaxRegistrationIdentifier>60/231/40877</TaxRegistrationIdentifier>", ""}}, expect: rulesFor("BR-E-02", "BR-E-04")},
 	}},
+	// An intra-community supply of seed priced per 100 kg (base quantity),
+	// with allowances and charges on lines and the document, all in K, paid
+	// by a credit transfer (30) with a BIC.
+	{name: "seed-cooperative-intra-community-netherlands", cius: zugferdEN16931, key: vatKey("DE264319077", "SG-2026-11-0457"), variants: []scenarioVariant{
+		{name: "line-rate", about: "the barley in K at a VAT rate of 19 %, the breakdown unchanged",
+			edits: []edit{{"<NetPrice>88.40</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>KGM</BaseQuantityUnitCode></PriceDetails>\n    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate>", "<NetPrice>88.40</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>KGM</BaseQuantityUnitCode></PriceDetails>\n    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>19</VATRate>"}}, expect: rulesFor("BR-IC-05")},
+		// The code of an export (VATEX-EU-G) in K is no finding of CEN:
+		// no rule ties the exemption reason code to the category.
+		{name: "exemption-reason", about: "the intra-community supply without exemption reason (BT-120) or code (BT-121)",
+			edits: []edit{{"<ExemptionReason>Steuerfreie innergemeinschaftliche Lieferung nach § 4 Nr. 1 Buchst. b UStG</ExemptionReason><ExemptionReasonCode>VATEX-EU-IC</ExemptionReasonCode>", ""}}, expect: rulesFor("BR-IC-10")},
+		{name: "buyer-vat", about: "the Dutch farm without its VAT identifier (BT-48)",
+			edits: []edit{{"<VATIdentifier>NL812345678B01</VATIdentifier>", ""}}, expect: rulesFor("BR-IC-02", "BR-IC-03", "BR-IC-04")},
+	}},
+	// An XRechnung with two accounts to pay to (BG-17 twice), line
+	// periods for subscriptions, a price of four decimals and an embedded
+	// and a linked attachment.
+	{name: "xrechnung-2026-library-supplier-two-accounts", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: vatKey("DE527193461", "BS-RE-2026-11-2093"), variants: []scenarioVariant{
+		{name: "second-account", about: "the second account without its IBAN (BT-84), only the account name",
+			edits: []edit{{"<AccountIdentifier>DE62370400440532013001</AccountIdentifier>", ""}},
+			// The mappings write the account without identifier as an empty
+			// element, which Peppol forbids in UBL (XRechnung takes the rule
+			// over); the CII Schematron counts it as an account without IBAN.
+			expect: map[string][]string{"ubl": {"BR-50", "PEPPOL-EN16931-R008"}, "cii": {"BR-50", "BR-61", "CII-SR-470"}}},
+		{name: "charge-rate", about: "the shipping charged at 7 % instead of 19 %, the breakdown unchanged",
+			edits: []edit{{"<VATRate>19</VATRate><Reason>Versand</Reason>", "<VATRate>7</VATRate><Reason>Versand</Reason>"}}, expect: rulesFor("BR-S-08")},
+		{name: "seller-telephone", about: "the seller's contact without telephone (BT-42)",
+			edits: []edit{{"<Telephone>+49 221 4980 3310</Telephone>", ""}}, expect: rulesFor("BR-DE-6"), reject: true},
+	}},
+	// A seller with only a tax number (BT-32) and a buyer with a VAT
+	// identifier: counted by the seller's tax number.
+	{name: "translator-tax-number-copyright-licence", cius: zugferdEN16931, key: taxKey("21/609/44718", "UE-2026-031"), variants: []scenarioVariant{
+		{name: "no-seller-identifier", about: "the translator without tax number (BT-32), so without any VAT identifier of the seller",
+			edits: []edit{{"<TaxRegistrationIdentifier>21/609/44718</TaxRegistrationIdentifier>", ""}}, expect: rulesFor("BR-S-02")},
+		{name: "buyer-vat-prefix", about: "the publisher's VAT identifier without the country prefix",
+			edits: []edit{{"<VATIdentifier>DE318572046</VATIdentifier>", "<VATIdentifier>318572046</VATIdentifier>"}}, expect: rulesFor("BR-CO-09")},
+	}},
+	// The same seller, a number that differs only by its hyphen: another
+	// document for the server.
+	{name: "translator-number-without-hyphen", cius: zugferdEN16931, key: taxKey("21/609/44718", "UE2026-031")},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

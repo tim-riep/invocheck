@@ -166,6 +166,8 @@ rounding-many-lines/valid-cii.xml	VAT	DE246813573	FG-2026-005512
 rounding-many-lines/valid-ubl.xml	VAT	DE246813573	FG-2026-005512
 scrap-self-billed-credit-note/valid-cii.xml	VAT	DE626364652	GS-SCHROTT-2026-1187
 scrap-self-billed-credit-note/valid-ubl.xml	VAT	DE626364652	GS-SCHROTT-2026-1187
+seed-cooperative-intra-community-netherlands/valid-cii.xml	VAT	DE264319077	SG-2026-11-0457
+seed-cooperative-intra-community-netherlands/valid-ubl.xml	VAT	DE264319077	SG-2026-11-0457
 self-billing/valid-cii.xml	TAX	231/250/30417	GU-2026-10-117
 self-billing/valid-ubl.xml	TAX	231/250/30417	GU-2026-10-117
 slovenian-school-camp-week/valid-cii.xml	VAT	SI58932178	2026-AC-00318
@@ -188,6 +190,10 @@ toy-wholesale-credit-note-usd-two-invoices/valid-cii.xml	VAT	DE527183644	GS-USD-
 toy-wholesale-credit-note-usd-two-invoices/valid-ubl.xml	VAT	DE527183644	GS-USD-2026-0142
 trade-fair-five-categories/valid-cii.xml	VAT	DE555666771	MB-2026-11-0412
 trade-fair-five-categories/valid-ubl.xml	VAT	DE555666771	MB-2026-11-0412
+translator-number-without-hyphen/valid-cii.xml	TAX	21/609/44718	UE2026-031
+translator-number-without-hyphen/valid-ubl.xml	TAX	21/609/44718	UE2026-031
+translator-tax-number-copyright-licence/valid-cii.xml	TAX	21/609/44718	UE-2026-031
+translator-tax-number-copyright-licence/valid-ubl.xml	TAX	21/609/44718	UE-2026-031
 travel-agency-credit-note/valid-cii.xml	VAT	DE577215669	NL-GS-2026-0031
 travel-agency-credit-note/valid-ubl.xml	VAT	DE577215669	NL-GS-2026-0031
 used-van-margin-scheme/valid-cii.xml	VAT	DE271828456	AH-26-04417
@@ -218,6 +224,8 @@ xrechnung-2026-carsharing-direct-debit/valid-cii.xml	VAT	DE618420759	SM-2026-02-
 xrechnung-2026-carsharing-direct-debit/valid-ubl.xml	VAT	DE618420759	SM-2026-02-04471
 xrechnung-2026-hospital-laundry-instalment/valid-cii.xml	VAT	DE314528677	TW-2026-11-0418
 xrechnung-2026-hospital-laundry-instalment/valid-ubl.xml	VAT	DE314528677	TW-2026-11-0418
+xrechnung-2026-library-supplier-two-accounts/valid-cii.xml	VAT	DE527193461	BS-RE-2026-11-2093
+xrechnung-2026-library-supplier-two-accounts/valid-ubl.xml	VAT	DE527193461	BS-RE-2026-11-2093
 xrechnung-2026-school-roof-partial-final-876/valid-cii.xml	VAT	DE273849154	DH-2026-0311-SR
 xrechnung-2026-school-roof-partial-final-876/valid-ubl.xml	VAT	DE273849154	DH-2026-0311-SR
 xrechnung-austrian-consultant/valid-cii.xml	VAT	ATU24680245	2026-AT-0917
