@@ -4016,8 +4016,8 @@ tenant without an enabled owner (an administrator adds one).
 ## Sixty-third review after M14 (BP)
 
 Review of the night's commits since `0bcf3c7` and of the server overall,
-with `go test -race ./...` on SQLite and the store, app and panel tests
-on PostgreSQL 16 (`INVOCHECK_TEST_PG`).
+with `go test -race ./...` on SQLite and `go test ./...` on a local
+PostgreSQL 16 (`INVOCHECK_TEST_PG`), both green after the fixes.
 
 - **BP1 An OIDC login racing an issuer change linked the old issuer's
   subject.** A change of a tenant's issuer or client id removes every
