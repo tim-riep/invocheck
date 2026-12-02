@@ -520,7 +520,24 @@ func TestClaimSlotsReadInBackground(t *testing.T) {
 	clock.Store(time.Date(2026, 5, 1, 12, 0, 0, 0, time.UTC).Unix())
 	g := New(db, func() time.Time { return time.Unix(clock.Load(), 0) }, nil)
 	cs := g.Claims()
-	// A tenant never read is read at once.
+	woken := make(chan struct{}, 1)
+	g.OnRelease(func() {
+		select {
+		case woken <- struct{}{}:
+		default:
+		}
+	})
+	// A tenant never read is passed over while its limits are read in
+	// the background, and the jobs manager is woken once they are
+	// (review BI1).
+	if cs.Acquire(id) {
+		t.Fatal("a slot of a tenant whose limits were never read")
+	}
+	select {
+	case <-woken:
+	case <-time.After(5 * time.Second):
+		t.Fatal("not woken after the limits were read")
+	}
 	if !cs.Acquire(id) {
 		t.Fatal("the first slot was refused")
 	}
@@ -564,5 +581,55 @@ func TestClaimSlotsReadInBackground(t *testing.T) {
 		time.Sleep(10 * time.Millisecond)
 	}
 	cs.Release(id)
+	cs.Release(id)
+}
+
+// A claim does not wait for the first read of a tenant's limits either:
+// the tenant is passed over until the read in the background is done
+// (review BI1).
+func TestClaimSlotsFirstReadInBackground(t *testing.T) {
+	_, db, id, _ := setup(t, store.Limits{Concurrent: 1})
+	g := New(db, nil, nil)
+	reading, release := make(chan struct{}), make(chan struct{})
+	g.readHook = func() {
+		close(reading)
+		<-release
+	}
+	woken := make(chan struct{}, 1)
+	g.OnRelease(func() {
+		select {
+		case woken <- struct{}{}:
+		default:
+		}
+	})
+	cs := g.Claims()
+	got := make(chan bool, 1)
+	go func() { got <- cs.Acquire(id) }()
+	select {
+	case ok := <-got:
+		if ok {
+			t.Fatal("a slot before the limits were read")
+		}
+	case <-time.After(time.Second):
+		close(release)
+		t.Fatal("Acquire of a claim waited for the first read of the limits")
+	}
+	<-reading
+	// Read once at a time: a second claim meanwhile is passed over too.
+	if cs.Acquire(id) {
+		t.Fatal("a slot while the limits are being read")
+	}
+	close(release)
+	select {
+	case <-woken:
+	case <-time.After(5 * time.Second):
+		t.Fatal("not woken after the limits were read")
+	}
+	if !cs.Acquire(id) {
+		t.Fatal("the slot was refused after the limits were read")
+	}
+	if cs.Acquire(id) {
+		t.Fatal("a second slot past the tenant's limit of 1")
+	}
 	cs.Release(id)
 }

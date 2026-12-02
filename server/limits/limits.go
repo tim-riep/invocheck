@@ -310,18 +310,23 @@ func (g *Guard) acquire(tenantID int64, max int) bool {
 // (jobs.Options.Slots), whose Acquire runs inside the claim's
 // transaction and must not wait for the database: it takes the limits
 // read last, also past CacheFor, and reads them again in the
-// background. Only a tenant whose limits were never read is read at
-// once (at most 2 s). Guard.Acquire read them inside the transaction
-// every CacheFor: on SQLite every writer waits for that transaction, and
-// a pool whose connections all waited for it left the read none (review
-// BH2).
+// background. Guard.Acquire read them inside the transaction every
+// CacheFor: on SQLite every writer waits for that transaction, and a
+// pool whose connections all waited for it left the read none (review
+// BH2). A tenant whose limits were never read (the first job of a
+// tenant after a start) is passed over for this claim while they are
+// read in the background, and the jobs manager is woken (OnRelease) once
+// they are: read inside the transaction, as before, it held the write
+// lock up to 2 s and, if the pool had no connection left, ran the
+// tenant's first jobs with the platform's defaults (review BI1).
 func (g *Guard) Claims() *ClaimSlots { return &ClaimSlots{g} }
 
 // ClaimSlots are the slots of Guard.Claims; Release and ShareSlot are the
 // guard's.
 type ClaimSlots struct{ *Guard }
 
-// Acquire is Guard.Acquire with the limits read last.
+// Acquire is Guard.Acquire with the limits read last; false for a
+// tenant whose limits were never read, which are read in the background.
 func (c *ClaimSlots) Acquire(tenantID int64) bool {
 	g := c.Guard
 	if g == nil {
@@ -331,17 +336,19 @@ func (c *ClaimSlots) Acquire(tenantID int64) bool {
 	e, ok := g.cache[tenantID]
 	g.mu.Unlock()
 	if !ok {
-		return g.Acquire(tenantID)
+		g.refresh(tenantID, true)
+		return false
 	}
 	if now := g.now(); now.Sub(e.at) >= CacheFor || now.Before(e.at) {
-		g.refresh(tenantID)
+		g.refresh(tenantID, false)
 	}
 	return g.acquire(tenantID, g.withDefaults(e.l).Concurrent)
 }
 
 // refresh reads the tenant's limits again in the background, once at a
-// time.
-func (g *Guard) refresh(tenantID int64) {
+// time; wake calls the function of OnRelease when they are read (Limits
+// caches them also when the read fails).
+func (g *Guard) refresh(tenantID int64, wake bool) {
 	g.mu.Lock()
 	if g.refreshing[tenantID] {
 		g.mu.Unlock()
@@ -350,12 +357,14 @@ func (g *Guard) refresh(tenantID int64) {
 	g.refreshing[tenantID] = true
 	g.mu.Unlock()
 	go func() {
-		defer func() {
-			g.mu.Lock()
-			delete(g.refreshing, tenantID)
-			g.mu.Unlock()
-		}()
 		g.Limits(tenantID)
+		g.mu.Lock()
+		delete(g.refreshing, tenantID)
+		f := g.released
+		g.mu.Unlock()
+		if wake && f != nil {
+			f()
+		}
 	}()
 }
 
