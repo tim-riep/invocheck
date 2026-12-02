@@ -641,7 +641,10 @@ configuration, with secrets masked. Unknown keys in the file are errors;
 a variable starting with `INVOCHECK_` that is no key (a typo such as
 `INVOCHECK_DATABASE_DNS`) is ignored, and the server warns of it at its
 start (log) or on stderr for a command, unless the file refers to it as
-`${NAME}`.
+`${NAME}` or it is one of the variables the programs, the examples of
+[docs/api.md](docs/api.md) and the tests use (`INVOCHECK_CONFIG`,
+`INVOCHECK_LOADTEST_KEY`, `INVOCHECK_KEY`, `INVOCHECK_STDNUM_VAT`,
+`INVOCHECK_TEST_*`).
 [deploy/server.example.yaml](deploy/server.example.yaml) lists all keys
 with their defaults; the main ones:
 

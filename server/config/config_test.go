@@ -534,7 +534,7 @@ func TestBufferProviderFromEnv(t *testing.T) {
 
 // An INVOCHECK_ variable that is no key is reported, so the server can
 // warn of a typo that Load ignores; keys, the programs' own variables,
-// the tests' and ${} references of the file are not.
+// the docs' and the tests' and ${} references of the file are not.
 func TestUnknownEnv(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "c.yaml")
 	if err := os.WriteFile(path, []byte("blob:\n  encryption:\n    master_keys:\n      k1: ${INVOCHECK_MASTER_KEY}\n"), 0o600); err != nil {
@@ -542,7 +542,7 @@ func TestUnknownEnv(t *testing.T) {
 	}
 	env := []string{"PATH=/bin", "INVOCHECK_HTTP_LISTEN=:1", "INVOCHECK_DATABASE_DNS=x", "INVOCHECK_CONFIG=" + path,
 		"INVOCHECK_TEST_PG=x", "INVOCHECK_MASTER_KEY=k", "INVOCHECK_BUFFER_PROVIDER_BUCKET=b", "INVOCHECK_JOBS_WOKRERS=2",
-		"INVOCHECK_JOBS_WOKRERS=3", "INVOCHECK_DATABASE_DSN=x"}
+		"INVOCHECK_JOBS_WOKRERS=3", "INVOCHECK_DATABASE_DSN=x", "INVOCHECK_KEY=ick_x", "INVOCHECK_STDNUM_VAT=/x"}
 	got := UnknownEnv(path, env)
 	if want := []string{"INVOCHECK_DATABASE_DNS", "INVOCHECK_JOBS_WOKRERS"}; !slices.Equal(got, want) {
 		t.Errorf("UnknownEnv = %q, want %q", got, want)

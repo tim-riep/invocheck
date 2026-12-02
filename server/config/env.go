@@ -8,10 +8,14 @@ import (
 )
 
 // OtherEnv are the variables with EnvPrefix that the programs read
-// themselves, outside the configuration.
+// themselves, outside the configuration, and those the documentation and
+// the tests of the repository use for something else: a shell that
+// starts the server may hold them, and a warning of them would be noise.
 var OtherEnv = []string{
 	"INVOCHECK_CONFIG",       // invocheck-server -config
 	"INVOCHECK_LOADTEST_KEY", // invocheck-server loadtest -key
+	"INVOCHECK_KEY",          // the API key of the clients in docs/api.md
+	"INVOCHECK_STDNUM_VAT",   // the library's test of python-stdnum's VAT numbers
 }
 
 // UnknownEnv returns, sorted, the names of environ (as os.Environ gives
