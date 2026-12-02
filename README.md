@@ -906,7 +906,8 @@ refused); a disabled user is refused. Saving another issuer or client id
 removes all links of the tenant's users, since a subject is only unique
 at its issuer (and differs per client where the provider issues pairwise
 subjects); each user is linked again at the next login with a verified
-address. With auto provisioning an unknown
+address. A login that was under way during such a change (it started at
+the old issuer) is refused: it neither links nor finds a user. With auto provisioning an unknown
 address becomes a member without a password; without it, an owner adds
 users first. With allowed groups, the groups claim (a list or one string)
 must name one of them. Discovery is cached per tenant for an hour and
