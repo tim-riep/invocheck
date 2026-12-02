@@ -1481,7 +1481,11 @@ library). What each role exports:
 | `process_start_time_seconds`, `go_goroutines`, `go_memstats_heap_alloc_bytes` | all | |
 
 No label takes a value from a request unchecked: a tenant is labelled
-only once it is resolved, the routes are a fixed set. The gauges of
+only once it is resolved, the routes are a fixed set. A request whose
+work ended because its client left (a timeout of the client, a closed
+tab) is logged and counted with status 499 (`code` `4xx`), not as an error
+of the server, so an alert on the 5xx answers does not fire for
+clients that give up. The gauges of
 queues, deliveries, outbox and archive are read from the databases at each
 scrape. The compose file serves the metrics of each service on `:9100`
 inside its network and publishes the gateway's on `127.0.0.1:9100`.
