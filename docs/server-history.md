@@ -3719,3 +3719,42 @@ absolute timeout (sessions do not record how they began; disabling the
 users or the tenant ends them); every request of a tenant whose cached
 limits are older than 5 s reads them, also several at once (each read
 is one indexed row, bounded by 2 s).
+
+## Fifty-eighth review after M14 (BK)
+
+Reviewed the night's newest commits (BJ1: a panel upload whose check
+could not be recorded taken back from the quota; BI1 and BH2: the
+claims' slots; BH1: the upload slots per tenant; the scenarios of the
+second lane) and the server once more: the tenant limits and their
+cache, the shared check slots and their renewal, the job claim, runner,
+retries and refunds, the API's check and job submission, the panels'
+sessions, CSRF checks, login limits, OIDC callback, user actions and
+downloads, the admin panel's wrapper, tenant resolution and the paths'
+cleaning, API keys and the shared API, the callback guard and
+deliverer, the worker protocol and the gateway's remote worker, the
+measurement outbox, ingest and dedup by check id, the archives' paths
+and downloads, and the buffer's orphan sweep. The full server suite ran
+with `-race` on SQLite before the change (green); `staticcheck` found
+nothing outside the tests.
+
+- **BK1 Clients in a trusted network shared the proxy's login limits.**
+  Behind a proxy in `http.trust_proxy`, `X-Forwarded-For` is read from
+  the right, skipping trusted hops, and the first other address is the
+  client. If every hop was trusted (an internal installation whose
+  `trust_proxy` covers the clients' network too, such as `10.0.0.0/8`),
+  the client was the proxy itself: every user behind it shared one
+  bucket of the login limit per address (a burst of 20, one more every
+  6 s), so a busy morning or one user's failed attempts refused the
+  logins of everyone, which D20 set out to avoid. The left-most hop,
+  the address the first proxy saw, is the client now; a header that
+  ends at a malformed hop still leaves the proxy, as before. Tests: new
+  cases in `TestRealClient` and `TestLoginLimitBehindProxy` (fail
+  without the fix).
+
+Reviewed and left as they are: a database error while a check is
+counted against the daily quota is answered 500 `internal`, not 503
+`unavailable` (the tenant and the key were read a moment before; the
+503 of AZ1/BA3 is for lookups a client could take as final); the panel
+is not under the tenant's limit of API requests a minute (README names
+it a limit of the API; panel uploads have the checks at once, the
+daily quota and the upload slots).
