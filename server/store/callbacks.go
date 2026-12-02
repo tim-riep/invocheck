@@ -107,6 +107,9 @@ func (d *DB) ClaimDelivery(ctx context.Context, id int64, attempts int, lease ti
 	return affected(res, err)
 }
 
+// MaxAttemptError is the most bytes of an attempt's error that are kept.
+const MaxAttemptError = 300
+
 // Attempt is the outcome of one delivery attempt.
 type Attempt struct {
 	// Status is the HTTP status of the answer, 0 if there was none.
@@ -121,9 +124,14 @@ type Attempt struct {
 
 // RecordAttempt records an attempt of the pending delivery id that had
 // made attempts attempts before. ErrNotFound: it is no longer pending
-// with that count (recorded meanwhile, or its job was deleted).
+// with that count (recorded meanwhile, or its job was deleted). The
+// error is bounded to MaxAttemptError bytes and made valid text: it holds
+// the receiver's reason phrase, whose bytes it chooses (a NUL or bytes
+// that are not UTF-8 failed the record on PostgreSQL, so the attempt was
+// never counted and the delivery was tried again without end).
 func (d *DB) RecordAttempt(ctx context.Context, id int64, attempts int, a Attempt) error {
 	now := d.now()
+	a.Error = field(a.Error, MaxAttemptError)
 	var done any
 	if a.State != DeliveryPending {
 		done = now

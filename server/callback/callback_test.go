@@ -743,3 +743,41 @@ func TestDeliveryBodyBounded(t *testing.T) {
 		t.Fatalf("%+v, %d requests", x, rc.count())
 	}
 }
+
+// A receiver's reason phrase is its own text: bytes that are not UTF-8, a
+// NUL and some kilobytes of it are recorded as a bounded, valid text, so
+// the attempt counts (on PostgreSQL its record failed, and the delivery
+// was tried again after every claim, without end and without counting).
+func TestReasonPhraseRecorded(t *testing.T) {
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { ln.Close() })
+	go func() {
+		for {
+			c, err := ln.Accept()
+			if err != nil {
+				return
+			}
+			go func() {
+				defer c.Close()
+				buf := make([]byte, 64<<10)
+				c.SetReadDeadline(time.Now().Add(5 * time.Second))
+				c.Read(buf) // the request, small
+				io.WriteString(c, "HTTP/1.1 500 bad \xff\xfe\x00 "+strings.Repeat("ä", 3000)+"\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
+			}()
+		}
+	}()
+	e := newEnv(t)
+	id := e.finished(t, "http://"+ln.Addr().String()+"/hook")
+	d := e.deliverer(Options{Policy: insecureLocal, Schedule: []time.Duration{time.Minute}})
+	d.RunDue(context.Background())
+	x := e.delivery(t, id)
+	if x.Attempts != 1 || x.LastStatus != 500 || x.State != store.DeliveryPending {
+		t.Fatalf("after one attempt: attempts %d, status %d, state %s", x.Attempts, x.LastStatus, x.State)
+	}
+	if !store.Storable(x.LastError) || len(x.LastError) > 600 || !strings.Contains(x.LastError, "500 bad") {
+		t.Errorf("last error of %d bytes: %q", len(x.LastError), x.LastError[:min(len(x.LastError), 80)])
+	}
+}
