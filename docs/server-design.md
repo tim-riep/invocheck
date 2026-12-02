@@ -1206,7 +1206,7 @@ healthcheck), `docs/server-design.md` brought in line with what was built,
 README "Server" complete with a "Known limits" paragraph.
 
 **Reviews after M14.** The review rounds so far (R, S, T, U/V, W, X/Y,
-Z, Q, P, O, N, L, K, J, I, H, G, F, E, C, B, A, AA to AZ, BA to BL), each
+Z, Q, P, O, N, L, K, J, I, H, G, F, E, C, B, A, AA to AZ, BA to BM), each
 recorded in server-history.md with its findings; every finding was
 fixed with a test or is listed there as reviewed and left as it is.
 

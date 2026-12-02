@@ -3801,3 +3801,37 @@ anyway; the panel's OIDC redirect URI built from it only fails at the
 provider if it is wrong); a trusted network that holds clients which
 reach the server directly lets them set `X-Forwarded-For` at will, as
 any trusted proxy may (README: list the proxies' networks).
+
+## Sixtieth review after M14 (BM)
+
+Reviewed beside BL (the other lane's round), on what the last rounds had
+not looked at: the command line's backup, restore, copy, export and
+deletion of the data, the keys commands, the tenant commands, the admin
+panel's tenant settings, the panels' OIDC configuration and callback,
+the measurement store's ingest and the outbox's batches and pruning, the
+buffer, the job queue's claim and the jobs' retries, finish and orphan
+sweep, the export slots and the tenant deletion. The full server suite
+ran green with `-race` on SQLite before the changes; `staticcheck` found
+nothing outside the tests.
+
+- **BM1 A restore took the WAL of another database.** `db restore`
+  moved `main.db` aside with its `-wal` and `-shm`, but only if
+  `main.db` existed. With `main.db` moved away by hand (or lost) and its
+  `-wal` left behind, the backup was put in place beside that WAL, and
+  SQLite replayed the other database's pages into it at the first open:
+  the restored database was the old one (its integrity check passed),
+  not the backup. A `-wal` or `-shm` is moved aside now with or without
+  its `main.db`, and the restore says so. Test:
+  `TestRestoreMovesAStrayWALAside` (fails without the fix).
+- **BM2 A restore lost the changes in the WAL beside the file.** The
+  restore checked FILE (integrity, schema version) through SQLite, which
+  reads a `FILE-wal` beside it, but then copied the file alone. The
+  database a restore keeps as `main.db.before-restore-{time}` takes its
+  `-wal` with it, which after a crash holds the latest changes: a
+  restore of that file (undoing a restore) put an older state in place,
+  or an empty database if nothing had been checkpointed. The restore now
+  writes its copy with `VACUUM INTO` from a read-only connection to FILE
+  (`store.RestoreCopy`), as the check read it, synced to the disk. Test:
+  `TestRestoreReadsTheWALBesideTheFile` (fails without the fix). README:
+  `measure.db` and `outbox.db`, restored by putting the file in place,
+  need their `-wal` and `-shm` moved aside first.
