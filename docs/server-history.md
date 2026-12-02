@@ -3331,3 +3331,31 @@ end is fenced (ErrLeaseLost), so only the work is done twice. The
 measurement's `keep_events` and the reporters' `max_age` are set in
 different processes, so only the measurement server's own configuration
 checks that the first exceeds the second by a day.
+
+## Forty-eighth review after M14 (BA)
+
+A review of the night's newest commits (AY2 to AY4 of the seal and the
+restore, AZ1 of the tenant directory) and of the server once more: the
+job runner's use of the buffer, the outbox and the measurement's
+ingest, the panels' sessions and CSRF, the worker protocol and the
+gateway's pool, the callbacks' and OIDC's dialers, the check slots. The
+full server suite ran with `-race` on SQLite before the changes.
+
+- **BA1 A buffer out of reach failed jobs for good.** A runner that
+  could not read a job's input from the buffer, for any error but a
+  missing file, failed the job ("the input is missing from the
+  buffer"), and one that could not store its report failed it too. With
+  a shared buffer in a provider (H3: S3, SFTP) a moment out of reach,
+  or the data keys' database for a sealed buffer, failed the clients'
+  invoices; a stop whose grace ran out while a runner read an input
+  failed that job instead of leaving it for the next start (or the
+  other gateways), as a check cut off is. Now an error that may pass
+  queues the job again for after 5 s (`NoWorkerRetry`), counted towards
+  `jobs.max_attempts`, and fails it (refunded) only after them; a
+  missing input, no buffer, or a sealed file that cannot be opened
+  (no master keys, damaged, an unknown version) fail it at once as
+  before; a read or write cut off by the stop leaves the job as a check
+  cut off does. A check done again after its report could not be
+  stored counts once in the measurement (by the job's id). Tests
+  `TestBufferErrorRetried` (input and report), `TestBufferErrorGivesUp`,
+  `TestBufferPermanentErrorFails`, `TestBufferReadCutOffByStop`.

@@ -669,7 +669,7 @@ with their defaults; the main ones:
 | `tenant_limits.concurrent`, `.per_minute`, `.max_upload`, `.daily_quota` | `0` (none) | Defaults of the [tenant limits](#tenant-limits-and-fair-scheduling) for each limit a tenant has not set itself; the bounds of the admin form apply (at most 10000 checks at once, 1000000 requests a minute and 1000000000 checks a day, uploads at least 1KiB) |
 | `jobs.check_timeout` | `120s` | An asynchronous check that takes longer fails |
 | `jobs.no_worker_wait` | `10m` | How long after its submission an asynchronous job waits for a healthy worker (gateway) before it fails; tried again every 5 s meanwhile. 0 fails at once |
-| `jobs.max_attempts` | `3` | Starts of a job (a restart re-queues the jobs that were running; a check whose workers broke the connection counts too) before it fails |
+| `jobs.max_attempts` | `3` | Starts of a job (a restart re-queues the jobs that were running; a check whose workers broke the connection counts too, as does a start whose input could not be read from, or report not stored in, a buffer provider out of reach) before it fails |
 | `buffer.ttl` | `24h` | How long a finished job, its input and its reports are kept; per tenant with `tenant set-buffer-ttl`; at most `buffer.max_ttl` |
 | `buffer.sweep` | `5m` | Interval of the sweeper that removes expired jobs |
 | `buffer.keep_expired` | `168h` | How long an expired job still answers 410 (then 404) |

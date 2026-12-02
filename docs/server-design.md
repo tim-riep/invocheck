@@ -406,7 +406,12 @@ client ───────────────▶ queued ─────�
   `expires_at = finished_at + buffer.ttl` (default 24 h; per-tenant
   override `settings.buffer_ttl`). A sweeper runs every `buffer.sweep`
   (default 5 min) and deletes expired rows and files; a GET of an expired
-  job is 410.
+  job is 410. A job whose input cannot be read from the buffer, or whose
+  report cannot be stored, for an error that may pass (a shared buffer's
+  provider out of reach) is queued again after 5 s, counted towards
+  `jobs.max_attempts`, and fails (refunded) only after them; a missing
+  input or a sealed file that cannot be opened fails it at once, and a
+  stop that cuts the read off leaves it as a check cut off (BA1).
 - Job ids are 128-bit random, base32 without padding (26 chars). They are
   unguessable; the tenant scope is checked anyway.
 - `failed` means the server could not check (the library returned an error:

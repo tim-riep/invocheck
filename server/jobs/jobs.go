@@ -36,6 +36,7 @@ import (
 	"github.com/tim-riep/invocheck/server/buffer"
 	"github.com/tim-riep/invocheck/server/checker"
 	"github.com/tim-riep/invocheck/server/httpx"
+	"github.com/tim-riep/invocheck/server/seal"
 	"github.com/tim-riep/invocheck/server/store"
 )
 
@@ -121,7 +122,8 @@ type Options struct {
 	Poll time.Duration
 	// Refund, if set, is called for a job that failed by the server's
 	// fault (the check could not be done, the input or the report could
-	// not be read or stored, still queued at its expiry), with the time
+	// not be read or stored, at once or after MaxAttempts for an error
+	// that may pass, still queued at its expiry), with the time
 	// it was accepted: the tenant's daily count takes it back
 	// (limits.Guard.RefundJob). A job whose check took too long or that
 	// broke its workers MaxAttempts times is not refunded.
@@ -667,10 +669,17 @@ func (m *Manager) run(j *store.Job) {
 		data, err = m.o.Buffer.ReadFile(ctx, j.TenantID, j.TenantSlug, j.ID, InvoiceFile)
 	}
 	if err != nil {
-		if !errors.Is(err, buffer.ErrNotFound) {
+		switch {
+		case errors.Is(err, buffer.ErrNotFound):
+			m.fail(log, j, "the input is missing from the buffer")
+		case permanent(err):
 			log.Error("job input", "error", err.Error())
+			m.fail(log, j, "the input could not be read from the buffer")
+		default:
+			// A shared buffer out of reach for a moment, or the stop:
+			// the input is there, the job is not failed for it.
+			m.retry(ctx, log, j, err, "the input could not be read from the buffer")
 		}
-		m.fail(log, j, "the input is missing from the buffer")
 		return
 	}
 	cctx, cancel := context.WithTimeout(ctx, m.o.CheckTimeout)
@@ -726,12 +735,58 @@ func (m *Manager) run(j *store.Job) {
 		err = m.write(context.WithoutCancel(ctx), j.TenantID, j.TenantSlug, j.ID, files)
 	}
 	if err != nil {
-		log.Error("job report", "error", err.Error())
-		m.fail(log, j, "the report could not be stored")
+		if permanent(err) {
+			log.Error("job report", "error", err.Error())
+			m.fail(log, j, "the report could not be stored")
+			return
+		}
+		m.retry(ctx, log, j, err, "the report could not be stored")
 		return
 	}
 	s := summary(rep)
 	m.finish(log, j, rep, &s, "")
+}
+
+// permanent reports whether err, of the buffer, stays when the job is
+// tried again: no buffer, or a sealed file that cannot be opened (no
+// master keys, damaged, an unknown version). Others (a shared buffer's
+// provider or the database of the data keys out of reach) may pass.
+func permanent(err error) bool {
+	return errors.Is(err, errNoBuffer) || errors.Is(err, seal.ErrNoKeys) || errors.Is(err, seal.ErrTampered) ||
+		errors.Is(err, seal.ErrFormat)
+}
+
+// retry handles a job whose input could not be read or whose report could
+// not be stored for an error that may pass (err): cut off by the stop, it
+// is left as a check cut off is (queued again for the other gateways if
+// shared, else at the next start); otherwise it is queued again, counted
+// as an attempt, for after NoWorkerRetry, unless it had its MaxAttempts:
+// then it fails with errText (refunded). Before, such a job failed at
+// once: a moment of a shared buffer's provider (S3, SFTP) out of reach,
+// or a stop while it read, failed the client's invoice for good.
+func (m *Manager) retry(ctx context.Context, log *slog.Logger, j *store.Job, err error, errText string) {
+	if ctx.Err() != nil {
+		if m.o.Shared {
+			if err := m.o.DB.RequeueJob(context.WithoutCancel(ctx), j.TenantID, j.ID, m.owner, true, time.Time{}); err != nil && !gone(err) {
+				log.Error("job requeue", "error", err.Error())
+			}
+		}
+		log.Warn("job cut off by the shutdown; it is queued again", "error", err.Error())
+		return
+	}
+	if j.Attempts >= m.o.MaxAttempts {
+		log.Error(errText, "error", err.Error(), "attempts", j.Attempts)
+		m.fail(log, j, errText)
+		return
+	}
+	if err := m.o.DB.RequeueJob(context.WithoutCancel(ctx), j.TenantID, j.ID, m.owner, true, m.o.DB.Now().Add(m.o.NoWorkerRetry)); err != nil {
+		if !gone(err) {
+			log.Error("job requeue", "error", err.Error())
+		}
+		return
+	}
+	log.Warn(errText+"; the job is tried again", "error", err.Error(), "attempts", j.Attempts, "retry_in", m.o.NoWorkerRetry.String())
+	m.later(j)
 }
 
 // errPanic is the error of a check that panicked.
