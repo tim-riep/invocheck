@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A dental laboratory bills a dental practice for one patient case:
+     zirconia crowns, models and the precious metal alloy by the gram (4.6 g,
+     314.64) at 7 % (§ 12 Abs. 2 Nr. 6 UStG), denture cleaning tablets sold
+     on at 19 %; on the document a practice discount of 3 % of the dental
+     work (27.9192 rounded to 27.92) and the courier at 7 %, the VAT
+     rounded half up (63.8554 and 4.864). The case is named by an object
+     identifier (BT-18) and per line in a note. Collected by SEPA direct
+     debit (59) under the practice's mandate. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>DL-2026-11-0815</DocumentNumber>
+  <IssueDate>2026-11-25</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-07</PaymentDueDate>
+  <BuyerReference>Praxis Dr. Okonkwo</BuyerReference>
+  <BilledObjectIdentifier schemeID="AWV">FALL-2026-1187</BilledObjectIdentifier>
+  <PaymentTerms>Der Betrag wird am 07.12.2026 per SEPA-Lastschrift eingezogen.</PaymentTerms>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Dentallabor Weißenfels GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 30411</LegalRegistrationIdentifier>
+    <VATIdentifier>DE409277168</VATIdentifier>
+    <PostalAddress><Line1>Merseburger Straße 40</Line1><City>Leipzig</City><PostCode>04177</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Auftragsannahme</ContactPoint><Telephone>+49 341 4413 20</Telephone><Email>auftrag@dentallabor-weissenfels.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Zahnarztpraxis Dr. Ada Okonkwo</Name>
+    <PostalAddress><Line1>Karl-Heine-Straße 77</Line1><City>Leipzig</City><PostCode>04229</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <ActualDeliveryDate>2026-11-24</ActualDeliveryDate>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>59</PaymentMeansCode>
+    <RemittanceInformation>DL-2026-11-0815</RemittanceInformation>
+    <DirectDebit><MandateReference>DLW-M-0207</MandateReference><CreditorIdentifier>DE22ZZZ00000561203</CreditorIdentifier><DebitedAccountIdentifier>DE75300606010004455667</DebitedAccountIdentifier></DirectDebit>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>27.92</Amount><BaseAmount>930.64</BaseAmount><Percentage>3</Percentage><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate><Reason>Praxisrabatt</Reason><ReasonCode>95</ReasonCode></DocumentAllowance>
+  <DocumentCharge><Amount>9.50</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate><Reason>Kurierdienst</Reason></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>956.24</LineNetTotal>
+    <AllowanceTotal>27.92</AllowanceTotal>
+    <ChargeTotal>9.50</ChargeTotal>
+    <TotalWithoutVAT>937.82</TotalWithoutVAT>
+    <VATTotal>68.72</VATTotal>
+    <TotalWithVAT>1006.54</TotalWithVAT>
+    <AmountDue>1006.54</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>912.22</TaxableAmount><VATAmount>63.86</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>25.60</TaxableAmount><VATAmount>4.86</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Note>Zähne 14, 15, 16</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>567.00</NetAmount>
+    <PriceDetails><NetPrice>189.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Vollkeramikkrone Zirkon, monolithisch</Name><SellerIdentifier>BEL 1022</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>49.00</NetAmount>
+    <PriceDetails><NetPrice>24.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Modell aus Superhartgips</Name><SellerIdentifier>BEL 0010</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>4.6</Quantity>
+    <UnitCode>GRM</UnitCode>
+    <NetAmount>314.64</NetAmount>
+    <PriceDetails><NetPrice>68.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Edelmetall-Legierung hochgoldhaltig</Name><Attribute><Name>Goldanteil</Name><Value>75 %</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>25.60</NetAmount>
+    <PriceDetails><NetPrice>12.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Prothesenreiniger-Tabs, 96 Stück</Name><StandardIdentifier schemeID="0160">4012345000085</StandardIdentifier></ItemInformation>
+  </Line>
+</BillingDocument>

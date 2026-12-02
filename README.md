@@ -2611,6 +2611,14 @@ and e-mail addresses, and fails the run if it finds one.
   `translator-number-without-hyphen` is another invoice of hers numbered
   UE2026-031 instead of UE-2026-031: the server keeps the inner characters
   of a number, so it is a document of its own.
+  A dental laboratory bills a practice for crowns, models and the alloy by
+  the gram at 7 % and cleaning tablets at 19 %, with a practice discount
+  in percent and a courier charge on the document, collected by SEPA direct
+  debit; its variants leave the discount out of the sum of allowances
+  (BR-CO-11, BR-CO-13), write the payment means 590 (BR-CL-16) and the
+  unit GRAMM (BR-CL-23). EN 16931 asks for neither the mandate reference
+  (BT-89) nor the creditor identifier (BT-90) of a direct debit (Peppol
+  and XRechnung do), so leaving them out is no variant.
   One case
   cannot be a variant: CEN does not report BR-CO-25 (an amount due
   without due date or payment terms). CEN checks a VAT amount only to

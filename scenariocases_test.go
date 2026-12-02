@@ -1810,6 +1810,21 @@ var scenarios = []scenario{
 	// The same seller, a number that differs only by its hyphen: another
 	// document for the server.
 	{name: "translator-number-without-hyphen", cius: zugferdEN16931, key: taxKey("21/609/44718", "UE2026-031")},
+	// Dental work at 7 % besides goods at 19 %, a percentage allowance and
+	// a charge on the document, collected by SEPA direct debit.
+	{name: "dental-lab-prostheses-direct-debit", cius: zugferdEN16931, key: vatKey("DE409277168", "DL-2026-11-0815"), variants: []scenarioVariant{
+		// EN 16931 asks for neither the mandate reference (BT-89) nor the
+		// creditor identifier (BT-90) of a direct debit, only Peppol and
+		// XRechnung do, so leaving them out here is no finding.
+		{name: "allowance-total", about: "a sum of allowances (BT-107) without the practice discount",
+			edits: []edit{{"<AllowanceTotal>27.92</AllowanceTotal>", "<AllowanceTotal>0.00</AllowanceTotal>"}}, expect: rulesFor("BR-CO-11", "BR-CO-13")},
+		{name: "payment-means", about: "a payment means code (BT-81) 590, which UNTDID 4461 does not list",
+			edits:  []edit{{"<PaymentMeansCode>59</PaymentMeansCode>", "<PaymentMeansCode>590</PaymentMeansCode>"}},
+			expect: map[string][]string{"ubl": {"BR-CL-16"}, "cii": {"BR-CL-16", "FX-SCH-A-000609"}}},
+		{name: "unit-code", about: "the alloy in a unit GRAMM, which UN/ECE Recommendation 20 does not list",
+			edits:  []edit{{"<UnitCode>GRM</UnitCode>", "<UnitCode>GRAMM</UnitCode>"}},
+			expect: map[string][]string{"ubl": {"BR-CL-23"}, "cii": {"BR-CL-23", "FX-SCH-A-000613"}}},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

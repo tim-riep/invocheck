@@ -56,6 +56,8 @@ czech-eur-vat-in-czk/valid-cii.xml	VAT	CZ27082156	2026110187
 czech-eur-vat-in-czk/valid-ubl.xml	VAT	CZ27082156	2026110187
 debit-note-interest/valid-cii.xml	TAX	26/672/10394	MZ-2026-0219
 debit-note-interest/valid-ubl.xml	TAX	26/672/10394	MZ-2026-0219
+dental-lab-prostheses-direct-debit/valid-cii.xml	VAT	DE409277168	DL-2026-11-0815
+dental-lab-prostheses-direct-debit/valid-ubl.xml	VAT	DE409277168	DL-2026-11-0815
 domestic-mixed-rates/valid-cii.xml	VAT	DE123456788	SC-2026-1001
 domestic-mixed-rates/valid-ubl.xml	VAT	DE123456788	SC-2026-1001
 dutch-identifier-schemes/valid-cii.xml	VAT	NL812345678B01	2026-NL-004417
