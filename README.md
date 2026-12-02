@@ -2705,7 +2705,12 @@ and e-mail addresses, and fails the run if it finds one.
   allowance, a line charge, a return to the stock with a negative
   quantity and allowance and charge on the document; its variants put a
   7 % line at 19 % (BR-S-08) and drop the category of the document charge
-  (BR-37, BR-S-08, in CII also the schema and FX-SCH-A-000481).
+  (BR-37, BR-S-08, in CII also the schema and FX-SCH-A-000481). A pallet
+  pool's balance in the profile BASIC has a return of wire mesh boxes as
+  a line with a negative quantity and handling priced per 100 pallets; its
+  variants add an item attribute (BG-32, which BASIC leaves out, as it does
+  the seller's item identifier BT-155; a line period is allowed) and
+  compute the document allowance from the wrong base (BR-CO-13, BR-S-08).
   One case
   cannot be a variant: CEN does not report BR-CO-25 (an amount due
   without due date or payment terms). Nor does CEN check that the amount

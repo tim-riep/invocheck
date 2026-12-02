@@ -1915,6 +1915,16 @@ var scenarios = []scenario{
 			// The schema of the profile and FeRD require the category in CII.
 			expect: map[string][]string{"ubl": {"BR-37", "BR-S-08"}, "cii": {"(structural)", "BR-37", "BR-S-08", "FX-SCH-A-000481"}}},
 	}},
+	// A pallet pool's balance in BASIC with a return as a negative
+	// quantity and a price per 100 pieces; see zugferd-basic-hotel. BASIC
+	// leaves out the seller's item identifier (BT-155) but keeps line
+	// periods (BG-26).
+	{name: "zugferd-basic-pallet-pool-balance", cius: map[string]string{"cii": "ZUGFeRD 2.5.2 BASIC"}, key: vatKey("DE362904175", "PK-2026-11-0733"), variants: []scenarioVariant{
+		{name: "item-attribute", about: "an attribute of the pallets (BG-32), which BASIC leaves out",
+			edits: []edit{{"<Name>Euro-Palette, nicht getauscht</Name>", "<Name>Euro-Palette, nicht getauscht</Name><Attribute><Name>Qualität</Name><Value>Klasse A</Value></Attribute>"}}, expect: rulesFor("(structural)"), only: "cii", reject: true},
+		{name: "allowance-base", about: "the framework allowance computed from the Euro pallets only (440.30 x 2.5 % = 11.01), the totals with it",
+			edits: []edit{{"<DocumentAllowance><Amount>3.15</Amount><BaseAmount>126.08</BaseAmount>", "<DocumentAllowance><Amount>11.01</Amount><BaseAmount>440.30</BaseAmount>"}, {"<AllowanceTotal>3.15</AllowanceTotal>", "<AllowanceTotal>11.01</AllowanceTotal>"}}, expect: rulesFor("BR-CO-13", "BR-S-08")},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A pallet pool bills a freight forwarder for the balance of its pallet
+     account in November in the profile BASIC of ZUGFeRD / Factur-X: Euro
+     pallets not exchanged, wire mesh boxes returned beyond the balance as
+     a line with a negative quantity, the handling priced per 100 pallets
+     (412 pallets, 4.12 x 6.50 = 26.78) and the account fee, all at 19 %,
+     less a framework contract allowance of 2.5 % on the document (126.08
+     x 2.5 % = 3.152, 3.15); VAT 122.93 x 19 % = 23.3567. Paid by SEPA
+     credit transfer. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>PK-2026-11-0733</DocumentNumber>
+  <IssueDate>2026-12-02</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-16</PaymentDueDate>
+  <BuyerReference>Palettenkonto 40-1187</BuyerReference>
+  <PaymentTerms>Zahlbar innerhalb von 14 Tagen ohne Abzug.</PaymentTerms>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017#compliant#urn:factur-x.eu:1p0:basic</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Palettenpool Rhein-Ruhr GmbH</Name>
+    <VATIdentifier>DE362904175</VATIdentifier>
+    <PostalAddress><Line1>Am Parallelhafen 12</Line1><City>Duisburg</City><PostCode>47059</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Seller>
+  <Buyer>
+    <Name>Spedition Overkamp GmbH &amp; Co. KG</Name>
+    <VATIdentifier>DE581729305</VATIdentifier>
+    <PostalAddress><Line1>Logport-Allee 4</Line1><City>Duisburg</City><PostCode>47229</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <BillingPeriod><StartDate>2026-11-01</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>PK-2026-11-0733</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE59350500000200938471</AccountIdentifier></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>3.15</Amount><BaseAmount>126.08</BaseAmount><Percentage>2.5</Percentage><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Rahmenvertragsrabatt</Reason><ReasonCode>95</ReasonCode></DocumentAllowance>
+  <DocumentTotals>
+    <LineNetTotal>126.08</LineNetTotal>
+    <AllowanceTotal>3.15</AllowanceTotal>
+    <TotalWithoutVAT>122.93</TotalWithoutVAT>
+    <VATTotal>23.36</VATTotal>
+    <TotalWithVAT>146.29</TotalWithVAT>
+    <AmountDue>146.29</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>122.93</TaxableAmount><VATAmount>23.36</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>37</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>440.30</NetAmount>
+    <PriceDetails><NetPrice>11.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Euro-Palette, nicht getauscht</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>-4</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>-356.00</NetAmount>
+    <PriceDetails><NetPrice>89.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gitterboxpalette, über den Saldo zurückgegeben</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>412</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>26.78</NetAmount>
+    <PriceDetails><NetPrice>6.50</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Palettenhandling je 100 Stück</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>MON</UnitCode>
+    <NetAmount>15.00</NetAmount>
+    <PriceDetails><NetPrice>15.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Führung Palettenkonto, Monat</Name></ItemInformation>
+  </Line>
+</BillingDocument>

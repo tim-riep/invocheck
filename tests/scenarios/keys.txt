@@ -310,3 +310,5 @@ zugferd-basic-florist-credit-note/valid-cii.xml	VAT	DE260931458	BG-GS-2026-0031
 zugferd-basic-florist-credit-note/valid-ubl.xml	VAT	DE260931458	BG-GS-2026-0031
 zugferd-basic-hotel/valid-cii.xml	VAT	DE161803398	H-2026-118842
 zugferd-basic-hotel/valid-ubl.xml	VAT	DE161803398	H-2026-118842
+zugferd-basic-pallet-pool-balance/valid-cii.xml	VAT	DE362904175	PK-2026-11-0733
+zugferd-basic-pallet-pool-balance/valid-ubl.xml	VAT	DE362904175	PK-2026-11-0733
