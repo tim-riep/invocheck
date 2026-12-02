@@ -736,8 +736,11 @@ configuration (inline, `${NAME}` or `*_file`); `data_keys` in `main.db`
 holds each tenant's data keys (id, tenant, master key id, the key
 wrapped with AES-256-GCM, its id and tenant as additional data); the
 newest is the current one. An object is a header (magic `\0ICS`,
-version, data key id, 7-byte nonce prefix) and AES-256-GCM chunks of
-64 KiB; the nonce is the prefix, the chunk counter and a last-chunk flag,
+version, data key id, 32-byte salt, 7-byte nonce prefix) and AES-256-GCM
+chunks of 64 KiB under the object's own key, HKDF-SHA256 of the data key
+and the salt (as Tink's AES-GCM-HKDF streaming AEAD; version 1, still
+read, sealed with the data key itself and had no salt, AY2); the nonce
+is the prefix, the chunk counter and a last-chunk flag,
 and each chunk authenticates the header and the object key (STREAM
 construction: truncation, reordering, extension and moving to another
 key fail). `archives.encrypted` marks an archive written sealed; a plain
@@ -1720,7 +1723,11 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
 - Optional envelope encryption of the archive and of a buffer provider
   (2.12, added): per-tenant data keys under configured master keys,
   rotation without re-encryption, a migration command. `main.db` and the
-  default buffer are not encrypted (D7).
+  default buffer are not encrypted (D7). Each object has a key of its own
+  (HKDF of the data key and a random salt), as random nonces alone would
+  repeat among a busy tenant's objects (AY2); a plain object that starts
+  like a sealed one (a client's input) is stored behind a 4-byte escape
+  that every read strips (AY3).
 
 ### Operations
 

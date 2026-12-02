@@ -93,7 +93,7 @@ func (b *Buffer) Write(ctx context.Context, tenantID int64, slug, id string, fil
 		if b.keys != nil {
 			_, err = b.keys.Put(ctx, b.s, tenantID, key, bytes.NewReader(data), int64(len(data)))
 		} else {
-			err = b.s.Put(ctx, key, bytes.NewReader(data), int64(len(data)))
+			_, err = seal.PutPlain(ctx, b.s, key, bytes.NewReader(data), int64(len(data)))
 		}
 		if err != nil {
 			return fmt.Errorf("buffer: %s: %w", key, err)

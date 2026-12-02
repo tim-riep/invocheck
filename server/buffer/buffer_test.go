@@ -156,3 +156,32 @@ func TestBufferPlainBeforeSealed(t *testing.T) {
 		t.Errorf("ReadFile: %q, %v", got, err)
 	}
 }
+
+// A client's input that starts like a sealed object ("\x00ICS") is read
+// back as it was from a buffer in the clear: it read as sealed and
+// failed, so its job could neither run nor be archived and was kept in
+// the buffer for good (review AY3).
+func TestPlainBufferKeepsSealLookingInput(t *testing.T) {
+	ctx := context.Background()
+	f, err := blob.NewFS(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	b := buffer.New(f, nil)
+	defer b.Close()
+	for i, in := range []string{"\x00ICS\x02garbage of a client", "\x00ICS", "\x00ICP", "\x00ICPx", "\x00IC", "<x/>"} {
+		id := "job" + string(rune('a'+i))
+		if err := b.Write(ctx, 1, "acme", id, map[string][]byte{"invoice.xml": []byte(in)}); err != nil {
+			t.Fatal(err)
+		}
+		rc, n, err := b.Open(ctx, 1, "acme", id, "invoice.xml")
+		if err != nil {
+			t.Fatalf("%q: open: %v", in, err)
+		}
+		got, err := io.ReadAll(rc)
+		rc.Close()
+		if err != nil || string(got) != in || n != int64(len(in)) {
+			t.Errorf("%q: read %q (%d bytes), %v", in, got, n, err)
+		}
+	}
+}

@@ -383,10 +383,11 @@ func (m *Manager) put(ctx context.Context, bs blob.Store, t *store.Tenant, jobID
 		}
 		return n, nil
 	}
-	if err := bs.Put(ctx, key, f, size); err != nil {
+	n, err := seal.PutPlain(ctx, bs, key, f, size)
+	if err != nil {
 		return 0, &ProviderError{Provider: provider, Err: err}
 	}
-	return size, nil
+	return n, nil
 }
 
 // ErrPlainObject: an object of an encrypted archive is not sealed: put

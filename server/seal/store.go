@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"io"
+	"strings"
 
 	"github.com/tim-riep/invocheck/server/blob"
 )
@@ -40,6 +41,41 @@ func (k *Keys) Put(ctx context.Context, bs blob.Store, tenantID int64, key strin
 	pr.CloseWithError(errors.New("seal: put ended"))
 	<-done
 	return stored, err
+}
+
+// escape starts a plain object whose content starts like a sealed (or an
+// escaped) object: a client's input of "\x00ICS..." stored in the clear
+// read as sealed and failed (ErrNoKeys, ErrTampered), so its job could
+// neither run nor be archived, and was kept in the buffer for good.
+// PutPlain stores such content behind escape, and Open strips it.
+const escape = "\x00ICP"
+
+// EscapeLen is how many bytes PutPlain may put in front of an object.
+const EscapeLen = len(escape)
+
+// needsEscape reports whether plain content starting with head (at least
+// MagicLen bytes of it, if it has them) is stored behind escape.
+func needsEscape(head []byte) bool {
+	return IsSealed(head) || (len(head) >= len(escape) && string(head[:len(escape)]) == escape)
+}
+
+// PutPlain stores r (size bytes, or -1) in the clear in bs at key, behind
+// an escape if it starts like a sealed object, and returns the size of
+// the stored object (-1 if size is). Open reads it back as it was.
+func PutPlain(ctx context.Context, bs blob.Store, key string, r io.Reader, size int64) (int64, error) {
+	br := bufio.NewReader(r)
+	head, err := br.Peek(MagicLen)
+	if err != nil && !errors.Is(err, io.EOF) {
+		return 0, err
+	}
+	var in io.Reader = br
+	if needsEscape(head) {
+		in = io.MultiReader(strings.NewReader(escape), br)
+		if size >= 0 {
+			size += int64(len(escape))
+		}
+	}
+	return size, bs.Put(ctx, key, in, size)
 }
 
 type readCloser struct {
@@ -78,6 +114,13 @@ func Open(ctx context.Context, k *Keys, bs blob.Store, tenantID int64, key strin
 	if err != nil && !errors.Is(err, io.EOF) {
 		rc.Close()
 		return nil, 0, false, err
+	}
+	if len(head) >= len(escape) && string(head[:len(escape)]) == escape {
+		br.Discard(len(escape))
+		if n >= 0 {
+			n -= int64(len(escape))
+		}
+		return readCloser{br, rc}, n, false, nil
 	}
 	if !IsSealed(head) {
 		return readCloser{br, rc}, n, false, nil

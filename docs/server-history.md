@@ -3214,3 +3214,53 @@ readable), and an undo leaves a recorded archive's objects (AT2). A
 job's report written after the job was deleted meanwhile is removed by
 the runner's own finish (the job is not found), not only by the orphan
 sweep at the next start.
+
+## Forty-sixth review after M14 (AY)
+
+(AX is the other review lane's round of the same night.) Reviewed the
+night's commits not reviewed yet (AV1 to AV4, the measurement schema at
+a start, the new scenarios) and the server again, this time the
+encryption at rest (`seal`) and the objects it reads closely. The
+server suite passed with `-race` on SQLite before the changes.
+
+- **AY1 OIDC settings with two halves of a character in two fields were
+  stored.** AV3 checked the fields joined: a client id ending in the
+  first byte of a character and a client secret starting with its
+  second were valid UTF-8 together, but each is stored alone, and
+  PostgreSQL refused them with an internal error. Each field is now
+  checked on its own. Test `TestOIDCSettingsPage`.
+- **AY2 Sealed objects could repeat a GCM nonce under one data key.**
+  Version 1 of the sealed format sealed every object of a tenant with
+  the tenant's data key itself, and kept the objects' nonces apart only
+  by 7 random bytes of nonce prefix (56 bits; the rest is the chunk
+  counter). With a sealed buffer and archive every job puts several
+  objects, and data keys change only by hand (`keys rotate
+  -data-keys`), so a busy tenant reaches the birthday bound: at 100,000
+  checks a day, a chance of several per cent a year that two objects
+  share key and nonce, which in GCM gives away the authentication key
+  (objects could then be forged) and the XOR of the two plaintexts.
+  Version 2 seals each object under a key of its own, HKDF-SHA256 of
+  the data key and a random 32-byte salt in the header, the
+  construction of Tink's AES-GCM-HKDF streaming AEAD; the nonce stays
+  prefix, counter and last-chunk flag. Version 1 objects are still read
+  (their sizes, plain and stored, by their own header); new objects are
+  always version 2, 32 bytes longer. Tests `TestVersion1StillOpens`,
+  `TestObjectsHaveKeysOfTheirOwn`.
+- **AY3 An input starting like a sealed object broke its job.** Readers
+  tell a sealed object from a plain one by its first four bytes,
+  `\0ICS`. A client's input starting with them (no invoice does, but
+  anyone may send it) was stored as it is in a buffer in the clear (the
+  default), then read as sealed: without keys the runner failed the job
+  ("the input is missing from the buffer"), its input could not be
+  downloaded, and with retention on it could never be archived, so the
+  job was kept in the buffer for good and every sweep failed on it
+  again. Plain objects that start like a sealed one, or like the escape
+  itself (`\0ICP`), are now stored behind the 4-byte escape `\0ICP`,
+  which every read strips (`seal.PutPlain`, used by the buffer and by
+  plain archives); the archive's usage counts the stored bytes as ever.
+  Inputs of that kind stored before stay unreadable. Tests
+  `TestJobInputLikeASealedObject`, `TestPlainBufferKeepsSealLookingInput`,
+  `TestPutPlainEscapes`.
+
+Reviewed and left as they are: section 5 of the design was condensed by
+the other lane in the same night (`04ba9b2`).

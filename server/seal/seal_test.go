@@ -387,3 +387,42 @@ func TestObjectsHaveKeysOfTheirOwn(t *testing.T) {
 		t.Fatal("objects share a key")
 	}
 }
+
+// Plain content that starts like a sealed or an escaped object is stored
+// behind an escape and read back as it was (review AY3); other content
+// is stored as it is.
+func TestPutPlainEscapes(t *testing.T) {
+	ctx := context.Background()
+	fs, err := blob.NewFS(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i, in := range []string{"\x00ICS\x02" + testID + "x", "\x00ICS", "\x00ICPabc", "\x00IC", "", "<Invoice/>"} {
+		key := "acme/" + itoa(i)
+		escaped := needsEscape([]byte(in))
+		for _, size := range []int64{int64(len(in)), -1} {
+			stored, err := PutPlain(ctx, fs, key, strings.NewReader(in), size)
+			want := size
+			if escaped && size >= 0 {
+				want += int64(EscapeLen)
+			}
+			if err != nil || stored != want {
+				t.Fatalf("%q: put: %d, %v; want %d", in, stored, err, want)
+			}
+			raw, n, _ := fs.Get(ctx, key)
+			raw.Close()
+			if (n != int64(len(in))) != escaped {
+				t.Errorf("%q: stored %d bytes, escaped %t", in, n, escaped)
+			}
+			rc, plain, sealed, err := Open(ctx, nil, fs, 1, key)
+			if err != nil || sealed || plain != int64(len(in)) {
+				t.Fatalf("%q: open: %d %t %v", in, plain, sealed, err)
+			}
+			b, err := io.ReadAll(rc)
+			rc.Close()
+			if err != nil || string(b) != in {
+				t.Errorf("%q: read %q, %v", in, b, err)
+			}
+		}
+	}
+}

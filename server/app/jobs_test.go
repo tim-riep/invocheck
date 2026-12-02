@@ -511,3 +511,22 @@ func TestJobWithoutFilesIsGone(t *testing.T) {
 		}
 	}
 }
+
+// An input that starts like a sealed object (the magic of package seal)
+// is checked and served back as it was: in a buffer in the clear it read
+// as sealed, so the job failed without a report, its input could not be
+// downloaded, and with retention on it could not be archived and stayed
+// in the buffer for good (review AY3).
+func TestJobInputLikeASealedObject(t *testing.T) {
+	s := newServer(t, testConfig(func(c *config.Config) { c.Jobs.Workers = 1 }), local(t))
+	invoice := []byte("\x00ICS\x02 not an invoice of a client")
+	id := s.submit(t, "acme", invoice, "")
+	j := s.wait(t, "acme", id)
+	if j.Status != "done" || j.Report == nil {
+		t.Fatalf("job: %+v", j)
+	}
+	resp, b := s.do(t, "GET", "acme", "/api/v1/jobs/"+id+"/invoice.xml")
+	if resp.StatusCode != 200 || !bytes.Equal(b, invoice) {
+		t.Errorf("invoice.xml: %s %q", resp.Status, b)
+	}
+}
