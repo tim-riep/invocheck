@@ -9,6 +9,8 @@ import (
 	"net/http/httptest"
 	"path/filepath"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -507,4 +509,60 @@ func TestLimitsReadBounded(t *testing.T) {
 	if l != want {
 		t.Fatalf("limits %+v, want those read last %+v", l, want)
 	}
+}
+
+// The slots of the jobs manager's claims (Guard.Claims) take the limits
+// read last without waiting for the database, inside the claim's
+// transaction, and read them again in the background (review BH2).
+func TestClaimSlotsReadInBackground(t *testing.T) {
+	_, db, id, _ := setup(t, store.Limits{Concurrent: 1})
+	var clock atomic.Int64
+	clock.Store(time.Date(2026, 5, 1, 12, 0, 0, 0, time.UTC).Unix())
+	g := New(db, func() time.Time { return time.Unix(clock.Load(), 0) }, nil)
+	cs := g.Claims()
+	// A tenant never read is read at once.
+	if !cs.Acquire(id) {
+		t.Fatal("the first slot was refused")
+	}
+	if cs.Acquire(id) {
+		t.Fatal("a second slot past the limit of 1")
+	}
+	cs.Release(id)
+	if err := db.SetTenantLimits(context.Background(), id, store.Limits{Concurrent: 2}); err != nil {
+		t.Fatal(err)
+	}
+	reading, release := make(chan struct{}), make(chan struct{})
+	var once sync.Once
+	g.readHook = func() {
+		once.Do(func() { close(reading) })
+		<-release
+	}
+	clock.Add(int64(CacheFor/time.Second) + 1)
+	got := make(chan bool, 1)
+	go func() { got <- cs.Acquire(id) }()
+	select {
+	case ok := <-got:
+		if !ok {
+			t.Fatal("the slot was refused")
+		}
+	case <-time.After(time.Second):
+		close(release)
+		t.Fatal("Acquire of a claim waited for the database")
+	}
+	// The limits read last (1) still hold until the read in the
+	// background is done.
+	if cs.Acquire(id) {
+		t.Fatal("a second slot before the limits were read again")
+	}
+	<-reading
+	close(release)
+	deadline := time.Now().Add(5 * time.Second)
+	for !cs.Acquire(id) {
+		if time.Now().After(deadline) {
+			t.Fatal("the limits read in the background (2) did not apply")
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	cs.Release(id)
+	cs.Release(id)
 }

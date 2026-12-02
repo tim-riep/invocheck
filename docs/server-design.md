@@ -1662,7 +1662,9 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   minute, largest upload, and a daily quota counted at acceptance and
   taken back when the server failed the check (K1, J1, H1, AB2); a
   tenant whose limits cannot be read keeps those read last, and a read
-  waits at most 2 s (BF2, BG1).
+  waits at most 2 s (BF2, BG1); a job's claim takes the limits read last
+  and reads them again in the background, so its transaction never waits
+  for that read (BH2).
 - On PostgreSQL the requests a minute, the checks at once and the login
   limits are also counted in the database (`rate_counters`,
   `check_slots`), so they hold across gateways; a database error lets

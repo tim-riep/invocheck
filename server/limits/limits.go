@@ -53,10 +53,14 @@ type Guard struct {
 	// renewHook, if set (tests), runs between the snapshot and the
 	// renewal.
 	renewHook func()
+	// readHook, if set (tests), runs before Limits reads the database.
+	readHook func()
 
-	mu      sync.Mutex
-	cache   map[int64]cached
-	running map[int64]int
+	mu    sync.Mutex
+	cache map[int64]cached
+	// refreshing are the tenants whose limits ClaimSlots reads again.
+	refreshing map[int64]bool
+	running    map[int64]int
 	// held are the slots of running taken in the database (shared).
 	held    map[int64]int
 	buckets map[int64]*bucket
@@ -81,7 +85,7 @@ func New(db *store.DB, now func() time.Time, log *slog.Logger) *Guard {
 	if log == nil {
 		log = slog.New(slog.DiscardHandler)
 	}
-	return &Guard{db: db, now: now, log: log, cache: map[int64]cached{}, running: map[int64]int{}, held: map[int64]int{},
+	return &Guard{db: db, now: now, log: log, cache: map[int64]cached{}, refreshing: map[int64]bool{}, running: map[int64]int{}, held: map[int64]int{},
 		buckets: map[int64]*bucket{}, holder: store.ProcessHolder()}
 }
 
@@ -251,6 +255,9 @@ func (g *Guard) Limits(tenantID int64) store.Limits {
 		return g.withDefaults(c.l)
 	}
 	var l store.Limits
+	if g.readHook != nil {
+		g.readHook()
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), limitsTimeout)
 	t, err := g.db.Tenant(ctx, tenantID)
 	cancel()
@@ -285,7 +292,11 @@ func (g *Guard) Acquire(tenantID int64) bool {
 	if g == nil {
 		return true
 	}
-	max := g.Limits(tenantID).Concurrent
+	return g.acquire(tenantID, g.Limits(tenantID).Concurrent)
+}
+
+// acquire takes a slot of the tenant if fewer than max (0: no limit) run.
+func (g *Guard) acquire(tenantID int64, max int) bool {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	if max > 0 && g.running[tenantID] >= max {
@@ -293,6 +304,59 @@ func (g *Guard) Acquire(tenantID int64) bool {
 	}
 	g.running[tenantID]++
 	return true
+}
+
+// Claims returns the guard's slots for the jobs manager's claims
+// (jobs.Options.Slots), whose Acquire runs inside the claim's
+// transaction and must not wait for the database: it takes the limits
+// read last, also past CacheFor, and reads them again in the
+// background. Only a tenant whose limits were never read is read at
+// once (at most 2 s). Guard.Acquire read them inside the transaction
+// every CacheFor: on SQLite every writer waits for that transaction, and
+// a pool whose connections all waited for it left the read none (review
+// BH2).
+func (g *Guard) Claims() *ClaimSlots { return &ClaimSlots{g} }
+
+// ClaimSlots are the slots of Guard.Claims; Release and ShareSlot are the
+// guard's.
+type ClaimSlots struct{ *Guard }
+
+// Acquire is Guard.Acquire with the limits read last.
+func (c *ClaimSlots) Acquire(tenantID int64) bool {
+	g := c.Guard
+	if g == nil {
+		return true
+	}
+	g.mu.Lock()
+	e, ok := g.cache[tenantID]
+	g.mu.Unlock()
+	if !ok {
+		return g.Acquire(tenantID)
+	}
+	if now := g.now(); now.Sub(e.at) >= CacheFor || now.Before(e.at) {
+		g.refresh(tenantID)
+	}
+	return g.acquire(tenantID, g.withDefaults(e.l).Concurrent)
+}
+
+// refresh reads the tenant's limits again in the background, once at a
+// time.
+func (g *Guard) refresh(tenantID int64) {
+	g.mu.Lock()
+	if g.refreshing[tenantID] {
+		g.mu.Unlock()
+		return
+	}
+	g.refreshing[tenantID] = true
+	g.mu.Unlock()
+	go func() {
+		defer func() {
+			g.mu.Lock()
+			delete(g.refreshing, tenantID)
+			g.mu.Unlock()
+		}()
+		g.Limits(tenantID)
+	}()
 }
 
 // Release gives back a slot of Acquire.

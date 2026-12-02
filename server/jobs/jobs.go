@@ -104,7 +104,7 @@ type Options struct {
 	Done func(j *store.Job)
 	// Slots, if set, bounds the checks of a tenant at once: a runner
 	// takes a job of a tenant only if Acquire is true and calls Release
-	// when the check ends (limits.Guard).
+	// when the check ends (limits.Guard.Claims).
 	Slots Slots
 	// Shared says other processes may run jobs from the same database
 	// (several gateways on PostgreSQL). Without it the manager is the only
@@ -134,7 +134,8 @@ type Options struct {
 // Slots are the check slots of the tenants.
 type Slots interface {
 	// Acquire is called inside the claim's transaction: it must be quick
-	// and must not use the database.
+	// and must not wait for the database (limits.Guard.Claims takes the
+	// limits read last and reads them again in the background).
 	Acquire(tenantID int64) bool
 	Release(tenantID int64)
 }
