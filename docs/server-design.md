@@ -1715,7 +1715,8 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   BN3); a login that upgrades a password's hash writes it only over the
   hash it verified, never over a new password, and a session is made
   only if the password hash and the single sign-on link the login read
-  are still the user's (BN4, BN5).
+  are still the user's, and the user and its tenant are still enabled
+  (BN4, BN5, BQ1).
 - Login limits per address (IPv6 by /64, the real client behind a
   trusted proxy, also one in a trusted network itself) and per user; at most four password hashes at once, and
   an unknown user costs a hash too (V1, S5, S6, AU5, BK1, BL1).

@@ -4074,3 +4074,25 @@ the allowed groups, still finishes under the settings it read when it
 began its callback (seconds, and no identity is confused, unlike BP1);
 the warning of an API key's last use that could not be recorded is also
 written for a client that left meanwhile.
+
+## Sixty-fourth review after M14 (BQ)
+
+Review of the night's commits since `0bcf3c7` and of the server overall,
+with `go test -race ./...` on SQLite and the store's tests on a local
+PostgreSQL 16 (`INVOCHECK_TEST_PG`).
+
+- **BQ1 A login racing a disable left a session that came back.**
+  Disabling a user (`SetUserEnabled`) or a tenant (`SetTenantEnabled`)
+  ends the sessions concerned in its transaction, so that none comes
+  back when the user or tenant is enabled again. A login that read the
+  user (password verified, or OIDC identity found) just before the
+  disable still made its session just after it: hidden while the user
+  or tenant was disabled, it came back to life when an owner or an
+  administrator enabled it again within the idle timeout (12 hours),
+  the case the deletion was there for, and the login was recorded as a
+  successful one. `store.CreateSession` now makes a session only while
+  the user is enabled and, for a tenant's user, the tenant is enabled,
+  as it checks the password hash and the single sign-on link since
+  BN5; the login is refused as for a changed password. Tests:
+  `TestSessionNotForADisabledUser`, `TestSessionNotInADisabledTenant`
+  (store, both failing without the fix).
