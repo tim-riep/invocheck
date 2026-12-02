@@ -1213,7 +1213,7 @@ healthcheck), `docs/server-design.md` brought in line with what was built,
 README "Server" complete with a "Known limits" paragraph.
 
 **Reviews after M14.** The review rounds so far (R, S, T, U/V, W, X/Y,
-Z, Q, P, O, N, L, K, J, I, H, G, F, E, C, B, A, AA to AZ, BA to BN), each
+Z, Q, P, O, N, L, K, J, I, H, G, F, E, C, B, A, AA to AZ, BA to BO), each
 recorded in server-history.md with its findings; every finding was
 fixed with a test or is listed there as reviewed and left as it is.
 
@@ -1719,7 +1719,9 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
 - A panel request whose browser has left (an upload during its check,
   an export while it is written) is answered 499 and logged at INFO, not
   as an internal error; so is an API request whose database query ended
-  with the client (BN1, BN2).
+  with the client (BN1, BN2), and a request that left while its tenant,
+  API key, session, shared domain or statistics were looked up, which
+  was answered 503, 502 or 500 (BO1).
 - Statistics on the tenant panel too, counts of the own tenant only;
   the overview's chart waits at most 3 s for the measurement (F2).
 - The HTML report is shown in a sandboxed frame with its own CSP;

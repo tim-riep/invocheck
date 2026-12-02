@@ -3958,3 +3958,46 @@ logging in gives an attacker of that account a fresh burst (the address
 limit still holds); the panels' and the shared entry's login pages take
 the client's `Host` for the OIDC redirect URI without
 `http.public_url` (the provider accepts only the registered URI).
+
+## Sixty-second review after M14 (BO)
+
+Reviewed in parallel to BN, from the other side: the auth and session
+fixes of BN3 to BN5 (the same race of a login and a new password was
+found here too and left to BN5), the jobs manager's claims and runs,
+the queue's room, the callbacks' policy and dialler, the measurement
+server's ingest, documents and statistics, the outbox, the workers'
+protocol and the pool, the buffer, the seal's sizes, the retention's
+downloads and the tenant export, tenancy, the panels' routes and roles,
+the OIDC client, and the API's reads. The full server suite ran green
+with `-race` on SQLite and without it on a local PostgreSQL 16
+(`INVOCHECK_TEST_PG`) before the changes; jobs, limits, callback,
+outbox, proxy, httpx and buffer ran four times in a row with `-race`.
+
+- **BO1 A client that left during a lookup was an outage.** BN1 and
+  BN2 answer 499 to a request whose client left while its work ran; the
+  lookups in front of that work still answered such a request as the
+  server's failure: the tenant's lookup (503 `unavailable`), the API
+  key's and, on the shared API, the key prefix's (503), the session of
+  both panels (503), the shared entry's lookup of a domain (500, logged
+  as an error), the statistics pages of both panels (502, logged as an
+  error) and the measurement server's ingest and statistics (500,
+  logged as an error). Each of these lookups ends with the request's
+  context, so every browser or client that gave up while the database
+  or the measurement server was slow counted among the 5xx answers
+  that alerts watch, and some were logged as errors. They are answered
+  499 now (`httpx.StatusClientClosed`, which the API's and the panels'
+  constants name; `httpx.ClientLeft` for the lookups whose only reader
+  is the client) and logged at level INFO or not at all; a lookup that
+  fails while the client is still there stays 503 or 500 as before.
+  Tests: `TestLookupsOfAClientThatLeft` (app),
+  `TestStatsOfAClientThatLeft` (panel), `TestHTTPClientThatLeft`
+  (measure), all failing without the fix.
+
+Reviewed and left as they are (besides those of BN): the size of an
+archived or buffered file is set as `Content-Length` by the panels
+without the API's check for an unknown size, as every provider reports
+the size of what it serves; a refresh of a tenant's limits in the
+background may put the limits read just before an administrator's
+change back into the cache, for at most `CacheFor` (five seconds), as
+across gateways; two owners who disable each other at once leave a
+tenant without an enabled owner (an administrator adds one).
