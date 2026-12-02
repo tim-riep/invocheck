@@ -639,6 +639,43 @@ func TestSweepOrphans(t *testing.T) {
 	}
 }
 
+// The sweeper removes the files without their job also between starts,
+// every OrphanSweep: a job deleted while its files could not be removed
+// (a shared provider out of reach) left the client's invoice in the
+// buffer until the next start (review BD2).
+func TestSweepOrphansPeriodically(t *testing.T) {
+	ctx := context.Background()
+	db, tn, dir := setup(t)
+	defer func(d time.Duration) { OrphanSweep = d }(OrphanSweep)
+	OrphanSweep = 50 * time.Millisecond
+	m := New(Options{DB: db, Worker: &fake{}, Dir: dir, Runners: 1, Queue: 10, CheckTimeout: time.Minute,
+		MaxAttempts: 2, TTL: time.Hour, KeepExpired: time.Hour, Sweep: 20 * time.Millisecond})
+	sctx, cancel := context.WithCancel(ctx)
+	if err := m.Start(sctx); err != nil {
+		t.Fatal(err)
+	}
+	defer func() { cancel(); m.Stop(5 * time.Second) }()
+	// Made after the start's sweep: only a later one removes it.
+	time.Sleep(50 * time.Millisecond)
+	p := filepath.Join(dir, tn.Slug, "bbbbbbbbbbbbbbbbbbbbbbbbbb")
+	if err := os.MkdirAll(p, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	f := filepath.Join(p, InvoiceFile)
+	os.WriteFile(f, []byte("<x/>"), 0o600)
+	old := time.Now().Add(-time.Hour)
+	if err := os.Chtimes(f, old, old); err != nil {
+		t.Fatal(err)
+	}
+	for range 500 {
+		if _, err := os.Stat(p); errors.Is(err, os.ErrNotExist) {
+			return
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	t.Fatal("the files without their job are still there")
+}
+
 // With Shared the expiry sweep runs only under the lease jobs.sweep (HA
 // milestone H6): while another gateway holds it, an expired job keeps its
 // files here; once it is free, this gateway sweeps.

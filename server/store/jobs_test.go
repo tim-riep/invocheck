@@ -67,6 +67,83 @@ func TestJobsPastExpiryAreListedAsExpired(t *testing.T) {
 	}
 }
 
+// ExpiringJobs pages through the jobs ExpireJobs would expire, in the
+// order of their expiry, without changing them; MarkExpired expires the
+// finished ones of a list and leaves a job changed meanwhile.
+func TestExpiringJobsAndMarkExpired(t *testing.T) {
+	ctx := context.Background()
+	d := open(t)
+	now := time.Date(2026, 11, 4, 10, 0, 0, 0, time.UTC)
+	d.Now = func() time.Time { return now }
+	tn, _ := d.CreateTenant(ctx, "acme", "Acme")
+	ids := []string{"eeeeeeeeeeeeeeeeeeeeeeeeee", "dddddddddddddddddddddddddd", "cccccccccccccccccccccccccc", "bbbbbbbbbbbbbbbbbbbbbbbbbb", "aaaaaaaaaaaaaaaaaaaaaaaaaa"}
+	for i, id := range ids { // e expired first, a last; d and c at once
+		exp := now.Add(time.Duration(i-10) * time.Minute)
+		if i == 2 {
+			exp = now.Add(-9 * time.Minute)
+		}
+		if err := d.CreateJob(ctx, &Job{ID: id, TenantID: tn.ID, Mode: ModePoll, State: StateDone, ExpiresAt: exp}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// One not yet due, one queued: neither is listed.
+	for _, j := range []*Job{
+		{ID: "ffffffffffffffffffffffffff", TenantID: tn.ID, Mode: ModePoll, State: StateDone, ExpiresAt: now.Add(time.Minute)},
+		{ID: "gggggggggggggggggggggggggg", TenantID: tn.ID, Mode: ModePoll, State: StateQueued, ExpiresAt: now.Add(-time.Hour)},
+	} {
+		if err := d.CreateJob(ctx, j); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var got []string
+	var after *Job
+	for {
+		js, err := d.ExpiringJobs(ctx, after, 2)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, j := range js {
+			got = append(got, j.ID)
+		}
+		if len(js) < 2 {
+			break
+		}
+		after = js[len(js)-1]
+	}
+	// By expiry, then id: e, then c and d (the same expiry), b, a.
+	want := []string{ids[0], ids[2], ids[1], ids[3], ids[4]}
+	if !slices.Equal(got, want) {
+		t.Fatalf("pages %v, want %v", got, want)
+	}
+	// Nothing was changed.
+	if js, _ := d.ExpiringJobs(ctx, nil, 10); len(js) != 5 {
+		t.Fatalf("%d jobs due after the listing, want 5", len(js))
+	}
+	// A job deleted meanwhile, and one of an unknown id, are no error.
+	if err := d.DeleteJob(ctx, tn.ID, ids[3]); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.MarkExpired(ctx, []string{ids[0], ids[3], "hhhhhhhhhhhhhhhhhhhhhhhhhh"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.MarkExpired(ctx, nil); err != nil {
+		t.Fatal(err)
+	}
+	if j, err := d.Job(ctx, tn.ID, ids[0]); err != nil || j.State != StateExpired {
+		t.Errorf("marked job: %+v %v, want expired", j, err)
+	}
+	if js, _ := d.ExpiringJobs(ctx, nil, 10); len(js) != 3 {
+		t.Errorf("%d jobs due after the mark, want 3", len(js))
+	}
+	// A queued job is not marked.
+	if err := d.MarkExpired(ctx, []string{"gggggggggggggggggggggggggg"}); err != nil {
+		t.Fatal(err)
+	}
+	if j, _ := d.Job(ctx, tn.ID, "gggggggggggggggggggggggggg"); j.State != StateQueued {
+		t.Errorf("queued job after a mark: %s", j.State)
+	}
+}
+
 // ExpireJobs takes at most its limit, those that expired first, and
 // PurgeExpiredJobs deletes batch by batch until none is left (AG3).
 func TestExpireAndPurgeInBatches(t *testing.T) {

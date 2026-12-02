@@ -388,6 +388,18 @@ func (d *DB) FailQueuedJob(ctx context.Context, tenantID int64, id, errText stri
 	})
 }
 
+// expiryDue is the condition of a finished job (done or failed) whose
+// expiry has passed and whose files may go. A job waits for its
+// callback, and a done job of a tenant with retention on for its archive
+// (UnarchivedJobs) while it is younger than the retention: its files are
+// what the sweep of the retention copies, and a provider that is down
+// must not lose them. Its arguments are the time twice.
+const expiryDue = `state IN ('done', 'failed') AND expires_at <= ? AND NOT EXISTS (SELECT 1 FROM callback_deliveries c
+		WHERE c.job_id = jobs.id AND c.state = 'pending')
+		AND NOT (state = 'done' AND EXISTS (SELECT 1 FROM tenants t WHERE t.id = jobs.tenant_id AND t.retention_days > 0
+			AND jobs.finished_at > ? - t.retention_days * 86400)
+			AND NOT EXISTS (SELECT 1 FROM archives a WHERE a.tenant_id = jobs.tenant_id AND a.job_id = jobs.id))`
+
 // ExpireJobs moves at most limit finished jobs (done or failed) whose
 // expiry has passed to expired, those that expired first, and returns
 // them (their files are to be removed); the caller repeats it while it
@@ -398,21 +410,13 @@ func (d *DB) FailQueuedJob(ctx context.Context, tenantID int64, id, errText stri
 // is failed first (FailQueuedJob), so its client gets an answer, and a
 // running one gets a new expiry when it finishes. A job with a pending
 // callback delivery is kept until the delivery ends, since the delivery
-// sends its report.
+// sends its report. The jobs manager's sweep uses ExpiringJobs and
+// MarkExpired instead, so a job is expired only once its files are gone.
 func (d *DB) ExpireJobs(ctx context.Context, limit int) ([]*Job, error) {
 	var js []*Job
-	// A job waits for its callback, and a done job of a tenant with
-	// retention on for its archive (UnarchivedJobs) while it is younger
-	// than the retention: its files are what the sweep of the retention
-	// copies, and a provider that is down must not lose them.
-	const due = `state IN ('done', 'failed') AND expires_at <= ? AND NOT EXISTS (SELECT 1 FROM callback_deliveries c
-		WHERE c.job_id = jobs.id AND c.state = 'pending')
-		AND NOT (state = 'done' AND EXISTS (SELECT 1 FROM tenants t WHERE t.id = jobs.tenant_id AND t.retention_days > 0
-			AND jobs.finished_at > ? - t.retention_days * 86400)
-			AND NOT EXISTS (SELECT 1 FROM archives a WHERE a.tenant_id = jobs.tenant_id AND a.job_id = jobs.id))`
 	err := d.tx(ctx, func(tx *dbTx) error {
 		now := d.now()
-		rows, err := tx.QueryContext(ctx, `SELECT `+jobCols+jobFrom+`WHERE j.id IN (SELECT id FROM jobs WHERE `+due+`
+		rows, err := tx.QueryContext(ctx, `SELECT `+jobCols+jobFrom+`WHERE j.id IN (SELECT id FROM jobs WHERE `+expiryDue+`
 			ORDER BY expires_at, id LIMIT ?)`, now, now, limit)
 		if err != nil {
 			return err
@@ -428,6 +432,47 @@ func (d *DB) ExpireJobs(ctx context.Context, limit int) ([]*Job, error) {
 		return nil
 	})
 	return js, err
+}
+
+// ExpiringJobs returns at most limit of the jobs ExpireJobs would expire,
+// those that expired first (by expiry, then id), after the job after
+// (nil: from the first), without changing them: the caller removes their
+// files and then marks them expired (MarkExpired). A job whose files
+// could not be removed stays as it is (served as expired already, as any
+// job past its expiry), so the next sweep tries its files again; the
+// caller pages past it with after.
+func (d *DB) ExpiringJobs(ctx context.Context, after *Job, limit int) ([]*Job, error) {
+	now := d.now()
+	q := `SELECT ` + jobCols + jobFrom + `WHERE j.id IN (SELECT id FROM jobs WHERE ` + expiryDue
+	args := []any{now, now}
+	if after != nil {
+		exp := after.ExpiresAt.Unix()
+		q += ` AND (expires_at > ? OR (expires_at = ? AND id > ?))`
+		args = append(args, exp, exp, after.ID)
+	}
+	q += ` ORDER BY expires_at, id LIMIT ?) ORDER BY j.expires_at, j.id`
+	rows, err := d.sql.QueryContext(ctx, q, append(args, limit)...)
+	if err != nil {
+		return nil, err
+	}
+	return collectJobs(rows)
+}
+
+// MarkExpired moves the jobs of ids, finished (done or failed), to
+// expired, in one transaction; a job deleted or changed meanwhile is
+// left as it is.
+func (d *DB) MarkExpired(ctx context.Context, ids []string) error {
+	if len(ids) == 0 {
+		return nil
+	}
+	return d.tx(ctx, func(tx *dbTx) error {
+		for _, id := range ids {
+			if _, err := tx.ExecContext(ctx, `UPDATE jobs SET state = 'expired' WHERE id = ? AND state IN ('done', 'failed')`, id); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
 }
 
 // PurgeExpiredJobs deletes the rows of jobs that expired before cutoff,

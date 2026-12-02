@@ -939,13 +939,20 @@ func (m *Manager) sweeper(ctx context.Context) {
 	if m.o.Shared {
 		defer releaseLease(m.o.DB, LeaseSweep)
 	}
-	// Once a start: the files a restore of main.db or a crash left
-	// without their job (AH2).
-	if n, err := m.SweepOrphans(ctx); err != nil && ctx.Err() == nil {
-		m.o.Log.Error("buffer: files without their job", "error", err.Error())
-	} else if n > 0 {
-		m.o.Log.Info("buffer: files without their job removed", "jobs", n)
+	// At a start: the files a restore of main.db or a crash left
+	// without their job (AH2); and then every OrphanSweep by the
+	// sweeping gateway: the files of a job deleted, or expired before
+	// BD1, whose removal failed (a shared provider out of reach) stayed
+	// until the next start, which may be months away.
+	orphans := func() {
+		if n, err := m.SweepOrphans(ctx); err != nil && ctx.Err() == nil {
+			m.o.Log.Error("buffer: files without their job", "error", err.Error())
+		} else if n > 0 {
+			m.o.Log.Info("buffer: files without their job removed", "jobs", n)
+		}
 	}
+	orphans()
+	lastOrphans := time.Now()
 	t := time.NewTicker(m.o.Sweep)
 	defer t.Stop()
 	for {
@@ -965,9 +972,18 @@ func (m *Manager) sweeper(ctx context.Context) {
 			if err := m.SweepNow(ctx); err != nil {
 				m.o.Log.Error("buffer sweep", "error", err.Error())
 			}
+			if time.Since(lastOrphans) >= OrphanSweep {
+				orphans()
+				lastOrphans = time.Now()
+			}
 		}
 	}
 }
+
+// OrphanSweep is how often the sweeping gateway removes the buffer's
+// files without their job (SweepOrphans) beside the start; a variable
+// for the tests.
+var OrphanSweep = 6 * time.Hour
 
 // OrphanGrace is how old a job's directory in the buffer must be before
 // SweepOrphans takes it for one without its job: a submission writes the
@@ -1034,6 +1050,10 @@ func (m *Manager) SweepOrphans(ctx context.Context) (int, error) {
 	return removed, errors.Join(errs...)
 }
 
+// maxRemoveErrors is the most removals of expired jobs' files that may
+// fail in one sweep before it leaves the rest to the next.
+const maxRemoveErrors = 20
+
 // SweepBatch is the most jobs a sweep expires, or whose rows it
 // deletes, in one transaction; it goes on batch by batch.
 var SweepBatch = 1000
@@ -1076,22 +1096,45 @@ func (m *Manager) SweepNow(ctx context.Context) error {
 	if ended && m.o.Ended != nil {
 		m.o.Ended()
 	}
-	// In batches, each its own transaction (AG3).
-	expired := 0
-	for ctx.Err() == nil {
-		js, err := m.o.DB.ExpireJobs(ctx, SweepBatch)
+	// In batches, each marked in its own transaction (AG3). A job is
+	// expired once its files are removed: expired first, a job whose
+	// files the buffer could not remove (a shared provider out of
+	// reach) was never swept again, and the client's invoice stayed in
+	// the buffer past its TTL until the next start's sweep of orphans.
+	// Now it stays finished past its expiry (served as expired) and the
+	// next sweep tries again. After maxRemoveErrors failures the rest
+	// waits for the next sweep: the provider is down, and each removal
+	// would wait for its timeout.
+	expired, failed := 0, 0
+	var after *store.Job
+	for ctx.Err() == nil && failed < maxRemoveErrors {
+		js, err := m.o.DB.ExpiringJobs(ctx, after, SweepBatch)
 		if err != nil {
 			return errors.Join(append(errs, err)...)
 		}
+		var gone []string
 		for _, j := range js {
-			if err := m.remove(ctx, j.TenantSlug, j.ID); err != nil {
-				errs = append(errs, err)
+			if failed >= maxRemoveErrors {
+				break
 			}
+			if err := m.remove(ctx, j.TenantSlug, j.ID); err != nil {
+				failed++
+				errs = append(errs, err)
+				continue
+			}
+			gone = append(gone, j.ID)
 		}
-		expired += len(js)
+		if err := m.o.DB.MarkExpired(context.WithoutCancel(ctx), gone); err != nil {
+			return errors.Join(append(errs, err)...)
+		}
+		expired += len(gone)
 		if len(js) < SweepBatch {
 			break
 		}
+		after = js[len(js)-1]
+	}
+	if failed >= maxRemoveErrors {
+		errs = append(errs, fmt.Errorf("jobs: %d removals failed; the other expired jobs wait for the next sweep", failed))
 	}
 	purged, err := m.o.DB.PurgeExpiredJobs(ctx, m.o.DB.Now().Add(-m.o.KeepExpired), SweepBatch)
 	if err != nil {

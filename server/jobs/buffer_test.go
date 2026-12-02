@@ -4,11 +4,14 @@ import (
 	"context"
 	"errors"
 	"io"
+	"os"
+	"path/filepath"
 	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
 
+	"github.com/tim-riep/invocheck"
 	"github.com/tim-riep/invocheck/server/blob"
 	"github.com/tim-riep/invocheck/server/buffer"
 	"github.com/tim-riep/invocheck/server/seal"
@@ -22,7 +25,9 @@ type flakyStore struct {
 	*blob.FS
 	err                error
 	getFails, putFails atomic.Int32
-	gets               atomic.Int32
+	// delFails are the deletes that fail (-1: all).
+	delFails atomic.Int32
+	gets     atomic.Int32
 	// beforeReport, if set, runs before a write of the report.
 	beforeReport func(key string)
 }
@@ -47,6 +52,13 @@ func (s *flakyStore) Get(ctx context.Context, key string) (io.ReadCloser, int64,
 		}
 	}
 	return s.FS.Get(ctx, key)
+}
+
+func (s *flakyStore) Delete(ctx context.Context, key string) error {
+	if take(&s.delFails) {
+		return s.err
+	}
+	return s.FS.Delete(ctx, key)
 }
 
 func (s *flakyStore) Put(ctx context.Context, key string, r io.Reader, size int64) error {
@@ -228,5 +240,82 @@ func TestBufferErrorDeletedJob(t *testing.T) {
 	}
 	if refunds.Load() != 0 {
 		t.Errorf("%d refunds of a deleted job", refunds.Load())
+	}
+}
+
+// A job past its expiry whose files the buffer could not remove (its
+// provider out of reach during the sweep) is not expired yet: the next
+// sweep removes its files and expires it. Expired at once, it was never
+// swept again, and the client's invoice stayed in the buffer past its
+// TTL until the next start's sweep of orphans (review BD1).
+func TestSweepRemoveRetried(t *testing.T) {
+	ctx := context.Background()
+	db, tn, dir := setup(t)
+	now := time.Now()
+	db.Now = func() time.Time { return now }
+	fs, err := blob.NewFS(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := &flakyStore{FS: fs, err: errOutOfReach}
+	m := New(Options{DB: db, Worker: &fake{}, Buffer: buffer.New(s, nil), Runners: 1, Queue: 10, CheckTimeout: time.Minute,
+		MaxAttempts: 2, TTL: time.Hour, KeepExpired: time.Hour})
+	defer func(n int) { SweepBatch = n }(SweepBatch)
+	SweepBatch = 2
+	var ids []string
+	for i := range 5 {
+		j, err := m.RecordSync(ctx, Submission{TenantID: tn.ID, TenantSlug: tn.Slug, Data: []byte("<x/>")}, strings.Repeat(string(rune('a'+i)), 26),
+			&invocheck.Report{Verdict: invocheck.VerdictValid, Valid: true})
+		if err != nil {
+			t.Fatal(err)
+		}
+		ids = append(ids, j.ID)
+	}
+	files := func(id string) bool {
+		_, err := os.Stat(filepath.Join(dir, tn.Slug, id, InvoiceFile))
+		return err == nil
+	}
+	now = now.Add(90 * time.Minute)
+	// The provider is out of reach: no file goes, and no job is expired.
+	s.delFails.Store(-1)
+	if err := m.SweepNow(ctx); !errors.Is(err, errOutOfReach) {
+		t.Fatalf("sweep with the provider out of reach: %v", err)
+	}
+	for _, id := range ids {
+		j, err := db.Job(ctx, tn.ID, id)
+		if err != nil || j.State != store.StateDone || !files(id) {
+			t.Errorf("job %s: %+v %v, files %v: want done, its files kept for the next sweep", id, j, err, files(id))
+		}
+		// Past its expiry, it is served as expired already.
+		if _, err := m.Get(ctx, tn.ID, id); !errors.Is(err, ErrExpired) {
+			t.Errorf("job %s past its expiry: %v, want ErrExpired", id, err)
+		}
+	}
+	// One delete fails: that job waits, the others (also those after it
+	// in the order of expiry) are expired.
+	s.delFails.Store(1)
+	if err := m.SweepNow(ctx); !errors.Is(err, errOutOfReach) {
+		t.Fatalf("sweep with one failed delete: %v", err)
+	}
+	expired := 0
+	for _, id := range ids {
+		if j, _ := db.Job(ctx, tn.ID, id); j.State == store.StateExpired {
+			expired++
+			if files(id) {
+				t.Errorf("job %s expired with its files", id)
+			}
+		}
+	}
+	if expired != 4 {
+		t.Errorf("%d jobs expired after a sweep with one failed delete, want 4", expired)
+	}
+	// Back in reach: the last job goes too.
+	if err := m.SweepNow(ctx); err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range ids {
+		if j, err := db.Job(ctx, tn.ID, id); err != nil || j.State != store.StateExpired || files(id) {
+			t.Errorf("job %s: %+v %v, files %v: want expired, its files gone", id, j, err, files(id))
+		}
 	}
 }
