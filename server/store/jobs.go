@@ -245,17 +245,6 @@ func collectJobs(rows *sql.Rows) ([]*Job, error) {
 	return js, rows.Err()
 }
 
-// PendingJobs returns the queued and running jobs of all tenants, oldest
-// first: the queue to rebuild when the server starts.
-func (d *DB) PendingJobs(ctx context.Context) ([]*Job, error) {
-	rows, err := d.sql.QueryContext(ctx, `SELECT `+jobCols+jobFrom+`WHERE j.state IN ('queued', 'running')
-		ORDER BY j.created_at, j.id`)
-	if err != nil {
-		return nil, err
-	}
-	return collectJobs(rows)
-}
-
 // StartJob moves a queued or running job (a restart) to running and counts
 // the attempt. It returns ErrNotFound if the job is gone or in another
 // state.
