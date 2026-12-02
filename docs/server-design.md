@@ -673,6 +673,13 @@ identifier of the seller's tax representative (BT-63), which is not the
 seller's, so it is not counted; `resend-swiss-watchmaker-own-vat-id` is
 the same invoice with the seller's own VAT identifier added and is counted
 by it.
+`resend-forestry-self-billed-spaced` is the self-billed invoice (389) of
+`xrechnung-2026-forestry-self-billed-389` sent again with its number in
+lower case and the contractor's tax number written `151 / 208 / 12345`:
+spaces are dropped from a tax number as from a VAT identifier (the
+slashes are kept), so it counts once. A self-billed invoice is keyed like
+any other, by the seller's identifier (the contractor's, not that of the
+buyer who issues it) and BT-1.
 `debit-note-interest` shows a
 limit of the key: a debit note not subject to VAT (O) must not carry the
 seller's VAT identifier (BR-O-02), so its key is built from the tax
