@@ -4,6 +4,7 @@ package tenancy
 
 import (
 	"context"
+	"errors"
 	"net"
 	"net/http"
 	"net/netip"
@@ -38,6 +39,11 @@ const (
 	Shared
 	// ReservedKind: another reserved first segment, in Target.Reserved.
 	ReservedKind
+	// Unavailable: the directory could not be read (its database is out
+	// of reach), so it is not known whether the tenant exists: answer
+	// 503, which a client tries again, not 404, which it may take as
+	// final.
+	Unavailable
 )
 
 // Target is the result of Resolve.
@@ -53,17 +59,21 @@ type Target struct {
 	Path string
 }
 
+// ErrNotFound is the error of a lookup that found no enabled tenant.
+var ErrNotFound = errors.New("tenancy: no such tenant")
+
 // Directory looks tenants up by slug. It finds enabled tenants only: a
-// disabled tenant is answered like an unknown one.
+// disabled tenant is answered like an unknown one (ErrNotFound). Any
+// other error means the directory could not be read.
 type Directory interface {
-	Lookup(ctx context.Context, slug string) (*Tenant, bool)
+	Lookup(ctx context.Context, slug string) (*Tenant, error)
 }
 
 // KeyDirectory looks tenants up by the prefix of their API keys, for the
 // shared API where the key names the tenant. Like Directory, it finds
-// enabled tenants only.
+// enabled tenants only, and ErrNotFound is the error of none.
 type KeyDirectory interface {
-	LookupKeyPrefix(ctx context.Context, prefix string) (*Tenant, bool)
+	LookupKeyPrefix(ctx context.Context, prefix string) (*Tenant, error)
 }
 
 // StaticDirectory is a fixed set of tenants, for tests.
@@ -79,19 +89,21 @@ func NewStatic(slugs []string) StaticDirectory {
 }
 
 // Lookup implements Directory.
-func (d StaticDirectory) Lookup(_ context.Context, slug string) (*Tenant, bool) {
-	t, ok := d[slug]
-	return t, ok
+func (d StaticDirectory) Lookup(_ context.Context, slug string) (*Tenant, error) {
+	if t, ok := d[slug]; ok {
+		return t, nil
+	}
+	return nil, ErrNotFound
 }
 
 // LookupKeyPrefix implements KeyDirectory.
-func (d StaticDirectory) LookupKeyPrefix(_ context.Context, prefix string) (*Tenant, bool) {
+func (d StaticDirectory) LookupKeyPrefix(_ context.Context, prefix string) (*Tenant, error) {
 	for _, t := range d {
 		if t.KeyPrefix != "" && t.KeyPrefix == prefix {
-			return t, true
+			return t, nil
 		}
 	}
-	return nil, false
+	return nil, ErrNotFound
 }
 
 // Resolver resolves requests to targets.
@@ -183,9 +195,12 @@ func (rs *Resolver) target(ctx context.Context, name, rest string, subdomain boo
 	if name == "" || config.ValidSlug(name) != nil {
 		return Target{Kind: None, Slug: name, Path: rest}
 	}
-	t, ok := rs.dir.Lookup(ctx, name)
-	if !ok {
+	t, err := rs.dir.Lookup(ctx, name)
+	if errors.Is(err, ErrNotFound) {
 		return Target{Kind: None, Slug: name, Path: rest}
+	}
+	if err != nil {
+		return Target{Kind: Unavailable, Slug: name, Path: rest}
 	}
 	return Target{Kind: TenantKind, Tenant: t, Slug: name, Path: rest}
 }

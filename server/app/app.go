@@ -168,6 +168,12 @@ func New(c config.Config, d Deps) http.Handler {
 			default:
 				httpx.Error(rw, http.StatusNotFound, "not_found", "not found")
 			}
+		case tenancy.Unavailable:
+			// The tenant may exist: a client is to try again, not to take
+			// a 404 as final (a database fail-over takes seconds).
+			metrics.SetRoute(r.Context(), "unavailable")
+			rw.Header().Set("Retry-After", "5")
+			httpx.Error(rw, http.StatusServiceUnavailable, "unavailable", "the tenant cannot be looked up now; try again in a few seconds")
 		default:
 			// The other reserved prefixes come with later milestones. An
 			// unknown tenant looks like any unknown path.

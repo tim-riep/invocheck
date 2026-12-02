@@ -1747,6 +1747,9 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   stopped single node's databases to PostgreSQL (H9, AU2).
 - The server warns at its start of an `INVOCHECK_` variable that is no
   configuration key (AX1).
+- While the database cannot be read (a fail-over), a tenant's paths and
+  the shared API answer 503 `unavailable` with `Retry-After`, not 404 or
+  401, which clients may take as final (AZ1).
 - Audit log in `main.db` (`audit.retention`, 365 days) of logins and
   every change by panels and CLI, never a secret; owners see their
   tenant's, administrators all (AC5).

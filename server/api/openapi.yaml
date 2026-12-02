@@ -489,8 +489,10 @@ components:
     Unavailable:
       description: >-
         The check did not finish within the sync timeout (sync_timeout), no
-        worker is available (no_worker), or the server reads too many
-        uploads at once (busy, before the body is read).
+        worker is available (no_worker), the server reads too many
+        uploads at once (busy, before the body is read), or its database
+        is out of reach while it looks the tenant or the key's tenant up
+        (unavailable; any path of a tenant).
       headers:
         Retry-After: {$ref: "#/components/headers/RetryAfter"}
       content:

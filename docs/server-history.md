@@ -3289,8 +3289,23 @@ and CSRF wrapper, file downloads and the export slot, the audit filter,
 the outbox and the measurement's prune. The full server suite ran with
 `-race` on SQLite, and store, jobs, limits, measure, callback,
 retention, auth, panel and app with `-race` on PostgreSQL 17 (own
-container, removed afterwards). No fault in the code; one flaky test
-and one noisy warning.
+container, removed afterwards). One finding, one flaky test and one
+noisy warning.
+
+- **AZ1 A database out of reach made every tenant unknown.** The
+  tenant directory (`app.DBDirectory`) answered a database error like
+  an unknown or disabled tenant, so while the main database could not be
+  read (a PostgreSQL fail-over takes seconds, a pool may be exhausted)
+  every path of a tenant was 404 `not_found` and every request to the
+  shared API 401 "the API key is not valid". A client that takes 404 or
+  401 as final (a wrong URL, a revoked key) dropped its invoice or
+  stopped sending. The directories now return an error
+  (`tenancy.ErrNotFound` for none), the resolver gives the new kind
+  `Unavailable` for a lookup that failed, and the server answers it, as
+  the shared API's key lookup, 503 `unavailable` with `Retry-After: 5`
+  (README, OpenAPI). An unknown or disabled tenant is 404 as before.
+  Tests `TestTenantLookupUnavailable` (fails without the fix),
+  `TestDBDirectoryErrors`, `TestDirectoryUnavailable`.
 
 - **A flaky test of the shared queue.** `TestSharedQueueTwoGateways`
   failed once in the full `-race` run on a loaded machine: a job was

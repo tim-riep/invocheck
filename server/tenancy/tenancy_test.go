@@ -1,6 +1,8 @@
 package tenancy
 
 import (
+	"context"
+	"errors"
 	"net/http/httptest"
 	"testing"
 
@@ -85,5 +87,29 @@ func TestSubdomainMappedTrust(t *testing.T) {
 		if got := rs.Resolve(r); got.Kind != TenantKind || got.Slug != "beta" {
 			t.Errorf("from %s: %+v", remote, got)
 		}
+	}
+}
+
+// brokenDirectory cannot be read.
+type brokenDirectory struct{}
+
+func (brokenDirectory) Lookup(context.Context, string) (*Tenant, error) {
+	return nil, errors.New("the database is out of reach")
+}
+
+// A directory that cannot be read gives Unavailable for a valid slug, not
+// None (404); an invalid slug and the reserved prefixes need no lookup.
+func TestDirectoryUnavailable(t *testing.T) {
+	rs := NewResolver(config.Tenancy{Addressing: "path"}, nil, brokenDirectory{})
+	for path, kind := range map[string]Kind{"/acme/api/v1/jobs": Unavailable, "/Acme/api": None, "/admin/": Admin, "/shared/": Shared} {
+		if got := rs.Resolve(httptest.NewRequest("GET", path, nil)); got.Kind != kind {
+			t.Errorf("%s: %+v, want kind %d", path, got, kind)
+		}
+	}
+	rs = NewResolver(config.Tenancy{Addressing: "subdomain", BaseDomain: "example.com"}, nil, brokenDirectory{})
+	r := httptest.NewRequest("GET", "/api/v1/jobs", nil)
+	r.Host = "acme.example.com"
+	if got := rs.Resolve(r); got.Kind != Unavailable || got.Slug != "acme" {
+		t.Errorf("subdomain: %+v", got)
 	}
 }

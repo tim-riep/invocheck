@@ -166,9 +166,15 @@ func SharedAPIKey(dir tenancy.KeyDirectory) func(http.Handler) http.Handler {
 				unauthorized(w, "the API key is not valid")
 				return
 			}
-			t, ok := dir.LookupKeyPrefix(r.Context(), prefix)
-			if !ok {
+			t, err := dir.LookupKeyPrefix(r.Context(), prefix)
+			if errors.Is(err, tenancy.ErrNotFound) {
 				unauthorized(w, "the API key is not valid")
+				return
+			}
+			if err != nil {
+				// Not a 401, which a client may take as a revoked key.
+				w.Header().Set("Retry-After", "5")
+				httpx.Error(w, http.StatusServiceUnavailable, "unavailable", "the API key cannot be checked now; try again in a few seconds")
 				return
 			}
 			slug := r.Header.Get(TenantHeader)
