@@ -4050,3 +4050,16 @@ on PostgreSQL 16 (`INVOCHECK_TEST_PG`).
   `TestUserByOIDCLoginUnderItsConfiguration` (store),
   `TestOIDCLoginAtAReplacedIssuerFindsNoLinkOfTheNewOne` (app, fails
   without the fix).
+
+- **BP3 Two first logins of one address at once failed one of them.**
+  With auto provisioning, two OIDC logins of a new address at once (two
+  tabs, a restored browser session) both found no user and both created
+  it; the second creation's conflict was answered 500 and logged as an
+  internal error. The same pair, where one linked the subject between
+  the other's two lookups, would have been refused by BP2's check of the
+  address path. The lookup now looks again, at most twice, when another
+  login created or linked the user meanwhile (each happens once), and
+  finds that user. Test: `TestOIDCFirstLoginsAtOnce` (app; the fake
+  provider holds both logins at its token endpoint until both are
+  there; fails without the fix, with a 500, and with only BP2's check,
+  with a 403).

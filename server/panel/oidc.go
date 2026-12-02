@@ -192,6 +192,13 @@ func (p *Panel) oidcCallback(w http.ResponseWriter, r *http.Request, rq *request
 // oidcUser finds or creates the tenant's user of the identity. A nil user
 // is a refusal with the text key.
 func (p *Panel) oidcUser(ctx context.Context, cfg *store.OIDCConfig, id *oidc.Identity) (*store.User, string, error) {
+	return p.findOIDCUser(ctx, cfg, id, 2)
+}
+
+// findOIDCUser is oidcUser; again is how many more looks it may take when
+// another login of the identity created or linked the user meanwhile (it
+// does each once, so two suffice).
+func (p *Panel) findOIDCUser(ctx context.Context, cfg *store.OIDCConfig, id *oidc.Identity, again int) (*store.User, string, error) {
 	db, tid := p.o.DB, cfg.TenantID
 	// Found only under the configuration this login used (BP2).
 	u, err := db.UserByOIDCLogin(ctx, tid, id.Subject, cfg.Issuer, cfg.ClientID)
@@ -212,9 +219,14 @@ func (p *Panel) oidcUser(ctx context.Context, cfg *store.OIDCConfig, id *oidc.Id
 		if u.OIDCSubject != "" && u.OIDCSubject != id.Subject {
 			return nil, "oidc.subject", nil
 		}
-		// Linked to this subject, yet not found by it above: the link
-		// is not of the configuration this login used (BP2).
+		// Linked to this subject, yet not found by it above: another
+		// login of the subject (a second tab) linked it meanwhile, and
+		// a look again finds it; or the link is not of the
+		// configuration this login used (BP2).
 		if u.OIDCSubject != "" {
+			if again > 0 {
+				return p.findOIDCUser(ctx, cfg, id, again-1)
+			}
 			return nil, "oidc.failed", nil
 		}
 		if !u.Enabled {
@@ -227,6 +239,12 @@ func (p *Panel) oidcUser(ctx context.Context, cfg *store.OIDCConfig, id *oidc.Id
 		// No password: the user logs in with OIDC only (an owner may
 		// set one).
 		u, err = db.CreateUser(ctx, tid, id.Email, "", store.RoleMember)
+		if errors.Is(err, store.ErrConflict) && again > 0 {
+			// Another login of the address (a second tab) created
+			// the user meanwhile: found as that one, not an
+			// internal error (BP3).
+			return p.findOIDCUser(ctx, cfg, id, again-1)
+		}
 		if err != nil {
 			return nil, "", err
 		}

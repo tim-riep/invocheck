@@ -6,6 +6,7 @@ import (
 	"net/url"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/tim-riep/invocheck/server/auth/oidc/oidctest"
@@ -537,5 +538,39 @@ func TestOIDCLoginAtAReplacedIssuerFindsNoLinkOfTheNewOne(t *testing.T) {
 				t.Fatalf("a session after the refused login: %.300s", body)
 			}
 		})
+	}
+}
+
+// Two first logins of one address at once (two tabs) with auto
+// provisioning: the one whose user the other created meanwhile finds that
+// user, rather than failing with an internal error (BP3).
+func TestOIDCFirstLoginsAtOnce(t *testing.T) {
+	for round := 0; round < 5; round++ {
+		f, p := newOIDCServer(t, nil)
+		var arrived sync.WaitGroup
+		arrived.Add(2)
+		p.Set(func(p *oidctest.Provider) {
+			p.OnToken = func() {
+				// Both logins have their token before either looks
+				// for the user.
+				arrived.Done()
+				arrived.Wait()
+			}
+		})
+		var wg sync.WaitGroup
+		codes := make([]int, 2)
+		for i := range codes {
+			b := f.browser(t)
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				resp, _ := b.oidcLogin("acme", nil)
+				codes[i] = resp.StatusCode
+			}()
+		}
+		wg.Wait()
+		if codes[0] != 303 || codes[1] != 303 {
+			t.Fatalf("round %d: answers %v, want 303 for both", round, codes)
+		}
 	}
 }
