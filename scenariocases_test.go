@@ -2297,6 +2297,38 @@ var scenarios = []scenario{
 		{name: "course-period-reversed", about: "the period of the further training on its line (BG-26) ending before it starts",
 			edits: []edit{{"<StartDate>2026-10-05</StartDate><EndDate>2026-10-09</EndDate>", "<StartDate>2026-10-09</StartDate><EndDate>2026-10-05</EndDate>"}}, expect: rulesFor("BR-30")},
 	}},
+	// A German webshop's distance sale to a consumer in France under the
+	// One-Stop-Shop: French VAT at 20 and 5.5 %, the shipping split over
+	// the two rates by the net amounts, paid by credit card when ordering.
+	{name: "webshop-oss-distance-sale-france-20-5-5", cius: zugferdEN16931, key: vatKey("DE264739187", "WS-2026-118407"), variants: []scenarioVariant{
+		{name: "shipping-at-20", about: "the whole shipping of 14.90 charged at 20 %, the breakdowns unchanged",
+			edits: []edit{{"<DocumentCharge><Amount>12.05</Amount>", "<DocumentCharge><Amount>14.90</Amount>"}, {"<DocumentCharge><Amount>2.85</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>5.5</VATRate><Reason>Versand, Anteil 5,5 %</Reason><ReasonCode>DL</ReasonCode></DocumentCharge>", ""}}, expect: rulesFor("BR-S-08")},
+		{name: "book-at-20", about: "the book at 20 % on its line, the breakdowns unchanged",
+			edits: []edit{{"<NetPrice>24.90</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>5.5</VATRate>", "<NetPrice>24.90</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>20</VATRate>"}}, expect: rulesFor("BR-S-08")},
+		{name: "still-due", about: "the card payment as paid (BT-113) and the whole 864.29 still due (BT-115)",
+			edits: []edit{{"<AmountDue>0.00</AmountDue>", "<AmountDue>864.29</AmountDue>"}}, expect: rulesFor("BR-CO-16")},
+		{name: "shipping-reason", about: "the shipping's share at 5.5 % without reason or reason code",
+			edits: []edit{{"<Reason>Versand, Anteil 5,5 %</Reason><ReasonCode>DL</ReasonCode>", ""}}, expect: rulesFor("BR-38", "BR-CO-22")},
+		{name: "no-seller-vat", about: "the webshop without VAT identifier or tax number, charging French VAT on lines and shipping",
+			edits: []edit{{"<VATIdentifier>DE264739187</VATIdentifier>", ""}}, expect: rulesFor("BR-S-02", "BR-S-04")},
+		{name: "card-number", about: "the full card number (BT-87) instead of its last digits",
+			edits: []edit{{"<PrimaryAccountNumber>8814</PrimaryAccountNumber>", "<PrimaryAccountNumber>4111111111118814</PrimaryAccountNumber>"}}, expect: rulesFor("BR-51"),
+			// In UBL, CEN reports BR-51 as a warning only.
+			only: "cii"},
+	}},
+	// The book of that sale returned: a credit note (381) naming the
+	// invoice (BT-25, BT-26) at 5.5 %, refunded to the card.
+	{name: "webshop-oss-credit-note-returned-book", cius: zugferdEN16931, key: vatKey("DE264739187", "GS-2026-004418"), variants: []scenarioVariant{
+		{name: "book-at-20", about: "the book credited at 20 % on its line, the breakdown at 5.5 % unchanged",
+			edits: []edit{{"<VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>5.5</VATRate></VATInformation>", "<VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>20</VATRate></VATInformation>"}}, expect: rulesFor("BR-S-08")},
+		{name: "vat-at-20", about: "the VAT of the breakdown (BT-117) and its total computed at 20 % (4.98)",
+			edits: []edit{{"<VATAmount>1.37</VATAmount>", "<VATAmount>4.98</VATAmount>"}, {"<VATTotal>1.37</VATTotal>", "<VATTotal>4.98</VATTotal>"}, {"<TotalWithVAT>26.27</TotalWithVAT>", "<TotalWithVAT>29.88</TotalWithVAT>"}, {"<AmountDue>26.27</AmountDue>", "<AmountDue>29.88</AmountDue>"}}, expect: rulesFor("BR-CO-17", "BR-S-09")},
+		{name: "preceding-without-number", about: "the preceding invoice with its date (BT-26) but without its number (BT-25)",
+			edits: []edit{{"<Reference>WS-2026-118407</Reference><IssueDate>2026-11-26</IssueDate>", "<IssueDate>2026-11-26</IssueDate>"}},
+			// The schema of the syntax needs the number too: UBL-SR-07 of
+			// CEN, FX-SCH-A-000415 of ZUGFeRD.
+			expect: map[string][]string{"ubl": {"BR-55", "UBL-SR-07"}, "cii": {"BR-55", "FX-SCH-A-000415"}}},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

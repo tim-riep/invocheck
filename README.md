@@ -2918,6 +2918,17 @@ and e-mail addresses, and fails the run if it finds one.
   a rate of 19 % (BR-E-05), drop the exemption reason (BR-E-10), use an
   exemption code of no list (BR-CL-22, in CII also FX-SCH-A-000589), deduct
   only one instalment (BR-CO-16) and reverse a line period (BR-30).
+  A German webshop sells to a consumer in France under the One-Stop-Shop
+  (French VAT at 20 % and 5.5 %, a voucher on the line, the shipping split
+  over the two rates by the net amounts, paid by credit card when
+  ordering, nothing due); its variants charge the whole shipping at 20 % or
+  the book at 20 % (BR-S-08), leave the paid amount due (BR-CO-16), drop
+  the reason of a shipping share (BR-38, BR-CO-22) and the seller's VAT
+  identifier (BR-S-02, BR-S-04), and give the full card number (BR-51, in
+  CII). The returned book is credited by a credit note naming the invoice
+  (BT-25, BT-26) and refunded to the card; its variants credit the book at
+  20 % (BR-S-08), compute the VAT at 20 % (BR-CO-17, BR-S-09) and name the
+  invoice by its date only (BR-55, UBL-SR-07, in CII FX-SCH-A-000415).
   One case
   cannot be a variant: CEN does not report BR-CO-25 (an amount due
   without due date or payment terms). Nor does CEN check that the amount

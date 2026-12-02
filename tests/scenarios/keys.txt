@@ -264,6 +264,10 @@ water-utility-metered-services-82/valid-cii.xml	VAT	DE281063496	WA-2026-0417733
 water-utility-metered-services-82/valid-ubl.xml	VAT	DE281063496	WA-2026-0417733
 webshop-online-payment/valid-cii.xml	VAT	DE264815372	WS-26-118204
 webshop-online-payment/valid-ubl.xml	VAT	DE264815372	WS-26-118204
+webshop-oss-credit-note-returned-book/valid-cii.xml	VAT	DE264739187	GS-2026-004418
+webshop-oss-credit-note-returned-book/valid-ubl.xml	VAT	DE264739187	GS-2026-004418
+webshop-oss-distance-sale-france-20-5-5/valid-cii.xml	VAT	DE264739187	WS-2026-118407
+webshop-oss-distance-sale-france-20-5-5/valid-ubl.xml	VAT	DE264739187	WS-2026-118407
 wedding-caterer-deposit-direct-debit/valid-cii.xml	VAT	DE293716041	FK-2026-0614
 wedding-caterer-deposit-direct-debit/valid-ubl.xml	VAT	DE293716041	FK-2026-0614
 wholesale-references/valid-cii.xml	VAT	DE577553312	SC-2026-1001
