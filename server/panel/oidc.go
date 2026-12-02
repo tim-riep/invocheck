@@ -334,9 +334,11 @@ func (p *Panel) saveOIDC(w http.ResponseWriter, r *http.Request, rq *request) {
 	case !claimName(f.EmailClaim) || !claimName(f.NameClaim) || !claimName(f.GroupsClaim):
 		bad("oidc.bad_claim")
 		return
-	case !store.Storable(f.Issuer + f.ClientID + secret + f.Scopes + f.EmailClaim + f.NameClaim + f.GroupsClaim + f.AllowedGroups):
+	case !storable(f.Issuer, f.ClientID, secret, f.Scopes, f.EmailClaim, f.NameClaim, f.GroupsClaim, f.AllowedGroups):
 		// A NUL or bytes that are not UTF-8: PostgreSQL refuses them
-		// (an internal error there), and no provider uses them.
+		// (an internal error there), and no provider uses them. Each
+		// value on its own: two halves of a character in two fields
+		// are valid together but not apart (review AY1).
 		bad("oidc.bad_text")
 		return
 	case f.AllowedGroups != "" && f.GroupsClaim == "":
@@ -368,4 +370,14 @@ func (p *Panel) saveOIDC(w http.ResponseWriter, r *http.Request, rq *request) {
 		}
 	}
 	p.oidcView(w, rq, http.StatusOK, flash, errText, nil)
+}
+
+// storable reports whether every value is text PostgreSQL can hold.
+func storable(values ...string) bool {
+	for _, v := range values {
+		if !store.Storable(v) {
+			return false
+		}
+	}
+	return true
 }

@@ -364,6 +364,8 @@ func TestOIDCSettingsPage(t *testing.T) {
 		"claim not UTF-8":    {"name_claim": {"n\xfe"}},
 		"secret with NUL":    {"issuer": {"https://idp.example.com"}, "client_id": {"inv"}, "client_secret": {"s\x00"}},
 		"issuer not UTF-8":   {"issuer": {"https://idp.example.com/\xff"}},
+		// Two halves of "é" in two fields: valid only together (AY1).
+		"character split across fields": {"issuer": {"https://idp.example.com"}, "client_id": {"inv\xc3"}, "client_secret": {"\xa9s"}},
 	} {
 		resp, body = b.post("/acme/panel/oidc", bad)
 		wantStatus(t, name, resp, body, 400)
