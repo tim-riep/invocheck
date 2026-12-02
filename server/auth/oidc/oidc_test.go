@@ -199,6 +199,16 @@ func TestMapClaims(t *testing.T) {
 	if _, err := oidc.MapClaims(cfg, "s", map[string]any{"mail": "b@x.de"}); !errors.Is(err, oidc.ErrGroup) {
 		t.Error("missing groups accepted")
 	}
+	// A subject the store cannot keep (too long for OIDC, a NUL, not
+	// UTF-8) is the provider's fault, not an internal error.
+	for _, sub := range []string{strings.Repeat("s", oidc.MaxSubject+1), "a\x00b", "a\xffb"} {
+		if _, err := oidc.MapClaims(cfg, sub, map[string]any{"mail": "b@x.de", "role": "invoices"}); !errors.Is(err, oidc.ErrProvider) {
+			t.Errorf("subject %q: %v", sub, err)
+		}
+	}
+	if _, err := oidc.MapClaims(cfg, strings.Repeat("s", oidc.MaxSubject), map[string]any{"mail": "b@x.de", "role": "invoices"}); err != nil {
+		t.Errorf("subject of %d bytes: %v", oidc.MaxSubject, err)
+	}
 }
 
 // A provider's answer is read up to oidc.MaxResponse: a discovery

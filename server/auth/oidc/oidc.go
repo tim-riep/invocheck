@@ -399,6 +399,10 @@ func exchangeError(err error) string {
 	return "token request failed"
 }
 
+// MaxSubject is the longest subject accepted, in bytes: OIDC Core
+// (section 2) allows at most 255 ASCII characters.
+const MaxSubject = 255
+
 // MapClaims maps the claims of a verified ID token to an Identity with the
 // tenant's claim names, and applies the e-mail and group rules.
 func MapClaims(cfg *store.OIDCConfig, subject string, claims map[string]any) (*Identity, error) {
@@ -407,6 +411,13 @@ func MapClaims(cfg *store.OIDCConfig, subject string, claims map[string]any) (*I
 	email = store.NormalizeEmail(email)
 	if subject == "" || !store.ValidEmail(email) {
 		return nil, ErrEmail
+	}
+	// The subject is stored as the user's link (users.oidc_subject,
+	// indexed): one longer than OIDC allows, or text PostgreSQL cannot
+	// hold (a NUL from JSON's \u0000, bytes that are not UTF-8), failed
+	// the login there with an internal error instead of a refusal.
+	if len(subject) > MaxSubject || !store.Storable(subject) {
+		return nil, ErrProvider
 	}
 	// email_verified is honoured where the provider sends it: false (or
 	// "false") refuses the login.
