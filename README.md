@@ -1774,7 +1774,10 @@ PostgreSQL" above).
   buffer (`buffer.provider`), and the limit of checks at once per tenant
   is counted across them. The rate limits (per tenant, per API key, logins) are
   shared on PostgreSQL: each gateway's buckets in memory and then a
-  counter a minute in the database. Workers can be added.
+  counter in the database per fixed window (a minute for a tenant or
+  API key, five minutes per user and two per address for logins), so
+  across the edge of two windows a client can get up to twice its limit.
+  Workers can be added.
 - **No worker for long, no job.** When a gateway has no healthy worker,
   an asynchronous job waits for one for `jobs.no_worker_wait` (10 min)
   after its submission and then fails ("the check could not be done");
