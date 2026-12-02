@@ -1792,8 +1792,8 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   secrets, page by page, one at a time per tenant (AD1, AC1, AE2).
   Tenant deletion disables the tenant, then removes objects, buffer and
   rows, and objects once more; a failing provider leaves it disabled for
-  a second run; a failure past the rows still runs both passes, is
-  audited and names the leftovers (BE2); its id is never given again
+  a second run; a failure past the rows still runs both passes and
+  every provider, is audited and names the leftovers (BE2, BF1); its id is never given again
   (AC3, AF2).
 - Metrics on `metrics.listen` with optional bearer and bounded tenant
   labels.

@@ -598,3 +598,36 @@ func TestDeleteTenantLeftovers(t *testing.T) {
 		t.Errorf("the late object: %v, want deleted by the pass after the buffer's", err)
 	}
 }
+
+// A provider failing past the tenant's rows does not keep the providers
+// after it from being cleared of the objects a late archiving left: the
+// deletion cannot be run again, and they stayed (review BF1).
+func TestDeleteTenantLeftoversOtherProviders(t *testing.T) {
+	e := setup(t)
+	ctx := context.Background()
+	acme := e.tenant("acme", 0)
+	dir := t.TempDir()
+	fa, err := blob.NewFS(filepath.Join(dir, "a"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	fb, err := blob.NewFS(filepath.Join(dir, "b"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	late := "acme/late/report.json"
+	a := &failSecondList{Store: fa, hook: func() {
+		if err := fb.Put(ctx, late, strings.NewReader("{}"), 2); err != nil {
+			t.Fatal(err)
+		}
+	}}
+	reg, _ := blob.NewRegistry(map[string]blob.Store{"a": a, "b": fb}, "a")
+	m := retention.New(retention.Options{DB: e.db, Blobs: reg, BufferDir: e.buffer})
+	err = m.DeleteTenant(ctx, acme)
+	if !errors.Is(err, retention.ErrLeftovers) || !errors.Is(err, errListFailed) {
+		t.Fatalf("deletion with provider a failing after the rows: %v, want ErrLeftovers", err)
+	}
+	if _, _, err := fb.Get(ctx, late); !errors.Is(err, blob.ErrNotFound) {
+		t.Errorf("the late object in provider b: %v, want deleted", err)
+	}
+}

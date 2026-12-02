@@ -644,11 +644,15 @@ func (m *Manager) DeleteTenant(ctx context.Context, t *store.Tenant) error {
 var ErrLeftovers = errors.New("the tenant is deleted, but some of its files are left")
 
 // deleteObjects deletes every object below the tenant's slug in every
-// provider.
+// provider. A provider that fails does not keep the others from being
+// cleared: past the tenant's rows, the deletion cannot be run again,
+// and the objects the providers after a failing one hold would stay
+// (review BF1).
 func (m *Manager) deleteObjects(ctx context.Context, t *store.Tenant) error {
 	if m.o.Blobs == nil {
 		return nil
 	}
+	var errs []error
 	seen := map[blob.Store]bool{}
 	for _, name := range m.o.Blobs.Names() {
 		bs, _, err := m.o.Blobs.Get(name)
@@ -657,17 +661,18 @@ func (m *Manager) deleteObjects(ctx context.Context, t *store.Tenant) error {
 		}
 		seen[bs] = true
 		if err := deleteBelow(ctx, bs, t.Slug+"/"); err != nil {
-			return fmt.Errorf("retention: delete %s: %w", t.Slug, &ProviderError{Provider: name, Err: err})
+			errs = append(errs, fmt.Errorf("retention: delete %s: %w", t.Slug, &ProviderError{Provider: name, Err: err}))
+			continue
 		}
 		// The temporary files of Puts cut off by a crash or a lost
 		// connection hold parts of the tenant's invoices too (AO2).
 		if tr, ok := bs.(blob.TempRemover); ok {
 			if _, err := tr.RemoveTemps(ctx, t.Slug+"/", time.Time{}); err != nil {
-				return fmt.Errorf("retention: delete %s: %w", t.Slug, &ProviderError{Provider: name, Err: err})
+				errs = append(errs, fmt.Errorf("retention: delete %s: %w", t.Slug, &ProviderError{Provider: name, Err: err}))
 			}
 		}
 	}
-	return nil
+	return errors.Join(errs...)
 }
 
 // deleteBelow deletes every object of bs below prefix as it is listed:
