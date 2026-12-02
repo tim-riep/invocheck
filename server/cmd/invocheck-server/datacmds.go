@@ -94,7 +94,10 @@ func dbRestore(ctx context.Context, cfg config.Config, args []string, stdout, st
 	}
 	dst := filepath.Join(cfg.DataDir, "main.db")
 	tmp := dst + ".restore"
-	if err := copyFileSync(a[0], tmp); err != nil {
+	// What an earlier restore that failed left.
+	os.Remove(tmp)
+	// A copy as the check read it, with the WAL beside the file.
+	if err := store.RestoreCopy(ctx, a[0], tmp); err != nil {
 		os.Remove(tmp)
 		return err
 	}
@@ -196,27 +199,6 @@ func dbRestore(ctx context.Context, cfg config.Config, args []string, stdout, st
 		fmt.Fprintf(stdout, "the previous database is kept as %s\n", kept)
 	}
 	return nil
-}
-
-func copyFileSync(src, dst string) error {
-	in, err := os.Open(src)
-	if err != nil {
-		return err
-	}
-	defer in.Close()
-	out, err := os.OpenFile(dst, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o600)
-	if err != nil {
-		return err
-	}
-	if _, err := io.Copy(out, in); err != nil {
-		out.Close()
-		return err
-	}
-	if err := out.Sync(); err != nil {
-		out.Close()
-		return err
-	}
-	return out.Close()
 }
 
 // retention opens the storage providers for an export or a deletion.

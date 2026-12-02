@@ -94,6 +94,39 @@ func (d *DB) DeleteTenant(ctx context.Context, tenantID int64) error {
 	})
 }
 
+// RestoreCopy writes a consistent copy of the database file at src to
+// dest (which must not exist) for a restore, as CheckBackup reads it: a
+// -wal beside src (the database a restore kept, after a crash) is part
+// of it. A copy of the file alone lacked the changes in the WAL, though
+// the check had read them. src is opened read-only, and dest is synced
+// to the disk.
+func RestoreCopy(ctx context.Context, src, dest string) error {
+	if _, err := os.Stat(src); err != nil {
+		return fmt.Errorf("store: %w", err)
+	}
+	q := url.Values{}
+	q.Set("mode", "ro")
+	q.Add("_pragma", "busy_timeout(10000)")
+	db, err := sql.Open("sqlite", sqliteuri.DSN(src, q))
+	if err != nil {
+		return fmt.Errorf("store: %w", err)
+	}
+	defer db.Close()
+	d := &DB{sql: &conn{DB: db}, path: src}
+	if err := d.Backup(ctx, dest); err != nil {
+		return err
+	}
+	f, err := os.OpenFile(dest, os.O_RDWR, 0)
+	if err != nil {
+		return fmt.Errorf("store: %w", err)
+	}
+	if err := f.Sync(); err != nil {
+		f.Close()
+		return fmt.Errorf("store: %w", err)
+	}
+	return f.Close()
+}
+
 // BackupFile writes a consistent copy of the SQLite database at src (any
 // of the server's: measure.db, outbox.db) to dest with VACUUM INTO, as
 // Backup does; src must exist.

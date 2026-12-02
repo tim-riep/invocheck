@@ -1262,8 +1262,9 @@ holds the latest changes. To restore, stop the server and run
 schema not newer than the binary), keeps the current database as
 `main.db.before-restore-{time}` (with its `-wal` and `-shm`; a `-wal`
 or `-shm` left without its `main.db` is moved aside too, as it belongs
-to another database), puts the
-backup in place and applies the migrations a backup of an older version
+to another database), puts a copy of the backup in place, as the check
+read it (with a `FILE-wal` beside it, such as that of a kept database
+after a crash), and applies the migrations a backup of an older version
 lacks. The tenants of the replaced database that the backup lacks
 (created after it) are recorded as deleted, so a new tenant never takes
 one of their ids, by which the measurement keeps its counts; the
@@ -1293,7 +1294,8 @@ records and usage, the audit log. The measurement database
 outbox (`outbox.db`, events not delivered yet) are separate files in
 their process's `data_dir`; `db backup -db measure FILE` and `-db outbox`
 copy them the same way (restore them by putting the file in place while
-the process is stopped).
+the process is stopped, after moving its `-wal` and `-shm` aside: SQLite
+would replay what they hold into the file put in place).
 
 **Moving from SQLite to PostgreSQL.** A single node moves its main
 database (and its measurement database) to PostgreSQL with `db copy`:

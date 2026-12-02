@@ -296,3 +296,45 @@ func TestRestoreMovesAStrayWALAside(t *testing.T) {
 		t.Errorf("the stray WAL is not kept aside: %v", kept)
 	}
 }
+
+// A database file restored with its WAL beside it (the replaced database
+// a restore kept after a crash, main.db.before-restore-{time} with its
+// -wal) is restored as the check read it, WAL included: the file alone
+// lacked the changes in the WAL, and a restore of it lost them.
+func TestRestoreReadsTheWALBesideTheFile(t *testing.T) {
+	dir := t.TempDir()
+	mustOK := func(args ...string) string {
+		t.Helper()
+		code, out, errs := cli(t, dir, "", args...)
+		if code != 0 {
+			t.Fatalf("%v: exit %d: %s", args, code, errs)
+		}
+		return out
+	}
+	mustOK("tenant", "create", "acme")
+	// The files of a database that crashed: its changes in the WAL.
+	ctx := context.Background()
+	src := filepath.Join(dir, "src.db")
+	db, err := store.Open(ctx, src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	if _, err := db.CreateTenant(ctx, "walonly", "walonly"); err != nil {
+		t.Fatal(err)
+	}
+	crashed := filepath.Join(dir, "crashed.db")
+	for _, suffix := range []string{"", "-wal"} {
+		b, err := os.ReadFile(src + suffix)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(crashed+suffix, b, 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	mustOK("db", "restore", "-yes", crashed)
+	if list := mustOK("tenant", "list"); !strings.Contains(list, "walonly") {
+		t.Errorf("the restore lost the changes in the WAL beside the file:\n%s", list)
+	}
+}
