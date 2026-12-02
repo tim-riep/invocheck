@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"unicode"
 
 	"github.com/tim-riep/invocheck/server/seal"
 	"github.com/tim-riep/invocheck/server/store"
@@ -91,5 +92,47 @@ blob:
 	}
 	if out := mustOK("audit", "list", "-tenant", "-"); !strings.Contains(out, "keys.rotate") {
 		t.Fatalf("audit: %s", out)
+	}
+}
+
+// A name a tenant's owner chose (an API key's) is listed without its
+// control characters: an escape sequence in it would reach the terminal
+// of the administrator who lists the keys, and a line break would forge
+// a row of the listing.
+func TestListingsShowNoControlCharacters(t *testing.T) {
+	dir := t.TempDir()
+	if code, _, errs := cli(t, dir, "", "tenant", "create", "acme"); code != 0 {
+		t.Fatal(errs)
+	}
+	ctx := context.Background()
+	db, err := store.Open(ctx, filepath.Join(dir, "data", "main.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	acme, err := db.TenantBySlug(ctx, "acme")
+	if err != nil {
+		t.Fatal(err)
+	}
+	name := "ci\x1b]0;owned\x07\n99\tforged\x9b"
+	if _, err := db.CreateAPIKey(ctx, acme.ID, name, "h", "abcd", nil); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.UpdateTenantAdmin(ctx, acme.ID, store.TenantAdmin{Name: "Acme\x1b[2J", Enabled: true}); err != nil {
+		t.Fatal(err)
+	}
+	db.Close()
+	for _, args := range [][]string{{"apikey", "list", "acme"}, {"tenant", "list"}} {
+		code, out, errs := cli(t, dir, "", args...)
+		if code != 0 {
+			t.Fatalf("%v: %s", args, errs)
+		}
+		for _, r := range out {
+			if r != '\n' && unicode.IsControl(r) {
+				t.Errorf("%v: control character %q in the output:\n%q", args, r, out)
+			}
+		}
+		if lines := strings.Count(out, "\n"); lines != 2 {
+			t.Errorf("%v: %d lines, want a header and one row:\n%s", args, lines, out)
+		}
 	}
 }

@@ -13,6 +13,7 @@ import (
 	"strings"
 	"text/tabwriter"
 	"time"
+	"unicode"
 
 	"github.com/tim-riep/invocheck/server/auth"
 	"github.com/tim-riep/invocheck/server/config"
@@ -472,9 +473,23 @@ func (c *cmd) tenantList(ctx context.Context, args []string) error {
 		if t.Settings.BufferTTL > 0 {
 			ttl = t.Settings.BufferTTL.String()
 		}
-		fmt.Fprintf(tw, "%d\t%s\t%s\t%t\tick_%s_\t%s\t%s\n", t.ID, t.Slug, t.Name, t.Enabled, t.KeyPrefix, ttl, t.CreatedAt.Format(time.RFC3339))
+		fmt.Fprintf(tw, "%d\t%s\t%s\t%t\tick_%s_\t%s\t%s\n", t.ID, t.Slug, shown(t.Name), t.Enabled, t.KeyPrefix, ttl, t.CreatedAt.Format(time.RFC3339))
 	}
 	return tw.Flush()
+}
+
+// shown is s for a row of a listing on the terminal, its control
+// characters as '?': a name a tenant's owner chose (an API key's) went to
+// the administrator's terminal as it was, so an escape sequence in it
+// could set the terminal's title or clear the screen, and a tab or a line
+// break forged columns or rows of the listing (review BM3).
+func shown(s string) string {
+	return strings.Map(func(r rune) rune {
+		if unicode.IsControl(r) {
+			return '?'
+		}
+		return r
+	}, s)
 }
 
 // createUser is "user create" and, with admin, "admin create-admin".
@@ -585,7 +600,7 @@ func (c *cmd) keyList(ctx context.Context, args []string) error {
 	tw := tabwriter.NewWriter(c.out, 0, 0, 2, ' ', 0)
 	fmt.Fprintln(tw, "ID\tNAME\tKEY\tCREATED\tLAST USED\tEXPIRES\tREVOKED")
 	for _, k := range ks {
-		fmt.Fprintf(tw, "%d\t%s\tick_%s_...%s\t%s\t%s\t%s\t%s\n", k.ID, k.Name, t.KeyPrefix, k.Hint, k.CreatedAt.Format(time.RFC3339), tf(k.LastUsedAt), tf(k.ExpiresAt), tf(k.RevokedAt))
+		fmt.Fprintf(tw, "%d\t%s\tick_%s_...%s\t%s\t%s\t%s\t%s\n", k.ID, shown(k.Name), t.KeyPrefix, k.Hint, k.CreatedAt.Format(time.RFC3339), tf(k.LastUsedAt), tf(k.ExpiresAt), tf(k.RevokedAt))
 	}
 	return tw.Flush()
 }

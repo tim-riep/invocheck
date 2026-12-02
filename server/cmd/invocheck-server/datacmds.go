@@ -347,7 +347,7 @@ func (c *cmd) auditList(ctx context.Context, args []string) error {
 		if tenant == "" {
 			tenant = "-"
 		}
-		fmt.Fprintf(w, "%s\t%s\t%s\t%s\t%s\t%s\t%s\n", e.At.Format(time.RFC3339), tenant, e.Actor, e.Action, e.Target, e.Detail, e.IP)
+		fmt.Fprintf(w, "%s\t%s\t%s\t%s\t%s\t%s\t%s\n", e.At.Format(time.RFC3339), tenant, shown(e.Actor), shown(e.Action), shown(e.Target), shown(e.Detail), shown(e.IP))
 	}
 	return w.Flush()
 }
