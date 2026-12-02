@@ -356,6 +356,14 @@ func TestOIDCSettingsPage(t *testing.T) {
 		"groups":        {"allowed_groups": {"a b"}},
 		"claim":         {"email_claim": {"e mail"}},
 		"issuer with ?": {"issuer": {"https://idp.example.com/?x=1"}},
+		// Text PostgreSQL cannot hold (review AV3): refused, not a 500
+		// there.
+		"client id with NUL": {"issuer": {"https://idp.example.com"}, "client_id": {"inv\x00"}},
+		"scopes not UTF-8":   {"scopes": {"openid \xff"}},
+		"groups with NUL":    {"groups_claim": {"g"}, "allowed_groups": {"a\x00"}},
+		"claim not UTF-8":    {"name_claim": {"n\xfe"}},
+		"secret with NUL":    {"issuer": {"https://idp.example.com"}, "client_id": {"inv"}, "client_secret": {"s\x00"}},
+		"issuer not UTF-8":   {"issuer": {"https://idp.example.com/\xff"}},
 	} {
 		resp, body = b.post("/acme/panel/oidc", bad)
 		wantStatus(t, name, resp, body, 400)
