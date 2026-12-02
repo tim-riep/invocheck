@@ -161,6 +161,61 @@ func (d *DB) User(ctx context.Context, tenantID, userID int64) (*User, error) {
 	return scanUser(d.sql.QueryRowContext(ctx, `SELECT `+userCols+` FROM users WHERE id = ? AND coalesce(tenant_id, 0) = ?`, userID, tenantID))
 }
 
+// ErrActorDisabled is returned by DisableUserBy when the user acting is
+// no longer enabled.
+var ErrActorDisabled = errors.New("the acting user is disabled")
+
+// DisableUserBy disables the tenant's user, as SetUserEnabled, on behalf
+// of the tenant's user by, and only while by is still enabled
+// (ErrActorDisabled otherwise). Two owners disabling each other at once
+// both passed the panel's checks (a session alive, not oneself) and both
+// were disabled, leaving the tenant without an owner who could log in
+// (review BR1); now the second finds its actor disabled. Both rows are
+// locked in the order of their ids on PostgreSQL (SQLite's transactions
+// are immediate), so the two run one after the other.
+func (d *DB) DisableUserBy(ctx context.Context, tenantID, userID, by int64) error {
+	lock := ""
+	if d.sql.pg {
+		lock = " FOR UPDATE"
+	}
+	return d.tx(ctx, func(tx *dbTx) error {
+		rows, err := tx.QueryContext(ctx, `SELECT id, enabled FROM users WHERE id IN (?, ?) AND coalesce(tenant_id, 0) = ? ORDER BY id`+lock, userID, by, tenantID)
+		if err != nil {
+			return err
+		}
+		found, actor := false, false
+		for rows.Next() {
+			var id int64
+			var enabled bool
+			if err := rows.Scan(&id, &enabled); err != nil {
+				rows.Close()
+				return err
+			}
+			if id == userID {
+				found = true
+			}
+			if id == by && enabled {
+				actor = true
+			}
+		}
+		rows.Close()
+		if err := rows.Err(); err != nil {
+			return err
+		}
+		if !found {
+			return ErrNotFound
+		}
+		if !actor {
+			return ErrActorDisabled
+		}
+		if _, err := tx.ExecContext(ctx, `UPDATE users SET enabled = 0 WHERE id = ? AND coalesce(tenant_id, 0) = ?`, userID, tenantID); err != nil {
+			return err
+		}
+		_, err = tx.ExecContext(ctx, `DELETE FROM sessions WHERE user_id = ?`, userID)
+		return err
+	})
+}
+
 // SetUserEnabled enables or disables the tenant's user; disabling also
 // ends the user's sessions.
 func (d *DB) SetUserEnabled(ctx context.Context, tenantID, userID int64, enabled bool) error {

@@ -3,8 +3,10 @@ package store
 import (
 	"context"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
+	"sync"
 	"testing"
 	"time"
 )
@@ -599,5 +601,75 @@ func TestUserByOIDCLoginUnderItsConfiguration(t *testing.T) {
 	}
 	if got, err := d.UserByOIDCLogin(ctx, a.ID, "42", cfg.Issuer, cfg.ClientID); !errors.Is(err, ErrNotFound) {
 		t.Errorf("switched off: %+v, %v; want ErrNotFound", got, err)
+	}
+}
+
+// Two owners disabling each other at once were both disabled, and the
+// tenant was left without an owner who could log in (BR1): a disable on
+// behalf of a user holds only while that user is still enabled.
+func TestDisableUserByNeedsAnEnabledActor(t *testing.T) {
+	ctx := context.Background()
+	d := open(t)
+	a, _ := d.CreateTenant(ctx, "acme", "")
+	b, _ := d.CreateTenant(ctx, "beta", "")
+	ann, _ := d.CreateUser(ctx, a.ID, "ann@acme.test", "pw", RoleOwner)
+	bob, _ := d.CreateUser(ctx, a.ID, "bob@acme.test", "pw", RoleOwner)
+	eve, _ := d.CreateUser(ctx, b.ID, "eve@beta.test", "pw", RoleOwner)
+	s := &Session{ID: "bob", TenantID: a.ID, CSRFToken: "c", ExpiresAt: time.Now().Add(time.Hour), User: *bob}
+	if err := d.CreateSession(ctx, s, "", ""); err != nil {
+		t.Fatal(err)
+	}
+	// Another tenant's user is no actor, nor is a user of another tenant
+	// found.
+	if err := d.DisableUserBy(ctx, a.ID, bob.ID, eve.ID); !errors.Is(err, ErrActorDisabled) {
+		t.Fatalf("another tenant's actor: %v, want ErrActorDisabled", err)
+	}
+	if err := d.DisableUserBy(ctx, b.ID, bob.ID, eve.ID); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("another tenant's user: %v, want ErrNotFound", err)
+	}
+	if err := d.DisableUserBy(ctx, a.ID, bob.ID, ann.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := d.SessionByID(ctx, "bob"); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("the disabled user's session: %v, want ErrNotFound", err)
+	}
+	if err := d.DisableUserBy(ctx, a.ID, ann.ID, bob.ID); !errors.Is(err, ErrActorDisabled) {
+		t.Fatalf("a disable by a disabled owner: %v, want ErrActorDisabled", err)
+	}
+	if u, _ := d.User(ctx, a.ID, ann.ID); u == nil || !u.Enabled {
+		t.Fatal("a disabled owner disabled the other one")
+	}
+}
+
+// At once, exactly one of two owners disabling each other succeeds.
+func TestDisableUserByEachOtherAtOnce(t *testing.T) {
+	ctx := context.Background()
+	d := open(t)
+	a, _ := d.CreateTenant(ctx, "acme", "")
+	for i := range 10 {
+		ann, _ := d.CreateUser(ctx, a.ID, fmt.Sprintf("ann%d@acme.test", i), "pw", RoleOwner)
+		bob, _ := d.CreateUser(ctx, a.ID, fmt.Sprintf("bob%d@acme.test", i), "pw", RoleOwner)
+		var wg sync.WaitGroup
+		errs := make([]error, 2)
+		for j, p := range [][2]int64{{ann.ID, bob.ID}, {bob.ID, ann.ID}} {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				errs[j] = d.DisableUserBy(ctx, a.ID, p[0], p[1])
+			}()
+		}
+		wg.Wait()
+		ok := 0
+		for _, err := range errs {
+			switch {
+			case err == nil:
+				ok++
+			case !errors.Is(err, ErrActorDisabled):
+				t.Fatal(err)
+			}
+		}
+		if ok != 1 {
+			t.Fatalf("round %d: %d disables succeeded, want 1 (%v)", i, ok, errs)
+		}
 	}
 }

@@ -388,8 +388,19 @@ func (p *Panel) userAction(w http.ResponseWriter, r *http.Request, rq *request) 
 			p.usersView(w, rq, http.StatusBadRequest, "", "users.not_self", "")
 			return
 		}
-		if err := p.o.DB.SetUserEnabled(r.Context(), rq.tenant.ID, u.ID, enable); err != nil {
-			p.internal(w, rq, err)
+		// A disable holds only while the owner acting is still enabled:
+		// two owners disabling each other at once left none (BR1).
+		if enable {
+			err = p.o.DB.SetUserEnabled(r.Context(), rq.tenant.ID, u.ID, true)
+		} else {
+			err = p.o.DB.DisableUserBy(r.Context(), rq.tenant.ID, u.ID, rq.session.User.ID)
+		}
+		switch {
+		case errors.Is(err, store.ErrActorDisabled):
+			p.fail(w, rq, http.StatusForbidden, "error.logged_out")
+			return
+		case err != nil:
+			p.notFoundOr(w, rq, err)
 			return
 		}
 		p.audit(rq, store.AuditUserChange, u.Email, r.PathValue("action"))
