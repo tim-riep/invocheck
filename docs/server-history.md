@@ -3413,3 +3413,38 @@ start's sweep of orphans (which runs then); the tenant statistics page
 relies on the tenant of its address (never the platform's id 0, which
 would mean every tenant); the admin's statistics bound their periods by
 `chartMaxBars`.
+
+## Fiftieth review after M14 (BC)
+
+(BB is the other review lane's round of the same night.) Reviewed the
+night's newest commits (BA1–BA3, BB1, the new scenarios and resend
+fixtures) and the server once more: the worker protocol and the
+gateway's pool, the measurement ingest, outbox and its counting by check
+id (a job checked again after its report could not be stored counts
+once), the sealing format (chunk order, truncation, the escape of AY3),
+the tenancy resolver, the panels' sessions, CSRF, OIDC flow and login
+limits, the shared login's redirect, the admin's statistics ranges, the
+export and deletion of a tenant, the callback guard and dispatch, the
+rate counters and the request log. The full server suite ran with
+`-race` on SQLite and on PostgreSQL 17 (all 26 packages green).
+
+- **BC1 A job's file that could not be opened was "not found".** The
+  tenant panel answered every error of opening a job's file (input,
+  JSON or HTML report) with 404 and logged nothing: a shared buffer's
+  provider out of reach, or a sealed file that could not be opened (no
+  master keys, damaged), looked like a job without the file, and an
+  operator saw nothing of it. BA had left this as it was; it is changed
+  since the error was silent. Only a file the buffer does not have is
+  404 now; any other error is the panel's internal error page (500),
+  logged with the path, as the API (500 `internal`) and the panel's
+  archive downloads already did. Test `TestPanelJobFileBufferError`
+  (fails without the fix).
+
+Reviewed and left as they are: the API answers a job or file it cannot
+read for a database or buffer error 500 `internal`, not 503 like the
+tenant, session and key lookups (a client retries a 500 too); in path
+mode the panels and the admin panel share one session cookie, so a login
+to one ends the session of another (documented by the path mode's one
+origin); the outbox drops a whole batch the measurement server refuses
+(400), which only events of a different server version could cause,
+since the outbox validates each event as it is recorded.
