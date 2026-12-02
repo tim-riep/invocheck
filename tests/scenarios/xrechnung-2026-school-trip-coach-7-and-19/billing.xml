@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- An XRechnung of a coach company to a municipal school for a class
+     trip from Hamburg to Berlin, 16 to 20 November 2026 (BG-14): the
+     coach charter at 19 % (more than 50 km), the shuttle transfers in
+     Berlin's city traffic at the reduced rate of 7 % for local passenger
+     transport (§ 12 Abs. 2 Nr. 10 UStG) with a school discount on the
+     line, the driver's four nights at 7 % and the motorway toll at 19 %.
+     An early booking discount of 3 % on the charter and the cleaning
+     after the trip on the document, a VAT at 7 % of 685.25 (47.9675)
+     rounded up, a deposit paid at booking deducted (BT-113), two tiers of
+     Skonto in the format of XRechnung, the itinerary embedded as a PDF
+     and the passenger list held at a link. The buyer is addressed by its
+     Leitweg-ID. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>BR-2026-11-0387</DocumentNumber>
+  <IssueDate>2026-11-23</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-23</PaymentDueDate>
+  <BuyerReference>02000000-SCH114-77</BuyerReference>
+  <PurchaseOrderReference>KF-10b-2026</PurchaseOrderReference>
+  <PaymentTerms>#SKONTO#TAGE=7#PROZENT=3.00#
+#SKONTO#TAGE=14#PROZENT=2.00#
+</PaymentTerms>
+  <ProcessControl><BusinessProcess>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</BusinessProcess><SpecificationIdentifier>urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Elbreisen Busbetrieb Kröger GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 140221</LegalRegistrationIdentifier>
+    <VATIdentifier>DE294617388</VATIdentifier>
+    <TaxRegistrationIdentifier>46/721/03348</TaxRegistrationIdentifier>
+    <ElectronicAddress schemeID="EM">rechnungen@elbreisen-kroeger.example</ElectronicAddress>
+    <PostalAddress><Line1>Billstraße 140</Line1><City>Hamburg</City><PostCode>20539</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Disposition Gruppenreisen</ContactPoint><Telephone>+49 40 7891 3300</Telephone><Email>gruppen@elbreisen-kroeger.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Gymnasium Kirchdorf, Freie und Hansestadt Hamburg</Name>
+    <ElectronicAddress schemeID="0204">02000000-SCH114-77</ElectronicAddress>
+    <PostalAddress><Line1>Krieterstraße 2d</Line1><City>Hamburg</City><PostCode>21109</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-20</EndDate></BillingPeriod>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>BR-2026-11-0387</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE85200700000318204455</AccountIdentifier><AccountName>Elbreisen Busbetrieb Kröger GmbH</AccountName><ServiceProviderIdentifier>DEUTDEHHXXX</ServiceProviderIdentifier></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>70.80</Amount><BaseAmount>2360.00</BaseAmount><Percentage>3</Percentage><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Frühbucherrabatt Busanmietung</Reason><ReasonCode>95</ReasonCode></DocumentAllowance>
+  <DocumentCharge><Amount>45.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Innenreinigung nach Fahrtende</Reason></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>3131.65</LineNetTotal>
+    <AllowanceTotal>70.80</AllowanceTotal>
+    <ChargeTotal>45.00</ChargeTotal>
+    <TotalWithoutVAT>3105.85</TotalWithoutVAT>
+    <VATTotal>507.88</VATTotal>
+    <TotalWithVAT>3613.73</TotalWithVAT>
+    <PaidAmount>1000.00</PaidAmount>
+    <AmountDue>2613.73</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>2420.60</TaxableAmount><VATAmount>459.91</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>685.25</TaxableAmount><VATAmount>47.97</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATBreakdown>
+  <SupportingDocument><Reference>FP-0387</Reference><Description>Fahrtenplan Klassenfahrt 10b</Description><Attachment mimeCode="application/pdf" filename="fahrtenplan-10b.pdf">JVBERi0xLjQKMSAwIG9iajw8L1R5cGUvQ2F0YWxvZz4+ZW5kb2JqCnRyYWlsZXI8PC9Sb290IDEgMCBSPj4KJSVFT0YK</Attachment></SupportingDocument>
+  <SupportingDocument><Reference>TL-0387</Reference><Description>Teilnehmerliste, nur für die Schule</Description><ExternalLocation>https://portal.elbreisen-kroeger.example/gruppen/0387/teilnehmer</ExternalLocation></SupportingDocument>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2360.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-20</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1180.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Reisebus 50 Sitze mit Fahrer, Fahrt Hamburg–Berlin und zurück, je Fahrtag</Name><SellerIdentifier>RB-50-FT</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>413.25</NetAmount>
+    <BillingPeriod><StartDate>2026-11-17</StartDate><EndDate>2026-11-19</EndDate></BillingPeriod>
+    <Allowance><Amount>21.75</Amount><BaseAmount>435.00</BaseAmount><Percentage>5</Percentage><Reason>Schulrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>145.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Transfers im Berliner Stadtverkehr, unter 50 km je Fahrt</Name><SellerIdentifier>TR-NV</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>272.00</NetAmount>
+    <PriceDetails><NetPrice>68.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Übernachtung Fahrer, Einzelzimmer, je Nacht</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>86.40</NetAmount>
+    <PriceDetails><NetPrice>86.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Autobahnmaut Hin- und Rückfahrt</Name></ItemInformation>
+  </Line>
+</BillingDocument>

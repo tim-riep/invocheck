@@ -241,6 +241,15 @@ func TestKeysOfScenarios(t *testing.T) {
 	if byScenario["resend-scaffolding-tax-number-only"] == "" || byScenario["resend-scaffolding-tax-number-only"] == byScenario["scaffolding-hire-387-direct-debit"] {
 		t.Errorf("resend-scaffolding-tax-number-only and scaffolding-hire-387-direct-debit share a key")
 	}
+	// The VAT identifier of a tax representative (BT-63) is not the
+	// seller's: the Swiss workshop's invoice is not counted. Sent again
+	// with the workshop's own VAT identifier (BT-31) it is.
+	if _, ok := byScenario["swiss-watchmaker-tax-representative-card"]; ok {
+		t.Errorf("swiss-watchmaker-tax-representative-card is countable")
+	}
+	if byScenario["resend-swiss-watchmaker-own-vat-id"] == "" {
+		t.Errorf("resend-swiss-watchmaker-own-vat-id is not countable")
+	}
 	// A credit note of the same seller has a number of its own: another
 	// document.
 	if byScenario["solar-credit-note"] == "" || byScenario["solar-credit-note"] == byScenario["solar-installer-many-lines"] {

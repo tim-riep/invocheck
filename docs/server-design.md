@@ -668,6 +668,11 @@ the states and the federal one, so it counts twice. Converting would need
 the table of every state's format and is left out; a seller who switches
 format within a few days is rare, and one with a VAT identifier is keyed
 by it anyway.
+`swiss-watchmaker-tax-representative-card` carries only the VAT
+identifier of the seller's tax representative (BT-63), which is not the
+seller's, so it is not counted; `resend-swiss-watchmaker-own-vat-id` is
+the same invoice with the seller's own VAT identifier added and is counted
+by it.
 `debit-note-interest` shows a
 limit of the key: a debit note not subject to VAT (O) must not carry the
 seller's VAT identifier (BR-O-02), so its key is built from the tax

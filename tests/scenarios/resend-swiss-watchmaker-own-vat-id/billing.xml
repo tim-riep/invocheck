@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The Swiss watchmaker's invoice of
+     swiss-watchmaker-tax-representative-card sent again, unchanged but for
+     the German VAT identifier the workshop has since been given itself
+     (BT-31), beside the one of its tax representative (BT-63). The first
+     sending had no VAT identifier or tax number of the seller and was not
+     counted; this one is counted by the seller's VAT identifier and the
+     number. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>AV-DE-2026-0318</DocumentNumber>
+  <IssueDate>2026-11-27</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <BuyerReference>Auftrag 11/26 Hartmann</BuyerReference>
+  <PurchaseOrderReference>JH-2026-0447</PurchaseOrderReference>
+  <PaymentTerms>Bezahlt mit Kreditkarte am 27.11.2026.</PaymentTerms>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Atelier Horloger Vaucher SA</Name>
+    <LegalRegistrationIdentifier>CHE-109.322.551</LegalRegistrationIdentifier>
+    <VATIdentifier>DE275193849</VATIdentifier>
+    <AdditionalLegalInformation>Handelsregister des Kantons Neuenburg</AdditionalLegalInformation>
+    <PostalAddress><Line1>Rue de la Serre 42</Line1><City>La Chaux-de-Fonds</City><PostCode>2300</PostCode><CountryCode>CH</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Service après-vente</ContactPoint><Telephone>+41 32 913 44 70</Telephone><Email>sav@vaucher-horlogerie.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Juwelier Hartmann e.K.</Name>
+    <VATIdentifier>DE305718423</VATIdentifier>
+    <PostalAddress><Line1>Theatinerstraße 14</Line1><City>München</City><PostCode>80333</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <TaxRepresentative>
+    <Name>Bodensee Steuervertretung GmbH</Name>
+    <VATIdentifier>DE284619375</VATIdentifier>
+    <PostalAddress><Line1>Marktstätte 9</Line1><City>Konstanz</City><PostCode>78462</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </TaxRepresentative>
+  <Delivery>
+    <RecipientName>Juwelier Hartmann, Werkstatt</RecipientName>
+    <ActualDeliveryDate>2026-11-26</ActualDeliveryDate>
+    <Address><Line1>Theatinerstraße 14</Line1><City>München</City><PostCode>80333</PostCode><CountryCode>DE</CountryCode></Address>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>48</PaymentMeansCode>
+    <PaymentMeansText>Kreditkarte</PaymentMeansText>
+    <RemittanceInformation>AV-DE-2026-0318</RemittanceInformation>
+    <PaymentCard><PrimaryAccountNumber>8842</PrimaryAccountNumber><HolderName>Johanna Hartmann</HolderName></PaymentCard>
+  </PaymentInstructions>
+  <DocumentCharge><Amount>28.50</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Versicherter Versand</Reason><ReasonCode>FC</ReasonCode></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>1510.29</LineNetTotal>
+    <ChargeTotal>28.50</ChargeTotal>
+    <TotalWithoutVAT>1538.79</TotalWithoutVAT>
+    <VATTotal>282.80</VATTotal>
+    <TotalWithVAT>1821.59</TotalWithVAT>
+    <PaidAmount>1821.59</PaidAmount>
+    <AmountDue>0.00</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>1458.99</TaxableAmount><VATAmount>277.21</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>79.80</TaxableAmount><VATAmount>5.59</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Note>Kaliber ETA 2824-2, Gangwerte nach Revision im Protokoll</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>855.00</NetAmount>
+    <PriceDetails><NetPrice>285.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Revision Automatikwerk</Name><SellerIdentifier>SAV-REV-A</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>228.69</NetAmount>
+    <Allowance><Amount>25.41</Amount><BaseAmount>254.10</BaseAmount><Percentage>10</Percentage><Reason>Händlerrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>42.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Saphirglas, entspiegelt, 30 mm</Name><SellerIdentifier>PT-SAP-30</SellerIdentifier><OriginCountryCode>CH</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>226.80</NetAmount>
+    <PriceDetails><NetPrice>18.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Lederarmband Kalb, 20 mm</Name><SellerIdentifier>PT-LB-20</SellerIdentifier><Attribute><Name>Farbe</Name><Value>Cognac</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>79.80</NetAmount>
+    <PriceDetails><NetPrice>39.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Handbuch Uhrenservice für den Fachhandel</Name><StandardIdentifier schemeID="0160">9783000000027</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>120.00</NetAmount>
+    <PriceDetails><NetPrice>120.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ultraschallreinigung und Neubefettung Gehäuse</Name></ItemInformation>
+  </Line>
+</BillingDocument>

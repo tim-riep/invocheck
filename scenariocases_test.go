@@ -2004,6 +2004,62 @@ var scenarios = []scenario{
 		{name: "freight-at-19", about: "the freight at 19 % (S), the breakdowns unchanged",
 			edits: []edit{{"<Amount>95.00</Amount><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate>", "<Amount>95.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate>"}}, expect: rulesFor("BR-IC-08", "BR-S-08")},
 	}},
+	// An Irish co-operative's month of farm supplies at every Irish rate in
+	// one invoice (23, 13.5 and 4.8 %, Z and E), an amount and a VAT of half
+	// a cent rounded up, a deposit deducted and the rest by direct debit.
+	{name: "irish-farm-coop-five-breakdowns-direct-debit", cius: zugferdEN16931, key: vatKey("IE6433435NF", "BC-26-11-04172"), variants: []scenarioVariant{
+		{name: "fertiliser-unrounded", about: "the fertiliser's amount (BT-131) unrounded, 1072.225",
+			edits: []edit{{"<NetAmount>1072.23</NetAmount>", "<NetAmount>1072.225</NetAmount>"}},
+			// CEN's UBL rule BR-Z-08 adds the zero-rated lines as they are
+			// (3644.675 against 3644.67), its CII rule allows a difference below one.
+			expect: map[string][]string{"ubl": {"BR-DEC-23", "BR-Z-08", "UBL-DT-01"}, "cii": {"BR-DEC-23"}}},
+		{name: "calves-at-13-5", about: "the calves at 13.5 % on their line, the breakdowns unchanged",
+			edits: []edit{{"<NetPrice>410.00</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>4.8</VATRate>", "<NetPrice>410.00</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>13.5</VATRate>"}}, expect: rulesFor("BR-S-08")},
+		{name: "zero-rated-reason", about: "the zero-rated breakdown with an exemption reason, which Z must not have",
+			edits: []edit{{"<VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATBreakdown>", "<VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Zero-rated animal feed and fertiliser</ExemptionReason></VATBreakdown>"}}, expect: rulesFor("BR-Z-10")},
+		{name: "rebate-exempt", about: "the loyalty rebate on the feed put in the category E, the breakdowns unchanged",
+			edits: []edit{{"<Percentage>1.5</Percentage><VATCategoryCode>Z</VATCategoryCode>", "<Percentage>1.5</Percentage><VATCategoryCode>E</VATCategoryCode>"}}, expect: rulesFor("BR-E-08", "BR-Z-08")},
+		{name: "buyer-vat-check", about: "an Irish VAT identifier of the buyer (BT-48) with a wrong check letter",
+			edits: []edit{{"<VATIdentifier>IE3628194EA</VATIdentifier>", "<VATIdentifier>IE3628194FA</VATIdentifier>"}}, expect: rulesFor("BR-INVOCHECK-2")},
+	}},
+	// A Swiss workshop's invoice taxable in Germany, with the German VAT
+	// identifier of its tax representative (BT-63) and none of its own:
+	// valid, but not countable. Paid in full by card.
+	{name: "swiss-watchmaker-tax-representative-card", cius: zugferdEN16931, key: "", variants: []scenarioVariant{
+		{name: "representative-vat-check", about: "the tax representative's VAT identifier (BT-63) with a wrong check digit",
+			edits: []edit{{"<VATIdentifier>DE284619375</VATIdentifier>", "<VATIdentifier>DE284619376</VATIdentifier>"}}, expect: rulesFor("BR-INVOCHECK-2")},
+		{name: "no-representative", about: "the Swiss workshop without tax representative, so with no VAT identifier for the lines (BR-S-02) and the charge (BR-S-04) at 19 % and 7 %",
+			edits: []edit{{"<TaxRepresentative>\n    <Name>Bodensee Steuervertretung GmbH</Name>\n    <VATIdentifier>DE284619375</VATIdentifier>\n    <PostalAddress><Line1>Marktstätte 9</Line1><City>Konstanz</City><PostCode>78462</PostCode><CountryCode>DE</CountryCode></PostalAddress>\n  </TaxRepresentative>\n", ""}}, expect: rulesFor("BR-S-02", "BR-S-04")},
+		{name: "manual-at-19", about: "the manual at 19 % on its line, the breakdowns unchanged",
+			edits: []edit{{"<NetPrice>39.90</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate>", "<NetPrice>39.90</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate>"}}, expect: rulesFor("BR-S-08")},
+		{name: "card-as-credit-transfer", about: "the card payment coded as a SEPA credit transfer (58), without the account to pay to (BT-84)",
+			edits: []edit{{"<PaymentMeansCode>48</PaymentMeansCode>", "<PaymentMeansCode>58</PaymentMeansCode>"}},
+			// CEN's CII rule BR-61 checks an account that is there; without
+			// any account only CII-SR-470 finds the transfer has none.
+			expect: map[string][]string{"ubl": {"BR-61"}, "cii": {"CII-SR-470"}}},
+		{name: "paid-but-due", about: "paid in full by card (BT-113), yet the whole amount still due (BT-115)",
+			edits: []edit{{"<AmountDue>0.00</AmountDue>", "<AmountDue>1821.59</AmountDue>"}}, expect: rulesFor("BR-CO-16")},
+	}},
+	// The Swiss workshop's invoice sent again with its own German VAT
+	// identifier (BT-31): the first was not countable, this one is.
+	{name: "resend-swiss-watchmaker-own-vat-id", cius: zugferdEN16931, key: vatKey("DE275193849", "AV-DE-2026-0318")},
+	// An XRechnung for a school's class trip: the coach charter at 19 %,
+	// the local transfers and the driver's nights at 7 %, two tiers of
+	// Skonto, a deposit deducted, an embedded itinerary and a linked
+	// passenger list.
+	{name: "xrechnung-2026-school-trip-coach-7-and-19", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: vatKey("DE294617388", "BR-2026-11-0387"), variants: []scenarioVariant{
+		{name: "toll-at-7", about: "the motorway toll at 7 % on its line, the breakdowns unchanged",
+			edits: []edit{{"<NetPrice>86.40</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate>", "<NetPrice>86.40</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate>"}}, expect: rulesFor("BR-S-08")},
+		{name: "seller-email", about: "the seller's contact (BG-6) without email address (BT-43)",
+			edits: []edit{{"<Email>gruppen@elbreisen-kroeger.example</Email>", ""}}, expect: rulesFor("BR-DE-7"), reject: true},
+		{name: "skonto-percent", about: "the first Skonto tier with its percentage without the two decimals XRechnung asks for",
+			edits: []edit{{"#SKONTO#TAGE=7#PROZENT=3.00#", "#SKONTO#TAGE=7#PROZENT=3#"}}, expect: rulesFor("BR-DE-18"), reject: true},
+		{name: "trip-period-reversed", about: "the invoicing period of the trip (BG-14) ending before it starts",
+			edits: []edit{{"<Delivery>\n    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-20</EndDate></BillingPeriod>", "<Delivery>\n    <BillingPeriod><StartDate>2026-11-20</StartDate><EndDate>2026-11-16</EndDate></BillingPeriod>"}},
+			// The line periods no longer lie within it: XRechnung adds the
+			// Peppol rules of the start (R110) and the end (R111).
+			expect: rulesFor("BR-29", "PEPPOL-EN16931-R110", "PEPPOL-EN16931-R111")},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

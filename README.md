@@ -2760,7 +2760,39 @@ and e-mail addresses, and fails the run if it finds one.
   too) and bills, in the same invoice, a tasting and a night at its guest
   house in Germany at 19 % and 7 % (S); its variants put a wine at 19 %
   (BR-IC-05), drop the buyer's VAT identifier (BR-IC-02, BR-IC-04) and
-  move the freight to S (BR-IC-08, BR-S-08).
+  move the freight to S (BR-IC-08, BR-S-08). An Irish farmers'
+  co-operative bills a dairy farm at every Irish rate in one invoice:
+  feed, fertiliser and seed zero-rated (Z), fencing at 23 %, hoof
+  trimming at 13.5 %, calves at the livestock rate of 4.8 % and a safety
+  course exempt (E), a fertiliser amount and a VAT of half a cent rounded
+  up, a rebate on the feed in percent on the document, a deposit deducted
+  and the rest by SEPA direct debit (59); its variants leave the
+  fertiliser unrounded (BR-DEC-23; in UBL also UBL-DT-01 and BR-Z-08,
+  which CEN's CII rule tolerates below one unit), put the calves at
+  13.5 % (BR-S-08), give the zero-rated breakdown an exemption reason
+  (BR-Z-10), move the rebate to E (BR-E-08, BR-Z-08) and break the check
+  letter of the buyer's Irish VAT identifier (BR-INVOCHECK-2). A Swiss
+  watchmaker's workshop bills a Munich jeweller from its consignment stock
+  in Konstanz with only the German VAT identifier of its tax
+  representative (BT-63), paid in full by card: valid, but not countable;
+  its variants break the representative's check digit (BR-INVOCHECK-2),
+  drop the representative (BR-S-02, and BR-S-04 for the charge), put the
+  manual at 19 % (BR-S-08), code the card payment as a credit transfer
+  without account (in UBL BR-61, in CII CII-SR-470: CEN's CII rule BR-61
+  checks only an account that is there) and leave the paid amount due
+  (BR-CO-16). `resend-swiss-watchmaker-own-vat-id` is that invoice sent
+  again with the workshop's own German VAT identifier (BT-31), which makes
+  it countable. An XRechnung bills a municipal school's class trip: the
+  coach charter at 19 %, the transfers in city traffic (local passenger
+  transport) and the driver's nights at 7 %, an early booking discount
+  in percent and a cleaning charge on the document, a VAT at 7 % rounded
+  up, a deposit deducted, two tiers of Skonto, an embedded itinerary and
+  a linked passenger list; its variants put the toll at 7 % (BR-S-08),
+  drop the seller contact's email (BR-DE-7) or write a Skonto percentage
+  without its two decimals (BR-DE-18), both only rules of XRechnung, so
+  reject, and reverse the trip's invoicing period (BR-29, and the Peppol
+  rules R110 and R111 of XRechnung, as the line periods now fall outside
+  it).
   One case
   cannot be a variant: CEN does not report BR-CO-25 (an amount due
   without due date or payment terms). Nor does CEN check that the amount

@@ -110,6 +110,8 @@ intra-community-brewery-tanks/valid-cii.xml	VAT	DE173640529	BT-2026-0614
 intra-community-brewery-tanks/valid-ubl.xml	VAT	DE173640529	BT-2026-0614
 intra-community/valid-cii.xml	VAT	DE123456788	IG-2026-0077
 intra-community/valid-ubl.xml	VAT	DE123456788	IG-2026-0077
+irish-farm-coop-five-breakdowns-direct-debit/valid-cii.xml	VAT	IE6433435NF	BC-26-11-04172
+irish-farm-coop-five-breakdowns-direct-debit/valid-ubl.xml	VAT	IE6433435NF	BC-26-11-04172
 italy-split-payment/valid-cii.xml	VAT	IT00142370378	2026/PA/0187
 italy-split-payment/valid-ubl.xml	VAT	IT00142370378	2026/PA/0187
 japan-optics-export-jpy/valid-cii.xml	VAT	DE293176049	WO-JP-2026-0063
@@ -176,6 +178,8 @@ resend-pottery-vat-id/valid-cii.xml	VAT	DE294058178	GS-2026-007
 resend-pottery-vat-id/valid-ubl.xml	VAT	DE294058178	GS-2026-007
 resend-scaffolding-tax-number-only/valid-cii.xml	TAX	249/118/30715	GV-MR-2026-1104
 resend-scaffolding-tax-number-only/valid-ubl.xml	TAX	249/118/30715	GV-MR-2026-1104
+resend-swiss-watchmaker-own-vat-id/valid-cii.xml	VAT	DE275193849	AV-DE-2026-0318
+resend-swiss-watchmaker-own-vat-id/valid-ubl.xml	VAT	DE275193849	AV-DE-2026-0318
 resend-tax-number/valid-cii.xml	TAX	25 / 200 / 12345	fl-gs-2026-0009
 resend-tax-number/valid-ubl.xml	TAX	25 / 200 / 12345	fl-gs-2026-0009
 reverse-charge/valid-cii.xml	VAT	DE314159262	RC-2026-0310
@@ -212,6 +216,8 @@ swedish-publisher-credit-note-eur-sek/valid-cii.xml	VAT	SE556784312201	KF-2026-0
 swedish-publisher-credit-note-eur-sek/valid-ubl.xml	VAT	SE556784312201	KF-2026-0412
 swiss-mountain-hotel-qr-bill/valid-cii.xml	VAT	CHE-109.322.551 MWST	BH-27-00094
 swiss-mountain-hotel-qr-bill/valid-ubl.xml	VAT	CHE-109.322.551 MWST	BH-27-00094
+swiss-watchmaker-tax-representative-card/valid-cii.xml	-
+swiss-watchmaker-tax-representative-card/valid-ubl.xml	-
 tax-representative/valid-cii.xml	-
 tax-representative/valid-ubl.xml	-
 toy-wholesale-credit-note-usd-two-invoices/valid-cii.xml	VAT	DE527183644	GS-USD-2026-0142
@@ -262,6 +268,8 @@ xrechnung-2026-mobile-devices-13b-mixed/valid-cii.xml	VAT	DE274619034	NL-RE-2026
 xrechnung-2026-mobile-devices-13b-mixed/valid-ubl.xml	VAT	DE274619034	NL-RE-2026-11-2207
 xrechnung-2026-school-roof-partial-final-876/valid-cii.xml	VAT	DE273849154	DH-2026-0311-SR
 xrechnung-2026-school-roof-partial-final-876/valid-ubl.xml	VAT	DE273849154	DH-2026-0311-SR
+xrechnung-2026-school-trip-coach-7-and-19/valid-cii.xml	VAT	DE294617388	BR-2026-11-0387
+xrechnung-2026-school-trip-coach-7-and-19/valid-ubl.xml	VAT	DE294617388	BR-2026-11-0387
 xrechnung-austrian-consultant/valid-cii.xml	VAT	ATU24680245	2026-AT-0917
 xrechnung-austrian-consultant/valid-ubl.xml	VAT	ATU24680245	2026-AT-0917
 xrechnung-canteen-corrected/valid-cii.xml	VAT	DE293571041	KB-2026-11-0417-K
