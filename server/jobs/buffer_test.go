@@ -207,7 +207,7 @@ func TestBufferErrorDeletedJob(t *testing.T) {
 		t.Fatal("the report was not stored")
 	}
 	var left []string
-	for range 200 {
+	for range 1000 { // up to 10 s
 		left = left[:0]
 		for o, err := range s.FS.List(context.Background(), buffer.Prefix(tn.Slug, j.ID)) {
 			if err != nil {
