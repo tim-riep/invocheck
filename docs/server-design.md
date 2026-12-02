@@ -1661,7 +1661,8 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   `tenant_limits`): checks at once (sync 429, jobs wait), API requests a
   minute, largest upload, and a daily quota counted at acceptance and
   taken back when the server failed the check (K1, J1, H1, AB2); a
-  tenant whose limits cannot be read keeps those read last (BF2).
+  tenant whose limits cannot be read keeps those read last, and a read
+  waits at most 2 s (BF2, BG1).
 - On PostgreSQL the requests a minute, the checks at once and the login
   limits are also counted in the database (`rate_counters`,
   `check_slots`), so they hold across gateways; a database error lets

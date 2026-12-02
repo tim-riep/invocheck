@@ -2,6 +2,7 @@ package limits
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"io"
 	"net/http"
@@ -447,5 +448,63 @@ func TestLimitsKeptOnError(t *testing.T) {
 	}
 	if l := g.Limits(id + 1); l.Concurrent != 1 {
 		t.Errorf("limits of a tenant never read %+v, want the defaults", l)
+	}
+}
+
+// A read of the limits that the database holds up ends after
+// limitsTimeout with the limits read last: every request of the tenant
+// waits for it. PostgreSQL only, where a table lock holds a read up
+// (SQLite's readers in WAL mode are never held up).
+func TestLimitsReadBounded(t *testing.T) {
+	if !storetest.Postgres() {
+		t.Skip("a read held up needs PostgreSQL's table lock")
+	}
+	ctx := context.Background()
+	path := filepath.Join(t.TempDir(), "main.db")
+	db, err := storetest.Open(t, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	now := time.Date(2026, 5, 1, 12, 0, 0, 0, time.UTC)
+	db.Now = func() time.Time { return now }
+	tn, err := db.CreateTenant(ctx, "acme", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := store.Limits{Concurrent: 1, MaxUpload: 1000}
+	if err := db.SetTenantLimits(ctx, tn.ID, want); err != nil {
+		t.Fatal(err)
+	}
+	g := New(db, nil, nil)
+	g.SetDefaults(store.Limits{Concurrent: 5})
+	if l := g.Limits(tn.ID); l != want {
+		t.Fatalf("limits %+v", l)
+	}
+	dsn, err := storetest.DSN(t, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	other, err := sql.Open("pgx", dsn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer other.Close()
+	tx, err := other.BeginTx(ctx, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer tx.Rollback()
+	if _, err := tx.ExecContext(ctx, `LOCK TABLE tenants IN ACCESS EXCLUSIVE MODE`); err != nil {
+		t.Fatal(err)
+	}
+	now = now.Add(CacheFor + time.Second)
+	start := time.Now()
+	l := g.Limits(tn.ID)
+	if d := time.Since(start); d > limitsTimeout+3*time.Second {
+		t.Fatalf("the read took %v", d)
+	}
+	if l != want {
+		t.Fatalf("limits %+v, want those read last %+v", l, want)
 	}
 }

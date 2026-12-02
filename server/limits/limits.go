@@ -226,6 +226,13 @@ func (g *Guard) withDefaults(l store.Limits) store.Limits {
 	return l
 }
 
+// limitsTimeout bounds the read of a tenant's limits, as the shared
+// counts are bounded: every request of the tenant and every claim of its
+// jobs waits for it, and a database that does not answer (a failover, a
+// partition) held them all until the connection gave up, minutes on
+// PostgreSQL; past it the limits read last stay (review BG1).
+const limitsTimeout = 2 * time.Second
+
 // Limits returns the tenant's limits, cached for CacheFor, with the
 // defaults for those it has not set. A tenant that cannot be read (the
 // error is logged) keeps the limits read last, if any, else it has only
@@ -244,7 +251,9 @@ func (g *Guard) Limits(tenantID int64) store.Limits {
 		return g.withDefaults(c.l)
 	}
 	var l store.Limits
-	t, err := g.db.Tenant(context.Background(), tenantID)
+	ctx, cancel := context.WithTimeout(context.Background(), limitsTimeout)
+	t, err := g.db.Tenant(ctx, tenantID)
+	cancel()
 	switch {
 	case err == nil:
 		l = t.Settings.Limits
