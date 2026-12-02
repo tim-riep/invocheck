@@ -3993,6 +3993,17 @@ outbox, proxy, httpx and buffer ran four times in a row with `-race`.
   `TestStatsOfAClientThatLeft` (panel), `TestHTTPClientThatLeft`
   (measure), all failing without the fix.
 
+- **BO2 A sync check that failed for the server left no word why.**
+  `POST /api/v1/check` answers a check that failed for a reason of the
+  server (no timeout, no client gone, a worker there) with 500
+  `check_failed`, and logged nothing but the request's line: a worker's
+  answer the gateway could not read (cut off, not JSON, without a
+  report) or refused for the worker's own `http.max_body` (413) reached
+  no log on any process, while the panel's upload and a job's check
+  log the same errors. The API logs it now at level ERROR with the
+  check's id. Test: `TestSyncCheckFailureIsLogged` (fails without the
+  fix).
+
 Reviewed and left as they are (besides those of BN): the size of an
 archived or buffered file is set as `Content-Length` by the panels
 without the API's check for an unknown size, as every provider reports

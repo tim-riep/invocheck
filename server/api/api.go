@@ -201,6 +201,11 @@ func (o Options) check(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("Retry-After", "30")
 			httpx.Error(w, http.StatusServiceUnavailable, "no_worker", "no worker is available; try again later")
 		default:
+			// The cause is the gateway's to log: a worker's answer that
+			// could not be read, or that it refused (413 for its own
+			// http.max_body), reached no log at all, and the client
+			// got 500 without a word anywhere why (BO2).
+			o.Log.Error("sync check", "job_id", id, "error", err.Error())
 			httpx.Error(w, http.StatusInternalServerError, "check_failed", "the check could not be done")
 		}
 		return
