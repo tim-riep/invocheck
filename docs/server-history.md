@@ -3382,3 +3382,34 @@ database whose tenant ids it does not share could take a data key of
 another tenant by id (`KeepDataKeys` checks the id only; ids are never
 given twice within one database, and the README says a restore without
 the replaced database is not covered).
+
+## Forty-ninth review after M14 (BB)
+
+(BA is the other review lane's round of the same night; its BA3, the
+API key that cannot be checked, was found here too and is kept as BA3.)
+Reviewed the night's newest commits (BA1 of the job runner, the new
+scenarios and resend fixtures) and the server once more, away from the
+areas of BA: the API's handlers and job listing cursor, the tenancy
+resolver and the shared API's key lookup, the per-tenant limits and the
+login limiters, the archive (archiving, reconcile, recount, export and
+deletion of a tenant, the panel's archive downloads), the data keys of
+a restore, the S3 and SFTP providers' keys and listings, the metrics'
+labels and the statistics' date ranges. The full server suite ran with
+`-race` on SQLite before the changes.
+
+- **BB1 A deleted job's report files could stay in the buffer.** BA1
+  queues a job again when its report cannot be stored. A job deleted
+  by its client while it ran (`DELETE /jobs/{id}`) has no row to queue
+  again; its report is stored file by file in no set order, so one
+  stored before the write that failed stayed in the buffer without its
+  job, with the client's data, until the next start's sweep of orphans.
+  As a finish does for a deleted job, the retry now removes the job's
+  files when its row is gone. Test `TestBufferErrorDeletedJob` (fails
+  without the fix).
+
+Reviewed and left as they are: a job cut off by the stop while it
+stored its report and deleted meanwhile leaves its files to the next
+start's sweep of orphans (which runs then); the tenant statistics page
+relies on the tenant of its address (never the platform's id 0, which
+would mean every tenant); the admin's statistics bound their periods by
+`chartMaxBars`.
