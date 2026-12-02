@@ -87,6 +87,21 @@ func (d *DB) UserByOIDCSubject(ctx context.Context, tenantID int64, subject stri
 	return scanUser(d.sql.QueryRowContext(ctx, `SELECT `+userCols+` FROM users WHERE tenant_id = ? AND oidc_subject = ?`, tenantID, subject))
 }
 
+// UserByOIDCLogin returns the tenant's user with the OIDC subject, as
+// UserByOIDCSubject, but only while the tenant's configuration is enabled
+// with the issuer and client id the login used: a login at the old
+// issuer that got its token after an owner changed the issuer, and after
+// a user linked the new issuer's subject of the same value, found that
+// user (BP2).
+func (d *DB) UserByOIDCLogin(ctx context.Context, tenantID int64, subject, issuer, clientID string) (*User, error) {
+	if tenantID == Platform || subject == "" {
+		return nil, ErrNotFound
+	}
+	return scanUser(d.sql.QueryRowContext(ctx, `SELECT `+userCols+` FROM users WHERE tenant_id = ? AND oidc_subject = ?
+		AND EXISTS (SELECT 1 FROM oidc_configs c WHERE c.tenant_id = users.tenant_id AND c.issuer = ? AND c.client_id = ? AND c.enabled <> 0)`,
+		tenantID, subject, issuer, clientID))
+}
+
 // ClearOIDCSubject unlinks the tenant's user from its OIDC subject; the
 // next OIDC login with the user's address links the new subject. The
 // user's sessions end in the same write, but the one with the id keep

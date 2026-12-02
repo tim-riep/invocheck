@@ -1721,8 +1721,9 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   at 1 MiB (S4). Users are found by subject, then by verified address; a
   new issuer or client id unlinks every user and asks for the secret
   again (V3, U3); a login links its subject only while the issuer and
-  client id it used are still the tenant's, so one racing such a change
-  links nobody (BP1).
+  client id it used are still the tenant's, and finds a user by subject
+  only then, so one racing such a change links and finds nobody (BP1,
+  BP2).
 - Shared entry: exact e-mail domains, a neutral 401 and a fixed delay
   for every address; the shared API takes the tenant from the key.
 - A panel request whose browser has left (an upload during its check,

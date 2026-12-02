@@ -193,7 +193,8 @@ func (p *Panel) oidcCallback(w http.ResponseWriter, r *http.Request, rq *request
 // is a refusal with the text key.
 func (p *Panel) oidcUser(ctx context.Context, cfg *store.OIDCConfig, id *oidc.Identity) (*store.User, string, error) {
 	db, tid := p.o.DB, cfg.TenantID
-	u, err := db.UserByOIDCSubject(ctx, tid, id.Subject)
+	// Found only under the configuration this login used (BP2).
+	u, err := db.UserByOIDCLogin(ctx, tid, id.Subject, cfg.Issuer, cfg.ClientID)
 	if err == nil {
 		if !u.Enabled {
 			return nil, "oidc.no_user", nil
@@ -210,6 +211,11 @@ func (p *Panel) oidcUser(ctx context.Context, cfg *store.OIDCConfig, id *oidc.Id
 		// provider (or another provider) has this address now.
 		if u.OIDCSubject != "" && u.OIDCSubject != id.Subject {
 			return nil, "oidc.subject", nil
+		}
+		// Linked to this subject, yet not found by it above: the link
+		// is not of the configuration this login used (BP2).
+		if u.OIDCSubject != "" {
+			return nil, "oidc.failed", nil
 		}
 		if !u.Enabled {
 			return nil, "oidc.no_user", nil

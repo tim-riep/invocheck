@@ -499,3 +499,43 @@ func TestOIDCLoginRacingAnIssuerChangeLinksNobody(t *testing.T) {
 		t.Fatalf("a session after the refused login: %.300s", body)
 	}
 }
+
+// A login at the old issuer that gets its token after an owner moved the
+// tenant to a new issuer, and after a user linked the new issuer's
+// subject of the same value, is not that user: found neither by the
+// subject nor by the address (BP2).
+func TestOIDCLoginAtAReplacedIssuerFindsNoLinkOfTheNewOne(t *testing.T) {
+	for _, email := range []string{"someone@acme.test", "owner@acme.test"} {
+		t.Run(email, func(t *testing.T) {
+			f, old := newOIDCServer(t, func(c *store.OIDCConfig) { c.AutoProvision = false })
+			old.Claims = map[string]any{"email": email, "email_verified": true}
+			owner := f.users["owner@acme.test"]
+			ctx := context.Background()
+			old.Set(func(p *oidctest.Provider) {
+				p.OnToken = func() {
+					c, err := f.db.OIDCConfig(ctx, owner.TenantID)
+					if err != nil {
+						t.Error(err)
+						return
+					}
+					c.Issuer = "https://new.example"
+					if err := f.db.SetOIDCConfig(ctx, c); err != nil {
+						t.Error(err)
+					}
+					// The owner logs in at the new issuer, whose
+					// subject has the old one's value.
+					if err := f.db.LinkOIDCSubject(ctx, owner.TenantID, owner.ID, p.Subject, c.Issuer, c.ClientID); err != nil {
+						t.Error(err)
+					}
+				}
+			})
+			b := f.browser(t)
+			resp, body := b.oidcLogin("acme", nil)
+			wantStatus(t, "login at the replaced issuer", resp, body, 403)
+			resp, body = b.get("/acme/panel/")
+			if resp.StatusCode == 200 {
+				t.Fatalf("a session after the refused login: %.300s", body)
+			}
+		})
+	}
+}

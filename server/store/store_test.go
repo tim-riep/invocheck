@@ -510,3 +510,34 @@ func TestLinkOIDCSubjectUnderItsConfiguration(t *testing.T) {
 		t.Fatalf("a user of another tenant: %v, want ErrNotFound", err)
 	}
 }
+
+// A user is found by an OIDC login's subject only under the configuration
+// the login used (BP2).
+func TestUserByOIDCLoginUnderItsConfiguration(t *testing.T) {
+	ctx := context.Background()
+	d := open(t)
+	a, _ := d.CreateTenant(ctx, "acme", "")
+	u, _ := d.CreateUser(ctx, a.ID, "u@acme.test", "", RoleMember)
+	cfg := &OIDCConfig{TenantID: a.ID, Enabled: true, Issuer: "https://new.example", ClientID: "c"}
+	if err := d.SetOIDCConfig(ctx, cfg); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.LinkOIDCSubject(ctx, a.ID, u.ID, "42", cfg.Issuer, cfg.ClientID); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := d.UserByOIDCLogin(ctx, a.ID, "42", cfg.Issuer, cfg.ClientID); err != nil || got.ID != u.ID {
+		t.Fatalf("under its configuration: %+v, %v", got, err)
+	}
+	for _, x := range []struct{ issuer, client string }{{"https://old.example", "c"}, {cfg.Issuer, "other"}} {
+		if got, err := d.UserByOIDCLogin(ctx, a.ID, "42", x.issuer, x.client); !errors.Is(err, ErrNotFound) {
+			t.Errorf("under %s %s: %+v, %v; want ErrNotFound", x.issuer, x.client, got, err)
+		}
+	}
+	cfg.Enabled = false
+	if err := d.SetOIDCConfig(ctx, cfg); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := d.UserByOIDCLogin(ctx, a.ID, "42", cfg.Issuer, cfg.ClientID); !errors.Is(err, ErrNotFound) {
+		t.Errorf("switched off: %+v, %v; want ErrNotFound", got, err)
+	}
+}

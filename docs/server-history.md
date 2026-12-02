@@ -4036,3 +4036,17 @@ on PostgreSQL 16 (`INVOCHECK_TEST_PG`).
   `TestOIDCLoginRacingAnIssuerChangeLinksNobody` (app, fails without
   the fix; the fake provider's `OnToken` makes the change while the
   login waits for its token).
+
+- **BP2 A login at a replaced issuer found the new issuer's link.** The
+  same race from the other side: a login at the old issuer that got its
+  token after the owner's change, and after a user had linked the new
+  issuer's subject of the same value, found that user by the subject
+  (or by the address, linked to "this" subject) and started a session
+  as that user, as the check of BN5 compares only the subject. The
+  subject is now looked up by `store.UserByOIDCLogin`, only while the
+  configuration is enabled with the issuer and client id the login
+  used, and a user found by the address whose link is this subject is
+  refused, as such a link is not of the login's configuration. Tests:
+  `TestUserByOIDCLoginUnderItsConfiguration` (store),
+  `TestOIDCLoginAtAReplacedIssuerFindsNoLinkOfTheNewOne` (app, fails
+  without the fix).
