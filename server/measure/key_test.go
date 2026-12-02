@@ -187,12 +187,14 @@ func TestKeysOfScenarios(t *testing.T) {
 	// document (the domestic tax number added beside the VAT identifier; a
 	// number in Greek letters, lower case, and a VAT identifier with
 	// spaces; a number in lower case between spaces and a VAT identifier
-	// with a space and hyphens).
+	// with a space and hyphens; a Norwegian VAT identifier with spaces and
+	// dots and a number in lower case).
 	for resend, first := range map[string]string{
 		"resend-car-repair":         "car-repair-fleet-deposit",
 		"resend-hungarian-printer":  "hungary-eur-vat-in-huf",
 		"resend-greek-wholesaler":   "greek-wholesaler-el-prefix",
 		"resend-lithuanian-medical": "lithuanian-medical-wholesale-base-quantity",
+		"resend-norwegian-seafood":  "norwegian-seafood-nok-three-rates",
 	} {
 		if byScenario[resend] == "" || byScenario[resend] != byScenario[first] {
 			t.Errorf("%s and %s have different keys", resend, first)
@@ -225,6 +227,12 @@ func TestKeysOfScenarios(t *testing.T) {
 	// BT-32 to BT-31: the same credit note counts as another document.
 	if byScenario["resend-pottery-vat-id"] == "" || byScenario["resend-pottery-vat-id"] == byScenario["small-business-pottery-credit-note"] {
 		t.Errorf("resend-pottery-vat-id and small-business-pottery-credit-note share a key")
+	}
+	// The VAT identifier left out beside the tax number moves the key
+	// from BT-31 to BT-32: the same hire invoice counts as another
+	// document.
+	if byScenario["resend-scaffolding-tax-number-only"] == "" || byScenario["resend-scaffolding-tax-number-only"] == byScenario["scaffolding-hire-387-direct-debit"] {
+		t.Errorf("resend-scaffolding-tax-number-only and scaffolding-hire-387-direct-debit share a key")
 	}
 	// A credit note of the same seller has a number of its own: another
 	// document.

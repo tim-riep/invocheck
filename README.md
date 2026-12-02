@@ -2642,6 +2642,43 @@ and e-mail addresses, and fails the run if it finds one.
   unit GRAMM (BR-CL-23). EN 16931 asks for neither the mandate reference
   (BT-89) nor the creditor identifier (BT-90) of a direct debit (Peppol
   and XRechnung do), so leaving them out is no variant.
+  A seafood exporter in Lofoten bills a fish hall in Bergen in Norwegian
+  kroner at the Norwegian rates of 15 %, 25 % and 12 %, with a line
+  allowance in percent, a price per 10 kg, an allowance and a freight
+  charge on the document, VAT identifiers with the suffix MVA (outside the
+  EU, so BR-INVOCHECK-1 and 2 do not apply; the server counts it by
+  NO914778271MVA) and a domestic credit transfer (30) to an account
+  number that is no IBAN; its variants put the breakdown of the 12 % at
+  11 % (BR-CO-17, BR-S-08, BR-S-09) and drop the reasons of the line
+  allowance (BR-42, BR-CO-23). A bakery in Szeged bills a café in
+  forints at 5 %, 18 % and 27 %, paid in cash (10) and rounded to five
+  forints (BT-114 of -1.89); its variants drop the rounding amount
+  (BR-CO-16) and break the check digit of the seller's VAT identifier
+  (BR-INVOCHECK-2). Removing the payment means code or a line's quantity
+  is no variant: the mappings keep the empty element (BR-CL-16 in both
+  syntaxes for the code, nothing in UBL for the quantity).
+  A scaffolding firm's hire invoice (387) with an invoicing period, line
+  periods, a line charge and a line allowance in percent, a transport
+  charge, an advance deducted and the rest collected by SEPA direct
+  debit, from a seller with VAT identifier and tax number (counted by the
+  VAT identifier); its variants end a line period before it starts
+  (BR-30), drop the reason of the line charge (BR-44, BR-CO-24) and deduct
+  too much of the advance (BR-CO-16). An Austrian costume maker's
+  factored invoice (393) names the factoring bank as payee (BG-10) with
+  its account; its variants write the type 3930 (BR-CL-01, in CII also
+  FX-SCH-A-000555) and drop the reasons of the trade fair discount
+  (BR-33, BR-CO-21). A Czech scrap dealer bills a steelworks in crowns:
+  scrap under the domestic reverse charge (AE) with a deduction for
+  impurities in AE, container hire and transport at 21 %, a tax point
+  date (BT-7) before the issue date and an account number with bank code
+  (42); its variants put the deduction at 21 % (BR-AE-08, BR-S-08), break
+  the check digit of the buyer's VAT identifier (BR-INVOCHECK-2) and add
+  a tax point date code besides the date (BR-CO-03).
+  `resend-norwegian-seafood` is the Norwegian invoice sent again with the
+  VAT identifier as NO 914.778.271 MVA and the number in lower case (the
+  same document for the server); `resend-scaffolding-tax-number-only` is
+  the hire invoice sent again with the tax number only, still valid, but
+  keyed by BT-32 and so another document.
   One case
   cannot be a variant: CEN does not report BR-CO-25 (an amount due
   without due date or payment terms). CEN checks a VAT amount only to

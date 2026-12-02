@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The hire invoice of scaffolding-hire-387-direct-debit sent again,
+     this time with the seller's tax number (BT-32) only, without its VAT
+     identifier: still valid, as BR-S-02 accepts the tax number, but the
+     server keys it by the tax number instead of the VAT identifier, so it
+     counts as another document. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>GV-MR-2026-1104</DocumentNumber>
+  <IssueDate>2026-11-04</IssueDate>
+  <DocumentTypeCode>387</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-11-18</PaymentDueDate>
+  <BuyerReference>BV Lindenstraße 14</BuyerReference>
+  <ProjectReference>P-2026-118</ProjectReference>
+  <ContractReference>MV-2026-0931</ContractReference>
+  <PaymentTerms>Der Restbetrag wird am 18.11.2026 per SEPA-Lastschrift eingezogen.</PaymentTerms>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Gerüstbau Main-Rhön GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 15520</LegalRegistrationIdentifier>
+    <TaxRegistrationIdentifier>249/118/30715</TaxRegistrationIdentifier>
+    <PostalAddress><Line1>Gewerbering 9</Line1><City>Schweinfurt</City><PostCode>97424</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Disposition</ContactPoint><Telephone>+49 9721 47110</Telephone><Email>dispo@geruestbau-main-rhoen.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Malerbetrieb Kessler e. K.</Name>
+    <VATIdentifier>DE273645199</VATIdentifier>
+    <PostalAddress><Line1>Am Marktplatz 6</Line1><City>Würzburg</City><PostCode>97070</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <RecipientName>Baustelle Lindenstraße 14</RecipientName>
+    <BillingPeriod><StartDate>2026-10-05</StartDate><EndDate>2026-11-01</EndDate></BillingPeriod>
+    <Address><Line1>Lindenstraße 14</Line1><City>Würzburg</City><PostCode>97082</PostCode><CountryCode>DE</CountryCode></Address>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>59</PaymentMeansCode>
+    <RemittanceInformation>GV-MR-2026-1104</RemittanceInformation>
+    <DirectDebit><MandateReference>GMR-KES-2026-04</MandateReference><CreditorIdentifier>DE47ZZZ00000123456</CreditorIdentifier><DebitedAccountIdentifier>DE13250501800041234567</DebitedAccountIdentifier></DirectDebit>
+  </PaymentInstructions>
+  <DocumentCharge><Amount>370.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Transport An- und Abfahrt</Reason><ReasonCode>FC</ReasonCode></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>7448.80</LineNetTotal>
+    <ChargeTotal>370.00</ChargeTotal>
+    <TotalWithoutVAT>7818.80</TotalWithoutVAT>
+    <VATTotal>1485.57</VATTotal>
+    <TotalWithVAT>9304.37</TotalWithVAT>
+    <PaidAmount>3000.00</PaidAmount>
+    <AmountDue>6304.37</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>7818.80</TaxableAmount><VATAmount>1485.57</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>640</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>2432.00</NetAmount>
+    <BillingPeriod><StartDate>2026-10-05</StartDate><EndDate>2026-11-01</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>3.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Miete Fassadengerüst Lastklasse 4, je m² für 4 Wochen</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>640</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>4492.80</NetAmount>
+    <Charge><Amount>332.80</Amount><BaseAmount>4160.00</BaseAmount><Percentage>8</Percentage><Reason>Erschwerniszuschlag Hanglage</Reason></Charge>
+    <PriceDetails><NetPrice>6.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Auf- und Abbau Fassadengerüst, je m²</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>640</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>272.00</NetAmount>
+    <BillingPeriod><StartDate>2026-10-05</StartDate><EndDate>2026-11-01</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.4250</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Miete Gerüstschutznetz, je m² für 4 Wochen</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>252.00</NetAmount>
+    <BillingPeriod><StartDate>2026-10-05</StartDate><EndDate>2026-11-01</EndDate></BillingPeriod>
+    <Allowance><Amount>28.00</Amount><BaseAmount>280.00</BaseAmount><Percentage>10</Percentage><Reason>Aktionsrabatt Treppenturm</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>280.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Miete Treppenturm, 4 Wochen</Name></ItemInformation>
+  </Line>
+</BillingDocument>

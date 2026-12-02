@@ -632,8 +632,10 @@ a plain EN 16931 invoice with the VAT identifier `DE-135.724.680`: hyphen
 and dots are dropped, so it counts once too. `resend-car-repair` is
 `car-repair-fleet-deposit` sent again with a tax number added besides the
 VAT identifier and the number in lower case: the VAT identifier wins, so
-it counts once. (Sent again with the tax number only, it would be keyed
-by BT-32 and count twice; the converse has a fixture:
+it counts once. Sent again with the tax number only, it is keyed by
+BT-32 and counts twice: `resend-scaffolding-tax-number-only` is
+`scaffolding-hire-387-direct-debit` without its VAT identifier. (The
+converse has a fixture too:
 `resend-pottery-vat-id` is the credit note of
 `small-business-pottery-credit-note`, keyed by its tax number, sent again
 with a VAT identifier added, so it is keyed by BT-31 and counts as a
@@ -643,6 +645,9 @@ sent again with `LT 215-438-711` and the number `kmd 2026 nr. 018442` in
 lower case between spaces: it counts once. `lithuanian-medical-number-compacted`
 is the same invoice with the number written `KMD2026Nr.018442`: the inner
 characters of a number are kept, so it counts as a second document.
+`resend-norwegian-seafood` is `norwegian-seafood-nok-three-rates` sent
+again with `NO 914.778.271 MVA` (a VAT identifier outside the EU with its
+suffix) and the number in lower case: it counts once.
 `debit-note-interest` shows a
 limit of the key: a debit note not subject to VAT (O) must not carry the
 seller's VAT identifier (BR-O-02), so its key is built from the tax

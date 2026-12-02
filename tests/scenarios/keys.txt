@@ -8,6 +8,8 @@ architect-final-fee-attachments/valid-cii.xml	VAT	DE618033981	HI-2026-0219
 architect-final-fee-attachments/valid-ubl.xml	VAT	DE618033981	HI-2026-0219
 austria-garden-centre/valid-cii.xml	VAT	ATU76543215	RE-2026-11-0233
 austria-garden-centre/valid-ubl.xml	VAT	ATU76543215	RE-2026-11-0233
+austrian-costume-maker-factored-393/valid-cii.xml	VAT	ATU58392171	WT-2026-0612
+austrian-costume-maker-factored-393/valid-ubl.xml	VAT	ATU58392171	WT-2026-0612
 balcony-solar-cash/valid-cii.xml	VAT	DE265358974	K3-2026-118734
 balcony-solar-cash/valid-ubl.xml	VAT	DE265358974	K3-2026-118734
 belgian-clearing/valid-cii.xml	VAT	BE0123456749	VF/2026/11/0418
@@ -54,6 +56,8 @@ cyprus-ship-agency-port-call/valid-cii.xml	VAT	CY10418273Z	LMS-PC-26-0719
 cyprus-ship-agency-port-call/valid-ubl.xml	VAT	CY10418273Z	LMS-PC-26-0719
 czech-eur-vat-in-czk/valid-cii.xml	VAT	CZ27082156	2026110187
 czech-eur-vat-in-czk/valid-ubl.xml	VAT	CZ27082156	2026110187
+czech-scrap-dealer-czk-domestic-reverse-charge/valid-cii.xml	VAT	CZ45193622	2026110417
+czech-scrap-dealer-czk-domestic-reverse-charge/valid-ubl.xml	VAT	CZ45193622	2026110417
 debit-note-interest/valid-cii.xml	TAX	26/672/10394	MZ-2026-0219
 debit-note-interest/valid-ubl.xml	TAX	26/672/10394	MZ-2026-0219
 dental-lab-prostheses-direct-debit/valid-cii.xml	VAT	DE409277168	DL-2026-11-0815
@@ -90,6 +94,8 @@ greek-wholesaler-el-prefix/valid-cii.xml	VAT	EL800715345	ΤΔΑ-Α-2026-3187
 greek-wholesaler-el-prefix/valid-ubl.xml	VAT	EL800715345	ΤΔΑ-Α-2026-3187
 handwritten-prefixes/valid-cii.xml	VAT	DE 314 159 262	HW-2026-0001
 handwritten-prefixes/valid-ubl.xml	VAT	DE 314 159 262	HW-2026-0001
+hungarian-bakery-huf-cash-rounding/valid-cii.xml	VAT	HU13762548	SZP-2026/01893
+hungarian-bakery-huf-cash-rounding/valid-ubl.xml	VAT	HU13762548	SZP-2026/01893
 hungary-eur-vat-in-huf/valid-cii.xml	VAT	HU24680242	DN-2026/004318
 hungary-eur-vat-in-huf/valid-ubl.xml	VAT	HU24680242	DN-2026/004318
 insurer-fleet-premium-575/valid-cii.xml	TAX	60/231/40877	BR-2027-KF-0061174
@@ -132,6 +138,8 @@ melilla-air-conditioning/valid-cii.xml	VAT	ESB52917366	ML-2026-0391
 melilla-air-conditioning/valid-ubl.xml	VAT	ESB52917366	ML-2026-0391
 northern-ireland-goods/valid-cii.xml	VAT	DE441333223	HT-2026-04471
 northern-ireland-goods/valid-ubl.xml	VAT	DE441333223	HT-2026-04471
+norwegian-seafood-nok-three-rates/valid-cii.xml	VAT	NO914778271MVA	LS-2026-11-0738
+norwegian-seafood-nok-three-rates/valid-ubl.xml	VAT	NO914778271MVA	LS-2026-11-0738
 not-countable/valid-cii.xml	-
 not-countable/valid-ubl.xml	-
 pharmacy-wholesale-cancellation-same-number/valid-cii.xml	VAT	DE271828180	PGW-2026-11-30117
@@ -154,8 +162,12 @@ resend-lab-supplies/valid-cii.xml	VAT	DE-135.724.680	LV-2026-48213
 resend-lab-supplies/valid-ubl.xml	VAT	DE-135.724.680	LV-2026-48213
 resend-lithuanian-medical/valid-cii.xml	VAT	LT 215-438-711	kmd 2026 nr. 018442
 resend-lithuanian-medical/valid-ubl.xml	VAT	LT 215-438-711	kmd 2026 nr. 018442
+resend-norwegian-seafood/valid-cii.xml	VAT	NO 914.778.271 MVA	ls-2026-11-0738
+resend-norwegian-seafood/valid-ubl.xml	VAT	NO 914.778.271 MVA	ls-2026-11-0738
 resend-pottery-vat-id/valid-cii.xml	VAT	DE294058178	GS-2026-007
 resend-pottery-vat-id/valid-ubl.xml	VAT	DE294058178	GS-2026-007
+resend-scaffolding-tax-number-only/valid-cii.xml	TAX	249/118/30715	GV-MR-2026-1104
+resend-scaffolding-tax-number-only/valid-ubl.xml	TAX	249/118/30715	GV-MR-2026-1104
 resend-tax-number/valid-cii.xml	TAX	25 / 200 / 12345	fl-gs-2026-0009
 resend-tax-number/valid-ubl.xml	TAX	25 / 200 / 12345	fl-gs-2026-0009
 reverse-charge/valid-cii.xml	VAT	DE314159262	RC-2026-0310
@@ -166,6 +178,8 @@ romanian-mill-cereals-reverse-charge/valid-cii.xml	VAT	RO18472634	MS-2026-001938
 romanian-mill-cereals-reverse-charge/valid-ubl.xml	VAT	RO18472634	MS-2026-001938
 rounding-many-lines/valid-cii.xml	VAT	DE246813573	FG-2026-005512
 rounding-many-lines/valid-ubl.xml	VAT	DE246813573	FG-2026-005512
+scaffolding-hire-387-direct-debit/valid-cii.xml	VAT	DE456123788	GV-MR-2026-1104
+scaffolding-hire-387-direct-debit/valid-ubl.xml	VAT	DE456123788	GV-MR-2026-1104
 scrap-self-billed-credit-note/valid-cii.xml	VAT	DE626364652	GS-SCHROTT-2026-1187
 scrap-self-billed-credit-note/valid-ubl.xml	VAT	DE626364652	GS-SCHROTT-2026-1187
 seed-cooperative-intra-community-netherlands/valid-cii.xml	VAT	DE264319077	SG-2026-11-0457

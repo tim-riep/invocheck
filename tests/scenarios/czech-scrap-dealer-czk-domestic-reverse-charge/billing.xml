@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A scrap dealer in Ostrava bills a steelworks in Czech crowns: steel
+     and copper scrap by the tonne under the domestic reverse charge for
+     waste and scrap (AE, the buyer owes the VAT), less a deduction of 2 %
+     for impurities in the steel as an allowance on the document in AE
+     (2523.54 on 126177.00); the hire of two containers for a line period
+     and three trips at the standard rate of 21 %. Standard rate and
+     reverse charge in one invoice, the date of the taxable supply (BT-7,
+     DUZP) before the issue date, paid to a domestic account number with
+     bank code (payment means 42). Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>2026110417</DocumentNumber>
+  <IssueDate>2026-11-30</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>CZK</DocumentCurrencyCode>
+  <TaxPointDate>2026-11-27</TaxPointDate>
+  <PaymentDueDate>2026-12-14</PaymentDueDate>
+  <BuyerReference>Nákup druhotných surovin</BuyerReference>
+  <ContractReference>RS-2026-044</ContractReference>
+  <PaymentTerms>Splatnost 14 dní převodem na účet 2701853961/2010.</PaymentTerms>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Kovošrot Slezsko s.r.o.</Name>
+    <LegalRegistrationIdentifier>45193622</LegalRegistrationIdentifier>
+    <VATIdentifier>CZ45193622</VATIdentifier>
+    <PostalAddress><Line1>Místecká 118</Line1><City>Ostrava</City><PostCode>703 00</PostCode><CountryCode>CZ</CountryCode></PostalAddress>
+  </Seller>
+  <Buyer>
+    <Name>Moravskoslezské ocelárny a.s.</Name>
+    <VATIdentifier>CZ62830147</VATIdentifier>
+    <PostalAddress><Line1>Vratimovská 689</Line1><City>Ostrava</City><PostCode>719 00</PostCode><CountryCode>CZ</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <ActualDeliveryDate>2026-11-27</ActualDeliveryDate>
+    <Address><Line1>Vratimovská 689, váha 2</Line1><City>Ostrava</City><PostCode>719 00</PostCode><CountryCode>CZ</CountryCode></Address>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>42</PaymentMeansCode>
+    <RemittanceInformation>VS 2026110417</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>2701853961/2010</AccountIdentifier><AccountName>Kovošrot Slezsko s.r.o.</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>2523.54</Amount><BaseAmount>126177.00</BaseAmount><Percentage>2</Percentage><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate><Reason>Srážka za příměsi ocelového šrotu</Reason><ReasonCode>95</ReasonCode></DocumentAllowance>
+  <DocumentTotals>
+    <LineNetTotal>293393.00</LineNetTotal>
+    <AllowanceTotal>2523.54</AllowanceTotal>
+    <TotalWithoutVAT>290869.46</TotalWithoutVAT>
+    <VATTotal>1982.40</VATTotal>
+    <TotalWithVAT>292851.86</TotalWithVAT>
+    <AmountDue>292851.86</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>281429.46</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Daň odvede zákazník podle § 92c zákona o DPH</ExemptionReason><ExemptionReasonCode>VATEX-EU-AE</ExemptionReasonCode></VATBreakdown>
+  <VATBreakdown><TaxableAmount>9440.00</TaxableAmount><VATAmount>1982.40</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>21</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>18.420</Quantity>
+    <UnitCode>TNE</UnitCode>
+    <NetAmount>126177.00</NetAmount>
+    <PriceDetails><NetPrice>6850.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Ocelový šrot, třída 17 04 05</Name><ClassificationIdentifier schemeID="HS">720449</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>0.865</Quantity>
+    <UnitCode>TNE</UnitCode>
+    <NetAmount>157776.00</NetAmount>
+    <PriceDetails><NetPrice>182400.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Měděný šrot, kabely odizolované</Name><ClassificationIdentifier schemeID="HS">740400</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2900.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-01</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1450.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>21</VATRate></VATInformation>
+    <ItemInformation><Name>Pronájem kontejneru 10 m³, měsíc</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>6540.00</NetAmount>
+    <PriceDetails><NetPrice>2180.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>21</VATRate></VATInformation>
+    <ItemInformation><Name>Doprava kontejneru, jízda</Name></ItemInformation>
+  </Line>
+</BillingDocument>

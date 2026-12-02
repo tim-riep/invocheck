@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The invoice of norwegian-seafood-nok-three-rates sent again with the
+     seller's VAT identifier written with spaces and dots
+     (NO 914.778.271 MVA) and the number in lower case: the server
+     normalises both, so it is the same document. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>ls-2026-11-0738</DocumentNumber>
+  <IssueDate>2026-11-24</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>NOK</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-08</PaymentDueDate>
+  <BuyerReference>Innkjøp / Solveig Haugland</BuyerReference>
+  <PurchaseOrderReference>BF-4471</PurchaseOrderReference>
+  <PaymentTerms>Netto 14 dager. Oppgi KID ved betaling.</PaymentTerms>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Lofoten Sjømat AS</Name>
+    <LegalRegistrationIdentifier>914778271</LegalRegistrationIdentifier>
+    <VATIdentifier>NO 914.778.271 MVA</VATIdentifier>
+    <PostalAddress><Line1>Havnegata 12</Line1><City>Svolvær</City><PostCode>8300</PostCode><CountryCode>NO</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Fakturering</ContactPoint><Telephone>+47 76 06 44 10</Telephone><Email>faktura@lofoten-sjomat.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Bergen Fiskehall AS</Name>
+    <VATIdentifier>NO983614027MVA</VATIdentifier>
+    <PostalAddress><Line1>Torget 5</Line1><City>Bergen</City><PostCode>5014</PostCode><CountryCode>NO</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <ActualDeliveryDate>2026-11-23</ActualDeliveryDate>
+    <Address><Line1>Strandkaien 3</Line1><City>Bergen</City><PostCode>5013</PostCode><CountryCode>NO</CountryCode></Address>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>30</PaymentMeansCode>
+    <RemittanceInformation>KID 0073801126</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>45310524178</AccountIdentifier><AccountName>Lofoten Sjømat AS</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>500.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>15</VATRate><Reason>Volumrabatt november</Reason><ReasonCode>95</ReasonCode></DocumentAllowance>
+  <DocumentCharge><Amount>1850.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>25</VATRate><Reason>Frakt kjølebil Svolvær–Bergen</Reason><ReasonCode>FC</ReasonCode></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>67463.06</LineNetTotal>
+    <AllowanceTotal>500.00</AllowanceTotal>
+    <ChargeTotal>1850.00</ChargeTotal>
+    <TotalWithoutVAT>68813.06</TotalWithoutVAT>
+    <VATTotal>10461.36</VATTotal>
+    <TotalWithVAT>79274.42</TotalWithVAT>
+    <AmountDue>79274.42</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>55459.06</TaxableAmount><VATAmount>8318.86</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>15</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>4154.00</TaxableAmount><VATAmount>1038.50</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>25</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>9200.00</TaxableAmount><VATAmount>1104.00</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>12</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>412.500</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>35072.81</NetAmount>
+    <Allowance><Amount>1845.94</Amount><BaseAmount>36918.75</BaseAmount><Percentage>5</Percentage><Reason>Volumrabatt over 400 kg</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>89.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>15</VATRate></VATInformation>
+    <ItemInformation><Name>Skrei, sløyd og hodekappet, fersk</Name><SellerIdentifier>SKR-HK-5</SellerIdentifier><OriginCountryCode>NO</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>85.250</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>20886.25</NetAmount>
+    <PriceDetails><NetPrice>2450.00</NetPrice><BaseQuantity>10</BaseQuantity><BaseQuantityUnitCode>KGM</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>15</VATRate></VATInformation>
+    <ItemInformation><Name>Klippfisk av torsk, ekstra</Name><SellerIdentifier>KLF-EX</SellerIdentifier><OriginCountryCode>NO</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>60</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2304.00</NetAmount>
+    <PriceDetails><NetPrice>38.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>25</VATRate></VATInformation>
+    <ItemInformation><Name>Isoporkasse 20 kg med lokk</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>8</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>9200.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-14</StartDate><EndDate>2026-11-14</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1150.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>12</VATRate></VATInformation>
+    <ItemInformation><Name>Guidet fisketur med båt, per person</Name></ItemInformation>
+  </Line>
+</BillingDocument>

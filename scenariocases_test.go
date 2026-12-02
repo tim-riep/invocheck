@@ -1825,6 +1825,57 @@ var scenarios = []scenario{
 			edits:  []edit{{"<UnitCode>GRM</UnitCode>", "<UnitCode>GRAMM</UnitCode>"}},
 			expect: map[string][]string{"ubl": {"BR-CL-23"}, "cii": {"BR-CL-23", "FX-SCH-A-000613"}}},
 	}},
+	// Norway, outside the EU: Norwegian kroner, the rates 15 %, 25 % and
+	// 12 %, VAT identifiers with the suffix MVA (BR-INVOCHECK-1 knows only
+	// the EU states) and a domestic credit transfer to an account number
+	// that is no IBAN.
+	{name: "norwegian-seafood-nok-three-rates", cius: zugferdEN16931, key: vatKey("NO914778271MVA", "LS-2026-11-0738"), variants: []scenarioVariant{
+		{name: "breakdown-rate", about: "the breakdown of the fishing trip at 11 % while its line is at 12 %",
+			edits: []edit{{"<VATRate>12</VATRate></VATBreakdown>", "<VATRate>11</VATRate></VATBreakdown>"}}, expect: rulesFor("BR-CO-17", "BR-S-08", "BR-S-09")},
+		{name: "line-allowance-reason", about: "the volume discount on the skrei with neither reason (BT-139) nor reason code (BT-140)",
+			edits: []edit{{"<Reason>Volumrabatt over 400 kg</Reason><ReasonCode>95</ReasonCode>", ""}}, expect: rulesFor("BR-42", "BR-CO-23")},
+	}},
+	// Forints paid in cash, the amount due rounded to 5 forints (BT-114).
+	{name: "hungarian-bakery-huf-cash-rounding", cius: zugferdEN16931, key: vatKey("HU13762548", "SZP-2026/01893"), variants: []scenarioVariant{
+		{name: "rounding", about: "the amount due rounded to 5 forints without the rounding amount (BT-114)",
+			edits: []edit{{"<RoundingAmount>-1.89</RoundingAmount>", ""}}, expect: rulesFor("BR-CO-16")},
+		{name: "seller-vat-check-digit", about: "the bakery's VAT identifier with a wrong check digit",
+			edits: []edit{{"<VATIdentifier>HU13762548</VATIdentifier>", "<VATIdentifier>HU13762549</VATIdentifier>"}}, expect: rulesFor("BR-INVOCHECK-2")},
+	}},
+	// A hire invoice (387) with document and line periods, a line charge,
+	// a line allowance, an advance deducted and a SEPA direct debit.
+	{name: "scaffolding-hire-387-direct-debit", cius: zugferdEN16931, key: vatKey("DE456123788", "GV-MR-2026-1104"), variants: []scenarioVariant{
+		{name: "line-period", about: "the hire of the scaffold for a period that ends before it starts",
+			edits: []edit{{"<NetAmount>2432.00</NetAmount>\n    <BillingPeriod><StartDate>2026-10-05</StartDate><EndDate>2026-11-01</EndDate>", "<NetAmount>2432.00</NetAmount>\n    <BillingPeriod><StartDate>2026-11-01</StartDate><EndDate>2026-10-05</EndDate>"}}, expect: rulesFor("BR-30")},
+		{name: "line-charge-reason", about: "the surcharge for the slope with neither reason (BT-144) nor reason code (BT-145)",
+			edits: []edit{{"<Reason>Erschwerniszuschlag Hanglage</Reason>", ""}}, expect: rulesFor("BR-44", "BR-CO-24")},
+		{name: "paid-amount", about: "an advance of 3500.00 the amount due does not account for",
+			edits: []edit{{"<PaidAmount>3000.00</PaidAmount>", "<PaidAmount>3500.00</PaidAmount>"}}, expect: rulesFor("BR-CO-16")},
+	}},
+	// A factored invoice (393): the factoring bank is the payee (BG-10).
+	{name: "austrian-costume-maker-factored-393", cius: zugferdEN16931, key: vatKey("ATU58392171", "WT-2026-0612"), variants: []scenarioVariant{
+		{name: "type-code", about: "a document type 3930, which UNTDID 1001 does not list",
+			edits:  []edit{{"<DocumentTypeCode>393</DocumentTypeCode>", "<DocumentTypeCode>3930</DocumentTypeCode>"}},
+			expect: map[string][]string{"ubl": {"BR-CL-01"}, "cii": {"BR-CL-01", "FX-SCH-A-000555"}}},
+		{name: "allowance-reason", about: "the trade fair discount with neither reason (BT-97) nor reason code (BT-98)",
+			edits: []edit{{"<Reason>Messerabatt Herbstmesse</Reason><ReasonCode>95</ReasonCode>", ""}}, expect: rulesFor("BR-33", "BR-CO-21")},
+	}},
+	// Standard rate and the domestic reverse charge for scrap (AE) in one
+	// invoice in Czech crowns, an allowance in AE and a tax point date.
+	{name: "czech-scrap-dealer-czk-domestic-reverse-charge", cius: zugferdEN16931, key: vatKey("CZ45193622", "2026110417"), variants: []scenarioVariant{
+		{name: "allowance-category", about: "the deduction for impurities at 21 % instead of in the reverse charge, the breakdown unchanged",
+			edits: []edit{{"<VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate><Reason>", "<VATCategoryCode>S</VATCategoryCode><VATRate>21</VATRate><Reason>"}}, expect: rulesFor("BR-AE-08", "BR-S-08")},
+		{name: "buyer-vat-check-digit", about: "the steelworks' VAT identifier with a wrong check digit",
+			edits: []edit{{"<VATIdentifier>CZ62830147</VATIdentifier>", "<VATIdentifier>CZ62830148</VATIdentifier>"}}, expect: rulesFor("BR-INVOCHECK-2")},
+		{name: "tax-point-code", about: "a tax point date code (BT-8) besides the tax point date (BT-7)",
+			edits: []edit{{"<TaxPointDate>2026-11-27</TaxPointDate>", "<TaxPointDate>2026-11-27</TaxPointDate><TaxPointDateCode>35</TaxPointDateCode>"}}, expect: rulesFor("BR-CO-03")},
+	}},
+	// The hire invoice sent again with the tax number only: keyed by
+	// BT-32 instead of BT-31, so another document for the server.
+	{name: "resend-scaffolding-tax-number-only", cius: zugferdEN16931, key: taxKey("249/118/30715", "GV-MR-2026-1104")},
+	// The Norwegian invoice sent again, the VAT identifier with spaces and
+	// dots, the number in lower case: the same document.
+	{name: "resend-norwegian-seafood", cius: zugferdEN16931, key: vatKey("NO 914.778.271 MVA", "ls-2026-11-0738")},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

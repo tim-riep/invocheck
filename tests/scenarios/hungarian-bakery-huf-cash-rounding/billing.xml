@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A bakery in Szeged bills a café in forints, paid in cash on delivery
+     (payment means 10): bread at the reduced rate of 5 %, sweet pastry
+     and pogácsa by the kilogram at 18 %, ground coffee at 27 %. The
+     regular customer's discount of 3 % on the pastry is an allowance on
+     the document in 18 % (2522.55 on 84085.00); the VAT of 18 % rounds
+     14681.241 to 14681.24. Hungary rounds cash payments to 5 forints, so
+     the total of 190926.89 is rounded down by 1.89 (BT-114) to an amount
+     due of 190925.00. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>SZP-2026/01893</DocumentNumber>
+  <IssueDate>2026-11-27</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>HUF</DocumentCurrencyCode>
+  <PaymentDueDate>2026-11-27</PaymentDueDate>
+  <BuyerReference>Tisza Kávéház</BuyerReference>
+  <PaymentTerms>Készpénzes fizetés átvételkor, 5 forintra kerekítve.</PaymentTerms>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Szegedi Pékműhely Kft.</Name>
+    <LegalRegistrationIdentifier>06-09-013762</LegalRegistrationIdentifier>
+    <VATIdentifier>HU13762548</VATIdentifier>
+    <PostalAddress><Line1>Kossuth Lajos sugárút 48</Line1><City>Szeged</City><PostCode>6724</PostCode><CountryCode>HU</CountryCode></PostalAddress>
+  </Seller>
+  <Buyer>
+    <Name>Tisza Kávéház Bt.</Name>
+    <VATIdentifier>HU25903182</VATIdentifier>
+    <PostalAddress><Line1>Klauzál tér 3</Line1><City>Szeged</City><PostCode>6720</PostCode><CountryCode>HU</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <ActualDeliveryDate>2026-11-27</ActualDeliveryDate>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>10</PaymentMeansCode>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>2522.55</Amount><BaseAmount>84085.00</BaseAmount><Percentage>3</Percentage><VATCategoryCode>S</VATCategoryCode><VATRate>18</VATRate><Reason>Törzsvásárlói kedvezmény péksütemény</Reason><ReasonCode>95</ReasonCode></DocumentAllowance>
+  <DocumentTotals>
+    <LineNetTotal>166725.00</LineNetTotal>
+    <AllowanceTotal>2522.55</AllowanceTotal>
+    <TotalWithoutVAT>164202.45</TotalWithoutVAT>
+    <VATTotal>26724.44</VATTotal>
+    <TotalWithVAT>190926.89</TotalWithVAT>
+    <RoundingAmount>-1.89</RoundingAmount>
+    <AmountDue>190925.00</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>46680.00</TaxableAmount><VATAmount>2334.00</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>5</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>81562.45</TaxableAmount><VATAmount>14681.24</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>18</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>35960.00</TaxableAmount><VATAmount>9709.20</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>27</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>120</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>46680.00</NetAmount>
+    <PriceDetails><NetPrice>389.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>5</VATRate></VATInformation>
+    <ItemInformation><Name>Fehér kenyér, 1 kg</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>240</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>58800.00</NetAmount>
+    <PriceDetails><NetPrice>245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>18</VATRate></VATInformation>
+    <ItemInformation><Name>Kakaós csiga</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>6.500</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>25285.00</NetAmount>
+    <PriceDetails><NetPrice>3890.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>18</VATRate></VATInformation>
+    <ItemInformation><Name>Tepertős pogácsa, kimérve</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>35960.00</NetAmount>
+    <PriceDetails><NetPrice>8990.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>27</VATRate></VATInformation>
+    <ItemInformation><Name>Őrölt kávé, espresso keverék</Name></ItemInformation>
+  </Line>
+</BillingDocument>
