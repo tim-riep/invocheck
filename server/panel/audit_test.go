@@ -252,3 +252,59 @@ func TestAdminDeleteShadowed(t *testing.T) {
 		t.Errorf("acme: %+v, %v; want it as it was", got, err)
 	}
 }
+
+// failSecondList fails its second listing: the pass over the objects
+// after the tenant's rows are deleted.
+type failSecondList struct {
+	blob.Store
+	lists int
+}
+
+func (s *failSecondList) List(ctx context.Context, prefix string) iter.Seq2[blob.Object, error] {
+	if s.lists++; s.lists == 2 {
+		return func(yield func(blob.Object, error) bool) { yield(blob.Object{}, errors.New("out of reach")) }
+	}
+	return s.Store.List(ctx, prefix)
+}
+
+// A deletion that deleted the tenant's rows but left some of its files is
+// recorded in the audit log and shown as done, with what is left to
+// remove by hand: an internal error, no audit entry and a tenant gone
+// all the same, it was not.
+func TestAdminDeleteLeftovers(t *testing.T) {
+	ctx := context.Background()
+	dir := t.TempDir()
+	db, err := storetest.Open(t, filepath.Join(dir, "main.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	tn, err := db.CreateTenant(ctx, "acme", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	fs, err := blob.NewFS(filepath.Join(dir, "archive"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	reg, _ := blob.NewRegistry(map[string]blob.Store{"default": &failSecondList{Store: fs}}, "default")
+	defer reg.Close()
+	p := New(Options{DB: db, Retention: retention.New(retention.Options{DB: db, Blobs: reg, BufferDir: filepath.Join(dir, "buffer")})})
+	a := p.Admin(AdminOptions{})
+	r := httptest.NewRequest(http.MethodPost, "/admin/tenants/acme/delete", strings.NewReader("confirm=acme"))
+	r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	r.SetPathValue("slug", "acme")
+	rq := &request{r: r, tenant: &tenancy.Tenant{ID: store.Platform}, session: &store.Session{User: store.User{Email: "root@platform.test"}}, lang: "en"}
+	w := httptest.NewRecorder()
+	a.deleteTenant(w, r, rq)
+	if w.Code != http.StatusOK || !strings.Contains(w.Body.String(), "could not be removed") {
+		t.Errorf("status %d: want 200 with the files left named; %.300s", w.Code, w.Body.String())
+	}
+	if _, err := db.Tenant(ctx, tn.ID); !errors.Is(err, store.ErrNotFound) {
+		t.Errorf("acme: %v, want deleted", err)
+	}
+	es, err := db.AuditEvents(ctx, store.AuditFilter{AllTenants: true})
+	if err != nil || len(es) != 1 || es[0].Action != store.AuditTenantDelete {
+		t.Errorf("audit log %v %v: want the deletion", es, err)
+	}
+}

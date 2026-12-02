@@ -272,10 +272,15 @@ func (c *cmd) tenantDelete(ctx context.Context, args []string) error {
 		return err
 	}
 	defer done()
-	if err := rm.DeleteTenant(ctx, t); err != nil {
+	err = rm.DeleteTenant(ctx, t)
+	if err != nil && !errors.Is(err, retention.ErrLeftovers) {
 		return err
 	}
+	// Past its rows the tenant is gone, also with files left over.
 	c.audit(ctx, store.Platform, store.AuditTenantDelete, t.Slug, "id "+strconv.FormatInt(t.ID, 10))
+	if err != nil {
+		return err
+	}
 	fmt.Fprintf(c.out, "tenant %s and all its data deleted\n", t.Slug)
 	return nil
 }

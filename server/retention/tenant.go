@@ -585,7 +585,8 @@ var ErrShadowed = errors.New("the objects below the slug include another provide
 // no row, and a new tenant given the slug exported them. A job the jobs
 // manager checks after the rows are gone fails to record its result and
 // removes its files. If a provider fails, the tenant stays (disabled)
-// and the deletion can be run again.
+// and the deletion can be run again; once its rows are deleted, a
+// failure of the passes after them is ErrLeftovers.
 //
 // A tenant whose slug is the name of the directory (or prefix) another
 // provider's place or the data directory lies in, inside an fs
@@ -614,8 +615,12 @@ func (m *Manager) DeleteTenant(ctx context.Context, t *store.Tenant) error {
 	if err := m.o.DB.DeleteTenant(ctx, t.ID); err != nil {
 		return fmt.Errorf("retention: delete %s: %w", t.Slug, err)
 	}
+	// The rows are gone, so the deletion cannot be run again, and the
+	// sweep of orphans leaves a slug without a tenant (AD4): a failure
+	// of one pass does not skip the other.
+	var errs []error
 	if err := m.removeBuffer(ctx, t); err != nil {
-		return fmt.Errorf("retention: delete %s: %w", t.Slug, err)
+		errs = append(errs, fmt.Errorf("retention: delete %s: %w (remove what is left of the buffer's %s/ by hand)", t.Slug, err, t.Slug))
 	}
 	// The objects once more, after the rows: the CLI deletes next to a
 	// running server, whose archiving of a job of the tenant (not held by
@@ -624,10 +629,19 @@ func (m *Manager) DeleteTenant(ctx context.Context, t *store.Tenant) error {
 	// archiving whose row comes too late removes its objects itself
 	// (AF2).
 	if err := m.deleteObjects(ctx, t); err != nil {
-		return fmt.Errorf("%w (the tenant's rows are deleted; remove what is left below %s/ by hand)", err, t.Slug)
+		errs = append(errs, fmt.Errorf("%w (remove what is left below %s/ by hand)", err, t.Slug))
+	}
+	if len(errs) > 0 {
+		return fmt.Errorf("%w: %w", ErrLeftovers, errors.Join(errs...))
 	}
 	return nil
 }
+
+// ErrLeftovers wraps the error of a tenant's deletion that deleted its
+// rows but left some of its files (in the buffer or a provider): the
+// tenant is gone and the deletion cannot be run again; the caller
+// records it as deleted (its audit entry) and names what is left.
+var ErrLeftovers = errors.New("the tenant is deleted, but some of its files are left")
 
 // deleteObjects deletes every object below the tenant's slug in every
 // provider.

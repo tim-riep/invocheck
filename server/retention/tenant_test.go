@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/tim-riep/invocheck/server/blob"
+	"github.com/tim-riep/invocheck/server/buffer"
 	"github.com/tim-riep/invocheck/server/config"
 	"github.com/tim-riep/invocheck/server/internal/storetest"
 	"github.com/tim-riep/invocheck/server/retention"
@@ -544,4 +545,56 @@ func countExportLeases(ls []store.Lease) int {
 		}
 	}
 	return n
+}
+
+// failSecondList is a buffer's store whose second listing runs hook and
+// fails: the pass over the buffer after a tenant's rows are deleted.
+type failSecondList struct {
+	blob.Store
+	lists int
+	hook  func()
+}
+
+var errListFailed = errors.New("the buffer's provider is out of reach")
+
+func (s *failSecondList) List(ctx context.Context, prefix string) iter.Seq2[blob.Object, error] {
+	if s.lists++; s.lists == 2 {
+		s.hook()
+		return func(yield func(blob.Object, error) bool) { yield(blob.Object{}, errListFailed) }
+	}
+	return s.Store.List(ctx, prefix)
+}
+
+// A pass after a tenant's rows are deleted that fails does not skip the
+// other (the objects a late archiving left still go), and the error says
+// the tenant is gone (ErrLeftovers), so its deletion is recorded: the
+// buffer's failure returned before the objects' pass, as a plain error
+// the panel and the CLI took for a deletion that did not happen.
+func TestDeleteTenantLeftovers(t *testing.T) {
+	e := setup(t)
+	ctx := context.Background()
+	acme := e.tenant("acme", 0)
+	e.job(acme, "aaaaaaaaaaaaaaaaaaaaaaaaaa", false)
+	fs, err := blob.NewFS(e.buffer)
+	if err != nil {
+		t.Fatal(err)
+	}
+	late := "acme/late/report.json"
+	bs := &failSecondList{Store: fs, hook: func() {
+		if err := e.fs.Put(ctx, late, strings.NewReader("{}"), 2); err != nil {
+			t.Fatal(err)
+		}
+	}}
+	reg, _ := blob.NewRegistry(map[string]blob.Store{"default": e.fs}, "default")
+	m := retention.New(retention.Options{DB: e.db, Blobs: reg, Buffer: buffer.New(bs, nil)})
+	err = m.DeleteTenant(ctx, acme)
+	if !errors.Is(err, retention.ErrLeftovers) || !errors.Is(err, errListFailed) {
+		t.Fatalf("deletion with the buffer failing after the rows: %v, want ErrLeftovers", err)
+	}
+	if _, err := e.db.TenantBySlug(ctx, "acme"); !errors.Is(err, store.ErrNotFound) {
+		t.Errorf("the tenant's rows: %v, want deleted", err)
+	}
+	if _, _, err := e.fs.Get(ctx, late); !errors.Is(err, blob.ErrNotFound) {
+		t.Errorf("the late object: %v, want deleted by the pass after the buffer's", err)
+	}
 }

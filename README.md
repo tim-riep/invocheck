@@ -1380,7 +1380,10 @@ sessions end, its keys stop working), delete every object below
 `{slug}/` in every configured provider, its buffer directory and all its
 rows, then the buffer directory and the objects once more (for a check
 that ended meanwhile; the CLI may run next to the server); if a provider fails, the tenant stays disabled and the deletion
-can be run again. The platform's audit log keeps an entry of the
+can be run again. A failure after the rows are deleted (in the passes
+once more) leaves the tenant deleted: both passes run, the deletion is
+recorded, and the panel and the CLI name what is left below `{slug}/` to
+remove by hand. The platform's audit log keeps an entry of the
 deletion; the id of a deleted tenant is never given to a new one, as the
 measurement keeps its counts (checks per day and mode, no invoice
 content) by tenant id for billing. Backups made before keep the
