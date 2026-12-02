@@ -1807,7 +1807,9 @@ are its finding numbers.
   PostgreSQL cannot hold (a NUL byte, bytes that are not UTF-8) is
   refused, cleaned, or looked up as not found before it reaches the
   database, and rate keys with it are stored hashed, so both drivers
-  answer alike (AU1).
+  answer alike (AU1); so is text from outside, a callback receiver's
+  reason phrase (bounded to 300 bytes) and an OIDC provider's subject
+  (at most 255 bytes) (AV1 to AV3).
 - Rate limits across gateways (H4) count in `rate_counters` only on
   PostgreSQL, behind the buckets in memory, and fail open on a database
   error.

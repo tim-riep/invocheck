@@ -3076,3 +3076,42 @@ headers and reporters. Six findings.
   the reporter's later checks were counted. Such a batch is refused as
   invalid now (400), which the outbox drops at once (R1). Test
   `TestSameCheckTwice`.
+
+## Forty-third review after M14 (AV)
+
+Reviewed the night's commits since `0bcf3c7` not reviewed yet (the
+measurement's lock order and its fix) and the server for text from
+outside the server that reaches the database: the answers of callback
+receivers and OIDC providers, and the panels' remaining forms. Three
+findings, all of the class of AU.
+
+- **AV1 An OIDC subject PostgreSQL cannot hold failed the login with an
+  internal error.** AU made `ValidEmail` refuse an address with a NUL or
+  bytes that are not UTF-8 from a provider, but the subject (`sub`), kept
+  as the user's link in the indexed `users.oidc_subject`, went to the
+  database as the provider sent it, without a bound. A subject longer
+  than OIDC allows (255 ASCII characters) or not storable is now
+  refused as the provider's fault (`ErrProvider`, 502 `oidc.failed`).
+  Test `TestMapClaims`.
+- **AV2 On PostgreSQL a receiver's reason phrase could keep a callback
+  being tried without end.** The error of an attempt is `answered ` and
+  the receiver's status line, whose text the receiver chooses. A NUL or
+  bytes that are not UTF-8 in it made PostgreSQL refuse the attempt's
+  record: the attempt was not counted, and the delivery was due again
+  after its claim (three timeouts), for good, never reaching `failed`.
+  A long phrase was kept whole (kilobytes per delivery). The error is
+  now bounded to 300 bytes and made valid text in
+  `store.DB.RecordAttempt`. Test `TestReasonPhraseRecorded` (it fails
+  on PostgreSQL and on SQLite without the fix).
+- **AV3 OIDC settings with such text were an internal error on
+  PostgreSQL.** The issuer, client id, secret, scopes, claim names and
+  groups of the tenant's OIDC page are refused as `oidc.bad_text` (400)
+  when they hold a NUL or bytes that are not UTF-8. Test
+  `TestOIDCSettingsPage`.
+
+Reviewed and left as they are: the measurement's sort by tenant, key and
+time (`fbbc0aa`) keeps the batch's order within a key's minute and the
+daily rows are changed in one order after the documents, so two batches
+cannot wait on each other's rows; an IPv6 zone in `X-Forwarded-For`
+reaches the session's address only if the client's address is itself
+in `http.trust_proxy`.
