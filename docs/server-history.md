@@ -3846,3 +3846,13 @@ nothing outside the tests.
   `TestRestoreReadsTheWALBesideTheFile` (fails without the fix). README:
   `measure.db` and `outbox.db`, restored by putting the file in place,
   need their `-wal` and `-shm` moved aside first.
+- **BM3 A tenant's owner wrote to the administrator's terminal.**
+  `apikey list` printed the keys' names as they were stored, and a
+  tenant's owner names its keys in the panel with any text but a NUL:
+  an escape sequence in a name reached the terminal of the administrator
+  who listed the tenant's keys (setting its title, clearing the screen,
+  on some terminals more), and a tab or a line break forged columns or
+  rows of the listing. `apikey list`, `tenant list` and `audit list` now
+  show control characters as `?` (the audit log's fields were cleaned
+  when written already). Test: `TestListingsShowNoControlCharacters`
+  (fails without the fix).
