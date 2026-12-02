@@ -2935,6 +2935,13 @@ and e-mail addresses, and fails the run if it finds one.
   mainland's 13 % or the discount at 16 % (BR-S-08), raise the VAT total a
   cent above the breakdowns (BR-CO-14) and break the check digit of the
   seller's NIF (BR-INVOCHECK-2).
+  An oil mill in Apulia supplies a restaurant in Milan at the three
+  Italian rates of 4 %, 10 % and 22 %, with the transport as a charge on
+  the document at 22 % whose VAT of 58.564 rounds down; its variants put
+  the honey at 22 % or the transport at 4 % (BR-S-08), give the VAT at
+  22 % a euro and ten cents too high, beyond the unit of rounding the
+  rules allow (BR-CO-17, BR-S-09), and break the check digit of the
+  seller's partita IVA (BR-INVOCHECK-2).
   One case
   cannot be a variant: CEN does not report BR-CO-25 (an amount due
   without due date or payment terms). Nor does CEN check that the amount

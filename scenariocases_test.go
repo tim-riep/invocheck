@@ -2341,6 +2341,18 @@ var scenarios = []scenario{
 		{name: "seller-vat-check-digit", about: "the seller's NIF with a wrong check digit (PT512847364)",
 			edits: []edit{{"<VATIdentifier>PT512847363</VATIdentifier>", "<VATIdentifier>PT512847364</VATIdentifier>"}}, expect: rulesFor("BR-INVOCHECK-2")},
 	}},
+	{name: "puglia-oil-mill-restaurant-4-10-22", cius: zugferdEN16931, key: vatKey("IT04821750728", "FPR 412/2026"), variants: []scenarioVariant{
+		{name: "honey-at-22", about: "the honey at the standard rate of 22 % on its line, the breakdowns unchanged",
+			edits: []edit{{"<NetPrice>7.25</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>10</VATRate>", "<NetPrice>7.25</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>22</VATRate>"}}, expect: rulesFor("BR-S-08")},
+		{name: "transport-at-4", about: "the transport charge booked at 4 %, the breakdowns unchanged",
+			edits: []edit{{"<VATRate>22</VATRate><Reason>Spese di trasporto</Reason>", "<VATRate>4</VATRate><Reason>Spese di trasporto</Reason>"}}, expect: rulesFor("BR-S-08")},
+		// BR-CO-17 and BR-S-09 allow a difference of up to one unit of
+		// the currency, so the VAT is a euro and ten cents off.
+		{name: "vat-22-euro-off", about: "the VAT at 22 % given as 59.66, 1.10 above 22 % of 266.20 (58.564), the totals following",
+			edits: []edit{{"<VATAmount>58.56</VATAmount>", "<VATAmount>59.66</VATAmount>"}, {"<VATTotal>86.10</VATTotal>", "<VATTotal>87.20</VATTotal>"}, {"<TotalWithVAT>910.30</TotalWithVAT>", "<TotalWithVAT>911.40</TotalWithVAT>"}, {"<AmountDue>910.30</AmountDue>", "<AmountDue>911.40</AmountDue>"}}, expect: rulesFor("BR-CO-17", "BR-S-09")},
+		{name: "seller-vat-check-digit", about: "the seller's partita IVA with a wrong check digit (IT04821750729)",
+			edits: []edit{{"<VATIdentifier>IT04821750728</VATIdentifier>", "<VATIdentifier>IT04821750729</VATIdentifier>"}}, expect: rulesFor("BR-INVOCHECK-2")},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

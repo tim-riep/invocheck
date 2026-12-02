@@ -176,6 +176,8 @@ polish-coffee-credit-note/valid-cii.xml	VAT	PL5252481622	KOR/2026/11/0093
 polish-coffee-credit-note/valid-ubl.xml	VAT	PL5252481622	KOR/2026/11/0093
 porto-cork-stoppers-per-thousand-two-rates/valid-cii.xml	VAT	PT507318420	FT 2026/1847
 porto-cork-stoppers-per-thousand-two-rates/valid-ubl.xml	VAT	PT507318420	FT 2026/1847
+puglia-oil-mill-restaurant-4-10-22/valid-cii.xml	VAT	IT04821750728	FPR 412/2026
+puglia-oil-mill-restaurant-4-10-22/valid-ubl.xml	VAT	IT04821750728	FPR 412/2026
 resend-belgian-caterer-dotted/valid-cii.xml	VAT	BE 0471.832.546	2026/0874
 resend-belgian-caterer-dotted/valid-ubl.xml	VAT	BE 0471.832.546	2026/0874
 resend-car-repair/valid-cii.xml	VAT	DE318472059	ws-26-11-0742

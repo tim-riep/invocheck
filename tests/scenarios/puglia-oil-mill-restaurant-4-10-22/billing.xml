@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- An oil mill in Apulia supplies a restaurant in Milan at the three
+     Italian rates: olive oil, passata and orecchiette at the super-reduced
+     rate of 4 %, honey at the reduced rate of 10 % and Primitivo wine at
+     the standard rate of 22 %. The transport is a charge on the document
+     at 22 %, so the breakdown at 22 % holds a line and a charge: 22 % of
+     266.20 is 58.564, rounded down to 58.56. Paid by SEPA credit transfer
+     (58). Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>FPR 412/2026</DocumentNumber>
+  <IssueDate>2026-11-27</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-31</PaymentDueDate>
+  <PurchaseOrderReference>ORD-RIST-2026-118</PurchaseOrderReference>
+  <PaymentTerms>Bonifico bancario a fine mese.</PaymentTerms>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Frantoio Masseria degli Ulivi S.r.l.</Name>
+    <VATIdentifier>IT04821750728</VATIdentifier>
+    <PostalAddress><Line1>Contrada Lamie 14</Line1><City>Ostuni</City><PostCode>72017</PostCode><Region>BR</Region><CountryCode>IT</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Amministrazione</ContactPoint><Telephone>+39 0831 304 118</Telephone><Email>amministrazione@frantoio-ulivi.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Trattoria Navigli S.r.l.</Name>
+    <VATIdentifier>IT10938460150</VATIdentifier>
+    <PostalAddress><Line1>Alzaia Naviglio Grande 66</Line1><City>Milano</City><PostCode>20144</PostCode><Region>MI</Region><CountryCode>IT</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <ActualDeliveryDate>2026-11-26</ActualDeliveryDate>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>FPR 412/2026</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>IT07X0306904013100000046587</AccountIdentifier><AccountName>Frantoio Masseria degli Ulivi S.r.l.</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentCharge><Amount>25.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>22</VATRate><Reason>Spese di trasporto</Reason><ReasonCode>FC</ReasonCode></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>799.20</LineNetTotal>
+    <ChargeTotal>25.00</ChargeTotal>
+    <TotalWithoutVAT>824.20</TotalWithoutVAT>
+    <VATTotal>86.10</VATTotal>
+    <TotalWithVAT>910.30</TotalWithVAT>
+    <AmountDue>910.30</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>471.00</TaxableAmount><VATAmount>18.84</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>4</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>87.00</TaxableAmount><VATAmount>8.70</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>10</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>266.20</TaxableAmount><VATAmount>58.56</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>22</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>24</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>235.20</NetAmount>
+    <PriceDetails><NetPrice>9.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>4</VATRate></VATInformation>
+    <ItemInformation><Name>Olio extravergine di oliva Collina di Brindisi DOP, 0,75 l</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>48</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>112.80</NetAmount>
+    <PriceDetails><NetPrice>2.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>4</VATRate></VATInformation>
+    <ItemInformation><Name>Passata di pomodoro, 700 g</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>30</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>123.00</NetAmount>
+    <PriceDetails><NetPrice>4.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>4</VATRate></VATInformation>
+    <ItemInformation><Name>Orecchiette di grano duro</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>87.00</NetAmount>
+    <PriceDetails><NetPrice>7.25</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>10</VATRate></VATInformation>
+    <ItemInformation><Name>Miele di millefiori, 500 g</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Quantity>18</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>241.20</NetAmount>
+    <PriceDetails><NetPrice>13.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>22</VATRate></VATInformation>
+    <ItemInformation><Name>Primitivo di Manduria DOC, 0,75 l</Name></ItemInformation>
+  </Line>
+</BillingDocument>
