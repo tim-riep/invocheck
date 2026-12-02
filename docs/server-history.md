@@ -4078,8 +4078,10 @@ written for a client that left meanwhile.
 ## Sixty-fourth review after M14 (BQ)
 
 Review of the night's commits since `0bcf3c7` and of the server overall,
-with `go test -race ./...` on SQLite and the store's tests on a local
-PostgreSQL 16 (`INVOCHECK_TEST_PG`).
+with `go test -race ./...` on SQLite (green before the fix), `go test`
+of store, panel, auth, app and the server command after it, and the
+tests of store, panel and auth on a local PostgreSQL 16
+(`INVOCHECK_TEST_PG`).
 
 - **BQ1 A login racing a disable left a session that came back.**
   Disabling a user (`SetUserEnabled`) or a tenant (`SetTenantEnabled`)
@@ -4096,3 +4098,14 @@ PostgreSQL 16 (`INVOCHECK_TEST_PG`).
   BN5; the login is refused as for a changed password. Tests:
   `TestSessionNotForADisabledUser`, `TestSessionNotInADisabledTenant`
   (store, both failing without the fix).
+
+Reviewed and left as they are (besides those of BP): a key the owner
+creates, a user added or a callback secret replaced by a request that
+passed its session check just before the owner was disabled is still
+made (the change was asked for while the session was valid; unlike a
+session, it brings back no access that was ended); a delivery attempt
+whose job or tenant cannot be read counts as an attempt; the shared
+check slots' renewal (`HoldSlots`) may deadlock on PostgreSQL with
+another gateway's `TakeSlot` only over a slot row an hour stale, and
+PostgreSQL ends one of them, whose check then passes as on any error of
+the shared count.
