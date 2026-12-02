@@ -2060,6 +2060,21 @@ var scenarios = []scenario{
 			// Peppol rules of the start (R110) and the end (R111).
 			expect: rulesFor("BR-29", "PEPPOL-EN16931-R110", "PEPPOL-EN16931-R111")},
 	}},
+	// A dance school with only a tax number in BASIC: a course exempt as
+	// training (E) with a company discount on the document, the party at
+	// 19 % and the books at 7 %, a deposit deducted.
+	{name: "zugferd-basic-dance-school-exempt-courses", cius: map[string]string{"cii": "ZUGFeRD 2.5.2 BASIC"}, key: taxKey("21/815/08150", "TS-2026-0214"), variants: []scenarioVariant{
+		{name: "course-at-19", about: "the exempt course with a VAT rate of 19 % on its line",
+			edits: []edit{{"<VATInformation><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate></VATInformation>", "<VATInformation><VATCategoryCode>E</VATCategoryCode><VATRate>19</VATRate></VATInformation>"}}, expect: rulesFor("BR-E-05")},
+		{name: "discount-at-19", about: "the company discount on the course put in the category S at 19 %, the breakdowns unchanged",
+			edits: []edit{{"<Percentage>5</Percentage><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate>", "<Percentage>5</Percentage><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate>"}}, expect: rulesFor("BR-E-08", "BR-S-08")},
+		{name: "no-tax-number", about: "the school without tax number, so with no identifier for its tax at all",
+			edits: []edit{{"<TaxRegistrationIdentifier>21/815/08150</TaxRegistrationIdentifier>", ""}}, expect: rulesFor("BR-E-02", "BR-E-03", "BR-S-02")},
+		{name: "item-attribute", about: "a size of the shoes as an item attribute (BG-32), which BASIC leaves out",
+			edits: []edit{{"<Name>Tanzschuhe Damen, Wildledersohle</Name>", "<Name>Tanzschuhe Damen, Wildledersohle</Name><Attribute><Name>Größe</Name><Value>39</Value></Attribute>"}}, expect: rulesFor("(structural)"), only: "cii", reject: true},
+		{name: "account-name", about: "the name of the account to pay to (BT-85), which BASIC leaves out",
+			edits: []edit{{"<AccountIdentifier>DE58760020000012345678</AccountIdentifier>", "<AccountIdentifier>DE58760020000012345678</AccountIdentifier><AccountName>Carla Wiegand</AccountName>"}}, expect: rulesFor("(structural)"), only: "cii", reject: true},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

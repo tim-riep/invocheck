@@ -326,6 +326,8 @@ zugferd-basic-craftsman/valid-cii.xml	TAX	21/815/08150	2026-0587
 zugferd-basic-craftsman/valid-ubl.xml	TAX	21/815/08150	2026-0587
 zugferd-basic-credit-note/valid-cii.xml	VAT	DE192837463	GC-GS-2026-0117
 zugferd-basic-credit-note/valid-ubl.xml	VAT	DE192837463	GC-GS-2026-0117
+zugferd-basic-dance-school-exempt-courses/valid-cii.xml	TAX	21/815/08150	TS-2026-0214
+zugferd-basic-dance-school-exempt-courses/valid-ubl.xml	TAX	21/815/08150	TS-2026-0214
 zugferd-basic-florist-credit-note/valid-cii.xml	VAT	DE260931458	BG-GS-2026-0031
 zugferd-basic-florist-credit-note/valid-ubl.xml	VAT	DE260931458	BG-GS-2026-0031
 zugferd-basic-hotel/valid-cii.xml	VAT	DE161803398	H-2026-118842

@@ -2793,6 +2793,14 @@ and e-mail addresses, and fails the run if it finds one.
   reject, and reverse the trip's invoicing period (BR-29, and the Peppol
   rules R110 and R111 of XRechnung, as the line periods now fall outside
   it).
+  A dance school with only a tax number (BT-32) and the supplier number
+  the buyer gave it (BT-29) bills a company in the profile BASIC: a course
+  exempt as training (E) with a company discount on the document, the
+  closing party at 19 % and the course books at 7 %, a deposit deducted;
+  its variants put VAT of 19 % on the course line (BR-E-05), move the
+  discount to S (BR-E-08, BR-S-08), drop the tax number (BR-E-02,
+  BR-E-03, BR-S-02) and add an item attribute or an account name, which
+  BASIC leaves out (structural, CII only, reject).
   One case
   cannot be a variant: CEN does not report BR-CO-25 (an amount due
   without due date or payment terms). Nor does CEN check that the amount
