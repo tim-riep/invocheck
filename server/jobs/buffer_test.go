@@ -402,3 +402,23 @@ func TestSweepRemoveStuck(t *testing.T) {
 		t.Errorf("%d jobs expired, want all %d", n, stuck+free)
 	}
 }
+
+// A job whose row is deleted but whose files the buffer could not
+// remove is deleted: a second deletion would be 404, so the first is not
+// answered as failed; the sweep of orphans takes the files (review BF3).
+func TestDeleteRemoveFails(t *testing.T) {
+	ctx := context.Background()
+	m, db, tn, s, _ := flakyManager(t, errOutOfReach, 0, 0)
+	j, err := m.RecordSync(ctx, Submission{TenantID: tn.ID, TenantSlug: tn.Slug, Data: []byte("<x/>")}, "aaaaaaaaaaaaaaaaaaaaaaaaaa",
+		&invocheck.Report{Verdict: invocheck.VerdictValid, Valid: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.delFails.Store(-1)
+	if err := m.Delete(ctx, tn.ID, j.ID); err != nil {
+		t.Errorf("delete with the buffer's removal failing: %v, want done", err)
+	}
+	if _, err := db.Job(ctx, tn.ID, j.ID); !errors.Is(err, store.ErrNotFound) {
+		t.Errorf("the job's row: %v, want deleted", err)
+	}
+}

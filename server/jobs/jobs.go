@@ -504,8 +504,15 @@ func (m *Manager) Delete(ctx context.Context, tenantID int64, id string) error {
 		return err
 	}
 	// A queued job gives its place back with its row: the queue is
-	// counted in the table.
-	return m.remove(ctx, j.TenantSlug, j.ID)
+	// counted in the table. Past its row the job is gone, and a
+	// deletion cannot be run again (404): files the buffer could not
+	// remove (a shared provider out of reach) are logged and left to
+	// the sweep of orphans (SweepOrphans), not answered as a deletion
+	// that failed, which the panel did not audit (review BF3).
+	if err := m.remove(ctx, j.TenantSlug, j.ID); err != nil {
+		m.o.Log.Error("job deleted, its files left to the sweep of orphans", "tenant", j.TenantSlug, "job_id", j.ID, "error", err.Error())
+	}
+	return nil
 }
 
 // Open opens a file of the job (InvoiceFile, ReportFile, ReportHTMLFile)

@@ -1734,7 +1734,9 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   are gone, so a removal that failed is tried again, and jobs whose
   files cannot be removed for good do not hold up the later ones
   (BD1, BE1); files
-  without their job go every six hours, not only at a start (BD2).
+  without their job go every six hours, not only at a start (BD2); a
+  deleted job whose files could not be removed is deleted all the same,
+  and its files go with them (BF3).
 - Done jobs are archived right after they end and by an hourly sweep;
   a failing provider is skipped without holding the others (U2, R5, Z1,
   Z2). On a shared database the sweep leaves jobs younger than ten
