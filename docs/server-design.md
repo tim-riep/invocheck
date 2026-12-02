@@ -416,7 +416,8 @@ client ───────────────▶ queued ─────�
   unguessable; the tenant scope is checked anyway.
 - `failed` means the server could not check (the library returned an error:
   only a cancelled context, or no worker answered within
-  `jobs.max_attempts`), or that the job was still queued at its expiry
+  `jobs.max_attempts`, or its input could not be read from the buffer or
+  its report stored in it, BA1), or that the job was still queued at its expiry
   (U4 in server-history.md). An invalid invoice is `done` with verdict
   `invalid`, like the CLI.
 

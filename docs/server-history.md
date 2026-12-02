@@ -3373,3 +3373,12 @@ full server suite ran with `-race` on SQLite before the changes.
   `unavailable` with `Retry-After`. It is logged now and answered as
   AZ1 does (README, API guide, OpenAPI). Test
   `TestAPIKeyLookupUnavailable` (fails without the fix).
+
+Reviewed and left as they are: a callback attempt whose job or tenant
+cannot be read for a database error counts as an attempt (the schedule
+spans hours, a fail-over seconds); the panel answers a job's file that
+cannot be opened for any reason 404; a backup restored next to a
+database whose tenant ids it does not share could take a data key of
+another tenant by id (`KeepDataKeys` checks the id only; ids are never
+given twice within one database, and the README says a restore without
+the replaced database is not covered).
