@@ -4153,3 +4153,8 @@ tenant is disabled as a whole, and its sessions end with it. The
 revocation of a key, a job's deletion, the tenant's settings and an
 export by a request that passed its session check just before the
 owner was disabled still go ahead: they give the owner no way back in.
+
+Test runs of the review BR: the full server `go test -race -count=1
+./...` on SQLite, before the changes and after them, and `go test
+-count=1` of store, panel, app and auth on a local PostgreSQL 16, all
+green.
