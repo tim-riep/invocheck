@@ -3665,7 +3665,10 @@ a job past a failing buffer (BF3), the outbox's batches and drops, the
 sealing of objects, the panels' sessions and CSRF checks, the job API's
 tenant scoping and cursor, and the bounds of the bodies read. The full
 server suite ran with `-race` on SQLite before the changes (green);
-`staticcheck` found nothing outside the tests.
+after them the changed packages and those using them (limits, jobs,
+app, cmd) with `-race` on SQLite and on PostgreSQL 17
+(`INVOCHECK_TEST_PG`), green; `staticcheck` found nothing outside the
+tests.
 
 - **BI1 The first claim of a tenant still read its limits inside the
   claim's transaction.** BH2 left one case: a tenant whose limits were
