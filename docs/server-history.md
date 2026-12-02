@@ -3539,3 +3539,42 @@ exist, so a done job past its expiry gets no new pending delivery
 between the sweep's removal of its files and their mark; the job ids
 are lower-case base32, so the sweep's order in Go and in PostgreSQL's
 collation agree.
+
+## Fifty-third review after M14 (BF)
+
+Reviewed the night's newest commits (BE1: the expiry sweep's mark where
+it stopped and its wrap round; BE2: a tenant's deletion failing past its
+rows) and the server once more: the jobs manager's deletion and orphan
+sweep, the per-tenant limits and the check slots shared by the gateways,
+the retention sweeps, the measurement ingest, the callback deliverer and
+the body limits of the API and the panels. The full server suite ran
+with `-race` on SQLite.
+
+- **BF1 A provider failing in a tenant's deletion kept the providers
+  after it from being cleared.** The pass over the providers returned
+  at the first that failed. Before the rows that only meant a second
+  run; past them (BE2) the deletion cannot be run again, and the objects
+  a late archiving left in the providers after the failing one stayed.
+  Each provider is now cleared, and their errors are joined. Test
+  `TestDeleteTenantLeftoversOtherProviders` (fails without the fix).
+- **BF2 A tenant whose limits could not be read had the platform's
+  defaults.** A database error while the limits were read again (every
+  5 s) cached no limits of the tenant's own for the next 5 s: a tenant
+  with tighter limits than the defaults could run more checks, one
+  with wider limits was refused. It now keeps the limits read last; a
+  tenant never read, or one not found, has the defaults as before. Test
+  `TestLimitsKeptOnError`.
+- **BF3 A job deleted whose files could not be removed was answered as
+  not deleted.** `jobs.Manager.Delete` deleted the row and then returned
+  the buffer's error: the API answered 500 and a retry 404, the panel
+  showed an internal error and wrote no audit entry, though the job was
+  gone. The error is now logged and the deletion done; the files go with
+  the sweep of files without their job (BD2). Test
+  `TestDeleteRemoveFails`.
+
+Reviewed and left as they are: the expiry sweep's mark (BE1) includes
+the job it stopped at when it wraps round, and is reset by a sweep that
+ends without stopping; a check slot taken in the database by one check
+while another of the tenant is released stays held until the later
+release or the next renewal, which sets it to the checks running; a
+callback attempt for a disabled tenant counts as a failed attempt.
