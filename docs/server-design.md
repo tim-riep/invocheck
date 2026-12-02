@@ -485,6 +485,8 @@ literals) and again, with resolution, at every attempt.
 - **Sessions:** cookie `__Host-invocheck_session` (`Secure`, `HttpOnly`,
   `SameSite=Lax`, `Path=/`), value a 256-bit random id; the row holds the
   user, the tenant and a CSRF token. Idle timeout 12 h, absolute 7 days.
+  A session that cannot be read (the database out of reach) is answered
+  503 with `Retry-After`, not as one logged out (BA2).
   Behind plain HTTP in development, `http.insecure_cookies: true` drops
   `Secure` and the `__Host-` prefix, and the log warns on every start.
 - **CSRF:** every form carries the session's CSRF token in a hidden field
@@ -1624,7 +1626,8 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
 
 - API keys carry a random 8-character prefix per tenant; another
   tenant's key is 404 before any query; no or an unknown key is 401, a
-  revoked or expired one 403.
+  revoked or expired one 403; a key that cannot be looked up (the
+  database out of reach) 503 `unavailable` with `Retry-After` (AZ1, BA3).
 - Sync checks are recorded as jobs; the check id is the job id and
   travels to the worker and into the measurement (D3, P2).
 - `jobs.max_attempts` counts starts, so an input that kills its process

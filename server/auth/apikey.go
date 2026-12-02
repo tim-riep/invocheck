@@ -117,7 +117,14 @@ func RequireAPIKey(ks KeyStore, now func() time.Time) func(http.Handler) http.Ha
 				return
 			}
 			if err != nil {
-				httpx.Error(w, http.StatusInternalServerError, "internal", "internal error")
+				// The database out of reach (a fail-over): a client is to
+				// try again, as when the tenant cannot be looked up (AZ1),
+				// and the error was not even logged (BA3).
+				if r.Context().Err() == nil {
+					slog.Default().Error("api key lookup", "tenant", t.Slug, "error", err.Error())
+				}
+				w.Header().Set("Retry-After", "5")
+				httpx.Error(w, http.StatusServiceUnavailable, "unavailable", "the API key cannot be checked now; try again in a few seconds")
 				return
 			}
 			n := now()

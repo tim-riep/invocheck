@@ -295,8 +295,14 @@ func (p *Panel) wrap(need role, fn func(http.ResponseWriter, *http.Request, *req
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		t := tenancy.FromContext(r.Context())
 		rq := &request{r: r, tenant: t, base: tenancy.Base(r.Context()) + "/panel"}
-		rq.session = p.session(r, t.ID)
+		var err error
+		rq.session, err = p.session(r, t.ID)
 		rq.lang = language(r.Header.Get("Accept-Language"), t.Language)
+		if err != nil {
+			unavailable(w)
+			p.fail(w, rq, http.StatusServiceUnavailable, "error.unavailable")
+			return
+		}
 		if need >= member && rq.session == nil {
 			if r.Method == http.MethodGet || r.Method == http.MethodHead {
 				http.Redirect(w, r, rq.base+"/login", http.StatusSeeOther)

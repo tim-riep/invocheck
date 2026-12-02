@@ -3359,3 +3359,17 @@ full server suite ran with `-race` on SQLite before the changes.
   stored counts once in the measurement (by the job's id). Tests
   `TestBufferErrorRetried` (input and report), `TestBufferErrorGivesUp`,
   `TestBufferPermanentErrorFails`, `TestBufferReadCutOffByStop`.
+- **BA2 A session that could not be read logged the user out.** The
+  panels took a database error while reading a session for no session:
+  a page sent the browser to the login (where a login failed as well),
+  and a form sent (an upload, a new key, a tenant's settings) was
+  refused as one of a user logged out, its input lost. As for the
+  tenants' directory (AZ1), the tenant and admin panels now answer 503
+  with `Retry-After: 5` and a page that asks to try again in a few
+  seconds. Test `TestPanelSessionUnavailable` (fails without the fix).
+- **BA3 A key that could not be checked was a silent 500.** The API's
+  key check answered a database error with 500 `internal` and logged
+  nothing, while the tenant's lookup just before it (AZ1) answers 503
+  `unavailable` with `Retry-After`. It is logged now and answered as
+  AZ1 does (README, API guide, OpenAPI). Test
+  `TestAPIKeyLookupUnavailable` (fails without the fix).

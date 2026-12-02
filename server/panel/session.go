@@ -63,32 +63,44 @@ func (p *Panel) now() time.Time { return p.o.DB.Now() }
 // session returns the valid session of the request for the tenant
 // (store.Platform: the admin panel), or nil. A session of another tenant,
 // of a disabled user, or past its idle or absolute timeout is no session.
-func (p *Panel) session(r *http.Request, tenantID int64) *store.Session {
+// An error means the session could not be read (the database is out of
+// reach): the request is answered 503, not as one logged out (BA2).
+func (p *Panel) session(r *http.Request, tenantID int64) (*store.Session, error) {
 	c, err := r.Cookie(p.cookieName(SessionCookie))
 	if err != nil || c.Value == "" || len(c.Value) > 100 {
-		return nil
+		return nil, nil
 	}
 	s, err := p.o.DB.SessionByID(r.Context(), sessionID(c.Value))
+	if errors.Is(err, store.ErrNotFound) {
+		return nil, nil
+	}
 	if err != nil {
-		if !errors.Is(err, store.ErrNotFound) {
+		if r.Context().Err() == nil {
 			p.o.Log.Error("panel session", "error", err.Error())
 		}
-		return nil
+		return nil, err
 	}
 	now := p.now()
 	switch {
 	case s.TenantID != tenantID || s.User.TenantID != tenantID, !s.User.Enabled:
-		return nil
+		return nil, nil
 	case !now.Before(s.ExpiresAt), now.Sub(s.LastSeenAt) > IdleTimeout:
 		p.o.DB.DeleteSession(r.Context(), s.ID)
-		return nil
+		return nil, nil
 	}
 	if now.Sub(s.LastSeenAt) > time.Minute {
 		if err := p.o.DB.TouchSession(r.Context(), s.ID); err != nil {
 			p.o.Log.Error("panel session touch", "error", err.Error())
 		}
 	}
-	return s
+	return s, nil
+}
+
+// unavailable answers a request whose session could not be read: 503
+// with Retry-After, so a form sent is not taken for one of a user logged
+// out, nor a page sent to the login, while the database fails over.
+func unavailable(w http.ResponseWriter) {
+	w.Header().Set("Retry-After", "5")
 }
 
 // startSession creates a session of u and sets its cookie.

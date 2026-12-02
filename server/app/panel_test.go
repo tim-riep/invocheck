@@ -73,8 +73,18 @@ func newPanelServer(t *testing.T, mod func(*config.Config), tls bool) *panelFixt
 // worker).
 func newPanelServerWith(t *testing.T, mod func(*config.Config), tls bool, w checker.Worker) *panelFixture {
 	t.Helper()
+	return newPanelServerDeps(t, mod, tls, w, nil)
+}
+
+// newPanelServerDeps is newPanelServerWith with the dependencies changed
+// by deps (if not nil) before the server is made.
+func newPanelServerDeps(t *testing.T, mod func(*config.Config), tls bool, w checker.Worker, deps func(*Deps)) *panelFixture {
+	t.Helper()
 	c := testConfig(mod)
 	d, db, keys := testDeps(t, c, w)
+	if deps != nil {
+		deps(&d)
+	}
 	clk := clockOf(db)
 	logs := &syncBuffer{}
 	d.Log = testLogger(logs)

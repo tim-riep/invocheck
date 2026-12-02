@@ -1632,8 +1632,8 @@ parameter, 401/403/404 for API keys as above, 404 for an unknown tenant or path,
 415 for another content type (and 413 over the tenant's upload limit), 503 `sync_timeout` (with `Retry-After`)
 when the check takes longer than `http.sync_timeout`, 503 `busy` (with
 `Retry-After`) beyond `http.max_uploads` uploads at once, 503 `unavailable`
-(with `Retry-After`) while the database cannot be read to look the tenant
-or the shared API key's tenant up (not 404 or 401, which a client may take
+(with `Retry-After`) while the database cannot be read to look the tenant,
+the shared API key's tenant or the API key up (not 404 or 401, which a client may take
 as final), 410 `expired` for an
 expired job, 429 `queue_full` or `tenant_queue_full` (with `Retry-After`) for a full queue or a full share of the tenant,
 429 `tenant_rate_limited`, `daily_quota` or `too_many_checks` (with `Retry-After`) beyond the

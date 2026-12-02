@@ -156,11 +156,17 @@ func (a *Admin) routes() {
 func (a *Admin) wrap(need role, fn func(http.ResponseWriter, *http.Request, *request)) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		rq := &request{r: r, base: tenancy.Base(r.Context())}
-		rq.session = a.p.session(r, store.Platform)
+		var err error
+		rq.session, err = a.p.session(r, store.Platform)
 		if rq.session != nil && rq.session.User.Role != store.RoleAdmin {
 			rq.session = nil
 		}
 		rq.lang = language(r.Header.Get("Accept-Language"), "")
+		if err != nil {
+			unavailable(w)
+			a.fail(w, rq, http.StatusServiceUnavailable, "error.unavailable")
+			return
+		}
 		if need >= member && rq.session == nil {
 			if r.Method == http.MethodGet || r.Method == http.MethodHead {
 				http.Redirect(w, r, rq.base+"/login", http.StatusSeeOther)
