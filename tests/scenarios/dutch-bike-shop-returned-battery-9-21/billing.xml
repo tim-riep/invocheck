@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A Dutch bicycle shop in Utrecht invoices a courier company an electric
+     cargo bike at 21 % with a fleet allowance of 5 % on the line
+     (3499.00 - 174.95), a lock with a charge for the frame registration on
+     the line, and the repair of two bikes at the reduced rate of 9 % for
+     bicycle repairs (labour and inner tubes fitted). A battery returned
+     from the preceding invoice (BT-25) is credited by a negative line
+     (-1 x 289.00 at 21 %). A regular customer allowance of 10 % on the
+     repairs (17.68 at 9 %) and a delivery charge (35.00 at 21 %) on the
+     document; 21 % of 3166.55 is 664.9755, rounded to 664.98, 9 % of
+     159.12 is 14.3208. The deposit of 500.00 paid with the order is
+     deducted (BT-113). Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>F2026-1187</DocumentNumber>
+  <IssueDate>2026-11-27</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-11</PaymentDueDate>
+  <BuyerReference>Vloot Utrecht-Oost</BuyerReference>
+  <PurchaseOrderReference>GR-2026-0412</PurchaseOrderReference>
+  <PaymentTerms>Betaling binnen 14 dagen; aanbetaling van 500,00 verrekend.</PaymentTerms>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <PrecedingDocument><Reference>F2026-1093</Reference><IssueDate>2026-10-30</IssueDate></PrecedingDocument>
+  <Seller>
+    <Name>Fietsenmakerij De Spaak B.V.</Name>
+    <LegalRegistrationIdentifier schemeID="0106">81473902</LegalRegistrationIdentifier>
+    <VATIdentifier>NL814739027B01</VATIdentifier>
+    <PostalAddress><Line1>Biltstraat 88</Line1><City>Utrecht</City><PostCode>3572 BG</PostCode><CountryCode>NL</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Werkplaats</ContactPoint><Telephone>+31 30 271 4410</Telephone><Email>werkplaats@despaak.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Grachtrijders Koeriers B.V.</Name>
+    <VATIdentifier>NL861205479B01</VATIdentifier>
+    <PostalAddress><Line1>Europalaan 30</Line1><City>Utrecht</City><PostCode>3526 KS</PostCode><CountryCode>NL</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <ActualDeliveryDate>2026-11-26</ActualDeliveryDate>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>F2026-1187</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>NL79RABO0318475629</AccountIdentifier><AccountName>Fietsenmakerij De Spaak B.V.</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>17.68</Amount><BaseAmount>176.80</BaseAmount><Percentage>10</Percentage><VATCategoryCode>S</VATCategoryCode><VATRate>9</VATRate><Reason>Vaste klant korting reparaties</Reason><ReasonCode>95</ReasonCode></DocumentAllowance>
+  <DocumentCharge><Amount>35.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>21</VATRate><Reason>Bezorging bakfiets</Reason><ReasonCode>DL</ReasonCode></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>3308.35</LineNetTotal>
+    <AllowanceTotal>17.68</AllowanceTotal>
+    <ChargeTotal>35.00</ChargeTotal>
+    <TotalWithoutVAT>3325.67</TotalWithoutVAT>
+    <VATTotal>679.30</VATTotal>
+    <TotalWithVAT>4004.97</TotalWithVAT>
+    <PaidAmount>500.00</PaidAmount>
+    <AmountDue>3504.97</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>3166.55</TaxableAmount><VATAmount>664.98</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>21</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>159.12</TaxableAmount><VATAmount>14.32</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>9</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>3324.05</NetAmount>
+    <Allowance><Amount>174.95</Amount><BaseAmount>3499.00</BaseAmount><Percentage>5</Percentage><Reason>Vlootkorting</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>3499.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>21</VATRate></VATInformation>
+    <ItemInformation><Name>Elektrische bakfiets, 2 wielen, 625 Wh</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>96.50</NetAmount>
+    <Charge><Amount>7.50</Amount><Reason>Framenummer registratie</Reason></Charge>
+    <PriceDetails><NetPrice>89.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>21</VATRate></VATInformation>
+    <ItemInformation><Name>Kettingslot ART-4, 110 cm</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>2.5</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>145.00</NetAmount>
+    <PriceDetails><NetPrice>58.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>9</VATRate></VATInformation>
+    <ItemInformation><Name>Reparatie twee bakfietsen, arbeid</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>31.80</NetAmount>
+    <PriceDetails><NetPrice>7.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>9</VATRate></VATInformation>
+    <ItemInformation><Name>Binnenband 20 inch, gemonteerd</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Note>Retour accu uit factuur F2026-1093</Note>
+    <Quantity>-1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>-289.00</NetAmount>
+    <PriceDetails><NetPrice>289.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>21</VATRate></VATInformation>
+    <ItemInformation><Name>Accu 500 Wh, retour</Name></ItemInformation>
+  </Line>
+</BillingDocument>

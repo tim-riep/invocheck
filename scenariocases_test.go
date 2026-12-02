@@ -2220,6 +2220,60 @@ var scenarios = []scenario{
 		{name: "no-farm-number", about: "the farmer without the farm number (BT-29): a tax number does not identify a seller",
 			edits: []edit{{"<Identifier>276 03 358 0417</Identifier>", ""}}, expect: rulesFor("BR-CO-26")},
 	}},
+	// A Dutch bicycle shop: a cargo bike and a lock at 21 % with an
+	// allowance and a charge on their lines, repairs at 9 %, a battery
+	// returned from the preceding invoice as a negative line, an allowance
+	// and a charge on the document in the two rates and a deposit deducted.
+	{name: "dutch-bike-shop-returned-battery-9-21", cius: zugferdEN16931, key: vatKey("NL814739027B01", "F2026-1187"), variants: []scenarioVariant{
+		{name: "battery-at-9", about: "the returned battery credited at 9 % on its line, the breakdowns unchanged",
+			edits: []edit{{"<NetPrice>289.00</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>21</VATRate>", "<NetPrice>289.00</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>9</VATRate>"}}, expect: rulesFor("BR-S-08")},
+		{name: "battery-not-deducted", about: "a sum of the line net amounts (BT-106) without the returned battery (3597.35)",
+			edits: []edit{{"<LineNetTotal>3308.35</LineNetTotal>", "<LineNetTotal>3597.35</LineNetTotal>"}}, expect: rulesFor("BR-CO-10", "BR-CO-13")},
+		{name: "allowance-total", about: "an allowance total (BT-107) of 0.00 besides the regular customer allowance of 17.68",
+			edits: []edit{{"<AllowanceTotal>17.68</AllowanceTotal>", "<AllowanceTotal>0.00</AllowanceTotal>"}}, expect: rulesFor("BR-CO-11", "BR-CO-13")},
+		{name: "deposit-not-deducted", about: "the deposit of 500.00 as paid (BT-113), the amount due (BT-115) still the whole 4004.97",
+			edits: []edit{{"<AmountDue>3504.97</AmountDue>", "<AmountDue>4004.97</AmountDue>"}}, expect: rulesFor("BR-CO-16")},
+		{name: "line-charge-reason", about: "the charge for the frame registration on the lock's line without reason or reason code",
+			edits: []edit{{"<Charge><Amount>7.50</Amount><Reason>Framenummer registratie</Reason></Charge>", "<Charge><Amount>7.50</Amount></Charge>"}}, expect: rulesFor("BR-44", "BR-CO-24")},
+	}},
+	// An XRechnung of tree care for a city's parks under a framework
+	// contract won in a tender lot: an allowance and a charge on two
+	// lines, the contract's allowance on the document, the felling list
+	// embedded as CSV and the park as invoiced object (BT-18).
+	{name: "xrechnung-2026-park-tree-care-felling-list", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: vatKey("DE297318461", "BP-2026-0318"), variants: []scenarioVariant{
+		{name: "felling-list-zip", about: "the felling list embedded as a ZIP file, a MIME code (BT-125) no list allows",
+			edits: []edit{{`mimeCode="text/csv" filename="faellliste-2026-11.csv"`, `mimeCode="application/zip" filename="faellliste-2026-11.zip"`}}, expect: rulesFor("BR-CL-24")},
+		{name: "no-leitweg-id", about: "no buyer reference (BT-10), the Leitweg-ID only in the buyer's electronic address",
+			edits: []edit{{"<BuyerReference>06611000-UGA-09</BuyerReference>", ""}}, expect: rulesFor("BR-DE-15"), reject: true},
+		{name: "seller-phone", about: "the seller's contact (BG-6) without telephone number (BT-42)",
+			edits: []edit{{"<Telephone>+49 561 7398410</Telephone>", ""}}, expect: rulesFor("BR-DE-6"), reject: true},
+		{name: "contract-allowance-4", about: "the contract's allowance stated as 4 % of its base, its amount still 3 %",
+			edits: []edit{{"<Percentage>3</Percentage>", "<Percentage>4</Percentage>"}}, expect: rulesFor("PEPPOL-EN16931-R040"), reject: true},
+		{name: "felling-allowance-reason", about: "the allowance for the timber on the felling line without reason or reason code",
+			edits: []edit{{"<Allowance><Amount>90.00</Amount><Reason>Verwertung Stammholz durch Auftragnehmer</Reason></Allowance>", "<Allowance><Amount>90.00</Amount></Allowance>"}}, expect: rulesFor("BR-42", "BR-CO-23")},
+		{name: "vat-on-gross-lines", about: "the VAT (BT-117, BT-110) computed on the line total before the contract's allowance (663.29)",
+			edits: []edit{{"<VATAmount>643.39</VATAmount>", "<VATAmount>663.29</VATAmount>"}, {"<VATTotal>643.39</VATTotal>", "<VATTotal>663.29</VATTotal>"}, {"<TotalWithVAT>4029.67</TotalWithVAT>", "<TotalWithVAT>4049.57</TotalWithVAT>"}, {"<AmountDue>4029.67</AmountDue>", "<AmountDue>4049.57</AmountDue>"}}, expect: rulesFor("BR-CO-17", "BR-S-09")},
+	}},
+	// A Belgian caterer's staff party in the three Belgian rates: dinner
+	// and waiters at 12 % with a group allowance on the line (180.625
+	// rounded half up), drinks and tableware with a breakage charge at
+	// 21 %, sandwiches taken away at 6 %, travel costs on the document at
+	// 12 %, collected by SEPA direct debit (59).
+	{name: "belgian-caterer-event-12-21-6-direct-debit", cius: zugferdEN16931, key: vatKey("BE0471832546", "2026/0874"), variants: []scenarioVariant{
+		{name: "sandwiches-at-12", about: "the sandwiches taken away at 12 % on their line, the breakdowns unchanged",
+			edits: []edit{{"<NetPrice>6.75</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>6</VATRate>", "<NetPrice>6.75</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>12</VATRate>"}}, expect: rulesFor("BR-S-08")},
+		{name: "travel-at-21", about: "the travel costs charged at 21 % on the document, the breakdowns unchanged",
+			edits: []edit{{"<VATCategoryCode>S</VATCategoryCode><VATRate>12</VATRate><Reason>Verplaatsingskosten</Reason>", "<VATCategoryCode>S</VATCategoryCode><VATRate>21</VATRate><Reason>Verplaatsingskosten</Reason>"}}, expect: rulesFor("BR-S-08")},
+		{name: "group-allowance-rounded-down", about: "the group allowance rounded down to 180.62 and the dinner's line to 3431.88, the totals unchanged",
+			// The breakdown of 12 % is a cent off its lines too: CEN checks
+			// BR-S-08 in CII exactly, in UBL only to within one unit of the
+			// currency.
+			edits: []edit{{"<NetAmount>3431.87</NetAmount>\n    <Allowance><Amount>180.63</Amount>", "<NetAmount>3431.88</NetAmount>\n    <Allowance><Amount>180.62</Amount>"}}, expect: map[string][]string{"ubl": {"BR-CO-10"}, "cii": {"BR-CO-10", "BR-S-08"}}},
+		{name: "breakage-charge-total", about: "the line charge for breakage counted again as a charge total (BT-108) of 88.40",
+			edits: []edit{{"<ChargeTotal>65.00</ChargeTotal>", "<ChargeTotal>88.40</ChargeTotal>"}}, expect: rulesFor("BR-CO-12", "BR-CO-13")},
+		{name: "legal-registration-scheme", about: "the seller's company number under a scheme (KBO) of no list",
+			edits: []edit{{`<LegalRegistrationIdentifier schemeID="0208">0471832546</LegalRegistrationIdentifier>`, `<LegalRegistrationIdentifier schemeID="KBO">0471832546</LegalRegistrationIdentifier>`}}, expect: map[string][]string{"ubl": {"BR-CL-11"}, "cii": {"BR-CL-11", "FX-SCH-A-000581"}}},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

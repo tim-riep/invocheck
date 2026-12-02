@@ -12,6 +12,8 @@ austrian-costume-maker-factored-393/valid-cii.xml	VAT	ATU58392171	WT-2026-0612
 austrian-costume-maker-factored-393/valid-ubl.xml	VAT	ATU58392171	WT-2026-0612
 balcony-solar-cash/valid-cii.xml	VAT	DE265358974	K3-2026-118734
 balcony-solar-cash/valid-ubl.xml	VAT	DE265358974	K3-2026-118734
+belgian-caterer-event-12-21-6-direct-debit/valid-cii.xml	VAT	BE0471832546	2026/0874
+belgian-caterer-event-12-21-6-direct-debit/valid-ubl.xml	VAT	BE0471832546	2026/0874
 belgian-clearing/valid-cii.xml	VAT	BE0123456749	VF/2026/11/0418
 belgian-clearing/valid-ubl.xml	VAT	BE0123456749	VF/2026/11/0418
 beverage-wholesale-empties/valid-cii.xml	VAT	DE415926530	GH-2026-11-03318
@@ -70,6 +72,8 @@ dental-lab-prostheses-direct-debit/valid-cii.xml	VAT	DE409277168	DL-2026-11-0815
 dental-lab-prostheses-direct-debit/valid-ubl.xml	VAT	DE409277168	DL-2026-11-0815
 domestic-mixed-rates/valid-cii.xml	VAT	DE123456788	SC-2026-1001
 domestic-mixed-rates/valid-ubl.xml	VAT	DE123456788	SC-2026-1001
+dutch-bike-shop-returned-battery-9-21/valid-cii.xml	VAT	NL814739027B01	F2026-1187
+dutch-bike-shop-returned-battery-9-21/valid-ubl.xml	VAT	NL814739027B01	F2026-1187
 dutch-identifier-schemes/valid-cii.xml	VAT	NL812345678B01	2026-NL-004417
 dutch-identifier-schemes/valid-ubl.xml	VAT	NL812345678B01	2026-NL-004417
 estonian-log-house-final-invoice/valid-cii.xml	VAT	EE102487314	PM-2026-0147
@@ -288,6 +292,8 @@ xrechnung-2026-locksmith-night-call-girocard-55/valid-cii.xml	TAX	32/218/40917	2
 xrechnung-2026-locksmith-night-call-girocard-55/valid-ubl.xml	TAX	32/218/40917	2026-1187
 xrechnung-2026-mobile-devices-13b-mixed/valid-cii.xml	VAT	DE274619034	NL-RE-2026-11-2207
 xrechnung-2026-mobile-devices-13b-mixed/valid-ubl.xml	VAT	DE274619034	NL-RE-2026-11-2207
+xrechnung-2026-park-tree-care-felling-list/valid-cii.xml	VAT	DE297318461	BP-2026-0318
+xrechnung-2026-park-tree-care-felling-list/valid-ubl.xml	VAT	DE297318461	BP-2026-0318
 xrechnung-2026-school-roof-partial-final-876/valid-cii.xml	VAT	DE273849154	DH-2026-0311-SR
 xrechnung-2026-school-roof-partial-final-876/valid-ubl.xml	VAT	DE273849154	DH-2026-0311-SR
 xrechnung-2026-school-trip-coach-7-and-19/valid-cii.xml	VAT	DE294617388	BR-2026-11-0387

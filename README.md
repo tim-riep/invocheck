@@ -2881,6 +2881,32 @@ and e-mail addresses, and fails the run if it finds one.
   (BT-29) to identify him; its variants put the straw at 7 % (BR-S-08),
   compute the VAT at 7 % (BR-CO-17, BR-S-09) and drop the tax number
   (BR-S-02) or the farm number (BR-CO-26).
+  A Dutch bicycle shop sells a cargo bike and a lock at 21 % with an
+  allowance and a charge on their lines, repairs at the 9 % for bicycle
+  repairs, credits a battery returned from the preceding invoice (BT-25) by
+  a negative line, and has an allowance at 9 % and a charge at 21 % on the
+  document and a deposit deducted; its variants credit the battery at 9 %
+  (BR-S-08), leave it out of the line total (BR-CO-10, BR-CO-13), drop the
+  allowance total (BR-CO-11, BR-CO-13), leave the deposit in the amount due
+  (BR-CO-16) and drop the line charge's reason (BR-44, BR-CO-24). An
+  XRechnung of tree care for a city's parks under a framework contract
+  (BT-12) and a tender lot (BT-17), with the felling list embedded as CSV
+  and the park as invoiced object (BT-18): its variants embed a ZIP file
+  (BR-CL-24), drop the Leitweg-ID from BT-10 (BR-DE-15) or the seller's
+  telephone (BR-DE-6), state the contract's allowance as 4 % of its base
+  (PEPPOL-EN16931-R040), all reject, drop the line allowance's reason
+  (BR-42, BR-CO-23) and compute the VAT before the allowance (BR-CO-17,
+  BR-S-09).
+  A Belgian caterer bills a staff party in the three Belgian rates (dinner
+  and waiters at 12 % with a group allowance on the line rounded half up,
+  drinks and tableware with a breakage charge at 21 %, sandwiches taken
+  away at 6 %, travel costs on the document at 12 %), collected by SEPA
+  direct debit with the Belgian structured communication; its variants put
+  the sandwiches at 12 % or the travel costs at 21 % (BR-S-08), round the
+  group allowance down a cent (BR-CO-10; in CII also BR-S-08, which CEN
+  checks exactly in CII but to within one unit in UBL), count the breakage
+  again in the charge total (BR-CO-12, BR-CO-13) and register the seller
+  under a scheme of no list (BR-CL-11, in CII also FX-SCH-A-000581).
   One case
   cannot be a variant: CEN does not report BR-CO-25 (an amount due
   without due date or payment terms). Nor does CEN check that the amount
