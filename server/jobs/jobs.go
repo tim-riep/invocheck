@@ -780,7 +780,13 @@ func (m *Manager) retry(ctx context.Context, log *slog.Logger, j *store.Job, err
 		return
 	}
 	if err := m.o.DB.RequeueJob(context.WithoutCancel(ctx), j.TenantID, j.ID, m.owner, true, m.o.DB.Now().Add(m.o.NoWorkerRetry)); err != nil {
-		if !gone(err) {
+		switch {
+		case errors.Is(err, store.ErrNotFound):
+			// Deleted while it ran, as in finish: a file of the report
+			// stored before the one that failed would stay in the
+			// buffer without its job until the next start (review BB1).
+			m.remove(ctx, j.TenantSlug, j.ID)
+		case !gone(err):
 			log.Error("job requeue", "error", err.Error())
 		}
 		return

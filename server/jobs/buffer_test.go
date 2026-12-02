@@ -23,6 +23,8 @@ type flakyStore struct {
 	err                error
 	getFails, putFails atomic.Int32
 	gets               atomic.Int32
+	// beforeReport, if set, runs before a write of the report.
+	beforeReport func(key string)
 }
 
 func take(n *atomic.Int32) bool {
@@ -48,6 +50,9 @@ func (s *flakyStore) Get(ctx context.Context, key string) (io.ReadCloser, int64,
 }
 
 func (s *flakyStore) Put(ctx context.Context, key string, r io.Reader, size int64) error {
+	if strings.HasSuffix(key, "/"+ReportFile) && s.beforeReport != nil {
+		s.beforeReport(key)
+	}
 	if strings.HasSuffix(key, "/"+ReportFile) && take(&s.putFails) {
 		return s.err
 	}
@@ -166,5 +171,62 @@ func TestBufferReadCutOffByStop(t *testing.T) {
 	m.run(j)
 	if got, _ := db.Job(context.Background(), tn.ID, j.ID); got.State != store.StateRunning {
 		t.Errorf("job %s after a read cut off by the stop, want running (queued again at the next start)", got.State)
+	}
+}
+
+// A job deleted while it ran whose report could not be stored leaves no
+// file in the buffer: the report's HTML stored after the deletion and
+// before the JSON failed went with the job, as in a finish (review BB1).
+func TestBufferErrorDeletedJob(t *testing.T) {
+	m, db, tn, s, refunds := flakyManager(t, errOutOfReach, 0, -1)
+	var once atomic.Bool
+	deleted := make(chan struct{})
+	s.beforeReport = func(key string) {
+		if !once.CompareAndSwap(false, true) {
+			return
+		}
+		id := strings.Split(key, "/")[1]
+		if err := m.Delete(context.Background(), tn.ID, id); err != nil {
+			t.Errorf("delete: %v", err)
+		}
+		// The HTML report, stored after the deletion (the files of a
+		// report are stored in no set order).
+		html := strings.TrimSuffix(key, ReportFile) + ReportHTMLFile
+		if err := s.FS.Put(context.Background(), html, strings.NewReader("<p>"), 3); err != nil {
+			t.Error(err)
+		}
+		close(deleted)
+	}
+	j, err := m.Submit(context.Background(), Submission{TenantID: tn.ID, TenantSlug: tn.Slug, Data: []byte("<x/>")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case <-deleted:
+	case <-time.After(10 * time.Second):
+		t.Fatal("the report was not stored")
+	}
+	var left []string
+	for range 200 {
+		left = left[:0]
+		for o, err := range s.FS.List(context.Background(), buffer.Prefix(tn.Slug, j.ID)) {
+			if err != nil {
+				t.Fatal(err)
+			}
+			left = append(left, o.Key)
+		}
+		if len(left) == 0 {
+			break
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	if len(left) != 0 {
+		t.Errorf("files of the deleted job left in the buffer: %v", left)
+	}
+	if _, err := db.Job(context.Background(), tn.ID, j.ID); !errors.Is(err, store.ErrNotFound) {
+		t.Errorf("job after its deletion: %v", err)
+	}
+	if refunds.Load() != 0 {
+		t.Errorf("%d refunds of a deleted job", refunds.Load())
 	}
 }
