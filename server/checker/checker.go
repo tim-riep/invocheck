@@ -54,7 +54,7 @@ type Worker interface {
 // slot until their context is done.
 type LocalWorker struct {
 	c     *invocheck.Checker
-	slots chan struct{}
+	slots *slots
 	// checkWith is c.CheckWith (a test's stand-in otherwise).
 	checkWith func(context.Context, []byte, invocheck.Options) (*invocheck.Report, error)
 
@@ -87,7 +87,7 @@ func (w *LocalWorker) Instrument(r *metrics.Registry) {
 		return []metrics.Sample{{Value: float64(w.InFlight())}}
 	})
 	r.GaugeFunc("invocheck_check_slots", "Checks this process runs at once at most.", nil, func(context.Context) []metrics.Sample {
-		return []metrics.Sample{{Value: float64(cap(w.slots))}}
+		return []metrics.Sample{{Value: float64(w.slots.n)}}
 	})
 }
 
@@ -100,17 +100,16 @@ func NewLocal(opts invocheck.Options, slots int) (*LocalWorker, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &LocalWorker{c: c, slots: make(chan struct{}, slots), checkWith: c.CheckWith}, nil
+	return &LocalWorker{c: c, slots: newSlots(slots), checkWith: c.CheckWith}, nil
 }
 
-// Check waits for a slot and checks req.
+// Check waits for a slot (the tenants in turn while all are taken) and
+// checks req.
 func (w *LocalWorker) Check(ctx context.Context, req Request) (*invocheck.Report, error) {
-	select {
-	case w.slots <- struct{}{}:
-	case <-ctx.Done():
-		return nil, ctx.Err()
+	if err := w.slots.acquire(ctx, req.TenantID); err != nil {
+		return nil, err
 	}
-	defer func() { <-w.slots }()
+	defer w.slots.release()
 	lang := req.Language
 	if lang == "" {
 		lang = w.c.Options().Language
@@ -174,7 +173,7 @@ func metricMode(m string) string {
 }
 
 // InFlight is the number of checks running now.
-func (w *LocalWorker) InFlight() int { return len(w.slots) }
+func (w *LocalWorker) InFlight() int { return w.slots.inFlight() }
 
 // Close removes the files of the Checker.
 func (w *LocalWorker) Close() error { return w.c.Close() }

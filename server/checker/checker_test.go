@@ -36,7 +36,7 @@ func TestLocalWorker(t *testing.T) {
 	}
 
 	// With the only slot taken, a check waits until its context is done.
-	w.slots <- struct{}{}
+	w.slots.acquire(context.Background(), 0)
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Millisecond)
 	defer cancel()
 	if _, err := w.Check(ctx, Request{Data: b}); !errors.Is(err, context.DeadlineExceeded) {
@@ -45,7 +45,7 @@ func TestLocalWorker(t *testing.T) {
 	if w.InFlight() != 1 {
 		t.Errorf("in flight %d", w.InFlight())
 	}
-	<-w.slots
+	w.slots.release()
 }
 
 type recorder struct{ evs []measure.Event }
@@ -118,7 +118,7 @@ func TestInstrument(t *testing.T) {
 func TestCheckPanic(t *testing.T) {
 	rec := &recorder{}
 	calls := 0
-	w := &LocalWorker{slots: make(chan struct{}, 1), checkWith: func(context.Context, []byte, invocheck.Options) (*invocheck.Report, error) {
+	w := &LocalWorker{slots: newSlots(1), checkWith: func(context.Context, []byte, invocheck.Options) (*invocheck.Report, error) {
 		if calls++; calls == 1 {
 			panic("index out of range")
 		}

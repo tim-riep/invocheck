@@ -33,7 +33,8 @@ and no rate limits or quotas, and can profile it.
 noisy one with -c clients and three quiet ones with one client each and
 a pause between their checks, a burst of -c more clients on quiet-1
 after a third of the run, each with sync checks, polled jobs and
-callback jobs, and prints the latencies and queue waits per tenant. In
+callback jobs (-async and -callback, if given, set the noisy tenant's
+shares), and prints the latencies and queue waits per tenant. In
 this process it creates the tenants and keeps the configured upload
 slots and queue places; with -url, the URL holds {tenant} and -keys
 gives each tenant's key. Callbacks are received on -callback-listen and
@@ -178,6 +179,15 @@ func loadtestCmd(cfg config.Config, args []string, stdout, stderr io.Writer) int
 	}
 	if *profile != "" {
 		o.Tenants = tenantsProfile(*api, tenantKeys, mix, *conc, *dur, o.Callbacks != nil)
+		// -async and -callback, if given, set the noisy tenant's shares.
+		fs.Visit(func(f *flag.Flag) {
+			switch f.Name {
+			case "async":
+				o.Tenants[0].Async = *async
+			case "callback":
+				o.Tenants[0].Callback = *callbacks
+			}
+		})
 		fmt.Fprintf(stdout, "profile tenants: %d invoices, noisy with %d clients, 3 quiet tenants, a burst of %d clients on quiet-1, %s\n", len(mix), *conc, *conc, *dur)
 	} else {
 		if *callbacks > 0 {
