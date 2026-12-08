@@ -215,6 +215,25 @@ Domäne der E-Mail-Adresse findet (Zuordnung im Admin-Panel unter
 
 ![Anmeldung am Mandanten-Panel](handbuch/anmeldung.png)
 
+Jeder Benutzer mit Passwort, auch ein Administrator, ändert sein Passwort
+und richtet die **Zwei-Faktor-Anmeldung** auf der Seite **Konto** ein (der
+Link ist die eigene E-Mail-Adresse oben rechts): den angezeigten
+Schlüssel in eine Authenticator-App (FreeOTP, Aegis, Google oder Microsoft
+Authenticator) eintragen, den ersten Code eingeben, die zehn
+Wiederherstellungscodes sicher aufbewahren (sie werden nur einmal
+angezeigt). Danach fragt die Anmeldung nach dem Passwort nach dem Code der
+App oder einem Wiederherstellungscode. Ist beides verloren, setzt ein
+Inhaber die Zwei-Faktor-Anmeldung unter **Benutzer** zurück; für Inhaber
+und Administratoren geht es auf dem Server:
+
+```bash
+invocheck-server -config /etc/invocheck/server.yaml user reset-2fa acme anna@acme.example
+invocheck-server -config /etc/invocheck/server.yaml user reset-2fa - root@example.com   # Administrator
+```
+
+Wer sich per Single Sign-on anmeldet, bekommt die zweite Abfrage von
+seinem Identitätsanbieter, nicht von invocheck.
+
 ### 2.3 Single Sign-on (OIDC)
 
 1. Der Administrator setzt auf der Mandantenseite **OIDC erlaubt**.
@@ -471,6 +490,7 @@ Telefon und im dunklen Farbschema.
 | Archiv | alle | archivierte Prüfungen (siehe 6.1) mit Download |
 | Statistik | alle | die eigenen Zahlen (Kapitel 5), CSV-Export |
 | API | alle | die API-Referenz mit der Basis-URL des Mandanten |
+| Konto | alle | eigenes Passwort ändern, Zwei-Faktor-Anmeldung einrichten oder ausschalten, neue Wiederherstellungscodes (2.2) |
 | Benutzer, API-Schlüssel, Callback-Geheimnis | Inhaber | siehe Kapitel 2 und 3.3 |
 | E-Mail | Inhaber | E-Mail-Eingang (3.5) |
 | OIDC-Anmeldung | Inhaber | Single Sign-on (2.3), wenn der Administrator es erlaubt |

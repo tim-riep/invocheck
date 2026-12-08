@@ -447,3 +447,19 @@ Prüfungen über Worker hatten so keine Angaben. Jetzt liest die Bibliothek
 sie (`Report.Document`, `document` im JSON des Berichts, auch in der
 CLI) und sie kommen mit dem Bericht vom Worker; Worker müssen dafür
 aktualisiert werden (ältere liefern weiter keine Angaben).
+
+## Zwei-Faktor-Anmeldung und Konto-Seite (2026-12-08)
+
+Gewählt, weil ein Mandanten-Panel mit Rechnungen, API-Schlüsseln und
+Callback-Geheimnis bisher nur am Passwort hing und ein Benutzer nicht
+einmal sein eigenes Passwort ändern konnte. Neu in beiden Panels: die
+Seite „Konto“ (eigenes Passwort ändern, die anderen Sitzungen enden) und
+eine Zwei-Faktor-Anmeldung mit TOTP (RFC 6238) und zehn
+Wiederherstellungscodes. Nach dem richtigen Passwort entsteht nur eine
+wartende Anmeldung (Cookie `__Host-invocheck_mfa`, 5 Minuten); jeder Code
+gilt einmal, Fehlversuche zählen gegen das Login-Limit des Benutzers.
+Inhaber setzen sie unter „Benutzer“ zurück, auf dem Server
+`user reset-2fa`. Audit-Log: `password+totp`, `password+recovery code`.
+Migration 0022 (Spalten an `users`). Offen: kein QR-Code (Schlüssel und
+`otpauth://`-Link), keine Pflicht je Mandant, Schlüssel unverschlüsselt in
+`main.db`; Single Sign-on bleibt ohne zweiten Faktor von invocheck.

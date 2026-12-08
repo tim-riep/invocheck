@@ -873,6 +873,7 @@ $S tenant set-callback-hosts acme hooks.acme.example,.erp.acme.example   # callb
 $S tenant set-limits -concurrent 4 -per-minute 600 -max-upload 10MiB -daily-quota 5000 acme   # replaces all limits; one left out: the default of tenant_limits, else none
 $S admin create-admin root@example.com    # platform administrator (for the admin panel)
 $S user create -role owner acme ann@example.com
+$S user reset-2fa acme ann@example.com    # two-factor login off, sessions ended (device and recovery codes lost; -: an administrator)
 printf '%s\n' "$PASSWORD" | $S user create -password-stdin -role member acme bob@example.com
 $S apikey create -name ci -expires 8760h acme   # prints the key once
 $S apikey list acme
@@ -924,8 +925,9 @@ Pages:
 | Checks | everyone | the buffer with paging, a search by invoice number, seller, buyer or file name, and filters by mode, state and verdict (the next page keeps them); each row shows the invoice's number, seller and amount due; the filtered list as a CSV file (at most 10,000 checks, newest first, with the invoice's facts): each check's facts with those of the invoice (number, date, type, seller, buyer, amount due), download of the invoice and the JSON report, the HTML report shown in the page, delete |
 | Archive | everyone | whether retention is on and for how many days; the archived checks with paging (archived, file, mode, verdict, size, expiry) and the download of each archived file through the panel (see [Retention](#retention)) |
 | Statistics | everyone | the tenant's own statistics, as on the admin's page with the tenant fixed: checks, countable, not countable, new documents and duplicates by processing mode, charts over time, details and CSV export (see [Measurements](#measurements)); only with a configured measurement |
+| Account | everyone | the user's own [two-factor login](#two-factor-login) (set up, new recovery codes, turn off) and password (the current one, then the new one twice; the user's other sessions end); for a user who logs in with single sign-on only, a note that its provider manages both. The e-mail address in the header links to it; the admin panel has the same page for administrators |
 | API | everyone | the reference of the API, rendered on the server from the OpenAPI description: the tenant's base URL, the link to `/openapi.yaml`, authentication, every operation with its parameters, body and responses, and the callback with its signature and retries |
-| Users | owners | add users (owner or member; a password is generated and shown once if none is given), disable (the user's sessions end; not oneself) and enable, set a new random password (shown once; the user's sessions end); how each logs in (password, single sign-on) and unlink a single sign-on account (the user's sessions end; the next single sign-on login with the address links it anew, so to keep out an account taken over, disable the user). A disable, a new password, an unlink, a new user (and on the other pages a new API key, callback secret or single sign-on settings) is refused as logged out when the owner's own session ended meanwhile, so two owners changing each other at once leave one who can log in, and an owner disabled while its request ran keeps no way in |
+| Users | owners | add users (owner or member; a password is generated and shown once if none is given), disable (the user's sessions end; not oneself) and enable, set a new random password (shown once; the user's sessions end); how each logs in (password, single sign-on, two-factor), reset a user's two-factor login (the user's sessions end; it logs in with the password and sets it up again), and unlink a single sign-on account (the user's sessions end; the next single sign-on login with the address links it anew, so to keep out an account taken over, disable the user). A disable, a new password, an unlink, a new user (and on the other pages a new API key, callback secret or single sign-on settings) is refused as logged out when the owner's own session ended meanwhile, so two owners changing each other at once leave one who can log in, and an owner disabled while its request ran keeps no way in |
 | API keys | owners | create a key (with an optional validity in days; shown once), revoke |
 | Callback secret | owners | whether one is set; generate a new one (shown once; it replaces the old one at once) |
 | E-mail | owners | the [e-mail ingestion](#e-mail-ingestion): the IMAP mailbox (server, port, TLS or STARTTLS, user, password or OAuth2 token, folder, folder of done mails, poll interval) and the answers (nobody, the sender or a fixed address; SMTP server, user, password, sender address); the last poll and its error, and the recent mails with their checks and answers; only with `mail.enabled` |
@@ -957,6 +959,32 @@ for its address does not count against the user it names. Pages are sent with
 report, which uses inline styles, is served on its own URL with a
 `sandbox` policy that allows only inline styles and data images, and
 shown in a sandboxed frame.
+
+#### Two-factor login
+
+A user who logs in with a password, administrators too, can turn on a
+second factor on its Account page: a time-based one-time password (TOTP,
+RFC 6238: SHA-1, six digits, 30 seconds), as authenticator apps such as
+FreeOTP, Aegis, Google or Microsoft Authenticator make them. The page
+shows the key (grouped for typing, and as an `otpauth://` link for the
+device with the app); the first code the app shows turns it on and the
+page shows ten recovery codes once (`xxxxx-xxxxx`, stored as SHA-256).
+Turning it on ends the user's other sessions.
+
+With it on, a right password gives no session but a pending login (the
+cookie `__Host-invocheck_mfa`, 5 minutes, its SHA-256 on the user's row,
+a newer login replaces it), and the login asks for a code: one of the
+app (one step either way of the server's clock; each step's code is
+accepted once) or a recovery code (used up). The attempts at the code
+count against the user's login limit, which is reset only when the code
+is right, so the password does not buy new tries. The audit log records
+`login` with `password+totp` or `password+recovery code`, and a wrong
+code as `login.failed` with `totp`. New recovery codes and turning it
+off take a current code. Who lost the device and the codes is reset by
+an owner (Users) or, for an owner or administrator, by `user reset-2fa`.
+Single sign-on logins do not ask for it: the identity provider has its
+own. The key is stored in `main.db` as it is (like the rest of
+`main.db`, not encrypted by invocheck).
 
 #### OIDC login
 

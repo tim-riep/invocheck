@@ -40,6 +40,9 @@ the mode "mail", answers by SMTP with the HTML reports). Tenant rule
 profiles are done (section 5, "API, jobs and callbacks": a CIUS to
 enforce, severity overrides with an audit trail, own XSLT/Schematron
 rules in a sandbox; panel page and `/api/v1/profile`).
+Two-factor login (TOTP with recovery codes) and an account page with
+the user's own password are done for both panels (section 5, "Panels and
+logins").
 Invoice facts and search are done (section 5, "API, jobs and
 callbacks": number, date, parties and amount of each checked invoice in
 the API, the panel and batch summaries; `q` searches them).
@@ -1844,6 +1847,21 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   rows locked: two owners
   changing each other at once leave one who can log in, and an owner
   disabled while its request ran keeps no way in (BR1).
+- Two-factor login: a TOTP (RFC 6238) per user with a password, set up
+  on the account page (confirmed by a first code; ten recovery codes
+  shown once, stored as SHA-256), for tenants' users and administrators.
+  A right password makes a pending login on the user's row (the hash of
+  a `__Host-` cookie, 5 minutes) instead of a session; the code passes
+  it in one transaction that records the step (each code once) or uses
+  up the recovery code, and the session is made as after a password.
+  The code's attempts charge the user's login bucket, reset only when it
+  passes. Decided: no QR code (no JavaScript and no new dependency; the
+  key and an `otpauth://` link instead), no policy to force it per
+  tenant yet, single sign-on logins exempt (the provider's own MFA), the
+  key not sealed (main.db holds the password hashes and session ids too).
+  Turning it on, an owner's reset and a password change of one's own end
+  the user's other sessions; `user reset-2fa` for a locked-out owner or
+  administrator.
 - Login limits per address (IPv6 by /64, the real client behind a
   trusted proxy, also one in a trusted network itself) and per user; at most four password hashes at once, and
   an unknown user costs a hash too (V1, S5, S6, AU5, BK1, BL1).
