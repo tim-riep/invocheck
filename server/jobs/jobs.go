@@ -1239,7 +1239,7 @@ func summary(tenantID int64, rep *invocheck.Report) store.Summary {
 	return store.Summary{
 		Verdict: rep.Verdict.String(), Valid: &valid, Format: rep.Format.String(),
 		EN16931: rep.EN16931, CIUS: rep.CIUS, Duration: &dur,
-		Key: measure.FromReport(tenantID, "", rep).KeyHash,
+		Key: measure.FromReport(tenantID, "", rep).KeyHash, Invoice: invoiceFacts(rep),
 	}
 }
 

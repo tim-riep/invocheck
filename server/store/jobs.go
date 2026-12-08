@@ -74,11 +74,62 @@ type Summary struct {
 	// Key is the hash of the document's counting key (measure.Key.Hash),
 	// empty if the document is not countable.
 	Key string
+	// Invoice is what the BillingDocument says about the invoice (empty
+	// if the input could not be mapped).
+	Invoice Invoice
+}
+
+// Invoice holds facts of an invoice as written in its BillingDocument,
+// each trimmed and at most maxFact bytes.
+type Invoice struct {
+	// Number is the invoice number (BT-1), Date its issue date (BT-2),
+	// Type its type code (BT-3), Currency its currency (BT-5).
+	Number, Date, Type, Currency string
+	// Seller and Buyer are the names of seller (BT-27) and buyer (BT-44).
+	Seller, Buyer string
+	// Amount is the amount due for payment (BT-115) as written.
+	Amount string
+}
+
+// maxFact is the length a fact of an invoice is cut to.
+const maxFact = 200
+
+// IsZero says no fact is known.
+func (v Invoice) IsZero() bool { return v == Invoice{} }
+
+// clean trims each fact, keeps valid UTF-8 without control characters
+// and cuts it to maxFact bytes.
+func (v Invoice) clean() Invoice {
+	f := func(s string) string {
+		s = strings.Map(func(r rune) rune {
+			if r < 0x20 || r == 0x7f {
+				return ' '
+			}
+			return r
+		}, strings.ToValidUTF8(s, ""))
+		s = strings.Join(strings.Fields(s), " ")
+		if len(s) > maxFact {
+			s = strings.ToValidUTF8(s[:maxFact], "")
+		}
+		return s
+	}
+	return Invoice{Number: f(v.Number), Date: f(v.Date), Type: f(v.Type), Currency: f(v.Currency),
+		Seller: f(v.Seller), Buyer: f(v.Buyer), Amount: f(v.Amount)}
+}
+
+// search is the text Jobs searches in: number, seller and buyer, lower
+// case.
+func (v Invoice) search() string {
+	if v.IsZero() {
+		return ""
+	}
+	return strings.ToLower(v.Number + "\n" + v.Seller + "\n" + v.Buyer)
 }
 
 const jobCols = `j.id, j.tenant_id, t.slug, j.mode, j.state, j.language, j.html, j.input_size, j.input_name,
 	j.attempts, j.created_at, j.started_at, j.finished_at, j.expires_at, j.verdict, j.valid, j.format,
-	j.en16931, j.cius, j.duration_ms, j.error, j.callback_url, j.batch_id, j.batch_pos, j.count_key, j.origin`
+	j.en16931, j.cius, j.duration_ms, j.error, j.callback_url, j.batch_id, j.batch_pos, j.count_key, j.origin,
+	j.inv_number, j.inv_date, j.inv_type, j.inv_currency, j.inv_seller, j.inv_buyer, j.inv_amount`
 
 const jobFrom = ` FROM jobs j JOIN tenants t ON t.id = j.tenant_id `
 
@@ -89,7 +140,9 @@ func scanJob(row interface{ Scan(...any) error }) (*Job, error) {
 	var valid sql.NullBool
 	err := row.Scan(&j.ID, &j.TenantID, &j.TenantSlug, &j.Mode, &j.State, &j.Language, &j.HTML, &j.InputSize,
 		&j.InputName, &j.Attempts, &created, &started, &finished, &expires, &j.Summary.Verdict, &valid,
-		&j.Summary.Format, &j.Summary.EN16931, &j.Summary.CIUS, &durMS, &j.Error, &j.CallbackURL, &j.BatchID, &j.BatchPos, &j.Summary.Key, &j.Origin)
+		&j.Summary.Format, &j.Summary.EN16931, &j.Summary.CIUS, &durMS, &j.Error, &j.CallbackURL, &j.BatchID, &j.BatchPos, &j.Summary.Key, &j.Origin,
+		&j.Summary.Invoice.Number, &j.Summary.Invoice.Date, &j.Summary.Invoice.Type, &j.Summary.Invoice.Currency,
+		&j.Summary.Invoice.Seller, &j.Summary.Invoice.Buyer, &j.Summary.Invoice.Amount)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound
 	}
@@ -125,12 +178,17 @@ func (d *DB) CreateJob(ctx context.Context, j *Job) error {
 		finished, j.StartedAt, j.FinishedAt = now, &j.CreatedAt, &j.CreatedAt
 	}
 	valid, dur := summaryArgs(j.Summary)
+	j.Summary.Invoice = j.Summary.Invoice.clean()
+	v := j.Summary.Invoice
 	_, err := d.sql.ExecContext(ctx, `INSERT INTO jobs (id, tenant_id, mode, state, language, html, input_size,
 		input_name, attempts, created_at, started_at, finished_at, expires_at, verdict, valid, format, en16931, cius,
-		duration_ms, error, callback_url, turn, batch_id, batch_pos, count_key, origin) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		duration_ms, error, callback_url, turn, batch_id, batch_pos, count_key, origin, inv_number, inv_date, inv_type,
+		inv_currency, inv_seller, inv_buyer, inv_amount, inv_search)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		j.ID, j.TenantID, j.Mode, j.State, j.Language, j.HTML, j.InputSize, j.InputName, j.Attempts, now, finished,
 		finished, j.ExpiresAt.Unix(), j.Summary.Verdict, valid, j.Summary.Format, j.Summary.EN16931, j.Summary.CIUS,
-		dur, j.Error, j.CallbackURL, d.turnNow(), j.BatchID, j.BatchPos, j.Summary.Key, j.Origin)
+		dur, j.Error, j.CallbackURL, d.turnNow(), j.BatchID, j.BatchPos, j.Summary.Key, j.Origin,
+		v.Number, v.Date, v.Type, v.Currency, v.Seller, v.Buyer, v.Amount, v.search())
 	if isUnique(err) {
 		return ErrConflict
 	}
@@ -161,6 +219,9 @@ func (d *DB) Job(ctx context.Context, tenantID int64, id string) (*Job, error) {
 type JobFilter struct {
 	// Mode, State and Verdict, if not empty, must match.
 	Mode, State, Verdict string
+	// Query, if not empty, must be found (ignoring case) in the invoice
+	// number, the seller's or buyer's name or the input's file name.
+	Query string
 	// Before is the cursor of the previous page's last job (JobCursor),
 	// or that job's id: the page starts after it. The cursor holds the
 	// job's creation time, so it stays good when that job is deleted or
@@ -190,6 +251,10 @@ func parseJobCursor(s string) (id string, created int64, ok bool) {
 	return id, created, true
 }
 
+// likeEscaper escapes the wildcards of LIKE (with the escape character
+// backslash).
+var likeEscaper = strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`)
+
 // pastExpiry is the condition of a finished job past its expiry that the
 // sweep has not expired yet, or keeps in the buffer for its callback or
 // its archive (ExpireJobs): it is not served any more (jobs.Manager.Get),
@@ -198,13 +263,13 @@ const pastExpiry = `(j.state IN ('done', 'failed') AND j.expires_at <= ?)`
 
 // Jobs lists the jobs of the tenant, newest first. A finished job past
 // its expiry is listed as expired (and found by the state filter
-// expired, not by done or failed).
+// expired, not by done or failed), without its invoice facts.
 func (d *DB) Jobs(ctx context.Context, tenantID int64, f JobFilter) ([]*Job, error) {
 	now := d.now()
 	if !Storable(f.Before) {
 		return nil, ErrNotFound
 	}
-	if !Storable(f.Mode) || !Storable(f.State) || !Storable(f.Verdict) {
+	if !Storable(f.Mode) || !Storable(f.State) || !Storable(f.Verdict) || !Storable(f.Query) {
 		return nil, nil
 	}
 	where := []string{"j.tenant_id = ?"}
@@ -214,6 +279,13 @@ func (d *DB) Jobs(ctx context.Context, tenantID int64, f JobFilter) ([]*Job, err
 	}
 	if f.Verdict != "" {
 		where, args = append(where, "j.verdict = ?"), append(args, f.Verdict)
+	}
+	if q := strings.TrimSpace(f.Query); q != "" {
+		pat := "%" + likeEscaper.Replace(strings.ToLower(q)) + "%"
+		// A job past its expiry is listed without its facts, so it is
+		// not found by them either.
+		where = append(where, `((j.inv_search LIKE ? ESCAPE '\' AND NOT `+pastExpiry+`) OR LOWER(j.input_name) LIKE ? ESCAPE '\')`)
+		args = append(args, pat, now, pat)
 	}
 	switch f.State {
 	case "":
@@ -245,7 +317,7 @@ func (d *DB) Jobs(ctx context.Context, tenantID int64, f JobFilter) ([]*Job, err
 	js, err := collectJobs(rows)
 	for _, j := range js {
 		if (j.State == StateDone || j.State == StateFailed) && j.ExpiresAt.Unix() <= now {
-			j.State = StateExpired
+			j.State, j.Summary.Invoice = StateExpired, Invoice{}
 		}
 	}
 	return js, err
@@ -346,9 +418,13 @@ func (d *DB) FinishJob(ctx context.Context, tenantID int64, id, owner string, s 
 			return err
 		}
 		q := `UPDATE jobs SET state = ?, finished_at = ?, expires_at = ?, verdict = ?,
-			valid = ?, format = ?, en16931 = ?, cius = ?, duration_ms = ?, error = ?, count_key = ?
+			valid = ?, format = ?, en16931 = ?, cius = ?, duration_ms = ?, error = ?, count_key = ?,
+			inv_number = ?, inv_date = ?, inv_type = ?, inv_currency = ?, inv_seller = ?, inv_buyer = ?,
+			inv_amount = ?, inv_search = ?
 			WHERE tenant_id = ? AND id = ? AND state = 'running'`
-		args := []any{state, d.now(), expires.Unix(), s.Verdict, valid, s.Format, s.EN16931, s.CIUS, dur, errText, s.Key, tenantID, id}
+		v := s.Invoice.clean()
+		args := []any{state, d.now(), expires.Unix(), s.Verdict, valid, s.Format, s.EN16931, s.CIUS, dur, errText, s.Key,
+			v.Number, v.Date, v.Type, v.Currency, v.Seller, v.Buyer, v.Amount, v.search(), tenantID, id}
 		if owner != "" {
 			q += ` AND lease_owner = ?`
 			args = append(args, owner)
@@ -460,7 +536,7 @@ func (d *DB) ExpireJobs(ctx context.Context, limit int) ([]*Job, error) {
 			return err
 		}
 		for _, j := range js {
-			if _, err := tx.ExecContext(ctx, `UPDATE jobs SET state = 'expired' WHERE id = ?`, j.ID); err != nil {
+			if _, err := tx.ExecContext(ctx, `UPDATE jobs SET state = 'expired', `+clearFacts+` WHERE id = ?`, j.ID); err != nil {
 				return err
 			}
 		}
@@ -493,6 +569,11 @@ func (d *DB) ExpiringJobs(ctx context.Context, after *Job, limit int) ([]*Job, e
 	return collectJobs(rows)
 }
 
+// clearFacts empties the invoice facts of an expired job: its invoice
+// has left the buffer, and the row is kept only for a while to say so.
+const clearFacts = `inv_number = '', inv_date = '', inv_type = '', inv_currency = '', inv_seller = '',
+	inv_buyer = '', inv_amount = '', inv_search = ''`
+
 // MarkExpired moves the jobs of ids, finished (done or failed), to
 // expired, in one transaction; a job deleted or changed meanwhile is
 // left as it is.
@@ -502,7 +583,7 @@ func (d *DB) MarkExpired(ctx context.Context, ids []string) error {
 	}
 	return d.tx(ctx, func(tx *dbTx) error {
 		for _, id := range ids {
-			if _, err := tx.ExecContext(ctx, `UPDATE jobs SET state = 'expired' WHERE id = ? AND state IN ('done', 'failed')`, id); err != nil {
+			if _, err := tx.ExecContext(ctx, `UPDATE jobs SET state = 'expired', `+clearFacts+` WHERE id = ? AND state IN ('done', 'failed')`, id); err != nil {
 				return err
 			}
 		}
