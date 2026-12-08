@@ -49,6 +49,9 @@ the API, the panel and batch summaries; `q` searches them).
 Redelivery of callbacks is done (section 5, "API, jobs and callbacks":
 `POST /jobs/{id}/callback` and `/batches/{id}/callback`, a Callbacks page
 in the tenant panel and the callback on the job and batch pages).
+E-mail notifications of the tenants are done (section 5, "API, jobs and
+callbacks": failed callbacks, expiring API keys, a failing mailbox, the
+daily quota, by the platform's SMTP server `notify.*`).
 A German user handbook for operators and tenants is
 [handbuch.md](handbuch.md); its commands were run against the server,
 and its screenshots (`docs/handbuch/`) come from those runs.
@@ -300,6 +303,8 @@ Main database (`main.db`):
   `audit.retention` hourly.
 - `deleted_tenants(id PK, slug, deleted_at)`: the ids of deleted tenants,
   never given again (the measurement counts by tenant id).
+- `notices(tenant_id, notice_key, created_at, PK (tenant_id, notice_key))`:
+  the events of the e-mail notifications already mailed (section 5).
 
 Measurement database (`measure.db`):
 
@@ -1829,6 +1834,23 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   whose job or batch is past its expiry is marked expired in the list,
   without the button, and the overview counts only failed deliveries
   that can still be made again (review BU1).
+- E-mail notifications (`notify.*`): a sweep every `notify.interval`
+  under the leader lease `notify.sweep` mails each enabled tenant its new
+  events in one message: a callback failed for good (last 7 days), an
+  API key expiring within `notify.key_warning`, the mailbox of the e-mail
+  ingestion failing, the daily quota used up. Recipients: the enabled
+  owners, the addresses the owners set (at most 10) or nobody
+  (`settings_json` `notify`, `notify_to`; audit `settings.change`).
+  Decisions: the platform's own SMTP server, not the tenant's (most
+  tenants have no mail account here, and a failing tenant mailbox is one
+  of the events); each event has a key (kind, what, when: a redelivered
+  callback that fails again is a new event) kept in `notices` (migration
+  0024) after the mail was sent, and removed once the event is no longer
+  current, so it is sent once and again only if it comes back; a mail
+  that fails records nothing and is tried at the next sweep; no
+  notifications for administrators (worker or outbox trouble is the
+  metrics' job). The panel's Settings send a test mail, the CLI has
+  `notify test` and `notify pending`.
 
 ### Fairness and limits
 

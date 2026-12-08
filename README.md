@@ -790,6 +790,13 @@ with their defaults; the main ones:
 | `mail.max_mails` | `50` | Mails taken from a mailbox in one poll; the rest at the next |
 | `mail.allow_private` | `false` | Allow mail servers on loopback, private, link-local or other non-public addresses (checked after DNS); `mail.allow_networks` / `mail.deny_networks` allow or deny networks one by one, as for callbacks |
 | `mail.allow_insecure` | `false` | Allow connections without TLS (development only) |
+| `notify.smtp_host`, `.smtp_port`, `.security` | none, `587`, `starttls` | The platform's SMTP server for the [e-mail notifications](#e-mail-notifications); empty host: no notifications. `security`: `starttls`, `tls` (port 465) or `plain` (no TLS: a relay on the same host) |
+| `notify.username`, `.password`, `.password_file` | | SMTP login (PLAIN), used if the server offers AUTH |
+| `notify.from` | | Sender address of the notifications (required with a host) |
+| `notify.interval` | `15m` | How often the events are looked for (at least `1m`) |
+| `notify.key_warning` | `168h` | How long before its expiry an API key is notified |
+| `notify.panel_url` | | Address of a tenant's panel with `{tenant}` for its slug (`https://invocheck.example.com/{tenant}/panel/`), for a link in each mail; empty: no link |
+| `notify.timeout` | `30s` | One connection to the SMTP server |
 | `oidc.allow_private` | `false` | Allow OIDC providers on loopback, private, link-local or other non-public addresses (an IdP in the internal network) |
 | `oidc.allow_insecure` | `false` | Allow `http://` issuers (development only) |
 | `oidc.timeout` | `10s` | One request to an OIDC provider |
@@ -894,6 +901,8 @@ $S retention reconcile   # records the archives made after the backup
 $S keys generate         # a new master key for blob.encryption (printed once)
 $S keys status           # master keys, data keys, encrypted archives per tenant
 $S keys rotate           # rewraps the data keys with the active master key (-data-keys: new ones too)
+$S notify test ops@example.com   # a test mail by the SMTP server of notify
+$S notify pending        # each tenant's events of the e-mail notifications, sent or not yet
 $S retention encrypt     # encrypts the archives written before encryption was on
 ```
 
@@ -937,7 +946,7 @@ Pages:
 | Callback secret | owners | whether one is set; generate a new one (shown once; it replaces the old one at once) |
 | E-mail | owners | the [e-mail ingestion](#e-mail-ingestion): the IMAP mailbox (server, port, TLS or STARTTLS, user, password or OAuth2 token, folder, folder of done mails, poll interval) and the answers (nobody, the sender or a fixed address; SMTP server, user, password, sender address); the last poll and its error, and the recent mails with their checks and answers; only with `mail.enabled` |
 | OIDC login | owners | the redirect URI to register; on/off, issuer, client ID and secret (write only), scopes, e-mail/name/groups claims, allowed groups, auto provisioning (only if an administrator allows OIDC for the tenant) |
-| Settings | owners | default report language; buffer TTL (`48h`, `7d`; empty is `buffer.ttl`; at most `buffer.max_ttl`); require [two-factor login](#two-factor-login) of every user with a password |
+| Settings | owners | default report language; buffer TTL (`48h`, `7d`; empty is `buffer.ttl`; at most `buffer.max_ttl`); require [two-factor login](#two-factor-login) of every user with a password; who gets the [e-mail notifications](#e-mail-notifications) (the owners, up to ten addresses, or nobody) and a test mail to them |
 | Audit log | owners | the tenant's [audit log](#audit-log-backup-and-tenant-data), newest first, filtered by action |
 | Data export | owners | all data of the tenant as a ZIP file, as the administrators' export (see [Audit log, backup and tenant data](#audit-log-backup-and-tenant-data)); in the navigation only when the retention service runs, which the export needs |
 
@@ -1091,6 +1100,33 @@ without redirects), and must use TLS unless `mail.allow_insecure`.
 With several gateways on PostgreSQL one of them polls (the lease
 `mail.poll`). Workers and measurement servers older than the e-mail
 ingestion refuse the mode `mail`: update them before the gateways.
+
+#### E-mail notifications
+
+With `notify.smtp_host` and `notify.from` set, the server mails each
+tenant what needs its attention, so nobody has to watch the panel for it:
+
+- a callback of a job or batch that failed for good (after all retries;
+  in the last 7 days), with its attempts and the last HTTP status or
+  error;
+- an API key that expires within `notify.key_warning` (7 days);
+- the mailbox of the [e-mail ingestion](#e-mail-ingestion) failing (its
+  error; again if it works and then fails anew);
+- the daily quota of the [tenant limits](#tenant-limits-and-fair-scheduling)
+  used up.
+
+Every `notify.interval` (one gateway under a lease on PostgreSQL) the
+server looks for these events of each enabled tenant and sends the new
+ones in one mail (German or English, by the tenant's language) to the
+tenant's enabled owners, or to the addresses its owners chose under
+Settings (or to nobody). Each event is mailed once: the table `notices`
+records it, and drops it when the event is over (the key expired, the
+mailbox works again), so the same event coming back is mailed again. A
+mail that could not be sent is tried again at the next sweep; the log
+says why (`notify: a tenant's notification failed`). Settings has a
+button for a test mail to the recipients; on the server,
+`notify test ADDRESS` sends one and `notify pending` lists each tenant's
+current events, sent or not, with their recipients.
 
 #### Rule profiles
 

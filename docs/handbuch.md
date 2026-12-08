@@ -176,6 +176,7 @@ $S db copy -db measure   # data_dir/measure.db in measurement.database.dsn
 | `jobs.workers` | `0` | Prüfungen gleichzeitig; 0 = CPUs, 2 bis 4 |
 | `buffer.ttl` | `24h` | wie lange fertige Prüfungen im Puffer bleiben |
 | `http.insecure_cookies` | `false` | nur für Entwicklung über HTTP ohne `localhost` |
+| `notify.smtp_host`, `notify.from` | | SMTP-Server und Absender der Benachrichtigungen per E-Mail (4.3); leer: keine |
 
 ## 2. Erste Schritte
 
@@ -508,7 +509,7 @@ Telefon und im dunklen Farbschema.
 | Benutzer, API-Schlüssel, Callback-Geheimnis | Inhaber | siehe Kapitel 2 und 3.3 |
 | E-Mail | Inhaber | E-Mail-Eingang (3.5) |
 | OIDC-Anmeldung | Inhaber | Single Sign-on (2.3), wenn der Administrator es erlaubt |
-| Einstellungen | Inhaber | Sprache der Berichte, Pufferzeit (`48h`, `7d`; höchstens `buffer.max_ttl`), Zwei-Faktor-Pflicht (2.2) |
+| Einstellungen | Inhaber | Sprache der Berichte, Pufferzeit (`48h`, `7d`; höchstens `buffer.max_ttl`), Zwei-Faktor-Pflicht (2.2), Empfänger der Benachrichtigungen (4.3) und Testmail |
 | Protokoll | Inhaber | das Audit-Log des Mandanten |
 | Datenexport | Inhaber | alle Daten des Mandanten als ZIP (DSGVO) |
 
@@ -553,6 +554,25 @@ $S tenant disable acme
 $S tenant enable acme
 $S tenant set-buffer-ttl acme 72h
 $S audit list -tenant acme -action login
+```
+
+### 4.3 Benachrichtigungen per E-Mail
+
+Ist `notify.smtp_host` gesetzt (mit `notify.smtp_port`, `notify.security`
+`starttls`/`tls`/`plain`, `notify.username`, `notify.password` und
+`notify.from`), meldet der Server jedem Mandanten alle `notify.interval`
+(15 Minuten) neue Ereignisse in einer Mail: endgültig fehlgeschlagene
+Callbacks, API-Schlüssel, die innerhalb von `notify.key_warning` (7 Tage)
+ablaufen, ein Postfach des E-Mail-Eingangs, das nicht abgeholt werden
+kann, und das aufgebrauchte Tageskontingent. Empfänger sind die aktiven
+Inhaber oder die Adressen, die die Inhaber unter „Einstellungen“ angeben;
+jedes Ereignis wird einmal gemeldet. `notify.panel_url`
+(`https://invocheck.example.com/{tenant}/panel/`) fügt einen Link ins
+Panel an.
+
+```bash
+invocheck-server notify test ops@example.com   # Testmail über den SMTP-Server
+invocheck-server notify pending                # Ereignisse je Mandant, gemeldet oder offen
 ```
 
 ## 5. Statistik und Zählregeln

@@ -484,3 +484,21 @@ Audit-Log `callback.redeliver` (nur aus dem Panel). Migration 0023 legt
 nur einen Index an. Offen: kein Verlauf der einzelnen Versuche (nur der
 letzte), kein Test-Callback auf Knopfdruck, keine Benachrichtigung bei
 fehlgeschlagenen Callbacks.
+
+## Benachrichtigungen per E-Mail (2026-12-08)
+
+Gewählt, weil ein Mandant bisher nur im Panel sah, was seine Aufmerksamkeit
+braucht: ein endgültig fehlgeschlagener Callback (nach etwa 45 Stunden),
+ein bald ablaufender API-Schlüssel (danach scheitert seine Anbindung), ein
+Postfach des E-Mail-Eingangs, das nicht mehr abgeholt werden kann, und das
+aufgebrauchte Tageskontingent. Neu: mit `notify.smtp_host` und
+`notify.from` sendet der Server (alle `notify.interval`, unter der
+Leader-Lease `notify.sweep`) jedem aktiven Mandanten die neuen Ereignisse
+in einer Mail, an die aktiven Inhaber oder an bis zu zehn Adressen, die
+die Inhaber unter „Einstellungen“ wählen (oder an niemanden), mit Knopf
+für eine Testmail. Jedes Ereignis wird einmal gemeldet (Tabelle
+`notices`, Migration 0024), endet es (Schlüssel abgelaufen, Postfach geht
+wieder), wird sein Eintrag gelöscht. Eine Mail, die nicht ankam, wird
+beim nächsten Durchlauf erneut versucht. CLI: `notify test ADRESSE`,
+`notify pending`. Offen: keine Benachrichtigungen für Administratoren,
+keine Auswahl einzelner Ereignisarten, keine HTML-Mail.
