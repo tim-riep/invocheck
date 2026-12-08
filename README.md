@@ -140,6 +140,15 @@ func main() {
   the errors of the CIUS in a group of their own.
 - `Report.EN16931` names the release of CEN that checked the invoice, for
   example `CEN 1.3.16`; the report and the command line tool show it.
+- `Report.Document` (`document` in the JSON) holds the main facts of the
+  invoice, read from its BillingDocument: number (BT-1), issue date
+  (BT-2), type code (BT-3), currency (BT-5), buyer reference (BT-10),
+  seller (BT-27) and its VAT identifier (BT-31), buyer (BT-44), total
+  with VAT (BT-112) and amount due (BT-115), as written, at most 200
+  characters each; `nil` if the invoice could not be mapped. The server
+  keeps them with each check (see the Checks page and `q=` of the job
+  list); they reach the gateway from a remote worker in the report, so
+  workers must be updated for the checks they do to have them.
 - `Location`, `Line` and `Col` always refer to the input: the findings of
   CEN and of a CIUS have the place their publisher reports, with the
   prefixes of the syntax (`/Invoice[1]/cac:LegalMonetaryTotal[1]`). The

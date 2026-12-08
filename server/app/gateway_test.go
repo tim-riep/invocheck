@@ -50,6 +50,11 @@ func TestGateway(t *testing.T) {
 	if j := f.wait(t, "acme", id); j.Status != "done" {
 		t.Fatalf("poll job %+v", j)
 	}
+	// The facts of the invoice come from the worker with the report (it
+	// sends no BillingDocument), and the search finds the job.
+	if _, b := f.do(t, "GET", "acme", "/api/v1/jobs?q=re-2026-0001&mode=poll"); !strings.Contains(string(b), `"invoice":{"number":"RE-2026-0001","issue_date":"2026-10-17"`) {
+		t.Errorf("search of a job checked by a worker: %.600s", b)
+	}
 	if calls[0].Load() < 2 || calls[1].Load() < 2 {
 		t.Errorf("checks per worker: %d, %d", calls[0].Load(), calls[1].Load())
 	}

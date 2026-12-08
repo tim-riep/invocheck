@@ -30,3 +30,14 @@ func TestInvoiceFacts(t *testing.T) {
 		}
 	}
 }
+
+// A remote worker's report has the library's facts and no
+// BillingDocument: they are taken.
+func TestInvoiceFactsOfTheReport(t *testing.T) {
+	rep := &invocheck.Report{Format: invocheck.CII, Document: &invocheck.Document{Number: "R-7", IssueDate: "2026-12-02",
+		TypeCode: "380", Currency: "EUR", Seller: "S", Buyer: "B", Total: "12.00", AmountDue: "10.00"}}
+	want := store.Invoice{Number: "R-7", Date: "2026-12-02", Type: "380", Currency: "EUR", Seller: "S", Buyer: "B", Amount: "10.00"}
+	if got := invoiceFacts(rep); got != want {
+		t.Errorf("facts %+v, want %+v", got, want)
+	}
+}

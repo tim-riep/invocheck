@@ -958,6 +958,23 @@ components:
         explanation: {type: string, description: What the verdict means, in a sentence.}
         html: {type: string, description: The HTML report, with html=1 only.}
         profile: {$ref: "#/components/schemas/AppliedProfile"}
+        document:
+          type: object
+          description: >-
+            The main facts of the invoice, read from it; absent if it could
+            not be read. A fact the invoice does not give is absent; amounts
+            are the decimals as written.
+          properties:
+            number: {type: string, description: Invoice number (BT-1).}
+            issue_date: {type: string, description: Issue date (BT-2)., examples: ["2026-11-20"]}
+            type_code: {type: string, description: Invoice type code (BT-3)., examples: ["380"]}
+            currency: {type: string, description: Invoice currency (BT-5)., examples: [EUR]}
+            seller: {type: string, description: Seller name (BT-27).}
+            buyer: {type: string, description: Buyer name (BT-44).}
+            seller_vat_id: {type: string, description: Seller VAT identifier (BT-31).}
+            buyer_reference: {type: string, description: Buyer reference (BT-10).}
+            total: {type: string, description: Invoice total with VAT (BT-112)., examples: ["10488.04"]}
+            amount_due: {type: string, description: Amount due for payment (BT-115).}
     JobStatus:
       type: string
       enum: [queued, running, done, failed, expired]

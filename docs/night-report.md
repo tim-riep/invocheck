@@ -441,4 +441,9 @@ Stapel-Zusammenfassungen (JSON, CSV, HTML, Panel) und der Datenexport
 nennen sie je Datei. Gewählt, weil Mandanten bisher eine bestimmte
 Rechnung nur über Datum oder Dateiname wiederfanden. Die Angaben liegen
 in der Tabelle `jobs` (Migration 0021) und werden geleert, sobald der
-Job abläuft; Worker brauchen keine Änderung.
+Job abläuft. Nachtrag: anfangs las der Gateway die Angaben aus dem
+BillingDocument des Berichts, das ein entfernter Worker nicht mitschickt;
+Prüfungen über Worker hatten so keine Angaben. Jetzt liest die Bibliothek
+sie (`Report.Document`, `document` im JSON des Berichts, auch in der
+CLI) und sie kommen mit dem Bericht vom Worker; Worker müssen dafür
+aktualisiert werden (ältere liefern weiter keine Angaben).

@@ -27,9 +27,16 @@ type billingDocument struct {
 	} `xml:"DocumentTotals"`
 }
 
-// invoiceFacts reads the facts of the invoice from the report's
+// invoiceFacts returns the facts of the invoice: Report.Document, else
+// (a report of a worker older than it) read from the report's
 // BillingDocument; none if the input could not be mapped.
 func invoiceFacts(rep *invocheck.Report) store.Invoice {
+	// The library's facts: a remote worker sends them in the report,
+	// without the BillingDocument.
+	if d := rep.Document; d != nil {
+		return store.Invoice{Number: d.Number, Date: d.IssueDate, Type: d.TypeCode, Currency: d.Currency,
+			Seller: d.Seller, Buyer: d.Buyer, Amount: d.AmountDue}
+	}
 	if len(rep.BillingDocument) == 0 || rep.Format == invocheck.Unknown {
 		return store.Invoice{}
 	}
