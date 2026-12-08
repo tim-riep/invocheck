@@ -167,3 +167,33 @@ func TestPDF(t *testing.T) {
 		t.Errorf("exit %d\n%s%s", code, out, errOut)
 	}
 }
+
+func TestProfileFlags(t *testing.T) {
+	const xr = "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0"
+	valid := cases + "/BASE/valid-header-invoice.xml"
+	rules := filepath.Join(t.TempDir(), "acme.sch")
+	os.WriteFile(rules, []byte(`<schema xmlns="http://purl.oclc.org/dsdl/schematron"><ns prefix="en" uri="https://xsd.riep-tech.de/electronic-invoicing/europe"/>
+	  <pattern><rule context="en:BillingDocument"><report id="ACME-1" test="true()">Always.</report></rule></pattern></schema>`), 0o644)
+	evil := filepath.Join(t.TempDir(), "evil.xsl")
+	os.WriteFile(evil, []byte(`<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"><xsl:include href="x.xsl"/></xsl:stylesheet>`), 0o644)
+	for name, tc := range map[string]struct {
+		args []string
+		code int
+		out  string
+	}{
+		"cius":          {[]string{"-lang", "en", "-cius", xr, valid}, 3, "REJECTION RECOMMENDED"},
+		"cius lowered":  {[]string{"-lang", "en", "-cius", xr, "-severity", "BR-DE-23-b=warning", valid}, 0, "VALID"},
+		"unknown cius":  {[]string{"-cius", "urn:x", valid}, 2, ""},
+		"bad severity":  {[]string{"-severity", "BR-1=loud", valid}, 2, ""},
+		"rules":         {[]string{"-lang", "en", "-rules", rules, valid}, 3, "ACME-1"},
+		"rules lowered": {[]string{"-lang", "en", "-rules", rules, "-severity", "ACME-1=info", valid}, 0, "VALID"},
+		"refused rules": {[]string{"-rules", evil, valid}, 2, ""},
+	} {
+		t.Run(name, func(t *testing.T) {
+			code, out, errOut := invoke(t, "", tc.args...)
+			if code != tc.code || !strings.Contains(out, tc.out) {
+				t.Errorf("exit %d, want %d; want %q in\n%s%s", code, tc.code, tc.out, out, errOut)
+			}
+		})
+	}
+}

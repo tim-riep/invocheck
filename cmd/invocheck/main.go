@@ -76,6 +76,27 @@ func text(lang, key string) string {
 	return texts[key][0]
 }
 
+// severityFlag collects -severity RULE=severity.
+type severityFlag struct{ m map[string]invocheck.Severity }
+
+func (f *severityFlag) String() string { return "" }
+
+func (f *severityFlag) Set(v string) error {
+	rule, sev, ok := strings.Cut(v, "=")
+	if !ok || strings.TrimSpace(rule) == "" {
+		return errors.New("use RULE=fatal|warning|info")
+	}
+	var s invocheck.Severity
+	if err := s.UnmarshalText([]byte(strings.TrimSpace(sev))); err != nil {
+		return err
+	}
+	if f.m == nil {
+		f.m = map[string]invocheck.Severity{}
+	}
+	f.m[strings.TrimSpace(rule)] = s
+	return nil
+}
+
 type fileReport struct {
 	File string `json:"file"`
 	*invocheck.Report
@@ -88,8 +109,13 @@ func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.
 	htmlOut := fl.String("html", "", "write the HTML report to this file")
 	asJSON := fl.Bool("json", false, "print the reports as JSON, without HTML")
 	timeout := fl.Duration("timeout", 0, "stop the check of a file after this time, such as 30s (0: no limit)")
+	cius := fl.String("cius", "", "check this CIUS (its specification identifier, BT-24) when the invoice names none")
+	forceCIUS := fl.Bool("force-cius", false, "check the CIUS of -cius even if the invoice names another")
+	var severities severityFlag
+	fl.Var(&severities, "severity", "set the severity of a rule, such as BR-DE-15=warning (repeatable)")
+	rulesFile := fl.String("rules", "", "check these rules of your own too: XSLT reporting SVRL, or ISO Schematron")
 	fl.Usage = func() {
-		fmt.Fprintln(stderr, "usage: invocheck [-lang de|en] [-html out.html] [-json] [-timeout 30s] file...")
+		fmt.Fprintln(stderr, "usage: invocheck [-lang de|en] [-html out.html] [-json] [-timeout 30s] [-cius id [-force-cius]] [-severity RULE=sev] [-rules file] file...")
 		fmt.Fprintln(stderr, "\nChecks e-invoices (UBL 2.1, UN/CEFACT CII D16B) against EN 16931, with the rules of CEN.")
 		fmt.Fprintln(stderr, "Exit code 0: valid, 1: findings, 2: error.")
 		fmt.Fprintln(stderr)
@@ -107,9 +133,26 @@ func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.
 		return exitError
 	}
 
+	prof := &invocheck.Profile{CIUS: *cius, ForceCIUS: *forceCIUS, Severities: severities.m}
+	if *cius != "" && !invocheck.ValidCIUS(*cius) {
+		fmt.Fprintf(stderr, "-cius: unknown CIUS %q\n", *cius)
+		return exitError
+	}
+	if *rulesFile != "" {
+		src, err := os.ReadFile(*rulesFile)
+		if err != nil {
+			fmt.Fprintln(stderr, err)
+			return exitError
+		}
+		if prof.Rules, err = invocheck.CompileRules(filepath.Base(*rulesFile), src, invocheck.RuleLimits{}); err != nil {
+			fmt.Fprintln(stderr, err)
+			return exitError
+		}
+	}
 	c, err := invocheck.New(invocheck.Options{
 		Language: *lang,
 		SkipHTML: *htmlOut == "",
+		Profile:  prof,
 	})
 	if err != nil {
 		fmt.Fprintln(stderr, err)
