@@ -50,7 +50,16 @@ func fakeAPI(t *testing.T) (*httptest.Server, *atomic.Int64) {
 			id := verdict(b) + strings.Repeat("x", jobs)
 			mu.Unlock()
 			w.WriteHeader(202)
-			json.NewEncoder(w).Encode(map[string]string{"status": "queued", "url": "/acme/api/v1/jobs/" + id})
+			json.NewEncoder(w).Encode(map[string]string{"id": id, "status": "queued", "url": "/acme/api/v1/jobs/" + id})
+			if cb := r.Header.Get("X-Callback-Url"); cb != "" {
+				// The callback: the job's JSON, after the answer.
+				go func() {
+					now := time.Now()
+					body, _ := json.Marshal(map[string]any{"id": id, "status": "done", "created_at": now.Add(-time.Second), "started_at": now,
+						"report": map[string]string{"verdict": verdict(b)}})
+					http.Post(cb, "application/json", bytes.NewReader(body))
+				}()
+			}
 		case r.Method == "GET" && strings.HasPrefix(r.URL.Path, "/acme/api/v1/jobs/"):
 			id := strings.TrimPrefix(r.URL.Path, "/acme/api/v1/jobs/")
 			mu.Lock()
@@ -143,5 +152,83 @@ func TestRunOptions(t *testing.T) {
 		if _, err := Run(context.Background(), o); err == nil {
 			t.Errorf("%+v: no error", o)
 		}
+	}
+}
+
+// TestRunTenants loads two tenants, a noisy one with a burst and a quiet
+// one, with sync checks, polled jobs and callback jobs, and measures
+// them per tenant.
+func TestRunTenants(t *testing.T) {
+	srv, _ := fakeAPI(t)
+	cr := &Receiver{Timeout: 5 * time.Second}
+	cbs := httptest.NewServer(cr)
+	defer cbs.Close()
+	cr.Base = cbs.URL + "/cb"
+	mix := []Invoice{{Name: "good", Data: []byte("<good/>")}, {Name: "pdf", Data: []byte("%PDF-1.7 good")}}
+	res, err := Run(context.Background(), Options{
+		Poll: time.Millisecond, Seed: 2, Callbacks: cr,
+		Tenants: []Tenant{
+			{Name: "noisy", API: srv.URL + "/acme/api/v1", Key: "k", Invoices: mix, Clients: 4, Requests: 40, Async: 0.3, Callback: 0.3,
+				Burst: &Burst{At: time.Millisecond, Clients: 3, Requests: 12}},
+			{Name: "quiet", API: srv.URL + "/acme/api/v1", Key: "k", Invoices: mix, Requests: 6, Callback: 1, Think: time.Millisecond},
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	count := func(tr *TenantResult) (n int) {
+		for _, m := range tr.Modes {
+			n += m.Done() + m.Failed()
+		}
+		return n
+	}
+	if len(res.Tenants) != 2 || res.Tenants[0].Name != "noisy" || count(res.Tenants[0]) != 52 || count(res.Tenants[1]) != 6 {
+		t.Fatalf("tenants %d, noisy %d checks (want 40+12), quiet %d (want 6)", len(res.Tenants), count(res.Tenants[0]), count(res.Tenants[1]))
+	}
+	q := res.Tenants[1].Modes[Callback]
+	if q.Done() != 6 || len(q.Waits) != 6 || q.WaitPercentile(50) != time.Second {
+		t.Errorf("quiet callbacks: %d done, waits %v, errors %v", q.Done(), q.Waits, q.Errors)
+	}
+	if res.Modes[Callback].Done() != q.Done()+res.Tenants[0].Modes[Callback].Done() || res.Tenants[0].Modes[Async].Done() == 0 {
+		t.Errorf("modes %+v", res.Modes)
+	}
+	var out bytes.Buffer
+	res.Write(&out)
+	for _, want := range []string{"tenant", "noisy", "quiet", "callback", "wait p95", "1000ms", "checks with a report"} {
+		if !strings.Contains(out.String(), want) {
+			t.Errorf("output lacks %q:\n%s", want, out.String())
+		}
+	}
+}
+
+func TestRunTenantsOptions(t *testing.T) {
+	inv := []Invoice{{Data: []byte("<good/>")}}
+	for _, o := range []Options{
+		{Tenants: []Tenant{{API: "http://x", Invoices: inv, Callback: 0.5}}},
+		{Tenants: []Tenant{{API: "http://x", Invoices: inv, Async: 0.6, Callback: 0.6}, {}}, Callbacks: &Receiver{}},
+		{Tenants: []Tenant{{API: "http://x"}}},
+	} {
+		if _, err := Run(context.Background(), o); err == nil {
+			t.Errorf("%+v: no error", o)
+		}
+	}
+}
+
+func TestEnlarge(t *testing.T) {
+	for _, in := range []string{
+		`<Invoice><cbc:ID>1</cbc:ID><cac:InvoiceLine><cbc:ID>1</cbc:ID></cac:InvoiceLine><x/></Invoice>`,
+		`<rsm:X><ram:IncludedSupplyChainTradeLineItem a="1"><ram:IncludedSupplyChainTradeLineItemX/></ram:IncludedSupplyChainTradeLineItem></rsm:X>`,
+	} {
+		out, err := Enlarge([]byte(in), 3)
+		if err != nil {
+			t.Fatal(err)
+		}
+		line := lineStart.FindStringSubmatch(in)[1]
+		if n := strings.Count(string(out), "</"+line+">"); n != 4 || !strings.HasSuffix(string(out), in[len(in)-8:]) {
+			t.Errorf("%d lines in %s", n, out)
+		}
+	}
+	if _, err := Enlarge([]byte("<Invoice/>"), 2); err == nil {
+		t.Error("no error without a line")
 	}
 }

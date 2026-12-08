@@ -88,3 +88,39 @@ func TestLoadtestStaysInProcess(t *testing.T) {
 		t.Errorf("the load test reached the configured workers or measurement server %d times", n)
 	}
 }
+
+// TestLoadtestProfile runs the profile of several tenants against a
+// server in the process, with callback jobs to the run's receiver.
+func TestLoadtestProfile(t *testing.T) {
+	cfg := config.Default()
+	cfg.DataDir = t.TempDir()
+	var out, errb bytes.Buffer
+	code := command(cfg, []string{"loadtest", "-profile", "tenants", "-invoices", "../../../tests/scenarios/advance-payment/valid-*.xml", "-large", "50", "-c", "2", "-d", "3s", "-poll", "10ms", "-lang", "en"}, nil, &out, &errb)
+	if code != 0 {
+		t.Fatalf("exit %d: %s %s", code, out.String(), errb.String())
+	}
+	for _, want := range []string{"profile tenants: 3 invoices", "noisy", "quiet-1", "quiet-3", "callback", "wait p95", "callback verdict"} {
+		if !strings.Contains(out.String(), want) {
+			t.Errorf("output lacks %q:\n%s", want, out.String())
+		}
+	}
+	if strings.Contains(out.String(), "failed (") || errb.Len() > 0 {
+		t.Errorf("failures:\n%s\n%s", out.String(), errb.String())
+	}
+}
+
+func TestLoadtestProfileUsage(t *testing.T) {
+	cfg := config.Default()
+	inv := "../../../tests/scenarios/advance-payment/valid-ubl.xml"
+	for _, args := range [][]string{
+		{"loadtest", "-profile", "nope", "-invoices", inv},
+		{"loadtest", "-profile", "tenants", "-url", "http://localhost:1/{tenant}/api/v1", "-keys", "noisy=a", "-invoices", inv},
+		{"loadtest", "-profile", "tenants", "-url", "http://localhost:1/x/api/v1", "-keys", "noisy=a,quiet-1=b,quiet-2=c,quiet-3=d", "-invoices", inv},
+		{"loadtest", "-large", "5", "-invoices", "../../../go.mod"},
+	} {
+		var out, errb bytes.Buffer
+		if code := command(cfg, args, nil, &out, &errb); code == 0 {
+			t.Errorf("%v: exit 0", args)
+		}
+	}
+}
