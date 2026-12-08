@@ -195,13 +195,14 @@ func jobFilter(q url.Values) store.JobFilter {
 	if len(f.Query) > maxQuery {
 		f.Query = strings.ToValidUTF8(f.Query[:maxQuery], "")
 	}
+	f.Seller = q.Get("seller") // exact, as the sellers page links it
 	return f
 }
 
 // filterQuery is the query string of f's filters, without the page.
 func filterQuery(f store.JobFilter) url.Values {
 	v := url.Values{}
-	for k, s := range map[string]string{"mode": f.Mode, "state": f.State, "verdict": f.Verdict, "q": f.Query} {
+	for k, s := range map[string]string{"mode": f.Mode, "state": f.State, "verdict": f.Verdict, "q": f.Query, "seller": f.Seller} {
 		if s != "" {
 			v.Set(k, s)
 		}
@@ -236,7 +237,7 @@ func (p *Panel) jobsPage(w http.ResponseWriter, r *http.Request, rq *request) {
 	v.Data = map[string]any{"Jobs": js, "Next": next, "TTL": formatTTL(ttl), "Filter": f,
 		"CSV":   template.URL(filterQuery(f).Encode()),
 		"Modes": jobModes, "States": jobStates, "Verdicts": verdicts,
-		"Filtered": f.Mode != "" || f.State != "" || f.Verdict != "" || f.Query != ""}
+		"Filtered": f.Mode != "" || f.State != "" || f.Verdict != "" || f.Query != "" || f.Seller != ""}
 	p.render(w, http.StatusOK, "jobs", v)
 }
 

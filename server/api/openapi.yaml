@@ -281,12 +281,58 @@ paths:
             name contains this text (ignoring case). Keep it in the next
             page's request.
           schema: {type: string, maxLength: 200}
+        - name: seller
+          in: query
+          description: >-
+            Only jobs whose invoice names this seller (BT-27), exactly as
+            GET /api/v1/sellers lists it. Keep it in the next page's
+            request.
+          schema: {type: string, maxLength: 200}
       responses:
         "200":
           description: A page of jobs, without their reports.
           content:
             application/json:
               schema: {$ref: "#/components/schemas/JobList"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+        "500": {$ref: "#/components/responses/InternalError"}
+  /api/v1/sellers:
+    get:
+      operationId: listSellers
+      tags: [jobs]
+      summary: The sellers of the checked invoices, with their checks by verdict
+      description: |
+        Groups the tenant's done jobs in the buffer by the seller the
+        invoice names (BT-27, as written; jobs past their expiry and
+        invoices without a seller are left out) and counts them by
+        verdict. The order problems puts the sellers with the most invalid
+        or rejected invoices first. GET /api/v1/jobs?seller= lists a
+        seller's jobs.
+      parameters:
+        - name: q
+          in: query
+          description: Only sellers whose name contains this text (ignoring case).
+          schema: {type: string, maxLength: 200}
+        - name: order
+          in: query
+          description: >-
+            problems (most invalid or rejected first, then most checks),
+            checks (most first), last (newest check first) or name. Ties go
+            by name.
+          schema: {type: string, enum: [problems, checks, last, name], default: problems}
+        - name: limit
+          in: query
+          schema: {type: integer, minimum: 1, maximum: 1000, default: 100}
+      responses:
+        "200":
+          description: The sellers, and how many match beyond the limit.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/SellerList"}
         "400": {$ref: "#/components/responses/BadRequest"}
         "401": {$ref: "#/components/responses/Unauthorized"}
         "403": {$ref: "#/components/responses/Forbidden"}
@@ -1153,6 +1199,26 @@ components:
         shares:
           type: array
           items: {$ref: "#/components/schemas/Share"}
+    Seller:
+      type: object
+      required: [name, checks, valid, invalid, reject, unchecked, problem_percent, last_check]
+      properties:
+        name: {type: string, description: The seller's name (BT-27) as written, at most 200 bytes.}
+        checks: {type: integer, description: Its done jobs in the buffer.}
+        valid: {type: integer}
+        invalid: {type: integer}
+        reject: {type: integer}
+        unchecked: {type: integer}
+        problem_percent: {type: integer, description: Invalid and rejected in percent of checks, rounded down.}
+        last_check: {type: string, format: date-time, description: When its newest job was created.}
+    SellerList:
+      type: object
+      required: [sellers, total]
+      properties:
+        sellers:
+          type: array
+          items: {$ref: "#/components/schemas/Seller"}
+        total: {type: integer, description: All sellers that match; more than listed when the limit cut them.}
     CallbackState:
       type: object
       required: [url, state, attempts, max_attempts]

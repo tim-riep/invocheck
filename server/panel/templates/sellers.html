@@ -1,0 +1,37 @@
+{{define "content"}}
+<p>{{.T "sellers.intro" .Data.TTL}}</p>
+{{$f := .Data.Filter}}
+<form class="card filters" method="get" action="{{.Base}}/sellers">
+  <label>{{.T "jobs.search"}}
+    <input type="search" name="q" value="{{$f.Query}}" maxlength="200" placeholder="{{.T "sellers.search_hint"}}" title="{{.T "sellers.search_hint"}}">
+  </label>
+  <label>{{.T "sellers.order"}}
+    <select name="order">
+      {{range .Data.Orders}}<option value="{{.}}"{{if eq . $f.Order}} selected{{end}}>{{$.T (print "sellers.order." .)}}</option>{{end}}
+    </select>
+  </label>
+  <button type="submit">{{.T "jobs.filter"}}</button>
+  {{if $f.Query}}<a href="{{.Base}}/sellers">{{.T "jobs.reset"}}</a>{{end}}
+</form>
+<p><a href="{{.Base}}/sellers.csv?{{.Data.CSV}}">{{.T "sellers.csv"}}</a></p>
+{{if gt .Data.Total (len .Data.Sellers)}}<p>{{.T "sellers.more" (len .Data.Sellers) .Data.Total}}</p>{{end}}
+<table>
+<thead><tr><th>{{.T "job.seller"}}</th><th class="num">{{.T "sellers.checks"}}</th><th class="num">{{.T "verdict.valid"}}</th><th class="num">{{.T "verdict.invalid"}}</th><th class="num">{{.T "verdict.reject"}}</th><th class="num">{{.T "verdict.unchecked"}}</th><th class="num">{{.T "sellers.share"}}</th><th>{{.T "sellers.last"}}</th></tr></thead>
+<tbody>
+{{range .Data.Sellers}}
+<tr>
+  <td><a href="{{$.Base}}/jobs?seller={{.Name}}">{{.Name}}</a></td>
+  <td class="num">{{.Checks}}</td>
+  <td class="num">{{.Valid}}</td>
+  <td class="num">{{if .Invalid}}<a href="{{$.Base}}/jobs?seller={{.Name}}&amp;verdict=invalid">{{.Invalid}}</a>{{else}}0{{end}}</td>
+  <td class="num">{{if .Reject}}<a href="{{$.Base}}/jobs?seller={{.Name}}&amp;verdict=reject">{{.Reject}}</a>{{else}}0{{end}}</td>
+  <td class="num">{{.Unchecked}}</td>
+  <td class="num">{{.ProblemShare}} %</td>
+  <td>{{date .Last}}</td>
+</tr>
+{{else}}
+<tr><td colspan="8">{{.T "sellers.none"}}</td></tr>
+{{end}}
+</tbody>
+</table>
+{{end}}

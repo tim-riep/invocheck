@@ -362,14 +362,18 @@ const (
 	maxQuery = 200
 )
 
-// list is GET /jobs?limit=&before=&mode=&state=&verdict=.
+// list is GET /jobs?limit=&before=&mode=&state=&verdict=&q=&seller=.
 func (o Options) list(w http.ResponseWriter, r *http.Request) {
 	t := tenancy.FromContext(r.Context())
 	q := r.URL.Query()
 	f := store.JobFilter{Mode: q.Get("mode"), State: q.Get("state"), Verdict: q.Get("verdict"), Query: q.Get("q"),
-		Before: q.Get("before"), Limit: defaultPage}
+		Seller: q.Get("seller"), Before: q.Get("before"), Limit: defaultPage}
 	if len(f.Query) > maxQuery {
 		httpx.Error(w, http.StatusBadRequest, "bad_request", "q: at most "+strconv.Itoa(maxQuery)+" bytes")
+		return
+	}
+	if len(f.Seller) > maxQuery {
+		httpx.Error(w, http.StatusBadRequest, "bad_request", "seller: at most "+strconv.Itoa(maxQuery)+" bytes")
 		return
 	}
 	if s := q.Get("limit"); s != "" {

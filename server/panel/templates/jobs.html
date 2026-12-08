@@ -1,7 +1,9 @@
 {{define "content"}}
 <p>{{.T "jobs.buffer" .Data.TTL}}</p>
 {{$f := .Data.Filter}}
+{{if $f.Seller}}<p>{{.T "jobs.of_seller"}} <strong>{{$f.Seller}}</strong> · <a href="{{.Base}}/sellers">{{.T "nav.sellers"}}</a></p>{{end}}
 <form class="card filters" method="get" action="{{.Base}}/jobs">
+  {{if $f.Seller}}<input type="hidden" name="seller" value="{{$f.Seller}}">{{end}}
   <label>{{.T "jobs.search"}}
     <input type="search" name="q" value="{{$f.Query}}" maxlength="200" placeholder="{{.T "jobs.search_hint"}}" title="{{.T "jobs.search_hint"}}">
   </label>

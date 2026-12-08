@@ -268,6 +268,8 @@ func (p *Panel) routes() {
 		handle("POST /panel/jobs/{id}/shares/{share}/revoke", member, p.revokeShare)
 	}
 	handle("GET /panel/callbacks", member, p.callbacksPage)
+	handle("GET /panel/sellers", member, p.sellersPage)
+	handle("GET /panel/sellers.csv", member, p.sellersCSV)
 	if p.o.Batch.MaxFiles > 0 {
 		handle("GET /panel/batches", member, p.batchesPage)
 		handle("POST /panel/batches", member, p.uploadBatch)

@@ -492,6 +492,12 @@ func (m *Manager) List(ctx context.Context, tenantID int64, f store.JobFilter) (
 	return js, err
 }
 
+// Sellers groups the tenant's done checks in the buffer by seller
+// (store.DB.Sellers).
+func (m *Manager) Sellers(ctx context.Context, tenantID int64, f store.SellerFilter) ([]store.Seller, int, error) {
+	return m.o.DB.Sellers(ctx, tenantID, f)
+}
+
 // Delete removes the tenant's job, its row and its files, in any state.
 // A queued job leaves the queue; a running one is dropped when its check
 // ends.
