@@ -52,6 +52,9 @@ in the tenant panel and the callback on the job and batch pages).
 E-mail notifications of the tenants are done (section 5, "API, jobs and
 callbacks": failed callbacks, expiring API keys, a failing mailbox, the
 daily quota, by the platform's SMTP server `notify.*`).
+Share links of reports are done (section 5, "API, jobs and callbacks":
+`{tenant}/share/{token}` shows a job's HTML report without an account;
+`/jobs/{id}/shares` and the job's page in the panel make and revoke them).
 A German user handbook for operators and tenants is
 [handbuch.md](handbuch.md); its commands were run against the server,
 and its screenshots (`docs/handbuch/`) come from those runs.
@@ -377,6 +380,7 @@ Bearer ick_...`) or a panel session (for the panel's upload form).
 | `GET /api/v1/jobs/{id}/report.html` | poll | the HTML report |
 | `GET /api/v1/jobs/{id}/invoice.xml` | poll | the input, while buffered |
 | `DELETE /api/v1/jobs/{id}` | poll | drops the job and its buffer |
+| `POST`, `GET /api/v1/jobs/{id}/shares`, `DELETE .../shares/{share}` | poll | share links of the job's HTML report (section 5) |
 | `GET /api/v1/jobs` | poll | the tenant's jobs, newest first, paged; filters `mode`, `state`, `verdict` |
 
 Sync checks are also recorded as jobs (state `done`, mode `sync`) so the
@@ -1834,6 +1838,23 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   whose job or batch is past its expiry is marked expired in the list,
   without the button, and the overview counts only failed deliveries
   that can still be made again (review BU1).
+- Share links: `{tenant}/share/{token}` serves a job's HTML report to
+  whoever has the link, for a supplier who is to correct an invoice;
+  made and revoked by any member in the panel (job page) or by the API
+  (`POST`/`GET /jobs/{id}/shares`, `DELETE /jobs/{id}/shares/{share}`;
+  409 `not_done`, `no_html`, `too_many_shares`). Decisions: the token
+  (`ics_` and 256 random bits) is shown once and stored as its SHA-256,
+  like API keys, so a database read gives no links; the link lives below
+  the tenant's address (the tenant's origin, not a global one) and is
+  resolved with the tenant, so it is never valid for another; 1 to 365
+  days (30 by default), never past the job's expiry, rows deleted with
+  the job (foreign key) and by the buffer sweep once expired; at most 20
+  live links a job; the page is the stored report with the API's report
+  policy plus no-referrer and noindex; unknown, revoked and expired
+  links answer the same 404 page, a job whose files are gone 410; views
+  are counted (count and last time) but do not spend the tenant's API
+  limits, a client address gets 60 views at once and one a second;
+  audit log `share.create`, `share.revoke`. Migration 0025.
 - E-mail notifications (`notify.*`): a sweep every `notify.interval`
   under the leader lease `notify.sweep` mails each enabled tenant its new
   events in one message: a callback failed for good (last 7 days), an

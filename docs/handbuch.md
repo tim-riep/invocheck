@@ -499,7 +499,7 @@ Telefon und im dunklen Farbschema.
 |---|---|---|
 | Übersicht | alle | Prüfungen nach Status und Ergebnis, Verlauf der letzten 14 Tage, die letzten zehn Prüfungen, Limits und Verbrauch |
 | Rechnung prüfen | alle | eine Datei hochladen; sie wird sofort geprüft und der Bericht angezeigt |
-| Prüfungen | alle | der Puffer mit Suche (Rechnungsnummer, Verkäufer, Käufer, Dateiname) und Filtern, je Zeile Nummer, Verkäufer und fälliger Betrag; die gefilterte Liste als CSV (höchstens 10.000, neueste zuerst); je Prüfung die Angaben der Rechnung, Rechnung, JSON- und HTML-Bericht, löschen |
+| Prüfungen | alle | der Puffer mit Suche (Rechnungsnummer, Verkäufer, Käufer, Dateiname) und Filtern, je Zeile Nummer, Verkäufer und fälliger Betrag; die gefilterte Liste als CSV (höchstens 10.000, neueste zuerst); je Prüfung die Angaben der Rechnung, Rechnung, JSON- und HTML-Bericht, Freigabe-Links (4.1), löschen |
 | Stapel | alle | ZIP oder mehrere Dateien hochladen; Ergebnis je Datei, CSV, JSON, Zusammenfassung |
 | Archiv | alle | archivierte Prüfungen (siehe 6.1) mit Download |
 | Statistik | alle | die eigenen Zahlen (Kapitel 5), CSV-Export |
@@ -525,6 +525,14 @@ Regel, Quelle, Fundstelle und Zeile:
 ![Stapel](handbuch/panel-stapel.png)
 
 ![Archiv](handbuch/panel-archiv.png)
+
+**Bericht teilen.** Auf der Seite einer fertigen Prüfung erstellt jeder
+Benutzer einen Freigabe-Link (gültig 1 bis 365 Tage, Vorgabe 30, nie
+länger als die Prüfung aufbewahrt wird). Wer den Link hat, sieht den
+HTML-Bericht samt Rechnung ohne Konto, etwa der Lieferant, der die
+Rechnung korrigieren soll. Der Link wird nur einmal angezeigt; die Liste
+zeigt seinen Anfang, wer ihn erstellt hat, Ablauf und Aufrufe, und
+„Widerrufen“ beendet ihn sofort. Per API: `POST /api/v1/jobs/{id}/shares?days=14`.
 
 ### 4.2 Admin-Panel (`/admin/`)
 

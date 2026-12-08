@@ -502,3 +502,22 @@ wieder), wird sein Eintrag gelöscht. Eine Mail, die nicht ankam, wird
 beim nächsten Durchlauf erneut versucht. CLI: `notify test ADRESSE`,
 `notify pending`. Offen: keine Benachrichtigungen für Administratoren,
 keine Auswahl einzelner Ereignisarten, keine HTML-Mail.
+
+## Freigabe-Links für Berichte (2026-12-09)
+
+Gewählt, weil Mandanten Rechnungen meist von Lieferanten bekommen und
+dem Lieferanten zeigen müssen, was an seiner Rechnung falsch ist; bisher
+ging das nur, indem sie den HTML-Bericht herunterluden und weiterleiteten
+(nur der E-Mail-Eingang antwortet dem Absender selbst). Neu: ein
+Freigabe-Link `{mandant}/share/{token}` zeigt den HTML-Bericht einer
+Prüfung ohne Konto, bis er abläuft (1 bis 365 Tage, Vorgabe 30, nie über
+den Ablauf der Prüfung hinaus) oder widerrufen wird. Erstellen und
+widerrufen auf der Seite der Prüfung im Panel (jeder Benutzer) oder per
+API (`POST`/`GET /api/v1/jobs/{id}/shares`,
+`DELETE /api/v1/jobs/{id}/shares/{share}`); der Link wird einmal gezeigt,
+gespeichert ist nur der SHA-256 des Tokens; Liste mit Ersteller, Ablauf
+und Aufrufen; Audit-Log `share.create`, `share.revoke`. Migration 0025
+(Tabelle `report_shares`, gelöscht mit dem Job). Offen: kein Teilen von
+Stapel-Zusammenfassungen, kein Download der Rechnung über den Link, kein
+Passwort am Link.
+

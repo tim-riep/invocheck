@@ -935,7 +935,7 @@ Pages:
 |---|---|---|
 | Overview | everyone | buffered checks by state and verdict (each count links to the checks filtered to it); with a configured measurement a chart of the tenant's checks of the last 14 days (new documents, duplicates, not countable); the last ten checks; the tenant's [limits](#tenant-limits-and-fair-scheduling) and its usage (checks running and waiting, checks today, requests left this minute, largest upload); a note with the number of callbacks that failed for good, linked to the Callbacks page |
 | Check an invoice | everyone | upload an XML invoice; it is checked at once (as a sync job) and its page shows the HTML report |
-| Checks | everyone | the buffer with paging, a search by invoice number, seller, buyer or file name, and filters by mode, state and verdict (the next page keeps them); each row shows the invoice's number, seller and amount due; the filtered list as a CSV file (at most 10,000 checks, newest first, with the invoice's facts): each check's facts with those of the invoice (number, date, type, seller, buyer, amount due), download of the invoice and the JSON report, the HTML report shown in the page, delete |
+| Checks | everyone | the buffer with paging, a search by invoice number, seller, buyer or file name, and filters by mode, state and verdict (the next page keeps them); each row shows the invoice's number, seller and amount due; the filtered list as a CSV file (at most 10,000 checks, newest first, with the invoice's facts): each check's facts with those of the invoice (number, date, type, seller, buyer, amount due), download of the invoice and the JSON report, the HTML report shown in the page, [share links](#share-links) of the report, delete |
 | Archive | everyone | whether retention is on and for how many days; the archived checks with paging (archived, file, mode, verdict, size, expiry) and the download of each archived file through the panel (see [Retention](#retention)) |
 | Statistics | everyone | the tenant's own statistics, as on the admin's page with the tenant fixed: checks, countable, not countable, new documents and duplicates by processing mode, charts over time, details and CSV export (see [Measurements](#measurements)); only with a configured measurement |
 | Account | everyone | the user's own [two-factor login](#two-factor-login) (set up, new recovery codes, turn off) and password (the current one, then the new one twice; the user's other sessions end); for a user who logs in with single sign-on only, a note that its provider manages both. The e-mail address in the header links to it; the admin panel has the same page for administrators |
@@ -1100,6 +1100,29 @@ without redirects), and must use TLS unless `mail.allow_insecure`.
 With several gateways on PostgreSQL one of them polls (the lease
 `mail.poll`). Workers and measurement servers older than the e-mail
 ingestion refuse the mode `mail`: update them before the gateways.
+
+#### Share links
+
+A tenant can send a check's report to someone without an account, for
+example the supplier who is to correct the invoice: a share link shows
+the job's HTML report (with the invoice) at `{tenant}/share/{token}`
+(subdomain mode: `{tenant}.{base_domain}/share/{token}`), read only,
+until it expires or is revoked. Create one on the page of a check (any
+member; valid for 1 to 365 days, 30 by default) or with
+`POST /api/v1/jobs/{id}/shares?days=N`; list them with `GET` and revoke
+one with `DELETE /api/v1/jobs/{id}/shares/{share}`. The link is shown
+once (the server keeps a SHA-256 hash of its 256-bit token); the lists
+show its first characters, who made it, its expiry and how often it was
+opened. A link never outlives its job: its expiry is at most the job's,
+a deleted job takes its links along, and a job whose files have left the
+buffer answers 410. Only a finished check with an HTML report can be
+shared, a job has at most 20 live links, and the audit log records
+`share.create` and `share.revoke`. The page is served like the API's
+HTML report (no script, `default-src 'none'`), with `Referrer-Policy:
+no-referrer`, `X-Robots-Tag: noindex` and no caching; an unknown,
+revoked or expired link gets the same plain 404 page. Views do not spend
+the tenant's API limits; a client address may open 60 links at once and
+one a second after that. The buffer sweep removes expired links.
 
 #### E-mail notifications
 

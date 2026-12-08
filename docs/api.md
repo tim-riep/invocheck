@@ -131,6 +131,25 @@ curl -X PUT -H "Authorization: Bearer $KEY" -H 'Content-Type: application/xml' \
 A profile that is not valid (an unknown CIUS, a bad severity, rules that
 do not compile or load documents) is 400 `bad_profile` with the reason.
 
+## Share links
+
+A share link lets someone without an account, such as the supplier of
+an invoice, read a job's HTML report. The answer holds the link once;
+afterwards only its first characters are listed.
+
+```bash
+curl -X POST -H "Authorization: Bearer $KEY" \
+  'https://invocheck.example.com/acme/api/v1/jobs/{id}/shares?days=14'
+# 201 {"id":"...","url":"https://invocheck.example.com/acme/share/ics_...","expires_at":"...",...}
+curl -H "Authorization: Bearer $KEY" https://invocheck.example.com/acme/api/v1/jobs/{id}/shares
+curl -X DELETE -H "Authorization: Bearer $KEY" https://invocheck.example.com/acme/api/v1/jobs/{id}/shares/{share}
+```
+
+A link is valid for 1 to 365 days (30 by default) but never past the
+job's expiry; a job that failed or ran with `html=0` cannot be shared
+(409 `no_html`), and a job has at most 20 live links (409
+`too_many_shares`).
+
 ## curl
 
 ```sh
