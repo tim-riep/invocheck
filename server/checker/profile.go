@@ -52,6 +52,11 @@ func ParseSeverity(s string) (invocheck.Severity, error) {
 // ruleLimits bound a run of a profile's rules.
 var ruleLimits = invocheck.RuleLimits{Timeout: 5 * time.Second}
 
+// SetRuleRunner makes the profiles' rules compile and run with r (the
+// server: in a child process bounded in memory, see rulebox); nil: in
+// this process. It is set once at the start, before any check.
+func SetRuleRunner(r invocheck.RuleRunner) { ruleLimits.Runner = r }
+
 // Validate checks a profile's settings and compiles its rules; the error
 // says what is wrong, for the tenant.
 func (p *Profile) Validate() error {

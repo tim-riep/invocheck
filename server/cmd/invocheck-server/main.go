@@ -43,11 +43,16 @@ import (
 	"github.com/tim-riep/invocheck/server/measure/outbox"
 	"github.com/tim-riep/invocheck/server/metrics"
 	"github.com/tim-riep/invocheck/server/proxy"
+	"github.com/tim-riep/invocheck/server/rulebox"
 	"github.com/tim-riep/invocheck/server/store"
 	"github.com/tim-riep/invocheck/server/workerapi"
 )
 
 func main() {
+	// A child that runs a tenant's own rules (rulebox) does only that.
+	if rulebox.IsChild() {
+		os.Exit(rulebox.Child())
+	}
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
 }
 
@@ -96,6 +101,13 @@ func run(args []string, stdout, stderr io.Writer) int {
 	log := newLogger(cfg.Log, stderr)
 	for _, n := range unknown {
 		log.Warn("environment variable is no configuration key and is ignored", "name", n)
+	}
+	// The tenants' own rules run in child processes of this binary,
+	// bounded in memory (review BT2).
+	if exe, err := os.Executable(); err == nil {
+		checker.SetRuleRunner(rulebox.New(exe, 0, 0))
+	} else {
+		log.Error("the rules of the profiles run in this process, unbounded in memory", "error", err.Error())
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGTERM, os.Interrupt)
 	defer stop()

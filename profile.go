@@ -133,6 +133,20 @@ type RuleLimits struct {
 	MaxSteps int64
 	// MaxOutputBytes bounds the SVRL report of a run; default 4 MiB.
 	MaxOutputBytes int64
+	// Runner, if set, compiles and runs the rules elsewhere, for example
+	// in a child process bounded in memory: a run's steps are counted,
+	// but not the memory they take, so rules of an untrusted author can
+	// exhaust the memory of the process they run in with a handful of
+	// steps (a string doubled forty times). nil: in this process.
+	Runner RuleRunner
+}
+
+// RuleRunner compiles and runs the XSLT of a RuleSet (a Schematron schema
+// already converted) on a BillingDocument within lim, as RunRules does,
+// and returns the SVRL. It enforces lim.Timeout itself. A RuleRunner is
+// safe for concurrent use.
+type RuleRunner interface {
+	RunRules(ctx context.Context, xslt, billing string, lim RuleLimits) (string, error)
 }
 
 func (l RuleLimits) withDefaults() RuleLimits {
@@ -157,7 +171,8 @@ const MaxRuleSize = 1 << 20
 // once and safe for concurrent use.
 type RuleSet struct {
 	name   string
-	sheet  *engine.Stylesheet
+	sheet  *engine.Stylesheet // nil with a Runner
+	xslt   string             // the stylesheet, for a Runner
 	limits RuleLimits
 }
 
@@ -205,17 +220,14 @@ func CompileRules(name string, src []byte, lim RuleLimits) (*RuleSet, error) {
 	if err := sandboxed(text); err != nil {
 		return nil, fmt.Errorf("invocheck: the rules: %w", err)
 	}
-	sheet, diags := engine.Compile(engine.Request{Stylesheet: text})
-	if sheet == nil {
-		var msgs []string
-		for _, d := range diags {
-			if d.Severity == engine.SeverityError {
-				msgs = append(msgs, fmt.Sprintf("%d:%d: %s", d.Line, d.Col, d.Message))
-			}
+	rs := &RuleSet{name: name, xslt: text, limits: lim.withDefaults()}
+	if lim.Runner == nil {
+		sheet, err := compileSheet(text)
+		if err != nil {
+			return nil, err
 		}
-		return nil, fmt.Errorf("invocheck: compiling the rules: %s", strings.Join(msgs, "; "))
+		rs.sheet = sheet
 	}
-	rs := &RuleSet{name: name, sheet: sheet, limits: lim.withDefaults()}
 	out, err := rs.run(context.Background(), `<BillingDocument xmlns="`+nsBilling+`"/>`)
 	if err != nil {
 		return nil, fmt.Errorf("invocheck: a trial run of the rules: %w", err)
@@ -226,13 +238,53 @@ func CompileRules(name string, src []byte, lim RuleLimits) (*RuleSet, error) {
 	return rs, nil
 }
 
+// compileSheet compiles the XSLT of rules.
+func compileSheet(text string) (*engine.Stylesheet, error) {
+	sheet, diags := engine.Compile(engine.Request{Stylesheet: text})
+	if sheet == nil {
+		var msgs []string
+		for _, d := range diags {
+			if d.Severity == engine.SeverityError {
+				msgs = append(msgs, fmt.Sprintf("%d:%d: %s", d.Line, d.Col, d.Message))
+			}
+		}
+		return nil, fmt.Errorf("invocheck: compiling the rules: %s", strings.Join(msgs, "; "))
+	}
+	return sheet, nil
+}
+
+// RunRules compiles the XSLT of rules (as a RuleRunner gets it) and runs
+// it on a BillingDocument within lim, in this process: a RuleRunner's
+// child process calls it.
+func RunRules(ctx context.Context, xslt, billing string, lim RuleLimits) (string, error) {
+	if err := sandboxed(xslt); err != nil {
+		return "", fmt.Errorf("invocheck: the rules: %w", err)
+	}
+	sheet, err := compileSheet(xslt)
+	if err != nil {
+		return "", err
+	}
+	return runSheet(ctx, sheet, billing, lim.withDefaults())
+}
+
 // run runs the rules on a BillingDocument within their limits.
 func (rs *RuleSet) run(ctx context.Context, billing string) (string, error) {
-	ctx, cancel := context.WithTimeout(ctx, rs.limits.Timeout)
+	if rs.sheet == nil {
+		// The runner keeps the time limit, from when the run starts (it
+		// may wait for room first).
+		lim := rs.limits
+		lim.Runner = nil
+		return rs.limits.Runner.RunRules(ctx, rs.xslt, billing, lim)
+	}
+	return runSheet(ctx, rs.sheet, billing, rs.limits)
+}
+
+func runSheet(ctx context.Context, sheet *engine.Stylesheet, billing string, lim RuleLimits) (string, error) {
+	ctx, cancel := context.WithTimeout(ctx, lim.Timeout)
 	defer cancel()
-	res := rs.sheet.TransformContext(ctx, engine.TransformRequest{
+	res := sheet.TransformContext(ctx, engine.TransformRequest{
 		Source: billing,
-		Limits: engine.Limits{MaxSteps: rs.limits.MaxSteps, MaxDepth: 2000, MaxOutputBytes: rs.limits.MaxOutputBytes},
+		Limits: engine.Limits{MaxSteps: lim.MaxSteps, MaxDepth: 2000, MaxOutputBytes: lim.MaxOutputBytes},
 	})
 	var msgs []string
 	for _, d := range res.Diagnostics {

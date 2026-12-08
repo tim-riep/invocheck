@@ -3,8 +3,10 @@ package invocheck
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"os"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -283,5 +285,48 @@ func TestProfileRulesLimits(t *testing.T) {
 func TestValidCIUS(t *testing.T) {
 	if !ValidCIUS(xrechnung30) || !ValidCIUS(zugferd2Basic) || ValidCIUS("urn:nothing") || ValidCIUS("") {
 		t.Error("ValidCIUS")
+	}
+}
+
+// countingRunner runs rules with RunRules and counts the runs.
+type countingRunner struct{ runs atomic.Int32 }
+
+func (c *countingRunner) RunRules(ctx context.Context, xslt, billing string, lim RuleLimits) (string, error) {
+	c.runs.Add(1)
+	if lim.Runner != nil {
+		return "", errors.New("the runner got itself")
+	}
+	return RunRules(ctx, xslt, billing, lim)
+}
+
+// TestProfileRulesRunner: with a RuleRunner the rules are compiled and run
+// by it only (the trial run too), with the same findings.
+func TestProfileRulesRunner(t *testing.T) {
+	run := &countingRunner{}
+	rs, err := CompileRules("acme.xsl", []byte(vatRuleXSLT), RuleLimits{Runner: run})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rs.sheet != nil || run.runs.Load() != 1 {
+		t.Fatalf("compiled here (%v) or %d trial runs", rs.sheet != nil, run.runs.Load())
+	}
+	r := checkProfile(t, plainUBL, &Profile{Rules: rs})
+	if run.runs.Load() != 2 || r.Verdict != VerdictReject {
+		t.Fatalf("%d runs, verdict %v", run.runs.Load(), r.Verdict)
+	}
+	found := false
+	for _, f := range r.Findings {
+		found = found || (f.Rule == "ACME-1" && f.Source == SourceProfile)
+	}
+	if !found {
+		t.Fatalf("no finding ACME-1: %+v", r.Findings)
+	}
+	// Errors of compiling are the runner's; a forbidden call is refused
+	// before it.
+	if _, err := CompileRules("bad.xsl", []byte(strings.Replace(vatRuleXSLT, `<xsl:template`, `<xsl:nonsense/><xsl:template`, 1)), RuleLimits{Runner: run}); err == nil || !strings.Contains(err.Error(), "compiling") {
+		t.Errorf("a broken stylesheet: %v", err)
+	}
+	if _, err := RunRules(context.Background(), `<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"><xsl:template match="/"><xsl:value-of select="doc('x')"/></xsl:template></xsl:stylesheet>`, "<a/>", RuleLimits{}); err == nil {
+		t.Error("RunRules ran a forbidden call")
 	}
 }
