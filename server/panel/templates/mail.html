@@ -1,0 +1,79 @@
+{{define "content"}}
+{{with .Data}}
+<p>{{$.T "mail.intro"}}</p>
+<p>{{if .Sealed}}{{$.T "mail.sealed"}}{{else}}{{$.T "mail.not_sealed"}}{{end}}</p>
+<h2>{{$.T "mail.status"}}</h2>
+<dl class="facts">
+  <dt>{{$.T "mail.last_poll"}}</dt><dd>{{if .LastPoll}}{{date .LastPoll}}{{else}}{{$.T "mail.never"}}{{end}}</dd>
+  {{if .LastError}}<dt>{{$.T "mail.last_error"}}</dt><dd class="error">{{.LastError}}</dd>{{end}}
+</dl>
+<form class="card" method="post" action="{{$.Base}}/mail">
+  <input type="hidden" name="csrf" value="{{$.CSRF}}">
+  <label class="check"><input type="checkbox" name="enabled"{{if .Enabled}} checked{{end}}> {{$.T "mail.enabled"}}</label>
+  <fieldset><legend>{{$.T "mail.imap"}}</legend>
+  <label>{{$.T "mail.host"}} <input name="host" value="{{.Host}}" placeholder="imap.example.com" autocomplete="off"></label>
+  <label>{{$.T "mail.port"}} <input type="number" name="port" value="{{.Port}}" min="1" max="65535"></label>
+  <label>{{$.T "mail.security"}}
+    <select name="security">
+      <option value="tls"{{if eq .Security "tls"}} selected{{end}}>{{$.T "mail.sec.tls"}}</option>
+      <option value="starttls"{{if eq .Security "starttls"}} selected{{end}}>{{$.T "mail.sec.starttls"}}</option>
+      {{if .AllowInsecure}}<option value="plain"{{if eq .Security "plain"}} selected{{end}}>{{$.T "mail.sec.plain"}}</option>{{end}}
+    </select>
+  </label>
+  <label>{{$.T "mail.username"}} <input name="username" value="{{.Username}}" autocomplete="off"></label>
+  <label>{{$.T "mail.auth"}}
+    <select name="auth">
+      <option value="password"{{if eq .Auth "password"}} selected{{end}}>{{$.T "mail.auth.password"}}</option>
+      <option value="oauth2"{{if eq .Auth "oauth2"}} selected{{end}}>{{$.T "mail.auth.oauth2"}}</option>
+    </select>
+  </label>
+  <label>{{$.T "mail.secret"}}{{if .SecretSet}} ({{$.T "mail.secret_set"}}){{end}} <input type="password" name="secret" autocomplete="new-password"></label>
+  {{if .SecretSet}}<label class="check"><input type="checkbox" name="clear_secret"> {{$.T "mail.clear"}}</label>{{end}}
+  <label>{{$.T "mail.token_url"}} <input type="url" name="token_url" value="{{.TokenURL}}" placeholder="https://oauth2.googleapis.com/token"></label>
+  <label>{{$.T "mail.client_id"}} <input name="client_id" value="{{.ClientID}}" autocomplete="off"></label>
+  <label>{{$.T "mail.client_secret"}}{{if .ClientSecretSet}} ({{$.T "mail.secret_set"}}){{end}} <input type="password" name="client_secret" autocomplete="new-password"></label>
+  {{if .ClientSecretSet}}<label class="check"><input type="checkbox" name="clear_client_secret"> {{$.T "mail.clear"}}</label>{{end}}
+  <label>{{$.T "mail.folder"}} <input name="folder" value="{{.Folder}}"></label>
+  <label>{{$.T "mail.done_folder"}} <input name="done_folder" value="{{.DoneFolder}}"></label>
+  <label>{{$.T "mail.interval"}} <input type="number" name="interval" value="{{.Interval}}" min="{{.MinInterval}}" max="1440"></label>
+  </fieldset>
+  <fieldset><legend>{{$.T "mail.smtp"}}</legend>
+  <label>{{$.T "mail.reply"}}
+    <select name="reply">
+      <option value="none"{{if eq .Reply "none"}} selected{{end}}>{{$.T "mail.reply.none"}}</option>
+      <option value="sender"{{if eq .Reply "sender"}} selected{{end}}>{{$.T "mail.reply.sender"}}</option>
+      <option value="address"{{if eq .Reply "address"}} selected{{end}}>{{$.T "mail.reply.address"}}</option>
+    </select>
+  </label>
+  <label>{{$.T "mail.reply_address"}} <input type="email" name="reply_address" value="{{.ReplyAddress}}"></label>
+  <label>{{$.T "mail.smtp_host"}} <input name="smtp_host" value="{{.SMTPHost}}" placeholder="smtp.example.com" autocomplete="off"></label>
+  <label>{{$.T "mail.port"}} <input type="number" name="smtp_port" value="{{.SMTPPort}}" min="1" max="65535"></label>
+  <label>{{$.T "mail.security"}}
+    <select name="smtp_security">
+      <option value="tls"{{if eq .SMTPSecurity "tls"}} selected{{end}}>{{$.T "mail.sec.tls"}}</option>
+      <option value="starttls"{{if eq .SMTPSecurity "starttls"}} selected{{end}}>{{$.T "mail.sec.starttls"}}</option>
+      {{if .AllowInsecure}}<option value="plain"{{if eq .SMTPSecurity "plain"}} selected{{end}}>{{$.T "mail.sec.plain"}}</option>{{end}}
+    </select>
+  </label>
+  <label>{{$.T "mail.smtp_username"}} <input name="smtp_username" value="{{.SMTPUser}}" autocomplete="off"></label>
+  <label>{{$.T "mail.smtp_secret"}}{{if .SMTPSecretSet}} ({{$.T "mail.secret_set"}}){{end}} <input type="password" name="smtp_secret" autocomplete="new-password"></label>
+  {{if .SMTPSecretSet}}<label class="check"><input type="checkbox" name="clear_smtp_secret"> {{$.T "mail.clear"}}</label>{{end}}
+  <label>{{$.T "mail.from"}} <input type="email" name="from" value="{{.From}}"></label>
+  </fieldset>
+  <button type="submit">{{$.T "settings.save"}}</button>
+</form>
+<h2>{{$.T "mail.recent"}}</h2>
+{{if .Mails}}
+<table>
+  <thead><tr><th scope="col">{{$.T "mail.col.received"}}</th><th scope="col">{{$.T "mail.col.sender"}}</th><th scope="col">{{$.T "mail.col.subject"}}</th><th scope="col">{{$.T "mail.col.checks"}}</th><th scope="col">{{$.T "mail.col.reply"}}</th></tr></thead>
+  <tbody>
+  {{range .Mails}}<tr>
+    <td>{{date .CreatedAt}}</td><td>{{.Sender}}</td><td>{{.Subject}}</td>
+    <td>{{range $i, $id := .Jobs}}{{if $i}}, {{end}}<a href="{{$.Base}}/jobs/{{$id}}">{{$id}}</a>{{else}}—{{end}}{{if .Skipped}}<ul>{{range .Skipped}}<li>{{.}}</li>{{end}}</ul>{{end}}</td>
+    <td>{{$.T (print "mail.state." .ReplyState)}}{{if .ReplyTo}} ({{.ReplyTo}}){{end}}{{if .ReplyError}}<br><span class="error">{{.ReplyError}}</span>{{end}}</td>
+  </tr>{{end}}
+  </tbody>
+</table>
+{{else}}<p>{{$.T "mail.none"}}</p>{{end}}
+{{end}}
+{{end}}

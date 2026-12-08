@@ -10,6 +10,7 @@ import (
 	"crypto/subtle"
 	"embed"
 	"errors"
+	imail "github.com/tim-riep/invocheck/server/mail"
 	"html/template"
 	"io/fs"
 	"log/slog"
@@ -113,6 +114,8 @@ type Panel struct {
 	mux   *http.ServeMux
 	// patterns are the routes of the pages, for Routes.
 	patterns []string
+	// mail is the e-mail ingestion (nil: no mail page).
+	mail *imail.Poller
 }
 
 // Routes returns the patterns of the panel's pages ("GET /panel/jobs/{id}"),
@@ -268,6 +271,8 @@ func (p *Panel) routes() {
 	handle("GET /panel/oidc/callback", anyone, p.oidcCallback)
 	handle("GET /panel/oidc", owner, p.oidcPage)
 	handle("POST /panel/oidc", owner, p.saveOIDC)
+	handle("GET /panel/mail", owner, p.mailPage)
+	handle("POST /panel/mail", owner, p.saveMail)
 	handle("GET /panel/settings", owner, p.settingsPage)
 	handle("POST /panel/settings", owner, p.saveSettings)
 	handle("GET /panel/audit", owner, p.auditPage)
@@ -393,6 +398,8 @@ type view struct {
 	Export bool
 	// Batches is whether the batch pages are on.
 	Batches bool
+	// Mail is whether the mail page is on.
+	Mail bool
 }
 
 // T returns the text of key in the page's language, formatted with args.
@@ -403,7 +410,7 @@ func (v *view) IsOwner() bool { return v.User != nil && v.User.Role == store.Rol
 
 func (p *Panel) view(rq *request, nav string) *view {
 	v := &view{Lang: rq.lang, Base: rq.base, Tenant: rq.tenant, User: rq.user(), Nav: nav, Export: p.o.Retention != nil,
-		Batches: p.o.Batch.MaxFiles > 0}
+		Batches: p.o.Batch.MaxFiles > 0, Mail: p.mail != nil}
 	if rq.session != nil {
 		v.CSRF = rq.session.CSRFToken
 	}

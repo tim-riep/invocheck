@@ -34,7 +34,9 @@ the same exact findings through `POST /api/v1/check` and as a job
 (`TestPDFScenariosAPI`).
 Batch checks are done (2.6: a ZIP or a form of invoices, each file a
 job, with a summary as JSON, CSV and HTML, polling or one callback,
-and pages in the tenant panel).
+and pages in the tenant panel). E-mail ingestion is done (2.6: a
+tenant's IMAP mailbox polled, each XML/PDF attachment a job counted as
+the mode "mail", answers by SMTP with the HTML reports).
 Optional encryption at rest of the archive is done too (2.12,
 `blob.encryption`: per-tenant data keys under configured master keys,
 `keys rotate`, `retention encrypt` for older archives).
@@ -458,6 +460,30 @@ client ───────────────▶ queued ─────�
   row locked first, so two last files ending at once on PostgreSQL
   cannot both miss the end; a batch whose files all ended before they
   were all written ends when they are.
+- E-mail ingestion (package `mail`, tables `mail_accounts` and
+  `mail_messages`): an owner configures an IMAP mailbox in the panel;
+  one process polls the due mailboxes (the leader lease `mail.poll`;
+  every gateway on SQLite is the only one), and each XML/PDF attachment
+  becomes an ordinary job of mode `poll` with `jobs.origin = 'mail'`.
+  Decision: `origin` instead of a fourth job mode, because the CHECK of
+  `jobs.mode` cannot be changed in SQLite without making the table anew
+  (and its dependants with it); the job is counted by the measurements
+  in the mode `mail` (`Job.MeasureMode`), so the statistics show it as
+  its own mode while the queue, limits and API treat it as a poll job.
+  A mail is recorded under the SHA-256 of its Message-ID (else of its
+  content) before it is moved, so a crash between the two does not check
+  it twice; a mail whose invoices find no room in the queue or the daily
+  quota stays in the folder. The answer is sent by the poller once all
+  the mail's jobs have ended (state in `mail_messages`, up to five
+  attempts), never to an automatic mail. Secrets are sealed with the
+  tenant's data key (`seal.SealSecret`, "s:" prefix) when
+  `blob.encryption` is on, else stored in the clear ("p:"), as the OIDC
+  client secret; a new server host asks for the secret again. Servers
+  are dialled under the callback guard's address policy
+  (`mail.allow_private`, `mail.allow_networks`); TLS or STARTTLS unless
+  `mail.allow_insecure`. Libraries: emersion/go-imap v2, go-message,
+  go-smtp, go-sasl (MIT). Tests: an in-memory IMAP server
+  (go-imap's imapmemserver) and a go-smtp server in process.
 
 ### 2.7 Callbacks
 
@@ -607,7 +633,7 @@ The gateway forwards a check to a worker over HTTP:
 POST {worker}/internal/v1/check
 Authorization: Bearer <workers.shared_secret>
 X-Invocheck-Tenant: <tenant id>      (for the measurement)
-X-Invocheck-Mode: sync|poll|callback (for the measurement)
+X-Invocheck-Mode: sync|poll|callback|mail (for the measurement)
 X-Invocheck-Check: <job id>          (the measurement counts it once)
 X-Invocheck-Lang: de|en
 X-Invocheck-HTML: 1|0
@@ -1924,6 +1950,9 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   it as `application/pdf`.
 - A restore on a new host without the replaced database can give a
   tenant created after the backup an id again (AD4).
+- E-mail ingestion: no IMAP IDLE (polling only), no OAuth2 consent flow
+  in the panel (the owner pastes a refresh or access token), no E2E with
+  a mail server container yet.
 - Not done: queue weights per tenant, a history of the limits' usage,
   package repositories and signatures, per-tenant check durations on
   the workers.

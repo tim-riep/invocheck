@@ -103,6 +103,17 @@ oidc:                           # requests to the tenants' OIDC providers
   allow_insecure: false         # true allows http:// issuers (development only)
   timeout: 10s                  # one request to a provider
 
+mail:                           # e-mail ingestion: tenants' IMAP mailboxes, answers by SMTP
+  enabled: true                 # the E-mail page of the tenant panel and the poller
+  tick: 15s                     # how often due mailboxes are looked for
+  min_interval: 1m              # the shortest poll interval a tenant may set
+  timeout: 60s                  # one IMAP or SMTP connection
+  max_message: 25MiB            # larger mails are moved and answered as not checked
+  max_files: 20                 # invoices of one mail
+  max_mails: 50                 # mails of one poll
+  allow_private: false          # true allows mail servers on non-public addresses (SSRF guard)
+  allow_insecure: false         # true allows connections without TLS (development only)
+
 log:
   level: info                   # debug, info, warn, error
   format: json                  # json or text

@@ -53,6 +53,8 @@ type Config struct {
 	// Blob configures the storage providers of the archive (retention).
 	Blob Blob `yaml:"blob"`
 	OIDC OIDC `yaml:"oidc"`
+	// Mail configures the e-mail ingestion of the tenants.
+	Mail Mail `yaml:"mail"`
 	Log  Log  `yaml:"log"`
 	// Metrics configures the Prometheus metrics of the process.
 	Metrics Metrics `yaml:"metrics"`
@@ -409,6 +411,35 @@ type OIDC struct {
 	Timeout Duration `yaml:"timeout"`
 }
 
+// Mail configures the e-mail ingestion: tenants' IMAP mailboxes polled
+// by the gateway (one under a lease on PostgreSQL), and the replies by
+// SMTP.
+type Mail struct {
+	// Enabled offers the mail page in the tenant panel and runs the
+	// poller.
+	Enabled bool `yaml:"enabled"`
+	// Tick is how often due mailboxes are looked for; MinInterval the
+	// shortest poll interval a tenant may set; Timeout bounds a
+	// connection.
+	Tick        Duration `yaml:"tick"`
+	MinInterval Duration `yaml:"min_interval"`
+	Timeout     Duration `yaml:"timeout"`
+	// MaxMessage is the largest mail taken (a larger one is moved and
+	// answered as not checked), MaxFiles the most invoices of a mail,
+	// MaxMails the most mails of one poll.
+	MaxMessage Size `yaml:"max_message"`
+	MaxFiles   int  `yaml:"max_files"`
+	MaxMails   int  `yaml:"max_mails"`
+	// AllowPrivate allows mail servers on loopback, private, link-local
+	// and other non-public addresses; AllowNetworks such networks one by
+	// one, DenyNetworks never (as callback.*).
+	AllowPrivate  bool     `yaml:"allow_private"`
+	AllowNetworks []string `yaml:"allow_networks"`
+	DenyNetworks  []string `yaml:"deny_networks"`
+	// AllowInsecure allows connections without TLS (development only).
+	AllowInsecure bool `yaml:"allow_insecure"`
+}
+
 // Log configures the structured log.
 type Log struct {
 	Level  string `yaml:"level"`  // debug, info, warn, error
@@ -464,8 +495,10 @@ func Default() Config {
 			MaxAge: Duration(7 * 24 * time.Hour), MaxEvents: 1_000_000, KeepEvents: Duration(90 * 24 * time.Hour),
 			Database: Database{Driver: DatabaseSQLite},
 		},
-		Blob:    Blob{Default: DefaultBlobProvider, Providers: map[string]BlobProvider{DefaultBlobProvider: {Type: "fs"}}},
-		OIDC:    OIDC{Timeout: Duration(10 * time.Second)},
+		Blob: Blob{Default: DefaultBlobProvider, Providers: map[string]BlobProvider{DefaultBlobProvider: {Type: "fs"}}},
+		OIDC: OIDC{Timeout: Duration(10 * time.Second)},
+		Mail: Mail{Enabled: true, Tick: Duration(15 * time.Second), MinInterval: Duration(time.Minute), Timeout: Duration(60 * time.Second),
+			MaxMessage: 25 << 20, MaxFiles: 20, MaxMails: 50},
 		Log:     Log{Level: "info", Format: "json"},
 		Metrics: Metrics{MaxTenants: 100},
 		Audit:   Audit{Retention: Duration(365 * 24 * time.Hour)},
@@ -897,11 +930,20 @@ func (c *Config) Validate() error {
 	for _, l := range []struct {
 		name string
 		nets []string
-	}{{"callback.allow_networks", c.Callback.AllowNetworks}, {"callback.deny_networks", c.Callback.DenyNetworks}} {
+	}{{"callback.allow_networks", c.Callback.AllowNetworks}, {"callback.deny_networks", c.Callback.DenyNetworks},
+		{"mail.allow_networks", c.Mail.AllowNetworks}, {"mail.deny_networks", c.Mail.DenyNetworks}} {
 		for _, n := range l.nets {
 			if err := checkNetwork(n); err != nil {
 				add("%s: %v", l.name, err)
 			}
+		}
+	}
+	if c.Mail.Enabled {
+		if c.Mail.Tick <= 0 || c.Mail.MinInterval <= 0 || c.Mail.Timeout <= 0 {
+			add("mail.tick, mail.min_interval and mail.timeout must be positive")
+		}
+		if c.Mail.MaxMessage <= 0 || c.Mail.MaxFiles < 1 || c.Mail.MaxMails < 1 {
+			add("mail.max_message, mail.max_files and mail.max_mails must be positive")
 		}
 	}
 	if c.Buffer.KeepExpired < 0 {

@@ -164,8 +164,8 @@ func TestMeasuredChecks(t *testing.T) {
 	if !strings.Contains(body, "By tenant") || ia < 0 || ib < ia || !strings.Contains(body, "&amp;period=day&amp;tenant=acme") {
 		t.Errorf("by tenant: %d %d", ia, ib)
 	}
-	if n := strings.Count(body, `<figure class="chart">`); n != 3 {
-		t.Errorf("%d charts, want 3 (a chart per mode)", n)
+	if n := strings.Count(body, `<figure class="chart">`); n != 4 || !strings.Contains(body, "e-mail · checks: 0") {
+		t.Errorf("%d charts, want 4 (a chart per mode, e-mail too)", n)
 	}
 	if _, body = b.get("/admin/stats?tenant=beta"); strings.Contains(body, "By tenant") {
 		t.Error("the tenants side by side on the page of one tenant")

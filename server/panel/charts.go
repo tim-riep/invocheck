@@ -177,7 +177,7 @@ func duplicates(r measure.Row) int64 {
 // unless period is "all", by period: one chart per mode over time on a
 // shared scale, or a single chart with a bar per mode.
 func statsCharts(v *view, period string, from, to time.Time, rows []measure.Row) (charts []barChart, tooMany bool) {
-	modes := []string{measure.ModeSync, measure.ModePoll, measure.ModeCallback}
+	modes := []string{measure.ModeSync, measure.ModePoll, measure.ModeCallback, measure.ModeMail}
 	var most int64
 	for _, r := range rows {
 		most = max(most, r.Checks)

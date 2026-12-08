@@ -23,6 +23,7 @@
     <a href="{{.Base}}/users"{{if eq .Nav "users"}} aria-current="page"{{end}}>{{.T "nav.users"}}</a>
     <a href="{{.Base}}/keys"{{if eq .Nav "keys"}} aria-current="page"{{end}}>{{.T "nav.keys"}}</a>
     <a href="{{.Base}}/secret"{{if eq .Nav "secret"}} aria-current="page"{{end}}>{{.T "nav.secret"}}</a>
+    {{if .Mail}}<a href="{{.Base}}/mail"{{if eq .Nav "mail"}} aria-current="page"{{end}}>{{.T "nav.mail"}}</a>{{end}}
     <a href="{{.Base}}/oidc"{{if eq .Nav "oidc"}} aria-current="page"{{end}}>{{.T "nav.oidc"}}</a>
     <a href="{{.Base}}/settings"{{if eq .Nav "settings"}} aria-current="page"{{end}}>{{.T "nav.settings"}}</a>
     <a href="{{.Base}}/audit"{{if eq .Nav "audit"}} aria-current="page"{{end}}>{{.T "nav.audit"}}</a>

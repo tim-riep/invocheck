@@ -27,6 +27,7 @@ import (
 	"github.com/tim-riep/invocheck/server/httpx"
 	"github.com/tim-riep/invocheck/server/jobs"
 	"github.com/tim-riep/invocheck/server/limits"
+	"github.com/tim-riep/invocheck/server/mail"
 	"github.com/tim-riep/invocheck/server/metrics"
 	"github.com/tim-riep/invocheck/server/panel"
 	"github.com/tim-riep/invocheck/server/retention"
@@ -422,4 +423,21 @@ func NewShared(c config.Config, pn *panel.Panel, delay time.Duration) *panel.Sha
 // file at most http.max_body.
 func BatchLimits(c config.Config) batches.Limits {
 	return batches.Limits{MaxFiles: c.Jobs.BatchMaxFiles, MaxBytes: int64(c.Jobs.BatchMaxBytes), MaxFile: int64(c.HTTP.MaxBody)}
+}
+
+// NewMailPoller returns the e-mail ingestion of the configuration, nil if
+// mail.enabled is off. keys seal the mailbox secrets (nil: in the clear).
+func NewMailPoller(c config.Config, db *store.DB, jm *jobs.Manager, guard *limits.Guard, keys *seal.Keys, log *slog.Logger) *mail.Poller {
+	if !c.Mail.Enabled {
+		return nil
+	}
+	// The networks are validated with the configuration.
+	allow, _ := callback.ParseNetworks(c.Mail.AllowNetworks)
+	deny, _ := callback.ParseNetworks(c.Mail.DenyNetworks)
+	return mail.New(mail.Options{
+		DB: db, Jobs: jm, Limits: guard, Keys: keys, Log: log,
+		Policy:        callback.Policy{AllowPrivate: c.Mail.AllowPrivate, Allow: allow, Deny: deny},
+		AllowInsecure: c.Mail.AllowInsecure, Tick: c.Mail.Tick.D(), Timeout: c.Mail.Timeout.D(),
+		MinInterval: c.Mail.MinInterval.D(), MaxMessage: int64(c.Mail.MaxMessage), MaxFiles: c.Mail.MaxFiles, MaxMails: c.Mail.MaxMails,
+	})
 }

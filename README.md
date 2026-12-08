@@ -569,6 +569,7 @@ built in milestones after [docs/server-design.md](docs/server-design.md);
 with all milestones (M1 to M14) done, it does synchronous checks and asynchronous jobs
 with polling or with a signed callback, and batches of many invoices
 (a ZIP or a form, each file a job, with a summary as JSON, CSV and HTML),
+and invoices sent by e-mail to a tenant's mailbox ([E-mail ingestion](#e-mail-ingestion)),
 for the tenants of its database,
 in one process or on worker processes behind a gateway ([Roles](#roles)),
 authenticated by API keys, and keeps every check with its input and
@@ -706,6 +707,15 @@ with their defaults; the main ones:
 | `measurement.max_events` | `1000000` | Cap of the outbox; beyond, the oldest batches are dropped |
 | `measurement.keep_events` | `2160h` | How long `measure.db` keeps the event of each check and each batch id (hourly pruning); the statistics and the distinct documents stay for good, so a key seen again later still counts once. 0 keeps the events for good; else at least `max_age` plus 24h, so a resent batch is still known (set it so on the measurement server too, above the workers' `max_age`) |
 | `measurement.database.driver` | `sqlite` | The measurement database (of the measurement role, and of a process without `measurement.url`): `sqlite` is `data_dir/measure.db`; `postgres` is a PostgreSQL database at `measurement.database.dsn` (or `dsn_file`), its tables created at the start. Several measurement servers may share it behind a balancer: a batch counts once whichever server gets it. Give it a database or a `search_path` of its own, apart from the main database. `db backup -db measure` refuses on PostgreSQL: use `pg_dump` |
+| `mail.enabled` | `true` | Offer the [e-mail ingestion](#e-mail-ingestion) (the E-mail page of the tenant panel) and poll the configured mailboxes |
+| `mail.tick` | `15s` | How often due mailboxes are looked for |
+| `mail.min_interval` | `1m` | The shortest poll interval a tenant may set |
+| `mail.timeout` | `60s` | One connection to an IMAP or SMTP server |
+| `mail.max_message` | `25MiB` | The largest mail taken; a larger one is moved and answered as not checked |
+| `mail.max_files` | `20` | Invoices taken from one mail; the others are listed as not checked |
+| `mail.max_mails` | `50` | Mails taken from a mailbox in one poll; the rest at the next |
+| `mail.allow_private` | `false` | Allow mail servers on loopback, private, link-local or other non-public addresses (checked after DNS); `mail.allow_networks` / `mail.deny_networks` allow or deny networks one by one, as for callbacks |
+| `mail.allow_insecure` | `false` | Allow connections without TLS (development only) |
 | `oidc.allow_private` | `false` | Allow OIDC providers on loopback, private, link-local or other non-public addresses (an IdP in the internal network) |
 | `oidc.allow_insecure` | `false` | Allow `http://` issuers (development only) |
 | `oidc.timeout` | `10s` | One request to an OIDC provider |
@@ -848,6 +858,7 @@ Pages:
 | Users | owners | add users (owner or member; a password is generated and shown once if none is given), disable (the user's sessions end; not oneself) and enable, set a new random password (shown once; the user's sessions end); how each logs in (password, single sign-on) and unlink a single sign-on account (the user's sessions end; the next single sign-on login with the address links it anew, so to keep out an account taken over, disable the user). A disable, a new password, an unlink, a new user (and on the other pages a new API key, callback secret or single sign-on settings) is refused as logged out when the owner's own session ended meanwhile, so two owners changing each other at once leave one who can log in, and an owner disabled while its request ran keeps no way in |
 | API keys | owners | create a key (with an optional validity in days; shown once), revoke |
 | Callback secret | owners | whether one is set; generate a new one (shown once; it replaces the old one at once) |
+| E-mail | owners | the [e-mail ingestion](#e-mail-ingestion): the IMAP mailbox (server, port, TLS or STARTTLS, user, password or OAuth2 token, folder, folder of done mails, poll interval) and the answers (nobody, the sender or a fixed address; SMTP server, user, password, sender address); the last poll and its error, and the recent mails with their checks and answers; only with `mail.enabled` |
 | OIDC login | owners | the redirect URI to register; on/off, issuer, client ID and secret (write only), scopes, e-mail/name/groups claims, allowed groups, auto provisioning (only if an administrator allows OIDC for the tenant) |
 | Settings | owners | default report language; buffer TTL (`48h`, `7d`; empty is `buffer.ttl`; at most `buffer.max_ttl`) |
 | Audit log | owners | the tenant's [audit log](#audit-log-backup-and-tenant-data), newest first, filtered by action |
@@ -926,6 +937,46 @@ callback secret), never shown again and never logged; codes and tokens
 are not logged either. Changing the issuer asks for the client secret
 again (or to clear it): the stored secret is only sent to the issuer it
 was entered for.
+
+#### E-mail ingestion
+
+An owner can let the server take invoices from a mailbox: on the panel's
+E-mail page, give the IMAP server (TLS on 993 or STARTTLS on 143), the
+login (a password, or OAuth2 with XOAUTH2: an access token, or a refresh
+token with the provider's token URL, client ID and secret), the folder to
+read (`INBOX`) and the folder of done mails (`invocheck-done`, created if
+it is missing), and the poll interval. Every poll takes the mails of the
+folder (at most `mail.max_mails`), checks every attachment named `*.xml`
+or `*.pdf` (or of an XML or PDF type) as a job of its own, and moves the
+mail to the folder of done mails. The jobs are ordinary jobs (on the
+Checks page, in the queue's fairness and limits, each counted against
+the daily quota) and are counted in the statistics as the processing
+mode "e-mail". A mail is remembered by a hash of its `Message-ID` (else
+of its content), so a mail that could not be moved is not checked again;
+when the queue or the daily quota has no room, the mail waits in the
+folder for the next poll.
+
+With answers on, once every check of a mail has ended the server sends
+the sender (its `Reply-To`, else `From`) or a fixed address a mail with a
+line per invoice (verdict, format, check id), the attachments that were
+not checked, and the HTML report of each invoice attached. The SMTP
+server defaults to the IMAP server with the same login; give its own
+user and password if it needs others. A mail that is itself automatic
+(`Auto-Submitted`, `List-Id`, `Precedence: bulk`) or that came from the
+answers' own address is not answered, and the answers carry
+`Auto-Submitted: auto-replied`, so two robots do not answer each other.
+An answer is tried up to five times, at each poll.
+
+The passwords, tokens and client secrets are written only (never shown
+again) and stored sealed with the tenant's data key when
+[`blob.encryption`](#encryption-at-rest) is on, else in `main.db` like the
+OIDC client secret. Changing the server asks for its secret again: a
+stored secret is only sent to the server it was entered for. Mail servers
+must have public addresses unless `mail.allow_private` (checked after
+DNS on every connection), and must use TLS unless `mail.allow_insecure`.
+With several gateways on PostgreSQL one of them polls (the lease
+`mail.poll`). Workers and measurement servers older than the e-mail
+ingestion refuse the mode `mail`: update them before the gateways.
 
 ### Admin panel
 

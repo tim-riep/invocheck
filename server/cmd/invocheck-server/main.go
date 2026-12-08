@@ -240,6 +240,17 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.List
 	defer jm.Stop(cfg.HTTP.ShutdownTimeout.D())
 	pn := app.NewPanel(cfg, db, w, jm, rm, log)
 	pn.SetLimits(guard)
+	keys, err := app.NewKeys(cfg, db)
+	if err != nil {
+		return err
+	}
+	if mp := app.NewMailPoller(cfg, db, jm, guard, keys, log); mp != nil {
+		// A poll in flight ends with ctx; the jobs it queued wait in the
+		// table.
+		defer mp.Wait()
+		mp.Start(ctx)
+		pn.SetMail(mp)
+	}
 	go pn.Sweep(ctx, time.Hour)
 	adm := app.NewAdmin(cfg, pn, w, jm)
 	adm.SetStats(stats)
