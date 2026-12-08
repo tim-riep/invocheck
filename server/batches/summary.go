@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"html/template"
 	"io"
+	"regexp"
 	"sort"
 	"strconv"
 	"time"
@@ -52,6 +53,13 @@ type FileResult struct {
 	// DuplicateOf is the job id of the first file of the same document.
 	DuplicateOf string `json:"duplicate_of,omitempty"`
 	Error       string `json:"error,omitempty"`
+	// InvoiceNumber (BT-1), Seller (BT-27), AmountDue (BT-115) and
+	// Currency (BT-5) are what the checked invoice says, until its job
+	// expired.
+	InvoiceNumber string `json:"invoice_number,omitempty"`
+	Seller        string `json:"seller,omitempty"`
+	AmountDue     string `json:"amount_due,omitempty"`
+	Currency      string `json:"currency,omitempty"`
 	// Errors and Warnings are the findings of the report by severity
 	// (in the summary with findings only).
 	Errors   *int `json:"errors,omitempty"`
@@ -88,6 +96,9 @@ func State(js []*store.Job) (Counts, []FileResult) {
 		}
 		if j.Summary.Verdict != "" {
 			f.Verdict, f.Valid, f.Format = j.Summary.Verdict, j.Summary.Valid, j.Summary.Format
+		}
+		if v := j.Summary.Invoice; j.State != store.StateExpired {
+			f.InvoiceNumber, f.Seller, f.AmountDue, f.Currency = v.Number, v.Seller, v.Amount, v.Currency
 		}
 		if j.State == store.StateDone || (j.State == store.StateExpired && j.Summary.Verdict != "") {
 			if j.State == store.StateDone {
@@ -216,13 +227,14 @@ func findings(ctx context.Context, jm *jobs.Manager, j *store.Job) ([]invocheck.
 func WriteCSV(w io.Writer, s *Summary) error {
 	cw := csv.NewWriter(w)
 	cw.Write([]string{"position", "name", "job_id", "status", "verdict", "valid", "format", "errors", "warnings",
-		"countable", "duplicate_of", "error"})
+		"countable", "duplicate_of", "error", "invoice_number", "seller", "amount_due", "currency"})
 	for _, f := range s.Files {
 		cw.Write([]string{strconv.Itoa(f.Position), csvSafe(f.Name), f.JobID, f.Status, f.Verdict, boolText(f.Valid), f.Format,
-			intText(f.Errors), intText(f.Warnings), boolText(f.Countable), f.DuplicateOf, csvSafe(f.Error)})
+			intText(f.Errors), intText(f.Warnings), boolText(f.Countable), f.DuplicateOf, csvSafe(f.Error),
+			csvSafe(f.InvoiceNumber), csvSafe(f.Seller), amountCSV(f.AmountDue), csvSafe(f.Currency)})
 	}
 	for _, k := range s.Skipped {
-		cw.Write([]string{"", csvSafe(k.Name), "", "skipped", "", "", "", "", "", "", "", csvSafe(k.Reason)})
+		cw.Write([]string{"", csvSafe(k.Name), "", "skipped", "", "", "", "", "", "", "", csvSafe(k.Reason), "", "", "", ""})
 	}
 	cw.Flush()
 	return cw.Error()
@@ -235,6 +247,17 @@ func csvSafe(s string) string {
 		return "'" + s
 	}
 	return s
+}
+
+var plainAmount = regexp.MustCompile(`^-?[0-9]+(\.[0-9]+)?$`)
+
+// amountCSV keeps an amount that is a number as it is (a negative one
+// too) and makes anything else safe as csvSafe does.
+func amountCSV(s string) string {
+	if plainAmount.MatchString(s) {
+		return s
+	}
+	return csvSafe(s)
 }
 
 func boolText(b *bool) string {
@@ -301,8 +324,8 @@ th{background:#f6f8fa}.n{text-align:right;font-variant-numeric:tabular-nums}
 {{range .S.Rules}}<tr><td>{{.Rule}}</td><td>{{.Severity}}</td><td class="n">{{.Files}}</td><td class="n">{{.Findings}}</td><td>{{.Message}}</td></tr>
 {{end}}</tbody></table>{{else}}<p class="muted">No findings.</p>{{end}}
 <h2>Files</h2>
-<table><thead><tr><th class="n">#</th><th>File</th><th>Status</th><th>Verdict</th><th class="n">Errors</th><th class="n">Warnings</th><th>Document</th><th>Report</th></tr></thead><tbody>
-{{range .Rows}}<tr><td class="n">{{.Position}}</td><td>{{.Name}}</td><td>{{.Status}}{{if .Error}}: {{.Error}}{{end}}</td>
+<table><thead><tr><th class="n">#</th><th>File</th><th>Invoice</th><th>Status</th><th>Verdict</th><th class="n">Errors</th><th class="n">Warnings</th><th>Document</th><th>Report</th></tr></thead><tbody>
+{{range .Rows}}<tr><td class="n">{{.Position}}</td><td>{{.Name}}</td><td>{{.InvoiceNumber}}{{if .Seller}}<br>{{.Seller}}{{end}}{{if .AmountDue}}<br>{{.AmountDue}} {{.Currency}}{{end}}</td><td>{{.Status}}{{if .Error}}: {{.Error}}{{end}}</td>
 <td>{{if .Verdict}}<span class="{{if yes .Valid}}ok{{else}}bad{{end}}">{{.Verdict}}</span>{{end}}</td>
 <td class="n">{{num .Errors}}</td><td class="n">{{num .Warnings}}</td>
 <td>{{if .Duplicate}}duplicate{{else if .Countable}}{{if yes .Countable}}countable{{else}}not countable{{end}}{{end}}</td>

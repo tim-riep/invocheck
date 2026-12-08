@@ -274,6 +274,13 @@ paths:
           in: query
           description: Only finished jobs with this verdict.
           schema: {$ref: "#/components/schemas/Verdict"}
+        - name: q
+          in: query
+          description: >-
+            Only jobs whose invoice number, seller name, buyer name or file
+            name contains this text (ignoring case). Keep it in the next
+            page's request.
+          schema: {type: string, maxLength: 200}
       responses:
         "200":
           description: A page of jobs, without their reports.
@@ -1003,9 +1010,25 @@ components:
           properties:
             invoice_xml: {type: string}
             report_html: {type: string}
+        invoice: {$ref: "#/components/schemas/InvoiceFacts"}
         callback: {$ref: "#/components/schemas/CallbackState"}
         batch_id: {type: string, description: The batch the job is a file of.}
         report: {$ref: "#/components/schemas/CheckResult"}
+    InvoiceFacts:
+      type: object
+      description: >-
+        What a checked invoice says of itself, as written in it (at most 200
+        bytes each). A term the invoice lacks is left out; the object is
+        missing before the check, for an input that could not be read as
+        an invoice, and once the job expired.
+      properties:
+        number: {type: string, description: Invoice number (BT-1).}
+        issue_date: {type: string, description: Issue date (BT-2) as written.}
+        type_code: {type: string, description: Invoice type code (BT-3).}
+        currency: {type: string, description: Invoice currency (BT-5).}
+        seller: {type: string, description: Seller name (BT-27).}
+        buyer: {type: string, description: Buyer name (BT-44).}
+        amount_due: {type: string, description: Amount due for payment (BT-115) as written.}
     JobList:
       type: object
       required: [jobs]
@@ -1073,6 +1096,10 @@ components:
         error: {type: string}
         errors: {type: integer, description: Fatal findings (summary only).}
         warnings: {type: integer, description: Warnings (summary only).}
+        invoice_number: {type: string, description: Invoice number (BT-1) until the job expired.}
+        seller: {type: string, description: Seller name (BT-27) until the job expired.}
+        amount_due: {type: string, description: Amount due for payment (BT-115) as written.}
+        currency: {type: string, description: Invoice currency (BT-5).}
     Batch:
       type: object
       required: [id, status, url, html, created_at, counts]

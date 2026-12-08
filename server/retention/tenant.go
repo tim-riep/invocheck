@@ -102,6 +102,11 @@ type exportJob struct {
 	Format      string     `json:"format,omitempty"`
 	Error       string     `json:"error,omitempty"`
 	CallbackURL string     `json:"callback_url,omitempty"`
+	// InvoiceNumber, Seller and Buyer are what the invoice says, while
+	// the job is not expired.
+	InvoiceNumber string `json:"invoice_number,omitempty"`
+	Seller        string `json:"seller,omitempty"`
+	Buyer         string `json:"buyer,omitempty"`
 }
 
 type exportArchive struct {
@@ -337,7 +342,8 @@ func (m *Manager) export(ctx context.Context, t *store.Tenant, z *zip.Writer) er
 		for _, j := range js {
 			ja.add(exportJob{ID: j.ID, Mode: j.Mode, State: j.State, Language: j.Language, InputName: j.InputName,
 				InputSize: j.InputSize, CreatedAt: j.CreatedAt, FinishedAt: j.FinishedAt, ExpiresAt: j.ExpiresAt,
-				Verdict: j.Summary.Verdict, Format: j.Summary.Format, Error: j.Error, CallbackURL: j.CallbackURL})
+				Verdict: j.Summary.Verdict, Format: j.Summary.Format, Error: j.Error, CallbackURL: j.CallbackURL,
+				InvoiceNumber: j.Summary.Invoice.Number, Seller: j.Summary.Invoice.Seller, Buyer: j.Summary.Invoice.Buyer})
 		}
 		if len(js) < exportPage {
 			break

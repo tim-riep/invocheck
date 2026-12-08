@@ -19,12 +19,13 @@
   <a class="button" href="{{.Base}}/batches/{{$b.ID}}/summary.json">{{.T "batch.json"}}</a>
 </p>
 <table>
-<thead><tr><th class="num">#</th><th>{{.T "col.file"}}</th><th>{{.T "col.state"}}</th><th>{{.T "col.verdict"}}</th><th>{{.T "batch.document"}}</th></tr></thead>
+<thead><tr><th class="num">#</th><th>{{.T "col.file"}}</th><th>{{.T "col.invoice"}}</th><th>{{.T "col.state"}}</th><th>{{.T "col.verdict"}}</th><th>{{.T "batch.document"}}</th></tr></thead>
 <tbody>
 {{range .Data.Files}}
 <tr>
   <td class="num">{{.Position}}</td>
   <td><a href="{{$.Base}}/jobs/{{.JobID}}">{{if .Name}}{{.Name}}{{else}}{{.JobID}}{{end}}</a></td>
+  <td>{{.InvoiceNumber}}{{if .Seller}}<br><small>{{.Seller}}</small>{{end}}{{if .AmountDue}}<br><small>{{.AmountDue}} {{.Currency}}</small>{{end}}</td>
   <td>{{$.T (print "state." .Status)}}{{if .Error}}: {{.Error}}{{end}}</td>
   <td>{{if .Verdict}}<span class="verdict {{.Verdict}}">{{$.T (print "verdict." .Verdict)}}</span>{{end}}</td>
   <td>{{if .Duplicate}}{{$.T "batch.duplicate"}}{{else if .Countable}}{{if deref .Countable}}{{$.T "batch.countable_one"}}{{else}}{{$.T "batch.not_countable_one"}}{{end}}{{end}}</td>

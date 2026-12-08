@@ -2,6 +2,9 @@
 <p>{{.T "jobs.buffer" .Data.TTL}}</p>
 {{$f := .Data.Filter}}
 <form class="card filters" method="get" action="{{.Base}}/jobs">
+  <label>{{.T "jobs.search"}}
+    <input type="search" name="q" value="{{$f.Query}}" maxlength="200" placeholder="{{.T "jobs.search_hint"}}" title="{{.T "jobs.search_hint"}}">
+  </label>
   <label>{{.T "col.mode"}}
     <select name="mode"><option value="">{{.T "jobs.any"}}</option>
       {{range .Data.Modes}}<option value="{{.}}"{{if eq . $f.Mode}} selected{{end}}>{{$.T (print "mode." .)}}</option>{{end}}

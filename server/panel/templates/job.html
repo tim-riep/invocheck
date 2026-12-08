@@ -2,6 +2,14 @@
 <dl class="facts">
   <dt>{{.T "col.id"}}</dt><dd><code>{{.Data.ID}}</code></dd>
   {{if .Data.InputName}}<dt>{{.T "col.file"}}</dt><dd>{{.Data.InputName}}</dd>{{end}}
+  {{if ne .Data.State "expired"}}{{with .Data.Summary.Invoice}}
+  {{if .Number}}<dt>{{$.T "job.number"}}</dt><dd>{{.Number}}</dd>{{end}}
+  {{if .Date}}<dt>{{$.T "job.issue_date"}}</dt><dd>{{.Date}}</dd>{{end}}
+  {{if .Type}}<dt>{{$.T "job.type"}}</dt><dd>{{.Type}}</dd>{{end}}
+  {{if .Seller}}<dt>{{$.T "job.seller"}}</dt><dd>{{.Seller}}</dd>{{end}}
+  {{if .Buyer}}<dt>{{$.T "job.buyer"}}</dt><dd>{{.Buyer}}</dd>{{end}}
+  {{if .Amount}}<dt>{{$.T "col.amount"}}</dt><dd>{{.Amount}} {{.Currency}}</dd>{{end}}
+  {{end}}{{end}}
   <dt>{{.T "col.created"}}</dt><dd>{{date .Data.CreatedAt}}</dd>
   <dt>{{.T "col.mode"}}</dt><dd>{{.T (print "mode." .Data.MeasureMode)}}</dd>
   <dt>{{.T "col.state"}}</dt><dd>{{.T (print "state." .Data.State)}}</dd>

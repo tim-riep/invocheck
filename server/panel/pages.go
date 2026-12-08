@@ -184,6 +184,11 @@ func (p *Panel) jobsPage(w http.ResponseWriter, r *http.Request, rq *request) {
 	f.Mode = pick("mode", jobModes)
 	f.State = pick("state", jobStates)
 	f.Verdict = pick("verdict", verdicts)
+	// A search longer than the API allows is cut, not refused.
+	f.Query = strings.TrimSpace(q.Get("q"))
+	if len(f.Query) > maxQuery {
+		f.Query = strings.ToValidUTF8(f.Query[:maxQuery], "")
+	}
 	js, err := p.o.Jobs.List(r.Context(), rq.tenant.ID, f)
 	if err != nil {
 		p.notFoundOr(w, rq, err)
@@ -193,7 +198,7 @@ func (p *Panel) jobsPage(w http.ResponseWriter, r *http.Request, rq *request) {
 	if len(js) > page {
 		js = js[:page]
 		nq := url.Values{}
-		for k, v := range map[string]string{"mode": f.Mode, "state": f.State, "verdict": f.Verdict, "before": store.JobCursor(js[page-1])} {
+		for k, v := range map[string]string{"mode": f.Mode, "state": f.State, "verdict": f.Verdict, "q": f.Query, "before": store.JobCursor(js[page-1])} {
 			if v != "" {
 				nq.Set(k, v)
 			}
@@ -209,9 +214,12 @@ func (p *Panel) jobsPage(w http.ResponseWriter, r *http.Request, rq *request) {
 	v := p.view(rq, "jobs")
 	v.Data = map[string]any{"Jobs": js, "Next": next, "TTL": formatTTL(ttl), "Filter": f,
 		"Modes": jobModes, "States": jobStates, "Verdicts": verdicts,
-		"Filtered": f.Mode != "" || f.State != "" || f.Verdict != ""}
+		"Filtered": f.Mode != "" || f.State != "" || f.Verdict != "" || f.Query != ""}
 	p.render(w, http.StatusOK, "jobs", v)
 }
+
+// maxQuery is the longest search of the job list.
+const maxQuery = 200
 
 // The values of the job list's filters.
 var (

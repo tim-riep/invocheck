@@ -45,9 +45,24 @@ type JobResponse struct {
 	Error      string            `json:"error,omitempty"`
 	Links      map[string]string `json:"links,omitempty"`
 	Callback   *CallbackState    `json:"callback,omitempty"`
+	// Invoice is what the invoice says of itself, once it is checked.
+	Invoice *InvoiceFacts `json:"invoice,omitempty"`
 	// BatchID is the batch the job is a file of.
 	BatchID string          `json:"batch_id,omitempty"`
 	Report  json.RawMessage `json:"report,omitempty"`
+}
+
+// InvoiceFacts are facts of a checked invoice as read from it (the
+// business terms of EN 16931 in brackets); a term the invoice lacks is
+// left out. They are gone once the job expired.
+type InvoiceFacts struct {
+	Number    string `json:"number,omitempty"`     // BT-1
+	IssueDate string `json:"issue_date,omitempty"` // BT-2
+	TypeCode  string `json:"type_code,omitempty"`  // BT-3
+	Currency  string `json:"currency,omitempty"`   // BT-5
+	Seller    string `json:"seller,omitempty"`     // BT-27
+	Buyer     string `json:"buyer,omitempty"`      // BT-44
+	AmountDue string `json:"amount_due,omitempty"` // BT-115
 }
 
 // CallbackState is the delivery of a callback job, in GET /jobs/{id}.
@@ -90,6 +105,10 @@ func baseJobResponse(base string, j *store.Job) JobResponse {
 	if d := j.Summary.Duration; d != nil {
 		ms := d.Milliseconds()
 		r.DurationMS = &ms
+	}
+	if v := j.Summary.Invoice; !v.IsZero() && j.State != store.StateExpired {
+		r.Invoice = &InvoiceFacts{Number: v.Number, IssueDate: v.Date, TypeCode: v.Type, Currency: v.Currency,
+			Seller: v.Seller, Buyer: v.Buyer, AmountDue: v.Amount}
 	}
 	if j.State != store.StateExpired {
 		r.Links = map[string]string{"invoice_xml": self + "/invoice.xml"}
@@ -346,13 +365,20 @@ func (o Options) deleteJob(w http.ResponseWriter, r *http.Request) {
 const (
 	defaultPage = 50
 	maxPage     = 200
+	// maxQuery is the longest search (q) of the list.
+	maxQuery = 200
 )
 
 // list is GET /jobs?limit=&before=&mode=&state=&verdict=.
 func (o Options) list(w http.ResponseWriter, r *http.Request) {
 	t := tenancy.FromContext(r.Context())
 	q := r.URL.Query()
-	f := store.JobFilter{Mode: q.Get("mode"), State: q.Get("state"), Verdict: q.Get("verdict"), Before: q.Get("before"), Limit: defaultPage}
+	f := store.JobFilter{Mode: q.Get("mode"), State: q.Get("state"), Verdict: q.Get("verdict"), Query: q.Get("q"),
+		Before: q.Get("before"), Limit: defaultPage}
+	if len(f.Query) > maxQuery {
+		httpx.Error(w, http.StatusBadRequest, "bad_request", "q: at most "+strconv.Itoa(maxQuery)+" bytes")
+		return
+	}
 	if s := q.Get("limit"); s != "" {
 		n, err := strconv.Atoi(s)
 		if err != nil || n < 1 || n > maxPage {
