@@ -99,11 +99,26 @@ func TestRedeliverJob(t *testing.T) {
 	if err != nil || len(all) != 2 || all[0].JobID != old || all[1].JobID != cb || all[1].InputName != cb+".xml" {
 		t.Fatalf("list: %+v %v", all, err)
 	}
+	// The expired job's delivery is marked gone, the other is not (BU1).
+	if !all[0].Gone || all[1].Gone {
+		t.Fatalf("gone: %v %v", all[0].Gone, all[1].Gone)
+	}
 	if ds, err := d.Deliveries(ctx, tn.ID, DeliveryPending, 0, 10); err != nil || len(ds) != 1 || ds[0].JobID != cb {
 		t.Fatalf("pending list: %+v %v", ds, err)
 	}
 	if ds, err := d.Deliveries(ctx, tn.ID, "", all[0].ID, 10); err != nil || len(ds) != 1 || ds[0].JobID != cb {
 		t.Fatalf("next page: %+v %v", ds, err)
+	}
+	// A failed delivery of an expired job is not counted for the
+	// overview: it cannot be delivered again (BU1).
+	const oldFailed = "qqqqqqqqqqqqqqqqqqqqqqqqqq"
+	mk(tn.ID, oldFailed, ModeCallback, d.Now().Add(-time.Minute))
+	z, _ := d.Delivery(ctx, tn.ID, oldFailed)
+	if err := d.RecordAttempt(ctx, z.ID, 0, Attempt{Status: 500, State: DeliveryFailed}); err != nil {
+		t.Fatal(err)
+	}
+	if n, err := d.FailedDeliveries(ctx, tn.ID); err != nil || n != 0 {
+		t.Fatalf("failed with an expired one: %d %v", n, err)
 	}
 }
 
@@ -145,7 +160,7 @@ func TestRedeliverBatch(t *testing.T) {
 	if x, _ = d.BatchDelivery(ctx, tn.ID, id); x.State != DeliveryPending || x.Attempts != 0 {
 		t.Fatalf("after: %+v", x)
 	}
-	if ds, err := d.Deliveries(ctx, tn.ID, "", 0, 10); err != nil || len(ds) != 1 || ds[0].BatchID != id || ds[0].InputName != "" {
+	if ds, err := d.Deliveries(ctx, tn.ID, "", 0, 10); err != nil || len(ds) != 1 || ds[0].BatchID != id || ds[0].InputName != "" || ds[0].Gone {
 		t.Fatalf("list: %+v %v", ds, err)
 	}
 }

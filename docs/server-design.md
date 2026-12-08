@@ -1820,7 +1820,10 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   buffer (the expiry sweep takes only jobs past it, and the pending
   delivery holds the job from then on); the body is rendered anew and
   signed with the current secret. No separate history of attempts is
-  kept (migration 0023 only adds the index of the list).
+  kept (migration 0023 only adds the index of the list). A delivery
+  whose job or batch is past its expiry is marked expired in the list,
+  without the button, and the overview counts only failed deliveries
+  that can still be made again (review BU1).
 
 ### Fairness and limits
 

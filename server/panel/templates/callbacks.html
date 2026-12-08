@@ -21,7 +21,7 @@
   <td><span class="delivery {{.State}}">{{$.T (print "cb.state." .State)}}</span>{{if eq .State "pending"}}<br><small>{{$.T "cb.next"}}: {{date .NextAt}}</small>{{end}}</td>
   <td class="num">{{.Attempts}}</td>
   <td>{{if .LastAt}}{{date .LastAt}}{{if .LastStatus}} · HTTP {{.LastStatus}}{{end}}{{if .LastError}}<br><small>{{.LastError}}</small>{{end}}{{end}}</td>
-  <td>{{if ne .State "pending"}}<form method="post" action="{{$.Base}}/{{if .BatchID}}batches/{{.BatchID}}{{else}}jobs/{{.JobID}}{{end}}/callback">
+  <td>{{if .Gone}}<small>{{$.T "cbs.gone"}}</small>{{else if ne .State "pending"}}<form method="post" action="{{$.Base}}/{{if .BatchID}}batches/{{.BatchID}}{{else}}jobs/{{.JobID}}{{end}}/callback">
     <input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="from" value="list">
     <button type="submit">{{$.T "cb.redeliver"}}</button></form>{{end}}</td>
 </tr>

@@ -80,4 +80,29 @@ func TestPanelCallbacks(t *testing.T) {
 	if len(es) != 1 || es[0].Target != id || es[0].Actor != "member@acme.test" {
 		t.Errorf("audit: %+v", es)
 	}
+
+	// Failed again and then past the job's expiry: the overview has no
+	// note any more and the list offers no redelivery (review BU1).
+	for deadline := time.Now().Add(30 * time.Second); ; {
+		if x, err := f.db.Delivery(ctx, acme.ID, id); err == nil && x.State == store.DeliveryFailed {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("the delivery did not fail again")
+		}
+		f.cb.RunDue(ctx)
+		f.clock.Advance(time.Minute)
+		time.Sleep(10 * time.Millisecond)
+	}
+	f.clock.Advance(25 * time.Hour)
+	b = f.english(t)
+	b.login("acme", "member@acme.test")
+	if _, body = b.get("/acme/panel/"); strings.Contains(body, "Callbacks that failed for good") {
+		t.Errorf("overview after the expiry: %.2000s", body)
+	}
+	resp, body = b.get("/acme/panel/callbacks?state=failed")
+	wantStatus(t, "callbacks page after the expiry", resp, body, 200)
+	if !strings.Contains(body, "expired, cannot be delivered again") || strings.Contains(body, "Deliver again") {
+		t.Errorf("callbacks page after the expiry: %.3000s", body)
+	}
 }

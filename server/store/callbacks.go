@@ -294,16 +294,27 @@ func redeliverError(x *Delivery, err error) error {
 type DeliveryItem struct {
 	Delivery
 	InputName string
+	// Gone is whether its job or batch is past its expiry, so it
+	// cannot be delivered again (RedeliverJob, RedeliverBatch).
+	Gone bool
 }
+
+// deliveryLive is the condition of a delivery c whose job j (or batch b)
+// is not past its expiry, the condition of a redelivery; its argument is
+// the time twice.
+const deliveryLive = `CASE WHEN c.job_id IS NOT NULL THEN EXISTS (SELECT 1 FROM jobs j WHERE j.id = c.job_id AND j.tenant_id = c.tenant_id
+		AND j.state IN ('done', 'failed') AND j.expires_at > ?)
+	ELSE EXISTS (SELECT 1 FROM batches b WHERE b.id = c.batch_id AND b.tenant_id = c.tenant_id AND b.expires_at > ?) END`
 
 // Deliveries returns at most limit of the tenant's deliveries, of the
 // state if not empty, newest first (by id), those with an id below
 // before if it is > 0.
 func (d *DB) Deliveries(ctx context.Context, tenantID int64, state string, before int64, limit int) ([]*DeliveryItem, error) {
 	q := `SELECT c.id, c.tenant_id, COALESCE(c.job_id, ''), COALESCE(c.batch_id, ''), c.state, c.attempts, c.next_at, c.last_at,
-		c.last_status, c.last_error, c.created_at, c.done_at, COALESCE(j.input_name, '')
+		c.last_status, c.last_error, c.created_at, c.done_at, COALESCE(j.input_name, ''), CASE WHEN ` + deliveryLive + ` THEN 0 ELSE 1 END
 		FROM callback_deliveries c LEFT JOIN jobs j ON j.id = c.job_id WHERE c.tenant_id = ?`
-	args := []any{tenantID}
+	now := d.now()
+	args := []any{now, now, tenantID}
 	if state != "" {
 		q += ` AND c.state = ?`
 		args = append(args, state)
@@ -322,11 +333,12 @@ func (d *DB) Deliveries(ctx context.Context, tenantID int64, state string, befor
 	for rows.Next() {
 		var it DeliveryItem
 		var name string
-		x, err := scanDelivery(scanTail{rows, &name})
+		var gone int
+		x, err := scanDelivery(scanTail{rows, []any{&name, &gone}})
 		if err != nil {
 			return nil, err
 		}
-		it.Delivery, it.InputName = *x, name
+		it.Delivery, it.InputName, it.Gone = *x, name, gone != 0
 		out = append(out, &it)
 	}
 	return out, rows.Err()
@@ -335,14 +347,19 @@ func (d *DB) Deliveries(ctx context.Context, tenantID int64, state string, befor
 // scanTail scans a row into the destinations of a scan and then extra.
 type scanTail struct {
 	row   interface{ Scan(...any) error }
-	extra *string
+	extra []any
 }
 
-func (s scanTail) Scan(dest ...any) error { return s.row.Scan(append(dest, s.extra)...) }
+func (s scanTail) Scan(dest ...any) error { return s.row.Scan(append(dest, s.extra...)...) }
 
-// FailedDeliveries counts the tenant's deliveries that failed for good.
+// FailedDeliveries counts the tenant's deliveries that failed for good
+// and can still be delivered again: one whose job or batch is past its
+// expiry is left out, so the overview's note does not stay for the days
+// an expired job's row is kept (review BU1).
 func (d *DB) FailedDeliveries(ctx context.Context, tenantID int64) (int, error) {
 	var n int
-	err := d.sql.QueryRowContext(ctx, `SELECT count(*) FROM callback_deliveries WHERE tenant_id = ? AND state = 'failed'`, tenantID).Scan(&n)
+	now := d.now()
+	err := d.sql.QueryRowContext(ctx, `SELECT count(*) FROM callback_deliveries c WHERE c.tenant_id = ? AND c.state = 'failed'
+		AND `+deliveryLive, tenantID, now, now).Scan(&n)
 	return n, err
 }

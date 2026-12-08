@@ -4239,3 +4239,32 @@ the request's tenant. The tenant's data export still lists the invoice
 facts of a job past its expiry until the sweep expires it (minutes); it
 is the tenant's own data. Outside Linux a child's memory is bounded only
 softly (`debug.SetMemoryLimit`).
+
+## Sixty-eighth review after M14 (BU)
+
+A review of the features after the review BT: callback redelivery (API,
+Callbacks page) and the QR code of the two-factor setup.
+
+- **BU1 A failed callback of an expired job stayed on the overview.**
+  The overview's note "Callbacks that failed for good: n" counted every
+  failed delivery, also those whose job or batch is past its expiry. An
+  expired job's row (and with it its delivery) is kept a week
+  (`buffer.keep_expired`), so one failed callback left the note for days,
+  and the list offered "Deliver again" for it, which only answered 410.
+  The note now counts only failed deliveries that can still be made
+  again, and the list marks the others expired, without the button
+  (`DeliveryItem.Gone`, the condition of the redelivery). Tests:
+  `TestRedeliverJob`, `TestRedeliverBatch` (store, also on PostgreSQL),
+  `TestPanelCallbacks` (app).
+
+Reviewed and left as they are: a redelivery and the list keep to the
+request's tenant (the store's queries carry the tenant, another tenant's
+job answers 404); the redelivery rereads the job, the tenant, its secret
+and its callback hosts at the attempt, so a URL no longer allowed fails
+as before; the expiry sweep cannot take a job whose redelivery is
+accepted (it takes only jobs past their expiry, the redelivery only
+those before it); a batch's body comes from the database, not from the
+buffer. The panel's redelivery does not wake the deliverer, which looks
+every second. The QR code holds only what the page shows already (the
+otpauth URI), its title is escaped, a URI too long for version 10 shows
+no code; the symbols are checked with zbar in the tests.
