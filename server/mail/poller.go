@@ -15,6 +15,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"io"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -22,6 +23,7 @@ import (
 	"time"
 
 	"github.com/emersion/go-imap/v2"
+	"github.com/emersion/go-imap/v2/imapclient"
 
 	"github.com/tim-riep/invocheck/server/callback"
 	"github.com/tim-riep/invocheck/server/jobs"
@@ -241,14 +243,13 @@ func (p *Poller) Poll(ctx context.Context, a *store.MailAccount) (int, error) {
 		}
 		var raw []byte
 		if msgs[0].RFC822Size <= p.o.MaxMessage {
-			full, err := cl.Fetch(set, &imap.FetchOptions{UID: true, BodySection: []*imap.FetchItemBodySection{section}}).Collect()
+			raw, err = fetchBody(cl, set, section, p.o.MaxMessage)
 			if err != nil {
 				return taken, fmt.Errorf("fetching mail %d: %w", uid, err)
 			}
-			if len(full) == 0 {
+			if raw == nil {
 				continue
 			}
-			raw = full[0].FindBodySection(section)
 		}
 		err = p.take(ctx, a, raw, msgs[0].RFC822Size)
 		if errors.Is(err, errStop) {
@@ -263,6 +264,42 @@ func (p *Poller) Poll(ctx context.Context, a *store.MailAccount) (int, error) {
 		}
 	}
 	return taken, nil
+}
+
+// fetchBody fetches the mail set (one UID) and reads its body, nil if
+// the server sends none. It reads the body as it arrives and refuses one
+// larger than max, whatever size the server said the mail has before:
+// Collect would hold all a server sends in memory (review BV3).
+func fetchBody(cl *imapclient.Client, set imap.UIDSet, section *imap.FetchItemBodySection, max int64) ([]byte, error) {
+	cmd := cl.Fetch(set, &imap.FetchOptions{UID: true, BodySection: []*imap.FetchItemBodySection{section}})
+	var raw []byte
+	var rerr error
+	for msg := cmd.Next(); msg != nil && raw == nil && rerr == nil; msg = cmd.Next() {
+		for item := msg.Next(); item != nil; item = msg.Next() {
+			b, ok := item.(imapclient.FetchItemDataBodySection)
+			if !ok || b.Literal == nil {
+				continue
+			}
+			if b.Literal.Size() > max {
+				rerr = fmt.Errorf("the server sends %d bytes for a mail of at most %d", b.Literal.Size(), max)
+				break
+			}
+			raw, rerr = io.ReadAll(io.LimitReader(b.Literal, max+1))
+			if rerr == nil && int64(len(raw)) > max {
+				raw, rerr = nil, fmt.Errorf("the server sends more than %d bytes for a mail", max)
+			}
+			break
+		}
+	}
+	if rerr != nil {
+		// The rest of a large literal is not read: the connection ends.
+		cl.Close()
+		return nil, rerr
+	}
+	if err := cmd.Close(); err != nil {
+		return nil, err
+	}
+	return raw, nil
 }
 
 // doneFolder is where the account's taken mails go.

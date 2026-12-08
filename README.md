@@ -785,7 +785,7 @@ with their defaults; the main ones:
 | `mail.tick` | `15s` | How often due mailboxes are looked for |
 | `mail.min_interval` | `1m` | The shortest poll interval a tenant may set |
 | `mail.timeout` | `60s` | One connection to an IMAP or SMTP server |
-| `mail.max_message` | `25MiB` | The largest mail taken; a larger one is moved and answered as not checked |
+| `mail.max_message` | `25MiB` | The largest mail taken; a larger one is moved and answered as not checked (a server that sends more than it announced ends the poll) |
 | `mail.max_files` | `20` | Invoices taken from one mail; the others are listed as not checked |
 | `mail.max_mails` | `50` | Mails taken from a mailbox in one poll; the rest at the next |
 | `mail.allow_private` | `false` | Allow mail servers on loopback, private, link-local or other non-public addresses (checked after DNS); `mail.allow_networks` / `mail.deny_networks` allow or deny networks one by one, as for callbacks |

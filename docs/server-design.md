@@ -499,7 +499,8 @@ client ───────────────▶ queued ─────�
   mail's sender (also a bounce: `multipart/report`, the null return
   path, a mailer daemon; review BV1); a fixed address gets those of
   automatic mails, not of answers, bounces and the answers' own address
-  (BV2). Secrets are sealed with the
+  (BV2). A mail's body is read as it arrives and refused beyond
+  `mail.max_message`, whatever size the server announced (BV3). Secrets are sealed with the
   tenant's data key (`seal.SealSecret`, "s:" prefix) when
   `blob.encryption` is on, else stored in the clear ("p:"), as the OIDC
   client secret; a new server host asks for the secret again. Servers,
