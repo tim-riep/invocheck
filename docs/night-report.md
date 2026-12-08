@@ -391,3 +391,20 @@ nicht, da im Container keins läuft). `deploy/ha/run.sh` lief nicht erneut,
 weil die andere Spur den HA-Stack zur selben Zeit nutzte. Die
 Bildschirmfotos in `docs/handbuch/` stammen aus diesen Läufen (Playwright,
 Chromium, deutsch, 1280 px).
+
+## Prüfprofile der Mandanten (2026-12-08)
+
+Jeder Mandant kann festlegen, wie seine Rechnungen beurteilt werden, im
+Panel (Seite „Prüfprofil“) und per API (`/api/v1/profile`,
+`/api/v1/profile/rules`): eine CIUS, wenn die Rechnung keine nennt, oder
+immer (z. B. immer XRechnung); andere Schweregrade für ausgewählte Regeln
+(erhöhen beliebig, herabsetzen nur für CIUS-, invocheck- und eigene
+Regeln, nie für EN 16931), mit Einträgen im Audit-Log; eigene Regeln als
+XSLT (SVRL) oder Schematron-Teilmenge, beim Hochladen kompiliert und
+erprobt, in einer Sandbox (keine ladenden Funktionen und Anweisungen,
+keine Dateien und kein Netz, Grenzen für Zeit, Schritte, Tiefe und
+Ausgabe). Die Bibliothek trägt das (`invocheck.Profile`,
+`CompileRules`, `Report.Profile`, `Finding.Original`), die CLI auch
+(`-cius`, `-severity`, `-rules`). Bericht und JSON zeigen, was das Profil
+geändert hat. Remote-Worker bekommen das Profil mit jeder Prüfung; sie
+müssen vor den Gateways aktualisiert werden.

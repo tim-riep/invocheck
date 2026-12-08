@@ -36,7 +36,10 @@ Batch checks are done (2.6: a ZIP or a form of invoices, each file a
 job, with a summary as JSON, CSV and HTML, polling or one callback,
 and pages in the tenant panel). E-mail ingestion is done (2.6: a
 tenant's IMAP mailbox polled, each XML/PDF attachment a job counted as
-the mode "mail", answers by SMTP with the HTML reports).
+the mode "mail", answers by SMTP with the HTML reports). Tenant rule
+profiles are done (section 5, "API, jobs and callbacks": a CIUS to
+enforce, severity overrides with an audit trail, own XSLT/Schematron
+rules in a sandbox; panel page and `/api/v1/profile`).
 A German user handbook for operators and tenants is
 [handbuch.md](handbuch.md); its commands were run against the server,
 and its screenshots (`docs/handbuch/`) come from those runs.
@@ -1753,6 +1756,21 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
 - The job list pages by a cursor of id and creation time (C1).
 - Batches are jobs of one upload with a summary and one callback for
   the whole batch (2.6).
+- Tenant rule profiles (`tenant_profiles`, package `profiles`): a CIUS
+  to check when the invoice names none or always, severity overrides
+  and the tenant's own rules (XSLT/SVRL or a Schematron subset). The
+  library does the judging (`invocheck.Profile`), so the CLI and the
+  server judge alike. Decisions: an override may raise any rule but
+  lower only rules of a CIUS, of invocheck and of the profile, since
+  EN 16931 conformance (§ 14 UStG) is no tenant setting; errors of the
+  own rules make an invoice `reject`, not `invalid`; the rules are
+  stored as source and compiled where the check runs (cached by hash),
+  so they travel to remote workers in the check (a JSON body,
+  `workerapi.ProfiledType`) and need no shared state; a gateway caches
+  a tenant's profile 5 s; the sandbox refuses loading constructs
+  statically and gives the engine no files or network, with time,
+  step, depth and output bounds. Changes go to the audit log with the
+  old and the new value.
 - Callbacks: 9 attempts with the same body; the guard resolves and dials
   each address itself and refuses every non-public address in every
   form, with `callback.allow_networks`/`deny_networks` as exceptions

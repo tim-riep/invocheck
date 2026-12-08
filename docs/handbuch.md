@@ -424,6 +424,32 @@ aus. Jede 429- und 503-Antwort hat `Retry-After` in Sekunden.
 | 429 | `queue_full`, `tenant_queue_full`, `daily_quota`, `tenant_rate_limited`, `rate_limited`, `too_many_checks` | Warteschlange voll, Kontingent oder Rate erschöpft |
 | 503 | `sync_timeout`, `busy`, `no_worker`, `unavailable` | Prüfung zu lang, zu viele Uploads gleichzeitig, kein Worker, Datenbank nicht erreichbar |
 
+### 3.7 Prüfprofil
+
+Ein Eigentümer legt im Panel unter **Prüfprofil** (oder per API mit
+`GET`/`PUT`/`DELETE /api/v1/profile` und `/api/v1/profile/rules`) fest,
+wie die Rechnungen des Mandanten beurteilt werden, bei jeder Prüfung
+(Hochladen, API, Jobs, Stapel, E-Mail):
+
+- **CIUS**: wird geprüft, wenn die Rechnung keine (oder nur EN 16931)
+  nennt, mit „Immer diese CIUS“ auch statt der genannten, z. B. immer
+  XRechnung. Eine Rechnung, die XRechnung nicht nennt, verstößt dann
+  gegen BR-DE-21.
+- **Schweregrade**: eine Regel je Zeile, z. B. `BR-DE-15 warning`.
+  Erhöhen geht für jede Regel, herabsetzen nur für Regeln einer CIUS,
+  von invocheck und eigene Regeln, nie für EN 16931.
+- **Eigene Regeln**: eine XSLT-Datei, die das BillingDocument liest und
+  SVRL ausgibt, oder ein ISO-Schematron (pattern, rule, assert, report,
+  let, value-of, name), höchstens 1 MiB. Sie werden beim Hochladen
+  kompiliert und erprobt und laufen in einer Sandbox (kein `document()`,
+  `doc()`, keine Importe, Dateien oder Netz, höchstens 5 Sekunden). Ihre
+  Fehler ergeben das Urteil „Ablehnung empfohlen“.
+
+Jede Änderung steht im Audit-Log (`profile.*`, mit altem und neuem
+Wert). Bericht und JSON (`profile`, `originalSeverity`) zeigen, welches
+Profil galt und welche Schweregrade es geändert hat. Eine Änderung wirkt
+nach spätestens 5 Sekunden auf allen Gateways.
+
 ## 4. Die Panels
 
 Beide Panels sind auf Deutsch oder Englisch (nach der Browsersprache,

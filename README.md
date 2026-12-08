@@ -479,6 +479,58 @@ with its validity (ending the validity of the one before), and a suite in
 of its tag. Its checksums go into `testdata/artefacts.sha256` with
 `-update-artefact-sums`.
 
+### Profiles
+
+A `Profile` in `Options` (for every check of a Checker) or in the options
+of `CheckWith` (for one check) changes how invoices are judged, without
+changing the defaults; a server gives each tenant its own:
+
+```go
+rules, err := invocheck.CompileRules("acme.sch", src, invocheck.RuleLimits{})
+report, err := c.CheckWith(ctx, data, invocheck.Options{Profile: &invocheck.Profile{
+	Name:       "acme",
+	CIUS:       "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0",
+	ForceCIUS:  false, // true: even if the invoice names another CIUS
+	Severities: map[string]invocheck.Severity{"BR-DE-15": invocheck.Warning},
+	Rules:      rules,
+}})
+```
+
+- **CIUS**: the specification identifier of a CIUS of the table below
+  (`ValidCIUS`), checked when the invoice names none (or only EN 16931),
+  or always with `ForceCIUS`. The issue date selects the release; an
+  invoice that does not name it then breaks its rule on BT-24 (for
+  XRechnung BR-DE-21).
+- **Severities** by rule: raising applies to every finding, lowering only
+  to findings of a CIUS, of the rules of invocheck and of the profile's
+  own rules. Whether an invoice conforms to EN 16931 is no setting: a
+  lowered rule of EN 16931 or of the structure keeps its severity
+  (`AppliedOverride.Kept`). A changed finding keeps its old severity in
+  `Finding.Original` (`originalSeverity`).
+- **Own rules**: `CompileRules` takes an XSLT stylesheet that reads the
+  BillingDocument and reports as SVRL, like `rules/invocheck-rules.xsl`
+  (`svrl:failed-assert` with `@id`, `@flag` or `@role`, `svrl:text` per
+  `xml:lang`, `@location` a path in the BillingDocument), or an ISO
+  Schematron schema of a subset (`ns`, `let`, `pattern`, `rule`,
+  `assert`, `report`, `value-of`, `name`; query binding xslt2/xslt3),
+  which it translates to such a stylesheet. The rules run sandboxed:
+  stylesheets that load anything (`document()`, `doc()`,
+  `unparsed-text()`, `collection()`, `fn:transform`, `xsl:import`,
+  `xsl:include`, `xsl:result-document`, `xsl:source-document`,
+  `xsl:evaluate`, environment variables) or have a DTD are refused, the
+  engine gets no file or network access, and a run is bounded in time
+  (5 s), steps (5,000,000), depth and output (4 MiB; `RuleLimits`).
+  `CompileRules` runs them once on an empty BillingDocument. Their
+  findings have the source `profile`, are placed in the invoice like
+  those of the rules of invocheck, and their errors make an invoice one
+  to reject (verdict `reject`), like those of a CIUS; a run that fails
+  is one such error.
+
+`Report.Profile` says what applied: the CIUS it chose (and whether it
+replaced the invoice's), the overrides that met findings, the name of
+the rules. The HTML report shows it under the verdict and marks each
+changed finding.
+
 ### Newer artefacts
 
 Where to look for new releases, and the last check:
@@ -520,7 +572,8 @@ are linked.
 ## Command line
 
 ```
-invocheck [-lang de|en] [-html out.html] [-json] [-timeout 30s] file...
+invocheck [-lang de|en] [-html out.html] [-json] [-timeout 30s]
+          [-cius ID [-force-cius]] [-severity RULE=sev]... [-rules file] file...
 ```
 
 ```bash
@@ -537,6 +590,11 @@ invocheck -json *.xml > reports.json
 - `-timeout` stops the check of a file that takes longer, such as a huge
   invoice; that file counts as not checked (exit code 2), the others are
   checked.
+- `-cius`, `-force-cius`, `-severity` and `-rules` check with a
+  [profile](#profiles): a CIUS by its specification identifier, the
+  severity of a rule (`BR-DE-15=warning`, repeatable), rules of your own
+  (XSLT or Schematron). Errors of the profile's CIUS or rules give exit
+  code 3.
 - The exit code is that of the worst file: 2 if a file could not be checked
   (not readable, not XML, not an e-invoice, a PDF without invoice XML,
   timed out) or the arguments are
@@ -980,6 +1038,24 @@ DNS on every connection), and must use TLS unless `mail.allow_insecure`.
 With several gateways on PostgreSQL one of them polls (the lease
 `mail.poll`). Workers and measurement servers older than the e-mail
 ingestion refuse the mode `mail`: update them before the gateways.
+
+#### Rule profiles
+
+An owner sets on the panel's Rule profile page (or with the API,
+`GET`/`PUT`/`DELETE /api/v1/profile` and `/api/v1/profile/rules`) how
+the tenant's invoices are judged, in every check of the tenant (upload,
+API, jobs, batches, e-mail): a CIUS to check when the invoice names none
+or always (e.g. always XRechnung), other severities for selected rules
+(one `RULE severity` a line), and rules of its own as an uploaded XSLT or
+Schematron file (at most 1 MiB), compiled and tried on upload; see
+[Profiles](#profiles) for what each does and the sandbox of the rules.
+Every change is in the audit log (`profile.cius`, `profile.severity`
+with the old and the new severity, `profile.rules`), the reports say
+which profile applied (`profile` in the JSON, a line under the verdict in
+the HTML). A gateway reads a tenant's profile at most every 5 seconds
+and sends it with each check to the worker, which compiles the rules once
+(cached by their hash). Workers older than the profiles would read such a
+check as an invoice of JSON: update them before the gateways.
 
 ### Admin panel
 

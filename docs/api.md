@@ -111,6 +111,26 @@ POSTed there once, when its last file has ended: the JSON of
 the header `X-Invocheck-Batch` instead of `X-Invocheck-Job`. The files'
 jobs get no deliveries of their own.
 
+## Rule profile
+
+`/api/v1/profile` sets how the tenant's invoices are judged in every
+check (see the README, "Profiles"): a CIUS when the invoice names none
+or always, and other severities for selected rules; every change is in
+the audit log. Each report then has `profile` (what applied) and, on a
+changed finding, `originalSeverity`.
+
+```bash
+curl -X PUT -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' \
+  -d '{"cius":"urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0","force_cius":true,"severities":{"BR-DE-15":"warning"}}' \
+  https://invocheck.example.com/acme/api/v1/profile
+# Rules of your own (XSLT reporting SVRL, or ISO Schematron), compiled on upload.
+curl -X PUT -H "Authorization: Bearer $KEY" -H 'Content-Type: application/xml' \
+  --data-binary @acme.sch 'https://invocheck.example.com/acme/api/v1/profile/rules?name=acme.sch'
+```
+
+A profile that is not valid (an unknown CIUS, a bad severity, rules that
+do not compile or load documents) is 400 `bad_profile` with the reason.
+
 ## curl
 
 ```sh
