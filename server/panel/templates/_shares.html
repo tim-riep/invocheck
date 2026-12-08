@@ -1,0 +1,33 @@
+{{define "shares"}}{{with .Shares}}
+<section class="card" aria-labelledby="shares-h">
+<h2 id="shares-h">{{$.T "share.title"}}</h2>
+<p>{{$.T "share.intro"}}</p>
+{{if .List}}
+<table>
+  <thead><tr><th scope="col">{{$.T "share.link"}}</th><th scope="col">{{$.T "share.by"}}</th><th scope="col">{{$.T "col.created"}}</th><th scope="col">{{$.T "col.expires"}}</th><th scope="col">{{$.T "share.views"}}</th><th></th></tr></thead>
+  <tbody>
+  {{range .List}}
+  <tr>
+    <td><code>{{.Hint}}…</code></td>
+    <td>{{.CreatedBy}}</td>
+    <td>{{date .CreatedAt}}</td>
+    <td>{{date .ExpiresAt}}</td>
+    <td>{{.Views}}{{if .LastView}} · {{date .LastView}}{{end}}</td>
+    <td><form method="post" action="{{$.Base}}/jobs/{{.JobID}}/shares/{{.ID}}/revoke">
+      <input type="hidden" name="csrf" value="{{$.CSRF}}">
+      <button class="danger" type="submit">{{$.T "share.revoke"}}</button>
+    </form></td>
+  </tr>
+  {{end}}
+  </tbody>
+</table>
+{{end}}
+{{if .Can}}
+<form method="post" action="{{.Action}}">
+  <input type="hidden" name="csrf" value="{{$.CSRF}}">
+  <label>{{$.T "share.days"}} <input type="number" name="days" min="1" max="{{.Max}}" value="{{.Days}}" required></label>
+  <button type="submit">{{$.T "share.create"}}</button>
+</form>
+{{end}}
+</section>
+{{end}}{{end}}

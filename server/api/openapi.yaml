@@ -359,6 +359,86 @@ paths:
         "410": {$ref: "#/components/responses/Expired"}
         "429": {$ref: "#/components/responses/TooManyRequests"}
         "500": {$ref: "#/components/responses/InternalError"}
+  /api/v1/jobs/{id}/shares:
+    parameters:
+      - $ref: "#/components/parameters/jobId"
+    post:
+      operationId: createJobShare
+      tags: [jobs]
+      summary: Create a share link of the job's HTML report
+      description: >-
+        A share link shows the job's HTML report (with the invoice) to whoever
+        has it, without an account, at {tenant origin}/share/{token} (in path
+        mode below the tenant's slug): for example to the supplier who is to
+        correct the invoice. Only the answer to this request holds the link;
+        the server keeps a hash of its token. The link works until it expires
+        or is revoked, and while the job is kept (not past its expiry, which
+        also bounds the link's). The page of the link answers 404 for an
+        unknown, revoked or expired link and 410 once the job's files are
+        gone. A job has at most 20 live links.
+      parameters:
+        - name: days
+          in: query
+          description: Days the link is valid (1 to 365, default 30), at most until the job's expiry.
+          schema: {type: integer, minimum: 1, maximum: 365, default: 30}
+      responses:
+        "201":
+          description: The new link, with its token in url.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Share"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409":
+          description: >-
+            The job is not done yet (not_done, with Retry-After), has no HTML
+            report to share (no_html), or has 20 live links (too_many_shares).
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "410": {$ref: "#/components/responses/Expired"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+        "500": {$ref: "#/components/responses/InternalError"}
+    get:
+      operationId: listJobShares
+      tags: [jobs]
+      summary: The live share links of the job
+      description: The links without their tokens, newest first, with how often each was opened.
+      responses:
+        "200":
+          description: The links.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ShareList"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "410": {$ref: "#/components/responses/Expired"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+        "500": {$ref: "#/components/responses/InternalError"}
+  /api/v1/jobs/{id}/shares/{share}:
+    parameters:
+      - $ref: "#/components/parameters/jobId"
+      - name: share
+        in: path
+        required: true
+        description: The id of the share link.
+        schema: {type: string}
+    delete:
+      operationId: revokeJobShare
+      tags: [jobs]
+      summary: Revoke a share link
+      description: The link stops working at once.
+      responses:
+        "204":
+          description: Revoked.
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+        "500": {$ref: "#/components/responses/InternalError"}
   /api/v1/jobs/{id}/report.html:
     parameters:
       - $ref: "#/components/parameters/jobId"
@@ -1053,6 +1133,26 @@ components:
         id: {type: string}
         status: {$ref: "#/components/schemas/JobStatus"}
         url: {type: string}
+    Share:
+      type: object
+      required: [id, job_id, hint, created_at, expires_at, views]
+      properties:
+        id: {type: string}
+        job_id: {type: string}
+        url: {type: string, description: "The link with its token; only in the answer that creates it."}
+        hint: {type: string, description: The first characters of the token, to tell links apart.}
+        created_by: {type: string}
+        created_at: {type: string, format: date-time}
+        expires_at: {type: string, format: date-time}
+        views: {type: integer}
+        last_viewed_at: {type: string, format: date-time}
+    ShareList:
+      type: object
+      required: [shares]
+      properties:
+        shares:
+          type: array
+          items: {$ref: "#/components/schemas/Share"}
     CallbackState:
       type: object
       required: [url, state, attempts, max_attempts]

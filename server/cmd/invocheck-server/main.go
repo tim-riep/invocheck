@@ -289,6 +289,7 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.List
 	h := app.New(cfg, app.Deps{
 		Worker:    pw,
 		Profiles:  db,
+		Shares:    db,
 		Jobs:      jm,
 		Callbacks: dl,
 		Directory: app.DBDirectory{DB: db, Log: log},

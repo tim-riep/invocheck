@@ -308,13 +308,27 @@ func (p *Panel) jobPage(w http.ResponseWriter, r *http.Request, rq *request) {
 	if !ok {
 		return
 	}
+	p.jobView(w, rq, j, "", "")
+}
+
+// jobView renders the page of the job, with a flash and a new share
+// link shown once.
+func (p *Panel) jobView(w http.ResponseWriter, rq *request, j *store.Job, flash, link string) {
+	r := rq.r
 	v := p.view(rq, "jobs")
 	v.Title = v.T("job.title")
 	v.Data = j
+	v.Flash, v.Secret = flash, link
 	if j.Mode == store.ModeCallback {
 		x, err := p.o.DB.Delivery(r.Context(), rq.tenant.ID, j.ID)
 		v.Callback = p.delivery(rq, j.CallbackURL, x, err, rq.base+"/jobs/"+j.ID+"/callback")
 	}
+	s, err := p.shares(rq, j)
+	if err != nil {
+		p.internal(w, rq, err)
+		return
+	}
+	v.Shares = s
 	p.render(w, http.StatusOK, "job", v)
 }
 

@@ -47,6 +47,11 @@ type Options struct {
 	// Profiles, if set, serves the tenant's rule profile (GET and PUT
 	// /profile, /profile/rules).
 	Profiles profiles.Store
+	// Shares and ShareURL, if both set, serve the share links of the
+	// jobs' reports (/jobs/{id}/shares); ShareURL is the address of a
+	// link with the token for the tenant of the slug.
+	Shares   ShareStore
+	ShareURL func(r *http.Request, slug, token string) string
 	// Log gets the errors that are not answered (nil: slog.Default).
 	Log *slog.Logger
 }
@@ -145,6 +150,13 @@ func (o Options) routes() []route {
 				route{"GET /api/v1/batches/{id}/summary.json", o.batchSummary("json")},
 				route{"GET /api/v1/batches/{id}/results.csv", o.batchSummary("csv")},
 				route{"GET /api/v1/batches/{id}/report.html", o.batchSummary("html")},
+			)
+		}
+		if o.Shares != nil && o.ShareURL != nil {
+			rs = append(rs,
+				route{"POST /api/v1/jobs/{id}/shares", o.createShare},
+				route{"GET /api/v1/jobs/{id}/shares", o.listShares},
+				route{"DELETE /api/v1/jobs/{id}/shares/{share}", o.deleteShare},
 			)
 		}
 		if o.Callbacks != nil {

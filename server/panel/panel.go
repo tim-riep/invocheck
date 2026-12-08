@@ -62,6 +62,9 @@ type Options struct {
 	// at, for the OIDC redirect URI (nil: https, or http with
 	// InsecureCookies, and the request's host).
 	Origin func(r *http.Request, slug string) string
+	// ShareURL, if set, turns on share links of the jobs' reports: it
+	// returns the address of a link with the token (app.ShareURL).
+	ShareURL func(r *http.Request, slug, token string) string
 	// Retention serves the archive page and its downloads, and the
 	// admin's storage page (nil: retention is not available).
 	Retention *retention.Manager
@@ -260,6 +263,10 @@ func (p *Panel) routes() {
 	handle("GET /panel/jobs/{id}/{file}", member, p.jobFile)
 	handle("POST /panel/jobs/{id}/delete", member, p.deleteJob)
 	handle("POST /panel/jobs/{id}/callback", member, p.redeliverJob)
+	if p.o.ShareURL != nil {
+		handle("POST /panel/jobs/{id}/shares", member, p.createShare)
+		handle("POST /panel/jobs/{id}/shares/{share}/revoke", member, p.revokeShare)
+	}
 	handle("GET /panel/callbacks", member, p.callbacksPage)
 	if p.o.Batch.MaxFiles > 0 {
 		handle("GET /panel/batches", member, p.batchesPage)
@@ -433,6 +440,9 @@ type view struct {
 	// Callback is the callback of the job or batch of the page (nil:
 	// it has none).
 	Callback *deliveryView
+	// Shares are the share links of the job of the page (nil: none can
+	// be made).
+	Shares *sharesView
 }
 
 // T returns the text of key in the page's language, formatted with args.

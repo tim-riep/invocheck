@@ -45,6 +45,10 @@ type Deps struct {
 	Worker checker.Worker
 	// Profiles, if set, serves the tenants' rule profiles in the API.
 	Profiles profiles.Store
+	// Shares, if set, keeps the share links of the jobs' reports: the
+	// API serves /jobs/{id}/shares and {tenant}/share/{token} shows a
+	// report without an account.
+	Shares api.ShareStore
 	// Jobs records the checks and runs the asynchronous ones.
 	Jobs *jobs.Manager
 	// Callbacks delivers callback jobs; nil refuses them.
@@ -100,7 +104,24 @@ func New(c config.Config, d Deps) http.Handler {
 		p.SetUploads(uploads)
 	}
 	tenantAPI := auth.RequireAPIKey(d.Keys, nil)(auth.LimitPerKeyShared(c.HTTP.RatePerKey, nil, d.Rates)(d.Limits.Middleware(uploads(api.Handler(api.Options{Worker: d.Worker, Jobs: d.Jobs, Callbacks: d.Callbacks, SyncTimeout: c.HTTP.SyncTimeout.D(), Limits: d.Limits, Log: d.Log,
-		Batch: BatchLimits(c), Profiles: d.Profiles})))))
+		Batch: BatchLimits(c), Profiles: d.Profiles, Shares: d.Shares, ShareURL: ShareURL(c)})))))
+	var shares http.Handler
+	if d.Shares != nil && d.Jobs != nil {
+		// Viewers have no key; a client address gets a burst of 60 views
+		// and one a second after it. The tenant's API limits are not
+		// spent by them.
+		perIP := auth.NewLimiter(60, time.Second)
+		sh := api.ShareHandler(d.Shares, d.Jobs, d.Log)
+		shares = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if !perIP.Allow(httpx.ClientAddr(r)) {
+				metrics.SetRoute(r.Context(), "share")
+				w.Header().Set("Retry-After", "1")
+				httpx.Error(w, http.StatusTooManyRequests, "rate_limited", "too many requests")
+				return
+			}
+			sh.ServeHTTP(w, r)
+		})
+	}
 	var sharedAPI http.Handler
 	if kd, ok := d.Directory.(tenancy.KeyDirectory); ok {
 		sharedAPI = auth.SharedAPIKey(kd)(tenantAPI)
@@ -154,6 +175,10 @@ func New(c config.Config, d Deps) http.Handler {
 			if d.Panel != nil && (t.Path == "/panel" || strings.HasPrefix(t.Path, "/panel/")) {
 				metrics.SetRoute(r.Context(), "panel")
 				d.Panel.ServeHTTP(rw, r2)
+				return
+			}
+			if shares != nil && strings.HasPrefix(t.Path, "/share/") {
+				shares.ServeHTTP(rw, r2)
 				return
 			}
 			// The API sets its route pattern; this is the rest.
@@ -237,7 +262,7 @@ func NewPanel(c config.Config, db *store.DB, w checker.Worker, jm *jobs.Manager,
 		UserLimit: user, IPLimit: ip,
 		DB: db, Worker: w, Jobs: jm, InsecureCookies: c.HTTP.InsecureCookies, SyncTimeout: c.HTTP.SyncTimeout.D(),
 		BufferTTL: c.Buffer.TTL.D(), BufferMaxTTL: c.Buffer.MaxTTL.D(), Retention: rm, Log: log,
-		OIDC: NewOIDC(c, db, log), Origin: Origin(c), AuditRetention: c.Audit.Retention.D(),
+		OIDC: NewOIDC(c, db, log), Origin: Origin(c), ShareURL: ShareURL(c), AuditRetention: c.Audit.Retention.D(),
 		Batch: BatchLimits(c),
 	})
 }
@@ -273,6 +298,19 @@ func Origin(c config.Config) func(r *http.Request, slug string) string {
 		default:
 			return scheme + "://" + r.Host
 		}
+	}
+}
+
+// ShareURL returns the address of a share link of a report: the tenant's
+// origin (Origin), in path mode with the slug, and /share/{token}.
+func ShareURL(c config.Config) func(r *http.Request, slug, token string) string {
+	origin := Origin(c)
+	return func(r *http.Request, slug, token string) string {
+		u := origin(r, slug)
+		if c.Tenancy.Addressing != "subdomain" {
+			u += "/" + slug
+		}
+		return u + "/share/" + token
 	}
 }
 
