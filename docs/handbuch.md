@@ -706,7 +706,8 @@ groups:
 
 Die vollständige Liste steht in [docs/server-design.md](server-design.md),
 Abschnitt 2.14. Für Lastproben: `invocheck-server loadtest` (README,
-„Load test“). Das Log hat eine JSON-Zeile je Anfrage (Request-ID, Pfad,
+„Load test“); Richtwerte für CPUs, Speicher und Prüfplätze stehen in der
+README unter [„Capacity and sizing“](../README.md#capacity-and-sizing). Das Log hat eine JSON-Zeile je Anfrage (Request-ID, Pfad,
 Status, Dauer, Mandant, Job, Ergebnis), nie Inhalte, Schlüssel oder
 E-Mail-Adressen.
 
