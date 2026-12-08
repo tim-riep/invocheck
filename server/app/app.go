@@ -480,19 +480,50 @@ func BatchLimits(c config.Config) batches.Limits {
 
 // NewMailPoller returns the e-mail ingestion of the configuration, nil if
 // mail.enabled is off. keys seal the mailbox secrets (nil: in the clear).
-func NewMailPoller(c config.Config, db *store.DB, jm *jobs.Manager, guard *limits.Guard, keys *seal.Keys, log *slog.Logger) *mail.Poller {
+func NewMailPoller(c config.Config, db *store.DB, jm *jobs.Manager, guard *limits.Guard, keys *seal.Keys, log *slog.Logger) (*mail.Poller, error) {
 	if !c.Mail.Enabled {
-		return nil
+		return nil, nil
 	}
 	// The networks are validated with the configuration.
 	allow, _ := callback.ParseNetworks(c.Mail.AllowNetworks)
 	deny, _ := callback.ParseNetworks(c.Mail.DenyNetworks)
+	var providers []*mail.Provider
+	for _, name := range mail.Providers {
+		o, ok := c.Mail.OAuth[name]
+		if !ok {
+			continue
+		}
+		secret, err := config.Secret(o.ClientSecret, o.ClientSecretFile)
+		if err != nil {
+			return nil, fmt.Errorf("mail.oauth.%s.client_secret: %w", name, err)
+		}
+		pr, _ := mail.NewProvider(name, o.ClientID, secret, o.Tenant, o.AuthURL, o.TokenURL)
+		providers = append(providers, pr)
+	}
 	return mail.New(mail.Options{
 		DB: db, Jobs: jm, Limits: guard, Keys: keys, Log: log,
 		Policy:        callback.Policy{AllowPrivate: c.Mail.AllowPrivate, Allow: allow, Deny: deny},
 		AllowInsecure: c.Mail.AllowInsecure, Tick: c.Mail.Tick.D(), Timeout: c.Mail.Timeout.D(),
 		MinInterval: c.Mail.MinInterval.D(), MaxMessage: int64(c.Mail.MaxMessage), MaxFiles: c.Mail.MaxFiles, MaxMails: c.Mail.MaxMails,
-	})
+		OAuth: providers,
+	}), nil
+}
+
+// MailRedirect returns the redirect URI of the mail providers' sign-in
+// (mail.oauth): the shared entry point's /mail/oauth, one address for all
+// tenants, so the operator registers it once. In path mode it is
+// public_url/shared/mail/oauth (without public_url, the request's host);
+// in subdomain mode https://base_domain/mail/oauth.
+func MailRedirect(c config.Config) func(r *http.Request) string {
+	origin := Origin(c)
+	return func(r *http.Request) string {
+		if c.Tenancy.Addressing == "subdomain" {
+			o := origin(r, "x")
+			scheme, host, _ := strings.Cut(o, "://")
+			return scheme + "://" + strings.TrimPrefix(host, "x.") + "/mail/oauth"
+		}
+		return origin(r, "") + "/shared/mail/oauth"
+	}
 }
 
 // NewNotifier returns the e-mail notifications of the tenants, nil if

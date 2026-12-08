@@ -33,7 +33,11 @@ func TestMailPage(t *testing.T) {
 	keys := seal.NewKeys(f.db, master)
 	c := testConfig(nil)
 	c.Mail.MinInterval = config.Duration(2 * time.Minute)
-	f.pn.SetMail(NewMailPoller(c, f.db, f.jobs, limits.New(f.db, nil, nil), keys, nil))
+	mp, err := NewMailPoller(c, f.db, f.jobs, limits.New(f.db, nil, nil), keys, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.pn.SetMail(mp, MailRedirect(c))
 	resp, body = b.get("/acme/panel/mail")
 	wantStatus(t, "page", resp, body, 200)
 	if !strings.Contains(body, `name="host"`) || !strings.Contains(body, "/acme/panel/mail\"") {

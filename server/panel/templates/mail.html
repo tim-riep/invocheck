@@ -7,6 +7,12 @@
   <dt>{{$.T "mail.last_poll"}}</dt><dd>{{if .LastPoll}}{{date .LastPoll}}{{else}}{{$.T "mail.never"}}{{end}}</dd>
   {{if .LastError}}<dt>{{$.T "mail.last_error"}}</dt><dd class="error">{{.LastError}}</dd>{{end}}
 </dl>
+{{if .Providers}}
+<h2>{{$.T "mail.oauth.title"}}</h2>
+<p>{{$.T "mail.oauth.intro"}}</p>
+{{if .Connected}}<p>{{$.T "mail.oauth.connected_as" .Connected .Username}}</p>{{end}}
+<p>{{range .Providers}}<a class="button" href="{{$.Base}}/mail/oauth/start?provider={{.Name}}">{{$.T "mail.oauth.connect" .Label}}</a> {{end}}</p>
+{{end}}
 <form class="card" method="post" action="{{$.Base}}/mail">
   <input type="hidden" name="csrf" value="{{$.CSRF}}">
   <label class="check"><input type="checkbox" name="enabled"{{if .Enabled}} checked{{end}}> {{$.T "mail.enabled"}}</label>

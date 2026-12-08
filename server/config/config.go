@@ -440,6 +440,25 @@ type Mail struct {
 	DenyNetworks  []string `yaml:"deny_networks"`
 	// AllowInsecure allows connections without TLS (development only).
 	AllowInsecure bool `yaml:"allow_insecure"`
+	// OAuth are the operator's OAuth2 applications by provider
+	// (microsoft, google): a tenant owner connects a mailbox of the
+	// provider in the panel by signing in there. The redirect URI to
+	// register is the shared entry point's /mail/oauth.
+	OAuth map[string]MailOAuth `yaml:"oauth,omitempty"`
+}
+
+// MailOAuth is the operator's OAuth2 application at a mail provider.
+type MailOAuth struct {
+	ClientID         string `yaml:"client_id"`
+	ClientSecret     string `yaml:"client_secret,omitempty" secret:"true"`
+	ClientSecretFile string `yaml:"client_secret_file,omitempty"`
+	// Tenant is Microsoft's directory: common (default: any account),
+	// organizations, or the directory's id or domain.
+	Tenant string `yaml:"tenant,omitempty"`
+	// AuthURL and TokenURL replace the provider's endpoints (another
+	// cloud).
+	AuthURL  string `yaml:"auth_url,omitempty"`
+	TokenURL string `yaml:"token_url,omitempty"`
 }
 
 // Notify configures the e-mail notifications of the tenants (a callback
@@ -1003,6 +1022,29 @@ func (c *Config) Validate() error {
 		}
 		if u := c.Notify.PanelURL; u != "" && !strings.HasPrefix(u, "https://") && !strings.HasPrefix(u, "http://") {
 			add("notify.panel_url must be an http(s) URL")
+		}
+	}
+	for name, o := range c.Mail.OAuth {
+		key := "mail.oauth." + name
+		switch name {
+		case "microsoft", "google":
+		default:
+			add("%s: the providers are microsoft and google", key)
+			continue
+		}
+		if o.ClientID == "" {
+			add("%s.client_id is required", key)
+		}
+		if o.ClientSecret != "" && o.ClientSecretFile != "" {
+			add("%s: set client_secret or client_secret_file, not both", key)
+		}
+		for _, u := range []struct{ field, v string }{{"auth_url", o.AuthURL}, {"token_url", o.TokenURL}} {
+			if pu, err := url.Parse(u.v); u.v != "" && (err != nil || pu.Scheme != "https" || pu.Host == "") {
+				add("%s.%s %q: use an https URL", key, u.field, u.v)
+			}
+		}
+		if o.Tenant != "" && strings.ContainsAny(o.Tenant, "/?#% ") {
+			add("%s.tenant %q is not a directory id or domain", key, o.Tenant)
 		}
 	}
 	if c.Buffer.KeepExpired < 0 {

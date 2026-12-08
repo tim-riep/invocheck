@@ -258,12 +258,19 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.List
 	if err != nil {
 		return err
 	}
-	if mp := app.NewMailPoller(cfg, db, jm, guard, keys, log); mp != nil {
+	mp, err := app.NewMailPoller(cfg, db, jm, guard, keys, log)
+	if err != nil {
+		return err
+	}
+	if mp != nil {
 		// A poll in flight ends with ctx; the jobs it queued wait in the
 		// table.
 		defer mp.Wait()
 		mp.Start(ctx)
-		pn.SetMail(mp)
+		pn.SetMail(mp, app.MailRedirect(cfg))
+		if len(mp.OAuthProviders()) > 0 {
+			log.Info("mail: OAuth2 sign-in of mailboxes", "redirect_uri", app.MailRedirect(cfg)(&http.Request{Host: "<request host>"}))
+		}
 	}
 	nt, err := app.NewNotifier(cfg, db, log)
 	if err != nil {

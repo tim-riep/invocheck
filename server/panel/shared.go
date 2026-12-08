@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/tim-riep/invocheck/server/config"
 	"github.com/tim-riep/invocheck/server/httpx"
 	"github.com/tim-riep/invocheck/server/store"
 	"github.com/tim-riep/invocheck/server/tenancy"
@@ -73,6 +74,7 @@ func (p *Panel) Shared(o SharedOptions) *Shared {
 	})
 	m.HandleFunc("GET /login", s.loginPage)
 	m.HandleFunc("POST /login", s.login)
+	m.HandleFunc("GET /mail/oauth", s.mailOAuth)
 	m.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, r, http.StatusNotFound, "error.not_found")
 	})
@@ -204,4 +206,17 @@ func (s *Shared) login(w http.ResponseWriter, r *http.Request) {
 	}
 	p.o.Log.Info("shared login redirect", "tenant", t.Slug, "oidc", cfg != nil)
 	http.Redirect(w, r, target+"?"+url.Values{"email": {email}}.Encode(), http.StatusSeeOther)
+}
+
+// mailOAuth is the redirect URI of the mailbox sign-ins at the providers
+// (mail.oauth), one for all tenants: the state starts with the tenant's
+// slug, and the browser is sent on to the tenant's panel with the
+// provider's answer, where the flow cookie and the session are checked.
+func (s *Shared) mailOAuth(w http.ResponseWriter, r *http.Request) {
+	slug, _, ok := strings.Cut(r.URL.Query().Get("state"), ".")
+	if !ok || config.ValidSlug(slug) != nil || len(r.URL.RawQuery) > 8192 {
+		s.fail(w, r, http.StatusBadRequest, "mail.oauth.flow")
+		return
+	}
+	http.Redirect(w, r, s.o.TenantURL(r, slug)+"/panel/mail/oauth?"+r.URL.RawQuery, http.StatusSeeOther)
 }

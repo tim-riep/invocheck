@@ -551,3 +551,35 @@ func TestUnknownEnv(t *testing.T) {
 		t.Errorf("without the file, INVOCHECK_MASTER_KEY is not reported: %q", got)
 	}
 }
+
+// TestMailOAuthConfig: the mail providers are microsoft and google, each
+// with a client id, one way to give its secret and https endpoints.
+func TestMailOAuthConfig(t *testing.T) {
+	for name, c := range map[string]struct {
+		oauth map[string]MailOAuth
+		want  string
+	}{
+		"ok":         {map[string]MailOAuth{"microsoft": {ClientID: "id", ClientSecret: "s", Tenant: "contoso.example"}, "google": {ClientID: "g", ClientSecretFile: "/run/secrets/g"}}, ""},
+		"unknown":    {map[string]MailOAuth{"yahoo": {ClientID: "id"}}, "mail.oauth.yahoo: the providers are microsoft and google"},
+		"no client":  {map[string]MailOAuth{"google": {}}, "mail.oauth.google.client_id is required"},
+		"both":       {map[string]MailOAuth{"google": {ClientID: "id", ClientSecret: "s", ClientSecretFile: "f"}}, "client_secret or client_secret_file"},
+		"http token": {map[string]MailOAuth{"microsoft": {ClientID: "id", TokenURL: "http://login.example/token"}}, "token_url"},
+		"bad tenant": {map[string]MailOAuth{"microsoft": {ClientID: "id", Tenant: "a/b"}}, "tenant"},
+	} {
+		cfg := Default()
+		cfg.Mail.OAuth = c.oauth
+		err := cfg.Validate()
+		switch {
+		case c.want == "" && err != nil:
+			t.Errorf("%s: %v", name, err)
+		case c.want != "" && (err == nil || !strings.Contains(err.Error(), c.want)):
+			t.Errorf("%s: %v, want %q", name, err, c.want)
+		}
+	}
+	cfg := Default()
+	cfg.Mail.OAuth = map[string]MailOAuth{"google": {ClientID: "id", ClientSecret: "very-secret"}}
+	out, err := cfg.Print()
+	if err != nil || strings.Contains(string(out), "very-secret") {
+		t.Errorf("printed configuration shows the client secret: %v\n%s", err, out)
+	}
+}

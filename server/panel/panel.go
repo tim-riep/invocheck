@@ -122,6 +122,8 @@ type Panel struct {
 	mail *imail.Poller
 	// notify sends the tenants' e-mail notifications (nil: none).
 	notify *notify.Notifier
+	// mailRedirectURI is the redirect URI of the mailbox sign-ins.
+	mailRedirectURI func(*http.Request) string
 }
 
 // SetNotify gives the settings page the e-mail notifications.
@@ -296,6 +298,8 @@ func (p *Panel) routes() {
 	handle("POST /panel/oidc", owner, p.saveOIDC)
 	handle("GET /panel/mail", owner, p.mailPage)
 	handle("POST /panel/mail", owner, p.saveMail)
+	handle("GET /panel/mail/oauth/start", owner, p.mailOAuthStart)
+	handle("GET /panel/mail/oauth", owner, p.mailOAuthReturn)
 	handle("GET /panel/profile", owner, p.profilePage)
 	handle("POST /panel/profile", owner, p.saveProfile)
 	handle("GET /panel/profile/rules", owner, p.rulesFile)
