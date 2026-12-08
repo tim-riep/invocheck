@@ -1,0 +1,3201 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A wholesaler of fixings and building supplies bills a building
+     contractor for the delivery of one month to a site in a ZUGFeRD
+     invoice of the profile EXTENDED: 312 lines (screws per hundred,
+     steel by the kilogram, cement by the pallet, film by the square
+     metre, cable by the roll, gloves by the pair; Rec 20 and Rec 21
+     units such as H87, XCT, XPX, XRO, XBG, XTU, XBX and PR), a 5 %
+     quantity discount on every seventeenth line, classification by HS,
+     by the seller's commodity group (CG) and ISBN (IB) of the technical
+     books at 7 %, a site discount of 2 % (special agreement, 64) on the
+     goods at 19 %, freight and packing charged. EXTENDED is checked
+     against EN 16931 only. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>EW-2026-11-08817</DocumentNumber>
+  <IssueDate>2026-12-01</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-31</PaymentDueDate>
+  <BuyerReference>BV-2026-114 Wohnanlage Lennepark</BuyerReference>
+  <ProjectReference>BV-2026-114</ProjectReference>
+  <ContractReference>RV-2026-03</ContractReference>
+  <PurchaseOrderReference>BE-2026-0457</PurchaseOrderReference>
+  <PaymentTerms>Zahlbar bis 31.12.2026 ohne Abzug; bei Zahlung bis 11.12.2026 2 % Skonto.</PaymentTerms>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Lenne Eisen- und Baubedarf GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 8814</LegalRegistrationIdentifier>
+    <VATIdentifier>DE293847560</VATIdentifier>
+    <ElectronicAddress schemeID="EM">rechnung@lenne-baubedarf.example</ElectronicAddress>
+    <PostalAddress><Line1>Am Hohlweg 12</Line1><City>Altena</City><PostCode>58762</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Debitorenbuchhaltung</ContactPoint><Telephone>+49 2352 91840</Telephone><Email>buchhaltung@lenne-baubedarf.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Hochbau Volmetal GmbH &amp; Co. KG</Name>
+    <VATIdentifier>DE417263507</VATIdentifier>
+    <ElectronicAddress schemeID="EM">eingangsrechnung@hochbau-volmetal.example</ElectronicAddress>
+    <PostalAddress><Line1>Volmestraße 140</Line1><City>Hagen</City><PostCode>58093</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <RecipientName>Baustelle Wohnanlage Lennepark</RecipientName>
+    <BillingPeriod><StartDate>2026-11-01</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+    <Address><Line1>Lenneuferstraße 3-9</Line1><City>Altena</City><PostCode>58762</PostCode><CountryCode>DE</CountryCode></Address>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>EW-2026-11-08817</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE10458516650080012345</AccountIdentifier><AccountName>Lenne Eisen- und Baubedarf GmbH</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>1419.07</Amount><BaseAmount>70953.44</BaseAmount><Percentage>2</Percentage><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Objektrabatt Lennepark</Reason><ReasonCode>64</ReasonCode></DocumentAllowance>
+  <DocumentCharge><Amount>185.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Fracht, 14 Anlieferungen mit Kran</Reason><ReasonCode>FC</ReasonCode></DocumentCharge>
+  <DocumentCharge><Amount>48.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Verpackung, Einwegpaletten</Reason><ReasonCode>ABL</ReasonCode></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>77819.98</LineNetTotal>
+    <AllowanceTotal>1419.07</AllowanceTotal>
+    <ChargeTotal>233.00</ChargeTotal>
+    <TotalWithoutVAT>76633.91</TotalWithoutVAT>
+    <VATTotal>13736.46</VATTotal>
+    <TotalWithVAT>90370.37</TotalWithVAT>
+    <AmountDue>90370.37</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>69767.37</TaxableAmount><VATAmount>13255.80</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>6866.54</TaxableAmount><VATAmount>480.66</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>463.20</NetAmount>
+    <PurchaseOrderLineReference>10</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>38.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Baustahlmatte Q188A, 6,00 x 2,30 m</Name><SellerIdentifier>LB-10259</SellerIdentifier><ClassificationIdentifier schemeID="HS">73142000</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>25</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>14.50</NetAmount>
+    <PurchaseOrderLineReference>20</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.58</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Dampfbremsfolie sd 100 m</Name><SellerIdentifier>LB-10518</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>24</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>134.40</NetAmount>
+    <PurchaseOrderLineReference>30</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>5.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Schutzbrille klar, EN 166</Name><SellerIdentifier>LB-10777</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>34.80</NetAmount>
+    <PurchaseOrderLineReference>40</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>34.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Tabellenbuch Bautechnik</Name><SellerIdentifier>LB-11036</SellerIdentifier><StandardIdentifier schemeID="0160">9783808570289</StandardIdentifier><ClassificationIdentifier schemeID="IB">9783808570289</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>28.20</NetAmount>
+    <PurchaseOrderLineReference>50</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gewindestange M10x1000, verzinkt</Name><SellerIdentifier>LB-10222</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>6</LineIdentifier>
+    <Quantity>24</Quantity>
+    <UnitCode>XTU</UnitCode>
+    <NetAmount>177.60</NetAmount>
+    <PurchaseOrderLineReference>60</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>7.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>PU-Montageschaum B2, 750 ml</Name><SellerIdentifier>LB-10481</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>7</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>12.90</NetAmount>
+    <PurchaseOrderLineReference>70</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.15</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Arbeitshandschuh Nitril, Größe 10</Name><SellerIdentifier>LB-10740</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>8</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>299.40</NetAmount>
+    <PurchaseOrderLineReference>80</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>49.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Fachbuch Bauphysik kompakt, 4. Auflage</Name><SellerIdentifier>LB-10999</SellerIdentifier><StandardIdentifier schemeID="0160">9783947120277</StandardIdentifier><ClassificationIdentifier schemeID="IB">9783947120277</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>9</LineIdentifier>
+    <Quantity>100</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>4.20</NetAmount>
+    <PurchaseOrderLineReference>90</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.20</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Dübel Nylon 8x40</Name><SellerIdentifier>LB-10185</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>10</LineIdentifier>
+    <Quantity>20</Quantity>
+    <UnitCode>XTU</UnitCode>
+    <NetAmount>97.00</NetAmount>
+    <PurchaseOrderLineReference>100</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.85</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Silikon sanitär weiß, Kartusche 310 ml</Name><SellerIdentifier>LB-10444</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>11</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>XRO</UnitCode>
+    <NetAmount>690.00</NetAmount>
+    <PurchaseOrderLineReference>110</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>69.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Mantelleitung NYM-J 3x1,5 mm², Ring 100 m</Name><SellerIdentifier>LB-10703</SellerIdentifier><ClassificationIdentifier schemeID="CG">EL-KAB</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>12</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>25.60</NetAmount>
+    <PurchaseOrderLineReference>120</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>6.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kabelbinder 4,8x300, Beutel à 100</Name><SellerIdentifier>LB-10962</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>13</LineIdentifier>
+    <Quantity>20</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>846.00</NetAmount>
+    <PurchaseOrderLineReference>130</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>42.30</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Holzbauschraube 8x200, Tellerkopf, Karton à 50</Name><SellerIdentifier>LB-10148</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>14</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>178.80</NetAmount>
+    <PurchaseOrderLineReference>140</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>14.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Fliesenkleber C2TE, Sack 25 kg</Name><SellerIdentifier>LB-10407</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>15</LineIdentifier>
+    <Quantity>120</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>50.40</NetAmount>
+    <PurchaseOrderLineReference>150</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.42</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Elektroinstallationsrohr M20, grau</Name><SellerIdentifier>LB-10666</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>16</LineIdentifier>
+    <Quantity>40</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>115.60</NetAmount>
+    <PurchaseOrderLineReference>160</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.89</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Anstrich Tiefgrund LF, Eimer 10 l</Name><SellerIdentifier>LB-10925</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>17</LineIdentifier>
+    <Quantity>20</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>169.10</NetAmount>
+    <PurchaseOrderLineReference>170</PurchaseOrderLineReference>
+    <Allowance><Amount>8.90</Amount><BaseAmount>178.00</BaseAmount><Percentage>5</Percentage><Reason>Mengenrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>8.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Spanplattenschraube 4x40, Torx 20, Karton</Name><SellerIdentifier>LB-10111</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>18</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>XPX</UnitCode>
+    <NetAmount>462.00</NetAmount>
+    <PurchaseOrderLineReference>180</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>231.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Zement CEM II 32,5 R, Sack 25 kg, Palette</Name><SellerIdentifier>LB-10370</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>19</LineIdentifier>
+    <Quantity>120</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>984.00</NetAmount>
+    <PurchaseOrderLineReference>190</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>8.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kupferrohr 15x1 mm, Stange 5 m</Name><SellerIdentifier>LB-10629</SellerIdentifier><ClassificationIdentifier schemeID="HS">74111010</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>20</LineIdentifier>
+    <Quantity>24</Quantity>
+    <UnitCode>XTU</UnitCode>
+    <NetAmount>122.40</NetAmount>
+    <PurchaseOrderLineReference>200</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>5.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bauschaumreiniger 500 ml</Name><SellerIdentifier>LB-10888</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>21</LineIdentifier>
+    <Quantity>500</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>8.25</NetAmount>
+    <PurchaseOrderLineReference>210</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1.65</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Unterlegscheibe DIN 125 A 8,4</Name><SellerIdentifier>LB-10074</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>22</LineIdentifier>
+    <Quantity>1250</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>1425.00</NetAmount>
+    <PurchaseOrderLineReference>220</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1.14</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Betonstahl B500B, Ø 12 mm</Name><SellerIdentifier>LB-10333</SellerIdentifier><ClassificationIdentifier schemeID="HS">72142000</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>23</LineIdentifier>
+    <Quantity>12.5</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>122.50</NetAmount>
+    <PurchaseOrderLineReference>230</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>9.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>OSB/3-Platte 18 mm, 2500x1250</Name><SellerIdentifier>LB-10592</SellerIdentifier><OriginCountryCode>PL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>24</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>4.70</NetAmount>
+    <PurchaseOrderLineReference>240</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.70</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bohrer SDS-plus 10x160</Name><SellerIdentifier>LB-10851</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>25</LineIdentifier>
+    <Quantity>1000</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>39.50</NetAmount>
+    <PurchaseOrderLineReference>250</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>3.95</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Sechskantmutter DIN 934 M8, verzinkt</Name><SellerIdentifier>LB-10037</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>26</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>XRO</UnitCode>
+    <NetAmount>27.00</NetAmount>
+    <PurchaseOrderLineReference>260</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>6.75</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bindedraht 1,4 mm, Rolle</Name><SellerIdentifier>LB-10296</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>27</LineIdentifier>
+    <Quantity>60</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>297.00</NetAmount>
+    <PurchaseOrderLineReference>270</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kantholz KVH 60x120 mm, Fichte</Name><SellerIdentifier>LB-10555</SellerIdentifier><OriginCountryCode>AT</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>28</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>XBX</UnitCode>
+    <NetAmount>82.50</NetAmount>
+    <PurchaseOrderLineReference>280</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>27.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Trennscheibe 125x1,0 mm Inox, Box à 25</Name><SellerIdentifier>LB-10814</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>29</LineIdentifier>
+    <Quantity>1500</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>59.25</NetAmount>
+    <PurchaseOrderLineReference>290</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>3.95</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Sechskantmutter DIN 934 M8, verzinkt</Name><SellerIdentifier>LB-10037</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>30</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>XRO</UnitCode>
+    <NetAmount>40.50</NetAmount>
+    <PurchaseOrderLineReference>300</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>6.75</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bindedraht 1,4 mm, Rolle</Name><SellerIdentifier>LB-10296</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>31</LineIdentifier>
+    <Quantity>12.5</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>61.88</NetAmount>
+    <PurchaseOrderLineReference>310</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kantholz KVH 60x120 mm, Fichte</Name><SellerIdentifier>LB-10555</SellerIdentifier><OriginCountryCode>AT</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>32</LineIdentifier>
+    <Quantity>40</Quantity>
+    <UnitCode>XBX</UnitCode>
+    <NetAmount>1100.00</NetAmount>
+    <PurchaseOrderLineReference>320</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>27.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Trennscheibe 125x1,0 mm Inox, Box à 25</Name><SellerIdentifier>LB-10814</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>33</LineIdentifier>
+    <Quantity>100</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>11.80</NetAmount>
+    <PurchaseOrderLineReference>330</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>11.80</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Sechskantschraube DIN 933 M8x40, verzinkt</Name><SellerIdentifier>LB-10000</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>34</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>366.70</NetAmount>
+    <PurchaseOrderLineReference>340</PurchaseOrderLineReference>
+    <Allowance><Amount>19.30</Amount><BaseAmount>386.00</BaseAmount><Percentage>5</Percentage><Reason>Mengenrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>38.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Baustahlmatte Q188A, 6,00 x 2,30 m</Name><SellerIdentifier>LB-10259</SellerIdentifier><ClassificationIdentifier schemeID="HS">73142000</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>35</LineIdentifier>
+    <Quantity>37.5</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>21.75</NetAmount>
+    <PurchaseOrderLineReference>350</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.58</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Dampfbremsfolie sd 100 m</Name><SellerIdentifier>LB-10518</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>36</LineIdentifier>
+    <Quantity>20</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>112.00</NetAmount>
+    <PurchaseOrderLineReference>360</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>5.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Schutzbrille klar, EN 166</Name><SellerIdentifier>LB-10777</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>37</LineIdentifier>
+    <Quantity>40</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>1392.00</NetAmount>
+    <PurchaseOrderLineReference>370</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>34.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Tabellenbuch Bautechnik</Name><SellerIdentifier>LB-11036</SellerIdentifier><StandardIdentifier schemeID="0160">9783808570289</StandardIdentifier><ClassificationIdentifier schemeID="IB">9783808570289</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>38</LineIdentifier>
+    <Quantity>24</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>56.40</NetAmount>
+    <PurchaseOrderLineReference>380</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gewindestange M10x1000, verzinkt</Name><SellerIdentifier>LB-10222</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>39</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>XTU</UnitCode>
+    <NetAmount>22.20</NetAmount>
+    <PurchaseOrderLineReference>390</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>7.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>PU-Montageschaum B2, 750 ml</Name><SellerIdentifier>LB-10481</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>40</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>2.15</NetAmount>
+    <PurchaseOrderLineReference>400</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.15</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Arbeitshandschuh Nitril, Größe 10</Name><SellerIdentifier>LB-10740</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>41</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>149.70</NetAmount>
+    <PurchaseOrderLineReference>410</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>49.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Fachbuch Bauphysik kompakt, 4. Auflage</Name><SellerIdentifier>LB-10999</SellerIdentifier><StandardIdentifier schemeID="0160">9783947120277</StandardIdentifier><ClassificationIdentifier schemeID="IB">9783947120277</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>42</LineIdentifier>
+    <Quantity>100</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>4.20</NetAmount>
+    <PurchaseOrderLineReference>420</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.20</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Dübel Nylon 8x40</Name><SellerIdentifier>LB-10185</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>43</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>XTU</UnitCode>
+    <NetAmount>14.55</NetAmount>
+    <PurchaseOrderLineReference>430</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.85</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Silikon sanitär weiß, Kartusche 310 ml</Name><SellerIdentifier>LB-10444</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>44</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>XRO</UnitCode>
+    <NetAmount>414.00</NetAmount>
+    <PurchaseOrderLineReference>440</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>69.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Mantelleitung NYM-J 3x1,5 mm², Ring 100 m</Name><SellerIdentifier>LB-10703</SellerIdentifier><ClassificationIdentifier schemeID="CG">EL-KAB</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>45</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>25.60</NetAmount>
+    <PurchaseOrderLineReference>450</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>6.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kabelbinder 4,8x300, Beutel à 100</Name><SellerIdentifier>LB-10962</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>46</LineIdentifier>
+    <Quantity>40</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>1692.00</NetAmount>
+    <PurchaseOrderLineReference>460</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>42.30</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Holzbauschraube 8x200, Tellerkopf, Karton à 50</Name><SellerIdentifier>LB-10148</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>47</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>44.70</NetAmount>
+    <PurchaseOrderLineReference>470</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>14.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Fliesenkleber C2TE, Sack 25 kg</Name><SellerIdentifier>LB-10407</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>48</LineIdentifier>
+    <Quantity>25</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>10.50</NetAmount>
+    <PurchaseOrderLineReference>480</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.42</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Elektroinstallationsrohr M20, grau</Name><SellerIdentifier>LB-10666</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>49</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>28.90</NetAmount>
+    <PurchaseOrderLineReference>490</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.89</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Anstrich Tiefgrund LF, Eimer 10 l</Name><SellerIdentifier>LB-10925</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>50</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>26.70</NetAmount>
+    <PurchaseOrderLineReference>500</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>8.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Spanplattenschraube 4x40, Torx 20, Karton</Name><SellerIdentifier>LB-10111</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>51</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>XPX</UnitCode>
+    <NetAmount>219.45</NetAmount>
+    <PurchaseOrderLineReference>510</PurchaseOrderLineReference>
+    <Allowance><Amount>11.55</Amount><BaseAmount>231.00</BaseAmount><Percentage>5</Percentage><Reason>Mengenrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>231.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Zement CEM II 32,5 R, Sack 25 kg, Palette</Name><SellerIdentifier>LB-10370</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>52</LineIdentifier>
+    <Quantity>60</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>492.00</NetAmount>
+    <PurchaseOrderLineReference>520</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>8.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kupferrohr 15x1 mm, Stange 5 m</Name><SellerIdentifier>LB-10629</SellerIdentifier><ClassificationIdentifier schemeID="HS">74111010</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>53</LineIdentifier>
+    <Quantity>5</Quantity>
+    <UnitCode>XTU</UnitCode>
+    <NetAmount>25.50</NetAmount>
+    <PurchaseOrderLineReference>530</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>5.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bauschaumreiniger 500 ml</Name><SellerIdentifier>LB-10888</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>54</LineIdentifier>
+    <Quantity>200</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>3.30</NetAmount>
+    <PurchaseOrderLineReference>540</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1.65</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Unterlegscheibe DIN 125 A 8,4</Name><SellerIdentifier>LB-10074</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>55</LineIdentifier>
+    <Quantity>480</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>547.20</NetAmount>
+    <PurchaseOrderLineReference>550</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1.14</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Betonstahl B500B, Ø 12 mm</Name><SellerIdentifier>LB-10333</SellerIdentifier><ClassificationIdentifier schemeID="HS">72142000</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>56</LineIdentifier>
+    <Quantity>37.5</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>367.50</NetAmount>
+    <PurchaseOrderLineReference>560</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>9.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>OSB/3-Platte 18 mm, 2500x1250</Name><SellerIdentifier>LB-10592</SellerIdentifier><OriginCountryCode>PL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>57</LineIdentifier>
+    <Quantity>24</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>112.80</NetAmount>
+    <PurchaseOrderLineReference>570</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.70</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bohrer SDS-plus 10x160</Name><SellerIdentifier>LB-10851</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>58</LineIdentifier>
+    <Quantity>300</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>4.95</NetAmount>
+    <PurchaseOrderLineReference>580</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1.65</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Unterlegscheibe DIN 125 A 8,4</Name><SellerIdentifier>LB-10074</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>59</LineIdentifier>
+    <Quantity>2400</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>2736.00</NetAmount>
+    <PurchaseOrderLineReference>590</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1.14</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Betonstahl B500B, Ø 12 mm</Name><SellerIdentifier>LB-10333</SellerIdentifier><ClassificationIdentifier schemeID="HS">72142000</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>60</LineIdentifier>
+    <Quantity>37.5</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>367.50</NetAmount>
+    <PurchaseOrderLineReference>600</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>9.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>OSB/3-Platte 18 mm, 2500x1250</Name><SellerIdentifier>LB-10592</SellerIdentifier><OriginCountryCode>PL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>61</LineIdentifier>
+    <Quantity>5</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>23.50</NetAmount>
+    <PurchaseOrderLineReference>610</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.70</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bohrer SDS-plus 10x160</Name><SellerIdentifier>LB-10851</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>62</LineIdentifier>
+    <Quantity>500</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>19.75</NetAmount>
+    <PurchaseOrderLineReference>620</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>3.95</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Sechskantmutter DIN 934 M8, verzinkt</Name><SellerIdentifier>LB-10037</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>63</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>XRO</UnitCode>
+    <NetAmount>20.25</NetAmount>
+    <PurchaseOrderLineReference>630</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>6.75</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bindedraht 1,4 mm, Rolle</Name><SellerIdentifier>LB-10296</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>64</LineIdentifier>
+    <Quantity>60</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>297.00</NetAmount>
+    <PurchaseOrderLineReference>640</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kantholz KVH 60x120 mm, Fichte</Name><SellerIdentifier>LB-10555</SellerIdentifier><OriginCountryCode>AT</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>65</LineIdentifier>
+    <Quantity>5</Quantity>
+    <UnitCode>XBX</UnitCode>
+    <NetAmount>137.50</NetAmount>
+    <PurchaseOrderLineReference>650</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>27.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Trennscheibe 125x1,0 mm Inox, Box à 25</Name><SellerIdentifier>LB-10814</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>66</LineIdentifier>
+    <Quantity>1500</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>177.00</NetAmount>
+    <PurchaseOrderLineReference>660</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>11.80</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Sechskantschraube DIN 933 M8x40, verzinkt</Name><SellerIdentifier>LB-10000</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>67</LineIdentifier>
+    <Quantity>40</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>1544.00</NetAmount>
+    <PurchaseOrderLineReference>670</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>38.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Baustahlmatte Q188A, 6,00 x 2,30 m</Name><SellerIdentifier>LB-10259</SellerIdentifier><ClassificationIdentifier schemeID="HS">73142000</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>68</LineIdentifier>
+    <Quantity>12.5</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>6.89</NetAmount>
+    <PurchaseOrderLineReference>680</PurchaseOrderLineReference>
+    <Allowance><Amount>0.36</Amount><BaseAmount>7.25</BaseAmount><Percentage>5</Percentage><Reason>Mengenrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>0.58</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Dampfbremsfolie sd 100 m</Name><SellerIdentifier>LB-10518</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>69</LineIdentifier>
+    <Quantity>20</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>112.00</NetAmount>
+    <PurchaseOrderLineReference>690</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>5.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Schutzbrille klar, EN 166</Name><SellerIdentifier>LB-10777</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>70</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>34.80</NetAmount>
+    <PurchaseOrderLineReference>700</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>34.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Tabellenbuch Bautechnik</Name><SellerIdentifier>LB-11036</SellerIdentifier><StandardIdentifier schemeID="0160">9783808570289</StandardIdentifier><ClassificationIdentifier schemeID="IB">9783808570289</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>71</LineIdentifier>
+    <Quantity>40</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>94.00</NetAmount>
+    <PurchaseOrderLineReference>710</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gewindestange M10x1000, verzinkt</Name><SellerIdentifier>LB-10222</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>72</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>XTU</UnitCode>
+    <NetAmount>44.40</NetAmount>
+    <PurchaseOrderLineReference>720</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>7.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>PU-Montageschaum B2, 750 ml</Name><SellerIdentifier>LB-10481</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>73</LineIdentifier>
+    <Quantity>5</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>10.75</NetAmount>
+    <PurchaseOrderLineReference>730</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.15</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Arbeitshandschuh Nitril, Größe 10</Name><SellerIdentifier>LB-10740</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>74</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>199.60</NetAmount>
+    <PurchaseOrderLineReference>740</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>49.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Fachbuch Bauphysik kompakt, 4. Auflage</Name><SellerIdentifier>LB-10999</SellerIdentifier><StandardIdentifier schemeID="0160">9783947120277</StandardIdentifier><ClassificationIdentifier schemeID="IB">9783947120277</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>75</LineIdentifier>
+    <Quantity>100</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>4.20</NetAmount>
+    <PurchaseOrderLineReference>750</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.20</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Dübel Nylon 8x40</Name><SellerIdentifier>LB-10185</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>76</LineIdentifier>
+    <Quantity>40</Quantity>
+    <UnitCode>XTU</UnitCode>
+    <NetAmount>194.00</NetAmount>
+    <PurchaseOrderLineReference>760</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.85</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Silikon sanitär weiß, Kartusche 310 ml</Name><SellerIdentifier>LB-10444</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>77</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>XRO</UnitCode>
+    <NetAmount>207.00</NetAmount>
+    <PurchaseOrderLineReference>770</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>69.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Mantelleitung NYM-J 3x1,5 mm², Ring 100 m</Name><SellerIdentifier>LB-10703</SellerIdentifier><ClassificationIdentifier schemeID="CG">EL-KAB</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>78</LineIdentifier>
+    <Quantity>8</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>51.20</NetAmount>
+    <PurchaseOrderLineReference>780</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>6.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kabelbinder 4,8x300, Beutel à 100</Name><SellerIdentifier>LB-10962</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>79</LineIdentifier>
+    <Quantity>5</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>211.50</NetAmount>
+    <PurchaseOrderLineReference>790</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>42.30</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Holzbauschraube 8x200, Tellerkopf, Karton à 50</Name><SellerIdentifier>LB-10148</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>80</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>44.70</NetAmount>
+    <PurchaseOrderLineReference>800</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>14.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Fliesenkleber C2TE, Sack 25 kg</Name><SellerIdentifier>LB-10407</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>81</LineIdentifier>
+    <Quantity>60</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>25.20</NetAmount>
+    <PurchaseOrderLineReference>810</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.42</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Elektroinstallationsrohr M20, grau</Name><SellerIdentifier>LB-10666</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>82</LineIdentifier>
+    <Quantity>20</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>57.80</NetAmount>
+    <PurchaseOrderLineReference>820</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.89</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Anstrich Tiefgrund LF, Eimer 10 l</Name><SellerIdentifier>LB-10925</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>83</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>26.70</NetAmount>
+    <PurchaseOrderLineReference>830</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>8.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Spanplattenschraube 4x40, Torx 20, Karton</Name><SellerIdentifier>LB-10111</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>84</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>XPX</UnitCode>
+    <NetAmount>462.00</NetAmount>
+    <PurchaseOrderLineReference>840</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>231.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Zement CEM II 32,5 R, Sack 25 kg, Palette</Name><SellerIdentifier>LB-10370</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>85</LineIdentifier>
+    <Quantity>37.5</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>292.12</NetAmount>
+    <PurchaseOrderLineReference>850</PurchaseOrderLineReference>
+    <Allowance><Amount>15.38</Amount><BaseAmount>307.50</BaseAmount><Percentage>5</Percentage><Reason>Mengenrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>8.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kupferrohr 15x1 mm, Stange 5 m</Name><SellerIdentifier>LB-10629</SellerIdentifier><ClassificationIdentifier schemeID="HS">74111010</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>86</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>XTU</UnitCode>
+    <NetAmount>30.60</NetAmount>
+    <PurchaseOrderLineReference>860</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>5.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bauschaumreiniger 500 ml</Name><SellerIdentifier>LB-10888</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>87</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>26.70</NetAmount>
+    <PurchaseOrderLineReference>870</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>8.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Spanplattenschraube 4x40, Torx 20, Karton</Name><SellerIdentifier>LB-10111</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>88</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>XPX</UnitCode>
+    <NetAmount>462.00</NetAmount>
+    <PurchaseOrderLineReference>880</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>231.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Zement CEM II 32,5 R, Sack 25 kg, Palette</Name><SellerIdentifier>LB-10370</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>89</LineIdentifier>
+    <Quantity>60</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>492.00</NetAmount>
+    <PurchaseOrderLineReference>890</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>8.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kupferrohr 15x1 mm, Stange 5 m</Name><SellerIdentifier>LB-10629</SellerIdentifier><ClassificationIdentifier schemeID="HS">74111010</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>90</LineIdentifier>
+    <Quantity>40</Quantity>
+    <UnitCode>XTU</UnitCode>
+    <NetAmount>204.00</NetAmount>
+    <PurchaseOrderLineReference>900</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>5.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bauschaumreiniger 500 ml</Name><SellerIdentifier>LB-10888</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>91</LineIdentifier>
+    <Quantity>1000</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>16.50</NetAmount>
+    <PurchaseOrderLineReference>910</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1.65</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Unterlegscheibe DIN 125 A 8,4</Name><SellerIdentifier>LB-10074</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>92</LineIdentifier>
+    <Quantity>2400</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>2736.00</NetAmount>
+    <PurchaseOrderLineReference>920</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1.14</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Betonstahl B500B, Ø 12 mm</Name><SellerIdentifier>LB-10333</SellerIdentifier><ClassificationIdentifier schemeID="HS">72142000</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>93</LineIdentifier>
+    <Quantity>150</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>1470.00</NetAmount>
+    <PurchaseOrderLineReference>930</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>9.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>OSB/3-Platte 18 mm, 2500x1250</Name><SellerIdentifier>LB-10592</SellerIdentifier><OriginCountryCode>PL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>94</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>47.00</NetAmount>
+    <PurchaseOrderLineReference>940</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.70</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bohrer SDS-plus 10x160</Name><SellerIdentifier>LB-10851</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>95</LineIdentifier>
+    <Quantity>1000</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>39.50</NetAmount>
+    <PurchaseOrderLineReference>950</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>3.95</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Sechskantmutter DIN 934 M8, verzinkt</Name><SellerIdentifier>LB-10037</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>96</LineIdentifier>
+    <Quantity>20</Quantity>
+    <UnitCode>XRO</UnitCode>
+    <NetAmount>135.00</NetAmount>
+    <PurchaseOrderLineReference>960</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>6.75</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bindedraht 1,4 mm, Rolle</Name><SellerIdentifier>LB-10296</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>97</LineIdentifier>
+    <Quantity>37.5</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>185.63</NetAmount>
+    <PurchaseOrderLineReference>970</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kantholz KVH 60x120 mm, Fichte</Name><SellerIdentifier>LB-10555</SellerIdentifier><OriginCountryCode>AT</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>98</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>XBX</UnitCode>
+    <NetAmount>27.50</NetAmount>
+    <PurchaseOrderLineReference>980</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>27.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Trennscheibe 125x1,0 mm Inox, Box à 25</Name><SellerIdentifier>LB-10814</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>99</LineIdentifier>
+    <Quantity>1000</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>118.00</NetAmount>
+    <PurchaseOrderLineReference>990</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>11.80</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Sechskantschraube DIN 933 M8x40, verzinkt</Name><SellerIdentifier>LB-10000</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>100</LineIdentifier>
+    <Quantity>24</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>926.40</NetAmount>
+    <PurchaseOrderLineReference>1000</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>38.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Baustahlmatte Q188A, 6,00 x 2,30 m</Name><SellerIdentifier>LB-10259</SellerIdentifier><ClassificationIdentifier schemeID="HS">73142000</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>101</LineIdentifier>
+    <Quantity>120</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>69.60</NetAmount>
+    <PurchaseOrderLineReference>1010</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.58</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Dampfbremsfolie sd 100 m</Name><SellerIdentifier>LB-10518</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>102</LineIdentifier>
+    <Quantity>24</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>127.68</NetAmount>
+    <PurchaseOrderLineReference>1020</PurchaseOrderLineReference>
+    <Allowance><Amount>6.72</Amount><BaseAmount>134.40</BaseAmount><Percentage>5</Percentage><Reason>Mengenrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>5.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Schutzbrille klar, EN 166</Name><SellerIdentifier>LB-10777</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>103</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>104.40</NetAmount>
+    <PurchaseOrderLineReference>1030</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>34.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Tabellenbuch Bautechnik</Name><SellerIdentifier>LB-11036</SellerIdentifier><StandardIdentifier schemeID="0160">9783808570289</StandardIdentifier><ClassificationIdentifier schemeID="IB">9783808570289</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>104</LineIdentifier>
+    <Quantity>24</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>56.40</NetAmount>
+    <PurchaseOrderLineReference>1040</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gewindestange M10x1000, verzinkt</Name><SellerIdentifier>LB-10222</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>105</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>XTU</UnitCode>
+    <NetAmount>22.20</NetAmount>
+    <PurchaseOrderLineReference>1050</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>7.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>PU-Montageschaum B2, 750 ml</Name><SellerIdentifier>LB-10481</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>106</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>6.45</NetAmount>
+    <PurchaseOrderLineReference>1060</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.15</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Arbeitshandschuh Nitril, Größe 10</Name><SellerIdentifier>LB-10740</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>107</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>199.60</NetAmount>
+    <PurchaseOrderLineReference>1070</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>49.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Fachbuch Bauphysik kompakt, 4. Auflage</Name><SellerIdentifier>LB-10999</SellerIdentifier><StandardIdentifier schemeID="0160">9783947120277</StandardIdentifier><ClassificationIdentifier schemeID="IB">9783947120277</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>108</LineIdentifier>
+    <Quantity>100</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>4.20</NetAmount>
+    <PurchaseOrderLineReference>1080</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.20</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Dübel Nylon 8x40</Name><SellerIdentifier>LB-10185</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>109</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>XTU</UnitCode>
+    <NetAmount>4.85</NetAmount>
+    <PurchaseOrderLineReference>1090</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.85</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Silikon sanitär weiß, Kartusche 310 ml</Name><SellerIdentifier>LB-10444</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>110</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>XRO</UnitCode>
+    <NetAmount>138.00</NetAmount>
+    <PurchaseOrderLineReference>1100</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>69.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Mantelleitung NYM-J 3x1,5 mm², Ring 100 m</Name><SellerIdentifier>LB-10703</SellerIdentifier><ClassificationIdentifier schemeID="CG">EL-KAB</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>111</LineIdentifier>
+    <Quantity>8</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>51.20</NetAmount>
+    <PurchaseOrderLineReference>1110</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>6.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kabelbinder 4,8x300, Beutel à 100</Name><SellerIdentifier>LB-10962</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>112</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>253.80</NetAmount>
+    <PurchaseOrderLineReference>1120</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>42.30</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Holzbauschraube 8x200, Tellerkopf, Karton à 50</Name><SellerIdentifier>LB-10148</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>113</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>14.90</NetAmount>
+    <PurchaseOrderLineReference>1130</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>14.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Fliesenkleber C2TE, Sack 25 kg</Name><SellerIdentifier>LB-10407</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>114</LineIdentifier>
+    <Quantity>60</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>25.20</NetAmount>
+    <PurchaseOrderLineReference>1140</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.42</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Elektroinstallationsrohr M20, grau</Name><SellerIdentifier>LB-10666</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>115</LineIdentifier>
+    <Quantity>40</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>115.60</NetAmount>
+    <PurchaseOrderLineReference>1150</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.89</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Anstrich Tiefgrund LF, Eimer 10 l</Name><SellerIdentifier>LB-10925</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>116</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>42.30</NetAmount>
+    <PurchaseOrderLineReference>1160</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>42.30</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Holzbauschraube 8x200, Tellerkopf, Karton à 50</Name><SellerIdentifier>LB-10148</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>117</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>59.60</NetAmount>
+    <PurchaseOrderLineReference>1170</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>14.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Fliesenkleber C2TE, Sack 25 kg</Name><SellerIdentifier>LB-10407</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>118</LineIdentifier>
+    <Quantity>12.5</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>5.25</NetAmount>
+    <PurchaseOrderLineReference>1180</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.42</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Elektroinstallationsrohr M20, grau</Name><SellerIdentifier>LB-10666</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>119</LineIdentifier>
+    <Quantity>40</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>109.82</NetAmount>
+    <PurchaseOrderLineReference>1190</PurchaseOrderLineReference>
+    <Allowance><Amount>5.78</Amount><BaseAmount>115.60</BaseAmount><Percentage>5</Percentage><Reason>Mengenrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>2.89</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Anstrich Tiefgrund LF, Eimer 10 l</Name><SellerIdentifier>LB-10925</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>120</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>53.40</NetAmount>
+    <PurchaseOrderLineReference>1200</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>8.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Spanplattenschraube 4x40, Torx 20, Karton</Name><SellerIdentifier>LB-10111</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>121</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>XPX</UnitCode>
+    <NetAmount>231.00</NetAmount>
+    <PurchaseOrderLineReference>1210</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>231.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Zement CEM II 32,5 R, Sack 25 kg, Palette</Name><SellerIdentifier>LB-10370</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>122</LineIdentifier>
+    <Quantity>60</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>492.00</NetAmount>
+    <PurchaseOrderLineReference>1220</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>8.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kupferrohr 15x1 mm, Stange 5 m</Name><SellerIdentifier>LB-10629</SellerIdentifier><ClassificationIdentifier schemeID="HS">74111010</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>123</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>XTU</UnitCode>
+    <NetAmount>15.30</NetAmount>
+    <PurchaseOrderLineReference>1230</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>5.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bauschaumreiniger 500 ml</Name><SellerIdentifier>LB-10888</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>124</LineIdentifier>
+    <Quantity>100</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1.65</NetAmount>
+    <PurchaseOrderLineReference>1240</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1.65</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Unterlegscheibe DIN 125 A 8,4</Name><SellerIdentifier>LB-10074</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>125</LineIdentifier>
+    <Quantity>960</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>1094.40</NetAmount>
+    <PurchaseOrderLineReference>1250</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1.14</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Betonstahl B500B, Ø 12 mm</Name><SellerIdentifier>LB-10333</SellerIdentifier><ClassificationIdentifier schemeID="HS">72142000</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>126</LineIdentifier>
+    <Quantity>25</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>245.00</NetAmount>
+    <PurchaseOrderLineReference>1260</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>9.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>OSB/3-Platte 18 mm, 2500x1250</Name><SellerIdentifier>LB-10592</SellerIdentifier><OriginCountryCode>PL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>127</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>28.20</NetAmount>
+    <PurchaseOrderLineReference>1270</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.70</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bohrer SDS-plus 10x160</Name><SellerIdentifier>LB-10851</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>128</LineIdentifier>
+    <Quantity>500</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>19.75</NetAmount>
+    <PurchaseOrderLineReference>1280</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>3.95</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Sechskantmutter DIN 934 M8, verzinkt</Name><SellerIdentifier>LB-10037</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>129</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>XRO</UnitCode>
+    <NetAmount>81.00</NetAmount>
+    <PurchaseOrderLineReference>1290</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>6.75</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bindedraht 1,4 mm, Rolle</Name><SellerIdentifier>LB-10296</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>130</LineIdentifier>
+    <Quantity>12.5</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>61.88</NetAmount>
+    <PurchaseOrderLineReference>1300</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kantholz KVH 60x120 mm, Fichte</Name><SellerIdentifier>LB-10555</SellerIdentifier><OriginCountryCode>AT</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>131</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>XBX</UnitCode>
+    <NetAmount>275.00</NetAmount>
+    <PurchaseOrderLineReference>1310</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>27.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Trennscheibe 125x1,0 mm Inox, Box à 25</Name><SellerIdentifier>LB-10814</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>132</LineIdentifier>
+    <Quantity>200</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>23.60</NetAmount>
+    <PurchaseOrderLineReference>1320</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>11.80</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Sechskantschraube DIN 933 M8x40, verzinkt</Name><SellerIdentifier>LB-10000</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>133</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>154.40</NetAmount>
+    <PurchaseOrderLineReference>1330</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>38.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Baustahlmatte Q188A, 6,00 x 2,30 m</Name><SellerIdentifier>LB-10259</SellerIdentifier><ClassificationIdentifier schemeID="HS">73142000</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>134</LineIdentifier>
+    <Quantity>37.5</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>21.75</NetAmount>
+    <PurchaseOrderLineReference>1340</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.58</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Dampfbremsfolie sd 100 m</Name><SellerIdentifier>LB-10518</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>135</LineIdentifier>
+    <Quantity>20</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>112.00</NetAmount>
+    <PurchaseOrderLineReference>1350</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>5.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Schutzbrille klar, EN 166</Name><SellerIdentifier>LB-10777</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>136</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>66.12</NetAmount>
+    <PurchaseOrderLineReference>1360</PurchaseOrderLineReference>
+    <Allowance><Amount>3.48</Amount><BaseAmount>69.60</BaseAmount><Percentage>5</Percentage><Reason>Mengenrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>34.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Tabellenbuch Bautechnik</Name><SellerIdentifier>LB-11036</SellerIdentifier><StandardIdentifier schemeID="0160">9783808570289</StandardIdentifier><ClassificationIdentifier schemeID="IB">9783808570289</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>137</LineIdentifier>
+    <Quantity>40</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>94.00</NetAmount>
+    <PurchaseOrderLineReference>1370</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gewindestange M10x1000, verzinkt</Name><SellerIdentifier>LB-10222</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>138</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>XTU</UnitCode>
+    <NetAmount>88.80</NetAmount>
+    <PurchaseOrderLineReference>1380</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>7.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>PU-Montageschaum B2, 750 ml</Name><SellerIdentifier>LB-10481</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>139</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>6.45</NetAmount>
+    <PurchaseOrderLineReference>1390</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.15</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Arbeitshandschuh Nitril, Größe 10</Name><SellerIdentifier>LB-10740</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>140</LineIdentifier>
+    <Quantity>5</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>249.50</NetAmount>
+    <PurchaseOrderLineReference>1400</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>49.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Fachbuch Bauphysik kompakt, 4. Auflage</Name><SellerIdentifier>LB-10999</SellerIdentifier><StandardIdentifier schemeID="0160">9783947120277</StandardIdentifier><ClassificationIdentifier schemeID="IB">9783947120277</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>141</LineIdentifier>
+    <Quantity>100</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>4.20</NetAmount>
+    <PurchaseOrderLineReference>1410</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.20</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Dübel Nylon 8x40</Name><SellerIdentifier>LB-10185</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>142</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>XTU</UnitCode>
+    <NetAmount>48.50</NetAmount>
+    <PurchaseOrderLineReference>1420</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.85</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Silikon sanitär weiß, Kartusche 310 ml</Name><SellerIdentifier>LB-10444</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>143</LineIdentifier>
+    <Quantity>24</Quantity>
+    <UnitCode>XRO</UnitCode>
+    <NetAmount>1656.00</NetAmount>
+    <PurchaseOrderLineReference>1430</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>69.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Mantelleitung NYM-J 3x1,5 mm², Ring 100 m</Name><SellerIdentifier>LB-10703</SellerIdentifier><ClassificationIdentifier schemeID="CG">EL-KAB</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>144</LineIdentifier>
+    <Quantity>20</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>128.00</NetAmount>
+    <PurchaseOrderLineReference>1440</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>6.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kabelbinder 4,8x300, Beutel à 100</Name><SellerIdentifier>LB-10962</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>145</LineIdentifier>
+    <Quantity>1500</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>63.00</NetAmount>
+    <PurchaseOrderLineReference>1450</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.20</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Dübel Nylon 8x40</Name><SellerIdentifier>LB-10185</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>146</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>XTU</UnitCode>
+    <NetAmount>48.50</NetAmount>
+    <PurchaseOrderLineReference>1460</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.85</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Silikon sanitär weiß, Kartusche 310 ml</Name><SellerIdentifier>LB-10444</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>147</LineIdentifier>
+    <Quantity>5</Quantity>
+    <UnitCode>XRO</UnitCode>
+    <NetAmount>345.00</NetAmount>
+    <PurchaseOrderLineReference>1470</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>69.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Mantelleitung NYM-J 3x1,5 mm², Ring 100 m</Name><SellerIdentifier>LB-10703</SellerIdentifier><ClassificationIdentifier schemeID="CG">EL-KAB</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>148</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>25.60</NetAmount>
+    <PurchaseOrderLineReference>1480</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>6.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kabelbinder 4,8x300, Beutel à 100</Name><SellerIdentifier>LB-10962</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>149</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>507.60</NetAmount>
+    <PurchaseOrderLineReference>1490</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>42.30</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Holzbauschraube 8x200, Tellerkopf, Karton à 50</Name><SellerIdentifier>LB-10148</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>150</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>44.70</NetAmount>
+    <PurchaseOrderLineReference>1500</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>14.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Fliesenkleber C2TE, Sack 25 kg</Name><SellerIdentifier>LB-10407</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>151</LineIdentifier>
+    <Quantity>60</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>25.20</NetAmount>
+    <PurchaseOrderLineReference>1510</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.42</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Elektroinstallationsrohr M20, grau</Name><SellerIdentifier>LB-10666</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>152</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>28.90</NetAmount>
+    <PurchaseOrderLineReference>1520</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.89</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Anstrich Tiefgrund LF, Eimer 10 l</Name><SellerIdentifier>LB-10925</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>153</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>33.82</NetAmount>
+    <PurchaseOrderLineReference>1530</PurchaseOrderLineReference>
+    <Allowance><Amount>1.78</Amount><BaseAmount>35.60</BaseAmount><Percentage>5</Percentage><Reason>Mengenrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>8.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Spanplattenschraube 4x40, Torx 20, Karton</Name><SellerIdentifier>LB-10111</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>154</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>XPX</UnitCode>
+    <NetAmount>231.00</NetAmount>
+    <PurchaseOrderLineReference>1540</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>231.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Zement CEM II 32,5 R, Sack 25 kg, Palette</Name><SellerIdentifier>LB-10370</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>155</LineIdentifier>
+    <Quantity>12.5</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>102.50</NetAmount>
+    <PurchaseOrderLineReference>1550</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>8.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kupferrohr 15x1 mm, Stange 5 m</Name><SellerIdentifier>LB-10629</SellerIdentifier><ClassificationIdentifier schemeID="HS">74111010</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>156</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>XTU</UnitCode>
+    <NetAmount>61.20</NetAmount>
+    <PurchaseOrderLineReference>1560</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>5.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bauschaumreiniger 500 ml</Name><SellerIdentifier>LB-10888</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>157</LineIdentifier>
+    <Quantity>1000</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>16.50</NetAmount>
+    <PurchaseOrderLineReference>1570</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1.65</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Unterlegscheibe DIN 125 A 8,4</Name><SellerIdentifier>LB-10074</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>158</LineIdentifier>
+    <Quantity>1250</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>1425.00</NetAmount>
+    <PurchaseOrderLineReference>1580</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1.14</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Betonstahl B500B, Ø 12 mm</Name><SellerIdentifier>LB-10333</SellerIdentifier><ClassificationIdentifier schemeID="HS">72142000</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>159</LineIdentifier>
+    <Quantity>12.5</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>122.50</NetAmount>
+    <PurchaseOrderLineReference>1590</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>9.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>OSB/3-Platte 18 mm, 2500x1250</Name><SellerIdentifier>LB-10592</SellerIdentifier><OriginCountryCode>PL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>160</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>4.70</NetAmount>
+    <PurchaseOrderLineReference>1600</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.70</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bohrer SDS-plus 10x160</Name><SellerIdentifier>LB-10851</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>161</LineIdentifier>
+    <Quantity>200</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>7.90</NetAmount>
+    <PurchaseOrderLineReference>1610</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>3.95</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Sechskantmutter DIN 934 M8, verzinkt</Name><SellerIdentifier>LB-10037</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>162</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>XRO</UnitCode>
+    <NetAmount>6.75</NetAmount>
+    <PurchaseOrderLineReference>1620</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>6.75</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bindedraht 1,4 mm, Rolle</Name><SellerIdentifier>LB-10296</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>163</LineIdentifier>
+    <Quantity>150</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>742.50</NetAmount>
+    <PurchaseOrderLineReference>1630</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kantholz KVH 60x120 mm, Fichte</Name><SellerIdentifier>LB-10555</SellerIdentifier><OriginCountryCode>AT</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>164</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>XBX</UnitCode>
+    <NetAmount>165.00</NetAmount>
+    <PurchaseOrderLineReference>1640</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>27.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Trennscheibe 125x1,0 mm Inox, Box à 25</Name><SellerIdentifier>LB-10814</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>165</LineIdentifier>
+    <Quantity>300</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>35.40</NetAmount>
+    <PurchaseOrderLineReference>1650</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>11.80</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Sechskantschraube DIN 933 M8x40, verzinkt</Name><SellerIdentifier>LB-10000</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>166</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>77.20</NetAmount>
+    <PurchaseOrderLineReference>1660</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>38.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Baustahlmatte Q188A, 6,00 x 2,30 m</Name><SellerIdentifier>LB-10259</SellerIdentifier><ClassificationIdentifier schemeID="HS">73142000</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>167</LineIdentifier>
+    <Quantity>25</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>14.50</NetAmount>
+    <PurchaseOrderLineReference>1670</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.58</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Dampfbremsfolie sd 100 m</Name><SellerIdentifier>LB-10518</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>168</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>16.80</NetAmount>
+    <PurchaseOrderLineReference>1680</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>5.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Schutzbrille klar, EN 166</Name><SellerIdentifier>LB-10777</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>169</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>208.80</NetAmount>
+    <PurchaseOrderLineReference>1690</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>34.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Tabellenbuch Bautechnik</Name><SellerIdentifier>LB-11036</SellerIdentifier><StandardIdentifier schemeID="0160">9783808570289</StandardIdentifier><ClassificationIdentifier schemeID="IB">9783808570289</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>170</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>22.32</NetAmount>
+    <PurchaseOrderLineReference>1700</PurchaseOrderLineReference>
+    <Allowance><Amount>1.18</Amount><BaseAmount>23.50</BaseAmount><Percentage>5</Percentage><Reason>Mengenrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>2.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gewindestange M10x1000, verzinkt</Name><SellerIdentifier>LB-10222</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>171</LineIdentifier>
+    <Quantity>20</Quantity>
+    <UnitCode>XTU</UnitCode>
+    <NetAmount>148.00</NetAmount>
+    <PurchaseOrderLineReference>1710</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>7.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>PU-Montageschaum B2, 750 ml</Name><SellerIdentifier>LB-10481</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>172</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>2.15</NetAmount>
+    <PurchaseOrderLineReference>1720</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.15</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Arbeitshandschuh Nitril, Größe 10</Name><SellerIdentifier>LB-10740</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>173</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>149.70</NetAmount>
+    <PurchaseOrderLineReference>1730</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>49.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Fachbuch Bauphysik kompakt, 4. Auflage</Name><SellerIdentifier>LB-10999</SellerIdentifier><StandardIdentifier schemeID="0160">9783947120277</StandardIdentifier><ClassificationIdentifier schemeID="IB">9783947120277</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>174</LineIdentifier>
+    <Quantity>24</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>56.40</NetAmount>
+    <PurchaseOrderLineReference>1740</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gewindestange M10x1000, verzinkt</Name><SellerIdentifier>LB-10222</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>175</LineIdentifier>
+    <Quantity>40</Quantity>
+    <UnitCode>XTU</UnitCode>
+    <NetAmount>296.00</NetAmount>
+    <PurchaseOrderLineReference>1750</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>7.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>PU-Montageschaum B2, 750 ml</Name><SellerIdentifier>LB-10481</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>176</LineIdentifier>
+    <Quantity>5</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>10.75</NetAmount>
+    <PurchaseOrderLineReference>1760</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.15</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Arbeitshandschuh Nitril, Größe 10</Name><SellerIdentifier>LB-10740</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>177</LineIdentifier>
+    <Quantity>20</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>998.00</NetAmount>
+    <PurchaseOrderLineReference>1770</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>49.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Fachbuch Bauphysik kompakt, 4. Auflage</Name><SellerIdentifier>LB-10999</SellerIdentifier><StandardIdentifier schemeID="0160">9783947120277</StandardIdentifier><ClassificationIdentifier schemeID="IB">9783947120277</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>178</LineIdentifier>
+    <Quantity>1500</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>63.00</NetAmount>
+    <PurchaseOrderLineReference>1780</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.20</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Dübel Nylon 8x40</Name><SellerIdentifier>LB-10185</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>179</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>XTU</UnitCode>
+    <NetAmount>29.10</NetAmount>
+    <PurchaseOrderLineReference>1790</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.85</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Silikon sanitär weiß, Kartusche 310 ml</Name><SellerIdentifier>LB-10444</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>180</LineIdentifier>
+    <Quantity>24</Quantity>
+    <UnitCode>XRO</UnitCode>
+    <NetAmount>1656.00</NetAmount>
+    <PurchaseOrderLineReference>1800</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>69.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Mantelleitung NYM-J 3x1,5 mm², Ring 100 m</Name><SellerIdentifier>LB-10703</SellerIdentifier><ClassificationIdentifier schemeID="CG">EL-KAB</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>181</LineIdentifier>
+    <Quantity>40</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>256.00</NetAmount>
+    <PurchaseOrderLineReference>1810</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>6.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kabelbinder 4,8x300, Beutel à 100</Name><SellerIdentifier>LB-10962</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>182</LineIdentifier>
+    <Quantity>40</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>1692.00</NetAmount>
+    <PurchaseOrderLineReference>1820</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>42.30</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Holzbauschraube 8x200, Tellerkopf, Karton à 50</Name><SellerIdentifier>LB-10148</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>183</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>89.40</NetAmount>
+    <PurchaseOrderLineReference>1830</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>14.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Fliesenkleber C2TE, Sack 25 kg</Name><SellerIdentifier>LB-10407</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>184</LineIdentifier>
+    <Quantity>120</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>50.40</NetAmount>
+    <PurchaseOrderLineReference>1840</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.42</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Elektroinstallationsrohr M20, grau</Name><SellerIdentifier>LB-10666</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>185</LineIdentifier>
+    <Quantity>60</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>173.40</NetAmount>
+    <PurchaseOrderLineReference>1850</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.89</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Anstrich Tiefgrund LF, Eimer 10 l</Name><SellerIdentifier>LB-10925</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>186</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>35.60</NetAmount>
+    <PurchaseOrderLineReference>1860</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>8.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Spanplattenschraube 4x40, Torx 20, Karton</Name><SellerIdentifier>LB-10111</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>187</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>XPX</UnitCode>
+    <NetAmount>219.45</NetAmount>
+    <PurchaseOrderLineReference>1870</PurchaseOrderLineReference>
+    <Allowance><Amount>11.55</Amount><BaseAmount>231.00</BaseAmount><Percentage>5</Percentage><Reason>Mengenrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>231.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Zement CEM II 32,5 R, Sack 25 kg, Palette</Name><SellerIdentifier>LB-10370</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>188</LineIdentifier>
+    <Quantity>37.5</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>307.50</NetAmount>
+    <PurchaseOrderLineReference>1880</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>8.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kupferrohr 15x1 mm, Stange 5 m</Name><SellerIdentifier>LB-10629</SellerIdentifier><ClassificationIdentifier schemeID="HS">74111010</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>189</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>XTU</UnitCode>
+    <NetAmount>51.00</NetAmount>
+    <PurchaseOrderLineReference>1890</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>5.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bauschaumreiniger 500 ml</Name><SellerIdentifier>LB-10888</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>190</LineIdentifier>
+    <Quantity>2500</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>41.25</NetAmount>
+    <PurchaseOrderLineReference>1900</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1.65</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Unterlegscheibe DIN 125 A 8,4</Name><SellerIdentifier>LB-10074</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>191</LineIdentifier>
+    <Quantity>2400</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>2736.00</NetAmount>
+    <PurchaseOrderLineReference>1910</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1.14</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Betonstahl B500B, Ø 12 mm</Name><SellerIdentifier>LB-10333</SellerIdentifier><ClassificationIdentifier schemeID="HS">72142000</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>192</LineIdentifier>
+    <Quantity>60</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>588.00</NetAmount>
+    <PurchaseOrderLineReference>1920</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>9.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>OSB/3-Platte 18 mm, 2500x1250</Name><SellerIdentifier>LB-10592</SellerIdentifier><OriginCountryCode>PL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>193</LineIdentifier>
+    <Quantity>20</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>94.00</NetAmount>
+    <PurchaseOrderLineReference>1930</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.70</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bohrer SDS-plus 10x160</Name><SellerIdentifier>LB-10851</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>194</LineIdentifier>
+    <Quantity>1500</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>59.25</NetAmount>
+    <PurchaseOrderLineReference>1940</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>3.95</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Sechskantmutter DIN 934 M8, verzinkt</Name><SellerIdentifier>LB-10037</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>195</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>XRO</UnitCode>
+    <NetAmount>81.00</NetAmount>
+    <PurchaseOrderLineReference>1950</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>6.75</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bindedraht 1,4 mm, Rolle</Name><SellerIdentifier>LB-10296</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>196</LineIdentifier>
+    <Quantity>12.5</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>61.88</NetAmount>
+    <PurchaseOrderLineReference>1960</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kantholz KVH 60x120 mm, Fichte</Name><SellerIdentifier>LB-10555</SellerIdentifier><OriginCountryCode>AT</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>197</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>XBX</UnitCode>
+    <NetAmount>27.50</NetAmount>
+    <PurchaseOrderLineReference>1970</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>27.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Trennscheibe 125x1,0 mm Inox, Box à 25</Name><SellerIdentifier>LB-10814</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>198</LineIdentifier>
+    <Quantity>200</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>23.60</NetAmount>
+    <PurchaseOrderLineReference>1980</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>11.80</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Sechskantschraube DIN 933 M8x40, verzinkt</Name><SellerIdentifier>LB-10000</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>199</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>115.80</NetAmount>
+    <PurchaseOrderLineReference>1990</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>38.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Baustahlmatte Q188A, 6,00 x 2,30 m</Name><SellerIdentifier>LB-10259</SellerIdentifier><ClassificationIdentifier schemeID="HS">73142000</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>200</LineIdentifier>
+    <Quantity>60</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>34.80</NetAmount>
+    <PurchaseOrderLineReference>2000</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.58</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Dampfbremsfolie sd 100 m</Name><SellerIdentifier>LB-10518</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>201</LineIdentifier>
+    <Quantity>24</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>134.40</NetAmount>
+    <PurchaseOrderLineReference>2010</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>5.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Schutzbrille klar, EN 166</Name><SellerIdentifier>LB-10777</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>202</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>139.20</NetAmount>
+    <PurchaseOrderLineReference>2020</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>34.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Tabellenbuch Bautechnik</Name><SellerIdentifier>LB-11036</SellerIdentifier><StandardIdentifier schemeID="0160">9783808570289</StandardIdentifier><ClassificationIdentifier schemeID="IB">9783808570289</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>203</LineIdentifier>
+    <Quantity>20</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>772.00</NetAmount>
+    <PurchaseOrderLineReference>2030</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>38.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Baustahlmatte Q188A, 6,00 x 2,30 m</Name><SellerIdentifier>LB-10259</SellerIdentifier><ClassificationIdentifier schemeID="HS">73142000</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>204</LineIdentifier>
+    <Quantity>37.5</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>20.66</NetAmount>
+    <PurchaseOrderLineReference>2040</PurchaseOrderLineReference>
+    <Allowance><Amount>1.09</Amount><BaseAmount>21.75</BaseAmount><Percentage>5</Percentage><Reason>Mengenrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>0.58</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Dampfbremsfolie sd 100 m</Name><SellerIdentifier>LB-10518</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>205</LineIdentifier>
+    <Quantity>24</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>134.40</NetAmount>
+    <PurchaseOrderLineReference>2050</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>5.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Schutzbrille klar, EN 166</Name><SellerIdentifier>LB-10777</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>206</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>104.40</NetAmount>
+    <PurchaseOrderLineReference>2060</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>34.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Tabellenbuch Bautechnik</Name><SellerIdentifier>LB-11036</SellerIdentifier><StandardIdentifier schemeID="0160">9783808570289</StandardIdentifier><ClassificationIdentifier schemeID="IB">9783808570289</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>207</LineIdentifier>
+    <Quantity>5</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>11.75</NetAmount>
+    <PurchaseOrderLineReference>2070</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gewindestange M10x1000, verzinkt</Name><SellerIdentifier>LB-10222</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>208</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>XTU</UnitCode>
+    <NetAmount>88.80</NetAmount>
+    <PurchaseOrderLineReference>2080</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>7.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>PU-Montageschaum B2, 750 ml</Name><SellerIdentifier>LB-10481</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>209</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>2.15</NetAmount>
+    <PurchaseOrderLineReference>2090</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.15</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Arbeitshandschuh Nitril, Größe 10</Name><SellerIdentifier>LB-10740</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>210</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>598.80</NetAmount>
+    <PurchaseOrderLineReference>2100</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>49.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Fachbuch Bauphysik kompakt, 4. Auflage</Name><SellerIdentifier>LB-10999</SellerIdentifier><StandardIdentifier schemeID="0160">9783947120277</StandardIdentifier><ClassificationIdentifier schemeID="IB">9783947120277</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>211</LineIdentifier>
+    <Quantity>1500</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>63.00</NetAmount>
+    <PurchaseOrderLineReference>2110</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.20</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Dübel Nylon 8x40</Name><SellerIdentifier>LB-10185</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>212</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>XTU</UnitCode>
+    <NetAmount>48.50</NetAmount>
+    <PurchaseOrderLineReference>2120</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.85</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Silikon sanitär weiß, Kartusche 310 ml</Name><SellerIdentifier>LB-10444</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>213</LineIdentifier>
+    <Quantity>5</Quantity>
+    <UnitCode>XRO</UnitCode>
+    <NetAmount>345.00</NetAmount>
+    <PurchaseOrderLineReference>2130</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>69.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Mantelleitung NYM-J 3x1,5 mm², Ring 100 m</Name><SellerIdentifier>LB-10703</SellerIdentifier><ClassificationIdentifier schemeID="CG">EL-KAB</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>214</LineIdentifier>
+    <Quantity>8</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>51.20</NetAmount>
+    <PurchaseOrderLineReference>2140</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>6.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kabelbinder 4,8x300, Beutel à 100</Name><SellerIdentifier>LB-10962</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>215</LineIdentifier>
+    <Quantity>40</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>1692.00</NetAmount>
+    <PurchaseOrderLineReference>2150</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>42.30</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Holzbauschraube 8x200, Tellerkopf, Karton à 50</Name><SellerIdentifier>LB-10148</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>216</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>149.00</NetAmount>
+    <PurchaseOrderLineReference>2160</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>14.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Fliesenkleber C2TE, Sack 25 kg</Name><SellerIdentifier>LB-10407</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>217</LineIdentifier>
+    <Quantity>25</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>10.50</NetAmount>
+    <PurchaseOrderLineReference>2170</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.42</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Elektroinstallationsrohr M20, grau</Name><SellerIdentifier>LB-10666</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>218</LineIdentifier>
+    <Quantity>60</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>173.40</NetAmount>
+    <PurchaseOrderLineReference>2180</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.89</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Anstrich Tiefgrund LF, Eimer 10 l</Name><SellerIdentifier>LB-10925</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>219</LineIdentifier>
+    <Quantity>24</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>213.60</NetAmount>
+    <PurchaseOrderLineReference>2190</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>8.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Spanplattenschraube 4x40, Torx 20, Karton</Name><SellerIdentifier>LB-10111</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>220</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>XPX</UnitCode>
+    <NetAmount>462.00</NetAmount>
+    <PurchaseOrderLineReference>2200</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>231.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Zement CEM II 32,5 R, Sack 25 kg, Palette</Name><SellerIdentifier>LB-10370</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>221</LineIdentifier>
+    <Quantity>60</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>467.40</NetAmount>
+    <PurchaseOrderLineReference>2210</PurchaseOrderLineReference>
+    <Allowance><Amount>24.60</Amount><BaseAmount>492.00</BaseAmount><Percentage>5</Percentage><Reason>Mengenrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>8.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kupferrohr 15x1 mm, Stange 5 m</Name><SellerIdentifier>LB-10629</SellerIdentifier><ClassificationIdentifier schemeID="HS">74111010</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>222</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>XTU</UnitCode>
+    <NetAmount>20.40</NetAmount>
+    <PurchaseOrderLineReference>2220</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>5.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bauschaumreiniger 500 ml</Name><SellerIdentifier>LB-10888</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>223</LineIdentifier>
+    <Quantity>2500</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>41.25</NetAmount>
+    <PurchaseOrderLineReference>2230</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1.65</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Unterlegscheibe DIN 125 A 8,4</Name><SellerIdentifier>LB-10074</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>224</LineIdentifier>
+    <Quantity>960</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>1094.40</NetAmount>
+    <PurchaseOrderLineReference>2240</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1.14</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Betonstahl B500B, Ø 12 mm</Name><SellerIdentifier>LB-10333</SellerIdentifier><ClassificationIdentifier schemeID="HS">72142000</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>225</LineIdentifier>
+    <Quantity>37.5</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>367.50</NetAmount>
+    <PurchaseOrderLineReference>2250</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>9.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>OSB/3-Platte 18 mm, 2500x1250</Name><SellerIdentifier>LB-10592</SellerIdentifier><OriginCountryCode>PL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>226</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>14.10</NetAmount>
+    <PurchaseOrderLineReference>2260</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.70</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bohrer SDS-plus 10x160</Name><SellerIdentifier>LB-10851</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>227</LineIdentifier>
+    <Quantity>100</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>3.95</NetAmount>
+    <PurchaseOrderLineReference>2270</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>3.95</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Sechskantmutter DIN 934 M8, verzinkt</Name><SellerIdentifier>LB-10037</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>228</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>XRO</UnitCode>
+    <NetAmount>20.25</NetAmount>
+    <PurchaseOrderLineReference>2280</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>6.75</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bindedraht 1,4 mm, Rolle</Name><SellerIdentifier>LB-10296</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>229</LineIdentifier>
+    <Quantity>12.5</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>61.88</NetAmount>
+    <PurchaseOrderLineReference>2290</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kantholz KVH 60x120 mm, Fichte</Name><SellerIdentifier>LB-10555</SellerIdentifier><OriginCountryCode>AT</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>230</LineIdentifier>
+    <Quantity>20</Quantity>
+    <UnitCode>XBX</UnitCode>
+    <NetAmount>550.00</NetAmount>
+    <PurchaseOrderLineReference>2300</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>27.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Trennscheibe 125x1,0 mm Inox, Box à 25</Name><SellerIdentifier>LB-10814</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>231</LineIdentifier>
+    <Quantity>2500</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>295.00</NetAmount>
+    <PurchaseOrderLineReference>2310</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>11.80</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Sechskantschraube DIN 933 M8x40, verzinkt</Name><SellerIdentifier>LB-10000</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>232</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>XRO</UnitCode>
+    <NetAmount>40.50</NetAmount>
+    <PurchaseOrderLineReference>2320</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>6.75</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bindedraht 1,4 mm, Rolle</Name><SellerIdentifier>LB-10296</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>233</LineIdentifier>
+    <Quantity>25</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>123.75</NetAmount>
+    <PurchaseOrderLineReference>2330</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kantholz KVH 60x120 mm, Fichte</Name><SellerIdentifier>LB-10555</SellerIdentifier><OriginCountryCode>AT</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>234</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>XBX</UnitCode>
+    <NetAmount>82.50</NetAmount>
+    <PurchaseOrderLineReference>2340</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>27.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Trennscheibe 125x1,0 mm Inox, Box à 25</Name><SellerIdentifier>LB-10814</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>235</LineIdentifier>
+    <Quantity>200</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>23.60</NetAmount>
+    <PurchaseOrderLineReference>2350</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>11.80</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Sechskantschraube DIN 933 M8x40, verzinkt</Name><SellerIdentifier>LB-10000</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>236</LineIdentifier>
+    <Quantity>24</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>926.40</NetAmount>
+    <PurchaseOrderLineReference>2360</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>38.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Baustahlmatte Q188A, 6,00 x 2,30 m</Name><SellerIdentifier>LB-10259</SellerIdentifier><ClassificationIdentifier schemeID="HS">73142000</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>237</LineIdentifier>
+    <Quantity>25</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>14.50</NetAmount>
+    <PurchaseOrderLineReference>2370</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.58</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Dampfbremsfolie sd 100 m</Name><SellerIdentifier>LB-10518</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>238</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>63.84</NetAmount>
+    <PurchaseOrderLineReference>2380</PurchaseOrderLineReference>
+    <Allowance><Amount>3.36</Amount><BaseAmount>67.20</BaseAmount><Percentage>5</Percentage><Reason>Mengenrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>5.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Schutzbrille klar, EN 166</Name><SellerIdentifier>LB-10777</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>239</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>104.40</NetAmount>
+    <PurchaseOrderLineReference>2390</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>34.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Tabellenbuch Bautechnik</Name><SellerIdentifier>LB-11036</SellerIdentifier><StandardIdentifier schemeID="0160">9783808570289</StandardIdentifier><ClassificationIdentifier schemeID="IB">9783808570289</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>240</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>9.40</NetAmount>
+    <PurchaseOrderLineReference>2400</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gewindestange M10x1000, verzinkt</Name><SellerIdentifier>LB-10222</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>241</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>XTU</UnitCode>
+    <NetAmount>44.40</NetAmount>
+    <PurchaseOrderLineReference>2410</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>7.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>PU-Montageschaum B2, 750 ml</Name><SellerIdentifier>LB-10481</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>242</LineIdentifier>
+    <Quantity>8</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>17.20</NetAmount>
+    <PurchaseOrderLineReference>2420</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.15</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Arbeitshandschuh Nitril, Größe 10</Name><SellerIdentifier>LB-10740</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>243</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>299.40</NetAmount>
+    <PurchaseOrderLineReference>2430</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>49.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Fachbuch Bauphysik kompakt, 4. Auflage</Name><SellerIdentifier>LB-10999</SellerIdentifier><StandardIdentifier schemeID="0160">9783947120277</StandardIdentifier><ClassificationIdentifier schemeID="IB">9783947120277</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>244</LineIdentifier>
+    <Quantity>100</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>4.20</NetAmount>
+    <PurchaseOrderLineReference>2440</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.20</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Dübel Nylon 8x40</Name><SellerIdentifier>LB-10185</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>245</LineIdentifier>
+    <Quantity>20</Quantity>
+    <UnitCode>XTU</UnitCode>
+    <NetAmount>97.00</NetAmount>
+    <PurchaseOrderLineReference>2450</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.85</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Silikon sanitär weiß, Kartusche 310 ml</Name><SellerIdentifier>LB-10444</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>246</LineIdentifier>
+    <Quantity>24</Quantity>
+    <UnitCode>XRO</UnitCode>
+    <NetAmount>1656.00</NetAmount>
+    <PurchaseOrderLineReference>2460</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>69.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Mantelleitung NYM-J 3x1,5 mm², Ring 100 m</Name><SellerIdentifier>LB-10703</SellerIdentifier><ClassificationIdentifier schemeID="CG">EL-KAB</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>247</LineIdentifier>
+    <Quantity>40</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>256.00</NetAmount>
+    <PurchaseOrderLineReference>2470</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>6.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kabelbinder 4,8x300, Beutel à 100</Name><SellerIdentifier>LB-10962</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>248</LineIdentifier>
+    <Quantity>24</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>1015.20</NetAmount>
+    <PurchaseOrderLineReference>2480</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>42.30</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Holzbauschraube 8x200, Tellerkopf, Karton à 50</Name><SellerIdentifier>LB-10148</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>249</LineIdentifier>
+    <Quantity>8</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>119.20</NetAmount>
+    <PurchaseOrderLineReference>2490</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>14.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Fliesenkleber C2TE, Sack 25 kg</Name><SellerIdentifier>LB-10407</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>250</LineIdentifier>
+    <Quantity>25</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>10.50</NetAmount>
+    <PurchaseOrderLineReference>2500</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.42</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Elektroinstallationsrohr M20, grau</Name><SellerIdentifier>LB-10666</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>251</LineIdentifier>
+    <Quantity>40</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>115.60</NetAmount>
+    <PurchaseOrderLineReference>2510</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.89</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Anstrich Tiefgrund LF, Eimer 10 l</Name><SellerIdentifier>LB-10925</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>252</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>106.80</NetAmount>
+    <PurchaseOrderLineReference>2520</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>8.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Spanplattenschraube 4x40, Torx 20, Karton</Name><SellerIdentifier>LB-10111</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>253</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>XPX</UnitCode>
+    <NetAmount>231.00</NetAmount>
+    <PurchaseOrderLineReference>2530</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>231.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Zement CEM II 32,5 R, Sack 25 kg, Palette</Name><SellerIdentifier>LB-10370</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>254</LineIdentifier>
+    <Quantity>150</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>1230.00</NetAmount>
+    <PurchaseOrderLineReference>2540</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>8.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kupferrohr 15x1 mm, Stange 5 m</Name><SellerIdentifier>LB-10629</SellerIdentifier><ClassificationIdentifier schemeID="HS">74111010</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>255</LineIdentifier>
+    <Quantity>5</Quantity>
+    <UnitCode>XTU</UnitCode>
+    <NetAmount>24.22</NetAmount>
+    <PurchaseOrderLineReference>2550</PurchaseOrderLineReference>
+    <Allowance><Amount>1.28</Amount><BaseAmount>25.50</BaseAmount><Percentage>5</Percentage><Reason>Mengenrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>5.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bauschaumreiniger 500 ml</Name><SellerIdentifier>LB-10888</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>256</LineIdentifier>
+    <Quantity>300</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>4.95</NetAmount>
+    <PurchaseOrderLineReference>2560</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1.65</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Unterlegscheibe DIN 125 A 8,4</Name><SellerIdentifier>LB-10074</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>257</LineIdentifier>
+    <Quantity>480</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>547.20</NetAmount>
+    <PurchaseOrderLineReference>2570</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1.14</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Betonstahl B500B, Ø 12 mm</Name><SellerIdentifier>LB-10333</SellerIdentifier><ClassificationIdentifier schemeID="HS">72142000</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>258</LineIdentifier>
+    <Quantity>37.5</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>367.50</NetAmount>
+    <PurchaseOrderLineReference>2580</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>9.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>OSB/3-Platte 18 mm, 2500x1250</Name><SellerIdentifier>LB-10592</SellerIdentifier><OriginCountryCode>PL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>259</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>9.40</NetAmount>
+    <PurchaseOrderLineReference>2590</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.70</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bohrer SDS-plus 10x160</Name><SellerIdentifier>LB-10851</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>260</LineIdentifier>
+    <Quantity>1500</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>59.25</NetAmount>
+    <PurchaseOrderLineReference>2600</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>3.95</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Sechskantmutter DIN 934 M8, verzinkt</Name><SellerIdentifier>LB-10037</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>261</LineIdentifier>
+    <Quantity>960</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>1094.40</NetAmount>
+    <PurchaseOrderLineReference>2610</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1.14</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Betonstahl B500B, Ø 12 mm</Name><SellerIdentifier>LB-10333</SellerIdentifier><ClassificationIdentifier schemeID="HS">72142000</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>262</LineIdentifier>
+    <Quantity>25</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>245.00</NetAmount>
+    <PurchaseOrderLineReference>2620</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>9.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>OSB/3-Platte 18 mm, 2500x1250</Name><SellerIdentifier>LB-10592</SellerIdentifier><OriginCountryCode>PL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>263</LineIdentifier>
+    <Quantity>20</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>94.00</NetAmount>
+    <PurchaseOrderLineReference>2630</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.70</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bohrer SDS-plus 10x160</Name><SellerIdentifier>LB-10851</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>264</LineIdentifier>
+    <Quantity>1000</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>39.50</NetAmount>
+    <PurchaseOrderLineReference>2640</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>3.95</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Sechskantmutter DIN 934 M8, verzinkt</Name><SellerIdentifier>LB-10037</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>265</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>XRO</UnitCode>
+    <NetAmount>6.75</NetAmount>
+    <PurchaseOrderLineReference>2650</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>6.75</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bindedraht 1,4 mm, Rolle</Name><SellerIdentifier>LB-10296</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>266</LineIdentifier>
+    <Quantity>120</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>594.00</NetAmount>
+    <PurchaseOrderLineReference>2660</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kantholz KVH 60x120 mm, Fichte</Name><SellerIdentifier>LB-10555</SellerIdentifier><OriginCountryCode>AT</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>267</LineIdentifier>
+    <Quantity>8</Quantity>
+    <UnitCode>XBX</UnitCode>
+    <NetAmount>220.00</NetAmount>
+    <PurchaseOrderLineReference>2670</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>27.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Trennscheibe 125x1,0 mm Inox, Box à 25</Name><SellerIdentifier>LB-10814</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>268</LineIdentifier>
+    <Quantity>500</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>59.00</NetAmount>
+    <PurchaseOrderLineReference>2680</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>11.80</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Sechskantschraube DIN 933 M8x40, verzinkt</Name><SellerIdentifier>LB-10000</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>269</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>38.60</NetAmount>
+    <PurchaseOrderLineReference>2690</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>38.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Baustahlmatte Q188A, 6,00 x 2,30 m</Name><SellerIdentifier>LB-10259</SellerIdentifier><ClassificationIdentifier schemeID="HS">73142000</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>270</LineIdentifier>
+    <Quantity>150</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>87.00</NetAmount>
+    <PurchaseOrderLineReference>2700</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.58</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Dampfbremsfolie sd 100 m</Name><SellerIdentifier>LB-10518</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>271</LineIdentifier>
+    <Quantity>20</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>112.00</NetAmount>
+    <PurchaseOrderLineReference>2710</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>5.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Schutzbrille klar, EN 166</Name><SellerIdentifier>LB-10777</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>272</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>396.72</NetAmount>
+    <PurchaseOrderLineReference>2720</PurchaseOrderLineReference>
+    <Allowance><Amount>20.88</Amount><BaseAmount>417.60</BaseAmount><Percentage>5</Percentage><Reason>Mengenrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>34.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Tabellenbuch Bautechnik</Name><SellerIdentifier>LB-11036</SellerIdentifier><StandardIdentifier schemeID="0160">9783808570289</StandardIdentifier><ClassificationIdentifier schemeID="IB">9783808570289</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>273</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>2.35</NetAmount>
+    <PurchaseOrderLineReference>2730</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gewindestange M10x1000, verzinkt</Name><SellerIdentifier>LB-10222</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>274</LineIdentifier>
+    <Quantity>20</Quantity>
+    <UnitCode>XTU</UnitCode>
+    <NetAmount>148.00</NetAmount>
+    <PurchaseOrderLineReference>2740</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>7.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>PU-Montageschaum B2, 750 ml</Name><SellerIdentifier>LB-10481</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>275</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>8.60</NetAmount>
+    <PurchaseOrderLineReference>2750</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.15</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Arbeitshandschuh Nitril, Größe 10</Name><SellerIdentifier>LB-10740</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>276</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>598.80</NetAmount>
+    <PurchaseOrderLineReference>2760</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>49.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Fachbuch Bauphysik kompakt, 4. Auflage</Name><SellerIdentifier>LB-10999</SellerIdentifier><StandardIdentifier schemeID="0160">9783947120277</StandardIdentifier><ClassificationIdentifier schemeID="IB">9783947120277</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>277</LineIdentifier>
+    <Quantity>300</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>12.60</NetAmount>
+    <PurchaseOrderLineReference>2770</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.20</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Dübel Nylon 8x40</Name><SellerIdentifier>LB-10185</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>278</LineIdentifier>
+    <Quantity>24</Quantity>
+    <UnitCode>XTU</UnitCode>
+    <NetAmount>116.40</NetAmount>
+    <PurchaseOrderLineReference>2780</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.85</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Silikon sanitär weiß, Kartusche 310 ml</Name><SellerIdentifier>LB-10444</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>279</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>XRO</UnitCode>
+    <NetAmount>414.00</NetAmount>
+    <PurchaseOrderLineReference>2790</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>69.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Mantelleitung NYM-J 3x1,5 mm², Ring 100 m</Name><SellerIdentifier>LB-10703</SellerIdentifier><ClassificationIdentifier schemeID="CG">EL-KAB</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>280</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>6.40</NetAmount>
+    <PurchaseOrderLineReference>2800</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>6.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kabelbinder 4,8x300, Beutel à 100</Name><SellerIdentifier>LB-10962</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>281</LineIdentifier>
+    <Quantity>24</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>1015.20</NetAmount>
+    <PurchaseOrderLineReference>2810</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>42.30</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Holzbauschraube 8x200, Tellerkopf, Karton à 50</Name><SellerIdentifier>LB-10148</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>282</LineIdentifier>
+    <Quantity>24</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>357.60</NetAmount>
+    <PurchaseOrderLineReference>2820</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>14.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Fliesenkleber C2TE, Sack 25 kg</Name><SellerIdentifier>LB-10407</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>283</LineIdentifier>
+    <Quantity>120</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>50.40</NetAmount>
+    <PurchaseOrderLineReference>2830</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.42</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Elektroinstallationsrohr M20, grau</Name><SellerIdentifier>LB-10666</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>284</LineIdentifier>
+    <Quantity>40</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>115.60</NetAmount>
+    <PurchaseOrderLineReference>2840</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.89</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Anstrich Tiefgrund LF, Eimer 10 l</Name><SellerIdentifier>LB-10925</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>285</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>26.70</NetAmount>
+    <PurchaseOrderLineReference>2850</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>8.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Spanplattenschraube 4x40, Torx 20, Karton</Name><SellerIdentifier>LB-10111</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>286</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>XPX</UnitCode>
+    <NetAmount>462.00</NetAmount>
+    <PurchaseOrderLineReference>2860</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>231.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Zement CEM II 32,5 R, Sack 25 kg, Palette</Name><SellerIdentifier>LB-10370</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>287</LineIdentifier>
+    <Quantity>60</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>492.00</NetAmount>
+    <PurchaseOrderLineReference>2870</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>8.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kupferrohr 15x1 mm, Stange 5 m</Name><SellerIdentifier>LB-10629</SellerIdentifier><ClassificationIdentifier schemeID="HS">74111010</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>288</LineIdentifier>
+    <Quantity>8</Quantity>
+    <UnitCode>XTU</UnitCode>
+    <NetAmount>40.80</NetAmount>
+    <PurchaseOrderLineReference>2880</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>5.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bauschaumreiniger 500 ml</Name><SellerIdentifier>LB-10888</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>289</LineIdentifier>
+    <Quantity>100</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1.57</NetAmount>
+    <PurchaseOrderLineReference>2890</PurchaseOrderLineReference>
+    <Allowance><Amount>0.08</Amount><BaseAmount>1.65</BaseAmount><Percentage>5</Percentage><Reason>Mengenrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>1.65</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Unterlegscheibe DIN 125 A 8,4</Name><SellerIdentifier>LB-10074</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>290</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>XPX</UnitCode>
+    <NetAmount>462.00</NetAmount>
+    <PurchaseOrderLineReference>2900</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>231.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Zement CEM II 32,5 R, Sack 25 kg, Palette</Name><SellerIdentifier>LB-10370</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>291</LineIdentifier>
+    <Quantity>37.5</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>307.50</NetAmount>
+    <PurchaseOrderLineReference>2910</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>8.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kupferrohr 15x1 mm, Stange 5 m</Name><SellerIdentifier>LB-10629</SellerIdentifier><ClassificationIdentifier schemeID="HS">74111010</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>292</LineIdentifier>
+    <Quantity>8</Quantity>
+    <UnitCode>XTU</UnitCode>
+    <NetAmount>40.80</NetAmount>
+    <PurchaseOrderLineReference>2920</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>5.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bauschaumreiniger 500 ml</Name><SellerIdentifier>LB-10888</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>293</LineIdentifier>
+    <Quantity>500</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>8.25</NetAmount>
+    <PurchaseOrderLineReference>2930</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1.65</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Unterlegscheibe DIN 125 A 8,4</Name><SellerIdentifier>LB-10074</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>294</LineIdentifier>
+    <Quantity>960</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>1094.40</NetAmount>
+    <PurchaseOrderLineReference>2940</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1.14</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Betonstahl B500B, Ø 12 mm</Name><SellerIdentifier>LB-10333</SellerIdentifier><ClassificationIdentifier schemeID="HS">72142000</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>295</LineIdentifier>
+    <Quantity>12.5</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>122.50</NetAmount>
+    <PurchaseOrderLineReference>2950</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>9.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>OSB/3-Platte 18 mm, 2500x1250</Name><SellerIdentifier>LB-10592</SellerIdentifier><OriginCountryCode>PL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>296</LineIdentifier>
+    <Quantity>40</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>188.00</NetAmount>
+    <PurchaseOrderLineReference>2960</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.70</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bohrer SDS-plus 10x160</Name><SellerIdentifier>LB-10851</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>297</LineIdentifier>
+    <Quantity>2500</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>98.75</NetAmount>
+    <PurchaseOrderLineReference>2970</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>3.95</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Sechskantmutter DIN 934 M8, verzinkt</Name><SellerIdentifier>LB-10037</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>298</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>XRO</UnitCode>
+    <NetAmount>20.25</NetAmount>
+    <PurchaseOrderLineReference>2980</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>6.75</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bindedraht 1,4 mm, Rolle</Name><SellerIdentifier>LB-10296</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>299</LineIdentifier>
+    <Quantity>150</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>742.50</NetAmount>
+    <PurchaseOrderLineReference>2990</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kantholz KVH 60x120 mm, Fichte</Name><SellerIdentifier>LB-10555</SellerIdentifier><OriginCountryCode>AT</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>300</LineIdentifier>
+    <Quantity>20</Quantity>
+    <UnitCode>XBX</UnitCode>
+    <NetAmount>550.00</NetAmount>
+    <PurchaseOrderLineReference>3000</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>27.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Trennscheibe 125x1,0 mm Inox, Box à 25</Name><SellerIdentifier>LB-10814</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>301</LineIdentifier>
+    <Quantity>500</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>59.00</NetAmount>
+    <PurchaseOrderLineReference>3010</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>11.80</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Sechskantschraube DIN 933 M8x40, verzinkt</Name><SellerIdentifier>LB-10000</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>302</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>38.60</NetAmount>
+    <PurchaseOrderLineReference>3020</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>38.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Baustahlmatte Q188A, 6,00 x 2,30 m</Name><SellerIdentifier>LB-10259</SellerIdentifier><ClassificationIdentifier schemeID="HS">73142000</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>303</LineIdentifier>
+    <Quantity>150</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>87.00</NetAmount>
+    <PurchaseOrderLineReference>3030</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.58</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Dampfbremsfolie sd 100 m</Name><SellerIdentifier>LB-10518</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>304</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>5.60</NetAmount>
+    <PurchaseOrderLineReference>3040</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>5.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Schutzbrille klar, EN 166</Name><SellerIdentifier>LB-10777</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>305</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>139.20</NetAmount>
+    <PurchaseOrderLineReference>3050</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>34.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Tabellenbuch Bautechnik</Name><SellerIdentifier>LB-11036</SellerIdentifier><StandardIdentifier schemeID="0160">9783808570289</StandardIdentifier><ClassificationIdentifier schemeID="IB">9783808570289</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>306</LineIdentifier>
+    <Quantity>40</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>89.30</NetAmount>
+    <PurchaseOrderLineReference>3060</PurchaseOrderLineReference>
+    <Allowance><Amount>4.70</Amount><BaseAmount>94.00</BaseAmount><Percentage>5</Percentage><Reason>Mengenrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>2.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gewindestange M10x1000, verzinkt</Name><SellerIdentifier>LB-10222</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>307</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>XTU</UnitCode>
+    <NetAmount>7.40</NetAmount>
+    <PurchaseOrderLineReference>3070</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>7.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>PU-Montageschaum B2, 750 ml</Name><SellerIdentifier>LB-10481</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>308</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>2.15</NetAmount>
+    <PurchaseOrderLineReference>3080</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.15</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Arbeitshandschuh Nitril, Größe 10</Name><SellerIdentifier>LB-10740</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>309</LineIdentifier>
+    <Quantity>8</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>399.20</NetAmount>
+    <PurchaseOrderLineReference>3090</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>49.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Fachbuch Bauphysik kompakt, 4. Auflage</Name><SellerIdentifier>LB-10999</SellerIdentifier><StandardIdentifier schemeID="0160">9783947120277</StandardIdentifier><ClassificationIdentifier schemeID="IB">9783947120277</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>310</LineIdentifier>
+    <Quantity>300</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>12.60</NetAmount>
+    <PurchaseOrderLineReference>3100</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.20</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>C62</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Dübel Nylon 8x40</Name><SellerIdentifier>LB-10185</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>311</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>XTU</UnitCode>
+    <NetAmount>48.50</NetAmount>
+    <PurchaseOrderLineReference>3110</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.85</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Silikon sanitär weiß, Kartusche 310 ml</Name><SellerIdentifier>LB-10444</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>312</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>XRO</UnitCode>
+    <NetAmount>828.00</NetAmount>
+    <PurchaseOrderLineReference>3120</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>69.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Mantelleitung NYM-J 3x1,5 mm², Ring 100 m</Name><SellerIdentifier>LB-10703</SellerIdentifier><ClassificationIdentifier schemeID="CG">EL-KAB</ClassificationIdentifier></ItemInformation>
+  </Line>
+</BillingDocument>

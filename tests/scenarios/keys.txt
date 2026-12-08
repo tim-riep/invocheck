@@ -250,6 +250,8 @@ swiss-watchmaker-tax-representative-card/valid-cii.xml	-
 swiss-watchmaker-tax-representative-card/valid-ubl.xml	-
 tax-representative/valid-cii.xml	-
 tax-representative/valid-ubl.xml	-
+telecom-quarter-gln-rare-codes/valid-cii.xml	VAT	DE582097497	TK-26-Q4-00318
+telecom-quarter-gln-rare-codes/valid-ubl.xml	VAT	DE582097497	TK-26-Q4-00318
 toy-wholesale-credit-note-usd-two-invoices/valid-cii.xml	VAT	DE527183644	GS-USD-2026-0142
 toy-wholesale-credit-note-usd-two-invoices/valid-ubl.xml	VAT	DE527183644	GS-USD-2026-0142
 trade-fair-five-categories/valid-cii.xml	VAT	DE555666771	MB-2026-11-0412
@@ -298,6 +300,9 @@ xrechnung-2026-forklift-lease-corrected-384/valid-cii.xml	VAT	DE273184599	HK-MV-
 xrechnung-2026-forklift-lease-corrected-384/valid-ubl.xml	VAT	DE273184599	HK-MV-2026-11-0291-K
 xrechnung-2026-hospital-laundry-instalment/valid-cii.xml	VAT	DE314528677	TW-2026-11-0418
 xrechnung-2026-hospital-laundry-instalment/valid-ubl.xml	VAT	DE314528677	TW-2026-11-0418
+xrechnung-2026-library-books-pdf-120-lines/valid-cii.pdf	VAT	DE314275184	BS-2026-2291
+xrechnung-2026-library-books-pdf-120-lines/valid-cii.xml	VAT	DE314275184	BS-2026-2291
+xrechnung-2026-library-books-pdf-120-lines/valid-ubl.xml	VAT	DE314275184	BS-2026-2291
 xrechnung-2026-library-supplier-two-accounts/valid-cii.xml	VAT	DE527193461	BS-RE-2026-11-2093
 xrechnung-2026-library-supplier-two-accounts/valid-ubl.xml	VAT	DE527193461	BS-RE-2026-11-2093
 xrechnung-2026-locksmith-night-call-girocard-55/valid-cii.xml	TAX	32/218/40917	2026-1187
@@ -376,3 +381,6 @@ zugferd-basic-hotel/valid-cii.xml	VAT	DE161803398	H-2026-118842
 zugferd-basic-hotel/valid-ubl.xml	VAT	DE161803398	H-2026-118842
 zugferd-basic-pallet-pool-balance/valid-cii.xml	VAT	DE362904175	PK-2026-11-0733
 zugferd-basic-pallet-pool-balance/valid-ubl.xml	VAT	DE362904175	PK-2026-11-0733
+zugferd-extended-building-supplies-312-lines/valid-cii.pdf	VAT	DE293847560	EW-2026-11-08817
+zugferd-extended-building-supplies-312-lines/valid-cii.xml	VAT	DE293847560	EW-2026-11-08817
+zugferd-extended-building-supplies-312-lines/valid-ubl.xml	VAT	DE293847560	EW-2026-11-08817

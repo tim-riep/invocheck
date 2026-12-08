@@ -1,0 +1,1370 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A library supplier bills the public library of a town in an
+     XRechnung embedded in a PDF as xrechnung.xml (the profile XRECHNUNG of
+     ZUGFeRD): 120 lines, 112 titles of printed books and audio books at 7 %
+     with their ISBN as GTIN (0160), the binding as item attribute, the
+     library discount of 10 % that the German law on fixed book prices
+     allows public libraries (§ 7 BuchPrG) on each line, the budget item
+     of the buyer per line (BT-133), three e-book licences at 7 % per year
+     (ANN) with their period on the line, DVDs and a board game at 19 %,
+     and the processing of the 221 books for lending at 19 %. Made up for
+     invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>BS-2026-2291</DocumentNumber>
+  <IssueDate>2026-12-04</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2027-01-04</PaymentDueDate>
+  <BuyerReference>03457014-STB-2026</BuyerReference>
+  <PurchaseOrderReference>STB-ERW-2026-4</PurchaseOrderReference>
+  <PaymentTerms>Zahlbar innerhalb von 30 Tagen ohne Abzug.</PaymentTerms>
+  <ProcessControl><BusinessProcess>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</BusinessProcess><SpecificationIdentifier>urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Bibliotheksservice Ems-Jade GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 204517</LegalRegistrationIdentifier>
+    <VATIdentifier>DE314275184</VATIdentifier>
+    <ElectronicAddress schemeID="EM">rechnungen@bibliotheksservice-emsjade.example</ElectronicAddress>
+    <PostalAddress><Line1>Am Binnenhafen 4</Line1><City>Leer (Ostfriesland)</City><PostCode>26789</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Kundenservice Öffentliche Bibliotheken</ContactPoint><Telephone>+49 491 912 3380</Telephone><Email>bibliotheken@bibliotheksservice-emsjade.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Stadt Weener, Stadtbücherei</Name>
+    <ElectronicAddress schemeID="0204">03457014-STB-2026</ElectronicAddress>
+    <PostalAddress><Line1>Neue Straße 18</Line1><City>Weener</City><PostCode>26826</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Leitung Stadtbücherei</ContactPoint><Email>stadtbuecherei@weener.example</Email></Contact>
+  </Buyer>
+  <Delivery>
+    <RecipientName>Stadtbücherei Weener</RecipientName>
+    <ActualDeliveryDate>2026-12-01</ActualDeliveryDate>
+    <Address><Line1>Neue Straße 18</Line1><City>Weener</City><PostCode>26826</PostCode><CountryCode>DE</CountryCode></Address>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>BS-2026-2291</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE62285500000019044711</AccountIdentifier><AccountName>Bibliotheksservice Ems-Jade GmbH</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentTotals>
+    <LineNetTotal>5775.34</LineNetTotal>
+    <TotalWithoutVAT>5775.34</TotalWithoutVAT>
+    <VATTotal>487.86</VATTotal>
+    <TotalWithVAT>6263.20</TotalWithVAT>
+    <AmountDue>6263.20</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>5078.74</TaxableAmount><VATAmount>355.51</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>696.60</TaxableAmount><VATAmount>132.35</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>53.82</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>5.98</Amount><BaseAmount>59.80</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>14.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kinderbuch: Ostfriesland zu Fuß</Name><StandardIdentifier schemeID="0160">9783480001378</StandardIdentifier><Attribute><Name>Einband</Name><Value>Pappbilderbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>67.36</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>7.49</Amount><BaseAmount>74.85</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>24.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Sachbuch: Wörter im Wind</Name><StandardIdentifier schemeID="0160">9783480002740</StandardIdentifier><Attribute><Name>Einband</Name><Value>Paperback</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>25.20</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>2.80</Amount><BaseAmount>28.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>28.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Reiseführer: Moore und Marschen</Name><StandardIdentifier schemeID="0160">9783480004119</StandardIdentifier><Attribute><Name>Einband</Name><Value>Klappenbroschur</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>18.00</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>2.00</Amount><BaseAmount>20.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>20.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Jugendroman: Brot backen mit Sauerteig</Name><StandardIdentifier schemeID="0160">9783480005482</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>8.99</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>1.00</Amount><BaseAmount>9.99</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>9.99</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kochbuch: Rätsel am Hafen</Name><StandardIdentifier schemeID="0160">9783480006854</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>6</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>17.98</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>2.00</Amount><BaseAmount>19.98</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>9.99</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Lyrikband: Nordseeküche</Name><StandardIdentifier schemeID="0160">9783480008223</StandardIdentifier><Attribute><Name>Einband</Name><Value>Paperback</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>7</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>48.60</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>5.40</Amount><BaseAmount>54.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>18.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Hörbuch-CD: Der kleine Biber baut</Name><StandardIdentifier schemeID="0160">9783480009596</StandardIdentifier><Attribute><Name>Einband</Name><Value>Jewel Case</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>8</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>54.00</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>6.00</Amount><BaseAmount>60.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>20.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kriminalroman: Sommer der Sterne</Name><StandardIdentifier schemeID="0160">9783480010967</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>9</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>25.20</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>2.80</Amount><BaseAmount>28.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>28.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kinderbuch: Die Deichwache</Name><StandardIdentifier schemeID="0160">9783480012336</StandardIdentifier><Attribute><Name>Einband</Name><Value>Pappbilderbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>10</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>40.36</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>4.49</Amount><BaseAmount>44.85</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>14.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Sachbuch: Fahrradtouren Emsland</Name><StandardIdentifier schemeID="0160">9783480013708</StandardIdentifier><Attribute><Name>Einband</Name><Value>Paperback</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>11</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>13.45</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>1.50</Amount><BaseAmount>14.95</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>14.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Reiseführer: Gezeiten</Name><StandardIdentifier schemeID="0160">9783480015078</StandardIdentifier><Attribute><Name>Einband</Name><Value>Klappenbroschur</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>12</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>100.80</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>11.20</Amount><BaseAmount>112.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>28.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Jugendroman: Vögel der Küste</Name><StandardIdentifier schemeID="0160">9783480016440</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>13</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>25.20</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>2.80</Amount><BaseAmount>28.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>28.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kochbuch: Die Stadt der Fischer</Name><StandardIdentifier schemeID="0160">9783480017812</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>14</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>26.91</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>2.99</Amount><BaseAmount>29.90</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>14.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Lyrikband: Klimawandel verstehen</Name><StandardIdentifier schemeID="0160">9783480019182</StandardIdentifier><Attribute><Name>Einband</Name><Value>Paperback</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>15</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>30.60</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>3.40</Amount><BaseAmount>34.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>34.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Hörbuch-CD: Grün kochen</Name><StandardIdentifier schemeID="0160">9783480020553</StandardIdentifier><Attribute><Name>Einband</Name><Value>Jewel Case</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>16</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>14.40</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>1.60</Amount><BaseAmount>16.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>16.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kriminalroman: Was macht der Maulwurf?</Name><StandardIdentifier schemeID="0160">9783480021925</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>17</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>35.96</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>4.00</Amount><BaseAmount>39.96</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>9.99</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kinderbuch: Das Leuchtturmgeheimnis</Name><StandardIdentifier schemeID="0160">9783480023295</StandardIdentifier><Attribute><Name>Einband</Name><Value>Pappbilderbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>18</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>13.45</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>1.50</Amount><BaseAmount>14.95</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>14.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Sachbuch: Das Schiff im Watt</Name><StandardIdentifier schemeID="0160">9783480024667</StandardIdentifier><Attribute><Name>Einband</Name><Value>Paperback</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>19</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>32.40</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>3.60</Amount><BaseAmount>36.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>12.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Reiseführer: Inselsommer</Name><StandardIdentifier schemeID="0160">9783480026036</StandardIdentifier><Attribute><Name>Einband</Name><Value>Klappenbroschur</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>20</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>8.99</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>1.00</Amount><BaseAmount>9.99</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>9.99</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Jugendroman: Nebel über dem Kanal</Name><StandardIdentifier schemeID="0160">9783480027408</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>21</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>14.40</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>1.60</Amount><BaseAmount>16.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>16.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kochbuch: Ostfriesland zu Fuß, Band 2</Name><StandardIdentifier schemeID="0160">9783480028771</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>22</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>26.91</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>2.99</Amount><BaseAmount>29.90</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>14.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Lyrikband: Wörter im Wind, Band 2</Name><StandardIdentifier schemeID="0160">9783480030149</StandardIdentifier><Attribute><Name>Einband</Name><Value>Paperback</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>23</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>10.80</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>1.20</Amount><BaseAmount>12.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>12.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Hörbuch-CD: Moore und Marschen, Band 2</Name><StandardIdentifier schemeID="0160">9783480031511</StandardIdentifier><Attribute><Name>Einband</Name><Value>Jewel Case</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>24</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>89.82</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>9.98</Amount><BaseAmount>99.80</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>24.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kriminalroman: Brot backen mit Sauerteig, Band 2</Name><StandardIdentifier schemeID="0160">9783480032884</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>25</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>39.60</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>4.40</Amount><BaseAmount>44.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>22.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kinderbuch: Rätsel am Hafen, Band 2</Name><StandardIdentifier schemeID="0160">9783480034253</StandardIdentifier><Attribute><Name>Einband</Name><Value>Pappbilderbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>26</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>26.91</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>2.99</Amount><BaseAmount>29.90</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>14.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Sachbuch: Nordseeküche, Band 2</Name><StandardIdentifier schemeID="0160">9783480035625</StandardIdentifier><Attribute><Name>Einband</Name><Value>Paperback</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>27</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>43.20</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>4.80</Amount><BaseAmount>48.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>12.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Reiseführer: Der kleine Biber baut, Band 2</Name><StandardIdentifier schemeID="0160">9783480036998</StandardIdentifier><Attribute><Name>Einband</Name><Value>Klappenbroschur</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>28</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>14.40</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>1.60</Amount><BaseAmount>16.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>16.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Jugendroman: Sommer der Sterne, Band 2</Name><StandardIdentifier schemeID="0160">9783480038367</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>29</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>13.45</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>1.50</Amount><BaseAmount>14.95</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>14.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kochbuch: Die Deichwache, Band 2</Name><StandardIdentifier schemeID="0160">9783480039739</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>30</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>14.40</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>1.60</Amount><BaseAmount>16.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>16.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Lyrikband: Fahrradtouren Emsland, Band 2</Name><StandardIdentifier schemeID="0160">9783480041107</StandardIdentifier><Attribute><Name>Einband</Name><Value>Paperback</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>31</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>10.80</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>1.20</Amount><BaseAmount>12.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>12.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Hörbuch-CD: Gezeiten, Band 2</Name><StandardIdentifier schemeID="0160">9783480042470</StandardIdentifier><Attribute><Name>Einband</Name><Value>Jewel Case</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>32</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>61.20</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>6.80</Amount><BaseAmount>68.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>34.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kriminalroman: Vögel der Küste, Band 2</Name><StandardIdentifier schemeID="0160">9783480043842</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>33</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>18.00</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>2.00</Amount><BaseAmount>20.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>20.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kinderbuch: Die Stadt der Fischer, Band 2</Name><StandardIdentifier schemeID="0160">9783480045211</StandardIdentifier><Attribute><Name>Einband</Name><Value>Pappbilderbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>34</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>64.80</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>7.20</Amount><BaseAmount>72.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>18.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Sachbuch: Klimawandel verstehen, Band 2</Name><StandardIdentifier schemeID="0160">9783480046584</StandardIdentifier><Attribute><Name>Einband</Name><Value>Paperback</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>35</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>18.00</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>2.00</Amount><BaseAmount>20.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>20.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Reiseführer: Grün kochen, Band 2</Name><StandardIdentifier schemeID="0160">9783480047956</StandardIdentifier><Attribute><Name>Einband</Name><Value>Klappenbroschur</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>36</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>75.60</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>8.40</Amount><BaseAmount>84.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>28.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Jugendroman: Was macht der Maulwurf?, Band 2</Name><StandardIdentifier schemeID="0160">9783480049325</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>37</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>122.40</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>13.60</Amount><BaseAmount>136.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>34.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kochbuch: Das Leuchtturmgeheimnis, Band 2</Name><StandardIdentifier schemeID="0160">9783480050697</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>38</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>36.00</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>4.00</Amount><BaseAmount>40.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>20.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Lyrikband: Das Schiff im Watt, Band 2</Name><StandardIdentifier schemeID="0160">9783480052066</StandardIdentifier><Attribute><Name>Einband</Name><Value>Paperback</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>39</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>14.40</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>1.60</Amount><BaseAmount>16.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>16.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Hörbuch-CD: Inselsommer, Band 2</Name><StandardIdentifier schemeID="0160">9783480053438</StandardIdentifier><Attribute><Name>Einband</Name><Value>Jewel Case</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>40</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>75.60</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>8.40</Amount><BaseAmount>84.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>28.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kriminalroman: Nebel über dem Kanal, Band 3</Name><StandardIdentifier schemeID="0160">9783480054800</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>41</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>30.60</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>3.40</Amount><BaseAmount>34.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>34.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kinderbuch: Ostfriesland zu Fuß, Band 3</Name><StandardIdentifier schemeID="0160">9783480056170</StandardIdentifier><Attribute><Name>Einband</Name><Value>Pappbilderbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>42</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>30.60</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>3.40</Amount><BaseAmount>34.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>34.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Sachbuch: Wörter im Wind, Band 3</Name><StandardIdentifier schemeID="0160">9783480057542</StandardIdentifier><Attribute><Name>Einband</Name><Value>Paperback</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>43</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>19.80</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>2.20</Amount><BaseAmount>22.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>22.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Reiseführer: Moore und Marschen, Band 3</Name><StandardIdentifier schemeID="0160">9783480058914</StandardIdentifier><Attribute><Name>Einband</Name><Value>Klappenbroschur</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>44</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>91.80</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>10.20</Amount><BaseAmount>102.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>34.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Jugendroman: Brot backen mit Sauerteig, Band 3</Name><StandardIdentifier schemeID="0160">9783480060283</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>45</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>39.60</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>4.40</Amount><BaseAmount>44.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>22.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kochbuch: Rätsel am Hafen, Band 3</Name><StandardIdentifier schemeID="0160">9783480061655</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>46</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>28.80</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>3.20</Amount><BaseAmount>32.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>16.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Lyrikband: Nordseeküche, Band 3</Name><StandardIdentifier schemeID="0160">9783480063024</StandardIdentifier><Attribute><Name>Einband</Name><Value>Paperback</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>47</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>89.82</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>9.98</Amount><BaseAmount>99.80</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>24.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Hörbuch-CD: Der kleine Biber baut, Band 3</Name><StandardIdentifier schemeID="0160">9783480064397</StandardIdentifier><Attribute><Name>Einband</Name><Value>Jewel Case</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>48</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>32.40</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>3.60</Amount><BaseAmount>36.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>18.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kriminalroman: Sommer der Sterne, Band 3</Name><StandardIdentifier schemeID="0160">9783480065769</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>49</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>50.40</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>5.60</Amount><BaseAmount>56.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>28.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kinderbuch: Die Deichwache, Band 3</Name><StandardIdentifier schemeID="0160">9783480067138</StandardIdentifier><Attribute><Name>Einband</Name><Value>Pappbilderbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>50</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>43.20</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>4.80</Amount><BaseAmount>48.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>12.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Sachbuch: Fahrradtouren Emsland, Band 3</Name><StandardIdentifier schemeID="0160">9783480068500</StandardIdentifier><Attribute><Name>Einband</Name><Value>Paperback</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>51</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>19.80</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>2.20</Amount><BaseAmount>22.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>22.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Reiseführer: Gezeiten, Band 3</Name><StandardIdentifier schemeID="0160">9783480069873</StandardIdentifier><Attribute><Name>Einband</Name><Value>Klappenbroschur</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>52</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>64.80</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>7.20</Amount><BaseAmount>72.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>18.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Jugendroman: Vögel der Küste, Band 3</Name><StandardIdentifier schemeID="0160">9783480071241</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>53</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>8.99</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>1.00</Amount><BaseAmount>9.99</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>9.99</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kochbuch: Die Stadt der Fischer, Band 3</Name><StandardIdentifier schemeID="0160">9783480072613</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>54</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>8.99</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>1.00</Amount><BaseAmount>9.99</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>9.99</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Lyrikband: Klimawandel verstehen, Band 3</Name><StandardIdentifier schemeID="0160">9783480073986</StandardIdentifier><Attribute><Name>Einband</Name><Value>Paperback</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>55</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>28.80</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>3.20</Amount><BaseAmount>32.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>16.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Hörbuch-CD: Grün kochen, Band 3</Name><StandardIdentifier schemeID="0160">9783480075355</StandardIdentifier><Attribute><Name>Einband</Name><Value>Jewel Case</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>56</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>22.45</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>2.50</Amount><BaseAmount>24.95</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>24.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kriminalroman: Was macht der Maulwurf?, Band 3</Name><StandardIdentifier schemeID="0160">9783480076727</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>57</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>30.60</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>3.40</Amount><BaseAmount>34.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>34.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kinderbuch: Das Leuchtturmgeheimnis, Band 3</Name><StandardIdentifier schemeID="0160">9783480078097</StandardIdentifier><Attribute><Name>Einband</Name><Value>Pappbilderbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>58</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>17.98</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>2.00</Amount><BaseAmount>19.98</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>9.99</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Sachbuch: Das Schiff im Watt, Band 3</Name><StandardIdentifier schemeID="0160">9783480079469</StandardIdentifier><Attribute><Name>Einband</Name><Value>Paperback</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>59</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>16.20</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>1.80</Amount><BaseAmount>18.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>18.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Reiseführer: Inselsommer, Band 3</Name><StandardIdentifier schemeID="0160">9783480080830</StandardIdentifier><Attribute><Name>Einband</Name><Value>Klappenbroschur</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>60</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>16.20</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>1.80</Amount><BaseAmount>18.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>18.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Jugendroman: Nebel über dem Kanal, Band 4</Name><StandardIdentifier schemeID="0160">9783480082209</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>61</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>75.60</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>8.40</Amount><BaseAmount>84.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>28.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kochbuch: Ostfriesland zu Fuß, Band 4</Name><StandardIdentifier schemeID="0160">9783480083572</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>62</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>30.60</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>3.40</Amount><BaseAmount>34.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>34.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Lyrikband: Wörter im Wind, Band 4</Name><StandardIdentifier schemeID="0160">9783480084944</StandardIdentifier><Attribute><Name>Einband</Name><Value>Paperback</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>63</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>32.40</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>3.60</Amount><BaseAmount>36.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>18.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Hörbuch-CD: Moore und Marschen, Band 4</Name><StandardIdentifier schemeID="0160">9783480086313</StandardIdentifier><Attribute><Name>Einband</Name><Value>Jewel Case</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>64</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>19.80</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>2.20</Amount><BaseAmount>22.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>22.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kriminalroman: Brot backen mit Sauerteig, Band 4</Name><StandardIdentifier schemeID="0160">9783480087686</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>65</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>25.20</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>2.80</Amount><BaseAmount>28.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>28.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kinderbuch: Rätsel am Hafen, Band 4</Name><StandardIdentifier schemeID="0160">9783480089055</StandardIdentifier><Attribute><Name>Einband</Name><Value>Pappbilderbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>66</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>8.99</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>1.00</Amount><BaseAmount>9.99</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>9.99</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Sachbuch: Nordseeküche, Band 4</Name><StandardIdentifier schemeID="0160">9783480090426</StandardIdentifier><Attribute><Name>Einband</Name><Value>Paperback</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>67</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>28.80</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>3.20</Amount><BaseAmount>32.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>16.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Reiseführer: Der kleine Biber baut, Band 4</Name><StandardIdentifier schemeID="0160">9783480091799</StandardIdentifier><Attribute><Name>Einband</Name><Value>Klappenbroschur</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>68</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>79.20</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>8.80</Amount><BaseAmount>88.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>22.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Jugendroman: Sommer der Sterne, Band 4</Name><StandardIdentifier schemeID="0160">9783480093168</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>69</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>28.80</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>3.20</Amount><BaseAmount>32.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>16.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kochbuch: Die Deichwache, Band 4</Name><StandardIdentifier schemeID="0160">9783480094530</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>70</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>21.60</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>2.40</Amount><BaseAmount>24.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>12.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Lyrikband: Fahrradtouren Emsland, Band 4</Name><StandardIdentifier schemeID="0160">9783480095902</StandardIdentifier><Attribute><Name>Einband</Name><Value>Paperback</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>71</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>19.80</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>2.20</Amount><BaseAmount>22.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>22.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Hörbuch-CD: Gezeiten, Band 4</Name><StandardIdentifier schemeID="0160">9783480097272</StandardIdentifier><Attribute><Name>Einband</Name><Value>Jewel Case</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>72</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>39.60</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>4.40</Amount><BaseAmount>44.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>22.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kriminalroman: Vögel der Küste, Band 4</Name><StandardIdentifier schemeID="0160">9783480098644</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>73</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>67.36</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>7.49</Amount><BaseAmount>74.85</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>24.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kinderbuch: Die Stadt der Fischer, Band 4</Name><StandardIdentifier schemeID="0160">9783480100019</StandardIdentifier><Attribute><Name>Einband</Name><Value>Pappbilderbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>74</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>64.80</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>7.20</Amount><BaseAmount>72.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>18.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Sachbuch: Klimawandel verstehen, Band 4</Name><StandardIdentifier schemeID="0160">9783480101382</StandardIdentifier><Attribute><Name>Einband</Name><Value>Paperback</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>75</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>21.60</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>2.40</Amount><BaseAmount>24.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>12.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Reiseführer: Grün kochen, Band 4</Name><StandardIdentifier schemeID="0160">9783480102754</StandardIdentifier><Attribute><Name>Einband</Name><Value>Klappenbroschur</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>76</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>21.60</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>2.40</Amount><BaseAmount>24.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>12.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Jugendroman: Was macht der Maulwurf?, Band 4</Name><StandardIdentifier schemeID="0160">9783480104123</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>77</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>39.60</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>4.40</Amount><BaseAmount>44.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>22.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kochbuch: Das Leuchtturmgeheimnis, Band 4</Name><StandardIdentifier schemeID="0160">9783480105496</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>78</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>13.45</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>1.50</Amount><BaseAmount>14.95</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>14.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Lyrikband: Das Schiff im Watt, Band 4</Name><StandardIdentifier schemeID="0160">9783480106868</StandardIdentifier><Attribute><Name>Einband</Name><Value>Paperback</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>79</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>10.80</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>1.20</Amount><BaseAmount>12.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>12.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Hörbuch-CD: Inselsommer, Band 4</Name><StandardIdentifier schemeID="0160">9783480108237</StandardIdentifier><Attribute><Name>Einband</Name><Value>Jewel Case</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>80</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>19.80</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>2.20</Amount><BaseAmount>22.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>22.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kriminalroman: Nebel über dem Kanal, Band 5</Name><StandardIdentifier schemeID="0160">9783480109609</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>81</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>25.20</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>2.80</Amount><BaseAmount>28.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>28.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kinderbuch: Ostfriesland zu Fuß, Band 5</Name><StandardIdentifier schemeID="0160">9783480110971</StandardIdentifier><Attribute><Name>Einband</Name><Value>Pappbilderbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>82</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>18.00</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>2.00</Amount><BaseAmount>20.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>20.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Sachbuch: Wörter im Wind, Band 5</Name><StandardIdentifier schemeID="0160">9783480112340</StandardIdentifier><Attribute><Name>Einband</Name><Value>Paperback</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>83</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>32.40</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>3.60</Amount><BaseAmount>36.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>12.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Reiseführer: Moore und Marschen, Band 5</Name><StandardIdentifier schemeID="0160">9783480113712</StandardIdentifier><Attribute><Name>Einband</Name><Value>Klappenbroschur</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>84</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>18.00</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>2.00</Amount><BaseAmount>20.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>20.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Jugendroman: Brot backen mit Sauerteig, Band 5</Name><StandardIdentifier schemeID="0160">9783480115082</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>85</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>91.80</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>10.20</Amount><BaseAmount>102.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>34.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kochbuch: Rätsel am Hafen, Band 5</Name><StandardIdentifier schemeID="0160">9783480116454</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>86</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>61.20</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>6.80</Amount><BaseAmount>68.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>34.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Lyrikband: Nordseeküche, Band 5</Name><StandardIdentifier schemeID="0160">9783480117826</StandardIdentifier><Attribute><Name>Einband</Name><Value>Paperback</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>87</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>18.00</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>2.00</Amount><BaseAmount>20.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>20.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Hörbuch-CD: Der kleine Biber baut, Band 5</Name><StandardIdentifier schemeID="0160">9783480119196</StandardIdentifier><Attribute><Name>Einband</Name><Value>Jewel Case</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>88</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>19.80</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>2.20</Amount><BaseAmount>22.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>22.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kriminalroman: Sommer der Sterne, Band 5</Name><StandardIdentifier schemeID="0160">9783480120567</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>89</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>21.60</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>2.40</Amount><BaseAmount>24.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>12.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kinderbuch: Die Deichwache, Band 5</Name><StandardIdentifier schemeID="0160">9783480121939</StandardIdentifier><Attribute><Name>Einband</Name><Value>Pappbilderbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>90</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>50.40</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>5.60</Amount><BaseAmount>56.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>28.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Sachbuch: Fahrradtouren Emsland, Band 5</Name><StandardIdentifier schemeID="0160">9783480123308</StandardIdentifier><Attribute><Name>Einband</Name><Value>Paperback</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>91</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>13.45</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>1.50</Amount><BaseAmount>14.95</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>14.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Reiseführer: Gezeiten, Band 5</Name><StandardIdentifier schemeID="0160">9783480124671</StandardIdentifier><Attribute><Name>Einband</Name><Value>Klappenbroschur</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>92</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>17.98</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>2.00</Amount><BaseAmount>19.98</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>9.99</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Jugendroman: Vögel der Küste, Band 5</Name><StandardIdentifier schemeID="0160">9783480126040</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>93</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>43.20</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>4.80</Amount><BaseAmount>48.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>12.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kochbuch: Die Stadt der Fischer, Band 5</Name><StandardIdentifier schemeID="0160">9783480127412</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>94</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>36.00</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>4.00</Amount><BaseAmount>40.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>20.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Lyrikband: Klimawandel verstehen, Band 5</Name><StandardIdentifier schemeID="0160">9783480128785</StandardIdentifier><Attribute><Name>Einband</Name><Value>Paperback</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>95</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>32.40</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>3.60</Amount><BaseAmount>36.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>18.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Hörbuch-CD: Grün kochen, Band 5</Name><StandardIdentifier schemeID="0160">9783480130153</StandardIdentifier><Attribute><Name>Einband</Name><Value>Jewel Case</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>96</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>17.98</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>2.00</Amount><BaseAmount>19.98</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>9.99</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kriminalroman: Was macht der Maulwurf?, Band 5</Name><StandardIdentifier schemeID="0160">9783480131525</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>97</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>8.99</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>1.00</Amount><BaseAmount>9.99</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>9.99</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kinderbuch: Das Leuchtturmgeheimnis, Band 5</Name><StandardIdentifier schemeID="0160">9783480132898</StandardIdentifier><Attribute><Name>Einband</Name><Value>Pappbilderbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>98</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>39.60</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>4.40</Amount><BaseAmount>44.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>22.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Sachbuch: Das Schiff im Watt, Band 5</Name><StandardIdentifier schemeID="0160">9783480134267</StandardIdentifier><Attribute><Name>Einband</Name><Value>Paperback</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>99</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>35.96</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>4.00</Amount><BaseAmount>39.96</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>9.99</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Reiseführer: Inselsommer, Band 5</Name><StandardIdentifier schemeID="0160">9783480135639</StandardIdentifier><Attribute><Name>Einband</Name><Value>Klappenbroschur</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>100</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>22.45</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>2.50</Amount><BaseAmount>24.95</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>24.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Jugendroman: Nebel über dem Kanal, Band 6</Name><StandardIdentifier schemeID="0160">9783480137008</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>101</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>43.20</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>4.80</Amount><BaseAmount>48.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>16.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kochbuch: Ostfriesland zu Fuß, Band 6</Name><StandardIdentifier schemeID="0160">9783480138371</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>102</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>25.20</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>2.80</Amount><BaseAmount>28.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>28.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Lyrikband: Wörter im Wind, Band 6</Name><StandardIdentifier schemeID="0160">9783480139743</StandardIdentifier><Attribute><Name>Einband</Name><Value>Paperback</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>103</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>50.40</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>5.60</Amount><BaseAmount>56.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>28.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Hörbuch-CD: Moore und Marschen, Band 6</Name><StandardIdentifier schemeID="0160">9783480141111</StandardIdentifier><Attribute><Name>Einband</Name><Value>Jewel Case</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>104</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>122.40</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>13.60</Amount><BaseAmount>136.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>34.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kriminalroman: Brot backen mit Sauerteig, Band 6</Name><StandardIdentifier schemeID="0160">9783480142484</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>105</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>19.80</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>2.20</Amount><BaseAmount>22.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>22.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kinderbuch: Rätsel am Hafen, Band 6</Name><StandardIdentifier schemeID="0160">9783480143856</StandardIdentifier><Attribute><Name>Einband</Name><Value>Pappbilderbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>106</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>75.60</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>8.40</Amount><BaseAmount>84.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>28.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Sachbuch: Nordseeküche, Band 6</Name><StandardIdentifier schemeID="0160">9783480145225</StandardIdentifier><Attribute><Name>Einband</Name><Value>Paperback</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>107</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>53.82</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>5.98</Amount><BaseAmount>59.80</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>14.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Reiseführer: Der kleine Biber baut, Band 6</Name><StandardIdentifier schemeID="0160">9783480146598</StandardIdentifier><Attribute><Name>Einband</Name><Value>Klappenbroschur</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>108</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>40.36</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>4.49</Amount><BaseAmount>44.85</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>14.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Jugendroman: Sommer der Sterne, Band 6</Name><StandardIdentifier schemeID="0160">9783480147960</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>109</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>10.80</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>1.20</Amount><BaseAmount>12.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>12.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kochbuch: Die Deichwache, Band 6</Name><StandardIdentifier schemeID="0160">9783480149339</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>110</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>22.45</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>2.50</Amount><BaseAmount>24.95</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>24.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Lyrikband: Fahrradtouren Emsland, Band 6</Name><StandardIdentifier schemeID="0160">9783480150700</StandardIdentifier><Attribute><Name>Einband</Name><Value>Paperback</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>111</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>26.91</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>2.99</Amount><BaseAmount>29.90</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>14.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Hörbuch-CD: Gezeiten, Band 6</Name><StandardIdentifier schemeID="0160">9783480152070</StandardIdentifier><Attribute><Name>Einband</Name><Value>Jewel Case</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>112</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>19.80</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <Allowance><Amount>2.20</Amount><BaseAmount>22.00</BaseAmount><Percentage>10</Percentage><Reason>Bibliotheksnachlass nach § 7 BuchPrG</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>22.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kriminalroman: Vögel der Küste, Band 6</Name><StandardIdentifier schemeID="0160">9783480153442</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>113</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>ANN</UnitCode>
+    <NetAmount>480.00</NetAmount>
+    <BuyerAccountingReference>2720.52120</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2027-01-01</StartDate><EndDate>2027-12-31</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>480.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>E-Book-Lizenz Onleihe-Paket Krimi, 12 Monate</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>114</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>ANN</UnitCode>
+    <NetAmount>360.00</NetAmount>
+    <BuyerAccountingReference>2720.52120</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2027-01-01</StartDate><EndDate>2027-12-31</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>360.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>E-Book-Lizenz Onleihe-Paket Kinder, 12 Monate</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>115</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>ANN</UnitCode>
+    <NetAmount>290.00</NetAmount>
+    <BuyerAccountingReference>2720.52120</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2027-01-01</StartDate><EndDate>2027-12-31</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>290.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>E-Audio-Lizenz Paket Hörbücher, 12 Monate</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>116</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>35.80</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <PriceDetails><NetPrice>17.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>DVD: Dokumentation Wattenmeer</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>117</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>38.70</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <PriceDetails><NetPrice>12.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>DVD: Kinderfilm Der kleine Biber</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>118</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>21.90</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <PriceDetails><NetPrice>21.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Blu-ray: Naturfilm Zugvögel</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>119</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>69.80</NetAmount>
+    <BuyerAccountingReference>2720.52110</BuyerAccountingReference>
+    <PriceDetails><NetPrice>34.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Brettspiel: Deichbau-Strategie</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>120</LineIdentifier>
+    <Quantity>221</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>530.40</NetAmount>
+    <BuyerAccountingReference>2720.52130</BuyerAccountingReference>
+    <PriceDetails><NetPrice>2.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ausleihfertige Einarbeitung: Folierung, Signaturetikett, RFID-Etikett</Name></ItemInformation>
+  </Line>
+</BillingDocument>

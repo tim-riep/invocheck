@@ -9,6 +9,8 @@ import (
 	"sort"
 	"strings"
 	"testing"
+
+	"github.com/tim-riep/invocheck/internal/pdfattach/pdfgen"
 )
 
 var updateScenarios = flag.Bool("update-scenarios", false, "rewrite the generated documents in tests/scenarios")
@@ -27,6 +29,9 @@ var updateScenarios = flag.Bool("update-scenarios", false, "rewrite the generate
 //	tests/scenarios/<scenario>/warning-<variant>-<syntax>.xml
 //	                                                a variant that only gets the warnings
 //	                                                of its rules comment, so it stays valid
+//	tests/scenarios/<scenario>/*-cii.pdf            a scenario with pdf: each CII document
+//	                                                embedded in a PDF of ZUGFeRD / Factur-X,
+//	                                                which must report the same as the XML
 //
 // A scenario marked handwritten has no billing.xml: its documents are
 // written by hand, to try what the mappings never write (other prefixes,
@@ -57,6 +62,22 @@ type scenario struct {
 	// a billing.xml; an invalid one names its rules in a rules comment.
 	// valid-ubl.xml and valid-cii.xml must hold the same values.
 	handwritten bool
+	// pdf embeds each CII document in a PDF as well, written next to it
+	// as .pdf: the PDF must report exactly what the XML reports, so its
+	// container must raise no finding.
+	pdf *scenarioPDF
+}
+
+// scenarioPDF is the PDF of a scenario: the name of the embedded file and
+// the conformance level of the XMP metadata, matching the profile.
+type scenarioPDF struct{ name, level string }
+
+// pdfOf embeds a CII document in a PDF of ZUGFeRD / Factur-X.
+func pdfOf(p *scenarioPDF, doc string) []byte {
+	return pdfgen.Build(pdfgen.Options{
+		Attachments: []pdfgen.Attachment{{Name: p.name, Data: []byte(doc), AFRelationship: "Alternative"}},
+		Level:       p.level, FileName: p.name,
+	})
 }
 
 // scenarioVariant breaks a scenario by edits of its BillingDocument and
@@ -2353,6 +2374,68 @@ var scenarios = []scenario{
 		{name: "seller-vat-check-digit", about: "the seller's partita IVA with a wrong check digit (IT04821750729)",
 			edits: []edit{{"<VATIdentifier>IT04821750728</VATIdentifier>", "<VATIdentifier>IT04821750729</VATIdentifier>"}}, expect: rulesFor("BR-INVOCHECK-2")},
 	}},
+	// EXTENDED of ZUGFeRD / Factur-X goes beyond EN 16931 and is checked
+	// against it only (no CIUS); its content here is that of EN 16931, so
+	// the UBL is a plain invoice under the same specification identifier.
+	// 312 lines in units of Rec 20 and Rec 21 seldom seen (H87, XCT,
+	// XPX, XRO, XBG, XTU, XBX, PR), items classified by HS, commodity group
+	// (CG) and ISBN (IB), a site discount of the reason 64 (special
+	// agreement), every CII document also as a PDF of the level EXTENDED.
+	{name: "zugferd-extended-building-supplies-312-lines", key: vatKey("DE293847560", "EW-2026-11-08817"), pdf: &scenarioPDF{"factur-x.xml", "EXTENDED"}, variants: []scenarioVariant{
+		{name: "line-net-total", about: "a sum of the 312 line net amounts (BT-106) 1.00 too high",
+			edits: []edit{{"<LineNetTotal>77819.98</LineNetTotal>", "<LineNetTotal>77820.98</LineNetTotal>"}}, expect: rulesFor("BR-CO-10", "BR-CO-13")},
+		{name: "book-at-19", about: "the technical book of line 8 at 19 % on its line, the breakdowns unchanged",
+			edits: []edit{{"<PurchaseOrderLineReference>80</PurchaseOrderLineReference>\n    <PriceDetails><NetPrice>49.90</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate>", "<PurchaseOrderLineReference>80</PurchaseOrderLineReference>\n    <PriceDetails><NetPrice>49.90</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate>"}}, expect: rulesFor("BR-S-08")},
+		{name: "item-name", about: "line 287 without item name (BT-153)",
+			edits: []edit{{"<VATRate>19</VATRate></VATInformation>\n    <ItemInformation><Name>Kupferrohr 15x1 mm, Stange 5 m</Name><SellerIdentifier>LB-10629</SellerIdentifier><ClassificationIdentifier schemeID=\"HS\">74111010</ClassificationIdentifier></ItemInformation>\n  </Line>\n  <Line>\n    <LineIdentifier>288</LineIdentifier>", "<VATRate>19</VATRate></VATInformation>\n    <ItemInformation><SellerIdentifier>LB-10629</SellerIdentifier><ClassificationIdentifier schemeID=\"HS\">74111010</ClassificationIdentifier></ItemInformation>\n  </Line>\n  <Line>\n    <LineIdentifier>288</LineIdentifier>"}}, expect: rulesFor("BR-25")},
+		{name: "pallet-unit", about: "the pallets of cement of line 18 in a unit of no list (XPAL, the code of Rec 21 is XPX)",
+			edits: []edit{{"<LineIdentifier>18</LineIdentifier>\n    <Quantity>2</Quantity>\n    <UnitCode>XPX</UnitCode>", "<LineIdentifier>18</LineIdentifier>\n    <Quantity>2</Quantity>\n    <UnitCode>XPAL</UnitCode>"}}, expect: rulesFor("BR-CL-23")},
+		{name: "allowance-reason-code", about: "the site discount with the reason code 61, which UNTDID 5189 does not list for allowances",
+			edits: []edit{{"<ReasonCode>64</ReasonCode>", "<ReasonCode>61</ReasonCode>"}}, expect: rulesFor("BR-CL-19")},
+		{name: "freight-reason-code", about: "the freight with the reason code FRT, which UNTDID 7161 does not list",
+			edits: []edit{{"<ReasonCode>FC</ReasonCode>", "<ReasonCode>FRT</ReasonCode>"}}, expect: rulesFor("BR-CL-20")},
+	}},
+	// The profile XRECHNUNG of ZUGFeRD: an XRechnung in CII embedded in a
+	// PDF as xrechnung.xml. 120 lines, books with the library discount of
+	// § 7 BuchPrG on each line, e-book licences per year with their period
+	// on the line.
+	{name: "xrechnung-2026-library-books-pdf-120-lines", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: vatKey("DE314275184", "BS-2026-2291"), pdf: &scenarioPDF{"xrechnung.xml", "XRECHNUNG"}, variants: []scenarioVariant{
+		{name: "buyer-reference", about: "an XRechnung without the Leitweg-ID as buyer reference (BT-10)",
+			edits: []edit{{"<BuyerReference>03457014-STB-2026</BuyerReference>", ""}}, expect: rulesFor("BR-DE-15"), reject: true},
+		{name: "seller-email", about: "an XRechnung without the e-mail of the seller contact (BT-43)",
+			edits: []edit{{"<Email>bibliotheken@bibliotheksservice-emsjade.example</Email>", ""}}, expect: rulesFor("BR-DE-7"), reject: true},
+		{name: "licence-period", about: "the first e-book licence with a period that ends a year before it starts",
+			edits: []edit{{"<LineIdentifier>113</LineIdentifier>\n    <Quantity>1</Quantity>\n    <UnitCode>ANN</UnitCode>\n    <NetAmount>480.00</NetAmount>\n    <BuyerAccountingReference>2720.52120</BuyerAccountingReference>\n    <BillingPeriod><StartDate>2027-01-01</StartDate><EndDate>2027-12-31</EndDate>", "<LineIdentifier>113</LineIdentifier>\n    <Quantity>1</Quantity>\n    <UnitCode>ANN</UnitCode>\n    <NetAmount>480.00</NetAmount>\n    <BuyerAccountingReference>2720.52120</BuyerAccountingReference>\n    <BillingPeriod><StartDate>2027-01-01</StartDate><EndDate>2026-12-31</EndDate>"}}, expect: rulesFor("BR-30")},
+		// A GTIN with a wrong check digit is no finding: neither EN 16931
+		// nor XRechnung check it.
+		{name: "isbn-scheme", about: "the ISBN of the first book under the scheme ISBN, which ISO 6523 does not list, instead of GTIN (0160)",
+			edits: []edit{{`<StandardIdentifier schemeID="0160">9783480001378`, `<StandardIdentifier schemeID="ISBN">9783480001378`}}, expect: rulesFor("BR-CL-21")},
+		{name: "game-at-7", about: "the board game at 7 % on its line, the breakdowns unchanged",
+			edits: []edit{{"<NetPrice>34.90</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate>", "<NetPrice>34.90</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate>"}}, expect: rulesFor("BR-S-08")},
+	}},
+	// Code list values seldom used, all valid: the tax point as the
+	// invoice date (BT-8 3), GLN (0088) as seller identifier and electronic
+	// address, the buyer's VAT identifier as its address (9930), units of a
+	// quarter, a half year, minutes, gigabytes and service units, a bonus
+	// on the yearly turnover (105), a supplier's remark (SUR) and a debit
+	// transfer (31).
+	{name: "telecom-quarter-gln-rare-codes", cius: zugferdEN16931, key: vatKey("DE582097497", "TK-26-Q4-00318"), variants: []scenarioVariant{
+		{name: "address-scheme", about: "the GLN as electronic address of the seller under the scheme GLN, which the list of the EAS does not hold",
+			edits: []edit{{`<ElectronicAddress schemeID="0088">`, `<ElectronicAddress schemeID="GLN">`}}, expect: map[string][]string{"ubl": {"BR-CL-25"}, "cii": {"BR-CL-25", "FX-SCH-A-000582"}}},
+		{name: "tax-point-date-and-code", about: "the tax point both as a date (BT-7) and as a code (BT-8)",
+			edits: []edit{{"<TaxPointDateCode>3</TaxPointDateCode>", "<TaxPointDate>2026-12-31</TaxPointDate><TaxPointDateCode>3</TaxPointDateCode>"}}, expect: rulesFor("BR-CO-03")},
+		{name: "tax-point-code", about: "the tax point as the code 5 of UNTDID 2005, which CII uses for the invoice date, not the 3 of EN 16931",
+			edits: []edit{{"<TaxPointDateCode>3</TaxPointDateCode>", "<TaxPointDateCode>5</TaxPointDateCode>"}}, expect: rulesFor("BR-CL-06"),
+			// The mapping to CII writes only the codes of EN 16931 (3, 35,
+			// 432), as the codes of CII (5, 29, 72).
+			only: "ubl"},
+		{name: "quarter-unit", about: "the quarter in a unit of no list (QUARTAL, the code of Rec 20 is QAN)",
+			edits: []edit{{"<UnitCode>QAN</UnitCode>", "<UnitCode>QUARTAL</UnitCode>"}}, expect: map[string][]string{"ubl": {"BR-CL-23"}, "cii": {"BR-CL-23", "FX-SCH-A-000613"}}},
+		{name: "allowance-reason-code", about: "the bonus with the reason code 106, which UNTDID 5189 does not list",
+			edits: []edit{{"<ReasonCode>105</ReasonCode>", "<ReasonCode>106</ReasonCode>"}}, expect: map[string][]string{"ubl": {"BR-CL-19"}, "cii": {"BR-CL-19", "FX-SCH-A-000601"}}},
+		{name: "note-subject", about: "the remark with the subject code SRU, which UNTDID 4451 does not list",
+			edits: []edit{{"<SubjectCode>SUR</SubjectCode>", "<SubjectCode>SRU</SubjectCode>"}}, expect: map[string][]string{"ubl": {"BR-CL-08"}, "cii": {"BR-CL-08", "FX-SCH-A-000553"}}},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,
@@ -2408,17 +2491,26 @@ func TestScenarios(t *testing.T) {
 		verdict Verdict
 		cius    string
 		key     string
-		src     string // the BillingDocument a valid document must map back to
+		src     string       // the BillingDocument a valid document must map back to
+		pdf     *scenarioPDF // the container of a PDF
 	}
 	want := map[string]expectation{}
-	write := func(file, doc string, e expectation) {
+	var pdf *scenarioPDF // of the scenario being written
+	writeFile := func(file string, doc []byte, e expectation) {
 		want[file] = e
 		if *updateScenarios {
-			if err := os.WriteFile(file, []byte(doc), 0o644); err != nil {
+			if err := os.WriteFile(file, doc, 0o644); err != nil {
 				t.Fatal(err)
 			}
-		} else if got, err := os.ReadFile(file); err != nil || !bytes.Equal(got, []byte(doc)) {
+		} else if got, err := os.ReadFile(file); err != nil || !bytes.Equal(got, doc) {
 			t.Errorf("%s is not what TestScenarios writes, rewrite it with -update-scenarios", file)
+		}
+	}
+	write := func(file, doc string, e expectation) {
+		writeFile(file, []byte(doc), e)
+		if pdf != nil && strings.HasSuffix(file, "-cii.xml") {
+			e.pdf = pdf
+			writeFile(strings.TrimSuffix(file, ".xml")+".pdf", pdfOf(pdf, doc), e)
 		}
 	}
 	header := func(doc, about string, rules []string) string {
@@ -2433,6 +2525,7 @@ func TestScenarios(t *testing.T) {
 	}
 	for _, s := range scenarios {
 		dir := filepath.Join(scenariosDir, s.name)
+		pdf = s.pdf
 		if s.handwritten {
 			docs, _ := filepath.Glob(filepath.Join(dir, "*.xml"))
 			for _, f := range docs {
@@ -2482,7 +2575,8 @@ func TestScenarios(t *testing.T) {
 		if *updateScenarios {
 			old, _ := filepath.Glob(filepath.Join(dir, "*valid-*.xml"))
 			warned, _ := filepath.Glob(filepath.Join(dir, "warning-*.xml"))
-			old = append(old, warned...)
+			pdfs, _ := filepath.Glob(filepath.Join(dir, "*.pdf"))
+			old = append(append(old, warned...), pdfs...)
 			for _, f := range old {
 				os.Remove(f)
 			}
@@ -2541,6 +2635,8 @@ func TestScenarios(t *testing.T) {
 	}
 
 	files, _ := filepath.Glob(filepath.Join(scenariosDir, "*", "*.xml"))
+	pdfs, _ := filepath.Glob(filepath.Join(scenariosDir, "*", "*.pdf"))
+	files = append(files, pdfs...)
 	if len(files) == 0 {
 		t.Fatal("no documents in " + scenariosDir)
 	}
@@ -2561,6 +2657,17 @@ func TestScenarios(t *testing.T) {
 				t.Fatal(err)
 			}
 			r := check(t, c, b)
+			if e.pdf != nil {
+				// The container raises nothing, not even a warning.
+				if r.Container == nil || r.Container.File != e.pdf.name || r.Container.ConformanceLevel != e.pdf.level {
+					t.Errorf("container %+v, want %s of the level %s", r.Container, e.pdf.name, e.pdf.level)
+				}
+				for _, fi := range r.Findings {
+					if fi.Source == SourcePDF {
+						t.Errorf("finding of the PDF: %+v", fi)
+					}
+				}
+			}
 			wanted := map[string]bool{}
 			for _, w := range e.rules {
 				wanted[w] = true
