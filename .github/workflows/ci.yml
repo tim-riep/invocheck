@@ -58,12 +58,19 @@ jobs:
       # The same tests once more with the main database on PostgreSQL
       # (the packages that open it through store or internal/storetest),
       # and the measurement database (measure, cmd for two measurement
-      # servers on one database).
+      # servers on one database). The store, the queue (jobs) and the
+      # measurement database run with the race detector: their
+      # concurrency (leases, claims, counters) differs on PostgreSQL.
       - name: Test the server on PostgreSQL
         working-directory: server
         env:
           INVOCHECK_TEST_PG: postgres://postgres:invocheck@localhost:5432/invocheck?sslmode=disable
-        run: go test -timeout 15m ./store ./app ./auth ./blob ./buffer ./callback ./jobs ./limits ./panel ./retention ./seal ./measure ./cmd/invocheck-server
+        run: go test -timeout 15m ./app ./auth ./blob ./buffer ./callback ./limits ./panel ./retention ./seal ./cmd/invocheck-server
+      - name: Test the store, jobs and measure on PostgreSQL with the race detector
+        working-directory: server
+        env:
+          INVOCHECK_TEST_PG: postgres://postgres:invocheck@localhost:5432/invocheck?sslmode=disable
+        run: go test -race -timeout 15m ./store ./jobs ./measure
       - name: Licences are current
         run: go run ./tools/licenses -check
 

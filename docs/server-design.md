@@ -1056,7 +1056,8 @@ than reported as 0.
   record and the request log (`client`).
 - **D21 CI and release.** `ci.yml` runs on every push: library, app
   (its Windows build) and server gofmt and vet, library tests, server
-  `go test -race`, the licences. The release adds `govulncheck` (pinned) on all three modules
+  `go test -race`, the store's packages again on PostgreSQL 13 (store,
+  jobs and measure with `-race`), the licences. The release adds `govulncheck` (pinned) on all three modules
   (the app's for Windows), static Linux amd64 and arm64 tarballs and
   .deb/.rpm packages of the server, and a multi-arch image pushed to GHCR
   on tags only. Both workflows build with the latest patch release of a
