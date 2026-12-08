@@ -1192,6 +1192,10 @@ func (m *Manager) SweepNow(ctx context.Context) error {
 	if _, err := m.o.DB.PurgeDailyBefore(ctx, m.o.DB.Now().AddDate(0, 0, -DailyKeep)); err != nil {
 		errs = append(errs, err)
 	}
+	// Expired share links of the reports (a job's go with its row).
+	if _, err := m.o.DB.DeleteExpiredShares(ctx, SweepBatch); err != nil {
+		errs = append(errs, err)
+	}
 	// A batch's row goes once its jobs are gone.
 	if _, err := m.o.DB.PurgeBatches(ctx, m.o.DB.Now().Add(-m.o.KeepExpired)); err != nil {
 		errs = append(errs, err)

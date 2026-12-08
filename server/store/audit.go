@@ -61,6 +61,8 @@ const (
 	AuditSettings          = "settings.change"
 	AuditCallbackSecret    = "callback.secret"
 	AuditCallbackRedeliver = "callback.redeliver"
+	AuditShareCreate       = "share.create"
+	AuditShareRevoke       = "share.revoke"
 	AuditDomainChange      = "domain.change"
 	AuditJobDelete         = "job.delete"
 	AuditBackup            = "db.backup"
