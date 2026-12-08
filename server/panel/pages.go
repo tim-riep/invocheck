@@ -3,6 +3,7 @@ package panel
 import (
 	"bufio"
 	"context"
+	"encoding/csv"
 	"errors"
 	"fmt"
 	"html/template"
@@ -17,6 +18,7 @@ import (
 
 	"github.com/tim-riep/invocheck"
 	"github.com/tim-riep/invocheck/server/auth"
+	"github.com/tim-riep/invocheck/server/batches"
 	"github.com/tim-riep/invocheck/server/checker"
 	"github.com/tim-riep/invocheck/server/config"
 	"github.com/tim-riep/invocheck/server/httpx"
@@ -170,25 +172,40 @@ func (p *Panel) upload(w http.ResponseWriter, r *http.Request, rq *request) {
 	http.Redirect(w, r, rq.base+"/jobs/"+id, http.StatusSeeOther)
 }
 
-func (p *Panel) jobsPage(w http.ResponseWriter, r *http.Request, rq *request) {
-	const page = 50
-	q := r.URL.Query()
-	f := store.JobFilter{Before: q.Get("before"), Limit: page + 1}
-	// The filters; an unknown value is no filter.
+// jobFilter reads the filters of the job list from q; an unknown value
+// is no filter, and a search longer than the API allows is cut, not
+// refused.
+func jobFilter(q url.Values) store.JobFilter {
 	pick := func(key string, allowed []string) string {
 		if v := q.Get(key); slices.Contains(allowed, v) {
 			return v
 		}
 		return ""
 	}
-	f.Mode = pick("mode", jobModes)
-	f.State = pick("state", jobStates)
-	f.Verdict = pick("verdict", verdicts)
-	// A search longer than the API allows is cut, not refused.
+	f := store.JobFilter{Mode: pick("mode", jobModes), State: pick("state", jobStates), Verdict: pick("verdict", verdicts)}
 	f.Query = strings.TrimSpace(q.Get("q"))
 	if len(f.Query) > maxQuery {
 		f.Query = strings.ToValidUTF8(f.Query[:maxQuery], "")
 	}
+	return f
+}
+
+// filterQuery is the query string of f's filters, without the page.
+func filterQuery(f store.JobFilter) url.Values {
+	v := url.Values{}
+	for k, s := range map[string]string{"mode": f.Mode, "state": f.State, "verdict": f.Verdict, "q": f.Query} {
+		if s != "" {
+			v.Set(k, s)
+		}
+	}
+	return v
+}
+
+func (p *Panel) jobsPage(w http.ResponseWriter, r *http.Request, rq *request) {
+	const page = 50
+	q := r.URL.Query()
+	f := jobFilter(q)
+	f.Before, f.Limit = q.Get("before"), page+1
 	js, err := p.o.Jobs.List(r.Context(), rq.tenant.ID, f)
 	if err != nil {
 		p.notFoundOr(w, rq, err)
@@ -197,12 +214,8 @@ func (p *Panel) jobsPage(w http.ResponseWriter, r *http.Request, rq *request) {
 	var next template.URL // a query encoded here, not escaped again
 	if len(js) > page {
 		js = js[:page]
-		nq := url.Values{}
-		for k, v := range map[string]string{"mode": f.Mode, "state": f.State, "verdict": f.Verdict, "q": f.Query, "before": store.JobCursor(js[page-1])} {
-			if v != "" {
-				nq.Set(k, v)
-			}
-		}
+		nq := filterQuery(f)
+		nq.Set("before", store.JobCursor(js[page-1]))
 		next = template.URL(nq.Encode())
 	}
 	// The TTL the jobs get, with the administrator's cap.
@@ -213,6 +226,7 @@ func (p *Panel) jobsPage(w http.ResponseWriter, r *http.Request, rq *request) {
 	}
 	v := p.view(rq, "jobs")
 	v.Data = map[string]any{"Jobs": js, "Next": next, "TTL": formatTTL(ttl), "Filter": f,
+		"CSV":   template.URL(filterQuery(f).Encode()),
 		"Modes": jobModes, "States": jobStates, "Verdicts": verdicts,
 		"Filtered": f.Mode != "" || f.State != "" || f.Verdict != "" || f.Query != ""}
 	p.render(w, http.StatusOK, "jobs", v)
@@ -220,6 +234,46 @@ func (p *Panel) jobsPage(w http.ResponseWriter, r *http.Request, rq *request) {
 
 // maxQuery is the longest search of the job list.
 const maxQuery = 200
+
+// maxExport is the most jobs the CSV of the job list holds, newest
+// first.
+const maxExport = 10000
+
+// jobsCSV is the job list with its filters as a CSV file, a line per
+// check with the facts of its invoice, newest first, at most maxExport.
+func (p *Panel) jobsCSV(w http.ResponseWriter, r *http.Request, rq *request) {
+	f := jobFilter(r.URL.Query())
+	const page = 500
+	var all []*store.Job
+	for len(all) < maxExport {
+		f.Limit = min(page, maxExport-len(all))
+		js, err := p.o.Jobs.List(r.Context(), rq.tenant.ID, f)
+		if err != nil {
+			p.notFoundOr(w, rq, err)
+			return
+		}
+		all = append(all, js...)
+		if len(js) < f.Limit {
+			break
+		}
+		f.Before = store.JobCursor(js[len(js)-1])
+	}
+	h := w.Header()
+	h.Set("Content-Type", "text/csv; charset=utf-8")
+	h.Set("Content-Security-Policy", downloadCSP)
+	h.Set("Cache-Control", "private, no-store")
+	h.Set("Content-Disposition", `attachment; filename="invocheck-checks-`+rq.tenant.Slug+`.csv"`)
+	cw := csv.NewWriter(w)
+	cw.Write([]string{"created_at", "job_id", "file", "mode", "state", "verdict", "format", "cius", "invoice_number",
+		"issue_date", "type_code", "currency", "seller", "buyer", "amount_due", "kept_until"})
+	for _, j := range all {
+		v := j.Summary.Invoice
+		cw.Write([]string{j.CreatedAt.Format(time.RFC3339), j.ID, csvSafe(j.InputName), j.MeasureMode(), j.State,
+			j.Summary.Verdict, j.Summary.Format, csvSafe(j.Summary.CIUS), csvSafe(v.Number), csvSafe(v.Date), csvSafe(v.Type),
+			csvSafe(v.Currency), csvSafe(v.Seller), csvSafe(v.Buyer), batches.AmountCSV(v.Amount), j.ExpiresAt.Format(time.RFC3339)})
+	}
+	cw.Flush()
+}
 
 // The values of the job list's filters.
 var (

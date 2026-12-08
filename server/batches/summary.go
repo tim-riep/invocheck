@@ -231,7 +231,7 @@ func WriteCSV(w io.Writer, s *Summary) error {
 	for _, f := range s.Files {
 		cw.Write([]string{strconv.Itoa(f.Position), csvSafe(f.Name), f.JobID, f.Status, f.Verdict, boolText(f.Valid), f.Format,
 			intText(f.Errors), intText(f.Warnings), boolText(f.Countable), f.DuplicateOf, csvSafe(f.Error),
-			csvSafe(f.InvoiceNumber), csvSafe(f.Seller), amountCSV(f.AmountDue), csvSafe(f.Currency)})
+			csvSafe(f.InvoiceNumber), csvSafe(f.Seller), AmountCSV(f.AmountDue), csvSafe(f.Currency)})
 	}
 	for _, k := range s.Skipped {
 		cw.Write([]string{"", csvSafe(k.Name), "", "skipped", "", "", "", "", "", "", "", csvSafe(k.Reason), "", "", "", ""})
@@ -251,9 +251,9 @@ func csvSafe(s string) string {
 
 var plainAmount = regexp.MustCompile(`^-?[0-9]+(\.[0-9]+)?$`)
 
-// amountCSV keeps an amount that is a number as it is (a negative one
+// AmountCSV keeps an amount that is a number as it is (a negative one
 // too) and makes anything else safe as csvSafe does.
-func amountCSV(s string) string {
+func AmountCSV(s string) string {
 	if plainAmount.MatchString(s) {
 		return s
 	}

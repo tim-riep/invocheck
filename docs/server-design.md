@@ -1764,8 +1764,9 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   currency, seller, buyer, amount due; columns `inv_*` of `jobs`,
   migration 0021), read on the gateway from the report, so remote
   workers need no change. The API's job has `invoice`, the list `q`;
-  the panel's checks list shows and searches them, a batch summary
-  has them per file. Decisions: they are buffer data like the invoice
+  the panel's checks list shows and searches them and gives the
+  filtered list as CSV (at most 10,000 rows), a batch summary has
+  them per file. Decisions: they are buffer data like the invoice
   itself and are cleared when the job expires (the measurements keep
   only the hash of the key, as before); the search is a substring
   match, ignoring case, in a lower-cased column of number, seller and

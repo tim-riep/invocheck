@@ -435,7 +435,7 @@ Nummer (BT-1), Datum (BT-2), Art (BT-3), Währung (BT-5), Verkäufer
 (BT-27), Käufer (BT-44) und fälliger Betrag (BT-115). Die Liste der
 Prüfungen im Panel zeigt Nummer, Verkäufer und Betrag und hat ein
 Suchfeld (Rechnungsnummer, Verkäufer, Käufer, Dateiname, ohne Groß-/
-Kleinschreibung); die Seite einer Prüfung zeigt alle Angaben. Die API
+Kleinschreibung) und gibt die gefilterte Liste als CSV aus; die Seite einer Prüfung zeigt alle Angaben. Die API
 liefert sie als `invoice` am Job und sucht mit `GET /api/v1/jobs?q=`;
 Stapel-Zusammenfassungen (JSON, CSV, HTML, Panel) und der Datenexport
 nennen sie je Datei. Gewählt, weil Mandanten bisher eine bestimmte

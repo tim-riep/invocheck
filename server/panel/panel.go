@@ -245,6 +245,7 @@ func (p *Panel) routes() {
 	handle("GET /panel/upload", member, p.uploadPage)
 	handle("POST /panel/upload", member, p.upload)
 	handle("GET /panel/jobs", member, p.jobsPage)
+	handle("GET /panel/jobs.csv", member, p.jobsCSV)
 	handle("GET /panel/jobs/{id}", member, p.jobPage)
 	handle("GET /panel/jobs/{id}/{file}", member, p.jobFile)
 	handle("POST /panel/jobs/{id}/delete", member, p.deleteJob)

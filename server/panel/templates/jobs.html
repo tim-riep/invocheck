@@ -23,6 +23,7 @@
   <button type="submit">{{.T "jobs.filter"}}</button>
   {{if .Data.Filtered}}<a href="{{.Base}}/jobs">{{.T "jobs.reset"}}</a>{{end}}
 </form>
+<p><a href="{{.Base}}/jobs.csv{{if .Data.CSV}}?{{.Data.CSV}}{{end}}">{{.T "jobs.csv"}}</a></p>
 {{template "jobrows" .}}
 {{if .Data.Next}}<p><a href="{{.Base}}/jobs?{{.Data.Next}}">{{.T "jobs.next"}}</a></p>{{end}}
 {{end}}

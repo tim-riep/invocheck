@@ -1,6 +1,7 @@
 package app
 
 import (
+	"encoding/csv"
 	"encoding/json"
 	"net/http"
 	"net/url"
@@ -102,5 +103,40 @@ func TestPanelInvoiceSearch(t *testing.T) {
 		if !strings.Contains(body, s) {
 			t.Errorf("job page lacks %q", s)
 		}
+	}
+
+	// The CSV of the list keeps the filters and has the facts.
+	resp, body = br.get("/acme/panel/jobs?q=" + url.QueryEscape("Seller gmbh"))
+	if !strings.Contains(body, "/acme/panel/jobs.csv?q=Seller&#43;gmbh") {
+		t.Errorf("no CSV link with the search: %.3000s", body)
+	}
+	resp, body = br.get("/acme/panel/jobs.csv?q=" + url.QueryEscape("re-2026-0001"))
+	wantStatus(t, "csv", resp, body, http.StatusOK)
+	if ct := resp.Header.Get("Content-Type"); !strings.HasPrefix(ct, "text/csv") ||
+		!strings.Contains(resp.Header.Get("Content-Disposition"), "attachment") {
+		t.Errorf("csv headers %q %q", ct, resp.Header.Get("Content-Disposition"))
+	}
+	rows, err := csv.NewReader(strings.NewReader(body)).ReadAll()
+	if err != nil || len(rows) != 2 {
+		t.Fatalf("csv %v: %q", err, body)
+	}
+	got := map[string]string{}
+	for i, h := range rows[0] {
+		got[h] = rows[1][i]
+	}
+	for k, v := range map[string]string{"job_id": id, "verdict": "valid", "invoice_number": "RE-2026-0001", "issue_date": "2026-10-17",
+		"seller": "Seller GmbH", "buyer": "Buyer SAS", "amount_due": "113.05", "currency": "EUR", "mode": "sync"} {
+		if got[k] != v {
+			t.Errorf("csv %s = %q, want %q", k, got[k], v)
+		}
+	}
+	resp, body = br.get("/acme/panel/jobs.csv?q=nothing")
+	if rows, _ := csv.NewReader(strings.NewReader(body)).ReadAll(); resp.StatusCode != 200 || len(rows) != 1 {
+		t.Errorf("csv of nothing: %s %q", resp.Status, body)
+	}
+	// Logged out, there is no CSV.
+	anon := f.browser(t)
+	if resp, _ := anon.get("/acme/panel/jobs.csv"); resp.StatusCode == 200 {
+		t.Errorf("csv logged out: %s", resp.Status)
 	}
 }
