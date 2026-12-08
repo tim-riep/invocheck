@@ -1071,7 +1071,8 @@ line per invoice (verdict, format, check id), the attachments that were
 not checked, and the HTML report of each invoice attached. The SMTP
 server defaults to the IMAP server with the same login; give its own
 user and password if it needs others. A mail that is itself automatic
-(`Auto-Submitted`, `List-Id`, `Precedence: bulk`) or that came from the
+(`Auto-Submitted`, `List-Id`, `Precedence: bulk`, a delivery report or
+bounce) or that came from the
 answers' own address is not answered, and the answers carry
 `Auto-Submitted: auto-replied`, so two robots do not answer each other.
 An answer is tried up to five times, at each poll.

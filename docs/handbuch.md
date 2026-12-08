@@ -427,7 +427,8 @@ Bei jeder Abfrage wird jeder Anhang `*.xml` oder `*.pdf` ein eigener Job;
 die Mail wandert in den Ordner der erledigten Mails. Sind alle Prüfungen
 einer Mail fertig, geht die Antwort hinaus: eine Zeile je Rechnung
 (Ergebnis, Format, Prüfungs-ID) und die HTML-Berichte als Anhang.
-Automatische Mails (`Auto-Submitted`, Listen, `Precedence: bulk`) werden
+Automatische Mails (`Auto-Submitted`, Listen, `Precedence: bulk`,
+Unzustellbarkeitsmeldungen) werden
 nicht beantwortet. Ist die Warteschlange voll oder das Tageskontingent
 verbraucht, bleibt die Mail für die nächste Abfrage liegen. Passwörter
 und Tokens sind nur schreibbar und werden mit Verschlüsselung (Kapitel

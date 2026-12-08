@@ -402,6 +402,21 @@ func TestParse(t *testing.T) {
 	if a := parse([]byte(strings.ReplaceAll(autoMail, "\n", "\r\n")), 5); !a.automatic || len(a.files) != 0 {
 		t.Errorf("automatic mail: %+v", a)
 	}
+	// Bounces without Auto-Submitted are automatic too (review BV1).
+	for name, mail := range map[string]string{
+		"report":      "From: someone@example.com\nContent-Type: multipart/report; report-type=delivery-status; boundary=b\n\n--b\nContent-Type: text/plain\n\nfailed\n--b--\n",
+		"null path":   "Return-Path: <>\nFrom: someone@example.com\nContent-Type: text/plain\n\nfailed\n",
+		"daemon":      "From: Mail Delivery System <MAILER-DAEMON@mx.example.com>\nContent-Type: text/plain\n\nfailed\n",
+		"postmaster":  "From: postmaster@example.com\nContent-Type: text/plain\n\nfailed\n",
+		"x-autoreply": "From: someone@example.com\nX-Autoreply: yes\nContent-Type: text/plain\n\naway\n",
+	} {
+		if a := parse([]byte(strings.ReplaceAll(mail, "\n", "\r\n")), 5); !a.automatic {
+			t.Errorf("%s: not automatic: %+v", name, a)
+		}
+	}
+	if a := parse([]byte(strings.ReplaceAll("Return-Path: <alice@example.com>\nFrom: alice@example.com\nContent-Type: text/plain\n\nhi\n", "\n", "\r\n")), 5); a.automatic {
+		t.Errorf("a plain mail is automatic: %+v", a)
+	}
 }
 
 // A relay that offers no AUTH gets the answer without credentials; an
