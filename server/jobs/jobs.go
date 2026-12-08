@@ -36,6 +36,7 @@ import (
 	"github.com/tim-riep/invocheck/server/buffer"
 	"github.com/tim-riep/invocheck/server/checker"
 	"github.com/tim-riep/invocheck/server/httpx"
+	"github.com/tim-riep/invocheck/server/measure"
 	"github.com/tim-riep/invocheck/server/seal"
 	"github.com/tim-riep/invocheck/server/store"
 )
@@ -356,24 +357,23 @@ type Submission struct {
 func (m *Manager) Room(tenantID int64) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	return m.room(tenantID)
+	return m.room(tenantID, 1)
 }
 
 // room is Room; m.mu is held. A database error leaves the room to
 // Submit, whose insert then fails as well.
-func (m *Manager) room(tenantID int64) error {
+func (m *Manager) room(tenantID int64, n int) error {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	all, err := m.o.DB.QueuedCount(ctx, 0)
 	if err != nil {
 		return nil
 	}
-	if all+m.reserved >= m.o.Queue {
+	if all+m.reserved+n > m.o.Queue {
 		return ErrQueueFull
 	}
 	if m.o.TenantQueue > 0 {
-		n, err := m.o.DB.QueuedCount(ctx, tenantID)
-		if err == nil && n+m.reservedOf[tenantID] >= m.o.TenantQueue {
+		if q, err := m.o.DB.QueuedCount(ctx, tenantID); err == nil && q+m.reservedOf[tenantID]+n > m.o.TenantQueue {
 			return ErrTenantQueueFull
 		}
 	}
@@ -384,7 +384,7 @@ func (m *Manager) room(tenantID int64) error {
 // it. ErrQueueFull if the queue is full.
 func (m *Manager) Submit(ctx context.Context, s Submission) (*store.Job, error) {
 	m.mu.Lock()
-	if err := m.room(s.TenantID); err != nil {
+	if err := m.room(s.TenantID, 1); err != nil {
 		m.mu.Unlock()
 		return nil, err
 	}
@@ -446,7 +446,7 @@ func (m *Manager) RecordSync(ctx context.Context, s Submission, id string, rep *
 	j := &store.Job{
 		ID: id, TenantID: s.TenantID, TenantSlug: s.TenantSlug, Mode: store.ModeSync, State: store.StateDone,
 		Language: rep.Language, HTML: s.HTML && rep.HTML != nil, InputSize: int64(len(s.Data)),
-		InputName: cleanName(s.Name), Attempts: 1, ExpiresAt: m.o.DB.Now().Add(ttl), Summary: summary(rep),
+		InputName: cleanName(s.Name), Attempts: 1, ExpiresAt: m.o.DB.Now().Add(ttl), Summary: summary(s.TenantID, rep),
 	}
 	if err := m.o.DB.CreateJob(ctx, j); err != nil {
 		m.remove(ctx, s.TenantSlug, id)
@@ -757,7 +757,7 @@ func (m *Manager) run(j *store.Job) {
 		m.retry(ctx, log, j, err, "the report could not be stored")
 		return
 	}
-	s := summary(rep)
+	s := summary(j.TenantID, rep)
 	m.finish(log, j, rep, &s, "")
 }
 
@@ -1190,6 +1190,10 @@ func (m *Manager) SweepNow(ctx context.Context) error {
 	if _, err := m.o.DB.PurgeDailyBefore(ctx, m.o.DB.Now().AddDate(0, 0, -DailyKeep)); err != nil {
 		errs = append(errs, err)
 	}
+	// A batch's row goes once its jobs are gone.
+	if _, err := m.o.DB.PurgeBatches(ctx, m.o.DB.Now().Add(-m.o.KeepExpired)); err != nil {
+		errs = append(errs, err)
+	}
 	if expired > 0 || purged > 0 {
 		m.o.Log.Info("buffer swept", "expired", expired, "purged", purged)
 	}
@@ -1228,11 +1232,12 @@ func reportFiles(id string, rep *invocheck.Report, withHTML bool) (map[string][]
 	return files, nil
 }
 
-func summary(rep *invocheck.Report) store.Summary {
+func summary(tenantID int64, rep *invocheck.Report) store.Summary {
 	valid, dur := rep.Valid, rep.Duration
 	return store.Summary{
 		Verdict: rep.Verdict.String(), Valid: &valid, Format: rep.Format.String(),
 		EN16931: rep.EN16931, CIUS: rep.CIUS, Duration: &dur,
+		Key: measure.FromReport(tenantID, "", rep).KeyHash,
 	}
 }
 

@@ -45,6 +45,10 @@ type Job struct {
 	Summary     Summary
 	Error       string
 	CallbackURL string
+	// BatchID is the batch the job is a file of (empty for a single
+	// job), BatchPos its place there.
+	BatchID  string
+	BatchPos int
 }
 
 // Summary is what the jobs table keeps of a report.
@@ -55,11 +59,14 @@ type Summary struct {
 	EN16931  string
 	CIUS     string
 	Duration *time.Duration
+	// Key is the hash of the document's counting key (measure.Key.Hash),
+	// empty if the document is not countable.
+	Key string
 }
 
 const jobCols = `j.id, j.tenant_id, t.slug, j.mode, j.state, j.language, j.html, j.input_size, j.input_name,
 	j.attempts, j.created_at, j.started_at, j.finished_at, j.expires_at, j.verdict, j.valid, j.format,
-	j.en16931, j.cius, j.duration_ms, j.error, j.callback_url`
+	j.en16931, j.cius, j.duration_ms, j.error, j.callback_url, j.batch_id, j.batch_pos, j.count_key`
 
 const jobFrom = ` FROM jobs j JOIN tenants t ON t.id = j.tenant_id `
 
@@ -70,7 +77,7 @@ func scanJob(row interface{ Scan(...any) error }) (*Job, error) {
 	var valid sql.NullBool
 	err := row.Scan(&j.ID, &j.TenantID, &j.TenantSlug, &j.Mode, &j.State, &j.Language, &j.HTML, &j.InputSize,
 		&j.InputName, &j.Attempts, &created, &started, &finished, &expires, &j.Summary.Verdict, &valid,
-		&j.Summary.Format, &j.Summary.EN16931, &j.Summary.CIUS, &durMS, &j.Error, &j.CallbackURL)
+		&j.Summary.Format, &j.Summary.EN16931, &j.Summary.CIUS, &durMS, &j.Error, &j.CallbackURL, &j.BatchID, &j.BatchPos, &j.Summary.Key)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound
 	}
@@ -108,10 +115,10 @@ func (d *DB) CreateJob(ctx context.Context, j *Job) error {
 	valid, dur := summaryArgs(j.Summary)
 	_, err := d.sql.ExecContext(ctx, `INSERT INTO jobs (id, tenant_id, mode, state, language, html, input_size,
 		input_name, attempts, created_at, started_at, finished_at, expires_at, verdict, valid, format, en16931, cius,
-		duration_ms, error, callback_url, turn) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		duration_ms, error, callback_url, turn, batch_id, batch_pos, count_key) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		j.ID, j.TenantID, j.Mode, j.State, j.Language, j.HTML, j.InputSize, j.InputName, j.Attempts, now, finished,
 		finished, j.ExpiresAt.Unix(), j.Summary.Verdict, valid, j.Summary.Format, j.Summary.EN16931, j.Summary.CIUS,
-		dur, j.Error, j.CallbackURL, d.turnNow())
+		dur, j.Error, j.CallbackURL, d.turnNow(), j.BatchID, j.BatchPos, j.Summary.Key)
 	if isUnique(err) {
 		return ErrConflict
 	}
@@ -323,10 +330,13 @@ func (d *DB) FinishJob(ctx context.Context, tenantID int64, id, owner string, s 
 	}
 	valid, dur := summaryArgs(s)
 	return d.tx(ctx, func(tx *dbTx) error {
+		if err := d.lockBatchOf(ctx, tx, tenantID, id); err != nil {
+			return err
+		}
 		q := `UPDATE jobs SET state = ?, finished_at = ?, expires_at = ?, verdict = ?,
-			valid = ?, format = ?, en16931 = ?, cius = ?, duration_ms = ?, error = ?
+			valid = ?, format = ?, en16931 = ?, cius = ?, duration_ms = ?, error = ?, count_key = ?
 			WHERE tenant_id = ? AND id = ? AND state = 'running'`
-		args := []any{state, d.now(), expires.Unix(), s.Verdict, valid, s.Format, s.EN16931, s.CIUS, dur, errText, tenantID, id}
+		args := []any{state, d.now(), expires.Unix(), s.Verdict, valid, s.Format, s.EN16931, s.CIUS, dur, errText, s.Key, tenantID, id}
 		if owner != "" {
 			q += ` AND lease_owner = ?`
 			args = append(args, owner)
@@ -336,8 +346,11 @@ func (d *DB) FinishJob(ctx context.Context, tenantID int64, id, owner string, s 
 			return err
 		}
 		// A callback job gets its delivery in the same transaction, so a
-		// crash cannot lose it.
-		return d.insertDelivery(ctx, tx, tenantID, id)
+		// crash cannot lose it; so does a batch whose last file this is.
+		if err := d.insertDelivery(ctx, tx, tenantID, id); err != nil {
+			return err
+		}
+		return d.endBatchOf(ctx, tx, tenantID, id)
 	})
 }
 
@@ -368,12 +381,18 @@ func (d *DB) OverdueQueuedJobs(ctx context.Context, limit int) ([]*Job, error) {
 // it, or it was deleted).
 func (d *DB) FailQueuedJob(ctx context.Context, tenantID int64, id, errText string, expires time.Time) error {
 	return d.tx(ctx, func(tx *dbTx) error {
+		if err := d.lockBatchOf(ctx, tx, tenantID, id); err != nil {
+			return err
+		}
 		res, err := tx.ExecContext(ctx, `UPDATE jobs SET state = 'failed', finished_at = ?, expires_at = ?, error = ?
 			WHERE tenant_id = ? AND id = ? AND state = 'queued'`, d.now(), expires.Unix(), errText, tenantID, id)
 		if err := affected(res, err); err != nil {
 			return err
 		}
-		return d.insertDelivery(ctx, tx, tenantID, id)
+		if err := d.insertDelivery(ctx, tx, tenantID, id); err != nil {
+			return err
+		}
+		return d.endBatchOf(ctx, tx, tenantID, id)
 	})
 }
 

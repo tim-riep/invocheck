@@ -19,7 +19,9 @@ type Delivery struct {
 	ID       int64
 	TenantID int64
 	JobID    string
-	State    string
+	// BatchID is set instead of JobID for the delivery of a batch.
+	BatchID string
+	State   string
 	// Attempts is the number of attempts made.
 	Attempts int
 	// NextAt is when the next attempt is due (while pending).
@@ -33,13 +35,13 @@ type Delivery struct {
 	DoneAt     *time.Time
 }
 
-const deliveryCols = `id, tenant_id, job_id, state, attempts, next_at, last_at, last_status, last_error, created_at, done_at`
+const deliveryCols = `id, tenant_id, COALESCE(job_id, ''), COALESCE(batch_id, ''), state, attempts, next_at, last_at, last_status, last_error, created_at, done_at`
 
 func scanDelivery(row interface{ Scan(...any) error }) (*Delivery, error) {
 	var d Delivery
 	var next, created int64
 	var last, done, status sql.NullInt64
-	err := row.Scan(&d.ID, &d.TenantID, &d.JobID, &d.State, &d.Attempts, &next, &last, &status, &d.LastError, &created, &done)
+	err := row.Scan(&d.ID, &d.TenantID, &d.JobID, &d.BatchID, &d.State, &d.Attempts, &next, &last, &status, &d.LastError, &created, &done)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound
 	}
@@ -60,6 +62,58 @@ func (d *DB) insertDelivery(ctx context.Context, tx *dbTx, tenantID int64, jobID
 		SELECT tenant_id, id, ?, ? FROM jobs WHERE tenant_id = ? AND id = ? AND mode = 'callback'
 		ON CONFLICT (job_id) DO NOTHING`, now, now, tenantID, jobID)
 	return err
+}
+
+// lockBatchOf locks the row of the batch of the tenant's job, if it is
+// a file of one, so the ends of two of its last files are recorded one
+// after the other and the later one sees the batch ended
+// (insertBatchDelivery).
+func (d *DB) lockBatchOf(ctx context.Context, tx *dbTx, tenantID int64, jobID string) error {
+	_, err := tx.ExecContext(ctx, `UPDATE batches SET ended_at = ended_at WHERE tenant_id = ?
+		AND id = (SELECT batch_id FROM jobs WHERE tenant_id = ? AND id = ? AND batch_id <> '')`, tenantID, tenantID, jobID)
+	return err
+}
+
+// insertBatchDelivery marks the batch ended and adds its pending
+// delivery, due now, if no file of it is queued or running any more and
+// its files are all written; a batch without a callback URL gets none.
+// The batch's row must be locked (lockBatchOf).
+func (d *DB) insertBatchDelivery(ctx context.Context, tx *dbTx, tenantID int64, batchID string) error {
+	now := d.now()
+	const open = `NOT EXISTS (SELECT 1 FROM jobs j WHERE j.tenant_id = batches.tenant_id AND j.batch_id = batches.id
+		AND j.state IN ('queued', 'running'))`
+	res, err := tx.ExecContext(ctx, `UPDATE batches SET ended_at = ? WHERE tenant_id = ? AND id = ? AND ended_at IS NULL
+		AND files > 0 AND `+open, now, tenantID, batchID)
+	if err != nil {
+		return err
+	}
+	if n, err := res.RowsAffected(); err != nil || n == 0 {
+		return err
+	}
+	_, err = tx.ExecContext(ctx, `INSERT INTO callback_deliveries (tenant_id, batch_id, next_at, created_at)
+		SELECT tenant_id, id, ?, ? FROM batches WHERE tenant_id = ? AND id = ? AND callback_url <> ''
+		ON CONFLICT (batch_id) DO NOTHING`, now, now, tenantID, batchID)
+	return err
+}
+
+// endBatchOf is insertBatchDelivery for the batch of the tenant's job,
+// if it is a file of one.
+func (d *DB) endBatchOf(ctx context.Context, tx *dbTx, tenantID int64, jobID string) error {
+	var batchID string
+	err := tx.QueryRowContext(ctx, `SELECT batch_id FROM jobs WHERE tenant_id = ? AND id = ?`, tenantID, jobID).Scan(&batchID)
+	if errors.Is(err, sql.ErrNoRows) || batchID == "" {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	return d.insertBatchDelivery(ctx, tx, tenantID, batchID)
+}
+
+// BatchDelivery returns the delivery of the tenant's batch.
+func (d *DB) BatchDelivery(ctx context.Context, tenantID int64, batchID string) (*Delivery, error) {
+	return scanDelivery(d.sql.QueryRowContext(ctx, `SELECT `+deliveryCols+` FROM callback_deliveries
+		WHERE tenant_id = ? AND batch_id = ?`, tenantID, batchID))
 }
 
 // Delivery returns the delivery of the tenant's job.
