@@ -1,0 +1,28 @@
+{{define "content"}}
+<form class="card" method="post" action="{{.Base}}/batches" enctype="multipart/form-data">
+  <input type="hidden" name="csrf" value="{{.CSRF}}">
+  <label>{{.T "batches.files" .Data.MaxFiles}} <input type="file" name="files" multiple accept=".zip,.xml,.pdf,application/zip,application/xml,text/xml,application/pdf" required></label>
+  <label>{{.T "upload.language"}}
+    <select name="lang"><option value="">{{.T "upload.default"}}</option><option value="de">Deutsch</option><option value="en">English</option></select>
+  </label>
+  <button type="submit">{{.T "batches.submit"}}</button>
+</form>
+<table>
+<thead><tr><th>{{.T "col.created"}}</th><th>{{.T "col.file"}}</th><th>{{.T "col.state"}}</th><th class="num">{{.T "batch.files"}}</th><th class="num">{{.T "batch.valid"}}</th><th class="num">{{.T "batch.invalid"}}</th><th class="num">{{.T "batch.failed"}}</th></tr></thead>
+<tbody>
+{{range .Data.Batches}}
+<tr>
+  <td><a href="{{$.Base}}/batches/{{.ID}}">{{date .CreatedAt}}</a></td>
+  <td>{{if .InputName}}{{.InputName}}{{else}}<code>{{.ID}}</code>{{end}}</td>
+  <td>{{$.T (print "batchstate." .Status)}}</td>
+  <td class="num">{{.Counts.Files}}</td>
+  <td class="num">{{.Counts.Valid}}</td>
+  <td class="num">{{.Counts.Invalid}}</td>
+  <td class="num">{{.Counts.Failed}}</td>
+</tr>
+{{else}}
+<tr><td colspan="7">{{.T "dash.none"}}</td></tr>
+{{end}}
+</tbody>
+</table>
+{{end}}

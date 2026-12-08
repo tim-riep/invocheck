@@ -33,11 +33,11 @@ Programs branch on `code`; `message` is for people. The codes:
 
 | Status | Codes |
 |---|---|
-| 400 | `bad_request`, `bad_callback_url`, `no_callback_secret` |
+| 400 | `bad_request`, `bad_callback_url`, `no_callback_secret`, `bad_batch` |
 | 401, 403 | `unauthorized`, `key_unusable` |
 | 404, 410 | `not_found`, `no_html`, `expired` |
 | 409 | `not_done` (the HTML report of a job still running) |
-| 413, 415 | `too_large`, `unsupported_media_type` |
+| 413, 415 | `too_large`, `batch_too_large`, `unsupported_media_type` |
 | 429 | `rate_limited` (per key), `tenant_rate_limited`, `daily_quota`, `too_many_checks` (sync checks at once), `queue_full`, `tenant_queue_full` |
 | 500, 501, 503 | `internal`, `check_failed`, `not_implemented` (callbacks off), `sync_timeout`, `no_worker`, `busy` (too many uploads at once, of all tenants or of this one), `unavailable` (the tenant, the key's tenant or the key cannot be looked up now) |
 
@@ -63,6 +63,47 @@ source `pdf`. A PDF without invoice XML is answered 200 with the verdict
 curl -sS -H "Authorization: Bearer $KEY" -H 'Content-Type: application/pdf' \
   --data-binary @invoice.pdf "$API/check?lang=en" | jq '{verdict, container}'
 ```
+
+## Batches
+
+Many invoices at once: `POST /batches` with a ZIP (`application/zip`) or
+a multipart form whose file parts are invoices or ZIPs. Every `.xml` and
+`.pdf` entry becomes a job of its own: it takes its turn in the queue
+like a single job (another tenant's job waits for at most one of them),
+counts against the daily quota and in the statistics, and has its report
+under `/jobs/{id}`. Other entries are skipped and listed with the reason;
+directories, `__MACOSX/` and hidden files are ignored.
+
+```sh
+B=$(curl -sS -H "Authorization: Bearer $KEY" -H 'Content-Type: application/zip' \
+  --data-binary @march.zip "$API/batches?name=march.zip&lang=en" | jq -r .url)
+until [ "$(curl -sS -H "Authorization: Bearer $KEY" "https://invocheck.example.com$B" | jq -r .status)" = done ]; do sleep 5; done
+curl -sS -H "Authorization: Bearer $KEY" "https://invocheck.example.com$B" | jq .counts
+curl -sS -H "Authorization: Bearer $KEY" "https://invocheck.example.com$B/results.csv" > march.csv
+curl -sS -H "Authorization: Bearer $KEY" "https://invocheck.example.com$B/report.html" > march.html
+
+# Several files as a form.
+curl -sS -H "Authorization: Bearer $KEY" -F files=@a.xml -F files=@b.pdf -F files=@more.zip "$API/batches"
+```
+
+`GET /batches/{id}` has the counts (files, queued, running, done,
+failed, valid, invalid, verdicts, and `countable` distinct documents,
+`duplicates`, `not_countable` by seller identifier and invoice number,
+as the statistics count them) and every file with its job.
+`summary.json` adds the findings by rule and each file's errors and
+warnings, `results.csv` is a line per file and `report.html` one page
+linking each file's HTML report. `DELETE /batches/{id}` removes the batch
+with its jobs.
+
+Limits (configured by the operator): `jobs.batch_max_files` files (500),
+`jobs.batch_max_bytes` uncompressed in all (512 MiB), each file at most
+`http.max_body`, which also bounds the upload; no entry compressed more
+than 200:1, at most four times as many entries as files. Beyond one the
+batch is refused whole (413 `batch_too_large`); an entry whose name is
+absolute or contains `..` refuses the archive (400 `bad_batch`). The
+batch must fit into the queue (429 `queue_full`, `tenant_queue_full`) and
+into what is left of the daily quota (429 `daily_quota`). Callbacks are
+not available for batches yet (501 `not_implemented`): poll.
 
 ## curl
 

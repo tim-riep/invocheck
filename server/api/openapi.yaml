@@ -74,6 +74,8 @@ tags:
     description: Synchronous checks.
   - name: jobs
     description: Asynchronous checks, by polling or with a callback.
+  - name: batches
+    description: Many invoices at once (a ZIP or a form), each checked as a job, with a summary.
 paths:
   /api/v1/check:
     post:
@@ -365,6 +367,196 @@ paths:
         "410": {$ref: "#/components/responses/Expired"}
         "429": {$ref: "#/components/responses/TooManyRequests"}
         "500": {$ref: "#/components/responses/InternalError"}
+  /api/v1/batches:
+    post:
+      operationId: createBatch
+      tags: [batches]
+      summary: Queue the invoices of a ZIP or a form as one batch
+      description: |
+        The body is a ZIP archive (application/zip), or multipart/form-data
+        whose file parts are invoices (XML or PDF) or ZIPs. Every .xml and
+        .pdf entry becomes a job of its own (mode poll) that takes its turn
+        in the queue like a single job; each counts against the daily quota
+        and in the statistics. Other entries (and encrypted ones, nested
+        archives) are skipped and listed; directories, __MACOSX/ and hidden
+        files are ignored. The answer is 202 at once; poll GET
+        /api/v1/batches/{id} until status is done.
+        Limits: jobs.batch_max_files files (413 batch_too_large), the files
+        together at most jobs.batch_max_bytes uncompressed and each at most
+        http.max_body, no entry compressed more than 200:1 (taken for a ZIP
+        bomb, 413), at most four times batch_max_files entries; an entry
+        name that is absolute, contains .. or control characters refuses
+        the archive (400 bad_batch). The batch must fit into the queue as a
+        whole (429 queue_full, tenant_queue_full) and into what is left of
+        the daily quota (429 daily_quota). Callbacks are not available for
+        batches yet (501 not_implemented).
+      parameters:
+        - $ref: "#/components/parameters/lang"
+        - name: html
+          in: query
+          description: 0 to build no HTML reports. Also a form field.
+          schema: {type: string, enum: ["0", "1", "true", "false"]}
+        - name: name
+          in: query
+          description: A name of the upload (a form's first ZIP's file name is used otherwise).
+          schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/zip:
+            schema: {type: string, format: binary}
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                files:
+                  type: array
+                  items: {type: string, format: binary}
+                lang: {type: string}
+                html: {type: string}
+                name: {type: string}
+      responses:
+        "202":
+          description: Queued; Location is the batch's URL.
+          headers:
+            Location: {schema: {type: string}}
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/BatchCreated"}
+        "400":
+          description: Not a readable or not a safe archive, or no file to check (bad_batch), or a bad parameter (bad_request).
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "413":
+          description: The request is larger than http.max_body (too_large), or the batch is beyond a limit (batch_too_large).
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "415": {$ref: "#/components/responses/UnsupportedMediaType"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+        "500": {$ref: "#/components/responses/InternalError"}
+        "501":
+          description: callback_url was given (not_implemented); poll the batch.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+    get:
+      operationId: listBatches
+      tags: [batches]
+      summary: List the tenant's batches, newest first
+      parameters:
+        - name: limit
+          in: query
+          schema: {type: integer, minimum: 1, maximum: 200, default: 50}
+        - name: before
+          in: query
+          description: The next of the previous page.
+          schema: {type: string}
+      responses:
+        "200":
+          description: A page of batches, without their files.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/BatchList"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+        "500": {$ref: "#/components/responses/InternalError"}
+  /api/v1/batches/{id}:
+    parameters:
+      - $ref: "#/components/parameters/batchId"
+    get:
+      operationId: getBatch
+      tags: [batches]
+      summary: Get a batch with its counts and its files
+      responses:
+        "200":
+          description: The batch.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Batch"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "410": {$ref: "#/components/responses/Expired"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+        "500": {$ref: "#/components/responses/InternalError"}
+    delete:
+      operationId: deleteBatch
+      tags: [batches]
+      summary: Delete a batch with its jobs and their files
+      responses:
+        "204":
+          description: Deleted.
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+        "500": {$ref: "#/components/responses/InternalError"}
+  /api/v1/batches/{id}/summary.json:
+    parameters:
+      - $ref: "#/components/parameters/batchId"
+    get:
+      operationId: getBatchSummary
+      tags: [batches]
+      summary: The summary of a batch, with the findings by rule
+      description: Reads the report of every file that is done; while files are queued or running it is the summary so far.
+      responses:
+        "200":
+          description: The summary.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/BatchSummary"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "410": {$ref: "#/components/responses/Expired"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+        "500": {$ref: "#/components/responses/InternalError"}
+  /api/v1/batches/{id}/results.csv:
+    parameters:
+      - $ref: "#/components/parameters/batchId"
+    get:
+      operationId: getBatchCSV
+      tags: [batches]
+      summary: A line per file of a batch, as CSV
+      description: "Columns: position, name, job_id, status, verdict, valid, format, errors, warnings, countable, duplicate_of, error; skipped entries last with status skipped and the reason as error."
+      responses:
+        "200":
+          description: The CSV, as a download.
+          content:
+            text/csv:
+              schema: {type: string}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "410": {$ref: "#/components/responses/Expired"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+        "500": {$ref: "#/components/responses/InternalError"}
+  /api/v1/batches/{id}/report.html:
+    parameters:
+      - $ref: "#/components/parameters/batchId"
+    get:
+      operationId: getBatchReportHTML
+      tags: [batches]
+      summary: The summary of a batch as one HTML page linking each file's report
+      responses:
+        "200":
+          description: A self-contained HTML page; its links are the API's report.html of each job (they need the key too).
+          content:
+            text/html:
+              schema: {type: string}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "410": {$ref: "#/components/responses/Expired"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+        "500": {$ref: "#/components/responses/InternalError"}
 components:
   securitySchemes:
     bearer:
@@ -396,6 +588,12 @@ components:
       name: name
       in: query
       description: A name of the input for the job list (a multipart upload's file name is used otherwise).
+      schema: {type: string}
+    batchId:
+      name: id
+      in: path
+      required: true
+      description: The batch's id (26 characters, base32).
       schema: {type: string}
     jobId:
       name: id
@@ -618,6 +816,7 @@ components:
             invoice_xml: {type: string}
             report_html: {type: string}
         callback: {$ref: "#/components/schemas/CallbackState"}
+        batch_id: {type: string, description: The batch the job is a file of.}
         report: {$ref: "#/components/schemas/CheckResult"}
     JobList:
       type: object
@@ -629,3 +828,119 @@ components:
         next:
           type: string
           description: The before= of the next page, a cursor of the last job's id and creation time ("<id>.<seconds>") that holds when that job is deleted meanwhile; absent on the last page.
+    BatchCreated:
+      type: object
+      required: [id, status, url, files]
+      properties:
+        id: {type: string}
+        status: {type: string, enum: [running]}
+        url: {type: string}
+        files: {type: integer, description: The files queued as jobs.}
+        skipped:
+          type: array
+          items: {$ref: "#/components/schemas/Skipped"}
+    Skipped:
+      type: object
+      required: [name, reason]
+      properties:
+        name: {type: string}
+        reason: {type: string}
+    BatchStatus:
+      type: string
+      description: running while a file is queued or running, expired when all files are.
+      enum: [running, done, expired]
+    BatchCounts:
+      type: object
+      required: [files, queued, running, done, failed, expired, valid, invalid, verdicts, countable, duplicates, not_countable]
+      properties:
+        files: {type: integer}
+        queued: {type: integer}
+        running: {type: integer}
+        done: {type: integer}
+        failed: {type: integer}
+        expired: {type: integer}
+        valid: {type: integer}
+        invalid: {type: integer}
+        verdicts:
+          type: object
+          additionalProperties: {type: integer}
+        countable: {type: integer, description: Distinct documents (seller identifier BT-31 or BT-32 and invoice number BT-1), as the statistics count them.}
+        duplicates: {type: integer, description: Files whose document came earlier in the batch.}
+        not_countable: {type: integer, description: Files without seller identifier or invoice number.}
+    BatchFile:
+      type: object
+      required: [position, name, job_id, status]
+      properties:
+        position: {type: integer}
+        name: {type: string}
+        job_id: {type: string}
+        url: {type: string, description: The job's URL.}
+        status: {$ref: "#/components/schemas/JobStatus"}
+        verdict: {$ref: "#/components/schemas/Verdict"}
+        valid: {type: boolean}
+        format: {type: string}
+        countable: {type: boolean}
+        duplicate: {type: boolean}
+        duplicate_of: {type: string, description: The job of the first file of the same document.}
+        error: {type: string}
+        errors: {type: integer, description: Fatal findings (summary only).}
+        warnings: {type: integer, description: Warnings (summary only).}
+    Batch:
+      type: object
+      required: [id, status, url, html, created_at, counts]
+      properties:
+        id: {type: string}
+        status: {$ref: "#/components/schemas/BatchStatus"}
+        url: {type: string}
+        input_name: {type: string}
+        language: {type: string}
+        html: {type: boolean}
+        created_at: {type: string, format: date-time}
+        counts: {$ref: "#/components/schemas/BatchCounts"}
+        skipped:
+          type: array
+          items: {$ref: "#/components/schemas/Skipped"}
+        links:
+          type: object
+          properties:
+            summary_json: {type: string}
+            results_csv: {type: string}
+            report_html: {type: string}
+        files:
+          type: array
+          items: {$ref: "#/components/schemas/BatchFile"}
+    BatchList:
+      type: object
+      required: [batches]
+      properties:
+        batches:
+          type: array
+          items: {$ref: "#/components/schemas/Batch"}
+        next: {type: string, description: The before= of the next page; absent on the last page.}
+    RuleCount:
+      type: object
+      required: [rule, severity, message, findings, files]
+      properties:
+        rule: {type: string}
+        severity: {type: string, enum: [fatal, warning, info]}
+        message: {type: string, description: The message of one of its findings.}
+        findings: {type: integer}
+        files: {type: integer}
+    BatchSummary:
+      type: object
+      required: [id, status, created_at, counts, findings_by_rule, files, skipped]
+      properties:
+        id: {type: string}
+        status: {$ref: "#/components/schemas/BatchStatus"}
+        input_name: {type: string}
+        created_at: {type: string, format: date-time}
+        counts: {$ref: "#/components/schemas/BatchCounts"}
+        findings_by_rule:
+          type: array
+          items: {$ref: "#/components/schemas/RuleCount"}
+        files:
+          type: array
+          items: {$ref: "#/components/schemas/BatchFile"}
+        skipped:
+          type: array
+          items: {$ref: "#/components/schemas/Skipped"}

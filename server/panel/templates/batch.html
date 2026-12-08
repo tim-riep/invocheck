@@ -1,0 +1,46 @@
+{{define "content"}}
+{{$b := .Data.Batch}}{{$c := .Data.Counts}}
+<dl class="facts">
+  <dt>{{.T "col.id"}}</dt><dd><code>{{$b.ID}}</code></dd>
+  {{if $b.InputName}}<dt>{{.T "col.file"}}</dt><dd>{{$b.InputName}}</dd>{{end}}
+  <dt>{{.T "col.created"}}</dt><dd>{{date $b.CreatedAt}}</dd>
+  <dt>{{.T "col.state"}}</dt><dd>{{.T (print "batchstate." .Data.Status)}}{{if or $c.Queued $c.Running}} ({{.T "batch.progress" $c.Queued $c.Running}}){{end}}</dd>
+  <dt>{{.T "batch.files"}}</dt><dd>{{$c.Files}}</dd>
+  <dt>{{.T "batch.valid"}}</dt><dd>{{$c.Valid}}</dd>
+  <dt>{{.T "batch.invalid"}}</dt><dd>{{$c.Invalid}}</dd>
+  <dt>{{.T "batch.failed"}}</dt><dd>{{$c.Failed}}</dd>
+  <dt>{{.T "batch.countable"}}</dt><dd>{{$c.Countable}}</dd>
+  <dt>{{.T "batch.duplicates"}}</dt><dd>{{$c.Duplicates}}</dd>
+  <dt>{{.T "batch.not_countable"}}</dt><dd>{{$c.NotCountable}}</dd>
+</dl>
+<p class="actions">
+  <a class="button" href="{{.Base}}/batches/{{$b.ID}}/report.html" target="_blank" rel="noopener">{{.T "batch.report_html"}}</a>
+  <a class="button" href="{{.Base}}/batches/{{$b.ID}}/results.csv">{{.T "batch.csv"}}</a>
+  <a class="button" href="{{.Base}}/batches/{{$b.ID}}/summary.json">{{.T "batch.json"}}</a>
+</p>
+<table>
+<thead><tr><th class="num">#</th><th>{{.T "col.file"}}</th><th>{{.T "col.state"}}</th><th>{{.T "col.verdict"}}</th><th>{{.T "batch.document"}}</th></tr></thead>
+<tbody>
+{{range .Data.Files}}
+<tr>
+  <td class="num">{{.Position}}</td>
+  <td><a href="{{$.Base}}/jobs/{{.JobID}}">{{if .Name}}{{.Name}}{{else}}{{.JobID}}{{end}}</a></td>
+  <td>{{$.T (print "state." .Status)}}{{if .Error}}: {{.Error}}{{end}}</td>
+  <td>{{if .Verdict}}<span class="verdict {{.Verdict}}">{{$.T (print "verdict." .Verdict)}}</span>{{end}}</td>
+  <td>{{if .Duplicate}}{{$.T "batch.duplicate"}}{{else if .Countable}}{{if deref .Countable}}{{$.T "batch.countable_one"}}{{else}}{{$.T "batch.not_countable_one"}}{{end}}{{end}}</td>
+</tr>
+{{end}}
+</tbody>
+</table>
+{{if $b.Skipped}}
+<h2>{{.T "batch.skipped"}}</h2>
+<table>
+<thead><tr><th>{{.T "col.file"}}</th><th>{{.T "batch.reason"}}</th></tr></thead>
+<tbody>{{range $b.Skipped}}<tr><td>{{.Name}}</td><td>{{.Reason}}</td></tr>{{end}}</tbody>
+</table>
+{{end}}
+<form method="post" action="{{.Base}}/batches/{{$b.ID}}/delete">
+  <input type="hidden" name="csrf" value="{{.CSRF}}">
+  <button class="danger" type="submit">{{.T "batch.delete"}}</button>
+</form>
+{{end}}

@@ -18,6 +18,7 @@ import (
 	"github.com/tim-riep/invocheck/server/api"
 	"github.com/tim-riep/invocheck/server/auth"
 	"github.com/tim-riep/invocheck/server/auth/oidc"
+	"github.com/tim-riep/invocheck/server/batches"
 	"github.com/tim-riep/invocheck/server/blob"
 	"github.com/tim-riep/invocheck/server/buffer"
 	"github.com/tim-riep/invocheck/server/callback"
@@ -91,7 +92,8 @@ func New(c config.Config, d Deps) http.Handler {
 	}); ok {
 		p.SetUploads(uploads)
 	}
-	tenantAPI := auth.RequireAPIKey(d.Keys, nil)(auth.LimitPerKeyShared(c.HTTP.RatePerKey, nil, d.Rates)(d.Limits.Middleware(uploads(api.Handler(api.Options{Worker: d.Worker, Jobs: d.Jobs, Callbacks: d.Callbacks, SyncTimeout: c.HTTP.SyncTimeout.D(), Limits: d.Limits, Log: d.Log})))))
+	tenantAPI := auth.RequireAPIKey(d.Keys, nil)(auth.LimitPerKeyShared(c.HTTP.RatePerKey, nil, d.Rates)(d.Limits.Middleware(uploads(api.Handler(api.Options{Worker: d.Worker, Jobs: d.Jobs, Callbacks: d.Callbacks, SyncTimeout: c.HTTP.SyncTimeout.D(), Limits: d.Limits, Log: d.Log,
+		Batch: BatchLimits(c)})))))
 	var sharedAPI http.Handler
 	if kd, ok := d.Directory.(tenancy.KeyDirectory); ok {
 		sharedAPI = auth.SharedAPIKey(kd)(tenantAPI)
@@ -229,6 +231,7 @@ func NewPanel(c config.Config, db *store.DB, w checker.Worker, jm *jobs.Manager,
 		DB: db, Worker: w, Jobs: jm, InsecureCookies: c.HTTP.InsecureCookies, SyncTimeout: c.HTTP.SyncTimeout.D(),
 		BufferTTL: c.Buffer.TTL.D(), BufferMaxTTL: c.Buffer.MaxTTL.D(), Retention: rm, Log: log,
 		OIDC: NewOIDC(c, db, log), Origin: Origin(c), AuditRetention: c.Audit.Retention.D(),
+		Batch: BatchLimits(c),
 	})
 }
 
@@ -413,4 +416,10 @@ func NewShared(c config.Config, pn *panel.Panel, delay time.Duration) *panel.Sha
 		}
 		return "/" + slug
 	}, Delay: delay})
+}
+
+// BatchLimits are the limits of a batch upload of the configuration: each
+// file at most http.max_body.
+func BatchLimits(c config.Config) batches.Limits {
+	return batches.Limits{MaxFiles: c.Jobs.BatchMaxFiles, MaxBytes: int64(c.Jobs.BatchMaxBytes), MaxFile: int64(c.HTTP.MaxBody)}
 }

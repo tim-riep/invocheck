@@ -19,6 +19,7 @@ import (
 
 	"github.com/tim-riep/invocheck/server/auth"
 	"github.com/tim-riep/invocheck/server/auth/oidc"
+	"github.com/tim-riep/invocheck/server/batches"
 	"github.com/tim-riep/invocheck/server/checker"
 	"github.com/tim-riep/invocheck/server/httpx"
 	"github.com/tim-riep/invocheck/server/jobs"
@@ -72,6 +73,9 @@ type Options struct {
 	// a body (httpx.LimitUploads): taken after the session check, so a
 	// client without a session cannot hold the upload slots.
 	Uploads func(http.Handler) http.Handler
+	// Batch are the limits of a batch upload; without MaxFiles there are
+	// no batch pages.
+	Batch batches.Limits
 	// AuditRetention is how long Sweep keeps the entries of the audit
 	// log (0: for ever).
 	AuditRetention time.Duration
@@ -157,6 +161,7 @@ func parsePages() map[string]*template.Template {
 }
 
 var funcs = template.FuncMap{
+	"deref": func(b *bool) bool { return b != nil && *b },
 	// paras splits a text into its paragraphs (at blank lines).
 	"paras": func(s string) []string {
 		var ps []string
@@ -240,6 +245,13 @@ func (p *Panel) routes() {
 	handle("GET /panel/jobs/{id}", member, p.jobPage)
 	handle("GET /panel/jobs/{id}/{file}", member, p.jobFile)
 	handle("POST /panel/jobs/{id}/delete", member, p.deleteJob)
+	if p.o.Batch.MaxFiles > 0 {
+		handle("GET /panel/batches", member, p.batchesPage)
+		handle("POST /panel/batches", member, p.uploadBatch)
+		handle("GET /panel/batches/{id}", member, p.batchPage)
+		handle("GET /panel/batches/{id}/{file}", member, p.batchFile)
+		handle("POST /panel/batches/{id}/delete", member, p.deleteBatch)
+	}
 	handle("GET /panel/retention", member, p.retentionPage)
 	handle("GET /panel/retention/{id}/{file}", member, p.retentionFile)
 	handle("GET /panel/api", member, p.apiPage)
@@ -379,6 +391,8 @@ type view struct {
 	// Export is whether the tenant's data export is on (it needs the
 	// retention service).
 	Export bool
+	// Batches is whether the batch pages are on.
+	Batches bool
 }
 
 // T returns the text of key in the page's language, formatted with args.
@@ -388,7 +402,8 @@ func (v *view) T(key string, args ...any) string { return text(v.Lang, key, args
 func (v *view) IsOwner() bool { return v.User != nil && v.User.Role == store.RoleOwner }
 
 func (p *Panel) view(rq *request, nav string) *view {
-	v := &view{Lang: rq.lang, Base: rq.base, Tenant: rq.tenant, User: rq.user(), Nav: nav, Export: p.o.Retention != nil}
+	v := &view{Lang: rq.lang, Base: rq.base, Tenant: rq.tenant, User: rq.user(), Nav: nav, Export: p.o.Retention != nil,
+		Batches: p.o.Batch.MaxFiles > 0}
 	if rq.session != nil {
 		v.CSRF = rq.session.CSRFToken
 	}

@@ -14,8 +14,10 @@ import (
 	"gopkg.in/yaml.v3"
 
 	"github.com/tim-riep/invocheck"
+	"github.com/tim-riep/invocheck/server/batches"
 	"github.com/tim-riep/invocheck/server/httpx"
 	"github.com/tim-riep/invocheck/server/jobs"
+	"github.com/tim-riep/invocheck/server/store"
 )
 
 func specRoot(t *testing.T) map[string]any {
@@ -47,7 +49,7 @@ func TestOpenAPIRoutes(t *testing.T) {
 	}
 	// The full router: with jobs (and so callbacks) on.
 	served := map[string]bool{}
-	for _, rt := range Routes(Options{Jobs: &jobs.Manager{}}) {
+	for _, rt := range Routes(Options{Jobs: &jobs.Manager{}, Batch: batches.Limits{MaxFiles: 1}}) {
 		served[rt] = true
 	}
 	if len(served) < 7 {
@@ -163,7 +165,7 @@ func TestReference(t *testing.T) {
 			cb = &r.Operations[i].Callbacks[0]
 		}
 	}
-	want := Routes(Options{Jobs: &jobs.Manager{}})
+	want := Routes(Options{Jobs: &jobs.Manager{}, Batch: batches.Limits{MaxFiles: 1}})
 	sort.Strings(got)
 	sort.Strings(want)
 	if strings.Join(got, "\n") != strings.Join(want, "\n") {
@@ -244,6 +246,13 @@ func TestOpenAPISchemas(t *testing.T) {
 		"CheckResult":   CheckResponse{},
 		"Finding":       invocheck.Finding{},
 		"Error":         httpx.ErrorBody{},
+		"Batch":         BatchResponse{},
+		"BatchList":     BatchListResponse{},
+		"BatchCounts":   batches.Counts{},
+		"BatchFile":     batches.FileResult{},
+		"BatchSummary":  batches.Summary{},
+		"RuleCount":     batches.RuleCount{},
+		"Skipped":       store.Skipped{},
 	} {
 		s, err := Resolve(root, map[string]any{"$ref": "#/components/schemas/" + schema})
 		if err != nil {
@@ -270,7 +279,7 @@ func TestOpenAPISchemas(t *testing.T) {
 func TestOpenAPIErrorCodes(t *testing.T) {
 	spec := string(OpenAPI)
 	lit := regexp.MustCompile(`(?:httpx\.Error\(w, [^,]+, |Code: )"([a-z_]+)"`)
-	files := []string{"api.go", "jobs.go", "../auth/apikey.go", "../auth/ratelimit.go", "../limits/limits.go"}
+	files := []string{"api.go", "jobs.go", "batch.go", "../auth/apikey.go", "../auth/ratelimit.go", "../limits/limits.go"}
 	n := 0
 	for _, f := range files {
 		b, err := os.ReadFile(f)

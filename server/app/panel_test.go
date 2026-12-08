@@ -93,7 +93,7 @@ func newPanelServerDeps(t *testing.T, mod func(*config.Config), tls bool, w chec
 	pn := panel.New(panel.Options{
 		DB: db, Worker: d.Worker, Jobs: d.Jobs, InsecureCookies: c.HTTP.InsecureCookies, SyncTimeout: c.HTTP.SyncTimeout.D(),
 		BufferTTL: c.Buffer.TTL.D(), BufferMaxTTL: c.Buffer.MaxTTL.D(), Password: cheap, Log: d.Log,
-		OIDC: NewOIDC(c, db, d.Log), Origin: Origin(c),
+		OIDC: NewOIDC(c, db, d.Log), Origin: Origin(c), Batch: BatchLimits(c),
 	})
 	d.Panel = pn
 	d.Admin = NewAdmin(c, pn, d.Worker, d.Jobs)

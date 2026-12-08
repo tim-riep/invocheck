@@ -32,6 +32,9 @@ each profile, XMP levels, AFRelationship, several XMLs, no XML, broken
 cross-reference, incremental updates, encryption, a very large file) give
 the same exact findings through `POST /api/v1/check` and as a job
 (`TestPDFScenariosAPI`).
+Batch checks are done (2.6: a ZIP or a form of invoices, each file a
+job, with a summary as JSON, CSV and HTML; callbacks for batches and
+panel pages follow).
 Optional encryption at rest of the archive is done too (2.12,
 `blob.encryption`: per-tenant data keys under configured master keys,
 `keys rotate`, `retention encrypt` for older archives).
@@ -428,6 +431,28 @@ client ───────────────▶ queued ─────�
   its report stored in it, BA1), or that the job was still queued at its expiry
   (U4 in server-history.md). An invalid invoice is `done` with verdict
   `invalid`, like the CLI.
+- Batches (`POST /batches`, package `batches`): a ZIP or a multipart
+  form becomes a row of `batches` and one ordinary job (mode `poll`,
+  `jobs.batch_id`, `batch_pos`) per `.xml`/`.pdf` entry. Decision: the
+  files are jobs, not one job with many inputs, so the fair queue, the
+  limits of checks at once, retries, expiry, the per-file reports and
+  the statistics (one event per file) need nothing new. The batch is
+  queued whole or not at all: room for all its files in the queue, the
+  daily quota counted per file (refunded if the batch is refused), and
+  a failure while its files are written removes what was written. Its
+  state is computed from its jobs (`running` while one is queued or
+  running, `expired` when all are); its row goes with the sweep once its
+  jobs are gone. A finished job keeps the hash of its document key
+  (`count_key`, as the measurements hash it), so the summary tells
+  distinct, duplicate and not countable documents without the reports;
+  the findings by rule (summary.json, CSV, HTML) read the reports.
+  Upload limits: `jobs.batch_max_files`, `jobs.batch_max_bytes`
+  uncompressed, each file at most `http.max_body`, entries compressed
+  more than 200:1 (above 1 MiB) refused as ZIP bombs, entries read no
+  further than their header says, at most 4 × max files entries; unsafe
+  entry names (absolute, `..`, control characters) refuse the archive;
+  nested ZIPs, encrypted entries and other extensions are skipped and
+  listed. Not yet: callbacks for batches (501).
 
 ### 2.7 Callbacks
 
@@ -1685,6 +1710,8 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   410; a job still queued at its expiry fails with its callback (U4). A
   job is held while its callback is pending or its archive is due (Z3).
 - The job list pages by a cursor of id and creation time (C1).
+- Batches are jobs of one upload with a summary (2.6); batch callbacks
+  are not done yet.
 - Callbacks: 9 attempts with the same body; the guard resolves and dials
   each address itself and refuses every non-public address in every
   form, with `callback.allow_networks`/`deny_networks` as exceptions

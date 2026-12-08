@@ -45,7 +45,9 @@ type JobResponse struct {
 	Error      string            `json:"error,omitempty"`
 	Links      map[string]string `json:"links,omitempty"`
 	Callback   *CallbackState    `json:"callback,omitempty"`
-	Report     json.RawMessage   `json:"report,omitempty"`
+	// BatchID is the batch the job is a file of.
+	BatchID string          `json:"batch_id,omitempty"`
+	Report  json.RawMessage `json:"report,omitempty"`
 }
 
 // CallbackState is the delivery of a callback job, in GET /jobs/{id}.
@@ -83,7 +85,7 @@ func baseJobResponse(base string, j *store.Job) JobResponse {
 		InputName: j.InputName, InputSize: j.InputSize, Attempts: j.Attempts, CreatedAt: j.CreatedAt,
 		StartedAt: j.StartedAt, FinishedAt: j.FinishedAt, ExpiresAt: j.ExpiresAt, Verdict: j.Summary.Verdict,
 		Valid: j.Summary.Valid, Format: j.Summary.Format, EN16931: j.Summary.EN16931, CIUS: j.Summary.CIUS,
-		Error: j.Error,
+		Error: j.Error, BatchID: j.BatchID,
 	}
 	if d := j.Summary.Duration; d != nil {
 		ms := d.Milliseconds()

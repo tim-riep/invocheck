@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/tim-riep/invocheck/server/api"
+	"github.com/tim-riep/invocheck/server/batches"
 	"github.com/tim-riep/invocheck/server/config"
 )
 
@@ -135,7 +136,7 @@ func TestTenantIsolation(t *testing.T) {
 	}
 
 	// The API, with beta's key.
-	apiRoutes := api.Routes(api.Options{Jobs: f.jobs})
+	apiRoutes := api.Routes(api.Options{Jobs: f.jobs, Batch: batches.Limits{MaxFiles: 1}})
 	if len(apiRoutes) < 5 {
 		t.Fatalf("only %d API routes", len(apiRoutes))
 	}

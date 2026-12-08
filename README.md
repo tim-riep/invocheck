@@ -567,7 +567,9 @@ Wails.
 `invocheck-server` checks invoices over HTTP for several tenants. It is
 built in milestones after [docs/server-design.md](docs/server-design.md);
 with all milestones (M1 to M14) done, it does synchronous checks and asynchronous jobs
-with polling or with a signed callback for the tenants of its database,
+with polling or with a signed callback, and batches of many invoices
+(a ZIP or a form, each file a job, with a summary as JSON, CSV and HTML),
+for the tenants of its database,
 in one process or on worker processes behind a gateway ([Roles](#roles)),
 authenticated by API keys, and keeps every check with its input and
 reports in a buffer for a while. Each tenant has a web panel, and the
@@ -667,6 +669,8 @@ with their defaults; the main ones:
 | `jobs.queue` | `1000` | Asynchronous jobs waiting; beyond it `POST /jobs` is 429 |
 | `jobs.tenant_queue` | `0` (= `jobs.queue`) | Of those, the most of one tenant, so one tenant cannot fill the queue for all; beyond it `POST /jobs` is 429 `tenant_queue_full` |
 | `tenant_limits.concurrent`, `.per_minute`, `.max_upload`, `.daily_quota` | `0` (none) | Defaults of the [tenant limits](#tenant-limits-and-fair-scheduling) for each limit a tenant has not set itself; the bounds of the admin form apply (at most 10000 checks at once, 1000000 requests a minute and 1000000000 checks a day, uploads at least 1KiB) |
+| `jobs.batch_max_files` | `500` | Files of one batch (`POST /batches`, a ZIP or a form); `0` turns batches off. A batch must fit into the queue whole |
+| `jobs.batch_max_bytes` | `512MiB` | All files of a batch together, uncompressed; each file and the upload itself are bounded by `http.max_body` |
 | `jobs.check_timeout` | `120s` | An asynchronous check that takes longer fails |
 | `jobs.no_worker_wait` | `10m` | How long after its submission an asynchronous job waits for a healthy worker (gateway) before it fails; tried again every 5 s meanwhile. 0 fails at once |
 | `jobs.max_attempts` | `3` | Starts of a job (a restart re-queues the jobs that were running; a check whose workers broke the connection counts too, as does a start whose input could not be read from, or report not stored in, a buffer provider out of reach) before it fails |

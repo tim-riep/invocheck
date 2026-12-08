@@ -318,6 +318,12 @@ type Jobs struct {
 	// before it fails; it is tried again every few seconds meanwhile. 0
 	// fails it at once.
 	NoWorkerWait Duration `yaml:"no_worker_wait"`
+	// BatchMaxFiles is the most files of one batch (POST /batches); 0
+	// turns batches off. A batch must also fit into the queue.
+	BatchMaxFiles int `yaml:"batch_max_files"`
+	// BatchMaxBytes is the most bytes of the files of one batch,
+	// uncompressed; a ZIP itself is bounded by http.max_body.
+	BatchMaxBytes Size `yaml:"batch_max_bytes"`
 }
 
 // Workers configures where the checks run: in this process (local) and on
@@ -439,8 +445,9 @@ func Default() Config {
 			MaxUploads:        8,
 		},
 		Tenancy: Tenancy{Addressing: "path"},
-		Jobs:    Jobs{Workers: DefaultSlots(), Queue: 1000, CheckTimeout: Duration(120 * time.Second), MaxAttempts: 3, NoWorkerWait: Duration(10 * time.Minute)},
-		Buffer:  Buffer{TTL: Duration(24 * time.Hour), Sweep: Duration(5 * time.Minute), KeepExpired: Duration(7 * 24 * time.Hour), MaxTTL: Duration(30 * 24 * time.Hour)},
+		Jobs: Jobs{Workers: DefaultSlots(), Queue: 1000, CheckTimeout: Duration(120 * time.Second), MaxAttempts: 3, NoWorkerWait: Duration(10 * time.Minute),
+			BatchMaxFiles: 500, BatchMaxBytes: 512 << 20},
+		Buffer: Buffer{TTL: Duration(24 * time.Hour), Sweep: Duration(5 * time.Minute), KeepExpired: Duration(7 * 24 * time.Hour), MaxTTL: Duration(30 * 24 * time.Hour)},
 		Callback: Callback{
 			Schedule: []Duration{
 				Duration(30 * time.Second), Duration(2 * time.Minute), Duration(10 * time.Minute), Duration(30 * time.Minute),
@@ -849,6 +856,9 @@ func (c *Config) Validate() error {
 	}
 	if c.Jobs.TenantQueue < 0 {
 		add("jobs.tenant_queue must not be negative (0: jobs.queue)")
+	}
+	if c.Jobs.BatchMaxFiles < 0 || c.Jobs.BatchMaxBytes < 0 {
+		add("jobs.batch_max_files and jobs.batch_max_bytes must not be negative")
 	}
 	// The same bounds as the admin form and tenant set-limits.
 	switch l := c.TenantLimits; {

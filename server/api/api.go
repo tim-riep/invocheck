@@ -14,6 +14,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/tim-riep/invocheck/server/batches"
 	"github.com/tim-riep/invocheck/server/callback"
 	"github.com/tim-riep/invocheck/server/checker"
 	"github.com/tim-riep/invocheck/server/httpx"
@@ -39,6 +40,9 @@ type Options struct {
 	// once (the requests a minute and the upload size are its
 	// Middleware's).
 	Limits *limits.Guard
+	// Batch are the limits of a batch upload (POST /batches); without
+	// MaxFiles there is no batch API.
+	Batch batches.Limits
 	// Log gets the errors that are not answered (nil: slog.Default).
 	Log *slog.Logger
 }
@@ -118,6 +122,17 @@ func (o Options) routes() []route {
 			route{"GET /api/v1/jobs/{id}/report.html", o.jobFile(jobs.ReportHTMLFile)},
 			route{"GET /api/v1/jobs/{id}/invoice.xml", o.jobFile(jobs.InvoiceFile)},
 		)
+		if o.Batch.MaxFiles > 0 {
+			rs = append(rs,
+				route{"POST /api/v1/batches", o.submitBatch},
+				route{"GET /api/v1/batches", o.listBatches},
+				route{"GET /api/v1/batches/{id}", o.batch},
+				route{"DELETE /api/v1/batches/{id}", o.deleteBatch},
+				route{"GET /api/v1/batches/{id}/summary.json", o.batchSummary("json")},
+				route{"GET /api/v1/batches/{id}/results.csv", o.batchSummary("csv")},
+				route{"GET /api/v1/batches/{id}/report.html", o.batchSummary("html")},
+			)
+		}
 	}
 	return rs
 }
