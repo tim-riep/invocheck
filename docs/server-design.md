@@ -40,6 +40,9 @@ the mode "mail", answers by SMTP with the HTML reports). Tenant rule
 profiles are done (section 5, "API, jobs and callbacks": a CIUS to
 enforce, severity overrides with an audit trail, own XSLT/Schematron
 rules in a sandbox; panel page and `/api/v1/profile`).
+Invoice facts and search are done (section 5, "API, jobs and
+callbacks": number, date, parties and amount of each checked invoice in
+the API, the panel and batch summaries; `q` searches them).
 A German user handbook for operators and tenants is
 [handbuch.md](handbuch.md); its commands were run against the server,
 and its screenshots (`docs/handbuch/`) come from those runs.
@@ -1756,6 +1759,18 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
 - The job list pages by a cursor of id and creation time (C1).
 - Batches are jobs of one upload with a summary and one callback for
   the whole batch (2.6).
+- Invoice facts and search: a finished job keeps what its
+  BillingDocument says of the invoice (number, issue date, type,
+  currency, seller, buyer, amount due; columns `inv_*` of `jobs`,
+  migration 0021), read on the gateway from the report, so remote
+  workers need no change. The API's job has `invoice`, the list `q`;
+  the panel's checks list shows and searches them, a batch summary
+  has them per file. Decisions: they are buffer data like the invoice
+  itself and are cleared when the job expires (the measurements keep
+  only the hash of the key, as before); the search is a substring
+  match, ignoring case, in a lower-cased column of number, seller and
+  buyer (lowered in Go, so beyond ASCII on SQLite too) and in the file
+  name, without an index: it runs over one tenant's buffered jobs.
 - Tenant rule profiles (`tenant_profiles`, package `profiles`): a CIUS
   to check when the invoice names none or always, severity overrides
   and the tenant's own rules (XSLT/SVRL or a Schematron subset). The

@@ -310,7 +310,11 @@ curl -sS -H "Authorization: Bearer $KEY" "http://localhost:8080$URL/report.html"
 `failed` heißt: der Server konnte nicht prüfen (z. B. Zeitüberschreitung
 nach `jobs.check_timeout`); eine ungültige Rechnung ist `done` mit
 `invalid`. Die Jobs eines Mandanten listet `GET $API/jobs` (Filter `mode`,
-`state`, `verdict`, Blättern mit `before=`).
+`state`, `verdict`, Blättern mit `before=`). `q=` sucht in Rechnungsnummer,
+Verkäufer, Käufer und Dateiname (ohne Groß-/Kleinschreibung), z. B.
+`"$API/jobs?q=RE-2026-0001"`; jeder geprüfte Job nennt unter `invoice`
+Nummer, Datum, Art, Währung, Verkäufer, Käufer und fälligen Betrag der
+Rechnung, bis er abläuft.
 
 ### 3.3 Asynchron mit Callback
 
@@ -462,7 +466,7 @@ Telefon und im dunklen Farbschema.
 |---|---|---|
 | Übersicht | alle | Prüfungen nach Status und Ergebnis, Verlauf der letzten 14 Tage, die letzten zehn Prüfungen, Limits und Verbrauch |
 | Rechnung prüfen | alle | eine Datei hochladen; sie wird sofort geprüft und der Bericht angezeigt |
-| Prüfungen | alle | der Puffer mit Filtern; je Prüfung Rechnung, JSON- und HTML-Bericht, löschen |
+| Prüfungen | alle | der Puffer mit Suche (Rechnungsnummer, Verkäufer, Käufer, Dateiname) und Filtern, je Zeile Nummer, Verkäufer und fälliger Betrag; je Prüfung die Angaben der Rechnung, Rechnung, JSON- und HTML-Bericht, löschen |
 | Stapel | alle | ZIP oder mehrere Dateien hochladen; Ergebnis je Datei, CSV, JSON, Zusammenfassung |
 | Archiv | alle | archivierte Prüfungen (siehe 6.1) mit Download |
 | Statistik | alle | die eigenen Zahlen (Kapitel 5), CSV-Export |

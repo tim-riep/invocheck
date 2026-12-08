@@ -166,7 +166,19 @@ curl -sS -H "Authorization: Bearer $KEY" "$API/jobs?limit=20&mode=poll&state=don
 
 # The invalid ones only (mode, state and verdict go again with before=).
 curl -sS -H "Authorization: Bearer $KEY" "$API/jobs?verdict=invalid" | jq '.jobs[] | {id, input_name}'
+
+# Where is invoice RE-2026-0001? q searches the invoice number, the
+# seller's and buyer's names and the file name, ignoring case.
+curl -sS -H "Authorization: Bearer $KEY" "$API/jobs?q=RE-2026-0001" | jq '.jobs[] | {id, verdict, invoice}'
 ```
+
+A checked job carries `invoice`, what the invoice says of itself, as
+written in it: `number` (BT-1), `issue_date` (BT-2), `type_code` (BT-3),
+`currency` (BT-5), `seller` (BT-27), `buyer` (BT-44) and `amount_due`
+(BT-115); a term the invoice lacks is left out, and the object is gone
+for an input that is no invoice and once the job expired. A batch's
+summary has `invoice_number`, `seller`, `amount_due` and `currency` per
+file (in the CSV as the last four columns).
 
 The `url` of a job (and its `Location`) is a path on the server
 (`/acme/api/v1/jobs/{id}`); put the scheme and host in front of it.

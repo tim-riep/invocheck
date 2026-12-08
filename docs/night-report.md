@@ -427,3 +427,18 @@ schreibt einen BT-8-Code außer 3, 35 und 432 nicht. Offen: Unterpositionen
 (EXTENDED `ParentLineID`, UBL `SubInvoiceLine`) kann das BillingDocument
 nicht abbilden; wie invocheck EXTENDED mit Gruppen- und Detailpositionen
 prüft (BR-CO-10 über alle Positionen), bleibt zu klären.
+
+## Rechnungsangaben und Suche (2026-12-08)
+
+Jede geprüfte Rechnung behält ihre Eckdaten aus dem BillingDocument:
+Nummer (BT-1), Datum (BT-2), Art (BT-3), Währung (BT-5), Verkäufer
+(BT-27), Käufer (BT-44) und fälliger Betrag (BT-115). Die Liste der
+Prüfungen im Panel zeigt Nummer, Verkäufer und Betrag und hat ein
+Suchfeld (Rechnungsnummer, Verkäufer, Käufer, Dateiname, ohne Groß-/
+Kleinschreibung); die Seite einer Prüfung zeigt alle Angaben. Die API
+liefert sie als `invoice` am Job und sucht mit `GET /api/v1/jobs?q=`;
+Stapel-Zusammenfassungen (JSON, CSV, HTML, Panel) und der Datenexport
+nennen sie je Datei. Gewählt, weil Mandanten bisher eine bestimmte
+Rechnung nur über Datum oder Dateiname wiederfanden. Die Angaben liegen
+in der Tabelle `jobs` (Migration 0021) und werden geleert, sobald der
+Job abläuft; Worker brauchen keine Änderung.
