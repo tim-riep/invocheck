@@ -3189,6 +3189,17 @@ and e-mail addresses, and fails the run if it finds one.
   schema and FX-SCH-A-000174 of ZUGFeRD, which allow the payment terms
   once). These are BR-66 and BR-67 of EN 16931, which CEN checks under
   these IDs since its release 1.3.15.
+  A scenario with a PDF also writes every CII document as
+  `<name>-cii.pdf` (a PDF of ZUGFeRD / Factur-X made with
+  `internal/pdfattach/pdfgen`), which must report the same as the XML and
+  nothing about the container: `zugferd-extended-building-supplies-312-lines`
+  (the profile EXTENDED, checked against EN 16931 alone, 312 lines in units
+  of Rec 21 such as XCT, XPX, XRO, XTU) and
+  `xrechnung-2026-library-books-pdf-120-lines` (the profile XRECHNUNG as
+  `xrechnung.xml`, 120 lines with the library discount of § 7 BuchPrG).
+  `telecom-quarter-gln-rare-codes` uses valid codes seldom seen (BT-8 3,
+  GLN 0088, EAS 9930, QAN, SAN, E48, allowance reason 105, note subject
+  SUR, payment means 31) and breaks each of them.
   The test also checks the key the server counts a document by (BT-31 or
   else BT-32, plus BT-1): the UBL and the CII of a scenario have the same
   key, so they count once; `not-countable` has none. `keys.txt` lists the

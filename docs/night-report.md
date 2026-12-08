@@ -408,3 +408,22 @@ Ausgabe). Die Bibliothek trägt das (`invocheck.Profile`,
 (`-cius`, `-severity`, `-rules`). Bericht und JSON zeigen, was das Profil
 geändert hat. Remote-Worker bekommen das Profil mit jeder Prüfung; sie
 müssen vor den Gateways aktualisiert werden.
+
+## Eigene Testbeispiele 2026-12-08
+
+`TestScenarios` kann ein Szenario jetzt auch als PDF schreiben: jedes
+CII-Dokument zusätzlich als `*-cii.pdf` (ZUGFeRD / Factur-X über
+`pdfgen`), das genau dieselben Befunde wie das XML liefern muss und keinen
+Befund des Containers. Neu sind drei Szenarien: eine EXTENDED-Rechnung
+eines Baustoffhändlers mit 312 Positionen (seltene Einheiten aus Rec 21,
+Klassifikation HS, CG, IB, Objektrabatt 64), ein XRechnung-Profil als
+`xrechnung.xml` im PDF mit 120 Positionen (Bibliotheksnachlass nach § 7
+BuchPrG, E-Book-Lizenzen mit Zeitraum je Position) und eine
+Telekommunikationsrechnung mit selten genutzten, gültigen Codes (BT-8 3,
+GLN 0088, EAS 9930, QAN, SAN, E48, 105, SUR, 31), zusammen 17 ungültige
+Varianten mit genauen Regel-IDs. Beobachtet: eine GTIN mit falscher
+Prüfziffer meldet weder EN 16931 noch XRechnung; das Mapping nach CII
+schreibt einen BT-8-Code außer 3, 35 und 432 nicht. Offen: Unterpositionen
+(EXTENDED `ParentLineID`, UBL `SubInvoiceLine`) kann das BillingDocument
+nicht abbilden; wie invocheck EXTENDED mit Gruppen- und Detailpositionen
+prüft (BR-CO-10 über alle Positionen), bleibt zu klären.
