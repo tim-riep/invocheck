@@ -70,12 +70,17 @@ type MailAccount struct {
 	LastPollAt   *time.Time
 	LastError    string
 	UpdatedAt    time.Time
+	// OAuthProvider is the provider of the configuration (mail.oauth)
+	// the mailbox was connected with in the panel: its client and token
+	// URL are used, not TokenURL, ClientID and ClientSecret. "" for a
+	// mailbox set up by hand.
+	OAuthProvider string
 }
 
 const mailCols = `m.tenant_id, t.slug, m.enabled, m.host, m.port, m.security, m.username, m.auth, m.secret, m.token_url,
 	m.client_id, m.client_secret, m.folder, m.done_folder, m.interval_s, m.reply, m.reply_address, m.smtp_host,
 	m.smtp_port, m.smtp_security, m.smtp_username, m.smtp_secret, m.smtp_from, m.next_poll_at, m.last_poll_at,
-	m.last_error, m.updated_at FROM mail_accounts m JOIN tenants t ON t.id = m.tenant_id `
+	m.last_error, m.updated_at, m.oauth_provider FROM mail_accounts m JOIN tenants t ON t.id = m.tenant_id `
 
 func scanMail(row interface{ Scan(...any) error }) (*MailAccount, error) {
 	var a MailAccount
@@ -84,7 +89,7 @@ func scanMail(row interface{ Scan(...any) error }) (*MailAccount, error) {
 	err := row.Scan(&a.TenantID, &a.TenantSlug, &a.Enabled, &a.Host, &a.Port, &a.Security, &a.Username, &a.Auth, &a.Secret,
 		&a.TokenURL, &a.ClientID, &a.ClientSecret, &a.Folder, &a.DoneFolder, &interval, &a.Reply, &a.ReplyAddress,
 		&a.SMTPHost, &a.SMTPPort, &a.SMTPSecurity, &a.SMTPUsername, &a.SMTPSecret, &a.SMTPFrom, &next, &last,
-		&a.LastError, &updated)
+		&a.LastError, &updated, &a.OAuthProvider)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound
 	}
@@ -108,19 +113,33 @@ func (d *DB) MailAccount(ctx context.Context, tenantID int64) (*MailAccount, err
 func (d *DB) SetMailAccount(ctx context.Context, a *MailAccount) error {
 	_, err := d.sql.ExecContext(ctx, `INSERT INTO mail_accounts (tenant_id, enabled, host, port, security, username, auth,
 	secret, token_url, client_id, client_secret, folder, done_folder, interval_s, reply, reply_address, smtp_host, smtp_port,
-	smtp_security, smtp_username, smtp_secret, smtp_from, next_poll_at, last_error, updated_at)
-	VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, '', ?)
+	smtp_security, smtp_username, smtp_secret, smtp_from, next_poll_at, last_error, updated_at, oauth_provider)
+	VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, '', ?, ?)
 	ON CONFLICT (tenant_id) DO UPDATE SET enabled = excluded.enabled, host = excluded.host, port = excluded.port,
 	security = excluded.security, username = excluded.username, auth = excluded.auth, secret = excluded.secret,
 	token_url = excluded.token_url, client_id = excluded.client_id, client_secret = excluded.client_secret,
 	folder = excluded.folder, done_folder = excluded.done_folder, interval_s = excluded.interval_s, reply = excluded.reply,
 	reply_address = excluded.reply_address, smtp_host = excluded.smtp_host, smtp_port = excluded.smtp_port,
 	smtp_security = excluded.smtp_security, smtp_username = excluded.smtp_username, smtp_secret = excluded.smtp_secret,
-	smtp_from = excluded.smtp_from, next_poll_at = 0, last_error = '', updated_at = excluded.updated_at`,
+	smtp_from = excluded.smtp_from, next_poll_at = 0, last_error = '', updated_at = excluded.updated_at,
+	oauth_provider = excluded.oauth_provider`,
 		a.TenantID, a.Enabled, a.Host, a.Port, a.Security, a.Username, a.Auth, a.Secret, a.TokenURL, a.ClientID,
 		a.ClientSecret, a.Folder, a.DoneFolder, int64(a.Interval/time.Second), a.Reply, a.ReplyAddress, a.SMTPHost,
-		a.SMTPPort, a.SMTPSecurity, a.SMTPUsername, a.SMTPSecret, a.SMTPFrom, d.now())
+		a.SMTPPort, a.SMTPSecurity, a.SMTPUsername, a.SMTPSecret, a.SMTPFrom, d.now(), a.OAuthProvider)
 	return err
+}
+
+// ReplaceMailSecret replaces the tenant's stored mailbox secret old by
+// secret (a refresh token the provider rotated) and reports whether it
+// did: not if the account's secret changed meanwhile (saved again in the
+// panel), which is kept.
+func (d *DB) ReplaceMailSecret(ctx context.Context, tenantID int64, old, secret string) (bool, error) {
+	res, err := d.sql.ExecContext(ctx, `UPDATE mail_accounts SET secret = ? WHERE tenant_id = ? AND secret = ?`, secret, tenantID, old)
+	if err != nil {
+		return false, err
+	}
+	n, err := res.RowsAffected()
+	return n == 1, err
 }
 
 // DueMailAccounts returns the enabled accounts whose next poll is due,
