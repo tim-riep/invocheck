@@ -8,10 +8,12 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/tim-riep/invocheck/server/api"
 	"github.com/tim-riep/invocheck/server/batches"
 	"github.com/tim-riep/invocheck/server/config"
+	"github.com/tim-riep/invocheck/server/store"
 )
 
 // TestTenantIsolation walks every registered route of the API, the tenant
@@ -50,6 +52,16 @@ func TestTenantIsolation(t *testing.T) {
 		t.Fatalf("no key of acme: %v", err)
 	}
 	userID := strconv.FormatInt(f.users["member@acme.test"].ID, 10)
+	// A share link of acme's job, which beta must not revoke.
+	_, shareHash := store.NewShareToken()
+	if _, err := f.db.CreateShare(ctx, acme.ID, jobID, "isolationshare", shareHash, "", f.db.Now().Add(time.Hour), ""); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if ss, _ := f.db.Shares(ctx, acme.ID, jobID); len(ss) != 1 {
+			t.Errorf("acme's share link after beta's requests: %v", ss)
+		}
+	})
 	// Markers of acme's data that must not show up in beta's answers.
 	markers := []string{jobID, "member@acme.test"}
 
@@ -57,7 +69,7 @@ func TestTenantIsolation(t *testing.T) {
 	fill := func(pattern string) (method, path string) {
 		method, path, _ = strings.Cut(pattern, " ")
 		path = strings.TrimSuffix(path, "{$}")
-		ids := map[string]string{"{slug}": "acme", "{domain}": "acme.test", "{action}": "disable"}
+		ids := map[string]string{"{slug}": "acme", "{domain}": "acme.test", "{action}": "disable", "{share}": "isolationshare"}
 		switch {
 		case strings.HasPrefix(path, "/panel/retention/"):
 			ids["{id}"] = strconv.FormatInt(archives[0].ID, 10)
@@ -136,7 +148,7 @@ func TestTenantIsolation(t *testing.T) {
 	}
 
 	// The API, with beta's key.
-	apiRoutes := api.Routes(api.Options{Jobs: f.jobs, Callbacks: f.cb, Batch: batches.Limits{MaxFiles: 1}})
+	apiRoutes := api.Routes(api.Options{Jobs: f.jobs, Callbacks: f.cb, Batch: batches.Limits{MaxFiles: 1}, Shares: f.db, ShareURL: ShareURL(testConfig(nil))})
 	if len(apiRoutes) < 5 {
 		t.Fatalf("only %d API routes", len(apiRoutes))
 	}
@@ -230,7 +242,18 @@ func TestTenantIsolationSubdomain(t *testing.T) {
 	if resp, body := bb.get("/panel/jobs"); resp.StatusCode != http.StatusOK || strings.Contains(body, jobID) {
 		t.Fatalf("beta's own jobs page: %s", resp.Status)
 	}
-	ids := map[string]string{"{action}": "disable", "{file}": "invoice.xml"}
+	// A share link of acme's job, which beta must not revoke.
+	_, shareHash := store.NewShareToken()
+	share, err := f.db.CreateShare(ctx, acme.ID, jobID, "isolationshare", shareHash, "", f.db.Now().Add(time.Hour), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if ss, _ := f.db.Shares(ctx, acme.ID, jobID); len(ss) != 1 || ss[0].ID != share.ID {
+			t.Errorf("acme's share link after beta's requests: %v", ss)
+		}
+	})
+	ids := map[string]string{"{action}": "disable", "{file}": "invoice.xml", "{share}": share.ID}
 	open := map[string]bool{"/panel/login": true, "/panel/oidc/start": true, "/panel/oidc/callback": true}
 	for _, rt := range f.pn.Routes() {
 		method, path, _ := strings.Cut(rt, " ")
