@@ -1,0 +1,18 @@
+# Overrides of compose.ha.yml for deploy/ha/load.sh: each gateway also
+# on a port of its own (to measure how long each takes to see a changed
+# limit), callbacks to the load test on the host allowed, and the
+# workers per gateway from HA_WORKERS.
+x-load: &load
+  environment:
+    INVOCHECK_JOBS_WORKERS: "${HA_WORKERS:-2}"
+    INVOCHECK_CALLBACK_ALLOW_PRIVATE: "true"
+    INVOCHECK_CALLBACK_ALLOW_INSECURE: "true"
+  extra_hosts: ["host.docker.internal:host-gateway"]
+
+services:
+  gw1:
+    <<: *load
+    ports: ["${HA_GW1_PORT:-8091}:8080"]
+  gw2:
+    <<: *load
+    ports: ["${HA_GW2_PORT:-8092}:8080"]

@@ -55,7 +55,11 @@ callback deliveries are claimed. H5 is done. H8 is done:
 `deploy/ha/` runs two gateways behind Caddy on one PostgreSQL with the
 buffer in MinIO and one measurement database, and kills one mid-run.
 The limit of checks at once per tenant is counted across the gateways
-on PostgreSQL too (`check_slots`, after the HA review).
+on PostgreSQL too (`check_slots`, after the HA review). A load test of
+several tenants (`loadtest -profile tenants`, `deploy/ha/load.sh`)
+measured both setups; it led to fair turns per tenant in the check
+slots (section 5, "Fairness and limits"; numbers in the README,
+"Capacity and sizing").
 Milestones are listed at the end with their status; each milestone
 updates this document where it changes a decision, and section 5 (with
 server-history.md in detail) records
@@ -226,7 +230,8 @@ server/
   blob/                   the Store interface and providers: fs, sftp, s3
   retention/              archiving of invoices and reports, purge, usage
   loadtest/               load generator of `invocheck-server loadtest`: concurrent
-                          sync checks and polled jobs, rate and latency percentiles
+                          sync checks, polled and callback jobs, several tenants
+                          with bursts, latency and queue-wait percentiles per tenant
   panel/                  html/template panels (tenant, admin, shared), embedded
                           templates and static assets
   deploy/                 Dockerfile, docker-compose.yml, example config
@@ -1755,6 +1760,17 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
 
 - The queue is the jobs table, taken round robin by tenant, with
   `jobs.tenant_queue` places per tenant (V4, B1).
+- The check slots of a process (`jobs.workers`, `workers.slots`) are
+  handed out round robin by tenant too while all are taken: sync checks
+  and job runners used to wait on one channel, first come first
+  served, so a tenant with many sync checks waiting delayed every other
+  tenant by all of them (found with `loadtest -profile tenants`; the
+  quiet tenants' sync p50 fell from about 1 s to 0.25 s in one process,
+  also on PostgreSQL; in the HA stack with the CPUs saturated it stayed
+  at 1 to 2 s, which is open; see "Capacity and sizing" in the README).
+  The decision: fair turns in the slots
+  rather than a separate pool for sync checks, which would leave slots
+  idle when one kind is missing.
 - Per tenant (admin panel, `tenant set-limits`, defaults in
   `tenant_limits`): checks at once (sync 429, jobs wait), API requests a
   minute, largest upload, and a daily quota counted at acceptance and

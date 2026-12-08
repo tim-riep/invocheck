@@ -1789,8 +1789,34 @@ go tool pprof -top -cum /tmp/ics cpu.out
 ```
 
 `-c` is the number of clients with one check at a time each, `-n` the
-checks in all and `-d` the longest run, `-async` the share of jobs,
-`-workers` the slots of the server in the process (`jobs.workers`).
+checks in all and `-d` the longest run, `-async` the share of polled
+jobs, `-callback` that of callback jobs (their callbacks go to a
+receiver of the run on `-callback-listen`, which the server reaches at
+`-callback-url`), `-large N` adds a copy of the first invoice with N more
+lines to the mix, a PDF in `-invoices` is sent as `application/pdf`, and
+`-workers` sets the slots of the server in the process (`jobs.workers`).
+The table shows per mode (sync, async for polled jobs, callback) the
+latency percentiles and, for jobs, the wait: the latency less the time
+of the check (`duration_ms`), that is the time in the queue and until
+the client learnt of the end.
+
+`-profile tenants` loads several tenants at once (for `-d`, 30 s by
+default): `noisy` with `-c` clients, `quiet-1` to `quiet-3` with one
+client each and 250 ms between their checks, and a burst of `-c` more
+clients on `quiet-1` after a third of the run; each sends half its
+checks as jobs (with a receiver, a fifth as callback jobs), and the
+table has a row per tenant and mode. In the process it creates the
+tenants with callback secrets and keeps the configured upload slots and
+queue places; against a stack `-url` holds `{tenant}` and `-keys` names
+each tenant's key. [`deploy/ha/load.sh`](deploy/ha/load.sh) runs it
+through the balancer of the HA stack and then measures how long each
+gateway takes to apply a changed limit.
+
+```sh
+/tmp/ics loadtest -profile tenants -c 8 -large 2000 -lang en
+/tmp/ics loadtest -profile tenants -c 32 -async 0 -callback 0 -d 20s   # a noisy tenant of sync checks
+HA_CLIENTS=8 HA_DURATION=30s deploy/ha/load.sh
+```
 `-config` applies to the server in the process, but its data_dir,
 rate limits, tenant limits and queue sizes are replaced.
 
@@ -1814,6 +1840,53 @@ invoices with that CIUS take 190 ms on average, the others 20 to 25 ms.
 [docs/go-xslt-notes.md](docs/go-xslt-notes.md) has the details for the
 engine (an index of templates per mode made them three times faster in
 an experiment).
+
+### Capacity and sizing
+
+Measured with `loadtest -profile tenants` (8 December 2026) on 4 shared
+CPUs, so runs differ by up to a third; the mix is every invoice of
+`tests/scenarios` plus one with 2000 more lines, half of the checks
+jobs, a fifth of those callback jobs.
+
+| Setup | Load | Checks a second | Sync p50 / p95 | Job p50 / p95 | Job wait p95 |
+|---|---|---|---|---|---|
+| One node, SQLite, `jobs.workers` 4 | noisy 8 clients, 3 quiet, burst | 27 | 275 / 690 ms | 400 ms / 1.2 s | 0.9 to 1.0 s |
+| HA: 2 gateways × 2 workers, PostgreSQL, MinIO, Caddy | the same | 29 | 270 / 640 ms | 355 / 830 ms | 0.7 s |
+| One node, noisy tenant of 32 sync clients | quiet tenants before the fix | 21 to 42 | quiet 0.8 to 1.4 s | quiet 1 to 3 s | |
+| the same | after (slots in turn per tenant) | 21 to 38 | quiet 0.2 to 0.3 s | quiet 0.3 to 0.6 s | |
+
+- **Throughput** follows the CPUs given to checks, about 7 checks a
+  second per CPU for this mix (an XRechnung or UBL invoice costs 20 to
+  25 ms, a ZUGFeRD one about 190 ms); the database, the buffer in S3 and
+  the balancer took little: PostgreSQL stayed under half a CPU and idle
+  between queries under full load. Two gateways on the same CPUs gave
+  what one node gave; they add availability, and throughput only with
+  more CPUs.
+- **Fairness.** The queue of jobs is round robin by tenant, and since
+  this run so are the check slots of a process (sync checks and job
+  runners), so a tenant flooding sync checks no longer holds back the
+  others by all of its own; quiet tenants' jobs waited no longer than
+  the noisy tenant's in every run. In the HA stack under the flood of
+  sync checks (2 slots per gateway, the CPUs saturated) the quiet
+  tenants' few sync checks still took 1 to 2 s, about what the noisy
+  tenant's took; the same server in one process on the same PostgreSQL
+  showed the fair numbers above, so this is open. A per-tenant
+  `concurrent` limit bounds a noisy tenant outright.
+- **Upload slots** (`http.max_uploads`) were never short: bodies up to
+  64 KiB take none, and of the mix only the large invoice took one.
+- **Limits across gateways.** A changed limit of a tenant reached both
+  gateways within the 5 s of their caches: 0.9 to 5.0 s after the
+  change in six rounds, the two gateways within 0.2 s of each other
+  (`deploy/ha/load.sh`).
+- No run had a failed check (no 429, 503 or failed job).
+
+Recommended settings:
+
+| Deployment | Shape | Settings |
+|---|---|---|
+| Small (one office, up to ~5 checks a second at peak) | one all-in-one node, SQLite, 2 to 4 CPUs, 2 GB | `jobs.workers` 0 (the CPUs), the defaults otherwise; `tenant_limits.concurrent` about half the slots if tenants share it |
+| Medium (many tenants, ~5 to 30 checks a second) | one node with 8 to 16 CPUs, or a gateway with remote workers (`workers.slots` = their CPUs, about 500 MB each) | `jobs.tenant_queue` a quarter of `jobs.queue`; `concurrent` per tenant about a quarter of all slots; `http.max_uploads` 16; callbacks for large invoices (`http.sync_timeout` stays 60 s) |
+| Large or HA (above ~30 checks a second, no single point of failure) | 2 or more gateways on PostgreSQL, buffer in S3, measurement on PostgreSQL, behind a balancer; checks on remote workers or in-process (`jobs.workers` = CPUs of each gateway) | as medium; size the CPUs for the peak at ~7 checks a second per CPU plus a third; PostgreSQL 2 CPUs suffice for that; keep the limits' caches (5 s) in mind when changing a tenant's limit |
 
 ### High availability
 
@@ -1960,6 +2033,14 @@ registries (`HA_MINIO_IMAGE` the MinIO image, by default
 `bitnamilegacy/minio`, which holds the server and `mc`); behind a
 TLS-intercepting proxy pass its CA with
 `HA_BUILD_CA=/path/ca.crt`.
+
+`deploy/ha/load.sh` loads the same stack (with
+`deploy/ha/compose.load.yml`: each gateway also on a port of its own,
+`HA_WORKERS` checks at once per gateway, callbacks to the host allowed)
+with `loadtest -profile tenants` through the balancer and then measures
+how long each gateway takes to apply a changed limit of a tenant; it
+uses the image `run.sh` built. Results are in [Capacity and
+sizing](#capacity-and-sizing).
 
 `deploy/e2e/run.sh` tests the compose stack end to end (Docker with
 compose and Go on the host): it builds the image, brings up

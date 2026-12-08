@@ -357,3 +357,19 @@ liefen alle Pulls. MinIO wieder über `bitnamilegacy/minio`.
 CI (`ci.yml`) führt jetzt store, jobs und measure auf PostgreSQL 13 mit
 `-race` aus (die übrigen Store-Pakete dort weiter ohne). Damit sind die
 Schritte 1 und 2 der Empfehlungen der dritten Nacht erledigt.
+
+## HA-Lasttest mehrerer Mandanten 2026-12-08
+
+`invocheck-server loadtest` kann jetzt mehrere Mandanten mit eigenen
+Clients laden (`-profile tenants`: ein lauter, drei leise, ein Burst),
+mit synchronen Prüfungen, gepollten und Callback-Jobs, PDF und großen
+Rechnungen (`-large`), und misst Latenzen und Wartezeiten je Mandant und
+Modus. `deploy/ha/load.sh` fährt das Profil gegen den HA-Stack und misst
+die Verzögerung geänderter Limits je Gateway. Gefunden und behoben: die
+Prüf-Slots eines Prozesses waren first come first served, ein Mandant mit
+vielen synchronen Prüfungen hielt alle anderen auf; jetzt reihum je
+Mandant (leise Mandanten: sync p50 von ca. 1 s auf 0,25 s). Offen: im
+HA-Stack mit gesättigten CPUs blieben die wenigen synchronen Prüfungen
+der leisen Mandanten bei der Flut bei 1 bis 2 s, obwohl derselbe Server
+im Prozess auf derselben PostgreSQL fair misst. Zahlen und Empfehlungen
+im README, „Capacity and sizing“.
