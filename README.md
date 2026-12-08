@@ -1989,7 +1989,11 @@ a TLS-intercepting proxy pass its CA with `E2E_BUILD_CA=/path/ca.crt`
 `compose-server.yaml` plus `blob.encryption` with a random master key):
 the test then expects every object in MinIO and on the SFTP server to be
 sealed, and the usage to count the sealed bytes, while downloads and the
-export give the plaintext. The gateway must be free on port 8080.
+export give the plaintext. `E2E_MAIL=1` adds the GreenMail service of
+the compose profile `mail` (`deploy/e2e/compose.mail.yml`): an owner
+configures acme's mailbox in the panel, a mail with an invoice is sent
+to it, and the test expects the check and the answer in the sender's
+mailbox. The gateway must be free on port 8080.
 
 The server's tests (`server/app`) include three that guard properties
 rather than features: `TestTenantIsolation` walks every route the API,

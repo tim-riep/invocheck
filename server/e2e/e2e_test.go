@@ -341,6 +341,9 @@ func TestStack(t *testing.T) {
 
 	t.Run("minio-stale-uploads", func(t *testing.T) { e.minioStaleUploads(t) })
 	t.Run("pdf", func(t *testing.T) { e.pdf(t) })
+	if os.Getenv("E2E_MAIL_IMAP") != "" {
+		t.Run("mail", func(t *testing.T) { e.mail(t) })
+	}
 	t.Run("limits", func(t *testing.T) { e.limits(t) })
 	// The archives made after the backup: recorded again by the reconcile.
 	t.Run("backup-restore-reconcile", func(t *testing.T) { e.backupRestore(t) })

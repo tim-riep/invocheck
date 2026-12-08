@@ -79,11 +79,27 @@ type sent struct {
 
 type smtpBackend struct {
 	user, pass string
-	mu         sync.Mutex
-	mails      []sent
+	// noAuth: the server offers no AUTH and takes every mail.
+	noAuth bool
+	mu     sync.Mutex
+	mails  []sent
 }
 
-func (b *smtpBackend) NewSession(*smtp.Conn) (smtp.Session, error) { return &smtpSession{b: b}, nil }
+func (b *smtpBackend) NewSession(*smtp.Conn) (smtp.Session, error) {
+	if b.noAuth {
+		return relaySession{&smtpSession{b: b, authed: true}}, nil
+	}
+	return &smtpSession{b: b}, nil
+}
+
+// relaySession is a session without AUTH.
+type relaySession struct{ s *smtpSession }
+
+func (r relaySession) Mail(from string, o *smtp.MailOptions) error { return r.s.Mail(from, o) }
+func (r relaySession) Rcpt(to string, o *smtp.RcptOptions) error   { return r.s.Rcpt(to, o) }
+func (r relaySession) Data(rd io.Reader) error                     { return r.s.Data(rd) }
+func (r relaySession) Reset()                                      {}
+func (r relaySession) Logout() error                               { return nil }
 
 func (b *smtpBackend) received() []sent {
 	b.mu.Lock()
@@ -385,5 +401,40 @@ func TestParse(t *testing.T) {
 	}
 	if a := parse([]byte(strings.ReplaceAll(autoMail, "\n", "\r\n")), 5); !a.automatic || len(a.files) != 0 {
 		t.Errorf("automatic mail: %+v", a)
+	}
+}
+
+// A relay that offers no AUTH gets the answer without credentials; an
+// answer to a fixed address goes there.
+func TestReplyWithoutAuth(t *testing.T) {
+	ctx := context.Background()
+	db, tn, m, _ := setup(t)
+	u, imapPort := fakeIMAP(t, "invoices@acme.test", "pw")
+	be, smtpPort := fakeSMTP(t, "", "")
+	be.noAuth = true
+	appendMail(t, u, invoiceMail)
+	a := &store.MailAccount{TenantID: tn.ID, Enabled: true, Host: "127.0.0.1", Port: imapPort, Security: store.MailPlain,
+		Username: "invoices@acme.test", Auth: store.MailAuthPassword, Secret: "p:pw", Folder: "INBOX", DoneFolder: "Done",
+		Interval: time.Minute, Reply: store.MailReplyAddress, ReplyAddress: "ap@acme.test", SMTPHost: "127.0.0.1",
+		SMTPPort: smtpPort, SMTPSecurity: store.MailPlain, SMTPFrom: "robot@acme.test"}
+	if err := db.SetMailAccount(ctx, a); err != nil {
+		t.Fatal(err)
+	}
+	p := poller(db, m, nil)
+	p.RunOnce(ctx)
+	msgs, _ := db.MailMessages(ctx, tn.ID, 10)
+	if len(msgs) != 1 {
+		t.Fatalf("mails: %d", len(msgs))
+	}
+	for _, id := range msgs[0].Jobs {
+		waitDone(t, db, tn.ID, id)
+	}
+	p.RunOnce(ctx)
+	got := be.received()
+	if len(got) != 1 || got[0].to[0] != "ap@acme.test" || got[0].from != "robot@acme.test" {
+		t.Fatalf("replies: %+v", got)
+	}
+	if st, err := u.Status("Done", &imap.StatusOptions{NumMessages: true}); err != nil || *st.NumMessages != 1 {
+		t.Errorf("done folder: %v", err)
 	}
 }

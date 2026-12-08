@@ -483,7 +483,9 @@ client ───────────────▶ queued ─────�
   (`mail.allow_private`, `mail.allow_networks`); TLS or STARTTLS unless
   `mail.allow_insecure`. Libraries: emersion/go-imap v2, go-message,
   go-smtp, go-sasl (MIT). Tests: an in-memory IMAP server
-  (go-imap's imapmemserver) and a go-smtp server in process.
+  (go-imap's imapmemserver) and a go-smtp server in process; the
+  compose E2E with `E2E_MAIL=1` runs it against GreenMail (profile
+  `mail`). A relay that offers no SMTP AUTH gets no credentials.
 
 ### 2.7 Callbacks
 
@@ -1951,8 +1953,7 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
 - A restore on a new host without the replaced database can give a
   tenant created after the backup an id again (AD4).
 - E-mail ingestion: no IMAP IDLE (polling only), no OAuth2 consent flow
-  in the panel (the owner pastes a refresh or access token), no E2E with
-  a mail server container yet.
+  in the panel (the owner pastes a refresh or access token).
 - Not done: queue weights per tenant, a history of the limits' usage,
   package repositories and signatures, per-tenant check durations on
   the workers.

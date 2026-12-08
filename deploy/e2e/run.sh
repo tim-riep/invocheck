@@ -17,6 +17,8 @@
 #                       TLS-intercepting proxy (passed as build secret)
 #   E2E_PORT            the gateway's port on the host (8080)
 #   E2E_MINIO_PORT      MinIO's port on 127.0.0.1 (19000)
+#   E2E_MAIL=1          also the e-mail ingestion against GreenMail (the
+#                       compose profile "mail", compose.mail.yml)
 #   E2E_ENCRYPT=1       the gateway encrypts the archive at rest: its
 #                       configuration is compose-server.yaml with
 #                       blob.encryption and a random master key added
@@ -50,6 +52,10 @@ if [ "${E2E_ENCRYPT:-}" = 1 ]; then
 	printf 'services:\n  server:\n    volumes:\n      - %s/server.yaml:/etc/invocheck/server.yaml:ro\n' "$enc" >"$enc/compose.yml"
 	files+=(-f "$enc/compose.yml")
 	export E2E_ENCRYPTED=1
+fi
+if [ "${E2E_MAIL:-}" = 1 ]; then
+	files+=(-f "$root/deploy/e2e/compose.mail.yml" --profile mail)
+	export E2E_MAIL_SMTP=127.0.0.1:13025 E2E_MAIL_IMAP=127.0.0.1:13143
 fi
 compose=(docker compose -p invocheck-e2e "${files[@]}")
 if [ "$port" != 8080 ]; then

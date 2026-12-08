@@ -176,7 +176,9 @@ func (p *Poller) send(ctx context.Context, a *store.MailAccount, c creds, from, 
 		cl = smtp.NewClient(conn)
 	}
 	defer cl.Close()
-	if user != "" {
+	// A server that offers no AUTH (a relay that trusts its network)
+	// gets no credentials.
+	if ok, _ := cl.Extension("AUTH"); user != "" && ok {
 		var sc sasl.Client
 		if oauth {
 			if sc, err = p.saslClient(ctx, a, c); err != nil {

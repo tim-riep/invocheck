@@ -1,0 +1,11 @@
+# The e-mail ingestion in the end-to-end test (deploy/e2e/run.sh with
+# E2E_MAIL=1): GreenMail is published on the loopback interface for the
+# test, and the gateway may reach it on the compose network without TLS.
+services:
+  server:
+    environment:
+      INVOCHECK_MAIL_ALLOW_PRIVATE: "true"
+      INVOCHECK_MAIL_ALLOW_INSECURE: "true"
+      INVOCHECK_MAIL_TICK: 1s
+  mail:
+    ports: ["127.0.0.1:13025:3025", "127.0.0.1:13143:3143"]
