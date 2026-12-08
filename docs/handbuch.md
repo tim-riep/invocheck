@@ -428,9 +428,10 @@ die Mail wandert in den Ordner der erledigten Mails. Sind alle Prüfungen
 einer Mail fertig, geht die Antwort hinaus: eine Zeile je Rechnung
 (Ergebnis, Format, Prüfungs-ID) und die HTML-Berichte als Anhang.
 Automatische Mails (`Auto-Submitted`, Listen, `Precedence: bulk`,
-Unzustellbarkeitsmeldungen) werden
-nicht beantwortet. Ist die Warteschlange voll oder das Tageskontingent
-verbraucht, bleibt die Mail für die nächste Abfrage liegen. Passwörter
+Unzustellbarkeitsmeldungen) werden dem Absender nicht beantwortet; an
+eine feste Adresse geht die Antwort auch für automatische Mails, aber nie
+für Antworten und Unzustellbarkeitsmeldungen. Ist die Warteschlange voll
+oder das Tageskontingent verbraucht, bleibt die Mail für die nächste Abfrage liegen. Passwörter
 und Tokens sind nur schreibbar und werden mit Verschlüsselung (Kapitel
 6.2) versiegelt gespeichert. Mailserver müssen öffentlich und mit TLS
 erreichbar sein, außer `mail.allow_private` / `mail.allow_insecure`

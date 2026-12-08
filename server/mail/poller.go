@@ -351,11 +351,19 @@ func (p *Poller) take(ctx context.Context, a *store.MailAccount, raw []byte, siz
 }
 
 // replyTo is where the answer to a mail goes: "" for none. No mail is
-// answered that is itself automatic (Auto-Submitted, a list, bulk), or
-// that came from the address the replies are sent from.
+// answered to its sender that is itself automatic (Auto-Submitted, a
+// list, bulk), or that came from the address the replies are sent from.
+// The fixed address gets the answers of automatic mails too (an ERP's
+// auto-generated invoices), but not of answers and bounces, nor of a mail
+// from the replies' address: an answer that comes back to the mailbox
+// (the fixed address forwards to it, or bounces) is not answered again
+// (review BV2).
 func replyTo(a *store.MailAccount, m *parsed) string {
 	switch a.Reply {
 	case store.MailReplyAddress:
+		if m.answer || strings.EqualFold(m.from, fromAddress(a)) {
+			return ""
+		}
 		return a.ReplyAddress
 	case store.MailReplySender:
 		if m.automatic || m.replyAddr == "" || strings.EqualFold(m.replyAddr, fromAddress(a)) {

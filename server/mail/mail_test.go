@@ -453,3 +453,36 @@ func TestReplyWithoutAuth(t *testing.T) {
 		t.Errorf("done folder: %v", err)
 	}
 }
+
+// Where the answer of a mail goes: an automatic mail is answered to the
+// fixed address but not to its sender; an answer, a bounce and a mail
+// from the replies' own address are answered nowhere (reviews BV1, BV2).
+func TestReplyTo(t *testing.T) {
+	mk := func(head string) *parsed {
+		return parse([]byte(strings.ReplaceAll(head+"Content-Type: text/plain\n\nhi\n", "\n", "\r\n")), 5)
+	}
+	sender := &store.MailAccount{Reply: store.MailReplySender, Username: "invoices@acme.test"}
+	fixed := &store.MailAccount{Reply: store.MailReplyAddress, ReplyAddress: "ap@acme.test", Username: "invoices@acme.test",
+		SMTPFrom: "robot@acme.test"}
+	for _, c := range []struct {
+		name, head        string
+		toSender, toFixed string
+	}{
+		{"plain", "From: alice@example.com\n", "alice@example.com", "ap@acme.test"},
+		{"reply-to", "From: alice@example.com\nReply-To: ap@example.com\n", "ap@example.com", "ap@acme.test"},
+		{"generated", "From: erp@example.com\nAuto-Submitted: auto-generated\n", "", "ap@acme.test"},
+		{"list", "From: alice@example.com\nList-Id: <l.example.com>\n", "", "ap@acme.test"},
+		{"own answer", "From: invocheck <robot@acme.test>\nAuto-Submitted: auto-replied\n", "", ""},
+		{"from the replies' address", "From: robot@acme.test\n", "robot@acme.test", ""},
+		{"bounce", "From: MAILER-DAEMON@mx.acme.test\n", "", ""},
+		{"out of office", "From: bob@example.com\nAuto-Submitted: auto-replied\n", "", ""},
+	} {
+		m := mk(c.head)
+		if got := replyTo(sender, m); got != c.toSender {
+			t.Errorf("%s, to the sender: %q, want %q", c.name, got, c.toSender)
+		}
+		if got := replyTo(fixed, m); got != c.toFixed {
+			t.Errorf("%s, to the fixed address: %q, want %q", c.name, got, c.toFixed)
+		}
+	}
+}

@@ -23,6 +23,7 @@ type parsed struct {
 	replyAddr string // Reply-To, else From
 	subject   string
 	automatic bool // Auto-Submitted, a list or bulk mail
+	answer    bool // an automatic answer (auto-replied) or a bounce
 	files     []file
 	skipped   []string
 }
@@ -58,8 +59,8 @@ func parse(raw []byte, maxFiles int) *parsed {
 	}
 	auto := strings.ToLower(strings.TrimSpace(h.Get("Auto-Submitted")))
 	prec := strings.ToLower(strings.TrimSpace(h.Get("Precedence")))
-	m.automatic = (auto != "" && auto != "no") || h.Get("List-Id") != "" || prec == "bulk" || prec == "list" || prec == "junk" ||
-		bounce(h.Header, m.from)
+	m.answer = auto == "auto-replied" || bounce(h.Header, m.from)
+	m.automatic = (auto != "" && auto != "no") || h.Get("List-Id") != "" || prec == "bulk" || prec == "list" || prec == "junk" || m.answer
 	for n := 0; n < maxParts; n++ {
 		p, err := r.NextPart()
 		if errors.Is(err, io.EOF) {

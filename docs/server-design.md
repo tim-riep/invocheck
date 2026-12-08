@@ -495,7 +495,11 @@ client ───────────────▶ queued ─────�
   it twice; a mail whose invoices find no room in the queue or the daily
   quota stays in the folder. The answer is sent by the poller once all
   the mail's jobs have ended (state in `mail_messages`, up to five
-  attempts), never to an automatic mail (also a bounce: `multipart/report`, the null return path, a mailer daemon; review BV1). Secrets are sealed with the
+  attempts), never to an automatic
+  mail's sender (also a bounce: `multipart/report`, the null return
+  path, a mailer daemon; review BV1); a fixed address gets those of
+  automatic mails, not of answers, bounces and the answers' own address
+  (BV2). Secrets are sealed with the
   tenant's data key (`seal.SealSecret`, "s:" prefix) when
   `blob.encryption` is on, else stored in the clear ("p:"), as the OIDC
   client secret; a new server host asks for the secret again. Servers,

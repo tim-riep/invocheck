@@ -1075,6 +1075,9 @@ user and password if it needs others. A mail that is itself automatic
 bounce) or that came from the
 answers' own address is not answered, and the answers carry
 `Auto-Submitted: auto-replied`, so two robots do not answer each other.
+Answers to a fixed address are sent for automatic mails too, but never
+for answers, bounces or mails from the answers' own address, so an
+answer that comes back to the mailbox is not answered again.
 An answer is tried up to five times, at each poll.
 
 The passwords, tokens and client secrets are written only (never shown
