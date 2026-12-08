@@ -51,6 +51,11 @@ type Settings struct {
 	// RequireTwoFactor (set by the tenant's owners) makes each user who
 	// has a password set up a second factor before using the panel.
 	RequireTwoFactor bool `json:"require_2fa,omitempty"`
+	// Notify is who gets the tenant's e-mail notifications (NotifyOwners,
+	// NotifyAddresses, NotifyOff), NotifyTo the addresses of
+	// NotifyAddresses (set by the tenant's owners).
+	Notify   string   `json:"notify,omitempty"`
+	NotifyTo []string `json:"notify_to,omitempty"`
 	// OIDCAllowed lets the tenant's owners configure an OIDC login.
 	OIDCAllowed bool `json:"oidc_allowed,omitempty"`
 	// Limits are the tenant's limits, set by a platform administrator.
