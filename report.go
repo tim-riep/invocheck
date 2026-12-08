@@ -253,7 +253,10 @@ type Report struct {
 	// Container describes the PDF the checked XML was embedded in; nil
 	// for an XML input.
 	Container *Container `json:"container,omitempty"`
-	Findings  []Finding  `json:"findings"`
+	// Document holds the main facts of the invoice (number, date,
+	// seller, buyer, total); nil if it could not be mapped.
+	Document *Document `json:"document,omitempty"`
+	Findings []Finding `json:"findings"`
 	// Profile says what the Profile of the check changed; nil without one.
 	Profile *AppliedProfile `json:"profile,omitempty"`
 	// BillingDocument is the result of the mapping, or the input itself if

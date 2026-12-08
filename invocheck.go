@@ -309,6 +309,9 @@ func (c *Checker) check(ctx context.Context, data []byte, lang string, skipHTML 
 			r.Profile.Overrides = applySeverities(p, r.Findings)
 		}
 		r.Valid, r.Verdict = verdict(r)
+		if r.BillingDocument != nil {
+			r.Document = documentOf(r.BillingDocument)
+		}
 		if !skipHTML {
 			r.HTML = c.renderHTML(r, lang, view)
 		}
