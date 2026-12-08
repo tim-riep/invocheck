@@ -49,7 +49,9 @@ type Options struct {
 	// RootCAs, if set, are the CAs the servers' certificates are checked
 	// against (tests).
 	RootCAs *x509.CertPool
-	// HTTPClient fetches OAuth2 tokens (nil: http.DefaultClient).
+	// HTTPClient fetches OAuth2 tokens (nil: a client that dials only
+	// addresses the Policy allows, through no proxy and without
+	// following redirects: the token URL is the tenant's).
 	HTTPClient *http.Client
 	// Tick is how often due accounts are looked for (default 15s);
 	// Timeout bounds a connection (default 60s).
@@ -95,13 +97,14 @@ func New(o Options) *Poller {
 	if o.Resolver == nil {
 		o.Resolver = netResolver{}
 	}
-	if o.HTTPClient == nil {
-		o.HTTPClient = http.DefaultClient
-	}
 	if o.Log == nil {
 		o.Log = slog.Default()
 	}
-	return &Poller{o: o, wake: make(chan struct{}, 1)}
+	p := &Poller{o: o, wake: make(chan struct{}, 1)}
+	if p.o.HTTPClient == nil {
+		p.o.HTTPClient = p.tokenClient()
+	}
+	return p
 }
 
 // MinInterval is the shortest poll interval of an account.

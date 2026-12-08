@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"net/http"
 	"strconv"
 	"time"
 
@@ -35,6 +36,34 @@ func (p *Poller) dial(ctx context.Context, host string, port int) (net.Conn, err
 		errs = append(errs, err)
 	}
 	return nil, fmt.Errorf("connecting to %s:%d: %w", host, port, errors.Join(errs...))
+}
+
+// tokenClient is the HTTP client of the OAuth2 token requests. The token
+// URL is the tenant's, so it is dialled like the mail servers: only at an
+// address the policy allows (review BT1), never through a proxy of the
+// environment, and a redirect is not followed (it could lead anywhere).
+func (p *Poller) tokenClient() *http.Client {
+	tr := &http.Transport{
+		Proxy: nil,
+		DialContext: func(ctx context.Context, _, addr string) (net.Conn, error) {
+			host, port, err := net.SplitHostPort(addr)
+			if err != nil {
+				return nil, err
+			}
+			n, err := strconv.Atoi(port)
+			if err != nil {
+				return nil, err
+			}
+			return p.dial(ctx, host, n)
+		},
+		TLSClientConfig:        &tls.Config{MinVersion: tls.VersionTLS12, RootCAs: p.o.RootCAs},
+		TLSHandshakeTimeout:    p.o.Timeout,
+		ResponseHeaderTimeout:  p.o.Timeout,
+		DisableKeepAlives:      true,
+		MaxResponseHeaderBytes: 16 << 10,
+	}
+	return &http.Client{Transport: tr, Timeout: p.o.Timeout,
+		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 }
 
 // tlsConfig is the TLS configuration for host.
