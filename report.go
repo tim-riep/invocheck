@@ -122,9 +122,13 @@ const (
 	// SourcePDF: the PDF the invoice XML is embedded in (ZUGFeRD,
 	// Factur-X), see Report.Container.
 	SourcePDF
+	// SourceProfile: the rules of the Profile of the check (Profile.Rules),
+	// checked on the BillingDocument. Like those of a CIUS, their errors
+	// make an invoice one to reject, not one against EN 16931.
+	SourceProfile
 )
 
-var sourceNames = [...]string{"input", "syntax", "mapping", "schema", "rules", "cius", "en16931", "pdf"}
+var sourceNames = [...]string{"input", "syntax", "mapping", "schema", "rules", "cius", "en16931", "pdf", "profile"}
 
 // String returns the identifier of the source, for example "schema".
 func (s Source) String() string {
@@ -139,7 +143,7 @@ func (s Source) Title(lang string) string { return msg(lang, "src-"+s.String()) 
 
 // onBilling reports whether the findings of a source are found on the
 // BillingDocument: their locations are paths there at first.
-func onBilling(s Source) bool { return s == SourceSchema || s == SourceRules }
+func onBilling(s Source) bool { return s == SourceSchema || s == SourceRules || s == SourceProfile }
 
 // linked reports whether the findings of a source are linked to the values
 // of the report: through their place in the BillingDocument, or the business
@@ -184,6 +188,9 @@ type Finding struct {
 	Col  int `json:"col,omitempty"`
 	// Code is the W3C error code of a schema error, where given.
 	Code string `json:"code,omitempty"`
+	// Original is the severity of the finding before Profile.Severities
+	// changed it; nil if it did not.
+	Original *Severity `json:"originalSeverity,omitempty"`
 }
 
 // Verdict is the overall result of a check, for the receiver of an invoice.
@@ -247,6 +254,8 @@ type Report struct {
 	// for an XML input.
 	Container *Container `json:"container,omitempty"`
 	Findings  []Finding  `json:"findings"`
+	// Profile says what the Profile of the check changed; nil without one.
+	Profile *AppliedProfile `json:"profile,omitempty"`
 	// BillingDocument is the result of the mapping, or the input itself if
 	// it is a BillingDocument. It is empty if no mapping was possible.
 	BillingDocument []byte `json:"-"`
@@ -263,6 +272,9 @@ func (r *Report) Explanation() string {
 	case VerdictInvalid:
 		return msg(r.Language, "invalid-text")
 	case VerdictReject:
+		if r.CIUS == "" || !r.fatalOf(SourceCIUS) || (r.Profile != nil && r.Profile.CIUS != "") {
+			return msg(r.Language, "reject-profile-text")
+		}
 		return msg(r.Language, "reject-text", r.CIUS)
 	case VerdictValid:
 		if r.CIUS != "" {
@@ -271,6 +283,16 @@ func (r *Report) Explanation() string {
 		return msg(r.Language, "valid-text")
 	}
 	return ""
+}
+
+// fatalOf reports whether a finding of the source is fatal.
+func (r *Report) fatalOf(s Source) bool {
+	for _, f := range r.Findings {
+		if f.Severity == Fatal && f.Source == s {
+			return true
+		}
+	}
+	return false
 }
 
 // Count returns the number of findings of severity s.

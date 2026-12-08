@@ -48,6 +48,9 @@ type Options struct {
 	// one check better than MaxInputSize alone: 64 MiB of empty elements
 	// are 16 million nodes. An invoice line has some hundred nodes.
 	MaxNodes int
+	// Profile changes how invoices are judged: the CIUS to check, the
+	// severity of rules and rules of its own; nil for none. See Profile.
+	Profile *Profile
 }
 
 const (
@@ -246,7 +249,7 @@ func normLanguage(lang string) (string, error) {
 // returned if the check itself could not be done (ctx was cancelled); every
 // problem of the input, including a file that is no XML, is a finding.
 func (c *Checker) Check(ctx context.Context, data []byte) (*Report, error) {
-	return c.check(ctx, data, c.opts.Language, c.opts.SkipHTML)
+	return c.check(ctx, data, c.opts.Language, c.opts.SkipHTML, c.opts.Profile)
 }
 
 // CheckLanguage is Check in another language than that of the options. It
@@ -256,11 +259,11 @@ func (c *Checker) CheckLanguage(ctx context.Context, data []byte, lang string) (
 	if err != nil {
 		return nil, err
 	}
-	return c.check(ctx, data, l, c.opts.SkipHTML)
+	return c.check(ctx, data, l, c.opts.SkipHTML, c.opts.Profile)
 }
 
-// CheckWith is Check with the Language and SkipHTML of o instead of those
-// of the Checker's options; the other fields of o are ignored. It uses the
+// CheckWith is Check with the Language, SkipHTML and Profile of o instead
+// of those of the Checker's options; the other fields of o are ignored. It uses the
 // same compiled stylesheets, so a server can build the HTML report for some
 // requests only.
 func (c *Checker) CheckWith(ctx context.Context, data []byte, o Options) (*Report, error) {
@@ -268,7 +271,7 @@ func (c *Checker) CheckWith(ctx context.Context, data []byte, o Options) (*Repor
 	if err != nil {
 		return nil, err
 	}
-	return c.check(ctx, data, l, o.SkipHTML)
+	return c.check(ctx, data, l, o.SkipHTML, o.Profile)
 }
 
 // Check is a convenience that creates a Checker, checks one invoice and
@@ -283,15 +286,27 @@ func Check(ctx context.Context, data []byte, opts Options) (*Report, error) {
 	return c.Check(ctx, data)
 }
 
-func (c *Checker) check(ctx context.Context, data []byte, lang string, skipHTML bool) (*Report, error) {
+func (c *Checker) check(ctx context.Context, data []byte, lang string, skipHTML bool, p *Profile) (*Report, error) {
 	start := time.Now()
 	r := &Report{Language: lang}
+	if !p.active() {
+		p = nil
+	}
+	if p != nil {
+		r.Profile = &AppliedProfile{Name: p.Name}
+		if p.Rules != nil {
+			r.Profile.Rules = p.Rules.name
+		}
+	}
 	view := "" // the view of the invoice, once rendered
 	finish := func() (*Report, error) {
 		// A run stopped by ctx reports an error as a finding; the check
 		// as a whole is not done then.
 		if err := ctx.Err(); err != nil {
 			return nil, err
+		}
+		if p != nil {
+			r.Profile.Overrides = applySeverities(p, r.Findings)
 		}
 		r.Valid, r.Verdict = verdict(r)
 		if !skipHTML {
@@ -410,8 +425,16 @@ func (c *Checker) check(ctx context.Context, data []byte, lang string, skipHTML 
 				}
 			}
 		}
-		// The rules of the CIUS the invoice names.
-		late, err := c.checkCIUS(ctx, r, r.BillingDocument, data, format, lang, &found)
+		// The rules of the profile, on the same BillingDocument.
+		if p != nil && p.Rules != nil {
+			fs, err := p.Rules.findings(ctx, r.BillingDocument, lang)
+			if err != nil {
+				return nil, err
+			}
+			found = append(found, fs...)
+		}
+		// The rules of the CIUS the invoice names, or the profile.
+		late, err := c.checkCIUS(ctx, r, r.BillingDocument, data, format, lang, &found, p)
 		if err != nil {
 			return nil, err
 		}
@@ -439,10 +462,19 @@ func (c *Checker) check(ctx context.Context, data []byte, lang string, skipHTML 
 // findings of the CIUS are returned: their locations are paths of the
 // original document already, and BillingLocation is found through the
 // source paths of the mapping.
-func (c *Checker) checkCIUS(ctx context.Context, r *Report, billing, data []byte, format Format, lang string, found *[]Finding) ([]Finding, error) {
-	ci, applies := ciusFor(billing)
+func (c *Checker) checkCIUS(ctx context.Context, r *Report, billing, data []byte, format Format, lang string, found *[]Finding, p *Profile) ([]Finding, error) {
+	spec, issued := billingFacts(billing)
+	ci, applies := ciusForSpec(spec, issued)
+	// A profile checks its CIUS if the invoice names none (or only EN
+	// 16931), or always if forced.
+	if p != nil && p.CIUS != "" && (p.ForceCIUS || ci == nil || ci.Shared) {
+		if pc, pa := ciusForSpec(p.CIUS, issued); pc != nil && (ci == nil || pc.Name != ci.Name || !applies) {
+			r.Profile.Forced = ci != nil && !ci.Shared && !pc.names(strings.TrimSpace(spec))
+			ci, applies = pc, pa
+			r.Profile.CIUS = pc.Name
+		}
+	}
 	if ci == nil {
-		spec, _ := billingFacts(billing)
 		if name, ok := notIncluded[strings.TrimSpace(spec)]; ok {
 			*found = append(*found, Finding{
 				Severity: Warning, Source: SourceCIUS,
@@ -456,7 +488,6 @@ func (c *Checker) checkCIUS(ctx context.Context, r *Report, billing, data []byte
 		if ci.Shared {
 			return nil, nil
 		}
-		_, issued := billingFacts(billing)
 		*found = append(*found, Finding{
 			Rule: "BR-INVOCHECK-3", Severity: Warning, Source: SourceRules,
 			Message:  msg(lang, "cius-out-of-time", ci.Name, ci.period(lang), formatDate(strings.TrimSpace(issued), lang)),
@@ -607,15 +638,15 @@ func issueLocation(format Format) string {
 	return "/Invoice[1]/cbc:IssueDate[1]"
 }
 
-// verdict judges a report: the fatal findings of a CIUS do not make an
-// invoice invalid, they make it one to reject.
+// verdict judges a report: the fatal findings of a CIUS or of the rules of a
+// profile do not make an invoice invalid, they make it one to reject.
 func verdict(r *Report) (bool, Verdict) {
 	en, cius := 0, 0
 	for _, f := range r.Findings {
 		if f.Severity != Fatal {
 			continue
 		}
-		if f.Source == SourceCIUS {
+		if f.Source == SourceCIUS || f.Source == SourceProfile {
 			cius++
 		} else {
 			en++

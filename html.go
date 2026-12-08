@@ -149,7 +149,7 @@ func displayOrder(fs []Finding) []int {
 // errors against the CIUS, warnings, notes.
 func group(f Finding) int {
 	switch {
-	case f.Severity == Fatal && f.Source != SourceCIUS:
+	case f.Severity == Fatal && f.Source != SourceCIUS && f.Source != SourceProfile:
 		return 0
 	case f.Severity == Fatal:
 		return 1
@@ -165,6 +165,12 @@ func groupTitle(g int, r *Report, lang string) string {
 	case 0:
 		return msg(lang, "fatal")
 	case 1:
+		if r.CIUS == "" || !r.fatalOf(SourceCIUS) {
+			return msg(lang, "profile-fatal")
+		}
+		if r.fatalOf(SourceProfile) {
+			return msg(lang, "cius-fatal", r.CIUS) + " · " + msg(lang, "profile-fatal")
+		}
 		return msg(lang, "cius-fatal", r.CIUS)
 	case 2:
 		return msg(lang, "warning")
@@ -406,6 +412,36 @@ func findingsSection(r *Report, lang string, order []int, targets map[int]string
 		}
 		b.WriteString(`<p class="verdict-meta">` + meta + `</p>`)
 	}
+	if p := r.Profile; p != nil {
+		meta := e(msg(lang, "profile"))
+		if p.Name != "" {
+			meta += ` „` + e(p.Name) + `“`
+		}
+		var parts []string
+		if p.CIUS != "" {
+			t := e(msg(lang, "profile-cius")) + `: ` + e(p.CIUS)
+			if p.Forced {
+				t += ` (` + e(msg(lang, "profile-forced")) + `)`
+			}
+			parts = append(parts, t)
+		}
+		if p.Rules != "" {
+			parts = append(parts, e(msg(lang, "profile-rules"))+`: `+e(p.Rules))
+		}
+		var ov []string
+		for _, o := range p.Overrides {
+			if o.Changed > 0 {
+				ov = append(ov, e(o.Rule)+` → `+e(o.Severity.Title(lang)))
+			}
+		}
+		if len(ov) > 0 {
+			parts = append(parts, e(msg(lang, "profile-overrides"))+`: `+strings.Join(ov, ", "))
+		}
+		if len(parts) > 0 {
+			meta += `: ` + strings.Join(parts, ` · `)
+		}
+		b.WriteString(`<p class="verdict-meta profile">` + meta + `</p>`)
+	}
 	b.WriteString(`</div>`)
 
 	if len(r.Findings) == 0 {
@@ -424,6 +460,9 @@ func findingsSection(r *Report, lang string, order []int, targets map[int]string
 			}
 			b.WriteString(`</div><p class="finding-text">` + e(f.Message) + `</p><p class="finding-meta">`)
 			b.WriteString(`<span>` + e(msg(lang, "source")) + `: ` + e(f.Source.Title(lang)) + `</span>`)
+			if f.Original != nil {
+				b.WriteString(`<span class="overridden">` + e(msg(lang, "overridden", f.Original.Title(lang))) + `</span>`)
+			}
 			if f.Location != "" {
 				b.WriteString(`<span>` + e(msg(lang, "location")) + `: <code>` + e(f.Location) + `</code></span>`)
 			}

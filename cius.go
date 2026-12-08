@@ -237,7 +237,12 @@ func billingFacts(doc []byte) (spec, issued string) {
 // validity of all releases of the identifier, as one CIUS. It returns nil if
 // the document names no CIUS.
 func ciusFor(doc []byte) (*CIUS, bool) {
-	spec, issued := billingFacts(doc)
+	return ciusForSpec(billingFacts(doc))
+}
+
+// ciusForSpec is ciusFor with the specification identifier and the issue
+// date given.
+func ciusForSpec(spec, issued string) (*CIUS, bool) {
 	spec = strings.TrimSpace(spec)
 	t, err := time.Parse("2006-01-02", strings.TrimSpace(issued))
 	var all *CIUS
