@@ -2395,6 +2395,61 @@ var scenarios = []scenario{
 		{name: "freight-reason-code", about: "the freight with the reason code FRT, which UNTDID 7161 does not list",
 			edits: []edit{{"<ReasonCode>FC</ReasonCode>", "<ReasonCode>FRT</ReasonCode>"}}, expect: rulesFor("BR-CL-20")},
 	}},
+	// Sub-invoice lines (cac:SubInvoiceLine), which only the extension of
+	// XRechnung allows, written by hand as a BillingDocument cannot hold
+	// them: in UBL they raise warnings only and do not count in BT-106; in
+	// CII the same invoice without them, since sub-lines there
+	// (ram:ParentLineID) are lines of their own to EN 16931.
+	{name: "handwritten-xrechnung-extension-sub-invoice-lines", key: vatKey("DE812457300", "CW-2026-12-0057"), handwritten: true},
+	// The profile EN 16931 of ZUGFeRD (COMFORT of old), the most common
+	// e-invoice in Germany, as factur-x.xml in a PDF: an office supplier's
+	// month of 264 lines at 19, 7 and 0 % (postage stamps at face value,
+	// exempt), prices per hundred, gross prices with a price discount, line
+	// allowances and charges, collected by direct debit.
+	{name: "zugferd-en16931-pdf-office-supplies-264-lines", cius: zugferdEN16931, key: vatKey("DE271938462", "BW-2026-12-04417"), pdf: &scenarioPDF{"factur-x.xml", "EN 16931"}, variants: []scenarioVariant{
+		{name: "stamps-at-19", about: "the postage stamps of line 88 at 19 % on their line, the breakdowns unchanged",
+			edits: []edit{{"<PurchaseOrderLineReference>880</PurchaseOrderLineReference>\n    <PriceDetails><NetPrice>9.50</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate>", "<PurchaseOrderLineReference>880</PurchaseOrderLineReference>\n    <PriceDetails><NetPrice>9.50</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate>"}}, expect: rulesFor("BR-E-08", "BR-S-08")},
+		{name: "stamps-exemption-reason", about: "the exempt postage stamps without exemption reason (BT-120)",
+			edits: []edit{{"<ExemptionReason>Steuerfrei nach § 4 Nr. 8 Buchst. i UStG (amtliche Wertzeichen zum aufgedruckten Wert)</ExemptionReason>", ""}}, expect: rulesFor("BR-E-10")},
+		{name: "stamps-vat", about: "VAT of 97.85 on the exempt postage stamps in their breakdown (BT-117), the totals unchanged",
+			edits: []edit{{"<VATAmount>0.00</VATAmount><VATCategoryCode>E</VATCategoryCode>", "<VATAmount>97.85</VATAmount><VATCategoryCode>E</VATCategoryCode>"}}, expect: rulesFor("BR-CO-14", "BR-CO-17", "BR-E-09")},
+		{name: "line-allowance-reason", about: "the quantity discount of line 23 without reason (BT-139) or code (BT-140)",
+			edits: []edit{{"<PurchaseOrderLineReference>230</PurchaseOrderLineReference>\n    <Allowance><Amount>0.77</Amount><BaseAmount>25.60</BaseAmount><Percentage>3</Percentage><Reason>Mengenrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>", "<PurchaseOrderLineReference>230</PurchaseOrderLineReference>\n    <Allowance><Amount>0.77</Amount><BaseAmount>25.60</BaseAmount><Percentage>3</Percentage></Allowance>"}}, expect: rulesFor("BR-42", "BR-CO-23")},
+		{name: "line-charge-reason", about: "the logo printing of line 62 without reason (BT-144) or code (BT-145)",
+			edits: []edit{{"<PurchaseOrderLineReference>620</PurchaseOrderLineReference>\n    <Charge><Amount>12.00</Amount><Reason>Logodruck einfarbig</Reason></Charge>", "<PurchaseOrderLineReference>620</PurchaseOrderLineReference>\n    <Charge><Amount>12.00</Amount></Charge>"}}, expect: rulesFor("BR-44", "BR-CO-24")},
+		{name: "gross-price-negative", about: "a negative gross price (BT-148) on line 13",
+			edits: []edit{{"<GrossPrice>6.40</GrossPrice>", "<GrossPrice>-6.40</GrossPrice>"}}, expect: rulesFor("BR-28")},
+		{name: "base-quantity-unit", about: "the base quantity of line 33 in a unit of no list (HUN)",
+			edits: []edit{{"<PurchaseOrderLineReference>330</PurchaseOrderLineReference>\n    <PriceDetails><NetPrice>64.00</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>H87</BaseQuantityUnitCode>", "<PurchaseOrderLineReference>330</PurchaseOrderLineReference>\n    <PriceDetails><NetPrice>64.00</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>HUN</BaseQuantityUnitCode>"}}, expect: map[string][]string{"ubl": {"BR-CL-23"},
+				// FeRD checks the unit of the base quantity in a rule of its own.
+				"cii": {"BR-CL-23", "FX-SCH-A-000612"}}},
+		{name: "stamps-line-rate", about: "the postage stamps of line 176 exempt at a rate of 7 % (BT-152) on their line",
+			edits: []edit{{"<PurchaseOrderLineReference>1760</PurchaseOrderLineReference>\n    <PriceDetails><NetPrice>18.00</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate>", "<PurchaseOrderLineReference>1760</PurchaseOrderLineReference>\n    <PriceDetails><NetPrice>18.00</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>E</VATCategoryCode><VATRate>7</VATRate>"}}, expect: rulesFor("BR-E-05")},
+		{name: "payment-means-code", about: "the direct debit under the payment means code SEPA, which UNTDID 4461 does not list",
+			edits: []edit{{"<PaymentMeansCode>59</PaymentMeansCode>", "<PaymentMeansCode>SEPA</PaymentMeansCode>"}}, expect: map[string][]string{"ubl": {"BR-CL-16"},
+				// FeRD checks the code against the codes of its profile too.
+				"cii": {"BR-CL-16", "FX-SCH-A-000609"}}},
+	}},
+	// The profile BASIC of ZUGFeRD in a PDF, as a craftsman sends it to a
+	// home owner: a line discount, a travel charge on the document, the
+	// labour costs of § 35a EStG in a note and an advance already paid
+	// (BT-113) deducted from the amount due (BT-115).
+	{name: "zugferd-basic-pdf-heating-engineer-advance-paid", cius: map[string]string{"cii": "ZUGFeRD 2.5.2 BASIC"}, key: vatKey("DE246183079", "HB-2026-0612"), pdf: &scenarioPDF{"factur-x.xml", "BASIC"}, variants: []scenarioVariant{
+		{name: "advance-not-deducted", about: "the amount due (BT-115) without the advance paid (BT-113) deducted",
+			edits: []edit{{"<AmountDue>4695.95</AmountDue>", "<AmountDue>7195.95</AmountDue>"}}, expect: rulesFor("BR-CO-16")},
+		{name: "advance-twice", about: "the advance paid (BT-113) deducted once more from the amount due (BT-115)",
+			edits: []edit{{"<AmountDue>4695.95</AmountDue>", "<AmountDue>2195.95</AmountDue>"}}, expect: rulesFor("BR-CO-16")},
+		{name: "charge-reason", about: "the travel charge without reason (BT-104) or code (BT-105)",
+			edits: []edit{{"<Reason>Anfahrt, 3 Tage zu 35,00 EUR</Reason>", ""}}, expect: rulesFor("BR-38", "BR-CO-22")},
+		{name: "note-subject", about: "the note on the labour costs under the subject code 35A, which UNTDID 4451 does not list",
+			edits: []edit{{"<SubjectCode>AAI</SubjectCode>", "<SubjectCode>35A</SubjectCode>"}}, expect: map[string][]string{"ubl": {"BR-CL-08"}, "cii": {"BR-CL-08", "FX-SCH-A-000490"}}},
+		{name: "hour-unit", about: "the journeyman's hours in the unit STD, the German abbreviation, which is no code of Rec 20",
+			edits: []edit{{"<Quantity>14</Quantity>\n    <UnitCode>HUR</UnitCode>", "<Quantity>14</Quantity>\n    <UnitCode>STD</UnitCode>"}}, expect: map[string][]string{"ubl": {"BR-CL-23"}, "cii": {"BR-CL-23", "FX-SCH-A-000534"}}},
+		{name: "item-description", about: "an item description (BT-154) of the boiler, which BASIC leaves out",
+			edits: []edit{{"<Name>Gas-Brennwerttherme 25 kW mit Schichtenspeicher 150 l</Name>", "<Name>Gas-Brennwerttherme 25 kW mit Schichtenspeicher 150 l</Name><Description>Effizienzklasse A, mit Wetterfühler</Description>"}}, expect: rulesFor("(structural)"), reject: true, only: "cii"},
+		{name: "line-allowance-base", about: "the boiler's line net amount (BT-131) without its discount of 5 %, the totals unchanged",
+			edits: []edit{{"<NetAmount>3695.50</NetAmount>", "<NetAmount>3890.00</NetAmount>"}}, expect: rulesFor("BR-CO-10", "BR-S-08")},
+	}},
 	// The profile XRECHNUNG of ZUGFeRD: an XRechnung in CII embedded in a
 	// PDF as xrechnung.xml. 120 lines, books with the library discount of
 	// § 7 BuchPrG on each line, e-book licences per year with their period

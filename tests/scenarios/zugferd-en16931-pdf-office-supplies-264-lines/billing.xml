@@ -1,0 +1,2716 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- An office supplier bills a law firm for the deliveries of one month
+     in a ZUGFeRD invoice of the profile EN 16931 embedded in a PDF
+     (factur-x.xml): 264 lines of office supplies at 19 %, law books and
+     a journal subscription at 7 % and sheets of postage stamps sold at
+     their face value exempt under § 4 Nr. 8 Buchst. i UStG; prices per
+     hundred (base quantity), gross prices with a 15 % price discount, a
+     3 % quantity discount and logo printing on lines, a 2 % framework
+     discount on the goods at 19 %, a shipping charge, collected by SEPA
+     direct debit. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>BW-2026-12-04417</DocumentNumber>
+  <IssueDate>2026-12-01</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-15</PaymentDueDate>
+  <BuyerReference>Kanzlei Büro 3. OG</BuyerReference>
+  <ContractReference>RV-BW-2025-019</ContractReference>
+  <PurchaseOrderReference>K-BEST-2026-11</PurchaseOrderReference>
+  <PaymentTerms>Der Betrag wird am 15.12.2026 vom Konto DE89 3704 0044 0532 0130 00 abgebucht (Mandat BW-M-2025-0019).</PaymentTerms>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Bürowelt Rheinland GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 30418</LegalRegistrationIdentifier>
+    <VATIdentifier>DE271938462</VATIdentifier>
+    <ElectronicAddress schemeID="EM">rechnung@buerowelt-rheinland.example</ElectronicAddress>
+    <PostalAddress><Line1>Hansaring 61</Line1><City>Köln</City><PostCode>50670</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Forderungsmanagement</ContactPoint><Telephone>+49 221 5507 300</Telephone><Email>forderungen@buerowelt-rheinland.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Brenner Kaltenbach Rechtsanwälte PartG mbB</Name>
+    <VATIdentifier>DE318004723</VATIdentifier>
+    <ElectronicAddress schemeID="EM">eingangsrechnungen@brenner-kaltenbach.example</ElectronicAddress>
+    <PostalAddress><Line1>Kaiser-Wilhelm-Ring 14</Line1><City>Köln</City><PostCode>50672</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <BillingPeriod><StartDate>2026-11-01</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>59</PaymentMeansCode>
+    <RemittanceInformation>BW-2026-12-04417</RemittanceInformation>
+    <DirectDebit><MandateReference>BW-M-2025-0019</MandateReference><CreditorIdentifier>DE71ZZZ00002094518</CreditorIdentifier><DebitedAccountIdentifier>DE89370400440532013000</DebitedAccountIdentifier></DirectDebit>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>884.77</Amount><BaseAmount>44238.70</BaseAmount><Percentage>2</Percentage><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Rahmenvertragsrabatt</Reason><ReasonCode>95</ReasonCode></DocumentAllowance>
+  <DocumentCharge><Amount>9.90</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Versandkostenpauschale</Reason><ReasonCode>FC</ReasonCode></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>55159.30</LineNetTotal>
+    <AllowanceTotal>884.77</AllowanceTotal>
+    <ChargeTotal>9.90</ChargeTotal>
+    <TotalWithoutVAT>54284.43</TotalWithoutVAT>
+    <VATTotal>8967.52</VATTotal>
+    <TotalWithVAT>63251.95</TotalWithVAT>
+    <AmountDue>63251.95</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>43363.83</TaxableAmount><VATAmount>8239.13</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>10405.60</TaxableAmount><VATAmount>728.39</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>515.00</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Steuerfrei nach § 4 Nr. 8 Buchst. i UStG (amtliche Wertzeichen zum aufgedruckten Wert)</ExemptionReason></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>50</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>10.50</NetAmount>
+    <PurchaseOrderLineReference>10</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.21</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Briefumschlag C4 mit Fenster</Name><SellerIdentifier>BW-10037</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>58.00</NetAmount>
+    <PurchaseOrderLineReference>20</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>14.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Laminierfolie A4, 125 µm</Name><SellerIdentifier>BW-10074</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>200</Quantity>
+    <UnitCode>XRO</UnitCode>
+    <NetAmount>198.00</NetAmount>
+    <PurchaseOrderLineReference>30</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.99</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Klebeband 19 mm x 33 m</Name><SellerIdentifier>BW-10111</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>14.50</NetAmount>
+    <PurchaseOrderLineReference>40</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1.45</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Haftnotizen 76 x 76 mm, gelb</Name><SellerIdentifier>BW-10148</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>129.00</NetAmount>
+    <PurchaseOrderLineReference>50</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>129.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Palandt BGB, 86. Auflage</Name><SellerIdentifier>BW-10185</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>6</LineIdentifier>
+    <Quantity>50</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>295.00</NetAmount>
+    <PurchaseOrderLineReference>60</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>5.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Aktenvernichter-Öl, 250 ml</Name><SellerIdentifier>BW-10222</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>7</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>XCX</UnitCode>
+    <NetAmount>1.60</NetAmount>
+    <PurchaseOrderLineReference>70</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Pinnwandnadeln, Dose 50</Name><SellerIdentifier>BW-10259</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>8</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>0.64</NetAmount>
+    <PurchaseOrderLineReference>80</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.64</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Hängemappe, Karton, grün</Name><SellerIdentifier>BW-10296</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>9</LineIdentifier>
+    <Quantity>20</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>198.00</NetAmount>
+    <PurchaseOrderLineReference>90</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>9.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>USB-Stick 64 GB</Name><SellerIdentifier>BW-10333</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>10</LineIdentifier>
+    <Quantity>200</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>1790.00</NetAmount>
+    <PurchaseOrderLineReference>100</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>8.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Locher, 30 Blatt</Name><SellerIdentifier>BW-10370</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>11</LineIdentifier>
+    <Quantity>20</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>17.80</NetAmount>
+    <PurchaseOrderLineReference>110</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>89.00</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>H87</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kugelschreiber, blau, Druckmechanik</Name><SellerIdentifier>BW-10407</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>12</LineIdentifier>
+    <Quantity>200</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>158.00</NetAmount>
+    <PurchaseOrderLineReference>120</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.79</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Textmarker gelb</Name><SellerIdentifier>BW-10444</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>13</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>SET</UnitCode>
+    <NetAmount>16.32</NetAmount>
+    <PurchaseOrderLineReference>130</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>5.44</NetPrice><PriceDiscount>0.96</PriceDiscount><GrossPrice>6.40</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Whiteboardmarker, Satz 4 Farben</Name><SellerIdentifier>BW-10481</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>14</LineIdentifier>
+    <Quantity>5</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>19.50</NetAmount>
+    <PurchaseOrderLineReference>140</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>3.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kalender 2027, Tischkalender</Name><SellerIdentifier>BW-10518</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>15</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>56.70</NetAmount>
+    <PurchaseOrderLineReference>150</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>18.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Tintenpatrone cyan</Name><SellerIdentifier>BW-10555</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>16</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>34.90</NetAmount>
+    <PurchaseOrderLineReference>160</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>34.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Schreibtischunterlage, Leder</Name><SellerIdentifier>BW-10592</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>17</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>ANN</UnitCode>
+    <NetAmount>1956.00</NetAmount>
+    <PurchaseOrderLineReference>170</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>489.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>NJW Wochenschrift, Jahresabonnement 2027</Name><SellerIdentifier>BW-10629</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>18</LineIdentifier>
+    <Quantity>25</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>69.75</NetAmount>
+    <PurchaseOrderLineReference>180</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.79</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ordner A4, 8 cm, blau</Name><SellerIdentifier>BW-10666</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>19</LineIdentifier>
+    <Quantity>25</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>1.50</NetAmount>
+    <PurchaseOrderLineReference>190</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.06</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Klarsichthülle A4, 50 µm</Name><SellerIdentifier>BW-10703</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>20</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>28.20</NetAmount>
+    <PurchaseOrderLineReference>200</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Akkus AA, 1,2 V</Name><SellerIdentifier>BW-10740</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>21</LineIdentifier>
+    <Quantity>100</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>420.00</NetAmount>
+    <PurchaseOrderLineReference>210</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Papierkorb 18 l, Kunststoff</Name><SellerIdentifier>BW-10777</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>22</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>285.00</NetAmount>
+    <PurchaseOrderLineReference>220</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>142.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Toner schwarz, Typ 26X</Name><SellerIdentifier>BW-10814</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>23</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>24.83</NetAmount>
+    <PurchaseOrderLineReference>230</PurchaseOrderLineReference>
+    <Allowance><Amount>0.77</Amount><BaseAmount>25.60</BaseAmount><Percentage>3</Percentage><Reason>Mengenrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>12.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Etiketten 70 x 37 mm, Packung 2400</Name><SellerIdentifier>BW-10851</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>24</LineIdentifier>
+    <Quantity>500</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>20.00</NetAmount>
+    <PurchaseOrderLineReference>240</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.04</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kabelbinder 200 mm</Name><SellerIdentifier>BW-10888</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>25</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>24.90</NetAmount>
+    <PurchaseOrderLineReference>250</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>24.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kopierpapier A4 80 g/m², Karton 2500 Blatt</Name><SellerIdentifier>BW-10925</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>26</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>0.18</NetAmount>
+    <PurchaseOrderLineReference>260</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.18</NetPrice><PriceDiscount>0.03</PriceDiscount><GrossPrice>0.21</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Briefumschlag C4 mit Fenster</Name><SellerIdentifier>BW-10962</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>27</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>29.00</NetAmount>
+    <PurchaseOrderLineReference>270</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>14.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Laminierfolie A4, 125 µm</Name><SellerIdentifier>BW-10999</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>28</LineIdentifier>
+    <Quantity>50</Quantity>
+    <UnitCode>XRO</UnitCode>
+    <NetAmount>49.50</NetAmount>
+    <PurchaseOrderLineReference>280</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.99</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Klebeband 19 mm x 33 m</Name><SellerIdentifier>BW-11036</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>29</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>338.00</NetAmount>
+    <PurchaseOrderLineReference>290</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>169.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kommentar ZPO, 46. Auflage</Name><SellerIdentifier>BW-11073</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>30</LineIdentifier>
+    <Quantity>100</Quantity>
+    <UnitCode>XBX</UnitCode>
+    <NetAmount>95.00</NetAmount>
+    <PurchaseOrderLineReference>300</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Heftklammern 24/6, Schachtel 1000</Name><SellerIdentifier>BW-11110</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>31</LineIdentifier>
+    <Quantity>100</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>602.00</NetAmount>
+    <PurchaseOrderLineReference>310</PurchaseOrderLineReference>
+    <Charge><Amount>12.00</Amount><Reason>Logodruck einfarbig</Reason></Charge>
+    <PriceDetails><NetPrice>5.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Aktenvernichter-Öl, 250 ml</Name><SellerIdentifier>BW-11147</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>32</LineIdentifier>
+    <Quantity>25</Quantity>
+    <UnitCode>XCX</UnitCode>
+    <NetAmount>40.00</NetAmount>
+    <PurchaseOrderLineReference>320</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Pinnwandnadeln, Dose 50</Name><SellerIdentifier>BW-11184</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>33</LineIdentifier>
+    <Quantity>100</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>64.00</NetAmount>
+    <PurchaseOrderLineReference>330</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>64.00</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>H87</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Hängemappe, Karton, grün</Name><SellerIdentifier>BW-11221</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>34</LineIdentifier>
+    <Quantity>500</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>4950.00</NetAmount>
+    <PurchaseOrderLineReference>340</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>9.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>USB-Stick 64 GB</Name><SellerIdentifier>BW-11258</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>35</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>107.40</NetAmount>
+    <PurchaseOrderLineReference>350</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>8.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Locher, 30 Blatt</Name><SellerIdentifier>BW-11295</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>36</LineIdentifier>
+    <Quantity>5</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>4.45</NetAmount>
+    <PurchaseOrderLineReference>360</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.89</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kugelschreiber, blau, Druckmechanik</Name><SellerIdentifier>BW-11332</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>37</LineIdentifier>
+    <Quantity>500</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>395.00</NetAmount>
+    <PurchaseOrderLineReference>370</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.79</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Textmarker gelb</Name><SellerIdentifier>BW-11369</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>38</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>SET</UnitCode>
+    <NetAmount>12.80</NetAmount>
+    <PurchaseOrderLineReference>380</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>6.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Whiteboardmarker, Satz 4 Farben</Name><SellerIdentifier>BW-11406</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>39</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>39.72</NetAmount>
+    <PurchaseOrderLineReference>390</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>3.31</NetPrice><PriceDiscount>0.59</PriceDiscount><GrossPrice>3.90</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kalender 2027, Tischkalender</Name><SellerIdentifier>BW-11443</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>40</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>56.70</NetAmount>
+    <PurchaseOrderLineReference>400</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>18.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Tintenpatrone cyan</Name><SellerIdentifier>BW-11480</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>41</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>24.00</NetAmount>
+    <PurchaseOrderLineReference>410</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>24.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Fachzeitschrift Steuerrecht, Einzelheft</Name><SellerIdentifier>BW-11517</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>42</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>237.00</NetAmount>
+    <PurchaseOrderLineReference>420</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>79.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bürostuhl Polster-Ersatzsitz</Name><SellerIdentifier>BW-11554</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>43</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>5.58</NetAmount>
+    <PurchaseOrderLineReference>430</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.79</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ordner A4, 8 cm, blau</Name><SellerIdentifier>BW-11591</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>44</LineIdentifier>
+    <Quantity>5</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>0.30</NetAmount>
+    <PurchaseOrderLineReference>440</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>6.00</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>H87</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Klarsichthülle A4, 50 µm</Name><SellerIdentifier>BW-11628</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>45</LineIdentifier>
+    <Quantity>25</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>58.75</NetAmount>
+    <PurchaseOrderLineReference>450</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Akkus AA, 1,2 V</Name><SellerIdentifier>BW-11665</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>46</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>8.15</NetAmount>
+    <PurchaseOrderLineReference>460</PurchaseOrderLineReference>
+    <Allowance><Amount>0.25</Amount><BaseAmount>8.40</BaseAmount><Percentage>3</Percentage><Reason>Mengenrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>4.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Papierkorb 18 l, Kunststoff</Name><SellerIdentifier>BW-11702</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>47</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>570.00</NetAmount>
+    <PurchaseOrderLineReference>470</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>142.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Toner schwarz, Typ 26X</Name><SellerIdentifier>BW-11739</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>48</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>51.20</NetAmount>
+    <PurchaseOrderLineReference>480</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>12.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Etiketten 70 x 37 mm, Packung 2400</Name><SellerIdentifier>BW-11776</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>49</LineIdentifier>
+    <Quantity>50</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>2.00</NetAmount>
+    <PurchaseOrderLineReference>490</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.04</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kabelbinder 200 mm</Name><SellerIdentifier>BW-11813</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>50</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>99.60</NetAmount>
+    <PurchaseOrderLineReference>500</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>24.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kopierpapier A4 80 g/m², Karton 2500 Blatt</Name><SellerIdentifier>BW-11850</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>51</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>2.10</NetAmount>
+    <PurchaseOrderLineReference>510</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.21</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Briefumschlag C4 mit Fenster</Name><SellerIdentifier>BW-11887</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>52</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>36.96</NetAmount>
+    <PurchaseOrderLineReference>520</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>12.32</NetPrice><PriceDiscount>2.18</PriceDiscount><GrossPrice>14.50</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Laminierfolie A4, 125 µm</Name><SellerIdentifier>BW-11924</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>53</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>131.20</NetAmount>
+    <PurchaseOrderLineReference>530</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>32.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Gesetzessammlung Schönfelder, Ergänzungslieferung</Name><SellerIdentifier>BW-11961</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>54</LineIdentifier>
+    <Quantity>100</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>145.00</NetAmount>
+    <PurchaseOrderLineReference>540</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1.45</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Haftnotizen 76 x 76 mm, gelb</Name><SellerIdentifier>BW-11998</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>55</LineIdentifier>
+    <Quantity>50</Quantity>
+    <UnitCode>XBX</UnitCode>
+    <NetAmount>47.50</NetAmount>
+    <PurchaseOrderLineReference>550</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>95.00</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>XBX</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Heftklammern 24/6, Schachtel 1000</Name><SellerIdentifier>BW-12035</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>56</LineIdentifier>
+    <Quantity>500</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>2950.00</NetAmount>
+    <PurchaseOrderLineReference>560</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>5.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Aktenvernichter-Öl, 250 ml</Name><SellerIdentifier>BW-12072</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>57</LineIdentifier>
+    <Quantity>25</Quantity>
+    <UnitCode>XCX</UnitCode>
+    <NetAmount>40.00</NetAmount>
+    <PurchaseOrderLineReference>570</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Pinnwandnadeln, Dose 50</Name><SellerIdentifier>BW-12109</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>58</LineIdentifier>
+    <Quantity>20</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>12.80</NetAmount>
+    <PurchaseOrderLineReference>580</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.64</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Hängemappe, Karton, grün</Name><SellerIdentifier>BW-12146</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>59</LineIdentifier>
+    <Quantity>25</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>247.50</NetAmount>
+    <PurchaseOrderLineReference>590</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>9.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>USB-Stick 64 GB</Name><SellerIdentifier>BW-12183</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>60</LineIdentifier>
+    <Quantity>50</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>447.50</NetAmount>
+    <PurchaseOrderLineReference>600</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>8.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Locher, 30 Blatt</Name><SellerIdentifier>BW-12220</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>61</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>0.89</NetAmount>
+    <PurchaseOrderLineReference>610</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.89</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kugelschreiber, blau, Druckmechanik</Name><SellerIdentifier>BW-12257</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>62</LineIdentifier>
+    <Quantity>200</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>170.00</NetAmount>
+    <PurchaseOrderLineReference>620</PurchaseOrderLineReference>
+    <Charge><Amount>12.00</Amount><Reason>Logodruck einfarbig</Reason></Charge>
+    <PriceDetails><NetPrice>0.79</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Textmarker gelb</Name><SellerIdentifier>BW-12294</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>63</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>SET</UnitCode>
+    <NetAmount>6.40</NetAmount>
+    <PurchaseOrderLineReference>630</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>6.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Whiteboardmarker, Satz 4 Farben</Name><SellerIdentifier>BW-12331</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>64</LineIdentifier>
+    <Quantity>25</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>97.50</NetAmount>
+    <PurchaseOrderLineReference>640</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>3.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kalender 2027, Tischkalender</Name><SellerIdentifier>BW-12368</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>65</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>129.00</NetAmount>
+    <PurchaseOrderLineReference>650</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>129.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Palandt BGB, 86. Auflage</Name><SellerIdentifier>BW-12405</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>66</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>104.70</NetAmount>
+    <PurchaseOrderLineReference>660</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>34.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Schreibtischunterlage, Leder</Name><SellerIdentifier>BW-12442</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>67</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>316.00</NetAmount>
+    <PurchaseOrderLineReference>670</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>79.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bürostuhl Polster-Ersatzsitz</Name><SellerIdentifier>BW-12479</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>68</LineIdentifier>
+    <Quantity>100</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>279.00</NetAmount>
+    <PurchaseOrderLineReference>680</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.79</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ordner A4, 8 cm, blau</Name><SellerIdentifier>BW-12516</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>69</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>0.17</NetAmount>
+    <PurchaseOrderLineReference>690</PurchaseOrderLineReference>
+    <Allowance><Amount>0.01</Amount><BaseAmount>0.18</BaseAmount><Percentage>3</Percentage><Reason>Mengenrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>0.06</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Klarsichthülle A4, 50 µm</Name><SellerIdentifier>BW-12553</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>70</LineIdentifier>
+    <Quantity>50</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>117.50</NetAmount>
+    <PurchaseOrderLineReference>700</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Akkus AA, 1,2 V</Name><SellerIdentifier>BW-12590</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>71</LineIdentifier>
+    <Quantity>200</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>840.00</NetAmount>
+    <PurchaseOrderLineReference>710</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Papierkorb 18 l, Kunststoff</Name><SellerIdentifier>BW-12627</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>72</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>142.50</NetAmount>
+    <PurchaseOrderLineReference>720</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>142.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Toner schwarz, Typ 26X</Name><SellerIdentifier>BW-12664</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>73</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>38.40</NetAmount>
+    <PurchaseOrderLineReference>730</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>12.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Etiketten 70 x 37 mm, Packung 2400</Name><SellerIdentifier>BW-12701</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>74</LineIdentifier>
+    <Quantity>200</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>8.00</NetAmount>
+    <PurchaseOrderLineReference>740</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.04</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kabelbinder 200 mm</Name><SellerIdentifier>BW-12738</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>75</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>74.70</NetAmount>
+    <PurchaseOrderLineReference>750</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>24.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kopierpapier A4 80 g/m², Karton 2500 Blatt</Name><SellerIdentifier>BW-12775</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>76</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>0.63</NetAmount>
+    <PurchaseOrderLineReference>760</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.21</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Briefumschlag C4 mit Fenster</Name><SellerIdentifier>BW-12812</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>77</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>ANN</UnitCode>
+    <NetAmount>1956.00</NetAmount>
+    <PurchaseOrderLineReference>770</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>489.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>NJW Wochenschrift, Jahresabonnement 2027</Name><SellerIdentifier>BW-12849</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>78</LineIdentifier>
+    <Quantity>100</Quantity>
+    <UnitCode>XRO</UnitCode>
+    <NetAmount>84.00</NetAmount>
+    <PurchaseOrderLineReference>780</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.84</NetPrice><PriceDiscount>0.15</PriceDiscount><GrossPrice>0.99</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Klebeband 19 mm x 33 m</Name><SellerIdentifier>BW-12886</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>79</LineIdentifier>
+    <Quantity>25</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>36.25</NetAmount>
+    <PurchaseOrderLineReference>790</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1.45</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Haftnotizen 76 x 76 mm, gelb</Name><SellerIdentifier>BW-12923</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>80</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>XBX</UnitCode>
+    <NetAmount>11.40</NetAmount>
+    <PurchaseOrderLineReference>800</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Heftklammern 24/6, Schachtel 1000</Name><SellerIdentifier>BW-12960</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>81</LineIdentifier>
+    <Quantity>100</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>590.00</NetAmount>
+    <PurchaseOrderLineReference>810</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>5.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Aktenvernichter-Öl, 250 ml</Name><SellerIdentifier>BW-12997</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>82</LineIdentifier>
+    <Quantity>100</Quantity>
+    <UnitCode>XCX</UnitCode>
+    <NetAmount>160.00</NetAmount>
+    <PurchaseOrderLineReference>820</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Pinnwandnadeln, Dose 50</Name><SellerIdentifier>BW-13034</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>83</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>7.68</NetAmount>
+    <PurchaseOrderLineReference>830</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.64</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Hängemappe, Karton, grün</Name><SellerIdentifier>BW-13071</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>84</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>118.80</NetAmount>
+    <PurchaseOrderLineReference>840</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>9.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>USB-Stick 64 GB</Name><SellerIdentifier>BW-13108</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>85</LineIdentifier>
+    <Quantity>5</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>44.75</NetAmount>
+    <PurchaseOrderLineReference>850</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>8.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Locher, 30 Blatt</Name><SellerIdentifier>BW-13145</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>86</LineIdentifier>
+    <Quantity>5</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>4.45</NetAmount>
+    <PurchaseOrderLineReference>860</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.89</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kugelschreiber, blau, Druckmechanik</Name><SellerIdentifier>BW-13182</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>87</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>2.37</NetAmount>
+    <PurchaseOrderLineReference>870</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.79</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Textmarker gelb</Name><SellerIdentifier>BW-13219</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>88</LineIdentifier>
+    <Quantity>20</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>190.00</NetAmount>
+    <PurchaseOrderLineReference>880</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>9.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Briefmarken 0,95 EUR, Bogen zu 10</Name><SellerIdentifier>BW-13256</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>89</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>507.00</NetAmount>
+    <PurchaseOrderLineReference>890</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>169.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kommentar ZPO, 46. Auflage</Name><SellerIdentifier>BW-13293</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>90</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>75.60</NetAmount>
+    <PurchaseOrderLineReference>900</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>18.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Tintenpatrone cyan</Name><SellerIdentifier>BW-13330</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>91</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>29.66</NetAmount>
+    <PurchaseOrderLineReference>910</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>29.66</NetPrice><PriceDiscount>5.24</PriceDiscount><GrossPrice>34.90</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Schreibtischunterlage, Leder</Name><SellerIdentifier>BW-13367</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>92</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>229.89</NetAmount>
+    <PurchaseOrderLineReference>920</PurchaseOrderLineReference>
+    <Allowance><Amount>7.11</Amount><BaseAmount>237.00</BaseAmount><Percentage>3</Percentage><Reason>Mengenrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>79.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bürostuhl Polster-Ersatzsitz</Name><SellerIdentifier>BW-13404</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>93</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>39.90</NetAmount>
+    <PurchaseOrderLineReference>930</PurchaseOrderLineReference>
+    <Charge><Amount>12.00</Amount><Reason>Logodruck einfarbig</Reason></Charge>
+    <PriceDetails><NetPrice>2.79</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ordner A4, 8 cm, blau</Name><SellerIdentifier>BW-13441</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>94</LineIdentifier>
+    <Quantity>100</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>6.00</NetAmount>
+    <PurchaseOrderLineReference>940</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.06</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Klarsichthülle A4, 50 µm</Name><SellerIdentifier>BW-13478</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>95</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>28.20</NetAmount>
+    <PurchaseOrderLineReference>950</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Akkus AA, 1,2 V</Name><SellerIdentifier>BW-13515</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>96</LineIdentifier>
+    <Quantity>25</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>105.00</NetAmount>
+    <PurchaseOrderLineReference>960</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Papierkorb 18 l, Kunststoff</Name><SellerIdentifier>BW-13552</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>97</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>142.50</NetAmount>
+    <PurchaseOrderLineReference>970</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>142.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Toner schwarz, Typ 26X</Name><SellerIdentifier>BW-13589</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>98</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>12.80</NetAmount>
+    <PurchaseOrderLineReference>980</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>12.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Etiketten 70 x 37 mm, Packung 2400</Name><SellerIdentifier>BW-13626</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>99</LineIdentifier>
+    <Quantity>100</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>4.00</NetAmount>
+    <PurchaseOrderLineReference>990</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.00</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>H87</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kabelbinder 200 mm</Name><SellerIdentifier>BW-13663</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>100</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>49.80</NetAmount>
+    <PurchaseOrderLineReference>1000</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>24.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kopierpapier A4 80 g/m², Karton 2500 Blatt</Name><SellerIdentifier>BW-13700</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>101</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>24.00</NetAmount>
+    <PurchaseOrderLineReference>1010</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>24.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Fachzeitschrift Steuerrecht, Einzelheft</Name><SellerIdentifier>BW-13737</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>102</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>29.00</NetAmount>
+    <PurchaseOrderLineReference>1020</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>14.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Laminierfolie A4, 125 µm</Name><SellerIdentifier>BW-13774</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>103</LineIdentifier>
+    <Quantity>20</Quantity>
+    <UnitCode>XRO</UnitCode>
+    <NetAmount>19.80</NetAmount>
+    <PurchaseOrderLineReference>1030</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.99</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Klebeband 19 mm x 33 m</Name><SellerIdentifier>BW-13811</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>104</LineIdentifier>
+    <Quantity>25</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>30.75</NetAmount>
+    <PurchaseOrderLineReference>1040</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1.23</NetPrice><PriceDiscount>0.22</PriceDiscount><GrossPrice>1.45</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Haftnotizen 76 x 76 mm, gelb</Name><SellerIdentifier>BW-13848</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>105</LineIdentifier>
+    <Quantity>100</Quantity>
+    <UnitCode>XBX</UnitCode>
+    <NetAmount>95.00</NetAmount>
+    <PurchaseOrderLineReference>1050</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Heftklammern 24/6, Schachtel 1000</Name><SellerIdentifier>BW-13885</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>106</LineIdentifier>
+    <Quantity>200</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>1180.00</NetAmount>
+    <PurchaseOrderLineReference>1060</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>5.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Aktenvernichter-Öl, 250 ml</Name><SellerIdentifier>BW-13922</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>107</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>XCX</UnitCode>
+    <NetAmount>16.00</NetAmount>
+    <PurchaseOrderLineReference>1070</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Pinnwandnadeln, Dose 50</Name><SellerIdentifier>BW-13959</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>108</LineIdentifier>
+    <Quantity>50</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>32.00</NetAmount>
+    <PurchaseOrderLineReference>1080</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.64</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Hängemappe, Karton, grün</Name><SellerIdentifier>BW-13996</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>109</LineIdentifier>
+    <Quantity>20</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>198.00</NetAmount>
+    <PurchaseOrderLineReference>1090</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>9.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>USB-Stick 64 GB</Name><SellerIdentifier>BW-14033</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>110</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>17.90</NetAmount>
+    <PurchaseOrderLineReference>1100</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>8.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Locher, 30 Blatt</Name><SellerIdentifier>BW-14070</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>111</LineIdentifier>
+    <Quantity>500</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>445.00</NetAmount>
+    <PurchaseOrderLineReference>1110</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.89</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kugelschreiber, blau, Druckmechanik</Name><SellerIdentifier>BW-14107</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>112</LineIdentifier>
+    <Quantity>25</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>19.75</NetAmount>
+    <PurchaseOrderLineReference>1120</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.79</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Textmarker gelb</Name><SellerIdentifier>BW-14144</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>113</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>32.80</NetAmount>
+    <PurchaseOrderLineReference>1130</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>32.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Gesetzessammlung Schönfelder, Ergänzungslieferung</Name><SellerIdentifier>BW-14181</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>114</LineIdentifier>
+    <Quantity>20</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>78.00</NetAmount>
+    <PurchaseOrderLineReference>1140</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>3.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kalender 2027, Tischkalender</Name><SellerIdentifier>BW-14218</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>115</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>55.00</NetAmount>
+    <PurchaseOrderLineReference>1150</PurchaseOrderLineReference>
+    <Allowance><Amount>1.70</Amount><BaseAmount>56.70</BaseAmount><Percentage>3</Percentage><Reason>Mengenrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>18.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Tintenpatrone cyan</Name><SellerIdentifier>BW-14255</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>116</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>139.60</NetAmount>
+    <PurchaseOrderLineReference>1160</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>34.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Schreibtischunterlage, Leder</Name><SellerIdentifier>BW-14292</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>117</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>268.60</NetAmount>
+    <PurchaseOrderLineReference>1170</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>67.15</NetPrice><PriceDiscount>11.85</PriceDiscount><GrossPrice>79.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bürostuhl Polster-Ersatzsitz</Name><SellerIdentifier>BW-14329</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>118</LineIdentifier>
+    <Quantity>200</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>558.00</NetAmount>
+    <PurchaseOrderLineReference>1180</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.79</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ordner A4, 8 cm, blau</Name><SellerIdentifier>BW-14366</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>119</LineIdentifier>
+    <Quantity>50</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>3.00</NetAmount>
+    <PurchaseOrderLineReference>1190</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.06</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Klarsichthülle A4, 50 µm</Name><SellerIdentifier>BW-14403</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>120</LineIdentifier>
+    <Quantity>20</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>47.00</NetAmount>
+    <PurchaseOrderLineReference>1200</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Akkus AA, 1,2 V</Name><SellerIdentifier>BW-14440</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>121</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>50.40</NetAmount>
+    <PurchaseOrderLineReference>1210</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Papierkorb 18 l, Kunststoff</Name><SellerIdentifier>BW-14477</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>122</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>142.50</NetAmount>
+    <PurchaseOrderLineReference>1220</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>142.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Toner schwarz, Typ 26X</Name><SellerIdentifier>BW-14514</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>123</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>51.20</NetAmount>
+    <PurchaseOrderLineReference>1230</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>12.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Etiketten 70 x 37 mm, Packung 2400</Name><SellerIdentifier>BW-14551</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>124</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>12.40</NetAmount>
+    <PurchaseOrderLineReference>1240</PurchaseOrderLineReference>
+    <Charge><Amount>12.00</Amount><Reason>Logodruck einfarbig</Reason></Charge>
+    <PriceDetails><NetPrice>0.04</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kabelbinder 200 mm</Name><SellerIdentifier>BW-14588</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>125</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>258.00</NetAmount>
+    <PurchaseOrderLineReference>1250</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>129.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Palandt BGB, 86. Auflage</Name><SellerIdentifier>BW-14625</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>126</LineIdentifier>
+    <Quantity>500</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>105.00</NetAmount>
+    <PurchaseOrderLineReference>1260</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.21</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Briefumschlag C4 mit Fenster</Name><SellerIdentifier>BW-14662</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>127</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>58.00</NetAmount>
+    <PurchaseOrderLineReference>1270</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>14.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Laminierfolie A4, 125 µm</Name><SellerIdentifier>BW-14699</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>128</LineIdentifier>
+    <Quantity>200</Quantity>
+    <UnitCode>XRO</UnitCode>
+    <NetAmount>198.00</NetAmount>
+    <PurchaseOrderLineReference>1280</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.99</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Klebeband 19 mm x 33 m</Name><SellerIdentifier>BW-14736</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>129</LineIdentifier>
+    <Quantity>20</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>29.00</NetAmount>
+    <PurchaseOrderLineReference>1290</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1.45</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Haftnotizen 76 x 76 mm, gelb</Name><SellerIdentifier>BW-14773</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>130</LineIdentifier>
+    <Quantity>5</Quantity>
+    <UnitCode>XBX</UnitCode>
+    <NetAmount>4.05</NetAmount>
+    <PurchaseOrderLineReference>1300</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.81</NetPrice><PriceDiscount>0.14</PriceDiscount><GrossPrice>0.95</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Heftklammern 24/6, Schachtel 1000</Name><SellerIdentifier>BW-14810</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>131</LineIdentifier>
+    <Quantity>200</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>1180.00</NetAmount>
+    <PurchaseOrderLineReference>1310</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>5.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Aktenvernichter-Öl, 250 ml</Name><SellerIdentifier>BW-14847</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>132</LineIdentifier>
+    <Quantity>25</Quantity>
+    <UnitCode>XCX</UnitCode>
+    <NetAmount>40.00</NetAmount>
+    <PurchaseOrderLineReference>1320</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Pinnwandnadeln, Dose 50</Name><SellerIdentifier>BW-14884</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>133</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>1.92</NetAmount>
+    <PurchaseOrderLineReference>1330</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.64</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Hängemappe, Karton, grün</Name><SellerIdentifier>BW-14921</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>134</LineIdentifier>
+    <Quantity>100</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>990.00</NetAmount>
+    <PurchaseOrderLineReference>1340</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>9.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>USB-Stick 64 GB</Name><SellerIdentifier>BW-14958</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>135</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>107.40</NetAmount>
+    <PurchaseOrderLineReference>1350</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>8.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Locher, 30 Blatt</Name><SellerIdentifier>BW-14995</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>136</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>1.78</NetAmount>
+    <PurchaseOrderLineReference>1360</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.89</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kugelschreiber, blau, Druckmechanik</Name><SellerIdentifier>BW-15032</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>137</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>ANN</UnitCode>
+    <NetAmount>489.00</NetAmount>
+    <PurchaseOrderLineReference>1370</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>489.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>NJW Wochenschrift, Jahresabonnement 2027</Name><SellerIdentifier>BW-15069</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>138</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>SET</UnitCode>
+    <NetAmount>24.83</NetAmount>
+    <PurchaseOrderLineReference>1380</PurchaseOrderLineReference>
+    <Allowance><Amount>0.77</Amount><BaseAmount>25.60</BaseAmount><Percentage>3</Percentage><Reason>Mengenrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>6.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Whiteboardmarker, Satz 4 Farben</Name><SellerIdentifier>BW-15106</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>139</LineIdentifier>
+    <Quantity>50</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>195.00</NetAmount>
+    <PurchaseOrderLineReference>1390</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>3.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kalender 2027, Tischkalender</Name><SellerIdentifier>BW-15143</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>140</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>18.90</NetAmount>
+    <PurchaseOrderLineReference>1400</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>18.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Tintenpatrone cyan</Name><SellerIdentifier>BW-15180</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>141</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>69.80</NetAmount>
+    <PurchaseOrderLineReference>1410</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>34.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Schreibtischunterlage, Leder</Name><SellerIdentifier>BW-15217</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>142</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>316.00</NetAmount>
+    <PurchaseOrderLineReference>1420</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>79.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bürostuhl Polster-Ersatzsitz</Name><SellerIdentifier>BW-15254</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>143</LineIdentifier>
+    <Quantity>200</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>474.00</NetAmount>
+    <PurchaseOrderLineReference>1430</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.37</NetPrice><PriceDiscount>0.42</PriceDiscount><GrossPrice>2.79</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ordner A4, 8 cm, blau</Name><SellerIdentifier>BW-15291</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>144</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>0.06</NetAmount>
+    <PurchaseOrderLineReference>1440</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.06</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Klarsichthülle A4, 50 µm</Name><SellerIdentifier>BW-15328</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>145</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>7.05</NetAmount>
+    <PurchaseOrderLineReference>1450</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Akkus AA, 1,2 V</Name><SellerIdentifier>BW-15365</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>146</LineIdentifier>
+    <Quantity>5</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>21.00</NetAmount>
+    <PurchaseOrderLineReference>1460</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Papierkorb 18 l, Kunststoff</Name><SellerIdentifier>BW-15402</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>147</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>285.00</NetAmount>
+    <PurchaseOrderLineReference>1470</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>142.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Toner schwarz, Typ 26X</Name><SellerIdentifier>BW-15439</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>148</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>12.80</NetAmount>
+    <PurchaseOrderLineReference>1480</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>12.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Etiketten 70 x 37 mm, Packung 2400</Name><SellerIdentifier>BW-15476</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>149</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>676.00</NetAmount>
+    <PurchaseOrderLineReference>1490</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>169.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kommentar ZPO, 46. Auflage</Name><SellerIdentifier>BW-15513</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>150</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>49.80</NetAmount>
+    <PurchaseOrderLineReference>1500</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>24.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kopierpapier A4 80 g/m², Karton 2500 Blatt</Name><SellerIdentifier>BW-15550</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>151</LineIdentifier>
+    <Quantity>50</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>10.50</NetAmount>
+    <PurchaseOrderLineReference>1510</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.21</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Briefumschlag C4 mit Fenster</Name><SellerIdentifier>BW-15587</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>152</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>58.00</NetAmount>
+    <PurchaseOrderLineReference>1520</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>14.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Laminierfolie A4, 125 µm</Name><SellerIdentifier>BW-15624</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>153</LineIdentifier>
+    <Quantity>25</Quantity>
+    <UnitCode>XRO</UnitCode>
+    <NetAmount>24.75</NetAmount>
+    <PurchaseOrderLineReference>1530</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.99</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Klebeband 19 mm x 33 m</Name><SellerIdentifier>BW-15661</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>154</LineIdentifier>
+    <Quantity>25</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>36.25</NetAmount>
+    <PurchaseOrderLineReference>1540</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1.45</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Haftnotizen 76 x 76 mm, gelb</Name><SellerIdentifier>BW-15698</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>155</LineIdentifier>
+    <Quantity>25</Quantity>
+    <UnitCode>XBX</UnitCode>
+    <NetAmount>35.75</NetAmount>
+    <PurchaseOrderLineReference>1550</PurchaseOrderLineReference>
+    <Charge><Amount>12.00</Amount><Reason>Logodruck einfarbig</Reason></Charge>
+    <PriceDetails><NetPrice>0.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Heftklammern 24/6, Schachtel 1000</Name><SellerIdentifier>BW-15735</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>156</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>15.03</NetAmount>
+    <PurchaseOrderLineReference>1560</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>5.01</NetPrice><PriceDiscount>0.89</PriceDiscount><GrossPrice>5.90</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Aktenvernichter-Öl, 250 ml</Name><SellerIdentifier>BW-15772</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>157</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>XCX</UnitCode>
+    <NetAmount>3.20</NetAmount>
+    <PurchaseOrderLineReference>1570</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Pinnwandnadeln, Dose 50</Name><SellerIdentifier>BW-15809</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>158</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>1.92</NetAmount>
+    <PurchaseOrderLineReference>1580</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.64</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Hängemappe, Karton, grün</Name><SellerIdentifier>BW-15846</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>159</LineIdentifier>
+    <Quantity>50</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>495.00</NetAmount>
+    <PurchaseOrderLineReference>1590</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>9.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>USB-Stick 64 GB</Name><SellerIdentifier>BW-15883</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>160</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>107.40</NetAmount>
+    <PurchaseOrderLineReference>1600</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>8.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Locher, 30 Blatt</Name><SellerIdentifier>BW-15920</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>161</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>72.00</NetAmount>
+    <PurchaseOrderLineReference>1610</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>24.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Fachzeitschrift Steuerrecht, Einzelheft</Name><SellerIdentifier>BW-15957</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>162</LineIdentifier>
+    <Quantity>500</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>395.00</NetAmount>
+    <PurchaseOrderLineReference>1620</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.79</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Textmarker gelb</Name><SellerIdentifier>BW-15994</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>163</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>SET</UnitCode>
+    <NetAmount>12.80</NetAmount>
+    <PurchaseOrderLineReference>1630</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>6.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Whiteboardmarker, Satz 4 Farben</Name><SellerIdentifier>BW-16031</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>164</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>7.80</NetAmount>
+    <PurchaseOrderLineReference>1640</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>3.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kalender 2027, Tischkalender</Name><SellerIdentifier>BW-16068</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>165</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>37.80</NetAmount>
+    <PurchaseOrderLineReference>1650</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>18.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Tintenpatrone cyan</Name><SellerIdentifier>BW-16105</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>166</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>104.70</NetAmount>
+    <PurchaseOrderLineReference>1660</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>34.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Schreibtischunterlage, Leder</Name><SellerIdentifier>BW-16142</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>167</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>237.00</NetAmount>
+    <PurchaseOrderLineReference>1670</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>79.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bürostuhl Polster-Ersatzsitz</Name><SellerIdentifier>BW-16179</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>168</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>27.90</NetAmount>
+    <PurchaseOrderLineReference>1680</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.79</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ordner A4, 8 cm, blau</Name><SellerIdentifier>BW-16216</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>169</LineIdentifier>
+    <Quantity>25</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>1.25</NetAmount>
+    <PurchaseOrderLineReference>1690</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.05</NetPrice><PriceDiscount>0.01</PriceDiscount><GrossPrice>0.06</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Klarsichthülle A4, 50 µm</Name><SellerIdentifier>BW-16253</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>170</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>28.20</NetAmount>
+    <PurchaseOrderLineReference>1700</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Akkus AA, 1,2 V</Name><SellerIdentifier>BW-16290</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>171</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>50.40</NetAmount>
+    <PurchaseOrderLineReference>1710</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Papierkorb 18 l, Kunststoff</Name><SellerIdentifier>BW-16327</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>172</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>570.00</NetAmount>
+    <PurchaseOrderLineReference>1720</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>142.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Toner schwarz, Typ 26X</Name><SellerIdentifier>BW-16364</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>173</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>131.20</NetAmount>
+    <PurchaseOrderLineReference>1730</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>32.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Gesetzessammlung Schönfelder, Ergänzungslieferung</Name><SellerIdentifier>BW-16401</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>174</LineIdentifier>
+    <Quantity>500</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>20.00</NetAmount>
+    <PurchaseOrderLineReference>1740</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.04</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kabelbinder 200 mm</Name><SellerIdentifier>BW-16438</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>175</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>49.80</NetAmount>
+    <PurchaseOrderLineReference>1750</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>24.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kopierpapier A4 80 g/m², Karton 2500 Blatt</Name><SellerIdentifier>BW-16475</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>176</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>180.00</NetAmount>
+    <PurchaseOrderLineReference>1760</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>18.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Briefmarken 1,80 EUR, Bogen zu 10</Name><SellerIdentifier>BW-16512</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>177</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>43.50</NetAmount>
+    <PurchaseOrderLineReference>1770</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>14.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Laminierfolie A4, 125 µm</Name><SellerIdentifier>BW-16549</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>178</LineIdentifier>
+    <Quantity>500</Quantity>
+    <UnitCode>XRO</UnitCode>
+    <NetAmount>495.00</NetAmount>
+    <PurchaseOrderLineReference>1780</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.99</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Klebeband 19 mm x 33 m</Name><SellerIdentifier>BW-16586</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>179</LineIdentifier>
+    <Quantity>100</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>145.00</NetAmount>
+    <PurchaseOrderLineReference>1790</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1.45</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Haftnotizen 76 x 76 mm, gelb</Name><SellerIdentifier>BW-16623</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>180</LineIdentifier>
+    <Quantity>5</Quantity>
+    <UnitCode>XBX</UnitCode>
+    <NetAmount>4.75</NetAmount>
+    <PurchaseOrderLineReference>1800</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Heftklammern 24/6, Schachtel 1000</Name><SellerIdentifier>BW-16660</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>181</LineIdentifier>
+    <Quantity>25</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>147.50</NetAmount>
+    <PurchaseOrderLineReference>1810</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>5.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Aktenvernichter-Öl, 250 ml</Name><SellerIdentifier>BW-16697</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>182</LineIdentifier>
+    <Quantity>5</Quantity>
+    <UnitCode>XCX</UnitCode>
+    <NetAmount>6.80</NetAmount>
+    <PurchaseOrderLineReference>1820</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1.36</NetPrice><PriceDiscount>0.24</PriceDiscount><GrossPrice>1.60</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Pinnwandnadeln, Dose 50</Name><SellerIdentifier>BW-16734</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>183</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>6.40</NetAmount>
+    <PurchaseOrderLineReference>1830</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.64</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Hängemappe, Karton, grün</Name><SellerIdentifier>BW-16771</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>184</LineIdentifier>
+    <Quantity>5</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>48.01</NetAmount>
+    <PurchaseOrderLineReference>1840</PurchaseOrderLineReference>
+    <Allowance><Amount>1.49</Amount><BaseAmount>49.50</BaseAmount><Percentage>3</Percentage><Reason>Mengenrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>9.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>USB-Stick 64 GB</Name><SellerIdentifier>BW-16808</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>185</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>258.00</NetAmount>
+    <PurchaseOrderLineReference>1850</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>129.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Palandt BGB, 86. Auflage</Name><SellerIdentifier>BW-16845</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>186</LineIdentifier>
+    <Quantity>500</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>457.00</NetAmount>
+    <PurchaseOrderLineReference>1860</PurchaseOrderLineReference>
+    <Charge><Amount>12.00</Amount><Reason>Logodruck einfarbig</Reason></Charge>
+    <PriceDetails><NetPrice>0.89</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kugelschreiber, blau, Druckmechanik</Name><SellerIdentifier>BW-16882</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>187</LineIdentifier>
+    <Quantity>20</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>15.80</NetAmount>
+    <PurchaseOrderLineReference>1870</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>79.00</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>H87</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Textmarker gelb</Name><SellerIdentifier>BW-16919</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>188</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>SET</UnitCode>
+    <NetAmount>25.60</NetAmount>
+    <PurchaseOrderLineReference>1880</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>6.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Whiteboardmarker, Satz 4 Farben</Name><SellerIdentifier>BW-16956</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>189</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>46.80</NetAmount>
+    <PurchaseOrderLineReference>1890</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>3.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kalender 2027, Tischkalender</Name><SellerIdentifier>BW-16993</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>190</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>37.80</NetAmount>
+    <PurchaseOrderLineReference>1900</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>18.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Tintenpatrone cyan</Name><SellerIdentifier>BW-17030</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>191</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>34.90</NetAmount>
+    <PurchaseOrderLineReference>1910</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>34.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Schreibtischunterlage, Leder</Name><SellerIdentifier>BW-17067</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>192</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>316.00</NetAmount>
+    <PurchaseOrderLineReference>1920</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>79.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bürostuhl Polster-Ersatzsitz</Name><SellerIdentifier>BW-17104</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>193</LineIdentifier>
+    <Quantity>500</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>1395.00</NetAmount>
+    <PurchaseOrderLineReference>1930</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.79</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ordner A4, 8 cm, blau</Name><SellerIdentifier>BW-17141</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>194</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>0.60</NetAmount>
+    <PurchaseOrderLineReference>1940</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.06</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Klarsichthülle A4, 50 µm</Name><SellerIdentifier>BW-17178</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>195</LineIdentifier>
+    <Quantity>500</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>1000.00</NetAmount>
+    <PurchaseOrderLineReference>1950</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.00</NetPrice><PriceDiscount>0.35</PriceDiscount><GrossPrice>2.35</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Akkus AA, 1,2 V</Name><SellerIdentifier>BW-17215</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>196</LineIdentifier>
+    <Quantity>25</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>105.00</NetAmount>
+    <PurchaseOrderLineReference>1960</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Papierkorb 18 l, Kunststoff</Name><SellerIdentifier>BW-17252</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>197</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>ANN</UnitCode>
+    <NetAmount>1467.00</NetAmount>
+    <PurchaseOrderLineReference>1970</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>489.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>NJW Wochenschrift, Jahresabonnement 2027</Name><SellerIdentifier>BW-17289</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>198</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>25.60</NetAmount>
+    <PurchaseOrderLineReference>1980</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>12.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Etiketten 70 x 37 mm, Packung 2400</Name><SellerIdentifier>BW-17326</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>199</LineIdentifier>
+    <Quantity>100</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>4.00</NetAmount>
+    <PurchaseOrderLineReference>1990</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.04</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kabelbinder 200 mm</Name><SellerIdentifier>BW-17363</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>200</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>99.60</NetAmount>
+    <PurchaseOrderLineReference>2000</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>24.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kopierpapier A4 80 g/m², Karton 2500 Blatt</Name><SellerIdentifier>BW-17400</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>201</LineIdentifier>
+    <Quantity>20</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>4.20</NetAmount>
+    <PurchaseOrderLineReference>2010</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.21</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Briefumschlag C4 mit Fenster</Name><SellerIdentifier>BW-17437</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>202</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>29.00</NetAmount>
+    <PurchaseOrderLineReference>2020</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>14.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Laminierfolie A4, 125 µm</Name><SellerIdentifier>BW-17474</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>203</LineIdentifier>
+    <Quantity>25</Quantity>
+    <UnitCode>XRO</UnitCode>
+    <NetAmount>24.75</NetAmount>
+    <PurchaseOrderLineReference>2030</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.99</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Klebeband 19 mm x 33 m</Name><SellerIdentifier>BW-17511</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>204</LineIdentifier>
+    <Quantity>50</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>72.50</NetAmount>
+    <PurchaseOrderLineReference>2040</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1.45</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Haftnotizen 76 x 76 mm, gelb</Name><SellerIdentifier>BW-17548</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>205</LineIdentifier>
+    <Quantity>25</Quantity>
+    <UnitCode>XBX</UnitCode>
+    <NetAmount>23.75</NetAmount>
+    <PurchaseOrderLineReference>2050</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Heftklammern 24/6, Schachtel 1000</Name><SellerIdentifier>BW-17585</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>206</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>70.80</NetAmount>
+    <PurchaseOrderLineReference>2060</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>5.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Aktenvernichter-Öl, 250 ml</Name><SellerIdentifier>BW-17622</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>207</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>XCX</UnitCode>
+    <NetAmount>18.62</NetAmount>
+    <PurchaseOrderLineReference>2070</PurchaseOrderLineReference>
+    <Allowance><Amount>0.58</Amount><BaseAmount>19.20</BaseAmount><Percentage>3</Percentage><Reason>Mengenrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>1.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Pinnwandnadeln, Dose 50</Name><SellerIdentifier>BW-17659</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>208</LineIdentifier>
+    <Quantity>50</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>27.00</NetAmount>
+    <PurchaseOrderLineReference>2080</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.54</NetPrice><PriceDiscount>0.10</PriceDiscount><GrossPrice>0.64</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Hängemappe, Karton, grün</Name><SellerIdentifier>BW-17696</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>209</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>676.00</NetAmount>
+    <PurchaseOrderLineReference>2090</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>169.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kommentar ZPO, 46. Auflage</Name><SellerIdentifier>BW-17733</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>210</LineIdentifier>
+    <Quantity>50</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>447.50</NetAmount>
+    <PurchaseOrderLineReference>2100</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>8.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Locher, 30 Blatt</Name><SellerIdentifier>BW-17770</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>211</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>0.89</NetAmount>
+    <PurchaseOrderLineReference>2110</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.89</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kugelschreiber, blau, Druckmechanik</Name><SellerIdentifier>BW-17807</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>212</LineIdentifier>
+    <Quantity>100</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>79.00</NetAmount>
+    <PurchaseOrderLineReference>2120</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.79</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Textmarker gelb</Name><SellerIdentifier>BW-17844</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>213</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>SET</UnitCode>
+    <NetAmount>12.80</NetAmount>
+    <PurchaseOrderLineReference>2130</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>6.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Whiteboardmarker, Satz 4 Farben</Name><SellerIdentifier>BW-17881</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>214</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>39.00</NetAmount>
+    <PurchaseOrderLineReference>2140</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>3.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kalender 2027, Tischkalender</Name><SellerIdentifier>BW-17918</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>215</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>37.80</NetAmount>
+    <PurchaseOrderLineReference>2150</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>18.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Tintenpatrone cyan</Name><SellerIdentifier>BW-17955</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>216</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>139.60</NetAmount>
+    <PurchaseOrderLineReference>2160</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>34.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Schreibtischunterlage, Leder</Name><SellerIdentifier>BW-17992</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>217</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>334.00</NetAmount>
+    <PurchaseOrderLineReference>2170</PurchaseOrderLineReference>
+    <Charge><Amount>18.00</Amount><Reason>Logodruck einfarbig</Reason></Charge>
+    <PriceDetails><NetPrice>79.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bürostuhl Polster-Ersatzsitz</Name><SellerIdentifier>BW-18029</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>218</LineIdentifier>
+    <Quantity>25</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>69.75</NetAmount>
+    <PurchaseOrderLineReference>2180</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.79</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ordner A4, 8 cm, blau</Name><SellerIdentifier>BW-18066</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>219</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>0.12</NetAmount>
+    <PurchaseOrderLineReference>2190</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.06</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Klarsichthülle A4, 50 µm</Name><SellerIdentifier>BW-18103</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>220</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>4.70</NetAmount>
+    <PurchaseOrderLineReference>2200</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Akkus AA, 1,2 V</Name><SellerIdentifier>BW-18140</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>221</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>48.00</NetAmount>
+    <PurchaseOrderLineReference>2210</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>24.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Fachzeitschrift Steuerrecht, Einzelheft</Name><SellerIdentifier>BW-18177</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>222</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>570.00</NetAmount>
+    <PurchaseOrderLineReference>2220</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>142.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Toner schwarz, Typ 26X</Name><SellerIdentifier>BW-18214</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>223</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>12.80</NetAmount>
+    <PurchaseOrderLineReference>2230</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>12.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Etiketten 70 x 37 mm, Packung 2400</Name><SellerIdentifier>BW-18251</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>224</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>0.08</NetAmount>
+    <PurchaseOrderLineReference>2240</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.04</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kabelbinder 200 mm</Name><SellerIdentifier>BW-18288</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>225</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>49.80</NetAmount>
+    <PurchaseOrderLineReference>2250</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>24.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kopierpapier A4 80 g/m², Karton 2500 Blatt</Name><SellerIdentifier>BW-18325</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>226</LineIdentifier>
+    <Quantity>5</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>1.05</NetAmount>
+    <PurchaseOrderLineReference>2260</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.21</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Briefumschlag C4 mit Fenster</Name><SellerIdentifier>BW-18362</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>227</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>29.00</NetAmount>
+    <PurchaseOrderLineReference>2270</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>14.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Laminierfolie A4, 125 µm</Name><SellerIdentifier>BW-18399</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>228</LineIdentifier>
+    <Quantity>500</Quantity>
+    <UnitCode>XRO</UnitCode>
+    <NetAmount>495.00</NetAmount>
+    <PurchaseOrderLineReference>2280</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.99</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Klebeband 19 mm x 33 m</Name><SellerIdentifier>BW-18436</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>229</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>2.90</NetAmount>
+    <PurchaseOrderLineReference>2290</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1.45</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Haftnotizen 76 x 76 mm, gelb</Name><SellerIdentifier>BW-18473</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>230</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>XBX</UnitCode>
+    <NetAmount>2.76</NetAmount>
+    <PurchaseOrderLineReference>2300</PurchaseOrderLineReference>
+    <Allowance><Amount>0.09</Amount><BaseAmount>2.85</BaseAmount><Percentage>3</Percentage><Reason>Mengenrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>0.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Heftklammern 24/6, Schachtel 1000</Name><SellerIdentifier>BW-18510</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>231</LineIdentifier>
+    <Quantity>100</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>590.00</NetAmount>
+    <PurchaseOrderLineReference>2310</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>5.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Aktenvernichter-Öl, 250 ml</Name><SellerIdentifier>BW-18547</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>232</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>XCX</UnitCode>
+    <NetAmount>16.00</NetAmount>
+    <PurchaseOrderLineReference>2320</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Pinnwandnadeln, Dose 50</Name><SellerIdentifier>BW-18584</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>233</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>98.40</NetAmount>
+    <PurchaseOrderLineReference>2330</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>32.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Gesetzessammlung Schönfelder, Ergänzungslieferung</Name><SellerIdentifier>BW-18621</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>234</LineIdentifier>
+    <Quantity>50</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>420.50</NetAmount>
+    <PurchaseOrderLineReference>2340</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>8.41</NetPrice><PriceDiscount>1.49</PriceDiscount><GrossPrice>9.90</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>USB-Stick 64 GB</Name><SellerIdentifier>BW-18658</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>235</LineIdentifier>
+    <Quantity>20</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>179.00</NetAmount>
+    <PurchaseOrderLineReference>2350</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>8.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Locher, 30 Blatt</Name><SellerIdentifier>BW-18695</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>236</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>1.78</NetAmount>
+    <PurchaseOrderLineReference>2360</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.89</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kugelschreiber, blau, Druckmechanik</Name><SellerIdentifier>BW-18732</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>237</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>2.37</NetAmount>
+    <PurchaseOrderLineReference>2370</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.79</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Textmarker gelb</Name><SellerIdentifier>BW-18769</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>238</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>SET</UnitCode>
+    <NetAmount>6.40</NetAmount>
+    <PurchaseOrderLineReference>2380</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>6.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Whiteboardmarker, Satz 4 Farben</Name><SellerIdentifier>BW-18806</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>239</LineIdentifier>
+    <Quantity>20</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>78.00</NetAmount>
+    <PurchaseOrderLineReference>2390</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>3.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kalender 2027, Tischkalender</Name><SellerIdentifier>BW-18843</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>240</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>56.70</NetAmount>
+    <PurchaseOrderLineReference>2400</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>18.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Tintenpatrone cyan</Name><SellerIdentifier>BW-18880</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>241</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>104.70</NetAmount>
+    <PurchaseOrderLineReference>2410</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>34.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Schreibtischunterlage, Leder</Name><SellerIdentifier>BW-18917</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>242</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>237.00</NetAmount>
+    <PurchaseOrderLineReference>2420</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>79.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bürostuhl Polster-Ersatzsitz</Name><SellerIdentifier>BW-18954</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>243</LineIdentifier>
+    <Quantity>500</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>1395.00</NetAmount>
+    <PurchaseOrderLineReference>2430</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.79</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ordner A4, 8 cm, blau</Name><SellerIdentifier>BW-18991</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>244</LineIdentifier>
+    <Quantity>100</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>6.00</NetAmount>
+    <PurchaseOrderLineReference>2440</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.06</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Klarsichthülle A4, 50 µm</Name><SellerIdentifier>BW-10028</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>245</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>516.00</NetAmount>
+    <PurchaseOrderLineReference>2450</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>129.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Palandt BGB, 86. Auflage</Name><SellerIdentifier>BW-10065</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>246</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>8.40</NetAmount>
+    <PurchaseOrderLineReference>2460</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Papierkorb 18 l, Kunststoff</Name><SellerIdentifier>BW-10102</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>247</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>363.36</NetAmount>
+    <PurchaseOrderLineReference>2470</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>121.12</NetPrice><PriceDiscount>21.38</PriceDiscount><GrossPrice>142.50</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Toner schwarz, Typ 26X</Name><SellerIdentifier>BW-10139</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>248</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>17.30</NetAmount>
+    <PurchaseOrderLineReference>2480</PurchaseOrderLineReference>
+    <Charge><Amount>4.50</Amount><Reason>Logodruck einfarbig</Reason></Charge>
+    <PriceDetails><NetPrice>12.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Etiketten 70 x 37 mm, Packung 2400</Name><SellerIdentifier>BW-10176</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>249</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>0.40</NetAmount>
+    <PurchaseOrderLineReference>2490</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.04</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kabelbinder 200 mm</Name><SellerIdentifier>BW-10213</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>250</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>49.80</NetAmount>
+    <PurchaseOrderLineReference>2500</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>24.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kopierpapier A4 80 g/m², Karton 2500 Blatt</Name><SellerIdentifier>BW-10250</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>251</LineIdentifier>
+    <Quantity>100</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>21.00</NetAmount>
+    <PurchaseOrderLineReference>2510</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.21</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Briefumschlag C4 mit Fenster</Name><SellerIdentifier>BW-10287</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>252</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>14.50</NetAmount>
+    <PurchaseOrderLineReference>2520</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>14.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Laminierfolie A4, 125 µm</Name><SellerIdentifier>BW-10324</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>253</LineIdentifier>
+    <Quantity>20</Quantity>
+    <UnitCode>XRO</UnitCode>
+    <NetAmount>19.21</NetAmount>
+    <PurchaseOrderLineReference>2530</PurchaseOrderLineReference>
+    <Allowance><Amount>0.59</Amount><BaseAmount>19.80</BaseAmount><Percentage>3</Percentage><Reason>Mengenrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>99.00</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>XRO</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Klebeband 19 mm x 33 m</Name><SellerIdentifier>BW-10361</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>254</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>4.35</NetAmount>
+    <PurchaseOrderLineReference>2540</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1.45</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Haftnotizen 76 x 76 mm, gelb</Name><SellerIdentifier>BW-10398</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>255</LineIdentifier>
+    <Quantity>100</Quantity>
+    <UnitCode>XBX</UnitCode>
+    <NetAmount>95.00</NetAmount>
+    <PurchaseOrderLineReference>2550</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Heftklammern 24/6, Schachtel 1000</Name><SellerIdentifier>BW-10435</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>256</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>11.80</NetAmount>
+    <PurchaseOrderLineReference>2560</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>5.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Aktenvernichter-Öl, 250 ml</Name><SellerIdentifier>BW-10472</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>257</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>ANN</UnitCode>
+    <NetAmount>489.00</NetAmount>
+    <PurchaseOrderLineReference>2570</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>489.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>NJW Wochenschrift, Jahresabonnement 2027</Name><SellerIdentifier>BW-10509</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>258</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>6.40</NetAmount>
+    <PurchaseOrderLineReference>2580</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.64</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Hängemappe, Karton, grün</Name><SellerIdentifier>BW-10546</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>259</LineIdentifier>
+    <Quantity>50</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>495.00</NetAmount>
+    <PurchaseOrderLineReference>2590</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>9.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>USB-Stick 64 GB</Name><SellerIdentifier>BW-10583</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>260</LineIdentifier>
+    <Quantity>500</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>3805.00</NetAmount>
+    <PurchaseOrderLineReference>2600</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>7.61</NetPrice><PriceDiscount>1.34</PriceDiscount><GrossPrice>8.95</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Locher, 30 Blatt</Name><SellerIdentifier>BW-10620</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>261</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>0.89</NetAmount>
+    <PurchaseOrderLineReference>2610</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.89</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kugelschreiber, blau, Druckmechanik</Name><SellerIdentifier>BW-10657</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>262</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>7.90</NetAmount>
+    <PurchaseOrderLineReference>2620</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>0.79</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Textmarker gelb</Name><SellerIdentifier>BW-10694</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>263</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>SET</UnitCode>
+    <NetAmount>25.60</NetAmount>
+    <PurchaseOrderLineReference>2630</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>6.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Whiteboardmarker, Satz 4 Farben</Name><SellerIdentifier>BW-10731</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>264</LineIdentifier>
+    <Quantity>5</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>145.00</NetAmount>
+    <PurchaseOrderLineReference>2640</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>29.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>E</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Briefmarken 2,90 EUR, Bogen zu 10</Name><SellerIdentifier>BW-10768</SellerIdentifier></ItemInformation>
+  </Line>
+</BillingDocument>

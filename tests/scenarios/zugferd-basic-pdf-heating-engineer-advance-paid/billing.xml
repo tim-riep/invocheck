@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A heating engineer bills a home owner for a new gas condensing
+     boiler in the profile BASIC of ZUGFeRD as factur-x.xml in a PDF: the
+     boiler with a 5 % discount on its line, hours of the journeyman and
+     the master (HUR), pipe by the metre, inhibitor by the litre, the
+     travel charged on the document, the labour costs stated for § 35a
+     EStG in a note, and the advance of 2500.00 already paid (BT-113)
+     deducted from the amount due. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>HB-2026-0612</DocumentNumber>
+  <IssueDate>2026-12-02</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-16</PaymentDueDate>
+  <BuyerReference>Angebot A-2026-0388</BuyerReference>
+  <PaymentTerms>Zahlbar bis 16.12.2026 ohne Abzug. Die Abschlagszahlung vom 03.11.2026 ist abgezogen.</PaymentTerms>
+  <Note><SubjectCode>AAI</SubjectCode><Content>Im Rechnungsbetrag enthaltene Arbeitskosten nach § 35a EStG: 1287.00 EUR netto, 1531.53 EUR brutto.</Content></Note>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017#compliant#urn:factur-x.eu:1p0:basic</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Haustechnik Oberlausitz Kretschmer e.K.</Name>
+    <VATIdentifier>DE246183079</VATIdentifier>
+    <PostalAddress><Line1>Zittauer Straße 27</Line1><City>Löbau</City><PostCode>02708</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Seller>
+  <Buyer>
+    <Name>Katrin und Jens Wobst</Name>
+    <PostalAddress><Line1>Am Löbauer Berg 9</Line1><City>Löbau</City><PostCode>02708</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <ActualDeliveryDate>2026-11-27</ActualDeliveryDate>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>HB-2026-0612</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE37850503000221044590</AccountIdentifier></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentCharge><Amount>105.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Anfahrt, 3 Tage zu 35,00 EUR</Reason></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>5942.02</LineNetTotal>
+    <ChargeTotal>105.00</ChargeTotal>
+    <TotalWithoutVAT>6047.02</TotalWithoutVAT>
+    <VATTotal>1148.93</VATTotal>
+    <TotalWithVAT>7195.95</TotalWithVAT>
+    <PaidAmount>2500.00</PaidAmount>
+    <AmountDue>4695.95</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>6047.02</TaxableAmount><VATAmount>1148.93</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>3695.50</NetAmount>
+    <Allowance><Amount>194.50</Amount><BaseAmount>3890.00</BaseAmount><Percentage>5</Percentage><Reason>Aktionsrabatt Herbst</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>3890.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gas-Brennwerttherme 25 kW mit Schichtenspeicher 150 l</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>14</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>959.00</NetAmount>
+    <PriceDetails><NetPrice>68.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Montage, Gesellenstunden</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>328.00</NetAmount>
+    <PriceDetails><NetPrice>82.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Inbetriebnahme und Abgasmessung, Meisterstunden</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>24</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>164.40</NetAmount>
+    <PriceDetails><NetPrice>6.85</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kupferrohr 15 x 1 mm</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Quantity>36</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>112.32</NetAmount>
+    <PriceDetails><NetPrice>3.12</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Pressfitting Kupfer 15 mm</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>6</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>SET</UnitCode>
+    <NetAmount>465.00</NetAmount>
+    <PriceDetails><NetPrice>465.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Abgassystem DN 80/125 für Dachdurchführung</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>7</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>37.80</NetAmount>
+    <PriceDetails><NetPrice>18.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Heizungsinhibitor</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>8</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>180.00</NetAmount>
+    <PriceDetails><NetPrice>180.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Demontage und Entsorgung des Altkessels</Name></ItemInformation>
+  </Line>
+</BillingDocument>

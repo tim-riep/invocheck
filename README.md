@@ -3230,6 +3230,16 @@ and e-mail addresses, and fails the run if it finds one.
   schema and FX-SCH-A-000174 of ZUGFeRD, which allow the payment terms
   once). These are BR-66 and BR-67 of EN 16931, which CEN checks under
   these IDs since its release 1.3.15.
+  `handwritten-xrechnung-extension-sub-invoice-lines` is an XRechnung of
+  the extension (BT-24) with a line broken down in two sub-invoice lines
+  (`cac:SubInvoiceLine`), which EN 16931 does not provide for: they raise
+  warnings only (UBL-CR-646), do not count in the sum of the lines
+  (BT-106), and the rules of the extension (BR-DEX-n) are not checked;
+  its invalid document raises the parent line, which counts (BR-CO-10,
+  BR-S-08). Its CII has no sub-lines: in CII a sub-line (`ram:ParentLineID`,
+  also of ZUGFeRD EXTENDED) is a line of its own to EN 16931 and would
+  count twice in BT-106 (BR-CO-10, BR-S-08), so such invoices are not
+  checked correctly yet.
   A scenario with a PDF also writes every CII document as
   `<name>-cii.pdf` (a PDF of ZUGFeRD / Factur-X made with
   `internal/pdfattach/pdfgen`), which must report the same as the XML and
@@ -3237,7 +3247,14 @@ and e-mail addresses, and fails the run if it finds one.
   (the profile EXTENDED, checked against EN 16931 alone, 312 lines in units
   of Rec 21 such as XCT, XPX, XRO, XTU) and
   `xrechnung-2026-library-books-pdf-120-lines` (the profile XRECHNUNG as
-  `xrechnung.xml`, 120 lines with the library discount of § 7 BuchPrG).
+  `xrechnung.xml`, 120 lines with the library discount of § 7 BuchPrG) and
+  `zugferd-en16931-pdf-office-supplies-264-lines` (the profile EN 16931 as
+  `factur-x.xml`, 264 lines at 19, 7 and 0 %: postage stamps exempt at
+  face value, prices per hundred, gross prices with a price discount,
+  line allowances and charges, SEPA direct debit) and
+  `zugferd-basic-pdf-heating-engineer-advance-paid` (the profile BASIC as
+  a craftsman sends it: an advance paid, BT-113, deducted from the amount
+  due).
   `telecom-quarter-gln-rare-codes` uses valid codes seldom seen (BT-8 3,
   GLN 0088, EAS 9930, QAN, SAN, E48, allowance reason 105, note subject
   SUR, payment means 31) and breaks each of them.

@@ -114,6 +114,8 @@ handwritten-hotel-split-cards/valid-cii.xml	VAT	DE318527690	HR-2026-118204
 handwritten-hotel-split-cards/valid-ubl.xml	VAT	DE318527690	HR-2026-118204
 handwritten-prefixes/valid-cii.xml	VAT	DE 314 159 262	HW-2026-0001
 handwritten-prefixes/valid-ubl.xml	VAT	DE 314 159 262	HW-2026-0001
+handwritten-xrechnung-extension-sub-invoice-lines/valid-cii.xml	VAT	DE812457300	CW-2026-12-0057
+handwritten-xrechnung-extension-sub-invoice-lines/valid-ubl.xml	VAT	DE812457300	CW-2026-12-0057
 hospital-consignment-stock-395/valid-cii.xml	VAT	DE819473626	KL-2026-11-0047
 hospital-consignment-stock-395/valid-ubl.xml	VAT	DE819473626	KL-2026-11-0047
 hungarian-bakery-huf-cash-rounding/valid-cii.xml	VAT	HU13762548	SZP-2026/01893
@@ -381,6 +383,12 @@ zugferd-basic-hotel/valid-cii.xml	VAT	DE161803398	H-2026-118842
 zugferd-basic-hotel/valid-ubl.xml	VAT	DE161803398	H-2026-118842
 zugferd-basic-pallet-pool-balance/valid-cii.xml	VAT	DE362904175	PK-2026-11-0733
 zugferd-basic-pallet-pool-balance/valid-ubl.xml	VAT	DE362904175	PK-2026-11-0733
+zugferd-basic-pdf-heating-engineer-advance-paid/valid-cii.pdf	VAT	DE246183079	HB-2026-0612
+zugferd-basic-pdf-heating-engineer-advance-paid/valid-cii.xml	VAT	DE246183079	HB-2026-0612
+zugferd-basic-pdf-heating-engineer-advance-paid/valid-ubl.xml	VAT	DE246183079	HB-2026-0612
+zugferd-en16931-pdf-office-supplies-264-lines/valid-cii.pdf	VAT	DE271938462	BW-2026-12-04417
+zugferd-en16931-pdf-office-supplies-264-lines/valid-cii.xml	VAT	DE271938462	BW-2026-12-04417
+zugferd-en16931-pdf-office-supplies-264-lines/valid-ubl.xml	VAT	DE271938462	BW-2026-12-04417
 zugferd-extended-building-supplies-312-lines/valid-cii.pdf	VAT	DE293847560	EW-2026-11-08817
 zugferd-extended-building-supplies-312-lines/valid-cii.xml	VAT	DE293847560	EW-2026-11-08817
 zugferd-extended-building-supplies-312-lines/valid-ubl.xml	VAT	DE293847560	EW-2026-11-08817
