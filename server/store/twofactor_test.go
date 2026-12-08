@@ -121,3 +121,43 @@ func TestTwoFactor(t *testing.T) {
 		t.Error("the owner's session ended")
 	}
 }
+
+// A login pending for its code ends when the user's password is set anew
+// or the user is disabled: the old password, perhaps a stolen one, must
+// not finish it (review BS1).
+func TestChallengeEndsWithPasswordOrDisable(t *testing.T) {
+	ctx := context.Background()
+	d := open(t)
+	a, _ := d.CreateTenant(ctx, "acme", "")
+	u, _ := d.CreateUser(ctx, a.ID, "u@acme.test", "hash", RoleMember)
+	if err := d.SetTOTPNew(ctx, a.ID, u.ID, "SECRET"); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.EnableTOTP(ctx, a.ID, u.ID, "SECRET", 5, nil, ""); err != nil {
+		t.Fatal(err)
+	}
+	until := time.Now().Add(time.Minute)
+	for _, end := range []struct {
+		name string
+		fn   func() error
+	}{
+		{"new password", func() error { return d.ResetPassword(ctx, a.ID, u.ID, "hash", "") }},
+		{"disabled", func() error { return d.SetUserEnabled(ctx, a.ID, u.ID, false) }},
+	} {
+		if err := d.SetUserEnabled(ctx, a.ID, u.ID, true); err != nil {
+			t.Fatal(err)
+		}
+		if err := d.StartChallenge(ctx, a.ID, u.ID, "hash", "ch", until); err != nil {
+			t.Fatal(err)
+		}
+		if err := end.fn(); err != nil {
+			t.Fatal(err)
+		}
+		if err := d.SetUserEnabled(ctx, a.ID, u.ID, true); err != nil {
+			t.Fatal(err)
+		}
+		if _, _, err := d.ChallengeUser(ctx, a.ID, "ch"); err != ErrNotFound {
+			t.Errorf("%s: the pending login lived on: %v", end.name, err)
+		}
+	}
+}

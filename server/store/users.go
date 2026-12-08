@@ -149,7 +149,9 @@ func (d *DB) ResetPassword(ctx context.Context, tenantID, userID int64, hash, ke
 }
 
 func resetPassword(ctx context.Context, tx *dbTx, tenantID, userID int64, hash, keep string) error {
-	res, err := tx.ExecContext(ctx, `UPDATE users SET password_hash = ? WHERE id = ? AND coalesce(tenant_id, 0) = ?`, hash, userID, tenantID)
+	// A login pending for the code of the second factor ends with the
+	// password it was started with (review BS1).
+	res, err := tx.ExecContext(ctx, `UPDATE users SET password_hash = ?, mfa_challenge = '', mfa_until = 0 WHERE id = ? AND coalesce(tenant_id, 0) = ?`, hash, userID, tenantID)
 	if err := affected(res, err); err != nil {
 		return err
 	}
@@ -242,7 +244,7 @@ func (d *DB) DisableUserBy(ctx context.Context, tenantID, userID int64, by Actor
 		if err := d.lockActor(ctx, tx, tenantID, userID, by); err != nil {
 			return err
 		}
-		if _, err := tx.ExecContext(ctx, `UPDATE users SET enabled = 0 WHERE id = ? AND coalesce(tenant_id, 0) = ?`, userID, tenantID); err != nil {
+		if _, err := tx.ExecContext(ctx, `UPDATE users SET enabled = 0, mfa_challenge = '', mfa_until = 0 WHERE id = ? AND coalesce(tenant_id, 0) = ?`, userID, tenantID); err != nil {
 			return err
 		}
 		_, err := tx.ExecContext(ctx, `DELETE FROM sessions WHERE user_id = ?`, userID)
@@ -332,6 +334,9 @@ func (d *DB) SetUserEnabled(ctx context.Context, tenantID, userID int64, enabled
 		}
 		if enabled {
 			return nil
+		}
+		if _, err := tx.ExecContext(ctx, `UPDATE users SET mfa_challenge = '', mfa_until = 0 WHERE id = ?`, userID); err != nil {
+			return err
 		}
 		_, err = tx.ExecContext(ctx, `DELETE FROM sessions WHERE user_id = ?`, userID)
 		return err

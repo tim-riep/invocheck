@@ -92,6 +92,20 @@ func (p *Panel) loginCode(w http.ResponseWriter, r *http.Request, rq *request, s
 		}
 		s.render(w, http.StatusUnauthorized, "login", v)
 	}
+	// An administrator who turned the tenant's password login off while
+	// the login waited for its code ends it too (review BS2).
+	if rq.tenant != nil {
+		off, err := p.passwordOff(r.Context(), rq)
+		if err != nil {
+			s.internal(w, rq, err)
+			return
+		}
+		if off {
+			p.setCookie(w, MFACookie, "", time.Time{})
+			s.fail(w, rq, http.StatusForbidden, "login.password_off")
+			return
+		}
+	}
 	m, err := r.Cookie(p.cookieName(MFACookie))
 	if err != nil || len(m.Value) > 100 {
 		start("login.code_expired")

@@ -289,3 +289,43 @@ func TestPanelTenantRequiresTwoFactor(t *testing.T) {
 	resp, body = o.post("/acme/panel/logout", nil)
 	wantStatus(t, "logout", resp, body, 303)
 }
+
+// A login waiting for its code ends when an administrator turns the
+// tenant's password login off, or an owner sets the user's password anew
+// (review BS1, BS2).
+func TestPanelPendingLoginEnds(t *testing.T) {
+	f := newPanelServer(t, nil, true)
+	b := f.browser(t)
+	b.login("acme", "member@acme.test")
+	secret, _ := setUpTOTP(t, f, b, "/acme/panel")
+	f.clock.Advance(30 * time.Second)
+	pending := func() *browser {
+		n := f.browser(t)
+		n.get("/acme/panel/login")
+		resp, body := n.post("/acme/panel/login", url.Values{"email": {"member@acme.test"}, "password": {testPassword}})
+		wantStatus(t, "password step", resp, body, 200)
+		return n
+	}
+
+	n := pending()
+	allowOIDC(t, f, "acme", true, true)
+	resp, body := n.post("/acme/panel/login/code", url.Values{"code": {f.codeNow(t, secret)}})
+	wantStatus(t, "code after the password login was turned off", resp, body, 403)
+	if resp, _ := n.get("/acme/panel/"); resp.StatusCode != http.StatusSeeOther {
+		t.Fatalf("a session after the password login was turned off: %s", resp.Status)
+	}
+	allowOIDC(t, f, "acme", false, false)
+
+	n = pending()
+	o := f.browser(t)
+	o.login("acme", "owner@acme.test")
+	id := f.users["member@acme.test"].ID
+	resp, body = o.post("/acme/panel/users/"+itoa(id)+"/password", nil)
+	wantStatus(t, "new password", resp, body, 200)
+	f.clock.Advance(30 * time.Second)
+	resp, body = n.post("/acme/panel/login/code", url.Values{"code": {f.codeNow(t, secret)}})
+	wantStatus(t, "code after a new password", resp, body, 401)
+	if resp, _ := n.get("/acme/panel/"); resp.StatusCode != http.StatusSeeOther {
+		t.Fatalf("a session with the old password: %s", resp.Status)
+	}
+}
