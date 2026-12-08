@@ -4158,3 +4158,41 @@ Test runs of the review BR: the full server `go test -race -count=1
 ./...` on SQLite, before the changes and after them, and `go test
 -count=1` of store, panel, app and auth on a local PostgreSQL 16, all
 green.
+
+## Sixty-sixth review after M14 (BS)
+
+Review of the feature commits since `7c59d66` (batches, e-mail
+ingestion, tenant rule profiles, invoice facts and search with the CSV
+export, two-factor login), on tenant isolation, security and tests, with
+`go test -race ./...` on SQLite and the store on a local PostgreSQL 16.
+
+- **BS1 A pending two-factor login outlived a new password.** A right
+  password records a login waiting for the code on the user's row; the
+  code then makes a session with the user's password as it is then. An
+  owner who set a new password for a user whose password was stolen,
+  or disabled and enabled it again, left a login the thief had started
+  with the old password pending for its five minutes: with a code (a
+  phished one) it still became a session. Setting a password and
+  disabling a user now end the pending login in the same statement.
+  Tests: `TestChallengeEndsWithPasswordOrDisable` (store),
+  `TestPanelPendingLoginEnds` (app).
+- **BS2 The code passed a login the tenant no longer allows.** An
+  administrator who turned a tenant's password login off while a login
+  waited for its code did not stop it: the code step did not look at the
+  setting. It now refuses (403) and drops the pending login's cookie.
+  Test: `TestPanelPendingLoginEnds`.
+
+Reviewed and left as they are: the batches, the mail account and the
+profile pages and APIs read and change only the request's tenant (each
+store call is keyed by it); the CSV exports guard every client-written
+cell against formulas; expired jobs list and find no invoice facts, and
+the sweep clears them; the e-mail ingestion dials only through the
+callback address policy. The code step's attempts share the user's login
+bucket (5 a minute per process), which bounds guessing a code; an
+owner may reset another owner's second factor, as it may set that
+owner's password. The file name search lowers with SQL's `LOWER`, which
+on SQLite folds ASCII only (the invoice facts are lowered in Go).
+
+Test runs of the review BS: the full server `go test -race -count=1
+./...` on SQLite before the changes, store, panel and app with `-race`
+after them, and `go test -count=1 ./store` on PostgreSQL 16, all green.

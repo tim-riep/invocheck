@@ -1862,8 +1862,9 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   logins exempt (the provider's own MFA), the
   key not sealed (main.db holds the password hashes and session ids too).
   Turning it on, an owner's reset and a password change of one's own end
-  the user's other sessions; `user reset-2fa` for a locked-out owner or
-  administrator.
+  the user's other sessions; a new password, a disable and turning the
+  tenant's password login off end a pending login (BS1, BS2);
+  `user reset-2fa` for a locked-out owner or administrator.
 - Login limits per address (IPv6 by /64, the real client behind a
   trusted proxy, also one in a trusted network itself) and per user; at most four password hashes at once, and
   an unknown user costs a hash too (V1, S5, S6, AU5, BK1, BL1).
