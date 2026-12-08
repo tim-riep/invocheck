@@ -790,6 +790,7 @@ with their defaults; the main ones:
 | `mail.max_mails` | `50` | Mails taken from a mailbox in one poll; the rest at the next |
 | `mail.allow_private` | `false` | Allow mail servers on loopback, private, link-local or other non-public addresses (checked after DNS); `mail.allow_networks` / `mail.deny_networks` allow or deny networks one by one, as for callbacks |
 | `mail.allow_insecure` | `false` | Allow connections without TLS (development only) |
+| `mail.oauth.microsoft`, `mail.oauth.google` | | The operator's OAuth2 application at Microsoft 365 or Google: `client_id`, `client_secret` (or `client_secret_file`), for Microsoft `tenant` (`common` by default; `organizations` or a directory), and `auth_url` / `token_url` to replace the endpoints (another cloud). Owners then [connect a mailbox by signing in](#connecting-a-mailbox-by-signing-in) |
 | `notify.smtp_host`, `.smtp_port`, `.security` | none, `587`, `starttls` | The platform's SMTP server for the [e-mail notifications](#e-mail-notifications); empty host: no notifications. `security`: `starttls`, `tls` (port 465) or `plain` (no TLS: a relay on the same host) |
 | `notify.username`, `.password`, `.password_file` | | SMTP login (PLAIN), used if the server offers AUTH |
 | `notify.from` | | Sender address of the notifications (required with a host) |
@@ -945,7 +946,7 @@ Pages:
 | API keys | owners | create a key (with an optional validity in days; shown once), revoke |
 | Callbacks | everyone | the tenant's callback deliveries of jobs and batches, newest first, filtered by state (failed, being delivered, delivered), with attempts and the last attempt's time, HTTP status and error; a delivery that has ended is delivered again with its button (a full schedule of retries; while the check is in the buffer; audit log `callback.redeliver`). The page of a callback job or batch shows its callback the same way, with the same button |
 | Callback secret | owners | whether one is set; generate a new one (shown once; it replaces the old one at once) |
-| E-mail | owners | the [e-mail ingestion](#e-mail-ingestion): the IMAP mailbox (server, port, TLS or STARTTLS, user, password or OAuth2 token, folder, folder of done mails, poll interval) and the answers (nobody, the sender or a fixed address; SMTP server, user, password, sender address); the last poll and its error, and the recent mails with their checks and answers; only with `mail.enabled` |
+| E-mail | owners | the [e-mail ingestion](#e-mail-ingestion): the IMAP mailbox (server, port, TLS or STARTTLS, user, password or OAuth2 token, folder, folder of done mails, poll interval) and the answers (nobody, the sender or a fixed address; SMTP server, user, password, sender address); with `mail.oauth`, connect the mailbox by signing in at Microsoft 365 or Google; the last poll and its error, and the recent mails with their checks and answers; only with `mail.enabled` |
 | OIDC login | owners | the redirect URI to register; on/off, issuer, client ID and secret (write only), scopes, e-mail/name/groups claims, allowed groups, auto provisioning (only if an administrator allows OIDC for the tenant) |
 | Settings | owners | default report language; buffer TTL (`48h`, `7d`; empty is `buffer.ttl`; at most `buffer.max_ttl`); require [two-factor login](#two-factor-login) of every user with a password; who gets the [e-mail notifications](#e-mail-notifications) (the owners, up to ten addresses, or nobody) and a test mail to them |
 | Audit log | owners | the tenant's [audit log](#audit-log-backup-and-tenant-data), newest first, filtered by action |
@@ -1101,6 +1102,54 @@ without redirects), and must use TLS unless `mail.allow_insecure`.
 With several gateways on PostgreSQL one of them polls (the lease
 `mail.poll`). Workers and measurement servers older than the e-mail
 ingestion refuse the mode `mail`: update them before the gateways.
+A refresh token the provider rotates when it is used is stored in
+place of the old one (Microsoft's expire after 90 days otherwise).
+
+##### Connecting a mailbox by signing in
+
+Microsoft 365 and Gmail take no passwords over IMAP. With `mail.oauth`
+configured, the E-mail page shows "Connect with Microsoft 365" and
+"Connect with Google": the owner signs in at the provider and grants
+access to the mailbox, and the server keeps the refresh token (sealed as
+above), sets the IMAP and SMTP servers of the provider
+(`outlook.office365.com` and `smtp.office365.com`, `imap.gmail.com` and
+`smtp.gmail.com`) and the signed-in address as user name. The folders,
+the interval, the answers and whether the ingestion is on stay as they
+were; a new mailbox starts off, to be checked and turned on. To use a
+shared mailbox, change the user name to its address after connecting.
+The tokens are fetched with the operator's application from the
+configuration (not with a client of the tenant), so a changed client
+secret applies to every connected mailbox; a mailbox whose provider is
+removed from the configuration fails its polls until it is connected
+again or set up by hand.
+
+Register one application per provider, with one redirect URI for all
+tenants: the shared entry point's `/mail/oauth`, that is
+`https://invocheck.example.com/shared/mail/oauth` in path mode
+(`http.public_url` plus `/shared/mail/oauth`; set `http.public_url`) and
+`https://example.com/mail/oauth` (the base domain) in subdomain mode;
+the start logs it. Microsoft (Entra ID, app registration, "Web"
+platform): the delegated permissions `IMAP.AccessAsUser.All` and
+`SMTP.Send` of Office 365 Exchange Online, plus `offline_access`,
+`openid` and `email`; a client secret. Google (OAuth client of the type
+"Web application"): the scope `https://mail.google.com/` (a restricted
+scope: an app for users outside the own organization needs Google's
+verification). The provider returns to the shared entry point, which
+sends the browser on to the tenant named in the state; the tenant's
+panel then checks that the sign-in was started in this browser, by this
+owner, less than ten minutes ago (a cookie with the state and the PKCE
+verifier), before it exchanges the code.
+
+```yaml
+mail:
+  oauth:
+    microsoft:
+      client_id: 00000000-0000-0000-0000-000000000000
+      client_secret_file: /run/secrets/ms_client_secret
+    google:
+      client_id: 1234-abc.apps.googleusercontent.com
+      client_secret: ${GOOGLE_CLIENT_SECRET}
+```
 
 #### Share links
 

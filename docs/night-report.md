@@ -538,3 +538,26 @@ Prüfungen). API: `GET /api/v1/sellers` (`q`, `order`, `limit`) und
 Schreibweisen eines Verkäufers werden nicht zusammengeführt (die
 USt-IdNr. ist nicht unter den gespeicherten Angaben), nur der Puffer
 zählt (nicht das Archiv); Prüfungen vor dem Update haben keine Regeln.
+
+## Postfach per Anmeldung verbinden (2026-12-09)
+
+Microsoft 365 und Gmail nehmen über IMAP keine Passwörter mehr; bisher
+musste ein Inhaber ein Refresh-Token selbst besorgen und einfügen, und
+Microsofts Tokens liefen nach 90 Tagen ab, weil erneuerte Tokens nicht
+gespeichert wurden. Jetzt:
+
+- `mail.oauth.microsoft` / `mail.oauth.google`: die App des Betreibers,
+  eine Weiterleitungs-URI für alle Mandanten am geteilten Einstieg
+  (`/shared/mail/oauth`).
+- Panel-Seite E-Mail: **Mit Microsoft 365 / Google verbinden**; Server,
+  Benutzer und Refresh-Token werden gesetzt, der Ablauf ist an Browser,
+  Inhaber und Mandant gebunden (Cookie mit State und PKCE).
+- Erneuerte Refresh-Tokens werden bei jeder Abfrage gespeichert, auch
+  bei einer selbst eingetragenen Token-URL.
+- Tests: `TestMailOAuth` (ganzer Ablauf über den geteilten Einstieg,
+  Wiederholung, falscher State, anderer Browser, Ablehnung), Mail-Paket
+  (Austausch, Rotation, Voreinstellungen), Store und Konfiguration.
+
+Offen: nicht gegen echte Microsoft- und Google-Konten getestet (keine
+App-Registrierung in dieser Umgebung); andere Anbieter nur von Hand.
+

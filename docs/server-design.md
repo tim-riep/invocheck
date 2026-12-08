@@ -46,6 +46,9 @@ logins").
 Invoice facts and search are done (section 5, "API, jobs and
 callbacks": number, date, parties and amount of each checked invoice in
 the API, the panel and batch summaries; `q` searches them).
+Connecting a mailbox by signing in at Microsoft 365 or Google is done
+(2.6, `mail.oauth`: one redirect URI at the shared entry point, the
+refresh token kept and its rotations stored).
 Redelivery of callbacks is done (section 5, "API, jobs and callbacks":
 `POST /jobs/{id}/callback` and `/batches/{id}/callback`, a Callbacks page
 in the tenant panel and the callback on the job and batch pages).
@@ -525,6 +528,28 @@ client ───────────────▶ queued ─────�
   (go-imap's imapmemserver) and a go-smtp server in process; the
   compose E2E with `E2E_MAIL=1` runs it against GreenMail (profile
   `mail`). A relay that offers no SMTP AUTH gets no credentials.
+- Connecting a mailbox by signing in (`mail.oauth`, decision): the
+  operator registers one OAuth2 application per provider (Microsoft
+  365, Google) with one redirect URI for all tenants, the shared entry
+  point's `/mail/oauth` (per-tenant URIs would have to be registered
+  one by one, and in subdomain mode cannot be). The owner's
+  `GET /panel/mail/oauth/start` sets a flow cookie (tenant, user, time,
+  nonce, PKCE verifier, provider; ten minutes) and sends the browser to
+  the provider with the state `{slug}.{nonce}`; the shared entry point
+  sends the answer on to `/{slug}/panel/mail/oauth`, which takes it only
+  with the cookie of this browser, this owner and a matching state, so
+  a sign-in cannot be completed into another tenant. The code is
+  exchanged with the operator's client (through the environment's
+  proxy, not the tenants' address policy: the endpoints are the
+  operator's), the address taken from the ID token (straight from the
+  token endpoint over TLS, so unsigned is enough; it is only the user
+  name), the mailbox set to the provider's IMAP and SMTP servers with
+  `mail_accounts.oauth_provider`; polls take the client and token URL
+  from the configuration by that name. A save by hand keeps the
+  provider while host, token URL, client id and the token stay; else
+  the mailbox is one set up by hand. A refresh token rotated by the
+  provider (or by a tenant's own token URL) replaces the stored one,
+  only if that is still the one used (`ReplaceMailSecret`).
 
 ### 2.7 Callbacks
 
@@ -2124,8 +2149,8 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   it as `application/pdf`.
 - A restore on a new host without the replaced database can give a
   tenant created after the backup an id again (AD4).
-- E-mail ingestion: no IMAP IDLE (polling only), no OAuth2 consent flow
-  in the panel (the owner pastes a refresh or access token).
+- E-mail ingestion: no IMAP IDLE (polling only); sign-in only at
+  Microsoft 365 and Google (other providers: a token pasted by hand).
 - Not done: queue weights per tenant, a history of the limits' usage,
   package repositories and signatures, per-tenant check durations on
   the workers.

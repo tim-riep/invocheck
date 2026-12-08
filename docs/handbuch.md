@@ -438,6 +438,35 @@ und Tokens sind nur schreibbar und werden mit Verschlüsselung (Kapitel
 erreichbar sein, außer `mail.allow_private` / `mail.allow_insecure`
 (nur Entwicklung); `mail.enabled: false` schaltet die Funktion ab.
 
+**Mit Microsoft 365 oder Google verbinden:** Hat der Betreiber unter
+`mail.oauth` eine App bei Microsoft bzw. Google hinterlegt, zeigt die
+Seite die Knöpfe **Mit Microsoft 365 verbinden** und **Mit Google
+verbinden**. Der Inhaber meldet sich beim Anbieter an und erlaubt den
+Zugriff; der Server speichert das Refresh-Token (versiegelt), trägt
+IMAP- und SMTP-Server des Anbieters und die angemeldete Adresse als
+Benutzer ein. Ordner, Intervall und Antworten bleiben; ein neues
+Postfach ist danach noch aus: Ordner prüfen, **E-Mail-Eingang an**
+setzen, speichern. Für ein freigegebenes Postfach den Benutzernamen
+danach auf dessen Adresse ändern. Ein vom Anbieter erneuertes
+Refresh-Token speichert der Server selbst.
+
+Für den Betreiber: je Anbieter eine App registrieren, mit genau einer
+Weiterleitungs-URI für alle Mandanten, `http.public_url` +
+`/shared/mail/oauth` (Subdomain-Modus: `https://<base_domain>/mail/oauth`;
+der Start schreibt sie ins Log). Microsoft (Entra ID, Plattform „Web“):
+delegierte Berechtigungen `IMAP.AccessAsUser.All` und `SMTP.Send`
+(Office 365 Exchange Online), `offline_access`, `openid`, `email`.
+Google (OAuth-Client „Webanwendung“): Bereich
+`https://mail.google.com/`.
+
+```yaml
+mail:
+  oauth:
+    microsoft:
+      client_id: 00000000-0000-0000-0000-000000000000
+      client_secret_file: /run/secrets/ms_client_secret
+```
+
 ![E-Mail-Einstellungen](handbuch/panel-email.png)
 
 Unter **Letzte Mails** stehen die abgeholten Mails mit ihren Prüfungen und
