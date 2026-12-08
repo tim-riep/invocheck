@@ -32,15 +32,18 @@ type User struct {
 	// OIDCSubject is the subject of the user's OIDC login ("" if none
 	// yet).
 	OIDCSubject string
+	// TwoFactor: the user logs in with a code of its authenticator app
+	// after the password (TwoFactorOf has the details).
+	TwoFactor bool
 }
 
-const userCols = `id, coalesce(tenant_id, 0), email, password_hash, role, enabled, created_at, last_login_at, coalesce(oidc_subject, '')`
+const userCols = `id, coalesce(tenant_id, 0), email, password_hash, role, enabled, created_at, last_login_at, coalesce(oidc_subject, ''), totp_secret <> ''`
 
 func scanUser(row interface{ Scan(...any) error }) (*User, error) {
 	var u User
 	var created int64
 	var last sql.NullInt64
-	err := row.Scan(&u.ID, &u.TenantID, &u.Email, &u.PasswordHash, &u.Role, &u.Enabled, &created, &last, &u.OIDCSubject)
+	err := row.Scan(&u.ID, &u.TenantID, &u.Email, &u.PasswordHash, &u.Role, &u.Enabled, &created, &last, &u.OIDCSubject, &u.TwoFactor)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound
 	}
