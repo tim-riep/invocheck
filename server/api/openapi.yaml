@@ -439,7 +439,7 @@ paths:
         "401": {$ref: "#/components/responses/Unauthorized"}
         "403": {$ref: "#/components/responses/Forbidden"}
         "413":
-          description: The request is larger than http.max_body (too_large), or the batch is beyond a limit (batch_too_large).
+          description: The request is larger than http.max_body (too_large), or the batch is beyond a limit or has more files than the queue holds for the tenant (batch_too_large).
           content:
             application/json:
               schema: {$ref: "#/components/schemas/Error"}

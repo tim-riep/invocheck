@@ -116,7 +116,11 @@ func (o Options) submitBatch(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	n := len(u.Files)
-	if err := o.Jobs.RoomFor(t.ID, n); queueFull(w, err) {
+	if err := o.Jobs.RoomFor(t.ID, n); errors.Is(err, jobs.ErrBatchTooLarge) {
+		httpx.Error(w, http.StatusRequestEntityTooLarge, "batch_too_large",
+			fmt.Sprintf("the batch has %d files; the queue holds at most %d of this tenant", n, o.Jobs.Capacity()))
+		return
+	} else if queueFull(w, err) {
 		return
 	}
 	// Each file counts against the daily quota, as a job does; a batch

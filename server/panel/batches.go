@@ -94,7 +94,10 @@ func (p *Panel) uploadBatch(w http.ResponseWriter, r *http.Request, rq *request)
 		lang = rq.tenant.Language
 	}
 	n := len(u.Files)
-	if err := p.o.Jobs.RoomFor(rq.tenant.ID, n); err != nil {
+	if err := p.o.Jobs.RoomFor(rq.tenant.ID, n); errors.Is(err, jobs.ErrBatchTooLarge) {
+		again(http.StatusRequestEntityTooLarge, "batches.too_large")
+		return
+	} else if err != nil {
 		w.Header().Set("Retry-After", "30")
 		again(http.StatusTooManyRequests, "batches.queue_full")
 		return

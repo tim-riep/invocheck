@@ -249,6 +249,11 @@ func TestBatchQueue(t *testing.T) {
 	if status != http.StatusTooManyRequests || errorCode(t, b) != "queue_full" {
 		t.Errorf("a batch beyond the queue: %d %s", status, b)
 	}
+	// Five files never fit into a queue of four.
+	status, b = s.submitBatch(t, "acme", "application/zip", zipOf(t, "1.xml", x, "2.xml", x, "3.xml", x, "4.xml", x, "5.xml", x), "")
+	if status != http.StatusRequestEntityTooLarge || errorCode(t, b) != "batch_too_large" {
+		t.Errorf("a batch beyond the queue's size: %d %s", status, b)
+	}
 	// beta's single job waits for at most one more of acme's files (the
 	// round robin of the queue), not for the whole batch.
 	beta := s.submit(t, "beta", x, "")

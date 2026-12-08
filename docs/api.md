@@ -101,7 +101,8 @@ Limits (configured by the operator): `jobs.batch_max_files` files (500),
 than 200:1, at most four times as many entries as files. Beyond one the
 batch is refused whole (413 `batch_too_large`); an entry whose name is
 absolute or contains `..` refuses the archive (400 `bad_batch`). The
-batch must fit into the queue (429 `queue_full`, `tenant_queue_full`) and
+batch must fit into the queue (429 `queue_full`, `tenant_queue_full`;
+413 `batch_too_large` if it has more files than the queue holds) and
 into what is left of the daily quota (429 `daily_quota`).
 
 With `callback_url` (or `X-Callback-Url`, as for a job) the batch is

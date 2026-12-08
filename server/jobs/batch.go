@@ -190,8 +190,24 @@ func BatchState(js []*store.Job) string {
 	return store.StateDone
 }
 
-// RoomFor is Room for n jobs of the tenant at once (a batch).
+// ErrBatchTooLarge: a batch has more files than the queue, or the
+// tenant's share of it, can ever hold; waiting does not help.
+var ErrBatchTooLarge = errors.New("jobs: the batch has more files than the queue holds")
+
+// Capacity is the most jobs of one tenant the queue can hold at once.
+func (m *Manager) Capacity() int {
+	if m.o.TenantQueue > 0 && m.o.TenantQueue < m.o.Queue {
+		return m.o.TenantQueue
+	}
+	return m.o.Queue
+}
+
+// RoomFor is Room for n jobs of the tenant at once (a batch);
+// ErrBatchTooLarge if n is beyond Capacity.
 func (m *Manager) RoomFor(tenantID int64, n int) error {
+	if n > m.Capacity() {
+		return ErrBatchTooLarge
+	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	return m.room(tenantID, n)
