@@ -187,6 +187,10 @@ func (p *Panel) batchPage(w http.ResponseWriter, r *http.Request, rq *request) {
 	v := p.view(rq, "batches")
 	v.Title = v.T("batch.title")
 	v.Data = map[string]any{"Batch": b, "Status": jobs.BatchState(js), "Counts": c, "Files": files}
+	if b.CallbackURL != "" {
+		x, err := p.o.DB.BatchDelivery(r.Context(), rq.tenant.ID, b.ID)
+		v.Callback = p.delivery(rq, b.CallbackURL, x, err, rq.base+"/batches/"+b.ID+"/callback")
+	}
 	p.render(w, http.StatusOK, "batch", v)
 }
 

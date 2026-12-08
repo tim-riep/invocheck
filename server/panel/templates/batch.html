@@ -18,6 +18,7 @@
   <a class="button" href="{{.Base}}/batches/{{$b.ID}}/results.csv">{{.T "batch.csv"}}</a>
   <a class="button" href="{{.Base}}/batches/{{$b.ID}}/summary.json">{{.T "batch.json"}}</a>
 </p>
+{{template "callback" .}}
 <table>
 <thead><tr><th class="num">#</th><th>{{.T "col.file"}}</th><th>{{.T "col.invoice"}}</th><th>{{.T "col.state"}}</th><th>{{.T "col.verdict"}}</th><th>{{.T "batch.document"}}</th></tr></thead>
 <tbody>

@@ -44,6 +44,10 @@ dd { margin: 0; }
 .verdict.valid { color: var(--ok); }
 .verdict.invalid, .verdict.reject { color: var(--bad); }
 .verdict.unchecked { color: var(--warn); }
+.delivery { font-weight: 600; }
+.delivery.delivered { color: var(--ok); }
+.delivery.failed { color: var(--bad); }
+.delivery.pending { color: var(--warn); }
 iframe.report { width: 100%; height: 80vh; margin-top: 1rem; border: 1px solid var(--line); background: #fff; }
 label.check { display: flex; align-items: center; gap: .5rem; color: var(--fg); }
 header.admin { border-bottom: 3px solid var(--warn); }

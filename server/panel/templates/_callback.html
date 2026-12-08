@@ -1,0 +1,24 @@
+{{define "callback"}}{{with .Callback}}
+<section class="card" aria-labelledby="callback-h">
+<h2 id="callback-h">{{$.T "cb.title"}}</h2>
+<dl class="facts">
+  <dt>{{$.T "cb.url"}}</dt><dd><code>{{.URL}}</code></dd>
+  {{with .Delivery}}
+  <dt>{{$.T "col.state"}}</dt><dd><span class="delivery {{.State}}">{{$.T (print "cb.state." .State)}}</span></dd>
+  <dt>{{$.T "cb.attempts"}}</dt><dd>{{.Attempts}}</dd>
+  {{if .LastAt}}<dt>{{$.T "cb.last"}}</dt><dd>{{date .LastAt}}{{if .LastStatus}} · HTTP {{.LastStatus}}{{end}}{{if .LastError}} · {{.LastError}}{{end}}</dd>{{end}}
+  {{if eq .State "pending"}}<dt>{{$.T "cb.next"}}</dt><dd>{{date .NextAt}}</dd>{{end}}
+  {{if .DoneAt}}<dt>{{$.T "cb.done"}}</dt><dd>{{date .DoneAt}}</dd>{{end}}
+  {{else}}
+  <dt>{{$.T "col.state"}}</dt><dd>{{$.T "cb.state.waiting"}}</dd>
+  {{end}}
+</dl>
+{{if .Action}}
+<form method="post" action="{{.Action}}">
+  <input type="hidden" name="csrf" value="{{$.CSRF}}">
+  <button type="submit">{{$.T "cb.redeliver"}}</button>
+  <small>{{$.T "cb.redeliver_hint"}}</small>
+</form>
+{{end}}
+</section>
+{{end}}{{end}}

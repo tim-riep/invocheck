@@ -18,6 +18,7 @@
     {{if .Batches}}<a href="{{.Base}}/batches"{{if eq .Nav "batches"}} aria-current="page"{{end}}>{{.T "nav.batches"}}</a>{{end}}
     <a href="{{.Base}}/retention"{{if eq .Nav "retention"}} aria-current="page"{{end}}>{{.T "nav.retention"}}</a>
     <a href="{{.Base}}/stats"{{if eq .Nav "stats"}} aria-current="page"{{end}}>{{.T "nav.stats"}}</a>
+    <a href="{{.Base}}/callbacks"{{if eq .Nav "callbacks"}} aria-current="page"{{end}}>{{.T "nav.callbacks"}}</a>
     <a href="{{.Base}}/api"{{if eq .Nav "api"}} aria-current="page"{{end}}>{{.T "nav.api"}}</a>
     {{if .IsOwner}}
     <a href="{{.Base}}/users"{{if eq .Nav "users"}} aria-current="page"{{end}}>{{.T "nav.users"}}</a>

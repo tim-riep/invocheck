@@ -24,6 +24,7 @@
   {{if eq .Data.State "done"}}<a class="button" href="{{.Base}}/jobs/{{.Data.ID}}/report.json">{{.T "job.report_json"}}</a>{{end}}
   {{if and .Data.HTML (eq .Data.State "done")}}<a class="button" href="{{.Base}}/jobs/{{.Data.ID}}/report.html" target="_blank" rel="noopener">{{.T "job.report_html"}}</a>{{end}}
 </p>
+{{template "callback" .}}
 <form method="post" action="{{.Base}}/jobs/{{.Data.ID}}/delete">
   <input type="hidden" name="csrf" value="{{.CSRF}}">
   <button class="danger" type="submit">{{.T "job.delete"}}</button>

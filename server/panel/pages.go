@@ -79,6 +79,13 @@ func (p *Panel) dashboard(w http.ResponseWriter, r *http.Request, rq *request) {
 	v := p.view(rq, "dashboard")
 	data := map[string]any{"Jobs": js, "States": cs, "Verdicts": vs, "Usage": usage}
 	v.Data = data
+	// Callbacks that failed for good, to deliver again; the overview
+	// does without the note if they cannot be counted.
+	if n, err := p.o.DB.FailedDeliveries(r.Context(), rq.tenant.ID); err != nil {
+		p.o.Log.Warn("tenant overview callbacks", "error", err.Error())
+	} else {
+		data["FailedCallbacks"] = n
+	}
 	if p.o.Stats != nil {
 		// The last two weeks, all modes together; the overview does
 		// without it if the measurement cannot be read.
@@ -303,6 +310,10 @@ func (p *Panel) jobPage(w http.ResponseWriter, r *http.Request, rq *request) {
 	v := p.view(rq, "jobs")
 	v.Title = v.T("job.title")
 	v.Data = j
+	if j.Mode == store.ModeCallback {
+		x, err := p.o.DB.Delivery(r.Context(), rq.tenant.ID, j.ID)
+		v.Callback = p.delivery(rq, j.CallbackURL, x, err, rq.base+"/jobs/"+j.ID+"/callback")
+	}
 	p.render(w, http.StatusOK, "job", v)
 }
 

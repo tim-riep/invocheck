@@ -1,0 +1,34 @@
+{{define "content"}}
+<p>{{.T "cbs.intro"}}</p>
+<form class="filters" method="get" action="{{.Base}}/callbacks">
+  <label>{{.T "col.state"}}
+    <select name="state">
+      <option value="">{{.T "cbs.all"}}</option>
+      <option value="failed"{{if eq .Data.State "failed"}} selected{{end}}>{{.T "cb.state.failed"}}</option>
+      <option value="pending"{{if eq .Data.State "pending"}} selected{{end}}>{{.T "cb.state.pending"}}</option>
+      <option value="delivered"{{if eq .Data.State "delivered"}} selected{{end}}>{{.T "cb.state.delivered"}}</option>
+    </select>
+  </label>
+  <button type="submit">{{.T "audit.filter"}}</button>
+</form>
+<table>
+<thead><tr><th>{{.T "col.created"}}</th><th>{{.T "cbs.what"}}</th><th>{{.T "col.state"}}</th><th class="num">{{.T "cb.attempts"}}</th><th>{{.T "cb.last"}}</th><th></th></tr></thead>
+<tbody>
+{{range .Data.Deliveries}}
+<tr>
+  <td>{{date .CreatedAt}}</td>
+  <td>{{if .BatchID}}<a href="{{$.Base}}/batches/{{.BatchID}}">{{$.T "cbs.batch"}} <code>{{.BatchID}}</code></a>{{else}}<a href="{{$.Base}}/jobs/{{.JobID}}">{{if .InputName}}{{.InputName}}{{else}}<code>{{.JobID}}</code>{{end}}</a>{{end}}</td>
+  <td><span class="delivery {{.State}}">{{$.T (print "cb.state." .State)}}</span>{{if eq .State "pending"}}<br><small>{{$.T "cb.next"}}: {{date .NextAt}}</small>{{end}}</td>
+  <td class="num">{{.Attempts}}</td>
+  <td>{{if .LastAt}}{{date .LastAt}}{{if .LastStatus}} · HTTP {{.LastStatus}}{{end}}{{if .LastError}}<br><small>{{.LastError}}</small>{{end}}{{end}}</td>
+  <td>{{if ne .State "pending"}}<form method="post" action="{{$.Base}}/{{if .BatchID}}batches/{{.BatchID}}{{else}}jobs/{{.JobID}}{{end}}/callback">
+    <input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="from" value="list">
+    <button type="submit">{{$.T "cb.redeliver"}}</button></form>{{end}}</td>
+</tr>
+{{else}}
+<tr><td colspan="6">{{.T "cbs.none"}}</td></tr>
+{{end}}
+</tbody>
+</table>
+{{if .Data.Next}}<p><a href="{{.Base}}/callbacks?before={{.Data.Next}}{{if .Data.State}}&amp;state={{.Data.State}}{{end}}">{{.T "cbs.older"}}</a></p>{{end}}
+{{end}}

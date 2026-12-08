@@ -253,12 +253,15 @@ func (p *Panel) routes() {
 	handle("GET /panel/jobs/{id}", member, p.jobPage)
 	handle("GET /panel/jobs/{id}/{file}", member, p.jobFile)
 	handle("POST /panel/jobs/{id}/delete", member, p.deleteJob)
+	handle("POST /panel/jobs/{id}/callback", member, p.redeliverJob)
+	handle("GET /panel/callbacks", member, p.callbacksPage)
 	if p.o.Batch.MaxFiles > 0 {
 		handle("GET /panel/batches", member, p.batchesPage)
 		handle("POST /panel/batches", member, p.uploadBatch)
 		handle("GET /panel/batches/{id}", member, p.batchPage)
 		handle("GET /panel/batches/{id}/{file}", member, p.batchFile)
 		handle("POST /panel/batches/{id}/delete", member, p.deleteBatch)
+		handle("POST /panel/batches/{id}/callback", member, p.redeliverBatch)
 	}
 	handle("GET /panel/retention", member, p.retentionPage)
 	handle("GET /panel/retention/{id}/{file}", member, p.retentionFile)
@@ -420,6 +423,9 @@ type view struct {
 	Batches bool
 	// Mail is whether the mail page is on.
 	Mail bool
+	// Callback is the callback of the job or batch of the page (nil:
+	// it has none).
+	Callback *deliveryView
 }
 
 // T returns the text of key in the page's language, formatted with args.
