@@ -37,6 +37,9 @@ job, with a summary as JSON, CSV and HTML, polling or one callback,
 and pages in the tenant panel). E-mail ingestion is done (2.6: a
 tenant's IMAP mailbox polled, each XML/PDF attachment a job counted as
 the mode "mail", answers by SMTP with the HTML reports).
+A German user handbook for operators and tenants is
+[handbuch.md](handbuch.md); its commands were run against the server,
+and its screenshots (`docs/handbuch/`) come from those runs.
 Optional encryption at rest of the archive is done too (2.12,
 `blob.encryption`: per-tenant data keys under configured master keys,
 `keys rotate`, `retention encrypt` for older archives).

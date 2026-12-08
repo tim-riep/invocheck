@@ -584,7 +584,10 @@ separate measurement server. A shared entry point finds the tenant from
 the user's e-mail domain or from the API key ([Shared mode](#shared-mode)).
 
 The server is a Go module of its own, `server/`, so that the library does
-not depend on what the server needs.
+not depend on what the server needs. A user handbook in German for
+operators and tenants, with installation, first steps, the processing
+modes, the panels with screenshots, statistics, retention, limits,
+metrics and troubleshooting, is [docs/handbuch.md](docs/handbuch.md).
 
 ```bash
 cd server

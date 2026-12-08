@@ -373,3 +373,21 @@ HA-Stack mit gesättigten CPUs blieben die wenigen synchronen Prüfungen
 der leisen Mandanten bei der Flut bei 1 bis 2 s, obwohl derselbe Server
 im Prozess auf derselben PostgreSQL fair misst. Zahlen und Empfehlungen
 im README, „Capacity and sizing“.
+
+## Handbuch (2026-12-08)
+
+[handbuch.md](handbuch.md) ist das deutsche Benutzerhandbuch für Betreiber
+und Mandanten. Seine Befehle liefen gegen den Stand `31d12d4`: ein
+All-in-one-Server mit SQLite, Aufbewahrung und Verschlüsselung (alle
+Unterbefehle der ersten Schritte, Sicherung, Export, `keys`, Metriken mit
+Token, synchron, Abruf, Callback mit Prüfung der Signatur per `openssl`,
+Stapel als ZIP und Formular, PDF), der E-Mail-Eingang gegen GreenMail
+(Abholung, Verschieben, Antwort an den Absender), das Docker-Image
+(`docker run`, `docker exec`), der Compose-Stack (mit
+`compose.minio-legacy.yml`, Administrator, Mandant, Schlüssel, Prüfung über
+die Worker) und das `.deb` aus `deploy/linux/package.sh` in `debian:12`
+(Benutzer, Verzeichnisse, Unterbefehle als `invocheck`; systemd selbst
+nicht, da im Container keins läuft). `deploy/ha/run.sh` lief nicht erneut,
+weil die andere Spur den HA-Stack zur selben Zeit nutzte. Die
+Bildschirmfotos in `docs/handbuch/` stammen aus diesen Läufen (Playwright,
+Chromium, deutsch, 1280 px).
