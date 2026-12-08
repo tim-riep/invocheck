@@ -331,3 +331,29 @@ liefen keine Compose-Stacks aus `deploy/`.
    Warteschlange, Upload-Slots, Limit-Cache).
 4. Reviews in größeren Abständen und stärker auf neue Funktionen statt auf
    Rennbedingungen am Rand ausrichten; die Szenarien-Sammlung konsolidieren.
+
+## Verifikationslauf 2026-12-08 (20:22–21:05 UTC)
+
+Vollständige Prüfung des Stands `0995a27` (dritte Nacht plus Batch-Prüfungen),
+ohne Fehler und ohne Codeänderungen; ein erster Durchgang auf `7c59d66`
+(vor den Batch-Commits) war ebenso grün. Umgebung: Go 1.25.0 (Wurzel) und
+1.26.0 (Server, per `GOTOOLCHAIN`), Docker 29.9.3, Compose v5.7.1,
+4 CPUs. Docker Hub antwortete auf den Image-Build mit 429; mit
+`registry-mirrors: ["https://mirror.gcr.io"]` in `/etc/docker/daemon.json`
+liefen alle Pulls. MinIO wieder über `bitnamilegacy/minio`.
+
+| Lauf | Ergebnis |
+| --- | --- |
+| `gofmt -l .`, `go vet ./...` in Wurzel, `server/`, `cmd/invocheck-app/` (Windows) | sauber |
+| `go test ./...` Wurzelmodul und `cmd/invocheck-app` | grün |
+| `go test -race ./...` in `server/` (SQLite, 27 Pakete) | grün, 3 min 34 s |
+| `INVOCHECK_TEST_PG=… go test ./...` in `server/` (postgres:17-alpine) | grün, 27 Pakete |
+| `INVOCHECK_TEST_PG=… go test -race ./store ./jobs ./measure` (postgres:13-alpine und 17-alpine) | grün (measure ca. 3 min unter `-race`) |
+| übrige CI-Pakete auf PostgreSQL 13 (app, auth, blob, buffer, callback, limits, panel, retention, seal, cmd/invocheck-server) | grün |
+| `deploy/e2e/run.sh` | PASS: `TestS3`, `TestStack` mit allen 15 Teiltests |
+| `E2E_ENCRYPT=1 deploy/e2e/run.sh` | PASS, dieselben 15 Teiltests |
+| `deploy/ha/run.sh` | PASS: 200 Jobs fertig nach SIGKILL von gw1 (131 offen), 200 nach geordnetem Stopp von gw2, 401 Prüfungen in der Messdatenbank, Limit von 2 gleichzeitigen Prüfungen hielt unter Last (173 mit Bericht, 67 synchrone mit 429 abgewiesen) |
+
+CI (`ci.yml`) führt jetzt store, jobs und measure auf PostgreSQL 13 mit
+`-race` aus (die übrigen Store-Pakete dort weiter ohne). Damit sind die
+Schritte 1 und 2 der Empfehlungen der dritten Nacht erledigt.
