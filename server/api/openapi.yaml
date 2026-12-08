@@ -76,6 +76,8 @@ tags:
     description: Asynchronous checks, by polling or with a callback.
   - name: batches
     description: Many invoices at once (a ZIP or a form), each checked as a job, with a summary.
+  - name: profile
+    description: The tenant's rule profile, how its invoices are judged.
 paths:
   /api/v1/check:
     post:
@@ -565,6 +567,150 @@ paths:
         "410": {$ref: "#/components/responses/Expired"}
         "429": {$ref: "#/components/responses/TooManyRequests"}
         "500": {$ref: "#/components/responses/InternalError"}
+  /api/v1/profile:
+    get:
+      operationId: getProfile
+      tags: [profile]
+      summary: Get the tenant's rule profile
+      description: >-
+        How the tenant's invoices are judged: the CIUS to check when an
+        invoice names none (or always, force_cius), the severities of
+        selected rules and whether the tenant has rules of its own. Every
+        check of the tenant (API, jobs, batches, mail, panel) applies it;
+        the report says what it changed (profile, originalSeverity).
+      responses:
+        "200":
+          description: The profile (empty if the tenant has none).
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Profile"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+        "500": {$ref: "#/components/responses/InternalError"}
+    put:
+      operationId: putProfile
+      tags: [profile]
+      summary: Set the CIUS and the severities of the profile
+      description: >-
+        Replaces cius, force_cius and severities (the rules stay). cius is
+        the specification identifier (BT-24) of a CIUS invocheck checks.
+        A severity (fatal, warning or info) raises any rule; it lowers only
+        rules of a CIUS, of invocheck (BR-INVOCHECK-n) and of the
+        profile's own rules, never one of EN 16931. Every change is in the
+        tenant's audit log.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                cius: {type: string, examples: ["urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0"]}
+                force_cius: {type: boolean}
+                severities:
+                  type: object
+                  additionalProperties: {type: string, enum: [fatal, error, warning, info]}
+                  examples: [{BR-DE-15: warning}]
+      responses:
+        "200":
+          description: The saved profile.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Profile"}
+        "400":
+          description: The profile is not valid (bad_profile, bad_body).
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+        "500": {$ref: "#/components/responses/InternalError"}
+    delete:
+      operationId: deleteProfile
+      tags: [profile]
+      summary: Remove the profile, its rules included
+      responses:
+        "200":
+          description: The (now empty) profile.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Profile"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+        "500": {$ref: "#/components/responses/InternalError"}
+  /api/v1/profile/rules:
+    get:
+      operationId: getProfileRules
+      tags: [profile]
+      summary: Download the profile's own rules
+      responses:
+        "200":
+          description: The source of the rules.
+          content:
+            application/xml:
+              schema: {type: string}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+        "500": {$ref: "#/components/responses/InternalError"}
+    put:
+      operationId: putProfileRules
+      tags: [profile]
+      summary: Upload the profile's own rules
+      description: >-
+        An XSLT stylesheet that reads the BillingDocument and reports as
+        SVRL (svrl:failed-assert with id, flag and svrl:text), or an ISO
+        Schematron schema (ns, let, pattern, rule, assert, report,
+        value-of, name; query binding xslt2 or xslt3), at most 1 MiB of
+        UTF-8. They are compiled and tried on upload. They run in a
+        sandbox: no document(), doc(), unparsed-text(), collection(),
+        xsl:import, xsl:include, xsl:result-document or environment, no
+        files, no network, at most 5 s and 5,000,000 steps a check. Their
+        errors make an invoice one to reject (verdict reject), like those
+        of a CIUS; their findings have the source profile.
+      parameters:
+        - name: name
+          in: query
+          description: The file name the rules are shown under.
+          schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/xml:
+            schema: {type: string}
+      responses:
+        "200":
+          description: The saved profile.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Profile"}
+        "400":
+          description: The rules are refused (bad_profile, bad_rules), with the reason.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+        "500": {$ref: "#/components/responses/InternalError"}
+    delete:
+      operationId: deleteProfileRules
+      tags: [profile]
+      summary: Remove the profile's own rules
+      responses:
+        "200":
+          description: The saved profile.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Profile"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+        "500": {$ref: "#/components/responses/InternalError"}
 components:
   securitySchemes:
     bearer:
@@ -734,13 +880,46 @@ components:
       properties:
         rule: {type: string, examples: [BR-CO-10]}
         severity: {type: string, enum: [fatal, warning, info]}
-        source: {type: string, enum: [input, syntax, mapping, schema, rules, cius, en16931, pdf]}
+        source: {type: string, enum: [input, syntax, mapping, schema, rules, cius, en16931, pdf, profile]}
         message: {type: string}
         location: {type: string, description: XPath of the node of the input.}
         billingLocation: {type: string}
         line: {type: integer}
         col: {type: integer}
         code: {type: string, description: W3C error code of a schema error.}
+        originalSeverity: {type: string, enum: [fatal, warning, info], description: The severity before the tenant's profile changed it.}
+    AppliedOverride:
+      type: object
+      required: [rule, severity, changed]
+      properties:
+        rule: {type: string}
+        severity: {type: string, enum: [fatal, warning, info]}
+        changed: {type: integer, description: Findings whose severity it changed.}
+        kept: {type: integer, description: Findings it may not lower (EN 16931, structure).}
+    AppliedProfile:
+      type: object
+      description: What the tenant's rule profile changed in a check.
+      properties:
+        name: {type: string}
+        cius: {type: string, description: The CIUS the profile chose.}
+        forced: {type: boolean, description: The profile's CIUS replaced the one the invoice names.}
+        overrides:
+          type: array
+          items: {$ref: "#/components/schemas/AppliedOverride"}
+        rules: {type: string, description: The name of the profile's own rules.}
+    Profile:
+      type: object
+      required: [cius, force_cius, severities, rules]
+      properties:
+        cius: {type: string}
+        force_cius: {type: boolean}
+        severities:
+          type: object
+          additionalProperties: {type: string, enum: [fatal, warning, info]}
+        rules_name: {type: string}
+        rules: {type: boolean, description: Whether the profile has rules of its own.}
+        updated_at: {type: string, format: date-time}
+        updated_by: {type: string}
     CheckResult:
       type: object
       required: [id, format, language, valid, verdict, findings, duration, explanation]
@@ -771,6 +950,7 @@ components:
         duration: {type: integer, description: Duration of the check in nanoseconds.}
         explanation: {type: string, description: What the verdict means, in a sentence.}
         html: {type: string, description: The HTML report, with html=1 only.}
+        profile: {$ref: "#/components/schemas/AppliedProfile"}
     JobStatus:
       type: string
       enum: [queued, running, done, failed, expired]

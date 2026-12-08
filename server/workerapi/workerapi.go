@@ -35,6 +35,17 @@ const (
 	HeaderCheck = "X-Invocheck-Check"
 )
 
+// ProfiledType is the content type of a check with a profile: the body
+// is a Profiled as JSON instead of the invoice itself.
+const ProfiledType = "application/vnd.invocheck.profiled+json"
+
+// Profiled is the body of a check with the tenant's rule profile.
+type Profiled struct {
+	Profile *checker.Profile `json:"profile"`
+	// Invoice is the invoice (base64 in JSON).
+	Invoice []byte `json:"invoice"`
+}
+
 // Envelope is the answer of a check.
 type Envelope struct {
 	Report *invocheck.Report `json:"report"`
@@ -150,7 +161,13 @@ func (h *handler) check(w http.ResponseWriter, r *http.Request) {
 		}
 		req.ID = s
 	}
-	data, err := io.ReadAll(http.MaxBytesReader(w, r.Body, h.o.MaxBody))
+	profiled := r.Header.Get("Content-Type") == ProfiledType
+	max := h.o.MaxBody
+	if profiled {
+		// Base64 of the invoice and of the rules, and the settings.
+		max = (h.o.MaxBody+checker.MaxRules)*4/3 + 1<<20
+	}
+	data, err := io.ReadAll(http.MaxBytesReader(w, r.Body, max))
 	if err != nil {
 		var mb *http.MaxBytesError
 		if errors.As(err, &mb) {
@@ -161,6 +178,18 @@ func (h *handler) check(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	req.Data = data
+	if profiled {
+		var p Profiled
+		if err := json.Unmarshal(data, &p); err != nil {
+			httpx.Error(w, http.StatusBadRequest, "bad_body", "the profiled check could not be read")
+			return
+		}
+		if int64(len(p.Invoice)) > h.o.MaxBody {
+			httpx.Error(w, http.StatusRequestEntityTooLarge, "too_large", "the invoice is too large")
+			return
+		}
+		req.Data, req.Profile = p.Invoice, p.Profile
+	}
 	h.checks.Add(1)
 	rep, err := h.o.Worker.Check(r.Context(), req)
 	if err != nil {

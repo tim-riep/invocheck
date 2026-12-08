@@ -29,6 +29,8 @@ type Request struct {
 	// ID is the id of the check (the job id), recorded with its event so
 	// a check reported twice counts once; empty if there is none.
 	ID string
+	// Profile is the tenant's rule profile; nil for none.
+	Profile *Profile
 }
 
 // ErrNoWorker is returned by a Worker that has no healthy worker to run a
@@ -57,6 +59,8 @@ type LocalWorker struct {
 	slots *slots
 	// checkWith is c.CheckWith (a test's stand-in otherwise).
 	checkWith func(context.Context, []byte, invocheck.Options) (*invocheck.Report, error)
+
+	rules ruleCache
 
 	rec  measure.Recorder
 	name string
@@ -115,7 +119,11 @@ func (w *LocalWorker) Check(ctx context.Context, req Request) (*invocheck.Report
 		lang = w.c.Options().Language
 	}
 	start := time.Now()
-	rep, err := w.check(ctx, req.Data, invocheck.Options{Language: lang, SkipHTML: !req.HTML})
+	prof, err := req.Profile.library(&w.rules)
+	if err != nil {
+		return nil, err
+	}
+	rep, err := w.check(ctx, req.Data, invocheck.Options{Language: lang, SkipHTML: !req.HTML, Profile: prof})
 	if w.duration != nil {
 		verdict := "error"
 		if err == nil {

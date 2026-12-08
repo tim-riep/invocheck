@@ -21,6 +21,7 @@ import (
 	"github.com/tim-riep/invocheck/server/jobs"
 	"github.com/tim-riep/invocheck/server/limits"
 	"github.com/tim-riep/invocheck/server/metrics"
+	"github.com/tim-riep/invocheck/server/profiles"
 	"github.com/tim-riep/invocheck/server/store"
 	"github.com/tim-riep/invocheck/server/tenancy"
 )
@@ -43,6 +44,9 @@ type Options struct {
 	// Batch are the limits of a batch upload (POST /batches); without
 	// MaxFiles there is no batch API.
 	Batch batches.Limits
+	// Profiles, if set, serves the tenant's rule profile (GET and PUT
+	// /profile, /profile/rules).
+	Profiles profiles.Store
 	// Log gets the errors that are not answered (nil: slog.Default).
 	Log *slog.Logger
 }
@@ -113,6 +117,16 @@ type route struct {
 
 func (o Options) routes() []route {
 	rs := []route{{"POST /api/v1/check", o.check}}
+	if o.Profiles != nil {
+		rs = append(rs,
+			route{"GET /api/v1/profile", o.getProfile},
+			route{"PUT /api/v1/profile", o.putProfile},
+			route{"DELETE /api/v1/profile", o.deleteProfile},
+			route{"GET /api/v1/profile/rules", o.getRules},
+			route{"PUT /api/v1/profile/rules", o.putRules},
+			route{"DELETE /api/v1/profile/rules", o.deleteRules},
+		)
+	}
 	if o.Jobs != nil {
 		rs = append(rs,
 			route{"POST /api/v1/jobs", o.submit},

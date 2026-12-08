@@ -17,6 +17,7 @@ import (
 	"github.com/tim-riep/invocheck/server/batches"
 	"github.com/tim-riep/invocheck/server/httpx"
 	"github.com/tim-riep/invocheck/server/jobs"
+	"github.com/tim-riep/invocheck/server/profiles"
 	"github.com/tim-riep/invocheck/server/store"
 )
 
@@ -49,7 +50,7 @@ func TestOpenAPIRoutes(t *testing.T) {
 	}
 	// The full router: with jobs (and so callbacks) on.
 	served := map[string]bool{}
-	for _, rt := range Routes(Options{Jobs: &jobs.Manager{}, Batch: batches.Limits{MaxFiles: 1}}) {
+	for _, rt := range Routes(Options{Jobs: &jobs.Manager{}, Batch: batches.Limits{MaxFiles: 1}, Profiles: (*store.DB)(nil)}) {
 		served[rt] = true
 	}
 	if len(served) < 7 {
@@ -165,7 +166,7 @@ func TestReference(t *testing.T) {
 			cb = &r.Operations[i].Callbacks[0]
 		}
 	}
-	want := Routes(Options{Jobs: &jobs.Manager{}, Batch: batches.Limits{MaxFiles: 1}})
+	want := Routes(Options{Jobs: &jobs.Manager{}, Batch: batches.Limits{MaxFiles: 1}, Profiles: (*store.DB)(nil)})
 	sort.Strings(got)
 	sort.Strings(want)
 	if strings.Join(got, "\n") != strings.Join(want, "\n") {
@@ -240,19 +241,22 @@ func jsonFields(t reflect.Type) []string {
 func TestOpenAPISchemas(t *testing.T) {
 	root := specRoot(t)
 	for schema, v := range map[string]any{
-		"Job":           JobResponse{},
-		"CallbackState": CallbackState{},
-		"JobList":       ListResponse{},
-		"CheckResult":   CheckResponse{},
-		"Finding":       invocheck.Finding{},
-		"Error":         httpx.ErrorBody{},
-		"Batch":         BatchResponse{},
-		"BatchList":     BatchListResponse{},
-		"BatchCounts":   batches.Counts{},
-		"BatchFile":     batches.FileResult{},
-		"BatchSummary":  batches.Summary{},
-		"RuleCount":     batches.RuleCount{},
-		"Skipped":       store.Skipped{},
+		"Job":             JobResponse{},
+		"CallbackState":   CallbackState{},
+		"JobList":         ListResponse{},
+		"CheckResult":     CheckResponse{},
+		"Finding":         invocheck.Finding{},
+		"Error":           httpx.ErrorBody{},
+		"Batch":           BatchResponse{},
+		"BatchList":       BatchListResponse{},
+		"BatchCounts":     batches.Counts{},
+		"BatchFile":       batches.FileResult{},
+		"BatchSummary":    batches.Summary{},
+		"RuleCount":       batches.RuleCount{},
+		"Skipped":         store.Skipped{},
+		"AppliedProfile":  invocheck.AppliedProfile{},
+		"AppliedOverride": invocheck.AppliedOverride{},
+		"Profile":         profiles.JSON{},
 	} {
 		s, err := Resolve(root, map[string]any{"$ref": "#/components/schemas/" + schema})
 		if err != nil {

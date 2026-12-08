@@ -394,3 +394,17 @@ func TestWorkersFailedOnlyWhenBroken(t *testing.T) {
 		t.Errorf("reset connection: %v, want ErrUnavailable and errBroken", err)
 	}
 }
+
+func TestProfileForwarded(t *testing.T) {
+	a := newWorker(t, "a")
+	p := newPool(t, Options{}, a.remote())
+	prof := &checker.Profile{CIUS: "urn:x", ForceCIUS: true, Severities: map[string]string{"BR-1": "warning"}, RulesName: "r.sch", Rules: []byte("<schema/>")}
+	if _, err := p.Check(context.Background(), checker.Request{Data: []byte("<Invoice/>"), TenantID: 42, Mode: "sync", Profile: prof}); err != nil {
+		t.Fatal(err)
+	}
+	got := a.c.last
+	if string(got.Data) != "<Invoice/>" || got.TenantID != 42 || got.Profile == nil || got.Profile.CIUS != "urn:x" || !got.Profile.ForceCIUS ||
+		got.Profile.Severities["BR-1"] != "warning" || string(got.Profile.Rules) != "<schema/>" {
+		t.Errorf("request %+v, profile %+v", got, got.Profile)
+	}
+}

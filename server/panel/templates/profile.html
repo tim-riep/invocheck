@@ -1,0 +1,34 @@
+{{define "content"}}
+{{with .Data}}
+<p>{{$.T "profile.intro"}}</p>
+{{if .UpdatedAt}}<p>{{$.T "profile.updated"}}: {{date .UpdatedAt}}{{if .UpdatedBy}} ({{.UpdatedBy}}){{end}} · <a href="{{$.Base}}/audit?action=profile">{{$.T "profile.history"}}</a></p>{{end}}
+<form class="card" method="post" action="{{$.Base}}/profile">
+  <input type="hidden" name="csrf" value="{{$.CSRF}}">
+  <label>{{$.T "profile.cius"}}
+    <select name="cius">
+      <option value="">{{$.T "profile.cius.none"}}</option>
+      {{range .Choices}}<option value="{{.Spec}}"{{if eq .Spec $.Data.CIUS}} selected{{end}}>{{.Name}}</option>{{end}}
+    </select>
+  </label>
+  <label class="check"><input type="checkbox" name="force"{{if .Force}} checked{{end}}> {{$.T "profile.force"}}</label>
+  <p class="help">{{$.T "profile.cius.help"}}</p>
+  <label>{{$.T "profile.severities"}} <textarea name="severities" rows="6" spellcheck="false" placeholder="BR-DE-15 warning">{{.Severities}}</textarea></label>
+  <p class="help">{{$.T "profile.severities.help"}}</p>
+  <button type="submit">{{$.T "profile.save"}}</button>
+</form>
+<h2>{{$.T "profile.rules"}}</h2>
+<p>{{$.T "profile.rules.help"}}</p>
+{{if .Rules}}
+<p>{{$.T "profile.rules.current"}}: <strong>{{.RulesName}}</strong> · <a href="{{$.Base}}/profile/rules">{{$.T "profile.rules.download"}}</a></p>
+<form method="post" action="{{$.Base}}/profile/rules/delete">
+  <input type="hidden" name="csrf" value="{{$.CSRF}}">
+  <button type="submit">{{$.T "profile.rules.delete"}}</button>
+</form>
+{{else}}<p>{{$.T "profile.rules.none"}}</p>{{end}}
+<form class="card" method="post" action="{{$.Base}}/profile/rules" enctype="multipart/form-data">
+  <input type="hidden" name="csrf" value="{{$.CSRF}}">
+  <label>{{$.T "profile.rules"}} <input type="file" name="rules" accept=".xsl,.xslt,.sch,.xml,application/xml"></label>
+  <button type="submit">{{$.T "profile.rules.upload"}}</button>
+</form>
+{{end}}
+{{end}}

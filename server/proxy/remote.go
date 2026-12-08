@@ -64,12 +64,21 @@ func (w *RemoteWorker) url(path string) string { return strings.TrimSuffix(w.URL
 // Check sends req to the worker. An error wraps ErrUnavailable if another
 // worker may be tried, and the context's error if ctx ended.
 func (w *RemoteWorker) Check(ctx context.Context, req checker.Request) (*invocheck.Report, error) {
-	hr, err := http.NewRequestWithContext(ctx, http.MethodPost, w.url(workerapi.CheckPath), bytes.NewReader(req.Data))
+	payload, ctype := req.Data, "application/xml"
+	if req.Profile != nil {
+		// The invoice travels with the tenant's profile (workerapi.Profiled).
+		b, err := json.Marshal(workerapi.Profiled{Profile: req.Profile, Invoice: req.Data})
+		if err != nil {
+			return nil, err
+		}
+		payload, ctype = b, workerapi.ProfiledType
+	}
+	hr, err := http.NewRequestWithContext(ctx, http.MethodPost, w.url(workerapi.CheckPath), bytes.NewReader(payload))
 	if err != nil {
 		return nil, err
 	}
 	hr.Header.Set("Authorization", "Bearer "+w.Secret)
-	hr.Header.Set("Content-Type", "application/xml")
+	hr.Header.Set("Content-Type", ctype)
 	if req.TenantID > 0 {
 		hr.Header.Set(workerapi.HeaderTenant, strconv.FormatInt(req.TenantID, 10))
 	}

@@ -205,8 +205,10 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.List
 	if reg != nil {
 		guard.Instrument(reg)
 	}
+	// The checks of the tenants' requests carry their rule profiles.
+	pw := app.WithProfiles(w, db, app.ProfileTTL)
 	jm := jobs.New(jobs.Options{
-		DB: db, Worker: w, Buffer: rm.Buffer(), Dir: filepath.Join(cfg.DataDir, "buffer"), Runners: cfg.Jobs.Workers,
+		DB: db, Worker: pw, Buffer: rm.Buffer(), Dir: filepath.Join(cfg.DataDir, "buffer"), Runners: cfg.Jobs.Workers,
 		Queue: cfg.Jobs.Queue, TenantQueue: cfg.Jobs.TenantQueue, CheckTimeout: cfg.Jobs.CheckTimeout.D(), MaxAttempts: cfg.Jobs.MaxAttempts,
 		NoWorkerWait: cfg.Jobs.NoWorkerWait.D(), TTL: cfg.Buffer.TTL.D(), MaxTTL: cfg.Buffer.MaxTTL.D(), Sweep: cfg.Buffer.Sweep.D(), KeepExpired: cfg.Buffer.KeepExpired.D(),
 		Ended: func() { dl.Notify() }, Done: rm.Enqueue, Slots: guard.Claims(), Refund: guard.RefundJob, Log: log,
@@ -238,7 +240,7 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.List
 		return err
 	}
 	defer jm.Stop(cfg.HTTP.ShutdownTimeout.D())
-	pn := app.NewPanel(cfg, db, w, jm, rm, log)
+	pn := app.NewPanel(cfg, db, pw, jm, rm, log)
 	pn.SetLimits(guard)
 	keys, err := app.NewKeys(cfg, db)
 	if err != nil {
@@ -264,7 +266,8 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.List
 		rates = db
 	}
 	h := app.New(cfg, app.Deps{
-		Worker:    w,
+		Worker:    pw,
+		Profiles:  db,
 		Jobs:      jm,
 		Callbacks: dl,
 		Directory: app.DBDirectory{DB: db, Log: log},

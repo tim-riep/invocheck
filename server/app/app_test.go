@@ -156,10 +156,12 @@ func testDeps(t *testing.T, c config.Config, w checker.Worker) (Deps, *store.DB,
 		keys[slug] = key
 	}
 	log := testLogger(nil)
+	// The profiles are read for every check (no cache).
+	w = WithProfiles(w, db, 0)
 	jm := newJobs(t, c, db, w, filepath.Join(t.TempDir(), "buffer"))
 	// The deliverer's loop is not started: tests call RunDue.
 	cb := NewDeliverer(c, db, jm, log)
-	return Deps{Worker: w, Jobs: jm, Callbacks: cb, Directory: DBDirectory{DB: db, Log: log}, Keys: db, Log: log}, db, keys
+	return Deps{Worker: w, Profiles: db, Jobs: jm, Callbacks: cb, Directory: DBDirectory{DB: db, Log: log}, Keys: db, Log: log}, db, keys
 }
 
 // newJobs starts a jobs manager for the test, with the sweeper off (tests

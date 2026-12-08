@@ -30,6 +30,7 @@ import (
 	"github.com/tim-riep/invocheck/server/mail"
 	"github.com/tim-riep/invocheck/server/metrics"
 	"github.com/tim-riep/invocheck/server/panel"
+	"github.com/tim-riep/invocheck/server/profiles"
 	"github.com/tim-riep/invocheck/server/retention"
 	"github.com/tim-riep/invocheck/server/seal"
 	"github.com/tim-riep/invocheck/server/store"
@@ -38,7 +39,11 @@ import (
 
 // Deps are what the handler is built from.
 type Deps struct {
+	// Worker checks the invoices; give it the tenants' rule profiles
+	// with WithProfiles.
 	Worker checker.Worker
+	// Profiles, if set, serves the tenants' rule profiles in the API.
+	Profiles profiles.Store
 	// Jobs records the checks and runs the asynchronous ones.
 	Jobs *jobs.Manager
 	// Callbacks delivers callback jobs; nil refuses them.
@@ -94,7 +99,7 @@ func New(c config.Config, d Deps) http.Handler {
 		p.SetUploads(uploads)
 	}
 	tenantAPI := auth.RequireAPIKey(d.Keys, nil)(auth.LimitPerKeyShared(c.HTTP.RatePerKey, nil, d.Rates)(d.Limits.Middleware(uploads(api.Handler(api.Options{Worker: d.Worker, Jobs: d.Jobs, Callbacks: d.Callbacks, SyncTimeout: c.HTTP.SyncTimeout.D(), Limits: d.Limits, Log: d.Log,
-		Batch: BatchLimits(c)})))))
+		Batch: BatchLimits(c), Profiles: d.Profiles})))))
 	var sharedAPI http.Handler
 	if kd, ok := d.Directory.(tenancy.KeyDirectory); ok {
 		sharedAPI = auth.SharedAPIKey(kd)(tenantAPI)
@@ -351,6 +356,15 @@ func NewKeys(c config.Config, db *store.DB) (*seal.Keys, error) {
 // the job queue and of the worker on its status page, and the workers page
 // if w is a worker pool.
 func NewAdmin(c config.Config, pn *panel.Panel, w checker.Worker, jm *jobs.Manager) *panel.Admin {
+	// The pool (or local worker) behind the profiles' wrapper has the
+	// status the admin panel shows.
+	for {
+		u, ok := w.(interface{ Unwrap() checker.Worker })
+		if !ok {
+			break
+		}
+		w = u.Unwrap()
+	}
 	a := newAdmin(c, pn, w, jm)
 	if ws, ok := w.(panel.WorkersStatus); ok {
 		a.SetWorkers(ws)
@@ -440,4 +454,16 @@ func NewMailPoller(c config.Config, db *store.DB, jm *jobs.Manager, guard *limit
 		AllowInsecure: c.Mail.AllowInsecure, Tick: c.Mail.Tick.D(), Timeout: c.Mail.Timeout.D(),
 		MinInterval: c.Mail.MinInterval.D(), MaxMessage: int64(c.Mail.MaxMessage), MaxFiles: c.Mail.MaxFiles, MaxMails: c.Mail.MaxMails,
 	})
+}
+
+// ProfileTTL is how long a tenant's rule profile is cached for its
+// checks: a change reaches every gateway's checks within it.
+const ProfileTTL = 5 * time.Second
+
+// WithProfiles gives the checks of w the tenants' rule profiles in db.
+func WithProfiles(w checker.Worker, db *store.DB, ttl time.Duration) checker.Worker {
+	if w == nil {
+		return nil
+	}
+	return checker.WithProfiles(w, profiles.Source(db), ttl)
 }
