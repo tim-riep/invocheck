@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"html"
 	"net/http"
 	"net/url"
 	"regexp"
@@ -10,12 +11,14 @@ import (
 	"time"
 
 	"github.com/tim-riep/invocheck/server/auth"
+	"github.com/tim-riep/invocheck/server/qr"
 	"github.com/tim-riep/invocheck/server/store"
 )
 
 var (
-	secretOnPage = regexp.MustCompile(`<code class="secret-key">([A-Z2-7 ]+)</code>`)
-	codesOnPage  = regexp.MustCompile(`<li><code>([a-z2-9]{5}-[a-z2-9]{5})</code></li>`)
+	secretOnPage  = regexp.MustCompile(`<code class="secret-key">([A-Z2-7 ]+)</code>`)
+	otpauthOnPage = regexp.MustCompile(`<a href="(otpauth://[^"]+)">`)
+	codesOnPage   = regexp.MustCompile(`<li><code>([a-z2-9]{5}-[a-z2-9]{5})</code></li>`)
 )
 
 // codeNow is the TOTP code of the secret at the server's time.
@@ -45,6 +48,19 @@ func setUpTOTP(t *testing.T, f *panelFixture, b *browser, base string) (string, 
 		t.Fatalf("no secret on the page:\n%s", body[strings.Index(body, "<main"):])
 	}
 	secret := strings.ReplaceAll(m[1], " ", "")
+	// The QR code beside the key is the otpauth link's URI.
+	link := otpauthOnPage.FindStringSubmatch(body)
+	if link == nil {
+		t.Fatalf("no otpauth link:\n%s", body[strings.Index(body, "<main"):])
+	}
+	code, err := qr.Encode(html.UnescapeString(link[1]))
+	if err != nil {
+		t.Fatal(err)
+	}
+	svg := code.SVG("")
+	if !strings.Contains(body, `<div class="qr"><svg `) || !strings.Contains(body, svg[strings.Index(svg, `<path`):]) {
+		t.Fatalf("no QR code of %s on the page:\n%s", link[1], body[strings.Index(body, "<main"):])
+	}
 	resp, body = b.post(base+"/account/totp", url.Values{"action": {"confirm"}, "code": {"000000"}})
 	if resp.StatusCode != http.StatusBadRequest && f.codeNow(t, secret) != "000000" {
 		t.Fatalf("a wrong code turned it on: %s", resp.Status)

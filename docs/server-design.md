@@ -40,7 +40,7 @@ the mode "mail", answers by SMTP with the HTML reports). Tenant rule
 profiles are done (section 5, "API, jobs and callbacks": a CIUS to
 enforce, severity overrides with an audit trail, own XSLT/Schematron
 rules in a sandbox; panel page and `/api/v1/profile`).
-Two-factor login (TOTP with recovery codes) and an account page with
+Two-factor login (TOTP with recovery codes, the key as a QR code) and an account page with
 the user's own password are done for both panels (section 5, "Panels and
 logins").
 Invoice facts and search are done (section 5, "API, jobs and
@@ -1878,8 +1878,11 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   it in one transaction that records the step (each code once) or uses
   up the recovery code, and the session is made as after a password.
   The code's attempts charge the user's login bucket, reset only when it
-  passes. Decided: no QR code (no JavaScript and no new dependency; the
-  key and an `otpauth://` link instead); an owner can require it
+  passes. Decided: a QR code of the `otpauth://` URI beside the
+  key and the link, drawn as inline SVG by a small encoder of our own
+  (`server/qr`: byte mode, level M, else L, versions 1 to 10; no
+  JavaScript and no new dependency; tested by reading the codewords
+  back, a golden symbol and, where installed, `zbarimg`); an owner can require it
   (`settings_json.require_2fa`, read with the session), which holds a
   user with a password and none at the account page; single sign-on
   logins exempt (the provider's own MFA), the

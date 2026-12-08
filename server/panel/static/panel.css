@@ -93,3 +93,4 @@ form.below { margin-top: .75rem; }
 td.share { width: 176px; vertical-align: middle; }
 .logout a { color: inherit; }
 ul.codes { columns: 2; list-style: none; padding: 0; }
+.qr svg { display: block; width: 14rem; max-width: 100%; height: auto; margin: 0.5rem 0; }

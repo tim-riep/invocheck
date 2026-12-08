@@ -462,8 +462,9 @@ Inhaber setzen sie unter „Benutzer“ zurück, auf dem Server
 `user reset-2fa`. Audit-Log: `password+totp`, `password+recovery code`.
 Inhaber können sie für alle Benutzer mit Passwort verlangen
 (Einstellungen); wer keine hat, sieht dann nur die Konto-Seite.
-Migration 0022 (Spalten an `users`). Offen: kein QR-Code (Schlüssel und
-`otpauth://`-Link), keine Pflicht für Administratoren, Schlüssel unverschlüsselt in
+Migration 0022 (Spalten an `users`). Nachtrag: die Seite zeigt den
+Schlüssel jetzt auch als QR-Code (eigener kleiner Encoder `server/qr`, SVG
+ohne JavaScript, mit `zbarimg` geprüft). Offen: keine Pflicht für Administratoren, Schlüssel unverschlüsselt in
 `main.db`; Single Sign-on bleibt ohne zweiten Faktor von invocheck.
 
 ## Callbacks erneut zustellen (2026-12-08)

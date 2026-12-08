@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/tim-riep/invocheck/server/auth"
+	"github.com/tim-riep/invocheck/server/qr"
 	"github.com/tim-riep/invocheck/server/store"
 )
 
@@ -177,6 +178,8 @@ type account struct {
 	// otpauth URI.
 	Secret string
 	URI    template.URL // otpauth:, which html/template would not let through
+	// QR is the URI as a QR code (inline SVG); empty when it is too long.
+	QR template.HTML
 	// NewCodes are recovery codes, shown once.
 	NewCodes []string
 }
@@ -215,10 +218,16 @@ func (p *Panel) accountView(w http.ResponseWriter, rq *request, s side, status i
 		} else {
 			issuer += " admin"
 		}
-		a.Secret, a.URI = auth.GroupSecret(f.New), template.URL(auth.TOTPURI(issuer, u.Email, f.New))
+		uri := auth.TOTPURI(issuer, u.Email, f.New)
+		a.Secret, a.URI = auth.GroupSecret(f.New), template.URL(uri)
 	}
 	v := s.view(rq, "account")
 	v.Title = v.T("nav.account")
+	if a.URI != "" {
+		if c, err := qr.Encode(string(a.URI)); err == nil {
+			a.QR = template.HTML(c.SVG(v.T("account.totp_qr"))) // drawn by qr, the title escaped
+		}
+	}
 	v.Flash = flash
 	if errKey == "" && rq.session.RequireTwoFactor && a.Password && !a.TwoFactor {
 		errKey = "account.totp_required"

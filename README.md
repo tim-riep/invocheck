@@ -971,8 +971,10 @@ A user who logs in with a password, administrators too, can turn on a
 second factor on its Account page: a time-based one-time password (TOTP,
 RFC 6238: SHA-1, six digits, 30 seconds), as authenticator apps such as
 FreeOTP, Aegis, Google or Microsoft Authenticator make them. The page
-shows the key (grouped for typing, and as an `otpauth://` link for the
-device with the app); the first code the app shows turns it on and the
+shows the key as a QR code to scan (inline SVG, drawn on the server by
+`server/qr`: byte mode, level M or L, versions 1 to 10; a URI beyond
+271 bytes, from a very long e-mail address, gets none), grouped for
+typing, and as an `otpauth://` link for the device with the app; the first code the app shows turns it on and the
 page shows ten recovery codes once (`xxxxx-xxxxx`, stored as SHA-256).
 Turning it on ends the user's other sessions.
 

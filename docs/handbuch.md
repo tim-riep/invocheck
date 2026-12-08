@@ -218,8 +218,9 @@ Domäne der E-Mail-Adresse findet (Zuordnung im Admin-Panel unter
 Jeder Benutzer mit Passwort, auch ein Administrator, ändert sein Passwort
 und richtet die **Zwei-Faktor-Anmeldung** auf der Seite **Konto** ein (der
 Link ist die eigene E-Mail-Adresse oben rechts): den angezeigten
-Schlüssel in eine Authenticator-App (FreeOTP, Aegis, Google oder Microsoft
-Authenticator) eintragen, den ersten Code eingeben, die zehn
+QR-Code mit einer Authenticator-App (FreeOTP, Aegis, Google oder Microsoft
+Authenticator) scannen oder den Schlüssel eintippen, den ersten Code
+eingeben, die zehn
 Wiederherstellungscodes sicher aufbewahren (sie werden nur einmal
 angezeigt). Danach fragt die Anmeldung nach dem Passwort nach dem Code der
 App oder einem Wiederherstellungscode. Ist beides verloren, setzt ein
