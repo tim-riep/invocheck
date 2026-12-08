@@ -208,6 +208,10 @@ func (p *Panel) login(w http.ResponseWriter, r *http.Request, rq *request) {
 		p.internal(w, rq, err)
 		return
 	}
+	if u.TwoFactor {
+		p.challenge(w, r, rq, p.side(rq), u, c.Value, again)
+		return
+	}
 	p.o.UserLimit.Reset(userKey)
 	// A session the browser had before is ended: a new login gets a
 	// new id (no fixation).

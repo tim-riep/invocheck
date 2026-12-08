@@ -477,6 +477,16 @@ func (p *Panel) userAction(w http.ResponseWriter, r *http.Request, rq *request) 
 		}
 		p.audit(rq, store.AuditUserChange, u.Email, "new password")
 		p.usersView(w, rq, http.StatusOK, text(rq.lang, "users.password_set", u.Email), "", pw)
+	case "totp":
+		// The user lost its authenticator app and its recovery codes:
+		// it logs in with its password alone and sets a new one up. Its
+		// sessions end.
+		if err := p.o.DB.ResetTOTPBy(r.Context(), rq.tenant.ID, u.ID, by); err != nil {
+			p.actionFailed(w, rq, err)
+			return
+		}
+		p.audit(rq, store.AuditUserChange, u.Email, "two-factor reset")
+		p.usersView(w, rq, http.StatusOK, text(rq.lang, "users.totp_reset", u.Email), "", "")
 	case "unlink":
 		// The user's sessions end with the link; an owner's own, all but
 		// the session of this request.

@@ -33,6 +33,8 @@ commands (they work on data_dir/main.db of the configuration):
                     [-daily-quota N] SLUG   (an option left out: the default
                     of tenant_limits, if configured, else no limit)
   user create [-role owner|member] [-password-stdin] SLUG EMAIL
+  user reset-2fa SLUG|- EMAIL   (turns the user's two-factor login off and
+                    ends its sessions; -: a platform administrator)
   apikey create [-name NAME] [-expires DURATION] SLUG
   apikey list SLUG
   apikey revoke SLUG ID
@@ -186,6 +188,8 @@ func (c *cmd) run(ctx context.Context, args []string) error {
 		return c.tenantLimits(ctx, rest)
 	case "user create":
 		return c.createUser(ctx, name, rest, false)
+	case "user reset-2fa":
+		return c.userReset2FA(ctx, rest)
 	case "apikey create":
 		return c.keyCreate(ctx, rest)
 	case "apikey list":
@@ -603,6 +607,35 @@ func (c *cmd) keyList(ctx context.Context, args []string) error {
 		fmt.Fprintf(tw, "%d\t%s\tick_%s_...%s\t%s\t%s\t%s\t%s\n", k.ID, shown(k.Name), t.KeyPrefix, k.Hint, k.CreatedAt.Format(time.RFC3339), tf(k.LastUsedAt), tf(k.ExpiresAt), tf(k.RevokedAt))
 	}
 	return tw.Flush()
+}
+
+// userReset2FA is "user reset-2fa": for a user who lost the device of its
+// second factor and its recovery codes (an administrator's: "-").
+func (c *cmd) userReset2FA(ctx context.Context, args []string) error {
+	a, err := parse(c.flags("user reset-2fa"), args, 2, "SLUG|- EMAIL")
+	if err != nil {
+		return err
+	}
+	tenantID, where := store.Platform, "the platform"
+	if a[0] != "-" {
+		t, err := c.tenant(ctx, a[0])
+		if err != nil {
+			return err
+		}
+		tenantID, where = t.ID, "tenant "+t.Slug
+	}
+	u, err := c.db.UserByEmail(ctx, tenantID, a[1])
+	if errors.Is(err, store.ErrNotFound) {
+		return fmt.Errorf("%s has no user %s", where, store.NormalizeEmail(a[1]))
+	} else if err != nil {
+		return err
+	}
+	if err := c.db.ResetTOTP(ctx, tenantID, u.ID); err != nil {
+		return err
+	}
+	c.audit(ctx, tenantID, store.AuditUserChange, u.Email, "two-factor reset")
+	fmt.Fprintf(c.out, "two-factor login of %s (%s) reset; its sessions have ended\n", u.Email, where)
+	return nil
 }
 
 func (c *cmd) keyRevoke(ctx context.Context, args []string) error {

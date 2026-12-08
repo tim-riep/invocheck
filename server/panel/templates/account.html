@@ -1,0 +1,47 @@
+{{define "content"}}
+{{with .Data}}
+{{if .NewCodes}}
+<div class="secret">
+  <p>{{$.T "account.codes_once"}}</p>
+  <ul class="codes">{{range .NewCodes}}<li><code>{{.}}</code></li>{{end}}</ul>
+</div>
+{{end}}
+{{if .Password}}
+<h2>{{$.T "account.totp"}}</h2>
+{{if .TwoFactor}}
+<p>{{$.T "account.totp_is_on" .Codes}}</p>
+<form class="card" method="post" action="{{$.Base}}/account/totp">
+  <input type="hidden" name="csrf" value="{{$.CSRF}}">
+  <label>{{$.T "login.code"}} <input type="text" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="20" required></label>
+  <button type="submit" name="action" value="codes">{{$.T "account.codes"}}</button>
+  <button type="submit" name="action" value="disable">{{$.T "account.totp_disable"}}</button>
+</form>
+{{else if .Secret}}
+<p>{{$.T "account.totp_setup"}}</p>
+<p><code class="secret-key">{{.Secret}}</code></p>
+<p><a href="{{.URI}}">{{$.T "account.totp_link"}}</a></p>
+<form class="card" method="post" action="{{$.Base}}/account/totp">
+  <input type="hidden" name="csrf" value="{{$.CSRF}}">
+  <label>{{$.T "login.code"}} <input type="text" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="20" required autofocus></label>
+  <button type="submit" name="action" value="confirm">{{$.T "account.totp_confirm"}}</button>
+</form>
+{{else}}
+<p>{{$.T "account.totp_is_off"}}</p>
+<form method="post" action="{{$.Base}}/account/totp">
+  <input type="hidden" name="csrf" value="{{$.CSRF}}">
+  <button type="submit" name="action" value="start">{{$.T "account.totp_start"}}</button>
+</form>
+{{end}}
+<h2>{{$.T "account.password"}}</h2>
+<form class="card" method="post" action="{{$.Base}}/account/password">
+  <input type="hidden" name="csrf" value="{{$.CSRF}}">
+  <label>{{$.T "account.current"}} <input type="password" name="current" autocomplete="current-password" required></label>
+  <label>{{$.T "account.new"}} <input type="password" name="new" autocomplete="new-password" minlength="12" required></label>
+  <label>{{$.T "account.confirm"}} <input type="password" name="confirm" autocomplete="new-password" minlength="12" required></label>
+  <button type="submit">{{$.T "account.change"}}</button>
+</form>
+{{else}}
+<p>{{$.T "account.sso_only"}}</p>
+{{end}}
+{{end}}
+{{end}}

@@ -125,6 +125,15 @@ func TestCommandsRoundTrip(t *testing.T) {
 		}
 	}
 
+	// A second factor lost with its recovery codes is reset here.
+	if out := mustOK("", "user", "reset-2fa", "acme", "Bob@example.com"); !strings.HasPrefix(out, "two-factor login of bob@example.com (tenant acme) reset") {
+		t.Errorf("user reset-2fa: %q", out)
+	}
+	mustOK("", "user", "reset-2fa", "-", "root@example.com")
+	if code, _, errs := cli(t, dir, "", "user", "reset-2fa", "acme", "nobody@example.com"); code != 1 || !strings.Contains(errs, "has no user") {
+		t.Errorf("user reset-2fa of nobody: exit %d, %q", code, errs)
+	}
+
 	key := strings.TrimSpace(mustOK("", "apikey", "create", "-name", "ci", "-expires", "720h", "acme"))
 	if _, ok := auth.ParseAPIKey(key); !ok {
 		t.Fatalf("key %q", key)

@@ -7,7 +7,7 @@
   <td>{{.Email}}</td>
   <td>{{$.T (print "role." .Role)}}</td>
   <td>{{if .Enabled}}{{$.T "yes"}}{{else}}{{$.T "no"}}{{end}}</td>
-  <td>{{if .PasswordHash}}{{$.T "users.login_password"}}{{end}}{{if and .PasswordHash .OIDCSubject}}, {{end}}{{if .OIDCSubject}}{{$.T "users.login_sso"}}{{end}}</td>
+  <td>{{if .PasswordHash}}{{$.T "users.login_password"}}{{end}}{{if and .PasswordHash .OIDCSubject}}, {{end}}{{if .OIDCSubject}}{{$.T "users.login_sso"}}{{end}}{{if .TwoFactor}} ({{$.T "users.two_factor"}}){{end}}</td>
   <td>{{date .LastLoginAt}}</td>
   <td class="actions">
     <form method="post" action="{{$.Base}}/users/{{.ID}}/{{if .Enabled}}disable{{else}}enable{{end}}">
@@ -18,6 +18,12 @@
       <input type="hidden" name="csrf" value="{{$.CSRF}}">
       <button type="submit">{{$.T "users.reset"}}</button>
     </form>
+    {{if .TwoFactor}}
+    <form method="post" action="{{$.Base}}/users/{{.ID}}/totp">
+      <input type="hidden" name="csrf" value="{{$.CSRF}}">
+      <button type="submit">{{$.T "users.totp_reset_button"}}</button>
+    </form>
+    {{end}}
     {{if .OIDCSubject}}
     <form method="post" action="{{$.Base}}/users/{{.ID}}/unlink">
       <input type="hidden" name="csrf" value="{{$.CSRF}}">

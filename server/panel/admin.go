@@ -91,7 +91,7 @@ func parseAdminPages() map[string]*template.Template {
 	}
 	// The login and error pages are the tenant panel's, in the admin
 	// layout.
-	names = append(names, "templates/login.html", "templates/error.html")
+	names = append(names, "templates/login.html", "templates/error.html", "templates/account.html")
 	pages := map[string]*template.Template{}
 	for _, n := range names {
 		name := strings.TrimSuffix(n[strings.LastIndex(n, "/")+1:], ".html")
@@ -124,7 +124,11 @@ func (a *Admin) routes() {
 	m.Handle("GET /static/", http.StripPrefix("/static/", staticHandler(http.FileServerFS(static))))
 	handle("GET /login", anyone, a.loginPage)
 	handle("POST /login", anyone, a.login)
+	handle("POST /login/code", anyone, func(w http.ResponseWriter, r *http.Request, rq *request) { a.p.loginCode(w, r, rq, a.side()) })
 	handle("POST /logout", owner, a.logout)
+	handle("GET /account", owner, func(w http.ResponseWriter, r *http.Request, rq *request) { a.p.accountPage(w, r, rq, a.side()) })
+	handle("POST /account/password", owner, func(w http.ResponseWriter, r *http.Request, rq *request) { a.p.changePassword(w, r, rq, a.side()) })
+	handle("POST /account/totp", owner, func(w http.ResponseWriter, r *http.Request, rq *request) { a.p.twoFactor(w, r, rq, a.side()) })
 	handle("GET /{$}", owner, a.statusPage)
 	handle("GET /tenants", owner, a.tenantsPage)
 	handle("POST /tenants", owner, a.createTenant)
@@ -275,6 +279,10 @@ func (a *Admin) login(w http.ResponseWriter, r *http.Request, rq *request) {
 	}
 	if err != nil {
 		a.internal(w, rq, err)
+		return
+	}
+	if u.TwoFactor {
+		p.challenge(w, r, rq, a.side(), u, c.Value, again)
 		return
 	}
 	p.o.UserLimit.Reset(userKey)

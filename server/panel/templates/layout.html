@@ -33,7 +33,7 @@
   </nav>
   <form class="logout" method="post" action="{{.Base}}/logout">
     <input type="hidden" name="csrf" value="{{.CSRF}}">
-    <span>{{.User.Email}}</span> <button type="submit">{{.T "logout"}}</button>
+    <a href="{{.Base}}/account"{{if eq .Nav "account"}} aria-current="page"{{end}}>{{.User.Email}}</a> <button type="submit">{{.T "logout"}}</button>
   </form>
   {{end}}
 </header>

@@ -87,3 +87,5 @@ form.below { margin-top: .75rem; }
   td, th { white-space: nowrap; }
 }
 td.share { width: 176px; vertical-align: middle; }
+.logout a { color: inherit; }
+ul.codes { columns: 2; list-style: none; padding: 0; }
