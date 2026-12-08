@@ -33,8 +33,8 @@ cross-reference, incremental updates, encryption, a very large file) give
 the same exact findings through `POST /api/v1/check` and as a job
 (`TestPDFScenariosAPI`).
 Batch checks are done (2.6: a ZIP or a form of invoices, each file a
-job, with a summary as JSON, CSV and HTML; callbacks for batches and
-panel pages follow).
+job, with a summary as JSON, CSV and HTML, polling or one callback,
+and pages in the tenant panel).
 Optional encryption at rest of the archive is done too (2.12,
 `blob.encryption`: per-tenant data keys under configured master keys,
 `keys rotate`, `retention encrypt` for older archives).
@@ -452,7 +452,12 @@ client ───────────────▶ queued ─────�
   further than their header says, at most 4 × max files entries; unsafe
   entry names (absolute, `..`, control characters) refuse the archive;
   nested ZIPs, encrypted entries and other extensions are skipped and
-  listed. Not yet: callbacks for batches (501).
+  listed. A batch with a callback URL gets one delivery (a row of
+  `callback_deliveries` with `batch_id`) in the transaction that ends
+  its last file (done, failed in the queue, or deleted), the batch's
+  row locked first, so two last files ending at once on PostgreSQL
+  cannot both miss the end; a batch whose files all ended before they
+  were all written ends when they are.
 
 ### 2.7 Callbacks
 
@@ -1710,8 +1715,8 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   410; a job still queued at its expiry fails with its callback (U4). A
   job is held while its callback is pending or its archive is due (Z3).
 - The job list pages by a cursor of id and creation time (C1).
-- Batches are jobs of one upload with a summary (2.6); batch callbacks
-  are not done yet.
+- Batches are jobs of one upload with a summary and one callback for
+  the whole batch (2.6).
 - Callbacks: 9 attempts with the same body; the guard resolves and dials
   each address itself and refuses every non-public address in every
   form, with `callback.allow_networks`/`deny_networks` as exceptions

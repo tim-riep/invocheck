@@ -38,7 +38,9 @@ import (
 
 // Headers of a delivery.
 const (
-	HeaderJob       = "X-Invocheck-Job"
+	HeaderJob = "X-Invocheck-Job"
+	// HeaderBatch replaces HeaderJob in the delivery of a batch.
+	HeaderBatch     = "X-Invocheck-Batch"
 	HeaderAttempt   = "X-Invocheck-Attempt"
 	HeaderTimestamp = "X-Invocheck-Timestamp"
 	HeaderSignature = "X-Invocheck-Signature"
@@ -74,12 +76,19 @@ func Verify(secret string, timestamp int64, body []byte, signature string) bool 
 // BodyFunc returns the JSON sent for a job.
 type BodyFunc func(ctx context.Context, j *store.Job) ([]byte, error)
 
+// BatchBodyFunc renders the body of a batch's delivery from the batch and
+// its jobs.
+type BatchBodyFunc func(ctx context.Context, b *store.Batch, js []*store.Job) ([]byte, error)
+
 // Options configure a Deliverer.
 type Options struct {
 	DB *store.DB
 	// Body renders the job.
-	Body   BodyFunc
-	Policy Policy
+	Body BodyFunc
+	// BatchBody renders a batch (nil: batches have no deliveries; one
+	// found fails).
+	BatchBody BatchBodyFunc
+	Policy    Policy
 	// Schedule are the waits before the retries (DefaultSchedule if nil).
 	Schedule []time.Duration
 	// Timeout bounds one attempt (10 s if 0).
@@ -362,6 +371,9 @@ func (d *Deliverer) RunDue(ctx context.Context) error {
 // claimed x (another gateway on the database may have taken it).
 func (d *Deliverer) attempt(ctx context.Context, x *store.Delivery) {
 	log := d.o.Log.With("job_id", x.JobID, "attempt", x.Attempts+1)
+	if x.BatchID != "" {
+		log = d.o.Log.With("batch_id", x.BatchID, "attempt", x.Attempts+1)
+	}
 	// The lease covers the attempt (bounded by Timeout) and its record.
 	if err := d.o.DB.ClaimDelivery(ctx, x.ID, x.Attempts, 3*d.o.Timeout); err != nil {
 		if !errors.Is(err, store.ErrNotFound) {
@@ -404,9 +416,29 @@ func (d *Deliverer) attempt(ctx context.Context, x *store.Delivery) {
 // send makes the request of one attempt and returns the HTTP status (0
 // without an answer) and an error text, empty for a 2xx answer.
 func (d *Deliverer) send(ctx context.Context, x *store.Delivery) (int, string) {
-	j, err := d.o.DB.Job(ctx, x.TenantID, x.JobID)
-	if err != nil {
-		return 0, "the job cannot be read"
+	// What is delivered: the job, or the batch with its jobs.
+	var callbackURL, id, idHeader string
+	var render func(ctx context.Context) ([]byte, error)
+	if x.BatchID != "" {
+		b, err := d.o.DB.Batch(ctx, x.TenantID, x.BatchID)
+		if err != nil || d.o.BatchBody == nil {
+			return 0, "the batch cannot be read"
+		}
+		callbackURL, id, idHeader = b.CallbackURL, b.ID, HeaderBatch
+		render = func(ctx context.Context) ([]byte, error) {
+			js, err := d.o.DB.BatchJobs(ctx, x.TenantID, b.ID)
+			if err != nil {
+				return nil, err
+			}
+			return d.o.BatchBody(ctx, b, js)
+		}
+	} else {
+		j, err := d.o.DB.Job(ctx, x.TenantID, x.JobID)
+		if err != nil {
+			return 0, "the job cannot be read"
+		}
+		callbackURL, id, idHeader = j.CallbackURL, j.ID, HeaderJob
+		render = func(ctx context.Context) ([]byte, error) { return d.o.Body(ctx, j) }
 	}
 	t, err := d.o.DB.Tenant(ctx, x.TenantID)
 	if err != nil {
@@ -419,17 +451,17 @@ func (d *Deliverer) send(ctx context.Context, x *store.Delivery) (int, string) {
 	if err != nil || secret == "" {
 		return 0, "the tenant has no callback secret"
 	}
-	u, err := d.o.Policy.CheckURL(j.CallbackURL, t.Settings.CallbackHosts)
+	u, err := d.o.Policy.CheckURL(callbackURL, t.Settings.CallbackHosts)
 	if err != nil {
 		return 0, err.Error()
 	}
 	// The report is read within Timeout too (from a blob provider it
 	// may be slow), so the attempt ends within its claim (3 Timeouts).
 	bctx, bcancel := context.WithTimeout(ctx, d.o.Timeout)
-	body, err := d.o.Body(bctx, j)
+	body, err := render(bctx)
 	bcancel()
 	if err != nil {
-		d.o.Log.Error("callback body", "job_id", j.ID, "error", err.Error())
+		d.o.Log.Error("callback body", "id", id, "error", err.Error())
 		return 0, "the job's report cannot be read"
 	}
 	ctx, cancel := context.WithTimeout(ctx, d.o.Timeout)
@@ -455,7 +487,7 @@ func (d *Deliverer) send(ctx context.Context, x *store.Delivery) (int, string) {
 	ts := d.o.DB.Now().Unix()
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("User-Agent", "invocheck-server callback")
-	req.Header.Set(HeaderJob, j.ID)
+	req.Header.Set(idHeader, id)
 	req.Header.Set(HeaderAttempt, strconv.Itoa(x.Attempts+1))
 	req.Header.Set(HeaderTimestamp, strconv.FormatInt(ts, 10))
 	req.Header.Set(HeaderSignature, Sign(secret, ts, body))
@@ -517,4 +549,9 @@ func (d *Deliverer) CheckSubmission(ctx context.Context, tenantID int64, raw str
 // while the job has not ended).
 func (d *Deliverer) Delivery(ctx context.Context, tenantID int64, jobID string) (*store.Delivery, error) {
 	return d.o.DB.Delivery(ctx, tenantID, jobID)
+}
+
+// BatchDelivery returns the delivery of the tenant's batch.
+func (d *Deliverer) BatchDelivery(ctx context.Context, tenantID int64, batchID string) (*store.Delivery, error) {
+	return d.o.DB.BatchDelivery(ctx, tenantID, batchID)
 }

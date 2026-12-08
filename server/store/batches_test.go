@@ -87,6 +87,24 @@ func TestBatchEndAndDelivery(t *testing.T) {
 		t.Errorf("delivery without a callback URL: %v", err)
 	}
 
+	// A batch whose last open file is deleted ends with it.
+	const deleted = "dddddddddddddddddddddddddd"
+	ids = mk(deleted, "https://example.com/cb", 2)
+	if err := d.SetBatchFiles(ctx, tn.ID, deleted, 2); err != nil {
+		t.Fatal(err)
+	}
+	finish(ids[0])
+	if err := d.DeleteJob(ctx, tn.ID, ids[1]); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := d.BatchDelivery(ctx, tn.ID, deleted); err != nil {
+		t.Errorf("delivery after the last open file was deleted: %v", err)
+	}
+	if err := d.DeleteJob(ctx, tn.ID, ids[1]); !errors.Is(err, ErrNotFound) {
+		t.Errorf("deleting a deleted job: %v", err)
+	}
+	d.DeleteBatch(ctx, tn.ID, deleted)
+
 	bs, err := d.Batches(ctx, tn.ID, "", 10)
 	if err != nil || len(bs) != 2 {
 		t.Fatalf("batches: %d %v", len(bs), err)

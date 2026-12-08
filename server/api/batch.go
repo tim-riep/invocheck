@@ -1,6 +1,8 @@
 package api
 
 import (
+	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -32,6 +34,7 @@ type BatchResponse struct {
 	Counts    batches.Counts       `json:"counts"`
 	Skipped   []store.Skipped      `json:"skipped,omitempty"`
 	Links     map[string]string    `json:"links,omitempty"`
+	Callback  *CallbackState       `json:"callback,omitempty"`
 	Files     []batches.FileResult `json:"files,omitempty"`
 }
 
@@ -93,8 +96,7 @@ func (o Options) submitBatch(w http.ResponseWriter, r *http.Request) {
 	if cb == "" {
 		cb = r.Header.Get("X-Callback-Url")
 	}
-	if cb != "" {
-		httpx.Error(w, http.StatusNotImplemented, "not_implemented", "callbacks are not available for batches; poll the batch")
+	if cb != "" && !o.checkCallback(w, r, t.ID, t.Slug, cb) {
 		return
 	}
 	lang := params("lang")
@@ -137,7 +139,7 @@ func (o Options) submitBatch(w http.ResponseWriter, r *http.Request) {
 	i := 0
 	b, err := o.Jobs.SubmitBatch(r.Context(), jobs.BatchSubmission{
 		TenantID: t.ID, TenantSlug: t.Slug, Name: name, Language: lang, HTML: withHTML, Accepted: accepted,
-		Files: n, Skipped: u.Skipped,
+		Files: n, Skipped: u.Skipped, CallbackURL: cb,
 		Next: func() (string, []byte, error) {
 			f := u.Files[i]
 			i++
@@ -286,7 +288,31 @@ func (o Options) batch(w http.ResponseWriter, r *http.Request) {
 	if b == nil {
 		return
 	}
-	httpx.JSON(w, http.StatusOK, batchResponse(tenancy.Base(r.Context()), b, js))
+	resp := batchResponse(tenancy.Base(r.Context()), b, js)
+	if b.CallbackURL != "" && o.Callbacks != nil {
+		resp.Callback = &CallbackState{URL: b.CallbackURL, State: "waiting", MaxAttempts: o.Callbacks.Attempts()}
+		x, err := o.Callbacks.BatchDelivery(r.Context(), b.TenantID, b.ID)
+		switch {
+		case err == nil:
+			c := resp.Callback
+			c.State, c.Attempts, c.LastAt, c.LastStatus, c.LastError, c.DoneAt = x.State, x.Attempts, x.LastAt, x.LastStatus, x.LastError, x.DoneAt
+			if x.State == store.DeliveryPending {
+				c.NextAt = &x.NextAt
+			}
+		case !errors.Is(err, store.ErrNotFound) && r.Context().Err() == nil:
+			o.Log.Error("reading a callback delivery", "batch_id", b.ID, "error", err.Error())
+		}
+	}
+	httpx.JSON(w, http.StatusOK, resp)
+}
+
+// BatchCallbackBody returns the body of a batch's delivery: the JSON of
+// GET /batches/{id} without the callback state. base gives the prefix of
+// a tenant's API.
+func BatchCallbackBody(base func(slug string) string) callback.BatchBodyFunc {
+	return func(ctx context.Context, b *store.Batch, js []*store.Job) ([]byte, error) {
+		return json.Marshal(batchResponse(base(b.TenantSlug), b, js))
+	}
 }
 
 // batchSummary serves the summary of a batch as JSON, CSV or HTML.

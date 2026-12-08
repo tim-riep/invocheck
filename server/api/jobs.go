@@ -112,23 +112,8 @@ func (o Options) submit(w http.ResponseWriter, r *http.Request) {
 	if cb == "" {
 		cb = r.Header.Get("X-Callback-Url")
 	}
-	if cb != "" {
-		if o.Callbacks == nil {
-			httpx.Error(w, http.StatusNotImplemented, "not_implemented", "callback jobs are not available; poll the job")
-			return
-		}
-		err := o.Callbacks.CheckSubmission(r.Context(), t.ID, cb)
-		switch {
-		case errors.Is(err, callback.ErrNoSecret):
-			httpx.Error(w, http.StatusBadRequest, "no_callback_secret", "the tenant has no callback secret; set one before using callback_url")
-			return
-		case errors.Is(err, callback.ErrURL):
-			httpx.Error(w, http.StatusBadRequest, "bad_callback_url", err.Error())
-			return
-		case err != nil:
-			o.internal(w, r, err, "checking a callback URL", "the callback could not be checked", "tenant", t.Slug)
-			return
-		}
+	if cb != "" && !o.checkCallback(w, r, t.ID, t.Slug, cb) {
+		return
 	}
 	lang := params("lang")
 	switch lang {
@@ -181,6 +166,27 @@ func (o Options) submit(w http.ResponseWriter, r *http.Request) {
 		Status string `json:"status"`
 		URL    string `json:"url"`
 	}{j.ID, j.State, resp.URL})
+}
+
+// checkCallback checks the callback URL of a submission, or answers why
+// it cannot be used and returns false.
+func (o Options) checkCallback(w http.ResponseWriter, r *http.Request, tenantID int64, slug, cb string) bool {
+	if o.Callbacks == nil {
+		httpx.Error(w, http.StatusNotImplemented, "not_implemented", "callback jobs are not available; poll the job")
+		return false
+	}
+	err := o.Callbacks.CheckSubmission(r.Context(), tenantID, cb)
+	switch {
+	case errors.Is(err, callback.ErrNoSecret):
+		httpx.Error(w, http.StatusBadRequest, "no_callback_secret", "the tenant has no callback secret; set one before using callback_url")
+	case errors.Is(err, callback.ErrURL):
+		httpx.Error(w, http.StatusBadRequest, "bad_callback_url", err.Error())
+	case err != nil:
+		o.internal(w, r, err, "checking a callback URL", "the callback could not be checked", "tenant", slug)
+	default:
+		return true
+	}
+	return false
 }
 
 // queueFull answers 429 if err is jobs.ErrQueueFull or

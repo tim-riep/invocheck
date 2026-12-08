@@ -388,8 +388,12 @@ paths:
         name that is absolute, contains .. or control characters refuses
         the archive (400 bad_batch). The batch must fit into the queue as a
         whole (429 queue_full, tenant_queue_full) and into what is left of
-        the daily quota (429 daily_quota). Callbacks are not available for
-        batches yet (501 not_implemented).
+        the daily quota (429 daily_quota). With callback_url (as for a job:
+        a callback secret is needed, 400 no_callback_secret,
+        bad_callback_url) the batch is POSTed there once its last file has
+        ended: the JSON of GET /api/v1/batches/{id} without callback, signed
+        as a job's delivery, with X-Invocheck-Batch instead of
+        X-Invocheck-Job.
       parameters:
         - $ref: "#/components/parameters/lang"
         - name: html
@@ -400,6 +404,10 @@ paths:
           in: query
           description: A name of the upload (a form's first ZIP's file name is used otherwise).
           schema: {type: string}
+        - name: callback_url
+          in: query
+          description: The URL the batch is POSTed to when it has ended (also the header X-Callback-Url or a form field).
+          schema: {type: string, format: uri}
       requestBody:
         required: true
         content:
@@ -424,7 +432,7 @@ paths:
             application/json:
               schema: {$ref: "#/components/schemas/BatchCreated"}
         "400":
-          description: Not a readable or not a safe archive, or no file to check (bad_batch), or a bad parameter (bad_request).
+          description: Not a readable or not a safe archive, or no file to check (bad_batch), a bad parameter (bad_request), or a callback that cannot be used (no_callback_secret, bad_callback_url).
           content:
             application/json:
               schema: {$ref: "#/components/schemas/Error"}
@@ -439,7 +447,7 @@ paths:
         "429": {$ref: "#/components/responses/TooManyRequests"}
         "500": {$ref: "#/components/responses/InternalError"}
         "501":
-          description: callback_url was given (not_implemented); poll the batch.
+          description: Callbacks are off on this server (not_implemented).
           content:
             application/json:
               schema: {$ref: "#/components/schemas/Error"}
@@ -906,6 +914,7 @@ components:
             summary_json: {type: string}
             results_csv: {type: string}
             report_html: {type: string}
+        callback: {$ref: "#/components/schemas/CallbackState"}
         files:
           type: array
           items: {$ref: "#/components/schemas/BatchFile"}

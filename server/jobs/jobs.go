@@ -96,8 +96,8 @@ type Options struct {
 	MaxTTL      time.Duration
 	Sweep       time.Duration
 	KeepExpired time.Duration
-	// Ended, if set, is called when a callback job has ended (its
-	// delivery is due).
+	// Ended, if set, is called when a callback job or a file of a batch
+	// has ended (a delivery may be due).
 	Ended func()
 	// Done, if set, is called when a job is done (not failed), sync or
 	// asynchronous; it must not block (retention archives in the
@@ -938,7 +938,7 @@ func (m *Manager) finish(log *slog.Logger, j *store.Job, rep *invocheck.Report, 
 	if err == nil && errText == "" && m.o.Done != nil {
 		m.o.Done(j)
 	}
-	if err == nil && j.Mode == store.ModeCallback && m.o.Ended != nil {
+	if err == nil && (j.Mode == store.ModeCallback || j.BatchID != "") && m.o.Ended != nil {
 		m.o.Ended()
 	}
 	return err == nil
@@ -1111,7 +1111,7 @@ func (m *Manager) SweepNow(ctx context.Context) error {
 			if m.o.Refund != nil {
 				m.o.Refund(ctx, j.TenantID, j.CreatedAt)
 			}
-			ended = ended || j.Mode == store.ModeCallback
+			ended = ended || j.Mode == store.ModeCallback || j.BatchID != ""
 		}
 	}
 	if ended && m.o.Ended != nil {

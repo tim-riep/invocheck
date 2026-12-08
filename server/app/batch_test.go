@@ -3,14 +3,18 @@ package app
 import (
 	"archive/zip"
 	"bytes"
+	"context"
 	"encoding/csv"
 	"encoding/json"
 	"mime/multipart"
 	"net/http"
+	"net/url"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/tim-riep/invocheck/server/callback"
 	"github.com/tim-riep/invocheck/server/config"
 )
 
@@ -211,7 +215,7 @@ func TestBatchRefusals(t *testing.T) {
 		{"empty", "application/zip", zipOf(t, "a.txt", x), 400, "bad_batch"},
 		{"not a zip", "application/zip", x, 400, "bad_batch"},
 		{"xml", "application/xml", x, 415, "unsupported_media_type"},
-		{"callback", "application/zip", zipOf(t, "a.xml", x), 501, "not_implemented"},
+		{"callback", "application/zip", zipOf(t, "a.xml", x), 400, "no_callback_secret"},
 	} {
 		q := ""
 		if c.name == "callback" {
@@ -326,4 +330,46 @@ func TestPanelBatch(t *testing.T) {
 	wantStatus(t, "delete", resp, body, 303)
 	resp, body = b.get(loc)
 	wantStatus(t, "deleted batch", resp, body, 404)
+}
+
+// A batch with a callback URL is delivered once, when its last file has
+// ended: the batch with its counts and files, signed like a job's.
+func TestBatchCallback(t *testing.T) {
+	s := newServer(t, testConfig(localCallbacks), nil)
+	h := newHook(t, 200)
+	const secret = "a-callback-secret-of-acme-0123456789"
+	s.setSecret(t, "acme", secret)
+	z := zipOf(t, "a.xml", read(t, validCase), "b.xml", read(t, invalidCase))
+	status, b := s.submitBatch(t, "acme", "application/zip", z, "?callback_url="+url.QueryEscape(h.URL+"/hook"))
+	if status != http.StatusAccepted {
+		t.Fatalf("POST /batches: %d %s", status, b)
+	}
+	var sub submittedJSON
+	json.Unmarshal(b, &sub)
+	s.waitBatch(t, "acme", sub.ID)
+	ctx := context.Background()
+	if err := s.cb.RunDue(ctx); err != nil {
+		t.Fatal(err)
+	}
+	s.cb.RunDue(ctx)
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if len(h.bodies) != 1 {
+		t.Fatalf("%d deliveries", len(h.bodies))
+	}
+	hdr, body := h.hdrs[0], h.bodies[0]
+	ts, _ := strconv.ParseInt(hdr.Get(callback.HeaderTimestamp), 10, 64)
+	if !callback.Verify(secret, ts, body, hdr.Get(callback.HeaderSignature)) || hdr.Get(callback.HeaderBatch) != sub.ID {
+		t.Errorf("headers %v", hdr)
+	}
+	var bj batchJSON
+	if err := json.Unmarshal(body, &bj); err != nil || bj.ID != sub.ID || bj.Status != "done" || bj.Counts.Valid != 1 ||
+		bj.Counts.Invalid != 1 || len(bj.Results) != 2 {
+		t.Errorf("body %s", body)
+	}
+	resp, b := s.do(t, "GET", "acme", "/api/v1/batches/"+sub.ID)
+	var st struct{ Callback *callbackJSON }
+	if json.Unmarshal(b, &st) != nil || st.Callback == nil || st.Callback.State != "delivered" || st.Callback.URL != h.URL+"/hook" {
+		t.Errorf("GET batch: %s %s", resp.Status, b)
+	}
 }

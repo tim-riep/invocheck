@@ -359,8 +359,23 @@ func (d *DB) DeleteJob(ctx context.Context, tenantID int64, id string) error {
 	if !Storable(id) {
 		return ErrNotFound
 	}
-	res, err := d.sql.ExecContext(ctx, `DELETE FROM jobs WHERE tenant_id = ? AND id = ?`, tenantID, id)
-	return affected(res, err)
+	// A batch whose last open file is deleted ends with it.
+	return d.tx(ctx, func(tx *dbTx) error {
+		if err := d.lockBatchOf(ctx, tx, tenantID, id); err != nil {
+			return err
+		}
+		var batchID string
+		if err := tx.QueryRowContext(ctx, `SELECT batch_id FROM jobs WHERE tenant_id = ? AND id = ?`, tenantID, id).Scan(&batchID); errors.Is(err, sql.ErrNoRows) {
+			return ErrNotFound
+		} else if err != nil {
+			return err
+		}
+		res, err := tx.ExecContext(ctx, `DELETE FROM jobs WHERE tenant_id = ? AND id = ?`, tenantID, id)
+		if err := affected(res, err); err != nil || batchID == "" {
+			return err
+		}
+		return d.insertBatchDelivery(ctx, tx, tenantID, batchID)
+	})
 }
 
 // OverdueQueuedJobs returns at most limit queued jobs whose expiry has

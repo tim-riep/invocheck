@@ -71,7 +71,7 @@ a multipart form whose file parts are invoices or ZIPs. Every `.xml` and
 `.pdf` entry becomes a job of its own: it takes its turn in the queue
 like a single job (another tenant's job waits for at most one of them),
 counts against the daily quota and in the statistics, and has its report
-under `/jobs/{id}`. Other entries are skipped and listed with the reason;
+under `/jobs/{id}` (in the job list too, with its `batch_id`). Other entries are skipped and listed with the reason;
 directories, `__MACOSX/` and hidden files are ignored.
 
 ```sh
@@ -102,8 +102,13 @@ than 200:1, at most four times as many entries as files. Beyond one the
 batch is refused whole (413 `batch_too_large`); an entry whose name is
 absolute or contains `..` refuses the archive (400 `bad_batch`). The
 batch must fit into the queue (429 `queue_full`, `tenant_queue_full`) and
-into what is left of the daily quota (429 `daily_quota`). Callbacks are
-not available for batches yet (501 `not_implemented`): poll.
+into what is left of the daily quota (429 `daily_quota`).
+
+With `callback_url` (or `X-Callback-Url`, as for a job) the batch is
+POSTed there once, when its last file has ended: the JSON of
+`GET /batches/{id}`, signed like a job's delivery (see Callbacks), with
+the header `X-Invocheck-Batch` instead of `X-Invocheck-Job`. The files'
+jobs get no deliveries of their own.
 
 ## curl
 
