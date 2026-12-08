@@ -55,6 +55,9 @@ daily quota, by the platform's SMTP server `notify.*`).
 Share links of reports are done (section 5, "API, jobs and callbacks":
 `{tenant}/share/{token}` shows a job's HTML report without an account;
 `/jobs/{id}/shares` and the job's page in the panel make and revoke them).
+A Sellers page and `GET /api/v1/sellers` are done (section 5, "API,
+jobs and callbacks": the checked invoices in the buffer by seller, by
+verdict, the worst first; `seller=` filters the checks).
 A German user handbook for operators and tenants is
 [handbuch.md](handbuch.md); its commands were run against the server,
 and its screenshots (`docs/handbuch/`) come from those runs.
@@ -381,7 +384,8 @@ Bearer ick_...`) or a panel session (for the panel's upload form).
 | `GET /api/v1/jobs/{id}/invoice.xml` | poll | the input, while buffered |
 | `DELETE /api/v1/jobs/{id}` | poll | drops the job and its buffer |
 | `POST`, `GET /api/v1/jobs/{id}/shares`, `DELETE .../shares/{share}` | poll | share links of the job's HTML report (section 5) |
-| `GET /api/v1/jobs` | poll | the tenant's jobs, newest first, paged; filters `mode`, `state`, `verdict` |
+| `GET /api/v1/jobs` | poll | the tenant's jobs, newest first, paged; filters `mode`, `state`, `verdict`, `q`, `seller` |
+| `GET /api/v1/sellers` | poll | the done jobs in the buffer grouped by seller, by verdict (section 5) |
 
 Sync checks are also recorded as jobs (state `done`, mode `sync`) so the
 buffer and the retention view include them; the response does not wait for
@@ -1855,6 +1859,17 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   are counted (count and last time) but do not spend the tenant's API
   limits, a client address gets 60 views at once and one a second;
   audit log `share.create`, `share.revoke`. Migration 0025.
+- Sellers: the panel's Sellers page, `sellers.csv` and `GET
+  /api/v1/sellers` group the tenant's done jobs in the buffer by
+  `inv_seller` with counts by verdict and the last check; `seller=` on
+  the checks list (panel and API) matches the name exactly. Decisions:
+  grouped by the name as written (no normalisation: the name is what
+  the tenant sees, and the seller's VAT identifier is not among the
+  stored facts), over the buffer only (the archive keeps no facts, the
+  measurement no names); the database groups (index `jobs_tenant_seller`,
+  migration 0026), the search and the order run in Go, so the search
+  ignores case beyond ASCII on SQLite too; the page shows 200 sellers,
+  the CSV all, the API up to 1000.
 - E-mail notifications (`notify.*`): a sweep every `notify.interval`
   under the leader lease `notify.sweep` mails each enabled tenant its new
   events in one message: a callback failed for good (last 7 days), an

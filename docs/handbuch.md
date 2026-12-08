@@ -500,6 +500,7 @@ Telefon und im dunklen Farbschema.
 | Übersicht | alle | Prüfungen nach Status und Ergebnis, Verlauf der letzten 14 Tage, die letzten zehn Prüfungen, Limits und Verbrauch |
 | Rechnung prüfen | alle | eine Datei hochladen; sie wird sofort geprüft und der Bericht angezeigt |
 | Prüfungen | alle | der Puffer mit Suche (Rechnungsnummer, Verkäufer, Käufer, Dateiname) und Filtern, je Zeile Nummer, Verkäufer und fälliger Betrag; die gefilterte Liste als CSV (höchstens 10.000, neueste zuerst); je Prüfung die Angaben der Rechnung, Rechnung, JSON- und HTML-Bericht, Freigabe-Links (4.1), löschen |
+| Verkäufer | alle | die Verkäufer der geprüften Rechnungen im Puffer mit ihren Prüfungen nach Ergebnis und dem Anteil ungültiger oder abgewiesener, die schlechtesten zuerst; Suche, CSV; je Verkäufer ein Link auf seine Prüfungen (4.1) |
 | Stapel | alle | ZIP oder mehrere Dateien hochladen; Ergebnis je Datei, CSV, JSON, Zusammenfassung |
 | Archiv | alle | archivierte Prüfungen (siehe 6.1) mit Download |
 | Statistik | alle | die eigenen Zahlen (Kapitel 5), CSV-Export |
@@ -525,6 +526,14 @@ Regel, Quelle, Fundstelle und Zeile:
 ![Stapel](handbuch/panel-stapel.png)
 
 ![Archiv](handbuch/panel-archiv.png)
+
+**Verkäufer.** Die Seite „Verkäufer“ zeigt, welche Lieferanten die
+fehlerhaften Rechnungen schicken: je Verkäufer (Name aus BT-27, so wie
+geschrieben) die Prüfungen im Puffer, gültig, ungültig, abgewiesen, nicht
+geprüft, den Anteil ungültiger oder abgewiesener und die letzte Prüfung.
+Ein Klick auf den Namen oder eine Zahl zeigt seine Prüfungen; von dort
+lässt sich der Bericht mit einem Freigabe-Link an den Lieferanten
+schicken. Per API: `GET /api/v1/sellers` und `GET /api/v1/jobs?seller=…`.
 
 **Bericht teilen.** Auf der Seite einer fertigen Prüfung erstellt jeder
 Benutzer einen Freigabe-Link (gültig 1 bis 365 Tage, Vorgabe 30, nie

@@ -521,3 +521,19 @@ und Aufrufen; Audit-Log `share.create`, `share.revoke`. Migration 0025
 Stapel-Zusammenfassungen, kein Download der Rechnung über den Link, kein
 Passwort am Link.
 
+## Verkäufer-Übersicht (2026-12-09)
+
+Gewählt, weil ein Mandant bisher jede Prüfung einzeln sah, aber nicht,
+welche Lieferanten die fehlerhaften Rechnungen schicken; gerade das
+braucht er, um die richtigen Lieferanten anzusprechen (mit den neuen
+Freigabe-Links). Neu: die Seite „Verkäufer“ im Mandanten-Panel gruppiert
+die fertigen Prüfungen im Puffer nach dem Verkäufer der Rechnung (BT-27)
+mit Prüfungen, gültig, ungültig, abgewiesen, nicht geprüft, Anteil der
+Probleme und letzter Prüfung, die schlechtesten zuerst (oder nach
+Prüfungen, neuester Prüfung, Name), mit Suche und CSV; jeder Verkäufer
+verweist auf seine Prüfungen (`seller=`, exakt, auch in der CSV der
+Prüfungen). API: `GET /api/v1/sellers` (`q`, `order`, `limit`) und
+`GET /api/v1/jobs?seller=`. Migration 0026 (nur ein Index). Offen:
+Schreibweisen eines Verkäufers werden nicht zusammengeführt (die
+USt-IdNr. ist nicht unter den gespeicherten Angaben), nur der Puffer
+zählt (nicht das Archiv), keine häufigsten Regeln je Verkäufer.

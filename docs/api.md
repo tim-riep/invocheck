@@ -189,6 +189,11 @@ curl -sS -H "Authorization: Bearer $KEY" "$API/jobs?verdict=invalid" | jq '.jobs
 # Where is invoice RE-2026-0001? q searches the invoice number, the
 # seller's and buyer's names and the file name, ignoring case.
 curl -sS -H "Authorization: Bearer $KEY" "$API/jobs?q=RE-2026-0001" | jq '.jobs[] | {id, verdict, invoice}'
+
+# Which sellers send invalid invoices? The worst first; seller= lists
+# one seller's jobs (the name exactly as listed).
+curl -sS -H "Authorization: Bearer $KEY" "$API/sellers?limit=10" | jq '.sellers[] | {name, checks, invalid, reject, problem_percent}'
+curl -sS -H "Authorization: Bearer $KEY" -G "$API/jobs" --data-urlencode "seller=Seller GmbH" --data-urlencode verdict=invalid | jq '.jobs[].id'
 ```
 
 A checked job carries `invoice`, what the invoice says of itself, as

@@ -936,6 +936,7 @@ Pages:
 | Overview | everyone | buffered checks by state and verdict (each count links to the checks filtered to it); with a configured measurement a chart of the tenant's checks of the last 14 days (new documents, duplicates, not countable); the last ten checks; the tenant's [limits](#tenant-limits-and-fair-scheduling) and its usage (checks running and waiting, checks today, requests left this minute, largest upload); a note with the number of callbacks that failed for good, linked to the Callbacks page |
 | Check an invoice | everyone | upload an XML invoice; it is checked at once (as a sync job) and its page shows the HTML report |
 | Checks | everyone | the buffer with paging, a search by invoice number, seller, buyer or file name, and filters by mode, state and verdict (the next page keeps them); each row shows the invoice's number, seller and amount due; the filtered list as a CSV file (at most 10,000 checks, newest first, with the invoice's facts): each check's facts with those of the invoice (number, date, type, seller, buyer, amount due), download of the invoice and the JSON report, the HTML report shown in the page, [share links](#share-links) of the report, delete |
+| Sellers | everyone | the [sellers](#sellers) of the checked invoices in the buffer with their checks by verdict and the share of invalid or rejected ones, the worst first (or by checks, newest check, name); a search by name; each seller links to its checks (all, invalid, rejected); the list as a CSV file |
 | Archive | everyone | whether retention is on and for how many days; the archived checks with paging (archived, file, mode, verdict, size, expiry) and the download of each archived file through the panel (see [Retention](#retention)) |
 | Statistics | everyone | the tenant's own statistics, as on the admin's page with the tenant fixed: checks, countable, not countable, new documents and duplicates by processing mode, charts over time, details and CSV export (see [Measurements](#measurements)); only with a configured measurement |
 | Account | everyone | the user's own [two-factor login](#two-factor-login) (set up, new recovery codes, turn off) and password (the current one, then the new one twice; the user's other sessions end); for a user who logs in with single sign-on only, a note that its provider manages both. The e-mail address in the header links to it; the admin panel has the same page for administrators |
@@ -1123,6 +1124,23 @@ no-referrer`, `X-Robots-Tag: noindex` and no caching; an unknown,
 revoked or expired link gets the same plain 404 page. Views do not spend
 the tenant's API limits; a client address may open 60 links at once and
 one a second after that. The buffer sweep removes expired links.
+
+#### Sellers
+
+The Sellers page answers which suppliers send the invoices that fail.
+It groups the tenant's done checks in the buffer by the seller the
+invoice names (BT-27, as written: spellings that differ are separate
+sellers) and shows per seller the checks, how many were valid, invalid,
+rejected and not checked, the share of invalid or rejected ones and the
+last check; the sellers with the most problems come first. A seller
+links to the checks page filtered to it (`seller=`, exact), where the
+reports can be opened and [shared](#share-links) with the supplier. The
+page shows 200 sellers, the CSV file (`sellers.csv`) all that match.
+The API has the same as `GET /api/v1/sellers` (`q`, `order=problems|checks|last|name`,
+`limit` 1 to 1000, default 100; `{"sellers":[...],"total":N}`) and
+`GET /api/v1/jobs?seller=`. It covers what the buffer holds (the
+buffer TTL, see Settings); checks past their expiry and invoices without
+a seller are left out.
 
 #### E-mail notifications
 
@@ -1763,7 +1781,8 @@ with the key of another tenant 404, as for an unknown or disabled tenant.
 | `GET /{tenant}/api/v1/jobs/{id}/report.html` | The HTML report (409 `not_done` before; 404 `no_html` with `html=0`) |
 | `GET /{tenant}/api/v1/jobs/{id}/invoice.xml` | The input, as a download (a PDF as `application/pdf`, `<id>.pdf`) |
 | `DELETE /{tenant}/api/v1/jobs/{id}` | Deletes the job and its files from the buffer: 204 (an archive made by retention stays until its date; files the buffer cannot remove at once, a shared provider out of reach, go with the sweep of files without their job, every six hours) |
-| `GET /{tenant}/api/v1/jobs` | The tenant's jobs, newest first: `{"jobs":[...],"next":"<cursor>"}`; `limit` (1 to 200, default 50), `before=<next>` for the next page (the cursor is the last job's id and creation time, so it holds when that job is deleted meanwhile; a bare job id is taken too), `mode=sync\|poll\|callback`, `state=...`, `verdict=valid\|invalid\|reject\|unchecked`, `q=<text>` (at most 200 bytes: the invoice number, seller, buyer or file name contains it, ignoring case). Each job has `invoice` once checked: what the invoice says of itself (`number` BT-1, `issue_date` BT-2, `type_code` BT-3, `currency` BT-5, `seller` BT-27, `buyer` BT-44, `amount_due` BT-115), until it expires |
+| `GET /{tenant}/api/v1/jobs` | The tenant's jobs, newest first: `{"jobs":[...],"next":"<cursor>"}`; `limit` (1 to 200, default 50), `before=<next>` for the next page (the cursor is the last job's id and creation time, so it holds when that job is deleted meanwhile; a bare job id is taken too), `mode=sync\|poll\|callback`, `state=...`, `verdict=valid\|invalid\|reject\|unchecked`, `q=<text>` (at most 200 bytes: the invoice number, seller, buyer or file name contains it, ignoring case), `seller=<name>` (exactly, as `/sellers` lists it). Each job has `invoice` once checked: what the invoice says of itself (`number` BT-1, `issue_date` BT-2, `type_code` BT-3, `currency` BT-5, `seller` BT-27, `buyer` BT-44, `amount_due` BT-115), until it expires |
+| `GET /{tenant}/api/v1/sellers` | The sellers of the tenant's done checks in the buffer: `{"sellers":[{"name","checks","valid","invalid","reject","unchecked","problem_percent","last_check"}],"total":N}`; `q` (in the name, ignoring case), `order=problems\|checks\|last\|name` (default problems: most invalid or rejected first), `limit` (1 to 1000, default 100). See [Sellers](#sellers) |
 
 The invoice is the body (`Content-Type: application/xml` or `text/xml`, or
 `application/pdf` for a PDF of ZUGFeRD / Factur-X) or the field `invoice`
