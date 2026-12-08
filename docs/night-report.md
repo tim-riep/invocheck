@@ -460,6 +460,8 @@ wartende Anmeldung (Cookie `__Host-invocheck_mfa`, 5 Minuten); jeder Code
 gilt einmal, Fehlversuche zählen gegen das Login-Limit des Benutzers.
 Inhaber setzen sie unter „Benutzer“ zurück, auf dem Server
 `user reset-2fa`. Audit-Log: `password+totp`, `password+recovery code`.
+Inhaber können sie für alle Benutzer mit Passwort verlangen
+(Einstellungen); wer keine hat, sieht dann nur die Konto-Seite.
 Migration 0022 (Spalten an `users`). Offen: kein QR-Code (Schlüssel und
-`otpauth://`-Link), keine Pflicht je Mandant, Schlüssel unverschlüsselt in
+`otpauth://`-Link), keine Pflicht für Administratoren, Schlüssel unverschlüsselt in
 `main.db`; Single Sign-on bleibt ohne zweiten Faktor von invocheck.

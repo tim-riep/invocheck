@@ -231,8 +231,11 @@ invocheck-server -config /etc/invocheck/server.yaml user reset-2fa acme anna@acm
 invocheck-server -config /etc/invocheck/server.yaml user reset-2fa - root@example.com   # Administrator
 ```
 
-Wer sich per Single Sign-on anmeldet, bekommt die zweite Abfrage von
-seinem Identitätsanbieter, nicht von invocheck.
+Unter **Einstellungen** kann ein Inhaber die Zwei-Faktor-Anmeldung für
+alle Benutzer mit Passwort verlangen: wer noch keine hat, sieht dann nur
+noch die Seite **Konto**, bis sie eingerichtet ist. Wer sich per Single
+Sign-on anmeldet, bekommt die zweite Abfrage von seinem
+Identitätsanbieter, nicht von invocheck.
 
 ### 2.3 Single Sign-on (OIDC)
 
@@ -494,7 +497,7 @@ Telefon und im dunklen Farbschema.
 | Benutzer, API-Schlüssel, Callback-Geheimnis | Inhaber | siehe Kapitel 2 und 3.3 |
 | E-Mail | Inhaber | E-Mail-Eingang (3.5) |
 | OIDC-Anmeldung | Inhaber | Single Sign-on (2.3), wenn der Administrator es erlaubt |
-| Einstellungen | Inhaber | Sprache der Berichte, Pufferzeit (`48h`, `7d`; höchstens `buffer.max_ttl`) |
+| Einstellungen | Inhaber | Sprache der Berichte, Pufferzeit (`48h`, `7d`; höchstens `buffer.max_ttl`), Zwei-Faktor-Pflicht (2.2) |
 | Protokoll | Inhaber | das Audit-Log des Mandanten |
 | Datenexport | Inhaber | alle Daten des Mandanten als ZIP (DSGVO) |
 

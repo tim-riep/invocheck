@@ -932,7 +932,7 @@ Pages:
 | Callback secret | owners | whether one is set; generate a new one (shown once; it replaces the old one at once) |
 | E-mail | owners | the [e-mail ingestion](#e-mail-ingestion): the IMAP mailbox (server, port, TLS or STARTTLS, user, password or OAuth2 token, folder, folder of done mails, poll interval) and the answers (nobody, the sender or a fixed address; SMTP server, user, password, sender address); the last poll and its error, and the recent mails with their checks and answers; only with `mail.enabled` |
 | OIDC login | owners | the redirect URI to register; on/off, issuer, client ID and secret (write only), scopes, e-mail/name/groups claims, allowed groups, auto provisioning (only if an administrator allows OIDC for the tenant) |
-| Settings | owners | default report language; buffer TTL (`48h`, `7d`; empty is `buffer.ttl`; at most `buffer.max_ttl`) |
+| Settings | owners | default report language; buffer TTL (`48h`, `7d`; empty is `buffer.ttl`; at most `buffer.max_ttl`); require [two-factor login](#two-factor-login) of every user with a password |
 | Audit log | owners | the tenant's [audit log](#audit-log-backup-and-tenant-data), newest first, filtered by action |
 | Data export | owners | all data of the tenant as a ZIP file, as the administrators' export (see [Audit log, backup and tenant data](#audit-log-backup-and-tenant-data)); in the navigation only when the retention service runs, which the export needs |
 
@@ -982,8 +982,12 @@ is right, so the password does not buy new tries. The audit log records
 code as `login.failed` with `totp`. New recovery codes and turning it
 off take a current code. Who lost the device and the codes is reset by
 an owner (Users) or, for an owner or administrator, by `user reset-2fa`.
-Single sign-on logins do not ask for it: the identity provider has its
-own. The key is stored in `main.db` as it is (like the rest of
+An owner can require it of the tenant's users (Settings): a user with a
+password and no second factor, already logged in or not, then reaches
+only its Account page (and logout) until it has set one up, and cannot
+turn it off. Single sign-on logins do not ask for it: the identity
+provider has its own (a user with a password is held at the Account page
+however it logged in). The key is stored in `main.db` as it is (like the rest of
 `main.db`, not encrypted by invocheck).
 
 #### OIDC login

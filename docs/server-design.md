@@ -1856,8 +1856,10 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   up the recovery code, and the session is made as after a password.
   The code's attempts charge the user's login bucket, reset only when it
   passes. Decided: no QR code (no JavaScript and no new dependency; the
-  key and an `otpauth://` link instead), no policy to force it per
-  tenant yet, single sign-on logins exempt (the provider's own MFA), the
+  key and an `otpauth://` link instead); an owner can require it
+  (`settings_json.require_2fa`, read with the session), which holds a
+  user with a password and none at the account page; single sign-on
+  logins exempt (the provider's own MFA), the
   key not sealed (main.db holds the password hashes and session ids too).
   Turning it on, an owner's reset and a password change of one's own end
   the user's other sessions; `user reset-2fa` for a locked-out owner or
