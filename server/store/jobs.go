@@ -222,6 +222,9 @@ type JobFilter struct {
 	// Query, if not empty, must be found (ignoring case) in the invoice
 	// number, the seller's or buyer's name or the input's file name.
 	Query string
+	// Seller, if not empty, is the seller's name (BT-27) exactly as kept
+	// (Seller.Name); a job past its expiry has none.
+	Seller string
 	// Before is the cursor of the previous page's last job (JobCursor),
 	// or that job's id: the page starts after it. The cursor holds the
 	// job's creation time, so it stays good when that job is deleted or
@@ -269,7 +272,7 @@ func (d *DB) Jobs(ctx context.Context, tenantID int64, f JobFilter) ([]*Job, err
 	if !Storable(f.Before) {
 		return nil, ErrNotFound
 	}
-	if !Storable(f.Mode) || !Storable(f.State) || !Storable(f.Verdict) || !Storable(f.Query) {
+	if !Storable(f.Mode) || !Storable(f.State) || !Storable(f.Verdict) || !Storable(f.Query) || !Storable(f.Seller) {
 		return nil, nil
 	}
 	where := []string{"j.tenant_id = ?"}
@@ -286,6 +289,9 @@ func (d *DB) Jobs(ctx context.Context, tenantID int64, f JobFilter) ([]*Job, err
 		// not found by them either.
 		where = append(where, `((j.inv_search LIKE ? ESCAPE '\' AND NOT `+pastExpiry+`) OR LOWER(j.input_name) LIKE ? ESCAPE '\')`)
 		args = append(args, pat, now, pat)
+	}
+	if f.Seller != "" {
+		where, args = append(where, "j.inv_seller = ? AND NOT "+pastExpiry), append(args, f.Seller, now)
 	}
 	switch f.State {
 	case "":
