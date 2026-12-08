@@ -15,6 +15,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode"
 
 	"github.com/tim-riep/invocheck"
 	"github.com/tim-riep/invocheck/server/auth"
@@ -667,7 +668,9 @@ func parseTTL(s string) (time.Duration, error) {
 	return time.ParseDuration(s)
 }
 
-func (p *Panel) settingsView(w http.ResponseWriter, rq *request, status int, flash, errText, ttlInput string) {
+// settingsView renders the settings; notifyTo, if not nil, are the mode
+// and addresses of the notifications as entered.
+func (p *Panel) settingsView(w http.ResponseWriter, rq *request, status int, flash, errText, ttlInput string, notifyTo ...string) {
 	t, err := p.o.DB.Tenant(rq.r.Context(), rq.tenant.ID)
 	if err != nil {
 		p.internal(w, rq, err)
@@ -689,7 +692,12 @@ func (p *Panel) settingsView(w http.ResponseWriter, rq *request, status int, fla
 	if limit > 0 && def > limit {
 		def = limit
 	}
-	v.Data = map[string]any{"Language": t.Language, "TTL": ttlInput, "Default": formatTTL(def), "Max": formatTTL(limit), "Require2FA": t.Settings.RequireTwoFactor}
+	data := map[string]any{"Language": t.Language, "TTL": ttlInput, "Default": formatTTL(def), "Max": formatTTL(limit), "Require2FA": t.Settings.RequireTwoFactor,
+		"NotifyOn": p.notify != nil, "Notify": t.Settings.Notify, "NotifyTo": strings.Join(t.Settings.NotifyTo, ", ")}
+	if len(notifyTo) == 2 {
+		data["Notify"], data["NotifyTo"] = notifyTo[0], notifyTo[1]
+	}
+	v.Data = data
 	v.Flash, v.Error = flash, errText
 	p.render(w, status, "settings", v)
 }
@@ -722,7 +730,17 @@ func (p *Panel) saveSettings(w http.ResponseWriter, r *http.Request, rq *request
 			return
 		}
 	}
+	mode, toText := r.FormValue("notify"), strings.TrimSpace(r.FormValue("notify_to"))
+	to, ok := notifyAddresses(mode, toText)
+	if !ok {
+		p.settingsView(w, rq, http.StatusBadRequest, "", text(rq.lang, "settings.bad_notify"), in, mode, toText)
+		return
+	}
 	require := r.FormValue("require_2fa") == "on"
+	if err := p.o.DB.SetTenantNotify(r.Context(), t.ID, mode, to); err != nil {
+		p.internal(w, rq, err)
+		return
+	}
 	if err := p.o.DB.SetTenantRequireTwoFactor(r.Context(), t.ID, require); err != nil {
 		p.internal(w, rq, err)
 		return
@@ -735,8 +753,72 @@ func (p *Panel) saveSettings(w http.ResponseWriter, r *http.Request, rq *request
 		p.internal(w, rq, err)
 		return
 	}
-	p.audit(rq, store.AuditSettings, "", fmt.Sprintf("language=%s buffer_ttl=%s require_2fa=%v", lang, ttl, require))
+	notifyText := mode
+	if notifyText == store.NotifyOwners {
+		notifyText = "owners"
+	} else if mode == store.NotifyAddresses {
+		notifyText += ":" + strings.Join(to, ",")
+	}
+	p.audit(rq, store.AuditSettings, "", fmt.Sprintf("language=%s buffer_ttl=%s require_2fa=%v notify=%s", lang, ttl, require, notifyText))
 	p.settingsView(w, rq, http.StatusOK, text(rq.lang, "settings.saved"), "", "")
+}
+
+// maxNotifyTo is the most addresses of a tenant's notifications.
+const maxNotifyTo = 10
+
+// notifyAddresses checks the notifications' mode and, for
+// NotifyAddresses, its addresses (separated by commas, semicolons or
+// spaces), which it returns normalised.
+func notifyAddresses(mode, list string) ([]string, bool) {
+	switch mode {
+	case store.NotifyOwners, store.NotifyOff:
+		return nil, true
+	case store.NotifyAddresses:
+	default:
+		return nil, false
+	}
+	var to []string
+	seen := map[string]bool{}
+	for _, a := range strings.FieldsFunc(list, func(r rune) bool { return r == ',' || r == ';' || unicode.IsSpace(r) }) {
+		a = store.NormalizeEmail(a)
+		if !store.ValidEmail(a) || strings.ContainsAny(a, "<>\"\r\n") {
+			return nil, false
+		}
+		if !seen[a] {
+			seen[a] = true
+			to = append(to, a)
+		}
+	}
+	return to, len(to) > 0 && len(to) <= maxNotifyTo
+}
+
+// notifyTest sends a test mail to the recipients of the tenant's
+// notifications.
+func (p *Panel) notifyTest(w http.ResponseWriter, r *http.Request, rq *request) {
+	if p.notify == nil {
+		p.settingsView(w, rq, http.StatusConflict, "", text(rq.lang, "settings.notify_none"), "")
+		return
+	}
+	t, err := p.o.DB.Tenant(r.Context(), rq.tenant.ID)
+	if err != nil {
+		p.internal(w, rq, err)
+		return
+	}
+	to, err := p.notify.Recipients(r.Context(), t)
+	if err != nil {
+		p.internal(w, rq, err)
+		return
+	}
+	if len(to) == 0 {
+		p.settingsView(w, rq, http.StatusConflict, "", text(rq.lang, "settings.notify_nobody"), "")
+		return
+	}
+	if err := p.notify.Test(r.Context(), to); err != nil {
+		p.o.Log.Warn("panel: a test notification failed", "tenant", t.Slug, "error", err.Error())
+		p.settingsView(w, rq, http.StatusBadGateway, "", text(rq.lang, "settings.notify_failed"), "")
+		return
+	}
+	p.settingsView(w, rq, http.StatusOK, text(rq.lang, "settings.notify_sent", strings.Join(to, ", ")), "", "")
 }
 
 // usageView is a tenant's limits and usage as the panels show them.

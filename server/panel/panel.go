@@ -11,6 +11,7 @@ import (
 	"embed"
 	"errors"
 	imail "github.com/tim-riep/invocheck/server/mail"
+	"github.com/tim-riep/invocheck/server/notify"
 	"html/template"
 	"io/fs"
 	"log/slog"
@@ -116,7 +117,12 @@ type Panel struct {
 	patterns []string
 	// mail is the e-mail ingestion (nil: no mail page).
 	mail *imail.Poller
+	// notify sends the tenants' e-mail notifications (nil: none).
+	notify *notify.Notifier
 }
+
+// SetNotify gives the settings page the e-mail notifications.
+func (p *Panel) SetNotify(n *notify.Notifier) { p.notify = n }
 
 // Routes returns the patterns of the panel's pages ("GET /panel/jobs/{id}"),
 // without the static files and the fallback; the tenant isolation test
@@ -288,6 +294,7 @@ func (p *Panel) routes() {
 	handle("POST /panel/profile/rules/delete", owner, p.deleteRules)
 	handle("GET /panel/settings", owner, p.settingsPage)
 	handle("POST /panel/settings", owner, p.saveSettings)
+	handle("POST /panel/settings/notify-test", owner, p.notifyTest)
 	handle("GET /panel/audit", owner, p.auditPage)
 	handle("GET /panel/export", owner, p.exportPage)
 	handle("POST /panel/export", owner, p.export)

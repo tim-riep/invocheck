@@ -9,6 +9,20 @@
   </label>
   <label>{{.T "settings.ttl" .Data.Default .Data.Max}} <input name="buffer_ttl" value="{{.Data.TTL}}"></label>
   <label><input type="checkbox" name="require_2fa"{{if .Data.Require2FA}} checked{{end}}> {{.T "settings.require_2fa"}}</label>
+  <fieldset>
+    <legend>{{.T "settings.notify"}}</legend>
+    <p>{{.T "settings.notify_help"}}{{if not .Data.NotifyOn}} {{.T "settings.notify_none"}}{{end}}</p>
+    <label><input type="radio" name="notify" value=""{{if eq .Data.Notify ""}} checked{{end}}> {{.T "settings.notify_owners"}}</label>
+    <label><input type="radio" name="notify" value="addresses"{{if eq .Data.Notify "addresses"}} checked{{end}}> {{.T "settings.notify_addresses"}}</label>
+    <label>{{.T "settings.notify_to"}} <input name="notify_to" value="{{.Data.NotifyTo}}" autocomplete="off"></label>
+    <label><input type="radio" name="notify" value="off"{{if eq .Data.Notify "off"}} checked{{end}}> {{.T "settings.notify_off"}}</label>
+  </fieldset>
   <button type="submit">{{.T "settings.save"}}</button>
 </form>
+{{if .Data.NotifyOn}}
+<form class="card" method="post" action="{{.Base}}/settings/notify-test">
+  <input type="hidden" name="csrf" value="{{.CSRF}}">
+  <button type="submit">{{.T "settings.notify_test"}}</button>
+</form>
+{{end}}
 {{end}}

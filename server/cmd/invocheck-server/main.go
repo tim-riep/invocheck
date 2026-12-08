@@ -265,6 +265,15 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.List
 		mp.Start(ctx)
 		pn.SetMail(mp)
 	}
+	nt, err := app.NewNotifier(cfg, db, log)
+	if err != nil {
+		return err
+	}
+	if nt != nil {
+		defer nt.Wait()
+		nt.Start(ctx)
+		pn.SetNotify(nt)
+	}
 	go pn.Sweep(ctx, time.Hour)
 	adm := app.NewAdmin(cfg, pn, w, jm)
 	adm.SetStats(stats)

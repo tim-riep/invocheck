@@ -114,6 +114,18 @@ mail:                           # e-mail ingestion: tenants' IMAP mailboxes, ans
   allow_private: false          # true allows mail servers on non-public addresses (SSRF guard)
   allow_insecure: false         # true allows connections without TLS (development only)
 
+notify:                         # e-mail notifications of the tenants (failed callbacks, expiring keys, ...)
+  smtp_host: ""                 # the platform's SMTP server; empty: no notifications
+  smtp_port: 587
+  security: starttls            # starttls, tls (465) or plain (a relay on this host)
+  username: ""                  # SMTP login, if the server offers AUTH
+  password: ""                  # or password_file
+  from: ""                      # sender address, e.g. invocheck@example.com
+  interval: 15m                 # how often the events are looked for
+  key_warning: 168h             # how long before its expiry an API key is notified
+  panel_url: ""                 # e.g. https://invocheck.example.com/{tenant}/panel/ for a link
+  timeout: 30s
+
 log:
   level: info                   # debug, info, warn, error
   format: json                  # json or text

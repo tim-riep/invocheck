@@ -55,7 +55,9 @@ type Config struct {
 	OIDC OIDC `yaml:"oidc"`
 	// Mail configures the e-mail ingestion of the tenants.
 	Mail Mail `yaml:"mail"`
-	Log  Log  `yaml:"log"`
+	// Notify configures the e-mail notifications of the tenants.
+	Notify Notify `yaml:"notify"`
+	Log    Log    `yaml:"log"`
 	// Metrics configures the Prometheus metrics of the process.
 	Metrics Metrics `yaml:"metrics"`
 	Audit   Audit   `yaml:"audit"`
@@ -440,6 +442,39 @@ type Mail struct {
 	AllowInsecure bool `yaml:"allow_insecure"`
 }
 
+// Notify configures the e-mail notifications of the tenants (a callback
+// that failed for good, an API key about to expire, a failing mailbox,
+// the daily quota used up), sent by the platform's own SMTP server. Off
+// while SMTPHost is empty.
+type Notify struct {
+	// SMTPHost and SMTPPort are the SMTP server (port 587 by default);
+	// Security is starttls (default), tls or plain (only on loopback or
+	// for development).
+	SMTPHost string `yaml:"smtp_host"`
+	SMTPPort int    `yaml:"smtp_port"`
+	Security string `yaml:"security"`
+	// Username and Password (or PasswordFile) log in, if the server
+	// offers AUTH; empty: no login.
+	Username     string `yaml:"username"`
+	Password     string `yaml:"password" secret:"true"`
+	PasswordFile string `yaml:"password_file"`
+	// From is the sender address (required).
+	From string `yaml:"from"`
+	// Interval is how often the events are looked for; KeyWarning how
+	// long before its expiry an API key is notified.
+	Interval   Duration `yaml:"interval"`
+	KeyWarning Duration `yaml:"key_warning"`
+	// PanelURL is the address of the panels as users reach them
+	// ("https://invocheck.example"), for the links in the mails; empty:
+	// no links.
+	PanelURL string `yaml:"panel_url"`
+	// Timeout bounds the connection to the SMTP server.
+	Timeout Duration `yaml:"timeout"`
+}
+
+// Enabled reports whether notifications are sent.
+func (n Notify) Enabled() bool { return n.SMTPHost != "" }
+
 // Log configures the structured log.
 type Log struct {
 	Level  string `yaml:"level"`  // debug, info, warn, error
@@ -499,6 +534,8 @@ func Default() Config {
 		OIDC: OIDC{Timeout: Duration(10 * time.Second)},
 		Mail: Mail{Enabled: true, Tick: Duration(15 * time.Second), MinInterval: Duration(time.Minute), Timeout: Duration(60 * time.Second),
 			MaxMessage: 25 << 20, MaxFiles: 20, MaxMails: 50},
+		Notify: Notify{SMTPPort: 587, Security: "starttls", Interval: Duration(15 * time.Minute),
+			KeyWarning: Duration(7 * 24 * time.Hour), Timeout: Duration(30 * time.Second)},
 		Log:     Log{Level: "info", Format: "json"},
 		Metrics: Metrics{MaxTenants: 100},
 		Audit:   Audit{Retention: Duration(365 * 24 * time.Hour)},
@@ -944,6 +981,28 @@ func (c *Config) Validate() error {
 		}
 		if c.Mail.MaxMessage <= 0 || c.Mail.MaxFiles < 1 || c.Mail.MaxMails < 1 {
 			add("mail.max_message, mail.max_files and mail.max_mails must be positive")
+		}
+	}
+	if c.Notify.Enabled() {
+		if c.Notify.From == "" || !strings.Contains(c.Notify.From, "@") {
+			add("notify.from must be an e-mail address")
+		}
+		switch c.Notify.Security {
+		case "tls", "starttls", "plain":
+		default:
+			add("notify.security must be tls, starttls or plain")
+		}
+		if c.Notify.SMTPPort < 1 || c.Notify.SMTPPort > 65535 {
+			add("notify.smtp_port must be a port")
+		}
+		if c.Notify.Interval < Duration(time.Minute) || c.Notify.Timeout <= 0 || c.Notify.KeyWarning <= 0 {
+			add("notify.interval must be at least 1m, notify.timeout and notify.key_warning positive")
+		}
+		if c.Notify.Password != "" && c.Notify.PasswordFile != "" {
+			add("notify: both password and password_file are set")
+		}
+		if u := c.Notify.PanelURL; u != "" && !strings.HasPrefix(u, "https://") && !strings.HasPrefix(u, "http://") {
+			add("notify.panel_url must be an http(s) URL")
 		}
 	}
 	if c.Buffer.KeepExpired < 0 {

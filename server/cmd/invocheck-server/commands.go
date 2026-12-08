@@ -62,6 +62,9 @@ commands (they work on data_dir/main.db of the configuration):
   keys status   (master keys, the data keys they wrap, encrypted archives)
   keys rotate [-data-keys]   (rewraps every data key with the active
                     master key; -data-keys: new data keys for new archives)
+  notify test ADDRESS   (sends a test mail by the SMTP server of notify)
+  notify pending   (each tenant's current events of the notifications,
+                    sent or not yet, and their recipients)
   loadtest [-url URL -key KEY] [-c N] [-n N] [-async SHARE] ...
                     (concurrent checks and their latencies; without -url
                     against a server in this process: loadtest -h)
@@ -214,6 +217,10 @@ func (c *cmd) run(ctx context.Context, args []string) error {
 		return c.keysStatus(ctx, rest)
 	case "keys rotate":
 		return c.keysRotate(ctx, rest)
+	case "notify test":
+		return c.notifyTest(ctx, rest)
+	case "notify pending":
+		return c.notifyPending(ctx, rest)
 	}
 	return usageError(fmt.Sprintf("unknown command %q", name))
 }

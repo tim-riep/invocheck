@@ -29,6 +29,7 @@ import (
 	"github.com/tim-riep/invocheck/server/limits"
 	"github.com/tim-riep/invocheck/server/mail"
 	"github.com/tim-riep/invocheck/server/metrics"
+	"github.com/tim-riep/invocheck/server/notify"
 	"github.com/tim-riep/invocheck/server/panel"
 	"github.com/tim-riep/invocheck/server/profiles"
 	"github.com/tim-riep/invocheck/server/retention"
@@ -454,6 +455,23 @@ func NewMailPoller(c config.Config, db *store.DB, jm *jobs.Manager, guard *limit
 		AllowInsecure: c.Mail.AllowInsecure, Tick: c.Mail.Tick.D(), Timeout: c.Mail.Timeout.D(),
 		MinInterval: c.Mail.MinInterval.D(), MaxMessage: int64(c.Mail.MaxMessage), MaxFiles: c.Mail.MaxFiles, MaxMails: c.Mail.MaxMails,
 	})
+}
+
+// NewNotifier returns the e-mail notifications of the tenants, nil if
+// notify.smtp_host is empty.
+func NewNotifier(c config.Config, db *store.DB, log *slog.Logger) (*notify.Notifier, error) {
+	if !c.Notify.Enabled() {
+		return nil, nil
+	}
+	pw, err := config.Secret(c.Notify.Password, c.Notify.PasswordFile)
+	if err != nil {
+		return nil, fmt.Errorf("notify.password: %w", err)
+	}
+	n := c.Notify
+	return notify.New(notify.Options{
+		DB: db, Log: log, Interval: n.Interval.D(), KeyWarning: n.KeyWarning.D(), Timeout: n.Timeout.D(), PanelURL: n.PanelURL,
+		SMTP: notify.SMTP{Host: n.SMTPHost, Port: n.SMTPPort, Security: n.Security, Username: n.Username, Password: pw, From: n.From},
+	}), nil
 }
 
 // ProfileTTL is how long a tenant's rule profile is cached for its
