@@ -22,6 +22,7 @@ import (
 	"github.com/tim-riep/invocheck"
 	"github.com/tim-riep/invocheck/server/api"
 	"github.com/tim-riep/invocheck/server/auth"
+	"github.com/tim-riep/invocheck/server/callback"
 	"github.com/tim-riep/invocheck/server/checker"
 	"github.com/tim-riep/invocheck/server/config"
 	"github.com/tim-riep/invocheck/server/jobs"
@@ -40,6 +41,7 @@ type panelFixture struct {
 	*httptest.Server
 	db    *store.DB
 	jobs  *jobs.Manager
+	cb    *callback.Deliverer
 	keys  map[string]string
 	users map[string]*store.User // by e-mail address
 	clock *clock
@@ -105,7 +107,7 @@ func newPanelServerDeps(t *testing.T, mod func(*config.Config), tls bool, w chec
 		s = httptest.NewServer(New(c, d))
 	}
 	t.Cleanup(s.Close)
-	f := &panelFixture{Server: s, db: db, jobs: d.Jobs, keys: keys, users: map[string]*store.User{}, clock: clk, logs: logs,
+	f := &panelFixture{Server: s, db: db, jobs: d.Jobs, cb: d.Callbacks, keys: keys, users: map[string]*store.User{}, clock: clk, logs: logs,
 		pn: pn, admin: d.Admin.(*panel.Admin)}
 	ctx := context.Background()
 	for _, u := range []struct{ slug, email, role string }{

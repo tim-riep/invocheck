@@ -230,3 +230,119 @@ func (d *DB) SetTenantCallbackSecretBy(ctx context.Context, tenantID int64, secr
 		return affected(res, err)
 	})
 }
+
+// Errors of a redelivery.
+var (
+	// ErrDeliveryPending: the delivery has not ended yet (its job or
+	// batch is still running, or its attempts go on).
+	ErrDeliveryPending = errors.New("the callback delivery has not ended yet")
+	// ErrDeliveryGone: the job or batch is past its expiry, so its
+	// files may be gone and it cannot be delivered again.
+	ErrDeliveryGone = errors.New("the job has expired")
+)
+
+// RedeliverJob starts the ended (delivered or failed) delivery of the
+// tenant's job anew: pending, due now, with a full schedule of attempts;
+// the last attempt's outcome stays until the next one. Only while the
+// job is done or failed and not past its expiry (its files are in the
+// buffer, and the pending delivery holds them from then on).
+// ErrNotFound: no such job, or it has no delivery (not a callback job);
+// ErrDeliveryPending; ErrDeliveryGone.
+func (d *DB) RedeliverJob(ctx context.Context, tenantID int64, jobID string) error {
+	now := d.now()
+	res, err := d.sql.ExecContext(ctx, `UPDATE callback_deliveries SET state = 'pending', attempts = 0, next_at = ?, done_at = NULL
+		WHERE tenant_id = ? AND job_id = ? AND state IN ('delivered', 'failed')
+		AND EXISTS (SELECT 1 FROM jobs j WHERE j.id = callback_deliveries.job_id AND j.tenant_id = callback_deliveries.tenant_id
+			AND j.state IN ('done', 'failed') AND j.expires_at > ?)`, now, tenantID, jobID, now)
+	if err := affected(res, err); !errors.Is(err, ErrNotFound) {
+		return err
+	}
+	x, err := d.Delivery(ctx, tenantID, jobID)
+	return redeliverError(x, err)
+}
+
+// RedeliverBatch is RedeliverJob for the delivery of the tenant's batch,
+// while the batch is not past its expiry.
+func (d *DB) RedeliverBatch(ctx context.Context, tenantID int64, batchID string) error {
+	now := d.now()
+	res, err := d.sql.ExecContext(ctx, `UPDATE callback_deliveries SET state = 'pending', attempts = 0, next_at = ?, done_at = NULL
+		WHERE tenant_id = ? AND batch_id = ? AND state IN ('delivered', 'failed')
+		AND EXISTS (SELECT 1 FROM batches b WHERE b.id = callback_deliveries.batch_id AND b.tenant_id = callback_deliveries.tenant_id
+			AND b.expires_at > ?)`, now, tenantID, batchID, now)
+	if err := affected(res, err); !errors.Is(err, ErrNotFound) {
+		return err
+	}
+	x, err := d.BatchDelivery(ctx, tenantID, batchID)
+	return redeliverError(x, err)
+}
+
+// redeliverError says why a redelivery changed nothing, from the
+// delivery as it is now.
+func redeliverError(x *Delivery, err error) error {
+	switch {
+	case err != nil:
+		return err
+	case x.State == DeliveryPending:
+		return ErrDeliveryPending
+	default:
+		return ErrDeliveryGone
+	}
+}
+
+// DeliveryItem is a delivery in the tenant's list, with the name of
+// its job's input (empty for a batch).
+type DeliveryItem struct {
+	Delivery
+	InputName string
+}
+
+// Deliveries returns at most limit of the tenant's deliveries, of the
+// state if not empty, newest first (by id), those with an id below
+// before if it is > 0.
+func (d *DB) Deliveries(ctx context.Context, tenantID int64, state string, before int64, limit int) ([]*DeliveryItem, error) {
+	q := `SELECT c.id, c.tenant_id, COALESCE(c.job_id, ''), COALESCE(c.batch_id, ''), c.state, c.attempts, c.next_at, c.last_at,
+		c.last_status, c.last_error, c.created_at, c.done_at, COALESCE(j.input_name, '')
+		FROM callback_deliveries c LEFT JOIN jobs j ON j.id = c.job_id WHERE c.tenant_id = ?`
+	args := []any{tenantID}
+	if state != "" {
+		q += ` AND c.state = ?`
+		args = append(args, state)
+	}
+	if before > 0 {
+		q += ` AND c.id < ?`
+		args = append(args, before)
+	}
+	q += ` ORDER BY c.id DESC LIMIT ?`
+	rows, err := d.sql.QueryContext(ctx, q, append(args, limit)...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []*DeliveryItem
+	for rows.Next() {
+		var it DeliveryItem
+		var name string
+		x, err := scanDelivery(scanTail{rows, &name})
+		if err != nil {
+			return nil, err
+		}
+		it.Delivery, it.InputName = *x, name
+		out = append(out, &it)
+	}
+	return out, rows.Err()
+}
+
+// scanTail scans a row into the destinations of a scan and then extra.
+type scanTail struct {
+	row   interface{ Scan(...any) error }
+	extra *string
+}
+
+func (s scanTail) Scan(dest ...any) error { return s.row.Scan(append(dest, s.extra)...) }
+
+// FailedDeliveries counts the tenant's deliveries that failed for good.
+func (d *DB) FailedDeliveries(ctx context.Context, tenantID int64) (int, error) {
+	var n int
+	err := d.sql.QueryRowContext(ctx, `SELECT count(*) FROM callback_deliveries WHERE tenant_id = ? AND state = 'failed'`, tenantID).Scan(&n)
+	return n, err
+}

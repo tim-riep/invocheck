@@ -166,3 +166,58 @@ func TestCallbackLoopbackRefused(t *testing.T) {
 		}
 	}
 }
+
+// A delivery that failed for good is made again by POST
+// /jobs/{id}/callback, with a full schedule and attempts from 1; a
+// pending one, a job without a callback and an expired one are refused.
+func TestCallbackRedeliver(t *testing.T) {
+	s := newServer(t, testConfig(localCallbacks), nil)
+	h := newHook(t, 503, 503, 200)
+	const secret = "a-callback-secret-of-acme-0123456789"
+	s.setSecret(t, "acme", secret)
+	id := s.submit(t, "acme", read(t, validCase), "?callback_url="+url.QueryEscape(h.URL+"/hook"))
+	s.wait(t, "acme", id)
+	ctx := context.Background()
+	// Still pending (the loop of the server may have made the first
+	// attempt already).
+	if resp, b := s.do(t, "POST", "acme", "/api/v1/jobs/"+id+"/callback"); resp.StatusCode != 409 || !strings.Contains(string(b), "delivery_pending") {
+		t.Fatalf("pending: %s %s", resp.Status, b)
+	}
+	for range 2 {
+		s.cb.RunDue(ctx)
+		s.clock.Advance(time.Minute)
+	}
+	if c := s.callbackState(t, "acme", id); c.State != "failed" || c.Attempts != 2 {
+		t.Fatalf("before: %+v", c)
+	}
+	resp, b := s.do(t, "POST", "acme", "/api/v1/jobs/"+id+"/callback")
+	var c callbackJSON
+	if resp.StatusCode != 202 || json.Unmarshal(b, &c) != nil || c.State != "pending" || c.Attempts != 0 || c.MaxAttempts != 2 || c.LastStatus != 503 {
+		t.Fatalf("redeliver: %s %s", resp.Status, b)
+	}
+	s.cb.RunDue(ctx)
+	if c := s.callbackState(t, "acme", id); c.State != "delivered" || c.Attempts != 1 || c.LastStatus != 200 {
+		t.Fatalf("after: %+v", c)
+	}
+	h.mu.Lock()
+	hdr := h.hdrs[len(h.hdrs)-1]
+	h.mu.Unlock()
+	if hdr.Get(callback.HeaderAttempt) != "1" || hdr.Get(callback.HeaderJob) != id {
+		t.Errorf("headers %v", hdr)
+	}
+	// Another tenant's key: not found.
+	if resp, _ := s.do(t, "POST", "beta", "/api/v1/jobs/"+id+"/callback"); resp.StatusCode != 404 {
+		t.Errorf("beta: %s", resp.Status)
+	}
+	// A job without a callback.
+	poll := s.submit(t, "acme", read(t, validCase), "")
+	s.wait(t, "acme", poll)
+	if resp, b := s.do(t, "POST", "acme", "/api/v1/jobs/"+poll+"/callback"); resp.StatusCode != 409 || !strings.Contains(string(b), "no_callback") {
+		t.Errorf("poll job: %s %s", resp.Status, b)
+	}
+	// Past its expiry.
+	s.clock.Advance(48 * time.Hour)
+	if resp, _ := s.do(t, "POST", "acme", "/api/v1/jobs/"+id+"/callback"); resp.StatusCode != 410 {
+		t.Errorf("expired: %s", resp.Status)
+	}
+}

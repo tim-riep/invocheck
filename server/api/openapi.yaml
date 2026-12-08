@@ -325,6 +325,40 @@ paths:
         "404": {$ref: "#/components/responses/NotFound"}
         "429": {$ref: "#/components/responses/TooManyRequests"}
         "500": {$ref: "#/components/responses/InternalError"}
+  /api/v1/jobs/{id}/callback:
+    parameters:
+      - $ref: "#/components/parameters/jobId"
+    post:
+      operationId: redeliverJobCallback
+      tags: [jobs]
+      summary: Deliver the callback of the job again
+      description: >-
+        Starts the ended delivery (delivered or failed) of the callback of
+        the job anew, with a full schedule of attempts, for example after the
+        receiver was down longer than the retries. Possible while the job is
+        not past its expiry (its files are in the buffer). The delivery is
+        signed with the tenant's current callback secret and counts its
+        attempts from 1 again.
+      responses:
+        "202":
+          description: The delivery is pending again; its new state.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/CallbackState"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409":
+          description: >-
+            There is nothing to deliver again: no callback URL (no_callback),
+            the job has not ended (not_done, with Retry-After) or the delivery
+            is still pending (delivery_pending).
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "410": {$ref: "#/components/responses/Expired"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+        "500": {$ref: "#/components/responses/InternalError"}
   /api/v1/jobs/{id}/report.html:
     parameters:
       - $ref: "#/components/parameters/jobId"
@@ -513,6 +547,40 @@ paths:
         "401": {$ref: "#/components/responses/Unauthorized"}
         "403": {$ref: "#/components/responses/Forbidden"}
         "404": {$ref: "#/components/responses/NotFound"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+        "500": {$ref: "#/components/responses/InternalError"}
+  /api/v1/batches/{id}/callback:
+    parameters:
+      - $ref: "#/components/parameters/batchId"
+    post:
+      operationId: redeliverBatchCallback
+      tags: [batches]
+      summary: Deliver the callback of the batch again
+      description: >-
+        Starts the ended delivery (delivered or failed) of the callback of
+        the batch anew, with a full schedule of attempts, for example after the
+        receiver was down longer than the retries. Possible while the batch is
+        not past its expiry (its files are in the buffer). The delivery is
+        signed with the tenant's current callback secret and counts its
+        attempts from 1 again.
+      responses:
+        "202":
+          description: The delivery is pending again; its new state.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/CallbackState"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409":
+          description: >-
+            There is nothing to deliver again: no callback URL (no_callback),
+            the batch has not ended (not_done, with Retry-After) or the delivery
+            is still pending (delivery_pending).
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "410": {$ref: "#/components/responses/Expired"}
         "429": {$ref: "#/components/responses/TooManyRequests"}
         "500": {$ref: "#/components/responses/InternalError"}
   /api/v1/batches/{id}/summary.json:

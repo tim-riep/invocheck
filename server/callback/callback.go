@@ -555,3 +555,22 @@ func (d *Deliverer) Delivery(ctx context.Context, tenantID int64, jobID string) 
 func (d *Deliverer) BatchDelivery(ctx context.Context, tenantID int64, batchID string) (*store.Delivery, error) {
 	return d.o.DB.BatchDelivery(ctx, tenantID, batchID)
 }
+
+// Redeliver starts the ended delivery of the tenant's job anew, with a
+// full schedule of attempts (store.DB.RedeliverJob), and wakes the loop.
+func (d *Deliverer) Redeliver(ctx context.Context, tenantID int64, jobID string) error {
+	if err := d.o.DB.RedeliverJob(ctx, tenantID, jobID); err != nil {
+		return err
+	}
+	d.Notify()
+	return nil
+}
+
+// RedeliverBatch is Redeliver for the delivery of a batch.
+func (d *Deliverer) RedeliverBatch(ctx context.Context, tenantID int64, batchID string) error {
+	if err := d.o.DB.RedeliverBatch(ctx, tenantID, batchID); err != nil {
+		return err
+	}
+	d.Notify()
+	return nil
+}

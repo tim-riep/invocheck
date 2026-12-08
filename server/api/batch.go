@@ -294,16 +294,9 @@ func (o Options) batch(w http.ResponseWriter, r *http.Request) {
 	}
 	resp := batchResponse(tenancy.Base(r.Context()), b, js)
 	if b.CallbackURL != "" && o.Callbacks != nil {
-		resp.Callback = &CallbackState{URL: b.CallbackURL, State: "waiting", MaxAttempts: o.Callbacks.Attempts()}
 		x, err := o.Callbacks.BatchDelivery(r.Context(), b.TenantID, b.ID)
-		switch {
-		case err == nil:
-			c := resp.Callback
-			c.State, c.Attempts, c.LastAt, c.LastStatus, c.LastError, c.DoneAt = x.State, x.Attempts, x.LastAt, x.LastStatus, x.LastError, x.DoneAt
-			if x.State == store.DeliveryPending {
-				c.NextAt = &x.NextAt
-			}
-		case !errors.Is(err, store.ErrNotFound) && r.Context().Err() == nil:
+		resp.Callback = o.callbackState(b.CallbackURL, x)
+		if err != nil && !errors.Is(err, store.ErrNotFound) && r.Context().Err() == nil {
 			o.Log.Error("reading a callback delivery", "batch_id", b.ID, "error", err.Error())
 		}
 	}

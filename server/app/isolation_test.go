@@ -136,7 +136,7 @@ func TestTenantIsolation(t *testing.T) {
 	}
 
 	// The API, with beta's key.
-	apiRoutes := api.Routes(api.Options{Jobs: f.jobs, Batch: batches.Limits{MaxFiles: 1}})
+	apiRoutes := api.Routes(api.Options{Jobs: f.jobs, Callbacks: f.cb, Batch: batches.Limits{MaxFiles: 1}})
 	if len(apiRoutes) < 5 {
 		t.Fatalf("only %d API routes", len(apiRoutes))
 	}

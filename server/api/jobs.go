@@ -251,16 +251,9 @@ func (o Options) job(w http.ResponseWriter, r *http.Request) {
 	}
 	resp := jobResponse(r.Context(), j)
 	if j.Mode == store.ModeCallback && o.Callbacks != nil {
-		resp.Callback = &CallbackState{URL: j.CallbackURL, State: "waiting", MaxAttempts: o.Callbacks.Attempts()}
 		x, err := o.Callbacks.Delivery(r.Context(), j.TenantID, j.ID)
-		switch {
-		case err == nil:
-			c := resp.Callback
-			c.State, c.Attempts, c.LastAt, c.LastStatus, c.LastError, c.DoneAt = x.State, x.Attempts, x.LastAt, x.LastStatus, x.LastError, x.DoneAt
-			if x.State == store.DeliveryPending {
-				c.NextAt = &x.NextAt
-			}
-		case !errors.Is(err, store.ErrNotFound) && r.Context().Err() == nil:
+		resp.Callback = o.callbackState(j.CallbackURL, x)
+		if err != nil && !errors.Is(err, store.ErrNotFound) && r.Context().Err() == nil {
 			o.Log.Error("reading a callback delivery", "job_id", j.ID, "error", err.Error())
 		}
 	}

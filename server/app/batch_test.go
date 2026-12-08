@@ -377,4 +377,16 @@ func TestBatchCallback(t *testing.T) {
 	if json.Unmarshal(b, &st) != nil || st.Callback == nil || st.Callback.State != "delivered" || st.Callback.URL != h.URL+"/hook" {
 		t.Errorf("GET batch: %s %s", resp.Status, b)
 	}
+	h.mu.Unlock()
+	// Delivered once more on request.
+	resp, b = s.do(t, "POST", "acme", "/api/v1/batches/"+sub.ID+"/callback")
+	var c callbackJSON
+	if resp.StatusCode != http.StatusAccepted || json.Unmarshal(b, &c) != nil || c.State != "pending" || c.Attempts != 0 {
+		t.Fatalf("redeliver: %s %s", resp.Status, b)
+	}
+	s.cb.RunDue(ctx)
+	h.mu.Lock()
+	if len(h.bodies) != 2 || h.hdrs[1].Get(callback.HeaderBatch) != sub.ID {
+		t.Errorf("%d deliveries", len(h.bodies))
+	}
 }

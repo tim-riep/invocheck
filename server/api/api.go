@@ -147,6 +147,12 @@ func (o Options) routes() []route {
 				route{"GET /api/v1/batches/{id}/report.html", o.batchSummary("html")},
 			)
 		}
+		if o.Callbacks != nil {
+			rs = append(rs, route{"POST /api/v1/jobs/{id}/callback", o.redeliverJob})
+			if o.Batch.MaxFiles > 0 {
+				rs = append(rs, route{"POST /api/v1/batches/{id}/callback", o.redeliverBatch})
+			}
+		}
 	}
 	return rs
 }
