@@ -529,6 +529,10 @@ report, err := c.CheckWith(ctx, data, invocheck.Options{Profile: &invocheck.Prof
   `xsl:evaluate`, environment variables) or have a DTD are refused, the
   engine gets no file or network access, and a run is bounded in time
   (5 s), steps (5,000,000), depth and output (4 MiB; `RuleLimits`).
+  The engine does not count memory: rules of an untrusted author can
+  take all of it in a few steps. `RuleLimits.Runner` compiles and runs
+  them elsewhere instead (`RunRules` there); the server runs each in a
+  child process of its binary with at most 1 GiB of heap.
   `CompileRules` runs them once on an empty BillingDocument. Their
   findings have the source `profile`, are placed in the invoice like
   those of the rules of invocheck, and their errors make an invoice one
@@ -1076,7 +1080,8 @@ again) and stored sealed with the tenant's data key when
 OIDC client secret. Changing the server asks for its secret again: a
 stored secret is only sent to the server it was entered for. Mail servers
 must have public addresses unless `mail.allow_private` (checked after
-DNS on every connection), and must use TLS unless `mail.allow_insecure`.
+DNS on every connection; the OAuth2 token URL too, through no proxy and
+without redirects), and must use TLS unless `mail.allow_insecure`.
 With several gateways on PostgreSQL one of them polls (the lease
 `mail.poll`). Workers and measurement servers older than the e-mail
 ingestion refuse the mode `mail`: update them before the gateways.

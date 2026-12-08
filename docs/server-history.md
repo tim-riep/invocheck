@@ -4196,3 +4196,46 @@ on SQLite folds ASCII only (the invoice facts are lowered in Go).
 Test runs of the review BS: the full server `go test -race -count=1
 ./...` on SQLite before the changes, store, panel and app with `-race`
 after them, and `go test -count=1 ./store` on PostgreSQL 16, all green.
+
+## Sixty-seventh review after M14 (BT)
+
+A second review of the features since `7c59d66` (the review BS covered
+the same commits), on what reaches out of the process: the e-mail
+ingestion's connections and the tenants' own rules.
+
+- **BT1 The OAuth2 token URL reached any address.** An owner's mailbox
+  with OAuth2 and a token URL had the poller fetch that URL with the
+  default HTTP client: any address (`https://10.0.0.5/`, a metadata
+  service), through a proxy of the environment, following redirects,
+  and the answer's body came back in the poll error the owner reads.
+  The mail servers themselves were dialled under the callback policy,
+  the token URL not. It is now dialled the same way (`mail.allow_private`,
+  `mail.allow_networks`), through no proxy, and a redirect is not
+  followed. Test: `TestTokenURLUnderPolicy` (mail).
+- **BT2 A tenant's own rules could take all memory.** The XSLT engine
+  bounds a run's steps, depth, time and output, not its memory, and
+  checks the time only every 1024 steps: a function that doubles a
+  string forty times takes a few steps per doubling and a terabyte. An
+  owner (or an API key) saving such rules ended the gateway with the
+  trial run of the save, and every worker that checked one of the
+  tenant's invoices (and again with each retry), for every tenant. The library gets
+  `RuleLimits.Runner` (compile and run elsewhere) and `RunRules`; the
+  server runs every compile and run of a tenant's rules in a child
+  process of its own binary (package `rulebox`): no environment but its
+  own, a data segment of at most 1 GiB on Linux (the Go runtime ends a
+  child beyond it; the run is a failed run of the profile, a fatal
+  finding, and a save is refused), killed at the time limit, at most one
+  per CPU at once, the time limit counted from the start of the child.
+  A child starts in about 10 ms. Tests: `TestProfileRulesRunner`
+  (library), `TestRules`, `TestMemoryBomb`, `TestTimeout` (rulebox).
+
+Reviewed and left as they are: the sandbox of the rules holds also for
+function references (`doc#1(...)`, `unparsed-text#1`) that its pattern
+does not see, since the engine has no file and no network access
+(`environment-variable` answers empty); the mail answers' subject and
+file names from a sender are encoded, not written raw into headers; the
+two-factor pages, the reset by an owner and the mandatory setup keep to
+the request's tenant. The tenant's data export still lists the invoice
+facts of a job past its expiry until the sweep expires it (minutes); it
+is the tenant's own data. Outside Linux a child's memory is bounded only
+softly (`debug.SetMemoryLimit`).

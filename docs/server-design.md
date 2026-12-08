@@ -498,8 +498,9 @@ client ───────────────▶ queued ─────�
   attempts), never to an automatic mail. Secrets are sealed with the
   tenant's data key (`seal.SealSecret`, "s:" prefix) when
   `blob.encryption` is on, else stored in the clear ("p:"), as the OIDC
-  client secret; a new server host asks for the secret again. Servers
-  are dialled under the callback guard's address policy
+  client secret; a new server host asks for the secret again. Servers,
+  and the OAuth2 token URL (no proxy, no redirects; review BT1), are
+  dialled under the callback guard's address policy
   (`mail.allow_private`, `mail.allow_networks`); TLS or STARTTLS unless
   `mail.allow_insecure`. Libraries: emersion/go-imap v2, go-message,
   go-smtp, go-sasl (MIT). Tests: an in-memory IMAP server
@@ -1794,7 +1795,12 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   `workerapi.ProfiledType`) and need no shared state; a gateway caches
   a tenant's profile 5 s; the sandbox refuses loading constructs
   statically and gives the engine no files or network, with time,
-  step, depth and output bounds. Changes go to the audit log with the
+  step, depth and output bounds. The engine does not bound memory, so
+  every compile and run of a tenant's rules happens in a child process
+  of the server's binary (package `rulebox`: `INVOCHECK_RULES_CHILD`,
+  no other environment, a 1 GiB data segment limit on Linux, killed at
+  the time limit, at most one per CPU); a child spawns in about 10 ms
+  (review BT2). Changes go to the audit log with the
   old and the new value.
 - Callbacks: 9 attempts with the same body; the guard resolves and dials
   each address itself and refuses every non-public address in every
