@@ -60,7 +60,10 @@ func parse(raw []byte, maxFiles int) *parsed {
 	auto := strings.ToLower(strings.TrimSpace(h.Get("Auto-Submitted")))
 	prec := strings.ToLower(strings.TrimSpace(h.Get("Precedence")))
 	m.answer = auto == "auto-replied" || bounce(h.Header, m.from)
-	m.automatic = (auto != "" && auto != "no") || h.Get("List-Id") != "" || prec == "bulk" || prec == "list" || prec == "junk" || m.answer
+	// X-Auto-Response-Suppress asks for no automatic answer to the
+	// sender; the mail itself is no answer.
+	m.automatic = (auto != "" && auto != "no") || h.Get("List-Id") != "" || prec == "bulk" || prec == "list" || prec == "junk" ||
+		h.Get("X-Auto-Response-Suppress") != "" || m.answer
 	for n := 0; n < maxParts; n++ {
 		p, err := r.NextPart()
 		if errors.Is(err, io.EOF) {
@@ -144,7 +147,7 @@ func bytesReader(b []byte) io.Reader { return bytes.NewReader(b) }
 // automatic answer that carries no Auto-Submitted: a report
 // (multipart/report, RFC 6522), a mail with the null return path, one
 // from a mailer daemon or postmaster, or one marked as an automatic
-// answer by the headers of other mail systems. Answering one would
+// answer by the headers of other mail systems (X-Autoreply). Answering one would
 // answer the bounce of the own answer, again and again (review BV1).
 func bounce(h message.Header, from string) bool {
 	if ct, _, err := h.ContentType(); err == nil && ct == "multipart/report" {
@@ -153,7 +156,7 @@ func bounce(h message.Header, from string) bool {
 	if rp := strings.TrimSpace(h.Get("Return-Path")); rp == "<>" {
 		return true
 	}
-	if h.Get("X-Autoreply") != "" || h.Get("X-Autorespond") != "" || h.Get("X-Auto-Response-Suppress") != "" {
+	if h.Get("X-Autoreply") != "" || h.Get("X-Autorespond") != "" {
 		return true
 	}
 	local, _, _ := strings.Cut(strings.ToLower(from), "@")

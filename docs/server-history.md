@@ -4268,3 +4268,49 @@ buffer. The panel's redelivery does not wake the deliverer, which looks
 every second. The QR code holds only what the page shows already (the
 otpauth URI), its title is escaped, a URI too long for version 10 shows
 no code; the symbols are checked with zbar in the tests.
+
+Test runs of the review BU: store with `-race` on SQLite and the
+delivery tests on PostgreSQL 16, panel with `-race`, app with `-race`,
+all green.
+
+## Sixty-ninth review after M14 (BV)
+
+A third review of the features since `7c59d66`, on what an e-mail
+ingestion meets from outside: other mail systems and the tenant's own
+IMAP server.
+
+- **BV1 Bounces were answered.** A mail without `Auto-Submitted`,
+  `List-Id` or `Precedence` was answered to its sender, also a delivery
+  report (many mail systems set none of them on a bounce). A bounce of
+  an answer came back to the mailbox and was answered again, and so on.
+  A mail is now automatic also as a report (`multipart/report`), with
+  the null return path, from `MAILER-DAEMON` or `postmaster`, or with
+  `X-Autoreply` or `X-Autorespond` (`X-Auto-Response-Suppress` only
+  keeps the answer from the sender). Test:
+  `TestParse` (mail).
+- **BV2 The fixed answer address answered everything.** With answers to
+  a fixed address, every mail got one: also the server's own answers and
+  bounces. An address that forwards to the mailbox (or bounces) made a
+  loop without end, one mail per poll. The fixed address now gets no
+  answer of an answer (`auto-replied`), a bounce or a mail from the
+  answers' own address; it still gets those of automatic mails (an ERP's
+  auto-generated invoices), which are not answered to their sender.
+  Test: `TestReplyTo` (mail).
+- **BV3 A tenant's IMAP server could fill the memory.** The poller asked
+  the mail's size first and then fetched the body with `Collect`, which
+  holds all the server sends: a server that announced a small mail and
+  sent gigabytes took the gateway's memory. The body is now read as it
+  arrives and refused beyond `mail.max_message` (the poll ends with an
+  error, the connection is closed). Test: `TestFetchBodyBounded` (mail).
+
+Reviewed and left as they are: a mail answered to its sender (`Reply-To`
+or `From`, both written by the sender) may go to a forged address, with
+the sender's subject; that is what answering the sender means, and the
+answers are sent at most once per mail through the tenant's own SMTP
+server. The profiles' rules also run in a bounded child process on
+remote workers (the same binary). The TOTP step of a code is recorded in
+the same statement that ends the pending login, so two requests with
+one code make one session.
+
+Test runs of the review BV: mail with `-race`, app with `-race` and the
+store on PostgreSQL 16, all green.

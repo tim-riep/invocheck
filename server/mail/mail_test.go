@@ -472,6 +472,8 @@ func TestReplyTo(t *testing.T) {
 		{"reply-to", "From: alice@example.com\nReply-To: ap@example.com\n", "ap@example.com", "ap@acme.test"},
 		{"generated", "From: erp@example.com\nAuto-Submitted: auto-generated\n", "", "ap@acme.test"},
 		{"list", "From: alice@example.com\nList-Id: <l.example.com>\n", "", "ap@acme.test"},
+		{"no auto-response", "From: erp@example.com\nX-Auto-Response-Suppress: All\n", "", "ap@acme.test"},
+		{"x-autoreply", "From: bob@example.com\nX-Autoreply: yes\n", "", ""},
 		{"own answer", "From: invocheck <robot@acme.test>\nAuto-Submitted: auto-replied\n", "", ""},
 		{"from the replies' address", "From: robot@acme.test\n", "robot@acme.test", ""},
 		{"bounce", "From: MAILER-DAEMON@mx.acme.test\n", "", ""},
