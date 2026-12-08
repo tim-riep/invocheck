@@ -167,6 +167,18 @@ type account struct {
 	NewCodes []string
 }
 
+// accountPatterns are the routes a user who must set up a second factor
+// may use before it has.
+var accountPatterns = map[string]bool{
+	"GET /panel/account": true, "POST /panel/account/totp": true, "POST /panel/account/password": true, "POST /panel/logout": true,
+}
+
+// mustSetUpTOTP reports whether the session's user must set up a second
+// factor first: its tenant requires one and it has a password but none.
+func mustSetUpTOTP(s *store.Session) bool {
+	return s != nil && s.RequireTwoFactor && !s.User.TwoFactor && hasPassword(&s.User)
+}
+
 func hasPassword(u *store.User) bool { return strings.HasPrefix(u.PasswordHash, "$") }
 
 func (p *Panel) accountView(w http.ResponseWriter, rq *request, s side, status int, flash, errKey string, codes []string) {
@@ -194,6 +206,9 @@ func (p *Panel) accountView(w http.ResponseWriter, rq *request, s side, status i
 	v := s.view(rq, "account")
 	v.Title = v.T("nav.account")
 	v.Flash = flash
+	if errKey == "" && rq.session.RequireTwoFactor && a.Password && !a.TwoFactor {
+		errKey = "account.totp_required"
+	}
 	if errKey != "" {
 		v.Error = v.T(errKey)
 	}
@@ -337,6 +352,10 @@ func (p *Panel) twoFactor(w http.ResponseWriter, r *http.Request, rq *request, s
 			return
 		}
 		p.o.UserLimit.Reset(userKey)
+		if r.FormValue("action") == "disable" && rq.session.RequireTwoFactor {
+			p.accountView(w, rq, s, http.StatusBadRequest, "", "account.totp_required", nil)
+			return
+		}
 		if r.FormValue("action") == "disable" {
 			if err := p.o.DB.DisableTOTP(ctx, s.tenantID, u.ID); err != nil {
 				s.internal(w, rq, err)

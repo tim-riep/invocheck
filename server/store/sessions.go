@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"time"
 )
@@ -17,6 +18,9 @@ type Session struct {
 	ExpiresAt  time.Time
 	LastSeenAt time.Time
 	User       User
+	// RequireTwoFactor: the session's tenant requires a second factor of
+	// its users with a password (Settings.RequireTwoFactor).
+	RequireTwoFactor bool
 }
 
 // CreateSession records a session of the user; s.ID, s.CSRFToken and
@@ -53,12 +57,14 @@ func (d *DB) SessionByID(ctx context.Context, id string) (*Session, error) {
 	var s Session
 	var created, expires, seen int64
 	row := d.sql.QueryRowContext(ctx, `SELECT s.id, coalesce(s.tenant_id, 0), s.csrf_token, s.created_at, s.expires_at, s.last_seen_at,
-		u.id, coalesce(u.tenant_id, 0), u.email, u.password_hash, u.role, u.enabled, u.created_at, u.last_login_at, coalesce(u.oidc_subject, '')
-		FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id = ?`, id)
+		u.id, coalesce(u.tenant_id, 0), u.email, u.password_hash, u.role, u.enabled, u.created_at, u.last_login_at, coalesce(u.oidc_subject, ''), u.totp_secret <> '',
+		coalesce(t.settings_json, '{}')
+		FROM sessions s JOIN users u ON u.id = s.user_id LEFT JOIN tenants t ON t.id = s.tenant_id WHERE s.id = ?`, id)
 	var uc int64
 	var last sql.NullInt64
+	var settings string
 	err := row.Scan(&s.ID, &s.TenantID, &s.CSRFToken, &created, &expires, &seen,
-		&s.User.ID, &s.User.TenantID, &s.User.Email, &s.User.PasswordHash, &s.User.Role, &s.User.Enabled, &uc, &last, &s.User.OIDCSubject)
+		&s.User.ID, &s.User.TenantID, &s.User.Email, &s.User.PasswordHash, &s.User.Role, &s.User.Enabled, &uc, &last, &s.User.OIDCSubject, &s.User.TwoFactor, &settings)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound
 	}
@@ -68,6 +74,10 @@ func (d *DB) SessionByID(ctx context.Context, id string) (*Session, error) {
 	s.CreatedAt, s.ExpiresAt, s.LastSeenAt = time.Unix(created, 0).UTC(), time.Unix(expires, 0).UTC(), time.Unix(seen, 0).UTC()
 	s.User.CreatedAt = time.Unix(uc, 0).UTC()
 	s.User.LastLoginAt = nullTime(last)
+	var st Settings
+	if json.Unmarshal([]byte(settings), &st) == nil {
+		s.RequireTwoFactor = st.RequireTwoFactor
+	}
 	return &s, nil
 }
 

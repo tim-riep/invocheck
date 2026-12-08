@@ -678,7 +678,7 @@ func (p *Panel) settingsView(w http.ResponseWriter, rq *request, status int, fla
 	if limit > 0 && def > limit {
 		def = limit
 	}
-	v.Data = map[string]any{"Language": t.Language, "TTL": ttlInput, "Default": formatTTL(def), "Max": formatTTL(limit)}
+	v.Data = map[string]any{"Language": t.Language, "TTL": ttlInput, "Default": formatTTL(def), "Max": formatTTL(limit), "Require2FA": t.Settings.RequireTwoFactor}
 	v.Flash, v.Error = flash, errText
 	p.render(w, status, "settings", v)
 }
@@ -711,6 +711,11 @@ func (p *Panel) saveSettings(w http.ResponseWriter, r *http.Request, rq *request
 			return
 		}
 	}
+	require := r.FormValue("require_2fa") == "on"
+	if err := p.o.DB.SetTenantRequireTwoFactor(r.Context(), t.ID, require); err != nil {
+		p.internal(w, rq, err)
+		return
+	}
 	if err := p.o.DB.SetTenantLanguage(r.Context(), t.ID, lang); err != nil {
 		p.internal(w, rq, err)
 		return
@@ -719,7 +724,7 @@ func (p *Panel) saveSettings(w http.ResponseWriter, r *http.Request, rq *request
 		p.internal(w, rq, err)
 		return
 	}
-	p.audit(rq, store.AuditSettings, "", fmt.Sprintf("language=%s buffer_ttl=%s", lang, ttl))
+	p.audit(rq, store.AuditSettings, "", fmt.Sprintf("language=%s buffer_ttl=%s require_2fa=%v", lang, ttl, require))
 	p.settingsView(w, rq, http.StatusOK, text(rq.lang, "settings.saved"), "", "")
 }
 

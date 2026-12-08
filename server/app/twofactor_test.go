@@ -246,3 +246,46 @@ func TestAdminTwoFactorLogin(t *testing.T) {
 		t.Fatalf("no admin session after the code: %s", resp.Status)
 	}
 }
+
+func TestPanelTenantRequiresTwoFactor(t *testing.T) {
+	f := newPanelServer(t, nil, true)
+	o := f.browser(t)
+	o.login("acme", "owner@acme.test")
+	m := f.browser(t)
+	m.login("acme", "member@acme.test")
+	o.get("/acme/panel/settings")
+	resp, body := o.post("/acme/panel/settings", url.Values{"language": {"de"}, "buffer_ttl": {""}, "require_2fa": {"on"}})
+	wantStatus(t, "settings", resp, body, 200)
+	if !strings.Contains(body, `name="require_2fa" checked`) {
+		t.Error("the setting is not shown as on")
+	}
+	// Both, logged in before, are held at the account page now; the
+	// owner's own session too.
+	for _, b := range []*browser{o, m} {
+		resp, _ = b.get("/acme/panel/jobs")
+		if resp.StatusCode != http.StatusSeeOther || resp.Header.Get("Location") != "/acme/panel/account" {
+			t.Fatalf("a page without a second factor: %s %s", resp.Status, resp.Header.Get("Location"))
+		}
+	}
+	resp, body = o.post("/acme/panel/settings", url.Values{"language": {"de"}, "buffer_ttl": {""}})
+	wantStatus(t, "a change without a second factor", resp, body, 403)
+	resp, body = m.get("/acme/panel/account")
+	wantStatus(t, "account page", resp, body, 200)
+	if !strings.Contains(body, "verlangt die Zwei-Faktor-Anmeldung") {
+		t.Errorf("the account page does not say why:\n%s", body[strings.Index(body, "<main"):])
+	}
+	secret, _ := setUpTOTP(t, f, m, "/acme/panel")
+	if resp, _ := m.get("/acme/panel/jobs"); resp.StatusCode != 200 {
+		t.Errorf("after the setup: %s", resp.Status)
+	}
+	// It cannot be turned off while required.
+	f.clock.Advance(30 * time.Second)
+	resp, body = m.post("/acme/panel/account/totp", url.Values{"action": {"disable"}, "code": {f.codeNow(t, secret)}})
+	wantStatus(t, "turning it off while required", resp, body, 400)
+	if u, _ := f.db.User(context.Background(), f.users["member@acme.test"].TenantID, f.users["member@acme.test"].ID); !u.TwoFactor {
+		t.Error("it was turned off")
+	}
+	// Logout works without it.
+	resp, body = o.post("/acme/panel/logout", nil)
+	wantStatus(t, "logout", resp, body, 303)
+}

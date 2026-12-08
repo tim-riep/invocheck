@@ -344,6 +344,16 @@ func (p *Panel) wrap(need role, fn func(http.ResponseWriter, *http.Request, *req
 			p.fail(w, rq, http.StatusForbidden, "error.logged_out")
 			return
 		}
+		// A tenant that requires a second factor: a user with a password
+		// and none sets one up before anything else.
+		if need >= member && mustSetUpTOTP(rq.session) && !accountPatterns[r.Pattern] {
+			if r.Method == http.MethodGet || r.Method == http.MethodHead {
+				http.Redirect(w, r, rq.base+"/account", http.StatusSeeOther)
+				return
+			}
+			p.fail(w, rq, http.StatusForbidden, "account.totp_required")
+			return
+		}
 		if need == owner && rq.session.User.Role != store.RoleOwner {
 			p.fail(w, rq, http.StatusForbidden, "error.forbidden")
 			return

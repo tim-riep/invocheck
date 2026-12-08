@@ -48,6 +48,9 @@ type Settings struct {
 	// PasswordLoginOff turns the password login of the tenant's panel
 	// off (set by a platform administrator; API keys are not affected).
 	PasswordLoginOff bool `json:"password_login_off,omitempty"`
+	// RequireTwoFactor (set by the tenant's owners) makes each user who
+	// has a password set up a second factor before using the panel.
+	RequireTwoFactor bool `json:"require_2fa,omitempty"`
 	// OIDCAllowed lets the tenant's owners configure an OIDC login.
 	OIDCAllowed bool `json:"oidc_allowed,omitempty"`
 	// Limits are the tenant's limits, set by a platform administrator.
@@ -119,6 +122,19 @@ func (d *DB) SetTenantBufferTTL(ctx context.Context, tenantID int64, ttl time.Du
 		res, err = d.sql.ExecContext(ctx, `UPDATE tenants SET settings_json = `+d.sql.jsonText(d.sql.jsonRemove("settings_json", "buffer_ttl"))+` WHERE id = ?`, tenantID)
 	} else {
 		res, err = d.sql.ExecContext(ctx, `UPDATE tenants SET settings_json = `+d.sql.jsonText(d.sql.jsonSetText("settings_json", "buffer_ttl"))+` WHERE id = ?`, ttl.String(), tenantID)
+	}
+	return affected(res, err)
+}
+
+// SetTenantRequireTwoFactor sets whether the tenant's users with a
+// password must have a second factor to use the panel.
+func (d *DB) SetTenantRequireTwoFactor(ctx context.Context, tenantID int64, on bool) error {
+	var res sql.Result
+	var err error
+	if !on {
+		res, err = d.sql.ExecContext(ctx, `UPDATE tenants SET settings_json = `+d.sql.jsonText(d.sql.jsonRemove("settings_json", "require_2fa"))+` WHERE id = ?`, tenantID)
+	} else {
+		res, err = d.sql.ExecContext(ctx, `UPDATE tenants SET settings_json = `+d.sql.jsonText(d.sql.jsonSetJSON("settings_json", "require_2fa"))+` WHERE id = ?`, "true", tenantID)
 	}
 	return affected(res, err)
 }
