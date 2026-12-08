@@ -55,6 +55,11 @@ type Options struct {
 	// addresses the Policy allows, through no proxy and without
 	// following redirects: the token URL is the tenant's).
 	HTTPClient *http.Client
+	// OAuth are the operator's OAuth2 providers (mail.oauth) tenants
+	// connect mailboxes of in the panel; OAuthClient reaches them (nil:
+	// a client of the environment, its proxy included).
+	OAuth       []*Provider
+	OAuthClient *http.Client
 	// Tick is how often due accounts are looked for (default 15s);
 	// Timeout bounds a connection (default 60s).
 	Tick, Timeout time.Duration
@@ -105,6 +110,9 @@ func New(o Options) *Poller {
 	p := &Poller{o: o, wake: make(chan struct{}, 1)}
 	if p.o.HTTPClient == nil {
 		p.o.HTTPClient = p.tokenClient()
+	}
+	if p.o.OAuthClient == nil {
+		p.o.OAuthClient = defaultOAuthClient(p.o.Timeout)
 	}
 	return p
 }

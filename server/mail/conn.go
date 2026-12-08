@@ -13,7 +13,6 @@ import (
 	"github.com/emersion/go-imap/v2/imapclient"
 	"github.com/emersion/go-sasl"
 	"github.com/emersion/go-smtp"
-	"golang.org/x/oauth2"
 
 	"github.com/tim-riep/invocheck/server/store"
 )
@@ -96,20 +95,18 @@ type creds struct {
 
 // saslClient returns the SASL client of an account's mailbox: PLAIN with
 // the password, or XOAUTH2 with an access token (the secret itself, or,
-// with a token URL, one fetched with the secret as refresh token).
+// with a token URL or a provider, one fetched with the secret as refresh
+// token).
 func (p *Poller) saslClient(ctx context.Context, a *store.MailAccount, c creds) (sasl.Client, error) {
 	if a.Auth != store.MailAuthOAuth2 {
 		return sasl.NewPlainClient("", a.Username, c.secret), nil
 	}
 	token := c.secret
-	if a.TokenURL != "" {
-		cfg := oauth2.Config{ClientID: a.ClientID, ClientSecret: c.clientSecret, Endpoint: oauth2.Endpoint{TokenURL: a.TokenURL}}
-		tctx := context.WithValue(ctx, oauth2.HTTPClient, p.o.HTTPClient)
-		t, err := cfg.TokenSource(tctx, &oauth2.Token{RefreshToken: c.secret}).Token()
-		if err != nil {
-			return nil, fmt.Errorf("fetching an OAuth2 access token: %w", err)
+	if a.TokenURL != "" || a.OAuthProvider != "" {
+		var err error
+		if token, err = p.accessToken(ctx, a, c); err != nil {
+			return nil, err
 		}
-		token = t.AccessToken
 	}
 	return xoauth2{a.Username, token}, nil
 }
