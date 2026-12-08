@@ -15,6 +15,8 @@ const (
 	ModeSync     = "sync"
 	ModePoll     = "poll"
 	ModeCallback = "callback"
+	// ModeMail is a check of an invoice attached to a mail.
+	ModeMail = "mail"
 )
 
 // Event is one check.
@@ -54,8 +56,8 @@ func (e Event) Validate() error {
 	switch {
 	case e.TenantID <= 0:
 		return errors.New("tenant must be positive")
-	case e.Mode != ModeSync && e.Mode != ModePoll && e.Mode != ModeCallback:
-		return fmt.Errorf("mode %q: use sync, poll or callback", e.Mode)
+	case e.Mode != ModeSync && e.Mode != ModePoll && e.Mode != ModeCallback && e.Mode != ModeMail:
+		return fmt.Errorf("mode %q: use sync, poll, callback or mail", e.Mode)
 	case e.At < minAt || e.At > maxAt:
 		// Milliseconds sent as seconds, or a clock gone wrong: the day
 		// of the rollups must be a date of four-digit years.

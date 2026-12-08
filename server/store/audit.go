@@ -56,6 +56,7 @@ const (
 	AuditTenantExport   = "tenant.export"
 	AuditTenantDelete   = "tenant.delete"
 	AuditOIDCChange     = "oidc.change"
+	AuditMailChange     = "mail.change"
 	AuditRetention      = "retention.change"
 	AuditSettings       = "settings.change"
 	AuditCallbackSecret = "callback.secret"

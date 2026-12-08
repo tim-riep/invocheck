@@ -167,7 +167,7 @@ func (w *LocalWorker) check(ctx context.Context, data []byte, opts invocheck.Opt
 // (a check without a job, as the panel's).
 func metricMode(m string) string {
 	switch m {
-	case "sync", "poll", "callback":
+	case "sync", "poll", "callback", "mail":
 		return m
 	}
 	return "other"

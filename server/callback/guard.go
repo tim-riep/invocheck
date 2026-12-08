@@ -229,3 +229,10 @@ func lookupError(err error) string {
 }
 
 var _ Resolver = (*net.Resolver)(nil)
+
+// Resolve returns the addresses of host if the policy allows every one
+// of them (as for a callback's host): the mail ingestion dials the
+// tenants' IMAP and SMTP servers under it.
+func (p Policy) Resolve(ctx context.Context, r Resolver, host string) ([]netip.Addr, error) {
+	return p.resolve(ctx, r, host)
+}

@@ -130,7 +130,7 @@ func (h *handler) check(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	switch req.Mode {
-	case "", measure.ModeSync, measure.ModePoll, measure.ModeCallback:
+	case "", measure.ModeSync, measure.ModePoll, measure.ModeCallback, measure.ModeMail:
 	default:
 		httpx.Error(w, http.StatusBadRequest, "bad_header", HeaderMode+": use sync, poll or callback")
 		return

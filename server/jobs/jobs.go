@@ -340,6 +340,8 @@ type Submission struct {
 	// CallbackURL, if set, makes the job a callback job; the caller has
 	// checked it.
 	CallbackURL string
+	// Origin is store.OriginMail for an attachment of a mail.
+	Origin string
 	// Accepted, if set, is when the check was accepted and counted
 	// against the tenant's daily quota (limits.Guard.Admit): the job's
 	// CreatedAt, so a refund takes the count back from that day even if
@@ -410,7 +412,7 @@ func (m *Manager) Submit(ctx context.Context, s Submission) (*store.Job, error) 
 	j := &store.Job{
 		ID: httpx.NewID(), TenantID: s.TenantID, TenantSlug: s.TenantSlug, Mode: mode, CallbackURL: s.CallbackURL,
 		CreatedAt: s.Accepted, State: store.StateQueued, Language: s.Language, HTML: s.HTML, InputSize: int64(len(s.Data)),
-		InputName: cleanName(s.Name),
+		InputName: cleanName(s.Name), Origin: s.Origin,
 		// A job still queued at its expiry is failed by the sweeper
 		// (and leaves the buffer a TTL later).
 		ExpiresAt: m.o.DB.Now().Add(ttl),
@@ -698,7 +700,7 @@ func (m *Manager) run(j *store.Job) {
 	}
 	cctx, cancel := context.WithTimeout(ctx, m.o.CheckTimeout)
 	lost := m.hold(cctx, cancel, j)
-	rep, err := m.check(cctx, log, checker.Request{Data: data, Language: j.Language, HTML: j.HTML, TenantID: j.TenantID, Mode: j.Mode, ID: j.ID})
+	rep, err := m.check(cctx, log, checker.Request{Data: data, Language: j.Language, HTML: j.HTML, TenantID: j.TenantID, Mode: j.MeasureMode(), ID: j.ID})
 	cancel()
 	if lost() {
 		// Deleted, or its lease ran out and the job is another

@@ -49,6 +49,18 @@ type Job struct {
 	// job), BatchPos its place there.
 	BatchID  string
 	BatchPos int
+	// Origin is where the job came from: OriginMail for an attachment
+	// of a mail, else empty.
+	Origin string
+}
+
+// MeasureMode is the mode the job's check is counted in: "mail" for a
+// job of a mail, else its mode.
+func (j *Job) MeasureMode() string {
+	if j.Origin == OriginMail {
+		return OriginMail
+	}
+	return j.Mode
 }
 
 // Summary is what the jobs table keeps of a report.
@@ -66,7 +78,7 @@ type Summary struct {
 
 const jobCols = `j.id, j.tenant_id, t.slug, j.mode, j.state, j.language, j.html, j.input_size, j.input_name,
 	j.attempts, j.created_at, j.started_at, j.finished_at, j.expires_at, j.verdict, j.valid, j.format,
-	j.en16931, j.cius, j.duration_ms, j.error, j.callback_url, j.batch_id, j.batch_pos, j.count_key`
+	j.en16931, j.cius, j.duration_ms, j.error, j.callback_url, j.batch_id, j.batch_pos, j.count_key, j.origin`
 
 const jobFrom = ` FROM jobs j JOIN tenants t ON t.id = j.tenant_id `
 
@@ -77,7 +89,7 @@ func scanJob(row interface{ Scan(...any) error }) (*Job, error) {
 	var valid sql.NullBool
 	err := row.Scan(&j.ID, &j.TenantID, &j.TenantSlug, &j.Mode, &j.State, &j.Language, &j.HTML, &j.InputSize,
 		&j.InputName, &j.Attempts, &created, &started, &finished, &expires, &j.Summary.Verdict, &valid,
-		&j.Summary.Format, &j.Summary.EN16931, &j.Summary.CIUS, &durMS, &j.Error, &j.CallbackURL, &j.BatchID, &j.BatchPos, &j.Summary.Key)
+		&j.Summary.Format, &j.Summary.EN16931, &j.Summary.CIUS, &durMS, &j.Error, &j.CallbackURL, &j.BatchID, &j.BatchPos, &j.Summary.Key, &j.Origin)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound
 	}
@@ -115,10 +127,10 @@ func (d *DB) CreateJob(ctx context.Context, j *Job) error {
 	valid, dur := summaryArgs(j.Summary)
 	_, err := d.sql.ExecContext(ctx, `INSERT INTO jobs (id, tenant_id, mode, state, language, html, input_size,
 		input_name, attempts, created_at, started_at, finished_at, expires_at, verdict, valid, format, en16931, cius,
-		duration_ms, error, callback_url, turn, batch_id, batch_pos, count_key) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		duration_ms, error, callback_url, turn, batch_id, batch_pos, count_key, origin) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		j.ID, j.TenantID, j.Mode, j.State, j.Language, j.HTML, j.InputSize, j.InputName, j.Attempts, now, finished,
 		finished, j.ExpiresAt.Unix(), j.Summary.Verdict, valid, j.Summary.Format, j.Summary.EN16931, j.Summary.CIUS,
-		dur, j.Error, j.CallbackURL, d.turnNow(), j.BatchID, j.BatchPos, j.Summary.Key)
+		dur, j.Error, j.CallbackURL, d.turnNow(), j.BatchID, j.BatchPos, j.Summary.Key, j.Origin)
 	if isUnique(err) {
 		return ErrConflict
 	}
