@@ -36,7 +36,7 @@ Programs branch on `code`; `message` is for people. The codes:
 | 400 | `bad_request`, `bad_callback_url`, `no_callback_secret`, `bad_batch` |
 | 401, 403 | `unauthorized`, `key_unusable` |
 | 404, 410 | `not_found`, `no_html`, `expired` |
-| 409 | `not_done` (the HTML report of a job still running) |
+| 409 | `not_done` (the HTML report of a job still running, or the redelivery of one), `no_callback`, `delivery_pending` (redelivery) |
 | 413, 415 | `too_large`, `batch_too_large`, `unsupported_media_type` |
 | 429 | `rate_limited` (per key), `tenant_rate_limited`, `daily_quota`, `too_many_checks` (sync checks at once), `queue_full`, `tenant_queue_full` |
 | 500, 501, 503 | `internal`, `check_failed`, `not_implemented` (callbacks off), `sync_timeout`, `no_worker`, `busy` (too many uploads at once, of all tenants or of this one), `unavailable` (the tenant, the key's tenant or the key cannot be looked up now) |
@@ -353,6 +353,22 @@ state is in the job's `callback` field (`waiting`, `pending`, `delivered`,
 `failed`, with the last status and error), so a client can also poll as a
 fallback. The URL must be `https` and resolve to public addresses only,
 unless the operator allows more; the tenant may restrict its hosts.
+
+A delivery that has ended (`delivered` or `failed`, for instance after
+your receiver was down longer than the retries) can be made again while
+the job is in the buffer (before its `expires_at`):
+
+```bash
+curl -X POST -H "Authorization: Bearer $KEY" "$BASE/api/v1/jobs/$ID/callback"
+# 202 {"url":"...","state":"pending","attempts":0,"max_attempts":9,...}
+```
+
+It runs the full schedule again, the attempts counting from 1, signed
+with the current secret. `POST /batches/{id}/callback` does the same for
+a batch. 409 `no_callback` (no callback URL), `not_done` (not ended yet)
+or `delivery_pending` (still being delivered), 410 `expired`. The tenant
+panel's **Callbacks** page lists the deliveries by state and has the
+same button.
 
 ### Verifying the signature in Go
 

@@ -920,7 +920,7 @@ Pages:
 
 | Page | Who | What |
 |---|---|---|
-| Overview | everyone | buffered checks by state and verdict (each count links to the checks filtered to it); with a configured measurement a chart of the tenant's checks of the last 14 days (new documents, duplicates, not countable); the last ten checks; the tenant's [limits](#tenant-limits-and-fair-scheduling) and its usage (checks running and waiting, checks today, requests left this minute, largest upload) |
+| Overview | everyone | buffered checks by state and verdict (each count links to the checks filtered to it); with a configured measurement a chart of the tenant's checks of the last 14 days (new documents, duplicates, not countable); the last ten checks; the tenant's [limits](#tenant-limits-and-fair-scheduling) and its usage (checks running and waiting, checks today, requests left this minute, largest upload); a note with the number of callbacks that failed for good, linked to the Callbacks page |
 | Check an invoice | everyone | upload an XML invoice; it is checked at once (as a sync job) and its page shows the HTML report |
 | Checks | everyone | the buffer with paging, a search by invoice number, seller, buyer or file name, and filters by mode, state and verdict (the next page keeps them); each row shows the invoice's number, seller and amount due; the filtered list as a CSV file (at most 10,000 checks, newest first, with the invoice's facts): each check's facts with those of the invoice (number, date, type, seller, buyer, amount due), download of the invoice and the JSON report, the HTML report shown in the page, delete |
 | Archive | everyone | whether retention is on and for how many days; the archived checks with paging (archived, file, mode, verdict, size, expiry) and the download of each archived file through the panel (see [Retention](#retention)) |
@@ -929,6 +929,7 @@ Pages:
 | API | everyone | the reference of the API, rendered on the server from the OpenAPI description: the tenant's base URL, the link to `/openapi.yaml`, authentication, every operation with its parameters, body and responses, and the callback with its signature and retries |
 | Users | owners | add users (owner or member; a password is generated and shown once if none is given), disable (the user's sessions end; not oneself) and enable, set a new random password (shown once; the user's sessions end); how each logs in (password, single sign-on, two-factor), reset a user's two-factor login (the user's sessions end; it logs in with the password and sets it up again), and unlink a single sign-on account (the user's sessions end; the next single sign-on login with the address links it anew, so to keep out an account taken over, disable the user). A disable, a new password, an unlink, a new user (and on the other pages a new API key, callback secret or single sign-on settings) is refused as logged out when the owner's own session ended meanwhile, so two owners changing each other at once leave one who can log in, and an owner disabled while its request ran keeps no way in |
 | API keys | owners | create a key (with an optional validity in days; shown once), revoke |
+| Callbacks | everyone | the tenant's callback deliveries of jobs and batches, newest first, filtered by state (failed, being delivered, delivered), with attempts and the last attempt's time, HTTP status and error; a delivery that has ended is delivered again with its button (a full schedule of retries; while the check is in the buffer; audit log `callback.redeliver`). The page of a callback job or batch shows its callback the same way, with the same button |
 | Callback secret | owners | whether one is set; generate a new one (shown once; it replaces the old one at once) |
 | E-mail | owners | the [e-mail ingestion](#e-mail-ingestion): the IMAP mailbox (server, port, TLS or STARTTLS, user, password or OAuth2 token, folder, folder of done mails, poll interval) and the answers (nobody, the sender or a fixed address; SMTP server, user, password, sender address); the last poll and its error, and the recent mails with their checks and answers; only with `mail.enabled` |
 | OIDC login | owners | the redirect URI to register; on/off, issuer, client ID and secret (write only), scopes, e-mail/name/groups claims, allowed groups, auto provisioning (only if an administrator allows OIDC for the tenant) |
@@ -1785,6 +1786,14 @@ delivery as `callback`: `state` (`waiting` while the job runs, `pending`,
 `last_status`, `last_error`, `done_at`. The receiver should answer quickly
 and do its work afterwards, and treat a second delivery of the same job
 id as a repeat (an answer lost on the way is retried).
+
+`POST /api/v1/jobs/{id}/callback` (and `/batches/{id}/callback`) makes
+an ended delivery, `delivered` or `failed`, again: pending, due now, with
+the full schedule and `X-Invocheck-Attempt` from 1, signed with the
+current secret; the answer is 202 with the new `callback` state. It
+works while the job is before its expiry (410 `expired` after); 409
+`no_callback`, `not_done` or `delivery_pending` otherwise. The tenant
+panel's Callbacks page does the same.
 
 Verify the signature over the raw body before parsing it, and reject old
 timestamps, for example in Go:

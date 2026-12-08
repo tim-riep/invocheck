@@ -465,3 +465,21 @@ Inhaber können sie für alle Benutzer mit Passwort verlangen
 Migration 0022 (Spalten an `users`). Offen: kein QR-Code (Schlüssel und
 `otpauth://`-Link), keine Pflicht für Administratoren, Schlüssel unverschlüsselt in
 `main.db`; Single Sign-on bleibt ohne zweiten Faktor von invocheck.
+
+## Callbacks erneut zustellen (2026-12-08)
+
+Gewählt, weil ein Callback, dessen Empfänger länger als die
+Wiederholungen (etwa 45 Stunden) ausfiel, bisher endgültig verloren war:
+der Mandant konnte ihn weder sehen noch erneut anstoßen, nur das Ergebnis
+selbst abholen. Neu: `POST /api/v1/jobs/{id}/callback` und
+`/batches/{id}/callback` stellen eine beendete Zustellung (zugestellt
+oder fehlgeschlagen) erneut zu, mit allen Wiederholungen, solange die
+Prüfung im Puffer liegt (202 mit dem neuen Zustand; 409 `no_callback`,
+`not_done`, `delivery_pending`; 410 `expired`). Im Mandanten-Panel zeigt
+die neue Seite „Callbacks“ alle Zustellungen nach Zustand mit Versuchen,
+letztem HTTP-Status und Fehler und einem Knopf „Erneut zustellen“; die
+Seiten einer Prüfung und eines Stapels zeigen ihren Callback ebenso, die Übersicht die Zahl der fehlgeschlagenen.
+Audit-Log `callback.redeliver` (nur aus dem Panel). Migration 0023 legt
+nur einen Index an. Offen: kein Verlauf der einzelnen Versuche (nur der
+letzte), kein Test-Callback auf Knopfdruck, keine Benachrichtigung bei
+fehlgeschlagenen Callbacks.

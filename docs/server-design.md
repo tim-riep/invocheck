@@ -46,6 +46,9 @@ logins").
 Invoice facts and search are done (section 5, "API, jobs and
 callbacks": number, date, parties and amount of each checked invoice in
 the API, the panel and batch summaries; `q` searches them).
+Redelivery of callbacks is done (section 5, "API, jobs and callbacks":
+`POST /jobs/{id}/callback` and `/batches/{id}/callback`, a Callbacks page
+in the tenant panel and the callback on the job and batch pages).
 A German user handbook for operators and tenants is
 [handbuch.md](handbuch.md); its commands were run against the server,
 and its screenshots (`docs/handbuch/`) come from those runs.
@@ -1798,6 +1801,20 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   form, with `callback.allow_networks`/`deny_networks` as exceptions
   (S2, Q1, Q2, Q5, Z4); no redirects; each tenant gets at most half of
   the delivery slots while others wait (V5).
+- Redelivery: an ended delivery (delivered or failed) of a job or batch
+  can be started anew by the API (`POST /jobs/{id}/callback`,
+  `/batches/{id}/callback`, 202 with the new state; 409 `no_callback`,
+  `not_done`, `delivery_pending`; 410 `expired`) and the panel (a
+  Callbacks page of the tenant's deliveries filtered by state, and the
+  callback on the job and batch pages; any user, audit log
+  `callback.redeliver`). Decisions: the same row goes back to pending,
+  due now, with its attempts at 0 (a full schedule; the attempt header
+  starts at 1 again), the last outcome kept until the next attempt; only
+  while the job or batch is before its expiry, so its files are in the
+  buffer (the expiry sweep takes only jobs past it, and the pending
+  delivery holds the job from then on); the body is rendered anew and
+  signed with the current secret. No separate history of attempts is
+  kept (migration 0023 only adds the index of the list).
 
 ### Fairness and limits
 
