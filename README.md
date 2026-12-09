@@ -1429,7 +1429,8 @@ job has `assignee`, and `GET /api/v1/jobs?assignee=<email>|none|any`
 filters, so an ERP can route checks to people. Both are in the audit
 log (`job.assign`, `job.unassign`). With [notifications](#e-mail-notifications)
 on, a user to whom someone else assigns a check gets a short mail with
-the invoice's facts and a link to the check. A disabled user keeps its
+the invoice's facts and a link to the check (once: assigning the same
+user again mails nothing). A disabled user keeps its
 checks until someone assigns them anew. A [seller contact](#seller-contacts)
 can name the user responsible for the seller: the seller's checks that
 end invalid or rejected are then assigned to that user at once (by

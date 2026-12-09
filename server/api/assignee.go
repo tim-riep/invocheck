@@ -101,11 +101,12 @@ func (o Options) deleteAssignee(w http.ResponseWriter, r *http.Request) {
 const assigneeMailTimeout = 15 * time.Second
 
 // MailAssignee tells the user a check was assigned to, by the platform's
-// SMTP server (none if n is nil, or the user assigned it to itself): the
-// invoice's facts and a link to the check in the panel. A failure is
-// logged, the assignment stays.
+// SMTP server (none if n is nil, the user assigned it to itself, or j,
+// read before the assignment, was assigned to the same user already: a
+// repeated PUT mails once): the invoice's facts and a link to the check
+// in the panel. A failure is logged, the assignment stays.
 func MailAssignee(ctx context.Context, n *notify.Notifier, log *slog.Logger, t *tenancy.Tenant, j *store.Job, a *store.Assignee) {
-	if n == nil || a.Email == "" || a.Email == a.By {
+	if n == nil || a.Email == "" || a.Email == a.By || (j.Assignee != nil && j.Assignee.UserID == a.UserID) {
 		return
 	}
 	sender := t.Name

@@ -200,7 +200,8 @@ func TestAssigneeAPI(t *testing.T) {
 }
 
 // Assigning a check to another user mails it the invoice's facts and a
-// link to the check; assigning it to oneself mails nothing.
+// link to the check; assigning it to oneself or to the same user again
+// mails nothing.
 func TestAssigneeMail(t *testing.T) {
 	f := newPanelServer(t, nil, true)
 	id := f.checkHTML(t, "acme", "../../tests/scenarios/architect-final-fee-attachments/invalid-attachment-filename-ubl.xml", false)
@@ -237,5 +238,13 @@ func TestAssigneeMail(t *testing.T) {
 	if subject != "Prüfung der Rechnung HI-2026-0219 Ihnen zugewiesen" || !strings.Contains(text, "member@acme.test hat Ihnen diese Prüfung von acme") ||
 		!strings.Contains(text, "https://panel.test/acme/panel/jobs/"+id) || !strings.Contains(text, "Ergebnis: ungültig") {
 		t.Errorf("mail %q:\n%s", subject, text)
+	}
+	// Assigned to the same user again (a repeated PUT of an ERP, a second
+	// click): no second mail (review DA1).
+	if resp, body := b.post("/acme/panel/jobs/"+id+"/assign", url.Values{"email": {"owner@acme.test"}}); resp.StatusCode != http.StatusSeeOther {
+		t.Fatalf("assign again: %s %s", resp.Status, body)
+	}
+	if n := len(mb.all()); n != 1 {
+		t.Errorf("%d mails after assigning the same user again", n)
 	}
 }
