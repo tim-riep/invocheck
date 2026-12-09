@@ -59,6 +59,10 @@ type Settings struct {
 	// Digest sends the recipients of the notifications a summary of the
 	// past week's checks every Monday (set by the tenant's owners).
 	Digest bool `json:"digest,omitempty"`
+	// AutoMail, if set, mails the report of each invalid check sent by
+	// the API or the panel to the invoice's seller (set by the tenant's
+	// owners).
+	AutoMail *AutoMail `json:"auto_mail,omitempty"`
 	// OIDCAllowed lets the tenant's owners configure an OIDC login.
 	OIDCAllowed bool `json:"oidc_allowed,omitempty"`
 	// Limits are the tenant's limits, set by a platform administrator.
