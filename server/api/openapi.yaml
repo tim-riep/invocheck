@@ -524,6 +524,33 @@ paths:
   /api/v1/jobs/{id}/callback:
     parameters:
       - $ref: "#/components/parameters/jobId"
+    get:
+      operationId: getJobCallback
+      tags: [jobs]
+      summary: The callback of the job with the history of its attempts
+      description: >-
+        The state of the job's callback delivery (as in the job's
+        callback) with each attempt, newest first: when, the HTTP status
+        of the answer (none if there was no answer), the error, how long it
+        took, and the state after it. A redelivery counts its attempts from 1
+        again and keeps the earlier ones; the newest 50 attempts are kept.
+        The history is empty while the job has not ended (state waiting).
+      responses:
+        "200":
+          description: The callback and its attempts.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/CallbackHistory"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409":
+          description: The job has no callback (no_callback).
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+        "500": {$ref: "#/components/responses/InternalError"}
     post:
       operationId: redeliverJobCallback
       tags: [jobs]
@@ -1183,6 +1210,33 @@ paths:
   /api/v1/batches/{id}/callback:
     parameters:
       - $ref: "#/components/parameters/batchId"
+    get:
+      operationId: getBatchCallback
+      tags: [batches]
+      summary: The callback of the batch with the history of its attempts
+      description: >-
+        The state of the batch's callback delivery (as in the batch's
+        callback) with each attempt, newest first: when, the HTTP status
+        of the answer (none if there was no answer), the error, how long it
+        took, and the state after it. A redelivery counts its attempts from 1
+        again and keeps the earlier ones; the newest 50 attempts are kept.
+        The history is empty while the batch has not ended (state waiting).
+      responses:
+        "200":
+          description: The callback and its attempts.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/CallbackHistory"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409":
+          description: The batch has no callback (no_callback).
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+        "500": {$ref: "#/components/responses/InternalError"}
     post:
       operationId: redeliverBatchCallback
       tags: [batches]
@@ -1960,6 +2014,33 @@ components:
         last_status: {type: integer}
         last_error: {type: string}
         done_at: {type: string, format: date-time}
+    CallbackHistory:
+      type: object
+      required: [url, state, attempts, max_attempts, history]
+      properties:
+        url: {type: string}
+        state: {type: string, enum: [waiting, pending, delivered, failed]}
+        attempts: {type: integer}
+        max_attempts: {type: integer}
+        next_at: {type: string, format: date-time}
+        last_at: {type: string, format: date-time}
+        last_status: {type: integer}
+        last_error: {type: string}
+        done_at: {type: string, format: date-time}
+        history:
+          type: array
+          description: The attempts, newest first (at most 50).
+          items: {$ref: "#/components/schemas/CallbackAttempt"}
+    CallbackAttempt:
+      type: object
+      required: [attempt, at, duration_ms, state]
+      properties:
+        attempt: {type: integer, description: "The attempt's number, from 1 again after a redelivery."}
+        at: {type: string, format: date-time}
+        status: {type: integer, description: The HTTP status of the answer; left out if there was none.}
+        error: {type: string, description: Why the attempt failed; left out for a 2xx answer.}
+        duration_ms: {type: integer}
+        state: {type: string, enum: [pending, delivered, failed], description: "The delivery's state after the attempt: pending (another attempt follows), delivered or failed for good."}
     Job:
       type: object
       required: [id, mode, status, url, html, input_size, attempts, created_at, expires_at]

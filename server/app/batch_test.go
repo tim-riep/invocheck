@@ -389,4 +389,18 @@ func TestBatchCallback(t *testing.T) {
 	if len(h.bodies) != 2 || h.hdrs[1].Get(callback.HeaderBatch) != sub.ID {
 		t.Errorf("%d deliveries", len(h.bodies))
 	}
+	// Both deliveries are in the history, each counted as attempt 1.
+	resp, b = s.do(t, "GET", "acme", "/api/v1/batches/"+sub.ID+"/callback")
+	var hist struct {
+		State   string
+		History []struct {
+			Attempt int
+			Status  int
+			State   string
+		}
+	}
+	if resp.StatusCode != http.StatusOK || json.Unmarshal(b, &hist) != nil || hist.State != "delivered" || len(hist.History) != 2 ||
+		hist.History[0].Attempt != 1 || hist.History[0].Status != 200 || hist.History[0].State != "delivered" {
+		t.Errorf("history: %s %s", resp.Status, b)
+	}
 }

@@ -208,11 +208,15 @@ func (o Options) routes() []route {
 		}
 		if o.Callbacks != nil {
 			rs = append(rs,
+				route{"GET /api/v1/jobs/{id}/callback", o.jobCallback},
 				route{"POST /api/v1/jobs/{id}/callback", o.redeliverJob},
 				route{"POST /api/v1/callbacks/test", o.testCallback},
 			)
 			if o.Batch.MaxFiles > 0 {
-				rs = append(rs, route{"POST /api/v1/batches/{id}/callback", o.redeliverBatch})
+				rs = append(rs,
+					route{"GET /api/v1/batches/{id}/callback", o.batchCallback},
+					route{"POST /api/v1/batches/{id}/callback", o.redeliverBatch},
+				)
 			}
 		}
 	}

@@ -13,6 +13,25 @@
   <dt>{{$.T "col.state"}}</dt><dd>{{$.T "cb.state.waiting"}}</dd>
   {{end}}
 </dl>
+{{with .History}}
+<details>
+<summary>{{$.T "cb.history"}} ({{len .}})</summary>
+<table>
+<thead><tr><th class="num">{{$.T "cb.h.no"}}</th><th>{{$.T "cb.h.at"}}</th><th>{{$.T "cb.h.answer"}}</th><th class="num">{{$.T "cb.h.duration"}}</th><th>{{$.T "cb.h.after"}}</th></tr></thead>
+<tbody>
+{{range .}}
+<tr>
+  <td class="num">{{.Attempt}}</td>
+  <td>{{date .At}}</td>
+  <td>{{if .Status}}HTTP {{.Status}}{{else}}{{$.T "cb.h.none"}}{{end}}{{if .Error}}<br><small>{{.Error}}</small>{{end}}</td>
+  <td class="num">{{.Duration.Milliseconds}} ms</td>
+  <td><span class="delivery {{.State}}">{{$.T (print "cb.after." .State)}}</span></td>
+</tr>
+{{end}}
+</tbody>
+</table>
+</details>
+{{end}}
 {{if .Action}}
 <form method="post" action="{{.Action}}">
   <input type="hidden" name="csrf" value="{{$.CSRF}}">

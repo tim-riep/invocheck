@@ -27,6 +27,8 @@ type deliveryView struct {
 	Delivery *store.Delivery
 	// Action is the path that delivers it again ("" if it cannot be).
 	Action string
+	// History is its attempts, newest first.
+	History []*store.DeliveryAttempt
 }
 
 // delivery returns the view of the callback of a job or batch: url is
@@ -42,6 +44,11 @@ func (p *Panel) delivery(rq *request, url string, x *store.Delivery, err error, 
 		if x.State != store.DeliveryPending {
 			v.Action = action
 		}
+		h, err := p.o.DB.DeliveryAttempts(rq.r.Context(), rq.tenant.ID, x.ID)
+		if err != nil && rq.r.Context().Err() == nil {
+			p.o.Log.Error("reading a callback history", "tenant", rq.tenant.Slug, "error", err.Error())
+		}
+		v.History = h
 	}
 	return v
 }

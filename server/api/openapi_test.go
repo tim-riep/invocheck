@@ -247,6 +247,8 @@ func TestOpenAPISchemas(t *testing.T) {
 	for schema, v := range map[string]any{
 		"Job":                      JobResponse{},
 		"CallbackState":            CallbackState{},
+		"CallbackHistory":          CallbackHistory{},
+		"CallbackAttempt":          CallbackAttempt{},
 		"Share":                    ShareResponse{},
 		"ShareList":                ShareListResponse{},
 		"SubmitLinkRequest":        SubmitLinkRequest{},
@@ -301,7 +303,7 @@ func TestOpenAPISchemas(t *testing.T) {
 func TestOpenAPIErrorCodes(t *testing.T) {
 	spec := string(OpenAPI)
 	lit := regexp.MustCompile(`(?:httpx\.Error\(w, [^,]+, |Code: )"([a-z_]+)"`)
-	files := []string{"api.go", "jobs.go", "batch.go", "shares.go", "reportmail.go", "submitlinks.go", "sellercontacts.go", "sellercontactscsv.go", "sellers.go", "../auth/apikey.go", "../auth/ratelimit.go", "../limits/limits.go"}
+	files := []string{"api.go", "jobs.go", "batch.go", "shares.go", "reportmail.go", "submitlinks.go", "sellercontacts.go", "sellercontactscsv.go", "sellers.go", "callbackhistory.go", "../auth/apikey.go", "../auth/ratelimit.go", "../limits/limits.go"}
 	n := 0
 	for _, f := range files {
 		b, err := os.ReadFile(f)

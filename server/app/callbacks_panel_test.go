@@ -2,6 +2,8 @@ package app
 
 import (
 	"context"
+	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/url"
 	"strings"
@@ -66,12 +68,69 @@ func TestPanelCallbacks(t *testing.T) {
 	if !strings.Contains(body, h.URL+"/hook") || !strings.Contains(body, "HTTP 500") || !strings.Contains(body, `action="/acme/panel/jobs/`+id+`/callback"`) {
 		t.Errorf("job page: %.3000s", body)
 	}
+	// The job page and the API show each attempt, newest first.
+	x, _ := f.db.Delivery(ctx, acme.ID, id)
+	if !strings.Contains(body, fmt.Sprintf("History of the attempts (%d)", x.Attempts)) || !strings.Contains(body, "failed for good") ||
+		!strings.Contains(body, "retried later") || strings.Count(body, "answered 500") < x.Attempts {
+		t.Errorf("job page history: %.4000s", body)
+	}
+	var hist struct {
+		State    string `json:"state"`
+		Attempts int    `json:"attempts"`
+		History  []struct {
+			Attempt    int    `json:"attempt"`
+			Status     int    `json:"status"`
+			Error      string `json:"error"`
+			DurationMS *int64 `json:"duration_ms"`
+			State      string `json:"state"`
+		} `json:"history"`
+	}
+	apiGet := func(path string, into any) int {
+		t.Helper()
+		req, _ := http.NewRequest("GET", f.URL+path, nil)
+		req.Header.Set("Authorization", "Bearer "+f.keys["acme"])
+		resp, err := f.Client().Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer resp.Body.Close()
+		if into != nil {
+			json.NewDecoder(resp.Body).Decode(into)
+		}
+		return resp.StatusCode
+	}
+	if c := apiGet("/acme/api/v1/jobs/"+id+"/callback", &hist); c != 200 || hist.State != "failed" || len(hist.History) != x.Attempts {
+		t.Fatalf("API history: %d %+v", c, hist)
+	}
+	for i, a := range hist.History {
+		if a.Attempt != x.Attempts-i || a.Status != 500 || !strings.Contains(a.Error, "500") || a.DurationMS == nil {
+			t.Errorf("API attempt %d: %+v", i, a)
+		}
+	}
+	if hist.History[0].State != "failed" || hist.History[len(hist.History)-1].State != "pending" {
+		t.Errorf("API states: %+v", hist.History)
+	}
 	resp, body = b.post("/acme/panel/jobs/"+id+"/callback", url.Values{"from": {"list"}})
 	if resp.StatusCode != http.StatusSeeOther || resp.Header.Get("Location") != "/acme/panel/callbacks?state=pending" {
 		t.Fatalf("redeliver: %s %s", resp.Status, body)
 	}
 	if x, err := f.db.Delivery(ctx, acme.ID, id); err != nil || x.State != store.DeliveryPending || x.Attempts != 0 {
 		t.Fatalf("after: %+v %v", x, err)
+	}
+	// Redelivered: the earlier attempts stay in the history.
+	n := len(hist.History)
+	hist.History = nil
+	if c := apiGet("/acme/api/v1/jobs/"+id+"/callback", &hist); c != 200 || hist.State != "pending" || hist.Attempts != 0 || len(hist.History) != n {
+		t.Errorf("API history after the redelivery: %d %+v", c, hist)
+	}
+	// A job without a callback has none.
+	js, _ = f.db.Jobs(ctx, acme.ID, store.JobFilter{Limit: 10})
+	for _, j := range js {
+		if j.Mode != store.ModeCallback {
+			if c := apiGet("/acme/api/v1/jobs/"+j.ID+"/callback", nil); c != http.StatusConflict {
+				t.Errorf("job of mode %s: %d", j.Mode, c)
+			}
+		}
 	}
 	b.get("/acme/panel/jobs/" + id)
 	resp, body = b.post("/acme/panel/jobs/"+id+"/callback", nil)
