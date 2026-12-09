@@ -1861,7 +1861,10 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   audit log `share.create`, `share.revoke`. Migration 0025.
 - Sellers: the panel's Sellers page, `sellers.csv` and `GET
   /api/v1/sellers` group the tenant's done jobs in the buffer by
-  `inv_seller` with counts by verdict and the last check; `seller=` on
+  `inv_seller` with counts by verdict, the last check and the three
+  rules broken most (a job keeps the distinct rules of its fatal
+  findings in `fatal_rules`, at most 10, cleared with its facts when it
+  expires); `seller=` on
   the checks list (panel and API) matches the name exactly. Decisions:
   grouped by the name as written (no normalisation: the name is what
   the tenant sees, and the seller's VAT identifier is not among the

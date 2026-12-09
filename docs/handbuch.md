@@ -530,7 +530,8 @@ Regel, Quelle, Fundstelle und Zeile:
 **Verkäufer.** Die Seite „Verkäufer“ zeigt, welche Lieferanten die
 fehlerhaften Rechnungen schicken: je Verkäufer (Name aus BT-27, so wie
 geschrieben) die Prüfungen im Puffer, gültig, ungültig, abgewiesen, nicht
-geprüft, den Anteil ungültiger oder abgewiesener und die letzte Prüfung.
+geprüft, den Anteil ungültiger oder abgewiesener, die drei am häufigsten
+verletzten Regeln (etwa `BR-DE-15 (4)`) und die letzte Prüfung.
 Ein Klick auf den Namen oder eine Zahl zeigt seine Prüfungen; von dort
 lässt sich der Bericht mit einem Freigabe-Link an den Lieferanten
 schicken. Per API: `GET /api/v1/sellers` und `GET /api/v1/jobs?seller=…`.
