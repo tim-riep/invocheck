@@ -4314,3 +4314,40 @@ one code make one session.
 
 Test runs of the review BV: mail with `-race`, app with `-race` and the
 store on PostgreSQL 16, all green.
+
+## Seventieth review after M14 (BW)
+
+A review of the features since `8d64024`: e-mail notifications, share
+links, the Sellers page, mailbox sign-in at the providers and the
+forwarding of mailed invoices.
+
+- **BW1 The tokens of share links were logged.** The request log holds
+  the path, and a share link's token is part of it: whoever read the log
+  had working links, although the store keeps only their hashes. The log
+  now cuts a token to its hint (`httpx.LogPath`), and the log check of
+  the app tests looks for tokens. Tests: `TestLogPath` (httpx),
+  `TestShareTokenPrefixLogged`, `TestLogLeaks` (app).
+- **BW2 A failing mailbox was notified again and again.** Its event was
+  keyed by a hash of the error text, which changes from poll to poll (a
+  client port, the server's words): each change mailed the owners again.
+  The mailbox is now one event while it fails. Test: `TestNotify`.
+- **BW3 Test mails without bound.** An owner could send any number of
+  test mails to up to ten addresses of their choice through the
+  platform's SMTP server. Three go at once, then one every ten minutes
+  per tenant (429 beyond). Test: `TestPanelNotifySettings` (app).
+- **BW4 The overview read the rules of every seller.** For the three
+  sellers it shows, the rules of all checks in the buffer were read; they
+  are now read for the sellers asked for, by name (up to 100). Test:
+  `TestSellers` (store).
+
+Reviewed and left as they are: share links keep to the tenant of the
+address (a disabled tenant is not resolved), the token is checked by its
+hash, the report is served with the report's CSP; links of a deleted job
+or tenant go with it. The sign-in at a provider checks the flow cookie
+against tenant, owner and state, and a manual change of the mailbox's
+server or token endpoint ends the provider's connection. Forwards are
+not forwarded again (they come from the replies' address), carry
+`Auto-Submitted` and go to the address the mail was taken with.
+
+Test runs of the review BW: httpx, notify, panel and app with `-race`,
+the store on SQLite and PostgreSQL 16, all green.

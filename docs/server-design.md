@@ -1926,7 +1926,9 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   current, so it is sent once and again only if it comes back; a mail
   that fails records nothing and is tried at the next sweep; no
   notifications for administrators (worker or outbox trouble is the
-  metrics' job). The panel's Settings send a test mail, the CLI has
+  metrics' job). A failing mailbox is one event while it fails, whatever
+its error says (review BW2). The panel's Settings send a test mail
+(three, then one every ten minutes per tenant), the CLI has
   `notify test` and `notify pending`.
 
 ### Fairness and limits

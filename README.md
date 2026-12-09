@@ -1181,7 +1181,8 @@ buffer answers 410. Only a finished check with an HTML report can be
 shared, a job has at most 20 live links, and the audit log records
 `share.create` and `share.revoke`. The page is served like the API's
 HTML report (no script, `default-src 'none'`), with `Referrer-Policy:
-no-referrer`, `X-Robots-Tag: noindex` and no caching; an unknown,
+no-referrer`, `X-Robots-Tag: noindex` and no caching; the request log
+shows only the token's first characters; an unknown,
 revoked or expired link gets the same plain 404 page. Views do not spend
 the tenant's API limits; a client address may open 60 links at once and
 one a second after that. The buffer sweep removes expired links.
@@ -1228,7 +1229,8 @@ records it, and drops it when the event is over (the key expired, the
 mailbox works again), so the same event coming back is mailed again. A
 mail that could not be sent is tried again at the next sweep; the log
 says why (`notify: a tenant's notification failed`). Settings has a
-button for a test mail to the recipients; on the server,
+button for a test mail to the recipients (three at once, then one every
+ten minutes per tenant); on the server,
 `notify test ADDRESS` sends one and `notify pending` lists each tenant's
 current events, sent or not, with their recipients.
 
