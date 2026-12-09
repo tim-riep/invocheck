@@ -174,7 +174,9 @@ and `{"forward_to":"ap@acme.example"}`; `""` stops it) mails each valid
 invoice uploaded through the link to that address as submitted, such as
 your accounts payable inbox. Invalid invoices are not forwarded, nor an
 invoice file you forwarded before. Needs a server that mails
-(`notify.smtp_host`), else 400.
+(`notify.smtp_host`), else 400. `GET /api/v1/jobs/{id}` of such an
+upload has `forward` (`to`, `state` pending, sent, failed or skipped,
+`attempts`, `error`, `sent_at`, `next_attempt_at`).
 Served where the links' pages are (a server with the tenant panel and
 share links).
 

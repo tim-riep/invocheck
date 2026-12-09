@@ -55,6 +55,9 @@ type JobResponse struct {
 	// e-mail ingestion) or "link" (a submission link); empty for the API
 	// and the panel.
 	Origin string `json:"origin,omitempty"`
+	// Forward is the forward of an invoice of a submission link to the
+	// link's address, if it has one.
+	Forward *ForwardState `json:"forward,omitempty"`
 	// BatchID is the batch the job is a file of.
 	BatchID string          `json:"batch_id,omitempty"`
 	Report  json.RawMessage `json:"report,omitempty"`
@@ -272,6 +275,14 @@ func (o Options) job(w http.ResponseWriter, r *http.Request) {
 		resp.Callback = o.callbackState(j.CallbackURL, x)
 		if err != nil && !errors.Is(err, store.ErrNotFound) && r.Context().Err() == nil {
 			o.Log.Error("reading a callback delivery", "job_id", j.ID, "error", err.Error())
+		}
+	}
+	if j.Origin == store.OriginLink && o.SubmitLinks != nil {
+		fw, err := o.SubmitLinks.SubmitForwardOf(r.Context(), j.TenantID, j.ID)
+		if err == nil {
+			resp.Forward = forwardState(fw)
+		} else if !errors.Is(err, store.ErrNotFound) && r.Context().Err() == nil {
+			o.Log.Error("reading a forward", "job_id", j.ID, "error", err.Error())
 		}
 	}
 	if j.State == store.StateDone {

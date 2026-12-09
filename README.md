@@ -1269,7 +1269,7 @@ seller's address in the invoice), from "TENANT via invocheck". An
 invalid invoice is not forwarded, nor a file the tenant forwarded before
 (through a link or the e-mail ingestion), so an invoice is not booked
 twice. The uploader is told whether its invoice was passed on, and the
-check's page shows the forward. A failed send is tried again after 1, 5
+check's page and the API's job (`forward`) show the forward. A failed send is tried again after 1, 5
 and 15 minutes, 1 and 4 hours (one process of several, under a lease),
 then fails for good and is part of the tenant's
 [e-mail notifications](#e-mail-notifications). The audit log records

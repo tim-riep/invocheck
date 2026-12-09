@@ -729,7 +729,8 @@ eingereicht, mit ihren Angaben im Text und `Reply-To` des Verkäufers aus
 der Rechnung, in der Sprache des Mandanten. Ungültige nicht, dieselbe
 Datei, die schon weitergeleitet wurde (auch vom E-Mail-Eingang), nicht
 noch einmal (übersprungen). Der Lieferant sieht, ob seine Rechnung
-weitergegeben wurde; die Seite der Prüfung zeigt die Weiterleitung. Ein
+weitergegeben wurde; die Seite der Prüfung und der Job der API
+(`forward`) zeigen die Weiterleitung. Ein
 Versuch sofort (höchstens 15 s), dann ein Sweep je Minute unter Lease
 `panel.forwards` mit 1, 5, 15 min, 1 h, 4 h, danach fehlgeschlagen; je
 Zeile geclaimt. Audit-Log `submit_link.forward`. Migration 0033. Tests:

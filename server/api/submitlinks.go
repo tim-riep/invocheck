@@ -38,6 +38,28 @@ type SubmitLinkStore interface {
 	DeleteSubmitLink(ctx context.Context, tenantID int64, id string) (string, error)
 	SubmitLink(ctx context.Context, tenantID int64, id string) (*store.SubmitLink, error)
 	SetSubmitLinkForward(ctx context.Context, tenantID int64, id, to string) error
+	SubmitForwardOf(ctx context.Context, tenantID int64, jobID string) (*store.SubmitForward, error)
+}
+
+// ForwardState is the forward of a job uploaded through a submission
+// link with a forward address.
+type ForwardState struct {
+	To       string     `json:"to"`
+	Link     string     `json:"link_id"`
+	State    string     `json:"state"`
+	Attempts int        `json:"attempts"`
+	Error    string     `json:"error,omitempty"`
+	SentAt   *time.Time `json:"sent_at,omitempty"`
+	NextAt   *time.Time `json:"next_attempt_at,omitempty"`
+}
+
+func forwardState(f *store.SubmitForward) *ForwardState {
+	s := &ForwardState{To: f.To, Link: f.LinkID, State: f.State, Attempts: f.Attempts, Error: f.Error, SentAt: f.SentAt}
+	if f.State == store.SubmitForwardPending {
+		next := f.NextAt
+		s.NextAt = &next
+	}
+	return s
 }
 
 // SubmitURL returns the address of a submission link from the address

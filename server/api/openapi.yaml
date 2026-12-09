@@ -1497,6 +1497,23 @@ components:
           type: array
           items: {$ref: "#/components/schemas/Seller"}
         total: {type: integer, description: All sellers that match; more than listed when the limit cut them.}
+    ForwardState:
+      type: object
+      description: >-
+        The forward of an invoice uploaded through a submission link with a
+        forward address (forward_to); only valid invoices are forwarded.
+      required: [to, link_id, state, attempts]
+      properties:
+        to: {type: string, format: email}
+        link_id: {type: string}
+        state:
+          type: string
+          enum: [pending, sent, failed, skipped]
+          description: "skipped: the same invoice file was forwarded before (error names that check)."
+        attempts: {type: integer}
+        error: {type: string, description: The last attempt's error, or why it was skipped.}
+        sent_at: {type: string, format: date-time}
+        next_attempt_at: {type: string, format: date-time, description: When a pending forward is tried next.}
     CallbackState:
       type: object
       required: [url, state, attempts, max_attempts]
@@ -1545,6 +1562,7 @@ components:
         callback: {$ref: "#/components/schemas/CallbackState"}
         batch_id: {type: string, description: The batch the job is a file of.}
         origin: {type: string, enum: [mail, link], description: "Where the job came from: mail, an attachment of the e-mail ingestion; link, an upload through a submission link. Left out for the API and the panel."}
+        forward: {$ref: "#/components/schemas/ForwardState"}
         repeat_of: {type: string, description: "The id of the tenant's first job of the same invoice (seller identifier BT-31 or BT-32 and invoice number BT-1), if that came before this one: this job is a repeat. Gone with that job's row."}
         report: {$ref: "#/components/schemas/CheckResult"}
     InvoiceFacts:

@@ -115,6 +115,11 @@ func TestSubmitForward(t *testing.T) {
 		t.Errorf("job page: %.5000s", body)
 	}
 
+	var jr api.JobResponse
+	if resp := f.apiJSON(t, "GET", "acme", "/jobs/"+first, "", &jr); resp.StatusCode != 200 || jr.Forward == nil ||
+		jr.Forward.State != store.SubmitForwardSent || jr.Forward.To != "ap@acme.test" || jr.Forward.SentAt == nil || jr.Forward.Link != ls[0].ID {
+		t.Errorf("API job: %s %+v", resp.Status, jr.Forward)
+	}
 	// The same file again: not sent twice. An invalid one: not sent.
 	resp, body = f.submit(t, link, valid)
 	if resp.StatusCode != 200 || !strings.Contains(body, "it was passed on before") {

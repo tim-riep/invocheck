@@ -252,6 +252,8 @@ func TestOpenAPISchemas(t *testing.T) {
 		"SubmitLinkRequest": SubmitLinkRequest{},
 		"SubmitLink":        SubmitLinkResponse{},
 		"SubmitLinkList":    SubmitLinkListResponse{},
+		"SubmitLinkPatch":   SubmitLinkPatch{},
+		"ForwardState":      ForwardState{},
 		"JobList":           ListResponse{},
 		"CheckResult":       CheckResponse{},
 		"Finding":           invocheck.Finding{},
