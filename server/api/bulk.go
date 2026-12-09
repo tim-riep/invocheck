@@ -22,10 +22,11 @@ const (
 	BulkReopen   = "reopen"
 	BulkAssign   = "assign"
 	BulkUnassign = "unassign"
+	BulkDelete   = "delete"
 )
 
 // BulkActions are the actions of a bulk change, in the panel's order.
-var BulkActions = []string{BulkHandle, BulkReopen, BulkAssign, BulkUnassign}
+var BulkActions = []string{BulkHandle, BulkReopen, BulkAssign, BulkUnassign, BulkDelete}
 
 // MaxBulk is the most checks one bulk change takes.
 const MaxBulk = 200
@@ -71,7 +72,8 @@ type Bulk struct {
 // in order) as by: handle marks each finished check as handled with the
 // note (one handled already keeps its mark and is unchanged), reopen
 // opens it again, assign gives it to the enabled user with
-// the address email, unassign makes it nobody's. Each check gets its
+// the address email, unassign makes it nobody's, delete removes it with
+// its files in any state (also expired, like DELETE /jobs/{id}). Each check gets its
 // result; an assignee gets one mail for all the checks newly given to it.
 // ErrBadBulk, store.ErrBadNote and store.ErrBadAssignee refuse the whole
 // change before any check is changed; another error stops it after the
@@ -145,6 +147,17 @@ type bulkOne struct {
 }
 
 func (b Bulk) one(ctx context.Context, t *tenancy.Tenant, by, action, id, note, email string) (bulkOne, error) {
+	if action == BulkDelete {
+		err := b.Jobs.Delete(ctx, t.ID, id)
+		switch {
+		case errors.Is(err, jobs.ErrNotFound):
+			return bulkOne{result: BulkNotFound}, nil
+		case err != nil:
+			return bulkOne{}, err
+		}
+		b.Audit(store.AuditJobDelete, id, "")
+		return bulkOne{result: BulkDone}, nil
+	}
 	j, err := b.Jobs.Get(ctx, t.ID, id)
 	switch {
 	case errors.Is(err, jobs.ErrNotFound):
@@ -249,7 +262,7 @@ func (o Options) bulkJobs(w http.ResponseWriter, r *http.Request) {
 	case err == nil:
 	case errors.Is(err, ErrBadBulk):
 		httpx.Error(w, http.StatusBadRequest, "bad_request",
-			fmt.Sprintf("action: one of handle, reopen, assign, unassign; ids: 1 to %d job ids", MaxBulk))
+			fmt.Sprintf("action: one of handle, reopen, assign, unassign, delete; ids: 1 to %d job ids", MaxBulk))
 		return
 	case errors.Is(err, store.ErrBadNote):
 		httpx.Error(w, http.StatusBadRequest, "bad_request", fmt.Sprintf("note: text of at most %d bytes", store.MaxHandledNote))

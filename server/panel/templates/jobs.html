@@ -62,6 +62,7 @@
     <input type="text" name="note" maxlength="1000" placeholder="{{.T "job.handled_note_hint"}}">
   </label>
   <label class="check"><input type="checkbox" name="all" value="1"> {{.T "jobs.bulk_all" .Data.MaxBulk}}</label>
+  <label class="check"><input type="checkbox" name="confirm" value="delete"> {{.T "jobs.bulk_confirm"}}</label>
   <button type="submit">{{.T "jobs.bulk_apply"}}</button>
   {{if .Data.Selected}}<a href="{{.Base}}/jobs?{{.Data.BackURL}}">{{.T "jobs.bulk_select_none"}}</a>{{else}}<a href="{{.Base}}/jobs?{{.Data.SelectAll}}">{{.T "jobs.bulk_select_all"}}</a>{{end}}
 </form>

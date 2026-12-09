@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net"
 	"net/http"
 	"net/url"
@@ -161,7 +162,7 @@ func TestPanelBulk(t *testing.T) {
 	if loc := bulk(url.Values{"action": {"handle"}, "all": {"1"}}); !strings.Contains(loc, "bulk_error=none") {
 		t.Errorf("all of an empty filter: %q", loc)
 	}
-	resp, body := br.post("/acme/panel/jobs/bulk", url.Values{"action": {"delete"}, "id": {a}})
+	resp, body := br.post("/acme/panel/jobs/bulk", url.Values{"action": {"drop"}, "id": {a}})
 	wantStatus(t, "unknown action", resp, body, http.StatusBadRequest)
 
 	es, _ := f.db.AuditEvents(ctx, store.AuditFilter{Tenant: acme.ID, Action: store.AuditJobHandled, Limit: 10})
@@ -217,7 +218,7 @@ func TestBulkAPI(t *testing.T) {
 	for i := range many {
 		many[i] = `"j` + string(rune('a'+i%26)) + strings.Repeat("x", i/26) + `"`
 	}
-	for _, bad := range []string{``, `{}`, `[]`, `{"action":"handle"}`, `{"action":"handle","ids":[]}`, `{"action":"delete","ids":["` + a + `"]}`,
+	for _, bad := range []string{``, `{}`, `[]`, `{"action":"handle"}`, `{"action":"handle","ids":[]}`, `{"action":"drop","ids":["` + a + `"]}`,
 		`{"action":"assign","ids":["` + a + `"]}`, `{"action":"handle","ids":["` + a + `"],"x":1}`,
 		`{"action":"handle","ids":[` + strings.Join(many, ",") + `]}`,
 		`{"action":"handle","ids":["` + a + `"],"note":"` + strings.Repeat("x", store.MaxHandledNote+1) + `"}`} {
@@ -290,5 +291,75 @@ func TestBulkKeepsMarks(t *testing.T) {
 	}
 	if !found {
 		t.Errorf("history lost the seller's assignment: %+v", hs)
+	}
+}
+
+// Bulk delete removes the ticked checks with their files, in the panel
+// only with its confirmation ticked as well, each in the audit log; the
+// API deletes another tenant's check as not found; a deleted check is
+// gone from the list and its page.
+func TestBulkDelete(t *testing.T) {
+	f := newPanelServer(t, nil, true)
+	ctx := context.Background()
+	acme, _ := f.db.TenantBySlug(ctx, "acme")
+	a := f.checkHTML(t, "acme", bulkInvalid, false)
+	b := f.checkHTML(t, "acme", bulkInvalid, false)
+	c := f.checkHTML(t, "acme", bulkInvalid, false)
+	beta := f.checkHTML(t, "beta", bulkInvalid, false)
+
+	br := f.english(t)
+	br.login("acme", "member@acme.test")
+	if _, body := br.get("/acme/panel/jobs"); !strings.Contains(body, `<option value="delete">Delete (with their files)</option>`) ||
+		!strings.Contains(body, `name="confirm" value="delete"`) {
+		t.Fatalf("no delete in the bulk form:\n%.6000s", body)
+	}
+	post := func(form url.Values) string {
+		t.Helper()
+		form.Set("back", "verdict=invalid")
+		resp, body := br.post("/acme/panel/jobs/bulk", form)
+		if resp.StatusCode != http.StatusSeeOther {
+			t.Fatalf("bulk %v: %s %s", form, resp.Status, body)
+		}
+		return resp.Header.Get("Location")
+	}
+	if loc := post(url.Values{"action": {"delete"}, "id": {a, b}}); loc != "/acme/panel/jobs?bulk_error=confirm&verdict=invalid" {
+		t.Fatalf("without confirmation: %q", loc)
+	}
+	if _, err := f.db.Job(ctx, acme.ID, a); err != nil {
+		t.Fatalf("deleted without confirmation: %v", err)
+	}
+	loc := post(url.Values{"action": {"delete"}, "id": {a, b, beta}, "confirm": {"delete"}})
+	if loc != "/acme/panel/jobs?deleted=1&done=2&of=3&verdict=invalid" {
+		t.Fatalf("delete: %q", loc)
+	}
+	_, body := br.get(loc)
+	if !strings.Contains(body, "2 of 3 selected checks deleted.") || strings.Contains(body, "/jobs/"+a+`"`) || !strings.Contains(body, "/jobs/"+c+`"`) {
+		t.Errorf("list after deleting:\n%.6000s", body)
+	}
+	for _, id := range []string{a, b} {
+		if _, err := f.db.Job(ctx, acme.ID, id); !errors.Is(err, store.ErrNotFound) {
+			t.Errorf("%s still there: %v", id, err)
+		}
+		if resp, _ := br.get("/acme/panel/jobs/" + id); resp.StatusCode != http.StatusNotFound {
+			t.Errorf("page of %s: %s", id, resp.Status)
+		}
+	}
+	betaT, _ := f.db.TenantBySlug(ctx, "beta")
+	if _, err := f.db.Job(ctx, betaT.ID, beta); err != nil {
+		t.Errorf("beta's check deleted by acme: %v", err)
+	}
+	evs, err := f.db.AuditEvents(ctx, store.AuditFilter{Tenant: acme.ID, Action: store.AuditJobDelete, Limit: 10})
+	if err != nil || len(evs) != 2 || evs[0].Actor != "member@acme.test" {
+		t.Errorf("audit %v, %v", evs, err)
+	}
+
+	var res api.BulkResult
+	if resp := f.apiJSON(t, "POST", "acme", "/jobs/bulk", `{"action":"delete","ids":["`+c+`","`+beta+`","`+a+`"]}`, &res); resp.StatusCode != 200 ||
+		res.Done != 1 || len(res.Results) != 3 || res.Results[0] != (api.BulkItem{ID: c, Result: api.BulkDone}) ||
+		res.Results[1].Result != api.BulkNotFound || res.Results[2].Result != api.BulkNotFound {
+		t.Fatalf("API delete: %d %+v", resp.StatusCode, res)
+	}
+	if _, err := f.db.Job(ctx, acme.ID, c); !errors.Is(err, store.ErrNotFound) {
+		t.Errorf("%s still there: %v", c, err)
 	}
 }

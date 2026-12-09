@@ -16,6 +16,8 @@ func TestBulkMessage(t *testing.T) {
 		{"bulk_error=none", "", "Tick at least one check."},
 		{"bulk_error=many", "", "More than 200 checks match the filters; narrow them down."},
 		{"bulk_error=note", "", "The note may have at most 1000 bytes of text."},
+		{"bulk_error=confirm", "", "To delete the checks, tick the box that confirms it as well."},
+		{"done=2&of=3&deleted=1", "2 of 3 selected checks deleted.", ""},
 		{"", "", ""},
 	} {
 		q, _ := url.ParseQuery(tc.q)

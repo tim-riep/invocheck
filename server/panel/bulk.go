@@ -16,6 +16,8 @@ const (
 	bulkErrNote = "note" // the note is too long
 	bulkErrUser = "user" // no enabled user has the address
 	bulkErrMany = "many" // more than api.MaxBulk checks match the filters
+	// bulkErrConfirm: delete without its confirmation ticked.
+	bulkErrConfirm = "confirm"
 )
 
 // bulkJobs applies the form's action to the ticked checks (fields id),
@@ -54,6 +56,12 @@ func (p *Panel) bulkJobs(w http.ResponseWriter, r *http.Request, rq *request) {
 		}
 	}
 	action := r.PostFormValue("action")
+	if action == api.BulkDelete && r.PostFormValue("confirm") != "delete" {
+		// Deleting cannot be undone: the box must be ticked as well.
+		page.Set("bulk_error", bulkErrConfirm)
+		http.Redirect(w, r, rq.base+"/jobs?"+page.Encode(), http.StatusSeeOther)
+		return
+	}
 	email := r.PostFormValue("email")
 	if email == "" {
 		email = rq.session.User.Email
@@ -66,6 +74,9 @@ func (p *Panel) bulkJobs(w http.ResponseWriter, r *http.Request, rq *request) {
 	case err == nil:
 		page.Set("done", strconv.Itoa(res.Done))
 		page.Set("of", strconv.Itoa(len(res.Results)))
+		if action == api.BulkDelete {
+			page.Set("deleted", "1")
+		}
 	case errors.Is(err, api.ErrBadBulk) && len(ids) == 0:
 		page.Set("bulk_error", bulkErrNone)
 	case errors.Is(err, api.ErrBadBulk):
@@ -98,10 +109,16 @@ func bulkMessage(v *view, q url.Values) {
 	case bulkErrMany:
 		v.Error = v.T("jobs.bulk_many", api.MaxBulk)
 		return
+	case bulkErrConfirm:
+		v.Error = v.T("jobs.bulk_confirm_missing")
+		return
 	}
 	done, err1 := strconv.Atoi(q.Get("done"))
 	of, err2 := strconv.Atoi(q.Get("of"))
 	if err1 == nil && err2 == nil && done >= 0 && of >= done && of <= api.MaxBulk {
 		v.Flash = v.T("jobs.bulk_done", done, of)
+		if q.Get("deleted") == "1" {
+			v.Flash = v.T("jobs.bulk_deleted", done, of)
+		}
 	}
 }
