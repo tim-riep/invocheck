@@ -2,7 +2,9 @@ package mail
 
 import (
 	"context"
+	"fmt"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -89,6 +91,79 @@ func TestForward(t *testing.T) {
 		if !strings.Contains(body, want) {
 			t.Errorf("forward of all lacks %q:\n%s", want, body)
 		}
+	}
+}
+
+// An invoice the mailbox had received valid before is not forwarded
+// again in the mode valid (the mail is skipped, its text says why); in
+// the mode all it is, marked as a repeat.
+func TestForwardRepeats(t *testing.T) {
+	ctx := context.Background()
+	db, tn, m, w := setup(t)
+	w.keyed = true
+	// Each mail a minute after the last, so the checks have an order.
+	var off atomic.Int64
+	db.Now = func() time.Time { return time.Now().Add(time.Duration(off.Load())) }
+	u, imapPort := fakeIMAP(t, "invoices@acme.test", "pw")
+	be, smtpPort := fakeSMTP(t, "invoices@acme.test", "pw")
+	a := &store.MailAccount{TenantID: tn.ID, Enabled: true, Host: "127.0.0.1", Port: imapPort, Security: store.MailPlain,
+		Username: "invoices@acme.test", Auth: store.MailAuthPassword, Secret: "p:pw", Folder: "INBOX",
+		Interval: time.Minute, Reply: store.MailReplyNone, SMTPHost: "127.0.0.1", SMTPPort: smtpPort,
+		SMTPSecurity: store.MailPlain, Forward: store.MailForwardValid, ForwardAddress: "ap@acme.test"}
+	if err := db.SetMailAccount(ctx, a); err != nil {
+		t.Fatal(err)
+	}
+	p := poller(db, m, nil)
+	n := 0
+	send := func() *store.MailMessage {
+		t.Helper()
+		n++
+		off.Add(int64(time.Minute))
+		if err := db.SetMailAccount(ctx, a); err != nil { // due again
+			t.Fatal(err)
+		}
+		appendMail(t, u, strings.Replace(invoiceMail, "<42@example.com>", fmt.Sprintf("<r%d@example.com>", n), 1))
+		newest := func() *store.MailMessage {
+			msgs, _ := db.MailMessages(ctx, tn.ID, 10)
+			var last *store.MailMessage
+			for _, mm := range msgs {
+				if last == nil || mm.ID > last.ID {
+					last = mm
+				}
+			}
+			return last
+		}
+		p.RunOnce(ctx)
+		for _, id := range newest().Jobs {
+			waitDone(t, db, tn.ID, id)
+		}
+		p.RunOnce(ctx)
+		return newest()
+	}
+	first := send()
+	if first.ForwardState != store.ReplySent || len(be.received()) != 1 {
+		t.Fatalf("first mail: %+v, forwards %d", first, len(be.received()))
+	}
+	again := send()
+	if again.ForwardState != store.ForwardSkipped || again.Forwarded != 0 || len(be.received()) != 1 {
+		t.Fatalf("the same invoice again: %+v, forwards %d", again, len(be.received()))
+	}
+	j, err := db.Job(ctx, tn.ID, again.Jobs[0])
+	if err != nil || j.RepeatOf != first.Jobs[0] {
+		t.Fatalf("repeat of %q %v, want %s", j.RepeatOf, err, first.Jobs[0])
+	}
+	if text := ForwardText(again, []*store.Job{j}, nil, map[string]string{j.ID: first.Jobs[0]}); !strings.Contains(text,
+		"not forwarded, received valid before in check "+first.Jobs[0]) {
+		t.Errorf("text: %s", text)
+	}
+
+	a.Forward = store.MailForwardAll
+	if all := send(); all.ForwardState != store.ReplySent || len(be.received()) != 2 {
+		t.Fatalf("mode all: %+v, forwards %d", all, len(be.received()))
+	}
+	body := strings.NewReplacer("=\r\n", "", "=\n", "").Replace(string(be.received()[1].data)) // soft line breaks
+	if !strings.Contains(body, "attached, a repeat of check "+first.Jobs[0]) {
+		t.Errorf("forward of a repeat:\n%s", body)
 	}
 }
 

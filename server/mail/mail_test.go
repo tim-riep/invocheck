@@ -3,7 +3,9 @@ package mail
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"errors"
+	"fmt"
 	"io"
 	"log"
 	"log/slog"
@@ -36,19 +38,29 @@ type worker struct {
 	modes []string
 	// invalidPDF answers PDFs invalid.
 	invalidPDF bool
+	// keyed gives a valid report a BillingDocument whose counting key
+	// is the input's hash, so the same file is the same invoice.
+	keyed bool
 }
 
 func (w *worker) Check(_ context.Context, req checker.Request) (*invocheck.Report, error) {
 	w.mu.Lock()
 	w.modes = append(w.modes, req.Mode)
 	invalid := w.invalidPDF && bytes.HasPrefix(req.Data, []byte("%PDF"))
+	keyed := w.keyed
 	w.mu.Unlock()
 	if invalid {
 		return &invocheck.Report{Verdict: invocheck.VerdictInvalid, Duration: time.Millisecond,
 			HTML: []byte("<html><body>bad report</body></html>")}, nil
 	}
-	return &invocheck.Report{Verdict: invocheck.VerdictValid, Valid: true, Duration: time.Millisecond,
-		HTML: []byte("<html><body>report</body></html>")}, nil
+	rep := &invocheck.Report{Verdict: invocheck.VerdictValid, Valid: true, Duration: time.Millisecond,
+		HTML: []byte("<html><body>report</body></html>")}
+	if keyed {
+		rep.Format = invocheck.UBLInvoice
+		rep.BillingDocument = fmt.Appendf(nil, `<BillingDocument><DocumentNumber>%x</DocumentNumber><Seller><VATIdentifier>DE123</VATIdentifier></Seller></BillingDocument>`,
+			sha256.Sum256(req.Data))
+	}
+	return rep, nil
 }
 
 // fakeIMAP is an in-memory IMAP server on a local port, without TLS.

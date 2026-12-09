@@ -45,7 +45,12 @@ func (p *Poller) Forwards(ctx context.Context) {
 			}
 			accounts[m.TenantID] = a
 		}
-		fwd := forwarded(m, js)
+		passed, err := p.passedBefore(ctx, m, js)
+		if err != nil {
+			p.o.Log.Error("mail: finding the invoices forwarded before", "error", err.Error())
+			continue
+		}
+		fwd := forwarded(m, js, passed)
 		state, n, errText := store.ReplySent, len(fwd), ""
 		switch {
 		case len(fwd) == 0:
@@ -53,7 +58,7 @@ func (p *Poller) Forwards(ctx context.Context) {
 		case a == nil:
 			state, n, errText = store.ReplyFailed, 0, "the mail account was removed"
 		default:
-			if err := p.forward(ctx, a, m, js, fwd); err != nil {
+			if err := p.forward(ctx, a, m, js, fwd, passed); err != nil {
 				errText, n = err.Error(), 0
 				state = store.ReplyPending
 				if m.ForwardAttempts+1 >= MaxReplyAttempts {
@@ -68,12 +73,38 @@ func (p *Poller) Forwards(ctx context.Context) {
 	}
 }
 
+// passedBefore returns, in a mode other than all, for each valid
+// invoice of the mail that the mailbox had received valid before (the
+// same seller identifier and number), the id of that earlier check: the
+// invoice was forwarded then and is not again, so the receiver does not
+// book it twice.
+func (p *Poller) passedBefore(ctx context.Context, m *store.MailMessage, js []*store.Job) (map[string]string, error) {
+	passed := map[string]string{}
+	if m.ForwardMode == store.MailForwardAll {
+		return passed, nil
+	}
+	for _, j := range js {
+		if j.State != store.StateDone || j.Summary.Verdict != "valid" {
+			continue
+		}
+		id, err := p.o.DB.EarlierValid(ctx, j, store.OriginMail)
+		if err != nil {
+			return nil, err
+		}
+		if id != "" {
+			passed[j.ID] = id
+		}
+	}
+	return passed, nil
+}
+
 // forwarded returns the jobs of a mail whose invoices are forwarded: the
-// done ones, of the verdict valid unless the mode is all.
-func forwarded(m *store.MailMessage, js []*store.Job) []*store.Job {
+// done ones, of the verdict valid unless the mode is all, and not passed
+// on before (passedBefore).
+func forwarded(m *store.MailMessage, js []*store.Job, passed map[string]string) []*store.Job {
 	var out []*store.Job
 	for _, j := range js {
-		if j.State != store.StateDone {
+		if j.State != store.StateDone || passed[j.ID] != "" {
 			continue
 		}
 		if m.ForwardMode != store.MailForwardAll && j.Summary.Verdict != "valid" {
@@ -86,14 +117,14 @@ func forwarded(m *store.MailMessage, js []*store.Job) []*store.Job {
 
 // forward sends the invoices of fwd (with their reports in the mode all)
 // to the mail's forward address.
-func (p *Poller) forward(ctx context.Context, a *store.MailAccount, m *store.MailMessage, js, fwd []*store.Job) error {
+func (p *Poller) forward(ctx context.Context, a *store.MailAccount, m *store.MailMessage, js, fwd []*store.Job, passed map[string]string) error {
 	ctx, cancel := context.WithTimeout(ctx, 2*p.o.Timeout)
 	defer cancel()
 	c, err := p.open(ctx, a)
 	if err != nil {
 		return err
 	}
-	msg, err := p.composeForward(ctx, fromAddress(a), m, js, fwd)
+	msg, err := p.composeForward(ctx, fromAddress(a), m, js, fwd, passed)
 	if err != nil {
 		return err
 	}
@@ -105,7 +136,7 @@ func (p *Poller) forward(ctx context.Context, a *store.MailAccount, m *store.Mai
 // (and, in the mode all, their HTML reports). Reply-To is the original
 // sender, so the receiver can answer the supplier; Auto-Submitted keeps
 // robots from answering it.
-func (p *Poller) composeForward(ctx context.Context, from string, m *store.MailMessage, js, fwd []*store.Job) ([]byte, error) {
+func (p *Poller) composeForward(ctx context.Context, from string, m *store.MailMessage, js, fwd []*store.Job, passed map[string]string) ([]byte, error) {
 	var h gomail.Header
 	h.SetDate(p.o.DB.Now())
 	h.SetAddressList("From", []*gomail.Address{{Name: "invocheck", Address: from}})
@@ -160,7 +191,7 @@ func (p *Poller) composeForward(ctx context.Context, from string, m *store.MailM
 	if err != nil {
 		return nil, err
 	}
-	io.WriteString(tw, ForwardText(m, js, fwd))
+	io.WriteString(tw, ForwardText(m, js, fwd, passed))
 	tw.Close()
 	for _, f := range files {
 		var ah gomail.AttachmentHeader
@@ -194,8 +225,9 @@ func (p *Poller) read(ctx context.Context, j *store.Job, name string) ([]byte, e
 }
 
 // ForwardText is the text of a forward: where the mail came from and a
-// line per invoice of it, forwarded or not.
-func ForwardText(m *store.MailMessage, js, fwd []*store.Job) string {
+// line per invoice of it, forwarded or not; passed are the invoices
+// forwarded before (passedBefore), and a repeat names its first check.
+func ForwardText(m *store.MailMessage, js, fwd []*store.Job, passed map[string]string) string {
 	var b strings.Builder
 	sent := map[string]bool{}
 	for _, j := range fwd {
@@ -216,8 +248,14 @@ func ForwardText(m *store.MailMessage, js, fwd []*store.Job) string {
 			verdict = j.Summary.Verdict
 		}
 		mark := "not forwarded"
-		if sent[j.ID] {
+		switch {
+		case sent[j.ID]:
 			mark = "attached"
+		case passed[j.ID] != "":
+			mark = "not forwarded, received valid before in check " + passed[j.ID]
+		}
+		if j.RepeatOf != "" && passed[j.ID] == "" {
+			mark += ", a repeat of check " + j.RepeatOf
 		}
 		fmt.Fprintf(&b, "- %s: %s, check %s, %s\n", name, orDash(verdict), j.ID, mark)
 	}
