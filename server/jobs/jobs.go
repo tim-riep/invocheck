@@ -1249,8 +1249,25 @@ func summary(tenantID int64, rep *invocheck.Report) store.Summary {
 	return store.Summary{
 		Verdict: rep.Verdict.String(), Valid: &valid, Format: rep.Format.String(),
 		EN16931: rep.EN16931, CIUS: rep.CIUS, Duration: &dur,
-		Key: measure.FromReport(tenantID, "", rep).KeyHash, Invoice: invoiceFacts(rep),
+		Key: measure.FromReport(tenantID, "", rep).KeyHash, Invoice: invoiceFacts(rep), Rules: fatalRules(rep),
 	}
+}
+
+// fatalRules returns the rules of the fatal findings of rep, a finding
+// without a rule by its source ("schema"); the store keeps each once.
+func fatalRules(rep *invocheck.Report) []string {
+	var rs []string
+	for _, f := range rep.Findings {
+		if f.Severity != invocheck.Fatal {
+			continue
+		}
+		if f.Rule != "" {
+			rs = append(rs, f.Rule)
+		} else {
+			rs = append(rs, f.Source.String())
+		}
+	}
+	return rs
 }
 
 // cleanName keeps the base of a client's file name, at most 200 bytes of

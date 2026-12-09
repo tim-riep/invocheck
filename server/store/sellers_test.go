@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"fmt"
+	"strings"
 	"testing"
 	"time"
 )
@@ -20,30 +21,30 @@ func TestSellers(t *testing.T) {
 	tn, _ := d.CreateTenant(ctx, "acme", "Acme")
 	other, _ := d.CreateTenant(ctx, "other", "Other")
 	n := 0
-	add := func(tenant int64, state, seller, verdict string, age, ttl time.Duration) {
+	add := func(tenant int64, state, seller, verdict string, age, ttl time.Duration, rules ...string) {
 		t.Helper()
 		n++
 		d.Now = func() time.Time { return now.Add(-age) }
 		j := &Job{ID: fmt.Sprintf("%026d", n), TenantID: tenant, Mode: ModeSync, State: state,
-			ExpiresAt: now.Add(ttl), Summary: Summary{Verdict: verdict, Invoice: Invoice{Seller: seller, Number: "x"}}}
+			ExpiresAt: now.Add(ttl), Summary: Summary{Verdict: verdict, Invoice: Invoice{Seller: seller, Number: "x"}, Rules: rules}}
 		if err := d.CreateJob(ctx, j); err != nil {
 			t.Fatal(err)
 		}
 		d.Now = func() time.Time { return now }
 	}
 	h := time.Hour
-	add(tn.ID, StateDone, "Müller GmbH", "invalid", 5*h, h)
-	add(tn.ID, StateDone, "Müller GmbH", "reject", 4*h, h)
+	add(tn.ID, StateDone, "Müller GmbH", "invalid", 5*h, h, "BR-DE-15", "BR-CO-10", "BR-DE-15", "", "BR 1")
+	add(tn.ID, StateDone, "Müller GmbH", "reject", 4*h, h, "schema", "BR-DE-15")
 	add(tn.ID, StateDone, "Müller GmbH", "valid", 3*h, h)
 	add(tn.ID, StateDone, "Alpha AG", "valid", 1*h, h)
 	add(tn.ID, StateDone, "Alpha AG", "valid", 2*h, h)
 	add(tn.ID, StateDone, "Alpha AG", "unchecked", 2*h, h)
 	add(tn.ID, StateDone, "Beta SA", "invalid", 6*h, h)
-	add(tn.ID, StateDone, "Beta SA", "invalid", 7*h, -h) // past its expiry
+	add(tn.ID, StateDone, "Beta SA", "invalid", 7*h, -h, "BR-1") // past its expiry
 	add(tn.ID, StateDone, "Gone Ltd", "invalid", 7*h, -h)
 	add(tn.ID, StateQueued, "Queued Ltd", "", 0, h)
 	add(tn.ID, StateDone, "", "invalid", 0, h)
-	add(other.ID, StateDone, "Müller GmbH", "invalid", 0, h)
+	add(other.ID, StateDone, "Müller GmbH", "invalid", 0, h, "BR-DE-15")
 
 	names := func(f SellerFilter) ([]string, int) {
 		t.Helper()
@@ -85,6 +86,13 @@ func TestSellers(t *testing.T) {
 		m.ProblemShare() != 66 || !m.Last.Equal(now.Add(-3*h)) {
 		t.Errorf("Müller %+v", m)
 	}
+	// Each rule once a job, the most checks first, cut to TopRules.
+	if fmt.Sprint(m.Rules) != "[{BR-DE-15 2} {BR-CO-10 1} {BR_1 1}]" {
+		t.Errorf("Müller's rules %v", m.Rules)
+	}
+	if ss, _, _ := d.Sellers(ctx, tn.ID, SellerFilter{Query: "beta"}); len(ss) != 1 || ss[0].Rules != nil {
+		t.Errorf("Beta's rules (past expiry): %+v", ss)
+	}
 	ss, _, _ = d.Sellers(ctx, tn.ID, SellerFilter{Query: "alpha"})
 	if a := ss[0]; a.Checks != 3 || a.Valid != 2 || a.Unchecked != 1 || a.ProblemShare() != 0 {
 		t.Errorf("Alpha %+v", a)
@@ -109,5 +117,22 @@ func TestSellers(t *testing.T) {
 	}
 	if n := jobsOf("Gone Ltd"); n != 0 {
 		t.Errorf("jobs of Gone Ltd: %d", n)
+	}
+}
+
+func TestCleanRules(t *testing.T) {
+	long := strings.Repeat("R", 70)
+	for _, c := range []struct {
+		in   []string
+		want string
+	}{
+		{nil, ""},
+		{[]string{"", "b", "a", "b"}, "a b"},
+		{[]string{"BR 1\t2", long}, "BR_1_2 " + long[:64]},
+		{[]string{"k", "j", "i", "h", "g", "f", "e", "d", "c", "b", "a"}, "a b c d e f g h i j"},
+	} {
+		if got := cleanRules(c.in); got != c.want {
+			t.Errorf("cleanRules(%q) = %q, want %q", c.in, got, c.want)
+		}
 	}
 }

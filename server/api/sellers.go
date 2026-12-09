@@ -23,6 +23,15 @@ type SellerResponse struct {
 	Unchecked      int       `json:"unchecked"`
 	ProblemPercent int       `json:"problem_percent"`
 	LastCheck      time.Time `json:"last_check"`
+	// TopRules are the rules its invoices broke most.
+	TopRules []RuleCountResponse `json:"top_rules"`
+}
+
+// RuleCountResponse is a rule and the number of checks that found it
+// broken.
+type RuleCountResponse struct {
+	Rule   string `json:"rule"`
+	Checks int    `json:"checks"`
 }
 
 // SellersResponse is the body of GET /sellers; Total counts all sellers
@@ -69,8 +78,12 @@ func (o Options) sellers(w http.ResponseWriter, r *http.Request) {
 	}
 	resp := SellersResponse{Sellers: []SellerResponse{}, Total: total}
 	for _, s := range ss {
-		resp.Sellers = append(resp.Sellers, SellerResponse{Name: s.Name, Checks: s.Checks, Valid: s.Valid,
-			Invalid: s.Invalid, Reject: s.Reject, Unchecked: s.Unchecked, ProblemPercent: s.ProblemShare(), LastCheck: s.Last})
+		sr := SellerResponse{Name: s.Name, Checks: s.Checks, Valid: s.Valid, Invalid: s.Invalid, Reject: s.Reject,
+			Unchecked: s.Unchecked, ProblemPercent: s.ProblemShare(), LastCheck: s.Last, TopRules: []RuleCountResponse{}}
+		for _, r := range s.Rules {
+			sr.TopRules = append(sr.TopRules, RuleCountResponse{Rule: r.Rule, Checks: r.Checks})
+		}
+		resp.Sellers = append(resp.Sellers, sr)
 	}
 	httpx.JSON(w, http.StatusOK, resp)
 }

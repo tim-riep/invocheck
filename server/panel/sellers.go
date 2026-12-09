@@ -70,11 +70,23 @@ func (p *Panel) sellersCSV(w http.ResponseWriter, r *http.Request, rq *request) 
 	h.Set("Cache-Control", "private, no-store")
 	h.Set("Content-Disposition", `attachment; filename="invocheck-sellers-`+rq.tenant.Slug+`.csv"`)
 	cw := csv.NewWriter(w)
-	cw.Write([]string{"seller", "checks", "valid", "invalid", "rejected", "unchecked", "problem_percent", "last_check"})
+	cw.Write([]string{"seller", "checks", "valid", "invalid", "rejected", "unchecked", "problem_percent", "last_check", "top_rules"})
 	itoa := strconv.Itoa
 	for _, s := range ss {
 		cw.Write([]string{csvSafe(s.Name), itoa(s.Checks), itoa(s.Valid), itoa(s.Invalid), itoa(s.Reject),
-			itoa(s.Unchecked), itoa(s.ProblemShare()), s.Last.Format(time.RFC3339)})
+			itoa(s.Unchecked), itoa(s.ProblemShare()), s.Last.Format(time.RFC3339), csvSafe(rulesText(s.Rules))})
 	}
 	cw.Flush()
+}
+
+// rulesText is the rules of a seller in the CSV file: "BR-DE-15:3 BR-CO-10:1".
+func rulesText(rs []store.RuleCount) string {
+	var b strings.Builder
+	for i, r := range rs {
+		if i > 0 {
+			b.WriteByte(' ')
+		}
+		b.WriteString(r.Rule + ":" + strconv.Itoa(r.Checks))
+	}
+	return b.String()
 }

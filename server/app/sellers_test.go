@@ -28,6 +28,10 @@ func TestAPISellers(t *testing.T) {
 		Checks, Valid, Invalid, Reject, Unchecked int
 		ProblemPercent                            int       `json:"problem_percent"`
 		LastCheck                                 time.Time `json:"last_check"`
+		TopRules                                  []struct {
+			Rule   string
+			Checks int
+		} `json:"top_rules"`
 	}
 	list := func(slug, query string) ([]seller, int) {
 		t.Helper()
@@ -49,7 +53,7 @@ func TestAPISellers(t *testing.T) {
 		t.Fatalf("acme sellers %+v (%d)", ss, total)
 	}
 	if s := ss[0]; s.Name != "Seller GmbH" || s.Checks != 2 || s.Valid != 1 || s.Invalid != 1 || s.ProblemPercent != 50 ||
-		s.LastCheck.IsZero() {
+		s.LastCheck.IsZero() || len(s.TopRules) != 1 || s.TopRules[0].Rule != "BR-02" || s.TopRules[0].Checks != 1 {
 		t.Errorf("acme seller %+v", s)
 	}
 	if ss, _ := list("beta", "?order=name&limit=5&q=seller"); len(ss) != 1 || ss[0].Checks != 1 || ss[0].Invalid != 1 {
@@ -94,19 +98,19 @@ func TestPanelSellers(t *testing.T) {
 	ctx := context.Background()
 	acme, _ := f.db.TenantBySlug(ctx, "acme")
 	beta, _ := f.db.TenantBySlug(ctx, "beta")
-	add := func(tenant int64, seller, verdict string) {
+	add := func(tenant int64, seller, verdict string, rules ...string) {
 		t.Helper()
 		j := &store.Job{ID: httpx.NewID(), TenantID: tenant, Mode: store.ModeSync, State: store.StateDone,
 			ExpiresAt: time.Now().Add(time.Hour), Summary: store.Summary{Verdict: verdict,
-				Invoice: store.Invoice{Number: "N-" + verdict, Seller: seller}}}
+				Invoice: store.Invoice{Number: "N-" + verdict, Seller: seller}, Rules: rules}}
 		if err := f.db.CreateJob(ctx, j); err != nil {
 			t.Fatal(err)
 		}
 	}
 	add(acme.ID, "Good & Sons", "valid")
 	add(acme.ID, "Good & Sons", "valid")
-	add(acme.ID, "Bad <Ltd>", "invalid")
-	add(acme.ID, "Bad <Ltd>", "reject")
+	add(acme.ID, "Bad <Ltd>", "invalid", "BR-DE-15", "BR-CO-10")
+	add(acme.ID, "Bad <Ltd>", "reject", "BR-DE-15")
 	add(beta.ID, "Beta Only AG", "invalid")
 
 	br := f.browser(t)
@@ -118,7 +122,7 @@ func TestPanelSellers(t *testing.T) {
 		t.Errorf("sellers not with the most problems first (%d, %d): %.3000s", bad, good, body)
 	}
 	for _, s := range []string{"/acme/panel/jobs?seller=Bad%20%3cLtd%3e", "seller=Bad%20%3cLtd%3e&amp;verdict=reject", "100 %",
-		`aria-current="page"`, "/acme/panel/sellers.csv?order=problems"} {
+		`aria-current="page"`, "/acme/panel/sellers.csv?order=problems", "<code>BR-DE-15</code> (2), <code>BR-CO-10</code> (1)"} {
 		if !strings.Contains(body, s) {
 			t.Errorf("sellers page lacks %q: %.3000s", s, body)
 		}
@@ -145,7 +149,7 @@ func TestPanelSellers(t *testing.T) {
 	}
 	rows, err := csv.NewReader(strings.NewReader(body)).ReadAll()
 	if err != nil || len(rows) != 3 || rows[1][0] != "Bad <Ltd>" || rows[1][1] != "2" || rows[1][3] != "1" || rows[1][4] != "1" ||
-		rows[1][6] != "100" || rows[2][0] != "Good & Sons" {
+		rows[1][6] != "100" || rows[1][8] != "BR-DE-15:2 BR-CO-10:1" || rows[2][0] != "Good & Sons" || rows[2][8] != "" {
 		t.Errorf("csv %v: %q", err, body)
 	}
 

@@ -16,7 +16,7 @@
 <p><a href="{{.Base}}/sellers.csv?{{.Data.CSV}}">{{.T "sellers.csv"}}</a></p>
 {{if gt .Data.Total (len .Data.Sellers)}}<p>{{.T "sellers.more" (len .Data.Sellers) .Data.Total}}</p>{{end}}
 <table>
-<thead><tr><th>{{.T "job.seller"}}</th><th class="num">{{.T "sellers.checks"}}</th><th class="num">{{.T "verdict.valid"}}</th><th class="num">{{.T "verdict.invalid"}}</th><th class="num">{{.T "verdict.reject"}}</th><th class="num">{{.T "verdict.unchecked"}}</th><th class="num">{{.T "sellers.share"}}</th><th>{{.T "sellers.last"}}</th></tr></thead>
+<thead><tr><th>{{.T "job.seller"}}</th><th class="num">{{.T "sellers.checks"}}</th><th class="num">{{.T "verdict.valid"}}</th><th class="num">{{.T "verdict.invalid"}}</th><th class="num">{{.T "verdict.reject"}}</th><th class="num">{{.T "verdict.unchecked"}}</th><th class="num">{{.T "sellers.share"}}</th><th>{{.T "sellers.rules"}}</th><th>{{.T "sellers.last"}}</th></tr></thead>
 <tbody>
 {{range .Data.Sellers}}
 <tr>
@@ -27,10 +27,11 @@
   <td class="num">{{if .Reject}}<a href="{{$.Base}}/jobs?seller={{.Name}}&amp;verdict=reject">{{.Reject}}</a>{{else}}0{{end}}</td>
   <td class="num">{{.Unchecked}}</td>
   <td class="num">{{.ProblemShare}} %</td>
+  <td>{{range $i, $r := .Rules}}{{if $i}}, {{end}}<code>{{$r.Rule}}</code> ({{$r.Checks}}){{end}}</td>
   <td>{{date .Last}}</td>
 </tr>
 {{else}}
-<tr><td colspan="8">{{.T "sellers.none"}}</td></tr>
+<tr><td colspan="9">{{.T "sellers.none"}}</td></tr>
 {{end}}
 </tbody>
 </table>

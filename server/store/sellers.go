@@ -17,7 +17,19 @@ type Seller struct {
 	Checks, Valid, Invalid, Reject, Unchecked int
 	// Last is the creation time of its newest check.
 	Last time.Time
+	// Rules are the rules its invoices broke most (fatal findings), at
+	// most TopRules, the most checks first, ties by rule.
+	Rules []RuleCount
 }
+
+// RuleCount is a rule and the number of checks that found it broken.
+type RuleCount struct {
+	Rule   string
+	Checks int
+}
+
+// TopRules is the most rules Sellers gives a seller.
+const TopRules = 3
 
 // Problems is the number of its checks that found the invoice invalid
 // or rejected it.
@@ -110,5 +122,60 @@ func (d *DB) Sellers(ctx context.Context, tenantID int64, f SellerFilter) ([]Sel
 	if f.Limit > 0 && len(ss) > f.Limit {
 		ss = ss[:f.Limit]
 	}
+	if err := d.sellerRules(ctx, tenantID, ss); err != nil {
+		return nil, 0, err
+	}
 	return ss, total, nil
+}
+
+// sellerRules sets the Rules of ss from the fatal rules of their checks.
+func (d *DB) sellerRules(ctx context.Context, tenantID int64, ss []Seller) error {
+	if len(ss) == 0 {
+		return nil
+	}
+	at := make(map[string]int, len(ss))
+	for i, s := range ss {
+		at[s.Name] = i
+	}
+	rows, err := d.sql.QueryContext(ctx, `SELECT inv_seller, fatal_rules FROM jobs
+		WHERE tenant_id = ? AND inv_seller <> '' AND fatal_rules <> '' AND state = 'done' AND expires_at > ?`,
+		tenantID, d.now())
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	counts := make([]map[string]int, len(ss))
+	for rows.Next() {
+		var seller, rules string
+		if err := rows.Scan(&seller, &rules); err != nil {
+			return err
+		}
+		i, ok := at[seller]
+		if !ok {
+			continue
+		}
+		if counts[i] == nil {
+			counts[i] = map[string]int{}
+		}
+		for _, r := range strings.Fields(rules) {
+			counts[i][r]++
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	for i, c := range counts {
+		var rs []RuleCount
+		for r, n := range c {
+			rs = append(rs, RuleCount{Rule: r, Checks: n})
+		}
+		slices.SortFunc(rs, func(a, b RuleCount) int {
+			return cmp.Or(cmp.Compare(b.Checks, a.Checks), strings.Compare(a.Rule, b.Rule))
+		})
+		if len(rs) > TopRules {
+			rs = rs[:TopRules]
+		}
+		ss[i].Rules = rs
+	}
+	return nil
 }

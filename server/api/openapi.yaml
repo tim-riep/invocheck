@@ -1201,7 +1201,7 @@ components:
           items: {$ref: "#/components/schemas/Share"}
     Seller:
       type: object
-      required: [name, checks, valid, invalid, reject, unchecked, problem_percent, last_check]
+      required: [name, checks, valid, invalid, reject, unchecked, problem_percent, last_check, top_rules]
       properties:
         name: {type: string, description: The seller's name (BT-27) as written, at most 200 bytes.}
         checks: {type: integer, description: Its done jobs in the buffer.}
@@ -1211,6 +1211,18 @@ components:
         unchecked: {type: integer}
         problem_percent: {type: integer, description: Invalid and rejected in percent of checks, rounded down.}
         last_check: {type: string, format: date-time, description: When its newest job was created.}
+        top_rules:
+          type: array
+          description: >-
+            The rules its invoices broke most (fatal findings; one without
+            a rule by its source, such as schema), at most three, the most
+            checks first.
+          items:
+            type: object
+            required: [rule, checks]
+            properties:
+              rule: {type: string}
+              checks: {type: integer, description: Its checks that found the rule broken.}
     SellerList:
       type: object
       required: [sellers, total]
