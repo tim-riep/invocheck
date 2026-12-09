@@ -2,7 +2,7 @@
 <p>{{.T "links.intro"}}</p>
 {{with .Data.List}}
 <table>
-<thead><tr><th scope="col">{{$.T "col.name"}}</th><th scope="col">{{$.T "share.link"}}</th><th scope="col">{{$.T "share.by"}}</th><th scope="col">{{$.T "col.created"}}</th><th scope="col">{{$.T "links.expires"}}</th><th scope="col">{{$.T "links.uploads"}}</th><th scope="col">{{$.T "col.status"}}</th><th></th></tr></thead>
+<thead><tr><th scope="col">{{$.T "col.name"}}</th><th scope="col">{{$.T "share.link"}}</th><th scope="col">{{$.T "share.by"}}</th><th scope="col">{{$.T "col.created"}}</th><th scope="col">{{$.T "links.expires"}}</th><th scope="col">{{$.T "links.uploads"}}</th>{{if $.Data.Forward}}<th scope="col">{{$.T "links.forward"}}</th>{{end}}<th scope="col">{{$.T "col.status"}}</th><th></th></tr></thead>
 <tbody>
 {{range .}}
 <tr>
@@ -12,6 +12,7 @@
   <td>{{date .CreatedAt}}</td>
   <td>{{date .ExpiresAt}}</td>
   <td>{{.Uploads}}{{if .LastUse}} · {{date .LastUse}}{{end}}</td>
+  {{if $.Data.Forward}}<td><form class="inline" method="post" action="{{$.Base}}/links/{{.ID}}/forward"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="email" name="forward_to" value="{{.ForwardTo}}" maxlength="254" aria-label="{{$.T "links.forward"}}: {{.Name}}"> <button type="submit">{{$.T "links.forward_save"}}</button></form></td>{{end}}
   <td>{{if .Live}}{{$.T "keys.active"}}{{else}}{{$.T "links.expired"}}{{end}}</td>
   <td><form method="post" action="{{$.Base}}/links/{{.ID}}/delete"><input type="hidden" name="csrf" value="{{$.CSRF}}"><button class="danger" type="submit">{{$.T "links.delete"}}</button></form></td>
 </tr>
@@ -23,6 +24,8 @@
 <form class="card" method="post" action="{{.Base}}/links">
   <input type="hidden" name="csrf" value="{{.CSRF}}">
   <label>{{.T "links.name"}} <input name="name" maxlength="100" required></label>
+  {{if .Data.Forward}}<label>{{.T "links.forward"}} <input type="email" name="forward_to" maxlength="254"></label>
+  <small>{{.T "links.forward_hint"}}</small>{{end}}
   <label>{{.T "share.days"}} <input type="number" name="days" min="1" max="{{.Data.Max}}" value="{{.Data.Days}}" required></label>
   <button type="submit">{{.T "links.create"}}</button>
 </form>

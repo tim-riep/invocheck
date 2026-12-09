@@ -1,10 +1,12 @@
 {{define "content"}}
 {{with .Data}}{{if .Action}}
 <p>{{$.T "submit.intro" .Name}}</p>
+{{if .Forwards}}<p>{{$.T "submit.fwd_intro" $.Tenant.Name}}</p>{{end}}
 {{if .Verdict}}
 <section class="card" aria-labelledby="result-h">
 <h2 id="result-h">{{$.T "submit.result"}}</h2>
 <p>{{.File}}: <span class="verdict {{.Verdict}}">{{$.T (print "verdict." .Verdict)}}</span></p>
+{{if .Forwards}}{{if eq .Verdict "valid"}}{{if eq .Forward "sent"}}<p>{{$.T "submit.fwd_sent" $.Tenant.Name}}</p>{{else if eq .Forward "skipped"}}<p>{{$.T "submit.fwd_skipped"}}</p>{{else if .Forward}}<p>{{$.T "submit.fwd_pending" $.Tenant.Name}}</p>{{end}}{{else}}<p>{{$.T "submit.fwd_not"}}</p>{{end}}{{end}}
 {{if .Report}}<p><a href="{{.Report}}" rel="noreferrer">{{$.T "submit.report"}}</a></p><p>{{$.T "submit.report_hint"}}</p>{{end}}
 </section>
 {{end}}

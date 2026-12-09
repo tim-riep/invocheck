@@ -322,6 +322,7 @@ func (p *Panel) routes() {
 		handle("GET /panel/links", owner, p.linksPage)
 		handle("POST /panel/links", owner, p.createLink)
 		handle("POST /panel/links/{id}/delete", owner, p.deleteLink)
+		handle("POST /panel/links/{id}/forward", owner, p.setLinkForward)
 	}
 	handle("GET /panel/settings", owner, p.settingsPage)
 	handle("POST /panel/settings", owner, p.saveSettings)
@@ -472,6 +473,9 @@ type view struct {
 	// ReportMail is the form and the list of the mails of the report of
 	// the job of the page (nil: none).
 	ReportMail *reportMailView
+	// Forward is the forward of a check uploaded through a submission
+	// link to the link's address (nil none).
+	Forward *store.SubmitForward
 	// SameInvoice is the number of the tenant's checks of the invoice of
 	// the job of the page (seller identifier and number), the job
 	// included, at most maxSameInvoice; 0 if the invoice has no such key.

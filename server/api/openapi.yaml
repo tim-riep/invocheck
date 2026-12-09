@@ -394,6 +394,27 @@ paths:
         "404": {$ref: "#/components/responses/NotFound"}
         "429": {$ref: "#/components/responses/TooManyRequests"}
         "500": {$ref: "#/components/responses/InternalError"}
+    patch:
+      operationId: updateSubmitLink
+      tags: [submit-links]
+      summary: Set or clear the forward address of a submission link
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/SubmitLinkPatch"}
+      responses:
+        "200":
+          description: The link as changed.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/SubmitLink"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+        "500": {$ref: "#/components/responses/InternalError"}
   /api/v1/sellers:
     get:
       operationId: listSellers
@@ -1374,6 +1395,20 @@ components:
       properties:
         name: {type: string, maxLength: 100, description: Whom the link is for, such as the supplier.}
         days: {type: integer, minimum: 1, maximum: 730, default: 90, description: Days the link is valid.}
+        forward_to:
+          type: string
+          format: email
+          description: >-
+            Where each valid invoice uploaded through the link is mailed as
+            submitted, such as the accounts payable inbox; invalid ones are
+            not, nor an invoice file the tenant forwarded before. Only where
+            the server mails (notify.smtp_host; else 400).
+    SubmitLinkPatch:
+      type: object
+      required: [forward_to]
+      additionalProperties: false
+      properties:
+        forward_to: {type: string, description: "The forward address (see SubmitLinkRequest); an empty string stops forwarding."}
     SubmitLink:
       type: object
       required: [id, name, hint, created_at, expires_at, expired, uploads]
@@ -1388,6 +1423,7 @@ components:
         expired: {type: boolean}
         uploads: {type: integer}
         last_upload_at: {type: string, format: date-time}
+        forward_to: {type: string, format: email, description: Where the valid invoices uploaded through the link are forwarded.}
     SubmitLinkList:
       type: object
       required: [links]

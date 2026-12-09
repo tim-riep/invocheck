@@ -95,3 +95,5 @@ td.share { width: 176px; vertical-align: middle; }
 .logout a { color: inherit; }
 ul.codes { columns: 2; list-style: none; padding: 0; }
 .qr svg { display: block; width: 14rem; max-width: 100%; height: auto; margin: 0.5rem 0; }
+form.inline { display: flex; flex-wrap: wrap; gap: .25rem; align-items: center; max-width: none; margin: 0; padding: 0; border: 0; background: none; }
+form.inline input { min-width: 12rem; flex: 1; }

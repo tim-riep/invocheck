@@ -36,6 +36,8 @@ type SubmitLinkStore interface {
 	CreateSubmitLink(ctx context.Context, tenantID int64, id, name, hash, hint string, expires time.Time, by string) (*store.SubmitLink, error)
 	SubmitLinks(ctx context.Context, tenantID int64) ([]*store.SubmitLink, error)
 	DeleteSubmitLink(ctx context.Context, tenantID int64, id string) (string, error)
+	SubmitLink(ctx context.Context, tenantID int64, id string) (*store.SubmitLink, error)
+	SetSubmitLinkForward(ctx context.Context, tenantID int64, id, to string) error
 }
 
 // SubmitURL returns the address of a submission link from the address
@@ -56,6 +58,14 @@ func ValidSubmitLinkName(name string) bool {
 type SubmitLinkRequest struct {
 	Name string `json:"name"`
 	Days int    `json:"days,omitempty"`
+	// ForwardTo is where the valid invoices uploaded through the link
+	// are mailed ("" nowhere).
+	ForwardTo string `json:"forward_to,omitempty"`
+}
+
+// SubmitLinkPatch is the body of PATCH /submit-links/{id}.
+type SubmitLinkPatch struct {
+	ForwardTo *string `json:"forward_to"`
 }
 
 // SubmitLinkResponse is a submission link. URL, with the token, is only
@@ -71,6 +81,7 @@ type SubmitLinkResponse struct {
 	Expired      bool       `json:"expired"`
 	Uploads      int64      `json:"uploads"`
 	LastUploadAt *time.Time `json:"last_upload_at,omitempty"`
+	ForwardTo    string     `json:"forward_to,omitempty"`
 }
 
 // SubmitLinkListResponse lists the submission links of a tenant.
@@ -80,7 +91,8 @@ type SubmitLinkListResponse struct {
 
 func submitLinkResponse(l *store.SubmitLink, now time.Time) SubmitLinkResponse {
 	return SubmitLinkResponse{ID: l.ID, Name: l.Name, Hint: l.Hint, CreatedBy: l.CreatedBy, CreatedAt: l.CreatedAt,
-		ExpiresAt: l.ExpiresAt, Expired: !l.Live(now), Uploads: l.Uploads, LastUploadAt: l.LastUse}
+		ExpiresAt: l.ExpiresAt, Expired: !l.Live(now), Uploads: l.Uploads, LastUploadAt: l.LastUse,
+		ForwardTo: l.ForwardTo}
 }
 
 // createSubmitLink is POST /submit-links.
@@ -89,7 +101,12 @@ func (o Options) createSubmitLink(w http.ResponseWriter, r *http.Request) {
 	dec := json.NewDecoder(io.LimitReader(r.Body, 64<<10))
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(&req); err != nil {
-		httpx.Error(w, http.StatusBadRequest, "bad_request", "the body must be a JSON object with name, and optionally days")
+		httpx.Error(w, http.StatusBadRequest, "bad_request", "the body must be a JSON object with name, and optionally days and forward_to")
+		return
+	}
+	fwd, msg := o.forwardAddress(req.ForwardTo)
+	if msg != "" {
+		httpx.Error(w, http.StatusBadRequest, "bad_request", msg)
 		return
 	}
 	req.Name = strings.TrimSpace(req.Name)
@@ -121,7 +138,15 @@ func (o Options) createSubmitLink(w http.ResponseWriter, r *http.Request) {
 		o.internal(w, r, err, "creating a submission link", "the submission link could not be created")
 		return
 	}
-	o.auditShare(r, t.ID, by, store.AuditSubmitLinkCreate, l.Name, "link="+l.ID+" expires="+l.ExpiresAt.Format(time.RFC3339))
+	if fwd != "" {
+		if err := o.SubmitLinks.SetSubmitLinkForward(r.Context(), t.ID, l.ID, fwd); err != nil {
+			o.SubmitLinks.DeleteSubmitLink(context.WithoutCancel(r.Context()), t.ID, l.ID)
+			o.internal(w, r, err, "creating a submission link", "the submission link could not be created")
+			return
+		}
+		l.ForwardTo = fwd
+	}
+	o.auditShare(r, t.ID, by, store.AuditSubmitLinkCreate, l.Name, "link="+l.ID+" expires="+l.ExpiresAt.Format(time.RFC3339)+ForwardDetail(fwd))
 	resp := submitLinkResponse(l, now)
 	resp.URL = SubmitURL(o.ShareURL)(r, t.Slug, token)
 	httpx.JSON(w, http.StatusCreated, resp)
@@ -159,4 +184,69 @@ func (o Options) deleteSubmitLink(w http.ResponseWriter, r *http.Request) {
 	}
 	o.auditShare(r, t.ID, shareActor(r), store.AuditSubmitLinkDelete, name, "link="+id)
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// ForwardsOn reports whether the invoices of submission links can be
+// forwarded: by the platform's SMTP server.
+func (o Options) ForwardsOn() bool { return o.Notify != nil }
+
+// forwardAddress checks a forward address of a link: the normalised
+// address ("" none), or a message why it cannot be taken.
+func (o Options) forwardAddress(to string) (string, string) {
+	to = store.NormalizeEmail(strings.TrimSpace(to))
+	switch {
+	case to == "":
+		return "", ""
+	case !ValidMailAddress(to):
+		return "", "forward_to: a plain e-mail address"
+	case !o.ForwardsOn():
+		return "", "forward_to: forwarding needs the server's SMTP server (notify.smtp_host)"
+	}
+	return to, ""
+}
+
+// ForwardDetail is the audit detail of a link's forward address.
+func ForwardDetail(to string) string {
+	if to == "" {
+		return ""
+	}
+	return " forward_to=" + to
+}
+
+// patchSubmitLink is PATCH /submit-links/{id}: sets or clears (an empty
+// string) the forward address of the link.
+func (o Options) patchSubmitLink(w http.ResponseWriter, r *http.Request) {
+	var req SubmitLinkPatch
+	dec := json.NewDecoder(io.LimitReader(r.Body, 64<<10))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&req); err != nil || req.ForwardTo == nil {
+		httpx.Error(w, http.StatusBadRequest, "bad_request", "the body must be a JSON object with forward_to")
+		return
+	}
+	fwd, msg := o.forwardAddress(*req.ForwardTo)
+	if msg != "" {
+		httpx.Error(w, http.StatusBadRequest, "bad_request", msg)
+		return
+	}
+	t := tenancy.FromContext(r.Context())
+	id := r.PathValue("id")
+	l, err := o.SubmitLinks.SubmitLink(r.Context(), t.ID, id)
+	if err == nil {
+		err = o.SubmitLinks.SetSubmitLinkForward(r.Context(), t.ID, id, fwd)
+	}
+	switch {
+	case errors.Is(err, store.ErrNotFound):
+		httpx.Error(w, http.StatusNotFound, "not_found", "no such submission link")
+		return
+	case err != nil:
+		o.internal(w, r, err, "changing a submission link", "the submission link could not be changed", "link_id", id)
+		return
+	}
+	detail := "link=" + id + ForwardDetail(fwd)
+	if fwd == "" {
+		detail += " forward_to=-"
+	}
+	o.auditShare(r, t.ID, shareActor(r), store.AuditSubmitLinkForward, l.Name, detail)
+	l.ForwardTo = fwd
+	httpx.JSON(w, http.StatusOK, submitLinkResponse(l, o.Shares.CurrentTime()))
 }

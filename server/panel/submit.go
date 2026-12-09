@@ -49,6 +49,8 @@ type linksView struct {
 	List []linkRow
 	Days int
 	Max  int
+	// Forward: submissions can be forwarded (the platform's SMTP server).
+	Forward bool
 }
 
 type linkRow struct {
@@ -68,7 +70,7 @@ func (p *Panel) linksView(w http.ResponseWriter, rq *request, status int, flash,
 	}
 	v := p.view(rq, "links")
 	now := p.now()
-	d := linksView{Days: SubmitDays, Max: MaxSubmitDays}
+	d := linksView{Days: SubmitDays, Max: MaxSubmitDays, Forward: p.forwardsOn()}
 	for _, l := range ls {
 		d.List = append(d.List, linkRow{SubmitLink: l, Live: l.Live(now)})
 	}
@@ -95,6 +97,11 @@ func (p *Panel) createLink(w http.ResponseWriter, r *http.Request, rq *request) 
 		}
 		days = n
 	}
+	fwd, ok := p.forwardAddress(r)
+	if !ok {
+		p.linksView(w, rq, http.StatusBadRequest, "", "links.bad_forward", "")
+		return
+	}
 	token, hash := store.NewSubmitToken()
 	l, err := p.o.DB.CreateSubmitLink(r.Context(), rq.tenant.ID, httpx.NewID(), name, hash, store.SubmitHint(token),
 		p.now().Add(time.Duration(days)*24*time.Hour), rq.session.User.Email)
@@ -106,7 +113,14 @@ func (p *Panel) createLink(w http.ResponseWriter, r *http.Request, rq *request) 
 		p.actionFailed(w, rq, err)
 		return
 	}
-	p.audit(rq, store.AuditSubmitLinkCreate, name, "link="+l.ID+" expires="+l.ExpiresAt.Format(time.RFC3339))
+	if fwd != "" {
+		if err := p.o.DB.SetSubmitLinkForward(r.Context(), rq.tenant.ID, l.ID, fwd); err != nil {
+			p.o.DB.DeleteSubmitLink(context.WithoutCancel(r.Context()), rq.tenant.ID, l.ID)
+			p.actionFailed(w, rq, err)
+			return
+		}
+	}
+	p.audit(rq, store.AuditSubmitLinkCreate, name, "link="+l.ID+" expires="+l.ExpiresAt.Format(time.RFC3339)+api.ForwardDetail(fwd))
 	p.linksView(w, rq, http.StatusOK, text(rq.lang, "links.created", name, l.ExpiresAt.Format("2006-01-02")), "",
 		p.submitURL(r, rq.tenant.Slug, token))
 }
@@ -123,6 +137,41 @@ func (p *Panel) deleteLink(w http.ResponseWriter, r *http.Request, rq *request) 
 	http.Redirect(w, r, rq.base+"/links", http.StatusSeeOther)
 }
 
+// forwardAddress is the address of the form's forward_to, normalised
+// ("" none); ok is false for an address that is not valid, or any
+// address where submissions cannot be forwarded.
+func (p *Panel) forwardAddress(r *http.Request) (string, bool) {
+	to := store.NormalizeEmail(strings.TrimSpace(r.PostFormValue("forward_to")))
+	if to == "" {
+		return "", true
+	}
+	return to, p.forwardsOn() && api.ValidMailAddress(to)
+}
+
+// setLinkForward sets or clears the forward address of a link.
+func (p *Panel) setLinkForward(w http.ResponseWriter, r *http.Request, rq *request) {
+	fwd, ok := p.forwardAddress(r)
+	if !ok {
+		p.linksView(w, rq, http.StatusBadRequest, "", "links.bad_forward", "")
+		return
+	}
+	id := r.PathValue("id")
+	l, err := p.o.DB.SubmitLink(r.Context(), rq.tenant.ID, id)
+	if err == nil {
+		err = p.o.DB.SetSubmitLinkForward(r.Context(), rq.tenant.ID, id, fwd)
+	}
+	if err != nil {
+		p.notFoundOr(w, rq, err)
+		return
+	}
+	detail := "link=" + id + api.ForwardDetail(fwd)
+	if fwd == "" {
+		detail += " forward_to=-"
+	}
+	p.audit(rq, store.AuditSubmitLinkForward, l.Name, detail)
+	http.Redirect(w, r, rq.base+"/links", http.StatusSeeOther)
+}
+
 // submitPage is the data of the public page of a submission link.
 type submitPage struct {
 	Name   string
@@ -130,6 +179,10 @@ type submitPage struct {
 	// Result, after an upload: the check's verdict, file name and the
 	// address of its report.
 	Verdict, File, Report string
+	// Forwards: the link forwards valid invoices to the tenant; Forward
+	// the state of this upload's forward ("" none).
+	Forwards bool
+	Forward  string
 }
 
 // Limits of the public pages of submission links: a client address
@@ -189,7 +242,7 @@ func (p *Panel) serveSubmit(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	httpx.AddLogAttrs(r.Context(), slog.String("tenant", t.Slug), slog.String("submit_link", l.ID))
-	page := &submitPage{Name: l.Name, Action: tenancy.Base(r.Context()) + r.URL.Path}
+	page := &submitPage{Name: l.Name, Action: tenancy.Base(r.Context()) + r.URL.Path, Forwards: l.ForwardTo != "" && p.forwardsOn()}
 	if r.Method != http.MethodPost {
 		p.submitRender(w, rq, http.StatusOK, page, "")
 		return
@@ -269,6 +322,9 @@ func (p *Panel) submitUpload(w http.ResponseWriter, r *http.Request, rq *request
 	}
 	if err := p.o.DB.CountSubmitUpload(bg, t.ID, l.ID); err != nil && !errors.Is(err, store.ErrNotFound) {
 		p.o.Log.Error("submission link: counting", "tenant", t.Slug, "error", err.Error())
+	}
+	if f := p.forwardSubmission(bg, t, l, j, data); f != nil {
+		page.Forward = f.State
 	}
 	page.Verdict, page.File = j.Summary.Verdict, j.InputName
 	if page.File == "" {

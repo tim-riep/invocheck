@@ -364,6 +364,12 @@ func (p *Panel) jobViewAt(w http.ResponseWriter, rq *request, j *store.Job, stat
 		p.internal(w, rq, err)
 		return
 	}
+	if j.Origin == store.OriginLink {
+		if v.Forward, err = p.o.DB.SubmitForwardOf(r.Context(), rq.tenant.ID, j.ID); err != nil && !errors.Is(err, store.ErrNotFound) {
+			p.internal(w, rq, err)
+			return
+		}
+	}
 	if j.Summary.Key != "" {
 		same, err := p.o.Jobs.List(r.Context(), rq.tenant.ID, store.JobFilter{SameAs: j.ID, Limit: maxSameInvoice})
 		if err != nil {

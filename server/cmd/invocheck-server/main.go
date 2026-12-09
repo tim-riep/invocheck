@@ -280,6 +280,8 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.List
 		defer nt.Wait()
 		nt.Start(ctx)
 		pn.SetNotify(nt)
+		// Forwards of submissions that failed are tried again.
+		go pn.ForwardLoop(ctx, time.Minute)
 	}
 	go pn.Sweep(ctx, time.Hour)
 	adm := app.NewAdmin(cfg, pn, w, jm)

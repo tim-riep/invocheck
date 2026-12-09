@@ -174,6 +174,7 @@ func (o Options) routes() []route {
 				route{"POST /api/v1/submit-links", o.createSubmitLink},
 				route{"GET /api/v1/submit-links", o.listSubmitLinks},
 				route{"DELETE /api/v1/submit-links/{id}", o.deleteSubmitLink},
+				route{"PATCH /api/v1/submit-links/{id}", o.patchSubmitLink},
 			)
 		}
 		if o.Notify != nil && o.ReportMails != nil {

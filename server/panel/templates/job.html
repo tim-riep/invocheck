@@ -15,6 +15,7 @@
   <dt>{{.T "col.created"}}</dt><dd>{{date .Data.CreatedAt}}</dd>
   <dt>{{.T "col.mode"}}</dt><dd>{{.T (print "mode." .Data.MeasureMode)}}</dd>
   {{if eq .Data.Origin "link"}}<dt>{{.T "job.origin"}}</dt><dd>{{.T "job.origin_link"}}</dd>{{end}}
+  {{with .Forward}}<dt>{{$.T "job.forward"}}</dt><dd>{{$.T (print "job.forward_" .State) .To}}{{if .SentAt}} · {{date .SentAt}}{{end}}{{if and .Error (ne .State "sent")}} · {{.Error}}{{end}}{{if eq .State "pending"}} · {{$.T "job.forward_next" (date .NextAt)}}{{end}}</dd>{{end}}
   <dt>{{.T "col.state"}}</dt><dd>{{.T (print "state." .Data.State)}}</dd>
   {{if .Data.Summary.Verdict}}<dt>{{.T "col.verdict"}}</dt><dd><span class="verdict {{.Data.Summary.Verdict}}">{{.T (print "verdict." .Data.Summary.Verdict)}}</span></dd>{{end}}
   {{if .Data.Summary.Format}}<dt>{{.T "job.format"}}</dt><dd>{{.Data.Summary.Format}}{{if .Data.Summary.CIUS}} · {{.Data.Summary.CIUS}}{{end}}</dd>{{end}}
