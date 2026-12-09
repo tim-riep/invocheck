@@ -2555,6 +2555,79 @@ var scenarios = []scenario{
 		{name: "buyer-identifiers", about: "reverse charge without the buyer's VAT identifier (BT-48) or organisation number (BT-47)",
 			edits: []edit{{"<VATIdentifier>SE556718203401</VATIdentifier>", ""}, {`<LegalRegistrationIdentifier schemeID="0007">5567182034</LegalRegistrationIdentifier>`, ""}}, expect: rulesFor("BR-AE-02", "BR-AE-03", "BR-AE-04")},
 	}},
+	// The profile EXTENDED in a PDF for an invoice in US dollars with the
+	// VAT also in euros (BT-6, BT-111), as German law wants it: 420 lines
+	// of electronic components with base quantities of 100 and 1000,
+	// units of panels (XPA) and reels (XRL), GTIN, HS code, country of
+	// origin and the buyer's item number (BT-156), line discounts, a reel
+	// service charged as packing (PC) and line notes on partial delivery.
+	{name: "zugferd-extended-pdf-electronics-usd-vat-in-eur-420-lines", key: vatKey("DE273184603", "TE-RE-2026-0118842"), pdf: &scenarioPDF{"factur-x.xml", "EXTENDED"}, variants: []scenarioVariant{
+		{name: "vat-in-eur", about: "an invoice in USD with the VAT currency EUR (BT-6) but no VAT total in EUR (BT-111)",
+			edits: []edit{{"<VATTotalInAccountingCurrency>26193.00</VATTotalInAccountingCurrency>", ""}}, expect: map[string][]string{"ubl": {"BR-53"},
+				// CEN's BR-DEC-15 in CII wants a VAT total in the VAT
+				// currency whenever BT-6 is given, so it fires too.
+				"cii": {"BR-53", "BR-DEC-15"}}},
+		{name: "tax-currency-code", about: "the VAT currency (BT-6) as EURO, which ISO 4217 does not list",
+			edits: []edit{{"<TaxCurrencyCode>EUR</TaxCurrencyCode>", "<TaxCurrencyCode>EURO</TaxCurrencyCode>"}},
+			// The VAT total in the VAT currency (BT-111) carries the code
+			// as its currency, which BR-CL-03 checks.
+			expect: rulesFor("BR-CL-03", "BR-CL-05")},
+		{name: "data-book-at-19", about: "the data book of line 3 at 19 % on its line, the breakdowns unchanged",
+			edits: []edit{{"<PurchaseOrderLineReference>30</PurchaseOrderLineReference>\n    <PriceDetails><NetPrice>48.00</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate>", "<PurchaseOrderLineReference>30</PurchaseOrderLineReference>\n    <PriceDetails><NetPrice>48.00</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate>"}}, expect: rulesFor("BR-S-08")},
+		{name: "reel-service-code", about: "the reel service of line 41 with the reason code REEL, which UNTDID 7161 does not list",
+			edits: []edit{{"<PurchaseOrderLineReference>410</PurchaseOrderLineReference>\n    <Charge><Amount>35.00</Amount><Reason>Reel-Service, Umgurtung auf Rolle</Reason><ReasonCode>PC</ReasonCode>", "<PurchaseOrderLineReference>410</PurchaseOrderLineReference>\n    <Charge><Amount>35.00</Amount><Reason>Reel-Service, Umgurtung auf Rolle</Reason><ReasonCode>REEL</ReasonCode>"}}, expect: rulesFor("BR-CL-20")},
+		{name: "gtin-scheme", about: "the GTIN of the display of line 5 under the scheme GTIN, which ISO 6523 does not list (its code is 0160)",
+			edits: []edit{{`schemeID="0160">4063758006553`, `schemeID="GTIN">4063758006553`}}, expect: rulesFor("BR-CL-21")},
+		{name: "origin-country", about: "the display of line 5 of the origin EU, which is no country code of ISO 3166",
+			edits: []edit{{"<SellerIdentifier>TE-40185</SellerIdentifier><StandardIdentifier schemeID=\"0160\">4063758006553</StandardIdentifier><ClassificationIdentifier schemeID=\"HS\">85249100</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode>", "<SellerIdentifier>TE-40185</SellerIdentifier><StandardIdentifier schemeID=\"0160\">4063758006553</StandardIdentifier><ClassificationIdentifier schemeID=\"HS\">85249100</ClassificationIdentifier><OriginCountryCode>EU</OriginCountryCode>"}}, expect: rulesFor("BR-CL-15")},
+		{name: "panel-unit", about: "the PCB panels of line 4 in a unit of no list (NUTZEN, the code of Rec 21 is XPA)",
+			edits: []edit{{"<LineIdentifier>4</LineIdentifier>\n    <Quantity>12</Quantity>\n    <UnitCode>XPA</UnitCode>", "<LineIdentifier>4</LineIdentifier>\n    <Quantity>12</Quantity>\n    <UnitCode>NUTZEN</UnitCode>"}}, expect: rulesFor("BR-CL-23")},
+	}},
+	// The profile XRECHNUNG of ZUGFeRD for a month of daily deliveries to
+	// a hospital kitchen: 364 lines, each with its delivery note in a line
+	// note (BT-127) and its day as line period (BG-26), food at 7 % and
+	// the rest at 19 %, returned empties on lines of negative quantity, a
+	// contractual discount (102) at each rate, a surcharge at 7 % (SH),
+	// the tender lot (BT-17), the receiving advice (BT-15) and a cash
+	// discount with its base amount in the syntax of XRechnung.
+	{name: "xrechnung-2026-pdf-hospital-kitchen-daily-deliveries-364-lines", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: vatKey("DE305618427", "FD-2026-11-0947"), pdf: &scenarioPDF{"xrechnung.xml", "XRECHNUNG"}, variants: []scenarioVariant{
+		{name: "skonto-decimal-comma", about: "the cash discount of XRechnung with a decimal comma in its percentage",
+			edits: []edit{{"#PROZENT=2.00#", "#PROZENT=2,00#"}}, expect: rulesFor("BR-DE-18"), reject: true},
+		{name: "empties-negative-price", about: "the empties returned on line 34 at a negative price (BT-146) instead of a negative quantity",
+			edits: []edit{{"<Quantity>-18</Quantity>\n    <UnitCode>XCR</UnitCode>\n    <NetAmount>-59.40</NetAmount>\n    <BuyerAccountingReference>5101.20</BuyerAccountingReference>\n    <BillingPeriod><StartDate>2026-11-03</StartDate><EndDate>2026-11-03</EndDate></BillingPeriod>\n    <PriceDetails><NetPrice>3.30</NetPrice>", "<Quantity>18</Quantity>\n    <UnitCode>XCR</UnitCode>\n    <NetAmount>-59.40</NetAmount>\n    <BuyerAccountingReference>5101.20</BuyerAccountingReference>\n    <BillingPeriod><StartDate>2026-11-03</StartDate><EndDate>2026-11-03</EndDate></BillingPeriod>\n    <PriceDetails><NetPrice>-3.30</NetPrice>"}}, expect: rulesFor("BR-27")},
+		{name: "food-discount-at-19", about: "the contractual discount on the food at 19 % (BT-96), the breakdowns unchanged",
+			edits: []edit{{"<VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate><Reason>Vertragsrabatt Lebensmittel</Reason>", "<VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Vertragsrabatt Lebensmittel</Reason>"}}, expect: rulesFor("BR-S-08")},
+		{name: "discount-reason-code", about: "the contractual discount on the food with the reason code 101, which UNTDID 5189 does not list",
+			edits: []edit{{"<Reason>Vertragsrabatt Lebensmittel</Reason><ReasonCode>102</ReasonCode>", "<Reason>Vertragsrabatt Lebensmittel</Reason><ReasonCode>101</ReasonCode>"}}, expect: rulesFor("BR-CL-19")},
+		{name: "surcharge-reason", about: "the surcharge for small quantities without reason (BT-104) or code (BT-105)",
+			edits: []edit{{"<Reason>Mindermengenzuschlag Sonderlieferung 21.11.2026</Reason><ReasonCode>SH</ReasonCode>", ""}}, expect: rulesFor("BR-38", "BR-CO-22")},
+		{name: "iban", about: "the credit transfer without the IBAN of the seller (BT-84)",
+			edits: []edit{{"<AccountIdentifier>DE13850500003000123456</AccountIdentifier>", ""}},
+			// Left without an account, the mapping writes an empty
+			// element in UBL (Peppol's R008) and an incomplete one in CII.
+			expect: map[string][]string{"ubl": {"BR-50", "PEPPOL-EN16931-R008"}, "cii": {"BR-50", "BR-61", "CII-SR-470"}}},
+	}},
+	// A delcredere invoice (BT-3 390), a document type rarely seen but
+	// valid: a buying group settles its members' invoices centrally and
+	// stands del credere, so it is the payee (BG-10) with identifier and
+	// register entry. 150 lines with the buyer's item numbers (BT-156),
+	// the seller under a trading name (BT-28), sets (SET), square metres
+	// (MTK), metres (MTR) and hours (HUR), a bonus of the group (95) and
+	// the delivery charged (DL).
+	{name: "furniture-delcredere-390-buying-group-150-lines", cius: zugferdEN16931, key: vatKey("DE264193075", "WM-DK-2026-03318"), variants: []scenarioVariant{
+		{name: "type-code", about: "the document type 391, which the code lists of invoices and credit notes of UNTDID 1001 do not hold",
+			edits: []edit{{"<DocumentTypeCode>390</DocumentTypeCode>", "<DocumentTypeCode>391</DocumentTypeCode>"}}, expect: map[string][]string{"ubl": {"BR-CL-01"}, "cii": {"BR-CL-01", "FX-SCH-A-000555"}}},
+		{name: "payee-register-scheme", about: "the buying group's register entry as payee (BT-61) under the scheme GNR, which ISO 6523 does not list",
+			edits: []edit{{"<LegalRegistrationIdentifier>GnR 312</LegalRegistrationIdentifier>", `<LegalRegistrationIdentifier schemeID="GNR">GnR 312</LegalRegistrationIdentifier>`}}, expect: map[string][]string{"ubl": {"BR-CL-11"}, "cii": {"BR-CL-11", "FX-SCH-A-000598"}}},
+		{name: "carpet-unit", about: "the carpet of line 1 in a unit of no list (QM, the code of Rec 20 is MTK)",
+			edits: []edit{{"<LineIdentifier>1</LineIdentifier>\n    <Quantity>18</Quantity>\n    <UnitCode>MTK</UnitCode>", "<LineIdentifier>1</LineIdentifier>\n    <Quantity>18</Quantity>\n    <UnitCode>QM</UnitCode>"}}, expect: map[string][]string{"ubl": {"BR-CL-23"}, "cii": {"BR-CL-23", "FX-SCH-A-000613"}}},
+		{name: "note-subject", about: "the note on the central settlement with the subject code ZRG, which UNTDID 4451 does not list",
+			edits: []edit{{"<SubjectCode>PMT</SubjectCode>", "<SubjectCode>ZRG</SubjectCode>"}}, expect: map[string][]string{"ubl": {"BR-CL-08"}, "cii": {"BR-CL-08", "FX-SCH-A-000553"}}},
+		{name: "delivery-code", about: "the delivery charged with the reason code DLV, which UNTDID 7161 does not list",
+			edits: []edit{{"<ReasonCode>DL</ReasonCode>", "<ReasonCode>DLV</ReasonCode>"}}, expect: map[string][]string{"ubl": {"BR-CL-20"}, "cii": {"BR-CL-20", "FX-SCH-A-000604"}}},
+		{name: "bonus-base", about: "the group's bonus (BT-92) 10.00 below 3 % (BT-94) of its base (BT-93), the totals unchanged",
+			edits: []edit{{"<DocumentAllowance><Amount>3817.75</Amount>", "<DocumentAllowance><Amount>3807.75</Amount>"}}, expect: rulesFor("BR-CO-11", "BR-S-08")},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

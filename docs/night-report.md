@@ -694,3 +694,23 @@ der Lieferant sie vor dem erneuten Senden selbst prüft. Benannt nach dem
 Verkäufer, 90 Tage, auditiert; geht die Mail nicht raus, wird der Link
 gelöscht. Test: `TestReportMailSubmitLink` (Mitglied, Inhaber, Upload
 über den Link, API, SMTP-Ausfall).
+
+## Eigene Testbeispiele 2026-12-09 (zweiter Satz)
+
+Drei weitere Szenarien unter `tests/scenarios/` mit 19 ungültigen
+Varianten und genauen Regel-IDs: eine EXTENDED-Rechnung als PDF mit 420
+Positionen in US-Dollar mit der Umsatzsteuer zusätzlich in Euro (BT-6,
+BT-111; Basismengen 100 und 1000, Einheiten XPA und XRL, GTIN, HS,
+Ursprungsland, Artikelnummer des Käufers BT-156, Reel-Service als
+Zuschlag PC), eine XRechnung als PDF mit 364 Positionen für die
+täglichen Lieferungen an eine Klinikküche (Lieferschein als
+Positionshinweis BT-127, Liefertag als Positionszeitraum, Leergut mit
+negativer Menge, Vertragsrabatt 102 je Steuersatz, Zuschlag SH zu 7 %,
+Los der Ausschreibung BT-17, Wareneingang BT-15, Skonto mit
+`BASISBETRAG`) und eine Delkredere-Rechnung (BT-3 390) mit dem
+Einkaufsverband als Zahlungsempfänger, Handelsnamen BT-28 und 150
+Positionen. Beobachtet: in CII meldet CEN ohne BT-111 neben BR-53 auch
+BR-DEC-15; ein ungültiger Code als BT-6 bricht zusätzlich BR-CL-03
+(Währung von BT-111); ohne IBAN schreibt das Mapping in UBL ein leeres
+Element (PEPPOL-EN16931-R008). Weiter offen: Unterpositionen in CII
+(`ParentLineID`) und die EXTENDED-Regeln von FeRD.

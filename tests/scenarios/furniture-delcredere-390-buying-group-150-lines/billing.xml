@@ -1,0 +1,1562 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A furniture maker bills a furniture store, a member of a buying group
+     that settles the invoices of its members centrally and stands del
+     credere for them, in a delcredere invoice (BT-3 390): the buying
+     group as payee (BG-10) with its own identifier and register entry,
+     paid to the group's account, the seller under a trading name
+     (BT-28), the store's order (BT-13) and its item numbers on each of
+     150 lines (BT-156), sets (SET), square metres of carpet (MTK),
+     metres of curtain rail (MTR) and hours of assembly (HUR), a bonus of
+     the buying group of 3 % (95) and the delivery charged (DL). Made up
+     for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>WM-DK-2026-03318</DocumentNumber>
+  <IssueDate>2026-12-07</IssueDate>
+  <DocumentTypeCode>390</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2027-01-06</PaymentDueDate>
+  <PurchaseOrderReference>MH-B-2026-1187</PurchaseOrderReference>
+  <PaymentTerms>Zahlung über die Zentralregulierung bis 06.01.2027; der Verband trägt das Delkredere.</PaymentTerms>
+  <Note><SubjectCode>PMT</SubjectCode><Content>Zentralregulierung und Delkredere durch die Möbelring Einkaufsgenossenschaft eG, Mitgliedsnummer 40417.</Content></Note>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Werra-Möbelwerkstätten Heinemann GmbH &amp; Co. KG</Name>
+    <TradingName>Werra Möbel</TradingName>
+    <LegalRegistrationIdentifier>HRA 20417</LegalRegistrationIdentifier>
+    <VATIdentifier>DE264193075</VATIdentifier>
+    <ElectronicAddress schemeID="EM">rechnung@werra-moebel.example</ElectronicAddress>
+    <PostalAddress><Line1>Am Werraufer 8</Line1><City>Eschwege</City><PostCode>37269</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Vertriebsinnendienst</ContactPoint><Telephone>+49 5651 33870</Telephone><Email>innendienst@werra-moebel.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Möbelhaus Hohenlohe Bauer e.K.</Name>
+    <VATIdentifier>DE147258365</VATIdentifier>
+    <ElectronicAddress schemeID="EM">einkauf@moebelhaus-hohenlohe.example</ElectronicAddress>
+    <PostalAddress><Line1>Würzburger Straße 112</Line1><City>Öhringen</City><PostCode>74613</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Payee>
+    <Name>Möbelring Einkaufsgenossenschaft eG</Name>
+    <Identifier>ZR-40417</Identifier>
+    <LegalRegistrationIdentifier>GnR 312</LegalRegistrationIdentifier>
+  </Payee>
+  <Delivery>
+    <ActualDeliveryDate>2026-12-03</ActualDeliveryDate>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>ZR 40417 WM-DK-2026-03318</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE75512108001245126199</AccountIdentifier><AccountName>Möbelring Einkaufsgenossenschaft eG</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>3817.75</Amount><BaseAmount>127258.20</BaseAmount><Percentage>3</Percentage><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Verbandsbonus Möbelring</Reason><ReasonCode>95</ReasonCode></DocumentAllowance>
+  <DocumentCharge><Amount>390.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Auslieferung mit Zweimann-Team</Reason><ReasonCode>DL</ReasonCode></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>127258.20</LineNetTotal>
+    <AllowanceTotal>3817.75</AllowanceTotal>
+    <ChargeTotal>390.00</ChargeTotal>
+    <TotalWithoutVAT>123830.45</TotalWithoutVAT>
+    <VATTotal>23527.79</VATTotal>
+    <TotalWithVAT>147358.24</TotalWithVAT>
+    <AmountDue>147358.24</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>123830.45</TaxableAmount><VATAmount>23527.79</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>18</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>448.20</NetAmount>
+    <PurchaseOrderLineReference>1</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>24.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Teppichboden Velours, Rollenbreite 4 m</Name><SellerIdentifier>WM-20053</SellerIdentifier><BuyerIdentifier>MH-5001</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>348.00</NetAmount>
+    <PurchaseOrderLineReference>2</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>58.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Aufbau und Montage beim Kunden</Name><SellerIdentifier>WM-20106</SellerIdentifier><BuyerIdentifier>MH-5002</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1245.00</NetAmount>
+    <PurchaseOrderLineReference>3</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Boxspringbett 180 x 200 cm, Härte H3</Name><SellerIdentifier>WM-20159</SellerIdentifier><BuyerIdentifier>MH-5003</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>845.00</NetAmount>
+    <PurchaseOrderLineReference>4</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>845.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Sideboard Eiche, 4 Türen</Name><SellerIdentifier>WM-20212</SellerIdentifier><BuyerIdentifier>MH-5004</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>894.00</NetAmount>
+    <PurchaseOrderLineReference>5</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>149.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Stuhl Wildeiche, Sitz Leder cognac</Name><SellerIdentifier>WM-20265</SellerIdentifier><BuyerIdentifier>MH-5005</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>6</LineIdentifier>
+    <Quantity>8</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>94.40</NetAmount>
+    <PurchaseOrderLineReference>6</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>11.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gardinenschiene Aluminium, zweiläufig</Name><SellerIdentifier>WM-20318</SellerIdentifier><BuyerIdentifier>MH-5006</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>7</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>689.00</NetAmount>
+    <PurchaseOrderLineReference>7</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>689.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Esstisch Wildeiche massiv 180 x 90 cm</Name><SellerIdentifier>WM-20371</SellerIdentifier><BuyerIdentifier>MH-5007</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>8</LineIdentifier>
+    <Quantity>32</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>796.80</NetAmount>
+    <PurchaseOrderLineReference>8</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>24.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Teppichboden Velours, Rollenbreite 4 m</Name><SellerIdentifier>WM-20424</SellerIdentifier><BuyerIdentifier>MH-5008</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>9</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>116.00</NetAmount>
+    <PurchaseOrderLineReference>9</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>58.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Aufbau und Montage beim Kunden</Name><SellerIdentifier>WM-20477</SellerIdentifier><BuyerIdentifier>MH-5009</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>10</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2490.00</NetAmount>
+    <PurchaseOrderLineReference>10</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Boxspringbett 180 x 200 cm, Härte H3</Name><SellerIdentifier>WM-20530</SellerIdentifier><BuyerIdentifier>MH-5010</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>11</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>845.00</NetAmount>
+    <PurchaseOrderLineReference>11</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>845.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Sideboard Eiche, 4 Türen</Name><SellerIdentifier>WM-20583</SellerIdentifier><BuyerIdentifier>MH-5011</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>12</LineIdentifier>
+    <Quantity>8</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1192.00</NetAmount>
+    <PurchaseOrderLineReference>12</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>149.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Stuhl Wildeiche, Sitz Leder cognac</Name><SellerIdentifier>WM-20636</SellerIdentifier><BuyerIdentifier>MH-5012</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>13</LineIdentifier>
+    <Quantity>8</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>94.40</NetAmount>
+    <PurchaseOrderLineReference>13</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>11.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gardinenschiene Aluminium, zweiläufig</Name><SellerIdentifier>WM-20689</SellerIdentifier><BuyerIdentifier>MH-5013</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>14</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>689.00</NetAmount>
+    <PurchaseOrderLineReference>14</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>689.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Esstisch Wildeiche massiv 180 x 90 cm</Name><SellerIdentifier>WM-20742</SellerIdentifier><BuyerIdentifier>MH-5014</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>15</LineIdentifier>
+    <Quantity>40</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>996.00</NetAmount>
+    <PurchaseOrderLineReference>15</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>24.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Teppichboden Velours, Rollenbreite 4 m</Name><SellerIdentifier>WM-20795</SellerIdentifier><BuyerIdentifier>MH-5015</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>16</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>232.00</NetAmount>
+    <PurchaseOrderLineReference>16</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>58.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Aufbau und Montage beim Kunden</Name><SellerIdentifier>WM-20848</SellerIdentifier><BuyerIdentifier>MH-5016</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>17</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1245.00</NetAmount>
+    <PurchaseOrderLineReference>17</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Boxspringbett 180 x 200 cm, Härte H3</Name><SellerIdentifier>WM-20901</SellerIdentifier><BuyerIdentifier>MH-5017</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>18</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>845.00</NetAmount>
+    <PurchaseOrderLineReference>18</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>845.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Sideboard Eiche, 4 Türen</Name><SellerIdentifier>WM-20954</SellerIdentifier><BuyerIdentifier>MH-5018</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>19</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>894.00</NetAmount>
+    <PurchaseOrderLineReference>19</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>149.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Stuhl Wildeiche, Sitz Leder cognac</Name><SellerIdentifier>WM-21007</SellerIdentifier><BuyerIdentifier>MH-5019</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>20</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>47.20</NetAmount>
+    <PurchaseOrderLineReference>20</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>11.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gardinenschiene Aluminium, zweiläufig</Name><SellerIdentifier>WM-21060</SellerIdentifier><BuyerIdentifier>MH-5020</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>21</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>689.00</NetAmount>
+    <PurchaseOrderLineReference>21</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>689.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Esstisch Wildeiche massiv 180 x 90 cm</Name><SellerIdentifier>WM-21113</SellerIdentifier><BuyerIdentifier>MH-5021</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>22</LineIdentifier>
+    <Quantity>18</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>448.20</NetAmount>
+    <PurchaseOrderLineReference>22</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>24.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Teppichboden Velours, Rollenbreite 4 m</Name><SellerIdentifier>WM-21166</SellerIdentifier><BuyerIdentifier>MH-5022</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>23</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>348.00</NetAmount>
+    <PurchaseOrderLineReference>23</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>58.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Aufbau und Montage beim Kunden</Name><SellerIdentifier>WM-21219</SellerIdentifier><BuyerIdentifier>MH-5023</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>24</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1245.00</NetAmount>
+    <PurchaseOrderLineReference>24</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Boxspringbett 180 x 200 cm, Härte H3</Name><SellerIdentifier>WM-21272</SellerIdentifier><BuyerIdentifier>MH-5024</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>25</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>845.00</NetAmount>
+    <PurchaseOrderLineReference>25</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>845.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Sideboard Eiche, 4 Türen</Name><SellerIdentifier>WM-21325</SellerIdentifier><BuyerIdentifier>MH-5025</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>26</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>894.00</NetAmount>
+    <PurchaseOrderLineReference>26</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>149.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Stuhl Wildeiche, Sitz Leder cognac</Name><SellerIdentifier>WM-21378</SellerIdentifier><BuyerIdentifier>MH-5026</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>27</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>70.80</NetAmount>
+    <PurchaseOrderLineReference>27</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>11.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gardinenschiene Aluminium, zweiläufig</Name><SellerIdentifier>WM-21431</SellerIdentifier><BuyerIdentifier>MH-5027</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>28</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1378.00</NetAmount>
+    <PurchaseOrderLineReference>28</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>689.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Esstisch Wildeiche massiv 180 x 90 cm</Name><SellerIdentifier>WM-21484</SellerIdentifier><BuyerIdentifier>MH-5028</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>29</LineIdentifier>
+    <Quantity>24</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>597.60</NetAmount>
+    <PurchaseOrderLineReference>29</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>24.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Teppichboden Velours, Rollenbreite 4 m</Name><SellerIdentifier>WM-21537</SellerIdentifier><BuyerIdentifier>MH-5029</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>30</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>174.00</NetAmount>
+    <PurchaseOrderLineReference>30</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>58.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Aufbau und Montage beim Kunden</Name><SellerIdentifier>WM-21590</SellerIdentifier><BuyerIdentifier>MH-5030</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>31</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2490.00</NetAmount>
+    <PurchaseOrderLineReference>31</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Boxspringbett 180 x 200 cm, Härte H3</Name><SellerIdentifier>WM-21643</SellerIdentifier><BuyerIdentifier>MH-5031</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>32</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>845.00</NetAmount>
+    <PurchaseOrderLineReference>32</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>845.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Sideboard Eiche, 4 Türen</Name><SellerIdentifier>WM-21696</SellerIdentifier><BuyerIdentifier>MH-5032</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>33</LineIdentifier>
+    <Quantity>8</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1192.00</NetAmount>
+    <PurchaseOrderLineReference>33</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>149.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Stuhl Wildeiche, Sitz Leder cognac</Name><SellerIdentifier>WM-21749</SellerIdentifier><BuyerIdentifier>MH-5033</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>34</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>70.80</NetAmount>
+    <PurchaseOrderLineReference>34</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>11.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gardinenschiene Aluminium, zweiläufig</Name><SellerIdentifier>WM-21802</SellerIdentifier><BuyerIdentifier>MH-5034</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>35</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>689.00</NetAmount>
+    <PurchaseOrderLineReference>35</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>689.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Esstisch Wildeiche massiv 180 x 90 cm</Name><SellerIdentifier>WM-21855</SellerIdentifier><BuyerIdentifier>MH-5035</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>36</LineIdentifier>
+    <Quantity>40</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>996.00</NetAmount>
+    <PurchaseOrderLineReference>36</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>24.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Teppichboden Velours, Rollenbreite 4 m</Name><SellerIdentifier>WM-21908</SellerIdentifier><BuyerIdentifier>MH-5036</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>37</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>348.00</NetAmount>
+    <PurchaseOrderLineReference>37</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>58.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Aufbau und Montage beim Kunden</Name><SellerIdentifier>WM-21961</SellerIdentifier><BuyerIdentifier>MH-5037</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>38</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2490.00</NetAmount>
+    <PurchaseOrderLineReference>38</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Boxspringbett 180 x 200 cm, Härte H3</Name><SellerIdentifier>WM-22014</SellerIdentifier><BuyerIdentifier>MH-5038</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>39</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>845.00</NetAmount>
+    <PurchaseOrderLineReference>39</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>845.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Sideboard Eiche, 4 Türen</Name><SellerIdentifier>WM-22067</SellerIdentifier><BuyerIdentifier>MH-5039</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>40</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>596.00</NetAmount>
+    <PurchaseOrderLineReference>40</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>149.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Stuhl Wildeiche, Sitz Leder cognac</Name><SellerIdentifier>WM-22120</SellerIdentifier><BuyerIdentifier>MH-5040</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>41</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>70.80</NetAmount>
+    <PurchaseOrderLineReference>41</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>11.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gardinenschiene Aluminium, zweiläufig</Name><SellerIdentifier>WM-22173</SellerIdentifier><BuyerIdentifier>MH-5041</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>42</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>689.00</NetAmount>
+    <PurchaseOrderLineReference>42</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>689.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Esstisch Wildeiche massiv 180 x 90 cm</Name><SellerIdentifier>WM-22226</SellerIdentifier><BuyerIdentifier>MH-5042</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>43</LineIdentifier>
+    <Quantity>32</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>796.80</NetAmount>
+    <PurchaseOrderLineReference>43</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>24.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Teppichboden Velours, Rollenbreite 4 m</Name><SellerIdentifier>WM-22279</SellerIdentifier><BuyerIdentifier>MH-5043</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>44</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>116.00</NetAmount>
+    <PurchaseOrderLineReference>44</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>58.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Aufbau und Montage beim Kunden</Name><SellerIdentifier>WM-22332</SellerIdentifier><BuyerIdentifier>MH-5044</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>45</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2490.00</NetAmount>
+    <PurchaseOrderLineReference>45</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Boxspringbett 180 x 200 cm, Härte H3</Name><SellerIdentifier>WM-22385</SellerIdentifier><BuyerIdentifier>MH-5045</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>46</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1690.00</NetAmount>
+    <PurchaseOrderLineReference>46</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>845.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Sideboard Eiche, 4 Türen</Name><SellerIdentifier>WM-22438</SellerIdentifier><BuyerIdentifier>MH-5046</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>47</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>894.00</NetAmount>
+    <PurchaseOrderLineReference>47</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>149.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Stuhl Wildeiche, Sitz Leder cognac</Name><SellerIdentifier>WM-22491</SellerIdentifier><BuyerIdentifier>MH-5047</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>48</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>141.60</NetAmount>
+    <PurchaseOrderLineReference>48</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>11.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gardinenschiene Aluminium, zweiläufig</Name><SellerIdentifier>WM-22544</SellerIdentifier><BuyerIdentifier>MH-5048</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>49</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>689.00</NetAmount>
+    <PurchaseOrderLineReference>49</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>689.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Esstisch Wildeiche massiv 180 x 90 cm</Name><SellerIdentifier>WM-22597</SellerIdentifier><BuyerIdentifier>MH-5049</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>50</LineIdentifier>
+    <Quantity>32</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>796.80</NetAmount>
+    <PurchaseOrderLineReference>50</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>24.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Teppichboden Velours, Rollenbreite 4 m</Name><SellerIdentifier>WM-22650</SellerIdentifier><BuyerIdentifier>MH-5050</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>51</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>348.00</NetAmount>
+    <PurchaseOrderLineReference>51</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>58.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Aufbau und Montage beim Kunden</Name><SellerIdentifier>WM-22703</SellerIdentifier><BuyerIdentifier>MH-5051</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>52</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1245.00</NetAmount>
+    <PurchaseOrderLineReference>52</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Boxspringbett 180 x 200 cm, Härte H3</Name><SellerIdentifier>WM-22756</SellerIdentifier><BuyerIdentifier>MH-5052</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>53</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>845.00</NetAmount>
+    <PurchaseOrderLineReference>53</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>845.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Sideboard Eiche, 4 Türen</Name><SellerIdentifier>WM-22809</SellerIdentifier><BuyerIdentifier>MH-5053</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>54</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>596.00</NetAmount>
+    <PurchaseOrderLineReference>54</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>149.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Stuhl Wildeiche, Sitz Leder cognac</Name><SellerIdentifier>WM-22862</SellerIdentifier><BuyerIdentifier>MH-5054</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>55</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>141.60</NetAmount>
+    <PurchaseOrderLineReference>55</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>11.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gardinenschiene Aluminium, zweiläufig</Name><SellerIdentifier>WM-22915</SellerIdentifier><BuyerIdentifier>MH-5055</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>56</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1378.00</NetAmount>
+    <PurchaseOrderLineReference>56</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>689.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Esstisch Wildeiche massiv 180 x 90 cm</Name><SellerIdentifier>WM-22968</SellerIdentifier><BuyerIdentifier>MH-5056</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>57</LineIdentifier>
+    <Quantity>40</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>996.00</NetAmount>
+    <PurchaseOrderLineReference>57</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>24.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Teppichboden Velours, Rollenbreite 4 m</Name><SellerIdentifier>WM-23021</SellerIdentifier><BuyerIdentifier>MH-5057</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>58</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>348.00</NetAmount>
+    <PurchaseOrderLineReference>58</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>58.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Aufbau und Montage beim Kunden</Name><SellerIdentifier>WM-23074</SellerIdentifier><BuyerIdentifier>MH-5058</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>59</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2490.00</NetAmount>
+    <PurchaseOrderLineReference>59</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Boxspringbett 180 x 200 cm, Härte H3</Name><SellerIdentifier>WM-23127</SellerIdentifier><BuyerIdentifier>MH-5059</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>60</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>845.00</NetAmount>
+    <PurchaseOrderLineReference>60</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>845.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Sideboard Eiche, 4 Türen</Name><SellerIdentifier>WM-23180</SellerIdentifier><BuyerIdentifier>MH-5060</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>61</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>894.00</NetAmount>
+    <PurchaseOrderLineReference>61</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>149.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Stuhl Wildeiche, Sitz Leder cognac</Name><SellerIdentifier>WM-23233</SellerIdentifier><BuyerIdentifier>MH-5061</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>62</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>47.20</NetAmount>
+    <PurchaseOrderLineReference>62</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>11.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gardinenschiene Aluminium, zweiläufig</Name><SellerIdentifier>WM-23286</SellerIdentifier><BuyerIdentifier>MH-5062</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>63</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>689.00</NetAmount>
+    <PurchaseOrderLineReference>63</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>689.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Esstisch Wildeiche massiv 180 x 90 cm</Name><SellerIdentifier>WM-23339</SellerIdentifier><BuyerIdentifier>MH-5063</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>64</LineIdentifier>
+    <Quantity>40</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>996.00</NetAmount>
+    <PurchaseOrderLineReference>64</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>24.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Teppichboden Velours, Rollenbreite 4 m</Name><SellerIdentifier>WM-23392</SellerIdentifier><BuyerIdentifier>MH-5064</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>65</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>174.00</NetAmount>
+    <PurchaseOrderLineReference>65</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>58.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Aufbau und Montage beim Kunden</Name><SellerIdentifier>WM-23445</SellerIdentifier><BuyerIdentifier>MH-5065</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>66</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2490.00</NetAmount>
+    <PurchaseOrderLineReference>66</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Boxspringbett 180 x 200 cm, Härte H3</Name><SellerIdentifier>WM-23498</SellerIdentifier><BuyerIdentifier>MH-5066</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>67</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1690.00</NetAmount>
+    <PurchaseOrderLineReference>67</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>845.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Sideboard Eiche, 4 Türen</Name><SellerIdentifier>WM-23551</SellerIdentifier><BuyerIdentifier>MH-5067</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>68</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>894.00</NetAmount>
+    <PurchaseOrderLineReference>68</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>149.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Stuhl Wildeiche, Sitz Leder cognac</Name><SellerIdentifier>WM-23604</SellerIdentifier><BuyerIdentifier>MH-5068</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>69</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>141.60</NetAmount>
+    <PurchaseOrderLineReference>69</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>11.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gardinenschiene Aluminium, zweiläufig</Name><SellerIdentifier>WM-23657</SellerIdentifier><BuyerIdentifier>MH-5069</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>70</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1378.00</NetAmount>
+    <PurchaseOrderLineReference>70</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>689.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Esstisch Wildeiche massiv 180 x 90 cm</Name><SellerIdentifier>WM-23710</SellerIdentifier><BuyerIdentifier>MH-5070</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>71</LineIdentifier>
+    <Quantity>32</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>796.80</NetAmount>
+    <PurchaseOrderLineReference>71</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>24.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Teppichboden Velours, Rollenbreite 4 m</Name><SellerIdentifier>WM-23763</SellerIdentifier><BuyerIdentifier>MH-5071</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>72</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>232.00</NetAmount>
+    <PurchaseOrderLineReference>72</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>58.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Aufbau und Montage beim Kunden</Name><SellerIdentifier>WM-23816</SellerIdentifier><BuyerIdentifier>MH-5072</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>73</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2490.00</NetAmount>
+    <PurchaseOrderLineReference>73</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Boxspringbett 180 x 200 cm, Härte H3</Name><SellerIdentifier>WM-23869</SellerIdentifier><BuyerIdentifier>MH-5073</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>74</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1690.00</NetAmount>
+    <PurchaseOrderLineReference>74</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>845.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Sideboard Eiche, 4 Türen</Name><SellerIdentifier>WM-23922</SellerIdentifier><BuyerIdentifier>MH-5074</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>75</LineIdentifier>
+    <Quantity>8</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1192.00</NetAmount>
+    <PurchaseOrderLineReference>75</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>149.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Stuhl Wildeiche, Sitz Leder cognac</Name><SellerIdentifier>WM-23975</SellerIdentifier><BuyerIdentifier>MH-5075</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>76</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>47.20</NetAmount>
+    <PurchaseOrderLineReference>76</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>11.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gardinenschiene Aluminium, zweiläufig</Name><SellerIdentifier>WM-24028</SellerIdentifier><BuyerIdentifier>MH-5076</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>77</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1378.00</NetAmount>
+    <PurchaseOrderLineReference>77</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>689.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Esstisch Wildeiche massiv 180 x 90 cm</Name><SellerIdentifier>WM-24081</SellerIdentifier><BuyerIdentifier>MH-5077</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>78</LineIdentifier>
+    <Quantity>24</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>597.60</NetAmount>
+    <PurchaseOrderLineReference>78</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>24.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Teppichboden Velours, Rollenbreite 4 m</Name><SellerIdentifier>WM-24134</SellerIdentifier><BuyerIdentifier>MH-5078</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>79</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>232.00</NetAmount>
+    <PurchaseOrderLineReference>79</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>58.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Aufbau und Montage beim Kunden</Name><SellerIdentifier>WM-24187</SellerIdentifier><BuyerIdentifier>MH-5079</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>80</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1245.00</NetAmount>
+    <PurchaseOrderLineReference>80</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Boxspringbett 180 x 200 cm, Härte H3</Name><SellerIdentifier>WM-24240</SellerIdentifier><BuyerIdentifier>MH-5080</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>81</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1690.00</NetAmount>
+    <PurchaseOrderLineReference>81</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>845.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Sideboard Eiche, 4 Türen</Name><SellerIdentifier>WM-24293</SellerIdentifier><BuyerIdentifier>MH-5081</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>82</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>596.00</NetAmount>
+    <PurchaseOrderLineReference>82</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>149.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Stuhl Wildeiche, Sitz Leder cognac</Name><SellerIdentifier>WM-24346</SellerIdentifier><BuyerIdentifier>MH-5082</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>83</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>47.20</NetAmount>
+    <PurchaseOrderLineReference>83</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>11.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gardinenschiene Aluminium, zweiläufig</Name><SellerIdentifier>WM-24399</SellerIdentifier><BuyerIdentifier>MH-5083</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>84</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>689.00</NetAmount>
+    <PurchaseOrderLineReference>84</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>689.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Esstisch Wildeiche massiv 180 x 90 cm</Name><SellerIdentifier>WM-24452</SellerIdentifier><BuyerIdentifier>MH-5084</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>85</LineIdentifier>
+    <Quantity>32</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>796.80</NetAmount>
+    <PurchaseOrderLineReference>85</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>24.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Teppichboden Velours, Rollenbreite 4 m</Name><SellerIdentifier>WM-24505</SellerIdentifier><BuyerIdentifier>MH-5085</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>86</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>232.00</NetAmount>
+    <PurchaseOrderLineReference>86</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>58.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Aufbau und Montage beim Kunden</Name><SellerIdentifier>WM-24558</SellerIdentifier><BuyerIdentifier>MH-5086</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>87</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1245.00</NetAmount>
+    <PurchaseOrderLineReference>87</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Boxspringbett 180 x 200 cm, Härte H3</Name><SellerIdentifier>WM-24611</SellerIdentifier><BuyerIdentifier>MH-5087</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>88</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1690.00</NetAmount>
+    <PurchaseOrderLineReference>88</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>845.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Sideboard Eiche, 4 Türen</Name><SellerIdentifier>WM-24664</SellerIdentifier><BuyerIdentifier>MH-5088</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>89</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>894.00</NetAmount>
+    <PurchaseOrderLineReference>89</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>149.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Stuhl Wildeiche, Sitz Leder cognac</Name><SellerIdentifier>WM-24717</SellerIdentifier><BuyerIdentifier>MH-5089</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>90</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>47.20</NetAmount>
+    <PurchaseOrderLineReference>90</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>11.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gardinenschiene Aluminium, zweiläufig</Name><SellerIdentifier>WM-24770</SellerIdentifier><BuyerIdentifier>MH-5090</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>91</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>689.00</NetAmount>
+    <PurchaseOrderLineReference>91</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>689.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Esstisch Wildeiche massiv 180 x 90 cm</Name><SellerIdentifier>WM-24823</SellerIdentifier><BuyerIdentifier>MH-5091</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>92</LineIdentifier>
+    <Quantity>32</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>796.80</NetAmount>
+    <PurchaseOrderLineReference>92</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>24.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Teppichboden Velours, Rollenbreite 4 m</Name><SellerIdentifier>WM-24876</SellerIdentifier><BuyerIdentifier>MH-5092</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>93</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>348.00</NetAmount>
+    <PurchaseOrderLineReference>93</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>58.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Aufbau und Montage beim Kunden</Name><SellerIdentifier>WM-24929</SellerIdentifier><BuyerIdentifier>MH-5093</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>94</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1245.00</NetAmount>
+    <PurchaseOrderLineReference>94</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Boxspringbett 180 x 200 cm, Härte H3</Name><SellerIdentifier>WM-24982</SellerIdentifier><BuyerIdentifier>MH-5094</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>95</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>845.00</NetAmount>
+    <PurchaseOrderLineReference>95</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>845.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Sideboard Eiche, 4 Türen</Name><SellerIdentifier>WM-25035</SellerIdentifier><BuyerIdentifier>MH-5095</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>96</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>596.00</NetAmount>
+    <PurchaseOrderLineReference>96</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>149.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Stuhl Wildeiche, Sitz Leder cognac</Name><SellerIdentifier>WM-25088</SellerIdentifier><BuyerIdentifier>MH-5096</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>97</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>47.20</NetAmount>
+    <PurchaseOrderLineReference>97</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>11.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gardinenschiene Aluminium, zweiläufig</Name><SellerIdentifier>WM-25141</SellerIdentifier><BuyerIdentifier>MH-5097</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>98</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1378.00</NetAmount>
+    <PurchaseOrderLineReference>98</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>689.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Esstisch Wildeiche massiv 180 x 90 cm</Name><SellerIdentifier>WM-25194</SellerIdentifier><BuyerIdentifier>MH-5098</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>99</LineIdentifier>
+    <Quantity>18</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>448.20</NetAmount>
+    <PurchaseOrderLineReference>99</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>24.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Teppichboden Velours, Rollenbreite 4 m</Name><SellerIdentifier>WM-25247</SellerIdentifier><BuyerIdentifier>MH-5099</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>100</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>116.00</NetAmount>
+    <PurchaseOrderLineReference>100</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>58.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Aufbau und Montage beim Kunden</Name><SellerIdentifier>WM-25300</SellerIdentifier><BuyerIdentifier>MH-5100</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>101</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1245.00</NetAmount>
+    <PurchaseOrderLineReference>101</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Boxspringbett 180 x 200 cm, Härte H3</Name><SellerIdentifier>WM-25353</SellerIdentifier><BuyerIdentifier>MH-5101</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>102</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>845.00</NetAmount>
+    <PurchaseOrderLineReference>102</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>845.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Sideboard Eiche, 4 Türen</Name><SellerIdentifier>WM-25406</SellerIdentifier><BuyerIdentifier>MH-5102</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>103</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>894.00</NetAmount>
+    <PurchaseOrderLineReference>103</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>149.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Stuhl Wildeiche, Sitz Leder cognac</Name><SellerIdentifier>WM-25459</SellerIdentifier><BuyerIdentifier>MH-5103</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>104</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>70.80</NetAmount>
+    <PurchaseOrderLineReference>104</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>11.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gardinenschiene Aluminium, zweiläufig</Name><SellerIdentifier>WM-25512</SellerIdentifier><BuyerIdentifier>MH-5104</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>105</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>689.00</NetAmount>
+    <PurchaseOrderLineReference>105</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>689.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Esstisch Wildeiche massiv 180 x 90 cm</Name><SellerIdentifier>WM-25565</SellerIdentifier><BuyerIdentifier>MH-5105</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>106</LineIdentifier>
+    <Quantity>40</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>996.00</NetAmount>
+    <PurchaseOrderLineReference>106</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>24.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Teppichboden Velours, Rollenbreite 4 m</Name><SellerIdentifier>WM-25618</SellerIdentifier><BuyerIdentifier>MH-5106</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>107</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>232.00</NetAmount>
+    <PurchaseOrderLineReference>107</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>58.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Aufbau und Montage beim Kunden</Name><SellerIdentifier>WM-25671</SellerIdentifier><BuyerIdentifier>MH-5107</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>108</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2490.00</NetAmount>
+    <PurchaseOrderLineReference>108</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Boxspringbett 180 x 200 cm, Härte H3</Name><SellerIdentifier>WM-25724</SellerIdentifier><BuyerIdentifier>MH-5108</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>109</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>845.00</NetAmount>
+    <PurchaseOrderLineReference>109</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>845.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Sideboard Eiche, 4 Türen</Name><SellerIdentifier>WM-25777</SellerIdentifier><BuyerIdentifier>MH-5109</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>110</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>894.00</NetAmount>
+    <PurchaseOrderLineReference>110</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>149.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Stuhl Wildeiche, Sitz Leder cognac</Name><SellerIdentifier>WM-25830</SellerIdentifier><BuyerIdentifier>MH-5110</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>111</LineIdentifier>
+    <Quantity>8</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>94.40</NetAmount>
+    <PurchaseOrderLineReference>111</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>11.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gardinenschiene Aluminium, zweiläufig</Name><SellerIdentifier>WM-25883</SellerIdentifier><BuyerIdentifier>MH-5111</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>112</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>689.00</NetAmount>
+    <PurchaseOrderLineReference>112</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>689.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Esstisch Wildeiche massiv 180 x 90 cm</Name><SellerIdentifier>WM-25936</SellerIdentifier><BuyerIdentifier>MH-5112</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>113</LineIdentifier>
+    <Quantity>18</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>448.20</NetAmount>
+    <PurchaseOrderLineReference>113</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>24.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Teppichboden Velours, Rollenbreite 4 m</Name><SellerIdentifier>WM-25989</SellerIdentifier><BuyerIdentifier>MH-5113</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>114</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>116.00</NetAmount>
+    <PurchaseOrderLineReference>114</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>58.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Aufbau und Montage beim Kunden</Name><SellerIdentifier>WM-26042</SellerIdentifier><BuyerIdentifier>MH-5114</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>115</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1245.00</NetAmount>
+    <PurchaseOrderLineReference>115</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Boxspringbett 180 x 200 cm, Härte H3</Name><SellerIdentifier>WM-26095</SellerIdentifier><BuyerIdentifier>MH-5115</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>116</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1690.00</NetAmount>
+    <PurchaseOrderLineReference>116</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>845.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Sideboard Eiche, 4 Türen</Name><SellerIdentifier>WM-26148</SellerIdentifier><BuyerIdentifier>MH-5116</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>117</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>894.00</NetAmount>
+    <PurchaseOrderLineReference>117</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>149.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Stuhl Wildeiche, Sitz Leder cognac</Name><SellerIdentifier>WM-26201</SellerIdentifier><BuyerIdentifier>MH-5117</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>118</LineIdentifier>
+    <Quantity>8</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>94.40</NetAmount>
+    <PurchaseOrderLineReference>118</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>11.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gardinenschiene Aluminium, zweiläufig</Name><SellerIdentifier>WM-26254</SellerIdentifier><BuyerIdentifier>MH-5118</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>119</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>689.00</NetAmount>
+    <PurchaseOrderLineReference>119</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>689.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Esstisch Wildeiche massiv 180 x 90 cm</Name><SellerIdentifier>WM-26307</SellerIdentifier><BuyerIdentifier>MH-5119</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>120</LineIdentifier>
+    <Quantity>40</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>996.00</NetAmount>
+    <PurchaseOrderLineReference>120</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>24.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Teppichboden Velours, Rollenbreite 4 m</Name><SellerIdentifier>WM-26360</SellerIdentifier><BuyerIdentifier>MH-5120</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>121</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>348.00</NetAmount>
+    <PurchaseOrderLineReference>121</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>58.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Aufbau und Montage beim Kunden</Name><SellerIdentifier>WM-26413</SellerIdentifier><BuyerIdentifier>MH-5121</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>122</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1245.00</NetAmount>
+    <PurchaseOrderLineReference>122</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Boxspringbett 180 x 200 cm, Härte H3</Name><SellerIdentifier>WM-26466</SellerIdentifier><BuyerIdentifier>MH-5122</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>123</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>845.00</NetAmount>
+    <PurchaseOrderLineReference>123</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>845.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Sideboard Eiche, 4 Türen</Name><SellerIdentifier>WM-26519</SellerIdentifier><BuyerIdentifier>MH-5123</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>124</LineIdentifier>
+    <Quantity>8</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1192.00</NetAmount>
+    <PurchaseOrderLineReference>124</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>149.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Stuhl Wildeiche, Sitz Leder cognac</Name><SellerIdentifier>WM-26572</SellerIdentifier><BuyerIdentifier>MH-5124</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>125</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>141.60</NetAmount>
+    <PurchaseOrderLineReference>125</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>11.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gardinenschiene Aluminium, zweiläufig</Name><SellerIdentifier>WM-26625</SellerIdentifier><BuyerIdentifier>MH-5125</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>126</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1378.00</NetAmount>
+    <PurchaseOrderLineReference>126</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>689.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Esstisch Wildeiche massiv 180 x 90 cm</Name><SellerIdentifier>WM-26678</SellerIdentifier><BuyerIdentifier>MH-5126</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>127</LineIdentifier>
+    <Quantity>40</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>996.00</NetAmount>
+    <PurchaseOrderLineReference>127</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>24.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Teppichboden Velours, Rollenbreite 4 m</Name><SellerIdentifier>WM-26731</SellerIdentifier><BuyerIdentifier>MH-5127</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>128</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>232.00</NetAmount>
+    <PurchaseOrderLineReference>128</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>58.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Aufbau und Montage beim Kunden</Name><SellerIdentifier>WM-26784</SellerIdentifier><BuyerIdentifier>MH-5128</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>129</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2490.00</NetAmount>
+    <PurchaseOrderLineReference>129</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Boxspringbett 180 x 200 cm, Härte H3</Name><SellerIdentifier>WM-26837</SellerIdentifier><BuyerIdentifier>MH-5129</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>130</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>845.00</NetAmount>
+    <PurchaseOrderLineReference>130</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>845.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Sideboard Eiche, 4 Türen</Name><SellerIdentifier>WM-26890</SellerIdentifier><BuyerIdentifier>MH-5130</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>131</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>894.00</NetAmount>
+    <PurchaseOrderLineReference>131</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>149.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Stuhl Wildeiche, Sitz Leder cognac</Name><SellerIdentifier>WM-26943</SellerIdentifier><BuyerIdentifier>MH-5131</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>132</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>70.80</NetAmount>
+    <PurchaseOrderLineReference>132</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>11.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gardinenschiene Aluminium, zweiläufig</Name><SellerIdentifier>WM-26996</SellerIdentifier><BuyerIdentifier>MH-5132</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>133</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>689.00</NetAmount>
+    <PurchaseOrderLineReference>133</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>689.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Esstisch Wildeiche massiv 180 x 90 cm</Name><SellerIdentifier>WM-20049</SellerIdentifier><BuyerIdentifier>MH-5133</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>134</LineIdentifier>
+    <Quantity>32</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>796.80</NetAmount>
+    <PurchaseOrderLineReference>134</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>24.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Teppichboden Velours, Rollenbreite 4 m</Name><SellerIdentifier>WM-20102</SellerIdentifier><BuyerIdentifier>MH-5134</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>135</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>348.00</NetAmount>
+    <PurchaseOrderLineReference>135</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>58.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Aufbau und Montage beim Kunden</Name><SellerIdentifier>WM-20155</SellerIdentifier><BuyerIdentifier>MH-5135</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>136</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1245.00</NetAmount>
+    <PurchaseOrderLineReference>136</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Boxspringbett 180 x 200 cm, Härte H3</Name><SellerIdentifier>WM-20208</SellerIdentifier><BuyerIdentifier>MH-5136</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>137</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>845.00</NetAmount>
+    <PurchaseOrderLineReference>137</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>845.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Sideboard Eiche, 4 Türen</Name><SellerIdentifier>WM-20261</SellerIdentifier><BuyerIdentifier>MH-5137</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>138</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>894.00</NetAmount>
+    <PurchaseOrderLineReference>138</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>149.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Stuhl Wildeiche, Sitz Leder cognac</Name><SellerIdentifier>WM-20314</SellerIdentifier><BuyerIdentifier>MH-5138</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>139</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>47.20</NetAmount>
+    <PurchaseOrderLineReference>139</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>11.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gardinenschiene Aluminium, zweiläufig</Name><SellerIdentifier>WM-20367</SellerIdentifier><BuyerIdentifier>MH-5139</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>140</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1378.00</NetAmount>
+    <PurchaseOrderLineReference>140</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>689.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Esstisch Wildeiche massiv 180 x 90 cm</Name><SellerIdentifier>WM-20420</SellerIdentifier><BuyerIdentifier>MH-5140</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>141</LineIdentifier>
+    <Quantity>18</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>448.20</NetAmount>
+    <PurchaseOrderLineReference>141</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>24.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Teppichboden Velours, Rollenbreite 4 m</Name><SellerIdentifier>WM-20473</SellerIdentifier><BuyerIdentifier>MH-5141</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>142</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>116.00</NetAmount>
+    <PurchaseOrderLineReference>142</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>58.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Aufbau und Montage beim Kunden</Name><SellerIdentifier>WM-20526</SellerIdentifier><BuyerIdentifier>MH-5142</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>143</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2490.00</NetAmount>
+    <PurchaseOrderLineReference>143</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Boxspringbett 180 x 200 cm, Härte H3</Name><SellerIdentifier>WM-20579</SellerIdentifier><BuyerIdentifier>MH-5143</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>144</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1690.00</NetAmount>
+    <PurchaseOrderLineReference>144</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>845.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Sideboard Eiche, 4 Türen</Name><SellerIdentifier>WM-20632</SellerIdentifier><BuyerIdentifier>MH-5144</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>145</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>894.00</NetAmount>
+    <PurchaseOrderLineReference>145</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>149.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Stuhl Wildeiche, Sitz Leder cognac</Name><SellerIdentifier>WM-20685</SellerIdentifier><BuyerIdentifier>MH-5145</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>146</LineIdentifier>
+    <Quantity>8</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>94.40</NetAmount>
+    <PurchaseOrderLineReference>146</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>11.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gardinenschiene Aluminium, zweiläufig</Name><SellerIdentifier>WM-20738</SellerIdentifier><BuyerIdentifier>MH-5146</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>147</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1378.00</NetAmount>
+    <PurchaseOrderLineReference>147</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>689.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Esstisch Wildeiche massiv 180 x 90 cm</Name><SellerIdentifier>WM-20791</SellerIdentifier><BuyerIdentifier>MH-5147</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>148</LineIdentifier>
+    <Quantity>24</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>597.60</NetAmount>
+    <PurchaseOrderLineReference>148</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>24.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Teppichboden Velours, Rollenbreite 4 m</Name><SellerIdentifier>WM-20844</SellerIdentifier><BuyerIdentifier>MH-5148</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>149</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>348.00</NetAmount>
+    <PurchaseOrderLineReference>149</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>58.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Aufbau und Montage beim Kunden</Name><SellerIdentifier>WM-20897</SellerIdentifier><BuyerIdentifier>MH-5149</BuyerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>150</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2490.00</NetAmount>
+    <PurchaseOrderLineReference>150</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>1245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Boxspringbett 180 x 200 cm, Härte H3</Name><SellerIdentifier>WM-20950</SellerIdentifier><BuyerIdentifier>MH-5150</BuyerIdentifier></ItemInformation>
+  </Line>
+</BillingDocument>

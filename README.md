@@ -3518,7 +3518,19 @@ and e-mail addresses, and fails the run if it finds one.
   `danish-wind-service-swedish-park-cvr-orgnr` (the Danish CVR number
   0184 and the Swedish organisation number 0007 as legal registration and
   electronic address, DKK under reverse charge, units E49, KT, XBA,
-  allowance reason 103, charge reason IN).
+  allowance reason 103, charge reason ADR), and
+  `furniture-delcredere-390-buying-group-150-lines` (a delcredere invoice,
+  BT-3 390, with a buying group as payee, a trading name, the buyer's item
+  numbers and units SET, MTK). Two more with a PDF:
+  `zugferd-extended-pdf-electronics-usd-vat-in-eur-420-lines` (EXTENDED in
+  US dollars with the VAT also in euro, BT-6 and BT-111, 420 lines with
+  base quantities of 100 and 1000, GTIN, HS code, origin and the buyer's
+  item number) and
+  `xrechnung-2026-pdf-hospital-kitchen-daily-deliveries-364-lines` (the
+  profile XRECHNUNG, 364 lines with a delivery note in a line note and a
+  day as line period, returned empties at a negative quantity, discounts
+  per rate, the tender lot BT-17 and a cash discount with its base amount).
+  In CII, CEN's BR-DEC-15 also fires when BT-6 is given without BT-111.
   The test also checks the key the server counts a document by (BT-31 or
   else BT-32, plus BT-1): the UBL and the CII of a scenario have the same
   key, so they count once; `not-countable` has none. `keys.txt` lists the
