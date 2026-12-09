@@ -4428,7 +4428,10 @@ listed on the check's page (deleting the submission link leaves the
 shares of its uploads, the reports of the uploader's own invoices); the
 filter by origin takes only `direct`, `mail` and `link` in the API (400
 otherwise) and the panel (ignored otherwise). A disabled tenant's links
-answer 404 (the directory resolves only enabled tenants).
+answer 404 (the directory resolves only enabled tenants). Two checks of
+one invoice in the same second are ordered by their random ids, so the
+later one can be named the first; `TestSubmitLinks` (app) failed on
+that now and then and checks the rows instead of every link.
 
 Test runs of the review BY: store, panel, app and the CLI with `-race`,
 the store on PostgreSQL 16, all green.
