@@ -526,7 +526,7 @@ Telefon und im dunklen Farbschema.
 
 | Seite | Wer | Inhalt |
 |---|---|---|
-| Übersicht | alle | Prüfungen nach Status und Ergebnis, Verlauf der letzten 14 Tage, die letzten zehn Prüfungen, Limits und Verbrauch |
+| Übersicht | alle | Prüfungen nach Status und Ergebnis, Verlauf der letzten 14 Tage, die letzten zehn Prüfungen, Limits und Verbrauch, die drei Verkäufer mit den meisten Problemen |
 | Rechnung prüfen | alle | eine Datei hochladen; sie wird sofort geprüft und der Bericht angezeigt |
 | Prüfungen | alle | der Puffer mit Suche (Rechnungsnummer, Verkäufer, Käufer, Dateiname) und Filtern, je Zeile Nummer, Verkäufer und fälliger Betrag; die gefilterte Liste als CSV (höchstens 10.000, neueste zuerst); je Prüfung die Angaben der Rechnung, Rechnung, JSON- und HTML-Bericht, Freigabe-Links (4.1), löschen |
 | Verkäufer | alle | die Verkäufer der geprüften Rechnungen im Puffer mit ihren Prüfungen nach Ergebnis und dem Anteil ungültiger oder abgewiesener, die schlechtesten zuerst; Suche, CSV; je Verkäufer ein Link auf seine Prüfungen (4.1) |

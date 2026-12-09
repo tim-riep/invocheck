@@ -532,7 +532,8 @@ mit Prüfungen, gültig, ungültig, abgewiesen, nicht geprüft, Anteil der
 Probleme, den drei häufigsten verletzten Regeln (Spalte `fatal_rules`
 je Prüfung) und letzter Prüfung, die schlechtesten zuerst (oder nach
 Prüfungen, neuester Prüfung, Name), mit Suche und CSV; jeder Verkäufer
-verweist auf seine Prüfungen (`seller=`, exakt, auch in der CSV der
+verweist auf seine Prüfungen; die Übersicht zeigt die drei Verkäufer mit
+den meisten Problemen (`seller=`, exakt, auch in der CSV der
 Prüfungen). API: `GET /api/v1/sellers` (`q`, `order`, `limit`) und
 `GET /api/v1/jobs?seller=`. Migration 0026 (Spalte `fatal_rules`, Index). Offen:
 Schreibweisen eines Verkäufers werden nicht zusammengeführt (die
