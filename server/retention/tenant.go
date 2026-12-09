@@ -112,6 +112,9 @@ type exportJob struct {
 	Buyer         string `json:"buyer,omitempty"`
 	// Handled is the mark of a user who dealt with the check.
 	Handled *exportHandled `json:"handled,omitempty"`
+	// AssignedTo is the e-mail address of the user the check is
+	// assigned to.
+	AssignedTo string `json:"assigned_to,omitempty"`
 }
 
 type exportHandled struct {
@@ -385,7 +388,11 @@ func (m *Manager) export(ctx context.Context, t *store.Tenant, z *zip.Writer) er
 			if j.Handled != nil {
 				h = &exportHandled{At: j.Handled.At, By: j.Handled.By, Note: j.Handled.Note}
 			}
-			ja.add(exportJob{Handled: h, ID: j.ID, Mode: j.Mode, State: j.State, Language: j.Language, InputName: j.InputName,
+			var assigned string
+			if j.Assignee != nil {
+				assigned = j.Assignee.Email
+			}
+			ja.add(exportJob{Handled: h, AssignedTo: assigned, ID: j.ID, Mode: j.Mode, State: j.State, Language: j.Language, InputName: j.InputName,
 				InputSize: j.InputSize, CreatedAt: j.CreatedAt, FinishedAt: j.FinishedAt, ExpiresAt: j.ExpiresAt,
 				Verdict: j.Summary.Verdict, Format: j.Summary.Format, Error: j.Error, CallbackURL: j.CallbackURL,
 				InvoiceNumber: j.Summary.Invoice.Number, Seller: j.Summary.Invoice.Seller, Buyer: j.Summary.Invoice.Buyer})

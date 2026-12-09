@@ -43,6 +43,20 @@
   <input type="hidden" name="csrf" value="{{.CSRF}}">
   <button type="submit">{{.T "job.reopen"}}</button>
 </form>{{end}}
+<h3>{{.T "job.assignee"}}</h3>
+{{with .Data.Assignee}}<p class="assignee">{{.Email}} · {{$.T "job.assignee_by" .By}} · {{date .At}}</p>
+{{else}}<p>{{.T "job.assignee_none"}}</p>{{end}}
+{{if .Assignable}}<form method="post" action="{{.Base}}/jobs/{{.Data.ID}}/assign">
+  <input type="hidden" name="csrf" value="{{.CSRF}}">
+  <label>{{.T "job.assignee"}} <select name="email">
+    {{range .Assignable}}<option value="{{.Email}}"{{if $.Data.Assignee}}{{if eq .Email $.Data.Assignee.Email}} selected{{end}}{{else if eq .Email $.User.Email}} selected{{end}}>{{.Email}}</option>{{end}}
+  </select></label>
+  <button type="submit">{{.T "job.assign"}}</button>
+</form>{{end}}
+{{if .Data.Assignee}}<form method="post" action="{{.Base}}/jobs/{{.Data.ID}}/unassign">
+  <input type="hidden" name="csrf" value="{{.CSRF}}">
+  <button type="submit">{{.T "job.unassign"}}</button>
+</form>{{end}}
 </section>
 {{template "callback" .}}
 {{template "shares" .}}

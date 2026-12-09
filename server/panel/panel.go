@@ -284,6 +284,8 @@ func (p *Panel) routes() {
 	handle("POST /panel/jobs/{id}/mail", member, p.sendReportMail)
 	handle("POST /panel/jobs/{id}/handled", member, p.markHandled)
 	handle("POST /panel/jobs/{id}/reopen", member, p.reopenJob)
+	handle("POST /panel/jobs/{id}/assign", member, p.assignJob)
+	handle("POST /panel/jobs/{id}/unassign", member, p.unassignJob)
 	if p.o.ShareURL != nil {
 		handle("POST /panel/jobs/{id}/shares", member, p.createShare)
 		handle("POST /panel/jobs/{id}/shares/{share}/revoke", member, p.revokeShare)
@@ -493,6 +495,9 @@ type view struct {
 	// the job of the page (seller identifier and number), the job
 	// included, at most maxSameInvoice; 0 if the invoice has no such key.
 	SameInvoice int
+	// Assignable are the tenant's enabled users a check can be assigned
+	// to.
+	Assignable []*store.User
 }
 
 // T returns the text of key in the page's language, formatted with args.

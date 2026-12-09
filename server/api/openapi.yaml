@@ -317,6 +317,13 @@ paths:
             true: only the jobs marked as handled (PUT
             /jobs/{id}/handled); false: only the open ones.
           schema: {type: boolean}
+        - name: assignee
+          in: query
+          description: >-
+            Only the jobs assigned to the tenant's user with this e-mail
+            address (PUT /jobs/{id}/assignee); none: the jobs assigned to
+            nobody; any: the jobs assigned to somebody.
+          schema: {type: string, maxLength: 254}
       responses:
         "200":
           description: A page of jobs, without their reports.
@@ -707,6 +714,58 @@ paths:
       description: Removes the job's mark; 204 also if it had none.
       responses:
         "204": {description: The job is open.}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "410": {$ref: "#/components/responses/Expired"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+        "500": {$ref: "#/components/responses/InternalError"}
+  /api/v1/jobs/{id}/assignee:
+    parameters:
+      - $ref: "#/components/parameters/jobId"
+    put:
+      operationId: assignJob
+      tags: [jobs]
+      summary: Assign the job to a user
+      description: >-
+        Assigns the job (in any state) to the tenant's enabled user with
+        the e-mail address, to deal with it; a job assigned already gets
+        the new user. The users of the tenant panel see and set the same
+        assignee and list their own checks; GET
+        /jobs?assignee=<email>&handled=false lists a user's open ones.
+        400 no_such_user if no enabled user of the tenant has the address.
+        Where the server sends notifications, the user gets a short mail
+        with the invoice's facts and a link to the check.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              additionalProperties: false
+              properties:
+                email: {type: string, maxLength: 254, description: "The user's e-mail address."}
+      responses:
+        "200":
+          description: The assignee.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Assignee"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "410": {$ref: "#/components/responses/Expired"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+        "500": {$ref: "#/components/responses/InternalError"}
+    delete:
+      operationId: unassignJob
+      tags: [jobs]
+      summary: Make the job nobody's
+      description: Removes the job's assignee; 204 also if it had none.
+      responses:
+        "204": {description: The job is nobody's.}
         "401": {$ref: "#/components/responses/Unauthorized"}
         "403": {$ref: "#/components/responses/Forbidden"}
         "404": {$ref: "#/components/responses/NotFound"}
@@ -1827,6 +1886,14 @@ components:
         by: {type: string, description: "The user's e-mail address, the API key as \"api key <name> (id <id>)\", or \"check <id>\" when a later valid check of the same invoice marked it (corrected_by)."}
         note: {type: string}
         corrected_by: {type: string, description: "The id of the later valid check of the same invoice (seller and invoice number) that marked this invalid or rejected check as handled; none for a mark of a user or API key."}
+    Assignee:
+      type: object
+      required: [email, at, by]
+      additionalProperties: false
+      properties:
+        email: {type: string, description: "The e-mail address of the user the job is assigned to."}
+        at: {type: string, format: date-time}
+        by: {type: string, description: "The user's e-mail address or the API key as \"api key <name> (id <id>)\" that assigned it."}
     AutoMail:
       type: object
       required: [enabled]
@@ -2079,6 +2146,7 @@ components:
         forward: {$ref: "#/components/schemas/ForwardState"}
         auto_mail: {type: string, enum: [pending, sent, failed, no_address, repeat, limit, unreadable, left_out], description: "What became of the automatic report mail of this check to the invoice's seller (to the seller contact's address, if the tenant set one), if the tenant's owners turned automatic report mails on and the check was due one (done, invalid, by the API or the panel): sent; failed (three attempts); not sent as no_address (the invoice gives none), repeat (an invoice checked before), limit (the day's bound of report mails), unreadable (the report) or left_out (the seller contact leaves the seller out); pending while being sent. Only in GET /jobs/{id}."}
         handled: {$ref: "#/components/schemas/Handled", description: "The mark of a user or API key that dealt with the job (PUT /jobs/{id}/handled); none while it is open."}
+        assignee: {$ref: "#/components/schemas/Assignee", description: "The user of the tenant the job is assigned to (PUT /jobs/{id}/assignee); none while it is nobody's."}
         repeat_of: {type: string, description: "The id of the tenant's first job of the same invoice (seller identifier BT-31 or BT-32 and invoice number BT-1), if that came before this one: this job is a repeat. Gone with that job's row."}
         report: {$ref: "#/components/schemas/CheckResult"}
     InvoiceFacts:

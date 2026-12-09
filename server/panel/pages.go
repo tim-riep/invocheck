@@ -215,6 +215,25 @@ func jobFilter(q url.Values) store.JobFilter {
 	if s := q.Get("same_as"); len(s) <= maxQuery {
 		f.SameAs = s
 	}
+	switch a := q.Get("assignee"); {
+	case a == assigneeMe, a == store.AssigneeNone, a == store.AssigneeAny:
+		f.Assignee = a
+	case store.ValidEmail(store.NormalizeEmail(a)):
+		f.Assignee = store.NormalizeEmail(a)
+	}
+	return f
+}
+
+// assigneeMe is the value of the filter assignee for the checks of the
+// user of the session.
+const assigneeMe = "me"
+
+// listFilter is f as the store reads it: assigneeMe becomes the user's
+// address.
+func listFilter(rq *request, f store.JobFilter) store.JobFilter {
+	if f.Assignee == assigneeMe {
+		f.Assignee = rq.session.User.Email
+	}
 	return f
 }
 
@@ -222,7 +241,7 @@ func jobFilter(q url.Values) store.JobFilter {
 func filterQuery(f store.JobFilter) url.Values {
 	v := url.Values{}
 	for k, s := range map[string]string{"mode": f.Mode, "state": f.State, "verdict": f.Verdict, "q": f.Query, "seller": f.Seller,
-		"repeat": f.Repeat, "origin": f.Origin, "same_as": f.SameAs, "handled": f.Handled} {
+		"repeat": f.Repeat, "origin": f.Origin, "same_as": f.SameAs, "handled": f.Handled, "assignee": f.Assignee} {
 		if s != "" {
 			v.Set(k, s)
 		}
@@ -235,7 +254,7 @@ func (p *Panel) jobsPage(w http.ResponseWriter, r *http.Request, rq *request) {
 	q := r.URL.Query()
 	f := jobFilter(q)
 	f.Before, f.Limit = q.Get("before"), page+1
-	js, err := p.o.Jobs.List(r.Context(), rq.tenant.ID, f)
+	js, err := p.o.Jobs.List(r.Context(), rq.tenant.ID, listFilter(rq, f))
 	if err != nil {
 		p.notFoundOr(w, rq, err)
 		return
@@ -253,13 +272,19 @@ func (p *Panel) jobsPage(w http.ResponseWriter, r *http.Request, rq *request) {
 		p.internal(w, rq, err)
 		return
 	}
+	users, err := p.assignable(rq)
+	if err != nil {
+		p.internal(w, rq, err)
+		return
+	}
 	v := p.view(rq, "jobs")
 	v.Data = map[string]any{"Jobs": js, "Next": next, "TTL": formatTTL(ttl), "Filter": f,
 		"CSV":   template.URL(filterQuery(f).Encode()),
 		"Modes": jobModes, "States": jobStates, "Verdicts": verdicts,
 		"Repeats": []string{store.RepeatOnly, store.RepeatNone}, "Origins": jobOrigins,
-		"Handled":  []string{store.HandledNone, store.HandledOnly},
-		"Filtered": f.Mode != "" || f.State != "" || f.Verdict != "" || f.Query != "" || f.Seller != "" || f.Repeat != "" || f.Origin != "" || f.SameAs != "" || f.Handled != ""}
+		"Handled": []string{store.HandledNone, store.HandledOnly}, "Users": users,
+		"Assignees": []string{assigneeMe, store.AssigneeNone, store.AssigneeAny},
+		"Filtered":  f.Mode != "" || f.State != "" || f.Verdict != "" || f.Query != "" || f.Seller != "" || f.Repeat != "" || f.Origin != "" || f.SameAs != "" || f.Handled != "" || f.Assignee != ""}
 	p.render(w, http.StatusOK, "jobs", v)
 }
 
@@ -281,7 +306,7 @@ func (p *Panel) jobsCSV(w http.ResponseWriter, r *http.Request, rq *request) {
 	var all []*store.Job
 	for len(all) < maxExport {
 		f.Limit = min(page, maxExport-len(all))
-		js, err := p.o.Jobs.List(r.Context(), rq.tenant.ID, f)
+		js, err := p.o.Jobs.List(r.Context(), rq.tenant.ID, listFilter(rq, f))
 		if err != nil {
 			p.notFoundOr(w, rq, err)
 			return
@@ -299,7 +324,7 @@ func (p *Panel) jobsCSV(w http.ResponseWriter, r *http.Request, rq *request) {
 	h.Set("Content-Disposition", `attachment; filename="invocheck-checks-`+rq.tenant.Slug+`.csv"`)
 	cw := csv.NewWriter(w)
 	cw.Write([]string{"created_at", "job_id", "file", "mode", "state", "verdict", "format", "cius", "invoice_number",
-		"issue_date", "type_code", "currency", "seller", "buyer", "amount_due", "kept_until", "repeat_of",
+		"issue_date", "type_code", "currency", "seller", "buyer", "amount_due", "kept_until", "repeat_of", "assigned_to",
 		"handled_at", "handled_by", "handled_note"})
 	for _, j := range all {
 		v := j.Summary.Invoice
@@ -307,9 +332,13 @@ func (p *Panel) jobsCSV(w http.ResponseWriter, r *http.Request, rq *request) {
 		if h := j.Handled; h != nil {
 			handledAt, handledBy, handledNote = h.At.Format(time.RFC3339), csvSafe(h.By), csvSafe(h.Note)
 		}
+		var assigned string
+		if a := j.Assignee; a != nil {
+			assigned = csvSafe(a.Email)
+		}
 		cw.Write([]string{j.CreatedAt.Format(time.RFC3339), j.ID, csvSafe(j.InputName), j.MeasureMode(), j.State,
 			j.Summary.Verdict, j.Summary.Format, csvSafe(j.Summary.CIUS), csvSafe(v.Number), csvSafe(v.Date), csvSafe(v.Type),
-			csvSafe(v.Currency), csvSafe(v.Seller), csvSafe(v.Buyer), batches.AmountCSV(v.Amount), j.ExpiresAt.Format(time.RFC3339), j.RepeatOf,
+			csvSafe(v.Currency), csvSafe(v.Seller), csvSafe(v.Buyer), batches.AmountCSV(v.Amount), j.ExpiresAt.Format(time.RFC3339), j.RepeatOf, assigned,
 			handledAt, handledBy, handledNote})
 	}
 	cw.Flush()
@@ -386,6 +415,10 @@ func (p *Panel) jobViewAt(w http.ResponseWriter, rq *request, j *store.Job, stat
 			return
 		}
 		v.SameInvoice = len(same)
+	}
+	if v.Assignable, err = p.assignable(rq); err != nil {
+		p.internal(w, rq, err)
+		return
 	}
 	p.render(w, status, "job", v)
 }

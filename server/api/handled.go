@@ -15,10 +15,13 @@ import (
 	"github.com/tim-riep/invocheck/server/tenancy"
 )
 
-// HandledStore marks the tenants' checks as handled.
+// HandledStore marks the tenants' checks as handled and assigns them to
+// the tenants' users.
 type HandledStore interface {
 	SetHandled(ctx context.Context, tenantID int64, jobID, by, note string) (*store.Handled, error)
 	ClearHandled(ctx context.Context, tenantID int64, jobID string) (bool, error)
+	AssignJob(ctx context.Context, tenantID int64, jobID, email, by string) (*store.Assignee, error)
+	UnassignJob(ctx context.Context, tenantID int64, jobID string) (bool, error)
 	AddAudit(ctx context.Context, e *store.AuditEvent) error
 }
 

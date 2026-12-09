@@ -65,6 +65,9 @@ type JobResponse struct {
 	// Handled is the mark of a user or API key that dealt with the
 	// check; none for an open check.
 	Handled *HandledState `json:"handled,omitempty"`
+	// Assignee is the user of the tenant the check is assigned to; none
+	// for a check that is nobody's.
+	Assignee *AssigneeState `json:"assignee,omitempty"`
 	// BatchID is the batch the job is a file of.
 	BatchID string          `json:"batch_id,omitempty"`
 	Report  json.RawMessage `json:"report,omitempty"`
@@ -119,6 +122,7 @@ func baseJobResponse(base string, j *store.Job) JobResponse {
 		StartedAt: j.StartedAt, FinishedAt: j.FinishedAt, ExpiresAt: j.ExpiresAt, Verdict: j.Summary.Verdict,
 		Valid: j.Summary.Valid, Format: j.Summary.Format, EN16931: j.Summary.EN16931, CIUS: j.Summary.CIUS,
 		Error: j.Error, BatchID: j.BatchID, RepeatOf: j.RepeatOf, Origin: j.Origin, Handled: handledState(j.Handled),
+		Assignee: assigneeState(j.Assignee),
 	}
 	if d := j.Summary.Duration; d != nil {
 		ms := d.Milliseconds()
@@ -405,7 +409,7 @@ const (
 	maxQuery = 200
 )
 
-// list is GET /jobs?limit=&before=&mode=&state=&verdict=&q=&seller=&repeat=&origin=&same_as=&handled=.
+// list is GET /jobs?limit=&before=&mode=&state=&verdict=&q=&seller=&repeat=&origin=&same_as=&handled=&assignee=.
 func (o Options) list(w http.ResponseWriter, r *http.Request) {
 	t := tenancy.FromContext(r.Context())
 	q := r.URL.Query()
@@ -429,6 +433,15 @@ func (o Options) list(w http.ResponseWriter, r *http.Request) {
 		f.Handled = store.HandledNone
 	default:
 		httpx.Error(w, http.StatusBadRequest, "bad_request", "handled: use true or false")
+		return
+	}
+	switch a := q.Get("assignee"); {
+	case a == "", a == store.AssigneeNone, a == store.AssigneeAny:
+		f.Assignee = a
+	case store.ValidEmail(store.NormalizeEmail(a)):
+		f.Assignee = store.NormalizeEmail(a)
+	default:
+		httpx.Error(w, http.StatusBadRequest, "bad_request", "assignee: use none, any or a user's e-mail address")
 		return
 	}
 	switch o := q.Get("origin"); o {

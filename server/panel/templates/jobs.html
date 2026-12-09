@@ -39,10 +39,16 @@
       {{range .Data.Handled}}<option value="{{.}}"{{if eq . $f.Handled}} selected{{end}}>{{$.T (print "jobs.handled." .)}}</option>{{end}}
     </select>
   </label>
+  <label>{{.T "jobs.assignee"}}
+    <select name="assignee"><option value="">{{.T "jobs.any"}}</option>
+      {{range .Data.Assignees}}<option value="{{.}}"{{if eq . $f.Assignee}} selected{{end}}>{{$.T (print "jobs.assignee." .)}}</option>{{end}}
+      {{range .Data.Users}}<option value="{{.Email}}"{{if eq .Email $f.Assignee}} selected{{end}}>{{.Email}}</option>{{end}}
+    </select>
+  </label>
   <button type="submit">{{.T "jobs.filter"}}</button>
   {{if .Data.Filtered}}<a href="{{.Base}}/jobs">{{.T "jobs.reset"}}</a>{{end}}
 </form>
-<p><a href="{{.Base}}/jobs?handled=no&amp;verdict=invalid">{{.T "jobs.open_invalid"}}</a> · <a href="{{.Base}}/jobs.csv{{if .Data.CSV}}?{{.Data.CSV}}{{end}}">{{.T "jobs.csv"}}</a></p>
+<p><a href="{{.Base}}/jobs?assignee=me&amp;handled=no">{{.T "jobs.mine"}}</a> · <a href="{{.Base}}/jobs?handled=no&amp;verdict=invalid">{{.T "jobs.open_invalid"}}</a> · <a href="{{.Base}}/jobs.csv{{if .Data.CSV}}?{{.Data.CSV}}{{end}}">{{.T "jobs.csv"}}</a></p>
 {{template "jobrows" .}}
 {{if .Data.Next}}<p><a href="{{.Base}}/jobs?{{.Data.Next}}">{{.T "jobs.next"}}</a></p>{{end}}
 {{end}}

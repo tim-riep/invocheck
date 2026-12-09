@@ -12,7 +12,7 @@
   <td>{{if .InputName}}{{.InputName}}{{else}}<code>{{.ID}}</code>{{end}}</td>
   <td>{{$.T (print "mode." .MeasureMode)}}</td>
   <td>{{$.T (print "state." .State)}}</td>
-  <td>{{if .Summary.Verdict}}<span class="verdict {{.Summary.Verdict}}">{{$.T (print "verdict." .Summary.Verdict)}}</span>{{end}}{{with .Handled}}<br><small class="handled" title="{{.By}}{{if .Note}}: {{.Note}}{{end}}">{{$.T "jobs.handled.yes"}}</small>{{end}}</td>
+  <td>{{if .Summary.Verdict}}<span class="verdict {{.Summary.Verdict}}">{{$.T (print "verdict." .Summary.Verdict)}}</span>{{end}}{{with .Handled}}<br><small class="handled" title="{{.By}}{{if .Note}}: {{.Note}}{{end}}">{{$.T "jobs.handled.yes"}}</small>{{end}}{{with .Assignee}}<br><small class="assignee" title="{{$.T "jobs.assignee"}}">{{.Email}}</small>{{end}}</td>
   <td>{{date .ExpiresAt}}</td>
 </tr>
 {{else}}
