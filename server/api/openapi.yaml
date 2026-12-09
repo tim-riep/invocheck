@@ -789,7 +789,8 @@ paths:
         share.create, share.revoke, callback.redeliver; the newest 200),
         and the marks the server set by itself: corrected (handled by a
         later valid check of the same invoice, detail its id) and
-        seller_assigned (assigned to the user responsible for the seller).
+        seller_assigned (assigned to the user responsible for the seller),
+        and the comments on it (comment: actor the author, detail the text).
         A platform administrator's step has admin true and no actor. The
         same history as on the job's page in the tenant panel; the audit
         log's retention bounds it.
@@ -802,6 +803,73 @@ paths:
         "401": {$ref: "#/components/responses/Unauthorized"}
         "403": {$ref: "#/components/responses/Forbidden"}
         "404": {$ref: "#/components/responses/NotFound"}
+        "410": {$ref: "#/components/responses/Expired"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+        "500": {$ref: "#/components/responses/InternalError"}
+  /api/v1/jobs/{id}/comments:
+    parameters:
+      - $ref: "#/components/parameters/jobId"
+    get:
+      operationId: listComments
+      tags: [jobs]
+      summary: The comments on the job
+      description: >-
+        The comments of the tenant's users and API keys on the job, oldest
+        first. They are kept with the job and deleted with it, and are
+        part of its history (kind comment).
+      responses:
+        "200":
+          description: The comments.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [comments]
+                additionalProperties: false
+                properties:
+                  comments:
+                    type: array
+                    items: {$ref: "#/components/schemas/Comment"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "410": {$ref: "#/components/responses/Expired"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+        "500": {$ref: "#/components/responses/InternalError"}
+    post:
+      operationId: addComment
+      tags: [jobs]
+      summary: Comment on the job
+      description: >-
+        Adds a comment, such as "asked the supplier for a credit note", by
+        the API key (at most 100 on a job). The user the job is assigned to
+        gets it by e-mail if the server has notify.*. Recorded in the audit
+        log as job.comment with the comment's id.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [body]
+              additionalProperties: false
+              properties:
+                body: {type: string, minLength: 1, maxLength: 2000, description: "The text (1 to 2000 bytes after trimming spaces)."}
+      responses:
+        "201":
+          description: The comment.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Comment"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409":
+          description: The job has 100 comments already (too_many_comments).
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
         "410": {$ref: "#/components/responses/Expired"}
         "429": {$ref: "#/components/responses/TooManyRequests"}
         "500": {$ref: "#/components/responses/InternalError"}
@@ -1993,10 +2061,19 @@ components:
             additionalProperties: false
             properties:
               at: {type: string, format: date-time}
-              kind: {type: string, description: "received, started, finished, failed, corrected, seller_assigned, or an action of the audit log such as job.handled."}
+              kind: {type: string, description: "received, started, finished, failed, corrected, seller_assigned, comment, or an action of the audit log such as job.handled."}
               actor: {type: string, description: "The user's e-mail address, the API key as \"api key <name> (id <id>)\" or \"system\"; absent for the job's own steps and an administrator's."}
               detail: {type: string}
               admin: {type: boolean, description: "A platform administrator's step."}
+    Comment:
+      type: object
+      required: [id, author, at, body]
+      additionalProperties: false
+      properties:
+        id: {type: string}
+        author: {type: string, description: "The user's e-mail address or the API key as \"api key <name> (id <id>)\"."}
+        at: {type: string, format: date-time}
+        body: {type: string}
     BulkResult:
       type: object
       required: [done, results]

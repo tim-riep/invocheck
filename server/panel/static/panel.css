@@ -79,6 +79,7 @@ details.chartdata summary { color: var(--accent); cursor: pointer; }
 details.chartdata table { margin-top: .5rem; }
 form.card + table, form.card + p { margin-top: 1rem; }
 .note { color: var(--muted); font-size: .9rem; }
+.comment { white-space: pre-wrap; }
 form.filters { max-width: none; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); align-items: end; }
 form.filters fieldset { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin: 0; border: 1px solid var(--line); border-radius: 4px; }
 form.filters fieldset legend { color: var(--muted); }

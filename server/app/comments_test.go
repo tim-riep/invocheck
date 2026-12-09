@@ -1,0 +1,133 @@
+package app
+
+import (
+	"context"
+	"net"
+	"net/http"
+	"net/url"
+	"strings"
+	"testing"
+
+	"github.com/emersion/go-smtp"
+
+	"github.com/tim-riep/invocheck/server/api"
+	"github.com/tim-riep/invocheck/server/notify"
+	"github.com/tim-riep/invocheck/server/store"
+)
+
+// Comments on a check: added in the panel and by the API, listed by the
+// API, shown in the history on the page, refused when empty, kept from
+// another tenant, in the audit log, and mailed to the user the check is
+// assigned to (not to its own author).
+func TestCommentsApp(t *testing.T) {
+	f := newPanelServer(t, nil, true)
+	ctx := context.Background()
+	acme, _ := f.db.TenantBySlug(ctx, "acme")
+	id := f.checkHTML(t, "acme", "../../tests/scenarios/architect-final-fee-attachments/invalid-attachment-filename-ubl.xml", false)
+	mb := &mailbox{}
+	srv := smtp.NewServer(mb)
+	srv.Domain = "localhost"
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	go srv.Serve(ln)
+	t.Cleanup(func() { srv.Close() })
+	f.pn.SetNotify(notify.New(notify.Options{DB: f.db, SMTP: notify.SMTP{Host: "127.0.0.1", Port: ln.Addr().(*net.TCPAddr).Port,
+		Security: "plain", From: "invocheck@platform.test"}, PanelURL: "https://panel.test/{tenant}/panel"}))
+
+	b := f.english(t)
+	b.login("acme", "member@acme.test")
+	// Not assigned: no mail.
+	if resp, body := b.post("/acme/panel/jobs/"+id+"/comment", url.Values{"body": {"asked the supplier\nfor a credit note"}}); resp.StatusCode != http.StatusSeeOther {
+		t.Fatalf("comment: %s %s", resp.Status, body)
+	}
+	if resp, body := b.post("/acme/panel/jobs/"+id+"/comment", url.Values{"body": {"   "}}); resp.StatusCode != http.StatusBadRequest ||
+		!strings.Contains(body, "A comment is text of 1 to 2000 bytes.") {
+		t.Errorf("empty comment: %s", resp.Status)
+	}
+	if _, err := f.db.AssignJob(ctx, acme.ID, id, "owner@acme.test", "member@acme.test"); err != nil {
+		t.Fatal(err)
+	}
+	if n := len(mb.all()); n != 0 {
+		t.Fatalf("%d mails before the comment on an assigned check", n)
+	}
+	if resp, body := b.post("/acme/panel/jobs/"+id+"/comment", url.Values{"body": {"credit note promised for Friday"}}); resp.StatusCode != http.StatusSeeOther {
+		t.Fatalf("comment: %s %s", resp.Status, body)
+	}
+	ms := mb.all()
+	if len(ms) != 1 || strings.Join(ms[0].to, ",") != "owner@acme.test" {
+		t.Fatalf("mails %v", ms)
+	}
+	h, text, _ := readMail(t, ms[0].data)
+	subject, _ := h.Subject()
+	if subject != "Kommentar zur Prüfung der Rechnung HI-2026-0219" || !strings.Contains(text, "> credit note promised for Friday") ||
+		!strings.Contains(text, "member@acme.test hat diese Ihnen zugewiesene Prüfung") || !strings.Contains(text, "https://panel.test/acme/panel/jobs/"+id) {
+		t.Errorf("mail %q:\n%s", subject, text)
+	}
+	// The assignee's own comment: no mail.
+	o := f.english(t)
+	o.login("acme", "owner@acme.test")
+	if resp, body := o.post("/acme/panel/jobs/"+id+"/comment", url.Values{"body": {"thanks"}}); resp.StatusCode != http.StatusSeeOther {
+		t.Fatalf("own comment: %s %s", resp.Status, body)
+	}
+	if n := len(mb.all()); n != 1 {
+		t.Errorf("%d mails after the assignee's own comment", n)
+	}
+
+	// The API.
+	var c api.CommentState
+	if resp := f.apiJSON(t, "POST", "acme", "/jobs/"+id+"/comments", `{"body":"  credit note received  "}`, &c); resp.StatusCode != http.StatusCreated {
+		t.Fatalf("API comment: %d", resp.StatusCode)
+	}
+	if c.Body != "credit note received" || !strings.HasPrefix(c.Author, "api key ") || c.ID == "" || c.At.IsZero() {
+		t.Errorf("API comment %+v", c)
+	}
+	for _, bad := range []string{`{"body":""}`, `{"text":"x"}`, `[]`, `{"body":"` + strings.Repeat("x", 2001) + `"}`} {
+		if resp := f.apiJSON(t, "POST", "acme", "/jobs/"+id+"/comments", bad, nil); resp.StatusCode != http.StatusBadRequest {
+			t.Errorf("%.30s: %d", bad, resp.StatusCode)
+		}
+	}
+	if resp := f.apiJSON(t, "POST", "beta", "/jobs/"+id+"/comments", `{"body":"beta's"}`, nil); resp.StatusCode != http.StatusNotFound {
+		t.Errorf("beta's key adds: %d", resp.StatusCode)
+	}
+	if resp := f.apiJSON(t, "GET", "beta", "/jobs/"+id+"/comments", "", nil); resp.StatusCode != http.StatusNotFound {
+		t.Errorf("beta's key lists: %d", resp.StatusCode)
+	}
+	var list api.CommentsResponse
+	if resp := f.apiJSON(t, "GET", "acme", "/jobs/"+id+"/comments", "", &list); resp.StatusCode != http.StatusOK {
+		t.Fatalf("list: %d", resp.StatusCode)
+	}
+	var got []string
+	for _, c := range list.Comments {
+		got = append(got, c.Body)
+	}
+	if want := "asked the supplier\nfor a credit note|credit note promised for Friday|thanks|credit note received"; strings.Join(got, "|") != want {
+		t.Errorf("comments %q", got)
+	}
+	var hist api.HistoryResponse
+	if resp := f.apiJSON(t, "GET", "acme", "/jobs/"+id+"/history", "", &hist); resp.StatusCode != http.StatusOK {
+		t.Fatalf("history: %d", resp.StatusCode)
+	}
+	n := 0
+	for _, e := range hist.Events {
+		if e.Kind == store.HistoryComment {
+			n++
+		}
+	}
+	if n != 4 {
+		t.Errorf("%d comments in the history: %+v", n, hist.Events)
+	}
+	es, _ := f.db.AuditEvents(ctx, store.AuditFilter{Tenant: acme.ID, Action: store.AuditJobComment, Limit: 10})
+	if len(es) != 4 || es[0].Target != id || es[0].Detail != c.ID {
+		t.Errorf("audit %+v", es)
+	}
+
+	_, body := b.get("/acme/panel/jobs/" + id)
+	for _, s := range []string{"<h2>History</h2>", "comment", "asked the supplier\nfor a credit note", "credit note received",
+		`action="/acme/panel/jobs/` + id + `/comment"`, "Add comment"} {
+		if !strings.Contains(body, s) {
+			t.Errorf("page without %q", s)
+		}
+	}
+}

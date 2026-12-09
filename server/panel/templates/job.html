@@ -70,10 +70,15 @@
   <td>{{date .At}}</td>
   <td>{{$.T (print "hist." .Kind)}}</td>
   <td>{{if .Admin}}{{$.T "hist.admin"}}{{else if .Actor}}{{.Actor}}{{else}}–{{end}}</td>
-  <td>{{if eq .Kind "corrected"}}<a href="{{$.Base}}/jobs/{{.Detail}}">{{.Detail}}</a>{{else if eq .Kind "received"}}{{$.T (print "mode." .Detail)}}{{else if eq .Kind "finished"}}{{$.T (print "verdict." .Detail)}}{{else}}{{.Detail}}{{end}}</td>
+  <td>{{if eq .Kind "corrected"}}<a href="{{$.Base}}/jobs/{{.Detail}}">{{.Detail}}</a>{{else if eq .Kind "received"}}{{$.T (print "mode." .Detail)}}{{else if eq .Kind "finished"}}{{$.T (print "verdict." .Detail)}}{{else if eq .Kind "comment"}}<span class="comment">{{.Detail}}</span>{{else}}{{.Detail}}{{end}}</td>
 </tr>
 {{end}}</tbody>
 </table>
+<form id="comment" method="post" action="{{.Base}}/jobs/{{.Data.ID}}/comment">
+  <input type="hidden" name="csrf" value="{{.CSRF}}">
+  <label>{{.T "job.comment"}} <textarea name="body" rows="3" maxlength="2000" required placeholder="{{.T "job.comment_hint"}}"></textarea></label>
+  <button type="submit">{{.T "job.comment_add"}}</button>
+</form>
 </section>{{end}}
 <form method="post" action="{{.Base}}/jobs/{{.Data.ID}}/delete">
   <input type="hidden" name="csrf" value="{{.CSRF}}">

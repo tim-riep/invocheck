@@ -12,7 +12,7 @@ import (
 type HistoryEvent struct {
 	At time.Time `json:"at"`
 	// Kind is received, started, finished, failed, corrected,
-	// seller_assigned, or the action of the audit log (job.handled,
+	// seller_assigned, comment, or the action of the audit log (job.handled,
 	// job.reopen, job.assign, job.unassign, report.mail, share.create,
 	// share.revoke, callback.redeliver).
 	Kind string `json:"kind"`

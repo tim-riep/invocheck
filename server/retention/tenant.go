@@ -38,6 +38,7 @@ archives.json   its archived checks (retention)
 archive/        their files (archive/{job id}/...)
 audit.json      its audit log
 report_mails.json   the reports mailed to suppliers (address, by whom, when)
+comments.json   the comments on its checks (check, author, when, text)
 submit_links.json   its submission links (without the tokens)
 seller_contacts.json  its seller contacts (address for report mails)
 missing.txt     files the records name that were not found (if any)
@@ -154,6 +155,14 @@ type exportReportMail struct {
 	SentBy string    `json:"sent_by,omitempty"`
 	SentAt time.Time `json:"sent_at"`
 	Error  string    `json:"error,omitempty"`
+}
+
+type exportComment struct {
+	ID     string    `json:"id"`
+	JobID  string    `json:"job_id"`
+	Author string    `json:"author,omitempty"`
+	At     time.Time `json:"at"`
+	Body   string    `json:"body"`
 }
 
 type exportSubmitLink struct {
@@ -542,6 +551,28 @@ func (m *Manager) export(ctx context.Context, t *store.Tenant, z *zip.Writer) er
 		lastMail = ms[len(ms)-1]
 	}
 	if err := rm.close(); err != nil {
+		return err
+	}
+	f, err = file("comments.json")
+	if err != nil {
+		return err
+	}
+	cm := &jsonArray{w: f}
+	var lastComment *store.Comment
+	for {
+		cs, err := db.CommentsAfter(ctx, t.ID, lastComment, exportPage)
+		if err != nil {
+			return err
+		}
+		for _, c := range cs {
+			cm.add(exportComment{ID: c.ID, JobID: c.JobID, Author: c.Author, At: c.At, Body: c.Body})
+		}
+		if len(cs) < exportPage {
+			break
+		}
+		lastComment = cs[len(cs)-1]
+	}
+	if err := cm.close(); err != nil {
 		return err
 	}
 	// Submission links and seller contacts are bounded per tenant.

@@ -16,13 +16,15 @@ import (
 )
 
 // HandledStore marks the tenants' checks as handled, assigns them to
-// the tenants' users and reads their history.
+// the tenants' users, keeps their comments and reads their history.
 type HandledStore interface {
 	SetHandled(ctx context.Context, tenantID int64, jobID, by, note string) (*store.Handled, error)
 	ClearHandled(ctx context.Context, tenantID int64, jobID string) (bool, error)
 	AssignJob(ctx context.Context, tenantID int64, jobID, email, by string) (*store.Assignee, error)
 	UnassignJob(ctx context.Context, tenantID int64, jobID string) (bool, error)
 	JobHistory(ctx context.Context, tenantID int64, j *store.Job) ([]store.HistoryEntry, error)
+	AddComment(ctx context.Context, tenantID int64, jobID, id, author, body string) (*store.Comment, error)
+	Comments(ctx context.Context, tenantID int64, jobID string) ([]*store.Comment, error)
 	AddAudit(ctx context.Context, e *store.AuditEvent) error
 }
 

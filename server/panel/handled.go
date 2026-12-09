@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"github.com/tim-riep/invocheck/server/api"
+	"github.com/tim-riep/invocheck/server/httpx"
 	"github.com/tim-riep/invocheck/server/store"
 )
 
@@ -124,4 +125,29 @@ func (p *Panel) unassignJob(w http.ResponseWriter, r *http.Request, rq *request)
 		p.audit(rq, store.AuditJobUnassign, j.ID, was)
 	}
 	p.backToJob(w, rq, j.ID)
+}
+
+// addComment adds the form's comment to the job and goes back to its
+// page; the user the job is assigned to hears of it by mail.
+func (p *Panel) addComment(w http.ResponseWriter, r *http.Request, rq *request) {
+	j, ok := p.job(w, r, rq)
+	if !ok {
+		return
+	}
+	c, err := p.o.DB.AddComment(r.Context(), rq.tenant.ID, j.ID, httpx.NewID(), rq.session.User.Email, r.PostFormValue("body"))
+	switch {
+	case err == nil:
+	case errors.Is(err, store.ErrBadComment):
+		p.jobViewAt(w, rq, j, http.StatusBadRequest, "", p.view(rq, "jobs").T("job.comment_bad", store.MaxCommentBody), "")
+		return
+	case errors.Is(err, store.ErrTooManyComments):
+		p.jobViewAt(w, rq, j, http.StatusConflict, "", p.view(rq, "jobs").T("job.comment_many", store.MaxJobComments), "")
+		return
+	default:
+		p.notFoundOr(w, rq, err)
+		return
+	}
+	p.audit(rq, store.AuditJobComment, j.ID, c.ID)
+	api.MailCommented(r.Context(), p.notify, p.o.Log, rq.tenant, j, c)
+	http.Redirect(w, r, rq.base+"/jobs/"+j.ID+"#comment", http.StatusSeeOther)
 }

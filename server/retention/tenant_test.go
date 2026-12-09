@@ -80,6 +80,12 @@ func TestExportAndDeleteTenant(t *testing.T) {
 	if _, _, err := e.db.PutSellerContact(ctx, beta.ID, "c-other", store.SellerContactRow{Name: "Other Ltd", Email: "invoices@other.test", NoAutoMail: false}, "x@other.test"); err != nil {
 		t.Fatal(err)
 	}
+	if _, err := e.db.AddComment(ctx, acme.ID, "bbbbbbbbbbbbbbbbbbbbbbbbbb", "k-acme", "ann@acme.test", "asked for a credit note"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.db.AddComment(ctx, beta.ID, "cccccccccccccccccccccccccc", "k-other", "x@other.test", "beta's comment"); err != nil {
+		t.Fatal(err)
+	}
 	acme, _ = e.db.Tenant(ctx, acme.ID)
 
 	var buf bytes.Buffer
@@ -99,7 +105,7 @@ func TestExportAndDeleteTenant(t *testing.T) {
 	}
 	for _, name := range []string{
 		"README.txt", "tenant.json", "users.json", "api_keys.json", "jobs.json", "archives.json", "audit.json",
-		"report_mails.json", "submit_links.json", "seller_contacts.json",
+		"report_mails.json", "submit_links.json", "seller_contacts.json", "comments.json",
 		"buffer/aaaaaaaaaaaaaaaaaaaaaaaaaa/invoice.xml", "buffer/bbbbbbbbbbbbbbbbbbbbbbbbbb/report.json",
 		"archive/aaaaaaaaaaaaaaaaaaaaaaaaaa/report.html",
 	} {
@@ -117,7 +123,7 @@ func TestExportAndDeleteTenant(t *testing.T) {
 	}
 	if !strings.Contains(files["report_mails.json"], "billing@supplier.test") || !strings.Contains(files["submit_links.json"], "isub_AB") ||
 		!strings.Contains(files["seller_contacts.json"], "invoices@supplier.test") || !strings.Contains(files["seller_contacts.json"], `"auto_mail": false`) ||
-		!strings.Contains(files["seller_contacts.json"], `"assignee": "ann@acme.test"`) {
+		!strings.Contains(files["seller_contacts.json"], `"assignee": "ann@acme.test"`) || !strings.Contains(files["comments.json"], "asked for a credit note") {
 		t.Errorf("report mails, links or contacts: %v", files)
 	}
 	all := strings.Join(slices.Collect(func(yield func(string) bool) {

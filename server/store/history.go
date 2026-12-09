@@ -52,7 +52,8 @@ const MaxHistory = 200
 // JobHistory returns the history of the tenant's check j, oldest first:
 // its own steps (received, started, finished) from the job, what people
 // and API keys did to it from the audit log, and the marks the server
-// set by itself (handled by a correction, assigned by the seller).
+// set by itself (handled by a correction, assigned by the seller), and
+// the comments on it (HistoryComment).
 // Admin entries have no actor; no entry has an IP address.
 func (d *DB) JobHistory(ctx context.Context, tenantID int64, j *Job) ([]HistoryEntry, error) {
 	var hs []HistoryEntry
@@ -110,6 +111,13 @@ func (d *DB) JobHistory(ctx context.Context, tenantID int64, j *Job) ([]HistoryE
 	}
 	for i := len(audit) - 1; i >= 0; i-- { // oldest first, after the job's own steps of the same second
 		hs = append(hs, audit[i])
+	}
+	cs, err := d.Comments(ctx, tenantID, j.ID)
+	if err != nil {
+		return nil, err
+	}
+	for _, c := range cs {
+		hs = append(hs, HistoryEntry{At: c.At, Kind: HistoryComment, Actor: c.Author, Detail: c.Body})
 	}
 	sort.SliceStable(hs, func(a, b int) bool { return hs[a].At.Before(hs[b].At) })
 	return hs, nil
