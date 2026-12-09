@@ -2877,6 +2877,8 @@ var scenarios = []scenario{
 			edits: []edit{{"<ReasonCode>SH</ReasonCode>", "<ReasonCode>SHX</ReasonCode>"}}, expect: rulesFor("BR-CL-20")},
 		{name: "amount-due", about: "an amount due (BT-115) that does not deduct the advance paid (BT-113)",
 			edits: []edit{{"<AmountDue>110718.54</AmountDue>", "<AmountDue>170718.54</AmountDue>"}}, expect: rulesFor("BR-CO-16")},
+		{name: "country-code", about: "the Swiss buyer with the country code SW, which ISO 3166-1 does not list (CH)",
+			edits: []edit{{"<City>Basel</City><PostCode>4058</PostCode><CountryCode>CH</CountryCode></PostalAddress>", "<City>Basel</City><PostCode>4058</PostCode><CountryCode>SW</CountryCode></PostalAddress>"}}, expect: rulesFor("BR-CL-14")},
 	}},
 	// An XRechnung in a PDF of 229 lines: every charging session of a
 	// district's electric fleet as its own line in KWH with its day as
