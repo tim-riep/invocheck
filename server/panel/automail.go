@@ -218,7 +218,7 @@ func (p *Panel) AutoMailLoop(ctx context.Context, interval time.Duration) {
 var autoMailTexts = map[string]map[string]string{
 	"en": {
 		"settings.auto":              "Automatic report mails",
-		"settings.auto_help":         "Each invalid invoice sent by the API or uploaded here is mailed back to the seller's address (the one under Sellers, else the one in the invoice), with its errors and the report, as from a check's page (at most 50 report mails a day). Not mailed: invoices of the e-mail ingestion (the sender gets an answer anyway) and of submission links (the supplier sees the result at once), repeats of an invoice checked before, invoices without the seller's address, and sellers left out under Sellers.",
+		"settings.auto_help":         "Each invalid invoice sent by the API or uploaded here is mailed back to the seller's address (the one under Sellers, else the one in the invoice), with its errors and the report, as from a check's page (at most 50 report mails a day). Not mailed: invoices of the e-mail ingestion (the sender gets an answer anyway) and of submission links (the supplier sees the result at once), repeats of an invoice checked before, invoices without the seller's address, sellers left out under Sellers, and checks marked as handled before the mail (by a user or a corrected invoice).",
 		"settings.auto_on":           "Mail the report of each invalid invoice to its seller",
 		"settings.auto_link":         "Add a submission link for the corrected invoice (valid 90 days)",
 		"settings.auto_reply_to":     "Answers of the suppliers go to (optional)",
@@ -235,7 +235,7 @@ var autoMailTexts = map[string]map[string]string{
 	},
 	"de": {
 		"settings.auto":              "Automatische Berichte an Lieferanten",
-		"settings.auto_help":         "Jede ungültige Rechnung, die per API kommt oder hier hochgeladen wird, geht an die Adresse des Verkäufers zurück (die unter „Verkäufer“ hinterlegte, sonst die aus der Rechnung), mit den Fehlern und dem Bericht, wie von der Seite einer Prüfung (höchstens 50 Berichte am Tag). Nicht gesendet: Rechnungen des E-Mail-Eingangs (der Absender bekommt ohnehin eine Antwort) und der Einreichungs-Links (der Lieferant sieht das Ergebnis sofort), Wiederholungen einer schon geprüften Rechnung, Rechnungen ohne Adresse des Verkäufers und Verkäufer, die unter „Verkäufer“ ausgenommen sind.",
+		"settings.auto_help":         "Jede ungültige Rechnung, die per API kommt oder hier hochgeladen wird, geht an die Adresse des Verkäufers zurück (die unter „Verkäufer“ hinterlegte, sonst die aus der Rechnung), mit den Fehlern und dem Bericht, wie von der Seite einer Prüfung (höchstens 50 Berichte am Tag). Nicht gesendet: Rechnungen des E-Mail-Eingangs (der Absender bekommt ohnehin eine Antwort) und der Einreichungs-Links (der Lieferant sieht das Ergebnis sofort), Wiederholungen einer schon geprüften Rechnung, Rechnungen ohne Adresse des Verkäufers, Verkäufer, die unter „Verkäufer“ ausgenommen sind, und Prüfungen, die vor der Mail als erledigt markiert wurden (von Hand oder durch eine korrigierte Rechnung).",
 		"settings.auto_on":           "Den Bericht jeder ungültigen Rechnung an ihren Verkäufer senden",
 		"settings.auto_link":         "Einreichungs-Link für die korrigierte Rechnung anfügen (90 Tage gültig)",
 		"settings.auto_reply_to":     "Antworten der Lieferanten gehen an (optional)",

@@ -63,6 +63,12 @@ func TestTenantIsolation(t *testing.T) {
 			t.Errorf("acme's share link after beta's requests: %v", ss)
 		}
 	})
+	// acme's job stays open: beta must not mark it as handled.
+	t.Cleanup(func() {
+		if j, err := f.db.Job(ctx, acme.ID, jobID); err == nil && j.Handled != nil {
+			t.Errorf("acme's job marked as handled by beta's requests: %+v", j.Handled)
+		}
+	})
 	// A seller contact of acme, which beta must not see or delete.
 	contact, _, err := f.db.PutSellerContact(ctx, acme.ID, "isolationcontact", "Isolation Seller", "isolation-contact@acme.test", true, "")
 	if err != nil {

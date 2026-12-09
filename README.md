@@ -1248,7 +1248,9 @@ the forwards of submission links, so absence notices do not answer
 them. Not mailed: checks of the e-mail ingestion (the sender gets
 an answer) and of submission links (the supplier sees the result),
 [repeats](#repeated-invoices), invoices without the seller's
-address, and sellers whose contact leaves them out. The mails count against the same bounds; a refused mail is
+address, sellers whose contact leaves them out, and checks marked as
+handled before the sweep mails them (by a user, or by a corrected
+invoice). The mails count against the same bounds; a refused mail is
 tried by the next two sweeps, then fails. The check's page tells the
 outcome ("sent", "no address", "repeat", "the day's bound", "left
 out", "failed");

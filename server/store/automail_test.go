@@ -88,6 +88,23 @@ func TestAutoMail(t *testing.T) {
 	if got := ids(); len(got) != 2 {
 		t.Fatalf("due after handing back %v", got)
 	}
+	// A check marked as handled is not mailed (review CD1); opened
+	// again, it is due again.
+	if _, err := d.SetHandled(ctx, acme.ID, "a2", "member@acme.test", "called them"); err != nil {
+		t.Fatal(err)
+	}
+	if got := ids(); len(got) != 1 || got[0] != "a1" {
+		t.Fatalf("due with a2 handled %v", got)
+	}
+	if ok, _ := d.ClaimAutoMail(ctx, acme.ID, "a2"); ok {
+		t.Fatal("a handled check claimed")
+	}
+	if _, err := d.ClearHandled(ctx, acme.ID, "a2"); err != nil {
+		t.Fatal(err)
+	}
+	if got := ids(); len(got) != 2 {
+		t.Fatalf("due after opening a2 again %v", got)
+	}
 	if _, err := d.AddReportMail(ctx, acme.ID, "a1", "m1", "s@x.test", AutoMailActor); err != nil {
 		t.Fatal(err)
 	}

@@ -2040,7 +2040,10 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   rejected: no invoice, no address), made since the setting was turned
   on and at most a day back (no flood of old checks after an outage),
   not repeats (the same invoice is not mailed twice, also when its first
-  check came before the setting); the mail is `api.MailReport` with the
+  check came before the setting), not marked as handled (a user dealt
+  with it, or a valid check of the corrected invoice came first: the
+  supplier gets no report of an invoice already settled; opened again,
+  it is due again within the day); the mail is `api.MailReport` with the
   same bounds, sent by `automatic`; a check without an HTML report goes
   without the attachment (`MailRequest.TextOnly`), as the API's default
   is `html=0`; the mails (and the forwards of submission links) carry

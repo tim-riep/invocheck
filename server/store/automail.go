@@ -59,11 +59,13 @@ func (d *DB) SetTenantAutoMail(ctx context.Context, tenantID int64, a *AutoMail)
 
 // AutoMailDue returns up to limit of the tenant's checks created at or
 // after since that are due an automatic report mail: done, invalid, sent
-// by the API or the panel, still in the buffer and not handled yet;
-// oldest first.
+// by the API or the panel, still in the buffer, not mailed yet and not
+// marked as handled (by a user or a later valid check of the invoice:
+// the supplier is not sent a report of an invoice dealt with); oldest
+// first.
 func (d *DB) AutoMailDue(ctx context.Context, tenantID int64, since time.Time, limit int) ([]*Job, error) {
 	rows, err := d.sql.QueryContext(ctx, `SELECT `+jobCols+jobFrom+`WHERE j.tenant_id = ? AND j.created_at >= ?
-		AND j.state = ? AND j.verdict = 'invalid' AND j.origin = '' AND j.auto_mail = '' AND j.expires_at > ?
+		AND j.state = ? AND j.verdict = 'invalid' AND j.origin = '' AND j.auto_mail = '' AND j.handled_at = 0 AND j.expires_at > ?
 		ORDER BY j.created_at, j.id LIMIT ?`, tenantID, since.Unix(), StateDone, d.now(), limit)
 	if err != nil {
 		return nil, err
@@ -72,9 +74,9 @@ func (d *DB) AutoMailDue(ctx context.Context, tenantID int64, since time.Time, l
 }
 
 // ClaimAutoMail marks the tenant's check as being mailed; false if it was
-// handled already.
+// mailed already or is marked as handled.
 func (d *DB) ClaimAutoMail(ctx context.Context, tenantID int64, jobID string) (bool, error) {
-	res, err := d.sql.ExecContext(ctx, `UPDATE jobs SET auto_mail = ? WHERE tenant_id = ? AND id = ? AND auto_mail = ''`,
+	res, err := d.sql.ExecContext(ctx, `UPDATE jobs SET auto_mail = ? WHERE tenant_id = ? AND id = ? AND auto_mail = '' AND handled_at = 0`,
 		AutoMailPending, tenantID, jobID)
 	if err != nil {
 		return false, err
