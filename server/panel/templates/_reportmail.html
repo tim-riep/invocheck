@@ -2,6 +2,7 @@
 <section class="card" aria-labelledby="rmail-h">
 <h2 id="rmail-h">{{$.T "rmail.title"}}</h2>
 <p>{{$.T "rmail.intro_page"}}</p>
+{{if .Auto}}<p>{{$.T "automail.title"}}: {{$.T (print "automail." .Auto)}}</p>{{end}}
 {{if .List}}
 <table>
   <caption>{{$.T "rmail.sent_list"}}</caption>

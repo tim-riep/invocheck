@@ -18,6 +18,7 @@ import (
 	"unicode"
 
 	"github.com/tim-riep/invocheck"
+	"github.com/tim-riep/invocheck/server/api"
 	"github.com/tim-riep/invocheck/server/auth"
 	"github.com/tim-riep/invocheck/server/batches"
 	"github.com/tim-riep/invocheck/server/checker"
@@ -757,7 +758,10 @@ func (p *Panel) settingsView(w http.ResponseWriter, rq *request, status int, fla
 	}
 	data := map[string]any{"Language": t.Language, "TTL": ttlInput, "Default": formatTTL(def), "Max": formatTTL(limit), "Require2FA": t.Settings.RequireTwoFactor,
 		"NotifyOn": p.notify != nil, "Notify": t.Settings.Notify, "NotifyTo": strings.Join(t.Settings.NotifyTo, ", "),
-		"Digest": t.Settings.Digest}
+		"Digest": t.Settings.Digest, "AutoLinks": p.autoMailLinks()}
+	if a := t.Settings.AutoMail; a != nil {
+		data["Auto"], data["AutoLink"], data["AutoReplyTo"] = true, a.SubmitLink, a.ReplyTo
+	}
 	if len(notifyTo) == 2 {
 		data["Notify"], data["NotifyTo"] = notifyTo[0], notifyTo[1]
 	}
@@ -801,6 +805,29 @@ func (p *Panel) saveSettings(w http.ResponseWriter, r *http.Request, rq *request
 		return
 	}
 	require, digest := r.FormValue("require_2fa") == "on", r.FormValue("digest") == "on"
+	// Automatic report mails: Since is kept while they stay on, so
+	// saving the form does not mail the checks made before.
+	// Without the platform's SMTP server the form has no such fields:
+	// the setting is kept.
+	auto := t.Settings.AutoMail
+	if p.notify != nil {
+		auto = nil
+	}
+	if p.notify != nil && r.FormValue("auto_mail") == "on" {
+		auto = &store.AutoMail{Since: p.now().Unix(), SubmitLink: r.FormValue("auto_mail_link") == "on",
+			ReplyTo: store.NormalizeEmail(strings.TrimSpace(r.FormValue("auto_mail_reply_to")))}
+		if auto.ReplyTo != "" && !api.ValidMailAddress(auto.ReplyTo) {
+			p.settingsView(w, rq, http.StatusBadRequest, "", text(rq.lang, "settings.bad_auto_reply_to"), in, mode, toText)
+			return
+		}
+		if old := t.Settings.AutoMail; old != nil {
+			auto.Since = old.Since
+		}
+	}
+	if err := p.o.DB.SetTenantAutoMail(r.Context(), t.ID, auto); err != nil {
+		p.internal(w, rq, err)
+		return
+	}
 	if err := p.o.DB.SetTenantNotify(r.Context(), t.ID, mode, to); err != nil {
 		p.internal(w, rq, err)
 		return
@@ -827,7 +854,11 @@ func (p *Panel) saveSettings(w http.ResponseWriter, r *http.Request, rq *request
 	} else if mode == store.NotifyAddresses {
 		notifyText += ":" + strings.Join(to, ",")
 	}
-	p.audit(rq, store.AuditSettings, "", fmt.Sprintf("language=%s buffer_ttl=%s require_2fa=%v notify=%s digest=%v", lang, ttl, require, notifyText, digest))
+	autoText := "off"
+	if auto != nil {
+		autoText = fmt.Sprintf("on link=%v reply_to=%s", auto.SubmitLink, auto.ReplyTo)
+	}
+	p.audit(rq, store.AuditSettings, "", fmt.Sprintf("language=%s buffer_ttl=%s require_2fa=%v notify=%s digest=%v auto_mail=%s", lang, ttl, require, notifyText, digest, autoText))
 	p.settingsView(w, rq, http.StatusOK, text(rq.lang, "settings.saved"), "", "")
 }
 

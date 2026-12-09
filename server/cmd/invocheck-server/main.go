@@ -282,6 +282,8 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.List
 		pn.SetNotify(nt)
 		// Forwards of submissions that failed are tried again.
 		go pn.ForwardLoop(ctx, time.Minute)
+		// The tenants' automatic report mails of invalid checks.
+		go pn.AutoMailLoop(ctx, time.Minute)
 	}
 	go pn.Sweep(ctx, time.Hour)
 	adm := app.NewAdmin(cfg, pn, w, jm)

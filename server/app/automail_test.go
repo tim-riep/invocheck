@@ -1,0 +1,209 @@
+package app
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"net"
+	"net/http"
+	"net/url"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/emersion/go-smtp"
+
+	"github.com/tim-riep/invocheck/server/api"
+	"github.com/tim-riep/invocheck/server/config"
+	"github.com/tim-riep/invocheck/server/notify"
+	"github.com/tim-riep/invocheck/server/store"
+)
+
+// checkHTML checks an invoice of the tenant synchronously, with the HTML
+// report if html, and returns the job's id.
+func (f *panelFixture) checkHTML(t *testing.T, slug, path string, html bool) string {
+	t.Helper()
+	h := "0"
+	if html {
+		h = "1"
+	}
+	req, _ := http.NewRequest("POST", f.URL+"/"+slug+"/api/v1/check?lang=en&html="+h, bytes.NewReader(read(t, path)))
+	req.Header.Set("Content-Type", "application/xml")
+	req.Header.Set("Authorization", "Bearer "+f.keys[slug])
+	resp, err := f.Client().Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	var r struct{ ID string }
+	if err := json.NewDecoder(resp.Body).Decode(&r); err != nil || resp.StatusCode != 200 || r.ID == "" {
+		t.Fatalf("check: %s %v", resp.Status, err)
+	}
+	return r.ID
+}
+
+// With automatic report mails on, the sweep mails each invalid check sent
+// by the API since then to the seller's address in the invoice, with a
+// submission link and Reply-To as set; not a valid one, not one made
+// before, not a repeat, not one without the seller's address, nothing of
+// another tenant. The check's page tells the outcome, the mails are
+// listed and audited. A refused mail is tried three times; turned off,
+// nothing more is sent.
+func TestAutoMail(t *testing.T) {
+	mb := &flakyMailbox{}
+	srv := smtp.NewServer(mb)
+	srv.Domain = "localhost"
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	go srv.Serve(ln)
+	t.Cleanup(func() { srv.Close() })
+	var nt *notify.Notifier
+	f := newPanelServerDeps(t, func(c *config.Config) { c.HTTP.PublicURL = "https://invocheck.test" }, true, nil, func(d *Deps) {
+		db := d.Shares.(*store.DB)
+		nt = notify.New(notify.Options{DB: db, SMTP: notify.SMTP{Host: "127.0.0.1", Port: ln.Addr().(*net.TCPAddr).Port,
+			Security: "plain", From: "invocheck@platform.test"}})
+		d.Notify, d.ReportMails = nt, db
+	})
+	ctx := context.Background()
+	acme, _ := f.db.TenantBySlug(ctx, "acme")
+	const (
+		invalid   = "../../tests/scenarios/architect-final-fee-attachments/invalid-attachment-filename-ubl.xml"
+		invalid2  = "../../tests/scenarios/azores-hotel-supplier-16-9-4/invalid-discount-at-16-ubl.xml"
+		noAddress = "../../tests/scenarios/advance-payment/invalid-line-category-ubl.xml"
+		valid     = "../../tests/scenarios/architect-final-fee-attachments/valid-ubl.xml"
+	)
+	b := f.english(t)
+	b.login("acme", "owner@acme.test")
+
+	// Without the platform's SMTP server: no such settings.
+	if _, body := b.get("/acme/panel/settings"); strings.Contains(body, `name="auto_mail"`) {
+		t.Fatal("automatic mails offered without an SMTP server")
+	}
+	f.pn.SetNotify(nt)
+
+	before := f.checkHTML(t, "acme", "../../tests/scenarios/belgian-caterer-event-12-21-6-direct-debit/invalid-breakage-charge-total-ubl.xml", true)
+	f.clock.Advance(2 * time.Second)
+
+	_, body := b.get("/acme/panel/settings")
+	if !strings.Contains(body, `name="auto_mail"`) || !strings.Contains(body, `name="auto_mail_link"`) {
+		t.Fatalf("settings without the automatic mails:\n%.3000s", body)
+	}
+	form := url.Values{"language": {"en"}, "notify": {""}, "auto_mail": {"on"}, "auto_mail_link": {"on"}, "auto_mail_reply_to": {"not an address"}}
+	resp, body := b.post("/acme/panel/settings", form)
+	wantStatus(t, "bad reply-to", resp, body, 400)
+	form.Set("auto_mail_reply_to", " AP@Acme.test ")
+	resp, body = b.post("/acme/panel/settings", form)
+	wantStatus(t, "auto mail on", resp, body, 200)
+	tn, _ := f.db.Tenant(ctx, acme.ID)
+	a := tn.Settings.AutoMail
+	if a == nil || !a.SubmitLink || a.ReplyTo != "ap@acme.test" || a.Since == 0 {
+		t.Fatalf("setting %+v", a)
+	}
+	since := a.Since
+	if _, body = b.get("/acme/panel/settings"); !strings.Contains(body, `name="auto_mail" checked`) || !strings.Contains(body, `value="ap@acme.test"`) {
+		t.Fatal("the settings page does not show the setting")
+	}
+
+	sent := f.checkHTML(t, "acme", invalid, true)
+	// Checks in the same second are ordered by id (repeats).
+	f.clock.Advance(time.Second)
+	repeat := f.checkHTML(t, "acme", invalid, false)
+	textOnly := f.checkHTML(t, "acme", invalid2, false)
+	none := f.checkHTML(t, "acme", noAddress, true)
+	ok := f.checkHTML(t, "acme", valid, true)
+	other := f.checkHTML(t, "beta", invalid, true)
+
+	f.clock.Advance(time.Minute)
+	// Saving the settings again keeps the time they were turned on.
+	resp, body = b.post("/acme/panel/settings", form)
+	wantStatus(t, "saved again", resp, body, 200)
+	if tn, _ := f.db.Tenant(ctx, acme.ID); tn.Settings.AutoMail.Since != since {
+		t.Fatalf("since moved: %d, was %d", tn.Settings.AutoMail.Since, since)
+	}
+
+	f.pn.AutoMails(ctx)
+	ms := mb.all()
+	if len(ms) != 2 {
+		t.Fatalf("%d mails", len(ms))
+	}
+	h, text, att := readMail(t, ms[0].data)
+	if strings.Join(ms[0].to, ",") != "buero@hollmann-ilic.example" || len(att) != 1 {
+		t.Errorf("first mail to %v, %d attachments", ms[0].to, len(att))
+	}
+	if rt, _ := h.AddressList("Reply-To"); len(rt) != 1 || rt[0].Address != "ap@acme.test" {
+		t.Errorf("reply-to %v", rt)
+	}
+	if !strings.Contains(text, "Errors:\n- ") || !strings.Contains(text, "https://invocheck.test/acme/submit/") {
+		t.Errorf("text without the errors or the submission link:\n%s", text)
+	}
+	_, _, att2 := readMail(t, ms[1].data)
+	if len(att2) != 0 {
+		t.Errorf("the check without an HTML report mailed with %d attachments", len(att2))
+	}
+	want := map[string]string{sent: store.AutoMailSent, textOnly: store.AutoMailSent, repeat: store.AutoMailRepeat,
+		none: store.AutoMailNoAddress, ok: "", before: ""}
+	for id, w := range want {
+		if got, err := f.db.AutoMailOf(ctx, acme.ID, id); got != w || err != nil {
+			t.Errorf("outcome of %s: %q %v, want %q", id, got, err, w)
+		}
+	}
+	beta, _ := f.db.TenantBySlug(ctx, "beta")
+	if got, _ := f.db.AutoMailOf(ctx, beta.ID, other); got != "" {
+		t.Errorf("another tenant's check: %q", got)
+	}
+	if ls, _ := f.db.SubmitLinks(ctx, acme.ID); len(ls) != 2 {
+		t.Errorf("%d submission links", len(ls))
+	}
+
+	// The check's page and the API tell it.
+	if _, body = b.get("/acme/panel/jobs/" + sent); !strings.Contains(body, "Automatic mail to the seller: sent") || !strings.Contains(body, "<td>automatic</td>") {
+		t.Errorf("job page without the automatic mail:\n%.4000s", body)
+	}
+	if _, body = b.get("/acme/panel/jobs/" + none); !strings.Contains(body, "the invoice gives no address of the seller") {
+		t.Errorf("job page without the reason")
+	}
+	var list api.ReportMailListResponse
+	if resp := f.apiDo(t, "GET", "acme", "/jobs/"+sent+"/mails", &list); resp.StatusCode != 200 || len(list.Mails) != 1 || list.Mails[0].SentBy != store.AutoMailActor {
+		t.Errorf("mails %+v", list)
+	}
+	es, _ := f.db.AuditEvents(ctx, store.AuditFilter{Tenant: acme.ID, Action: store.AuditReportMail, Limit: 10})
+	if len(es) != 2 || es[0].Actor != store.AutoMailActor {
+		t.Errorf("audit %+v", es)
+	}
+
+	// Once handled, a check is not mailed again.
+	f.pn.AutoMails(ctx)
+	if n := len(mb.all()); n != 2 {
+		t.Fatalf("%d mails after a second sweep", n)
+	}
+
+	// A refused mail is tried again, three times in all.
+	mb.down.Store(true)
+	failing := f.checkHTML(t, "acme", "../../tests/scenarios/club-membership-fees/invalid-allowance-rate-ubl.xml", true)
+	for i := 1; i <= 3; i++ {
+		f.pn.AutoMails(ctx)
+		got, _ := f.db.AutoMailOf(ctx, acme.ID, failing)
+		if want := map[bool]string{true: store.AutoMailFailed, false: ""}[i == 3]; got != want {
+			t.Fatalf("after attempt %d: %q, want %q", i, got, want)
+		}
+	}
+	if _, body = b.get("/acme/panel/jobs/" + failing); !strings.Contains(body, "failed (three attempts)") {
+		t.Errorf("job page without the failure")
+	}
+	mb.down.Store(false)
+
+	// Turned off: nothing more.
+	form.Del("auto_mail")
+	resp, body = b.post("/acme/panel/settings", form)
+	wantStatus(t, "auto mail off", resp, body, 200)
+	if tn, _ := f.db.Tenant(ctx, acme.ID); tn.Settings.AutoMail != nil {
+		t.Fatal("still on")
+	}
+	late := f.checkHTML(t, "acme", "../../tests/scenarios/car-repair-fleet-deposit/invalid-allowance-rate-zero-ubl.xml", true)
+	f.pn.AutoMails(ctx)
+	if got, _ := f.db.AutoMailOf(ctx, acme.ID, late); got != "" || len(mb.all()) != 2 {
+		t.Fatalf("mailed while off: %q, %d mails", got, len(mb.all()))
+	}
+}

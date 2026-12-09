@@ -67,6 +67,9 @@ type MailRequest struct {
 	// ("" none) and its expiry.
 	SubmitURL   string    `json:"-"`
 	SubmitUntil time.Time `json:"-"`
+	// TextOnly lets a done check without an HTML report (html=0) be
+	// mailed without the attachment (the automatic mails).
+	TextOnly bool `json:"-"`
 }
 
 // MailSubmitLink makes a submission link of the tenant of slug for the
@@ -150,21 +153,26 @@ func ReadReport(ctx context.Context, jm *jobs.Manager, j *store.Job) (*invocheck
 // ErrNotMailable, store.ErrTooManyReportMails, store.ErrNotFound, and
 // ErrMailFailed with the recorded mail.
 func MailReport(ctx context.Context, n *notify.Notifier, jm *jobs.Manager, db ReportMailStore, sender string, j *store.Job, req MailRequest, by string) (*store.ReportMail, error) {
-	if !Mailable(j, db.CurrentTime()) {
+	now := db.CurrentTime()
+	textOnly := req.TextOnly && j.State == store.StateDone && !j.HTML && j.ExpiresAt.After(now)
+	if !Mailable(j, now) && !textOnly {
 		return nil, ErrNotMailable
 	}
 	rep, err := ReadReport(ctx, jm, j)
 	if err != nil {
 		return nil, err
 	}
-	f, _, err := jm.Open(ctx, j, jobs.ReportHTMLFile)
-	if err != nil {
-		return nil, err
-	}
-	html, err := io.ReadAll(io.LimitReader(f, maxMailReport))
-	f.Close()
-	if err != nil {
-		return nil, err
+	var html []byte
+	if !textOnly {
+		f, _, err := jm.Open(ctx, j, jobs.ReportHTMLFile)
+		if err != nil {
+			return nil, err
+		}
+		html, err = io.ReadAll(io.LimitReader(f, maxMailReport))
+		f.Close()
+		if err != nil {
+			return nil, err
+		}
 	}
 	m, err := db.AddReportMail(ctx, j.TenantID, j.ID, httpx.NewID(), req.To, by)
 	if err != nil {

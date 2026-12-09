@@ -30,6 +30,9 @@ type reportMailView struct {
 	// Link: the user may add a submission link (an owner, where the
 	// links are on); LinkOn: it is ticked (the check is not valid).
 	Link, LinkOn bool
+	// Auto is the outcome of the automatic mail (store.AutoMailSent and
+	// so on; "" none).
+	Auto string
 }
 
 // reportMails returns the mail form and list of the job's page (nil:
@@ -42,13 +45,17 @@ func (p *Panel) reportMails(rq *request, j *store.Job) (*reportMailView, error) 
 	if err != nil {
 		return nil, err
 	}
+	auto, err := p.o.DB.AutoMailOf(rq.r.Context(), rq.tenant.ID, j.ID)
+	if err != nil && !errors.Is(err, store.ErrNotFound) {
+		return nil, err
+	}
 	can := api.Mailable(j, p.now())
-	if !can && len(ms) == 0 {
+	if !can && len(ms) == 0 && auto == "" {
 		return nil, nil
 	}
 	v := &reportMailView{Can: can, List: ms, Lang: api.MailLanguage(j.Language, rq.tenant.Language),
 		Action: rq.base + "/jobs/" + j.ID + "/mail", Max: api.MaxMailNote,
-		Link: p.submitLinksOn() && rq.session.User.Role == store.RoleOwner, LinkOn: j.Summary.Verdict != "valid"}
+		Link: p.submitLinksOn() && rq.session.User.Role == store.RoleOwner, LinkOn: j.Summary.Verdict != "valid", Auto: auto}
 	if can {
 		if rep, err := api.ReadReport(rq.r.Context(), p.o.Jobs, j); err == nil && rep.Document != nil && api.ValidMailAddress(rep.Document.SellerEmail) {
 			v.To = rep.Document.SellerEmail

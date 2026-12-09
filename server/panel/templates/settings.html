@@ -18,6 +18,15 @@
     <label><input type="radio" name="notify" value="off"{{if eq .Data.Notify "off"}} checked{{end}}> {{.T "settings.notify_off"}}</label>
     <label><input type="checkbox" name="digest"{{if .Data.Digest}} checked{{end}}> {{.T "settings.digest"}}</label>
   </fieldset>
+  {{if .Data.NotifyOn}}
+  <fieldset>
+    <legend>{{.T "settings.auto"}}</legend>
+    <p>{{.T "settings.auto_help"}}</p>
+    <label><input type="checkbox" name="auto_mail"{{if .Data.Auto}} checked{{end}}> {{.T "settings.auto_on"}}</label>
+    {{if .Data.AutoLinks}}<label><input type="checkbox" name="auto_mail_link"{{if .Data.AutoLink}} checked{{end}}> {{.T "settings.auto_link"}}</label>{{end}}
+    <label>{{.T "settings.auto_reply_to"}} <input name="auto_mail_reply_to" type="email" value="{{.Data.AutoReplyTo}}" autocomplete="off"></label>
+  </fieldset>
+  {{end}}
   <button type="submit">{{.T "settings.save"}}</button>
 </form>
 {{if .Data.NotifyOn}}
