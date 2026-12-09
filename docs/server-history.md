@@ -4351,3 +4351,42 @@ not forwarded again (they come from the replies' address), carry
 
 Test runs of the review BW: httpx, notify, panel and app with `-race`,
 the store on SQLite and PostgreSQL 16, all green.
+
+## Seventy-first review after M14 (BX)
+
+A review of the repeated invoices (the commits after the review BW:
+`repeat_of`, the filters, the forward of the e-mail ingestion leaving
+repeats out), and a second look at the mailbox sign-in.
+
+- **BX1 The forward dropped invoices that never went out, or that
+  differed.** In the mode "valid invoices" an invoice was left out when
+  the mailbox had once received a valid invoice with the same counting
+  key (seller identifier and number). That key says nothing of the
+  content, nor of a forward: a correction sent under the same number,
+  an invoice received while forwarding was off or its forward failed,
+  never reached accounts payable; and a forgery with a supplier's
+  identifier and next number, mailed first, kept the genuine invoice
+  from coming after it (the duplicate with another IBAN, a warning sign,
+  was hidden). A forward now records the SHA-256 of each file it sent
+  (`jobs.forwarded_hash`, migration 0030), and only the same file is
+  left out (also a second attachment of the same mail); a repeat with
+  other content goes, marked as a repeat. Tests: `TestForwardedBefore`
+  (store, also on PostgreSQL), `TestForwardOnlyWhatWentOut` (mail).
+- **BX2 Signing in at a provider bypassed the forward's checks.**
+  Connecting another mailbox kept the sender address of the one set up
+  before, which the provider's SMTP server refuses (answers and forwards
+  failed); and a forward to the connected mailbox's own address, which
+  the form refuses, was kept. The old sender address now goes when the
+  mailbox changes, and such a forward is turned off (noted in the audit
+  log). Test: `TestMailOAuthOtherMailbox` (app).
+
+Reviewed and left as they are: `repeat_of`, `same_as` and the repeat
+filters keep to the tenant (the counting key is a per-tenant hash, and
+every subquery carries the tenant); the forwarded hashes outlive a
+check's expiry with its row (a week), a deleted check forgets its
+forward. The pending forwards are taken oldest first, 100 per poll: a
+tenant with many mails still being checked delays the others' forwards
+until its checks end (as with the answers).
+
+Test runs of the review BX: store, mail, app, panel and api with
+`-race`, the store on PostgreSQL 16, all green.
