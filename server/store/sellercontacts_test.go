@@ -125,3 +125,68 @@ func TestSellerContactsBound(t *testing.T) {
 		t.Fatalf("replace at the bound: %v %v", ok, err)
 	}
 }
+
+// An import sets many contacts at once: added, changed and unchanged
+// counted, a later row of a seller wins, a bad row or one beyond the
+// bound leaves every contact as it was, and other tenants are untouched.
+func TestImportSellerContacts(t *testing.T) {
+	d := open(t)
+	ctx := context.Background()
+	acme, _ := d.CreateTenant(ctx, "acme", "")
+	beta, _ := d.CreateTenant(ctx, "beta", "")
+	n := 0
+	newID := func() string { n++; return fmt.Sprintf("i%d", n) }
+	if _, _, err := d.PutSellerContact(ctx, acme.ID, "c1", "Zeta Supplies", "ar@zeta.test", false, "ann@acme.test"); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := d.PutSellerContact(ctx, acme.ID, "c2", "Alpha AG", "a@alpha.test", false, "ann@acme.test"); err != nil {
+		t.Fatal(err)
+	}
+	res, err := d.ImportSellerContacts(ctx, acme.ID, []SellerContactRow{
+		{Name: "zeta  SUPPLIES", Email: "billing@zeta.test", NoAutoMail: true},
+		{Name: "Alpha AG", Email: "a@alpha.test"},
+		{Name: "New Co", Email: "first@new.test"},
+		{Name: "new co", Email: "second@new.test"},
+	}, newID, "bob@acme.test")
+	if err != nil || res != (SellerContactImport{Added: 1, Changed: 1, Unchanged: 1}) {
+		t.Fatalf("import %+v %v", res, err)
+	}
+	m, _ := d.SellerContactsByKey(ctx, acme.ID)
+	if len(m) != 3 || m["zeta supplies"].ID != "c1" || m["zeta supplies"].Email != "billing@zeta.test" || !m["zeta supplies"].NoAutoMail ||
+		m["zeta supplies"].UpdatedBy != "bob@acme.test" || m["alpha ag"].UpdatedBy != "ann@acme.test" ||
+		m["new co"].Email != "second@new.test" || m["new co"].Name != "new co" || m["new co"].ID != "i1" {
+		t.Fatalf("after import %+v", m)
+	}
+	// A bad row: nothing changes.
+	if _, err := d.ImportSellerContacts(ctx, acme.ID, []SellerContactRow{{Name: "Alpha AG", Email: "x@alpha.test"}, {Name: "  "}}, newID, "bob"); !errors.Is(err, ErrBadSellerContact) {
+		t.Fatalf("bad row %v", err)
+	}
+	if c, _ := d.SellerContactOf(ctx, acme.ID, "alpha ag"); c.Email != "a@alpha.test" {
+		t.Fatalf("bad row changed %+v", c)
+	}
+	// Beyond the bound: nothing is added, nothing changed.
+	rows := []SellerContactRow{{Name: "Alpha AG", Email: "y@alpha.test"}}
+	for i := 0; i < MaxSellerContacts-2; i++ {
+		rows = append(rows, SellerContactRow{Name: fmt.Sprintf("Seller %d", i)})
+	}
+	if _, err := d.ImportSellerContacts(ctx, acme.ID, rows, newID, "bob"); !errors.Is(err, ErrTooManySellerContacts) {
+		t.Fatalf("bound %v", err)
+	}
+	if cs, _ := d.SellerContacts(ctx, acme.ID); len(cs) != 3 {
+		t.Fatalf("bound left %d", len(cs))
+	}
+	if c, _ := d.SellerContactOf(ctx, acme.ID, "alpha ag"); c.Email != "a@alpha.test" {
+		t.Fatalf("bound changed %+v", c)
+	}
+	// Up to the bound it goes.
+	res, err = d.ImportSellerContacts(ctx, acme.ID, rows[:MaxSellerContacts-3+1], newID, "bob")
+	if err != nil || res.Added != MaxSellerContacts-3 || res.Changed != 1 {
+		t.Fatalf("to the bound %+v %v", res, err)
+	}
+	if cs, _ := d.SellerContacts(ctx, beta.ID); len(cs) != 0 {
+		t.Fatalf("beta %v", cs)
+	}
+	if res, err := d.ImportSellerContacts(ctx, beta.ID, nil, newID, "x"); err != nil || res != (SellerContactImport{}) {
+		t.Fatalf("empty %+v %v", res, err)
+	}
+}

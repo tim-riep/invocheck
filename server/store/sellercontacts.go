@@ -217,3 +217,105 @@ func SellerContactDetail(c *SellerContact) string {
 	}
 	return d
 }
+
+// SellerContactRow is one contact of ImportSellerContacts.
+type SellerContactRow struct {
+	Name       string
+	Email      string
+	NoAutoMail bool
+}
+
+// SellerContactImport counts what ImportSellerContacts did.
+type SellerContactImport struct {
+	Added     int `json:"added"`
+	Changed   int `json:"changed"`
+	Unchanged int `json:"unchanged"`
+}
+
+// ImportSellerContacts sets the tenant's contacts of the rows at once,
+// as PutSellerContact each (a later row of the same seller wins), in one
+// transaction: either all of them or none. newID gives the id of each
+// contact added. ErrBadSellerContact: a row as PutSellerContact refuses
+// it; ErrTooManySellerContacts: the tenant would have more than
+// MaxSellerContacts.
+func (d *DB) ImportSellerContacts(ctx context.Context, tenantID int64, rows []SellerContactRow, newID func() string, by string) (SellerContactImport, error) {
+	var res SellerContactImport
+	type want struct {
+		name, email string
+		noAuto      bool
+	}
+	keys := make([]string, 0, len(rows))
+	byKey := make(map[string]want, len(rows))
+	for _, r := range rows {
+		name := strings.Join(strings.Fields(r.Name), " ")
+		key := SellerKey(name)
+		if key == "" || len(name) > MaxSellerName || !Storable(name) || !Storable(r.Email) {
+			return res, ErrBadSellerContact
+		}
+		if _, ok := byKey[key]; !ok {
+			keys = append(keys, key)
+		}
+		byKey[key] = want{name, r.Email, r.NoAutoMail}
+	}
+	if !Storable(by) {
+		return res, ErrBadSellerContact
+	}
+	now := d.now()
+	err := d.tx(ctx, func(tx *dbTx) error {
+		res = SellerContactImport{}
+		if d.sql.pg {
+			var id int64
+			err := tx.QueryRowContext(ctx, `SELECT id FROM tenants WHERE id = ? FOR UPDATE`, tenantID).Scan(&id)
+			if err != nil && !errors.Is(err, sql.ErrNoRows) {
+				return err
+			}
+		}
+		rs, err := tx.QueryContext(ctx, `SELECT `+sellerContactCols+` FROM seller_contacts WHERE tenant_id = ?`, tenantID)
+		if err != nil {
+			return err
+		}
+		have := map[string]*SellerContact{}
+		for rs.Next() {
+			c, err := scanSellerContact(rs)
+			if err != nil {
+				rs.Close()
+				return err
+			}
+			have[SellerKey(c.Name)] = c
+		}
+		rs.Close()
+		if err := rs.Err(); err != nil {
+			return err
+		}
+		n := len(have)
+		for _, key := range keys {
+			w := byKey[key]
+			old, ok := have[key]
+			switch {
+			case ok && old.Name == w.name && old.Email == w.email && old.NoAutoMail == w.noAuto:
+				res.Unchanged++
+			case ok:
+				res.Changed++
+				if _, err := tx.ExecContext(ctx, `UPDATE seller_contacts SET name = ?, email = ?, no_auto_mail = ?, updated_by = ?, updated_at = ?
+					WHERE id = ?`, w.name, w.email, boolInt(w.noAuto), by, now, old.ID); err != nil {
+					return err
+				}
+			default:
+				if n >= MaxSellerContacts {
+					return ErrTooManySellerContacts
+				}
+				n++
+				res.Added++
+				if _, err := tx.ExecContext(ctx, `INSERT INTO seller_contacts (id, tenant_id, name, name_key, email, no_auto_mail, updated_by, updated_at)
+					VALUES (?, ?, ?, ?, ?, ?, ?, ?)`, newID(), tenantID, w.name, key, w.email, boolInt(w.noAuto), by, now); err != nil {
+					return err
+				}
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		return SellerContactImport{}, err
+	}
+	return res, nil
+}
