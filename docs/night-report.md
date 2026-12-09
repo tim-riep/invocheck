@@ -1069,5 +1069,7 @@ bekommt für alle ihm neu zugewiesenen Prüfungen eine E-Mail
 Notiz oder ein unbekannter Benutzer (`no_such_user`) weist alles ab,
 bevor sich etwas ändert (OpenAPI). Keine Migration. Tests:
 `TestPanelBulk`, `TestBulkAPI` (App), `TestAssignedMany` (Mail),
-OpenAPI-Tests. Offen: Auswahl nur je Seite (50), nicht „alle Treffer des
-Filters“; kein Löschen im Stapel.
+OpenAPI-Tests. Statt der ausgewählten nimmt „Alle Prüfungen der Filter“
+alle Treffer der Liste (höchstens 200, sonst ein Hinweis zum
+Einschränken). Offen: kein Löschen im Stapel; mehr als 200 Treffer nur
+in Schritten.

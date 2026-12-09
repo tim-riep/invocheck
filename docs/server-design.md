@@ -2171,7 +2171,8 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   delivery.
 - Bulk changes of checks: the panel's list ticks checks (form fields
   `id` tied to one form by the `form` attribute, `select=all` ticks the
-  page's: no JavaScript under the panel's CSP) and `POST
+  page's: no JavaScript under the panel's CSP; `all=1` takes every
+  check of the list's filters instead, refused above 200) and `POST
   /api/v1/jobs/bulk` takes up to 200 ids; both run `api.Bulk`, which
   calls the store's single-check functions per check, so tenant scoping,
   the checks of the user and the audit events are those of one check.

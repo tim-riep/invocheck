@@ -1417,8 +1417,9 @@ stays open until the next valid check. Owners turn this off in
 Settings.
 
 **Several checks at once:** the checks page has a tick box per check
-(and "Tick all on this page") and a bulk action for the ticked ones:
-mark as handled with a note, open again, assign to a user, or unassign.
+(and "Tick all on this page") and a bulk action for the ticked ones, or
+for all the checks matching the filters (at most 200): mark as handled
+with a note, open again, assign to a user, or unassign.
 The list comes back with its filters and says how many checks changed;
 each change is audited like one on the check's page, and a user gets
 one mail for all the checks newly assigned to it. The API: `POST
