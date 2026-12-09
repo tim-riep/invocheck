@@ -22,6 +22,7 @@ import (
 	"github.com/tim-riep/invocheck/server/auth"
 	"github.com/tim-riep/invocheck/server/auth/oidc"
 	"github.com/tim-riep/invocheck/server/batches"
+	"github.com/tim-riep/invocheck/server/callback"
 	"github.com/tim-riep/invocheck/server/checker"
 	"github.com/tim-riep/invocheck/server/httpx"
 	"github.com/tim-riep/invocheck/server/jobs"
@@ -120,6 +121,9 @@ type Panel struct {
 	patterns []string
 	// mail is the e-mail ingestion (nil: no mail page).
 	mail *imail.Poller
+	// callbacks sends the test deliveries of the callbacks page (nil:
+	// none).
+	callbacks *callback.Deliverer
 	// notify sends the tenants' e-mail notifications (nil: none).
 	notify *notify.Notifier
 	// notifyTests bounds the test mails of a tenant (review BW3).
@@ -283,6 +287,7 @@ func (p *Panel) routes() {
 		handle("POST /panel/jobs/{id}/shares/{share}/revoke", member, p.revokeShare)
 	}
 	handle("GET /panel/callbacks", member, p.callbacksPage)
+	handle("POST /panel/callbacks/test", member, p.testCallback)
 	handle("GET /panel/sellers", member, p.sellersPage)
 	handle("GET /panel/sellers.csv", member, p.sellersCSV)
 	handle("GET /panel/sellers/contact", member, p.withContacts(p.sellerContactPage))

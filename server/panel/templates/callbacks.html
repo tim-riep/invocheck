@@ -31,4 +31,26 @@
 </tbody>
 </table>
 {{if .Data.Next}}<p><a href="{{.Base}}/callbacks?before={{.Data.Next}}{{if .Data.State}}&amp;state={{.Data.State}}{{end}}">{{.T "cbs.older"}}</a></p>{{end}}
+{{if .Data.TestOn}}
+<h2>{{.T "cbs.test"}}</h2>
+<p>{{.T "cbs.test_intro"}}</p>
+<form method="post" action="{{.Base}}/callbacks/test">
+  <input type="hidden" name="csrf" value="{{.CSRF}}">
+  <label>URL <input type="url" name="url" value="{{.Data.TestURL}}" required maxlength="2048" placeholder="https://erp.example.com/invocheck/hook"></label>
+  <button type="submit">{{.T "cbs.test_send"}}</button>
+</form>
+{{with .Data.Test}}
+{{if .Delivered}}<p class="flash" role="status">{{$.T "cbs.test_ok" .Status .DurationMS}}</p>{{else}}<p class="error" role="alert">{{$.T "cbs.test_failed" .DurationMS .Error}}</p>{{end}}
+<details><summary>{{$.T "cbs.test_sent"}}</summary>
+<pre>POST {{.URL}}
+Content-Type: application/json
+X-Invocheck-Test: {{.ID}}
+X-Invocheck-Attempt: 1{{if .Timestamp}}
+X-Invocheck-Timestamp: {{.Timestamp}}
+X-Invocheck-Signature: {{.Signature}}{{end}}
+
+{{.Body}}</pre>
+</details>
+{{end}}
+{{end}}
 {{end}}

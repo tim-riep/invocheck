@@ -98,6 +98,9 @@ func newPanelServerDeps(t *testing.T, mod func(*config.Config), tls bool, w chec
 		OIDC: NewOIDC(c, db, d.Log), Origin: Origin(c), Batch: BatchLimits(c), ShareURL: ShareURL(c),
 	})
 	d.Panel = pn
+	if d.Callbacks != nil {
+		pn.SetCallbacks(d.Callbacks)
+	}
 	d.Admin = NewAdmin(c, pn, d.Worker, d.Jobs)
 	d.Shared = NewShared(c, pn, testSharedDelay)
 	var s *httptest.Server

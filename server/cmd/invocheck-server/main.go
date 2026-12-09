@@ -254,6 +254,7 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.List
 	defer jm.Stop(cfg.HTTP.ShutdownTimeout.D())
 	pn := app.NewPanel(cfg, db, pw, jm, rm, log)
 	pn.SetLimits(guard)
+	pn.SetCallbacks(dl)
 	keys, err := app.NewKeys(cfg, db)
 	if err != nil {
 		return err

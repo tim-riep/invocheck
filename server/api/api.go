@@ -198,7 +198,10 @@ func (o Options) routes() []route {
 			}
 		}
 		if o.Callbacks != nil {
-			rs = append(rs, route{"POST /api/v1/jobs/{id}/callback", o.redeliverJob})
+			rs = append(rs,
+				route{"POST /api/v1/jobs/{id}/callback", o.redeliverJob},
+				route{"POST /api/v1/callbacks/test", o.testCallback},
+			)
 			if o.Batch.MaxFiles > 0 {
 				rs = append(rs, route{"POST /api/v1/batches/{id}/callback", o.redeliverBatch})
 			}

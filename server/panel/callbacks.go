@@ -3,10 +3,17 @@ package panel
 import (
 	"errors"
 	"net/http"
+	"net/url"
 	"strconv"
+	"strings"
 
+	"github.com/tim-riep/invocheck/server/callback"
 	"github.com/tim-riep/invocheck/server/store"
 )
+
+// SetCallbacks gives the panel the callback deliverer: the callbacks page
+// then sends test deliveries.
+func (p *Panel) SetCallbacks(d *callback.Deliverer) { p.callbacks = d }
 
 // CallbacksPage is the number of deliveries on a page of the callbacks
 // list.
@@ -44,11 +51,23 @@ type callbacksView struct {
 	Deliveries []*store.DeliveryItem
 	State      string
 	Next       string
+	// TestOn is whether test deliveries can be sent; TestURL is the URL
+	// of the form, Test the result of the last one (nil: none).
+	TestOn  bool
+	TestURL string
+	Test    *callback.TestResult
 }
 
 // callbacksPage lists the tenant's callback deliveries, newest first,
 // filtered by state.
 func (p *Panel) callbacksPage(w http.ResponseWriter, r *http.Request, rq *request) {
+	p.callbacksView(w, rq, http.StatusOK, "", nil, "")
+}
+
+// callbacksView renders the callbacks page with the URL and the result
+// of a test delivery (if any) and an error.
+func (p *Panel) callbacksView(w http.ResponseWriter, rq *request, status int, testURL string, test *callback.TestResult, errText string) {
+	r := rq.r
 	q := r.URL.Query()
 	state := q.Get("state")
 	switch state {
@@ -62,13 +81,56 @@ func (p *Panel) callbacksPage(w http.ResponseWriter, r *http.Request, rq *reques
 		p.internal(w, rq, err)
 		return
 	}
-	cv := callbacksView{Deliveries: ds, State: state}
+	cv := callbacksView{Deliveries: ds, State: state, TestOn: p.callbacks != nil, TestURL: testURL, Test: test}
 	if len(ds) == CallbacksPage {
 		cv.Next = strconv.FormatInt(ds[len(ds)-1].ID, 10)
 	}
 	v := p.view(rq, "callbacks")
 	v.Data = cv
-	p.render(w, http.StatusOK, "callbacks", v)
+	v.Error = errText
+	p.render(w, status, "callbacks", v)
+}
+
+// testCallback sends a test delivery to the URL of the form
+// (callback.Deliverer.Test) and shows the result on the callbacks page;
+// recorded in the audit log with the URL without its query.
+func (p *Panel) testCallback(w http.ResponseWriter, r *http.Request, rq *request) {
+	raw := strings.TrimSpace(r.PostFormValue("url"))
+	if p.callbacks == nil {
+		p.fail(w, rq, http.StatusNotFound, "error.not_found")
+		return
+	}
+	if raw == "" {
+		p.callbacksView(w, rq, http.StatusBadRequest, raw, nil, text(rq.lang, "cbs.test_no_url"))
+		return
+	}
+	res, err := p.callbacks.Test(r.Context(), rq.tenant.ID, raw)
+	switch {
+	case errors.Is(err, callback.ErrNoSecret):
+		p.callbacksView(w, rq, http.StatusConflict, raw, nil, text(rq.lang, "cbs.test_no_secret"))
+		return
+	case errors.Is(err, callback.ErrURL):
+		p.callbacksView(w, rq, http.StatusBadRequest, raw, nil, text(rq.lang, "cbs.test_bad_url", err.Error()))
+		return
+	case errors.Is(err, callback.ErrTestLimit):
+		w.Header().Set("Retry-After", strconv.Itoa(int(callback.TestEvery.Seconds())))
+		p.callbacksView(w, rq, http.StatusTooManyRequests, raw, nil, text(rq.lang, "cbs.test_too_many"))
+		return
+	case err != nil:
+		p.internal(w, rq, err)
+		return
+	}
+	target := raw
+	if u, err := url.Parse(raw); err == nil {
+		u.RawQuery, u.Fragment, u.User = "", "", nil
+		target = u.String()
+	}
+	detail := "delivered"
+	if !res.Delivered {
+		detail = "failed: " + res.Error
+	}
+	p.audit(rq, store.AuditCallbackTest, target, detail)
+	p.callbacksView(w, rq, http.StatusOK, raw, res, "")
 }
 
 // redeliverJob delivers the callback of a job again (store.DB.RedeliverJob).

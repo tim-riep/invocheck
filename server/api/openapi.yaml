@@ -624,6 +624,53 @@ paths:
         "410": {$ref: "#/components/responses/Expired"}
         "429": {$ref: "#/components/responses/TooManyRequests"}
         "500": {$ref: "#/components/responses/InternalError"}
+  /api/v1/callbacks/test:
+    post:
+      operationId: testCallback
+      tags: [jobs]
+      summary: Send a test delivery to a callback URL
+      description: >-
+        Sends one signed test delivery to the URL at once and answers with
+        what the receiver answered, without a job and without retries, so a
+        receiver can be checked before the first callback job. The URL passes
+        the same checks as a job's callback_url. The request carries
+        X-Invocheck-Test with the id of the test in place of X-Invocheck-Job,
+        X-Invocheck-Attempt 1, and the timestamp and signature as for a job;
+        its body is a small JSON object with event "test". A tenant sends 5
+        tests at once and one a minute after them. A receiver that refuses or
+        does not answer is a 200 with delivered false.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [url]
+              additionalProperties: false
+              properties:
+                url: {type: string, description: The callback URL to test.}
+      responses:
+        "200":
+          description: The test was sent; what the receiver answered.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/CallbackTest"}
+        "400":
+          description: >-
+            No url (bad_request) or a URL a callback may not go to
+            (bad_callback_url).
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "409":
+          description: The tenant has no callback secret (no_callback_secret).
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+        "500": {$ref: "#/components/responses/InternalError"}
   /api/v1/auto-mail:
     get:
       operationId: getAutoMail
@@ -1371,7 +1418,7 @@ components:
       description: >-
         A limit is reached: rate_limited (API key), tenant_rate_limited,
         daily_quota, too_many_checks (sync checks at once), queue_full or
-        tenant_queue_full (jobs).
+        tenant_queue_full (jobs), too_many_tests (callback tests).
       headers:
         Retry-After: {$ref: "#/components/headers/RetryAfter"}
       content:
@@ -1736,6 +1783,19 @@ components:
         error: {type: string, description: The last attempt's error, or why it was skipped.}
         sent_at: {type: string, format: date-time}
         next_attempt_at: {type: string, format: date-time, description: When a pending forward is tried next.}
+    CallbackTest:
+      type: object
+      required: [url, id, delivered, duration_ms, body]
+      properties:
+        url: {type: string}
+        id: {type: string, description: The id of the test, also in X-Invocheck-Test.}
+        delivered: {type: boolean, description: The receiver answered 2xx.}
+        status: {type: integer, description: The HTTP status of the answer (absent without one).}
+        error: {type: string, description: Why it was not delivered.}
+        duration_ms: {type: integer}
+        body: {type: string, description: The JSON that was sent, to compare a receiver's signature check.}
+        timestamp: {type: integer, description: The value of X-Invocheck-Timestamp.}
+        signature: {type: string, description: The value of X-Invocheck-Signature.}
     CallbackState:
       type: object
       required: [url, state, attempts, max_attempts]

@@ -32,6 +32,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/tim-riep/invocheck/server/auth"
 	"github.com/tim-riep/invocheck/server/metrics"
 	"github.com/tim-riep/invocheck/server/store"
 )
@@ -101,7 +102,10 @@ type Options struct {
 	Resolver Resolver
 	// RootCAs, if set, replaces the system's roots (tests).
 	RootCAs *x509.CertPool
-	Log     *slog.Logger
+	// TestLimit bounds the test deliveries per tenant (Test; nil: an
+	// in-process limiter of TestBurst and TestEvery).
+	TestLimit *auth.Limiter
+	Log       *slog.Logger
 }
 
 // Deliverer runs the deliveries.
@@ -464,6 +468,18 @@ func (d *Deliverer) send(ctx context.Context, x *store.Delivery) (int, string) {
 		d.o.Log.Error("callback body", "id", id, "error", err.Error())
 		return 0, "the job's report cannot be read"
 	}
+	return d.post(ctx, u, secret, body, func(h http.Header) {
+		h.Set(idHeader, id)
+		h.Set(HeaderAttempt, strconv.Itoa(x.Attempts+1))
+	})
+}
+
+// post makes one signed request with the body to u, a URL that passed
+// CheckURL: it resolves and checks the host, dials the checked addresses
+// and reads at most MaxAnswer of the answer. set adds the headers of what
+// is sent (it sees the timestamp and the signature). It returns the HTTP status (0 without an answer) and an error
+// text, empty for a 2xx answer.
+func (d *Deliverer) post(ctx context.Context, u *url.URL, secret string, body []byte, set func(http.Header)) (int, string) {
 	ctx, cancel := context.WithTimeout(ctx, d.o.Timeout)
 	defer cancel()
 	ips, err := d.o.Policy.resolve(ctx, d.o.Resolver, u.Hostname())
@@ -487,10 +503,9 @@ func (d *Deliverer) send(ctx context.Context, x *store.Delivery) (int, string) {
 	ts := d.o.DB.Now().Unix()
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("User-Agent", "invocheck-server callback")
-	req.Header.Set(idHeader, id)
-	req.Header.Set(HeaderAttempt, strconv.Itoa(x.Attempts+1))
 	req.Header.Set(HeaderTimestamp, strconv.FormatInt(ts, 10))
 	req.Header.Set(HeaderSignature, Sign(secret, ts, body))
+	set(req.Header)
 	resp, err := d.client.Do(req)
 	if err != nil {
 		return 0, transportError(err)
