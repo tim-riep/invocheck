@@ -49,6 +49,21 @@
   {{if .Data.Filtered}}<a href="{{.Base}}/jobs">{{.T "jobs.reset"}}</a>{{end}}
 </form>
 <p><a href="{{.Base}}/jobs?assignee=me&amp;handled=no">{{.T "jobs.mine"}}</a> · <a href="{{.Base}}/jobs?handled=no&amp;verdict=invalid">{{.T "jobs.open_invalid"}}</a> · <a href="{{.Base}}/jobs.csv{{if .Data.CSV}}?{{.Data.CSV}}{{end}}">{{.T "jobs.csv"}}</a></p>
+<form id="bulk" class="card filters bulk" method="post" action="{{.Base}}/jobs/bulk">
+  <input type="hidden" name="csrf" value="{{.CSRF}}">
+  <input type="hidden" name="back" value="{{.Data.Back}}">
+  <label>{{.T "jobs.bulk"}}
+    <select name="action">{{range .Data.BulkActions}}<option value="{{.}}">{{$.T (print "jobs.bulk." .)}}</option>{{end}}</select>
+  </label>
+  <label>{{.T "jobs.bulk_user"}}
+    <select name="email">{{range .Data.Users}}<option value="{{.Email}}"{{if eq .Email $.User.Email}} selected{{end}}>{{.Email}}</option>{{end}}</select>
+  </label>
+  <label>{{.T "jobs.bulk_note"}}
+    <input type="text" name="note" maxlength="1000" placeholder="{{.T "job.handled_note_hint"}}">
+  </label>
+  <button type="submit">{{.T "jobs.bulk_apply"}}</button>
+  {{if .Data.Selected}}<a href="{{.Base}}/jobs?{{.Data.BackURL}}">{{.T "jobs.bulk_select_none"}}</a>{{else}}<a href="{{.Base}}/jobs?{{.Data.SelectAll}}">{{.T "jobs.bulk_select_all"}}</a>{{end}}
+</form>
 {{template "jobrows" .}}
 {{if .Data.Next}}<p><a href="{{.Base}}/jobs?{{.Data.Next}}">{{.T "jobs.next"}}</a></p>{{end}}
 {{end}}

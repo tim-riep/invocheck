@@ -805,6 +805,53 @@ paths:
         "410": {$ref: "#/components/responses/Expired"}
         "429": {$ref: "#/components/responses/TooManyRequests"}
         "500": {$ref: "#/components/responses/InternalError"}
+  /api/v1/jobs/bulk:
+    post:
+      operationId: bulkJobs
+      tags: [jobs]
+      summary: Change several jobs at once
+      description: >-
+        Applies one action to up to 200 of the tenant's jobs (duplicate
+        ids once): handle marks each finished job as handled with the
+        note, reopen removes the mark, assign gives each job to the
+        tenant's enabled user with the e-mail address, unassign makes it
+        nobody's; the same as PUT and DELETE on /jobs/{id}/handled and
+        /jobs/{id}/assignee for each job, and the bulk action of the tenant
+        panel's list. Each job gets its result: done (changed), unchanged
+        (already so, such as assigned to the same user), not_found (no job
+        of the tenant), expired, not_done (queued or running, cannot be
+        handled yet). A note too long, or an address of no enabled user
+        (no_such_user), refuses the whole request before a job is changed.
+        Where the server sends notifications, the user gets one mail for
+        all the jobs newly assigned to it.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [action, ids]
+              additionalProperties: false
+              properties:
+                action: {type: string, enum: [handle, reopen, assign, unassign]}
+                ids:
+                  type: array
+                  minItems: 1
+                  maxItems: 200
+                  items: {type: string}
+                note: {type: string, maxLength: 1000, description: "The note of handle."}
+                email: {type: string, maxLength: 254, description: "The user's e-mail address, required for assign."}
+      responses:
+        "200":
+          description: The result of each job.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/BulkResult"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+        "500": {$ref: "#/components/responses/InternalError"}
   /api/v1/callbacks/test:
     post:
       operationId: testCallback
@@ -1948,6 +1995,21 @@ components:
               actor: {type: string, description: "The user's e-mail address, the API key as \"api key <name> (id <id>)\" or \"system\"; absent for the job's own steps and an administrator's."}
               detail: {type: string}
               admin: {type: boolean, description: "A platform administrator's step."}
+    BulkResult:
+      type: object
+      required: [done, results]
+      additionalProperties: false
+      properties:
+        done: {type: integer, description: "The number of jobs changed."}
+        results:
+          type: array
+          items:
+            type: object
+            required: [id, result]
+            additionalProperties: false
+            properties:
+              id: {type: string}
+              result: {type: string, enum: [done, unchanged, not_found, expired, not_done]}
     AutoMail:
       type: object
       required: [enabled]

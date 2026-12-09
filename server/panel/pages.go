@@ -277,6 +277,16 @@ func (p *Panel) jobsPage(w http.ResponseWriter, r *http.Request, rq *request) {
 		p.internal(w, rq, err)
 		return
 	}
+	// The list's own address, for the bulk form to come back to and for
+	// ticking all its checks.
+	back := filterQuery(f)
+	if f.Before != "" {
+		back.Set("before", f.Before)
+	}
+	selectAll := url.Values{"select": {"all"}}
+	for k, vs := range back {
+		selectAll[k] = vs
+	}
 	v := p.view(rq, "jobs")
 	v.Data = map[string]any{"Jobs": js, "Next": next, "TTL": formatTTL(ttl), "Filter": f,
 		"CSV":   template.URL(filterQuery(f).Encode()),
@@ -284,7 +294,10 @@ func (p *Panel) jobsPage(w http.ResponseWriter, r *http.Request, rq *request) {
 		"Repeats": []string{store.RepeatOnly, store.RepeatNone}, "Origins": jobOrigins,
 		"Handled": []string{store.HandledNone, store.HandledOnly}, "Users": users,
 		"Assignees": []string{assigneeMe, store.AssigneeNone, store.AssigneeAny},
-		"Filtered":  f.Mode != "" || f.State != "" || f.Verdict != "" || f.Query != "" || f.Seller != "" || f.Repeat != "" || f.Origin != "" || f.SameAs != "" || f.Handled != "" || f.Assignee != ""}
+		"Filtered":  f.Mode != "" || f.State != "" || f.Verdict != "" || f.Query != "" || f.Seller != "" || f.Repeat != "" || f.Origin != "" || f.SameAs != "" || f.Handled != "" || f.Assignee != "",
+		"Bulk": true, "BulkActions": api.BulkActions, "Selected": q.Get("select") == "all",
+		"Back": back.Encode(), "BackURL": template.URL(back.Encode()), "SelectAll": template.URL(selectAll.Encode())}
+	bulkMessage(v, q)
 	p.render(w, http.StatusOK, "jobs", v)
 }
 

@@ -1,0 +1,82 @@
+package panel
+
+import (
+	"errors"
+	"net/http"
+	"net/url"
+	"strconv"
+
+	"github.com/tim-riep/invocheck/server/api"
+	"github.com/tim-riep/invocheck/server/store"
+)
+
+// The bulk_error values of the job list after a bulk change.
+const (
+	bulkErrNone = "none" // no check ticked
+	bulkErrNote = "note" // the note is too long
+	bulkErrUser = "user" // no enabled user has the address
+)
+
+// bulkJobs applies the form's action to the ticked checks (fields id)
+// and goes back to the job list with its filters (field back) and the
+// count of the changed checks.
+func (p *Panel) bulkJobs(w http.ResponseWriter, r *http.Request, rq *request) {
+	if err := r.ParseForm(); err != nil {
+		p.fail(w, rq, http.StatusBadRequest, "jobs.bulk_bad")
+		return
+	}
+	back, _ := url.ParseQuery(r.PostFormValue("back"))
+	page := filterQuery(jobFilter(back))
+	if b := back.Get("before"); b != "" && len(b) <= maxQuery {
+		page.Set("before", b)
+	}
+	ids := r.PostForm["id"]
+	action := r.PostFormValue("action")
+	email := r.PostFormValue("email")
+	if email == "" {
+		email = rq.session.User.Email
+	}
+	by := rq.session.User.Email
+	b := api.Bulk{Jobs: p.o.Jobs, Store: p.o.DB, Notify: p.notify, Log: p.o.Log,
+		Audit: func(action, target, detail string) { p.audit(rq, action, target, detail) }}
+	res, err := b.Run(r.Context(), rq.tenant, by, action, ids, r.PostFormValue("note"), email)
+	switch {
+	case err == nil:
+		page.Set("done", strconv.Itoa(res.Done))
+		page.Set("of", strconv.Itoa(len(res.Results)))
+	case errors.Is(err, api.ErrBadBulk) && len(ids) == 0:
+		page.Set("bulk_error", bulkErrNone)
+	case errors.Is(err, api.ErrBadBulk):
+		p.fail(w, rq, http.StatusBadRequest, "jobs.bulk_bad")
+		return
+	case errors.Is(err, store.ErrBadNote):
+		page.Set("bulk_error", bulkErrNote)
+	case errors.Is(err, store.ErrBadAssignee):
+		page.Set("bulk_error", bulkErrUser)
+	default:
+		p.internal(w, rq, err)
+		return
+	}
+	http.Redirect(w, r, rq.base+"/jobs?"+page.Encode(), http.StatusSeeOther)
+}
+
+// bulkMessage sets the flash or the error of the job list after a bulk
+// change (query done and of, or bulk_error).
+func bulkMessage(v *view, q url.Values) {
+	switch q.Get("bulk_error") {
+	case bulkErrNone:
+		v.Error = v.T("jobs.bulk_none")
+		return
+	case bulkErrNote:
+		v.Error = v.T("job.handled_note_long", store.MaxHandledNote)
+		return
+	case bulkErrUser:
+		v.Error = v.T("job.assign_no_user")
+		return
+	}
+	done, err1 := strconv.Atoi(q.Get("done"))
+	of, err2 := strconv.Atoi(q.Get("of"))
+	if err1 == nil && err2 == nil && done >= 0 && of >= done && of <= api.MaxBulk {
+		v.Flash = v.T("jobs.bulk_done", done, of)
+	}
+}

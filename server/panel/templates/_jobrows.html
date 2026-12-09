@@ -1,9 +1,10 @@
 {{define "jobrows"}}
 <table>
-<thead><tr><th>{{$.T "col.created"}}</th><th>{{$.T "col.invoice"}}</th><th>{{$.T "col.amount"}}</th><th>{{$.T "col.file"}}</th><th>{{$.T "col.mode"}}</th><th>{{$.T "col.state"}}</th><th>{{$.T "col.verdict"}}</th><th>{{$.T "col.expires"}}</th></tr></thead>
+<thead><tr>{{if $.Data.Bulk}}<th></th>{{end}}<th>{{$.T "col.created"}}</th><th>{{$.T "col.invoice"}}</th><th>{{$.T "col.amount"}}</th><th>{{$.T "col.file"}}</th><th>{{$.T "col.mode"}}</th><th>{{$.T "col.state"}}</th><th>{{$.T "col.verdict"}}</th><th>{{$.T "col.expires"}}</th></tr></thead>
 <tbody>
 {{range $j := .Data.Jobs}}
 <tr>
+  {{if $.Data.Bulk}}<td><input type="checkbox" name="id" value="{{.ID}}" form="bulk" aria-label="{{$.T "jobs.bulk_pick"}}"{{if $.Data.Selected}} checked{{end}}></td>{{end}}
   <td><a href="{{$.Base}}/jobs/{{.ID}}">{{date .CreatedAt}}</a></td>
   {{if ne .State "expired"}}{{with .Summary.Invoice}}
   <td>{{.Number}}{{if .Seller}}<br><small>{{.Seller}}</small>{{end}}{{if $j.RepeatOf}}<br><a class="repeat" href="{{$.Base}}/jobs/{{$j.RepeatOf}}" title="{{$.T "job.repeat_hint"}}">{{$.T "job.repeat"}}</a>{{end}}</td>
@@ -16,7 +17,7 @@
   <td>{{date .ExpiresAt}}</td>
 </tr>
 {{else}}
-<tr><td colspan="8">{{$.T "dash.none"}}</td></tr>
+<tr><td colspan="{{if $.Data.Bulk}}9{{else}}8{{end}}">{{$.T "dash.none"}}</td></tr>
 {{end}}
 </tbody>
 </table>
