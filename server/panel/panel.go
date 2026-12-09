@@ -461,6 +461,10 @@ type view struct {
 	// Shares are the share links of the job of the page (nil: none can
 	// be made).
 	Shares *sharesView
+	// SameInvoice is the number of the tenant's checks of the invoice of
+	// the job of the page (seller identifier and number), the job
+	// included, at most maxSameInvoice; 0 if the invoice has no such key.
+	SameInvoice int
 }
 
 // T returns the text of key in the page's language, formatted with args.

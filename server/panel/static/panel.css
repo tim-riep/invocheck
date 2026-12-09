@@ -44,6 +44,7 @@ dd { margin: 0; }
 .verdict.valid { color: var(--ok); }
 .verdict.invalid, .verdict.reject { color: var(--bad); }
 .verdict.unchecked { color: var(--warn); }
+a.repeat { color: var(--warn); font-weight: 600; font-size: .875em; }
 .delivery { font-weight: 600; }
 .delivery.delivered { color: var(--ok); }
 .delivery.failed { color: var(--bad); }

@@ -2,11 +2,11 @@
 <table>
 <thead><tr><th>{{$.T "col.created"}}</th><th>{{$.T "col.invoice"}}</th><th>{{$.T "col.amount"}}</th><th>{{$.T "col.file"}}</th><th>{{$.T "col.mode"}}</th><th>{{$.T "col.state"}}</th><th>{{$.T "col.verdict"}}</th><th>{{$.T "col.expires"}}</th></tr></thead>
 <tbody>
-{{range .Data.Jobs}}
+{{range $j := .Data.Jobs}}
 <tr>
   <td><a href="{{$.Base}}/jobs/{{.ID}}">{{date .CreatedAt}}</a></td>
   {{if ne .State "expired"}}{{with .Summary.Invoice}}
-  <td>{{.Number}}{{if .Seller}}<br><small>{{.Seller}}</small>{{end}}</td>
+  <td>{{.Number}}{{if .Seller}}<br><small>{{.Seller}}</small>{{end}}{{if $j.RepeatOf}}<br><a class="repeat" href="{{$.Base}}/jobs/{{$j.RepeatOf}}" title="{{$.T "job.repeat_hint"}}">{{$.T "job.repeat"}}</a>{{end}}</td>
   <td class="num">{{.Amount}}{{if .Amount}} {{.Currency}}{{end}}</td>
   {{end}}{{else}}<td></td><td></td>{{end}}
   <td>{{if .InputName}}{{.InputName}}{{else}}<code>{{.ID}}</code>{{end}}</td>

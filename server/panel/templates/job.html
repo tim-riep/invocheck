@@ -10,6 +10,8 @@
   {{if .Buyer}}<dt>{{$.T "job.buyer"}}</dt><dd>{{.Buyer}}</dd>{{end}}
   {{if .Amount}}<dt>{{$.T "col.amount"}}</dt><dd>{{.Amount}} {{.Currency}}</dd>{{end}}
   {{end}}{{end}}
+  {{if .Data.RepeatOf}}<dt>{{.T "job.repeat"}}</dt><dd>{{.T "job.repeat_hint"}} <a href="{{.Base}}/jobs/{{.Data.RepeatOf}}">{{.T "job.first_check"}}</a></dd>{{end}}
+  {{if gt .SameInvoice 1}}<dt>{{.T "job.same_invoice"}}</dt><dd><a href="{{.Base}}/jobs?same_as={{.Data.ID}}">{{.T "job.same_invoice_n" .SameInvoice}}</a></dd>{{end}}
   <dt>{{.T "col.created"}}</dt><dd>{{date .Data.CreatedAt}}</dd>
   <dt>{{.T "col.mode"}}</dt><dd>{{.T (print "mode." .Data.MeasureMode)}}</dd>
   <dt>{{.T "col.state"}}</dt><dd>{{.T (print "state." .Data.State)}}</dd>

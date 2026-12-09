@@ -2,8 +2,10 @@
 <p>{{.T "jobs.buffer" .Data.TTL}}</p>
 {{$f := .Data.Filter}}
 {{if $f.Seller}}<p>{{.T "jobs.of_seller"}} <strong>{{$f.Seller}}</strong> · <a href="{{.Base}}/sellers">{{.T "nav.sellers"}}</a></p>{{end}}
+{{if $f.SameAs}}<p>{{.T "jobs.same_as"}} <a href="{{.Base}}/jobs/{{$f.SameAs}}"><code>{{$f.SameAs}}</code></a></p>{{end}}
 <form class="card filters" method="get" action="{{.Base}}/jobs">
   {{if $f.Seller}}<input type="hidden" name="seller" value="{{$f.Seller}}">{{end}}
+  {{if $f.SameAs}}<input type="hidden" name="same_as" value="{{$f.SameAs}}">{{end}}
   <label>{{.T "jobs.search"}}
     <input type="search" name="q" value="{{$f.Query}}" maxlength="200" placeholder="{{.T "jobs.search_hint"}}" title="{{.T "jobs.search_hint"}}">
   </label>
@@ -20,6 +22,11 @@
   <label>{{.T "col.verdict"}}
     <select name="verdict"><option value="">{{.T "jobs.any"}}</option>
       {{range .Data.Verdicts}}<option value="{{.}}"{{if eq . $f.Verdict}} selected{{end}}>{{$.T (print "verdict." .)}}</option>{{end}}
+    </select>
+  </label>
+  <label>{{.T "jobs.repeat"}}
+    <select name="repeat"><option value="">{{.T "jobs.any"}}</option>
+      {{range .Data.Repeats}}<option value="{{.}}"{{if eq . $f.Repeat}} selected{{end}}>{{$.T (print "jobs.repeat." .)}}</option>{{end}}
     </select>
   </label>
   <button type="submit">{{.T "jobs.filter"}}</button>
