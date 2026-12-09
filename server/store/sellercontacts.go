@@ -55,7 +55,7 @@ func SellerKey(name string) string {
 }
 
 const sellerContactCols = `id, tenant_id, name, email, no_auto_mail, assignee_id,
-	COALESCE((SELECT u.email FROM users u WHERE u.id = seller_contacts.assignee_id), ''), updated_by, updated_at`
+	COALESCE((SELECT u.email FROM users u WHERE u.id = seller_contacts.assignee_id AND u.tenant_id = seller_contacts.tenant_id), ''), updated_by, updated_at`
 
 func scanSellerContact(sc interface{ Scan(...any) error }) (*SellerContact, error) {
 	var c SellerContact

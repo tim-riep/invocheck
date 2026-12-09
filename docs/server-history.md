@@ -4627,7 +4627,8 @@ redelivery are not audited (the panel's are), as before.
 ## Seventy-eighth review after M14 (DA)
 
 A review of the features since the review CD (`01632e6` to `6d79db0`):
-assigned checks. The new scenarios of the same span are tests, not
+assigned checks; of the user responsible for a seller (`c1c4099`, pushed
+meanwhile) only its store queries. The new scenarios of the same span are tests, not
 features.
 
 - **DA1 Assigning a check to the same user again mailed it again.** A
@@ -4637,9 +4638,10 @@ features.
   not assigned to that user before. Test: `TestAssigneeMail` (app;
   failed before).
 - **DA2 The assignee's address was read without the tenant.** The
-  job's query looked the user up by id alone; no path writes another
-  tenant's user, but the address of a job now comes only from a user
-  of the job's tenant (hardening). Test: `TestAssignJob` (store). The
+  job's query, and the seller contact's (the user responsible for a
+  seller, `c1c4099`), looked the user up by id alone; no path writes
+  another tenant's user, but the address now comes only from a user of
+  the same tenant (hardening). Test: `TestAssignJob` (store). The
   isolation walk now asserts that beta's requests leave acme's
   assignee as it was (`TestTenantIsolation`).
 
