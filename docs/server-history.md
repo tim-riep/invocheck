@@ -4585,3 +4585,41 @@ the backup.
 
 Test runs of the review CC: store, retention, api, panel and app with
 `-race`; store and retention on PostgreSQL 16, all green.
+
+## Seventy-seventh review after M14 (CD)
+
+A review of the features since the review CC (`2963234` to `d85f3ad`):
+the test delivery of callbacks, handled checks and their marking by a
+corrected invoice, the CSV import and export of seller contacts, and
+the history of callback deliveries.
+
+- **CD1 The automatic report mails mailed checks marked as handled.**
+  The sweep mailed every invalid check not mailed yet, also one a user
+  had marked as handled or a later valid check of the same invoice had
+  marked (the supplier already sent it corrected): the supplier got a
+  report of an invoice settled. With the day's bound of report mails a
+  check can wait for the sweep for hours. `AutoMailDue` and
+  `ClaimAutoMail` now leave out checks marked as handled; opened again
+  (within the sweep's day) a check is due again. Test: `TestAutoMail`
+  (store; failed before). The isolation walk now also asserts that
+  beta's requests leave acme's job open (`TestTenantIsolation`).
+
+Reviewed and left as they are: the new routes (`PUT`/`DELETE
+/jobs/{id}/handled`, `GET /jobs/{id}/callback`, `GET
+/batches/{id}/callback`, `POST /callbacks/test`, `POST
+/seller-contacts/import`) and their store queries are scoped by the
+tenant, the panel's forms (the import's multipart one too) carry the
+CSRF token; the test delivery passes the same URL policy, tenant hosts
+and dialler as a job's, is bounded per tenant (shared on PostgreSQL)
+and signs a body the server chose, so it is no signing oracle; the
+receiver's reason phrase is cleaned where it is stored (`field`, an
+earlier review), escaped in the panel and the JSON; the handled note is
+bounded and `csvSafe` in the CSV; the contacts' CSV is bounded (1 MiB,
+2,000 rows) and imported all or none, the export formula-safe and read
+back as it was; the attempts' history is bounded to 50 per delivery and
+deleted with it. Accepted: anyone who can send the tenant an invoice
+(its mailbox, a submission link) can mark an open invalid check of the
+same seller identifier and invoice number as handled with a valid one;
+the mark names and links the correcting check, a user can open it
+again, and owners can turn the marking off. The API's test delivery and
+redelivery are not audited (the panel's are), as before.
