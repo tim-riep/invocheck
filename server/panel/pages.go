@@ -87,6 +87,18 @@ func (p *Panel) dashboard(w http.ResponseWriter, r *http.Request, rq *request) {
 	} else {
 		data["FailedCallbacks"] = n
 	}
+	// The sellers whose invoices failed most, as on the Sellers page.
+	if ss, _, err := p.o.DB.Sellers(r.Context(), rq.tenant.ID, store.SellerFilter{Limit: 3}); err != nil {
+		p.o.Log.Warn("tenant overview sellers", "error", err.Error())
+	} else {
+		var worst []store.Seller
+		for _, s := range ss {
+			if s.Problems() > 0 {
+				worst = append(worst, s)
+			}
+		}
+		data["Sellers"] = worst
+	}
 	if p.o.Stats != nil {
 		// The last two weeks, all modes together; the overview does
 		// without it if the measurement cannot be read.

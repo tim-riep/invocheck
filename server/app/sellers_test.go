@@ -130,6 +130,12 @@ func TestPanelSellers(t *testing.T) {
 	if strings.Contains(body, "Beta Only") {
 		t.Error("acme sees beta's seller")
 	}
+	// The overview shows the sellers with problems, not the good one.
+	resp, body = br.get("/acme/panel/")
+	wantStatus(t, "overview", resp, body, http.StatusOK)
+	if !strings.Contains(body, "Bad &lt;Ltd&gt;</a></dt><dd>2 ") || strings.Contains(body, "seller=Good") {
+		t.Errorf("overview sellers: %.4000s", body)
+	}
 	_, body = br.get("/acme/panel/sellers?order=name&q=good")
 	if !strings.Contains(body, "Good &amp; Sons") || strings.Contains(body, "Bad &lt;Ltd&gt;") {
 		t.Errorf("search good: %.3000s", body)

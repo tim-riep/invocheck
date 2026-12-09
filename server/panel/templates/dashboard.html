@@ -4,6 +4,8 @@
   <div><h2>{{.T "dash.states"}}</h2><dl>{{range .Data.States}}<dt>{{$.T .Key}}</dt><dd><a href="{{$.Base}}/jobs?{{.Query}}">{{.N}}</a></dd>{{end}}</dl></div>
   <div><h2>{{.T "dash.verdicts"}}</h2><dl>{{range .Data.Verdicts}}<dt><span class="verdict {{.Key}}">{{$.T (print "verdict." .Key)}}</span></dt><dd><a href="{{$.Base}}/jobs?{{.Query}}">{{.N}}</a></dd>{{else}}<dt>–</dt><dd>0</dd>{{end}}</dl></div>
   {{template "usage" .}}
+  {{with .Data.Sellers}}<div><h2>{{$.T "dash.sellers"}}</h2><dl>{{range .}}<dt><a href="{{$.Base}}/jobs?seller={{.Name}}">{{.Name}}</a></dt><dd>{{$.T "dash.seller_problems" .Problems .Checks}}</dd>{{end}}</dl>
+    <p><a href="{{$.Base}}/sellers">{{$.T "nav.sellers"}}</a></p></div>{{end}}
 </section>
 {{if .Data.Charts}}{{template "charts" .}}
 <p><a href="{{.Base}}/stats">{{.T "stats.more"}}</a></p>
