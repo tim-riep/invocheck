@@ -4719,3 +4719,28 @@ read each check by `Jobs.Get` of the tenant (another tenant's id is
 user); the reminder lists only enabled users of an enabled tenant who
 turned it on themselves, their own unhandled checks of the tenant, once
 a weekday by its notice key.
+
+## Eighty-first review after M14 (CG)
+
+A review of the reminder of checks assigned to nobody (`d880aa1`),
+bulk delete (`0547f36`), comments on checks (`700ec68`) and the
+hand-over of a user's work (`6654cc6`).
+
+- **CG1 A comment mailed a disabled assignee.** A disabled user keeps
+  its checks until handed over, so every comment on them went by mail
+  to someone who may have left the company, with the comment and the
+  invoice's facts. `api.MailCommented` now reads the assignee and mails
+  only an enabled one (panel and API). Test: `TestCommentsApp` (app;
+  failed before).
+
+Reviewed and left as they are: comments are read and added only by the
+check's tenant (another tenant's key gets `not_found`), not on shared
+pages, deleted with the check (`ON DELETE CASCADE`), escaped on the
+page, quoted line by line in the mail; bulk delete needs the ticked
+confirmation in the panel, goes through `Jobs.Delete` of the tenant and
+is audited per check; the hand-over is for owners only, takes only an
+enabled user of the tenant other than the user itself, and mails only
+the checks still in the buffer (an expired check is handed over but
+left out of the mail; `TestPanelHandOver` now covers it); the reminder
+of checks assigned to nobody lists only the tenant's open invalid
+checks still in the buffer.

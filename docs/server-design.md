@@ -2254,7 +2254,8 @@ still replaces the note); one mail per
   a client from filling the table. Text only, no editing or deleting
   (the history is a record). With `notify.*` the job's assignee gets a
   mail per comment of someone else (quoted line by line, so no header
-  can be injected); no mail when nobody is assigned. Any user of the
+  can be injected); no mail when nobody is assigned or the assignee is
+  disabled (it may have left; its checks wait for a hand-over). Any user of the
   tenant comments (members too, like marking handled).
 - Reminder of open checks (`users.reminder`, migration 0043, set by
   each user on its account page): the notify sweep mails each enabled
