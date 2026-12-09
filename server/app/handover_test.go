@@ -8,9 +8,11 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/emersion/go-smtp"
 
+	"github.com/tim-riep/invocheck/server/httpx"
 	"github.com/tim-riep/invocheck/server/notify"
 	"github.com/tim-riep/invocheck/server/store"
 )
@@ -29,7 +31,13 @@ func TestPanelHandOver(t *testing.T) {
 	a := f.checkHTML(t, "acme", bulkInvalid, false)
 	b := f.checkHTML(t, "acme", bulkInvalid, false)
 	c := f.checkHTML(t, "acme", bulkInvalid, false)
-	for _, id := range []string{a, b, c} {
+	// An expired check: handed over too, but left out of the mail.
+	expired := httpx.NewID()
+	if err := f.db.CreateJob(ctx, &store.Job{ID: expired, TenantID: acme.ID, Mode: store.ModeSync, State: store.StateDone,
+		ExpiresAt: time.Now().Add(-time.Hour)}); err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []string{expired, a, b, c} {
 		if _, err := f.db.AssignJob(ctx, acme.ID, id, "member@acme.test", "owner@acme.test"); err != nil {
 			t.Fatal(err)
 		}
@@ -57,7 +65,7 @@ func TestPanelHandOver(t *testing.T) {
 	resp, body := br.post("/acme/panel/users", url.Values{"email": {"new@acme.test"}, "role": {"member"}, "password": {testPassword}})
 	wantStatus(t, "add user", resp, body, http.StatusOK)
 	_, body = br.get("/acme/panel/users")
-	for _, want := range []string{`<th>Work</th>`, `href="/acme/panel/jobs?assignee=member%40acme.test&amp;handled=no">2 open checks</a>`,
+	for _, want := range []string{`<th>Work</th>`, `href="/acme/panel/jobs?assignee=member%40acme.test&amp;handled=no">3 open checks</a>`,
 		`href="/acme/panel/sellers">1 sellers</a>`, `action="/acme/panel/users/` + strconv.FormatInt(member.ID, 10) + `/handover"`,
 		`<option value="new@acme.test">new@acme.test</option>`, `<option value="">nobody</option>`} {
 		if !strings.Contains(body, want) {
@@ -70,7 +78,7 @@ func TestPanelHandOver(t *testing.T) {
 	base := "/acme/panel/users/" + strconv.FormatInt(member.ID, 10)
 	resp, body = br.post(base+"/disable", url.Values{})
 	wantStatus(t, "disable", resp, body, http.StatusOK)
-	if !strings.Contains(body, "member@acme.test is disabled but still has 2 open checks and 1 sellers") {
+	if !strings.Contains(body, "member@acme.test is disabled but still has 3 open checks and 1 sellers") {
 		t.Errorf("disable:\n%s", body)
 	}
 	// The disabled member is not offered as the new user, and refused.
@@ -87,10 +95,10 @@ func TestPanelHandOver(t *testing.T) {
 
 	resp, body = br.post(base+"/handover", url.Values{"to": {"new@acme.test"}})
 	wantStatus(t, "hand over", resp, body, http.StatusOK)
-	if !strings.Contains(body, "Handed over from member@acme.test: 2 open checks, 1 sellers, to new@acme.test.") {
+	if !strings.Contains(body, "Handed over from member@acme.test: 3 open checks, 1 sellers, to new@acme.test.") {
 		t.Errorf("hand over:\n%s", body)
 	}
-	for id, want := range map[string]string{a: "new@acme.test", b: "new@acme.test", c: "member@acme.test"} {
+	for id, want := range map[string]string{expired: "new@acme.test", a: "new@acme.test", b: "new@acme.test", c: "member@acme.test"} {
 		if j, _ := f.db.Job(ctx, acme.ID, id); j.Assignee == nil || j.Assignee.Email != want {
 			t.Errorf("%s: %+v, want %s", id, j.Assignee, want)
 		}
@@ -102,16 +110,17 @@ func TestPanelHandOver(t *testing.T) {
 	if len(ms) != 1 || strings.Join(ms[0].to, ",") != "new@acme.test" {
 		t.Fatalf("mails %v", ms)
 	}
-	if h, text, _ := readMail(t, ms[0].data); !strings.Contains(text, "Prüfung "+a) || !strings.Contains(text, "Prüfung "+b) || strings.Contains(text, c) {
+	if h, text, _ := readMail(t, ms[0].data); !strings.Contains(text, "Prüfung "+a) || !strings.Contains(text, "Prüfung "+b) || strings.Contains(text, c) ||
+		strings.Contains(text, expired) {
 		subject, _ := h.Subject()
 		t.Errorf("mail %q:\n%s", subject, text)
 	}
 	es, _ := f.db.AuditEvents(ctx, store.AuditFilter{Tenant: acme.ID, Action: store.AuditJobAssign, Limit: 10})
-	if len(es) != 2 || es[0].Detail != "new@acme.test" || es[0].Actor != "owner@acme.test" {
+	if len(es) != 3 || es[0].Detail != "new@acme.test" || es[0].Actor != "owner@acme.test" {
 		t.Errorf("audit assign %+v", es)
 	}
 	es, _ = f.db.AuditEvents(ctx, store.AuditFilter{Tenant: acme.ID, Action: store.AuditUserChange, Limit: 10})
-	if len(es) == 0 || es[0].Detail != "handed over to new@acme.test: 2 checks, 1 sellers" {
+	if len(es) == 0 || es[0].Detail != "handed over to new@acme.test: 3 checks, 1 sellers" {
 		t.Errorf("audit user %+v", es)
 	}
 
@@ -119,7 +128,7 @@ func TestPanelHandOver(t *testing.T) {
 	newU, _ := f.db.UserByEmail(ctx, acme.ID, "new@acme.test")
 	resp, body = br.post("/acme/panel/users/"+strconv.FormatInt(newU.ID, 10)+"/handover", url.Values{"to": {""}})
 	wantStatus(t, "release", resp, body, http.StatusOK)
-	if !strings.Contains(body, "new@acme.test&#39;s 2 open checks and 1 sellers are now assigned to nobody.") {
+	if !strings.Contains(body, "new@acme.test&#39;s 3 open checks and 1 sellers are now assigned to nobody.") {
 		t.Errorf("release:\n%s", body)
 	}
 	if j, _ := f.db.Job(ctx, acme.ID, a); j.Assignee != nil {
