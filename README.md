@@ -1240,7 +1240,9 @@ seller's address in the invoice, `Reply-To` the address the owners give
 (else none), optionally with a new submission link (needs the link's
 address without a request: `http.public_url` or subdomain addressing).
 A check without the HTML report (`html=0`) is mailed without the
-attachment. Not mailed: checks of the e-mail ingestion (the sender gets
+attachment. The mails carry `Auto-Submitted: auto-generated`, as do
+the forwards of submission links, so absence notices do not answer
+them. Not mailed: checks of the e-mail ingestion (the sender gets
 an answer) and of submission links (the supplier sees the result),
 [repeats](#repeated-invoices), and invoices without the seller's
 address. The mails count against the same bounds; a refused mail is

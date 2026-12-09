@@ -2006,7 +2006,9 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   check came before the setting); the mail is `api.MailReport` with the
   same bounds, sent by `automatic`; a check without an HTML report goes
   without the attachment (`MailRequest.TextOnly`), as the API's default
-  is `html=0`. The outcome is a column of the job (`auto_mail`,
+  is `html=0`; the mails (and the forwards of submission links) carry
+  `Auto-Submitted: auto-generated` (`notify.Report.Automatic`). A sweep
+  stopped by a shutdown hands an unsent check back. The outcome is a column of the job (`auto_mail`,
   migration 0036: claimed as `pending`, then `sent`, `failed`,
   `no_address`, `repeat`, `limit`, `unreadable`); a refused mail goes
   back to '' and is tried by the next sweeps, three attempts in all

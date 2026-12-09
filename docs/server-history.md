@@ -4511,3 +4511,41 @@ can bring back a forward as pending that was sent after the backup
 
 Test runs of the review CA: store, panel, app, api and notify with
 `-race`; store, app and panel on PostgreSQL 16, all green.
+
+## Seventy-fifth review after M14 (CB)
+
+A review of the weekly summary (`aa39fc6` to `a61be2a`) and the
+automatic report mails (`8f24635` to `af03501`).
+
+- **CB1 A mail without the report said it was attached.** An automatic
+  mail of a check made with `html=0` (the API's default) has no
+  attachment, but its text read "The full report is attached
+  (report-....html)". `notify.ReportOf` now writes that line only when
+  the report is attached. Tests: `TestReportOf` (notify),
+  `TestAutoMail` (app; both failed before).
+- **CB2 Automatic mails looked like a person's.** The automatic report
+  mails and the forwards of submission links had no `Auto-Submitted`,
+  so a supplier's absence notice or ticket robot answered each one (to
+  the tenant's `Reply-To` or the platform's address), and a robot that
+  answers could start a loop. They now carry `Auto-Submitted:
+  auto-generated` (RFC 3834, as the e-mail ingestion's forwards);
+  report mails a user sends do not. Tests: `TestReportAutoSubmitted`
+  (notify), `TestAutoMail` (app).
+- **CB3 A shutdown during the sweep lost automatic mails.** The sweep
+  recorded the outcome of the cancelled attempt: a report read under a
+  cancelled context became `unreadable` for good, a mail cut on its last
+  attempt `failed`. A sweep stopped while mailing now hands the check
+  back (a sent one stays sent). Test: `TestAutoMail` (app; failed
+  before).
+
+Reviewed and left as they are: the weekly tallies, `GET /summary`,
+`/auto-mail` and the due checks are scoped by the tenant; the summary's
+seller names are single-lined and bounded, rule names cleaned when
+stored; the digest skips disabled tenants and a tenant with
+notifications off; the automatic mails skip disabled tenants, use the
+same bounds as a user's and only an owner (or an API key) turns them
+on. Accepted: a process killed (not stopped) between the claim and the
+outcome leaves the check `pending` (being sent) and unmailed; the
+tallies keep sellers' names eight weeks after the jobs left the buffer
+(as documented in migration 0035); `GET /summary` takes its default
+week from the wall clock.
