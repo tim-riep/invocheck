@@ -3651,6 +3651,13 @@ and e-mail addresses, and fails the run if it finds one.
   also of ZUGFeRD EXTENDED) is a line of its own to EN 16931 and would
   count twice in BT-106 (BR-CO-10, BR-S-08), so such invoices are not
   checked correctly yet.
+  `handwritten-zugferd-extended-pdf-shopfitting-group-sub-lines` shows the
+  way that works: EXTENDED in a PDF, 107 lines in three groups, each group
+  line (`ram:LineStatusReasonCode` GROUP) of no amount and its sub-lines
+  (DETAIL) pointing to it by `ram:ParentLineID`; CEN only warns
+  (CII-SR-036, CII-SR-038). Its invalid documents give the group lines
+  the subtotals FeRD allows them (BR-CO-10, BR-S-08) or no item name
+  (BR-25). A handwritten scenario can have a PDF too.
   A scenario with a PDF also writes every CII document as
   `<name>-cii.pdf` (a PDF of ZUGFeRD / Factur-X made with
   `internal/pdfattach/pdfgen`), which must report the same as the XML and
@@ -3701,6 +3708,14 @@ and e-mail addresses, and fails the run if it finds one.
   (UNSPSC with its list version, EAS 0060, third address lines, a GLN as
   delivery location). CEN's CII rule BR-CO-17 allows a VAT amount (BT-117)
   up to 1.00 off, UBL's does not.
+  Two more of the profile EXTENDED as PDF with document types rarely seen:
+  `zugferd-extended-pdf-textile-rental-consolidated-385-224-lines` (a
+  consolidated invoice, BT-3 385, 224 lines with a delivery note, a week
+  and a cost centre each, units KGM, XTY, XBG, allowance reasons 65 and
+  104, charge reasons LA and AAT) and
+  `zugferd-extended-pdf-book-returns-consolidated-credit-note-262-150-lines`
+  (a consolidated credit note, BT-3 262, with three preceding invoices,
+  list prices less the bookseller's discount and payment means ZZZ).
   The test also checks the key the server counts a document by (BT-31 or
   else BT-32, plus BT-1): the UBL and the CII of a scenario have the same
   key, so they count once; `not-countable` has none. `keys.txt` lists the

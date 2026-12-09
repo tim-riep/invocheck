@@ -856,7 +856,6 @@ Antwort, Limit, Wächter, Hosts, ohne Secret, deaktivierter Mandant),
 `TestCallbackTest` (App: Panel, API, Audit, Limit), OpenAPI-Tests.
 Offen: kein Verlauf der einzelnen Versuche echter Zustellungen.
 
-
 ## Prüfungen als erledigt markieren (2026-12-09)
 
 Gewählt, weil nach Prüfung, Verkäufer-Übersicht und Berichten an
@@ -942,3 +941,28 @@ Reihenfolge, verlorener Wettlauf, erneute Zustellung, Grenze, fremder
 Mandant, Löschen mit dem Job), `TestRetryThenDelivered` (Callback, Dauer),
 `TestPanelCallbacks` (App: Seite, API, nach erneuter Zustellung, Job ohne
 Callback), OpenAPI-Tests. Offen: keine Bodies der Anfragen und Antworten.
+
+## Eigene Testbeispiele 2026-12-09 (vierter Satz)
+
+Drei weitere Szenarien im Profil EXTENDED als PDF unter
+`tests/scenarios/` mit 15 ungültigen Varianten und genauen Regel-IDs.
+Geschlossen ist damit die offene Lücke der Unterpositionen in CII:
+`handwritten-zugferd-extended-pdf-shopfitting-group-sub-lines` (von Hand,
+107 Positionen eines Ladenbauers für drei Filialen, je Filiale eine
+Gruppenposition `LineStatusReasonCode` GROUP ohne Betrag und ihre
+Unterpositionen DETAIL mit `ParentLineID`; CEN warnt nur, CII-SR-036 und
+CII-SR-038). Ungültig: Gruppenpositionen mit ihren Zwischensummen, wie
+FeRD sie in EXTENDED erlaubt, die EN 16931 doppelt zählt (BR-CO-10,
+BR-S-08), und eine Gruppe ohne Artikelnamen (BR-25). `TestScenarios`
+bettet dafür jetzt auch handgeschriebene CII-Dokumente in ein PDF ein.
+Dazu zwei seltene Belegarten: eine Sammelrechnung (BT-3 385) eines
+Textilservice an vier Hotels mit 224 Positionen (Lieferschein als
+Positionshinweis, Woche als Positionszeitraum, Kostenstelle BT-133,
+Einheiten KGM, XTY, XBG, Abzug 65 und Rahmenrabatt 104, Etiketten LA,
+Expresszustellung AAT) und eine Sammelgutschrift für Waren (BT-3 262)
+eines Buchgroßhändlers über Remissionen mit 150 Positionen (drei
+vorausgehende Rechnungen, ISBN als GTIN, Listenpreis abzüglich
+Buchhändlerrabatt BT-147/BT-148, Zahlungsart ZZZ). Weiter offen: die
+EXTENDED-Regeln von FeRD; Zwischensummen in GROUP-Positionen bleiben
+nach EN 16931 ein Fehler, solange invocheck EXTENDED nur gegen EN 16931
+prüft.
