@@ -1,0 +1,1669 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A maker of garden furniture and supplies credits a chain of DIY
+     stores for the goods returned at the end of the season in a ZUGFeRD
+     credit note (381) of the profile EXTENDED, in a PDF: 160 lines of
+     goods at 19 % and plants and books at 7 %, each with its GTIN (0160),
+     its UNSPSC class (TST) and its country of origin (BT-159), in units of
+     Rec 20 and Rec 21 seldom seen (XBE bundle, XCR crate, XSA sack, PR
+     pair, SET), the end-of-range discount (68) of the original invoices
+     on every eleventh line, the pick-up of the returns refunded as a
+     charge (ADT), two preceding invoices (BG-3), the credit set off
+     against the next invoice (payment means 97). EXTENDED is checked
+     against EN 16931 only. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>GU-2026-00391</DocumentNumber>
+  <IssueDate>2026-12-04</IssueDate>
+  <DocumentTypeCode>381</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <BuyerReference>ZL-RETOURE-2026-S</BuyerReference>
+  <PurchaseOrderReference>RMA-2026-1187</PurchaseOrderReference>
+  <PaymentTerms>Die Gutschrift wird mit unserer nächsten Rechnung verrechnet.</PaymentTerms>
+  <Note><SubjectCode>ACB</SubjectCode><Content>Saisonrücknahme Gartensortiment 2026 nach Rahmenvereinbarung, Rücklieferscheine RL-4411 bis RL-4419.</Content></Note>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended</SpecificationIdentifier></ProcessControl>
+  <PrecedingDocument><Reference>RE-2026-04417</Reference><IssueDate>2026-03-16</IssueDate></PrecedingDocument>
+  <PrecedingDocument><Reference>RE-2026-05932</Reference><IssueDate>2026-04-21</IssueDate></PrecedingDocument>
+  <Seller>
+    <Name>Weserbergland Gartenwerk GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 201745</LegalRegistrationIdentifier>
+    <VATIdentifier>DE318274655</VATIdentifier>
+    <ElectronicAddress schemeID="EM">gutschriften@gartenwerk-weserbergland.example</ElectronicAddress>
+    <PostalAddress><Line1>Hafenstraße 18</Line1><City>Hameln</City><PostCode>31785</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Retourenabwicklung</ContactPoint><Telephone>+49 5151 40390</Telephone><Email>retouren@gartenwerk-weserbergland.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Baumarkt Zentrallager Leine GmbH</Name>
+    <VATIdentifier>DE226851479</VATIdentifier>
+    <ElectronicAddress schemeID="EM">kreditoren@baumarkt-leine.example</ElectronicAddress>
+    <PostalAddress><Line1>Am Lindener Hafen 40</Line1><City>Hannover</City><PostCode>30453</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <PaymentInstructions>
+    <PaymentMeansCode>97</PaymentMeansCode>
+    <PaymentMeansText>Verrechnung</PaymentMeansText>
+    <RemittanceInformation>GU-2026-00391</RemittanceInformation>
+  </PaymentInstructions>
+  <DocumentCharge><Amount>240.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Abholung der Retouren durch Ihre Spedition, erstattet</Reason><ReasonCode>ADT</ReasonCode></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>41211.74</LineNetTotal>
+    <ChargeTotal>240.00</ChargeTotal>
+    <TotalWithoutVAT>41451.74</TotalWithoutVAT>
+    <VATTotal>7625.61</VATTotal>
+    <TotalWithVAT>49077.35</TotalWithVAT>
+    <AmountDue>49077.35</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>39366.58</TaxableAmount><VATAmount>7479.65</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>2085.16</TaxableAmount><VATAmount>145.96</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>40</Quantity>
+    <UnitCode>XSA</UnitCode>
+    <NetAmount>174.00</NetAmount>
+    <PurchaseOrderLineReference>10</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Rindenmulch 60 l</Name><SellerIdentifier>GW-30013</SellerIdentifier><StandardIdentifier schemeID="0160">4061523100376</StandardIdentifier><ClassificationIdentifier schemeID="TST">10171701</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>5</Quantity>
+    <UnitCode>XCR</UnitCode>
+    <NetAmount>431.00</NetAmount>
+    <PurchaseOrderLineReference>20</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>86.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Holzschutzlasur 2,5 l, Kiste 4 Dosen</Name><SellerIdentifier>GW-30026</SellerIdentifier><StandardIdentifier schemeID="0160">4061523100741</StandardIdentifier><ClassificationIdentifier schemeID="TST">31211904</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>XBE</UnitCode>
+    <NetAmount>136.80</NetAmount>
+    <PurchaseOrderLineReference>30</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>22.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Rasenkantensteine, Bund 10 Stück</Name><SellerIdentifier>GW-30039</SellerIdentifier><StandardIdentifier schemeID="0160">4061523101113</StandardIdentifier><ClassificationIdentifier schemeID="TST">30131502</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>SET</UnitCode>
+    <NetAmount>820.00</NetAmount>
+    <PurchaseOrderLineReference>40</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>82.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Hängematte mit Gestell</Name><SellerIdentifier>GW-30052</SellerIdentifier><StandardIdentifier schemeID="0160">4061523101489</StandardIdentifier><ClassificationIdentifier schemeID="TST">56101500</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>75.00</NetAmount>
+    <PurchaseOrderLineReference>50</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>18.75</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Auflage Hochlehner, anthrazit</Name><SellerIdentifier>GW-30065</SellerIdentifier><StandardIdentifier schemeID="0160">4061523101854</StandardIdentifier><ClassificationIdentifier schemeID="TST">52121701</ClassificationIdentifier><OriginCountryCode>PL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>6</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>163.20</NetAmount>
+    <PurchaseOrderLineReference>60</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>13.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Rasensprenger Viereck</Name><SellerIdentifier>GW-30078</SellerIdentifier><StandardIdentifier schemeID="0160">4061523102226</StandardIdentifier><ClassificationIdentifier schemeID="TST">27112601</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>7</LineIdentifier>
+    <Quantity>5</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>945.00</NetAmount>
+    <PurchaseOrderLineReference>70</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>189.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gartentisch Akazie 160 x 90 cm</Name><SellerIdentifier>GW-30091</SellerIdentifier><StandardIdentifier schemeID="0160">4061523102592</StandardIdentifier><ClassificationIdentifier schemeID="TST">56101519</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>8</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>21.50</NetAmount>
+    <PurchaseOrderLineReference>80</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.15</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gartenhandschuhe Nitril</Name><SellerIdentifier>GW-30104</SellerIdentifier><StandardIdentifier schemeID="0160">4061523102967</StandardIdentifier><ClassificationIdentifier schemeID="TST">46181504</ClassificationIdentifier><OriginCountryCode>VN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>9</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>97.50</NetAmount>
+    <PurchaseOrderLineReference>90</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>32.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Obstbaum Apfel Elstar, Halbstamm</Name><SellerIdentifier>GW-30117</SellerIdentifier><StandardIdentifier schemeID="0160">4061523103339</StandardIdentifier><ClassificationIdentifier schemeID="TST">10161502</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>10</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>XCR</UnitCode>
+    <NetAmount>214.20</NetAmount>
+    <PurchaseOrderLineReference>100</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>71.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Pflanzkübel Terrakotta 40 cm, Kiste 6 Stück</Name><SellerIdentifier>GW-30130</SellerIdentifier><StandardIdentifier schemeID="0160">4061523103704</StandardIdentifier><ClassificationIdentifier schemeID="TST">10131603</ClassificationIdentifier><OriginCountryCode>IT</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>11</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>29.07</NetAmount>
+    <PurchaseOrderLineReference>110</PurchaseOrderLineReference>
+    <Allowance><Amount>5.13</Amount><BaseAmount>34.20</BaseAmount><Percentage>15</Percentage><Reason>Abverkaufsrabatt Saisonende</Reason><ReasonCode>68</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>11.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Vogelhaus Kiefer</Name><SellerIdentifier>GW-30143</SellerIdentifier><StandardIdentifier schemeID="0160">4061523104077</StandardIdentifier><ClassificationIdentifier schemeID="TST">10161902</ClassificationIdentifier><OriginCountryCode>PL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>12</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>SET</UnitCode>
+    <NetAmount>292.20</NetAmount>
+    <PurchaseOrderLineReference>120</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>97.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Hochbeet Lärche 120 x 60 cm</Name><SellerIdentifier>GW-30156</SellerIdentifier><StandardIdentifier schemeID="0160">4061523104442</StandardIdentifier><ClassificationIdentifier schemeID="TST">27112004</ClassificationIdentifier><OriginCountryCode>PL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>13</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>50.85</NetAmount>
+    <PurchaseOrderLineReference>130</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>16.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Solarleuchte Kugel 30 cm</Name><SellerIdentifier>GW-30169</SellerIdentifier><StandardIdentifier schemeID="0160">4061523104817</StandardIdentifier><ClassificationIdentifier schemeID="TST">39111509</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>14</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>129.00</NetAmount>
+    <PurchaseOrderLineReference>140</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>64.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Sonnenschirm 3 m, Kurbel</Name><SellerIdentifier>GW-30182</SellerIdentifier><StandardIdentifier schemeID="0160">4061523105180</StandardIdentifier><ClassificationIdentifier schemeID="TST">52141501</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>15</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>99.60</NetAmount>
+    <PurchaseOrderLineReference>150</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>24.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gartenschlauch 1/2 Zoll, 25 m</Name><SellerIdentifier>GW-30195</SellerIdentifier><StandardIdentifier schemeID="0160">4061523105555</StandardIdentifier><ClassificationIdentifier schemeID="TST">40142008</ClassificationIdentifier><OriginCountryCode>CZ</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>16</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>79.80</NetAmount>
+    <PurchaseOrderLineReference>160</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>39.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gartenstuhl Akazie, klappbar</Name><SellerIdentifier>GW-30208</SellerIdentifier><StandardIdentifier schemeID="0160">4061523105920</StandardIdentifier><ClassificationIdentifier schemeID="TST">56101504</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>17</LineIdentifier>
+    <Quantity>60</Quantity>
+    <UnitCode>XSA</UnitCode>
+    <NetAmount>261.00</NetAmount>
+    <PurchaseOrderLineReference>170</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Rindenmulch 60 l</Name><SellerIdentifier>GW-30221</SellerIdentifier><StandardIdentifier schemeID="0160">4061523106293</StandardIdentifier><ClassificationIdentifier schemeID="TST">10171701</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>18</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>19.99</NetAmount>
+    <PurchaseOrderLineReference>180</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>19.99</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Ratgeber Der Naturgarten, 2. Auflage</Name><SellerIdentifier>GW-30234</SellerIdentifier><StandardIdentifier schemeID="0160">4061523106668</StandardIdentifier><ClassificationIdentifier schemeID="TST">55101509</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>19</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>XBE</UnitCode>
+    <NetAmount>91.20</NetAmount>
+    <PurchaseOrderLineReference>190</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>22.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Rasenkantensteine, Bund 10 Stück</Name><SellerIdentifier>GW-30247</SellerIdentifier><StandardIdentifier schemeID="0160">4061523107030</StandardIdentifier><ClassificationIdentifier schemeID="TST">30131502</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>20</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>SET</UnitCode>
+    <NetAmount>984.00</NetAmount>
+    <PurchaseOrderLineReference>200</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>82.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Hängematte mit Gestell</Name><SellerIdentifier>GW-30260</SellerIdentifier><StandardIdentifier schemeID="0160">4061523107405</StandardIdentifier><ClassificationIdentifier schemeID="TST">56101500</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>21</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>112.50</NetAmount>
+    <PurchaseOrderLineReference>210</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>18.75</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Auflage Hochlehner, anthrazit</Name><SellerIdentifier>GW-30273</SellerIdentifier><StandardIdentifier schemeID="0160">4061523107771</StandardIdentifier><ClassificationIdentifier schemeID="TST">52121701</ClassificationIdentifier><OriginCountryCode>PL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>22</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>69.36</NetAmount>
+    <PurchaseOrderLineReference>220</PurchaseOrderLineReference>
+    <Allowance><Amount>12.24</Amount><BaseAmount>81.60</BaseAmount><Percentage>15</Percentage><Reason>Abverkaufsrabatt Saisonende</Reason><ReasonCode>68</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>13.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Rasensprenger Viereck</Name><SellerIdentifier>GW-30286</SellerIdentifier><StandardIdentifier schemeID="0160">4061523108143</StandardIdentifier><ClassificationIdentifier schemeID="TST">27112601</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>23</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>756.00</NetAmount>
+    <PurchaseOrderLineReference>230</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>189.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gartentisch Akazie 160 x 90 cm</Name><SellerIdentifier>GW-30299</SellerIdentifier><StandardIdentifier schemeID="0160">4061523108518</StandardIdentifier><ClassificationIdentifier schemeID="TST">56101519</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>24</LineIdentifier>
+    <Quantity>60</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>129.00</NetAmount>
+    <PurchaseOrderLineReference>240</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.15</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gartenhandschuhe Nitril</Name><SellerIdentifier>GW-30312</SellerIdentifier><StandardIdentifier schemeID="0160">4061523108884</StandardIdentifier><ClassificationIdentifier schemeID="TST">46181504</ClassificationIdentifier><OriginCountryCode>VN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>25</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>109.20</NetAmount>
+    <PurchaseOrderLineReference>250</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>27.30</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Spaten Edelstahl</Name><SellerIdentifier>GW-30325</SellerIdentifier><StandardIdentifier schemeID="0160">4061523109256</StandardIdentifier><ClassificationIdentifier schemeID="TST">27112007</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>26</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>XCR</UnitCode>
+    <NetAmount>214.20</NetAmount>
+    <PurchaseOrderLineReference>260</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>71.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Pflanzkübel Terrakotta 40 cm, Kiste 6 Stück</Name><SellerIdentifier>GW-30338</SellerIdentifier><StandardIdentifier schemeID="0160">4061523109621</StandardIdentifier><ClassificationIdentifier schemeID="TST">10131603</ClassificationIdentifier><OriginCountryCode>IT</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>27</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>89.40</NetAmount>
+    <PurchaseOrderLineReference>270</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>14.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Buchsbaum Kugel 30 cm</Name><SellerIdentifier>GW-30351</SellerIdentifier><StandardIdentifier schemeID="0160">4061523109997</StandardIdentifier><ClassificationIdentifier schemeID="TST">10161501</ClassificationIdentifier><OriginCountryCode>NL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>28</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>SET</UnitCode>
+    <NetAmount>194.80</NetAmount>
+    <PurchaseOrderLineReference>280</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>97.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Hochbeet Lärche 120 x 60 cm</Name><SellerIdentifier>GW-30364</SellerIdentifier><StandardIdentifier schemeID="0160">4061523110368</StandardIdentifier><ClassificationIdentifier schemeID="TST">27112004</ClassificationIdentifier><OriginCountryCode>PL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>29</LineIdentifier>
+    <Quantity>8</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>135.60</NetAmount>
+    <PurchaseOrderLineReference>290</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>16.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Solarleuchte Kugel 30 cm</Name><SellerIdentifier>GW-30377</SellerIdentifier><StandardIdentifier schemeID="0160">4061523110733</StandardIdentifier><ClassificationIdentifier schemeID="TST">39111509</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>30</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>774.00</NetAmount>
+    <PurchaseOrderLineReference>300</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>64.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Sonnenschirm 3 m, Kurbel</Name><SellerIdentifier>GW-30390</SellerIdentifier><StandardIdentifier schemeID="0160">4061523111105</StandardIdentifier><ClassificationIdentifier schemeID="TST">52141501</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>31</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>298.80</NetAmount>
+    <PurchaseOrderLineReference>310</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>24.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gartenschlauch 1/2 Zoll, 25 m</Name><SellerIdentifier>GW-30403</SellerIdentifier><StandardIdentifier schemeID="0160">4061523111471</StandardIdentifier><ClassificationIdentifier schemeID="TST">40142008</ClassificationIdentifier><OriginCountryCode>CZ</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>32</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>478.80</NetAmount>
+    <PurchaseOrderLineReference>320</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>39.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gartenstuhl Akazie, klappbar</Name><SellerIdentifier>GW-30416</SellerIdentifier><StandardIdentifier schemeID="0160">4061523111846</StandardIdentifier><ClassificationIdentifier schemeID="TST">56101504</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>33</LineIdentifier>
+    <Quantity>20</Quantity>
+    <UnitCode>XSA</UnitCode>
+    <NetAmount>73.95</NetAmount>
+    <PurchaseOrderLineReference>330</PurchaseOrderLineReference>
+    <Allowance><Amount>13.05</Amount><BaseAmount>87.00</BaseAmount><Percentage>15</Percentage><Reason>Abverkaufsrabatt Saisonende</Reason><ReasonCode>68</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>4.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Rindenmulch 60 l</Name><SellerIdentifier>GW-30429</SellerIdentifier><StandardIdentifier schemeID="0160">4061523112218</StandardIdentifier><ClassificationIdentifier schemeID="TST">10171701</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>34</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>XCR</UnitCode>
+    <NetAmount>172.40</NetAmount>
+    <PurchaseOrderLineReference>340</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>86.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Holzschutzlasur 2,5 l, Kiste 4 Dosen</Name><SellerIdentifier>GW-30442</SellerIdentifier><StandardIdentifier schemeID="0160">4061523112584</StandardIdentifier><ClassificationIdentifier schemeID="TST">31211904</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>35</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>XBE</UnitCode>
+    <NetAmount>68.40</NetAmount>
+    <PurchaseOrderLineReference>350</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>22.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Rasenkantensteine, Bund 10 Stück</Name><SellerIdentifier>GW-30455</SellerIdentifier><StandardIdentifier schemeID="0160">4061523112959</StandardIdentifier><ClassificationIdentifier schemeID="TST">30131502</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>36</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>XCR</UnitCode>
+    <NetAmount>140.40</NetAmount>
+    <PurchaseOrderLineReference>360</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>23.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Lavendel Hidcote, Topf 13 cm, Kiste 12 Stück</Name><SellerIdentifier>GW-30468</SellerIdentifier><StandardIdentifier schemeID="0160">4061523113321</StandardIdentifier><ClassificationIdentifier schemeID="TST">10161500</ClassificationIdentifier><OriginCountryCode>NL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>37</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>75.00</NetAmount>
+    <PurchaseOrderLineReference>370</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>18.75</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Auflage Hochlehner, anthrazit</Name><SellerIdentifier>GW-30481</SellerIdentifier><StandardIdentifier schemeID="0160">4061523113697</StandardIdentifier><ClassificationIdentifier schemeID="TST">52121701</ClassificationIdentifier><OriginCountryCode>PL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>38</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>13.60</NetAmount>
+    <PurchaseOrderLineReference>380</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>13.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Rasensprenger Viereck</Name><SellerIdentifier>GW-30494</SellerIdentifier><StandardIdentifier schemeID="0160">4061523114069</StandardIdentifier><ClassificationIdentifier schemeID="TST">27112601</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>39</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>189.00</NetAmount>
+    <PurchaseOrderLineReference>390</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>189.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gartentisch Akazie 160 x 90 cm</Name><SellerIdentifier>GW-30507</SellerIdentifier><StandardIdentifier schemeID="0160">4061523114434</StandardIdentifier><ClassificationIdentifier schemeID="TST">56101519</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>40</LineIdentifier>
+    <Quantity>120</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>258.00</NetAmount>
+    <PurchaseOrderLineReference>400</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.15</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gartenhandschuhe Nitril</Name><SellerIdentifier>GW-30520</SellerIdentifier><StandardIdentifier schemeID="0160">4061523114809</StandardIdentifier><ClassificationIdentifier schemeID="TST">46181504</ClassificationIdentifier><OriginCountryCode>VN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>41</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>54.60</NetAmount>
+    <PurchaseOrderLineReference>410</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>27.30</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Spaten Edelstahl</Name><SellerIdentifier>GW-30533</SellerIdentifier><StandardIdentifier schemeID="0160">4061523115172</StandardIdentifier><ClassificationIdentifier schemeID="TST">27112007</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>42</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>XCR</UnitCode>
+    <NetAmount>71.40</NetAmount>
+    <PurchaseOrderLineReference>420</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>71.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Pflanzkübel Terrakotta 40 cm, Kiste 6 Stück</Name><SellerIdentifier>GW-30546</SellerIdentifier><StandardIdentifier schemeID="0160">4061523115547</StandardIdentifier><ClassificationIdentifier schemeID="TST">10131603</ClassificationIdentifier><OriginCountryCode>IT</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>43</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>114.00</NetAmount>
+    <PurchaseOrderLineReference>430</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>11.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Vogelhaus Kiefer</Name><SellerIdentifier>GW-30559</SellerIdentifier><StandardIdentifier schemeID="0160">4061523115912</StandardIdentifier><ClassificationIdentifier schemeID="TST">10161902</ClassificationIdentifier><OriginCountryCode>PL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>44</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>SET</UnitCode>
+    <NetAmount>165.58</NetAmount>
+    <PurchaseOrderLineReference>440</PurchaseOrderLineReference>
+    <Allowance><Amount>29.22</Amount><BaseAmount>194.80</BaseAmount><Percentage>15</Percentage><Reason>Abverkaufsrabatt Saisonende</Reason><ReasonCode>68</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>97.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Hochbeet Lärche 120 x 60 cm</Name><SellerIdentifier>GW-30572</SellerIdentifier><StandardIdentifier schemeID="0160">4061523116285</StandardIdentifier><ClassificationIdentifier schemeID="TST">27112004</ClassificationIdentifier><OriginCountryCode>PL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>45</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>390.00</NetAmount>
+    <PurchaseOrderLineReference>450</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>32.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Obstbaum Apfel Elstar, Halbstamm</Name><SellerIdentifier>GW-30585</SellerIdentifier><StandardIdentifier schemeID="0160">4061523116650</StandardIdentifier><ClassificationIdentifier schemeID="TST">10161502</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>46</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>193.50</NetAmount>
+    <PurchaseOrderLineReference>460</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>64.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Sonnenschirm 3 m, Kurbel</Name><SellerIdentifier>GW-30598</SellerIdentifier><StandardIdentifier schemeID="0160">4061523117022</StandardIdentifier><ClassificationIdentifier schemeID="TST">52141501</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>47</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>249.00</NetAmount>
+    <PurchaseOrderLineReference>470</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>24.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gartenschlauch 1/2 Zoll, 25 m</Name><SellerIdentifier>GW-30611</SellerIdentifier><StandardIdentifier schemeID="0160">4061523117398</StandardIdentifier><ClassificationIdentifier schemeID="TST">40142008</ClassificationIdentifier><OriginCountryCode>CZ</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>48</LineIdentifier>
+    <Quantity>5</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>199.50</NetAmount>
+    <PurchaseOrderLineReference>480</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>39.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gartenstuhl Akazie, klappbar</Name><SellerIdentifier>GW-30624</SellerIdentifier><StandardIdentifier schemeID="0160">4061523117763</StandardIdentifier><ClassificationIdentifier schemeID="TST">56101504</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>49</LineIdentifier>
+    <Quantity>100</Quantity>
+    <UnitCode>XSA</UnitCode>
+    <NetAmount>435.00</NetAmount>
+    <PurchaseOrderLineReference>490</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Rindenmulch 60 l</Name><SellerIdentifier>GW-30637</SellerIdentifier><StandardIdentifier schemeID="0160">4061523118135</StandardIdentifier><ClassificationIdentifier schemeID="TST">10171701</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>50</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>XCR</UnitCode>
+    <NetAmount>258.60</NetAmount>
+    <PurchaseOrderLineReference>500</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>86.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Holzschutzlasur 2,5 l, Kiste 4 Dosen</Name><SellerIdentifier>GW-30650</SellerIdentifier><StandardIdentifier schemeID="0160">4061523118500</StandardIdentifier><ClassificationIdentifier schemeID="TST">31211904</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>51</LineIdentifier>
+    <Quantity>5</Quantity>
+    <UnitCode>XBE</UnitCode>
+    <NetAmount>114.00</NetAmount>
+    <PurchaseOrderLineReference>510</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>22.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Rasenkantensteine, Bund 10 Stück</Name><SellerIdentifier>GW-30663</SellerIdentifier><StandardIdentifier schemeID="0160">4061523118876</StandardIdentifier><ClassificationIdentifier schemeID="TST">30131502</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>52</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>SET</UnitCode>
+    <NetAmount>984.00</NetAmount>
+    <PurchaseOrderLineReference>520</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>82.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Hängematte mit Gestell</Name><SellerIdentifier>GW-30676</SellerIdentifier><StandardIdentifier schemeID="0160">4061523119248</StandardIdentifier><ClassificationIdentifier schemeID="TST">56101500</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>53</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>37.50</NetAmount>
+    <PurchaseOrderLineReference>530</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>18.75</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Auflage Hochlehner, anthrazit</Name><SellerIdentifier>GW-30689</SellerIdentifier><StandardIdentifier schemeID="0160">4061523119613</StandardIdentifier><ClassificationIdentifier schemeID="TST">52121701</ClassificationIdentifier><OriginCountryCode>PL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>54</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>79.96</NetAmount>
+    <PurchaseOrderLineReference>540</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>19.99</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Ratgeber Der Naturgarten, 2. Auflage</Name><SellerIdentifier>GW-30702</SellerIdentifier><StandardIdentifier schemeID="0160">4061523119989</StandardIdentifier><ClassificationIdentifier schemeID="TST">55101509</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>55</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>1606.50</NetAmount>
+    <PurchaseOrderLineReference>550</PurchaseOrderLineReference>
+    <Allowance><Amount>283.50</Amount><BaseAmount>1890.00</BaseAmount><Percentage>15</Percentage><Reason>Abverkaufsrabatt Saisonende</Reason><ReasonCode>68</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>189.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gartentisch Akazie 160 x 90 cm</Name><SellerIdentifier>GW-30715</SellerIdentifier><StandardIdentifier schemeID="0160">4061523120350</StandardIdentifier><ClassificationIdentifier schemeID="TST">56101519</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>56</LineIdentifier>
+    <Quantity>60</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>129.00</NetAmount>
+    <PurchaseOrderLineReference>560</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.15</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gartenhandschuhe Nitril</Name><SellerIdentifier>GW-30728</SellerIdentifier><StandardIdentifier schemeID="0160">4061523120725</StandardIdentifier><ClassificationIdentifier schemeID="TST">46181504</ClassificationIdentifier><OriginCountryCode>VN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>57</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>54.60</NetAmount>
+    <PurchaseOrderLineReference>570</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>27.30</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Spaten Edelstahl</Name><SellerIdentifier>GW-30741</SellerIdentifier><StandardIdentifier schemeID="0160">4061523121098</StandardIdentifier><ClassificationIdentifier schemeID="TST">27112007</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>58</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>XCR</UnitCode>
+    <NetAmount>142.80</NetAmount>
+    <PurchaseOrderLineReference>580</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>71.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Pflanzkübel Terrakotta 40 cm, Kiste 6 Stück</Name><SellerIdentifier>GW-30754</SellerIdentifier><StandardIdentifier schemeID="0160">4061523121463</StandardIdentifier><ClassificationIdentifier schemeID="TST">10131603</ClassificationIdentifier><OriginCountryCode>IT</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>59</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>136.80</NetAmount>
+    <PurchaseOrderLineReference>590</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>11.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Vogelhaus Kiefer</Name><SellerIdentifier>GW-30767</SellerIdentifier><StandardIdentifier schemeID="0160">4061523121838</StandardIdentifier><ClassificationIdentifier schemeID="TST">10161902</ClassificationIdentifier><OriginCountryCode>PL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>60</LineIdentifier>
+    <Quantity>8</Quantity>
+    <UnitCode>SET</UnitCode>
+    <NetAmount>779.20</NetAmount>
+    <PurchaseOrderLineReference>600</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>97.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Hochbeet Lärche 120 x 60 cm</Name><SellerIdentifier>GW-30780</SellerIdentifier><StandardIdentifier schemeID="0160">4061523122200</StandardIdentifier><ClassificationIdentifier schemeID="TST">27112004</ClassificationIdentifier><OriginCountryCode>PL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>61</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>67.80</NetAmount>
+    <PurchaseOrderLineReference>610</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>16.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Solarleuchte Kugel 30 cm</Name><SellerIdentifier>GW-30793</SellerIdentifier><StandardIdentifier schemeID="0160">4061523122576</StandardIdentifier><ClassificationIdentifier schemeID="TST">39111509</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>62</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>129.00</NetAmount>
+    <PurchaseOrderLineReference>620</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>64.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Sonnenschirm 3 m, Kurbel</Name><SellerIdentifier>GW-30806</SellerIdentifier><StandardIdentifier schemeID="0160">4061523122941</StandardIdentifier><ClassificationIdentifier schemeID="TST">52141501</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>63</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>44.70</NetAmount>
+    <PurchaseOrderLineReference>630</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>14.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Buchsbaum Kugel 30 cm</Name><SellerIdentifier>GW-30819</SellerIdentifier><StandardIdentifier schemeID="0160">4061523123313</StandardIdentifier><ClassificationIdentifier schemeID="TST">10161501</ClassificationIdentifier><OriginCountryCode>NL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>64</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>159.60</NetAmount>
+    <PurchaseOrderLineReference>640</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>39.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gartenstuhl Akazie, klappbar</Name><SellerIdentifier>GW-30832</SellerIdentifier><StandardIdentifier schemeID="0160">4061523123689</StandardIdentifier><ClassificationIdentifier schemeID="TST">56101504</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>65</LineIdentifier>
+    <Quantity>60</Quantity>
+    <UnitCode>XSA</UnitCode>
+    <NetAmount>261.00</NetAmount>
+    <PurchaseOrderLineReference>650</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Rindenmulch 60 l</Name><SellerIdentifier>GW-30845</SellerIdentifier><StandardIdentifier schemeID="0160">4061523124051</StandardIdentifier><ClassificationIdentifier schemeID="TST">10171701</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>66</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>XCR</UnitCode>
+    <NetAmount>146.54</NetAmount>
+    <PurchaseOrderLineReference>660</PurchaseOrderLineReference>
+    <Allowance><Amount>25.86</Amount><BaseAmount>172.40</BaseAmount><Percentage>15</Percentage><Reason>Abverkaufsrabatt Saisonende</Reason><ReasonCode>68</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>86.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Holzschutzlasur 2,5 l, Kiste 4 Dosen</Name><SellerIdentifier>GW-30858</SellerIdentifier><StandardIdentifier schemeID="0160">4061523124426</StandardIdentifier><ClassificationIdentifier schemeID="TST">31211904</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>67</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>XBE</UnitCode>
+    <NetAmount>22.80</NetAmount>
+    <PurchaseOrderLineReference>670</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>22.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Rasenkantensteine, Bund 10 Stück</Name><SellerIdentifier>GW-30871</SellerIdentifier><StandardIdentifier schemeID="0160">4061523124792</StandardIdentifier><ClassificationIdentifier schemeID="TST">30131502</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>68</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>SET</UnitCode>
+    <NetAmount>164.00</NetAmount>
+    <PurchaseOrderLineReference>680</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>82.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Hängematte mit Gestell</Name><SellerIdentifier>GW-30884</SellerIdentifier><StandardIdentifier schemeID="0160">4061523125164</StandardIdentifier><ClassificationIdentifier schemeID="TST">56101500</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>69</LineIdentifier>
+    <Quantity>5</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>93.75</NetAmount>
+    <PurchaseOrderLineReference>690</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>18.75</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Auflage Hochlehner, anthrazit</Name><SellerIdentifier>GW-30897</SellerIdentifier><StandardIdentifier schemeID="0160">4061523125539</StandardIdentifier><ClassificationIdentifier schemeID="TST">52121701</ClassificationIdentifier><OriginCountryCode>PL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>70</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>163.20</NetAmount>
+    <PurchaseOrderLineReference>700</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>13.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Rasensprenger Viereck</Name><SellerIdentifier>GW-30910</SellerIdentifier><StandardIdentifier schemeID="0160">4061523125904</StandardIdentifier><ClassificationIdentifier schemeID="TST">27112601</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>71</LineIdentifier>
+    <Quantity>5</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>945.00</NetAmount>
+    <PurchaseOrderLineReference>710</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>189.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gartentisch Akazie 160 x 90 cm</Name><SellerIdentifier>GW-30923</SellerIdentifier><StandardIdentifier schemeID="0160">4061523126277</StandardIdentifier><ClassificationIdentifier schemeID="TST">56101519</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>72</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>XCR</UnitCode>
+    <NetAmount>234.00</NetAmount>
+    <PurchaseOrderLineReference>720</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>23.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Lavendel Hidcote, Topf 13 cm, Kiste 12 Stück</Name><SellerIdentifier>GW-30936</SellerIdentifier><StandardIdentifier schemeID="0160">4061523126642</StandardIdentifier><ClassificationIdentifier schemeID="TST">10161500</ClassificationIdentifier><OriginCountryCode>NL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>73</LineIdentifier>
+    <Quantity>8</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>218.40</NetAmount>
+    <PurchaseOrderLineReference>730</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>27.30</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Spaten Edelstahl</Name><SellerIdentifier>GW-30949</SellerIdentifier><StandardIdentifier schemeID="0160">4061523127014</StandardIdentifier><ClassificationIdentifier schemeID="TST">27112007</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>74</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>XCR</UnitCode>
+    <NetAmount>142.80</NetAmount>
+    <PurchaseOrderLineReference>740</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>71.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Pflanzkübel Terrakotta 40 cm, Kiste 6 Stück</Name><SellerIdentifier>GW-30962</SellerIdentifier><StandardIdentifier schemeID="0160">4061523127380</StandardIdentifier><ClassificationIdentifier schemeID="TST">10131603</ClassificationIdentifier><OriginCountryCode>IT</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>75</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>45.60</NetAmount>
+    <PurchaseOrderLineReference>750</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>11.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Vogelhaus Kiefer</Name><SellerIdentifier>GW-30975</SellerIdentifier><StandardIdentifier schemeID="0160">4061523127755</StandardIdentifier><ClassificationIdentifier schemeID="TST">10161902</ClassificationIdentifier><OriginCountryCode>PL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>76</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>SET</UnitCode>
+    <NetAmount>1168.80</NetAmount>
+    <PurchaseOrderLineReference>760</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>97.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Hochbeet Lärche 120 x 60 cm</Name><SellerIdentifier>GW-30988</SellerIdentifier><StandardIdentifier schemeID="0160">4061523128127</StandardIdentifier><ClassificationIdentifier schemeID="TST">27112004</ClassificationIdentifier><OriginCountryCode>PL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>77</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>144.07</NetAmount>
+    <PurchaseOrderLineReference>770</PurchaseOrderLineReference>
+    <Allowance><Amount>25.43</Amount><BaseAmount>169.50</BaseAmount><Percentage>15</Percentage><Reason>Abverkaufsrabatt Saisonende</Reason><ReasonCode>68</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>16.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Solarleuchte Kugel 30 cm</Name><SellerIdentifier>GW-31001</SellerIdentifier><StandardIdentifier schemeID="0160">4061523128493</StandardIdentifier><ClassificationIdentifier schemeID="TST">39111509</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>78</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>774.00</NetAmount>
+    <PurchaseOrderLineReference>780</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>64.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Sonnenschirm 3 m, Kurbel</Name><SellerIdentifier>GW-31014</SellerIdentifier><StandardIdentifier schemeID="0160">4061523128868</StandardIdentifier><ClassificationIdentifier schemeID="TST">52141501</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>79</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>74.70</NetAmount>
+    <PurchaseOrderLineReference>790</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>24.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gartenschlauch 1/2 Zoll, 25 m</Name><SellerIdentifier>GW-31027</SellerIdentifier><StandardIdentifier schemeID="0160">4061523129230</StandardIdentifier><ClassificationIdentifier schemeID="TST">40142008</ClassificationIdentifier><OriginCountryCode>CZ</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>80</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>159.60</NetAmount>
+    <PurchaseOrderLineReference>800</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>39.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gartenstuhl Akazie, klappbar</Name><SellerIdentifier>GW-31040</SellerIdentifier><StandardIdentifier schemeID="0160">4061523129605</StandardIdentifier><ClassificationIdentifier schemeID="TST">56101504</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>81</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>325.00</NetAmount>
+    <PurchaseOrderLineReference>810</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>32.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Obstbaum Apfel Elstar, Halbstamm</Name><SellerIdentifier>GW-31053</SellerIdentifier><StandardIdentifier schemeID="0160">4061523129971</StandardIdentifier><ClassificationIdentifier schemeID="TST">10161502</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>82</LineIdentifier>
+    <Quantity>8</Quantity>
+    <UnitCode>XCR</UnitCode>
+    <NetAmount>689.60</NetAmount>
+    <PurchaseOrderLineReference>820</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>86.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Holzschutzlasur 2,5 l, Kiste 4 Dosen</Name><SellerIdentifier>GW-31066</SellerIdentifier><StandardIdentifier schemeID="0160">4061523130342</StandardIdentifier><ClassificationIdentifier schemeID="TST">31211904</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>83</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>XBE</UnitCode>
+    <NetAmount>228.00</NetAmount>
+    <PurchaseOrderLineReference>830</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>22.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Rasenkantensteine, Bund 10 Stück</Name><SellerIdentifier>GW-31079</SellerIdentifier><StandardIdentifier schemeID="0160">4061523130717</StandardIdentifier><ClassificationIdentifier schemeID="TST">30131502</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>84</LineIdentifier>
+    <Quantity>5</Quantity>
+    <UnitCode>SET</UnitCode>
+    <NetAmount>410.00</NetAmount>
+    <PurchaseOrderLineReference>840</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>82.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Hängematte mit Gestell</Name><SellerIdentifier>GW-31092</SellerIdentifier><StandardIdentifier schemeID="0160">4061523131080</StandardIdentifier><ClassificationIdentifier schemeID="TST">56101500</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>85</LineIdentifier>
+    <Quantity>5</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>93.75</NetAmount>
+    <PurchaseOrderLineReference>850</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>18.75</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Auflage Hochlehner, anthrazit</Name><SellerIdentifier>GW-31105</SellerIdentifier><StandardIdentifier schemeID="0160">4061523131455</StandardIdentifier><ClassificationIdentifier schemeID="TST">52121701</ClassificationIdentifier><OriginCountryCode>PL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>86</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>13.60</NetAmount>
+    <PurchaseOrderLineReference>860</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>13.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Rasensprenger Viereck</Name><SellerIdentifier>GW-31118</SellerIdentifier><StandardIdentifier schemeID="0160">4061523131820</StandardIdentifier><ClassificationIdentifier schemeID="TST">27112601</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>87</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>756.00</NetAmount>
+    <PurchaseOrderLineReference>870</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>189.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gartentisch Akazie 160 x 90 cm</Name><SellerIdentifier>GW-31131</SellerIdentifier><StandardIdentifier schemeID="0160">4061523132193</StandardIdentifier><ClassificationIdentifier schemeID="TST">56101519</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>88</LineIdentifier>
+    <Quantity>20</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>36.55</NetAmount>
+    <PurchaseOrderLineReference>880</PurchaseOrderLineReference>
+    <Allowance><Amount>6.45</Amount><BaseAmount>43.00</BaseAmount><Percentage>15</Percentage><Reason>Abverkaufsrabatt Saisonende</Reason><ReasonCode>68</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>2.15</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gartenhandschuhe Nitril</Name><SellerIdentifier>GW-31144</SellerIdentifier><StandardIdentifier schemeID="0160">4061523132568</StandardIdentifier><ClassificationIdentifier schemeID="TST">46181504</ClassificationIdentifier><OriginCountryCode>VN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>89</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>109.20</NetAmount>
+    <PurchaseOrderLineReference>890</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>27.30</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Spaten Edelstahl</Name><SellerIdentifier>GW-31157</SellerIdentifier><StandardIdentifier schemeID="0160">4061523132933</StandardIdentifier><ClassificationIdentifier schemeID="TST">27112007</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>90</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>39.98</NetAmount>
+    <PurchaseOrderLineReference>900</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>19.99</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Ratgeber Der Naturgarten, 2. Auflage</Name><SellerIdentifier>GW-31170</SellerIdentifier><StandardIdentifier schemeID="0160">4061523133305</StandardIdentifier><ClassificationIdentifier schemeID="TST">55101509</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>91</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>22.80</NetAmount>
+    <PurchaseOrderLineReference>910</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>11.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Vogelhaus Kiefer</Name><SellerIdentifier>GW-31183</SellerIdentifier><StandardIdentifier schemeID="0160">4061523133671</StandardIdentifier><ClassificationIdentifier schemeID="TST">10161902</ClassificationIdentifier><OriginCountryCode>PL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>92</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>SET</UnitCode>
+    <NetAmount>292.20</NetAmount>
+    <PurchaseOrderLineReference>920</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>97.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Hochbeet Lärche 120 x 60 cm</Name><SellerIdentifier>GW-31196</SellerIdentifier><StandardIdentifier schemeID="0160">4061523134043</StandardIdentifier><ClassificationIdentifier schemeID="TST">27112004</ClassificationIdentifier><OriginCountryCode>PL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>93</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>50.85</NetAmount>
+    <PurchaseOrderLineReference>930</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>16.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Solarleuchte Kugel 30 cm</Name><SellerIdentifier>GW-31209</SellerIdentifier><StandardIdentifier schemeID="0160">4061523134418</StandardIdentifier><ClassificationIdentifier schemeID="TST">39111509</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>94</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>193.50</NetAmount>
+    <PurchaseOrderLineReference>940</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>64.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Sonnenschirm 3 m, Kurbel</Name><SellerIdentifier>GW-31222</SellerIdentifier><StandardIdentifier schemeID="0160">4061523134784</StandardIdentifier><ClassificationIdentifier schemeID="TST">52141501</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>95</LineIdentifier>
+    <Quantity>8</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>199.20</NetAmount>
+    <PurchaseOrderLineReference>950</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>24.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gartenschlauch 1/2 Zoll, 25 m</Name><SellerIdentifier>GW-31235</SellerIdentifier><StandardIdentifier schemeID="0160">4061523135156</StandardIdentifier><ClassificationIdentifier schemeID="TST">40142008</ClassificationIdentifier><OriginCountryCode>CZ</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>96</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>79.80</NetAmount>
+    <PurchaseOrderLineReference>960</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>39.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gartenstuhl Akazie, klappbar</Name><SellerIdentifier>GW-31248</SellerIdentifier><StandardIdentifier schemeID="0160">4061523135521</StandardIdentifier><ClassificationIdentifier schemeID="TST">56101504</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>97</LineIdentifier>
+    <Quantity>30</Quantity>
+    <UnitCode>XSA</UnitCode>
+    <NetAmount>130.50</NetAmount>
+    <PurchaseOrderLineReference>970</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Rindenmulch 60 l</Name><SellerIdentifier>GW-31261</SellerIdentifier><StandardIdentifier schemeID="0160">4061523135897</StandardIdentifier><ClassificationIdentifier schemeID="TST">10171701</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>98</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>XCR</UnitCode>
+    <NetAmount>517.20</NetAmount>
+    <PurchaseOrderLineReference>980</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>86.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Holzschutzlasur 2,5 l, Kiste 4 Dosen</Name><SellerIdentifier>GW-31274</SellerIdentifier><StandardIdentifier schemeID="0160">4061523136269</StandardIdentifier><ClassificationIdentifier schemeID="TST">31211904</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>99</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>25.33</NetAmount>
+    <PurchaseOrderLineReference>990</PurchaseOrderLineReference>
+    <Allowance><Amount>4.47</Amount><BaseAmount>29.80</BaseAmount><Percentage>15</Percentage><Reason>Abverkaufsrabatt Saisonende</Reason><ReasonCode>68</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>14.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Buchsbaum Kugel 30 cm</Name><SellerIdentifier>GW-31287</SellerIdentifier><StandardIdentifier schemeID="0160">4061523136634</StandardIdentifier><ClassificationIdentifier schemeID="TST">10161501</ClassificationIdentifier><OriginCountryCode>NL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>100</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>SET</UnitCode>
+    <NetAmount>492.00</NetAmount>
+    <PurchaseOrderLineReference>1000</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>82.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Hängematte mit Gestell</Name><SellerIdentifier>GW-31300</SellerIdentifier><StandardIdentifier schemeID="0160">4061523137006</StandardIdentifier><ClassificationIdentifier schemeID="TST">56101500</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>101</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>112.50</NetAmount>
+    <PurchaseOrderLineReference>1010</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>18.75</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Auflage Hochlehner, anthrazit</Name><SellerIdentifier>GW-31313</SellerIdentifier><StandardIdentifier schemeID="0160">4061523137372</StandardIdentifier><ClassificationIdentifier schemeID="TST">52121701</ClassificationIdentifier><OriginCountryCode>PL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>102</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>40.80</NetAmount>
+    <PurchaseOrderLineReference>1020</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>13.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Rasensprenger Viereck</Name><SellerIdentifier>GW-31326</SellerIdentifier><StandardIdentifier schemeID="0160">4061523137747</StandardIdentifier><ClassificationIdentifier schemeID="TST">27112601</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>103</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>378.00</NetAmount>
+    <PurchaseOrderLineReference>1030</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>189.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gartentisch Akazie 160 x 90 cm</Name><SellerIdentifier>GW-31339</SellerIdentifier><StandardIdentifier schemeID="0160">4061523138119</StandardIdentifier><ClassificationIdentifier schemeID="TST">56101519</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>104</LineIdentifier>
+    <Quantity>40</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>86.00</NetAmount>
+    <PurchaseOrderLineReference>1040</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.15</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gartenhandschuhe Nitril</Name><SellerIdentifier>GW-31352</SellerIdentifier><StandardIdentifier schemeID="0160">4061523138485</StandardIdentifier><ClassificationIdentifier schemeID="TST">46181504</ClassificationIdentifier><OriginCountryCode>VN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>105</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>81.90</NetAmount>
+    <PurchaseOrderLineReference>1050</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>27.30</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Spaten Edelstahl</Name><SellerIdentifier>GW-31365</SellerIdentifier><StandardIdentifier schemeID="0160">4061523138850</StandardIdentifier><ClassificationIdentifier schemeID="TST">27112007</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>106</LineIdentifier>
+    <Quantity>5</Quantity>
+    <UnitCode>XCR</UnitCode>
+    <NetAmount>357.00</NetAmount>
+    <PurchaseOrderLineReference>1060</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>71.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Pflanzkübel Terrakotta 40 cm, Kiste 6 Stück</Name><SellerIdentifier>GW-31378</SellerIdentifier><StandardIdentifier schemeID="0160">4061523139222</StandardIdentifier><ClassificationIdentifier schemeID="TST">10131603</ClassificationIdentifier><OriginCountryCode>IT</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>107</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>68.40</NetAmount>
+    <PurchaseOrderLineReference>1070</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>11.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Vogelhaus Kiefer</Name><SellerIdentifier>GW-31391</SellerIdentifier><StandardIdentifier schemeID="0160">4061523139598</StandardIdentifier><ClassificationIdentifier schemeID="TST">10161902</ClassificationIdentifier><OriginCountryCode>PL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>108</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>XCR</UnitCode>
+    <NetAmount>23.40</NetAmount>
+    <PurchaseOrderLineReference>1080</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>23.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Lavendel Hidcote, Topf 13 cm, Kiste 12 Stück</Name><SellerIdentifier>GW-31404</SellerIdentifier><StandardIdentifier schemeID="0160">4061523139963</StandardIdentifier><ClassificationIdentifier schemeID="TST">10161500</ClassificationIdentifier><OriginCountryCode>NL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>109</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>169.50</NetAmount>
+    <PurchaseOrderLineReference>1090</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>16.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Solarleuchte Kugel 30 cm</Name><SellerIdentifier>GW-31417</SellerIdentifier><StandardIdentifier schemeID="0160">4061523140334</StandardIdentifier><ClassificationIdentifier schemeID="TST">39111509</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>110</LineIdentifier>
+    <Quantity>5</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>274.12</NetAmount>
+    <PurchaseOrderLineReference>1100</PurchaseOrderLineReference>
+    <Allowance><Amount>48.38</Amount><BaseAmount>322.50</BaseAmount><Percentage>15</Percentage><Reason>Abverkaufsrabatt Saisonende</Reason><ReasonCode>68</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>64.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Sonnenschirm 3 m, Kurbel</Name><SellerIdentifier>GW-31430</SellerIdentifier><StandardIdentifier schemeID="0160">4061523140709</StandardIdentifier><ClassificationIdentifier schemeID="TST">52141501</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>111</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>99.60</NetAmount>
+    <PurchaseOrderLineReference>1110</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>24.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gartenschlauch 1/2 Zoll, 25 m</Name><SellerIdentifier>GW-31443</SellerIdentifier><StandardIdentifier schemeID="0160">4061523141072</StandardIdentifier><ClassificationIdentifier schemeID="TST">40142008</ClassificationIdentifier><OriginCountryCode>CZ</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>112</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>239.40</NetAmount>
+    <PurchaseOrderLineReference>1120</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>39.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gartenstuhl Akazie, klappbar</Name><SellerIdentifier>GW-31456</SellerIdentifier><StandardIdentifier schemeID="0160">4061523141447</StandardIdentifier><ClassificationIdentifier schemeID="TST">56101504</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>113</LineIdentifier>
+    <Quantity>80</Quantity>
+    <UnitCode>XSA</UnitCode>
+    <NetAmount>348.00</NetAmount>
+    <PurchaseOrderLineReference>1130</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Rindenmulch 60 l</Name><SellerIdentifier>GW-31469</SellerIdentifier><StandardIdentifier schemeID="0160">4061523141812</StandardIdentifier><ClassificationIdentifier schemeID="TST">10171701</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>114</LineIdentifier>
+    <Quantity>8</Quantity>
+    <UnitCode>XCR</UnitCode>
+    <NetAmount>689.60</NetAmount>
+    <PurchaseOrderLineReference>1140</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>86.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Holzschutzlasur 2,5 l, Kiste 4 Dosen</Name><SellerIdentifier>GW-31482</SellerIdentifier><StandardIdentifier schemeID="0160">4061523142185</StandardIdentifier><ClassificationIdentifier schemeID="TST">31211904</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>115</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>XBE</UnitCode>
+    <NetAmount>228.00</NetAmount>
+    <PurchaseOrderLineReference>1150</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>22.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Rasenkantensteine, Bund 10 Stück</Name><SellerIdentifier>GW-31495</SellerIdentifier><StandardIdentifier schemeID="0160">4061523142550</StandardIdentifier><ClassificationIdentifier schemeID="TST">30131502</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>116</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>SET</UnitCode>
+    <NetAmount>246.00</NetAmount>
+    <PurchaseOrderLineReference>1160</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>82.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Hängematte mit Gestell</Name><SellerIdentifier>GW-31508</SellerIdentifier><StandardIdentifier schemeID="0160">4061523142925</StandardIdentifier><ClassificationIdentifier schemeID="TST">56101500</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>117</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>32.50</NetAmount>
+    <PurchaseOrderLineReference>1170</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>32.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Obstbaum Apfel Elstar, Halbstamm</Name><SellerIdentifier>GW-31521</SellerIdentifier><StandardIdentifier schemeID="0160">4061523143298</StandardIdentifier><ClassificationIdentifier schemeID="TST">10161502</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>118</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>163.20</NetAmount>
+    <PurchaseOrderLineReference>1180</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>13.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Rasensprenger Viereck</Name><SellerIdentifier>GW-31534</SellerIdentifier><StandardIdentifier schemeID="0160">4061523143663</StandardIdentifier><ClassificationIdentifier schemeID="TST">27112601</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>119</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>2268.00</NetAmount>
+    <PurchaseOrderLineReference>1190</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>189.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gartentisch Akazie 160 x 90 cm</Name><SellerIdentifier>GW-31547</SellerIdentifier><StandardIdentifier schemeID="0160">4061523144035</StandardIdentifier><ClassificationIdentifier schemeID="TST">56101519</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>120</LineIdentifier>
+    <Quantity>60</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>129.00</NetAmount>
+    <PurchaseOrderLineReference>1200</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.15</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gartenhandschuhe Nitril</Name><SellerIdentifier>GW-31560</SellerIdentifier><StandardIdentifier schemeID="0160">4061523144400</StandardIdentifier><ClassificationIdentifier schemeID="TST">46181504</ClassificationIdentifier><OriginCountryCode>VN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>121</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>46.41</NetAmount>
+    <PurchaseOrderLineReference>1210</PurchaseOrderLineReference>
+    <Allowance><Amount>8.19</Amount><BaseAmount>54.60</BaseAmount><Percentage>15</Percentage><Reason>Abverkaufsrabatt Saisonende</Reason><ReasonCode>68</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>27.30</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Spaten Edelstahl</Name><SellerIdentifier>GW-31573</SellerIdentifier><StandardIdentifier schemeID="0160">4061523144776</StandardIdentifier><ClassificationIdentifier schemeID="TST">27112007</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>122</LineIdentifier>
+    <Quantity>5</Quantity>
+    <UnitCode>XCR</UnitCode>
+    <NetAmount>357.00</NetAmount>
+    <PurchaseOrderLineReference>1220</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>71.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Pflanzkübel Terrakotta 40 cm, Kiste 6 Stück</Name><SellerIdentifier>GW-31586</SellerIdentifier><StandardIdentifier schemeID="0160">4061523145148</StandardIdentifier><ClassificationIdentifier schemeID="TST">10131603</ClassificationIdentifier><OriginCountryCode>IT</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>123</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>22.80</NetAmount>
+    <PurchaseOrderLineReference>1230</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>11.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Vogelhaus Kiefer</Name><SellerIdentifier>GW-31599</SellerIdentifier><StandardIdentifier schemeID="0160">4061523145513</StandardIdentifier><ClassificationIdentifier schemeID="TST">10161902</ClassificationIdentifier><OriginCountryCode>PL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>124</LineIdentifier>
+    <Quantity>8</Quantity>
+    <UnitCode>SET</UnitCode>
+    <NetAmount>779.20</NetAmount>
+    <PurchaseOrderLineReference>1240</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>97.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Hochbeet Lärche 120 x 60 cm</Name><SellerIdentifier>GW-31612</SellerIdentifier><StandardIdentifier schemeID="0160">4061523145889</StandardIdentifier><ClassificationIdentifier schemeID="TST">27112004</ClassificationIdentifier><OriginCountryCode>PL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>125</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>101.70</NetAmount>
+    <PurchaseOrderLineReference>1250</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>16.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Solarleuchte Kugel 30 cm</Name><SellerIdentifier>GW-31625</SellerIdentifier><StandardIdentifier schemeID="0160">4061523146251</StandardIdentifier><ClassificationIdentifier schemeID="TST">39111509</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>126</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>199.90</NetAmount>
+    <PurchaseOrderLineReference>1260</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>19.99</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Ratgeber Der Naturgarten, 2. Auflage</Name><SellerIdentifier>GW-31638</SellerIdentifier><StandardIdentifier schemeID="0160">4061523146626</StandardIdentifier><ClassificationIdentifier schemeID="TST">55101509</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>127</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>249.00</NetAmount>
+    <PurchaseOrderLineReference>1270</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>24.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gartenschlauch 1/2 Zoll, 25 m</Name><SellerIdentifier>GW-31651</SellerIdentifier><StandardIdentifier schemeID="0160">4061523146992</StandardIdentifier><ClassificationIdentifier schemeID="TST">40142008</ClassificationIdentifier><OriginCountryCode>CZ</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>128</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>399.00</NetAmount>
+    <PurchaseOrderLineReference>1280</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>39.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gartenstuhl Akazie, klappbar</Name><SellerIdentifier>GW-31664</SellerIdentifier><StandardIdentifier schemeID="0160">4061523147364</StandardIdentifier><ClassificationIdentifier schemeID="TST">56101504</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>129</LineIdentifier>
+    <Quantity>60</Quantity>
+    <UnitCode>XSA</UnitCode>
+    <NetAmount>261.00</NetAmount>
+    <PurchaseOrderLineReference>1290</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Rindenmulch 60 l</Name><SellerIdentifier>GW-31677</SellerIdentifier><StandardIdentifier schemeID="0160">4061523147739</StandardIdentifier><ClassificationIdentifier schemeID="TST">10171701</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>130</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>XCR</UnitCode>
+    <NetAmount>344.80</NetAmount>
+    <PurchaseOrderLineReference>1300</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>86.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Holzschutzlasur 2,5 l, Kiste 4 Dosen</Name><SellerIdentifier>GW-31690</SellerIdentifier><StandardIdentifier schemeID="0160">4061523148101</StandardIdentifier><ClassificationIdentifier schemeID="TST">31211904</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>131</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>XBE</UnitCode>
+    <NetAmount>22.80</NetAmount>
+    <PurchaseOrderLineReference>1310</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>22.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Rasenkantensteine, Bund 10 Stück</Name><SellerIdentifier>GW-31703</SellerIdentifier><StandardIdentifier schemeID="0160">4061523148477</StandardIdentifier><ClassificationIdentifier schemeID="TST">30131502</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>132</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>SET</UnitCode>
+    <NetAmount>697.00</NetAmount>
+    <PurchaseOrderLineReference>1320</PurchaseOrderLineReference>
+    <Allowance><Amount>123.00</Amount><BaseAmount>820.00</BaseAmount><Percentage>15</Percentage><Reason>Abverkaufsrabatt Saisonende</Reason><ReasonCode>68</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>82.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Hängematte mit Gestell</Name><SellerIdentifier>GW-31716</SellerIdentifier><StandardIdentifier schemeID="0160">4061523148842</StandardIdentifier><ClassificationIdentifier schemeID="TST">56101500</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>133</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>37.50</NetAmount>
+    <PurchaseOrderLineReference>1330</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>18.75</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Auflage Hochlehner, anthrazit</Name><SellerIdentifier>GW-31729</SellerIdentifier><StandardIdentifier schemeID="0160">4061523149214</StandardIdentifier><ClassificationIdentifier schemeID="TST">52121701</ClassificationIdentifier><OriginCountryCode>PL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>134</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>40.80</NetAmount>
+    <PurchaseOrderLineReference>1340</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>13.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Rasensprenger Viereck</Name><SellerIdentifier>GW-31742</SellerIdentifier><StandardIdentifier schemeID="0160">4061523149580</StandardIdentifier><ClassificationIdentifier schemeID="TST">27112601</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>135</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>29.80</NetAmount>
+    <PurchaseOrderLineReference>1350</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>14.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Buchsbaum Kugel 30 cm</Name><SellerIdentifier>GW-31755</SellerIdentifier><StandardIdentifier schemeID="0160">4061523149955</StandardIdentifier><ClassificationIdentifier schemeID="TST">10161501</ClassificationIdentifier><OriginCountryCode>NL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>136</LineIdentifier>
+    <Quantity>20</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>43.00</NetAmount>
+    <PurchaseOrderLineReference>1360</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.15</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gartenhandschuhe Nitril</Name><SellerIdentifier>GW-31768</SellerIdentifier><StandardIdentifier schemeID="0160">4061523150326</StandardIdentifier><ClassificationIdentifier schemeID="TST">46181504</ClassificationIdentifier><OriginCountryCode>VN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>137</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>54.60</NetAmount>
+    <PurchaseOrderLineReference>1370</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>27.30</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Spaten Edelstahl</Name><SellerIdentifier>GW-31781</SellerIdentifier><StandardIdentifier schemeID="0160">4061523150692</StandardIdentifier><ClassificationIdentifier schemeID="TST">27112007</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>138</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>XCR</UnitCode>
+    <NetAmount>142.80</NetAmount>
+    <PurchaseOrderLineReference>1380</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>71.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Pflanzkübel Terrakotta 40 cm, Kiste 6 Stück</Name><SellerIdentifier>GW-31794</SellerIdentifier><StandardIdentifier schemeID="0160">4061523151064</StandardIdentifier><ClassificationIdentifier schemeID="TST">10131603</ClassificationIdentifier><OriginCountryCode>IT</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>139</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>114.00</NetAmount>
+    <PurchaseOrderLineReference>1390</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>11.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Vogelhaus Kiefer</Name><SellerIdentifier>GW-31807</SellerIdentifier><StandardIdentifier schemeID="0160">4061523151439</StandardIdentifier><ClassificationIdentifier schemeID="TST">10161902</ClassificationIdentifier><OriginCountryCode>PL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>140</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>SET</UnitCode>
+    <NetAmount>974.00</NetAmount>
+    <PurchaseOrderLineReference>1400</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>97.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Hochbeet Lärche 120 x 60 cm</Name><SellerIdentifier>GW-31820</SellerIdentifier><StandardIdentifier schemeID="0160">4061523151804</StandardIdentifier><ClassificationIdentifier schemeID="TST">27112004</ClassificationIdentifier><OriginCountryCode>PL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>141</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>67.80</NetAmount>
+    <PurchaseOrderLineReference>1410</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>16.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Solarleuchte Kugel 30 cm</Name><SellerIdentifier>GW-31833</SellerIdentifier><StandardIdentifier schemeID="0160">4061523152177</StandardIdentifier><ClassificationIdentifier schemeID="TST">39111509</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>142</LineIdentifier>
+    <Quantity>5</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>322.50</NetAmount>
+    <PurchaseOrderLineReference>1420</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>64.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Sonnenschirm 3 m, Kurbel</Name><SellerIdentifier>GW-31846</SellerIdentifier><StandardIdentifier schemeID="0160">4061523152542</StandardIdentifier><ClassificationIdentifier schemeID="TST">52141501</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>143</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>42.33</NetAmount>
+    <PurchaseOrderLineReference>1430</PurchaseOrderLineReference>
+    <Allowance><Amount>7.47</Amount><BaseAmount>49.80</BaseAmount><Percentage>15</Percentage><Reason>Abverkaufsrabatt Saisonende</Reason><ReasonCode>68</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>24.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gartenschlauch 1/2 Zoll, 25 m</Name><SellerIdentifier>GW-31859</SellerIdentifier><StandardIdentifier schemeID="0160">4061523152917</StandardIdentifier><ClassificationIdentifier schemeID="TST">40142008</ClassificationIdentifier><OriginCountryCode>CZ</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>144</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>XCR</UnitCode>
+    <NetAmount>280.80</NetAmount>
+    <PurchaseOrderLineReference>1440</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>23.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Lavendel Hidcote, Topf 13 cm, Kiste 12 Stück</Name><SellerIdentifier>GW-31872</SellerIdentifier><StandardIdentifier schemeID="0160">4061523153280</StandardIdentifier><ClassificationIdentifier schemeID="TST">10161500</ClassificationIdentifier><OriginCountryCode>NL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>145</LineIdentifier>
+    <Quantity>100</Quantity>
+    <UnitCode>XSA</UnitCode>
+    <NetAmount>435.00</NetAmount>
+    <PurchaseOrderLineReference>1450</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Rindenmulch 60 l</Name><SellerIdentifier>GW-31885</SellerIdentifier><StandardIdentifier schemeID="0160">4061523153655</StandardIdentifier><ClassificationIdentifier schemeID="TST">10171701</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>146</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>XCR</UnitCode>
+    <NetAmount>258.60</NetAmount>
+    <PurchaseOrderLineReference>1460</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>86.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Holzschutzlasur 2,5 l, Kiste 4 Dosen</Name><SellerIdentifier>GW-31898</SellerIdentifier><StandardIdentifier schemeID="0160">4061523154027</StandardIdentifier><ClassificationIdentifier schemeID="TST">31211904</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>147</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>XBE</UnitCode>
+    <NetAmount>22.80</NetAmount>
+    <PurchaseOrderLineReference>1470</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>22.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Rasenkantensteine, Bund 10 Stück</Name><SellerIdentifier>GW-31911</SellerIdentifier><StandardIdentifier schemeID="0160">4061523154393</StandardIdentifier><ClassificationIdentifier schemeID="TST">30131502</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>148</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>SET</UnitCode>
+    <NetAmount>820.00</NetAmount>
+    <PurchaseOrderLineReference>1480</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>82.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Hängematte mit Gestell</Name><SellerIdentifier>GW-31924</SellerIdentifier><StandardIdentifier schemeID="0160">4061523154768</StandardIdentifier><ClassificationIdentifier schemeID="TST">56101500</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>149</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>112.50</NetAmount>
+    <PurchaseOrderLineReference>1490</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>18.75</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Auflage Hochlehner, anthrazit</Name><SellerIdentifier>GW-31937</SellerIdentifier><StandardIdentifier schemeID="0160">4061523155130</StandardIdentifier><ClassificationIdentifier schemeID="TST">52121701</ClassificationIdentifier><OriginCountryCode>PL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>150</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>163.20</NetAmount>
+    <PurchaseOrderLineReference>1500</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>13.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Rasensprenger Viereck</Name><SellerIdentifier>GW-31950</SellerIdentifier><StandardIdentifier schemeID="0160">4061523155505</StandardIdentifier><ClassificationIdentifier schemeID="TST">27112601</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>151</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>378.00</NetAmount>
+    <PurchaseOrderLineReference>1510</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>189.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gartentisch Akazie 160 x 90 cm</Name><SellerIdentifier>GW-31963</SellerIdentifier><StandardIdentifier schemeID="0160">4061523155871</StandardIdentifier><ClassificationIdentifier schemeID="TST">56101519</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>152</LineIdentifier>
+    <Quantity>80</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>172.00</NetAmount>
+    <PurchaseOrderLineReference>1520</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.15</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gartenhandschuhe Nitril</Name><SellerIdentifier>GW-31976</SellerIdentifier><StandardIdentifier schemeID="0160">4061523156243</StandardIdentifier><ClassificationIdentifier schemeID="TST">46181504</ClassificationIdentifier><OriginCountryCode>VN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>153</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>32.50</NetAmount>
+    <PurchaseOrderLineReference>1530</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>32.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Obstbaum Apfel Elstar, Halbstamm</Name><SellerIdentifier>GW-31989</SellerIdentifier><StandardIdentifier schemeID="0160">4061523156618</StandardIdentifier><ClassificationIdentifier schemeID="TST">10161502</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>154</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>XCR</UnitCode>
+    <NetAmount>606.90</NetAmount>
+    <PurchaseOrderLineReference>1540</PurchaseOrderLineReference>
+    <Allowance><Amount>107.10</Amount><BaseAmount>714.00</BaseAmount><Percentage>15</Percentage><Reason>Abverkaufsrabatt Saisonende</Reason><ReasonCode>68</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>71.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Pflanzkübel Terrakotta 40 cm, Kiste 6 Stück</Name><SellerIdentifier>GW-32002</SellerIdentifier><StandardIdentifier schemeID="0160">4061523156984</StandardIdentifier><ClassificationIdentifier schemeID="TST">10131603</ClassificationIdentifier><OriginCountryCode>IT</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>155</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>11.40</NetAmount>
+    <PurchaseOrderLineReference>1550</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>11.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Vogelhaus Kiefer</Name><SellerIdentifier>GW-32015</SellerIdentifier><StandardIdentifier schemeID="0160">4061523157356</StandardIdentifier><ClassificationIdentifier schemeID="TST">10161902</ClassificationIdentifier><OriginCountryCode>PL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>156</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>SET</UnitCode>
+    <NetAmount>97.40</NetAmount>
+    <PurchaseOrderLineReference>1560</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>97.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Hochbeet Lärche 120 x 60 cm</Name><SellerIdentifier>GW-32028</SellerIdentifier><StandardIdentifier schemeID="0160">4061523157721</StandardIdentifier><ClassificationIdentifier schemeID="TST">27112004</ClassificationIdentifier><OriginCountryCode>PL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>157</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>33.90</NetAmount>
+    <PurchaseOrderLineReference>1570</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>16.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Solarleuchte Kugel 30 cm</Name><SellerIdentifier>GW-32041</SellerIdentifier><StandardIdentifier schemeID="0160">4061523158094</StandardIdentifier><ClassificationIdentifier schemeID="TST">39111509</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>158</LineIdentifier>
+    <Quantity>8</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>516.00</NetAmount>
+    <PurchaseOrderLineReference>1580</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>64.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Sonnenschirm 3 m, Kurbel</Name><SellerIdentifier>GW-32054</SellerIdentifier><StandardIdentifier schemeID="0160">4061523158469</StandardIdentifier><ClassificationIdentifier schemeID="TST">52141501</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>159</LineIdentifier>
+    <Quantity>8</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>199.20</NetAmount>
+    <PurchaseOrderLineReference>1590</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>24.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gartenschlauch 1/2 Zoll, 25 m</Name><SellerIdentifier>GW-32067</SellerIdentifier><StandardIdentifier schemeID="0160">4061523158834</StandardIdentifier><ClassificationIdentifier schemeID="TST">40142008</ClassificationIdentifier><OriginCountryCode>CZ</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>160</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>159.60</NetAmount>
+    <PurchaseOrderLineReference>1600</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>39.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gartenstuhl Akazie, klappbar</Name><SellerIdentifier>GW-32080</SellerIdentifier><StandardIdentifier schemeID="0160">4061523159206</StandardIdentifier><ClassificationIdentifier schemeID="TST">56101504</ClassificationIdentifier><OriginCountryCode>CN</OriginCountryCode></ItemInformation>
+  </Line>
+</BillingDocument>

@@ -2491,6 +2491,70 @@ var scenarios = []scenario{
 		{name: "note-subject", about: "the remark with the subject code SRU, which UNTDID 4451 does not list",
 			edits: []edit{{"<SubjectCode>SUR</SubjectCode>", "<SubjectCode>SRU</SubjectCode>"}}, expect: map[string][]string{"ubl": {"BR-CL-08"}, "cii": {"BR-CL-08", "FX-SCH-A-000553"}}},
 	}},
+	// A credit note (381) of the profile EXTENDED in a PDF: 160 lines of
+	// returned garden goods at 19 and 7 %, each with GTIN, UNSPSC class
+	// (TST) and country of origin, units of Rec 21 seldom seen (XBE, XCR,
+	// XSA), an end-of-range discount (68) on the lines, the pick-up
+	// refunded as a charge (ADT), two preceding invoices and the credit
+	// set off (97).
+	{name: "zugferd-extended-pdf-garden-returns-credit-note-160-lines", key: vatKey("DE318274655", "GU-2026-00391"), pdf: &scenarioPDF{"factur-x.xml", "EXTENDED"}, variants: []scenarioVariant{
+		{name: "line-net-total", about: "a sum of the 160 line net amounts (BT-106) 1.00 too high",
+			edits: []edit{{"<LineNetTotal>41211.74</LineNetTotal>", "<LineNetTotal>41212.74</LineNetTotal>"}}, expect: rulesFor("BR-CO-10", "BR-CO-13")},
+		{name: "fruit-tree-at-19", about: "the apple tree of line 9 at 19 % on its line, the breakdowns unchanged",
+			edits: []edit{{"<PurchaseOrderLineReference>90</PurchaseOrderLineReference>\n    <PriceDetails><NetPrice>32.50</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate>", "<PurchaseOrderLineReference>90</PurchaseOrderLineReference>\n    <PriceDetails><NetPrice>32.50</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate>"}}, expect: rulesFor("BR-S-08")},
+		{name: "end-of-range-code", about: "the end-of-range discount of line 11 with the reason code 69, which UNTDID 5189 does not list",
+			edits: []edit{{"<BaseAmount>34.20</BaseAmount><Percentage>15</Percentage><Reason>Abverkaufsrabatt Saisonende</Reason><ReasonCode>68</ReasonCode>", "<BaseAmount>34.20</BaseAmount><Percentage>15</Percentage><Reason>Abverkaufsrabatt Saisonende</Reason><ReasonCode>69</ReasonCode>"}}, expect: rulesFor("BR-CL-19")},
+		{name: "pick-up-code", about: "the refunded pick-up with the reason code PUP, which UNTDID 7161 does not list",
+			edits: []edit{{"<ReasonCode>ADT</ReasonCode>", "<ReasonCode>PUP</ReasonCode>"}}, expect: rulesFor("BR-CL-20")},
+		{name: "unspsc-scheme", about: "the class of line 1 under the scheme UNSPSC, which UNTDID 7143 does not list (its code is TST)",
+			edits: []edit{{`<SellerIdentifier>GW-30013</SellerIdentifier><StandardIdentifier schemeID="0160">4061523100376</StandardIdentifier><ClassificationIdentifier schemeID="TST">`, `<SellerIdentifier>GW-30013</SellerIdentifier><StandardIdentifier schemeID="0160">4061523100376</StandardIdentifier><ClassificationIdentifier schemeID="UNSPSC">`}}, expect: rulesFor("BR-CL-13")},
+		{name: "crate-unit", about: "the crates of line 2 in a unit of no list (KISTE, the code of Rec 21 is XCR)",
+			edits: []edit{{"<LineIdentifier>2</LineIdentifier>\n    <Quantity>5</Quantity>\n    <UnitCode>XCR</UnitCode>", "<LineIdentifier>2</LineIdentifier>\n    <Quantity>5</Quantity>\n    <UnitCode>KISTE</UnitCode>"}}, expect: rulesFor("BR-CL-23")},
+		{name: "origin-country", about: "the garden hose of line 15 from CS, a code ISO 3166 no longer lists",
+			edits: []edit{{"<SellerIdentifier>GW-30195</SellerIdentifier><StandardIdentifier schemeID=\"0160\">4061523105555</StandardIdentifier><ClassificationIdentifier schemeID=\"TST\">40142008</ClassificationIdentifier><OriginCountryCode>CZ</OriginCountryCode>", "<SellerIdentifier>GW-30195</SellerIdentifier><StandardIdentifier schemeID=\"0160\">4061523105555</StandardIdentifier><ClassificationIdentifier schemeID=\"TST\">40142008</ClassificationIdentifier><OriginCountryCode>CS</OriginCountryCode>"}}, expect: rulesFor("BR-CL-15")},
+	}},
+	// The profile XRECHNUNG of ZUGFeRD for a credit note (381): a fleet
+	// discount refunded for 210 fuellings, the price per 100 litres (base
+	// quantity), each fuelling on its own day with the vehicle's cost
+	// centre and three item attributes (BG-32).
+	{name: "xrechnung-2026-pdf-fuel-card-fleet-discount-credit-note-210-lines", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: vatKey("DE287461930", "GS-TK-2026-11-0087"), pdf: &scenarioPDF{"xrechnung.xml", "XRECHNUNG"}, variants: []scenarioVariant{
+		{name: "buyer-reference", about: "an XRechnung credit note without the Leitweg-ID as buyer reference (BT-10)",
+			edits: []edit{{"<BuyerReference>03252000-FUHRPARK-17</BuyerReference>", ""}}, expect: rulesFor("BR-DE-15"), reject: true},
+		{name: "seller-phone", about: "an XRechnung credit note without the telephone of the seller contact (BT-42)",
+			edits: []edit{{"<Telephone>+49 5151 822470</Telephone>", ""}}, expect: rulesFor("BR-DE-6"), reject: true},
+		{name: "attribute-name", about: "the receipt of the first fuelling as an item attribute without name (BT-160)",
+			edits: []edit{{"<Attribute><Name>Beleg</Name><Value>TK-1101-0001</Value></Attribute>", "<Attribute><Value>TK-1101-0001</Value></Attribute>"}}, expect: map[string][]string{"ubl": {"BR-54"}, "cii": {"BR-54", "CII-SR-069"}}},
+		{name: "wash-period", about: "the car wash of line 23 on a day (BG-26) that ends before it starts",
+			edits: []edit{{"<BillingPeriod><StartDate>2026-11-04</StartDate><EndDate>2026-11-04</EndDate></BillingPeriod>\n    <PriceDetails><NetPrice>1.20</NetPrice>", "<BillingPeriod><StartDate>2026-11-04</StartDate><EndDate>2026-11-03</EndDate></BillingPeriod>\n    <PriceDetails><NetPrice>1.20</NetPrice>"}}, expect: rulesFor("BR-30")},
+		// XRechnung checks the rule of Peppol that the base quantity
+		// (BT-150) is in the unit of the quantity (BT-130).
+		{name: "base-quantity-unit", about: "the base quantity of line 1 in a unit of no list (LITER, the code of Rec 20 is LTR)",
+			edits: []edit{{"<NetAmount>1.63</NetAmount>\n    <BuyerAccountingReference>5420.131</BuyerAccountingReference>\n    <BillingPeriod><StartDate>2026-11-01</StartDate><EndDate>2026-11-01</EndDate></BillingPeriod>\n    <PriceDetails><NetPrice>4.50</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>LTR</BaseQuantityUnitCode>", "<NetAmount>1.63</NetAmount>\n    <BuyerAccountingReference>5420.131</BuyerAccountingReference>\n    <BillingPeriod><StartDate>2026-11-01</StartDate><EndDate>2026-11-01</EndDate></BillingPeriod>\n    <PriceDetails><NetPrice>4.50</NetPrice><BaseQuantity>100</BaseQuantity><BaseQuantityUnitCode>LITER</BaseQuantityUnitCode>"}}, expect: rulesFor("BR-CL-23", "PEPPOL-EN16931-R130")},
+		{name: "vat-total", about: "a VAT total (BT-110) 0.02 above its breakdown, the total with VAT (BT-112) unchanged",
+			edits: []edit{{"<VATTotal>101.87</VATTotal>", "<VATTotal>101.89</VATTotal>"}}, expect: rulesFor("BR-CO-14", "BR-CO-15")},
+	}},
+	// Identifiers of Nordic registers seldom seen, all valid: the Danish
+	// CVR number (0184) and the Swedish organisation number (0007) as
+	// legal registrations and electronic addresses, a service in Danish
+	// kroner under reverse charge, units of working days (E49), kits (KT)
+	// and barrels (XBA), a temporary discount (103) and an insurance
+	// charged as other services (ADR).
+	{name: "danish-wind-service-swedish-park-cvr-orgnr", cius: zugferdEN16931, key: vatKey("DK38142755", "2026-1187"), variants: []scenarioVariant{
+		{name: "buyer-address-scheme", about: "the buyer's organisation number as electronic address under the scheme SE:ORGNR, which the list of the EAS does not hold",
+			edits: []edit{{`<ElectronicAddress schemeID="0007">`, `<ElectronicAddress schemeID="SE:ORGNR">`}}, expect: map[string][]string{"ubl": {"BR-CL-25"}, "cii": {"BR-CL-25", "FX-SCH-A-000571"}}},
+		{name: "seller-legal-scheme", about: "the seller's CVR number as legal registration under the scheme CVR, which ISO 6523 does not list",
+			edits: []edit{{`<LegalRegistrationIdentifier schemeID="0184">`, `<LegalRegistrationIdentifier schemeID="CVR">`}}, expect: map[string][]string{"ubl": {"BR-CL-11"}, "cii": {"BR-CL-11", "FX-SCH-A-000581"}}},
+		{name: "working-day-unit", about: "the technicians' working days in a unit of no list (ARB, the code of Rec 20 is E49)",
+			edits: []edit{{"<UnitCode>E49</UnitCode>", "<UnitCode>ARB</UnitCode>"}}, expect: map[string][]string{"ubl": {"BR-CL-23"}, "cii": {"BR-CL-23", "FX-SCH-A-000613"}}},
+		{name: "insurance-code", about: "the crane's insurance with the reason code IN, which UNTDID 7161 does not list",
+			edits: []edit{{"<ReasonCode>ADR</ReasonCode>", "<ReasonCode>IN</ReasonCode>"}}, expect: map[string][]string{"ubl": {"BR-CL-20"}, "cii": {"BR-CL-20", "FX-SCH-A-000604"}}},
+		{name: "exemption-code", about: "reverse charge with the exemption reason code VATEX-EU-RC, which the VATEX list does not hold",
+			edits: []edit{{"<ExemptionReasonCode>VATEX-EU-AE</ExemptionReasonCode>", "<ExemptionReasonCode>VATEX-EU-RC</ExemptionReasonCode>"}}, expect: map[string][]string{"ubl": {"BR-CL-22"}, "cii": {"BR-CL-22", "FX-SCH-A-000589"}}},
+		// Without its VAT identifier the buyer's organisation number
+		// (BT-47) is enough for reverse charge; without both it is not.
+		{name: "buyer-identifiers", about: "reverse charge without the buyer's VAT identifier (BT-48) or organisation number (BT-47)",
+			edits: []edit{{"<VATIdentifier>SE556718203401</VATIdentifier>", ""}, {`<LegalRegistrationIdentifier schemeID="0007">5567182034</LegalRegistrationIdentifier>`, ""}}, expect: rulesFor("BR-AE-02", "BR-AE-03", "BR-AE-04")},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

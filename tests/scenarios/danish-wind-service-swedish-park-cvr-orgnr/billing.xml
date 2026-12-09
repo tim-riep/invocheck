@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A Danish service company bills the half-yearly service of six wind
+     turbines in a Swedish wind park, in Danish kroner: a service of the
+     general rule, so the Swedish buyer accounts for the VAT (reverse
+     charge, AE). Identifiers of the Nordic registers seldom seen: the
+     Danish CVR number (0184) as the seller's legal registration and
+     electronic address, the Swedish organisation number (0007) as the
+     buyer's; units of working days (E49), kilometres (KMT), kits (KT) and
+     barrels (XBA); a temporary winter discount (103) and the crane's
+     insurance as a charge of other services (ADR); payment by credit
+     transfer (30) to an account with its BIC. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>2026-1187</DocumentNumber>
+  <IssueDate>2026-11-20</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>DKK</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-20</PaymentDueDate>
+  <BuyerReference>KVP-SERVICE-H2-2026</BuyerReference>
+  <ContractReference>SA-2024-017</ContractReference>
+  <PaymentTerms>Netto 30 dage.</PaymentTerms>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Vestjysk Vindservice ApS</Name>
+    <LegalRegistrationIdentifier schemeID="0184">38142755</LegalRegistrationIdentifier>
+    <VATIdentifier>DK38142755</VATIdentifier>
+    <ElectronicAddress schemeID="0184">38142755</ElectronicAddress>
+    <PostalAddress><Line1>Gammelby Ringvej 41</Line1><City>Esbjerg</City><PostCode>6700</PostCode><CountryCode>DK</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Bogholderi</ContactPoint><Telephone>+45 75 12 40 88</Telephone><Email>faktura@vestjysk-vindservice.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Kalmar Vindpark AB</Name>
+    <LegalRegistrationIdentifier schemeID="0007">5567182034</LegalRegistrationIdentifier>
+    <VATIdentifier>SE556718203401</VATIdentifier>
+    <ElectronicAddress schemeID="0007">5567182034</ElectronicAddress>
+    <PostalAddress><Line1>Storgatan 12</Line1><City>Kalmar</City><PostCode>392 32</PostCode><CountryCode>SE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <RecipientName>Kalmar Vindpark, Läckeby</RecipientName>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-09</EndDate></BillingPeriod>
+    <Address><Line1>Vindparksvägen 1</Line1><City>Läckeby</City><PostCode>395 98</PostCode><CountryCode>SE</CountryCode></Address>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>30</PaymentMeansCode>
+    <RemittanceInformation>2026-1187</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DK5000400440116243</AccountIdentifier><AccountName>Vestjysk Vindservice ApS</AccountName><ServiceProviderIdentifier>DABADKKK</ServiceProviderIdentifier></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>7541.90</Amount><BaseAmount>150838.00</BaseAmount><Percentage>5</Percentage><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate><Reason>Vinterrabat 2026</Reason><ReasonCode>103</ReasonCode></DocumentAllowance>
+  <DocumentCharge><Amount>3150.00</Amount><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate><Reason>Forsikring mobilkran</Reason><ReasonCode>ADR</ReasonCode></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>150838.00</LineNetTotal>
+    <AllowanceTotal>7541.90</AllowanceTotal>
+    <ChargeTotal>3150.00</ChargeTotal>
+    <TotalWithoutVAT>146446.10</TotalWithoutVAT>
+    <VATTotal>0.00</VATTotal>
+    <TotalWithVAT>146446.10</TotalWithVAT>
+    <AmountDue>146446.10</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>146446.10</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Omvendt betalingspligt</ExemptionReason><ExemptionReasonCode>VATEX-EU-AE</ExemptionReasonCode></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>E49</UnitCode>
+    <NetAmount>58800.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-09</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>9800.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Servicetekniker, halvårsservice V117, mølle 1-6</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>14</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>20300.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-07</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1450.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Overtid weekend, servicetekniker</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>1640</Quantity>
+    <UnitCode>KMT</UnitCode>
+    <NetAmount>6888.00</NetAmount>
+    <PriceDetails><NetPrice>4.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Kørsel servicebil Esbjerg - Kalmar og retur</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>KT</UnitCode>
+    <NetAmount>23100.00</NetAmount>
+    <PriceDetails><NetPrice>3850.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Filtersæt gearkasse V117</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>XBA</UnitCode>
+    <NetAmount>19350.00</NetAmount>
+    <PriceDetails><NetPrice>9675.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Hydraulikolie Mobil DTE 10, 208 l</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>6</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>22400.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-04</StartDate><EndDate>2026-11-04</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>22400.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Mobilkran 80 t, inkl. operatør</Name></ItemInformation>
+  </Line>
+</BillingDocument>
