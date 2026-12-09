@@ -1919,8 +1919,8 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   `/batches/{id}/callback`, 202 with the new state; 409 `no_callback`,
   `not_done`, `delivery_pending`; 410 `expired`) and the panel (a
   Callbacks page of the tenant's deliveries filtered by state, and the
-  callback on the job and batch pages; any user, audit log
-  `callback.redeliver`). Decisions: the same row goes back to pending,
+  callback on the job and batch pages; any user; both in the audit log
+  as `callback.redeliver`, so in the job's history). Decisions: the same row goes back to pending,
   due now, with its attempts at 0 (a full schedule; the attempt header
   starts at 1 again), the last outcome kept until the next attempt; only
   while the job or batch is before its expiry, so its files are in the

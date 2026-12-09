@@ -4705,6 +4705,11 @@ checks (`b926147` to `5197a62`) and the reminder of open checks
   (also for the single `PUT`, whose audit event still records the
   call). Tests: `TestAssignJob` (store), `TestBulkKeepsMarks`.
 
+- **CF3 Redeliveries by the API were not in the audit log**, only the
+  panel's, so a job's history missed them. `POST /jobs/{id}/callback`
+  and `/batches/{id}/callback` now record `callback.redeliver` with the
+  key as actor. Test: `TestCallbackRedeliver` (app; failed before).
+
 Reviewed and left as they are: the history reads the audit log by
 tenant and target (the new index), hides a platform administrator's
 address and every IP, escapes all its text on the page; bulk changes
