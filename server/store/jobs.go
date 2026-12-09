@@ -178,7 +178,7 @@ const jobCols = `j.id, j.tenant_id, t.slug, j.mode, j.state, j.language, j.html,
 	j.attempts, j.created_at, j.started_at, j.finished_at, j.expires_at, j.verdict, j.valid, j.format,
 	j.en16931, j.cius, j.duration_ms, j.error, j.callback_url, j.batch_id, j.batch_pos, j.count_key, j.origin,
 	j.inv_number, j.inv_date, j.inv_type, j.inv_currency, j.inv_seller, j.inv_buyer, j.inv_amount, j.handled_at, j.handled_by, j.handled_note,
-	j.assignee_id, j.assigned_at, j.assigned_by, COALESCE((SELECT u.email FROM users u WHERE u.id = j.assignee_id), ''), ` + repeatOf
+	j.assignee_id, j.assigned_at, j.assigned_by, COALESCE((SELECT u.email FROM users u WHERE u.id = j.assignee_id AND u.tenant_id = j.tenant_id), ''), ` + repeatOf
 
 // earlierSameKey is the condition of a job e of j's tenant with j's
 // counting key that came before j (by creation time, then id).

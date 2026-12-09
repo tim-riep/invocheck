@@ -69,6 +69,16 @@ func TestTenantIsolation(t *testing.T) {
 			t.Errorf("acme's job marked as handled by beta's requests: %+v", j.Handled)
 		}
 	})
+	// acme's job stays assigned to its member: beta must not assign it
+	// to another user or make it nobody's.
+	if _, err := f.db.AssignJob(ctx, acme.ID, jobID, "member@acme.test", "member@acme.test"); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if j, err := f.db.Job(ctx, acme.ID, jobID); err == nil && (j.Assignee == nil || j.Assignee.Email != "member@acme.test") {
+			t.Errorf("acme's job's assignee after beta's requests: %+v", j.Assignee)
+		}
+	})
 	// A seller contact of acme, which beta must not see or delete.
 	contact, _, err := f.db.PutSellerContact(ctx, acme.ID, "isolationcontact", store.SellerContactRow{Name: "Isolation Seller", Email: "isolation-contact@acme.test", NoAutoMail: true}, "")
 	if err != nil {

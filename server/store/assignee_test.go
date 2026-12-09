@@ -120,4 +120,12 @@ func TestAssignJob(t *testing.T) {
 	if got := list(AssigneeNone); got != "a3,a1" && got != "a1,a3" {
 		t.Errorf("none after unassign: %s", got)
 	}
+	// A row naming another tenant's user (none is written so) does not
+	// show that user's address.
+	if _, err := d.sql.ExecContext(ctx, `UPDATE jobs SET assignee_id = ? WHERE id = ?`, ann.ID, "b1"); err != nil {
+		t.Fatal(err)
+	}
+	if j, err := d.Job(ctx, beta.ID, "b1"); err != nil || j.Assignee == nil || j.Assignee.Email != "" {
+		t.Errorf("beta's job with acme's user: %+v, %v", j.Assignee, err)
+	}
 }
