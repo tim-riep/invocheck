@@ -59,6 +59,10 @@ type Settings struct {
 	// Digest sends the recipients of the notifications a summary of the
 	// past week's checks every Monday (set by the tenant's owners).
 	Digest bool `json:"digest,omitempty"`
+	// NoAutoHandle keeps invalid checks open when a later valid check of
+	// the same invoice comes (set by the tenant's owners; by default it
+	// marks them as handled).
+	NoAutoHandle bool `json:"no_auto_handle,omitempty"`
 	// AutoMail, if set, mails the report of each invalid check sent by
 	// the API or the panel to the invoice's seller (set by the tenant's
 	// owners).
@@ -159,6 +163,19 @@ func (d *DB) SetTenantDigest(ctx context.Context, tenantID int64, on bool) error
 		res, err = d.sql.ExecContext(ctx, `UPDATE tenants SET settings_json = `+d.sql.jsonText(d.sql.jsonRemove("settings_json", "digest"))+` WHERE id = ?`, tenantID)
 	} else {
 		res, err = d.sql.ExecContext(ctx, `UPDATE tenants SET settings_json = `+d.sql.jsonText(d.sql.jsonSetJSON("settings_json", "digest"))+` WHERE id = ?`, "true", tenantID)
+	}
+	return affected(res, err)
+}
+
+// SetTenantAutoHandle turns the marking of invalid checks as handled by
+// a later valid check of the same invoice on (the default) or off.
+func (d *DB) SetTenantAutoHandle(ctx context.Context, tenantID int64, on bool) error {
+	var res sql.Result
+	var err error
+	if on {
+		res, err = d.sql.ExecContext(ctx, `UPDATE tenants SET settings_json = `+d.sql.jsonText(d.sql.jsonRemove("settings_json", "no_auto_handle"))+` WHERE id = ?`, tenantID)
+	} else {
+		res, err = d.sql.ExecContext(ctx, `UPDATE tenants SET settings_json = `+d.sql.jsonText(d.sql.jsonSetJSON("settings_json", "no_auto_handle"))+` WHERE id = ?`, "true", tenantID)
 	}
 	return affected(res, err)
 }
