@@ -93,7 +93,7 @@ A valid check of an invoice marks the open invalid checks of the same
 invoice as handled (corrected by the supplier; owners can turn it off).
 Checks can be assigned to a user of the tenant, and each user lists its
 own open ones (section 5; panel and `PUT /api/v1/jobs/{id}/assignee`).
-Several checks are marked, reopened, assigned or unassigned at once
+Several checks are marked, reopened, assigned, unassigned, commented or deleted at once
 (section 5; tick boxes in the panel's list, `POST /api/v1/jobs/bulk`).
 A seller contact can name the user responsible for the seller; the
 seller's checks that end invalid or rejected are then assigned to that
@@ -2204,6 +2204,12 @@ still replaces the note); one mail per
   second tick box (`confirm=delete`, else `bulk_error=confirm`) rather
   than a confirmation page or JavaScript, since nothing can bring a
   deleted check back.
+  Bulk comment (`comment`, the field `note` as the text, checked by
+  `store.ValidComment` before any check) adds one comment per check
+  (`job.comment` audited; a full check gives `too_many_comments`).
+  Decision: it mails no assignee, since one mail per check would flood
+  a user with up to 200 mails of the same text; the comment is in each
+  check's history.
 - Responsible user of a seller: a seller contact may name an enabled
   user (`seller_contacts.assignee_id`, migration 0041; the contact's
   form, `assignee` of `PUT /seller-contacts`, the CSV column `assignee`).

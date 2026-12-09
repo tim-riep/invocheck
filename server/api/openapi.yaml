@@ -923,7 +923,9 @@ paths:
         (already so, such as assigned to the same user or handled
         already: its mark, who assigned it and when stay), not_found (no job
         of the tenant), expired, not_done (queued or running, cannot be
-        handled yet); delete gives done or not_found. A note too long, or an address of no enabled user
+        handled yet); delete gives done or not_found; comment adds the
+        note as a comment to each job (done, not_found or
+        too_many_comments) and mails nobody. A note too long, an invalid comment, or an address of no enabled user
         (no_such_user), refuses the whole request before a job is changed.
         Where the server sends notifications, the user gets one mail for
         all the jobs newly assigned to it.
@@ -936,13 +938,13 @@ paths:
               required: [action, ids]
               additionalProperties: false
               properties:
-                action: {type: string, enum: [handle, reopen, assign, unassign, delete]}
+                action: {type: string, enum: [handle, reopen, assign, unassign, comment, delete]}
                 ids:
                   type: array
                   minItems: 1
                   maxItems: 200
                   items: {type: string}
-                note: {type: string, maxLength: 1000, description: "The note of handle."}
+                note: {type: string, maxLength: 2000, description: "The note of handle (at most 1000 bytes), or the text of comment."}
                 email: {type: string, maxLength: 254, description: "The user's e-mail address, required for assign."}
       responses:
         "200":

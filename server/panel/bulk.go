@@ -18,6 +18,8 @@ const (
 	bulkErrMany = "many" // more than api.MaxBulk checks match the filters
 	// bulkErrConfirm: delete without its confirmation ticked.
 	bulkErrConfirm = "confirm"
+	// bulkErrComment: a comment empty or too long.
+	bulkErrComment = "comment"
 )
 
 // bulkJobs applies the form's action to the ticked checks (fields id),
@@ -84,6 +86,8 @@ func (p *Panel) bulkJobs(w http.ResponseWriter, r *http.Request, rq *request) {
 		return
 	case errors.Is(err, store.ErrBadNote):
 		page.Set("bulk_error", bulkErrNote)
+	case errors.Is(err, store.ErrBadComment):
+		page.Set("bulk_error", bulkErrComment)
 	case errors.Is(err, store.ErrBadAssignee):
 		page.Set("bulk_error", bulkErrUser)
 	default:
@@ -111,6 +115,9 @@ func bulkMessage(v *view, q url.Values) {
 		return
 	case bulkErrConfirm:
 		v.Error = v.T("jobs.bulk_confirm_missing")
+		return
+	case bulkErrComment:
+		v.Error = v.T("job.comment_bad", store.MaxCommentBody)
 		return
 	}
 	done, err1 := strconv.Atoi(q.Get("done"))

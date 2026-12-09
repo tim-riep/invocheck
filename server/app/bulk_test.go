@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net"
 	"net/http"
 	"net/url"
@@ -361,5 +362,81 @@ func TestBulkDelete(t *testing.T) {
 	}
 	if _, err := f.db.Job(ctx, acme.ID, c); !errors.Is(err, store.ErrNotFound) {
 		t.Errorf("%s still there: %v", c, err)
+	}
+}
+
+func TestBulkComment(t *testing.T) {
+	f := newPanelServer(t, nil, true)
+	ctx := context.Background()
+	acme, _ := f.db.TenantBySlug(ctx, "acme")
+	a := f.checkHTML(t, "acme", bulkInvalid, false)
+	b := f.checkHTML(t, "acme", bulkInvalid, false)
+	beta := f.checkHTML(t, "beta", bulkInvalid, false)
+
+	br := f.english(t)
+	br.login("acme", "member@acme.test")
+	if _, body := br.get("/acme/panel/jobs"); !strings.Contains(body, `<option value="comment">Comment (the note as comment)</option>`) {
+		t.Fatalf("no comment in the bulk form:\n%.6000s", body)
+	}
+	post := func(form url.Values) string {
+		t.Helper()
+		form.Set("back", "verdict=invalid")
+		resp, body := br.post("/acme/panel/jobs/bulk", form)
+		if resp.StatusCode != http.StatusSeeOther {
+			t.Fatalf("bulk %v: %s %s", form, resp.Status, body)
+		}
+		return resp.Header.Get("Location")
+	}
+	if loc := post(url.Values{"action": {"comment"}, "id": {a, b}, "note": {"  "}}); loc != "/acme/panel/jobs?bulk_error=comment&verdict=invalid" {
+		t.Fatalf("empty comment: %q", loc)
+	}
+	if _, body := br.get("/acme/panel/jobs?bulk_error=comment"); !strings.Contains(body, "A comment is text of 1 to 2000 bytes.") {
+		t.Errorf("no error of an empty comment:\n%.6000s", body)
+	}
+	loc := post(url.Values{"action": {"comment"}, "id": {a, b, beta}, "note": {"Asked the supplier for a credit note"}})
+	if loc != "/acme/panel/jobs?done=2&of=3&verdict=invalid" {
+		t.Fatalf("comment: %q", loc)
+	}
+	for _, id := range []string{a, b} {
+		cs, err := f.db.Comments(ctx, acme.ID, id)
+		if err != nil || len(cs) != 1 || cs[0].Body != "Asked the supplier for a credit note" || cs[0].Author != "member@acme.test" {
+			t.Errorf("comments of %s: %+v, %v", id, cs, err)
+		}
+	}
+	betaT, _ := f.db.TenantBySlug(ctx, "beta")
+	if cs, err := f.db.Comments(ctx, betaT.ID, beta); err != nil || len(cs) != 0 {
+		t.Errorf("beta's check commented by acme: %+v, %v", cs, err)
+	}
+	evs, err := f.db.AuditEvents(ctx, store.AuditFilter{Tenant: acme.ID, Action: store.AuditJobComment, Limit: 10})
+	if err != nil || len(evs) != 2 || evs[0].Actor != "member@acme.test" {
+		t.Errorf("audit %v, %v", evs, err)
+	}
+
+	// A check with the most comments is reported, the others commented.
+	for i := 1; i < store.MaxJobComments; i++ {
+		if _, err := f.db.AddComment(ctx, acme.ID, a, fmt.Sprintf("c%d", i), "member@acme.test", "x"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var res api.BulkResult
+	if resp := f.apiJSON(t, "POST", "acme", "/jobs/bulk", `{"action":"comment","ids":["`+a+`","`+b+`","`+beta+`"],"note":"Credit note received"}`, &res); resp.StatusCode != 200 ||
+		res.Done != 1 || len(res.Results) != 3 || res.Results[0].Result != api.BulkTooManyComments ||
+		res.Results[1] != (api.BulkItem{ID: b, Result: api.BulkDone}) || res.Results[2].Result != api.BulkNotFound {
+		t.Fatalf("API comment: %d %+v", resp.StatusCode, res)
+	}
+	if cs, _ := f.db.Comments(ctx, acme.ID, b); len(cs) != 2 || cs[1].Body != "Credit note received" {
+		t.Errorf("comments of %s: %+v", b, cs)
+	}
+	for _, bad := range []string{
+		`{"action":"comment","ids":["` + b + `"]}`,
+		`{"action":"comment","ids":["` + b + `"],"note":"   "}`,
+		`{"action":"comment","ids":["` + b + `"],"note":"` + strings.Repeat("x", store.MaxCommentBody+1) + `"}`,
+	} {
+		if resp := f.apiJSON(t, "POST", "acme", "/jobs/bulk", bad, nil); resp.StatusCode != 400 {
+			t.Errorf("%.80s: %s", bad, resp.Status)
+		}
+	}
+	if cs, _ := f.db.Comments(ctx, acme.ID, b); len(cs) != 2 {
+		t.Errorf("a refused bulk comment changed %s: %+v", b, cs)
 	}
 }

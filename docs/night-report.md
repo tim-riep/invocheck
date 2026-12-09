@@ -1216,3 +1216,18 @@ Benutzer sperren“: übergeben, sperren (Protokoll `user.change`
 „disable“) und danach noch einmal übergeben, was dazwischen kam; die
 Meldung nennt beides. Sich selbst sperrt ein Inhaber so nicht (400).
 Keine Migration. Test: `TestPanelHandOver` (App). Offen: keine API.
+
+## Kommentare im Stapel (2026-12-09)
+
+Gewählt, weil ein Kommentar bisher nur an einer Prüfung ging (offener
+Punkt von „Kommentare zu Prüfungen“): Betrafen zwanzig ungültige
+Rechnungen eines Lieferanten dieselbe Rückfrage, musste man zwanzigmal
+kommentieren. Neu: In der Stapelaktion der Liste „Kommentieren (die
+Notiz als Kommentar)“ für die angehakten oder alle gefilterten
+Prüfungen (höchstens 200); per API `{"action":"comment","note":...}` an
+`POST /api/v1/jobs/bulk` (`done`, `not_found`, `too_many_comments`). Ein
+leerer oder zu langer Text weist alles ab, bevor etwas geändert wird.
+Jeder Kommentar im Verlauf und im Protokoll (`job.comment`); keine
+E-Mail an Zuständige (sonst bis zu 200 gleiche Mails). Keine Migration.
+Test: `TestBulkComment` (Panel, API, fremder Mandant, volle Prüfung,
+Protokoll). Offen: keine Sammelmail an den Zuständigen.

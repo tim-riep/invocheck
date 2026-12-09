@@ -1420,18 +1420,20 @@ Settings.
 **Several checks at once:** the checks page has a tick box per check
 (and "Tick all on this page") and a bulk action for the ticked ones, or
 for all the checks matching the filters (at most 200): mark as handled
-with a note, open again, assign to a user, unassign, or delete with
+with a note, open again, assign to a user, unassign, comment (the
+note field as the same comment on each check; mails nobody, a check
+with 100 comments is skipped), or delete with
 their files (in the panel only with "Yes, delete" ticked as well; each
 deletion in the audit log as `job.delete`).
 The list comes back with its filters and says how many checks changed;
 each change is audited like one on the check's page, and a user gets
 one mail for all the checks newly assigned to it. The API: `POST
-/api/v1/jobs/bulk` with `{"action":"handle|reopen|assign|unassign|delete",
+/api/v1/jobs/bulk` with `{"action":"handle|reopen|assign|unassign|comment|delete",
 "ids":[...],"note","email"}` (up to 200 ids) answers `{"done":n,
 "results":[{"id","result"}]}`, each result `done`, `unchanged`,
-`not_found`, `expired` or `not_done` (delete: `done` or `not_found`, in any state like `DELETE /jobs/{id}`; a check handled already keeps
+`not_found`, `expired` or `not_done` (delete: `done` or `not_found`, in any state like `DELETE /jobs/{id}`; comment: `done`, `not_found` or `too_many_comments`; a check handled already keeps
 its mark, one assigned to the same user who assigned it and when: both
-`unchanged`); a note too long or an unknown
+`unchanged`); a note too long, a comment empty or over 2000 bytes, or an unknown
 user (`no_such_user`) refuses the whole request before anything changes.
 
 A check can be **assigned** to a user of the tenant, so the team knows
@@ -2165,7 +2167,7 @@ with the key of another tenant 404, as for an unknown or disabled tenant.
 | `GET`, `POST /{tenant}/api/v1/jobs/{id}/comments` | The job's [comments](#handled-checks), oldest first (`{"comments":[{"id","author","at","body"}]}`); `POST` `{"body"}` adds one (201; 400; 409 `too_many_comments`) and mails the job's assignee with `notify.*` |
 | `DELETE /{tenant}/api/v1/jobs/{id}/comments/{comment}` | Deletes a [comment](#handled-checks) of the API key (204; 403 `not_author`; 404); in the history as `job.comment_delete` |
 | `GET /{tenant}/api/v1/jobs/{id}/history` | The job's [history](#handled-checks), oldest first: `{"events":[{"at","kind","actor","detail","admin"}]}` (`kind` received, started, finished, failed, corrected, seller_assigned, comment or an audit action such as `job.handled`) |
-| `POST /{tenant}/api/v1/jobs/bulk` | [Changes several jobs](#handled-checks) at once: `{"action":"handle\|reopen\|assign\|unassign\|delete","ids":[...],"note","email"}`, up to 200; 200 with `{"done","results":[{"id","result"}]}` |
+| `POST /{tenant}/api/v1/jobs/bulk` | [Changes several jobs](#handled-checks) at once: `{"action":"handle\|reopen\|assign\|unassign\|comment\|delete","ids":[...],"note","email"}`, up to 200; 200 with `{"done","results":[{"id","result"}]}` |
 | `PUT`, `DELETE /{tenant}/api/v1/jobs/{id}/assignee` | [Assigns](#handled-checks) the job to the tenant's enabled user `{"email"}` (200 with `{"email","at","by"}`; 400 `no_such_user`), or removes the assignment (204) |
 | `PUT`, `DELETE /{tenant}/api/v1/jobs/{id}/handled` | Marks a finished job as [handled](#handled-checks) with an optional `{"note"}` (200 with the mark `{"at","by","note"}`; 409 `not_done` before), or opens it again (204); a valid check of the same invoice marks the invalid ones before it (`corrected_by`) |
 | `GET`, `PUT /{tenant}/api/v1/auto-mail` | The tenant's [automatic report mails](#report-mails) of invalid checks (`enabled`, `submit_link`, `reply_to`; `since` read only); only with `notify.*` set |
