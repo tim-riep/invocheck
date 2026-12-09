@@ -53,6 +53,12 @@ type Job struct {
 	// Origin is where the job came from: OriginMail for an attachment
 	// of a mail, else empty.
 	Origin string
+	// RepeatOf is the id of the tenant's first check of the same invoice
+	// (the same counting key: seller identifier and invoice number) if
+	// that check came before this one, else empty: this check is a
+	// repeat. It is read, not stored, so it names a check still in the
+	// jobs table (also an expired one).
+	RepeatOf string
 }
 
 // MeasureMode is the mode the job's check is counted in: "mail" for a
@@ -167,7 +173,16 @@ func (v Invoice) search() string {
 const jobCols = `j.id, j.tenant_id, t.slug, j.mode, j.state, j.language, j.html, j.input_size, j.input_name,
 	j.attempts, j.created_at, j.started_at, j.finished_at, j.expires_at, j.verdict, j.valid, j.format,
 	j.en16931, j.cius, j.duration_ms, j.error, j.callback_url, j.batch_id, j.batch_pos, j.count_key, j.origin,
-	j.inv_number, j.inv_date, j.inv_type, j.inv_currency, j.inv_seller, j.inv_buyer, j.inv_amount`
+	j.inv_number, j.inv_date, j.inv_type, j.inv_currency, j.inv_seller, j.inv_buyer, j.inv_amount, ` + repeatOf
+
+// earlierSameKey is the condition of a job e of j's tenant with j's
+// counting key that came before j (by creation time, then id).
+const earlierSameKey = `e.tenant_id = j.tenant_id AND e.count_key <> '' AND e.count_key = j.count_key
+	AND (e.created_at < j.created_at OR (e.created_at = j.created_at AND e.id < j.id))`
+
+// repeatOf is the column of Job.RepeatOf.
+const repeatOf = `CASE WHEN j.count_key = '' THEN '' ELSE COALESCE((SELECT e.id FROM jobs e WHERE ` + earlierSameKey + `
+	ORDER BY e.created_at, e.id LIMIT 1), '') END`
 
 const jobFrom = ` FROM jobs j JOIN tenants t ON t.id = j.tenant_id `
 
@@ -180,7 +195,7 @@ func scanJob(row interface{ Scan(...any) error }) (*Job, error) {
 		&j.InputName, &j.Attempts, &created, &started, &finished, &expires, &j.Summary.Verdict, &valid,
 		&j.Summary.Format, &j.Summary.EN16931, &j.Summary.CIUS, &durMS, &j.Error, &j.CallbackURL, &j.BatchID, &j.BatchPos, &j.Summary.Key, &j.Origin,
 		&j.Summary.Invoice.Number, &j.Summary.Invoice.Date, &j.Summary.Invoice.Type, &j.Summary.Invoice.Currency,
-		&j.Summary.Invoice.Seller, &j.Summary.Invoice.Buyer, &j.Summary.Invoice.Amount)
+		&j.Summary.Invoice.Seller, &j.Summary.Invoice.Buyer, &j.Summary.Invoice.Amount, &j.RepeatOf)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound
 	}
@@ -263,6 +278,13 @@ type JobFilter struct {
 	// Seller, if not empty, is the seller's name (BT-27) exactly as kept
 	// (Seller.Name); a job past its expiry has none.
 	Seller string
+	// Repeat, if RepeatOnly, keeps the repeats (Job.RepeatOf), if
+	// RepeatNone the others.
+	Repeat string
+	// SameAs, if not empty, is the id of a job: only the checks of its
+	// invoice (the same counting key, the job itself included) are
+	// listed; none if it has no key or is not the tenant's.
+	SameAs string
 	// Before is the cursor of the previous page's last job (JobCursor),
 	// or that job's id: the page starts after it. The cursor holds the
 	// job's creation time, so it stays good when that job is deleted or
@@ -271,6 +293,12 @@ type JobFilter struct {
 	// Limit is the size of the page.
 	Limit int
 }
+
+// Values of JobFilter.Repeat.
+const (
+	RepeatOnly = "yes"
+	RepeatNone = "no"
+)
 
 // JobCursor is the cursor of a page that ends with j (JobFilter.Before):
 // its id and its creation time in Unix seconds, "<id>.<seconds>". It
@@ -310,7 +338,7 @@ func (d *DB) Jobs(ctx context.Context, tenantID int64, f JobFilter) ([]*Job, err
 	if !Storable(f.Before) {
 		return nil, ErrNotFound
 	}
-	if !Storable(f.Mode) || !Storable(f.State) || !Storable(f.Verdict) || !Storable(f.Query) || !Storable(f.Seller) {
+	if !Storable(f.Mode) || !Storable(f.State) || !Storable(f.Verdict) || !Storable(f.Query) || !Storable(f.Seller) || !Storable(f.SameAs) {
 		return nil, nil
 	}
 	where := []string{"j.tenant_id = ?"}
@@ -330,6 +358,16 @@ func (d *DB) Jobs(ctx context.Context, tenantID int64, f JobFilter) ([]*Job, err
 	}
 	if f.Seller != "" {
 		where, args = append(where, "j.inv_seller = ? AND NOT "+pastExpiry), append(args, f.Seller, now)
+	}
+	switch f.Repeat {
+	case RepeatOnly:
+		where = append(where, "j.count_key <> '' AND EXISTS (SELECT 1 FROM jobs e WHERE "+earlierSameKey+")")
+	case RepeatNone:
+		where = append(where, "NOT (j.count_key <> '' AND EXISTS (SELECT 1 FROM jobs e WHERE "+earlierSameKey+"))")
+	}
+	if f.SameAs != "" {
+		where = append(where, "j.count_key <> '' AND j.count_key = (SELECT s.count_key FROM jobs s WHERE s.tenant_id = ? AND s.id = ?)")
+		args = append(args, tenantID, f.SameAs)
 	}
 	switch f.State {
 	case "":
