@@ -1,8 +1,13 @@
 package app
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
+	"io"
+	"mime/multipart"
 	"net"
+	"net/http"
 	"net/url"
 	"slices"
 	"strings"
@@ -247,5 +252,179 @@ func TestSellerContactsAPI(t *testing.T) {
 	dels, _ := f.db.AuditEvents(ctx, store.AuditFilter{Tenant: acme.ID, Action: store.AuditSellerContactDel, Limit: 10})
 	if len(sets) != 3 || len(dels) != 1 || dels[0].Target != "hollmann ilic" || !strings.HasPrefix(dels[0].Actor, "api key ") {
 		t.Errorf("audit %+v %+v", sets, dels)
+	}
+}
+
+// The API imports a CSV file of seller contacts (as the body or a form's
+// file), all or none, and exports them as CSV; another tenant's
+// contacts stay as they were, and the audit log counts the import.
+func TestSellerContactsImportAPI(t *testing.T) {
+	f := newPanelServerDeps(t, nil, true, nil, func(d *Deps) {
+		db := d.Shares.(*store.DB)
+		d.Notify, d.ReportMails = notify.New(notify.Options{DB: db, SMTP: notify.SMTP{Host: "127.0.0.1", Port: 1, Security: "plain", From: "x@platform.test"}}), db
+	})
+	ctx := context.Background()
+	acme, _ := f.db.TenantBySlug(ctx, "acme")
+	send := func(slug, ctype, body string) (*http.Response, string) {
+		t.Helper()
+		req, _ := http.NewRequest("POST", f.URL+"/"+slug+"/api/v1/seller-contacts/import", strings.NewReader(body))
+		req.Header.Set("Content-Type", ctype)
+		req.Header.Set("Authorization", "Bearer "+f.keys[slug])
+		resp, err := f.Client().Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer resp.Body.Close()
+		b, _ := io.ReadAll(resp.Body)
+		return resp, string(b)
+	}
+	if resp := f.apiJSON(t, "PUT", "acme", "/seller-contacts", `{"seller":"Alpha AG","email":"old@alpha.test"}`, nil); resp.StatusCode != 201 {
+		t.Fatalf("put: %d", resp.StatusCode)
+	}
+	resp, body := send("acme", "text/csv", "Verkäufer;E-Mail;Automatisch\nalpha ag;new@alpha.test;\nZeta;;nein\n")
+	if resp.StatusCode != 200 || strings.TrimSpace(body) != `{"added":1,"changed":1,"unchanged":0}` {
+		t.Fatalf("import: %d %s", resp.StatusCode, body)
+	}
+	// A bad line: 400 with the line, nothing changed.
+	resp, body = send("acme", "text/csv", "seller,email\nAlpha AG,third@alpha.test\nBeta,not-an-address\n")
+	var bad api.ContactsImportError
+	json.Unmarshal([]byte(body), &bad)
+	if resp.StatusCode != 400 || bad.Error.Code != "bad_csv" || len(bad.Lines) != 1 || bad.Lines[0].Line != 3 {
+		t.Fatalf("bad line: %d %s", resp.StatusCode, body)
+	}
+	if c, _ := f.db.SellerContactOf(ctx, acme.ID, "alpha ag"); c.Email != "new@alpha.test" {
+		t.Fatalf("bad line changed %+v", c)
+	}
+	if resp, body := send("acme", "text/csv", "name\n"); resp.StatusCode != 200 || !strings.Contains(body, `"added":0`) {
+		t.Fatalf("empty: %d %s", resp.StatusCode, body)
+	}
+	if resp, body := send("acme", "text/csv", "email\nx@y.test\n"); resp.StatusCode != 400 || !strings.Contains(body, "bad_csv") {
+		t.Fatalf("no seller column: %d %s", resp.StatusCode, body)
+	}
+	// As a form's file.
+	var mp bytes.Buffer
+	mw := multipart.NewWriter(&mp)
+	fw, _ := mw.CreateFormFile("file", "contacts.csv")
+	fw.Write([]byte("seller,email,auto_mail\nForm GmbH,f@form.test,yes\n"))
+	mw.Close()
+	if resp, body := send("acme", mw.FormDataContentType(), mp.String()); resp.StatusCode != 200 || !strings.Contains(body, `"added":1`) {
+		t.Fatalf("form: %d %s", resp.StatusCode, body)
+	}
+	if resp, _ := send("acme", "multipart/form-data; boundary=x", "--x--\r\n"); resp.StatusCode != 400 {
+		t.Fatalf("form without file: %d", resp.StatusCode)
+	}
+
+	// The export, by format and by Accept, reads back.
+	req, _ := http.NewRequest("GET", f.URL+"/acme/api/v1/seller-contacts?format=csv", nil)
+	req.Header.Set("Authorization", "Bearer "+f.keys["acme"])
+	r2, err := f.Client().Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	csvBody, _ := io.ReadAll(r2.Body)
+	r2.Body.Close()
+	if r2.StatusCode != 200 || !strings.HasPrefix(r2.Header.Get("Content-Type"), "text/csv") ||
+		!strings.Contains(string(csvBody), "Zeta,,no,") || !strings.Contains(string(csvBody), "alpha ag,new@alpha.test,yes,") {
+		t.Fatalf("export: %d %s", r2.StatusCode, csvBody)
+	}
+	req.URL.RawQuery = ""
+	req.Header.Set("Accept", "text/csv")
+	if r3, err := f.Client().Do(req); err != nil || !strings.HasPrefix(r3.Header.Get("Content-Type"), "text/csv") {
+		t.Fatalf("accept: %v", err)
+	} else {
+		r3.Body.Close()
+	}
+	if resp, body := send("acme", "text/csv", string(csvBody)); resp.StatusCode != 200 || strings.TrimSpace(body) != `{"added":0,"changed":0,"unchanged":3}` {
+		t.Fatalf("read back: %d %s", resp.StatusCode, body)
+	}
+
+	// Another tenant's import leaves acme's contacts.
+	if resp, _ := send("beta", "text/csv", "seller,email\nAlpha AG,beta@alpha.test\n"); resp.StatusCode != 200 {
+		t.Fatalf("beta: %d", resp.StatusCode)
+	}
+	if c, _ := f.db.SellerContactOf(ctx, acme.ID, "alpha ag"); c.Email != "new@alpha.test" {
+		t.Fatalf("beta changed acme's %+v", c)
+	}
+	evs, _ := f.db.AuditEvents(ctx, store.AuditFilter{Tenant: acme.ID, Action: store.AuditSellerContactImp, Limit: 10})
+	if len(evs) != 4 || evs[len(evs)-1].Detail != "added=1 changed=1 unchanged=0" || !strings.HasPrefix(evs[0].Actor, "api key ") {
+		t.Errorf("audit %+v", evs)
+	}
+}
+
+// The Sellers page imports a CSV file of contacts (all or none, the bad
+// lines listed), exports them as CSV, offers neither without the
+// platform's SMTP server, and audits the import.
+func TestSellerContactsImportPanel(t *testing.T) {
+	f := newPanelServerDeps(t, nil, true, nil, func(d *Deps) {
+		db := d.Shares.(*store.DB)
+		d.ReportMails = db
+	})
+	ctx := context.Background()
+	acme, _ := f.db.TenantBySlug(ctx, "acme")
+	b := f.english(t)
+	b.login("acme", "member@acme.test")
+	if resp, _ := b.get("/acme/panel/sellers/contacts/import"); resp.StatusCode != 404 {
+		t.Fatalf("import without an SMTP server: %s", resp.Status)
+	}
+	if resp, _ := b.get("/acme/panel/sellers/contacts.csv"); resp.StatusCode != 404 {
+		t.Fatalf("export without an SMTP server: %s", resp.Status)
+	}
+	f.pn.SetNotify(notify.New(notify.Options{DB: f.db, SMTP: notify.SMTP{Host: "127.0.0.1", Port: 1, Security: "plain", From: "x@platform.test"}}))
+	if _, body := b.get("/acme/panel/sellers"); !strings.Contains(body, "/acme/panel/sellers/contacts/import") || !strings.Contains(body, "/acme/panel/sellers/contacts.csv") {
+		t.Fatal("the Sellers page does not link the import and export")
+	}
+	upload := func(csrf, name, content string) (*http.Response, string) {
+		t.Helper()
+		var buf bytes.Buffer
+		mw := multipart.NewWriter(&buf)
+		mw.WriteField("csrf", csrf)
+		if name != "" {
+			fw, _ := mw.CreateFormFile("file", name)
+			fw.Write([]byte(content))
+		}
+		mw.Close()
+		req, _ := http.NewRequest("POST", f.URL+"/acme/panel/sellers/contacts/import", &buf)
+		req.Header.Set("Content-Type", mw.FormDataContentType())
+		return b.do(req)
+	}
+	resp, body := b.get("/acme/panel/sellers/contacts/import")
+	if resp.StatusCode != 200 || !strings.Contains(body, `enctype="multipart/form-data"`) {
+		t.Fatalf("import page: %s", resp.Status)
+	}
+	if resp, _ := upload("wrong", "c.csv", "seller\nX\n"); resp.StatusCode != 403 {
+		t.Fatalf("without the token: %s", resp.Status)
+	}
+	b.get("/acme/panel/sellers/contacts/import")
+	resp, body = upload(b.csrf, "c.csv", "seller;email;auto_mail\nZeta Supplies;ar@zeta.test;\nBroken;not mail;\nAlpha;;maybe\n")
+	if resp.StatusCode != 400 || !strings.Contains(body, "nothing was imported") || !strings.Contains(body, "<td>3</td>") || !strings.Contains(body, "<td>4</td>") {
+		t.Fatalf("bad lines: %s\n%s", resp.Status, body)
+	}
+	if cs, _ := f.db.SellerContacts(ctx, acme.ID); len(cs) != 0 {
+		t.Fatalf("bad lines imported %v", cs)
+	}
+	if resp, body := upload(b.csrf, "", ""); resp.StatusCode != 400 || !strings.Contains(body, "Choose a CSV file") {
+		t.Fatalf("no file: %s", resp.Status)
+	}
+	if resp, body := upload(b.csrf, "c.csv", "name only\n"); resp.StatusCode != 400 || !strings.Contains(body, "not a CSV file of seller contacts") {
+		t.Fatalf("no seller column: %s", resp.Status)
+	}
+	resp, body = upload(b.csrf, "c.csv", "seller;email;auto_mail\nZeta Supplies;ar@zeta.test;\nAlpha;;no\n")
+	if resp.StatusCode != 200 || !strings.Contains(body, "Imported: 2 added, 0 changed, 0 unchanged.") {
+		t.Fatalf("import: %s\n%s", resp.Status, body)
+	}
+	if c, err := f.db.SellerContactOf(ctx, acme.ID, "alpha"); err != nil || !c.NoAutoMail || c.UpdatedBy != "member@acme.test" {
+		t.Fatalf("alpha %+v %v", c, err)
+	}
+	resp, body = b.get("/acme/panel/sellers/contacts.csv")
+	if resp.StatusCode != 200 || !strings.HasPrefix(resp.Header.Get("Content-Type"), "text/csv") ||
+		!strings.Contains(body, "Zeta Supplies,ar@zeta.test,yes,member@acme.test,") || !strings.Contains(body, "Alpha,,no,") {
+		t.Fatalf("export: %s\n%s", resp.Status, body)
+	}
+	if _, body := b.get("/acme/panel/sellers"); !strings.Contains(body, "ar@zeta.test") {
+		t.Fatal("the imported contact is not on the Sellers page")
+	}
+	evs, _ := f.db.AuditEvents(ctx, store.AuditFilter{Tenant: acme.ID, Action: store.AuditSellerContactImp, Limit: 10})
+	if len(evs) != 1 || evs[0].Detail != "added=2 changed=0 unchanged=0" || evs[0].Actor != "member@acme.test" {
+		t.Errorf("audit %+v", evs)
 	}
 }

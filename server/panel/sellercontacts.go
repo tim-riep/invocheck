@@ -2,6 +2,7 @@ package panel
 
 import (
 	"errors"
+	"fmt"
 	"net/http"
 	"net/url"
 	"strings"
@@ -112,6 +113,76 @@ func (p *Panel) deleteSellerContact(w http.ResponseWriter, r *http.Request, rq *
 	http.Redirect(w, r, rq.base+"/sellers#contacts", http.StatusSeeOther)
 }
 
+// sellerContactsCSV is the tenant's seller contacts as a CSV file, which
+// the import takes back.
+func (p *Panel) sellerContactsCSV(w http.ResponseWriter, r *http.Request, rq *request) {
+	cs, err := p.o.DB.SellerContacts(r.Context(), rq.tenant.ID)
+	if err != nil {
+		p.internal(w, rq, err)
+		return
+	}
+	h := w.Header()
+	h.Set("Content-Type", "text/csv; charset=utf-8")
+	h.Set("Content-Security-Policy", downloadCSP)
+	h.Set("Cache-Control", "private, no-store")
+	h.Set("Content-Disposition", `attachment; filename="invocheck-seller-contacts-`+rq.tenant.Slug+`.csv"`)
+	api.WriteSellerContactsCSV(w, cs)
+}
+
+// contactImportPage is the form to import seller contacts from a CSV file.
+func (p *Panel) contactImportPage(w http.ResponseWriter, r *http.Request, rq *request) {
+	p.contactImportView(w, rq, http.StatusOK, "", nil)
+}
+
+func (p *Panel) contactImportView(w http.ResponseWriter, rq *request, status int, errMsg string, lines []api.CSVError) {
+	v := p.view(rq, "sellers")
+	v.Title = v.T("import.title")
+	v.Error = errMsg
+	v.Data = map[string]any{"Lines": lines}
+	p.render(w, status, "contactimport", v)
+}
+
+// importSellerContacts sets the contacts of an uploaded CSV file, all
+// or none.
+func (p *Panel) importSellerContacts(w http.ResponseWriter, r *http.Request, rq *request) {
+	file, _, err := r.FormFile("file")
+	if err != nil {
+		p.contactImportView(w, rq, http.StatusBadRequest, text(rq.lang, "import.no_file"), nil)
+		return
+	}
+	defer file.Close()
+	rows, lines, err := api.ParseSellerContactsCSV(file)
+	switch {
+	case errors.Is(err, api.ErrContactsCSV):
+		p.contactImportView(w, rq, http.StatusBadRequest, text(rq.lang, "import.not_csv")+" ("+err.Error()+")", nil)
+		return
+	case err != nil:
+		p.contactImportView(w, rq, http.StatusBadRequest, text(rq.lang, "import.no_file"), nil)
+		return
+	case len(lines) > 0:
+		p.contactImportView(w, rq, http.StatusBadRequest, text(rq.lang, "import.bad_lines"), lines)
+		return
+	}
+	res, err := p.o.DB.ImportSellerContacts(r.Context(), rq.tenant.ID, rows, httpx.NewID, rq.session.User.Email)
+	switch {
+	case errors.Is(err, store.ErrTooManySellerContacts):
+		p.contactImportView(w, rq, http.StatusConflict, text(rq.lang, "import.too_many"), nil)
+		return
+	case errors.Is(err, store.ErrBadSellerContact):
+		p.contactImportView(w, rq, http.StatusBadRequest, text(rq.lang, "import.not_csv"), nil)
+		return
+	case err != nil:
+		p.actionFailed(w, rq, err)
+		return
+	}
+	p.audit(rq, store.AuditSellerContactImp, "", api.ContactsImportDetail(res))
+	v := p.view(rq, "sellers")
+	v.Title = v.T("import.title")
+	v.Flash = fmt.Sprintf(v.T("import.done"), res.Added, res.Changed, res.Unchanged)
+	v.Data = map[string]any{}
+	p.render(w, http.StatusOK, "contactimport", v)
+}
+
 var contactTexts = map[string]map[string]string{
 	"en": {
 		"contact.title":        "Seller contact",
@@ -134,6 +205,21 @@ var contactTexts = map[string]map[string]string{
 		"contacts.left_out":    "no automatic mails",
 		"contacts.invoice":     "address in the invoice",
 		"contacts.by":          "Changed by",
+		"contacts.import":      "Import from a CSV file",
+		"contacts.export":      "Contacts as a CSV file",
+		"import.title":         "Import seller contacts",
+		"import.intro":         "Import the addresses of many sellers at once, for example the suppliers from your ERP's vendor master. The file is CSV with a header row naming the columns seller (or name, Verkäufer), email (or e-mail, address, Adresse) and auto_mail (or automatic, automatisch), in any order; other columns are ignored, and the separator may be a comma, semicolon or tab. For example:",
+		"import.rules":         "auto_mail is yes or no (empty: yes); an empty email means the address in the invoice. A seller who already has a contact gets the file's; contacts not in the file stay. If a line cannot be imported, nothing is: the lines are listed. At most 2,000 contacts and 1 MiB. The CSV file of the contacts can be imported again after editing.",
+		"import.file":          "CSV file",
+		"import.submit":        "Import",
+		"import.export":        "Download the contacts as a CSV file",
+		"import.line":          "Line",
+		"import.problem":       "Problem",
+		"import.no_file":       "Choose a CSV file.",
+		"import.not_csv":       "The file is not a CSV file of seller contacts",
+		"import.bad_lines":     "These lines cannot be imported; nothing was imported.",
+		"import.too_many":      "The tenant would have more than 2,000 seller contacts; nothing was imported.",
+		"import.done":          "Imported: %d added, %d changed, %d unchanged.",
 	},
 	"de": {
 		"contact.title":        "Kontakt des Verkäufers",
@@ -156,6 +242,21 @@ var contactTexts = map[string]map[string]string{
 		"contacts.left_out":    "keine automatischen E-Mails",
 		"contacts.invoice":     "Adresse aus der Rechnung",
 		"contacts.by":          "Geändert von",
+		"contacts.import":      "Aus CSV-Datei importieren",
+		"contacts.export":      "Kontakte als CSV-Datei",
+		"import.title":         "Kontakte importieren",
+		"import.intro":         "Die Adressen vieler Verkäufer auf einmal importieren, etwa die Lieferanten aus den Kreditorenstammdaten des ERP. Die Datei ist CSV mit einer Kopfzeile, die die Spalten seller (oder name, Verkäufer), email (oder e-mail, address, Adresse) und auto_mail (oder automatic, automatisch) in beliebiger Reihenfolge nennt; andere Spalten zählen nicht, getrennt durch Komma, Semikolon oder Tabulator. Zum Beispiel:",
+		"import.rules":         "auto_mail ist ja oder nein (leer: ja); eine leere E-Mail heißt: die Adresse aus der Rechnung. Ein Verkäufer mit Kontakt bekommt den aus der Datei; Kontakte, die nicht in der Datei stehen, bleiben. Lässt sich eine Zeile nicht importieren, wird nichts importiert, und die Zeilen werden genannt. Höchstens 2.000 Kontakte und 1 MiB. Die CSV-Datei der Kontakte lässt sich bearbeitet wieder importieren.",
+		"import.file":          "CSV-Datei",
+		"import.submit":        "Importieren",
+		"import.export":        "Kontakte als CSV-Datei herunterladen",
+		"import.line":          "Zeile",
+		"import.problem":       "Problem",
+		"import.no_file":       "Bitte eine CSV-Datei wählen.",
+		"import.not_csv":       "Die Datei ist keine CSV-Datei mit Kontakten",
+		"import.bad_lines":     "Diese Zeilen lassen sich nicht importieren; es wurde nichts importiert.",
+		"import.too_many":      "Der Mandant hätte mehr als 2.000 Kontakte; es wurde nichts importiert.",
+		"import.done":          "Importiert: %d neu, %d geändert, %d unverändert.",
 	},
 }
 

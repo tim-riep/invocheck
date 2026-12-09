@@ -1,0 +1,21 @@
+{{define "content"}}
+<p>{{.T "import.intro"}}</p>
+<pre>seller;email;auto_mail
+Zeta Supplies GmbH;ar@zeta.example;yes
+Alpha AG;;no</pre>
+<p>{{.T "import.rules"}}</p>
+{{with .Data.Lines}}
+<table>
+<thead><tr><th scope="col">{{$.T "import.line"}}</th><th scope="col">{{$.T "import.problem"}}</th></tr></thead>
+<tbody>
+{{range .}}<tr><td>{{.Line}}</td><td>{{.Message}}</td></tr>{{end}}
+</tbody>
+</table>
+{{end}}
+<form class="card" method="post" action="{{.Base}}/sellers/contacts/import" enctype="multipart/form-data">
+  <input type="hidden" name="csrf" value="{{.CSRF}}">
+  <label>{{.T "import.file"}} <input type="file" name="file" accept=".csv,text/csv" required></label>
+  <button type="submit">{{.T "import.submit"}}</button>
+</form>
+<p><a href="{{.Base}}/sellers/contacts.csv">{{.T "import.export"}}</a> · <a href="{{.Base}}/sellers#contacts">{{.T "contacts.title"}}</a></p>
+{{end}}
