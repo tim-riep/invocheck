@@ -15,10 +15,12 @@ const (
 	bulkErrNone = "none" // no check ticked
 	bulkErrNote = "note" // the note is too long
 	bulkErrUser = "user" // no enabled user has the address
+	bulkErrMany = "many" // more than api.MaxBulk checks match the filters
 )
 
-// bulkJobs applies the form's action to the ticked checks (fields id)
-// and goes back to the job list with its filters (field back) and the
+// bulkJobs applies the form's action to the ticked checks (fields id),
+// or with all=1 to all the checks of the list's filters (at most
+// api.MaxBulk), and goes back to the job list with its filters (field back) and the
 // count of the changed checks.
 func (p *Panel) bulkJobs(w http.ResponseWriter, r *http.Request, rq *request) {
 	if err := r.ParseForm(); err != nil {
@@ -31,6 +33,26 @@ func (p *Panel) bulkJobs(w http.ResponseWriter, r *http.Request, rq *request) {
 		page.Set("before", b)
 	}
 	ids := r.PostForm["id"]
+	if r.PostFormValue("all") == "1" {
+		// All the checks of the list's filters, from the newest, rather
+		// than the ticked ones of its page.
+		f := listFilter(rq, jobFilter(back))
+		f.Limit = api.MaxBulk + 1
+		js, err := p.o.Jobs.List(r.Context(), rq.tenant.ID, f)
+		if err != nil {
+			p.notFoundOr(w, rq, err)
+			return
+		}
+		if len(js) > api.MaxBulk {
+			page.Set("bulk_error", bulkErrMany)
+			http.Redirect(w, r, rq.base+"/jobs?"+page.Encode(), http.StatusSeeOther)
+			return
+		}
+		ids = make([]string, 0, len(js))
+		for _, j := range js {
+			ids = append(ids, j.ID)
+		}
+	}
 	action := r.PostFormValue("action")
 	email := r.PostFormValue("email")
 	if email == "" {
@@ -72,6 +94,9 @@ func bulkMessage(v *view, q url.Values) {
 		return
 	case bulkErrUser:
 		v.Error = v.T("job.assign_no_user")
+		return
+	case bulkErrMany:
+		v.Error = v.T("jobs.bulk_many", api.MaxBulk)
 		return
 	}
 	done, err1 := strconv.Atoi(q.Get("done"))

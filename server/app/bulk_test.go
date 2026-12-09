@@ -148,11 +148,24 @@ func TestPanelBulk(t *testing.T) {
 	if j, _ := f.db.Job(ctx, acme.ID, a); j.Handled != nil || j.Assignee != nil {
 		t.Errorf("changed by a refused change: %+v %+v", j.Handled, j.Assignee)
 	}
+	// All the checks of the filters (open and invalid: a and c), not the
+	// ticked one of beta.
+	if loc := bulk(url.Values{"action": {"handle"}, "all": {"1"}, "id": {beta}}); loc != "/acme/panel/jobs?done=2&handled=no&of=2&verdict=invalid" {
+		t.Errorf("all of the filters: %q", loc)
+	}
+	for _, id := range []string{a, c} {
+		if j, _ := f.db.Job(ctx, acme.ID, id); j.Handled == nil {
+			t.Errorf("%s not handled by all of the filters", id)
+		}
+	}
+	if loc := bulk(url.Values{"action": {"handle"}, "all": {"1"}}); !strings.Contains(loc, "bulk_error=none") {
+		t.Errorf("all of an empty filter: %q", loc)
+	}
 	resp, body := br.post("/acme/panel/jobs/bulk", url.Values{"action": {"delete"}, "id": {a}})
 	wantStatus(t, "unknown action", resp, body, http.StatusBadRequest)
 
 	es, _ := f.db.AuditEvents(ctx, store.AuditFilter{Tenant: acme.ID, Action: store.AuditJobHandled, Limit: 10})
-	if len(es) != 2 || es[0].Actor != "member@acme.test" || es[0].Detail != "sent back" {
+	if len(es) != 4 || es[len(es)-1].Actor != "member@acme.test" || es[len(es)-1].Detail != "sent back" {
 		t.Errorf("audit handled %+v", es)
 	}
 	es, _ = f.db.AuditEvents(ctx, store.AuditFilter{Tenant: acme.ID, Action: store.AuditJobAssign, Limit: 10})
