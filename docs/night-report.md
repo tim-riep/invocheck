@@ -764,3 +764,27 @@ PostgreSQL), `TestDigest` (Notify: Zeitpunkt, einmal, Wiederholung nach
 SMTP-Fehler, leere Woche, Deutsch, aus), `TestPanelDigestSettings`,
 `TestAPISummary`. Offen: eine HTML-Fassung der Mail; Prüfungen vor der
 Migration fehlen in ihrer Woche.
+
+## Automatische Berichte an Lieferanten (2026-12-09)
+
+Gewählt, weil die offene Lücke von „Berichte an Lieferanten mailen“
+(„kein automatischer Versand bei ungültigen Rechnungen“) die meiste
+Handarbeit lässt: Rechnungen, die das ERP per API prüft, landen
+ungültig im Puffer, und jemand muss jede öffnen und den Bericht von Hand
+an den Lieferanten senden. Neu: unter „Einstellungen“ schalten Inhaber
+„Automatische Berichte an Lieferanten“ ein (nur mit `notify.*`), optional
+mit Einreichungs-Link für die korrigierte Rechnung und einer Adresse für
+die Antworten (`Reply-To`). Ein Sweep je Minute (Lease
+`panel.automail`) sendet jede seither (höchstens einen Tag zurück)
+fertige, ungültige Prüfung aus API oder Panel-Upload an die Adresse des
+Verkäufers aus der Rechnung, wie von der Seite der Prüfung (gleiche
+Grenzen, 50 am Tag); ohne HTML-Bericht (`html=0`, Vorgabe der API) ohne
+Anhang. Nicht gesendet: E-Mail-Eingang, Einreichungs-Links,
+Wiederholungen, Rechnungen ohne Adresse. Ein abgewiesener Versand wird
+in den nächsten zwei Sweeps wiederholt. Die Seite der Prüfung nennt das
+Ergebnis; Mails mit `sent_by` `automatic`, Audit-Akteur `automatic`.
+Migration 0036 (Spalte `auto_mail` der Jobs). Tests: `TestAutoMail`
+(Store, auch PostgreSQL; App: Einstellungen, Versand, Link, Reply-To,
+ohne HTML, Wiederholung, ohne Adresse, fremder Mandant, Seite, API,
+Audit, drei Versuche, aus). Offen: keine API für die Einstellung, keine
+Auswahl der Kanäle, keine Regel je Verkäufer.

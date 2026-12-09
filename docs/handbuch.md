@@ -601,6 +601,17 @@ ungültigen Prüfungen vorausgewählt); geht die Mail nicht raus, wird der
 Link wieder gelöscht. Per API: `POST /api/v1/jobs/{id}/mail` mit
 `{"to":"…"}`, mit Link `{"to":"…","submit_link":true}`.
 
+**Automatisch an den Lieferanten.** Unter „Einstellungen“ schalten
+Inhaber „Automatische Berichte an Lieferanten“ ein: Dann geht der Bericht
+jeder ungültigen Rechnung, die per API kommt oder im Panel hochgeladen
+wird, innerhalb einer Minute an die Adresse des Verkäufers aus der
+Rechnung, wahlweise mit Einreichungs-Link und mit einer Adresse für die
+Antworten der Lieferanten (etwa die der Kreditorenbuchhaltung). Nicht
+gesendet werden Rechnungen des E-Mail-Eingangs und der
+Einreichungs-Links, Wiederholungen und Rechnungen ohne Adresse; die
+Seite der Prüfung sagt, was geschah. Die Mails zählen gegen dieselben
+50 am Tag.
+
 **Einreichungs-Links.** Ein Inhaber erzeugt auf der Seite
 „Einreichungs-Links“ je Lieferant einen Link (gültig 1 bis 730 Tage,
 Vorgabe 90; er wird nur einmal angezeigt) und schickt ihn dem

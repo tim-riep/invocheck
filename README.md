@@ -1231,6 +1231,24 @@ named by the invoice's seller (else the address), audited as
 `submit_link.create` and in `report.mail` as `link=ID`, and deleted
 again if the mail is not sent. Members have no such box.
 
+Owners can also have the reports of invalid invoices mailed
+automatically (Settings, "Automatic report mails"; only with
+`notify.*`). Each minute a sweep (leader lease `panel.automail`) mails
+every check made since they were turned on (at most a day back) that is
+done, invalid and came by the API or a panel upload, as above, to the
+seller's address in the invoice, `Reply-To` the address the owners give
+(else none), optionally with a new submission link (needs the link's
+address without a request: `http.public_url` or subdomain addressing).
+A check without the HTML report (`html=0`) is mailed without the
+attachment. Not mailed: checks of the e-mail ingestion (the sender gets
+an answer) and of submission links (the supplier sees the result),
+[repeats](#repeated-invoices), and invoices without the seller's
+address. The mails count against the same bounds; a refused mail is
+tried by the next two sweeps, then fails. The check's page tells the
+outcome ("sent", "no address", "repeat", "the day's bound", "failed");
+the mails are listed with `sent_by` `automatic` (also in `GET
+.../mails`) and audited with the actor `automatic`.
+
 #### Submission links
 
 A tenant can let a supplier without an account check its invoices

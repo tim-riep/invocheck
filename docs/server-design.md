@@ -77,6 +77,8 @@ Reports can be mailed to the supplier from a check's page (section 5,
 proposed, the errors in the text, the HTML report attached, by the
 platform's SMTP server `notify.*` with `Reply-To` the user; also by
 `POST /api/v1/jobs/{id}/mail`).
+Owners can have them mailed automatically for each invalid check sent
+by the API or the panel (section 5, "API, jobs and callbacks").
 Repeated invoices are recognised (section 5, "API, jobs and callbacks":
 a check of an invoice the tenant checked before names the first check,
 `repeat=` and `same_as=` filter the checks, and the forward of the
@@ -1991,6 +1993,27 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   for (the panel also says to send it), opt-in and only for owners as
   links are; made before the mail and deleted if it is not sent, named
   by the invoice's seller, 90 days; `report.mail` records `link=ID`.
+- Automatic report mails: owners turn them on in Settings
+  (`settings_json` `auto_mail`: `since`, `submit_link`, `reply_to`).
+  Decisions: a sweep each minute under the lease `panel.automail`, not a
+  hook in the job's finish, so the workers and the synchronous path stay
+  as they are and a down SMTP server delays nothing; only checks of the
+  API and panel uploads (the e-mail ingestion answers the sender, a
+  submission link shows the supplier the result), invalid ones (not
+  rejected: no invoice, no address), made since the setting was turned
+  on and at most a day back (no flood of old checks after an outage),
+  not repeats (the same invoice is not mailed twice, also when its first
+  check came before the setting); the mail is `api.MailReport` with the
+  same bounds, sent by `automatic`; a check without an HTML report goes
+  without the attachment (`MailRequest.TextOnly`), as the API's default
+  is `html=0`. The outcome is a column of the job (`auto_mail`,
+  migration 0036: claimed as `pending`, then `sent`, `failed`,
+  `no_address`, `repeat`, `limit`, `unreadable`); a refused mail goes
+  back to '' and is tried by the next sweeps, three attempts in all
+  (counted in `report_mails`). The submission link needs the link's
+  address without a request (`http.public_url` or subdomain mode); the
+  box is not offered otherwise. Not done: an API for the setting, a
+  choice of channels, a rule per seller.
 - Sellers: the panel's Sellers page, `sellers.csv` and `GET
   /api/v1/sellers` group the tenant's done jobs in the buffer by
   `inv_seller` with counts by verdict, the last check and the three
