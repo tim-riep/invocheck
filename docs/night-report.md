@@ -856,3 +856,25 @@ Antwort, Limit, Wächter, Hosts, ohne Secret, deaktivierter Mandant),
 `TestCallbackTest` (App: Panel, API, Audit, Limit), OpenAPI-Tests.
 Offen: kein Verlauf der einzelnen Versuche echter Zustellungen.
 
+
+## Prüfungen als erledigt markieren (2026-12-09)
+
+Gewählt, weil nach Prüfung, Verkäufer-Übersicht und Berichten an
+Lieferanten die Arbeit der Kreditorenbuchhaltung nirgends festgehalten
+wurde: Welche ungültigen Rechnungen sind schon zurückgeschickt, welche
+offen? Im Team wusste das niemand ohne Absprache. Neu: Auf der Seite
+einer fertigen Prüfung markiert jeder Benutzer sie unter „Bearbeitung“
+als erledigt, optional mit Notiz (höchstens 1000 Bytes), und öffnet sie
+wieder; die Seite zeigt wer und wann. Die Liste „Prüfungen“ filtert
+„Bearbeitung“ (offen, erledigt), verlinkt „Offene ungültige Prüfungen“
+als Arbeitsliste und kennzeichnet erledigte; die CSV hat `handled_at`,
+`handled_by`, `handled_note`. Per API: `PUT
+/api/v1/jobs/{id}/handled` mit optionalem `{"note"}` (409 `not_done`
+vor dem Ende), `DELETE` öffnet wieder, `handled` im Job, `handled=` in
+der Liste (OpenAPI). Audit-Log `job.handled`, `job.reopen`. Migration
+0038 (drei Spalten der Jobs). Tests: `TestHandled` (Store, auch
+PostgreSQL), `TestPanelHandled`, `TestHandledAPI` (App: Seite, Filter,
+CSV, Notiz zu lang, fremder Mandant, Audit), Isolation und OpenAPI.
+Offen: kein Verlauf je Prüfung (nur das Audit-Log), keine Zuweisung an
+einen Benutzer, keine automatische Erledigung durch eine korrigierte
+Rechnung.

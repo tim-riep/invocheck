@@ -83,6 +83,9 @@ Owners can have them mailed automatically for each invalid check sent
 by the API or the panel (section 5, "API, jobs and callbacks").
 Seller contacts keep the tenant's own address of a seller for these
 mails and can leave a seller out of the automatic ones (section 5).
+Checks can be marked as handled with a note, and the open ones listed
+(section 5, "API, jobs and callbacks"; panel and `PUT
+/api/v1/jobs/{id}/handled`).
 Repeated invoices are recognised (section 5, "API, jobs and callbacks":
 a check of an invoice the tenant checked before names the first check,
 `repeat=` and `same_as=` filter the checks, and the forward of the
@@ -2081,6 +2084,17 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   valid, an invoice the mailbox had already received valid: the
   accounts payable inbox gets each invoice once (a supplier that sends
   a corrected invoice after an invalid one gets it forwarded).
+- Handled checks: a user (panel, any role) or an API key (`PUT`,
+  `DELETE /jobs/{id}/handled`) marks a finished check as dealt with, with
+  an optional note; `handled=` filters the list (panel and API), the
+  panel links the open invalid checks as a work list, the CSV and the
+  job's JSON carry the mark. Decisions: three columns of the job
+  (migration 0038), not a table of their own, so the mark goes with
+  the row (deleted or purged together) and the list filters without a
+  join; one mark, not a history (the audit log, `job.handled` and
+  `job.reopen`, keeps who did what); only done or failed checks (409
+  `not_done`); marking again replaces the mark. No automatic marking
+  (say, by a corrected invoice): what counts as handled is the tenant's.
 - Weekly summary (`settings_json` `digest`, set by the owners): the
   notify sweep mails it on Monday from 06:00 UTC for the ISO week before,
   once (notice key `digest:2026-W49`, kept while that week is the one

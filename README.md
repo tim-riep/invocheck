@@ -1357,6 +1357,22 @@ links `first_check` and `same_invoice`), and `GET /api/v1/jobs` takes
 column `repeat_of`. Earlier checks count while their row is kept, also
 after they expired; a deleted first check makes the next one the first.
 
+#### Handled checks
+
+An invalid invoice is work for someone: send it back, ask for a credit
+note, book it anyway. Any user can mark a finished check as **handled**
+on its page, with an optional note (at most 1000 bytes), and open it
+again; the page shows who marked it and when. The checks page filters
+"Handling" (open or handled), links the open invalid checks as a work
+list, and marks handled checks in the list; the CSV has the columns
+`handled_at`, `handled_by` and `handled_note`. The API does the same:
+`PUT /api/v1/jobs/{id}/handled` with an optional `{"note"}` (200 with
+the mark; 409 `not_done` while queued or running), `DELETE` opens the
+job again, a job has `handled` (`at`, `by`, `note`), and `GET
+/api/v1/jobs?handled=false` lists the open ones, so an ERP can close
+the checks it dealt with. Marking and opening are in the audit log
+(`job.handled`, `job.reopen`). The mark goes with the job's row.
+
 #### E-mail notifications
 
 With `notify.smtp_host` and `notify.from` set, the server mails each
@@ -2018,10 +2034,11 @@ with the key of another tenant 404, as for an unknown or disabled tenant.
 | `GET /{tenant}/api/v1/jobs/{id}/invoice.xml` | The input, as a download (a PDF as `application/pdf`, `<id>.pdf`) |
 | `POST /{tenant}/api/v1/jobs/{id}/mail` | Mails the job's result and HTML report to one address, for example the supplier's (`document.seller_email`); only with `notify.*` set; see [Report mails](#report-mails). `GET .../mails` lists the job's mails |
 | `GET`, `PUT /{tenant}/api/v1/seller-contacts` | The tenant's [seller contacts](#seller-contacts): the address of a seller for its report mails and whether the automatic ones leave it out (`{"seller","email","auto_mail"}`; `PUT` replaces by the seller's name or adds); `DELETE .../seller-contacts/{id}`; only with `notify.*` set |
+| `PUT`, `DELETE /{tenant}/api/v1/jobs/{id}/handled` | Marks a finished job as [handled](#handled-checks) with an optional `{"note"}` (200 with the mark `{"at","by","note"}`; 409 `not_done` before), or opens it again (204) |
 | `GET`, `PUT /{tenant}/api/v1/auto-mail` | The tenant's [automatic report mails](#report-mails) of invalid checks (`enabled`, `submit_link`, `reply_to`; `since` read only); only with `notify.*` set |
 | `POST /{tenant}/api/v1/submit-links` | Creates a [submission link](#submission-links) for a supplier (`{"name","days"}`; 201 with its `url` once); `GET` lists the tenant's links with their uploads, `DELETE .../submit-links/{id}` deletes one. Only where the links' pages are served (panel with share links) |
 | `DELETE /{tenant}/api/v1/jobs/{id}` | Deletes the job and its files from the buffer: 204 (an archive made by retention stays until its date; files the buffer cannot remove at once, a shared provider out of reach, go with the sweep of files without their job, every six hours) |
-| `GET /{tenant}/api/v1/jobs` | The tenant's jobs, newest first: `{"jobs":[...],"next":"<cursor>"}`; `limit` (1 to 200, default 50), `before=<next>` for the next page (the cursor is the last job's id and creation time, so it holds when that job is deleted meanwhile; a bare job id is taken too), `mode=sync\|poll\|callback`, `state=...`, `verdict=valid\|invalid\|reject\|unchecked`, `q=<text>` (at most 200 bytes: the invoice number, seller, buyer or file name contains it, ignoring case), `seller=<name>` (exactly, as `/sellers` lists it), `repeat=true\|false` (only the [repeats](#repeated-invoices), or none), `origin=direct\|mail\|link` (sent by the API or the panel, by the [e-mail ingestion](#e-mail-ingestion), or by a [submission link](#submission-links); a job of the last two has `origin`), `same_as=<job id>` (the checks of that job's invoice). A repeat has `repeat_of`, the id of the first check of its invoice. Each job has `invoice` once checked: what the invoice says of itself (`number` BT-1, `issue_date` BT-2, `type_code` BT-3, `currency` BT-5, `seller` BT-27, `buyer` BT-44, `amount_due` BT-115), until it expires |
+| `GET /{tenant}/api/v1/jobs` | The tenant's jobs, newest first: `{"jobs":[...],"next":"<cursor>"}`; `limit` (1 to 200, default 50), `before=<next>` for the next page (the cursor is the last job's id and creation time, so it holds when that job is deleted meanwhile; a bare job id is taken too), `mode=sync\|poll\|callback`, `state=...`, `verdict=valid\|invalid\|reject\|unchecked`, `q=<text>` (at most 200 bytes: the invoice number, seller, buyer or file name contains it, ignoring case), `seller=<name>` (exactly, as `/sellers` lists it), `repeat=true\|false` (only the [repeats](#repeated-invoices), or none), `origin=direct\|mail\|link` (sent by the API or the panel, by the [e-mail ingestion](#e-mail-ingestion), or by a [submission link](#submission-links); a job of the last two has `origin`), `same_as=<job id>` (the checks of that job's invoice), `handled=true\|false` (only the [handled](#handled-checks) jobs, or the open ones; a handled job has `handled`). A repeat has `repeat_of`, the id of the first check of its invoice. Each job has `invoice` once checked: what the invoice says of itself (`number` BT-1, `issue_date` BT-2, `type_code` BT-3, `currency` BT-5, `seller` BT-27, `buyer` BT-44, `amount_due` BT-115), until it expires |
 | `GET /{tenant}/api/v1/summary` | A week of the tenant's checks, as the [weekly summary](#e-mail-notifications) mails it: `{"week","from","to","checks","checks_week_before","verdicts","channels","sellers","seller_count","rules"}`, each list of `{"name","checks","problems"}` (sellers and rules at most 50); `week` an ISO week such as `2026-W49`, default the last complete one |
 | `GET /{tenant}/api/v1/sellers` | The sellers of the tenant's done checks in the buffer: `{"sellers":[{"name","checks","valid","invalid","reject","unchecked","problem_percent","last_check","top_rules":[{"rule","checks"}]}],"total":N}`; `q` (in the name, ignoring case), `order=problems\|checks\|last\|name` (default problems: most invalid or rejected first), `limit` (1 to 1000, default 100). See [Sellers](#sellers) |
 

@@ -286,6 +286,13 @@ curl -sS -H "Authorization: Bearer $KEY" "$API/summary" | jq '{week, checks, job
 # same invoice (seller identifier and number); same_as lists them all.
 curl -sS -H "Authorization: Bearer $KEY" "$API/jobs/$JOB" | jq '{repeat_of, same: .links.same_invoice}'
 curl -sS -H "Authorization: Bearer $KEY" "$API/jobs?repeat=true" | jq '.jobs[] | {id, repeat_of, invoice}'
+
+# The open invalid checks as a work list; mark one as handled with a note
+# (the panel's users see the mark), or open it again.
+curl -sS -H "Authorization: Bearer $KEY" "$API/jobs?verdict=invalid&handled=false" | jq '.jobs[] | {id, invoice}'
+curl -sS -X PUT -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
+  -d '{"note":"sent back to the supplier"}' "$API/jobs/$JOB/handled"
+curl -sS -X DELETE -H "Authorization: Bearer $KEY" "$API/jobs/$JOB/handled"
 ```
 
 A checked job carries `invoice`, what the invoice says of itself, as

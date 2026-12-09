@@ -549,7 +549,7 @@ Telefon und im dunklen Farbschema.
 |---|---|---|
 | Übersicht | alle | Prüfungen nach Status und Ergebnis, Verlauf der letzten 14 Tage, die letzten zehn Prüfungen, Limits und Verbrauch, die drei Verkäufer mit den meisten Problemen |
 | Rechnung prüfen | alle | eine Datei hochladen; sie wird sofort geprüft und der Bericht angezeigt |
-| Prüfungen | alle | der Puffer mit Suche (Rechnungsnummer, Verkäufer, Käufer, Dateiname) und Filtern (auch nach Eingang: API oder Panel, E-Mail, Einreichungs-Link; und „Wiederholungen“: Rechnungen mit derselben Kennung des Verkäufers und Nummer wie eine frühere Prüfung, mit Link auf die erste), je Zeile Nummer, Verkäufer und fälliger Betrag; die gefilterte Liste als CSV (höchstens 10.000, neueste zuerst); je Prüfung die Angaben der Rechnung, Rechnung, JSON- und HTML-Bericht, Freigabe-Links und Bericht per E-Mail (4.1), löschen |
+| Prüfungen | alle | der Puffer mit Suche (Rechnungsnummer, Verkäufer, Käufer, Dateiname) und Filtern (auch nach Eingang: API oder Panel, E-Mail, Einreichungs-Link; und „Wiederholungen“: Rechnungen mit derselben Kennung des Verkäufers und Nummer wie eine frühere Prüfung, mit Link auf die erste; „Bearbeitung“: offen oder erledigt), je Zeile Nummer, Verkäufer und fälliger Betrag; die gefilterte Liste als CSV (höchstens 10.000, neueste zuerst); je Prüfung die Angaben der Rechnung, Rechnung, JSON- und HTML-Bericht, Freigabe-Links und Bericht per E-Mail (4.1), löschen |
 | Verkäufer | alle | die Verkäufer der geprüften Rechnungen im Puffer mit ihren Prüfungen nach Ergebnis und dem Anteil ungültiger oder abgewiesener, die schlechtesten zuerst; Suche, CSV; je Verkäufer ein Link auf seine Prüfungen; mit `notify.*` die Kontakte der Verkäufer (4.1) |
 | Stapel | alle | ZIP oder mehrere Dateien hochladen; Ergebnis je Datei, CSV, JSON, Zusammenfassung |
 | Archiv | alle | archivierte Prüfungen (siehe 6.1) mit Download |
@@ -586,6 +586,17 @@ verletzten Regeln (etwa `BR-DE-15 (4)`) und die letzte Prüfung.
 Ein Klick auf den Namen oder eine Zahl zeigt seine Prüfungen; von dort
 lässt sich der Bericht mit einem Freigabe-Link an den Lieferanten
 schicken. Per API: `GET /api/v1/sellers` und `GET /api/v1/jobs?seller=…`.
+
+**Erledigt markieren.** Auf der Seite einer fertigen Prüfung markiert
+jeder Benutzer sie unter „Bearbeitung“ als erledigt, optional mit einer
+Notiz (etwa „an den Lieferanten zurückgeschickt“), und öffnet sie bei
+Bedarf wieder; die Seite zeigt, wer sie wann markiert hat. Der Link
+„Offene ungültige Prüfungen“ auf der Seite „Prüfungen“ ist die
+Arbeitsliste der Kreditorenbuchhaltung; die CSV hat die Spalten
+`handled_at`, `handled_by`, `handled_note`. Per API: `PUT
+/api/v1/jobs/{id}/handled` mit `{"note":"…"}`, `DELETE` öffnet wieder,
+`GET /api/v1/jobs?handled=false` listet die offenen. Beides steht im
+Protokoll (`job.handled`, `job.reopen`).
 
 **Bericht teilen.** Auf der Seite einer fertigen Prüfung erstellt jeder
 Benutzer einen Freigabe-Link (gültig 1 bis 365 Tage, Vorgabe 30, nie
