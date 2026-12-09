@@ -323,6 +323,9 @@ xrechnung-2026-park-tree-care-felling-list/valid-ubl.xml	VAT	DE297318461	BP-2026
 xrechnung-2026-pdf-belgian-seminars-reverse-charge-eas-0208-182-lines/valid-cii.pdf	VAT	BE0476218530	2026/F/01187
 xrechnung-2026-pdf-belgian-seminars-reverse-charge-eas-0208-182-lines/valid-cii.xml	VAT	BE0476218530	2026/F/01187
 xrechnung-2026-pdf-belgian-seminars-reverse-charge-eas-0208-182-lines/valid-ubl.xml	VAT	BE0476218530	2026/F/01187
+xrechnung-2026-pdf-ev-fleet-charging-sessions-kwh-attributes-229-lines/valid-cii.pdf	VAT	DE811907980	SWL-EM-2026-11-0384
+xrechnung-2026-pdf-ev-fleet-charging-sessions-kwh-attributes-229-lines/valid-cii.xml	VAT	DE811907980	SWL-EM-2026-11-0384
+xrechnung-2026-pdf-ev-fleet-charging-sessions-kwh-attributes-229-lines/valid-ubl.xml	VAT	DE811907980	SWL-EM-2026-11-0384
 xrechnung-2026-pdf-fuel-card-fleet-discount-credit-note-210-lines/valid-cii.pdf	VAT	DE287461930	GS-TK-2026-11-0087
 xrechnung-2026-pdf-fuel-card-fleet-discount-credit-note-210-lines/valid-cii.xml	VAT	DE287461930	GS-TK-2026-11-0087
 xrechnung-2026-pdf-fuel-card-fleet-discount-credit-note-210-lines/valid-ubl.xml	VAT	DE287461930	GS-TK-2026-11-0087
@@ -438,3 +441,6 @@ zugferd-extended-pdf-textile-rental-consolidated-385-224-lines/valid-ubl.xml	VAT
 zugferd-extended-pdf-tool-wholesale-poland-intra-community-incoterm-241-lines/valid-cii.pdf	VAT	DE284715932	WZC-2026-11-7731
 zugferd-extended-pdf-tool-wholesale-poland-intra-community-incoterm-241-lines/valid-cii.xml	VAT	DE284715932	WZC-2026-11-7731
 zugferd-extended-pdf-tool-wholesale-poland-intra-community-incoterm-241-lines/valid-ubl.xml	VAT	DE284715932	WZC-2026-11-7731
+zugferd-extended-pdf-trade-fair-stands-basel-chf-not-subject-o-168-lines/valid-cii.pdf	TAX	09/140/47715	MBS-2026-0917
+zugferd-extended-pdf-trade-fair-stands-basel-chf-not-subject-o-168-lines/valid-cii.xml	TAX	09/140/47715	MBS-2026-0917
+zugferd-extended-pdf-trade-fair-stands-basel-chf-not-subject-o-168-lines/valid-ubl.xml	TAX	09/140/47715	MBS-2026-0917

@@ -1,0 +1,2783 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The municipal utility of a German city bills the charging of the
+     district's electric fleet for November in an XRechnung (CII and UBL)
+     embedded in a PDF of the profile XRECHNUNG (xrechnung.xml): 229 lines,
+     a monthly fee per charge card (MON) and every charging session as its
+     own line in kilowatt hours (KWH) with its day as line period (BG-26),
+     the charging point (EVSE-ID) and the licence plate as item attributes
+     (BG-32) and the cost centre of the car (BT-133), a blocking fee per
+     minute (MIN) where a car stood too long, AC and DC prices, a discount
+     (95) on the document under the framework contract, all at 19 %.
+     Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>SWL-EM-2026-11-0384</DocumentNumber>
+  <IssueDate>2026-12-04</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2027-01-04</PaymentDueDate>
+  <BuyerReference>03241001-EMOB-2026</BuyerReference>
+  <ContractReference>RV-LADEN-2025-07</ContractReference>
+  <PaymentTerms>Zahlbar innerhalb von 30 Tagen ohne Abzug.</PaymentTerms>
+  <ProcessControl><BusinessProcess>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</BusinessProcess><SpecificationIdentifier>urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Stadtwerke Leinetal GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 204418</LegalRegistrationIdentifier>
+    <VATIdentifier>DE811907980</VATIdentifier>
+    <ElectronicAddress schemeID="EM">e-rechnung@stadtwerke-leinetal.example</ElectronicAddress>
+    <PostalAddress><Line1>Ihmeplatz 4</Line1><City>Hannover</City><PostCode>30449</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Geschäftskunden E-Mobilität</ContactPoint><Telephone>+49 511 430 2290</Telephone><Email>emobil@stadtwerke-leinetal.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Region Hannover, Team Fuhrpark</Name>
+    <ElectronicAddress schemeID="0204">03241001-EMOB-2026</ElectronicAddress>
+    <PostalAddress><Line1>Hildesheimer Straße 20</Line1><City>Hannover</City><PostCode>30169</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <BillingPeriod><StartDate>2026-11-01</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>SWL-EM-2026-11-0384</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE02250500000000887766</AccountIdentifier><AccountName>Stadtwerke Leinetal GmbH</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>92.01</Amount><BaseAmount>3067.01</BaseAmount><Percentage>3</Percentage><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Rabatt Rahmenvertrag kommunale Flotte</Reason><ReasonCode>95</ReasonCode></DocumentAllowance>
+  <DocumentTotals>
+    <LineNetTotal>3067.01</LineNetTotal>
+    <AllowanceTotal>92.01</AllowanceTotal>
+    <TotalWithoutVAT>2975.00</TotalWithoutVAT>
+    <VATTotal>565.25</VATTotal>
+    <TotalWithVAT>3540.25</TotalWithVAT>
+    <AmountDue>3540.25</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>2975.00</TaxableAmount><VATAmount>565.25</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>MON</UnitCode>
+    <NetAmount>4.90</NetAmount>
+    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-01</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>4.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Grundgebühr Ladekarte Flottentarif</Name><SellerIdentifier>LK-FLOTTE</SellerIdentifier><Attribute><Name>Kennzeichen</Name><Value>H-RH 4001 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>10.8</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>5.83</NetAmount>
+    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-28</StartDate><EndDate>2026-11-28</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4001 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>12.9</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>6.97</NetAmount>
+    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-30</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4001 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>42</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>22.68</NetAmount>
+    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-14</StartDate><EndDate>2026-11-14</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4001 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Note>Kreishaus Hildesheimer Straße</Note>
+    <Quantity>39.5</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>15.41</NetAmount>
+    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-28</StartDate><EndDate>2026-11-28</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E4415*03</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4001 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>6</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>59.7</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>23.28</NetAmount>
+    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-06</StartDate><EndDate>2026-11-06</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4001 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>7</LineIdentifier>
+    <Note>Rathaus Laatzen</Note>
+    <Quantity>18.4</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>7.18</NetAmount>
+    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-14</StartDate><EndDate>2026-11-14</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E3307*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4001 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>8</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>22</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>8.58</NetAmount>
+    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-27</StartDate><EndDate>2026-11-27</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4001 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>9</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>8.6</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>3.35</NetAmount>
+    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-22</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4001 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>10</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>20.3</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>10.96</NetAmount>
+    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-05</StartDate><EndDate>2026-11-05</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4001 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>11</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>21.3</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>11.50</NetAmount>
+    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-16</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4001 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>12</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>MON</UnitCode>
+    <NetAmount>4.90</NetAmount>
+    <BuyerAccountingReference>KST-11-120</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-01</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>4.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Grundgebühr Ladekarte Flottentarif</Name><SellerIdentifier>LK-FLOTTE</SellerIdentifier><Attribute><Name>Kennzeichen</Name><Value>H-RH 4002 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>13</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>18.1</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>7.06</NetAmount>
+    <BuyerAccountingReference>KST-11-120</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-27</StartDate><EndDate>2026-11-27</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4002 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>14</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>40.5</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>15.80</NetAmount>
+    <BuyerAccountingReference>KST-11-120</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-08</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4002 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>15</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>87</Quantity>
+    <UnitCode>MIN</UnitCode>
+    <NetAmount>8.70</NetAmount>
+    <BuyerAccountingReference>KST-11-120</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-08</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Blockiergebühr nach 4 Stunden Standzeit</Name><SellerIdentifier>LS-BLOCK</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4002 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>16</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>28.9</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>15.61</NetAmount>
+    <BuyerAccountingReference>KST-11-120</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-18</StartDate><EndDate>2026-11-18</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4002 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>17</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>62</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>24.18</NetAmount>
+    <BuyerAccountingReference>KST-11-120</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-12</StartDate><EndDate>2026-11-12</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4002 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>18</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>29.5</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>15.93</NetAmount>
+    <BuyerAccountingReference>KST-11-120</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-27</StartDate><EndDate>2026-11-27</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4002 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>19</LineIdentifier>
+    <Note>Rathaus Laatzen</Note>
+    <Quantity>39</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>15.21</NetAmount>
+    <BuyerAccountingReference>KST-11-120</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-23</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E3307*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4002 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>20</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>47.2</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>18.41</NetAmount>
+    <BuyerAccountingReference>KST-11-120</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-14</StartDate><EndDate>2026-11-14</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4002 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>21</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>54.4</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>21.22</NetAmount>
+    <BuyerAccountingReference>KST-11-120</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-30</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4002 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>22</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>59.6</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>32.18</NetAmount>
+    <BuyerAccountingReference>KST-11-120</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-27</StartDate><EndDate>2026-11-27</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4002 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>23</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>MON</UnitCode>
+    <NetAmount>4.90</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-01</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>4.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Grundgebühr Ladekarte Flottentarif</Name><SellerIdentifier>LK-FLOTTE</SellerIdentifier><Attribute><Name>Kennzeichen</Name><Value>H-RH 4003 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>24</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>13</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>7.02</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-01</StartDate><EndDate>2026-11-01</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4003 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>25</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>29.6</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>11.54</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-02</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4003 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>26</LineIdentifier>
+    <Note>Rathaus Laatzen</Note>
+    <Quantity>40.9</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>15.95</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-06</StartDate><EndDate>2026-11-06</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E3307*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4003 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>27</LineIdentifier>
+    <Note>Rathaus Laatzen</Note>
+    <Quantity>49</Quantity>
+    <UnitCode>MIN</UnitCode>
+    <NetAmount>4.90</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-06</StartDate><EndDate>2026-11-06</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Blockiergebühr nach 4 Stunden Standzeit</Name><SellerIdentifier>LS-BLOCK</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E3307*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4003 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>28</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>14.5</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>7.83</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-02</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4003 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>29</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>37.7</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>20.36</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-20</StartDate><EndDate>2026-11-20</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4003 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>30</LineIdentifier>
+    <Note>Rathaus Laatzen</Note>
+    <Quantity>25.4</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>9.91</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-07</StartDate><EndDate>2026-11-07</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E3307*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4003 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>31</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>33.2</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>12.95</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-01</StartDate><EndDate>2026-11-01</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4003 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>32</LineIdentifier>
+    <Note>Kreishaus Hildesheimer Straße</Note>
+    <Quantity>31.5</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>12.29</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-27</StartDate><EndDate>2026-11-27</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E4415*03</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4003 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>33</LineIdentifier>
+    <Note>Rathaus Laatzen</Note>
+    <Quantity>52.2</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>20.36</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-04</StartDate><EndDate>2026-11-04</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E3307*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4003 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>34</LineIdentifier>
+    <Note>Rathaus Laatzen</Note>
+    <Quantity>69</Quantity>
+    <UnitCode>MIN</UnitCode>
+    <NetAmount>6.90</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-04</StartDate><EndDate>2026-11-04</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Blockiergebühr nach 4 Stunden Standzeit</Name><SellerIdentifier>LS-BLOCK</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E3307*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4003 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>35</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>37.5</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>20.25</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-17</StartDate><EndDate>2026-11-17</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4003 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>36</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>17.5</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>6.83</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-21</StartDate><EndDate>2026-11-21</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4003 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>37</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>22.5</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>12.15</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-30</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4003 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>38</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>MON</UnitCode>
+    <NetAmount>4.90</NetAmount>
+    <BuyerAccountingReference>KST-11-140</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-01</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>4.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Grundgebühr Ladekarte Flottentarif</Name><SellerIdentifier>LK-FLOTTE</SellerIdentifier><Attribute><Name>Kennzeichen</Name><Value>H-RH 4004 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>39</LineIdentifier>
+    <Note>Kreishaus Hildesheimer Straße</Note>
+    <Quantity>50.6</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>19.73</NetAmount>
+    <BuyerAccountingReference>KST-11-140</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-10</StartDate><EndDate>2026-11-10</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E4415*03</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4004 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>40</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>14.1</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>7.61</NetAmount>
+    <BuyerAccountingReference>KST-11-140</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-12</StartDate><EndDate>2026-11-12</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4004 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>41</LineIdentifier>
+    <Note>Kreishaus Hildesheimer Straße</Note>
+    <Quantity>42.7</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>16.65</NetAmount>
+    <BuyerAccountingReference>KST-11-140</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-04</StartDate><EndDate>2026-11-04</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E4415*03</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4004 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>42</LineIdentifier>
+    <Note>Rathaus Laatzen</Note>
+    <Quantity>54.6</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>21.29</NetAmount>
+    <BuyerAccountingReference>KST-11-140</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-22</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E3307*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4004 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>43</LineIdentifier>
+    <Note>Kreishaus Hildesheimer Straße</Note>
+    <Quantity>49.7</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>19.38</NetAmount>
+    <BuyerAccountingReference>KST-11-140</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-02</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E4415*03</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4004 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>44</LineIdentifier>
+    <Note>Rathaus Laatzen</Note>
+    <Quantity>24.7</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>9.63</NetAmount>
+    <BuyerAccountingReference>KST-11-140</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-15</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E3307*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4004 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>45</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>49.4</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>19.27</NetAmount>
+    <BuyerAccountingReference>KST-11-140</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-25</StartDate><EndDate>2026-11-25</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4004 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>46</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>57</Quantity>
+    <UnitCode>MIN</UnitCode>
+    <NetAmount>5.70</NetAmount>
+    <BuyerAccountingReference>KST-11-140</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-25</StartDate><EndDate>2026-11-25</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Blockiergebühr nach 4 Stunden Standzeit</Name><SellerIdentifier>LS-BLOCK</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4004 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>47</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>61.3</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>33.10</NetAmount>
+    <BuyerAccountingReference>KST-11-140</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-19</StartDate><EndDate>2026-11-19</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4004 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>48</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>15.3</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>5.97</NetAmount>
+    <BuyerAccountingReference>KST-11-140</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-20</StartDate><EndDate>2026-11-20</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4004 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>49</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>MON</UnitCode>
+    <NetAmount>4.90</NetAmount>
+    <BuyerAccountingReference>KST-11-100</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-01</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>4.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Grundgebühr Ladekarte Flottentarif</Name><SellerIdentifier>LK-FLOTTE</SellerIdentifier><Attribute><Name>Kennzeichen</Name><Value>H-RH 4005 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>50</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>23.2</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>12.53</NetAmount>
+    <BuyerAccountingReference>KST-11-100</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-26</StartDate><EndDate>2026-11-26</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4005 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>51</LineIdentifier>
+    <Note>Rathaus Laatzen</Note>
+    <Quantity>15.7</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>6.12</NetAmount>
+    <BuyerAccountingReference>KST-11-100</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-22</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E3307*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4005 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>52</LineIdentifier>
+    <Note>Rathaus Laatzen</Note>
+    <Quantity>48.1</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>18.76</NetAmount>
+    <BuyerAccountingReference>KST-11-100</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-26</StartDate><EndDate>2026-11-26</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E3307*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4005 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>53</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>25.8</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>10.06</NetAmount>
+    <BuyerAccountingReference>KST-11-100</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-24</StartDate><EndDate>2026-11-24</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4005 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>54</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>29.4</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>15.88</NetAmount>
+    <BuyerAccountingReference>KST-11-100</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-06</StartDate><EndDate>2026-11-06</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4005 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>55</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>38.1</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>14.86</NetAmount>
+    <BuyerAccountingReference>KST-11-100</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-14</StartDate><EndDate>2026-11-14</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4005 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>56</LineIdentifier>
+    <Note>Rathaus Laatzen</Note>
+    <Quantity>60.4</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>23.56</NetAmount>
+    <BuyerAccountingReference>KST-11-100</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-17</StartDate><EndDate>2026-11-17</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E3307*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4005 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>57</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>53.6</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>20.90</NetAmount>
+    <BuyerAccountingReference>KST-11-100</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-19</StartDate><EndDate>2026-11-19</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4005 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>58</LineIdentifier>
+    <Note>Kreishaus Hildesheimer Straße</Note>
+    <Quantity>21.6</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>8.42</NetAmount>
+    <BuyerAccountingReference>KST-11-100</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-19</StartDate><EndDate>2026-11-19</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E4415*03</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4005 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>59</LineIdentifier>
+    <Note>Kreishaus Hildesheimer Straße</Note>
+    <Quantity>70</Quantity>
+    <UnitCode>MIN</UnitCode>
+    <NetAmount>7.00</NetAmount>
+    <BuyerAccountingReference>KST-11-100</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-19</StartDate><EndDate>2026-11-19</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Blockiergebühr nach 4 Stunden Standzeit</Name><SellerIdentifier>LS-BLOCK</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E4415*03</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4005 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>60</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>MON</UnitCode>
+    <NetAmount>4.90</NetAmount>
+    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-01</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>4.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Grundgebühr Ladekarte Flottentarif</Name><SellerIdentifier>LK-FLOTTE</SellerIdentifier><Attribute><Name>Kennzeichen</Name><Value>H-RH 4006 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>61</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>26.8</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>10.45</NetAmount>
+    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-16</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4006 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>62</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>24.2</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>13.07</NetAmount>
+    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-18</StartDate><EndDate>2026-11-18</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4006 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>63</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>84</Quantity>
+    <UnitCode>MIN</UnitCode>
+    <NetAmount>8.40</NetAmount>
+    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-18</StartDate><EndDate>2026-11-18</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Blockiergebühr nach 4 Stunden Standzeit</Name><SellerIdentifier>LS-BLOCK</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4006 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>64</LineIdentifier>
+    <Note>Kreishaus Hildesheimer Straße</Note>
+    <Quantity>55.9</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>21.80</NetAmount>
+    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-23</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E4415*03</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4006 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>65</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>58.1</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>22.66</NetAmount>
+    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-04</StartDate><EndDate>2026-11-04</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4006 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>66</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>16.1</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>8.69</NetAmount>
+    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-10</StartDate><EndDate>2026-11-10</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4006 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>67</LineIdentifier>
+    <Note>Rathaus Laatzen</Note>
+    <Quantity>27.5</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>10.73</NetAmount>
+    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-10</StartDate><EndDate>2026-11-10</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E3307*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4006 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>68</LineIdentifier>
+    <Note>Rathaus Laatzen</Note>
+    <Quantity>60.6</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>23.63</NetAmount>
+    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-26</StartDate><EndDate>2026-11-26</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E3307*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4006 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>69</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>16.9</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>6.59</NetAmount>
+    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-12</StartDate><EndDate>2026-11-12</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4006 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>70</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>52</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>20.28</NetAmount>
+    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-05</StartDate><EndDate>2026-11-05</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4006 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>71</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>27.3</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>10.65</NetAmount>
+    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-18</StartDate><EndDate>2026-11-18</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4006 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>72</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>38.3</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>20.68</NetAmount>
+    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-29</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4006 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>73</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>25</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>9.75</NetAmount>
+    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-27</StartDate><EndDate>2026-11-27</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4006 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>74</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>MON</UnitCode>
+    <NetAmount>4.90</NetAmount>
+    <BuyerAccountingReference>KST-11-120</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-01</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>4.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Grundgebühr Ladekarte Flottentarif</Name><SellerIdentifier>LK-FLOTTE</SellerIdentifier><Attribute><Name>Kennzeichen</Name><Value>H-RH 4007 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>75</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>31.3</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>16.90</NetAmount>
+    <BuyerAccountingReference>KST-11-120</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-09</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4007 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>76</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>24.1</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>13.01</NetAmount>
+    <BuyerAccountingReference>KST-11-120</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-20</StartDate><EndDate>2026-11-20</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4007 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>77</LineIdentifier>
+    <Note>Kreishaus Hildesheimer Straße</Note>
+    <Quantity>20</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>7.80</NetAmount>
+    <BuyerAccountingReference>KST-11-120</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-14</StartDate><EndDate>2026-11-14</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E4415*03</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4007 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>78</LineIdentifier>
+    <Note>Rathaus Laatzen</Note>
+    <Quantity>55.7</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>21.72</NetAmount>
+    <BuyerAccountingReference>KST-11-120</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-13</StartDate><EndDate>2026-11-13</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E3307*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4007 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>79</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>59.7</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>23.28</NetAmount>
+    <BuyerAccountingReference>KST-11-120</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-29</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4007 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>80</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>15</Quantity>
+    <UnitCode>MIN</UnitCode>
+    <NetAmount>1.50</NetAmount>
+    <BuyerAccountingReference>KST-11-120</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-29</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Blockiergebühr nach 4 Stunden Standzeit</Name><SellerIdentifier>LS-BLOCK</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4007 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>81</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>21.7</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>11.72</NetAmount>
+    <BuyerAccountingReference>KST-11-120</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-26</StartDate><EndDate>2026-11-26</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4007 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>82</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>61.6</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>24.02</NetAmount>
+    <BuyerAccountingReference>KST-11-120</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-03</StartDate><EndDate>2026-11-03</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4007 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>83</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>25.5</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>13.77</NetAmount>
+    <BuyerAccountingReference>KST-11-120</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-17</StartDate><EndDate>2026-11-17</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4007 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>84</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>28.5</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>15.39</NetAmount>
+    <BuyerAccountingReference>KST-11-120</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-18</StartDate><EndDate>2026-11-18</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4007 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>85</LineIdentifier>
+    <Note>Rathaus Laatzen</Note>
+    <Quantity>16.7</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>6.51</NetAmount>
+    <BuyerAccountingReference>KST-11-120</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-09</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E3307*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4007 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>86</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>59.4</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>32.08</NetAmount>
+    <BuyerAccountingReference>KST-11-120</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-29</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4007 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>87</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>MON</UnitCode>
+    <NetAmount>4.90</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-01</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>4.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Grundgebühr Ladekarte Flottentarif</Name><SellerIdentifier>LK-FLOTTE</SellerIdentifier><Attribute><Name>Kennzeichen</Name><Value>H-RH 4008 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>88</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>38.7</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>15.09</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-28</StartDate><EndDate>2026-11-28</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4008 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>89</LineIdentifier>
+    <Note>Rathaus Laatzen</Note>
+    <Quantity>41.5</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>16.19</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-04</StartDate><EndDate>2026-11-04</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E3307*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4008 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>90</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>49.7</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>26.84</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-22</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4008 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>91</LineIdentifier>
+    <Note>Rathaus Laatzen</Note>
+    <Quantity>18.8</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>7.33</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-22</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E3307*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4008 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>92</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>53.5</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>20.87</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-18</StartDate><EndDate>2026-11-18</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4008 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>93</LineIdentifier>
+    <Note>Kreishaus Hildesheimer Straße</Note>
+    <Quantity>21.9</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>8.54</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-03</StartDate><EndDate>2026-11-03</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E4415*03</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4008 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>94</LineIdentifier>
+    <Note>Kreishaus Hildesheimer Straße</Note>
+    <Quantity>53</Quantity>
+    <UnitCode>MIN</UnitCode>
+    <NetAmount>5.30</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-03</StartDate><EndDate>2026-11-03</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Blockiergebühr nach 4 Stunden Standzeit</Name><SellerIdentifier>LS-BLOCK</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E4415*03</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4008 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>95</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>43</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>23.22</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-20</StartDate><EndDate>2026-11-20</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4008 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>96</LineIdentifier>
+    <Note>Kreishaus Hildesheimer Straße</Note>
+    <Quantity>21.1</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>8.23</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-06</StartDate><EndDate>2026-11-06</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E4415*03</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4008 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>97</LineIdentifier>
+    <Note>Kreishaus Hildesheimer Straße</Note>
+    <Quantity>19.7</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>7.68</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-17</StartDate><EndDate>2026-11-17</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E4415*03</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4008 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>98</LineIdentifier>
+    <Note>Kreishaus Hildesheimer Straße</Note>
+    <Quantity>28</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>10.92</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-27</StartDate><EndDate>2026-11-27</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E4415*03</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4008 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>99</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>20.1</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>10.85</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-19</StartDate><EndDate>2026-11-19</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4008 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>100</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>22.2</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>11.99</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-23</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4008 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>101</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>MON</UnitCode>
+    <NetAmount>4.90</NetAmount>
+    <BuyerAccountingReference>KST-11-140</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-01</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>4.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Grundgebühr Ladekarte Flottentarif</Name><SellerIdentifier>LK-FLOTTE</SellerIdentifier><Attribute><Name>Kennzeichen</Name><Value>H-RH 4009 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>102</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>38</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>20.52</NetAmount>
+    <BuyerAccountingReference>KST-11-140</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-05</StartDate><EndDate>2026-11-05</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4009 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>103</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>37.8</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>20.41</NetAmount>
+    <BuyerAccountingReference>KST-11-140</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-23</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4009 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>104</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>40.5</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>21.87</NetAmount>
+    <BuyerAccountingReference>KST-11-140</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-01</StartDate><EndDate>2026-11-01</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4009 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>105</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>81</Quantity>
+    <UnitCode>MIN</UnitCode>
+    <NetAmount>8.10</NetAmount>
+    <BuyerAccountingReference>KST-11-140</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-01</StartDate><EndDate>2026-11-01</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Blockiergebühr nach 4 Stunden Standzeit</Name><SellerIdentifier>LS-BLOCK</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4009 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>106</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>33</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>12.87</NetAmount>
+    <BuyerAccountingReference>KST-11-140</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-30</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4009 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>107</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>36.1</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>14.08</NetAmount>
+    <BuyerAccountingReference>KST-11-140</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-07</StartDate><EndDate>2026-11-07</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4009 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>108</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>58.8</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>31.75</NetAmount>
+    <BuyerAccountingReference>KST-11-140</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-07</StartDate><EndDate>2026-11-07</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4009 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>109</LineIdentifier>
+    <Note>Kreishaus Hildesheimer Straße</Note>
+    <Quantity>49</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>19.11</NetAmount>
+    <BuyerAccountingReference>KST-11-140</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-23</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E4415*03</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4009 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>110</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>30.4</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>11.86</NetAmount>
+    <BuyerAccountingReference>KST-11-140</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-03</StartDate><EndDate>2026-11-03</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4009 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>111</LineIdentifier>
+    <Note>Rathaus Laatzen</Note>
+    <Quantity>56.6</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>22.07</NetAmount>
+    <BuyerAccountingReference>KST-11-140</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-27</StartDate><EndDate>2026-11-27</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E3307*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4009 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>112</LineIdentifier>
+    <Note>Rathaus Laatzen</Note>
+    <Quantity>26.6</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>10.37</NetAmount>
+    <BuyerAccountingReference>KST-11-140</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-20</StartDate><EndDate>2026-11-20</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E3307*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4009 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>113</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>18.5</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>7.22</NetAmount>
+    <BuyerAccountingReference>KST-11-140</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-09</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4009 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>114</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>67</Quantity>
+    <UnitCode>MIN</UnitCode>
+    <NetAmount>6.70</NetAmount>
+    <BuyerAccountingReference>KST-11-140</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-09</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Blockiergebühr nach 4 Stunden Standzeit</Name><SellerIdentifier>LS-BLOCK</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4009 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>115</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>51.5</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>27.81</NetAmount>
+    <BuyerAccountingReference>KST-11-140</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-12</StartDate><EndDate>2026-11-12</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4009 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>116</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>MON</UnitCode>
+    <NetAmount>4.90</NetAmount>
+    <BuyerAccountingReference>KST-11-100</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-01</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>4.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Grundgebühr Ladekarte Flottentarif</Name><SellerIdentifier>LK-FLOTTE</SellerIdentifier><Attribute><Name>Kennzeichen</Name><Value>H-RH 4010 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>117</LineIdentifier>
+    <Note>Rathaus Laatzen</Note>
+    <Quantity>42.2</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>16.46</NetAmount>
+    <BuyerAccountingReference>KST-11-100</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-30</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E3307*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4010 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>118</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>12.9</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>6.97</NetAmount>
+    <BuyerAccountingReference>KST-11-100</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-22</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4010 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>119</LineIdentifier>
+    <Note>Rathaus Laatzen</Note>
+    <Quantity>40.5</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>15.80</NetAmount>
+    <BuyerAccountingReference>KST-11-100</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-23</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E3307*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4010 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>120</LineIdentifier>
+    <Note>Rathaus Laatzen</Note>
+    <Quantity>45</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>17.55</NetAmount>
+    <BuyerAccountingReference>KST-11-100</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-27</StartDate><EndDate>2026-11-27</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E3307*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4010 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>121</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>10</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>5.40</NetAmount>
+    <BuyerAccountingReference>KST-11-100</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-28</StartDate><EndDate>2026-11-28</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4010 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>122</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>19.9</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>10.75</NetAmount>
+    <BuyerAccountingReference>KST-11-100</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-26</StartDate><EndDate>2026-11-26</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4010 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>123</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>15.6</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>8.42</NetAmount>
+    <BuyerAccountingReference>KST-11-100</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-07</StartDate><EndDate>2026-11-07</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4010 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>124</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>25.4</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>13.72</NetAmount>
+    <BuyerAccountingReference>KST-11-100</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-28</StartDate><EndDate>2026-11-28</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4010 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>125</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>28.3</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>11.04</NetAmount>
+    <BuyerAccountingReference>KST-11-100</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-02</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4010 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>126</LineIdentifier>
+    <Note>Kreishaus Hildesheimer Straße</Note>
+    <Quantity>47.2</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>18.41</NetAmount>
+    <BuyerAccountingReference>KST-11-100</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-21</StartDate><EndDate>2026-11-21</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E4415*03</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4010 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>127</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>MON</UnitCode>
+    <NetAmount>4.90</NetAmount>
+    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-01</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>4.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Grundgebühr Ladekarte Flottentarif</Name><SellerIdentifier>LK-FLOTTE</SellerIdentifier><Attribute><Name>Kennzeichen</Name><Value>H-RH 4011 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>128</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>15</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>8.10</NetAmount>
+    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-07</StartDate><EndDate>2026-11-07</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4011 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>129</LineIdentifier>
+    <Note>Kreishaus Hildesheimer Straße</Note>
+    <Quantity>32.3</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>12.60</NetAmount>
+    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-19</StartDate><EndDate>2026-11-19</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E4415*03</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4011 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>130</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>61.2</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>23.87</NetAmount>
+    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-11</StartDate><EndDate>2026-11-11</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4011 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>131</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>34.4</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>13.42</NetAmount>
+    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-26</StartDate><EndDate>2026-11-26</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4011 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>132</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>29.8</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>11.62</NetAmount>
+    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-06</StartDate><EndDate>2026-11-06</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4011 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>133</LineIdentifier>
+    <Note>Kreishaus Hildesheimer Straße</Note>
+    <Quantity>47.5</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>18.53</NetAmount>
+    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-13</StartDate><EndDate>2026-11-13</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E4415*03</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4011 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>134</LineIdentifier>
+    <Note>Rathaus Laatzen</Note>
+    <Quantity>61.5</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>23.99</NetAmount>
+    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-19</StartDate><EndDate>2026-11-19</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E3307*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4011 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>135</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>54.4</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>29.38</NetAmount>
+    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-15</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4011 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>136</LineIdentifier>
+    <Note>Rathaus Laatzen</Note>
+    <Quantity>23.8</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>9.28</NetAmount>
+    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-12</StartDate><EndDate>2026-11-12</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E3307*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4011 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>137</LineIdentifier>
+    <Note>Rathaus Laatzen</Note>
+    <Quantity>45.9</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>17.90</NetAmount>
+    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-20</StartDate><EndDate>2026-11-20</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E3307*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4011 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>138</LineIdentifier>
+    <Note>Rathaus Laatzen</Note>
+    <Quantity>32</Quantity>
+    <UnitCode>MIN</UnitCode>
+    <NetAmount>3.20</NetAmount>
+    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-20</StartDate><EndDate>2026-11-20</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Blockiergebühr nach 4 Stunden Standzeit</Name><SellerIdentifier>LS-BLOCK</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E3307*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4011 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>139</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>MON</UnitCode>
+    <NetAmount>4.90</NetAmount>
+    <BuyerAccountingReference>KST-11-120</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-01</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>4.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Grundgebühr Ladekarte Flottentarif</Name><SellerIdentifier>LK-FLOTTE</SellerIdentifier><Attribute><Name>Kennzeichen</Name><Value>H-RH 4012 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>140</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>47.4</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>18.49</NetAmount>
+    <BuyerAccountingReference>KST-11-120</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-01</StartDate><EndDate>2026-11-01</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4012 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>141</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>39</Quantity>
+    <UnitCode>MIN</UnitCode>
+    <NetAmount>3.90</NetAmount>
+    <BuyerAccountingReference>KST-11-120</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-01</StartDate><EndDate>2026-11-01</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Blockiergebühr nach 4 Stunden Standzeit</Name><SellerIdentifier>LS-BLOCK</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4012 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>142</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>30</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>11.70</NetAmount>
+    <BuyerAccountingReference>KST-11-120</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-03</StartDate><EndDate>2026-11-03</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4012 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>143</LineIdentifier>
+    <Note>Rathaus Laatzen</Note>
+    <Quantity>44</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>17.16</NetAmount>
+    <BuyerAccountingReference>KST-11-120</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-13</StartDate><EndDate>2026-11-13</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E3307*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4012 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>144</LineIdentifier>
+    <Note>Kreishaus Hildesheimer Straße</Note>
+    <Quantity>26.7</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>10.41</NetAmount>
+    <BuyerAccountingReference>KST-11-120</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-14</StartDate><EndDate>2026-11-14</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E4415*03</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4012 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>145</LineIdentifier>
+    <Note>Kreishaus Hildesheimer Straße</Note>
+    <Quantity>35.1</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>13.69</NetAmount>
+    <BuyerAccountingReference>KST-11-120</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-18</StartDate><EndDate>2026-11-18</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E4415*03</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4012 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>146</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>44.1</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>17.20</NetAmount>
+    <BuyerAccountingReference>KST-11-120</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-07</StartDate><EndDate>2026-11-07</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4012 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>147</LineIdentifier>
+    <Note>Kreishaus Hildesheimer Straße</Note>
+    <Quantity>38.9</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>15.17</NetAmount>
+    <BuyerAccountingReference>KST-11-120</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-11</StartDate><EndDate>2026-11-11</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E4415*03</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4012 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>148</LineIdentifier>
+    <Note>Rathaus Laatzen</Note>
+    <Quantity>29.4</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>11.47</NetAmount>
+    <BuyerAccountingReference>KST-11-120</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-15</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E3307*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4012 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>149</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>13</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>7.02</NetAmount>
+    <BuyerAccountingReference>KST-11-120</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-02</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4012 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>150</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>25.8</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>13.93</NetAmount>
+    <BuyerAccountingReference>KST-11-120</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-17</StartDate><EndDate>2026-11-17</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4012 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>151</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>MON</UnitCode>
+    <NetAmount>4.90</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-01</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>4.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Grundgebühr Ladekarte Flottentarif</Name><SellerIdentifier>LK-FLOTTE</SellerIdentifier><Attribute><Name>Kennzeichen</Name><Value>H-RH 4013 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>152</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>22.3</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>8.70</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-26</StartDate><EndDate>2026-11-26</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4013 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>153</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>21.5</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>11.61</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-13</StartDate><EndDate>2026-11-13</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4013 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>154</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>20.6</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>8.03</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-17</StartDate><EndDate>2026-11-17</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4013 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>155</LineIdentifier>
+    <Note>Rathaus Laatzen</Note>
+    <Quantity>33.9</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>13.22</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-19</StartDate><EndDate>2026-11-19</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E3307*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4013 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>156</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>47.1</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>18.37</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-09</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4013 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>157</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>42.1</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>16.42</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-21</StartDate><EndDate>2026-11-21</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4013 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>158</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>19.7</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>7.68</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-05</StartDate><EndDate>2026-11-05</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4013 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>159</LineIdentifier>
+    <Note>Kreishaus Hildesheimer Straße</Note>
+    <Quantity>8.2</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>3.20</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-25</StartDate><EndDate>2026-11-25</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E4415*03</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4013 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>160</LineIdentifier>
+    <Note>Kreishaus Hildesheimer Straße</Note>
+    <Quantity>62</Quantity>
+    <UnitCode>MIN</UnitCode>
+    <NetAmount>6.20</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-25</StartDate><EndDate>2026-11-25</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Blockiergebühr nach 4 Stunden Standzeit</Name><SellerIdentifier>LS-BLOCK</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E4415*03</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4013 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>161</LineIdentifier>
+    <Note>Rathaus Laatzen</Note>
+    <Quantity>47.9</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>18.68</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-19</StartDate><EndDate>2026-11-19</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E3307*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4013 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>162</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>57.9</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>31.27</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-11</StartDate><EndDate>2026-11-11</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4013 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>163</LineIdentifier>
+    <Note>Kreishaus Hildesheimer Straße</Note>
+    <Quantity>27.4</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>10.69</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-22</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E4415*03</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4013 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>164</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>54.5</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>29.43</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-08</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4013 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>165</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>26</Quantity>
+    <UnitCode>MIN</UnitCode>
+    <NetAmount>2.60</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-08</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Blockiergebühr nach 4 Stunden Standzeit</Name><SellerIdentifier>LS-BLOCK</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4013 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>166</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>MON</UnitCode>
+    <NetAmount>4.90</NetAmount>
+    <BuyerAccountingReference>KST-11-140</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-01</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>4.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Grundgebühr Ladekarte Flottentarif</Name><SellerIdentifier>LK-FLOTTE</SellerIdentifier><Attribute><Name>Kennzeichen</Name><Value>H-RH 4014 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>167</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>21.1</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>11.39</NetAmount>
+    <BuyerAccountingReference>KST-11-140</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-08</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4014 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>168</LineIdentifier>
+    <Note>Kreishaus Hildesheimer Straße</Note>
+    <Quantity>46.7</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>18.21</NetAmount>
+    <BuyerAccountingReference>KST-11-140</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-07</StartDate><EndDate>2026-11-07</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E4415*03</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4014 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>169</LineIdentifier>
+    <Note>Kreishaus Hildesheimer Straße</Note>
+    <Quantity>61.3</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>23.91</NetAmount>
+    <BuyerAccountingReference>KST-11-140</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-23</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E4415*03</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4014 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>170</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>19.1</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>7.45</NetAmount>
+    <BuyerAccountingReference>KST-11-140</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-23</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4014 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>171</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>37.5</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>20.25</NetAmount>
+    <BuyerAccountingReference>KST-11-140</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-19</StartDate><EndDate>2026-11-19</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4014 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>172</LineIdentifier>
+    <Note>Kreishaus Hildesheimer Straße</Note>
+    <Quantity>36.9</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>14.39</NetAmount>
+    <BuyerAccountingReference>KST-11-140</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-02</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E4415*03</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4014 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>173</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>26.2</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>14.15</NetAmount>
+    <BuyerAccountingReference>KST-11-140</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-28</StartDate><EndDate>2026-11-28</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4014 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>174</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>57.5</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>31.05</NetAmount>
+    <BuyerAccountingReference>KST-11-140</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-25</StartDate><EndDate>2026-11-25</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4014 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>175</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>27</Quantity>
+    <UnitCode>MIN</UnitCode>
+    <NetAmount>2.70</NetAmount>
+    <BuyerAccountingReference>KST-11-140</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-25</StartDate><EndDate>2026-11-25</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Blockiergebühr nach 4 Stunden Standzeit</Name><SellerIdentifier>LS-BLOCK</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4014 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>176</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>37.7</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>14.70</NetAmount>
+    <BuyerAccountingReference>KST-11-140</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-15</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4014 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>177</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>79</Quantity>
+    <UnitCode>MIN</UnitCode>
+    <NetAmount>7.90</NetAmount>
+    <BuyerAccountingReference>KST-11-140</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-15</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Blockiergebühr nach 4 Stunden Standzeit</Name><SellerIdentifier>LS-BLOCK</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4014 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>178</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>57.9</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>22.58</NetAmount>
+    <BuyerAccountingReference>KST-11-140</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-30</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4014 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>179</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>53.2</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>28.73</NetAmount>
+    <BuyerAccountingReference>KST-11-140</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-06</StartDate><EndDate>2026-11-06</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4014 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>180</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>MON</UnitCode>
+    <NetAmount>4.90</NetAmount>
+    <BuyerAccountingReference>KST-11-100</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-01</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>4.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Grundgebühr Ladekarte Flottentarif</Name><SellerIdentifier>LK-FLOTTE</SellerIdentifier><Attribute><Name>Kennzeichen</Name><Value>H-RH 4015 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>181</LineIdentifier>
+    <Note>Kreishaus Hildesheimer Straße</Note>
+    <Quantity>18.6</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>7.25</NetAmount>
+    <BuyerAccountingReference>KST-11-100</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-06</StartDate><EndDate>2026-11-06</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E4415*03</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4015 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>182</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>11.8</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>6.37</NetAmount>
+    <BuyerAccountingReference>KST-11-100</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-12</StartDate><EndDate>2026-11-12</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4015 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>183</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>20.2</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>10.91</NetAmount>
+    <BuyerAccountingReference>KST-11-100</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-26</StartDate><EndDate>2026-11-26</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4015 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>184</LineIdentifier>
+    <Note>Kreishaus Hildesheimer Straße</Note>
+    <Quantity>13.1</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>5.11</NetAmount>
+    <BuyerAccountingReference>KST-11-100</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-04</StartDate><EndDate>2026-11-04</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E4415*03</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4015 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>185</LineIdentifier>
+    <Note>Kreishaus Hildesheimer Straße</Note>
+    <Quantity>25</Quantity>
+    <UnitCode>MIN</UnitCode>
+    <NetAmount>2.50</NetAmount>
+    <BuyerAccountingReference>KST-11-100</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-04</StartDate><EndDate>2026-11-04</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Blockiergebühr nach 4 Stunden Standzeit</Name><SellerIdentifier>LS-BLOCK</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E4415*03</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4015 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>186</LineIdentifier>
+    <Note>Kreishaus Hildesheimer Straße</Note>
+    <Quantity>33.4</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>13.03</NetAmount>
+    <BuyerAccountingReference>KST-11-100</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-18</StartDate><EndDate>2026-11-18</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E4415*03</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4015 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>187</LineIdentifier>
+    <Note>Kreishaus Hildesheimer Straße</Note>
+    <Quantity>51.2</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>19.97</NetAmount>
+    <BuyerAccountingReference>KST-11-100</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-25</StartDate><EndDate>2026-11-25</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E4415*03</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4015 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>188</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>15</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>8.10</NetAmount>
+    <BuyerAccountingReference>KST-11-100</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-01</StartDate><EndDate>2026-11-01</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4015 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>189</LineIdentifier>
+    <Note>Rathaus Laatzen</Note>
+    <Quantity>49.4</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>19.27</NetAmount>
+    <BuyerAccountingReference>KST-11-100</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-18</StartDate><EndDate>2026-11-18</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E3307*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4015 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>190</LineIdentifier>
+    <Note>Rathaus Laatzen</Note>
+    <Quantity>28.4</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>11.08</NetAmount>
+    <BuyerAccountingReference>KST-11-100</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-13</StartDate><EndDate>2026-11-13</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E3307*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4015 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>191</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>46.5</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>25.11</NetAmount>
+    <BuyerAccountingReference>KST-11-100</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-19</StartDate><EndDate>2026-11-19</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4015 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>192</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>MON</UnitCode>
+    <NetAmount>4.90</NetAmount>
+    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-01</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>4.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Grundgebühr Ladekarte Flottentarif</Name><SellerIdentifier>LK-FLOTTE</SellerIdentifier><Attribute><Name>Kennzeichen</Name><Value>H-RH 4016 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>193</LineIdentifier>
+    <Note>Kreishaus Hildesheimer Straße</Note>
+    <Quantity>45.3</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>17.67</NetAmount>
+    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-13</StartDate><EndDate>2026-11-13</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E4415*03</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4016 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>194</LineIdentifier>
+    <Note>Rathaus Laatzen</Note>
+    <Quantity>29.9</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>11.66</NetAmount>
+    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-05</StartDate><EndDate>2026-11-05</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E3307*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4016 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>195</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>47.6</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>18.56</NetAmount>
+    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-07</StartDate><EndDate>2026-11-07</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4016 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>196</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>20.4</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>11.02</NetAmount>
+    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-16</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4016 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>197</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>70</Quantity>
+    <UnitCode>MIN</UnitCode>
+    <NetAmount>7.00</NetAmount>
+    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-16</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Blockiergebühr nach 4 Stunden Standzeit</Name><SellerIdentifier>LS-BLOCK</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4016 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>198</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>29.6</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>15.98</NetAmount>
+    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-14</StartDate><EndDate>2026-11-14</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4016 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>199</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>41.9</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>22.63</NetAmount>
+    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-05</StartDate><EndDate>2026-11-05</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4016 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>200</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>22.7</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>12.26</NetAmount>
+    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-13</StartDate><EndDate>2026-11-13</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4016 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>201</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>57.2</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>30.89</NetAmount>
+    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-27</StartDate><EndDate>2026-11-27</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4016 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>202</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>24.6</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>13.28</NetAmount>
+    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-22</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4016 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>203</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>MON</UnitCode>
+    <NetAmount>4.90</NetAmount>
+    <BuyerAccountingReference>KST-11-120</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-01</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>4.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Grundgebühr Ladekarte Flottentarif</Name><SellerIdentifier>LK-FLOTTE</SellerIdentifier><Attribute><Name>Kennzeichen</Name><Value>H-RH 4017 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>204</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>41.6</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>16.22</NetAmount>
+    <BuyerAccountingReference>KST-11-120</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-30</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4017 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>205</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>59.2</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>31.97</NetAmount>
+    <BuyerAccountingReference>KST-11-120</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-26</StartDate><EndDate>2026-11-26</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4017 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>206</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>89</Quantity>
+    <UnitCode>MIN</UnitCode>
+    <NetAmount>8.90</NetAmount>
+    <BuyerAccountingReference>KST-11-120</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-26</StartDate><EndDate>2026-11-26</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Blockiergebühr nach 4 Stunden Standzeit</Name><SellerIdentifier>LS-BLOCK</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4017 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>207</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>42.2</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>16.46</NetAmount>
+    <BuyerAccountingReference>KST-11-120</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-27</StartDate><EndDate>2026-11-27</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4017 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>208</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>33.8</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>13.18</NetAmount>
+    <BuyerAccountingReference>KST-11-120</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-30</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4017 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>209</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>59</Quantity>
+    <UnitCode>MIN</UnitCode>
+    <NetAmount>5.90</NetAmount>
+    <BuyerAccountingReference>KST-11-120</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-30</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Blockiergebühr nach 4 Stunden Standzeit</Name><SellerIdentifier>LS-BLOCK</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4017 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>210</LineIdentifier>
+    <Note>Kreishaus Hildesheimer Straße</Note>
+    <Quantity>40.9</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>15.95</NetAmount>
+    <BuyerAccountingReference>KST-11-120</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-25</StartDate><EndDate>2026-11-25</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E4415*03</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4017 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>211</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>25</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>13.50</NetAmount>
+    <BuyerAccountingReference>KST-11-120</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-17</StartDate><EndDate>2026-11-17</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4017 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>212</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>24.4</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>13.18</NetAmount>
+    <BuyerAccountingReference>KST-11-120</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-26</StartDate><EndDate>2026-11-26</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4017 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>213</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>36.8</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>14.35</NetAmount>
+    <BuyerAccountingReference>KST-11-120</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-21</StartDate><EndDate>2026-11-21</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4017 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>214</LineIdentifier>
+    <Note>Kreishaus Hildesheimer Straße</Note>
+    <Quantity>8.1</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>3.16</NetAmount>
+    <BuyerAccountingReference>KST-11-120</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-10</StartDate><EndDate>2026-11-10</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E4415*03</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4017 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>215</LineIdentifier>
+    <Note>Kreishaus Hildesheimer Straße</Note>
+    <Quantity>29</Quantity>
+    <UnitCode>MIN</UnitCode>
+    <NetAmount>2.90</NetAmount>
+    <BuyerAccountingReference>KST-11-120</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-10</StartDate><EndDate>2026-11-10</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Blockiergebühr nach 4 Stunden Standzeit</Name><SellerIdentifier>LS-BLOCK</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E4415*03</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4017 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>216</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>45.3</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>17.67</NetAmount>
+    <BuyerAccountingReference>KST-11-120</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-16</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4017 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>217</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>MON</UnitCode>
+    <NetAmount>4.90</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-01</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>4.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Grundgebühr Ladekarte Flottentarif</Name><SellerIdentifier>LK-FLOTTE</SellerIdentifier><Attribute><Name>Kennzeichen</Name><Value>H-RH 4018 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>218</LineIdentifier>
+    <Note>Kreishaus Hildesheimer Straße</Note>
+    <Quantity>23.5</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>9.17</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-19</StartDate><EndDate>2026-11-19</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E4415*03</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4018 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>219</LineIdentifier>
+    <Note>Kreishaus Hildesheimer Straße</Note>
+    <Quantity>55</Quantity>
+    <UnitCode>MIN</UnitCode>
+    <NetAmount>5.50</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-19</StartDate><EndDate>2026-11-19</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Blockiergebühr nach 4 Stunden Standzeit</Name><SellerIdentifier>LS-BLOCK</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E4415*03</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4018 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>220</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>58.2</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>22.70</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-02</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4018 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>221</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>23.1</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>9.01</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-30</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4018 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>222</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>45.7</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>17.82</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-25</StartDate><EndDate>2026-11-25</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4018 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>223</LineIdentifier>
+    <Note>Kreishaus Hildesheimer Straße</Note>
+    <Quantity>36.1</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>14.08</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-12</StartDate><EndDate>2026-11-12</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E4415*03</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4018 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>224</LineIdentifier>
+    <Note>Betriebshof Mittelfeld</Note>
+    <Quantity>19.3</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>10.42</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-19</StartDate><EndDate>2026-11-19</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom DC Schnellladen</Name><SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4018 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>225</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>10.5</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>4.10</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-20</StartDate><EndDate>2026-11-20</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4018 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>226</LineIdentifier>
+    <Note>Kreishaus Hildesheimer Straße</Note>
+    <Quantity>56.5</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>22.04</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-02</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E4415*03</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4018 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>227</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>16.1</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>6.28</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-03</StartDate><EndDate>2026-11-03</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4018 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>228</LineIdentifier>
+    <Note>Rathaus Laatzen</Note>
+    <Quantity>28</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>10.92</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-24</StartDate><EndDate>2026-11-24</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E3307*01</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4018 E</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>229</LineIdentifier>
+    <Note>Ladepark Am Raschplatz</Note>
+    <Quantity>13.2</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>5.15</NetAmount>
+    <BuyerAccountingReference>KST-11-130</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-23</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ladestrom AC</Name><SellerIdentifier>LS-AC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E1042*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4018 E</Value></Attribute></ItemInformation>
+  </Line>
+</BillingDocument>

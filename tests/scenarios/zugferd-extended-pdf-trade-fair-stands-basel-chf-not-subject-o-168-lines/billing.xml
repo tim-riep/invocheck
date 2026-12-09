@@ -1,0 +1,1749 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A stand builder at Lake Constance bills the Swiss organiser of a
+     medical technology fair in Basel for twelve exhibition stands in a
+     ZUGFeRD invoice of the profile EXTENDED embedded in a PDF
+     (factur-x.xml), in CHF: a service connected with an event abroad for
+     a business customer, so not subject to German VAT (O) in all 168
+     lines, the seller with its tax number (BT-32) and no VAT identifier,
+     the Swiss buyer without one. Floor space and printed panels in square
+     metres (MTK), power rails in metres (MTR), metered electricity in
+     kilowatt hours (KWH), fridges per day (DAY), assembly in hours (HUR)
+     and transport in kilometres (KMT), every line with a note naming the
+     stand and exhibitor; an early booking discount as special agreement
+     (64) on three stands, a discount (95) on the document, the storage of
+     empties as special handling (SH) and an advance deducted. Made up
+     for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>MBS-2026-0917</DocumentNumber>
+  <IssueDate>2026-11-27</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>CHF</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-27</PaymentDueDate>
+  <BuyerReference>MEDTEC-BS-26 / Standbau</BuyerReference>
+  <ProjectReference>MEDTEC BASEL 2026</ProjectReference>
+  <ContractReference>RV-STANDBAU-2026-03</ContractReference>
+  <PurchaseOrderReference>PO-26-04417</PurchaseOrderReference>
+  <PaymentTerms>Zahlbar innerhalb von 30 Tagen netto. Anzahlung von 60'000.00 CHF vom 02.10.2026 abgezogen.</PaymentTerms>
+  <Note><SubjectCode>AAI</SubjectCode><Content>Leistungsort Basel (Schweiz) nach § 3a Abs. 2 UStG; in Deutschland nicht steuerbar.</Content></Note>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended</SpecificationIdentifier></ProcessControl>
+  <PrecedingDocument><Reference>MBS-2026-0688</Reference><IssueDate>2026-10-02</IssueDate></PrecedingDocument>
+  <Seller>
+    <Name>Messebau Seerhein GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 381552</LegalRegistrationIdentifier>
+    <TaxRegistrationIdentifier>09/140/47715</TaxRegistrationIdentifier>
+    <ElectronicAddress schemeID="EM">rechnung@messebau-seerhein.example</ElectronicAddress>
+    <PostalAddress><Line1>Reichenaustraße 212</Line1><City>Konstanz</City><PostCode>78467</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Projektleitung Messen Schweiz</ContactPoint><Telephone>+49 7531 690 440</Telephone><Email>projekte@messebau-seerhein.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>MedTec Fair Basel AG</Name>
+    <ElectronicAddress schemeID="EM">kreditoren@medtec-fair.example</ElectronicAddress>
+    <PostalAddress><Line1>Messeplatz 25</Line1><City>Basel</City><PostCode>4058</PostCode><CountryCode>CH</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <RecipientName>Messe Basel, Anlieferung Tor 3</RecipientName>
+    <ActualDeliveryDate>2026-11-16</ActualDeliveryDate>
+    <Address><Line1>Riehenstrasse 101</Line1><City>Basel</City><PostCode>4058</PostCode><CountryCode>CH</CountryCode></Address>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>MBS-2026-0917</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE41690500010024418805</AccountIdentifier><AccountName>Messebau Seerhein GmbH</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>3454.46</Amount><BaseAmount>172723.00</BaseAmount><Percentage>2</Percentage><VATCategoryCode>O</VATCategoryCode><Reason>Rahmenvertragsrabatt</Reason><ReasonCode>95</ReasonCode></DocumentAllowance>
+  <DocumentCharge><Amount>1450.00</Amount><VATCategoryCode>O</VATCategoryCode><Reason>Leergutlagerung während der Messe</Reason><ReasonCode>SH</ReasonCode></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>172723.00</LineNetTotal>
+    <AllowanceTotal>3454.46</AllowanceTotal>
+    <ChargeTotal>1450.00</ChargeTotal>
+    <TotalWithoutVAT>170718.54</TotalWithoutVAT>
+    <VATTotal>0.00</VATTotal>
+    <TotalWithVAT>170718.54</TotalWithVAT>
+    <PaidAmount>60000.00</PaidAmount>
+    <AmountDue>110718.54</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>170718.54</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>O</VATCategoryCode><ExemptionReason>Nicht im Inland steuerbare Leistung, Leistungsort Schweiz</ExemptionReason></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Note>Stand A14, Precimed AG</Note>
+    <Quantity>60</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>2125.20</NetAmount>
+    <Allowance><Amount>184.80</Amount><BaseAmount>2310.00</BaseAmount><Percentage>8</Percentage><Reason>Frühbucherrabatt</Reason><ReasonCode>64</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>38.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Systemstand Rahmenbau, Fläche</Name><SellerIdentifier>MB-A14-001</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Note>Stand A14, Precimed AG</Note>
+    <Quantity>71</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>695.80</NetAmount>
+    <PriceDetails><NetPrice>9.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Teppichboden Rips, verlegt</Name><SellerIdentifier>MB-A14-002</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Note>Stand A14, Precimed AG</Note>
+    <Quantity>77</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>1724.80</NetAmount>
+    <PriceDetails><NetPrice>22.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Doppelboden 10 cm mit Kabelkanal</Name><SellerIdentifier>MB-A14-003</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Note>Stand A14, Precimed AG</Note>
+    <Quantity>23</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>335.80</NetAmount>
+    <PriceDetails><NetPrice>14.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Stromschiene mit Strahlern</Name><SellerIdentifier>MB-A14-004</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Note>Stand A14, Precimed AG</Note>
+    <Quantity>11</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>506.00</NetAmount>
+    <PriceDetails><NetPrice>46.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Blende bedruckt, Digitaldruck</Name><SellerIdentifier>MB-A14-005</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>6</LineIdentifier>
+    <Note>Stand A14, Precimed AG</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>370.00</NetAmount>
+    <PriceDetails><NetPrice>185.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Lagerkabine abschließbar</Name><SellerIdentifier>MB-A14-006</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>7</LineIdentifier>
+    <Note>Stand A14, Precimed AG</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>720.00</NetAmount>
+    <PriceDetails><NetPrice>240.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Theke mit Glasvitrine</Name><SellerIdentifier>MB-A14-007</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>8</LineIdentifier>
+    <Note>Stand A14, Precimed AG</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>74.00</NetAmount>
+    <PriceDetails><NetPrice>18.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Barhocker Leder</Name><SellerIdentifier>MB-A14-008</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>9</LineIdentifier>
+    <Note>Stand A14, Precimed AG</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>84.00</NetAmount>
+    <PriceDetails><NetPrice>42.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Besprechungstisch rund</Name><SellerIdentifier>MB-A14-009</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>10</LineIdentifier>
+    <Note>Stand A14, Precimed AG</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>60.00</NetAmount>
+    <PriceDetails><NetPrice>12.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Kühlschrank 140 l, Miete Messedauer</Name><SellerIdentifier>MB-A14-010</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>11</LineIdentifier>
+    <Note>Stand A14, Precimed AG</Note>
+    <Quantity>931</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>391.02</NetAmount>
+    <PriceDetails><NetPrice>0.42</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Stromverbrauch laut Zähler</Name><SellerIdentifier>MB-A14-011</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>12</LineIdentifier>
+    <Note>Stand A14, Precimed AG</Note>
+    <Quantity>28</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>1904.00</NetAmount>
+    <PriceDetails><NetPrice>68.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Aufbau Monteure</Name><SellerIdentifier>MB-A14-012</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>13</LineIdentifier>
+    <Note>Stand A14, Precimed AG</Note>
+    <Quantity>15</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>1020.00</NetAmount>
+    <PriceDetails><NetPrice>68.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Abbau Monteure</Name><SellerIdentifier>MB-A14-013</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>14</LineIdentifier>
+    <Note>Stand B07, Hydrotec Sàrl</Note>
+    <Quantity>55</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>2117.50</NetAmount>
+    <PriceDetails><NetPrice>38.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Systemstand Rahmenbau, Fläche</Name><SellerIdentifier>MB-B07-001</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>15</LineIdentifier>
+    <Note>Stand B07, Hydrotec Sàrl</Note>
+    <Quantity>44</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>431.20</NetAmount>
+    <PriceDetails><NetPrice>9.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Teppichboden Rips, verlegt</Name><SellerIdentifier>MB-B07-002</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>16</LineIdentifier>
+    <Note>Stand B07, Hydrotec Sàrl</Note>
+    <Quantity>57</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>1276.80</NetAmount>
+    <PriceDetails><NetPrice>22.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Doppelboden 10 cm mit Kabelkanal</Name><SellerIdentifier>MB-B07-003</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>17</LineIdentifier>
+    <Note>Stand B07, Hydrotec Sàrl</Note>
+    <Quantity>11</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>160.60</NetAmount>
+    <PriceDetails><NetPrice>14.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Stromschiene mit Strahlern</Name><SellerIdentifier>MB-B07-004</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>18</LineIdentifier>
+    <Note>Stand B07, Hydrotec Sàrl</Note>
+    <Quantity>14.9</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>685.40</NetAmount>
+    <PriceDetails><NetPrice>46.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Blende bedruckt, Digitaldruck</Name><SellerIdentifier>MB-B07-005</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>19</LineIdentifier>
+    <Note>Stand B07, Hydrotec Sàrl</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>185.00</NetAmount>
+    <PriceDetails><NetPrice>185.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Lagerkabine abschließbar</Name><SellerIdentifier>MB-B07-006</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>20</LineIdentifier>
+    <Note>Stand B07, Hydrotec Sàrl</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>480.00</NetAmount>
+    <PriceDetails><NetPrice>240.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Theke mit Glasvitrine</Name><SellerIdentifier>MB-B07-007</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>21</LineIdentifier>
+    <Note>Stand B07, Hydrotec Sàrl</Note>
+    <Quantity>10</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>185.00</NetAmount>
+    <PriceDetails><NetPrice>18.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Barhocker Leder</Name><SellerIdentifier>MB-B07-008</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>22</LineIdentifier>
+    <Note>Stand B07, Hydrotec Sàrl</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>168.00</NetAmount>
+    <PriceDetails><NetPrice>42.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Besprechungstisch rund</Name><SellerIdentifier>MB-B07-009</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>23</LineIdentifier>
+    <Note>Stand B07, Hydrotec Sàrl</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>60.00</NetAmount>
+    <PriceDetails><NetPrice>12.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Kühlschrank 140 l, Miete Messedauer</Name><SellerIdentifier>MB-B07-010</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>24</LineIdentifier>
+    <Note>Stand B07, Hydrotec Sàrl</Note>
+    <Quantity>601</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>252.42</NetAmount>
+    <PriceDetails><NetPrice>0.42</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Stromverbrauch laut Zähler</Name><SellerIdentifier>MB-B07-011</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>25</LineIdentifier>
+    <Note>Stand B07, Hydrotec Sàrl</Note>
+    <Quantity>33</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>2244.00</NetAmount>
+    <PriceDetails><NetPrice>68.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Aufbau Monteure</Name><SellerIdentifier>MB-B07-012</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>26</LineIdentifier>
+    <Note>Stand B07, Hydrotec Sàrl</Note>
+    <Quantity>15</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>1020.00</NetAmount>
+    <PriceDetails><NetPrice>68.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Abbau Monteure</Name><SellerIdentifier>MB-B07-013</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>27</LineIdentifier>
+    <Note>Stand B22, Lindner Robotics AG</Note>
+    <Quantity>78</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>3003.00</NetAmount>
+    <PriceDetails><NetPrice>38.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Systemstand Rahmenbau, Fläche</Name><SellerIdentifier>MB-B22-001</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>28</LineIdentifier>
+    <Note>Stand B22, Lindner Robotics AG</Note>
+    <Quantity>43</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>421.40</NetAmount>
+    <PriceDetails><NetPrice>9.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Teppichboden Rips, verlegt</Name><SellerIdentifier>MB-B22-002</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>29</LineIdentifier>
+    <Note>Stand B22, Lindner Robotics AG</Note>
+    <Quantity>81</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>1814.40</NetAmount>
+    <PriceDetails><NetPrice>22.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Doppelboden 10 cm mit Kabelkanal</Name><SellerIdentifier>MB-B22-003</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>30</LineIdentifier>
+    <Note>Stand B22, Lindner Robotics AG</Note>
+    <Quantity>30</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>438.00</NetAmount>
+    <PriceDetails><NetPrice>14.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Stromschiene mit Strahlern</Name><SellerIdentifier>MB-B22-004</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>31</LineIdentifier>
+    <Note>Stand B22, Lindner Robotics AG</Note>
+    <Quantity>6.8</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>312.80</NetAmount>
+    <PriceDetails><NetPrice>46.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Blende bedruckt, Digitaldruck</Name><SellerIdentifier>MB-B22-005</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>32</LineIdentifier>
+    <Note>Stand B22, Lindner Robotics AG</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>185.00</NetAmount>
+    <PriceDetails><NetPrice>185.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Lagerkabine abschließbar</Name><SellerIdentifier>MB-B22-006</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>33</LineIdentifier>
+    <Note>Stand B22, Lindner Robotics AG</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>240.00</NetAmount>
+    <PriceDetails><NetPrice>240.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Theke mit Glasvitrine</Name><SellerIdentifier>MB-B22-007</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>34</LineIdentifier>
+    <Note>Stand B22, Lindner Robotics AG</Note>
+    <Quantity>10</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>185.00</NetAmount>
+    <PriceDetails><NetPrice>18.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Barhocker Leder</Name><SellerIdentifier>MB-B22-008</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>35</LineIdentifier>
+    <Note>Stand B22, Lindner Robotics AG</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>126.00</NetAmount>
+    <PriceDetails><NetPrice>42.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Besprechungstisch rund</Name><SellerIdentifier>MB-B22-009</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>36</LineIdentifier>
+    <Note>Stand B22, Lindner Robotics AG</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>60.00</NetAmount>
+    <PriceDetails><NetPrice>12.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Kühlschrank 140 l, Miete Messedauer</Name><SellerIdentifier>MB-B22-010</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>37</LineIdentifier>
+    <Note>Stand B22, Lindner Robotics AG</Note>
+    <Quantity>239</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>100.38</NetAmount>
+    <PriceDetails><NetPrice>0.42</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Stromverbrauch laut Zähler</Name><SellerIdentifier>MB-B22-011</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>38</LineIdentifier>
+    <Note>Stand B22, Lindner Robotics AG</Note>
+    <Quantity>52</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>3536.00</NetAmount>
+    <PriceDetails><NetPrice>68.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Aufbau Monteure</Name><SellerIdentifier>MB-B22-012</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>39</LineIdentifier>
+    <Note>Stand B22, Lindner Robotics AG</Note>
+    <Quantity>13</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>884.00</NetAmount>
+    <PriceDetails><NetPrice>68.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Abbau Monteure</Name><SellerIdentifier>MB-B22-013</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>40</LineIdentifier>
+    <Note>Stand C03, Alpenlab GmbH</Note>
+    <Quantity>25</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>962.50</NetAmount>
+    <PriceDetails><NetPrice>38.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Systemstand Rahmenbau, Fläche</Name><SellerIdentifier>MB-C03-001</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>41</LineIdentifier>
+    <Note>Stand C03, Alpenlab GmbH</Note>
+    <Quantity>88</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>862.40</NetAmount>
+    <PriceDetails><NetPrice>9.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Teppichboden Rips, verlegt</Name><SellerIdentifier>MB-C03-002</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>42</LineIdentifier>
+    <Note>Stand C03, Alpenlab GmbH</Note>
+    <Quantity>37</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>828.80</NetAmount>
+    <PriceDetails><NetPrice>22.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Doppelboden 10 cm mit Kabelkanal</Name><SellerIdentifier>MB-C03-003</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>43</LineIdentifier>
+    <Note>Stand C03, Alpenlab GmbH</Note>
+    <Quantity>24</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>350.40</NetAmount>
+    <PriceDetails><NetPrice>14.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Stromschiene mit Strahlern</Name><SellerIdentifier>MB-C03-004</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>44</LineIdentifier>
+    <Note>Stand C03, Alpenlab GmbH</Note>
+    <Quantity>8.8</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>404.80</NetAmount>
+    <PriceDetails><NetPrice>46.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Blende bedruckt, Digitaldruck</Name><SellerIdentifier>MB-C03-005</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>45</LineIdentifier>
+    <Note>Stand C03, Alpenlab GmbH</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>370.00</NetAmount>
+    <PriceDetails><NetPrice>185.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Lagerkabine abschließbar</Name><SellerIdentifier>MB-C03-006</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>46</LineIdentifier>
+    <Note>Stand C03, Alpenlab GmbH</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>720.00</NetAmount>
+    <PriceDetails><NetPrice>240.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Theke mit Glasvitrine</Name><SellerIdentifier>MB-C03-007</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>47</LineIdentifier>
+    <Note>Stand C03, Alpenlab GmbH</Note>
+    <Quantity>7</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>129.50</NetAmount>
+    <PriceDetails><NetPrice>18.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Barhocker Leder</Name><SellerIdentifier>MB-C03-008</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>48</LineIdentifier>
+    <Note>Stand C03, Alpenlab GmbH</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>126.00</NetAmount>
+    <PriceDetails><NetPrice>42.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Besprechungstisch rund</Name><SellerIdentifier>MB-C03-009</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>49</LineIdentifier>
+    <Note>Stand C03, Alpenlab GmbH</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>60.00</NetAmount>
+    <PriceDetails><NetPrice>12.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Kühlschrank 140 l, Miete Messedauer</Name><SellerIdentifier>MB-C03-010</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>50</LineIdentifier>
+    <Note>Stand C03, Alpenlab GmbH</Note>
+    <Quantity>473</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>198.66</NetAmount>
+    <PriceDetails><NetPrice>0.42</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Stromverbrauch laut Zähler</Name><SellerIdentifier>MB-C03-011</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>51</LineIdentifier>
+    <Note>Stand C03, Alpenlab GmbH</Note>
+    <Quantity>64</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>4352.00</NetAmount>
+    <PriceDetails><NetPrice>68.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Aufbau Monteure</Name><SellerIdentifier>MB-C03-012</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>52</LineIdentifier>
+    <Note>Stand C03, Alpenlab GmbH</Note>
+    <Quantity>25</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>1700.00</NetAmount>
+    <PriceDetails><NetPrice>68.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Abbau Monteure</Name><SellerIdentifier>MB-C03-013</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>53</LineIdentifier>
+    <Note>Stand C18, Rheinfeld Pharma AG</Note>
+    <Quantity>74</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>2621.08</NetAmount>
+    <Allowance><Amount>227.92</Amount><BaseAmount>2849.00</BaseAmount><Percentage>8</Percentage><Reason>Frühbucherrabatt</Reason><ReasonCode>64</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>38.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Systemstand Rahmenbau, Fläche</Name><SellerIdentifier>MB-C18-001</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>54</LineIdentifier>
+    <Note>Stand C18, Rheinfeld Pharma AG</Note>
+    <Quantity>40</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>392.00</NetAmount>
+    <PriceDetails><NetPrice>9.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Teppichboden Rips, verlegt</Name><SellerIdentifier>MB-C18-002</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>55</LineIdentifier>
+    <Note>Stand C18, Rheinfeld Pharma AG</Note>
+    <Quantity>45</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>1008.00</NetAmount>
+    <PriceDetails><NetPrice>22.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Doppelboden 10 cm mit Kabelkanal</Name><SellerIdentifier>MB-C18-003</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>56</LineIdentifier>
+    <Note>Stand C18, Rheinfeld Pharma AG</Note>
+    <Quantity>24</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>350.40</NetAmount>
+    <PriceDetails><NetPrice>14.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Stromschiene mit Strahlern</Name><SellerIdentifier>MB-C18-004</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>57</LineIdentifier>
+    <Note>Stand C18, Rheinfeld Pharma AG</Note>
+    <Quantity>16.7</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>768.20</NetAmount>
+    <PriceDetails><NetPrice>46.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Blende bedruckt, Digitaldruck</Name><SellerIdentifier>MB-C18-005</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>58</LineIdentifier>
+    <Note>Stand C18, Rheinfeld Pharma AG</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>370.00</NetAmount>
+    <PriceDetails><NetPrice>185.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Lagerkabine abschließbar</Name><SellerIdentifier>MB-C18-006</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>59</LineIdentifier>
+    <Note>Stand C18, Rheinfeld Pharma AG</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>720.00</NetAmount>
+    <PriceDetails><NetPrice>240.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Theke mit Glasvitrine</Name><SellerIdentifier>MB-C18-007</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>60</LineIdentifier>
+    <Note>Stand C18, Rheinfeld Pharma AG</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>92.50</NetAmount>
+    <PriceDetails><NetPrice>18.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Barhocker Leder</Name><SellerIdentifier>MB-C18-008</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>61</LineIdentifier>
+    <Note>Stand C18, Rheinfeld Pharma AG</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>84.00</NetAmount>
+    <PriceDetails><NetPrice>42.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Besprechungstisch rund</Name><SellerIdentifier>MB-C18-009</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>62</LineIdentifier>
+    <Note>Stand C18, Rheinfeld Pharma AG</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>60.00</NetAmount>
+    <PriceDetails><NetPrice>12.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Kühlschrank 140 l, Miete Messedauer</Name><SellerIdentifier>MB-C18-010</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>63</LineIdentifier>
+    <Note>Stand C18, Rheinfeld Pharma AG</Note>
+    <Quantity>574</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>241.08</NetAmount>
+    <PriceDetails><NetPrice>0.42</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Stromverbrauch laut Zähler</Name><SellerIdentifier>MB-C18-011</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>64</LineIdentifier>
+    <Note>Stand C18, Rheinfeld Pharma AG</Note>
+    <Quantity>26</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>1768.00</NetAmount>
+    <PriceDetails><NetPrice>68.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Aufbau Monteure</Name><SellerIdentifier>MB-C18-012</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>65</LineIdentifier>
+    <Note>Stand C18, Rheinfeld Pharma AG</Note>
+    <Quantity>32</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>2176.00</NetAmount>
+    <PriceDetails><NetPrice>68.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Abbau Monteure</Name><SellerIdentifier>MB-C18-013</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>66</LineIdentifier>
+    <Note>Stand D11, Novaglas SA</Note>
+    <Quantity>29</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>1116.50</NetAmount>
+    <PriceDetails><NetPrice>38.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Systemstand Rahmenbau, Fläche</Name><SellerIdentifier>MB-D11-001</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>67</LineIdentifier>
+    <Note>Stand D11, Novaglas SA</Note>
+    <Quantity>42</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>411.60</NetAmount>
+    <PriceDetails><NetPrice>9.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Teppichboden Rips, verlegt</Name><SellerIdentifier>MB-D11-002</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>68</LineIdentifier>
+    <Note>Stand D11, Novaglas SA</Note>
+    <Quantity>69</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>1545.60</NetAmount>
+    <PriceDetails><NetPrice>22.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Doppelboden 10 cm mit Kabelkanal</Name><SellerIdentifier>MB-D11-003</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>69</LineIdentifier>
+    <Note>Stand D11, Novaglas SA</Note>
+    <Quantity>24</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>350.40</NetAmount>
+    <PriceDetails><NetPrice>14.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Stromschiene mit Strahlern</Name><SellerIdentifier>MB-D11-004</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>70</LineIdentifier>
+    <Note>Stand D11, Novaglas SA</Note>
+    <Quantity>12.9</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>593.40</NetAmount>
+    <PriceDetails><NetPrice>46.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Blende bedruckt, Digitaldruck</Name><SellerIdentifier>MB-D11-005</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>71</LineIdentifier>
+    <Note>Stand D11, Novaglas SA</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>370.00</NetAmount>
+    <PriceDetails><NetPrice>185.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Lagerkabine abschließbar</Name><SellerIdentifier>MB-D11-006</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>72</LineIdentifier>
+    <Note>Stand D11, Novaglas SA</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>240.00</NetAmount>
+    <PriceDetails><NetPrice>240.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Theke mit Glasvitrine</Name><SellerIdentifier>MB-D11-007</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>73</LineIdentifier>
+    <Note>Stand D11, Novaglas SA</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>148.00</NetAmount>
+    <PriceDetails><NetPrice>18.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Barhocker Leder</Name><SellerIdentifier>MB-D11-008</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>74</LineIdentifier>
+    <Note>Stand D11, Novaglas SA</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>84.00</NetAmount>
+    <PriceDetails><NetPrice>42.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Besprechungstisch rund</Name><SellerIdentifier>MB-D11-009</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>75</LineIdentifier>
+    <Note>Stand D11, Novaglas SA</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>60.00</NetAmount>
+    <PriceDetails><NetPrice>12.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Kühlschrank 140 l, Miete Messedauer</Name><SellerIdentifier>MB-D11-010</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>76</LineIdentifier>
+    <Note>Stand D11, Novaglas SA</Note>
+    <Quantity>716</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>300.72</NetAmount>
+    <PriceDetails><NetPrice>0.42</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Stromverbrauch laut Zähler</Name><SellerIdentifier>MB-D11-011</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>77</LineIdentifier>
+    <Note>Stand D11, Novaglas SA</Note>
+    <Quantity>56</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>3808.00</NetAmount>
+    <PriceDetails><NetPrice>68.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Aufbau Monteure</Name><SellerIdentifier>MB-D11-012</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>78</LineIdentifier>
+    <Note>Stand D11, Novaglas SA</Note>
+    <Quantity>22</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>1496.00</NetAmount>
+    <PriceDetails><NetPrice>68.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Abbau Monteure</Name><SellerIdentifier>MB-D11-013</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>79</LineIdentifier>
+    <Note>Stand D25, Seetal Sensorik AG</Note>
+    <Quantity>94</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>3619.00</NetAmount>
+    <PriceDetails><NetPrice>38.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Systemstand Rahmenbau, Fläche</Name><SellerIdentifier>MB-D25-001</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>80</LineIdentifier>
+    <Note>Stand D25, Seetal Sensorik AG</Note>
+    <Quantity>64</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>627.20</NetAmount>
+    <PriceDetails><NetPrice>9.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Teppichboden Rips, verlegt</Name><SellerIdentifier>MB-D25-002</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>81</LineIdentifier>
+    <Note>Stand D25, Seetal Sensorik AG</Note>
+    <Quantity>66</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>1478.40</NetAmount>
+    <PriceDetails><NetPrice>22.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Doppelboden 10 cm mit Kabelkanal</Name><SellerIdentifier>MB-D25-003</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>82</LineIdentifier>
+    <Note>Stand D25, Seetal Sensorik AG</Note>
+    <Quantity>7</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>102.20</NetAmount>
+    <PriceDetails><NetPrice>14.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Stromschiene mit Strahlern</Name><SellerIdentifier>MB-D25-004</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>83</LineIdentifier>
+    <Note>Stand D25, Seetal Sensorik AG</Note>
+    <Quantity>10.8</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>496.80</NetAmount>
+    <PriceDetails><NetPrice>46.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Blende bedruckt, Digitaldruck</Name><SellerIdentifier>MB-D25-005</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>84</LineIdentifier>
+    <Note>Stand D25, Seetal Sensorik AG</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>185.00</NetAmount>
+    <PriceDetails><NetPrice>185.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Lagerkabine abschließbar</Name><SellerIdentifier>MB-D25-006</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>85</LineIdentifier>
+    <Note>Stand D25, Seetal Sensorik AG</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>480.00</NetAmount>
+    <PriceDetails><NetPrice>240.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Theke mit Glasvitrine</Name><SellerIdentifier>MB-D25-007</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>86</LineIdentifier>
+    <Note>Stand D25, Seetal Sensorik AG</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>92.50</NetAmount>
+    <PriceDetails><NetPrice>18.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Barhocker Leder</Name><SellerIdentifier>MB-D25-008</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>87</LineIdentifier>
+    <Note>Stand D25, Seetal Sensorik AG</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>84.00</NetAmount>
+    <PriceDetails><NetPrice>42.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Besprechungstisch rund</Name><SellerIdentifier>MB-D25-009</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>88</LineIdentifier>
+    <Note>Stand D25, Seetal Sensorik AG</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>60.00</NetAmount>
+    <PriceDetails><NetPrice>12.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Kühlschrank 140 l, Miete Messedauer</Name><SellerIdentifier>MB-D25-010</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>89</LineIdentifier>
+    <Note>Stand D25, Seetal Sensorik AG</Note>
+    <Quantity>406</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>170.52</NetAmount>
+    <PriceDetails><NetPrice>0.42</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Stromverbrauch laut Zähler</Name><SellerIdentifier>MB-D25-011</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>90</LineIdentifier>
+    <Note>Stand D25, Seetal Sensorik AG</Note>
+    <Quantity>29</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>1972.00</NetAmount>
+    <PriceDetails><NetPrice>68.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Aufbau Monteure</Name><SellerIdentifier>MB-D25-012</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>91</LineIdentifier>
+    <Note>Stand D25, Seetal Sensorik AG</Note>
+    <Quantity>22</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>1496.00</NetAmount>
+    <PriceDetails><NetPrice>68.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Abbau Monteure</Name><SellerIdentifier>MB-D25-013</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>92</LineIdentifier>
+    <Note>Stand E02, Juramedic SA</Note>
+    <Quantity>37</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>1424.50</NetAmount>
+    <PriceDetails><NetPrice>38.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Systemstand Rahmenbau, Fläche</Name><SellerIdentifier>MB-E02-001</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>93</LineIdentifier>
+    <Note>Stand E02, Juramedic SA</Note>
+    <Quantity>49</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>480.20</NetAmount>
+    <PriceDetails><NetPrice>9.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Teppichboden Rips, verlegt</Name><SellerIdentifier>MB-E02-002</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>94</LineIdentifier>
+    <Note>Stand E02, Juramedic SA</Note>
+    <Quantity>78</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>1747.20</NetAmount>
+    <PriceDetails><NetPrice>22.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Doppelboden 10 cm mit Kabelkanal</Name><SellerIdentifier>MB-E02-003</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>95</LineIdentifier>
+    <Note>Stand E02, Juramedic SA</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>116.80</NetAmount>
+    <PriceDetails><NetPrice>14.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Stromschiene mit Strahlern</Name><SellerIdentifier>MB-E02-004</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>96</LineIdentifier>
+    <Note>Stand E02, Juramedic SA</Note>
+    <Quantity>13.8</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>634.80</NetAmount>
+    <PriceDetails><NetPrice>46.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Blende bedruckt, Digitaldruck</Name><SellerIdentifier>MB-E02-005</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>97</LineIdentifier>
+    <Note>Stand E02, Juramedic SA</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>370.00</NetAmount>
+    <PriceDetails><NetPrice>185.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Lagerkabine abschließbar</Name><SellerIdentifier>MB-E02-006</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>98</LineIdentifier>
+    <Note>Stand E02, Juramedic SA</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>240.00</NetAmount>
+    <PriceDetails><NetPrice>240.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Theke mit Glasvitrine</Name><SellerIdentifier>MB-E02-007</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>99</LineIdentifier>
+    <Note>Stand E02, Juramedic SA</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>92.50</NetAmount>
+    <PriceDetails><NetPrice>18.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Barhocker Leder</Name><SellerIdentifier>MB-E02-008</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>100</LineIdentifier>
+    <Note>Stand E02, Juramedic SA</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>126.00</NetAmount>
+    <PriceDetails><NetPrice>42.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Besprechungstisch rund</Name><SellerIdentifier>MB-E02-009</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>101</LineIdentifier>
+    <Note>Stand E02, Juramedic SA</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>60.00</NetAmount>
+    <PriceDetails><NetPrice>12.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Kühlschrank 140 l, Miete Messedauer</Name><SellerIdentifier>MB-E02-010</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>102</LineIdentifier>
+    <Note>Stand E02, Juramedic SA</Note>
+    <Quantity>526</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>220.92</NetAmount>
+    <PriceDetails><NetPrice>0.42</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Stromverbrauch laut Zähler</Name><SellerIdentifier>MB-E02-011</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>103</LineIdentifier>
+    <Note>Stand E02, Juramedic SA</Note>
+    <Quantity>56</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>3808.00</NetAmount>
+    <PriceDetails><NetPrice>68.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Aufbau Monteure</Name><SellerIdentifier>MB-E02-012</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>104</LineIdentifier>
+    <Note>Stand E02, Juramedic SA</Note>
+    <Quantity>20</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>1360.00</NetAmount>
+    <PriceDetails><NetPrice>68.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Abbau Monteure</Name><SellerIdentifier>MB-E02-013</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>105</LineIdentifier>
+    <Note>Stand E19, Bodensee Analytik GmbH</Note>
+    <Quantity>27</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>1039.50</NetAmount>
+    <PriceDetails><NetPrice>38.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Systemstand Rahmenbau, Fläche</Name><SellerIdentifier>MB-E19-001</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>106</LineIdentifier>
+    <Note>Stand E19, Bodensee Analytik GmbH</Note>
+    <Quantity>89</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>872.20</NetAmount>
+    <PriceDetails><NetPrice>9.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Teppichboden Rips, verlegt</Name><SellerIdentifier>MB-E19-002</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>107</LineIdentifier>
+    <Note>Stand E19, Bodensee Analytik GmbH</Note>
+    <Quantity>71</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>1590.40</NetAmount>
+    <PriceDetails><NetPrice>22.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Doppelboden 10 cm mit Kabelkanal</Name><SellerIdentifier>MB-E19-003</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>108</LineIdentifier>
+    <Note>Stand E19, Bodensee Analytik GmbH</Note>
+    <Quantity>14</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>204.40</NetAmount>
+    <PriceDetails><NetPrice>14.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Stromschiene mit Strahlern</Name><SellerIdentifier>MB-E19-004</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>109</LineIdentifier>
+    <Note>Stand E19, Bodensee Analytik GmbH</Note>
+    <Quantity>14.4</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>662.40</NetAmount>
+    <PriceDetails><NetPrice>46.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Blende bedruckt, Digitaldruck</Name><SellerIdentifier>MB-E19-005</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>110</LineIdentifier>
+    <Note>Stand E19, Bodensee Analytik GmbH</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>370.00</NetAmount>
+    <PriceDetails><NetPrice>185.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Lagerkabine abschließbar</Name><SellerIdentifier>MB-E19-006</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>111</LineIdentifier>
+    <Note>Stand E19, Bodensee Analytik GmbH</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>480.00</NetAmount>
+    <PriceDetails><NetPrice>240.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Theke mit Glasvitrine</Name><SellerIdentifier>MB-E19-007</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>112</LineIdentifier>
+    <Note>Stand E19, Bodensee Analytik GmbH</Note>
+    <Quantity>12</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>222.00</NetAmount>
+    <PriceDetails><NetPrice>18.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Barhocker Leder</Name><SellerIdentifier>MB-E19-008</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>113</LineIdentifier>
+    <Note>Stand E19, Bodensee Analytik GmbH</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>84.00</NetAmount>
+    <PriceDetails><NetPrice>42.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Besprechungstisch rund</Name><SellerIdentifier>MB-E19-009</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>114</LineIdentifier>
+    <Note>Stand E19, Bodensee Analytik GmbH</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>60.00</NetAmount>
+    <PriceDetails><NetPrice>12.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Kühlschrank 140 l, Miete Messedauer</Name><SellerIdentifier>MB-E19-010</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>115</LineIdentifier>
+    <Note>Stand E19, Bodensee Analytik GmbH</Note>
+    <Quantity>792</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>332.64</NetAmount>
+    <PriceDetails><NetPrice>0.42</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Stromverbrauch laut Zähler</Name><SellerIdentifier>MB-E19-011</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>116</LineIdentifier>
+    <Note>Stand E19, Bodensee Analytik GmbH</Note>
+    <Quantity>53</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>3604.00</NetAmount>
+    <PriceDetails><NetPrice>68.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Aufbau Monteure</Name><SellerIdentifier>MB-E19-012</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>117</LineIdentifier>
+    <Note>Stand E19, Bodensee Analytik GmbH</Note>
+    <Quantity>28</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>1904.00</NetAmount>
+    <PriceDetails><NetPrice>68.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Abbau Monteure</Name><SellerIdentifier>MB-E19-013</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>118</LineIdentifier>
+    <Note>Stand F06, Ticino Instruments SA</Note>
+    <Quantity>77</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>2964.50</NetAmount>
+    <PriceDetails><NetPrice>38.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Systemstand Rahmenbau, Fläche</Name><SellerIdentifier>MB-F06-001</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>119</LineIdentifier>
+    <Note>Stand F06, Ticino Instruments SA</Note>
+    <Quantity>38</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>372.40</NetAmount>
+    <PriceDetails><NetPrice>9.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Teppichboden Rips, verlegt</Name><SellerIdentifier>MB-F06-002</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>120</LineIdentifier>
+    <Note>Stand F06, Ticino Instruments SA</Note>
+    <Quantity>66</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>1478.40</NetAmount>
+    <PriceDetails><NetPrice>22.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Doppelboden 10 cm mit Kabelkanal</Name><SellerIdentifier>MB-F06-003</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>121</LineIdentifier>
+    <Note>Stand F06, Ticino Instruments SA</Note>
+    <Quantity>9</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>131.40</NetAmount>
+    <PriceDetails><NetPrice>14.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Stromschiene mit Strahlern</Name><SellerIdentifier>MB-F06-004</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>122</LineIdentifier>
+    <Note>Stand F06, Ticino Instruments SA</Note>
+    <Quantity>15.4</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>708.40</NetAmount>
+    <PriceDetails><NetPrice>46.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Blende bedruckt, Digitaldruck</Name><SellerIdentifier>MB-F06-005</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>123</LineIdentifier>
+    <Note>Stand F06, Ticino Instruments SA</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>370.00</NetAmount>
+    <PriceDetails><NetPrice>185.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Lagerkabine abschließbar</Name><SellerIdentifier>MB-F06-006</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>124</LineIdentifier>
+    <Note>Stand F06, Ticino Instruments SA</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>720.00</NetAmount>
+    <PriceDetails><NetPrice>240.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Theke mit Glasvitrine</Name><SellerIdentifier>MB-F06-007</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>125</LineIdentifier>
+    <Note>Stand F06, Ticino Instruments SA</Note>
+    <Quantity>12</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>222.00</NetAmount>
+    <PriceDetails><NetPrice>18.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Barhocker Leder</Name><SellerIdentifier>MB-F06-008</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>126</LineIdentifier>
+    <Note>Stand F06, Ticino Instruments SA</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>168.00</NetAmount>
+    <PriceDetails><NetPrice>42.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Besprechungstisch rund</Name><SellerIdentifier>MB-F06-009</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>127</LineIdentifier>
+    <Note>Stand F06, Ticino Instruments SA</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>60.00</NetAmount>
+    <PriceDetails><NetPrice>12.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Kühlschrank 140 l, Miete Messedauer</Name><SellerIdentifier>MB-F06-010</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>128</LineIdentifier>
+    <Note>Stand F06, Ticino Instruments SA</Note>
+    <Quantity>242</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>101.64</NetAmount>
+    <PriceDetails><NetPrice>0.42</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Stromverbrauch laut Zähler</Name><SellerIdentifier>MB-F06-011</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>129</LineIdentifier>
+    <Note>Stand F06, Ticino Instruments SA</Note>
+    <Quantity>51</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>3468.00</NetAmount>
+    <PriceDetails><NetPrice>68.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Aufbau Monteure</Name><SellerIdentifier>MB-F06-012</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>130</LineIdentifier>
+    <Note>Stand F06, Ticino Instruments SA</Note>
+    <Quantity>11</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>748.00</NetAmount>
+    <PriceDetails><NetPrice>68.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Abbau Monteure</Name><SellerIdentifier>MB-F06-013</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>131</LineIdentifier>
+    <Note>Stand F21, Helvecare AG</Note>
+    <Quantity>52</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>1841.84</NetAmount>
+    <Allowance><Amount>160.16</Amount><BaseAmount>2002.00</BaseAmount><Percentage>8</Percentage><Reason>Frühbucherrabatt</Reason><ReasonCode>64</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>38.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Systemstand Rahmenbau, Fläche</Name><SellerIdentifier>MB-F21-001</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>132</LineIdentifier>
+    <Note>Stand F21, Helvecare AG</Note>
+    <Quantity>38</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>372.40</NetAmount>
+    <PriceDetails><NetPrice>9.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Teppichboden Rips, verlegt</Name><SellerIdentifier>MB-F21-002</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>133</LineIdentifier>
+    <Note>Stand F21, Helvecare AG</Note>
+    <Quantity>37</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>828.80</NetAmount>
+    <PriceDetails><NetPrice>22.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Doppelboden 10 cm mit Kabelkanal</Name><SellerIdentifier>MB-F21-003</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>134</LineIdentifier>
+    <Note>Stand F21, Helvecare AG</Note>
+    <Quantity>10</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>146.00</NetAmount>
+    <PriceDetails><NetPrice>14.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Stromschiene mit Strahlern</Name><SellerIdentifier>MB-F21-004</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>135</LineIdentifier>
+    <Note>Stand F21, Helvecare AG</Note>
+    <Quantity>8.2</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>377.20</NetAmount>
+    <PriceDetails><NetPrice>46.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Blende bedruckt, Digitaldruck</Name><SellerIdentifier>MB-F21-005</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>136</LineIdentifier>
+    <Note>Stand F21, Helvecare AG</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>370.00</NetAmount>
+    <PriceDetails><NetPrice>185.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Lagerkabine abschließbar</Name><SellerIdentifier>MB-F21-006</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>137</LineIdentifier>
+    <Note>Stand F21, Helvecare AG</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>480.00</NetAmount>
+    <PriceDetails><NetPrice>240.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Theke mit Glasvitrine</Name><SellerIdentifier>MB-F21-007</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>138</LineIdentifier>
+    <Note>Stand F21, Helvecare AG</Note>
+    <Quantity>6</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>111.00</NetAmount>
+    <PriceDetails><NetPrice>18.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Barhocker Leder</Name><SellerIdentifier>MB-F21-008</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>139</LineIdentifier>
+    <Note>Stand F21, Helvecare AG</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>84.00</NetAmount>
+    <PriceDetails><NetPrice>42.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Besprechungstisch rund</Name><SellerIdentifier>MB-F21-009</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>140</LineIdentifier>
+    <Note>Stand F21, Helvecare AG</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>60.00</NetAmount>
+    <PriceDetails><NetPrice>12.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Kühlschrank 140 l, Miete Messedauer</Name><SellerIdentifier>MB-F21-010</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>141</LineIdentifier>
+    <Note>Stand F21, Helvecare AG</Note>
+    <Quantity>746</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>313.32</NetAmount>
+    <PriceDetails><NetPrice>0.42</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Stromverbrauch laut Zähler</Name><SellerIdentifier>MB-F21-011</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>142</LineIdentifier>
+    <Note>Stand F21, Helvecare AG</Note>
+    <Quantity>43</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>2924.00</NetAmount>
+    <PriceDetails><NetPrice>68.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Aufbau Monteure</Name><SellerIdentifier>MB-F21-012</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>143</LineIdentifier>
+    <Note>Stand F21, Helvecare AG</Note>
+    <Quantity>26</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>1768.00</NetAmount>
+    <PriceDetails><NetPrice>68.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Abbau Monteure</Name><SellerIdentifier>MB-F21-013</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>144</LineIdentifier>
+    <Note>Stand G04, Emmental Automation AG</Note>
+    <Quantity>38</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>1463.00</NetAmount>
+    <PriceDetails><NetPrice>38.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Systemstand Rahmenbau, Fläche</Name><SellerIdentifier>MB-G04-001</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>145</LineIdentifier>
+    <Note>Stand G04, Emmental Automation AG</Note>
+    <Quantity>82</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>803.60</NetAmount>
+    <PriceDetails><NetPrice>9.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Teppichboden Rips, verlegt</Name><SellerIdentifier>MB-G04-002</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>146</LineIdentifier>
+    <Note>Stand G04, Emmental Automation AG</Note>
+    <Quantity>24</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>537.60</NetAmount>
+    <PriceDetails><NetPrice>22.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Doppelboden 10 cm mit Kabelkanal</Name><SellerIdentifier>MB-G04-003</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>147</LineIdentifier>
+    <Note>Stand G04, Emmental Automation AG</Note>
+    <Quantity>23</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>335.80</NetAmount>
+    <PriceDetails><NetPrice>14.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Stromschiene mit Strahlern</Name><SellerIdentifier>MB-G04-004</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>148</LineIdentifier>
+    <Note>Stand G04, Emmental Automation AG</Note>
+    <Quantity>5.5</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>253.00</NetAmount>
+    <PriceDetails><NetPrice>46.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Blende bedruckt, Digitaldruck</Name><SellerIdentifier>MB-G04-005</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>149</LineIdentifier>
+    <Note>Stand G04, Emmental Automation AG</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>185.00</NetAmount>
+    <PriceDetails><NetPrice>185.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Lagerkabine abschließbar</Name><SellerIdentifier>MB-G04-006</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>150</LineIdentifier>
+    <Note>Stand G04, Emmental Automation AG</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>720.00</NetAmount>
+    <PriceDetails><NetPrice>240.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Theke mit Glasvitrine</Name><SellerIdentifier>MB-G04-007</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>151</LineIdentifier>
+    <Note>Stand G04, Emmental Automation AG</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>92.50</NetAmount>
+    <PriceDetails><NetPrice>18.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Barhocker Leder</Name><SellerIdentifier>MB-G04-008</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>152</LineIdentifier>
+    <Note>Stand G04, Emmental Automation AG</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>168.00</NetAmount>
+    <PriceDetails><NetPrice>42.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Besprechungstisch rund</Name><SellerIdentifier>MB-G04-009</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>153</LineIdentifier>
+    <Note>Stand G04, Emmental Automation AG</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>60.00</NetAmount>
+    <PriceDetails><NetPrice>12.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Kühlschrank 140 l, Miete Messedauer</Name><SellerIdentifier>MB-G04-010</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>154</LineIdentifier>
+    <Note>Stand G04, Emmental Automation AG</Note>
+    <Quantity>443</Quantity>
+    <UnitCode>KWH</UnitCode>
+    <NetAmount>186.06</NetAmount>
+    <PriceDetails><NetPrice>0.42</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Stromverbrauch laut Zähler</Name><SellerIdentifier>MB-G04-011</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>155</LineIdentifier>
+    <Note>Stand G04, Emmental Automation AG</Note>
+    <Quantity>39</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>2652.00</NetAmount>
+    <PriceDetails><NetPrice>68.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Aufbau Monteure</Name><SellerIdentifier>MB-G04-012</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>156</LineIdentifier>
+    <Note>Stand G04, Emmental Automation AG</Note>
+    <Quantity>31</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>2108.00</NetAmount>
+    <PriceDetails><NetPrice>68.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Abbau Monteure</Name><SellerIdentifier>MB-G04-013</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>157</LineIdentifier>
+    <Note>Stand A14, Precimed AG</Note>
+    <Quantity>2496</Quantity>
+    <UnitCode>KMT</UnitCode>
+    <NetAmount>4617.60</NetAmount>
+    <PriceDetails><NetPrice>1.85</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Transport Lkw 7,5 t Konstanz-Basel und zurück</Name><SellerIdentifier>MB-LOG-KM</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>158</LineIdentifier>
+    <Note>Stand B07, Hydrotec Sàrl</Note>
+    <Quantity>1872</Quantity>
+    <UnitCode>KMT</UnitCode>
+    <NetAmount>3463.20</NetAmount>
+    <PriceDetails><NetPrice>1.85</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Transport Lkw 7,5 t Konstanz-Basel und zurück</Name><SellerIdentifier>MB-LOG-KM</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>159</LineIdentifier>
+    <Note>Stand B22, Lindner Robotics AG</Note>
+    <Quantity>1248</Quantity>
+    <UnitCode>KMT</UnitCode>
+    <NetAmount>2308.80</NetAmount>
+    <PriceDetails><NetPrice>1.85</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Transport Lkw 7,5 t Konstanz-Basel und zurück</Name><SellerIdentifier>MB-LOG-KM</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>160</LineIdentifier>
+    <Note>Stand C03, Alpenlab GmbH</Note>
+    <Quantity>2496</Quantity>
+    <UnitCode>KMT</UnitCode>
+    <NetAmount>4617.60</NetAmount>
+    <PriceDetails><NetPrice>1.85</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Transport Lkw 7,5 t Konstanz-Basel und zurück</Name><SellerIdentifier>MB-LOG-KM</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>161</LineIdentifier>
+    <Note>Stand C18, Rheinfeld Pharma AG</Note>
+    <Quantity>2496</Quantity>
+    <UnitCode>KMT</UnitCode>
+    <NetAmount>4617.60</NetAmount>
+    <PriceDetails><NetPrice>1.85</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Transport Lkw 7,5 t Konstanz-Basel und zurück</Name><SellerIdentifier>MB-LOG-KM</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>162</LineIdentifier>
+    <Note>Stand D11, Novaglas SA</Note>
+    <Quantity>1872</Quantity>
+    <UnitCode>KMT</UnitCode>
+    <NetAmount>3463.20</NetAmount>
+    <PriceDetails><NetPrice>1.85</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Transport Lkw 7,5 t Konstanz-Basel und zurück</Name><SellerIdentifier>MB-LOG-KM</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>163</LineIdentifier>
+    <Note>Stand D25, Seetal Sensorik AG</Note>
+    <Quantity>1872</Quantity>
+    <UnitCode>KMT</UnitCode>
+    <NetAmount>3463.20</NetAmount>
+    <PriceDetails><NetPrice>1.85</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Transport Lkw 7,5 t Konstanz-Basel und zurück</Name><SellerIdentifier>MB-LOG-KM</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>164</LineIdentifier>
+    <Note>Stand E02, Juramedic SA</Note>
+    <Quantity>1248</Quantity>
+    <UnitCode>KMT</UnitCode>
+    <NetAmount>2308.80</NetAmount>
+    <PriceDetails><NetPrice>1.85</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Transport Lkw 7,5 t Konstanz-Basel und zurück</Name><SellerIdentifier>MB-LOG-KM</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>165</LineIdentifier>
+    <Note>Stand E19, Bodensee Analytik GmbH</Note>
+    <Quantity>2496</Quantity>
+    <UnitCode>KMT</UnitCode>
+    <NetAmount>4617.60</NetAmount>
+    <PriceDetails><NetPrice>1.85</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Transport Lkw 7,5 t Konstanz-Basel und zurück</Name><SellerIdentifier>MB-LOG-KM</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>166</LineIdentifier>
+    <Note>Stand F06, Ticino Instruments SA</Note>
+    <Quantity>1872</Quantity>
+    <UnitCode>KMT</UnitCode>
+    <NetAmount>3463.20</NetAmount>
+    <PriceDetails><NetPrice>1.85</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Transport Lkw 7,5 t Konstanz-Basel und zurück</Name><SellerIdentifier>MB-LOG-KM</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>167</LineIdentifier>
+    <Note>Stand F21, Helvecare AG</Note>
+    <Quantity>2496</Quantity>
+    <UnitCode>KMT</UnitCode>
+    <NetAmount>4617.60</NetAmount>
+    <PriceDetails><NetPrice>1.85</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Transport Lkw 7,5 t Konstanz-Basel und zurück</Name><SellerIdentifier>MB-LOG-KM</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>168</LineIdentifier>
+    <Note>Stand G04, Emmental Automation AG</Note>
+    <Quantity>2496</Quantity>
+    <UnitCode>KMT</UnitCode>
+    <NetAmount>4617.60</NetAmount>
+    <PriceDetails><NetPrice>1.85</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>
+    <ItemInformation><Name>Transport Lkw 7,5 t Konstanz-Basel und zurück</Name><SellerIdentifier>MB-LOG-KM</SellerIdentifier></ItemInformation>
+  </Line>
+</BillingDocument>

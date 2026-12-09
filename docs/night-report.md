@@ -975,6 +975,28 @@ EXTENDED-Regeln von FeRD; Zwischensummen in GROUP-Positionen bleiben
 nach EN 16931 ein Fehler, solange invocheck EXTENDED nur gegen EN 16931
 prüft.
 
+## Eigene Testbeispiele 2026-12-09 (fünfter Satz)
+
+Zwei weitere Szenarien als PDF unter `tests/scenarios/` mit 20
+ungültigen Varianten und genauen Regel-IDs, für bisher fehlende Fälle:
+`zugferd-extended-pdf-trade-fair-stands-basel-chf-not-subject-o-168-lines`
+ist die erste große Rechnung nicht steuerbar (O): ein Messebauer an den
+Schweizer Veranstalter, in CHF, Verkäufer nur mit Steuernummer (Schlüssel
+TAX), Einheiten MTK, MTR, KWH, DAY, HUR, KMT, Gründe 64 und SH. Ungültig:
+USt-ID von Verkäufer oder Käufer (BR-O-02 bis 04), Steuersatz an Position,
+Abschlag oder Zuschlag (BR-O-05 bis 07), ohne Befreiungsgrund (BR-O-10),
+eine Position zu 19 % (BR-O-08, BR-O-12, BR-S-01, in CII auch BR-O-11),
+SFR (BR-CL-03, 04), KWHR, SHX, Zahlbetrag.
+`xrechnung-2026-pdf-ev-fleet-charging-sessions-kwh-attributes-229-lines`:
+229 Ladevorgänge einer kommunalen E-Flotte in KWH mit Tag als
+Positionszeitraum, Ladepunkt und Kennzeichen als Artikelmerkmale (BG-32),
+Kostenstelle, Gebühren in MON und MIN. Ungültig: Ladevorgang nach dem
+Abrechnungszeitraum (PEPPOL-EN16931-R111), Zeitraum rückwärts (BR-30),
+Merkmal ohne Wert (BR-54, in CII CII-SR-072), Positionsbetrag einen Cent
+zu hoch (BR-CO-10; BR-S-08 nur in CII, UBL lässt unter 1,00 Abweichung
+zu), MONTH, Grund 9, LWID, ohne Leitweg-ID. Weiter offen: die
+EXTENDED-Regeln von FeRD.
+
 ## Prüfungen zuweisen (2026-12-09)
 
 Gewählt, weil die Arbeitsliste der offenen ungültigen Prüfungen im Team

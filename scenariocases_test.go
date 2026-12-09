@@ -2845,6 +2845,67 @@ var scenarios = []scenario{
 			// CII leaves an empty account, which BR-61 and CII-SR-470 report as well.
 			expect: map[string][]string{"ubl": {"BR-50"}, "cii": {"BR-50", "BR-61", "CII-SR-470"}}},
 	}},
+	// Not subject to VAT (O) in every line of an EXTENDED PDF in CHF: a
+	// stand builder bills twelve stands at a fair in Basel to the Swiss
+	// organiser, 168 lines in MTK, MTR, KWH, DAY, HUR and KMT; the seller
+	// with its tax number only, so it is counted under it, the discount
+	// as special agreement (64) and special handling (SH) as charge.
+	{name: "zugferd-extended-pdf-trade-fair-stands-basel-chf-not-subject-o-168-lines", key: taxKey("09/140/47715", "MBS-2026-0917"), pdf: &scenarioPDF{"factur-x.xml", "EXTENDED"}, variants: []scenarioVariant{
+		{name: "seller-vat", about: "not subject to VAT, but with the VAT identifier of the seller (BT-31)",
+			edits: []edit{{"<TaxRegistrationIdentifier>09/140/47715</TaxRegistrationIdentifier>", "<VATIdentifier>DE284715932</VATIdentifier><TaxRegistrationIdentifier>09/140/47715</TaxRegistrationIdentifier>"}},
+			// The same for the lines, the allowance and the charge of O.
+			expect: rulesFor("BR-O-02", "BR-O-03", "BR-O-04")},
+		{name: "buyer-vat", about: "not subject to VAT, but with the Swiss VAT identifier of the buyer (BT-48)",
+			edits: []edit{{"<Name>MedTec Fair Basel AG</Name>", "<Name>MedTec Fair Basel AG</Name>\n    <VATIdentifier>CHE114379551</VATIdentifier>"}}, expect: rulesFor("BR-O-02", "BR-O-03", "BR-O-04")},
+		{name: "line-rate", about: "the floor space of line 1 not subject to VAT, but with a VAT rate of 0 %",
+			edits: []edit{{"<VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>\n    <ItemInformation><Name>Systemstand Rahmenbau, Fläche</Name><SellerIdentifier>MB-A14-001</SellerIdentifier>", "<VATInformation><VATCategoryCode>O</VATCategoryCode><VATRate>0</VATRate></VATInformation>\n    <ItemInformation><Name>Systemstand Rahmenbau, Fläche</Name><SellerIdentifier>MB-A14-001</SellerIdentifier>"}}, expect: rulesFor("BR-O-05")},
+		{name: "allowance-rate", about: "the discount on the document (BG-20) not subject to VAT, but with a VAT rate of 0 %",
+			edits: []edit{{"<VATCategoryCode>O</VATCategoryCode><Reason>Rahmenvertragsrabatt</Reason>", "<VATCategoryCode>O</VATCategoryCode><VATRate>0</VATRate><Reason>Rahmenvertragsrabatt</Reason>"}}, expect: rulesFor("BR-O-06")},
+		{name: "charge-rate", about: "the storage of empties (BG-21) not subject to VAT, but with a VAT rate of 0 %",
+			edits: []edit{{"<VATCategoryCode>O</VATCategoryCode><Reason>Leergutlagerung", "<VATCategoryCode>O</VATCategoryCode><VATRate>0</VATRate><Reason>Leergutlagerung"}}, expect: rulesFor("BR-O-07")},
+		{name: "exemption", about: "the breakdown of O without exemption reason (BT-120) or its code (BT-121)",
+			edits: []edit{{"<ExemptionReason>Nicht im Inland steuerbare Leistung, Leistungsort Schweiz</ExemptionReason>", ""}}, expect: rulesFor("BR-O-10")},
+		{name: "line-standard", about: "the floor space of line 1 at the standard rate of 19 %, the breakdowns unchanged",
+			edits: []edit{{"<VATInformation><VATCategoryCode>O</VATCategoryCode></VATInformation>\n    <ItemInformation><Name>Systemstand Rahmenbau, Fläche</Name><SellerIdentifier>MB-A14-001</SellerIdentifier>", "<VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>\n    <ItemInformation><Name>Systemstand Rahmenbau, Fläche</Name><SellerIdentifier>MB-A14-001</SellerIdentifier>"}},
+			// The CII rule BR-O-11 counts the tax of the line as another breakdown.
+			expect: map[string][]string{"ubl": {"BR-O-08", "BR-O-12", "BR-S-01"}, "cii": {"BR-O-08", "BR-O-11", "BR-O-12", "BR-S-01"}}},
+		{name: "currency-code", about: "the Swiss franc as SFR, which ISO 4217 does not list (CHF), on the document and its amounts",
+			edits: []edit{{"<DocumentCurrencyCode>CHF</DocumentCurrencyCode>", "<DocumentCurrencyCode>SFR</DocumentCurrencyCode>"}}, expect: rulesFor("BR-CL-03", "BR-CL-04")},
+		{name: "unit-code", about: "the electricity of line 11 in KWHR, which UN/ECE Recommendation 20 does not list (KWH)",
+			edits: []edit{{"<UnitCode>KWH</UnitCode>\n    <NetAmount>391.02</NetAmount>", "<UnitCode>KWHR</UnitCode>\n    <NetAmount>391.02</NetAmount>"}}, expect: rulesFor("BR-CL-23")},
+		{name: "charge-code", about: "the storage of empties with the reason code SHX, which UNTDID 7161 does not list (SH)",
+			edits: []edit{{"<ReasonCode>SH</ReasonCode>", "<ReasonCode>SHX</ReasonCode>"}}, expect: rulesFor("BR-CL-20")},
+		{name: "amount-due", about: "an amount due (BT-115) that does not deduct the advance paid (BT-113)",
+			edits: []edit{{"<AmountDue>110718.54</AmountDue>", "<AmountDue>170718.54</AmountDue>"}}, expect: rulesFor("BR-CO-16")},
+	}},
+	// An XRechnung in a PDF of 229 lines: every charging session of a
+	// district's electric fleet as its own line in KWH with its day as
+	// line period inside the invoicing period, the charging point and the
+	// licence plate as item attributes (BG-32), a cost centre per car,
+	// monthly fees (MON) and blocking fees per minute (MIN).
+	{name: "xrechnung-2026-pdf-ev-fleet-charging-sessions-kwh-attributes-229-lines", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: vatKey("DE811907980", "SWL-EM-2026-11-0384"), pdf: &scenarioPDF{"xrechnung.xml", "XRECHNUNG"}, variants: []scenarioVariant{
+		{name: "session-after-period", about: "the session of line 2 on 1 December, after the invoicing period (BG-14) of November",
+			edits: []edit{{"<LineIdentifier>2</LineIdentifier>\n    <Note>Betriebshof Mittelfeld</Note>\n    <Quantity>10.8</Quantity>\n    <UnitCode>KWH</UnitCode>\n    <NetAmount>5.83</NetAmount>\n    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>\n    <BillingPeriod><StartDate>2026-11-28</StartDate><EndDate>2026-11-28</EndDate></BillingPeriod>", "<LineIdentifier>2</LineIdentifier>\n    <Note>Betriebshof Mittelfeld</Note>\n    <Quantity>10.8</Quantity>\n    <UnitCode>KWH</UnitCode>\n    <NetAmount>5.83</NetAmount>\n    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>\n    <BillingPeriod><StartDate>2026-12-01</StartDate><EndDate>2026-12-01</EndDate></BillingPeriod>"}}, expect: rulesFor("PEPPOL-EN16931-R111"), reject: true},
+		{name: "session-reversed", about: "the line period of line 2 ending (BT-135) before it starts (BT-134)",
+			edits: []edit{{"<LineIdentifier>2</LineIdentifier>\n    <Note>Betriebshof Mittelfeld</Note>\n    <Quantity>10.8</Quantity>\n    <UnitCode>KWH</UnitCode>\n    <NetAmount>5.83</NetAmount>\n    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>\n    <BillingPeriod><StartDate>2026-11-28</StartDate><EndDate>2026-11-28</EndDate></BillingPeriod>", "<LineIdentifier>2</LineIdentifier>\n    <Note>Betriebshof Mittelfeld</Note>\n    <Quantity>10.8</Quantity>\n    <UnitCode>KWH</UnitCode>\n    <NetAmount>5.83</NetAmount>\n    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>\n    <BillingPeriod><StartDate>2026-11-28</StartDate><EndDate>2026-11-27</EndDate></BillingPeriod>"}}, expect: rulesFor("BR-30")},
+		{name: "attribute-value", about: "the charging point of line 2 as an item attribute without value (BT-161)",
+			edits: []edit{{"<SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name><Value>DE*SWL*E2210*02</Value></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4001 E</Value></Attribute></ItemInformation>\n  </Line>\n  <Line>\n    <LineIdentifier>3</LineIdentifier>", "<SellerIdentifier>LS-DC</SellerIdentifier><Attribute><Name>Ladepunkt</Name></Attribute><Attribute><Name>Kennzeichen</Name><Value>H-RH 4001 E</Value></Attribute></ItemInformation>\n  </Line>\n  <Line>\n    <LineIdentifier>3</LineIdentifier>"}}, expect: map[string][]string{"ubl": {"BR-54"}, "cii": {"BR-54", "CII-SR-072"}}},
+		{name: "line-net", about: "the net amount of line 2 (BT-131) 0.01 too high, the totals unchanged",
+			edits: []edit{{"<LineIdentifier>2</LineIdentifier>\n    <Note>Betriebshof Mittelfeld</Note>\n    <Quantity>10.8</Quantity>\n    <UnitCode>KWH</UnitCode>\n    <NetAmount>5.83</NetAmount>\n    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>\n    <BillingPeriod><StartDate>2026-11-28</StartDate><EndDate>2026-11-28</EndDate></BillingPeriod>", "<LineIdentifier>2</LineIdentifier>\n    <Note>Betriebshof Mittelfeld</Note>\n    <Quantity>10.8</Quantity>\n    <UnitCode>KWH</UnitCode>\n    <NetAmount>5.84</NetAmount>\n    <BuyerAccountingReference>KST-11-110</BuyerAccountingReference>\n    <BillingPeriod><StartDate>2026-11-28</StartDate><EndDate>2026-11-28</EndDate></BillingPeriod>"}},
+			// BR-S-08 of CII finds the cent too; that of UBL allows the
+			// taxable amount to differ from the sum by less than 1.00.
+			expect: map[string][]string{"ubl": {"BR-CO-10"}, "cii": {"BR-CO-10", "BR-S-08"}}},
+		{name: "unit-code", about: "the monthly fee of line 1 in MONTH, which UN/ECE Recommendation 20 does not list (MON)",
+			edits: []edit{{"<LineIdentifier>1</LineIdentifier>\n    <Quantity>1</Quantity>\n    <UnitCode>MON</UnitCode>", "<LineIdentifier>1</LineIdentifier>\n    <Quantity>1</Quantity>\n    <UnitCode>MONTH</UnitCode>"}}, expect: rulesFor("BR-CL-23")},
+		{name: "vat-amount", about: "the VAT in the breakdown (BT-117) 9.00 too high, the VAT total (BT-110) unchanged",
+			edits: []edit{{"<VATAmount>565.25</VATAmount>", "<VATAmount>574.25</VATAmount>"}}, expect: rulesFor("BR-CO-14", "BR-CO-17", "BR-S-09")},
+		{name: "allowance-code", about: "the discount on the document with the reason code 9, which UNTDID 5189 does not list (95)",
+			edits: []edit{{"<ReasonCode>95</ReasonCode>", "<ReasonCode>9</ReasonCode>"}}, expect: rulesFor("BR-CL-19")},
+		{name: "leitweg-scheme", about: "the Leitweg-ID as electronic address of the buyer (BT-49) under the scheme LWID, the code of the EAS list is 0204",
+			edits: []edit{{`<ElectronicAddress schemeID="0204">`, `<ElectronicAddress schemeID="LWID">`}}, expect: rulesFor("BR-CL-25")},
+		{name: "buyer-reference", about: "an XRechnung without the Leitweg-ID as buyer reference (BT-10)",
+			edits: []edit{{"<BuyerReference>03241001-EMOB-2026</BuyerReference>", ""}}, expect: rulesFor("BR-DE-15"), reject: true},
+	}},
 	// Sub-lines in CII as the profile EXTENDED of ZUGFeRD writes them
 	// (ram:ParentLineID, ram:LineStatusReasonCode GROUP and DETAIL), written
 	// by hand in a PDF: the group lines carry no amount, so EN 16931, which

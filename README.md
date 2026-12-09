@@ -3829,6 +3829,18 @@ and e-mail addresses, and fails the run if it finds one.
   price corrections from three preceding invoices at 7 and 19 %, the
   tax point as a code (BT-8 35, in CII 29 of UNTDID 2475) and the refund
   paid to the buyer's account.
+  `zugferd-extended-pdf-trade-fair-stands-basel-chf-not-subject-o-168-lines`
+  is an EXTENDED PDF in CHF not subject to VAT (O) in all 168 lines:
+  exhibition stands at a fair in Basel, the seller with only its tax
+  number (counted under it), units MTK, MTR, KWH, DAY, HUR and KMT,
+  reasons 64 and SH; a VAT identifier of seller or buyer breaks BR-O-02
+  to 04, a line at 19 % in CII also BR-O-11.
+  `xrechnung-2026-pdf-ev-fleet-charging-sessions-kwh-attributes-229-lines`
+  is an XRechnung PDF of 229 charging sessions in KWH, each with its day
+  as line period, the charging point and licence plate as item
+  attributes (BG-32) and a cost centre, plus fees per month (MON) and
+  minute (MIN); a session after the invoicing period breaks
+  PEPPOL-EN16931-R111, an attribute without value BR-54.
   The test also checks the key the server counts a document by (BT-31 or
   else BT-32, plus BT-1): the UBL and the CII of a scenario have the same
   key, so they count once; `not-countable` has none. `keys.txt` lists the
