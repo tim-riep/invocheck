@@ -1,0 +1,34 @@
+{{define "reportmail"}}{{with .ReportMail}}
+<section class="card" aria-labelledby="rmail-h">
+<h2 id="rmail-h">{{$.T "rmail.title"}}</h2>
+<p>{{$.T "rmail.intro_page"}}</p>
+{{if .List}}
+<table>
+  <caption>{{$.T "rmail.sent_list"}}</caption>
+  <thead><tr><th scope="col">{{$.T "rmail.to"}}</th><th scope="col">{{$.T "rmail.by"}}</th><th scope="col">{{$.T "rmail.when"}}</th><th scope="col">{{$.T "rmail.state"}}</th></tr></thead>
+  <tbody>
+  {{range .List}}
+  <tr>
+    <td>{{.To}}</td>
+    <td>{{.SentBy}}</td>
+    <td>{{date .SentAt}}</td>
+    <td>{{if .Error}}<span class="verdict invalid">{{.Error}}</span>{{else}}{{$.T "rmail.ok"}}{{end}}</td>
+  </tr>
+  {{end}}
+  </tbody>
+</table>
+{{end}}
+{{if .Can}}
+<form method="post" action="{{.Action}}">
+  <input type="hidden" name="csrf" value="{{$.CSRF}}">
+  <label>{{$.T "rmail.to"}} <input type="email" name="to" value="{{.To}}" maxlength="254" required autocomplete="email"></label>
+  <label>{{$.T "rmail.lang"}} <select name="lang">
+    <option value="de"{{if eq .Lang "de"}} selected{{end}}>Deutsch</option>
+    <option value="en"{{if eq .Lang "en"}} selected{{end}}>English</option>
+  </select></label>
+  <label>{{$.T "rmail.note"}} <textarea name="note" rows="4" maxlength="{{.Max}}"></textarea></label>
+  <button type="submit">{{$.T "rmail.send"}}</button>
+</form>
+{{end}}
+</section>
+{{end}}{{end}}

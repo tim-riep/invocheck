@@ -1187,6 +1187,7 @@ components:
             seller: {type: string, description: Seller name (BT-27).}
             buyer: {type: string, description: Buyer name (BT-44).}
             seller_vat_id: {type: string, description: Seller VAT identifier (BT-31).}
+            seller_email: {type: string, description: "E-mail address of the seller's contact (BT-43), else the seller's electronic address (BT-34) of scheme EM."}
             buyer_reference: {type: string, description: Buyer reference (BT-10).}
             total: {type: string, description: Invoice total with VAT (BT-112)., examples: ["10488.04"]}
             amount_due: {type: string, description: Amount due for payment (BT-115).}

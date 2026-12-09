@@ -29,6 +29,7 @@
 </p>
 {{template "callback" .}}
 {{template "shares" .}}
+{{template "reportmail" .}}
 <form method="post" action="{{.Base}}/jobs/{{.Data.ID}}/delete">
   <input type="hidden" name="csrf" value="{{.CSRF}}">
   <button class="danger" type="submit">{{.T "job.delete"}}</button>

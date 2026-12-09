@@ -143,7 +143,9 @@ func main() {
 - `Report.Document` (`document` in the JSON) holds the main facts of the
   invoice, read from its BillingDocument: number (BT-1), issue date
   (BT-2), type code (BT-3), currency (BT-5), buyer reference (BT-10),
-  seller (BT-27) and its VAT identifier (BT-31), buyer (BT-44), total
+  seller (BT-27), its VAT identifier (BT-31) and e-mail address (the
+  contact's, BT-43, else the electronic address BT-34 of scheme `EM`),
+  buyer (BT-44), total
   with VAT (BT-112) and amount due (BT-115), as written, at most 200
   characters each; `nil` if the invoice could not be mapped. The server
   keeps them with each check (see the Checks page and `q=` of the job
@@ -936,7 +938,7 @@ Pages:
 |---|---|---|
 | Overview | everyone | buffered checks by state and verdict (each count links to the checks filtered to it); with a configured measurement a chart of the tenant's checks of the last 14 days (new documents, duplicates, not countable); the last ten checks; the tenant's [limits](#tenant-limits-and-fair-scheduling) and its usage (checks running and waiting, checks today, requests left this minute, largest upload); a note with the number of callbacks that failed for good, linked to the Callbacks page; the three [sellers](#sellers) with the most invalid or rejected invoices |
 | Check an invoice | everyone | upload an XML invoice; it is checked at once (as a sync job) and its page shows the HTML report |
-| Checks | everyone | the buffer with paging, a search by invoice number, seller, buyer or file name, and filters by mode, state, verdict, [repeats](#repeated-invoices) and origin (API or panel, e-mail, submission link; the next page keeps them); each row shows the invoice's number, seller and amount due, a repeat a link to the first check of its invoice; the filtered list as a CSV file (at most 10,000 checks, newest first, with the invoice's facts): each check's facts with those of the invoice (number, date, type, seller, buyer, amount due), download of the invoice and the JSON report, the HTML report shown in the page, [share links](#share-links) of the report, delete |
+| Checks | everyone | the buffer with paging, a search by invoice number, seller, buyer or file name, and filters by mode, state, verdict, [repeats](#repeated-invoices) and origin (API or panel, e-mail, submission link; the next page keeps them); each row shows the invoice's number, seller and amount due, a repeat a link to the first check of its invoice; the filtered list as a CSV file (at most 10,000 checks, newest first, with the invoice's facts): each check's facts with those of the invoice (number, date, type, seller, buyer, amount due), download of the invoice and the JSON report, the HTML report shown in the page, [share links](#share-links) of the report, [mailing the report](#report-mails) to the supplier, delete |
 | Sellers | everyone | the [sellers](#sellers) of the checked invoices in the buffer with their checks by verdict, the share of invalid or rejected ones and the rules they broke most, the worst first (or by checks, newest check, name); a search by name; each seller links to its checks (all, invalid, rejected); the list as a CSV file |
 | Archive | everyone | whether retention is on and for how many days; the archived checks with paging (archived, file, mode, verdict, size, expiry) and the download of each archived file through the panel (see [Retention](#retention)) |
 | Statistics | everyone | the tenant's own statistics, as on the admin's page with the tenant fixed: checks, countable, not countable, new documents and duplicates by processing mode, charts over time, details and CSV export (see [Measurements](#measurements)); only with a configured measurement |
@@ -1196,6 +1198,27 @@ shows only the token's first characters; an unknown,
 revoked or expired link gets the same plain 404 page. Views do not spend
 the tenant's API limits; a client address may open 60 links at once and
 one a second after that. The buffer sweep removes expired links.
+
+#### Report mails
+
+With the platform's SMTP server set (`notify.smtp_host`, `notify.from`,
+as for the [e-mail notifications](#e-mail-notifications)), any user mails
+a check's result to the supplier from the check's page ("Mail the
+report"), for example to have the invoice corrected. The form proposes
+the seller's address from the invoice (the seller contact's e-mail,
+BT-43, else the seller's electronic address, BT-34, of scheme `EM`; the
+library's report has it as `document.seller_email`), takes one address,
+the language of the mail (German or English, by default the report's)
+and an optional message of up to 2,000 characters. The mail comes from
+`notify.from` as "TENANT via invocheck" with `Reply-To` the user, so
+answers reach the tenant; its text names the invoice (number, date,
+amount), the verdict and up to 20 errors (rule and message), then the
+user's message, and the HTML report is attached. Only a finished check
+with an HTML report in the buffer can be mailed. A tenant mails at most
+50 reports in 24 hours and 10 per check, failed ones included; the
+check's page lists its mails (to, by, when, sent or the error), and the
+audit log records `report.mail` (with `failed` if the SMTP server
+refused it). Panel only (no API).
 
 #### Submission links
 

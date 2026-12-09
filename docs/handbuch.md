@@ -541,7 +541,7 @@ Telefon und im dunklen Farbschema.
 |---|---|---|
 | Übersicht | alle | Prüfungen nach Status und Ergebnis, Verlauf der letzten 14 Tage, die letzten zehn Prüfungen, Limits und Verbrauch, die drei Verkäufer mit den meisten Problemen |
 | Rechnung prüfen | alle | eine Datei hochladen; sie wird sofort geprüft und der Bericht angezeigt |
-| Prüfungen | alle | der Puffer mit Suche (Rechnungsnummer, Verkäufer, Käufer, Dateiname) und Filtern (auch nach Eingang: API oder Panel, E-Mail, Einreichungs-Link; und „Wiederholungen“: Rechnungen mit derselben Kennung des Verkäufers und Nummer wie eine frühere Prüfung, mit Link auf die erste), je Zeile Nummer, Verkäufer und fälliger Betrag; die gefilterte Liste als CSV (höchstens 10.000, neueste zuerst); je Prüfung die Angaben der Rechnung, Rechnung, JSON- und HTML-Bericht, Freigabe-Links (4.1), löschen |
+| Prüfungen | alle | der Puffer mit Suche (Rechnungsnummer, Verkäufer, Käufer, Dateiname) und Filtern (auch nach Eingang: API oder Panel, E-Mail, Einreichungs-Link; und „Wiederholungen“: Rechnungen mit derselben Kennung des Verkäufers und Nummer wie eine frühere Prüfung, mit Link auf die erste), je Zeile Nummer, Verkäufer und fälliger Betrag; die gefilterte Liste als CSV (höchstens 10.000, neueste zuerst); je Prüfung die Angaben der Rechnung, Rechnung, JSON- und HTML-Bericht, Freigabe-Links und Bericht per E-Mail (4.1), löschen |
 | Verkäufer | alle | die Verkäufer der geprüften Rechnungen im Puffer mit ihren Prüfungen nach Ergebnis und dem Anteil ungültiger oder abgewiesener, die schlechtesten zuerst; Suche, CSV; je Verkäufer ein Link auf seine Prüfungen (4.1) |
 | Stapel | alle | ZIP oder mehrere Dateien hochladen; Ergebnis je Datei, CSV, JSON, Zusammenfassung |
 | Archiv | alle | archivierte Prüfungen (siehe 6.1) mit Download |
@@ -586,6 +586,16 @@ HTML-Bericht samt Rechnung ohne Konto, etwa der Lieferant, der die
 Rechnung korrigieren soll. Der Link wird nur einmal angezeigt; die Liste
 zeigt seinen Anfang, wer ihn erstellt hat, Ablauf und Aufrufe, und
 „Widerrufen“ beendet ihn sofort. Per API: `POST /api/v1/jobs/{id}/shares?days=14`.
+
+**Bericht an den Lieferanten mailen.** Ist der SMTP-Server der
+Plattform eingerichtet (`notify.*`), sendet jeder Benutzer auf der Seite
+einer fertigen Prüfung unter „Bericht per E-Mail senden“ das Ergebnis an
+den Lieferanten. Vorgeschlagen ist die E-Mail-Adresse des Verkäufers aus
+der Rechnung; Sprache (Deutsch oder Englisch) und eine eigene Nachricht
+sind wählbar. Die Mail nennt Rechnung, Ergebnis und die Fehler, hat den
+HTML-Bericht im Anhang, und Antworten gehen an den Benutzer. Je Mandant
+gehen höchstens 50 solche Mails am Tag, je Prüfung 10; die Seite der
+Prüfung listet sie.
 
 **Einreichungs-Links.** Ein Inhaber erzeugt auf der Seite
 „Einreichungs-Links“ je Lieferant einen Link (gültig 1 bis 730 Tage,

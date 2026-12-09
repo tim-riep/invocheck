@@ -277,6 +277,7 @@ func (p *Panel) routes() {
 	handle("GET /panel/jobs/{id}/{file}", member, p.jobFile)
 	handle("POST /panel/jobs/{id}/delete", member, p.deleteJob)
 	handle("POST /panel/jobs/{id}/callback", member, p.redeliverJob)
+	handle("POST /panel/jobs/{id}/mail", member, p.sendReportMail)
 	if p.o.ShareURL != nil {
 		handle("POST /panel/jobs/{id}/shares", member, p.createShare)
 		handle("POST /panel/jobs/{id}/shares/{share}/revoke", member, p.revokeShare)
@@ -468,6 +469,9 @@ type view struct {
 	// Shares are the share links of the job of the page (nil: none can
 	// be made).
 	Shares *sharesView
+	// ReportMail is the form and the list of the mails of the report of
+	// the job of the page (nil: none).
+	ReportMail *reportMailView
 	// SameInvoice is the number of the tenant's checks of the invoice of
 	// the job of the page (seller identifier and number), the job
 	// included, at most maxSameInvoice; 0 if the invoice has no such key.

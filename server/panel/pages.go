@@ -339,11 +339,17 @@ func (p *Panel) jobPage(w http.ResponseWriter, r *http.Request, rq *request) {
 // jobView renders the page of the job, with a flash and a new share
 // link shown once.
 func (p *Panel) jobView(w http.ResponseWriter, rq *request, j *store.Job, flash, link string) {
+	p.jobViewAt(w, rq, j, http.StatusOK, flash, "", link)
+}
+
+// jobViewAt renders the page of the job with the status, a flash or an
+// error, and a new share link shown once.
+func (p *Panel) jobViewAt(w http.ResponseWriter, rq *request, j *store.Job, status int, flash, errText, link string) {
 	r := rq.r
 	v := p.view(rq, "jobs")
 	v.Title = v.T("job.title")
 	v.Data = j
-	v.Flash, v.Secret = flash, link
+	v.Flash, v.Error, v.Secret = flash, errText, link
 	if j.Mode == store.ModeCallback {
 		x, err := p.o.DB.Delivery(r.Context(), rq.tenant.ID, j.ID)
 		v.Callback = p.delivery(rq, j.CallbackURL, x, err, rq.base+"/jobs/"+j.ID+"/callback")
@@ -354,6 +360,10 @@ func (p *Panel) jobView(w http.ResponseWriter, rq *request, j *store.Job, flash,
 		return
 	}
 	v.Shares = s
+	if v.ReportMail, err = p.reportMails(rq, j); err != nil {
+		p.internal(w, rq, err)
+		return
+	}
 	if j.Summary.Key != "" {
 		same, err := p.o.Jobs.List(r.Context(), rq.tenant.ID, store.JobFilter{SameAs: j.ID, Limit: maxSameInvoice})
 		if err != nil {
@@ -362,7 +372,7 @@ func (p *Panel) jobView(w http.ResponseWriter, rq *request, j *store.Job, flash,
 		}
 		v.SameInvoice = len(same)
 	}
-	p.render(w, http.StatusOK, "job", v)
+	p.render(w, status, "job", v)
 }
 
 // jobFile serves a file of the job: the input and the JSON report as

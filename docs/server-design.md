@@ -67,6 +67,10 @@ Submission links are done (section 5, "API, jobs and callbacks": an
 owner gives a supplier a link at `{tenant}/submit/{token}` to upload
 invoices without an account; the supplier sees the verdict and the report
 at once, the tenant the checks with origin `link`).
+Reports can be mailed to the supplier from a check's page (section 5,
+"API, jobs and callbacks": the seller's address from the invoice
+proposed, the errors in the text, the HTML report attached, by the
+platform's SMTP server `notify.*` with `Reply-To` the user).
 Repeated invoices are recognised (section 5, "API, jobs and callbacks":
 a check of an invoice the tenant checked before names the first check,
 `repeat=` and `same_as=` filter the checks, and the forward of the
@@ -1932,6 +1936,22 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   share links are on; the checks list (panel and API) filters by origin
   (`origin=direct|mail|link`) and the API's job has `origin`. Audit log
   `submit_link.create`, `submit_link.delete`. Migration 0031.
+- Report mails: any member mails a check's result to the supplier from
+  the job's page (`POST /panel/jobs/{id}/mail`). Decisions: by the
+  platform's SMTP server (`notify.*`; without it no form), not the
+  tenant's mailbox of the e-mail ingestion, so it works for every
+  tenant; From `notify.from` named "TENANT via invocheck", `Reply-To` the
+  user, so answers reach the tenant; the address proposed is the seller's
+  from the invoice, a new library fact `document.seller_email` (BT-43,
+  else BT-34 of scheme `EM`) read from the stored JSON report when the
+  page is shown, so no column and no migration of the jobs; one
+  recipient a mail, text in German or English with the invoice, verdict
+  and up to 20 fatal findings, the user's message (2,000 characters, no
+  control characters), the HTML report attached (not a share link, so no
+  token travels by mail); a row per mail (`report_mails`, deleted with
+  the job) written before the mail is sent, so the bounds (50 a tenant in
+  24 hours, 10 a job, failed ones too) hold for mails at once, and the
+  SMTP error kept; audit `report.mail`. Panel only. Migration 0032.
 - Sellers: the panel's Sellers page, `sellers.csv` and `GET
   /api/v1/sellers` group the tenant's done jobs in the buffer by
   `inv_seller` with counts by verdict, the last check and the three

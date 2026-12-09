@@ -648,3 +648,23 @@ die Liste der Prüfungen (Panel und API `origin=direct|mail|link`) nach
 dem Eingang, und die Prüfung der API nennt ihn (`origin`). Offen: keine
 API für die Links, keine Weiterleitung der gültigen Einreichungen an die Adresse des
 E-Mail-Eingangs.
+
+## Berichte an Lieferanten mailen (2026-12-09)
+
+Gewählt, weil nach einer fehlerhaften Rechnung der nächste Schritt fast
+immer derselbe ist: der Lieferant muss korrigieren. Bisher musste der
+Benutzer dafür einen Freigabe-Link erzeugen, die Adresse des Lieferanten
+in der Rechnung suchen und selbst eine Mail schreiben. Neu: auf der Seite
+einer fertigen Prüfung „Bericht per E-Mail senden“ mit der Adresse des
+Verkäufers aus der Rechnung als Vorschlag (BT-43, sonst BT-34 mit Schema
+EM; neu als `document.seller_email` im Bericht der Bibliothek), Sprache
+und eigener Nachricht. Die Mail geht über den SMTP-Server der Plattform
+(`notify.*`) als „MANDANT via invocheck“ mit `Reply-To` des Benutzers,
+nennt Rechnung, Ergebnis und bis zu 20 Fehler und hängt den HTML-Bericht
+an. Grenzen: 50 Mails je Mandant in 24 Stunden, 10 je Prüfung (auch
+fehlgeschlagene). Die Seite listet die Mails mit Fehler, Audit-Log
+`report.mail`. Migration 0032. Tests: `TestDocumentOf`,
+`TestReportDocument` (Bibliothek), `TestReportMails` (Store, auch
+PostgreSQL), `TestReportMail`, `TestReportMailGerman` (App, mit
+SMTP-Server). Offen: keine API dafür, kein automatischer Versand bei
+ungültigen Rechnungen.
