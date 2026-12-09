@@ -641,7 +641,7 @@ HTML-Bericht; beim Mandanten ist es eine Prüfung wie eine eigene
 Liste zeigt Uploads und letzten Upload. Grenzen: 60 Anfragen je
 Adresse auf einmal, dann eine je Sekunde; 30 Uploads je Link, dann einer
 je Minute; höchstens 100 Links je Mandant. Audit-Log
-`submit_link.create`, `submit_link.delete`. Migration 0030. Tests:
+`submit_link.create`, `submit_link.delete`. Migration 0031. Tests:
 `TestSubmitLinks` (Store, auch PostgreSQL; App: ganzer Ablauf, fremder
 Mandant, Mitglied, Ablauf, Löschen), `TestLogPath`. Offen: keine API
 für die Links, kein Filter „über Link“ in der Liste der Prüfungen,

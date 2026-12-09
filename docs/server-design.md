@@ -1929,7 +1929,7 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   a link 30 uploads at once and one a minute; the page is the panel's
   layout without its navigation, `no-referrer`, `noindex`, no caching;
   panel only (no API), and only where share links are on. Audit log
-  `submit_link.create`, `submit_link.delete`. Migration 0030.
+  `submit_link.create`, `submit_link.delete`. Migration 0031.
 - Sellers: the panel's Sellers page, `sellers.csv` and `GET
   /api/v1/sellers` group the tenant's done jobs in the buffer by
   `inv_seller` with counts by verdict, the last check and the three
