@@ -230,11 +230,20 @@ func (o Options) mailJob(w http.ResponseWriter, r *http.Request) {
 	dec := json.NewDecoder(io.LimitReader(r.Body, 64<<10))
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(&req); err != nil {
-		httpx.Error(w, http.StatusBadRequest, "bad_request", "the body must be a JSON object with to, and optionally language, message and reply_to")
+		httpx.Error(w, http.StatusBadRequest, "bad_request", "the body must be a JSON object with optionally to, language, message, reply_to and submit_link")
 		return
 	}
 	req.To = store.NormalizeEmail(strings.TrimSpace(req.To))
-	if !ValidMailAddress(req.To) {
+	if req.To == "" && Mailable(j, o.ReportMails.CurrentTime()) {
+		// Without to: the seller contact's address, else the invoice's.
+		if req.To = o.sellerAddress(r.Context(), j); req.To == "" {
+			httpx.Error(w, http.StatusBadRequest, "no_address", "to: the seller has no contact address and the invoice gives none; name one")
+			return
+		}
+	}
+	// A job that cannot be mailed yet is answered by MailReport below
+	// (not_done, no_html), with or without to.
+	if (req.To != "" || Mailable(j, o.ReportMails.CurrentTime())) && !ValidMailAddress(req.To) {
 		httpx.Error(w, http.StatusBadRequest, "bad_request", "to: one e-mail address")
 		return
 	}
@@ -345,4 +354,22 @@ func (o Options) auditMail(r *http.Request, tenantID int64, actor, target, detai
 	if err := o.ReportMails.AddAudit(context.WithoutCancel(r.Context()), e); err != nil {
 		o.Log.Error("audit log", "action", store.AuditReportMail, "error", err.Error())
 	}
+}
+
+// sellerAddress is where the report of the tenant's job goes when the
+// request names no address: the tenant's seller contact's address, else
+// the seller's address in the invoice ("" none, or the report cannot be
+// read).
+func (o Options) sellerAddress(ctx context.Context, j *store.Job) string {
+	var c *store.SellerContact
+	if o.contactsOn() {
+		if got, err := o.SellerContacts.SellerContactOf(ctx, j.TenantID, j.Summary.Invoice.Seller); err == nil {
+			c = got
+		}
+	}
+	var invoice string
+	if rep, err := ReadReport(ctx, o.Jobs, j); err == nil && rep.Document != nil && ValidMailAddress(rep.Document.SellerEmail) {
+		invoice = store.NormalizeEmail(rep.Document.SellerEmail)
+	}
+	return store.SellerContactAddress(c, invoice)
 }

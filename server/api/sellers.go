@@ -25,6 +25,9 @@ type SellerResponse struct {
 	LastCheck      time.Time `json:"last_check"`
 	// TopRules are the rules its invoices broke most.
 	TopRules []RuleCountResponse `json:"top_rules"`
+	// Contact is the tenant's contact of the seller, where report mails
+	// are on (absent: none).
+	Contact *SellerContactResponse `json:"contact,omitempty"`
 }
 
 // RuleCountResponse is a rule and the number of checks that found it
@@ -76,12 +79,28 @@ func (o Options) sellers(w http.ResponseWriter, r *http.Request) {
 		o.internal(w, r, err, "listing sellers", "the sellers could not be listed", "tenant", t.Slug)
 		return
 	}
+	var contacts map[string]*store.SellerContact
+	if o.contactsOn() {
+		cs, err := o.SellerContacts.SellerContacts(r.Context(), t.ID)
+		if err != nil {
+			o.internal(w, r, err, "listing seller contacts", "the sellers could not be listed", "tenant", t.Slug)
+			return
+		}
+		contacts = make(map[string]*store.SellerContact, len(cs))
+		for _, c := range cs {
+			contacts[store.SellerKey(c.Name)] = c
+		}
+	}
 	resp := SellersResponse{Sellers: []SellerResponse{}, Total: total}
 	for _, s := range ss {
 		sr := SellerResponse{Name: s.Name, Checks: s.Checks, Valid: s.Valid, Invalid: s.Invalid, Reject: s.Reject,
 			Unchecked: s.Unchecked, ProblemPercent: s.ProblemShare(), LastCheck: s.Last, TopRules: []RuleCountResponse{}}
 		for _, r := range s.Rules {
 			sr.TopRules = append(sr.TopRules, RuleCountResponse{Rule: r.Rule, Checks: r.Checks})
+		}
+		if c := contacts[store.SellerKey(s.Name)]; c != nil {
+			cr := sellerContactResponse(c)
+			sr.Contact = &cr
 		}
 		resp.Sellers = append(resp.Sellers, sr)
 	}

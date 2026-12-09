@@ -560,7 +560,9 @@ paths:
         Mails the result of the check to one address by the platform's SMTP
         server (only where it is configured): a text with the invoice, the
         verdict and up to 20 errors, the message given, and the HTML report
-        attached. The mail comes from the platform's address named "TENANT
+        attached. Without to, the mail goes to the tenant's seller contact
+        of the invoice's seller (/seller-contacts), else to the seller's
+        address in the invoice; 400 no_address if there is neither. The mail comes from the platform's address named "TENANT
         via invocheck"; reply_to, if given, is where answers go. The
         seller's address in the invoice is the report's
         document.seller_email. A tenant mails at most 50 reports in 24
@@ -632,7 +634,9 @@ paths:
         in the panel is mailed to the seller's address in the invoice, as
         POST /jobs/{id}/mail would (the same bounds), within a minute. Not
         mailed: checks of the e-mail ingestion and of submission links,
-        repeats, invoices without the seller's address. A job tells the
+        repeats, invoices without the seller's address, sellers left out by
+        their contact. A seller contact's address (/seller-contacts) goes
+        before the invoice's. A job tells the
         outcome as auto_mail. Only where the platform's SMTP server is set.
       responses:
         "200":
@@ -666,6 +670,81 @@ paths:
         "400": {$ref: "#/components/responses/BadRequest"}
         "401": {$ref: "#/components/responses/Unauthorized"}
         "403": {$ref: "#/components/responses/Forbidden"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+        "500": {$ref: "#/components/responses/InternalError"}
+  /api/v1/seller-contacts:
+    get:
+      operationId: listSellerContacts
+      tags: [jobs]
+      summary: The tenant's seller contacts
+      description: >-
+        The tenant's own addresses of sellers for the report mails, by
+        name: POST /jobs/{id}/mail without to and the automatic report
+        mails use a seller contact's address instead of the one in the
+        invoice, and the automatic report mails leave out a seller whose
+        contact says auto_mail false. A seller is matched by its name in
+        the invoice (BT-27), ignoring case and runs of spaces. Only where
+        the platform's SMTP server is set.
+      responses:
+        "200":
+          description: The contacts.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/SellerContactList"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+        "500": {$ref: "#/components/responses/InternalError"}
+    put:
+      operationId: putSellerContact
+      tags: [jobs]
+      summary: Set the contact of a seller
+      description: >-
+        Replaces the contact of the seller of the same name, else adds one
+        (at most 2000 a tenant). Recorded in the audit log
+        (seller_contact.set).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/SellerContactRequest"}
+      responses:
+        "200":
+          description: The contact replaced.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/SellerContact"}
+        "201":
+          description: The contact added.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/SellerContact"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "409":
+          description: The tenant has 2000 seller contacts (too_many_contacts).
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+        "500": {$ref: "#/components/responses/InternalError"}
+  /api/v1/seller-contacts/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: string}
+    delete:
+      operationId: deleteSellerContact
+      tags: [jobs]
+      summary: Delete a seller contact
+      description: Recorded in the audit log (seller_contact.delete).
+      responses:
+        "204": {description: Deleted.}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
         "429": {$ref: "#/components/responses/TooManyRequests"}
         "500": {$ref: "#/components/responses/InternalError"}
   /api/v1/jobs/{id}/shares:
@@ -1508,10 +1587,9 @@ components:
           items: {$ref: "#/components/schemas/SubmitLink"}
     ReportMailRequest:
       type: object
-      required: [to]
       additionalProperties: false
       properties:
-        to: {type: string, format: email, description: One plain e-mail address.}
+        to: {type: string, format: email, description: "One plain e-mail address; absent or empty: the address of the tenant's seller contact (/seller-contacts), else the seller's address in the invoice (400 no_address if neither)."}
         language: {type: string, enum: [de, en], description: "Language of the mail's text; default the report's, else the tenant's."}
         message: {type: string, maxLength: 2000, description: Your own words for the text (control characters other than line breaks are dropped).}
         reply_to: {type: string, format: email, description: Where answers go (Reply-To).}
@@ -1561,6 +1639,7 @@ components:
         unchecked: {type: integer}
         problem_percent: {type: integer, description: Invalid and rejected in percent of checks, rounded down.}
         last_check: {type: string, format: date-time, description: When its newest job was created.}
+        contact: {$ref: "#/components/schemas/SellerContact"}
         top_rules:
           type: array
           description: >-
@@ -1573,6 +1652,32 @@ components:
             properties:
               rule: {type: string}
               checks: {type: integer, description: Its checks that found the rule broken.}
+    SellerContactRequest:
+      type: object
+      required: [seller]
+      additionalProperties: false
+      properties:
+        seller: {type: string, maxLength: 200, description: "The seller's name as in its invoices (BT-27); case and runs of spaces do not matter."}
+        email: {type: string, format: email, description: "Where the seller's report mails go; empty: the seller's address in the invoice."}
+        auto_mail: {type: boolean, default: true, description: false leaves the seller out of the automatic report mails.}
+    SellerContact:
+      type: object
+      description: The tenant's contact of a seller (only where report mails can be sent).
+      required: [id, seller, email, auto_mail, updated_by, updated_at]
+      properties:
+        id: {type: string}
+        seller: {type: string, description: The seller's name as last given.}
+        email: {type: string, description: "Where its report mails go; empty: the address in the invoice."}
+        auto_mail: {type: boolean, description: false if the seller is left out of the automatic report mails.}
+        updated_by: {type: string, description: Who set it (a user's address, or the API key).}
+        updated_at: {type: string, format: date-time}
+    SellerContactList:
+      type: object
+      required: [contacts]
+      properties:
+        contacts:
+          type: array
+          items: {$ref: "#/components/schemas/SellerContact"}
     SellerList:
       type: object
       required: [sellers, total]
@@ -1680,7 +1785,7 @@ components:
         batch_id: {type: string, description: The batch the job is a file of.}
         origin: {type: string, enum: [mail, link], description: "Where the job came from: mail, an attachment of the e-mail ingestion; link, an upload through a submission link. Left out for the API and the panel."}
         forward: {$ref: "#/components/schemas/ForwardState"}
-        auto_mail: {type: string, enum: [pending, sent, failed, no_address, repeat, limit, unreadable], description: "What became of the automatic report mail of this check to the invoice's seller, if the tenant's owners turned automatic report mails on and the check was due one (done, invalid, by the API or the panel): sent; failed (three attempts); not sent as no_address (the invoice gives none), repeat (an invoice checked before), limit (the day's bound of report mails) or unreadable (the report); pending while being sent. Only in GET /jobs/{id}."}
+        auto_mail: {type: string, enum: [pending, sent, failed, no_address, repeat, limit, unreadable, left_out], description: "What became of the automatic report mail of this check to the invoice's seller (to the seller contact's address, if the tenant set one), if the tenant's owners turned automatic report mails on and the check was due one (done, invalid, by the API or the panel): sent; failed (three attempts); not sent as no_address (the invoice gives none), repeat (an invoice checked before), limit (the day's bound of report mails), unreadable (the report) or left_out (the seller contact leaves the seller out); pending while being sent. Only in GET /jobs/{id}."}
         repeat_of: {type: string, description: "The id of the tenant's first job of the same invoice (seller identifier BT-31 or BT-32 and invoice number BT-1), if that came before this one: this job is a repeat. Gone with that job's row."}
         report: {$ref: "#/components/schemas/CheckResult"}
     InvoiceFacts:

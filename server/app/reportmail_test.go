@@ -313,7 +313,7 @@ func TestReportMailAPI(t *testing.T) {
 		b, _ := io.ReadAll(resp.Body)
 		return resp.StatusCode, string(b)
 	}
-	for _, bad := range []string{``, `[]`, `{}`, `{"to":"x"}`, `{"to":"s@x.test","language":"fr"}`, `{"to":"s@x.test","reply_to":"no"}`,
+	for _, bad := range []string{``, `[]`, `{"to":"s@x.test s@y.test"}`, `{"to":"x"}`, `{"to":"s@x.test","language":"fr"}`, `{"to":"s@x.test","reply_to":"no"}`,
 		`{"to":"s@x.test","extra":1}`, `{"to":"s@x.test","message":"` + strings.Repeat("x", 2001) + `"}`} {
 		if status, body := post("acme", id, bad); status != 400 {
 			t.Errorf("%.40s: %d %s", bad, status, body)

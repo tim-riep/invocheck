@@ -113,9 +113,11 @@ func New(c config.Config, d Deps) http.Handler {
 	if p, ok := d.Panel.(interface{ SubmitHandler() http.Handler }); ok && d.Shares != nil && p.SubmitHandler() != nil {
 		submitLinks, _ = d.Shares.(api.SubmitLinkStore)
 	}
+	// The seller contacts are kept where the report mails are.
+	contacts, _ := d.ReportMails.(api.SellerContactStore)
 	tenantAPI := auth.RequireAPIKey(d.Keys, nil)(auth.LimitPerKeyShared(c.HTTP.RatePerKey, nil, d.Rates)(d.Limits.Middleware(uploads(api.Handler(api.Options{Worker: d.Worker, Jobs: d.Jobs, Callbacks: d.Callbacks, SyncTimeout: c.HTTP.SyncTimeout.D(), Limits: d.Limits, Log: d.Log,
 		Batch: BatchLimits(c), Profiles: d.Profiles, Shares: d.Shares, ShareURL: ShareURL(c), SubmitLinks: submitLinks,
-		Notify: d.Notify, ReportMails: d.ReportMails})))))
+		Notify: d.Notify, ReportMails: d.ReportMails, SellerContacts: contacts})))))
 	var shares http.Handler
 	if d.Shares != nil && d.Jobs != nil {
 		// Viewers have no key; a client address gets a burst of 60 views

@@ -63,8 +63,18 @@ func TestTenantIsolation(t *testing.T) {
 			t.Errorf("acme's share link after beta's requests: %v", ss)
 		}
 	})
+	// A seller contact of acme, which beta must not see or delete.
+	contact, _, err := f.db.PutSellerContact(ctx, acme.ID, "isolationcontact", "Isolation Seller", "isolation-contact@acme.test", true, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if _, err := f.db.SellerContact(ctx, acme.ID, contact.ID); err != nil {
+			t.Errorf("acme's seller contact after beta's requests: %v", err)
+		}
+	})
 	// Markers of acme's data that must not show up in beta's answers.
-	markers := []string{jobID, "member@acme.test"}
+	markers := []string{jobID, "member@acme.test", "isolation-contact@acme.test"}
 
 	// fill puts acme's ids into a pattern's wildcards.
 	fill := func(pattern string) (method, path string) {
@@ -79,6 +89,8 @@ func TestTenantIsolation(t *testing.T) {
 			ids["{id}"] = userID
 		case strings.HasPrefix(path, "/panel/keys/"):
 			ids["{id}"] = strconv.FormatInt(keys[0].ID, 10)
+		case strings.HasPrefix(path, "/panel/sellers/contacts/"), strings.HasPrefix(path, "/api/v1/seller-contacts/"):
+			ids["{id}"] = contact.ID
 		default:
 			ids["{id}"] = jobID
 			ids["{file}"] = "invoice.xml"
@@ -150,7 +162,7 @@ func TestTenantIsolation(t *testing.T) {
 
 	// The API, with beta's key.
 	apiRoutes := api.Routes(api.Options{Jobs: f.jobs, Callbacks: f.cb, Batch: batches.Limits{MaxFiles: 1}, Shares: f.db, ShareURL: ShareURL(testConfig(nil)),
-		Notify: &notify.Notifier{}, ReportMails: f.db, SubmitLinks: f.db})
+		Notify: &notify.Notifier{}, ReportMails: f.db, SubmitLinks: f.db, SellerContacts: f.db})
 	if len(apiRoutes) < 5 {
 		t.Fatalf("only %d API routes", len(apiRoutes))
 	}
