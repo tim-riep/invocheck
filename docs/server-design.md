@@ -101,6 +101,8 @@ user (section 5).
 Each user can have a reminder of its open checks mailed each weekday
 morning, optionally with the open invalid checks assigned to nobody
 (section 5; the account page).
+Owners hand a user's open checks and sellers over to another user or
+to nobody, such as when the user leaves (section 5; the users page).
 Each check has a history of what happened to it, for every user of the
 tenant (section 5; its page and `GET /api/v1/jobs/{id}/history`), and
 users and API keys comment on it there (`/api/v1/jobs/{id}/comments`;
@@ -2277,6 +2279,21 @@ still replaces the note); one mail per
   out unowned checks; rejected checks (not an invoice that could be
   read) are left out, like the "Open invalid checks" list; every user
   who chooses it gets the same list (no rota).
+- Hand-over of a user's work (users page, owners): `HandOverWork`
+  moves, in one transaction, the user's assigned checks that are not
+  handled (in any state, also expired, like the list
+  `assignee=<user>&handled=no`) and its seller contacts' `assignee_id`
+  to another enabled user of the tenant (locked on PostgreSQL, so a
+  disable at once waits; assigned now, by the owner) or to nobody;
+  `UsersWork` counts both per user for the page. Each check is audited
+  as `job.assign`/`job.unassign` (so its history shows it), the
+  hand-over as `user.change`; one `AssignedMany` mail to the new user
+  (the first 200 checks listed). Decisions: an explicit action rather
+  than an automatic release on disable, since a disable may be brief
+  (holiday, a suspected takeover) and the owner should choose who takes
+  over; it works for enabled users too (holiday cover); disabling a
+  user with work says so rather than asking first; panel only (an API
+  key manages no users). No migration.
 - Weekly summary (`settings_json` `digest`, set by the owners): the
   notify sweep mails it on Monday from 06:00 UTC for the ISO week before,
   once (notice key `digest:2026-W49`, kept while that week is the one

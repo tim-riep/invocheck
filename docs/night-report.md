@@ -1150,3 +1150,22 @@ Mandant, Verlauf, Export, Löschen mit der Prüfung), `TestCommentsApp`
 `TestCommented` (Mail), `TestExportAndDeleteTenant`. Offen: kein Bearbeiten oder
 Löschen eines Kommentars; keine Erwähnung anderer Benutzer (@Name);
 Kommentare im Stapel der Liste.
+
+## Arbeit eines Benutzers übergeben (2026-12-09)
+
+Gewählt, weil gesperrte Benutzer ihre Prüfungen und Verkäufer behielten
+(offener Punkt von „Prüfungen zuweisen“: „deaktivierte Benutzer behalten
+ihre Prüfungen“): Verließ ein Sachbearbeiter das Unternehmen, blieben
+seine offenen Prüfungen bei ihm, neue ungültige Rechnungen seiner
+Verkäufer wurden niemandem zugewiesen, und die Erinnerung ging an
+niemanden. Neu: Die Seite „Benutzer“ zeigt je Benutzer die Spalte
+„Arbeit“ (offene Prüfungen mit Link auf ihre Liste, Verkäufer) und
+„Übergeben“ an einen anderen aktiven Benutzer oder an niemanden: die
+nicht erledigten Prüfungen und die Zuständigkeit der Verkäufer in einer
+Transaktion; erledigte bleiben. Jede Prüfung steht als Zuweisung im
+Protokoll (also in ihrem Verlauf), die Übergabe als Änderung des
+Benutzers; der neue Benutzer bekommt eine E-Mail mit allen Prüfungen.
+Beim Sperren eines Benutzers mit Arbeit sagt die Seite das. Keine
+Migration. Tests: `TestHandOverWork` (Store, auch PostgreSQL),
+`TestPanelHandOver` (App). Offen: keine API; kein Übergeben beim Sperren
+in einem Schritt; in der E-Mail höchstens 200 Prüfungen.
