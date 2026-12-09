@@ -1426,7 +1426,9 @@ one mail for all the checks newly assigned to it. The API: `POST
 /api/v1/jobs/bulk` with `{"action":"handle|reopen|assign|unassign",
 "ids":[...],"note","email"}` (up to 200 ids) answers `{"done":n,
 "results":[{"id","result"}]}`, each result `done`, `unchanged`,
-`not_found`, `expired` or `not_done`; a note too long or an unknown
+`not_found`, `expired` or `not_done` (a check handled already keeps
+its mark, one assigned to the same user who assigned it and when: both
+`unchanged`); a note too long or an unknown
 user (`no_such_user`) refuses the whole request before anything changes.
 
 A check can be **assigned** to a user of the tenant, so the team knows

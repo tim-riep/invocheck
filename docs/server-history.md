@@ -4682,3 +4682,35 @@ none), absent keeps it; the address is escaped on the pages and
 `csvSafe` in the export, which the import reads back; without SMTP the
 panel keeps the hidden mail fields as they were, and the API's routes
 and the audit no longer depend on the report mails' store.
+
+## Eightieth review after M14 (CF)
+
+A review of the history of a check (`a09a13a`), the bulk changes of
+checks (`b926147` to `5197a62`) and the reminder of open checks
+(`fadc5d0`).
+
+- **CF1 A bulk "handle" replaced the mark of checks handled already.**
+  Ticking all the checks of a seller, or `all=1` on a filter with
+  handled ones, overwrote who handled each, when, its note and the mark
+  of a correcting check (`corrected_by`), and audited it as handled
+  again. A check handled already is now `unchanged` and keeps its mark;
+  the note is checked once before the first check, so a bad note is
+  refused also when all are handled (`store.ValidHandledNote`). Test:
+  `TestBulkKeepsMarks` (app; failed before).
+- **CF2 Assigning a check to the user it had replaced who assigned it
+  and when.** The bulk change answered `unchanged` and audited nothing,
+  but the store set the new actor and time: a seller contact's
+  assignment vanished from the check's history, and the reminder's
+  "since" moved. `AssignJob` now keeps who and when for the same user
+  (also for the single `PUT`, whose audit event still records the
+  call). Tests: `TestAssignJob` (store), `TestBulkKeepsMarks`.
+
+Reviewed and left as they are: the history reads the audit log by
+tenant and target (the new index), hides a platform administrator's
+address and every IP, escapes all its text on the page; bulk changes
+read each check by `Jobs.Get` of the tenant (another tenant's id is
+`not_found`), audit each change and mail an assignee once; the panel's
+`all=1` lists with the page's own filter (`assignee=me` resolved to the
+user); the reminder lists only enabled users of an enabled tenant who
+turned it on themselves, their own unhandled checks of the tenant, once
+a weekday by its notice key.

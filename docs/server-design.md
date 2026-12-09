@@ -2184,7 +2184,11 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   first missing or running one (a list ages while a user ticks it); a
   bad note or user refuses the whole change before the first check is
   changed (the store refuses them before its update); assigning a check
-  to the user it has is `unchanged` and mails nothing; one mail per
+  to the user it has is `unchanged`, mails nothing and keeps who
+assigned it and when (the store keeps them for the same user, so a
+seller contact's assignment stays in the history); handling a check
+handled already is `unchanged` and keeps its mark (the single `PUT`
+still replaces the note); one mail per
   assignee for all its new checks (`notify.AssignedMany`, a link to its
   open checks). The panel answers by redirect to the list with its
   filters (the field `back`, parsed again by the list's filter) and
