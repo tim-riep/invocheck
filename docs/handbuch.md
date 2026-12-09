@@ -556,7 +556,7 @@ Telefon und im dunklen Farbschema.
 |---|---|---|
 | Übersicht | alle | Prüfungen nach Status und Ergebnis, Verlauf der letzten 14 Tage, die letzten zehn Prüfungen, Limits und Verbrauch, die drei Verkäufer mit den meisten Problemen |
 | Rechnung prüfen | alle | eine Datei hochladen; sie wird sofort geprüft und der Bericht angezeigt |
-| Prüfungen | alle | der Puffer mit Suche (Rechnungsnummer, Verkäufer, Käufer, Dateiname) und Filtern (auch nach Eingang: API oder Panel, E-Mail, Einreichungs-Link; und „Wiederholungen“: Rechnungen mit derselben Kennung des Verkäufers und Nummer wie eine frühere Prüfung, mit Link auf die erste; „Bearbeitung“: offen oder erledigt), je Zeile Nummer, Verkäufer und fälliger Betrag; die gefilterte Liste als CSV (höchstens 10.000, neueste zuerst); je Prüfung die Angaben der Rechnung, Rechnung, JSON- und HTML-Bericht, Freigabe-Links und Bericht per E-Mail (4.1), löschen |
+| Prüfungen | alle | der Puffer mit Suche (Rechnungsnummer, Verkäufer, Käufer, Dateiname) und Filtern (auch nach Eingang: API oder Panel, E-Mail, Einreichungs-Link; und „Wiederholungen“: Rechnungen mit derselben Kennung des Verkäufers und Nummer wie eine frühere Prüfung, mit Link auf die erste; „Bearbeitung“: offen oder erledigt; „Zuständig“), je Zeile Nummer, Verkäufer und fälliger Betrag; die gefilterte Liste als CSV (höchstens 10.000, neueste zuerst); je Prüfung die Angaben der Rechnung, Rechnung, JSON- und HTML-Bericht, Freigabe-Links und Bericht per E-Mail (4.1), löschen |
 | Verkäufer | alle | die Verkäufer der geprüften Rechnungen im Puffer mit ihren Prüfungen nach Ergebnis und dem Anteil ungültiger oder abgewiesener, die schlechtesten zuerst; Suche, CSV; je Verkäufer ein Link auf seine Prüfungen; mit `notify.*` die Kontakte der Verkäufer (4.1) |
 | Stapel | alle | ZIP oder mehrere Dateien hochladen; Ergebnis je Datei, CSV, JSON, Zusammenfassung |
 | Archiv | alle | archivierte Prüfungen (siehe 6.1) mit Download |
@@ -613,6 +613,20 @@ Prüfung verlinkt die gültige („korrigiert durch die gültige Prüfung“),
 die API nennt sie in `handled.corrected_by`. Von Hand markierte
 Prüfungen behalten ihre Markierung. Inhaber schalten das unter
 „Einstellungen“ ab.
+
+**Zuweisen.** Auf der Seite einer Prüfung weist jeder Benutzer sie unter
+„Zuständig“ einem aktiven Benutzer des Mandanten zu (vorgewählt: sich
+selbst) oder hebt die Zuweisung auf; die Seite zeigt, wer sie wem wann
+zugewiesen hat. Die Seite „Prüfungen“ filtert „Zuständig“ (ich,
+niemand, jemand oder ein Benutzer), verlinkt „Meine offenen Prüfungen“
+(mir zugewiesen und nicht erledigt) und nennt die Zuständigen in der
+Liste; die CSV hat die Spalte `assigned_to`. Per API: `PUT
+/api/v1/jobs/{id}/assignee` mit `{"email":"…"}`, `DELETE` hebt auf,
+`GET /api/v1/jobs?assignee=…` (Adresse, `none`, `any`) filtert. Beides
+steht im Protokoll (`job.assign`, `job.unassign`). Mit `notify.*`
+bekommt ein Benutzer, dem jemand anderes eine Prüfung zuweist, eine
+kurze E-Mail mit den Angaben der Rechnung und dem Link. Ein deaktivierter
+Benutzer behält seine Prüfungen, bis jemand sie neu zuweist.
 
 **Bericht teilen.** Auf der Seite einer fertigen Prüfung erstellt jeder
 Benutzer einen Freigabe-Link (gültig 1 bis 365 Tage, Vorgabe 30, nie

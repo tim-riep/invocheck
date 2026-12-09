@@ -91,6 +91,8 @@ Checks can be marked as handled with a note, and the open ones listed
 /api/v1/jobs/{id}/handled`).
 A valid check of an invoice marks the open invalid checks of the same
 invoice as handled (corrected by the supplier; owners can turn it off).
+Checks can be assigned to a user of the tenant, and each user lists its
+own open ones (section 5; panel and `PUT /api/v1/jobs/{id}/assignee`).
 Repeated invoices are recognised (section 5, "API, jobs and callbacks":
 a check of an invoice the tenant checked before names the first check,
 `repeat=` and `same_as=` filter the checks, and the forward of the
@@ -2141,6 +2143,23 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   event is written (the mark names the check; the audit log keeps
   people's actions). A new invoice number for the correction is not
   linked: nothing ties it to the invalid one.
+- Assigned checks: a user (panel, any role) or an API key (`PUT`,
+  `DELETE /jobs/{id}/assignee`) assigns a check in any state to an
+  enabled user of the tenant; `assignee=` filters the list (a user's
+  address, `none`, `any`; the panel also `me`), the panel links "My
+  open checks" (`assignee=me&handled=no`), the CSV, the data export and
+  the job's JSON carry the assignee. Decisions: three columns of the
+  job (migration 0040: the user's id, when, by whom), like the handled
+  mark, so the assignment goes with the row; the user's id, not the
+  address, so the address shown is the user's current one (read by a
+  subquery in the job's columns); only enabled users of the tenant,
+  checked again in the update; a user disabled later keeps its checks
+  (a filter by its address finds them to reassign) rather than losing
+  them silently; one assignee, no history (the audit log keeps
+  `job.assign` and `job.unassign`). With `notify.*` the assignee gets a
+  short mail (the invoice's facts, a link with `notify.panel_url`) when
+  someone else assigns it a check, sent at once with a bound of 15 s and
+  only logged on failure: a hint, not a guaranteed delivery.
 - Weekly summary (`settings_json` `digest`, set by the owners): the
   notify sweep mails it on Monday from 06:00 UTC for the ISO week before,
   once (notice key `digest:2026-W49`, kept while that week is the one

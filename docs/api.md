@@ -305,6 +305,13 @@ curl -sS -H "Authorization: Bearer $KEY" "$API/jobs?verdict=invalid&handled=fals
 curl -sS -X PUT -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
   -d '{"note":"sent back to the supplier"}' "$API/jobs/$JOB/handled"
 curl -sS -X DELETE -H "Authorization: Bearer $KEY" "$API/jobs/$JOB/handled"
+
+# Assign a check to a user of the tenant, list a user's open checks, and
+# remove the assignment.
+curl -sS -X PUT -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
+  -d '{"email":"ann@example.com"}' "$API/jobs/$JOB/assignee"
+curl -sS -H "Authorization: Bearer $KEY" "$API/jobs?assignee=ann@example.com&handled=false" | jq '.jobs[] | {id, invoice}'
+curl -sS -X DELETE -H "Authorization: Bearer $KEY" "$API/jobs/$JOB/assignee"
 ```
 
 A checked job carries `invoice`, what the invoice says of itself, as

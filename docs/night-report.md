@@ -966,3 +966,28 @@ Buchhändlerrabatt BT-147/BT-148, Zahlungsart ZZZ). Weiter offen: die
 EXTENDED-Regeln von FeRD; Zwischensummen in GROUP-Positionen bleiben
 nach EN 16931 ein Fehler, solange invocheck EXTENDED nur gegen EN 16931
 prüft.
+
+## Prüfungen zuweisen (2026-12-09)
+
+Gewählt, weil die Arbeitsliste der offenen ungültigen Prüfungen im Team
+noch keinen Besitzer hatte (offener Punkt von „Prüfungen als erledigt
+markieren“: „keine Zuweisung an einen Benutzer“): Bei mehreren
+Sachbearbeitern wusste niemand ohne Absprache, wer welche Rechnung
+klärt. Neu: Auf der Seite einer Prüfung weist jeder Benutzer sie unter
+„Zuständig“ einem aktiven Benutzer des Mandanten zu (vorgewählt: sich
+selbst) oder hebt die Zuweisung auf; die Seite zeigt wem, von wem und
+wann. Die Liste „Prüfungen“ filtert „Zuständig“ (ich, niemand, jemand,
+ein Benutzer), verlinkt „Meine offenen Prüfungen“ und nennt die
+Zuständigen; CSV-Spalte `assigned_to`, Datenexport `assigned_to`. Mit
+`notify.*` bekommt der Benutzer eine kurze E-Mail, wenn jemand anderes
+ihm eine Prüfung zuweist (Angaben der Rechnung, Link mit
+`notify.panel_url`). Per API: `PUT /api/v1/jobs/{id}/assignee` mit
+`{"email"}` (400 `no_such_user`), `DELETE`, `assignee` im Job,
+`assignee=<Adresse>|none|any` in der Liste (OpenAPI). Audit-Log
+`job.assign`, `job.unassign`. Migration 0040 (drei Spalten der Jobs,
+die Kennung des Benutzers statt der Adresse). Tests: `TestAssignJob`
+(Store, auch PostgreSQL), `TestPanelAssignee`, `TestAssigneeAPI`,
+`TestAssigneeMail` (App), `TestAssigned` (Mail), Datenexport. Offen:
+deaktivierte Benutzer behalten ihre Prüfungen (kein automatisches
+Freigeben), keine Zuweisung im Stapel oder nach Regeln (etwa je
+Verkäufer).
