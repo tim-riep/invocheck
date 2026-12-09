@@ -7,6 +7,7 @@ import (
 	"net/url"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/tim-riep/invocheck/server/api"
 	"github.com/tim-riep/invocheck/server/store"
@@ -159,5 +160,78 @@ func TestHandledAPI(t *testing.T) {
 	es, _ = f.db.AuditEvents(ctx, store.AuditFilter{Tenant: acme.ID, Action: store.AuditJobReopen, Limit: 10})
 	if len(es) != 1 {
 		t.Errorf("audit reopen %+v", es)
+	}
+}
+
+// The supplier sends the invalid invoice again, corrected: the valid
+// check marks the invalid one as handled, the API names the correcting
+// check, the work list of open invalid checks drops it and its page links
+// the correction; reopened, it stays open.
+func TestHandledByCorrection(t *testing.T) {
+	f := newPanelServer(t, nil, true)
+	ctx := context.Background()
+	acme, _ := f.db.TenantBySlug(ctx, "acme")
+	const dir = "../../tests/scenarios/architect-final-fee-attachments/"
+	bad := f.checkHTML(t, "acme", dir+"invalid-attachment-filename-ubl.xml", false)
+	if j, _ := f.db.Job(ctx, acme.ID, bad); j.Handled != nil {
+		t.Fatalf("handled before the correction: %+v", j.Handled)
+	}
+	f.clock.Advance(time.Second)
+	fixed := f.checkHTML(t, "acme", dir+"valid-ubl.xml", false)
+
+	var j api.JobResponse
+	if resp := f.apiJSON(t, "GET", "acme", "/jobs/"+bad, "", &j); resp.StatusCode != 200 || j.Handled == nil ||
+		j.Handled.CorrectedBy != fixed || j.Handled.By != "check "+fixed {
+		t.Fatalf("invalid check: %d %+v", resp.StatusCode, j.Handled)
+	}
+	var v api.JobResponse
+	if resp := f.apiJSON(t, "GET", "acme", "/jobs/"+fixed, "", &v); resp.StatusCode != 200 || v.Handled != nil {
+		t.Fatalf("valid check: %d %+v", resp.StatusCode, v.Handled)
+	}
+	var l api.ListResponse
+	if resp := f.apiJSON(t, "GET", "acme", "/jobs?handled=false&verdict=invalid", "", &l); resp.StatusCode != 200 || len(l.Jobs) != 0 {
+		t.Fatalf("open invalid: %d %+v", resp.StatusCode, l.Jobs)
+	}
+
+	b := f.english(t)
+	b.login("acme", "member@acme.test")
+	_, body := b.get("/acme/panel/jobs/" + bad)
+	if !strings.Contains(body, "corrected by the valid check") || !strings.Contains(body, `href="/acme/panel/jobs/`+fixed+`"`) {
+		t.Fatalf("page of the invalid check:\n%.3000s", body)
+	}
+	if resp := f.apiJSON(t, "DELETE", "acme", "/jobs/"+bad+"/handled", "", nil); resp.StatusCode != 204 {
+		t.Fatalf("reopen: %d", resp.StatusCode)
+	}
+	l = api.ListResponse{}
+	if resp := f.apiJSON(t, "GET", "acme", "/jobs?handled=false&verdict=invalid", "", &l); resp.StatusCode != 200 || len(l.Jobs) != 1 || l.Jobs[0].ID != bad {
+		t.Fatalf("open invalid after reopening: %d %+v", resp.StatusCode, l.Jobs)
+	}
+
+	// The owner turns it off: the next correction leaves the check open.
+	ob := f.english(t)
+	ob.login("acme", "owner@acme.test")
+	if _, body := ob.get("/acme/panel/settings"); !strings.Contains(body, `name="auto_handle" checked`) {
+		t.Fatalf("settings without the default:\n%.3000s", body)
+	}
+	resp, body := ob.post("/acme/panel/settings", url.Values{"language": {"en"}})
+	wantStatus(t, "settings", resp, body, http.StatusOK)
+	if tn, _ := f.db.Tenant(ctx, acme.ID); !tn.Settings.NoAutoHandle {
+		t.Fatalf("settings %+v", tn.Settings)
+	}
+	es, _ := f.db.AuditEvents(ctx, store.AuditFilter{Tenant: acme.ID, Action: store.AuditSettings, Limit: 1})
+	if len(es) != 1 || !strings.Contains(es[0].Detail, "auto_handle=false") {
+		t.Errorf("audit %+v", es)
+	}
+	f.clock.Advance(time.Second)
+	f.checkHTML(t, "acme", dir+"valid-ubl.xml", false)
+	if j, _ := f.db.Job(ctx, acme.ID, bad); j.Handled != nil {
+		t.Errorf("marked while turned off: %+v", j.Handled)
+	}
+	resp, body = ob.post("/acme/panel/settings", url.Values{"language": {"en"}, "auto_handle": {"on"}})
+	wantStatus(t, "settings on", resp, body, http.StatusOK)
+	f.clock.Advance(time.Second)
+	again := f.checkHTML(t, "acme", dir+"valid-ubl.xml", false)
+	if j, _ := f.db.Job(ctx, acme.ID, bad); j.Handled.CorrectedBy() != again {
+		t.Errorf("on again: %+v", j.Handled)
 	}
 }

@@ -766,7 +766,7 @@ func (p *Panel) settingsView(w http.ResponseWriter, rq *request, status int, fla
 	}
 	data := map[string]any{"Language": t.Language, "TTL": ttlInput, "Default": formatTTL(def), "Max": formatTTL(limit), "Require2FA": t.Settings.RequireTwoFactor,
 		"NotifyOn": p.notify != nil, "Notify": t.Settings.Notify, "NotifyTo": strings.Join(t.Settings.NotifyTo, ", "),
-		"Digest": t.Settings.Digest, "AutoLinks": p.autoMailLinks()}
+		"Digest": t.Settings.Digest, "AutoLinks": p.autoMailLinks(), "AutoHandle": !t.Settings.NoAutoHandle}
 	if a := t.Settings.AutoMail; a != nil {
 		data["Auto"], data["AutoLink"], data["AutoReplyTo"] = true, a.SubmitLink, a.ReplyTo
 	}
@@ -812,7 +812,7 @@ func (p *Panel) saveSettings(w http.ResponseWriter, r *http.Request, rq *request
 		p.settingsView(w, rq, http.StatusBadRequest, "", text(rq.lang, "settings.bad_notify"), in, mode, toText)
 		return
 	}
-	require, digest := r.FormValue("require_2fa") == "on", r.FormValue("digest") == "on"
+	require, digest, autoHandle := r.FormValue("require_2fa") == "on", r.FormValue("digest") == "on", r.FormValue("auto_handle") == "on"
 	// Automatic report mails: Since is kept while they stay on, so
 	// saving the form does not mail the checks made before.
 	// Without the platform's SMTP server the form has no such fields:
@@ -848,6 +848,10 @@ func (p *Panel) saveSettings(w http.ResponseWriter, r *http.Request, rq *request
 		p.internal(w, rq, err)
 		return
 	}
+	if err := p.o.DB.SetTenantAutoHandle(r.Context(), t.ID, autoHandle); err != nil {
+		p.internal(w, rq, err)
+		return
+	}
 	if err := p.o.DB.SetTenantLanguage(r.Context(), t.ID, lang); err != nil {
 		p.internal(w, rq, err)
 		return
@@ -866,7 +870,7 @@ func (p *Panel) saveSettings(w http.ResponseWriter, r *http.Request, rq *request
 	if auto != nil {
 		autoText = fmt.Sprintf("on link=%v reply_to=%s", auto.SubmitLink, auto.ReplyTo)
 	}
-	p.audit(rq, store.AuditSettings, "", fmt.Sprintf("language=%s buffer_ttl=%s require_2fa=%v notify=%s digest=%v auto_mail=%s", lang, ttl, require, notifyText, digest, autoText))
+	p.audit(rq, store.AuditSettings, "", fmt.Sprintf("language=%s buffer_ttl=%s require_2fa=%v notify=%s digest=%v auto_mail=%s auto_handle=%v", lang, ttl, require, notifyText, digest, autoText, autoHandle))
 	p.settingsView(w, rq, http.StatusOK, text(rq.lang, "settings.saved"), "", "")
 }
 

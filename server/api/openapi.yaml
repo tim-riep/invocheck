@@ -642,7 +642,10 @@ paths:
         invalid invoice sent back to its supplier, with an optional note;
         a job marked already gets the new mark. The users of the tenant
         panel see and set the same mark; GET /jobs?handled=false lists the
-        open ones. The body may be empty.
+        open ones. The body may be empty. An invalid or rejected job is
+        also marked by itself when a later job of the same invoice (seller
+        and invoice number) is valid: the supplier sent it corrected
+        (Handled.corrected_by).
       requestBody:
         required: false
         content:
@@ -1767,8 +1770,9 @@ components:
       additionalProperties: false
       properties:
         at: {type: string, format: date-time}
-        by: {type: string, description: "The user's e-mail address, or the API key as \"api key <name> (id <id>)\"."}
+        by: {type: string, description: "The user's e-mail address, the API key as \"api key <name> (id <id>)\", or \"check <id>\" when a later valid check of the same invoice marked it (corrected_by)."}
         note: {type: string}
+        corrected_by: {type: string, description: "The id of the later valid check of the same invoice (seller and invoice number) that marked this invalid or rejected check as handled; none for a mark of a user or API key."}
     AutoMail:
       type: object
       required: [enabled]

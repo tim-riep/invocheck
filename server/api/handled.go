@@ -28,13 +28,16 @@ type HandledState struct {
 	// By is the user's e-mail address or "api key <name> (id <id>)".
 	By   string `json:"by"`
 	Note string `json:"note,omitempty"`
+	// CorrectedBy is the id of the later valid check of the same invoice
+	// that marked this one (By is then "check <id>").
+	CorrectedBy string `json:"corrected_by,omitempty"`
 }
 
 func handledState(h *store.Handled) *HandledState {
 	if h == nil {
 		return nil
 	}
-	return &HandledState{At: h.At, By: h.By, Note: h.Note}
+	return &HandledState{At: h.At, By: h.By, Note: h.Note, CorrectedBy: h.CorrectedBy()}
 }
 
 // putHandled is PUT /jobs/{id}/handled with an optional body {"note"}:

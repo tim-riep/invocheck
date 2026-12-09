@@ -30,7 +30,7 @@
 </p>
 <section class="card">
 <h2>{{.T "job.handled"}}</h2>
-{{with .Data.Handled}}<p>{{$.T "jobs.handled.yes"}}: {{.By}} · {{date .At}}</p>{{if .Note}}<p class="note">{{.Note}}</p>{{end}}
+{{with .Data.Handled}}<p>{{$.T "jobs.handled.yes"}}: {{with .CorrectedBy}}{{$.T "job.handled_corrected"}} <a href="{{$.Base}}/jobs/{{.}}">{{.}}</a>{{else}}{{.By}}{{end}} · {{date .At}}</p>{{if .Note}}<p class="note">{{.Note}}</p>{{end}}
 {{else}}<p>{{.T "job.handled_open"}}</p>{{end}}
 {{if or (eq .Data.State "done") (eq .Data.State "failed")}}
 <form method="post" action="{{.Base}}/jobs/{{.Data.ID}}/handled">
