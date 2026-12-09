@@ -4656,3 +4656,29 @@ API key learns whether an address is an enabled user of its tenant
 (400 `no_such_user`); the assignee's address is in the job's JSON for
 the same keys anyway.
 
+## Seventy-ninth review after M14 (CE)
+
+A review of the responsible user of a seller (`c1c4099` to `e75d4be`,
+with seller contacts kept without the platform's SMTP server); the
+assigned checks were the review DA.
+
+- **CE1 Saving a seller contact dropped a responsible user disabled
+  since.** The form's select listed only enabled users, so the browser
+  posted "nobody" and the contact lost its user, though the design keeps
+  a disabled user named (it gets no checks until enabled again). The
+  form now offers such a user, selected and marked as disabled; the
+  store keeps the same user named again. Test:
+  `TestSellerAssigneeDisabledForm` (app; failed before).
+- **CE2 The tenant's data export left out the responsible user of its
+  seller contacts.** `seller_contacts.json` now has `assignee`. Test:
+  `TestExportAndDeleteTenant`.
+
+Reviewed and left as they are: the automatic assignment joins the user
+on the contact's tenant and its enabled flag, in the transaction that
+ends the check, and assigns only a check that is nobody's; `PUT
+/seller-contacts` and the CSV import look the user up within the
+tenant (another tenant's is 400 `no_such_user`, the import all or
+none), absent keeps it; the address is escaped on the pages and
+`csvSafe` in the export, which the import reads back; without SMTP the
+panel keeps the hidden mail fields as they were, and the API's routes
+and the audit no longer depend on the report mails' store.

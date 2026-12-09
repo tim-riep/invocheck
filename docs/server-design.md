@@ -2162,8 +2162,9 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   them silently; one assignee, no history (the audit log keeps
   `job.assign` and `job.unassign`). With `notify.*` the assignee gets a
   short mail (the invoice's facts, a link with `notify.panel_url`) when
-  someone else assigns it a check, sent at once with a bound of 15 s and
-  only logged on failure: a hint, not a guaranteed delivery.
+  someone else assigns it a check it did not have, sent at once with a
+  bound of 15 s and only logged on failure: a hint, not a guaranteed
+  delivery.
 - Responsible user of a seller: a seller contact may name an enabled
   user (`seller_contacts.assignee_id`, migration 0041; the contact's
   form, `assignee` of `PUT /seller-contacts`, the CSV column `assignee`).
@@ -2176,8 +2177,9 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   sets hundreds at once); only invalid and rejected checks (the work
   list; valid ones need nobody); at the end in the store, not by a
   sweep, so the check is the user's before any callback or list shows
-  it; a disabled user gets no checks but stays named, and naming the
-  same user again (an export imported back) keeps it; a user not
+  it; a disabled user gets no checks but stays named (the contact's form
+  offers it, marked as disabled), and naming the same user again (an
+  export imported back) keeps it; the data export names it; a user not
   enabled cannot be named (400 `no_such_user`, the import all or none);
   `assignee` absent from `PUT` and a CSV file without the column keep
   the contact's user, so an ERP's vendor list does not wipe them; no
