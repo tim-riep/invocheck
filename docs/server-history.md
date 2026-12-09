@@ -4397,3 +4397,38 @@ upload slots; the link is given to a known supplier and can be deleted.
 
 Test runs of the review BX: store, mail, app, panel and api with
 `-race`, the store on PostgreSQL 16, all green.
+
+## Seventy-second review after M14 (BY)
+
+A review of the submission links and the filter of the checks by
+origin (`fe7eb80` to `957e9b2`), the commits after the review BX.
+
+- **BY1 A restore brought back deleted share and submission links.** A
+  link is deleted, not marked, so the restore's restrictions (revoked
+  keys, disabled users and tenants) had nothing to keep: a submission
+  link deleted because it leaked took uploads into the tenant's checks
+  and quota again, a share link deleted because it went to the wrong
+  person showed the report again. `ReadRestrictions` now reads the token
+  hashes of both tables of the replaced database, and `KeepLinks`
+  deletes those of the restored database it lacks (a table the replaced
+  database lacks is left alone); `db restore` reports how many. Tests:
+  `TestKeepLinks` (store), `TestBackupRestoreExportDelete` (CLI).
+- **BY2 The audit log named a deleted submission link by its id.** Its
+  creation is recorded under the link's name (the id only in the
+  detail), so a filter by the supplier's name found the creation but not
+  the deletion, and the id meant nothing once the link was gone.
+  `DeleteSubmitLink` returns the name (`RETURNING`), the deletion's
+  target. Tests: `TestSubmitLinks` (store, app).
+
+Reviewed and left as they are: a token opens only a live link of the
+tenant in the path, by its hash, also on PostgreSQL; the links pages
+are for owners, the public page has no navigation and sends
+`no-referrer`; the uploader's share link expires with the check and is
+listed on the check's page (deleting the submission link leaves the
+shares of its uploads, the reports of the uploader's own invoices); the
+filter by origin takes only `direct`, `mail` and `link` in the API (400
+otherwise) and the panel (ignored otherwise). A disabled tenant's links
+answer 404 (the directory resolves only enabled tenants).
+
+Test runs of the review BY: store, panel, app and the CLI with `-race`,
+the store on PostgreSQL 16, all green.
