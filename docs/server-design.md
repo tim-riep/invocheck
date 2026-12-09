@@ -1960,6 +1960,12 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   `no_html`, 429 `too_many_mails`, 502 with the mail); the sending is
   shared (`api.MailReport`, the text in `notify.ReportOf`). Migration
   0032.
+  An owner (or an API key, `submit_link`) may add a new submission
+  link for the corrected invoice to the text: a token by mail after
+  all, but one the tenant chose to hand out, which is what the link is
+  for (the panel also says to send it), opt-in and only for owners as
+  links are; made before the mail and deleted if it is not sent, named
+  by the invoice's seller, 90 days; `report.mail` records `link=ID`.
 - Sellers: the panel's Sellers page, `sellers.csv` and `GET
   /api/v1/sellers` group the tenant's done jobs in the buffer by
   `inv_seller` with counts by verdict, the last check and the three

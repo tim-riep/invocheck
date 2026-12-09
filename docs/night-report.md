@@ -685,5 +685,12 @@ Bedient nur, wo die öffentlichen Seiten der Links laufen (Panel mit
 Freigabe-Links). So kann ein ERP jedem neuen Lieferanten seinen Link
 selbst zuschicken. Tests: `TestSubmitLinksAPI` (App: Anlegen, Upload,
 Zählen, Panel, fremder Mandant, Löschen, Audit), die OpenAPI-Tests,
-`TestTenantIsolation`. Offen: kein Einreichungs-Link in der Mail des
-Berichts an den Lieferanten.
+`TestTenantIsolation`.
+
+Dazu trägt die Mail des Berichts an den Lieferanten auf Wunsch einen
+neuen Einreichungs-Link für die korrigierte Rechnung (nur Inhaber, im
+Panel bei ungültigen Prüfungen vorausgewählt; API `submit_link`), damit
+der Lieferant sie vor dem erneuten Senden selbst prüft. Benannt nach dem
+Verkäufer, 90 Tage, auditiert; geht die Mail nicht raus, wird der Link
+gelöscht. Test: `TestReportMailSubmitLink` (Mitglied, Inhaber, Upload
+über den Link, API, SMTP-Ausfall).

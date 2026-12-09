@@ -190,6 +190,9 @@ to `reply_to`. A tenant mails at most 50 reports in 24 hours and 10 a
 job (429 `too_many_mails`); a job without an HTML report is 409
 `no_html`; a mail the SMTP server refused is 502 with the mail and its
 `error`.
+With `"submit_link":true` the text also gives a new
+[submission link](#submission-links) (90 days) for the corrected
+invoice; it is deleted again if the mail is not sent.
 
 ## curl
 

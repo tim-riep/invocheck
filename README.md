@@ -1224,7 +1224,12 @@ refused it). The API does the same with `POST
 `not_done` or `no_html`, 429 `too_many_mails`, 502 with the mail and its
 error if the SMTP server refused it) and lists them with `GET
 /api/v1/jobs/{id}/mails`; an API key's mail has no `Reply-To` unless
-`reply_to` is given.
+`reply_to` is given. An owner can add a new [submission link](#submission-links)
+for the corrected invoice to the mail (a box on the form, ticked for a
+check that is not valid; in the API `"submit_link":true`): valid 90 days,
+named by the invoice's seller (else the address), audited as
+`submit_link.create` and in `report.mail` as `link=ID`, and deleted
+again if the mail is not sent. Members have no such box.
 
 #### Submission links
 
