@@ -563,7 +563,7 @@ Telefon und im dunklen Farbschema.
 | Statistik | alle | die eigenen Zahlen (Kapitel 5), CSV-Export |
 | Callbacks | alle | die Callbacks der Prüfungen und Stapel nach Zustand (fehlgeschlagen, wird zugestellt, zugestellt) mit Versuchen und letztem Fehler; erneut zustellen, Empfänger testen (3.3) |
 | API | alle | die API-Referenz mit der Basis-URL des Mandanten |
-| Konto | alle | eigenes Passwort ändern, Zwei-Faktor-Anmeldung einrichten oder ausschalten, neue Wiederherstellungscodes (2.2), Erinnerung an die eigenen offenen Prüfungen |
+| Konto | alle | eigenes Passwort ändern, Zwei-Faktor-Anmeldung einrichten oder ausschalten, neue Wiederherstellungscodes (2.2), Erinnerung an die eigenen offenen Prüfungen (auf Wunsch mit den ungültigen ohne Zuständigen) |
 | Benutzer, API-Schlüssel, Callback-Geheimnis | Inhaber | siehe Kapitel 2 und 3.3 |
 | Einreichungs-Links | Inhaber | Links, über die Lieferanten ohne Konto Rechnungen einreichen (4.1) |
 | E-Mail | Inhaber | E-Mail-Eingang (3.5) |
@@ -637,7 +637,12 @@ Ergebnis, Tag der Zuweisung und Link, die übrigen gezählt), dazu der
 Link auf „Meine offenen Prüfungen“. Ohne offene Prüfungen kommt nichts.
 Die Einstellung ist die eigene des Benutzers (Protokoll `user.change`),
 standardmäßig aus, und gilt auch, wenn die Benachrichtigungen des
-Mandanten an niemanden gehen.
+Mandanten an niemanden gehen. Die dritte Wahl, „Diese und die offenen
+ungültigen Prüfungen ohne Zuständigen“, nennt zusätzlich die ungültigen,
+nicht erledigten Prüfungen, die niemandem zugewiesen sind (die 25
+ältesten, alle gezählt, mit Link auf diese Liste), und kommt dann auch
+ohne eigene Prüfungen. Dieselbe Liste verlinkt die Liste „Prüfungen“
+als „ohne Zuständigen“.
 
 **Verlauf.** Die Seite einer Prüfung zeigt unter „Verlauf“, was mit ihr
 geschah, das Älteste zuerst: Eingang (und auf welchem Weg), Beginn,

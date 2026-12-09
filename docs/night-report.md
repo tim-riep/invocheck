@@ -1095,3 +1095,21 @@ einmal am Tag, erledigt, deaktiviert, abgeschaltet, Fehlversand),
 `TestReminderPanel` (App: Konto-Seite, ohne `notify.*`, Protokoll).
 Offen: keine Zeitzone je Mandant (06:00 UTC fest); keine Erinnerung an
 offene Prüfungen ohne Zuständigen (etwa an die Inhaber).
+
+## Erinnerung an Prüfungen ohne Zuständigen (2026-12-09)
+
+Gewählt, weil ungültige Prüfungen ohne Zuständigen (kein Zuständiger
+beim Verkäufer, niemand hat sie zugewiesen) in keiner Erinnerung
+auftauchten und so am leichtesten liegen blieben (offener Punkt von
+„Erinnerung an offene Prüfungen“). Neu: Auf der Seite „Konto“ hat die
+Erinnerung drei Stufen: keine, die eigenen offenen Prüfungen, diese und
+die offenen ungültigen Prüfungen ohne Zuständigen (die 25 ältesten,
+alle gezählt, Link auf die Liste
+`jobs?assignee=none&handled=no&verdict=invalid`, die die Liste
+„Prüfungen“ jetzt als „ohne Zuständigen“ verlinkt). Mit der dritten
+Stufe kommt die Mail auch ohne eigene Prüfungen. Keine Migration
+(`users.reminder` 2). Tests: `TestOpenUnassigned` (Store, auch
+PostgreSQL), `TestReminderMailUnassigned`, `TestReminderSweepUnassigned`
+(Notify), `TestReminderPanel` (App: drei Stufen, Protokoll, Link).
+Offen: weiter keine Zeitzone je Mandant; abgewiesene Prüfungen sind
+nicht dabei (wie in „Offene ungültige Prüfungen“).

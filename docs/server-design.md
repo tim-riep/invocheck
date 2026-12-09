@@ -99,7 +99,8 @@ A seller contact can name the user responsible for the seller; the
 seller's checks that end invalid or rejected are then assigned to that
 user (section 5).
 Each user can have a reminder of its open checks mailed each weekday
-morning (section 5; the account page).
+morning, optionally with the open invalid checks assigned to nobody
+(section 5; the account page).
 Each check has a history of what happened to it, for every user of the
 tenant (section 5; its page and `GET /api/v1/jobs/{id}/history`).
 Repeated invoices are recognised (section 5, "API, jobs and callbacks":
@@ -2245,6 +2246,15 @@ still replaces the note); one mail per
   nobody (those are the owners' operational events), off by default;
   only in the panel (an API key has no user); a fixed hour in UTC like
   the weekly summary (tenants have no time zone); weekdays only.
+  `users.reminder` 2 (no migration: the column was an integer) adds the
+  tenant's open invalid checks assigned to nobody (`OpenUnassigned`:
+  done, verdict invalid, not handled, not past their expiry; the same
+  as the panel list `assignee=none&handled=no&verdict=invalid`); the mail
+  then goes with no checks of the user's own as well. Decisions: opt-in
+  per user rather than to all owners, since a tenant decides who sorts
+  out unowned checks; rejected checks (not an invoice that could be
+  read) are left out, like the "Open invalid checks" list; every user
+  who chooses it gets the same list (no rota).
 - Weekly summary (`settings_json` `digest`, set by the owners): the
   notify sweep mails it on Monday from 06:00 UTC for the ISO week before,
   once (notice key `digest:2026-W49`, kept while that week is the one
