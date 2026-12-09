@@ -89,7 +89,7 @@ func TestRepeats(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		v, err := d.EarlierValid(ctx, j)
+		v, err := d.EarlierValid(ctx, j, "")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -98,6 +98,17 @@ func TestRepeats(t *testing.T) {
 	for id, want := range map[string]string{"a1": "", "a2": "", "a3": "a2", "a4": "a2", "b1": "", "n1": ""} {
 		if got := earlier(id); got != want {
 			t.Errorf("earlier valid of %s: %q, want %q", id, got, want)
+		}
+	}
+
+	// Of an origin: a2 is no mail check, a4 is.
+	if _, err := d.sql.ExecContext(ctx, `UPDATE jobs SET origin = 'mail' WHERE id IN ('a3', 'a4')`); err != nil {
+		t.Fatal(err)
+	}
+	for id, want := range map[string]string{"a3": "", "a4": "a3"} {
+		j, _ := d.Job(ctx, tn.ID, id)
+		if got, err := d.EarlierValid(ctx, j, OriginMail); err != nil || got != want {
+			t.Errorf("earlier valid mail check of %s: %q %v, want %q", id, got, err, want)
 		}
 	}
 
