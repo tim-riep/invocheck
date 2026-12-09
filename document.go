@@ -27,6 +27,10 @@ type Document struct {
 	Buyer  string `json:"buyer,omitempty"`
 	// SellerVATID is the seller's VAT identifier (BT-31).
 	SellerVATID string `json:"seller_vat_id,omitempty"`
+	// SellerEmail is the e-mail address of the seller's contact (BT-43),
+	// else the seller's electronic address (BT-34) if its scheme is EM,
+	// as written; where a report on the invoice can be sent.
+	SellerEmail string `json:"seller_email,omitempty"`
 	// BuyerReference is the buyer reference (BT-10), for example the
 	// Leitweg-ID of XRechnung.
 	BuyerReference string `json:"buyer_reference,omitempty"`
@@ -45,10 +49,15 @@ var documentFacts = map[string]func(*Document) *string{
 	"BillingDocument/BuyerReference":              func(d *Document) *string { return &d.BuyerReference },
 	"BillingDocument/Seller/Name":                 func(d *Document) *string { return &d.Seller },
 	"BillingDocument/Seller/VATIdentifier":        func(d *Document) *string { return &d.SellerVATID },
+	"BillingDocument/Seller/Contact/Email":        func(d *Document) *string { return &d.SellerEmail },
 	"BillingDocument/Buyer/Name":                  func(d *Document) *string { return &d.Buyer },
 	"BillingDocument/DocumentTotals/TotalWithVAT": func(d *Document) *string { return &d.Total },
 	"BillingDocument/DocumentTotals/AmountDue":    func(d *Document) *string { return &d.AmountDue },
 }
+
+// sellerElectronicAddress is the path of the seller's electronic address
+// (BT-34) in a BillingDocument.
+const sellerElectronicAddress = "BillingDocument/Seller/ElectronicAddress"
 
 // maxFact is the most characters of a fact that are kept.
 const maxFact = 200
@@ -64,6 +73,10 @@ func documentOf(bd []byte) *Document {
 		path  []string
 		text  strings.Builder
 		found bool
+		// emAddress is the seller's electronic address if its scheme
+		// is EM (e-mail), for SellerEmail without a contact's address.
+		emAddress string
+		emScheme  bool
 	)
 	for {
 		tok, err := dec.Token()
@@ -74,11 +87,22 @@ func documentOf(bd []byte) *Document {
 		case xml.StartElement:
 			path = append(path, t.Name.Local)
 			text.Reset()
+			if strings.Join(path, "/") == sellerElectronicAddress {
+				emScheme = false
+				for _, a := range t.Attr {
+					if a.Name.Local == "schemeID" && strings.TrimSpace(a.Value) == "EM" {
+						emScheme = true
+					}
+				}
+			}
 		case xml.CharData:
 			if text.Len() <= 4*maxFact {
 				text.Write(t)
 			}
 		case xml.EndElement:
+			if emScheme && emAddress == "" && strings.Join(path, "/") == sellerElectronicAddress {
+				emAddress = cleanFact(text.String())
+			}
 			if f, ok := documentFacts[strings.Join(path, "/")]; ok {
 				if p := f(&d); *p == "" {
 					*p = cleanFact(text.String())
@@ -90,6 +114,10 @@ func documentOf(bd []byte) *Document {
 				path = path[:len(path)-1]
 			}
 		}
+	}
+	if d.SellerEmail == "" && emAddress != "" {
+		d.SellerEmail = emAddress
+		found = true
 	}
 	if !found {
 		return nil

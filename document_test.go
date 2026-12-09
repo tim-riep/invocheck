@@ -27,6 +27,16 @@ func TestReportDocument(t *testing.T) {
 			t.Errorf("%s: JSON without the document: %.300s", f, b)
 		}
 	}
+	// The seller's contact's e-mail address (BT-43).
+	for _, f := range []string{"valid-cii.xml", "valid-ubl.xml"} {
+		data, err := os.ReadFile("tests/scenarios/architect-final-fee-attachments/" + f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if r := check(t, shared(t), data); r.Document == nil || r.Document.SellerEmail != "buero@hollmann-ilic.example" {
+			t.Errorf("%s: document %+v, want the seller's e-mail address", f, r.Document)
+		}
+	}
 	// No invoice, no document.
 	r := check(t, shared(t), []byte("<x/>"))
 	if r.Document != nil {
@@ -53,6 +63,21 @@ func TestDocumentOf(t *testing.T) {
 	}
 	if n := len([]rune(d.Buyer)); n != maxFact {
 		t.Errorf("buyer of %d characters, want %d", n, maxFact)
+	}
+	if d.SellerEmail != "" {
+		t.Errorf("seller e-mail %q of no address", d.SellerEmail)
+	}
+	// Without a contact's address, an electronic address of scheme EM;
+	// another scheme is no e-mail address.
+	for _, c := range []struct{ bd, want string }{
+		{`<BillingDocument><Seller><ElectronicAddress schemeID="EM"> s@x.test </ElectronicAddress></Seller></BillingDocument>`, "s@x.test"},
+		{`<BillingDocument><Seller><ElectronicAddress schemeID="9930">DE123</ElectronicAddress><Contact><Email>c@x.test</Email></Contact></Seller></BillingDocument>`, "c@x.test"},
+		{`<BillingDocument><Seller><ElectronicAddress schemeID="EM">s@x.test</ElectronicAddress><Contact><Email>c@x.test</Email></Contact></Seller></BillingDocument>`, "c@x.test"},
+		{`<BillingDocument><Seller><Name>S</Name><ElectronicAddress schemeID="0088">4000001000005</ElectronicAddress></Seller><Buyer><ElectronicAddress schemeID="EM">b@x.test</ElectronicAddress></Buyer></BillingDocument>`, ""},
+	} {
+		if d := documentOf([]byte(c.bd)); d == nil || d.SellerEmail != c.want {
+			t.Errorf("%s: document %+v, want seller e-mail %q", c.bd, d, c.want)
+		}
 	}
 	if documentOf([]byte(`<BillingDocument/>`)) != nil || documentOf([]byte(`not xml`)) != nil {
 		t.Error("a document of nothing")
