@@ -120,6 +120,9 @@ handwritten-prefixes/valid-cii.xml	VAT	DE 314 159 262	HW-2026-0001
 handwritten-prefixes/valid-ubl.xml	VAT	DE 314 159 262	HW-2026-0001
 handwritten-xrechnung-extension-sub-invoice-lines/valid-cii.xml	VAT	DE812457300	CW-2026-12-0057
 handwritten-xrechnung-extension-sub-invoice-lines/valid-ubl.xml	VAT	DE812457300	CW-2026-12-0057
+handwritten-zugferd-extended-pdf-shopfitting-group-sub-lines/valid-cii.pdf	VAT	DE304182765	LH-2026-0412
+handwritten-zugferd-extended-pdf-shopfitting-group-sub-lines/valid-cii.xml	VAT	DE304182765	LH-2026-0412
+handwritten-zugferd-extended-pdf-shopfitting-group-sub-lines/valid-ubl.xml	VAT	DE304182765	LH-2026-0412
 hospital-consignment-stock-395/valid-cii.xml	VAT	DE819473626	KL-2026-11-0047
 hospital-consignment-stock-395/valid-ubl.xml	VAT	DE819473626	KL-2026-11-0047
 hungarian-bakery-huf-cash-rounding/valid-cii.xml	VAT	HU13762548	SZP-2026/01893
@@ -408,6 +411,9 @@ zugferd-en16931-pdf-office-supplies-264-lines/valid-ubl.xml	VAT	DE271938462	BW-2
 zugferd-extended-building-supplies-312-lines/valid-cii.pdf	VAT	DE293847560	EW-2026-11-08817
 zugferd-extended-building-supplies-312-lines/valid-cii.xml	VAT	DE293847560	EW-2026-11-08817
 zugferd-extended-building-supplies-312-lines/valid-ubl.xml	VAT	DE293847560	EW-2026-11-08817
+zugferd-extended-pdf-book-returns-consolidated-credit-note-262-150-lines/valid-cii.pdf	VAT	DE301957423	BS-GS-2026-11-0318
+zugferd-extended-pdf-book-returns-consolidated-credit-note-262-150-lines/valid-cii.xml	VAT	DE301957423	BS-GS-2026-11-0318
+zugferd-extended-pdf-book-returns-consolidated-credit-note-262-150-lines/valid-ubl.xml	VAT	DE301957423	BS-GS-2026-11-0318
 zugferd-extended-pdf-electronics-usd-vat-in-eur-420-lines/valid-cii.pdf	VAT	DE273184603	TE-RE-2026-0118842
 zugferd-extended-pdf-electronics-usd-vat-in-eur-420-lines/valid-cii.xml	VAT	DE273184603	TE-RE-2026-0118842
 zugferd-extended-pdf-electronics-usd-vat-in-eur-420-lines/valid-ubl.xml	VAT	DE273184603	TE-RE-2026-0118842
@@ -417,3 +423,6 @@ zugferd-extended-pdf-garden-returns-credit-note-160-lines/valid-ubl.xml	VAT	DE31
 zugferd-extended-pdf-newspaper-photos-self-billed-389-214-lines/valid-cii.pdf	VAT	DE318527464	GS-FOTO-2026-11-0417
 zugferd-extended-pdf-newspaper-photos-self-billed-389-214-lines/valid-cii.xml	VAT	DE318527464	GS-FOTO-2026-11-0417
 zugferd-extended-pdf-newspaper-photos-self-billed-389-214-lines/valid-ubl.xml	VAT	DE318527464	GS-FOTO-2026-11-0417
+zugferd-extended-pdf-textile-rental-consolidated-385-224-lines/valid-cii.pdf	VAT	DE295738147	TSM-SR-2026-11-0042
+zugferd-extended-pdf-textile-rental-consolidated-385-224-lines/valid-cii.xml	VAT	DE295738147	TSM-SR-2026-11-0042
+zugferd-extended-pdf-textile-rental-consolidated-385-224-lines/valid-ubl.xml	VAT	DE295738147	TSM-SR-2026-11-0042

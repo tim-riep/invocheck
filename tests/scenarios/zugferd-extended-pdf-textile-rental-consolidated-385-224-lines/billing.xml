@@ -1,0 +1,2767 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A textile service rents and washes the linen of a group of four
+     hotels and bills November in one consolidated invoice (BT-3 385), a
+     type of document rarely seen, of the profile EXTENDED in a PDF: 224
+     lines, per hotel and week one line per article, each with its delivery
+     note and hotel in a line note (BT-127), the week as line period
+     (BG-26) and the hotel's cost centre (BT-133); pieces (H87), laundry
+     washed by weight (KGM), roll containers (XTY) and laundry bags (XBG);
+     a deduction for items delivered damaged on every 17th line with the
+     reason code 65 (production error discount), name labels sewn in on
+     every 29th as labelling (LA), the framework discount of 4 % as a
+     standard discount (104) and an express delivery charged as rush
+     delivery (AAT). Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>TSM-SR-2026-11-0042</DocumentNumber>
+  <IssueDate>2026-12-03</IssueDate>
+  <DocumentTypeCode>385</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-17</PaymentDueDate>
+  <BuyerReference>SH-ZENTRALE-EK</BuyerReference>
+  <ContractReference>MV-2024-118</ContractReference>
+  <PaymentTerms>Zahlbar innerhalb von 14 Tagen ohne Abzug.</PaymentTerms>
+  <Note><SubjectCode>AAI</SubjectCode><Content>Sammelrechnung November 2026 über 16 Lieferscheine an vier Häuser.</Content></Note>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Textilservice Münsterland GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 15204</LegalRegistrationIdentifier>
+    <VATIdentifier>DE295738147</VATIdentifier>
+    <ElectronicAddress schemeID="EM">rechnung@textilservice-muensterland.example</ElectronicAddress>
+    <PostalAddress><Line1>Hansaring 61</Line1><City>Coesfeld</City><PostCode>48653</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Kundenabrechnung Hotellerie</ContactPoint><Telephone>+49 2541 80070</Telephone><Email>hotellerie@textilservice-muensterland.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Sauerland Höfe Hotelbetriebe GmbH</Name>
+    <VATIdentifier>DE284619375</VATIdentifier>
+    <ElectronicAddress schemeID="EM">rechnungseingang@sauerland-hoefe.example</ElectronicAddress>
+    <PostalAddress><Line1>Am Kurpark 2</Line1><City>Winterberg</City><PostCode>59955</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>TSM-SR-2026-11-0042</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE02120300000000202051</AccountIdentifier><AccountName>Textilservice Münsterland GmbH</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>556.20</Amount><BaseAmount>13905.11</BaseAmount><Percentage>4</Percentage><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Rahmenvertragsrabatt</Reason><ReasonCode>104</ReasonCode></DocumentAllowance>
+  <DocumentCharge><Amount>85.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Expresszustellung 20.11.2026, Hotel Diemelsee</Reason><ReasonCode>AAT</ReasonCode></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>13905.11</LineNetTotal>
+    <AllowanceTotal>556.20</AllowanceTotal>
+    <ChargeTotal>85.00</ChargeTotal>
+    <TotalWithoutVAT>13433.91</TotalWithoutVAT>
+    <VATTotal>2552.44</VATTotal>
+    <TotalWithVAT>15986.35</TotalWithVAT>
+    <AmountDue>15986.35</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>13433.91</TaxableAmount><VATAmount>2552.44</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Note>Lieferschein LS-26-40001, Hotel Am Kahlen Asten</Note>
+    <Quantity>240</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>148.80</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.62</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bettlaken 160 x 280, Mietwäsche</Name><SellerIdentifier>TM-BL160</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Note>Lieferschein LS-26-40001, Hotel Am Kahlen Asten</Note>
+    <Quantity>220</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>171.60</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.78</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bettbezug 135 x 200, Mietwäsche</Name><SellerIdentifier>TM-BB135</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Note>Lieferschein LS-26-40001, Hotel Am Kahlen Asten</Note>
+    <Quantity>300</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>102.00</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.34</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kissenbezug 80 x 80, Mietwäsche</Name><SellerIdentifier>TM-KB80</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Note>Lieferschein LS-26-40001, Hotel Am Kahlen Asten</Note>
+    <Quantity>410</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>118.90</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.29</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Frottier-Handtuch 50 x 100</Name><SellerIdentifier>TM-HT50</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Note>Lieferschein LS-26-40001, Hotel Am Kahlen Asten</Note>
+    <Quantity>380</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>167.20</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.44</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Frottier-Duschtuch 70 x 140</Name><SellerIdentifier>TM-DT70</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>6</LineIdentifier>
+    <Note>Lieferschein LS-26-40001, Hotel Am Kahlen Asten</Note>
+    <Quantity>150</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>46.50</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.31</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Badvorleger 50 x 70</Name><SellerIdentifier>TM-BV</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>7</LineIdentifier>
+    <Note>Lieferschein LS-26-40001, Hotel Am Kahlen Asten</Note>
+    <Quantity>36</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>70.20</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bademantel Waffelpiqué, Gr. L</Name><SellerIdentifier>TM-BM-L</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>8</LineIdentifier>
+    <Note>Lieferschein LS-26-40001, Hotel Am Kahlen Asten</Note>
+    <Quantity>64</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>70.40</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Tischdecke Damast 130 x 170</Name><SellerIdentifier>TM-TD130</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>9</LineIdentifier>
+    <Note>Lieferschein LS-26-40001, Hotel Am Kahlen Asten</Note>
+    <Quantity>420</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>100.80</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.24</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Serviette Damast 50 x 50</Name><SellerIdentifier>TM-SV50</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>10</LineIdentifier>
+    <Note>Lieferschein LS-26-40001, Hotel Am Kahlen Asten</Note>
+    <Quantity>22</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>31.90</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1.45</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kochjacke weiß, Leasing je Wechsel</Name><SellerIdentifier>TM-KJ</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>11</LineIdentifier>
+    <Note>Lieferschein LS-26-40001, Hotel Am Kahlen Asten</Note>
+    <Quantity>38.4</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>90.24</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>2.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Küchen-Geschirrtuch, Waschgut nach Gewicht</Name><SellerIdentifier>TM-KG</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>12</LineIdentifier>
+    <Note>Lieferschein LS-26-40001, Hotel Am Kahlen Asten</Note>
+    <Quantity>22.5</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>47.25</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>2.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wischmopp Mikrofaser, Waschgut nach Gewicht</Name><SellerIdentifier>TM-MOP</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>13</LineIdentifier>
+    <Note>Lieferschein LS-26-40001, Hotel Am Kahlen Asten</Note>
+    <Quantity>6</Quantity>
+    <UnitCode>XTY</UnitCode>
+    <NetAmount>28.80</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>4.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wäschewagen-Tausch, Rollcontainer</Name><SellerIdentifier>TM-RC</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>14</LineIdentifier>
+    <Note>Lieferschein LS-26-40001, Hotel Am Kahlen Asten</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>12.80</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>3.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wäschesack Polyester, Ersatz</Name><SellerIdentifier>TM-WS</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>15</LineIdentifier>
+    <Note>Lieferschein LS-26-40002, Hotel Am Kahlen Asten</Note>
+    <Quantity>221</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>137.02</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.62</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bettlaken 160 x 280, Mietwäsche</Name><SellerIdentifier>TM-BL160</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>16</LineIdentifier>
+    <Note>Lieferschein LS-26-40002, Hotel Am Kahlen Asten</Note>
+    <Quantity>202</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>157.56</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.78</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bettbezug 135 x 200, Mietwäsche</Name><SellerIdentifier>TM-BB135</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>17</LineIdentifier>
+    <Note>Lieferschein LS-26-40002, Hotel Am Kahlen Asten</Note>
+    <Quantity>276</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>84.46</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <Allowance><Amount>9.38</Amount><BaseAmount>93.84</BaseAmount><Percentage>10</Percentage><Reason>Abzug für beschädigt gelieferte Teile</Reason><ReasonCode>65</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>0.34</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kissenbezug 80 x 80, Mietwäsche</Name><SellerIdentifier>TM-KB80</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>18</LineIdentifier>
+    <Note>Lieferschein LS-26-40002, Hotel Am Kahlen Asten</Note>
+    <Quantity>377</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>109.33</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.29</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Frottier-Handtuch 50 x 100</Name><SellerIdentifier>TM-HT50</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>19</LineIdentifier>
+    <Note>Lieferschein LS-26-40002, Hotel Am Kahlen Asten</Note>
+    <Quantity>350</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>154.00</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.44</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Frottier-Duschtuch 70 x 140</Name><SellerIdentifier>TM-DT70</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>20</LineIdentifier>
+    <Note>Lieferschein LS-26-40002, Hotel Am Kahlen Asten</Note>
+    <Quantity>138</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>42.78</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.31</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Badvorleger 50 x 70</Name><SellerIdentifier>TM-BV</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>21</LineIdentifier>
+    <Note>Lieferschein LS-26-40002, Hotel Am Kahlen Asten</Note>
+    <Quantity>33</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>64.35</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bademantel Waffelpiqué, Gr. L</Name><SellerIdentifier>TM-BM-L</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>22</LineIdentifier>
+    <Note>Lieferschein LS-26-40002, Hotel Am Kahlen Asten</Note>
+    <Quantity>59</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>64.90</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Tischdecke Damast 130 x 170</Name><SellerIdentifier>TM-TD130</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>23</LineIdentifier>
+    <Note>Lieferschein LS-26-40002, Hotel Am Kahlen Asten</Note>
+    <Quantity>386</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>92.64</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.24</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Serviette Damast 50 x 50</Name><SellerIdentifier>TM-SV50</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>24</LineIdentifier>
+    <Note>Lieferschein LS-26-40002, Hotel Am Kahlen Asten</Note>
+    <Quantity>20</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>29.00</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1.45</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kochjacke weiß, Leasing je Wechsel</Name><SellerIdentifier>TM-KJ</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>25</LineIdentifier>
+    <Note>Lieferschein LS-26-40002, Hotel Am Kahlen Asten</Note>
+    <Quantity>35.3</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>82.96</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>2.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Küchen-Geschirrtuch, Waschgut nach Gewicht</Name><SellerIdentifier>TM-KG</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>26</LineIdentifier>
+    <Note>Lieferschein LS-26-40002, Hotel Am Kahlen Asten</Note>
+    <Quantity>20.7</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>43.47</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>2.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wischmopp Mikrofaser, Waschgut nach Gewicht</Name><SellerIdentifier>TM-MOP</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>27</LineIdentifier>
+    <Note>Lieferschein LS-26-40002, Hotel Am Kahlen Asten</Note>
+    <Quantity>6</Quantity>
+    <UnitCode>XTY</UnitCode>
+    <NetAmount>28.80</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>4.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wäschewagen-Tausch, Rollcontainer</Name><SellerIdentifier>TM-RC</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>28</LineIdentifier>
+    <Note>Lieferschein LS-26-40002, Hotel Am Kahlen Asten</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>12.80</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>3.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wäschesack Polyester, Ersatz</Name><SellerIdentifier>TM-WS</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>29</LineIdentifier>
+    <Note>Lieferschein LS-26-40003, Hotel Am Kahlen Asten</Note>
+    <Quantity>254</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>163.98</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <Charge><Amount>6.50</Amount><Reason>Namensetiketten eingenäht</Reason><ReasonCode>LA</ReasonCode></Charge>
+    <PriceDetails><NetPrice>0.62</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bettlaken 160 x 280, Mietwäsche</Name><SellerIdentifier>TM-BL160</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>30</LineIdentifier>
+    <Note>Lieferschein LS-26-40003, Hotel Am Kahlen Asten</Note>
+    <Quantity>233</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>181.74</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.78</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bettbezug 135 x 200, Mietwäsche</Name><SellerIdentifier>TM-BB135</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>31</LineIdentifier>
+    <Note>Lieferschein LS-26-40003, Hotel Am Kahlen Asten</Note>
+    <Quantity>318</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>108.12</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.34</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kissenbezug 80 x 80, Mietwäsche</Name><SellerIdentifier>TM-KB80</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>32</LineIdentifier>
+    <Note>Lieferschein LS-26-40003, Hotel Am Kahlen Asten</Note>
+    <Quantity>435</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>126.15</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.29</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Frottier-Handtuch 50 x 100</Name><SellerIdentifier>TM-HT50</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>33</LineIdentifier>
+    <Note>Lieferschein LS-26-40003, Hotel Am Kahlen Asten</Note>
+    <Quantity>403</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>177.32</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.44</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Frottier-Duschtuch 70 x 140</Name><SellerIdentifier>TM-DT70</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>34</LineIdentifier>
+    <Note>Lieferschein LS-26-40003, Hotel Am Kahlen Asten</Note>
+    <Quantity>159</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>44.36</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <Allowance><Amount>4.93</Amount><BaseAmount>49.29</BaseAmount><Percentage>10</Percentage><Reason>Abzug für beschädigt gelieferte Teile</Reason><ReasonCode>65</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>0.31</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Badvorleger 50 x 70</Name><SellerIdentifier>TM-BV</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>35</LineIdentifier>
+    <Note>Lieferschein LS-26-40003, Hotel Am Kahlen Asten</Note>
+    <Quantity>38</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>74.10</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bademantel Waffelpiqué, Gr. L</Name><SellerIdentifier>TM-BM-L</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>36</LineIdentifier>
+    <Note>Lieferschein LS-26-40003, Hotel Am Kahlen Asten</Note>
+    <Quantity>68</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>74.80</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Tischdecke Damast 130 x 170</Name><SellerIdentifier>TM-TD130</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>37</LineIdentifier>
+    <Note>Lieferschein LS-26-40003, Hotel Am Kahlen Asten</Note>
+    <Quantity>445</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>106.80</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.24</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Serviette Damast 50 x 50</Name><SellerIdentifier>TM-SV50</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>38</LineIdentifier>
+    <Note>Lieferschein LS-26-40003, Hotel Am Kahlen Asten</Note>
+    <Quantity>23</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>33.35</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1.45</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kochjacke weiß, Leasing je Wechsel</Name><SellerIdentifier>TM-KJ</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>39</LineIdentifier>
+    <Note>Lieferschein LS-26-40003, Hotel Am Kahlen Asten</Note>
+    <Quantity>40.7</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>95.65</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>2.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Küchen-Geschirrtuch, Waschgut nach Gewicht</Name><SellerIdentifier>TM-KG</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>40</LineIdentifier>
+    <Note>Lieferschein LS-26-40003, Hotel Am Kahlen Asten</Note>
+    <Quantity>23.9</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>50.19</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>2.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wischmopp Mikrofaser, Waschgut nach Gewicht</Name><SellerIdentifier>TM-MOP</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>41</LineIdentifier>
+    <Note>Lieferschein LS-26-40003, Hotel Am Kahlen Asten</Note>
+    <Quantity>6</Quantity>
+    <UnitCode>XTY</UnitCode>
+    <NetAmount>28.80</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>4.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wäschewagen-Tausch, Rollcontainer</Name><SellerIdentifier>TM-RC</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>42</LineIdentifier>
+    <Note>Lieferschein LS-26-40003, Hotel Am Kahlen Asten</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>12.80</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>3.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wäschesack Polyester, Ersatz</Name><SellerIdentifier>TM-WS</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>43</LineIdentifier>
+    <Note>Lieferschein LS-26-40004, Hotel Am Kahlen Asten</Note>
+    <Quantity>283</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>175.46</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.62</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bettlaken 160 x 280, Mietwäsche</Name><SellerIdentifier>TM-BL160</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>44</LineIdentifier>
+    <Note>Lieferschein LS-26-40004, Hotel Am Kahlen Asten</Note>
+    <Quantity>260</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>202.80</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.78</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bettbezug 135 x 200, Mietwäsche</Name><SellerIdentifier>TM-BB135</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>45</LineIdentifier>
+    <Note>Lieferschein LS-26-40004, Hotel Am Kahlen Asten</Note>
+    <Quantity>354</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>120.36</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.34</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kissenbezug 80 x 80, Mietwäsche</Name><SellerIdentifier>TM-KB80</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>46</LineIdentifier>
+    <Note>Lieferschein LS-26-40004, Hotel Am Kahlen Asten</Note>
+    <Quantity>484</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>140.36</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.29</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Frottier-Handtuch 50 x 100</Name><SellerIdentifier>TM-HT50</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>47</LineIdentifier>
+    <Note>Lieferschein LS-26-40004, Hotel Am Kahlen Asten</Note>
+    <Quantity>448</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>197.12</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.44</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Frottier-Duschtuch 70 x 140</Name><SellerIdentifier>TM-DT70</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>48</LineIdentifier>
+    <Note>Lieferschein LS-26-40004, Hotel Am Kahlen Asten</Note>
+    <Quantity>177</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>54.87</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.31</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Badvorleger 50 x 70</Name><SellerIdentifier>TM-BV</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>49</LineIdentifier>
+    <Note>Lieferschein LS-26-40004, Hotel Am Kahlen Asten</Note>
+    <Quantity>42</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>81.90</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bademantel Waffelpiqué, Gr. L</Name><SellerIdentifier>TM-BM-L</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>50</LineIdentifier>
+    <Note>Lieferschein LS-26-40004, Hotel Am Kahlen Asten</Note>
+    <Quantity>76</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>83.60</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Tischdecke Damast 130 x 170</Name><SellerIdentifier>TM-TD130</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>51</LineIdentifier>
+    <Note>Lieferschein LS-26-40004, Hotel Am Kahlen Asten</Note>
+    <Quantity>496</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>107.14</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <Allowance><Amount>11.90</Amount><BaseAmount>119.04</BaseAmount><Percentage>10</Percentage><Reason>Abzug für beschädigt gelieferte Teile</Reason><ReasonCode>65</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>0.24</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Serviette Damast 50 x 50</Name><SellerIdentifier>TM-SV50</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>52</LineIdentifier>
+    <Note>Lieferschein LS-26-40004, Hotel Am Kahlen Asten</Note>
+    <Quantity>26</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>37.70</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1.45</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kochjacke weiß, Leasing je Wechsel</Name><SellerIdentifier>TM-KJ</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>53</LineIdentifier>
+    <Note>Lieferschein LS-26-40004, Hotel Am Kahlen Asten</Note>
+    <Quantity>45.3</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>106.46</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>2.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Küchen-Geschirrtuch, Waschgut nach Gewicht</Name><SellerIdentifier>TM-KG</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>54</LineIdentifier>
+    <Note>Lieferschein LS-26-40004, Hotel Am Kahlen Asten</Note>
+    <Quantity>26.6</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>55.86</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>2.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wischmopp Mikrofaser, Waschgut nach Gewicht</Name><SellerIdentifier>TM-MOP</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>55</LineIdentifier>
+    <Note>Lieferschein LS-26-40004, Hotel Am Kahlen Asten</Note>
+    <Quantity>7</Quantity>
+    <UnitCode>XTY</UnitCode>
+    <NetAmount>33.60</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>4.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wäschewagen-Tausch, Rollcontainer</Name><SellerIdentifier>TM-RC</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>56</LineIdentifier>
+    <Note>Lieferschein LS-26-40004, Hotel Am Kahlen Asten</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>16.00</NetAmount>
+    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>3.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wäschesack Polyester, Ersatz</Name><SellerIdentifier>TM-WS</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>57</LineIdentifier>
+    <Note>Lieferschein LS-26-40005, Hotel Diemelsee</Note>
+    <Quantity>180</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>111.60</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.62</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bettlaken 160 x 280, Mietwäsche</Name><SellerIdentifier>TM-BL160</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>58</LineIdentifier>
+    <Note>Lieferschein LS-26-40005, Hotel Diemelsee</Note>
+    <Quantity>170</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>139.10</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <Charge><Amount>6.50</Amount><Reason>Namensetiketten eingenäht</Reason><ReasonCode>LA</ReasonCode></Charge>
+    <PriceDetails><NetPrice>0.78</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bettbezug 135 x 200, Mietwäsche</Name><SellerIdentifier>TM-BB135</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>59</LineIdentifier>
+    <Note>Lieferschein LS-26-40005, Hotel Diemelsee</Note>
+    <Quantity>230</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>78.20</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.34</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kissenbezug 80 x 80, Mietwäsche</Name><SellerIdentifier>TM-KB80</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>60</LineIdentifier>
+    <Note>Lieferschein LS-26-40005, Hotel Diemelsee</Note>
+    <Quantity>300</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>87.00</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.29</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Frottier-Handtuch 50 x 100</Name><SellerIdentifier>TM-HT50</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>61</LineIdentifier>
+    <Note>Lieferschein LS-26-40005, Hotel Diemelsee</Note>
+    <Quantity>280</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>123.20</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.44</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Frottier-Duschtuch 70 x 140</Name><SellerIdentifier>TM-DT70</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>62</LineIdentifier>
+    <Note>Lieferschein LS-26-40005, Hotel Diemelsee</Note>
+    <Quantity>110</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>34.10</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.31</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Badvorleger 50 x 70</Name><SellerIdentifier>TM-BV</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>63</LineIdentifier>
+    <Note>Lieferschein LS-26-40005, Hotel Diemelsee</Note>
+    <Quantity>24</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>46.80</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bademantel Waffelpiqué, Gr. L</Name><SellerIdentifier>TM-BM-L</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>64</LineIdentifier>
+    <Note>Lieferschein LS-26-40005, Hotel Diemelsee</Note>
+    <Quantity>48</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>52.80</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Tischdecke Damast 130 x 170</Name><SellerIdentifier>TM-TD130</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>65</LineIdentifier>
+    <Note>Lieferschein LS-26-40005, Hotel Diemelsee</Note>
+    <Quantity>310</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>74.40</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.24</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Serviette Damast 50 x 50</Name><SellerIdentifier>TM-SV50</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>66</LineIdentifier>
+    <Note>Lieferschein LS-26-40005, Hotel Diemelsee</Note>
+    <Quantity>16</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>23.20</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1.45</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kochjacke weiß, Leasing je Wechsel</Name><SellerIdentifier>TM-KJ</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>67</LineIdentifier>
+    <Note>Lieferschein LS-26-40005, Hotel Diemelsee</Note>
+    <Quantity>27.2</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>63.92</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>2.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Küchen-Geschirrtuch, Waschgut nach Gewicht</Name><SellerIdentifier>TM-KG</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>68</LineIdentifier>
+    <Note>Lieferschein LS-26-40005, Hotel Diemelsee</Note>
+    <Quantity>16.0</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>30.24</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <Allowance><Amount>3.36</Amount><BaseAmount>33.60</BaseAmount><Percentage>10</Percentage><Reason>Abzug für beschädigt gelieferte Teile</Reason><ReasonCode>65</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>2.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wischmopp Mikrofaser, Waschgut nach Gewicht</Name><SellerIdentifier>TM-MOP</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>69</LineIdentifier>
+    <Note>Lieferschein LS-26-40005, Hotel Diemelsee</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>XTY</UnitCode>
+    <NetAmount>24.00</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>4.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wäschewagen-Tausch, Rollcontainer</Name><SellerIdentifier>TM-RC</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>70</LineIdentifier>
+    <Note>Lieferschein LS-26-40005, Hotel Diemelsee</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>9.60</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>3.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wäschesack Polyester, Ersatz</Name><SellerIdentifier>TM-WS</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>71</LineIdentifier>
+    <Note>Lieferschein LS-26-40006, Hotel Diemelsee</Note>
+    <Quantity>166</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>102.92</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.62</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bettlaken 160 x 280, Mietwäsche</Name><SellerIdentifier>TM-BL160</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>72</LineIdentifier>
+    <Note>Lieferschein LS-26-40006, Hotel Diemelsee</Note>
+    <Quantity>156</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>121.68</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.78</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bettbezug 135 x 200, Mietwäsche</Name><SellerIdentifier>TM-BB135</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>73</LineIdentifier>
+    <Note>Lieferschein LS-26-40006, Hotel Diemelsee</Note>
+    <Quantity>212</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>72.08</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.34</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kissenbezug 80 x 80, Mietwäsche</Name><SellerIdentifier>TM-KB80</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>74</LineIdentifier>
+    <Note>Lieferschein LS-26-40006, Hotel Diemelsee</Note>
+    <Quantity>276</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>80.04</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.29</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Frottier-Handtuch 50 x 100</Name><SellerIdentifier>TM-HT50</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>75</LineIdentifier>
+    <Note>Lieferschein LS-26-40006, Hotel Diemelsee</Note>
+    <Quantity>258</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>113.52</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.44</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Frottier-Duschtuch 70 x 140</Name><SellerIdentifier>TM-DT70</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>76</LineIdentifier>
+    <Note>Lieferschein LS-26-40006, Hotel Diemelsee</Note>
+    <Quantity>101</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>31.31</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.31</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Badvorleger 50 x 70</Name><SellerIdentifier>TM-BV</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>77</LineIdentifier>
+    <Note>Lieferschein LS-26-40006, Hotel Diemelsee</Note>
+    <Quantity>22</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>42.90</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bademantel Waffelpiqué, Gr. L</Name><SellerIdentifier>TM-BM-L</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>78</LineIdentifier>
+    <Note>Lieferschein LS-26-40006, Hotel Diemelsee</Note>
+    <Quantity>44</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>48.40</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Tischdecke Damast 130 x 170</Name><SellerIdentifier>TM-TD130</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>79</LineIdentifier>
+    <Note>Lieferschein LS-26-40006, Hotel Diemelsee</Note>
+    <Quantity>285</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>68.40</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.24</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Serviette Damast 50 x 50</Name><SellerIdentifier>TM-SV50</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>80</LineIdentifier>
+    <Note>Lieferschein LS-26-40006, Hotel Diemelsee</Note>
+    <Quantity>15</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>21.75</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1.45</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kochjacke weiß, Leasing je Wechsel</Name><SellerIdentifier>TM-KJ</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>81</LineIdentifier>
+    <Note>Lieferschein LS-26-40006, Hotel Diemelsee</Note>
+    <Quantity>25.0</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>58.75</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>2.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Küchen-Geschirrtuch, Waschgut nach Gewicht</Name><SellerIdentifier>TM-KG</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>82</LineIdentifier>
+    <Note>Lieferschein LS-26-40006, Hotel Diemelsee</Note>
+    <Quantity>14.7</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>30.87</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>2.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wischmopp Mikrofaser, Waschgut nach Gewicht</Name><SellerIdentifier>TM-MOP</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>83</LineIdentifier>
+    <Note>Lieferschein LS-26-40006, Hotel Diemelsee</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>XTY</UnitCode>
+    <NetAmount>24.00</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>4.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wäschewagen-Tausch, Rollcontainer</Name><SellerIdentifier>TM-RC</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>84</LineIdentifier>
+    <Note>Lieferschein LS-26-40006, Hotel Diemelsee</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>9.60</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>3.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wäschesack Polyester, Ersatz</Name><SellerIdentifier>TM-WS</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>85</LineIdentifier>
+    <Note>Lieferschein LS-26-40007, Hotel Diemelsee</Note>
+    <Quantity>191</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>106.58</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <Allowance><Amount>11.84</Amount><BaseAmount>118.42</BaseAmount><Percentage>10</Percentage><Reason>Abzug für beschädigt gelieferte Teile</Reason><ReasonCode>65</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>0.62</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bettlaken 160 x 280, Mietwäsche</Name><SellerIdentifier>TM-BL160</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>86</LineIdentifier>
+    <Note>Lieferschein LS-26-40007, Hotel Diemelsee</Note>
+    <Quantity>180</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>140.40</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.78</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bettbezug 135 x 200, Mietwäsche</Name><SellerIdentifier>TM-BB135</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>87</LineIdentifier>
+    <Note>Lieferschein LS-26-40007, Hotel Diemelsee</Note>
+    <Quantity>244</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>89.46</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <Charge><Amount>6.50</Amount><Reason>Namensetiketten eingenäht</Reason><ReasonCode>LA</ReasonCode></Charge>
+    <PriceDetails><NetPrice>0.34</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kissenbezug 80 x 80, Mietwäsche</Name><SellerIdentifier>TM-KB80</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>88</LineIdentifier>
+    <Note>Lieferschein LS-26-40007, Hotel Diemelsee</Note>
+    <Quantity>318</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>92.22</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.29</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Frottier-Handtuch 50 x 100</Name><SellerIdentifier>TM-HT50</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>89</LineIdentifier>
+    <Note>Lieferschein LS-26-40007, Hotel Diemelsee</Note>
+    <Quantity>297</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>130.68</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.44</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Frottier-Duschtuch 70 x 140</Name><SellerIdentifier>TM-DT70</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>90</LineIdentifier>
+    <Note>Lieferschein LS-26-40007, Hotel Diemelsee</Note>
+    <Quantity>117</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>36.27</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.31</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Badvorleger 50 x 70</Name><SellerIdentifier>TM-BV</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>91</LineIdentifier>
+    <Note>Lieferschein LS-26-40007, Hotel Diemelsee</Note>
+    <Quantity>25</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>48.75</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bademantel Waffelpiqué, Gr. L</Name><SellerIdentifier>TM-BM-L</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>92</LineIdentifier>
+    <Note>Lieferschein LS-26-40007, Hotel Diemelsee</Note>
+    <Quantity>51</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>56.10</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Tischdecke Damast 130 x 170</Name><SellerIdentifier>TM-TD130</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>93</LineIdentifier>
+    <Note>Lieferschein LS-26-40007, Hotel Diemelsee</Note>
+    <Quantity>329</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>78.96</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.24</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Serviette Damast 50 x 50</Name><SellerIdentifier>TM-SV50</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>94</LineIdentifier>
+    <Note>Lieferschein LS-26-40007, Hotel Diemelsee</Note>
+    <Quantity>17</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>24.65</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1.45</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kochjacke weiß, Leasing je Wechsel</Name><SellerIdentifier>TM-KJ</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>95</LineIdentifier>
+    <Note>Lieferschein LS-26-40007, Hotel Diemelsee</Note>
+    <Quantity>28.8</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>67.68</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>2.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Küchen-Geschirrtuch, Waschgut nach Gewicht</Name><SellerIdentifier>TM-KG</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>96</LineIdentifier>
+    <Note>Lieferschein LS-26-40007, Hotel Diemelsee</Note>
+    <Quantity>17.0</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>35.70</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>2.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wischmopp Mikrofaser, Waschgut nach Gewicht</Name><SellerIdentifier>TM-MOP</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>97</LineIdentifier>
+    <Note>Lieferschein LS-26-40007, Hotel Diemelsee</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>XTY</UnitCode>
+    <NetAmount>24.00</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>4.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wäschewagen-Tausch, Rollcontainer</Name><SellerIdentifier>TM-RC</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>98</LineIdentifier>
+    <Note>Lieferschein LS-26-40007, Hotel Diemelsee</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>9.60</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>3.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wäschesack Polyester, Ersatz</Name><SellerIdentifier>TM-WS</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>99</LineIdentifier>
+    <Note>Lieferschein LS-26-40008, Hotel Diemelsee</Note>
+    <Quantity>212</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>131.44</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.62</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bettlaken 160 x 280, Mietwäsche</Name><SellerIdentifier>TM-BL160</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>100</LineIdentifier>
+    <Note>Lieferschein LS-26-40008, Hotel Diemelsee</Note>
+    <Quantity>201</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>156.78</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.78</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bettbezug 135 x 200, Mietwäsche</Name><SellerIdentifier>TM-BB135</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>101</LineIdentifier>
+    <Note>Lieferschein LS-26-40008, Hotel Diemelsee</Note>
+    <Quantity>271</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>92.14</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.34</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kissenbezug 80 x 80, Mietwäsche</Name><SellerIdentifier>TM-KB80</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>102</LineIdentifier>
+    <Note>Lieferschein LS-26-40008, Hotel Diemelsee</Note>
+    <Quantity>354</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>92.39</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <Allowance><Amount>10.27</Amount><BaseAmount>102.66</BaseAmount><Percentage>10</Percentage><Reason>Abzug für beschädigt gelieferte Teile</Reason><ReasonCode>65</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>0.29</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Frottier-Handtuch 50 x 100</Name><SellerIdentifier>TM-HT50</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>103</LineIdentifier>
+    <Note>Lieferschein LS-26-40008, Hotel Diemelsee</Note>
+    <Quantity>330</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>145.20</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.44</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Frottier-Duschtuch 70 x 140</Name><SellerIdentifier>TM-DT70</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>104</LineIdentifier>
+    <Note>Lieferschein LS-26-40008, Hotel Diemelsee</Note>
+    <Quantity>130</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>40.30</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.31</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Badvorleger 50 x 70</Name><SellerIdentifier>TM-BV</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>105</LineIdentifier>
+    <Note>Lieferschein LS-26-40008, Hotel Diemelsee</Note>
+    <Quantity>28</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>54.60</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bademantel Waffelpiqué, Gr. L</Name><SellerIdentifier>TM-BM-L</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>106</LineIdentifier>
+    <Note>Lieferschein LS-26-40008, Hotel Diemelsee</Note>
+    <Quantity>57</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>62.70</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Tischdecke Damast 130 x 170</Name><SellerIdentifier>TM-TD130</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>107</LineIdentifier>
+    <Note>Lieferschein LS-26-40008, Hotel Diemelsee</Note>
+    <Quantity>366</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>87.84</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.24</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Serviette Damast 50 x 50</Name><SellerIdentifier>TM-SV50</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>108</LineIdentifier>
+    <Note>Lieferschein LS-26-40008, Hotel Diemelsee</Note>
+    <Quantity>19</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>27.55</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1.45</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kochjacke weiß, Leasing je Wechsel</Name><SellerIdentifier>TM-KJ</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>109</LineIdentifier>
+    <Note>Lieferschein LS-26-40008, Hotel Diemelsee</Note>
+    <Quantity>32.1</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>75.44</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>2.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Küchen-Geschirrtuch, Waschgut nach Gewicht</Name><SellerIdentifier>TM-KG</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>110</LineIdentifier>
+    <Note>Lieferschein LS-26-40008, Hotel Diemelsee</Note>
+    <Quantity>18.9</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>39.69</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>2.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wischmopp Mikrofaser, Waschgut nach Gewicht</Name><SellerIdentifier>TM-MOP</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>111</LineIdentifier>
+    <Note>Lieferschein LS-26-40008, Hotel Diemelsee</Note>
+    <Quantity>6</Quantity>
+    <UnitCode>XTY</UnitCode>
+    <NetAmount>28.80</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>4.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wäschewagen-Tausch, Rollcontainer</Name><SellerIdentifier>TM-RC</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>112</LineIdentifier>
+    <Note>Lieferschein LS-26-40008, Hotel Diemelsee</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>12.80</NetAmount>
+    <BuyerAccountingReference>KST-4102</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>3.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wäschesack Polyester, Ersatz</Name><SellerIdentifier>TM-WS</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>113</LineIdentifier>
+    <Note>Lieferschein LS-26-40009, Hotel Brilon Wald</Note>
+    <Quantity>150</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>93.00</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.62</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bettlaken 160 x 280, Mietwäsche</Name><SellerIdentifier>TM-BL160</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>114</LineIdentifier>
+    <Note>Lieferschein LS-26-40009, Hotel Brilon Wald</Note>
+    <Quantity>140</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>109.20</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.78</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bettbezug 135 x 200, Mietwäsche</Name><SellerIdentifier>TM-BB135</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>115</LineIdentifier>
+    <Note>Lieferschein LS-26-40009, Hotel Brilon Wald</Note>
+    <Quantity>190</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>64.60</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.34</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kissenbezug 80 x 80, Mietwäsche</Name><SellerIdentifier>TM-KB80</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>116</LineIdentifier>
+    <Note>Lieferschein LS-26-40009, Hotel Brilon Wald</Note>
+    <Quantity>260</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>81.90</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <Charge><Amount>6.50</Amount><Reason>Namensetiketten eingenäht</Reason><ReasonCode>LA</ReasonCode></Charge>
+    <PriceDetails><NetPrice>0.29</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Frottier-Handtuch 50 x 100</Name><SellerIdentifier>TM-HT50</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>117</LineIdentifier>
+    <Note>Lieferschein LS-26-40009, Hotel Brilon Wald</Note>
+    <Quantity>240</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>105.60</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.44</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Frottier-Duschtuch 70 x 140</Name><SellerIdentifier>TM-DT70</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>118</LineIdentifier>
+    <Note>Lieferschein LS-26-40009, Hotel Brilon Wald</Note>
+    <Quantity>95</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>29.45</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.31</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Badvorleger 50 x 70</Name><SellerIdentifier>TM-BV</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>119</LineIdentifier>
+    <Note>Lieferschein LS-26-40009, Hotel Brilon Wald</Note>
+    <Quantity>30</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>52.65</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <Allowance><Amount>5.85</Amount><BaseAmount>58.50</BaseAmount><Percentage>10</Percentage><Reason>Abzug für beschädigt gelieferte Teile</Reason><ReasonCode>65</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>1.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bademantel Waffelpiqué, Gr. L</Name><SellerIdentifier>TM-BM-L</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>120</LineIdentifier>
+    <Note>Lieferschein LS-26-40009, Hotel Brilon Wald</Note>
+    <Quantity>40</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>44.00</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Tischdecke Damast 130 x 170</Name><SellerIdentifier>TM-TD130</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>121</LineIdentifier>
+    <Note>Lieferschein LS-26-40009, Hotel Brilon Wald</Note>
+    <Quantity>260</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>62.40</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.24</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Serviette Damast 50 x 50</Name><SellerIdentifier>TM-SV50</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>122</LineIdentifier>
+    <Note>Lieferschein LS-26-40009, Hotel Brilon Wald</Note>
+    <Quantity>14</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>20.30</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1.45</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kochjacke weiß, Leasing je Wechsel</Name><SellerIdentifier>TM-KJ</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>123</LineIdentifier>
+    <Note>Lieferschein LS-26-40009, Hotel Brilon Wald</Note>
+    <Quantity>24.6</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>57.81</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>2.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Küchen-Geschirrtuch, Waschgut nach Gewicht</Name><SellerIdentifier>TM-KG</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>124</LineIdentifier>
+    <Note>Lieferschein LS-26-40009, Hotel Brilon Wald</Note>
+    <Quantity>14.2</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>29.82</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>2.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wischmopp Mikrofaser, Waschgut nach Gewicht</Name><SellerIdentifier>TM-MOP</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>125</LineIdentifier>
+    <Note>Lieferschein LS-26-40009, Hotel Brilon Wald</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>XTY</UnitCode>
+    <NetAmount>19.20</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>4.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wäschewagen-Tausch, Rollcontainer</Name><SellerIdentifier>TM-RC</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>126</LineIdentifier>
+    <Note>Lieferschein LS-26-40009, Hotel Brilon Wald</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>6.40</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>3.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wäschesack Polyester, Ersatz</Name><SellerIdentifier>TM-WS</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>127</LineIdentifier>
+    <Note>Lieferschein LS-26-40010, Hotel Brilon Wald</Note>
+    <Quantity>138</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>85.56</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.62</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bettlaken 160 x 280, Mietwäsche</Name><SellerIdentifier>TM-BL160</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>128</LineIdentifier>
+    <Note>Lieferschein LS-26-40010, Hotel Brilon Wald</Note>
+    <Quantity>129</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>100.62</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.78</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bettbezug 135 x 200, Mietwäsche</Name><SellerIdentifier>TM-BB135</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>129</LineIdentifier>
+    <Note>Lieferschein LS-26-40010, Hotel Brilon Wald</Note>
+    <Quantity>175</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>59.50</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.34</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kissenbezug 80 x 80, Mietwäsche</Name><SellerIdentifier>TM-KB80</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>130</LineIdentifier>
+    <Note>Lieferschein LS-26-40010, Hotel Brilon Wald</Note>
+    <Quantity>239</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>69.31</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.29</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Frottier-Handtuch 50 x 100</Name><SellerIdentifier>TM-HT50</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>131</LineIdentifier>
+    <Note>Lieferschein LS-26-40010, Hotel Brilon Wald</Note>
+    <Quantity>221</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>97.24</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.44</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Frottier-Duschtuch 70 x 140</Name><SellerIdentifier>TM-DT70</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>132</LineIdentifier>
+    <Note>Lieferschein LS-26-40010, Hotel Brilon Wald</Note>
+    <Quantity>87</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>26.97</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.31</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Badvorleger 50 x 70</Name><SellerIdentifier>TM-BV</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>133</LineIdentifier>
+    <Note>Lieferschein LS-26-40010, Hotel Brilon Wald</Note>
+    <Quantity>28</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>54.60</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bademantel Waffelpiqué, Gr. L</Name><SellerIdentifier>TM-BM-L</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>134</LineIdentifier>
+    <Note>Lieferschein LS-26-40010, Hotel Brilon Wald</Note>
+    <Quantity>37</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>40.70</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Tischdecke Damast 130 x 170</Name><SellerIdentifier>TM-TD130</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>135</LineIdentifier>
+    <Note>Lieferschein LS-26-40010, Hotel Brilon Wald</Note>
+    <Quantity>239</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>57.36</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.24</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Serviette Damast 50 x 50</Name><SellerIdentifier>TM-SV50</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>136</LineIdentifier>
+    <Note>Lieferschein LS-26-40010, Hotel Brilon Wald</Note>
+    <Quantity>13</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>16.96</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <Allowance><Amount>1.89</Amount><BaseAmount>18.85</BaseAmount><Percentage>10</Percentage><Reason>Abzug für beschädigt gelieferte Teile</Reason><ReasonCode>65</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>1.45</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kochjacke weiß, Leasing je Wechsel</Name><SellerIdentifier>TM-KJ</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>137</LineIdentifier>
+    <Note>Lieferschein LS-26-40010, Hotel Brilon Wald</Note>
+    <Quantity>22.6</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>53.11</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>2.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Küchen-Geschirrtuch, Waschgut nach Gewicht</Name><SellerIdentifier>TM-KG</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>138</LineIdentifier>
+    <Note>Lieferschein LS-26-40010, Hotel Brilon Wald</Note>
+    <Quantity>13.1</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>27.51</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>2.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wischmopp Mikrofaser, Waschgut nach Gewicht</Name><SellerIdentifier>TM-MOP</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>139</LineIdentifier>
+    <Note>Lieferschein LS-26-40010, Hotel Brilon Wald</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>XTY</UnitCode>
+    <NetAmount>19.20</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>4.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wäschewagen-Tausch, Rollcontainer</Name><SellerIdentifier>TM-RC</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>140</LineIdentifier>
+    <Note>Lieferschein LS-26-40010, Hotel Brilon Wald</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>6.40</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>3.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wäschesack Polyester, Ersatz</Name><SellerIdentifier>TM-WS</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>141</LineIdentifier>
+    <Note>Lieferschein LS-26-40011, Hotel Brilon Wald</Note>
+    <Quantity>159</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>98.58</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.62</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bettlaken 160 x 280, Mietwäsche</Name><SellerIdentifier>TM-BL160</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>142</LineIdentifier>
+    <Note>Lieferschein LS-26-40011, Hotel Brilon Wald</Note>
+    <Quantity>148</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>115.44</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.78</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bettbezug 135 x 200, Mietwäsche</Name><SellerIdentifier>TM-BB135</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>143</LineIdentifier>
+    <Note>Lieferschein LS-26-40011, Hotel Brilon Wald</Note>
+    <Quantity>201</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>68.34</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.34</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kissenbezug 80 x 80, Mietwäsche</Name><SellerIdentifier>TM-KB80</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>144</LineIdentifier>
+    <Note>Lieferschein LS-26-40011, Hotel Brilon Wald</Note>
+    <Quantity>276</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>80.04</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.29</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Frottier-Handtuch 50 x 100</Name><SellerIdentifier>TM-HT50</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>145</LineIdentifier>
+    <Note>Lieferschein LS-26-40011, Hotel Brilon Wald</Note>
+    <Quantity>254</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>118.26</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <Charge><Amount>6.50</Amount><Reason>Namensetiketten eingenäht</Reason><ReasonCode>LA</ReasonCode></Charge>
+    <PriceDetails><NetPrice>0.44</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Frottier-Duschtuch 70 x 140</Name><SellerIdentifier>TM-DT70</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>146</LineIdentifier>
+    <Note>Lieferschein LS-26-40011, Hotel Brilon Wald</Note>
+    <Quantity>101</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>31.31</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.31</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Badvorleger 50 x 70</Name><SellerIdentifier>TM-BV</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>147</LineIdentifier>
+    <Note>Lieferschein LS-26-40011, Hotel Brilon Wald</Note>
+    <Quantity>32</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>62.40</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bademantel Waffelpiqué, Gr. L</Name><SellerIdentifier>TM-BM-L</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>148</LineIdentifier>
+    <Note>Lieferschein LS-26-40011, Hotel Brilon Wald</Note>
+    <Quantity>42</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>46.20</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Tischdecke Damast 130 x 170</Name><SellerIdentifier>TM-TD130</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>149</LineIdentifier>
+    <Note>Lieferschein LS-26-40011, Hotel Brilon Wald</Note>
+    <Quantity>276</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>66.24</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.24</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Serviette Damast 50 x 50</Name><SellerIdentifier>TM-SV50</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>150</LineIdentifier>
+    <Note>Lieferschein LS-26-40011, Hotel Brilon Wald</Note>
+    <Quantity>15</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>21.75</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1.45</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kochjacke weiß, Leasing je Wechsel</Name><SellerIdentifier>TM-KJ</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>151</LineIdentifier>
+    <Note>Lieferschein LS-26-40011, Hotel Brilon Wald</Note>
+    <Quantity>26.1</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>61.34</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>2.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Küchen-Geschirrtuch, Waschgut nach Gewicht</Name><SellerIdentifier>TM-KG</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>152</LineIdentifier>
+    <Note>Lieferschein LS-26-40011, Hotel Brilon Wald</Note>
+    <Quantity>15.1</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>31.71</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>2.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wischmopp Mikrofaser, Waschgut nach Gewicht</Name><SellerIdentifier>TM-MOP</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>153</LineIdentifier>
+    <Note>Lieferschein LS-26-40011, Hotel Brilon Wald</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>XTY</UnitCode>
+    <NetAmount>17.28</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <Allowance><Amount>1.92</Amount><BaseAmount>19.20</BaseAmount><Percentage>10</Percentage><Reason>Abzug für beschädigt gelieferte Teile</Reason><ReasonCode>65</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>4.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wäschewagen-Tausch, Rollcontainer</Name><SellerIdentifier>TM-RC</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>154</LineIdentifier>
+    <Note>Lieferschein LS-26-40011, Hotel Brilon Wald</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>6.40</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>3.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wäschesack Polyester, Ersatz</Name><SellerIdentifier>TM-WS</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>155</LineIdentifier>
+    <Note>Lieferschein LS-26-40012, Hotel Brilon Wald</Note>
+    <Quantity>177</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>109.74</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.62</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bettlaken 160 x 280, Mietwäsche</Name><SellerIdentifier>TM-BL160</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>156</LineIdentifier>
+    <Note>Lieferschein LS-26-40012, Hotel Brilon Wald</Note>
+    <Quantity>165</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>128.70</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.78</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bettbezug 135 x 200, Mietwäsche</Name><SellerIdentifier>TM-BB135</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>157</LineIdentifier>
+    <Note>Lieferschein LS-26-40012, Hotel Brilon Wald</Note>
+    <Quantity>224</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>76.16</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.34</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kissenbezug 80 x 80, Mietwäsche</Name><SellerIdentifier>TM-KB80</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>158</LineIdentifier>
+    <Note>Lieferschein LS-26-40012, Hotel Brilon Wald</Note>
+    <Quantity>307</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>89.03</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.29</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Frottier-Handtuch 50 x 100</Name><SellerIdentifier>TM-HT50</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>159</LineIdentifier>
+    <Note>Lieferschein LS-26-40012, Hotel Brilon Wald</Note>
+    <Quantity>283</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>124.52</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.44</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Frottier-Duschtuch 70 x 140</Name><SellerIdentifier>TM-DT70</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>160</LineIdentifier>
+    <Note>Lieferschein LS-26-40012, Hotel Brilon Wald</Note>
+    <Quantity>112</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>34.72</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.31</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Badvorleger 50 x 70</Name><SellerIdentifier>TM-BV</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>161</LineIdentifier>
+    <Note>Lieferschein LS-26-40012, Hotel Brilon Wald</Note>
+    <Quantity>35</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>68.25</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bademantel Waffelpiqué, Gr. L</Name><SellerIdentifier>TM-BM-L</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>162</LineIdentifier>
+    <Note>Lieferschein LS-26-40012, Hotel Brilon Wald</Note>
+    <Quantity>47</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>51.70</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Tischdecke Damast 130 x 170</Name><SellerIdentifier>TM-TD130</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>163</LineIdentifier>
+    <Note>Lieferschein LS-26-40012, Hotel Brilon Wald</Note>
+    <Quantity>307</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>73.68</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.24</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Serviette Damast 50 x 50</Name><SellerIdentifier>TM-SV50</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>164</LineIdentifier>
+    <Note>Lieferschein LS-26-40012, Hotel Brilon Wald</Note>
+    <Quantity>17</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>24.65</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1.45</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kochjacke weiß, Leasing je Wechsel</Name><SellerIdentifier>TM-KJ</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>165</LineIdentifier>
+    <Note>Lieferschein LS-26-40012, Hotel Brilon Wald</Note>
+    <Quantity>29.0</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>68.15</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>2.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Küchen-Geschirrtuch, Waschgut nach Gewicht</Name><SellerIdentifier>TM-KG</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>166</LineIdentifier>
+    <Note>Lieferschein LS-26-40012, Hotel Brilon Wald</Note>
+    <Quantity>16.8</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>35.28</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>2.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wischmopp Mikrofaser, Waschgut nach Gewicht</Name><SellerIdentifier>TM-MOP</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>167</LineIdentifier>
+    <Note>Lieferschein LS-26-40012, Hotel Brilon Wald</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>XTY</UnitCode>
+    <NetAmount>24.00</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>4.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wäschewagen-Tausch, Rollcontainer</Name><SellerIdentifier>TM-RC</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>168</LineIdentifier>
+    <Note>Lieferschein LS-26-40012, Hotel Brilon Wald</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>6.40</NetAmount>
+    <BuyerAccountingReference>KST-4103</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>3.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wäschesack Polyester, Ersatz</Name><SellerIdentifier>TM-WS</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>169</LineIdentifier>
+    <Note>Lieferschein LS-26-40013, Landgasthof Lenne</Note>
+    <Quantity>90</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>55.80</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.62</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bettlaken 160 x 280, Mietwäsche</Name><SellerIdentifier>TM-BL160</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>170</LineIdentifier>
+    <Note>Lieferschein LS-26-40013, Landgasthof Lenne</Note>
+    <Quantity>85</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>59.67</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <Allowance><Amount>6.63</Amount><BaseAmount>66.30</BaseAmount><Percentage>10</Percentage><Reason>Abzug für beschädigt gelieferte Teile</Reason><ReasonCode>65</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>0.78</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bettbezug 135 x 200, Mietwäsche</Name><SellerIdentifier>TM-BB135</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>171</LineIdentifier>
+    <Note>Lieferschein LS-26-40013, Landgasthof Lenne</Note>
+    <Quantity>110</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>37.40</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.34</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kissenbezug 80 x 80, Mietwäsche</Name><SellerIdentifier>TM-KB80</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>172</LineIdentifier>
+    <Note>Lieferschein LS-26-40013, Landgasthof Lenne</Note>
+    <Quantity>150</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>43.50</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.29</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Frottier-Handtuch 50 x 100</Name><SellerIdentifier>TM-HT50</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>173</LineIdentifier>
+    <Note>Lieferschein LS-26-40013, Landgasthof Lenne</Note>
+    <Quantity>140</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>61.60</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.44</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Frottier-Duschtuch 70 x 140</Name><SellerIdentifier>TM-DT70</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>174</LineIdentifier>
+    <Note>Lieferschein LS-26-40013, Landgasthof Lenne</Note>
+    <Quantity>60</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>25.10</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <Charge><Amount>6.50</Amount><Reason>Namensetiketten eingenäht</Reason><ReasonCode>LA</ReasonCode></Charge>
+    <PriceDetails><NetPrice>0.31</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Badvorleger 50 x 70</Name><SellerIdentifier>TM-BV</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>175</LineIdentifier>
+    <Note>Lieferschein LS-26-40013, Landgasthof Lenne</Note>
+    <Quantity>12</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>23.40</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bademantel Waffelpiqué, Gr. L</Name><SellerIdentifier>TM-BM-L</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>176</LineIdentifier>
+    <Note>Lieferschein LS-26-40013, Landgasthof Lenne</Note>
+    <Quantity>28</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>30.80</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Tischdecke Damast 130 x 170</Name><SellerIdentifier>TM-TD130</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>177</LineIdentifier>
+    <Note>Lieferschein LS-26-40013, Landgasthof Lenne</Note>
+    <Quantity>180</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>43.20</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.24</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Serviette Damast 50 x 50</Name><SellerIdentifier>TM-SV50</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>178</LineIdentifier>
+    <Note>Lieferschein LS-26-40013, Landgasthof Lenne</Note>
+    <Quantity>9</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>13.05</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1.45</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kochjacke weiß, Leasing je Wechsel</Name><SellerIdentifier>TM-KJ</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>179</LineIdentifier>
+    <Note>Lieferschein LS-26-40013, Landgasthof Lenne</Note>
+    <Quantity>15.8</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>37.13</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>2.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Küchen-Geschirrtuch, Waschgut nach Gewicht</Name><SellerIdentifier>TM-KG</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>180</LineIdentifier>
+    <Note>Lieferschein LS-26-40013, Landgasthof Lenne</Note>
+    <Quantity>9.6</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>20.16</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>2.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wischmopp Mikrofaser, Waschgut nach Gewicht</Name><SellerIdentifier>TM-MOP</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>181</LineIdentifier>
+    <Note>Lieferschein LS-26-40013, Landgasthof Lenne</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>XTY</UnitCode>
+    <NetAmount>14.40</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>4.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wäschewagen-Tausch, Rollcontainer</Name><SellerIdentifier>TM-RC</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>182</LineIdentifier>
+    <Note>Lieferschein LS-26-40013, Landgasthof Lenne</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>6.40</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>3.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wäschesack Polyester, Ersatz</Name><SellerIdentifier>TM-WS</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>183</LineIdentifier>
+    <Note>Lieferschein LS-26-40014, Landgasthof Lenne</Note>
+    <Quantity>83</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>51.46</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.62</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bettlaken 160 x 280, Mietwäsche</Name><SellerIdentifier>TM-BL160</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>184</LineIdentifier>
+    <Note>Lieferschein LS-26-40014, Landgasthof Lenne</Note>
+    <Quantity>78</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>60.84</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.78</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bettbezug 135 x 200, Mietwäsche</Name><SellerIdentifier>TM-BB135</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>185</LineIdentifier>
+    <Note>Lieferschein LS-26-40014, Landgasthof Lenne</Note>
+    <Quantity>101</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>34.34</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.34</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kissenbezug 80 x 80, Mietwäsche</Name><SellerIdentifier>TM-KB80</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>186</LineIdentifier>
+    <Note>Lieferschein LS-26-40014, Landgasthof Lenne</Note>
+    <Quantity>138</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>40.02</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.29</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Frottier-Handtuch 50 x 100</Name><SellerIdentifier>TM-HT50</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>187</LineIdentifier>
+    <Note>Lieferschein LS-26-40014, Landgasthof Lenne</Note>
+    <Quantity>129</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>51.08</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <Allowance><Amount>5.68</Amount><BaseAmount>56.76</BaseAmount><Percentage>10</Percentage><Reason>Abzug für beschädigt gelieferte Teile</Reason><ReasonCode>65</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>0.44</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Frottier-Duschtuch 70 x 140</Name><SellerIdentifier>TM-DT70</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>188</LineIdentifier>
+    <Note>Lieferschein LS-26-40014, Landgasthof Lenne</Note>
+    <Quantity>55</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>17.05</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.31</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Badvorleger 50 x 70</Name><SellerIdentifier>TM-BV</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>189</LineIdentifier>
+    <Note>Lieferschein LS-26-40014, Landgasthof Lenne</Note>
+    <Quantity>11</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>21.45</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bademantel Waffelpiqué, Gr. L</Name><SellerIdentifier>TM-BM-L</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>190</LineIdentifier>
+    <Note>Lieferschein LS-26-40014, Landgasthof Lenne</Note>
+    <Quantity>26</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>28.60</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Tischdecke Damast 130 x 170</Name><SellerIdentifier>TM-TD130</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>191</LineIdentifier>
+    <Note>Lieferschein LS-26-40014, Landgasthof Lenne</Note>
+    <Quantity>166</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>39.84</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.24</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Serviette Damast 50 x 50</Name><SellerIdentifier>TM-SV50</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>192</LineIdentifier>
+    <Note>Lieferschein LS-26-40014, Landgasthof Lenne</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>11.60</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1.45</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kochjacke weiß, Leasing je Wechsel</Name><SellerIdentifier>TM-KJ</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>193</LineIdentifier>
+    <Note>Lieferschein LS-26-40014, Landgasthof Lenne</Note>
+    <Quantity>14.5</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>34.08</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>2.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Küchen-Geschirrtuch, Waschgut nach Gewicht</Name><SellerIdentifier>TM-KG</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>194</LineIdentifier>
+    <Note>Lieferschein LS-26-40014, Landgasthof Lenne</Note>
+    <Quantity>8.8</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>18.48</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>2.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wischmopp Mikrofaser, Waschgut nach Gewicht</Name><SellerIdentifier>TM-MOP</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>195</LineIdentifier>
+    <Note>Lieferschein LS-26-40014, Landgasthof Lenne</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>XTY</UnitCode>
+    <NetAmount>14.40</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>4.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wäschewagen-Tausch, Rollcontainer</Name><SellerIdentifier>TM-RC</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>196</LineIdentifier>
+    <Note>Lieferschein LS-26-40014, Landgasthof Lenne</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>6.40</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-15</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>3.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wäschesack Polyester, Ersatz</Name><SellerIdentifier>TM-WS</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>197</LineIdentifier>
+    <Note>Lieferschein LS-26-40015, Landgasthof Lenne</Note>
+    <Quantity>95</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>58.90</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.62</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bettlaken 160 x 280, Mietwäsche</Name><SellerIdentifier>TM-BL160</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>198</LineIdentifier>
+    <Note>Lieferschein LS-26-40015, Landgasthof Lenne</Note>
+    <Quantity>90</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>70.20</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.78</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bettbezug 135 x 200, Mietwäsche</Name><SellerIdentifier>TM-BB135</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>199</LineIdentifier>
+    <Note>Lieferschein LS-26-40015, Landgasthof Lenne</Note>
+    <Quantity>117</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>39.78</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.34</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kissenbezug 80 x 80, Mietwäsche</Name><SellerIdentifier>TM-KB80</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>200</LineIdentifier>
+    <Note>Lieferschein LS-26-40015, Landgasthof Lenne</Note>
+    <Quantity>159</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>46.11</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.29</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Frottier-Handtuch 50 x 100</Name><SellerIdentifier>TM-HT50</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>201</LineIdentifier>
+    <Note>Lieferschein LS-26-40015, Landgasthof Lenne</Note>
+    <Quantity>148</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>65.12</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.44</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Frottier-Duschtuch 70 x 140</Name><SellerIdentifier>TM-DT70</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>202</LineIdentifier>
+    <Note>Lieferschein LS-26-40015, Landgasthof Lenne</Note>
+    <Quantity>64</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>19.84</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.31</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Badvorleger 50 x 70</Name><SellerIdentifier>TM-BV</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>203</LineIdentifier>
+    <Note>Lieferschein LS-26-40015, Landgasthof Lenne</Note>
+    <Quantity>13</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>31.85</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <Charge><Amount>6.50</Amount><Reason>Namensetiketten eingenäht</Reason><ReasonCode>LA</ReasonCode></Charge>
+    <PriceDetails><NetPrice>1.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bademantel Waffelpiqué, Gr. L</Name><SellerIdentifier>TM-BM-L</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>204</LineIdentifier>
+    <Note>Lieferschein LS-26-40015, Landgasthof Lenne</Note>
+    <Quantity>30</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>29.70</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <Allowance><Amount>3.30</Amount><BaseAmount>33.00</BaseAmount><Percentage>10</Percentage><Reason>Abzug für beschädigt gelieferte Teile</Reason><ReasonCode>65</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>1.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Tischdecke Damast 130 x 170</Name><SellerIdentifier>TM-TD130</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>205</LineIdentifier>
+    <Note>Lieferschein LS-26-40015, Landgasthof Lenne</Note>
+    <Quantity>191</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>45.84</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.24</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Serviette Damast 50 x 50</Name><SellerIdentifier>TM-SV50</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>206</LineIdentifier>
+    <Note>Lieferschein LS-26-40015, Landgasthof Lenne</Note>
+    <Quantity>10</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>14.50</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1.45</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kochjacke weiß, Leasing je Wechsel</Name><SellerIdentifier>TM-KJ</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>207</LineIdentifier>
+    <Note>Lieferschein LS-26-40015, Landgasthof Lenne</Note>
+    <Quantity>16.7</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>39.25</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>2.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Küchen-Geschirrtuch, Waschgut nach Gewicht</Name><SellerIdentifier>TM-KG</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>208</LineIdentifier>
+    <Note>Lieferschein LS-26-40015, Landgasthof Lenne</Note>
+    <Quantity>10.2</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>21.42</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>2.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wischmopp Mikrofaser, Waschgut nach Gewicht</Name><SellerIdentifier>TM-MOP</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>209</LineIdentifier>
+    <Note>Lieferschein LS-26-40015, Landgasthof Lenne</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>XTY</UnitCode>
+    <NetAmount>14.40</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>4.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wäschewagen-Tausch, Rollcontainer</Name><SellerIdentifier>TM-RC</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>210</LineIdentifier>
+    <Note>Lieferschein LS-26-40015, Landgasthof Lenne</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>6.40</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>3.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wäschesack Polyester, Ersatz</Name><SellerIdentifier>TM-WS</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>211</LineIdentifier>
+    <Note>Lieferschein LS-26-40016, Landgasthof Lenne</Note>
+    <Quantity>106</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>65.72</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.62</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bettlaken 160 x 280, Mietwäsche</Name><SellerIdentifier>TM-BL160</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>212</LineIdentifier>
+    <Note>Lieferschein LS-26-40016, Landgasthof Lenne</Note>
+    <Quantity>100</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>78.00</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.78</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bettbezug 135 x 200, Mietwäsche</Name><SellerIdentifier>TM-BB135</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>213</LineIdentifier>
+    <Note>Lieferschein LS-26-40016, Landgasthof Lenne</Note>
+    <Quantity>130</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>44.20</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.34</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kissenbezug 80 x 80, Mietwäsche</Name><SellerIdentifier>TM-KB80</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>214</LineIdentifier>
+    <Note>Lieferschein LS-26-40016, Landgasthof Lenne</Note>
+    <Quantity>177</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>51.33</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.29</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Frottier-Handtuch 50 x 100</Name><SellerIdentifier>TM-HT50</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>215</LineIdentifier>
+    <Note>Lieferschein LS-26-40016, Landgasthof Lenne</Note>
+    <Quantity>165</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>72.60</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.44</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Frottier-Duschtuch 70 x 140</Name><SellerIdentifier>TM-DT70</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>216</LineIdentifier>
+    <Note>Lieferschein LS-26-40016, Landgasthof Lenne</Note>
+    <Quantity>71</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>22.01</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.31</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Badvorleger 50 x 70</Name><SellerIdentifier>TM-BV</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>217</LineIdentifier>
+    <Note>Lieferschein LS-26-40016, Landgasthof Lenne</Note>
+    <Quantity>14</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>27.30</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bademantel Waffelpiqué, Gr. L</Name><SellerIdentifier>TM-BM-L</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>218</LineIdentifier>
+    <Note>Lieferschein LS-26-40016, Landgasthof Lenne</Note>
+    <Quantity>33</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>36.30</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Tischdecke Damast 130 x 170</Name><SellerIdentifier>TM-TD130</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>219</LineIdentifier>
+    <Note>Lieferschein LS-26-40016, Landgasthof Lenne</Note>
+    <Quantity>212</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>50.88</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.24</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Serviette Damast 50 x 50</Name><SellerIdentifier>TM-SV50</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>220</LineIdentifier>
+    <Note>Lieferschein LS-26-40016, Landgasthof Lenne</Note>
+    <Quantity>11</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>15.95</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>1.45</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kochjacke weiß, Leasing je Wechsel</Name><SellerIdentifier>TM-KJ</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>221</LineIdentifier>
+    <Note>Lieferschein LS-26-40016, Landgasthof Lenne</Note>
+    <Quantity>18.6</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>39.34</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <Allowance><Amount>4.37</Amount><BaseAmount>43.71</BaseAmount><Percentage>10</Percentage><Reason>Abzug für beschädigt gelieferte Teile</Reason><ReasonCode>65</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>2.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Küchen-Geschirrtuch, Waschgut nach Gewicht</Name><SellerIdentifier>TM-KG</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>222</LineIdentifier>
+    <Note>Lieferschein LS-26-40016, Landgasthof Lenne</Note>
+    <Quantity>11.3</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>23.73</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>2.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wischmopp Mikrofaser, Waschgut nach Gewicht</Name><SellerIdentifier>TM-MOP</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>223</LineIdentifier>
+    <Note>Lieferschein LS-26-40016, Landgasthof Lenne</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>XTY</UnitCode>
+    <NetAmount>19.20</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>4.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wäschewagen-Tausch, Rollcontainer</Name><SellerIdentifier>TM-RC</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>224</LineIdentifier>
+    <Note>Lieferschein LS-26-40016, Landgasthof Lenne</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>6.40</NetAmount>
+    <BuyerAccountingReference>KST-4104</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>3.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wäschesack Polyester, Ersatz</Name><SellerIdentifier>TM-WS</SellerIdentifier></ItemInformation>
+  </Line>
+</BillingDocument>

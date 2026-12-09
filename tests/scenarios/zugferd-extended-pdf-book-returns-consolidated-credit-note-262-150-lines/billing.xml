@@ -1,0 +1,1551 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A book wholesaler credits a bookshop the returns (Remissionen) of
+     the autumn in one consolidated credit note for goods (BT-3 262), a
+     type of document rarely seen, of the profile EXTENDED in a PDF: 150
+     lines from six return slips, each naming its slip and the invoice it
+     came from in a line note (BT-127), the three invoices as preceding
+     documents (BG-3), books at 7 % with their ISBN as GTIN (0160) and the
+     binding as item attribute, board games at 19 %, the list price as
+     gross price (BT-148) less the bookseller's discount of 35 or 40 %
+     (BT-147), and the credit settled as mutually agreed (ZZZ). Made up
+     for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>BS-GS-2026-11-0318</DocumentNumber>
+  <IssueDate>2026-11-30</IssueDate>
+  <DocumentTypeCode>262</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <BuyerReference>BH-HELLE-0427</BuyerReference>
+  <PaymentTerms>Das Guthaben wird mit der Dezember-Rechnung verrechnet.</PaymentTerms>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended</SpecificationIdentifier></ProcessControl>
+  <PrecedingDocument><Reference>BS-R-2026-09-5521</Reference><IssueDate>2026-09-30</IssueDate></PrecedingDocument>
+  <PrecedingDocument><Reference>BS-R-2026-10-6014</Reference><IssueDate>2026-10-15</IssueDate></PrecedingDocument>
+  <PrecedingDocument><Reference>BS-R-2026-10-6390</Reference><IssueDate>2026-10-31</IssueDate></PrecedingDocument>
+  <Seller>
+    <Name>Buchgroßhandel Weserbergland GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 100572</LegalRegistrationIdentifier>
+    <VATIdentifier>DE301957423</VATIdentifier>
+    <ElectronicAddress schemeID="EM">gutschriften@buchgrosshandel-weserbergland.example</ElectronicAddress>
+    <PostalAddress><Line1>Am Güterbahnhof 9</Line1><City>Hameln</City><PostCode>31785</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Remissionsabteilung</ContactPoint><Telephone>+49 5151 40280</Telephone><Email>remission@buchgrosshandel-weserbergland.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Buchhandlung Helle Seiten e. K.</Name>
+    <VATIdentifier>DE273846156</VATIdentifier>
+    <ElectronicAddress schemeID="EM">einkauf@helle-seiten.example</ElectronicAddress>
+    <PostalAddress><Line1>Bäckerstraße 21</Line1><City>Minden</City><PostCode>32423</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <PaymentInstructions>
+    <PaymentMeansCode>ZZZ</PaymentMeansCode>
+    <PaymentMeansText>Verrechnung mit der nächsten Rechnung</PaymentMeansText>
+    <RemittanceInformation>BS-GS-2026-11-0318</RemittanceInformation>
+  </PaymentInstructions>
+  <DocumentTotals>
+    <LineNetTotal>4756.54</LineNetTotal>
+    <TotalWithoutVAT>4756.54</TotalWithoutVAT>
+    <VATTotal>383.33</VATTotal>
+    <TotalWithVAT>5139.87</TotalWithVAT>
+    <AmountDue>5139.87</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>4336.74</TaxableAmount><VATAmount>303.57</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>419.80</TaxableAmount><VATAmount>79.76</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Note>Remission RS-26-1180, aus Rechnung BS-R-2026-09-5521</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>14.40</NetAmount>
+    <PriceDetails><NetPrice>14.40</NetPrice><PriceDiscount>9.60</PriceDiscount><GrossPrice>24.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Roman: Der Hof am Deich</Name><StandardIdentifier schemeID="0160">9783483000002</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Note>Remission RS-26-1180, aus Rechnung BS-R-2026-10-6014</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>28.80</NetAmount>
+    <PriceDetails><NetPrice>7.20</NetPrice><PriceDiscount>4.80</PriceDiscount><GrossPrice>12.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Krimi: Brot aus dem Holzofen</Name><StandardIdentifier schemeID="0160">9783483000071</StandardIdentifier><Attribute><Name>Einband</Name><Value>Taschenbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Note>Remission RS-26-1180, aus Rechnung BS-R-2026-10-6390</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>50.40</NetAmount>
+    <PriceDetails><NetPrice>16.80</NetPrice><PriceDiscount>11.20</PriceDiscount><GrossPrice>28.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Sachbuch: Wie Wälder denken</Name><StandardIdentifier schemeID="0160">9783483000149</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Note>Remission RS-26-1180, aus Rechnung BS-R-2026-09-5521</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>19.44</NetAmount>
+    <PriceDetails><NetPrice>9.72</NetPrice><PriceDiscount>5.23</PriceDiscount><GrossPrice>14.95</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kinderbuch: Gezeiten</Name><StandardIdentifier schemeID="0160">9783483000217</StandardIdentifier><Attribute><Name>Einband</Name><Value>Pappbilderbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Note>Remission RS-26-1180, aus Rechnung BS-R-2026-10-6014</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>11.99</NetAmount>
+    <PriceDetails><NetPrice>11.99</NetPrice><PriceDiscount>8.00</PriceDiscount><GrossPrice>19.99</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Reiseführer: Masuren entdecken</Name><StandardIdentifier schemeID="0160">9783483000286</StandardIdentifier><Attribute><Name>Einband</Name><Value>Broschur</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>6</LineIdentifier>
+    <Note>Remission RS-26-1180, aus Rechnung BS-R-2026-10-6390</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>76.80</NetAmount>
+    <PriceDetails><NetPrice>19.20</NetPrice><PriceDiscount>12.80</PriceDiscount><GrossPrice>32.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kochbuch: Tod im Torfmoor</Name><StandardIdentifier schemeID="0160">9783483000354</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>7</LineIdentifier>
+    <Note>Remission RS-26-1180, aus Rechnung BS-R-2026-09-5521</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>19.80</NetAmount>
+    <PriceDetails><NetPrice>6.60</NetPrice><PriceDiscount>4.40</PriceDiscount><GrossPrice>11.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Jugendbuch: Die Insel hinter dem Riff</Name><StandardIdentifier schemeID="0160">9783483000422</StandardIdentifier><Attribute><Name>Einband</Name><Value>Taschenbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>8</LineIdentifier>
+    <Note>Remission RS-26-1180, aus Rechnung BS-R-2026-10-6014</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>41.98</NetAmount>
+    <PriceDetails><NetPrice>20.99</NetPrice><PriceDiscount>9.00</PriceDiscount><GrossPrice>29.99</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gesellschaftsspiel: Stille Kreise</Name><StandardIdentifier schemeID="0160">4260341000077</StandardIdentifier><Attribute><Name>Ausführung</Name><Value>Karton</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>9</LineIdentifier>
+    <Note>Remission RS-26-1180, aus Rechnung BS-R-2026-10-6390</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>14.40</NetAmount>
+    <PriceDetails><NetPrice>14.40</NetPrice><PriceDiscount>9.60</PriceDiscount><GrossPrice>24.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Roman: Das Haus der Uhrmacherin</Name><StandardIdentifier schemeID="0160">9783483000569</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>10</LineIdentifier>
+    <Note>Remission RS-26-1180, aus Rechnung BS-R-2026-09-5521</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>28.80</NetAmount>
+    <PriceDetails><NetPrice>7.20</NetPrice><PriceDiscount>4.80</PriceDiscount><GrossPrice>12.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Krimi: Suppen für das ganze Jahr</Name><StandardIdentifier schemeID="0160">9783483000637</StandardIdentifier><Attribute><Name>Einband</Name><Value>Taschenbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>11</LineIdentifier>
+    <Note>Remission RS-26-1180, aus Rechnung BS-R-2026-10-6014</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>50.40</NetAmount>
+    <PriceDetails><NetPrice>16.80</NetPrice><PriceDiscount>11.20</PriceDiscount><GrossPrice>28.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Sachbuch: Die Kunst des Wartens</Name><StandardIdentifier schemeID="0160">9783483000705</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>12</LineIdentifier>
+    <Note>Remission RS-26-1180, aus Rechnung BS-R-2026-10-6390</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>19.44</NetAmount>
+    <PriceDetails><NetPrice>9.72</NetPrice><PriceDiscount>5.23</PriceDiscount><GrossPrice>14.95</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kinderbuch: Stille Kreise</Name><StandardIdentifier schemeID="0160">9783483000774</StandardIdentifier><Attribute><Name>Einband</Name><Value>Pappbilderbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>13</LineIdentifier>
+    <Note>Remission RS-26-1180, aus Rechnung BS-R-2026-09-5521</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>11.99</NetAmount>
+    <PriceDetails><NetPrice>11.99</NetPrice><PriceDiscount>8.00</PriceDiscount><GrossPrice>19.99</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Reiseführer: Mit dem Rad durch Flandern</Name><StandardIdentifier schemeID="0160">9783483000842</StandardIdentifier><Attribute><Name>Einband</Name><Value>Broschur</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>14</LineIdentifier>
+    <Note>Remission RS-26-1180, aus Rechnung BS-R-2026-10-6014</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>76.80</NetAmount>
+    <PriceDetails><NetPrice>19.20</NetPrice><PriceDiscount>12.80</PriceDiscount><GrossPrice>32.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kochbuch: Nebel über Ahrenshoop</Name><StandardIdentifier schemeID="0160">9783483000910</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>15</LineIdentifier>
+    <Note>Remission RS-26-1180, aus Rechnung BS-R-2026-10-6390</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>19.80</NetAmount>
+    <PriceDetails><NetPrice>6.60</NetPrice><PriceDiscount>4.40</PriceDiscount><GrossPrice>11.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Jugendbuch: Sommer der Funken</Name><StandardIdentifier schemeID="0160">9783483000989</StandardIdentifier><Attribute><Name>Einband</Name><Value>Taschenbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>16</LineIdentifier>
+    <Note>Remission RS-26-1180, aus Rechnung BS-R-2026-09-5521</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>21.60</NetAmount>
+    <PriceDetails><NetPrice>10.80</NetPrice><PriceDiscount>7.20</PriceDiscount><GrossPrice>18.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Lyrik: Lotte fährt Bus</Name><StandardIdentifier schemeID="0160">9783483001054</StandardIdentifier><Attribute><Name>Einband</Name><Value>Broschur</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>17</LineIdentifier>
+    <Note>Remission RS-26-1180, aus Rechnung BS-R-2026-10-6014</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>14.40</NetAmount>
+    <PriceDetails><NetPrice>14.40</NetPrice><PriceDiscount>9.60</PriceDiscount><GrossPrice>24.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Roman: Der Hof am Deich</Name><StandardIdentifier schemeID="0160">9783483001122</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>18</LineIdentifier>
+    <Note>Remission RS-26-1180, aus Rechnung BS-R-2026-10-6390</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>28.80</NetAmount>
+    <PriceDetails><NetPrice>7.20</NetPrice><PriceDiscount>4.80</PriceDiscount><GrossPrice>12.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Krimi: Brot aus dem Holzofen</Name><StandardIdentifier schemeID="0160">9783483001191</StandardIdentifier><Attribute><Name>Einband</Name><Value>Taschenbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>19</LineIdentifier>
+    <Note>Remission RS-26-1180, aus Rechnung BS-R-2026-09-5521</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>50.40</NetAmount>
+    <PriceDetails><NetPrice>16.80</NetPrice><PriceDiscount>11.20</PriceDiscount><GrossPrice>28.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Sachbuch: Wie Wälder denken</Name><StandardIdentifier schemeID="0160">9783483001269</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>20</LineIdentifier>
+    <Note>Remission RS-26-1180, aus Rechnung BS-R-2026-10-6014</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>19.44</NetAmount>
+    <PriceDetails><NetPrice>9.72</NetPrice><PriceDiscount>5.23</PriceDiscount><GrossPrice>14.95</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kinderbuch: Gezeiten</Name><StandardIdentifier schemeID="0160">9783483001337</StandardIdentifier><Attribute><Name>Einband</Name><Value>Pappbilderbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>21</LineIdentifier>
+    <Note>Remission RS-26-1180, aus Rechnung BS-R-2026-10-6390</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>11.99</NetAmount>
+    <PriceDetails><NetPrice>11.99</NetPrice><PriceDiscount>8.00</PriceDiscount><GrossPrice>19.99</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Reiseführer: Masuren entdecken</Name><StandardIdentifier schemeID="0160">9783483001405</StandardIdentifier><Attribute><Name>Einband</Name><Value>Broschur</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>22</LineIdentifier>
+    <Note>Remission RS-26-1180, aus Rechnung BS-R-2026-09-5521</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>76.80</NetAmount>
+    <PriceDetails><NetPrice>19.20</NetPrice><PriceDiscount>12.80</PriceDiscount><GrossPrice>32.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kochbuch: Tod im Torfmoor</Name><StandardIdentifier schemeID="0160">9783483001474</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>23</LineIdentifier>
+    <Note>Remission RS-26-1180, aus Rechnung BS-R-2026-10-6014</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>19.80</NetAmount>
+    <PriceDetails><NetPrice>6.60</NetPrice><PriceDiscount>4.40</PriceDiscount><GrossPrice>11.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Jugendbuch: Die Insel hinter dem Riff</Name><StandardIdentifier schemeID="0160">9783483001542</StandardIdentifier><Attribute><Name>Einband</Name><Value>Taschenbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>24</LineIdentifier>
+    <Note>Remission RS-26-1180, aus Rechnung BS-R-2026-10-6390</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>21.60</NetAmount>
+    <PriceDetails><NetPrice>10.80</NetPrice><PriceDiscount>7.20</PriceDiscount><GrossPrice>18.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Lyrik: Kleiner Igel, großer Mut</Name><StandardIdentifier schemeID="0160">9783483001610</StandardIdentifier><Attribute><Name>Einband</Name><Value>Broschur</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>25</LineIdentifier>
+    <Note>Remission RS-26-1180, aus Rechnung BS-R-2026-09-5521</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>14.40</NetAmount>
+    <PriceDetails><NetPrice>14.40</NetPrice><PriceDiscount>9.60</PriceDiscount><GrossPrice>24.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Roman: Das Haus der Uhrmacherin</Name><StandardIdentifier schemeID="0160">9783483001689</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>26</LineIdentifier>
+    <Note>Remission RS-26-1181, aus Rechnung BS-R-2026-10-6014</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>28.80</NetAmount>
+    <PriceDetails><NetPrice>7.20</NetPrice><PriceDiscount>4.80</PriceDiscount><GrossPrice>12.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Krimi: Suppen für das ganze Jahr</Name><StandardIdentifier schemeID="0160">9783483001757</StandardIdentifier><Attribute><Name>Einband</Name><Value>Taschenbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>27</LineIdentifier>
+    <Note>Remission RS-26-1181, aus Rechnung BS-R-2026-10-6390</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>62.97</NetAmount>
+    <PriceDetails><NetPrice>20.99</NetPrice><PriceDiscount>9.00</PriceDiscount><GrossPrice>29.99</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gesellschaftsspiel: Wie Wälder denken</Name><StandardIdentifier schemeID="0160">4260341000268</StandardIdentifier><Attribute><Name>Ausführung</Name><Value>Karton</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>28</LineIdentifier>
+    <Note>Remission RS-26-1181, aus Rechnung BS-R-2026-09-5521</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>19.44</NetAmount>
+    <PriceDetails><NetPrice>9.72</NetPrice><PriceDiscount>5.23</PriceDiscount><GrossPrice>14.95</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kinderbuch: Stille Kreise</Name><StandardIdentifier schemeID="0160">9783483001894</StandardIdentifier><Attribute><Name>Einband</Name><Value>Pappbilderbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>29</LineIdentifier>
+    <Note>Remission RS-26-1181, aus Rechnung BS-R-2026-10-6014</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>11.99</NetAmount>
+    <PriceDetails><NetPrice>11.99</NetPrice><PriceDiscount>8.00</PriceDiscount><GrossPrice>19.99</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Reiseführer: Mit dem Rad durch Flandern</Name><StandardIdentifier schemeID="0160">9783483001962</StandardIdentifier><Attribute><Name>Einband</Name><Value>Broschur</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>30</LineIdentifier>
+    <Note>Remission RS-26-1181, aus Rechnung BS-R-2026-10-6390</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>76.80</NetAmount>
+    <PriceDetails><NetPrice>19.20</NetPrice><PriceDiscount>12.80</PriceDiscount><GrossPrice>32.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kochbuch: Nebel über Ahrenshoop</Name><StandardIdentifier schemeID="0160">9783483002037</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>31</LineIdentifier>
+    <Note>Remission RS-26-1181, aus Rechnung BS-R-2026-09-5521</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>19.80</NetAmount>
+    <PriceDetails><NetPrice>6.60</NetPrice><PriceDiscount>4.40</PriceDiscount><GrossPrice>11.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Jugendbuch: Sommer der Funken</Name><StandardIdentifier schemeID="0160">9783483002105</StandardIdentifier><Attribute><Name>Einband</Name><Value>Taschenbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>32</LineIdentifier>
+    <Note>Remission RS-26-1181, aus Rechnung BS-R-2026-10-6014</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>21.60</NetAmount>
+    <PriceDetails><NetPrice>10.80</NetPrice><PriceDiscount>7.20</PriceDiscount><GrossPrice>18.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Lyrik: Lotte fährt Bus</Name><StandardIdentifier schemeID="0160">9783483002174</StandardIdentifier><Attribute><Name>Einband</Name><Value>Broschur</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>33</LineIdentifier>
+    <Note>Remission RS-26-1181, aus Rechnung BS-R-2026-10-6390</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>14.40</NetAmount>
+    <PriceDetails><NetPrice>14.40</NetPrice><PriceDiscount>9.60</PriceDiscount><GrossPrice>24.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Roman: Der Hof am Deich</Name><StandardIdentifier schemeID="0160">9783483002242</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>34</LineIdentifier>
+    <Note>Remission RS-26-1181, aus Rechnung BS-R-2026-09-5521</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>28.80</NetAmount>
+    <PriceDetails><NetPrice>7.20</NetPrice><PriceDiscount>4.80</PriceDiscount><GrossPrice>12.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Krimi: Brot aus dem Holzofen</Name><StandardIdentifier schemeID="0160">9783483002310</StandardIdentifier><Attribute><Name>Einband</Name><Value>Taschenbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>35</LineIdentifier>
+    <Note>Remission RS-26-1181, aus Rechnung BS-R-2026-10-6014</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>50.40</NetAmount>
+    <PriceDetails><NetPrice>16.80</NetPrice><PriceDiscount>11.20</PriceDiscount><GrossPrice>28.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Sachbuch: Wie Wälder denken</Name><StandardIdentifier schemeID="0160">9783483002389</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>36</LineIdentifier>
+    <Note>Remission RS-26-1181, aus Rechnung BS-R-2026-10-6390</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>19.44</NetAmount>
+    <PriceDetails><NetPrice>9.72</NetPrice><PriceDiscount>5.23</PriceDiscount><GrossPrice>14.95</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kinderbuch: Gezeiten</Name><StandardIdentifier schemeID="0160">9783483002457</StandardIdentifier><Attribute><Name>Einband</Name><Value>Pappbilderbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>37</LineIdentifier>
+    <Note>Remission RS-26-1181, aus Rechnung BS-R-2026-09-5521</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>11.99</NetAmount>
+    <PriceDetails><NetPrice>11.99</NetPrice><PriceDiscount>8.00</PriceDiscount><GrossPrice>19.99</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Reiseführer: Masuren entdecken</Name><StandardIdentifier schemeID="0160">9783483002525</StandardIdentifier><Attribute><Name>Einband</Name><Value>Broschur</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>38</LineIdentifier>
+    <Note>Remission RS-26-1181, aus Rechnung BS-R-2026-10-6014</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>76.80</NetAmount>
+    <PriceDetails><NetPrice>19.20</NetPrice><PriceDiscount>12.80</PriceDiscount><GrossPrice>32.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kochbuch: Tod im Torfmoor</Name><StandardIdentifier schemeID="0160">9783483002594</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>39</LineIdentifier>
+    <Note>Remission RS-26-1181, aus Rechnung BS-R-2026-10-6390</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>19.80</NetAmount>
+    <PriceDetails><NetPrice>6.60</NetPrice><PriceDiscount>4.40</PriceDiscount><GrossPrice>11.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Jugendbuch: Die Insel hinter dem Riff</Name><StandardIdentifier schemeID="0160">9783483002662</StandardIdentifier><Attribute><Name>Einband</Name><Value>Taschenbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>40</LineIdentifier>
+    <Note>Remission RS-26-1181, aus Rechnung BS-R-2026-09-5521</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>21.60</NetAmount>
+    <PriceDetails><NetPrice>10.80</NetPrice><PriceDiscount>7.20</PriceDiscount><GrossPrice>18.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Lyrik: Kleiner Igel, großer Mut</Name><StandardIdentifier schemeID="0160">9783483002730</StandardIdentifier><Attribute><Name>Einband</Name><Value>Broschur</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>41</LineIdentifier>
+    <Note>Remission RS-26-1181, aus Rechnung BS-R-2026-10-6014</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>14.40</NetAmount>
+    <PriceDetails><NetPrice>14.40</NetPrice><PriceDiscount>9.60</PriceDiscount><GrossPrice>24.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Roman: Das Haus der Uhrmacherin</Name><StandardIdentifier schemeID="0160">9783483002808</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>42</LineIdentifier>
+    <Note>Remission RS-26-1181, aus Rechnung BS-R-2026-10-6390</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>28.80</NetAmount>
+    <PriceDetails><NetPrice>7.20</NetPrice><PriceDiscount>4.80</PriceDiscount><GrossPrice>12.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Krimi: Suppen für das ganze Jahr</Name><StandardIdentifier schemeID="0160">9783483002877</StandardIdentifier><Attribute><Name>Einband</Name><Value>Taschenbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>43</LineIdentifier>
+    <Note>Remission RS-26-1181, aus Rechnung BS-R-2026-09-5521</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>50.40</NetAmount>
+    <PriceDetails><NetPrice>16.80</NetPrice><PriceDiscount>11.20</PriceDiscount><GrossPrice>28.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Sachbuch: Die Kunst des Wartens</Name><StandardIdentifier schemeID="0160">9783483002945</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>44</LineIdentifier>
+    <Note>Remission RS-26-1181, aus Rechnung BS-R-2026-10-6014</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>19.44</NetAmount>
+    <PriceDetails><NetPrice>9.72</NetPrice><PriceDiscount>5.23</PriceDiscount><GrossPrice>14.95</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kinderbuch: Stille Kreise</Name><StandardIdentifier schemeID="0160">9783483003010</StandardIdentifier><Attribute><Name>Einband</Name><Value>Pappbilderbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>45</LineIdentifier>
+    <Note>Remission RS-26-1181, aus Rechnung BS-R-2026-10-6390</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>11.99</NetAmount>
+    <PriceDetails><NetPrice>11.99</NetPrice><PriceDiscount>8.00</PriceDiscount><GrossPrice>19.99</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Reiseführer: Mit dem Rad durch Flandern</Name><StandardIdentifier schemeID="0160">9783483003089</StandardIdentifier><Attribute><Name>Einband</Name><Value>Broschur</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>46</LineIdentifier>
+    <Note>Remission RS-26-1181, aus Rechnung BS-R-2026-09-5521</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>83.96</NetAmount>
+    <PriceDetails><NetPrice>20.99</NetPrice><PriceDiscount>9.00</PriceDiscount><GrossPrice>29.99</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gesellschaftsspiel: Suppen für das ganze Jahr</Name><StandardIdentifier schemeID="0160">4260341000459</StandardIdentifier><Attribute><Name>Ausführung</Name><Value>Karton</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>47</LineIdentifier>
+    <Note>Remission RS-26-1181, aus Rechnung BS-R-2026-10-6014</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>19.80</NetAmount>
+    <PriceDetails><NetPrice>6.60</NetPrice><PriceDiscount>4.40</PriceDiscount><GrossPrice>11.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Jugendbuch: Sommer der Funken</Name><StandardIdentifier schemeID="0160">9783483003225</StandardIdentifier><Attribute><Name>Einband</Name><Value>Taschenbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>48</LineIdentifier>
+    <Note>Remission RS-26-1181, aus Rechnung BS-R-2026-10-6390</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>21.60</NetAmount>
+    <PriceDetails><NetPrice>10.80</NetPrice><PriceDiscount>7.20</PriceDiscount><GrossPrice>18.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Lyrik: Lotte fährt Bus</Name><StandardIdentifier schemeID="0160">9783483003294</StandardIdentifier><Attribute><Name>Einband</Name><Value>Broschur</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>49</LineIdentifier>
+    <Note>Remission RS-26-1181, aus Rechnung BS-R-2026-09-5521</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>14.40</NetAmount>
+    <PriceDetails><NetPrice>14.40</NetPrice><PriceDiscount>9.60</PriceDiscount><GrossPrice>24.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Roman: Der Hof am Deich</Name><StandardIdentifier schemeID="0160">9783483003362</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>50</LineIdentifier>
+    <Note>Remission RS-26-1181, aus Rechnung BS-R-2026-10-6014</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>28.80</NetAmount>
+    <PriceDetails><NetPrice>7.20</NetPrice><PriceDiscount>4.80</PriceDiscount><GrossPrice>12.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Krimi: Brot aus dem Holzofen</Name><StandardIdentifier schemeID="0160">9783483003430</StandardIdentifier><Attribute><Name>Einband</Name><Value>Taschenbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>51</LineIdentifier>
+    <Note>Remission RS-26-1182, aus Rechnung BS-R-2026-10-6390</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>50.40</NetAmount>
+    <PriceDetails><NetPrice>16.80</NetPrice><PriceDiscount>11.20</PriceDiscount><GrossPrice>28.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Sachbuch: Wie Wälder denken</Name><StandardIdentifier schemeID="0160">9783483003508</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>52</LineIdentifier>
+    <Note>Remission RS-26-1182, aus Rechnung BS-R-2026-09-5521</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>19.44</NetAmount>
+    <PriceDetails><NetPrice>9.72</NetPrice><PriceDiscount>5.23</PriceDiscount><GrossPrice>14.95</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kinderbuch: Gezeiten</Name><StandardIdentifier schemeID="0160">9783483003577</StandardIdentifier><Attribute><Name>Einband</Name><Value>Pappbilderbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>53</LineIdentifier>
+    <Note>Remission RS-26-1182, aus Rechnung BS-R-2026-10-6014</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>11.99</NetAmount>
+    <PriceDetails><NetPrice>11.99</NetPrice><PriceDiscount>8.00</PriceDiscount><GrossPrice>19.99</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Reiseführer: Masuren entdecken</Name><StandardIdentifier schemeID="0160">9783483003645</StandardIdentifier><Attribute><Name>Einband</Name><Value>Broschur</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>54</LineIdentifier>
+    <Note>Remission RS-26-1182, aus Rechnung BS-R-2026-10-6390</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>76.80</NetAmount>
+    <PriceDetails><NetPrice>19.20</NetPrice><PriceDiscount>12.80</PriceDiscount><GrossPrice>32.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kochbuch: Tod im Torfmoor</Name><StandardIdentifier schemeID="0160">9783483003713</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>55</LineIdentifier>
+    <Note>Remission RS-26-1182, aus Rechnung BS-R-2026-09-5521</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>19.80</NetAmount>
+    <PriceDetails><NetPrice>6.60</NetPrice><PriceDiscount>4.40</PriceDiscount><GrossPrice>11.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Jugendbuch: Die Insel hinter dem Riff</Name><StandardIdentifier schemeID="0160">9783483003782</StandardIdentifier><Attribute><Name>Einband</Name><Value>Taschenbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>56</LineIdentifier>
+    <Note>Remission RS-26-1182, aus Rechnung BS-R-2026-10-6014</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>21.60</NetAmount>
+    <PriceDetails><NetPrice>10.80</NetPrice><PriceDiscount>7.20</PriceDiscount><GrossPrice>18.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Lyrik: Kleiner Igel, großer Mut</Name><StandardIdentifier schemeID="0160">9783483003850</StandardIdentifier><Attribute><Name>Einband</Name><Value>Broschur</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>57</LineIdentifier>
+    <Note>Remission RS-26-1182, aus Rechnung BS-R-2026-10-6390</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>14.40</NetAmount>
+    <PriceDetails><NetPrice>14.40</NetPrice><PriceDiscount>9.60</PriceDiscount><GrossPrice>24.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Roman: Das Haus der Uhrmacherin</Name><StandardIdentifier schemeID="0160">9783483003928</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>58</LineIdentifier>
+    <Note>Remission RS-26-1182, aus Rechnung BS-R-2026-09-5521</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>28.80</NetAmount>
+    <PriceDetails><NetPrice>7.20</NetPrice><PriceDiscount>4.80</PriceDiscount><GrossPrice>12.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Krimi: Suppen für das ganze Jahr</Name><StandardIdentifier schemeID="0160">9783483003997</StandardIdentifier><Attribute><Name>Einband</Name><Value>Taschenbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>59</LineIdentifier>
+    <Note>Remission RS-26-1182, aus Rechnung BS-R-2026-10-6014</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>50.40</NetAmount>
+    <PriceDetails><NetPrice>16.80</NetPrice><PriceDiscount>11.20</PriceDiscount><GrossPrice>28.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Sachbuch: Die Kunst des Wartens</Name><StandardIdentifier schemeID="0160">9783483004062</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>60</LineIdentifier>
+    <Note>Remission RS-26-1182, aus Rechnung BS-R-2026-10-6390</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>19.44</NetAmount>
+    <PriceDetails><NetPrice>9.72</NetPrice><PriceDiscount>5.23</PriceDiscount><GrossPrice>14.95</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kinderbuch: Stille Kreise</Name><StandardIdentifier schemeID="0160">9783483004130</StandardIdentifier><Attribute><Name>Einband</Name><Value>Pappbilderbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>61</LineIdentifier>
+    <Note>Remission RS-26-1182, aus Rechnung BS-R-2026-09-5521</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>11.99</NetAmount>
+    <PriceDetails><NetPrice>11.99</NetPrice><PriceDiscount>8.00</PriceDiscount><GrossPrice>19.99</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Reiseführer: Mit dem Rad durch Flandern</Name><StandardIdentifier schemeID="0160">9783483004208</StandardIdentifier><Attribute><Name>Einband</Name><Value>Broschur</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>62</LineIdentifier>
+    <Note>Remission RS-26-1182, aus Rechnung BS-R-2026-10-6014</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>76.80</NetAmount>
+    <PriceDetails><NetPrice>19.20</NetPrice><PriceDiscount>12.80</PriceDiscount><GrossPrice>32.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kochbuch: Nebel über Ahrenshoop</Name><StandardIdentifier schemeID="0160">9783483004277</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>63</LineIdentifier>
+    <Note>Remission RS-26-1182, aus Rechnung BS-R-2026-10-6390</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>19.80</NetAmount>
+    <PriceDetails><NetPrice>6.60</NetPrice><PriceDiscount>4.40</PriceDiscount><GrossPrice>11.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Jugendbuch: Sommer der Funken</Name><StandardIdentifier schemeID="0160">9783483004345</StandardIdentifier><Attribute><Name>Einband</Name><Value>Taschenbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>64</LineIdentifier>
+    <Note>Remission RS-26-1182, aus Rechnung BS-R-2026-09-5521</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>21.60</NetAmount>
+    <PriceDetails><NetPrice>10.80</NetPrice><PriceDiscount>7.20</PriceDiscount><GrossPrice>18.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Lyrik: Lotte fährt Bus</Name><StandardIdentifier schemeID="0160">9783483004413</StandardIdentifier><Attribute><Name>Einband</Name><Value>Broschur</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>65</LineIdentifier>
+    <Note>Remission RS-26-1182, aus Rechnung BS-R-2026-10-6014</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>20.99</NetAmount>
+    <PriceDetails><NetPrice>20.99</NetPrice><PriceDiscount>9.00</PriceDiscount><GrossPrice>29.99</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gesellschaftsspiel: Der Hof am Deich</Name><StandardIdentifier schemeID="0160">4260341000640</StandardIdentifier><Attribute><Name>Ausführung</Name><Value>Karton</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>66</LineIdentifier>
+    <Note>Remission RS-26-1182, aus Rechnung BS-R-2026-10-6390</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>28.80</NetAmount>
+    <PriceDetails><NetPrice>7.20</NetPrice><PriceDiscount>4.80</PriceDiscount><GrossPrice>12.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Krimi: Brot aus dem Holzofen</Name><StandardIdentifier schemeID="0160">9783483004550</StandardIdentifier><Attribute><Name>Einband</Name><Value>Taschenbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>67</LineIdentifier>
+    <Note>Remission RS-26-1182, aus Rechnung BS-R-2026-09-5521</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>50.40</NetAmount>
+    <PriceDetails><NetPrice>16.80</NetPrice><PriceDiscount>11.20</PriceDiscount><GrossPrice>28.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Sachbuch: Wie Wälder denken</Name><StandardIdentifier schemeID="0160">9783483004628</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>68</LineIdentifier>
+    <Note>Remission RS-26-1182, aus Rechnung BS-R-2026-10-6014</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>19.44</NetAmount>
+    <PriceDetails><NetPrice>9.72</NetPrice><PriceDiscount>5.23</PriceDiscount><GrossPrice>14.95</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kinderbuch: Gezeiten</Name><StandardIdentifier schemeID="0160">9783483004697</StandardIdentifier><Attribute><Name>Einband</Name><Value>Pappbilderbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>69</LineIdentifier>
+    <Note>Remission RS-26-1182, aus Rechnung BS-R-2026-10-6390</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>11.99</NetAmount>
+    <PriceDetails><NetPrice>11.99</NetPrice><PriceDiscount>8.00</PriceDiscount><GrossPrice>19.99</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Reiseführer: Masuren entdecken</Name><StandardIdentifier schemeID="0160">9783483004765</StandardIdentifier><Attribute><Name>Einband</Name><Value>Broschur</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>70</LineIdentifier>
+    <Note>Remission RS-26-1182, aus Rechnung BS-R-2026-09-5521</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>76.80</NetAmount>
+    <PriceDetails><NetPrice>19.20</NetPrice><PriceDiscount>12.80</PriceDiscount><GrossPrice>32.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kochbuch: Tod im Torfmoor</Name><StandardIdentifier schemeID="0160">9783483004833</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>71</LineIdentifier>
+    <Note>Remission RS-26-1182, aus Rechnung BS-R-2026-10-6014</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>19.80</NetAmount>
+    <PriceDetails><NetPrice>6.60</NetPrice><PriceDiscount>4.40</PriceDiscount><GrossPrice>11.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Jugendbuch: Die Insel hinter dem Riff</Name><StandardIdentifier schemeID="0160">9783483004901</StandardIdentifier><Attribute><Name>Einband</Name><Value>Taschenbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>72</LineIdentifier>
+    <Note>Remission RS-26-1182, aus Rechnung BS-R-2026-10-6390</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>21.60</NetAmount>
+    <PriceDetails><NetPrice>10.80</NetPrice><PriceDiscount>7.20</PriceDiscount><GrossPrice>18.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Lyrik: Kleiner Igel, großer Mut</Name><StandardIdentifier schemeID="0160">9783483004970</StandardIdentifier><Attribute><Name>Einband</Name><Value>Broschur</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>73</LineIdentifier>
+    <Note>Remission RS-26-1182, aus Rechnung BS-R-2026-09-5521</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>14.40</NetAmount>
+    <PriceDetails><NetPrice>14.40</NetPrice><PriceDiscount>9.60</PriceDiscount><GrossPrice>24.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Roman: Das Haus der Uhrmacherin</Name><StandardIdentifier schemeID="0160">9783483005045</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>74</LineIdentifier>
+    <Note>Remission RS-26-1182, aus Rechnung BS-R-2026-10-6014</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>28.80</NetAmount>
+    <PriceDetails><NetPrice>7.20</NetPrice><PriceDiscount>4.80</PriceDiscount><GrossPrice>12.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Krimi: Suppen für das ganze Jahr</Name><StandardIdentifier schemeID="0160">9783483005113</StandardIdentifier><Attribute><Name>Einband</Name><Value>Taschenbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>75</LineIdentifier>
+    <Note>Remission RS-26-1182, aus Rechnung BS-R-2026-10-6390</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>50.40</NetAmount>
+    <PriceDetails><NetPrice>16.80</NetPrice><PriceDiscount>11.20</PriceDiscount><GrossPrice>28.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Sachbuch: Die Kunst des Wartens</Name><StandardIdentifier schemeID="0160">9783483005182</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>76</LineIdentifier>
+    <Note>Remission RS-26-1183, aus Rechnung BS-R-2026-09-5521</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>19.44</NetAmount>
+    <PriceDetails><NetPrice>9.72</NetPrice><PriceDiscount>5.23</PriceDiscount><GrossPrice>14.95</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kinderbuch: Stille Kreise</Name><StandardIdentifier schemeID="0160">9783483005250</StandardIdentifier><Attribute><Name>Einband</Name><Value>Pappbilderbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>77</LineIdentifier>
+    <Note>Remission RS-26-1183, aus Rechnung BS-R-2026-10-6014</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>11.99</NetAmount>
+    <PriceDetails><NetPrice>11.99</NetPrice><PriceDiscount>8.00</PriceDiscount><GrossPrice>19.99</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Reiseführer: Mit dem Rad durch Flandern</Name><StandardIdentifier schemeID="0160">9783483005328</StandardIdentifier><Attribute><Name>Einband</Name><Value>Broschur</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>78</LineIdentifier>
+    <Note>Remission RS-26-1183, aus Rechnung BS-R-2026-10-6390</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>76.80</NetAmount>
+    <PriceDetails><NetPrice>19.20</NetPrice><PriceDiscount>12.80</PriceDiscount><GrossPrice>32.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kochbuch: Nebel über Ahrenshoop</Name><StandardIdentifier schemeID="0160">9783483005397</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>79</LineIdentifier>
+    <Note>Remission RS-26-1183, aus Rechnung BS-R-2026-09-5521</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>19.80</NetAmount>
+    <PriceDetails><NetPrice>6.60</NetPrice><PriceDiscount>4.40</PriceDiscount><GrossPrice>11.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Jugendbuch: Sommer der Funken</Name><StandardIdentifier schemeID="0160">9783483005465</StandardIdentifier><Attribute><Name>Einband</Name><Value>Taschenbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>80</LineIdentifier>
+    <Note>Remission RS-26-1183, aus Rechnung BS-R-2026-10-6014</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>21.60</NetAmount>
+    <PriceDetails><NetPrice>10.80</NetPrice><PriceDiscount>7.20</PriceDiscount><GrossPrice>18.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Lyrik: Lotte fährt Bus</Name><StandardIdentifier schemeID="0160">9783483005533</StandardIdentifier><Attribute><Name>Einband</Name><Value>Broschur</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>81</LineIdentifier>
+    <Note>Remission RS-26-1183, aus Rechnung BS-R-2026-10-6390</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>14.40</NetAmount>
+    <PriceDetails><NetPrice>14.40</NetPrice><PriceDiscount>9.60</PriceDiscount><GrossPrice>24.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Roman: Der Hof am Deich</Name><StandardIdentifier schemeID="0160">9783483005601</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>82</LineIdentifier>
+    <Note>Remission RS-26-1183, aus Rechnung BS-R-2026-09-5521</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>28.80</NetAmount>
+    <PriceDetails><NetPrice>7.20</NetPrice><PriceDiscount>4.80</PriceDiscount><GrossPrice>12.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Krimi: Brot aus dem Holzofen</Name><StandardIdentifier schemeID="0160">9783483005670</StandardIdentifier><Attribute><Name>Einband</Name><Value>Taschenbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>83</LineIdentifier>
+    <Note>Remission RS-26-1183, aus Rechnung BS-R-2026-10-6014</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>50.40</NetAmount>
+    <PriceDetails><NetPrice>16.80</NetPrice><PriceDiscount>11.20</PriceDiscount><GrossPrice>28.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Sachbuch: Wie Wälder denken</Name><StandardIdentifier schemeID="0160">9783483005748</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>84</LineIdentifier>
+    <Note>Remission RS-26-1183, aus Rechnung BS-R-2026-10-6390</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>41.98</NetAmount>
+    <PriceDetails><NetPrice>20.99</NetPrice><PriceDiscount>9.00</PriceDiscount><GrossPrice>29.99</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gesellschaftsspiel: Kleiner Igel, großer Mut</Name><StandardIdentifier schemeID="0160">4260341000831</StandardIdentifier><Attribute><Name>Ausführung</Name><Value>Karton</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>85</LineIdentifier>
+    <Note>Remission RS-26-1183, aus Rechnung BS-R-2026-09-5521</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>11.99</NetAmount>
+    <PriceDetails><NetPrice>11.99</NetPrice><PriceDiscount>8.00</PriceDiscount><GrossPrice>19.99</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Reiseführer: Masuren entdecken</Name><StandardIdentifier schemeID="0160">9783483005885</StandardIdentifier><Attribute><Name>Einband</Name><Value>Broschur</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>86</LineIdentifier>
+    <Note>Remission RS-26-1183, aus Rechnung BS-R-2026-10-6014</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>76.80</NetAmount>
+    <PriceDetails><NetPrice>19.20</NetPrice><PriceDiscount>12.80</PriceDiscount><GrossPrice>32.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kochbuch: Tod im Torfmoor</Name><StandardIdentifier schemeID="0160">9783483005953</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>87</LineIdentifier>
+    <Note>Remission RS-26-1183, aus Rechnung BS-R-2026-10-6390</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>19.80</NetAmount>
+    <PriceDetails><NetPrice>6.60</NetPrice><PriceDiscount>4.40</PriceDiscount><GrossPrice>11.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Jugendbuch: Die Insel hinter dem Riff</Name><StandardIdentifier schemeID="0160">9783483006028</StandardIdentifier><Attribute><Name>Einband</Name><Value>Taschenbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>88</LineIdentifier>
+    <Note>Remission RS-26-1183, aus Rechnung BS-R-2026-09-5521</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>21.60</NetAmount>
+    <PriceDetails><NetPrice>10.80</NetPrice><PriceDiscount>7.20</PriceDiscount><GrossPrice>18.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Lyrik: Kleiner Igel, großer Mut</Name><StandardIdentifier schemeID="0160">9783483006097</StandardIdentifier><Attribute><Name>Einband</Name><Value>Broschur</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>89</LineIdentifier>
+    <Note>Remission RS-26-1183, aus Rechnung BS-R-2026-10-6014</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>14.40</NetAmount>
+    <PriceDetails><NetPrice>14.40</NetPrice><PriceDiscount>9.60</PriceDiscount><GrossPrice>24.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Roman: Das Haus der Uhrmacherin</Name><StandardIdentifier schemeID="0160">9783483006165</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>90</LineIdentifier>
+    <Note>Remission RS-26-1183, aus Rechnung BS-R-2026-10-6390</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>28.80</NetAmount>
+    <PriceDetails><NetPrice>7.20</NetPrice><PriceDiscount>4.80</PriceDiscount><GrossPrice>12.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Krimi: Suppen für das ganze Jahr</Name><StandardIdentifier schemeID="0160">9783483006233</StandardIdentifier><Attribute><Name>Einband</Name><Value>Taschenbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>91</LineIdentifier>
+    <Note>Remission RS-26-1183, aus Rechnung BS-R-2026-09-5521</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>50.40</NetAmount>
+    <PriceDetails><NetPrice>16.80</NetPrice><PriceDiscount>11.20</PriceDiscount><GrossPrice>28.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Sachbuch: Die Kunst des Wartens</Name><StandardIdentifier schemeID="0160">9783483006301</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>92</LineIdentifier>
+    <Note>Remission RS-26-1183, aus Rechnung BS-R-2026-10-6014</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>19.44</NetAmount>
+    <PriceDetails><NetPrice>9.72</NetPrice><PriceDiscount>5.23</PriceDiscount><GrossPrice>14.95</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kinderbuch: Stille Kreise</Name><StandardIdentifier schemeID="0160">9783483006370</StandardIdentifier><Attribute><Name>Einband</Name><Value>Pappbilderbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>93</LineIdentifier>
+    <Note>Remission RS-26-1183, aus Rechnung BS-R-2026-10-6390</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>11.99</NetAmount>
+    <PriceDetails><NetPrice>11.99</NetPrice><PriceDiscount>8.00</PriceDiscount><GrossPrice>19.99</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Reiseführer: Mit dem Rad durch Flandern</Name><StandardIdentifier schemeID="0160">9783483006448</StandardIdentifier><Attribute><Name>Einband</Name><Value>Broschur</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>94</LineIdentifier>
+    <Note>Remission RS-26-1183, aus Rechnung BS-R-2026-09-5521</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>76.80</NetAmount>
+    <PriceDetails><NetPrice>19.20</NetPrice><PriceDiscount>12.80</PriceDiscount><GrossPrice>32.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kochbuch: Nebel über Ahrenshoop</Name><StandardIdentifier schemeID="0160">9783483006516</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>95</LineIdentifier>
+    <Note>Remission RS-26-1183, aus Rechnung BS-R-2026-10-6014</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>19.80</NetAmount>
+    <PriceDetails><NetPrice>6.60</NetPrice><PriceDiscount>4.40</PriceDiscount><GrossPrice>11.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Jugendbuch: Sommer der Funken</Name><StandardIdentifier schemeID="0160">9783483006585</StandardIdentifier><Attribute><Name>Einband</Name><Value>Taschenbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>96</LineIdentifier>
+    <Note>Remission RS-26-1183, aus Rechnung BS-R-2026-10-6390</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>21.60</NetAmount>
+    <PriceDetails><NetPrice>10.80</NetPrice><PriceDiscount>7.20</PriceDiscount><GrossPrice>18.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Lyrik: Lotte fährt Bus</Name><StandardIdentifier schemeID="0160">9783483006653</StandardIdentifier><Attribute><Name>Einband</Name><Value>Broschur</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>97</LineIdentifier>
+    <Note>Remission RS-26-1183, aus Rechnung BS-R-2026-09-5521</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>14.40</NetAmount>
+    <PriceDetails><NetPrice>14.40</NetPrice><PriceDiscount>9.60</PriceDiscount><GrossPrice>24.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Roman: Der Hof am Deich</Name><StandardIdentifier schemeID="0160">9783483006721</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>98</LineIdentifier>
+    <Note>Remission RS-26-1183, aus Rechnung BS-R-2026-10-6014</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>28.80</NetAmount>
+    <PriceDetails><NetPrice>7.20</NetPrice><PriceDiscount>4.80</PriceDiscount><GrossPrice>12.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Krimi: Brot aus dem Holzofen</Name><StandardIdentifier schemeID="0160">9783483006790</StandardIdentifier><Attribute><Name>Einband</Name><Value>Taschenbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>99</LineIdentifier>
+    <Note>Remission RS-26-1183, aus Rechnung BS-R-2026-10-6390</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>50.40</NetAmount>
+    <PriceDetails><NetPrice>16.80</NetPrice><PriceDiscount>11.20</PriceDiscount><GrossPrice>28.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Sachbuch: Wie Wälder denken</Name><StandardIdentifier schemeID="0160">9783483006868</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>100</LineIdentifier>
+    <Note>Remission RS-26-1183, aus Rechnung BS-R-2026-09-5521</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>19.44</NetAmount>
+    <PriceDetails><NetPrice>9.72</NetPrice><PriceDiscount>5.23</PriceDiscount><GrossPrice>14.95</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kinderbuch: Gezeiten</Name><StandardIdentifier schemeID="0160">9783483006936</StandardIdentifier><Attribute><Name>Einband</Name><Value>Pappbilderbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>101</LineIdentifier>
+    <Note>Remission RS-26-1184, aus Rechnung BS-R-2026-10-6014</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>11.99</NetAmount>
+    <PriceDetails><NetPrice>11.99</NetPrice><PriceDiscount>8.00</PriceDiscount><GrossPrice>19.99</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Reiseführer: Masuren entdecken</Name><StandardIdentifier schemeID="0160">9783483007001</StandardIdentifier><Attribute><Name>Einband</Name><Value>Broschur</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>102</LineIdentifier>
+    <Note>Remission RS-26-1184, aus Rechnung BS-R-2026-10-6390</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>76.80</NetAmount>
+    <PriceDetails><NetPrice>19.20</NetPrice><PriceDiscount>12.80</PriceDiscount><GrossPrice>32.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kochbuch: Tod im Torfmoor</Name><StandardIdentifier schemeID="0160">9783483007070</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>103</LineIdentifier>
+    <Note>Remission RS-26-1184, aus Rechnung BS-R-2026-09-5521</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>62.97</NetAmount>
+    <PriceDetails><NetPrice>20.99</NetPrice><PriceDiscount>9.00</PriceDiscount><GrossPrice>29.99</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gesellschaftsspiel: Sommer der Funken</Name><StandardIdentifier schemeID="0160">4260341001029</StandardIdentifier><Attribute><Name>Ausführung</Name><Value>Karton</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>104</LineIdentifier>
+    <Note>Remission RS-26-1184, aus Rechnung BS-R-2026-10-6014</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>21.60</NetAmount>
+    <PriceDetails><NetPrice>10.80</NetPrice><PriceDiscount>7.20</PriceDiscount><GrossPrice>18.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Lyrik: Kleiner Igel, großer Mut</Name><StandardIdentifier schemeID="0160">9783483007216</StandardIdentifier><Attribute><Name>Einband</Name><Value>Broschur</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>105</LineIdentifier>
+    <Note>Remission RS-26-1184, aus Rechnung BS-R-2026-10-6390</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>14.40</NetAmount>
+    <PriceDetails><NetPrice>14.40</NetPrice><PriceDiscount>9.60</PriceDiscount><GrossPrice>24.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Roman: Das Haus der Uhrmacherin</Name><StandardIdentifier schemeID="0160">9783483007285</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>106</LineIdentifier>
+    <Note>Remission RS-26-1184, aus Rechnung BS-R-2026-09-5521</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>28.80</NetAmount>
+    <PriceDetails><NetPrice>7.20</NetPrice><PriceDiscount>4.80</PriceDiscount><GrossPrice>12.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Krimi: Suppen für das ganze Jahr</Name><StandardIdentifier schemeID="0160">9783483007353</StandardIdentifier><Attribute><Name>Einband</Name><Value>Taschenbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>107</LineIdentifier>
+    <Note>Remission RS-26-1184, aus Rechnung BS-R-2026-10-6014</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>50.40</NetAmount>
+    <PriceDetails><NetPrice>16.80</NetPrice><PriceDiscount>11.20</PriceDiscount><GrossPrice>28.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Sachbuch: Die Kunst des Wartens</Name><StandardIdentifier schemeID="0160">9783483007421</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>108</LineIdentifier>
+    <Note>Remission RS-26-1184, aus Rechnung BS-R-2026-10-6390</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>19.44</NetAmount>
+    <PriceDetails><NetPrice>9.72</NetPrice><PriceDiscount>5.23</PriceDiscount><GrossPrice>14.95</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kinderbuch: Stille Kreise</Name><StandardIdentifier schemeID="0160">9783483007490</StandardIdentifier><Attribute><Name>Einband</Name><Value>Pappbilderbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>109</LineIdentifier>
+    <Note>Remission RS-26-1184, aus Rechnung BS-R-2026-09-5521</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>11.99</NetAmount>
+    <PriceDetails><NetPrice>11.99</NetPrice><PriceDiscount>8.00</PriceDiscount><GrossPrice>19.99</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Reiseführer: Mit dem Rad durch Flandern</Name><StandardIdentifier schemeID="0160">9783483007568</StandardIdentifier><Attribute><Name>Einband</Name><Value>Broschur</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>110</LineIdentifier>
+    <Note>Remission RS-26-1184, aus Rechnung BS-R-2026-10-6014</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>76.80</NetAmount>
+    <PriceDetails><NetPrice>19.20</NetPrice><PriceDiscount>12.80</PriceDiscount><GrossPrice>32.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kochbuch: Nebel über Ahrenshoop</Name><StandardIdentifier schemeID="0160">9783483007636</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>111</LineIdentifier>
+    <Note>Remission RS-26-1184, aus Rechnung BS-R-2026-10-6390</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>19.80</NetAmount>
+    <PriceDetails><NetPrice>6.60</NetPrice><PriceDiscount>4.40</PriceDiscount><GrossPrice>11.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Jugendbuch: Sommer der Funken</Name><StandardIdentifier schemeID="0160">9783483007704</StandardIdentifier><Attribute><Name>Einband</Name><Value>Taschenbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>112</LineIdentifier>
+    <Note>Remission RS-26-1184, aus Rechnung BS-R-2026-09-5521</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>21.60</NetAmount>
+    <PriceDetails><NetPrice>10.80</NetPrice><PriceDiscount>7.20</PriceDiscount><GrossPrice>18.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Lyrik: Lotte fährt Bus</Name><StandardIdentifier schemeID="0160">9783483007773</StandardIdentifier><Attribute><Name>Einband</Name><Value>Broschur</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>113</LineIdentifier>
+    <Note>Remission RS-26-1184, aus Rechnung BS-R-2026-10-6014</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>14.40</NetAmount>
+    <PriceDetails><NetPrice>14.40</NetPrice><PriceDiscount>9.60</PriceDiscount><GrossPrice>24.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Roman: Der Hof am Deich</Name><StandardIdentifier schemeID="0160">9783483007841</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>114</LineIdentifier>
+    <Note>Remission RS-26-1184, aus Rechnung BS-R-2026-10-6390</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>28.80</NetAmount>
+    <PriceDetails><NetPrice>7.20</NetPrice><PriceDiscount>4.80</PriceDiscount><GrossPrice>12.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Krimi: Brot aus dem Holzofen</Name><StandardIdentifier schemeID="0160">9783483007919</StandardIdentifier><Attribute><Name>Einband</Name><Value>Taschenbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>115</LineIdentifier>
+    <Note>Remission RS-26-1184, aus Rechnung BS-R-2026-09-5521</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>50.40</NetAmount>
+    <PriceDetails><NetPrice>16.80</NetPrice><PriceDiscount>11.20</PriceDiscount><GrossPrice>28.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Sachbuch: Wie Wälder denken</Name><StandardIdentifier schemeID="0160">9783483007988</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>116</LineIdentifier>
+    <Note>Remission RS-26-1184, aus Rechnung BS-R-2026-10-6014</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>19.44</NetAmount>
+    <PriceDetails><NetPrice>9.72</NetPrice><PriceDiscount>5.23</PriceDiscount><GrossPrice>14.95</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kinderbuch: Gezeiten</Name><StandardIdentifier schemeID="0160">9783483008053</StandardIdentifier><Attribute><Name>Einband</Name><Value>Pappbilderbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>117</LineIdentifier>
+    <Note>Remission RS-26-1184, aus Rechnung BS-R-2026-10-6390</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>11.99</NetAmount>
+    <PriceDetails><NetPrice>11.99</NetPrice><PriceDiscount>8.00</PriceDiscount><GrossPrice>19.99</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Reiseführer: Masuren entdecken</Name><StandardIdentifier schemeID="0160">9783483008121</StandardIdentifier><Attribute><Name>Einband</Name><Value>Broschur</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>118</LineIdentifier>
+    <Note>Remission RS-26-1184, aus Rechnung BS-R-2026-09-5521</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>76.80</NetAmount>
+    <PriceDetails><NetPrice>19.20</NetPrice><PriceDiscount>12.80</PriceDiscount><GrossPrice>32.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kochbuch: Tod im Torfmoor</Name><StandardIdentifier schemeID="0160">9783483008190</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>119</LineIdentifier>
+    <Note>Remission RS-26-1184, aus Rechnung BS-R-2026-10-6014</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>19.80</NetAmount>
+    <PriceDetails><NetPrice>6.60</NetPrice><PriceDiscount>4.40</PriceDiscount><GrossPrice>11.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Jugendbuch: Die Insel hinter dem Riff</Name><StandardIdentifier schemeID="0160">9783483008268</StandardIdentifier><Attribute><Name>Einband</Name><Value>Taschenbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>120</LineIdentifier>
+    <Note>Remission RS-26-1184, aus Rechnung BS-R-2026-10-6390</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>21.60</NetAmount>
+    <PriceDetails><NetPrice>10.80</NetPrice><PriceDiscount>7.20</PriceDiscount><GrossPrice>18.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Lyrik: Kleiner Igel, großer Mut</Name><StandardIdentifier schemeID="0160">9783483008336</StandardIdentifier><Attribute><Name>Einband</Name><Value>Broschur</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>121</LineIdentifier>
+    <Note>Remission RS-26-1184, aus Rechnung BS-R-2026-09-5521</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>14.40</NetAmount>
+    <PriceDetails><NetPrice>14.40</NetPrice><PriceDiscount>9.60</PriceDiscount><GrossPrice>24.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Roman: Das Haus der Uhrmacherin</Name><StandardIdentifier schemeID="0160">9783483008404</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>122</LineIdentifier>
+    <Note>Remission RS-26-1184, aus Rechnung BS-R-2026-10-6014</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>83.96</NetAmount>
+    <PriceDetails><NetPrice>20.99</NetPrice><PriceDiscount>9.00</PriceDiscount><GrossPrice>29.99</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gesellschaftsspiel: Tod im Torfmoor</Name><StandardIdentifier schemeID="0160">4260341001210</StandardIdentifier><Attribute><Name>Ausführung</Name><Value>Karton</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>123</LineIdentifier>
+    <Note>Remission RS-26-1184, aus Rechnung BS-R-2026-10-6390</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>50.40</NetAmount>
+    <PriceDetails><NetPrice>16.80</NetPrice><PriceDiscount>11.20</PriceDiscount><GrossPrice>28.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Sachbuch: Die Kunst des Wartens</Name><StandardIdentifier schemeID="0160">9783483008541</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>124</LineIdentifier>
+    <Note>Remission RS-26-1184, aus Rechnung BS-R-2026-09-5521</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>19.44</NetAmount>
+    <PriceDetails><NetPrice>9.72</NetPrice><PriceDiscount>5.23</PriceDiscount><GrossPrice>14.95</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kinderbuch: Stille Kreise</Name><StandardIdentifier schemeID="0160">9783483008619</StandardIdentifier><Attribute><Name>Einband</Name><Value>Pappbilderbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>125</LineIdentifier>
+    <Note>Remission RS-26-1184, aus Rechnung BS-R-2026-10-6014</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>11.99</NetAmount>
+    <PriceDetails><NetPrice>11.99</NetPrice><PriceDiscount>8.00</PriceDiscount><GrossPrice>19.99</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Reiseführer: Mit dem Rad durch Flandern</Name><StandardIdentifier schemeID="0160">9783483008688</StandardIdentifier><Attribute><Name>Einband</Name><Value>Broschur</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>126</LineIdentifier>
+    <Note>Remission RS-26-1185, aus Rechnung BS-R-2026-10-6390</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>76.80</NetAmount>
+    <PriceDetails><NetPrice>19.20</NetPrice><PriceDiscount>12.80</PriceDiscount><GrossPrice>32.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kochbuch: Nebel über Ahrenshoop</Name><StandardIdentifier schemeID="0160">9783483008756</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>127</LineIdentifier>
+    <Note>Remission RS-26-1185, aus Rechnung BS-R-2026-09-5521</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>19.80</NetAmount>
+    <PriceDetails><NetPrice>6.60</NetPrice><PriceDiscount>4.40</PriceDiscount><GrossPrice>11.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Jugendbuch: Sommer der Funken</Name><StandardIdentifier schemeID="0160">9783483008824</StandardIdentifier><Attribute><Name>Einband</Name><Value>Taschenbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>128</LineIdentifier>
+    <Note>Remission RS-26-1185, aus Rechnung BS-R-2026-10-6014</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>21.60</NetAmount>
+    <PriceDetails><NetPrice>10.80</NetPrice><PriceDiscount>7.20</PriceDiscount><GrossPrice>18.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Lyrik: Lotte fährt Bus</Name><StandardIdentifier schemeID="0160">9783483008893</StandardIdentifier><Attribute><Name>Einband</Name><Value>Broschur</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>129</LineIdentifier>
+    <Note>Remission RS-26-1185, aus Rechnung BS-R-2026-10-6390</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>14.40</NetAmount>
+    <PriceDetails><NetPrice>14.40</NetPrice><PriceDiscount>9.60</PriceDiscount><GrossPrice>24.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Roman: Der Hof am Deich</Name><StandardIdentifier schemeID="0160">9783483008961</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>130</LineIdentifier>
+    <Note>Remission RS-26-1185, aus Rechnung BS-R-2026-09-5521</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>28.80</NetAmount>
+    <PriceDetails><NetPrice>7.20</NetPrice><PriceDiscount>4.80</PriceDiscount><GrossPrice>12.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Krimi: Brot aus dem Holzofen</Name><StandardIdentifier schemeID="0160">9783483009036</StandardIdentifier><Attribute><Name>Einband</Name><Value>Taschenbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>131</LineIdentifier>
+    <Note>Remission RS-26-1185, aus Rechnung BS-R-2026-10-6014</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>50.40</NetAmount>
+    <PriceDetails><NetPrice>16.80</NetPrice><PriceDiscount>11.20</PriceDiscount><GrossPrice>28.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Sachbuch: Wie Wälder denken</Name><StandardIdentifier schemeID="0160">9783483009104</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>132</LineIdentifier>
+    <Note>Remission RS-26-1185, aus Rechnung BS-R-2026-10-6390</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>19.44</NetAmount>
+    <PriceDetails><NetPrice>9.72</NetPrice><PriceDiscount>5.23</PriceDiscount><GrossPrice>14.95</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kinderbuch: Gezeiten</Name><StandardIdentifier schemeID="0160">9783483009173</StandardIdentifier><Attribute><Name>Einband</Name><Value>Pappbilderbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>133</LineIdentifier>
+    <Note>Remission RS-26-1185, aus Rechnung BS-R-2026-09-5521</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>11.99</NetAmount>
+    <PriceDetails><NetPrice>11.99</NetPrice><PriceDiscount>8.00</PriceDiscount><GrossPrice>19.99</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Reiseführer: Masuren entdecken</Name><StandardIdentifier schemeID="0160">9783483009241</StandardIdentifier><Attribute><Name>Einband</Name><Value>Broschur</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>134</LineIdentifier>
+    <Note>Remission RS-26-1185, aus Rechnung BS-R-2026-10-6014</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>76.80</NetAmount>
+    <PriceDetails><NetPrice>19.20</NetPrice><PriceDiscount>12.80</PriceDiscount><GrossPrice>32.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kochbuch: Tod im Torfmoor</Name><StandardIdentifier schemeID="0160">9783483009319</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>135</LineIdentifier>
+    <Note>Remission RS-26-1185, aus Rechnung BS-R-2026-10-6390</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>19.80</NetAmount>
+    <PriceDetails><NetPrice>6.60</NetPrice><PriceDiscount>4.40</PriceDiscount><GrossPrice>11.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Jugendbuch: Die Insel hinter dem Riff</Name><StandardIdentifier schemeID="0160">9783483009388</StandardIdentifier><Attribute><Name>Einband</Name><Value>Taschenbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>136</LineIdentifier>
+    <Note>Remission RS-26-1185, aus Rechnung BS-R-2026-09-5521</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>21.60</NetAmount>
+    <PriceDetails><NetPrice>10.80</NetPrice><PriceDiscount>7.20</PriceDiscount><GrossPrice>18.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Lyrik: Kleiner Igel, großer Mut</Name><StandardIdentifier schemeID="0160">9783483009456</StandardIdentifier><Attribute><Name>Einband</Name><Value>Broschur</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>137</LineIdentifier>
+    <Note>Remission RS-26-1185, aus Rechnung BS-R-2026-10-6014</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>14.40</NetAmount>
+    <PriceDetails><NetPrice>14.40</NetPrice><PriceDiscount>9.60</PriceDiscount><GrossPrice>24.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Roman: Das Haus der Uhrmacherin</Name><StandardIdentifier schemeID="0160">9783483009524</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>138</LineIdentifier>
+    <Note>Remission RS-26-1185, aus Rechnung BS-R-2026-10-6390</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>28.80</NetAmount>
+    <PriceDetails><NetPrice>7.20</NetPrice><PriceDiscount>4.80</PriceDiscount><GrossPrice>12.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Krimi: Suppen für das ganze Jahr</Name><StandardIdentifier schemeID="0160">9783483009593</StandardIdentifier><Attribute><Name>Einband</Name><Value>Taschenbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>139</LineIdentifier>
+    <Note>Remission RS-26-1185, aus Rechnung BS-R-2026-09-5521</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>50.40</NetAmount>
+    <PriceDetails><NetPrice>16.80</NetPrice><PriceDiscount>11.20</PriceDiscount><GrossPrice>28.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Sachbuch: Die Kunst des Wartens</Name><StandardIdentifier schemeID="0160">9783483009661</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>140</LineIdentifier>
+    <Note>Remission RS-26-1185, aus Rechnung BS-R-2026-10-6014</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>19.44</NetAmount>
+    <PriceDetails><NetPrice>9.72</NetPrice><PriceDiscount>5.23</PriceDiscount><GrossPrice>14.95</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kinderbuch: Stille Kreise</Name><StandardIdentifier schemeID="0160">9783483009739</StandardIdentifier><Attribute><Name>Einband</Name><Value>Pappbilderbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>141</LineIdentifier>
+    <Note>Remission RS-26-1185, aus Rechnung BS-R-2026-10-6390</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>20.99</NetAmount>
+    <PriceDetails><NetPrice>20.99</NetPrice><PriceDiscount>9.00</PriceDiscount><GrossPrice>29.99</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Gesellschaftsspiel: Mit dem Rad durch Flandern</Name><StandardIdentifier schemeID="0160">4260341001401</StandardIdentifier><Attribute><Name>Ausführung</Name><Value>Karton</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>142</LineIdentifier>
+    <Note>Remission RS-26-1185, aus Rechnung BS-R-2026-09-5521</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>76.80</NetAmount>
+    <PriceDetails><NetPrice>19.20</NetPrice><PriceDiscount>12.80</PriceDiscount><GrossPrice>32.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kochbuch: Nebel über Ahrenshoop</Name><StandardIdentifier schemeID="0160">9783483009876</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>143</LineIdentifier>
+    <Note>Remission RS-26-1185, aus Rechnung BS-R-2026-10-6014</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>19.80</NetAmount>
+    <PriceDetails><NetPrice>6.60</NetPrice><PriceDiscount>4.40</PriceDiscount><GrossPrice>11.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Jugendbuch: Sommer der Funken</Name><StandardIdentifier schemeID="0160">9783483009944</StandardIdentifier><Attribute><Name>Einband</Name><Value>Taschenbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>144</LineIdentifier>
+    <Note>Remission RS-26-1185, aus Rechnung BS-R-2026-10-6390</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>21.60</NetAmount>
+    <PriceDetails><NetPrice>10.80</NetPrice><PriceDiscount>7.20</PriceDiscount><GrossPrice>18.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Lyrik: Lotte fährt Bus</Name><StandardIdentifier schemeID="0160">9783483010018</StandardIdentifier><Attribute><Name>Einband</Name><Value>Broschur</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>145</LineIdentifier>
+    <Note>Remission RS-26-1185, aus Rechnung BS-R-2026-09-5521</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>14.40</NetAmount>
+    <PriceDetails><NetPrice>14.40</NetPrice><PriceDiscount>9.60</PriceDiscount><GrossPrice>24.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Roman: Der Hof am Deich</Name><StandardIdentifier schemeID="0160">9783483010087</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>146</LineIdentifier>
+    <Note>Remission RS-26-1185, aus Rechnung BS-R-2026-10-6014</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>28.80</NetAmount>
+    <PriceDetails><NetPrice>7.20</NetPrice><PriceDiscount>4.80</PriceDiscount><GrossPrice>12.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Krimi: Brot aus dem Holzofen</Name><StandardIdentifier schemeID="0160">9783483010155</StandardIdentifier><Attribute><Name>Einband</Name><Value>Taschenbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>147</LineIdentifier>
+    <Note>Remission RS-26-1185, aus Rechnung BS-R-2026-10-6390</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>50.40</NetAmount>
+    <PriceDetails><NetPrice>16.80</NetPrice><PriceDiscount>11.20</PriceDiscount><GrossPrice>28.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Sachbuch: Wie Wälder denken</Name><StandardIdentifier schemeID="0160">9783483010223</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>148</LineIdentifier>
+    <Note>Remission RS-26-1185, aus Rechnung BS-R-2026-09-5521</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>19.44</NetAmount>
+    <PriceDetails><NetPrice>9.72</NetPrice><PriceDiscount>5.23</PriceDiscount><GrossPrice>14.95</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kinderbuch: Gezeiten</Name><StandardIdentifier schemeID="0160">9783483010292</StandardIdentifier><Attribute><Name>Einband</Name><Value>Pappbilderbuch</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>149</LineIdentifier>
+    <Note>Remission RS-26-1185, aus Rechnung BS-R-2026-10-6014</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>11.99</NetAmount>
+    <PriceDetails><NetPrice>11.99</NetPrice><PriceDiscount>8.00</PriceDiscount><GrossPrice>19.99</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Reiseführer: Masuren entdecken</Name><StandardIdentifier schemeID="0160">9783483010360</StandardIdentifier><Attribute><Name>Einband</Name><Value>Broschur</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>150</LineIdentifier>
+    <Note>Remission RS-26-1185, aus Rechnung BS-R-2026-10-6390</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>76.80</NetAmount>
+    <PriceDetails><NetPrice>19.20</NetPrice><PriceDiscount>12.80</PriceDiscount><GrossPrice>32.00</GrossPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kochbuch: Tod im Torfmoor</Name><StandardIdentifier schemeID="0160">9783483010438</StandardIdentifier><Attribute><Name>Einband</Name><Value>Hardcover</Value></Attribute></ItemInformation>
+  </Line>
+</BillingDocument>

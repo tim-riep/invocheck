@@ -32,6 +32,7 @@ var updateScenarios = flag.Bool("update-scenarios", false, "rewrite the generate
 //	tests/scenarios/<scenario>/*-cii.pdf            a scenario with pdf: each CII document
 //	                                                embedded in a PDF of ZUGFeRD / Factur-X,
 //	                                                which must report the same as the XML
+//	                                                (handwritten ones too)
 //
 // A scenario marked handwritten has no billing.xml: its documents are
 // written by hand, to try what the mappings never write (other prefixes,
@@ -2697,6 +2698,54 @@ var scenarios = []scenario{
 		{name: "book-at-19", about: "a VAT breakdown of the books at 19 % instead of 7 %, the lines unchanged",
 			edits: []edit{{"<VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATBreakdown>", "<VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>"}}, expect: rulesFor("BR-CO-17", "BR-S-08", "BR-S-09")},
 	}},
+	// A consolidated invoice (BT-3 385), a type of document rarely seen,
+	// of the profile EXTENDED in a PDF: a textile service bills a month of
+	// linen for four hotels in 224 lines, each with its delivery note in a
+	// line note, its week as line period and the hotel's cost centre;
+	// laundry by weight (KGM), roll containers (XTY), a production error
+	// discount (65) and labelling (LA) on lines, a standard discount (104)
+	// and a rush delivery (AAT) on the document.
+	{name: "zugferd-extended-pdf-textile-rental-consolidated-385-224-lines", key: vatKey("DE295738147", "TSM-SR-2026-11-0042"), pdf: &scenarioPDF{"factur-x.xml", "EXTENDED"}, variants: []scenarioVariant{
+		{name: "type-code", about: "the consolidated invoice under the type 392, which UNTDID 1001 does not list for invoices",
+			edits: []edit{{"<DocumentTypeCode>385</DocumentTypeCode>", "<DocumentTypeCode>392</DocumentTypeCode>"}}, expect: rulesFor("BR-CL-01")},
+		{name: "line-net-total", about: "a sum of the 224 line net amounts (BT-106) 1.00 too high",
+			edits: []edit{{"<LineNetTotal>13905.11</LineNetTotal>", "<LineNetTotal>13906.11</LineNetTotal>"}}, expect: rulesFor("BR-CO-10", "BR-CO-13")},
+		{name: "allowance-total", about: "a sum of the allowances (BT-107) without the framework discount, the totals unchanged",
+			edits: []edit{{"<AllowanceTotal>556.20</AllowanceTotal>", "<AllowanceTotal>0.00</AllowanceTotal>"}}, expect: rulesFor("BR-CO-11", "BR-CO-13")},
+		{name: "rush-code", about: "the express delivery with the reason code EXP, which UNTDID 7161 does not list",
+			edits: []edit{{"<ReasonCode>AAT</ReasonCode>", "<ReasonCode>EXP</ReasonCode>"}}, expect: rulesFor("BR-CL-20")},
+		{name: "label-charge-reason", about: "the name labels of line 29 without reason (BT-144) or code (BT-145)",
+			edits: []edit{{"<LineIdentifier>29</LineIdentifier>\n    <Note>Lieferschein LS-26-40003, Hotel Am Kahlen Asten</Note>\n    <Quantity>254</Quantity>\n    <UnitCode>H87</UnitCode>\n    <NetAmount>163.98</NetAmount>\n    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>\n    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>\n    <Charge><Amount>6.50</Amount><Reason>Namensetiketten eingenäht</Reason><ReasonCode>LA</ReasonCode></Charge>", "<LineIdentifier>29</LineIdentifier>\n    <Note>Lieferschein LS-26-40003, Hotel Am Kahlen Asten</Note>\n    <Quantity>254</Quantity>\n    <UnitCode>H87</UnitCode>\n    <NetAmount>163.98</NetAmount>\n    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>\n    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-22</EndDate></BillingPeriod>\n    <Charge><Amount>6.50</Amount></Charge>"}}, expect: rulesFor("BR-44", "BR-CO-24")},
+		{name: "weight-unit", about: "the kitchen towels of line 11 washed by weight in a unit of no list (KILO, the code of Rec 20 is KGM)",
+			edits: []edit{{"<LineIdentifier>11</LineIdentifier>\n    <Note>Lieferschein LS-26-40001, Hotel Am Kahlen Asten</Note>\n    <Quantity>38.4</Quantity>\n    <UnitCode>KGM</UnitCode>", "<LineIdentifier>11</LineIdentifier>\n    <Note>Lieferschein LS-26-40001, Hotel Am Kahlen Asten</Note>\n    <Quantity>38.4</Quantity>\n    <UnitCode>KILO</UnitCode>"}}, expect: rulesFor("BR-CL-23")},
+		{name: "week-period", about: "line 1 with a week (BG-26) that ends before it starts",
+			edits: []edit{{"<LineIdentifier>1</LineIdentifier>\n    <Note>Lieferschein LS-26-40001, Hotel Am Kahlen Asten</Note>\n    <Quantity>240</Quantity>\n    <UnitCode>H87</UnitCode>\n    <NetAmount>148.80</NetAmount>\n    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>\n    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-08</EndDate>", "<LineIdentifier>1</LineIdentifier>\n    <Note>Lieferschein LS-26-40001, Hotel Am Kahlen Asten</Note>\n    <Quantity>240</Quantity>\n    <UnitCode>H87</UnitCode>\n    <NetAmount>148.80</NetAmount>\n    <BuyerAccountingReference>KST-4101</BuyerAccountingReference>\n    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-01</EndDate>"}}, expect: rulesFor("BR-30")},
+	}},
+	// A consolidated credit note for goods (BT-3 262), a type of document
+	// rarely seen, of the profile EXTENDED in a PDF: a book wholesaler
+	// credits a bookshop's returns in 150 lines, three preceding invoices,
+	// books at 7 % with their ISBN as GTIN, games at 19 %, list prices less
+	// the bookseller's discount (BT-147, BT-148) and the credit settled as
+	// mutually agreed (ZZZ).
+	{name: "zugferd-extended-pdf-book-returns-consolidated-credit-note-262-150-lines", key: vatKey("DE301957423", "BS-GS-2026-11-0318"), pdf: &scenarioPDF{"factur-x.xml", "EXTENDED"}, variants: []scenarioVariant{
+		{name: "type-code", about: "the consolidated credit note under the type 263, which UNTDID 1001 does not list for credit notes or invoices",
+			edits: []edit{{"<DocumentTypeCode>262</DocumentTypeCode>", "<DocumentTypeCode>263</DocumentTypeCode>"}}, expect: rulesFor("BR-CL-01")},
+		{name: "game-at-7", about: "the board game of line 8 at 7 % on its line, the breakdowns unchanged",
+			edits: []edit{{"<LineIdentifier>8</LineIdentifier>\n    <Note>Remission RS-26-1180, aus Rechnung BS-R-2026-10-6014</Note>\n    <Quantity>2</Quantity>\n    <UnitCode>H87</UnitCode>\n    <NetAmount>41.98</NetAmount>\n    <PriceDetails><NetPrice>20.99</NetPrice><PriceDiscount>9.00</PriceDiscount><GrossPrice>29.99</GrossPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate>", "<LineIdentifier>8</LineIdentifier>\n    <Note>Remission RS-26-1180, aus Rechnung BS-R-2026-10-6014</Note>\n    <Quantity>2</Quantity>\n    <UnitCode>H87</UnitCode>\n    <NetAmount>41.98</NetAmount>\n    <PriceDetails><NetPrice>20.99</NetPrice><PriceDiscount>9.00</PriceDiscount><GrossPrice>29.99</GrossPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate>"}}, expect: rulesFor("BR-S-08")},
+		{name: "vat-7", about: "the VAT at 7 % in its breakdown (BT-117) 9.00 too high, the VAT total (BT-110) unchanged",
+			edits: []edit{{"<VATAmount>303.57</VATAmount>", "<VATAmount>312.57</VATAmount>"}}, expect: rulesFor("BR-CO-14", "BR-CO-17", "BR-S-09")},
+		{name: "isbn-scheme", about: "the ISBN of line 1 under the scheme ISBN, which ISO 6523 does not list, instead of GTIN (0160)",
+			edits: []edit{{`<StandardIdentifier schemeID="0160">9783483000002`, `<StandardIdentifier schemeID="ISBN">9783483000002`}}, expect: rulesFor("BR-CL-21")},
+		{name: "gross-price-negative", about: "the list price of line 1 as a negative gross price (BT-148)",
+			edits: []edit{{"<LineIdentifier>1</LineIdentifier>\n    <Note>Remission RS-26-1180, aus Rechnung BS-R-2026-09-5521</Note>\n    <Quantity>1</Quantity>\n    <UnitCode>H87</UnitCode>\n    <NetAmount>14.40</NetAmount>\n    <PriceDetails><NetPrice>14.40</NetPrice><PriceDiscount>9.60</PriceDiscount><GrossPrice>24.00</GrossPrice>", "<LineIdentifier>1</LineIdentifier>\n    <Note>Remission RS-26-1180, aus Rechnung BS-R-2026-09-5521</Note>\n    <Quantity>1</Quantity>\n    <UnitCode>H87</UnitCode>\n    <NetAmount>14.40</NetAmount>\n    <PriceDetails><NetPrice>14.40</NetPrice><PriceDiscount>9.60</PriceDiscount><GrossPrice>-24.00</GrossPrice>"}}, expect: rulesFor("BR-28")},
+		{name: "payment-means-code", about: "the set-off under the payment means code ZZ, which UNTDID 4461 does not list (mutually defined is ZZZ)",
+			edits: []edit{{"<PaymentMeansCode>ZZZ</PaymentMeansCode>", "<PaymentMeansCode>ZZ</PaymentMeansCode>"}}, expect: rulesFor("BR-CL-16")},
+	}},
+	// Sub-lines in CII as the profile EXTENDED of ZUGFeRD writes them
+	// (ram:ParentLineID, ram:LineStatusReasonCode GROUP and DETAIL), written
+	// by hand in a PDF: the group lines carry no amount, so EN 16931, which
+	// counts every line, adds up; the UBL holds the same lines flat.
+	{name: "handwritten-zugferd-extended-pdf-shopfitting-group-sub-lines", key: vatKey("DE304182765", "LH-2026-0412"), handwritten: true, pdf: &scenarioPDF{"factur-x.xml", "EXTENDED"}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,
@@ -2792,21 +2841,30 @@ func TestScenarios(t *testing.T) {
 			for _, f := range docs {
 				name := filepath.Base(f)
 				syntax := strings.TrimSuffix(name[strings.LastIndex(name, "-")+1:], ".xml")
+				b, err := os.ReadFile(f)
+				if err != nil {
+					t.Fatal(err)
+				}
+				var e expectation
 				switch {
 				case strings.HasPrefix(name, "valid-"):
-					want[f] = expectation{verdict: VerdictValid, cius: s.cius[syntax], key: s.key}
+					e = expectation{verdict: VerdictValid, cius: s.cius[syntax], key: s.key}
 				case strings.HasPrefix(name, "invalid-"):
-					b, err := os.ReadFile(f)
-					if err != nil {
-						t.Fatal(err)
-					}
 					m := rulesNote.FindStringSubmatch(string(b))
 					if m == nil {
 						t.Fatalf("%s: no rules comment", f)
 					}
 					rules := strings.Fields(m[1])
 					sort.Strings(rules)
-					want[f] = expectation{rules: rules, verdict: VerdictInvalid, cius: s.cius[syntax]}
+					e = expectation{rules: rules, verdict: VerdictInvalid, cius: s.cius[syntax]}
+				default:
+					continue
+				}
+				want[f] = e
+				// A handwritten CII document goes into its PDF as written.
+				if pdf != nil && syntax == "cii" {
+					e.pdf = pdf
+					writeFile(strings.TrimSuffix(f, ".xml")+".pdf", pdfOf(pdf, string(b)), e)
 				}
 			}
 			t.Run(s.name+"/same-values", func(t *testing.T) {
