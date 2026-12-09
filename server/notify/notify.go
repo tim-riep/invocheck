@@ -1,6 +1,7 @@
 // Package notify sends the tenants' e-mail notifications: a callback that
 // failed for good, an API key about to expire, a mailbox of the e-mail
-// ingestion that fails, the daily quota used up. A sweep (one process
+// ingestion that fails, the daily quota used up, a submission that could
+// not be forwarded. A sweep (one process
 // under a lease) looks for these events per tenant, mails the new ones in
 // one message to the tenant's owners (or the addresses the owners chose)
 // by the platform's SMTP server and records them, so each is sent once.
@@ -37,6 +38,7 @@ const (
 	KindAPIKey   = "apikey"
 	KindMail     = "mail"
 	KindQuota    = "quota"
+	KindForward  = "forward"
 )
 
 // callbackWindow is how far back a failed callback is still notified.
@@ -250,6 +252,19 @@ func (n *Notifier) Events(ctx context.Context, t *store.Tenant) ([]Event, error)
 				"Der Callback der %s ist nach %d Versuchen endgültig fehlgeschlagen (zuletzt: %s)."), what, d.Attempts, oneLine(last)),
 		})
 	}
+	fs, err := n.o.DB.FailedSubmitForwards(ctx, t.ID, now.Add(-callbackWindow), 100)
+	if err != nil {
+		return nil, err
+	}
+	for _, f := range fs {
+		evs = append(evs, Event{
+			Key:  fmt.Sprintf("%s:%s", KindForward, f.JobID),
+			Kind: KindForward,
+			Text: fmt.Sprintf(pick("The invoice of check %s, submitted through the link %q, could not be forwarded to %s (last: %s).",
+				"Die Rechnung der Prüfung %s, eingereicht über den Link %q, konnte nicht an %s weitergeleitet werden (zuletzt: %s)."),
+				f.JobID, oneLine(f.LinkName), f.To, oneLine(f.Error)),
+		})
+	}
 	ks, err := n.o.DB.APIKeys(ctx, t.ID)
 	if err != nil {
 		return nil, err
@@ -354,6 +369,8 @@ func (n *Notifier) panelLink(t *store.Tenant, evs []Event) string {
 		page = "keys"
 	case KindMail:
 		page = "mail"
+	case KindForward:
+		page = "jobs?origin=link"
 	}
 	return strings.TrimRight(strings.ReplaceAll(n.o.PanelURL, "{tenant}", t.Slug), "/") + "/" + page
 }

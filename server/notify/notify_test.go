@@ -251,3 +251,34 @@ func TestNotify(t *testing.T) {
 }
 
 func ptr[T any](v T) *T { return &v }
+
+// A submission that could not be forwarded for good is notified once,
+// with a link to the checks of the submission links.
+func TestNotifyForward(t *testing.T) {
+	ctx := context.Background()
+	d := openDB(t)
+	be, port := fakeSMTP(t)
+	n := New(Options{DB: d, SMTP: SMTP{Host: "127.0.0.1", Port: port, Security: "plain", Username: "bot", Password: "pw", From: "invocheck@platform.example"},
+		PanelURL: "https://invocheck.example/{tenant}/panel/"})
+	tn, _ := d.CreateTenant(ctx, "acme", "Acme GmbH")
+	d.SetTenantLanguage(ctx, tn.ID, "en")
+	d.CreateUser(ctx, tn.ID, "ann@acme.example", "h", store.RoleOwner)
+	const job = "ffffffffffffffffffffffffff"
+	if err := d.CreateJob(ctx, &store.Job{ID: job, TenantID: tn.ID, Mode: store.ModeSync, State: store.StateDone, ExpiresAt: d.Now().Add(time.Hour)}); err != nil {
+		t.Fatal(err)
+	}
+	l, _ := d.CreateSubmitLink(ctx, tn.ID, "l1", "Bolt GmbH", "h", "icu_x", d.Now().Add(time.Hour), "ann@acme.example")
+	d.AddSubmitForward(ctx, tn.ID, job, l, "ap@acme.example", "")
+	n.Sweep(ctx)
+	if got := len(be.received()); got != 0 {
+		t.Fatalf("mails for a pending forward: %d", got)
+	}
+	d.SubmitForwardFailed(ctx, tn.ID, job, "550 mailbox unavailable", time.Time{})
+	n.Sweep(ctx)
+	n.Sweep(ctx)
+	ms := be.received()
+	if len(ms) != 1 || !strings.Contains(ms[0].data, `The invoice of check `+job+`, submitted through the link "Bolt GmbH", could not be forwarded to ap@acme.example (last: 550 mailbox unavailable).`) ||
+		!strings.Contains(ms[0].data, "https://invocheck.example/acme/panel/jobs?origin=link") {
+		t.Fatalf("mails %d: %+v", len(ms), ms)
+	}
+}

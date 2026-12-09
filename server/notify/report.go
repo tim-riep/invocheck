@@ -24,6 +24,14 @@ type Report struct {
 	// HTML is the report, attached as FileName.
 	HTML     []byte
 	FileName string
+	// Files are attached after the report, such as a forwarded invoice.
+	Files []File
+}
+
+// File is an attachment of a mail.
+type File struct {
+	Name, ContentType string
+	Data              []byte
 }
 
 // SendReport mails the report by the platform's SMTP server.
@@ -79,6 +87,19 @@ func (n *Notifier) composeReport(r Report) ([]byte, error) {
 			return nil, err
 		}
 		aw.Write(r.HTML)
+		if err := aw.Close(); err != nil {
+			return nil, err
+		}
+	}
+	for _, f := range r.Files {
+		var ah gomail.AttachmentHeader
+		ah.SetContentType(f.ContentType, nil)
+		ah.SetFilename(f.Name)
+		aw, err := w.CreateAttachment(ah)
+		if err != nil {
+			return nil, err
+		}
+		aw.Write(f.Data)
 		if err := aw.Close(); err != nil {
 			return nil, err
 		}
