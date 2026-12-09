@@ -102,7 +102,9 @@ Each user can have a reminder of its open checks mailed each weekday
 morning, optionally with the open invalid checks assigned to nobody
 (section 5; the account page).
 Each check has a history of what happened to it, for every user of the
-tenant (section 5; its page and `GET /api/v1/jobs/{id}/history`).
+tenant (section 5; its page and `GET /api/v1/jobs/{id}/history`), and
+users and API keys comment on it there (`/api/v1/jobs/{id}/comments`;
+the assignee gets the comments by mail).
 Repeated invoices are recognised (section 5, "API, jobs and callbacks":
 a check of an invoice the tenant checked before names the first check,
 `repeat=` and `same_as=` filter the checks, and the forward of the
@@ -2237,6 +2239,21 @@ still replaces the note); one mail per
   mark replaces them (as on the page); any user sees it, but without IP
   addresses and without the name of a platform administrator (owners
   see both in the audit log); the audit log's retention bounds it.
+- Comments on a check (`job_comments`, migration 0044; its page under
+  "History", `GET`/`POST /jobs/{id}/comments`). Decisions: a table of
+  its own, not audit events: comments are content of the check, so
+  they go with it by the foreign key (deleted, archived, tenant deleted)
+  and into the data export (`comments.json`), and the audit log's
+  retention does not shorten them; the audit log records `job.comment`
+  with the comment's id only, so the text is not kept twice. `n`
+  numbers a check's comments (unique per check, taken under a lock of
+  the job's row on PostgreSQL), so comments of the same second keep
+  their order with random ids; the bounds (2000 bytes, 100 a check) keep
+  a client from filling the table. Text only, no editing or deleting
+  (the history is a record). With `notify.*` the job's assignee gets a
+  mail per comment of someone else (quoted line by line, so no header
+  can be injected); no mail when nobody is assigned. Any user of the
+  tenant comments (members too, like marking handled).
 - Reminder of open checks (`users.reminder`, migration 0043, set by
   each user on its account page): the notify sweep mails each enabled
   user who wants it, on weekdays from 06:00 UTC, once a day (notice key

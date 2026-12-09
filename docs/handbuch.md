@@ -654,6 +654,15 @@ durch die gültige Prüfung, dem Zuständigen des Verkäufers zugewiesen).
 Ein Administrator der Plattform wird nicht namentlich genannt, IP-Adressen
 fehlen. Per API: `GET /api/v1/jobs/{id}/history`.
 
+**Kommentare.** Unter dem Verlauf hält „Kommentieren“ fest, was
+geschah oder geschehen soll, etwa „Gutschrift beim Lieferanten
+angefragt“ (bis 2000 Bytes, 100 je Prüfung). Kommentare stehen im
+Verlauf mit Verfasser und Zeit, bleiben bei der Prüfung und gehen mit ihr
+(gelöscht oder archiviert ohne Kommentare); der Datenexport enthält sie
+(`comments.json`). Ist die Prüfung jemandem zugewiesen, bekommt dieser
+mit `notify.*` jeden Kommentar eines anderen per E-Mail. Per API: `POST
+/api/v1/jobs/{id}/comments` mit `{"body"}`, `GET` liest sie.
+
 **Mehrere Prüfungen auf einmal.** Die Liste „Prüfungen“ hat je Zeile
 ein Kästchen („Alle auf dieser Seite auswählen“ hakt die Seite ab) und
 darüber eine Aktion für die ausgewählten oder, angehakt, für alle

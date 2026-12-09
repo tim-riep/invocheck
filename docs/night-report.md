@@ -1128,3 +1128,25 @@ Prüfungen gelöscht“; per API `{"action":"delete"}` an `POST
 Keine Migration. Tests: `TestBulkDelete` (App: Bestätigung, fremder
 Mandant, Protokoll, API, auch PostgreSQL), `TestBulkMessage`,
 OpenAPI-Tests.
+
+## Kommentare zu Prüfungen (2026-12-09)
+
+Gewählt, weil die Arbeit an einer ungültigen Rechnung im Team bisher
+nur eine Notiz beim Erledigen kannte: Was zwischendurch geschah
+(Lieferant angerufen, Gutschrift angefragt, Rückfrage beim Einkauf),
+stand nirgends, und wer eine Prüfung übernahm, musste nachfragen. Neu:
+Unter dem Verlauf einer Prüfung „Kommentieren“ (bis 2000 Bytes, 100 je
+Prüfung); die Kommentare stehen im Verlauf mit Verfasser, bleiben bei
+der Prüfung (Löschen, Archivieren und das Löschen des Mandanten nehmen
+sie mit), stehen im Datenexport (`comments.json`) und im Protokoll
+(`job.comment` mit der Id). Mit `notify.*` bekommt der Zuständige der
+Prüfung jeden Kommentar eines anderen per E-Mail (zitiert, mit Link).
+Per API: `POST /api/v1/jobs/{id}/comments` mit `{"body"}` (201, 400,
+409 `too_many_comments`), `GET` liest sie (OpenAPI). Migration 0044
+(`job_comments`, je Prüfung fortlaufend nummeriert). Tests:
+`TestComments` (Store, auch PostgreSQL: Reihenfolge, Grenzen, fremder
+Mandant, Verlauf, Export, Löschen mit der Prüfung), `TestCommentsApp`
+(Panel, API, Mail an den Zuständigen, nicht an ihn selbst, Protokoll),
+`TestCommented` (Mail), `TestExportAndDeleteTenant`. Offen: kein Bearbeiten oder
+Löschen eines Kommentars; keine Erwähnung anderer Benutzer (@Name);
+Kommentare im Stapel der Liste.

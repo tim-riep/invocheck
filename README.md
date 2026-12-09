@@ -1484,6 +1484,17 @@ no one; IP addresses are left out. So every user, not only the owners
 with the audit log, sees who did what to an invoice. The API: `GET
 /api/v1/jobs/{id}/history` (`{"events":[{"at","kind","actor","detail"}]}`).
 
+Users comment on a check under its history, such as "asked the supplier
+for a credit note" (text up to 2000 bytes, 100 comments a check). The
+comments stand in the history (kind `comment`) with their author, stay
+with the check and go with it (deleted or archived checks keep none),
+and are in the data export (`comments.json`). With `notify.*` the user
+the check is assigned to gets each comment of someone else by mail, with
+a link to the check. Each comment is in the audit log (`job.comment`).
+The API: `POST /api/v1/jobs/{id}/comments` with `{"body"}` (201 with
+`{"id","author","at","body"}`; 400, 409 `too_many_comments`) and `GET
+/api/v1/jobs/{id}/comments` (`{"comments":[...]}`, oldest first).
+
 #### E-mail notifications
 
 With `notify.smtp_host` and `notify.from` set, the server mails each
@@ -1999,7 +2010,7 @@ OIDC login without its secret), `users.json` (no password hashes),
 the files of its checks in the buffer (`buffer/{job id}/`) and in the
 archive (`archive/{job id}/`, from whichever provider holds them),
 `archives.json`, `audit.json`, `report_mails.json`, `submit_links.json`
-(no tokens), `seller_contacts.json` and `missing.txt` for files the records
+(no tokens), `seller_contacts.json`, `comments.json` and `missing.txt` for files the records
 name but no provider had (the first 1,000 and a count of the rest). The
 rows are read and written a page at a time, so an export's memory does
 not grow with the tenant's archive. In the panels, one export of a tenant is
@@ -2145,7 +2156,8 @@ with the key of another tenant 404, as for an unknown or disabled tenant.
 | `GET /{tenant}/api/v1/jobs/{id}/invoice.xml` | The input, as a download (a PDF as `application/pdf`, `<id>.pdf`) |
 | `POST /{tenant}/api/v1/jobs/{id}/mail` | Mails the job's result and HTML report to one address, for example the supplier's (`document.seller_email`); only with `notify.*` set; see [Report mails](#report-mails). `GET .../mails` lists the job's mails |
 | `GET`, `PUT /{tenant}/api/v1/seller-contacts` | The tenant's [seller contacts](#seller-contacts): the address of a seller for its report mails and whether the automatic ones leave it out, and the user responsible for it (`{"seller","email","auto_mail","assignee"}`; `PUT` replaces by the seller's name or adds; `format=csv` a CSV file); `POST .../seller-contacts/import` sets those of a CSV file, all or none; `DELETE .../seller-contacts/{id}`; the addresses are used only with `notify.*` set |
-| `GET /{tenant}/api/v1/jobs/{id}/history` | The job's [history](#handled-checks), oldest first: `{"events":[{"at","kind","actor","detail","admin"}]}` (`kind` received, started, finished, failed, corrected, seller_assigned or an audit action such as `job.handled`) |
+| `GET`, `POST /{tenant}/api/v1/jobs/{id}/comments` | The job's [comments](#handled-checks), oldest first (`{"comments":[{"id","author","at","body"}]}`); `POST` `{"body"}` adds one (201; 400; 409 `too_many_comments`) and mails the job's assignee with `notify.*` |
+| `GET /{tenant}/api/v1/jobs/{id}/history` | The job's [history](#handled-checks), oldest first: `{"events":[{"at","kind","actor","detail","admin"}]}` (`kind` received, started, finished, failed, corrected, seller_assigned, comment or an audit action such as `job.handled`) |
 | `POST /{tenant}/api/v1/jobs/bulk` | [Changes several jobs](#handled-checks) at once: `{"action":"handle\|reopen\|assign\|unassign\|delete","ids":[...],"note","email"}`, up to 200; 200 with `{"done","results":[{"id","result"}]}` |
 | `PUT`, `DELETE /{tenant}/api/v1/jobs/{id}/assignee` | [Assigns](#handled-checks) the job to the tenant's enabled user `{"email"}` (200 with `{"email","at","by"}`; 400 `no_such_user`), or removes the assignment (204) |
 | `PUT`, `DELETE /{tenant}/api/v1/jobs/{id}/handled` | Marks a finished job as [handled](#handled-checks) with an optional `{"note"}` (200 with the mark `{"at","by","note"}`; 409 `not_done` before), or opens it again (204); a valid check of the same invoice marks the invalid ones before it (`corrected_by`) |
