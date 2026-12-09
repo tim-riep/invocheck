@@ -211,7 +211,9 @@ Die Spalte **Arbeit** zählt je Benutzer die offenen Prüfungen und die
 Verkäufer, für die er zuständig ist; **Übergeben** gibt beides an einen
 anderen Benutzer (der eine E-Mail mit den Prüfungen bekommt) oder an
 niemanden, etwa wenn jemand das Unternehmen verlässt oder im Urlaub ist.
-Ein gesperrter Benutzer behält seine Arbeit, bis sie übergeben ist.
+Mit dem Häkchen **und den Benutzer sperren** wird der Benutzer in
+demselben Schritt gesperrt. Ein gesperrter Benutzer behält seine Arbeit,
+bis sie übergeben ist.
 Mitglieder prüfen Rechnungen und sehen Prüfungen, Archiv und Statistik;
 Inhaber verwalten zusätzlich Benutzer, Schlüssel, E-Mail, OIDC und
 Einstellungen. Anmeldung unter `/acme/panel/login`; wer die Adresse seines

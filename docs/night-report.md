@@ -1189,8 +1189,7 @@ Protokoll (also in ihrem Verlauf), die Übergabe als Änderung des
 Benutzers; der neue Benutzer bekommt eine E-Mail mit allen Prüfungen.
 Beim Sperren eines Benutzers mit Arbeit sagt die Seite das. Keine
 Migration. Tests: `TestHandOverWork` (Store, auch PostgreSQL),
-`TestPanelHandOver` (App). Offen: keine API; kein Übergeben beim Sperren
-in einem Schritt; in der E-Mail höchstens 200 Prüfungen.
+`TestPanelHandOver` (App). Offen: keine API; in der E-Mail höchstens 200 Prüfungen.
 
 ## Kommentare löschen (2026-12-09)
 
@@ -1206,3 +1205,14 @@ Text ist weg, der Verlauf bleibt Nachweis: die Löschung steht als
 mit der Id). Keine Migration. Tests: `TestDeleteComment` (Store, auch
 PostgreSQL), `TestCommentDeleteApp` (Panel, Rechte, API, Verlauf,
 Protokoll), OpenAPI-Tests. Offen: kein Bearbeiten; keine Erwähnungen.
+
+## Übergeben und sperren in einem Schritt (2026-12-09)
+
+Gewählt, weil es der offene Punkt der Übergabe war und der häufigste
+Fall (jemand verlässt das Unternehmen) zwei Schritte brauchte, zwischen
+denen neue Prüfungen beim Benutzer landen konnten. Neu: Im Formular
+„Übergeben“ eines anderen aktiven Benutzers das Häkchen „und den
+Benutzer sperren“: übergeben, sperren (Protokoll `user.change`
+„disable“) und danach noch einmal übergeben, was dazwischen kam; die
+Meldung nennt beides. Sich selbst sperrt ein Inhaber so nicht (400).
+Keine Migration. Test: `TestPanelHandOver` (App). Offen: keine API.

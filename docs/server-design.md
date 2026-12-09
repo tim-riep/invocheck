@@ -2305,7 +2305,10 @@ still replaces the note); one mail per
   than an automatic release on disable, since a disable may be brief
   (holiday, a suspected takeover) and the owner should choose who takes
   over; it works for enabled users too (holiday cover); disabling a
-  user with work says so rather than asking first; panel only (an API
+  user with work says so rather than asking first; the hand-over form
+  of another enabled user has "and disable the user" for someone who
+  leaves (hand over, disable, then hand over again what reached the user
+  in between: the second pass is cheap and closes the gap); panel only (an API
   key manages no users). No migration.
 - Weekly summary (`settings_json` `digest`, set by the owners): the
   notify sweep mails it on Monday from 06:00 UTC for the ISO week before,
