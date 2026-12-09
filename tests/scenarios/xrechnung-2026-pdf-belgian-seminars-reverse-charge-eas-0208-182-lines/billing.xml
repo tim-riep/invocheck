@@ -1,0 +1,2237 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A training company in Leuven bills a German federal office for the
+     seminars of October and November in an XRechnung embedded in a PDF
+     as xrechnung.xml (the profile XRECHNUNG of ZUGFeRD): 182 lines, one
+     per participant and seminar in days (DAY) with the seminar's dates
+     as line period and the participant's number in a line note, one
+     participant charged a day less, coaching in labour hours (LH) and
+     e-learning per user and month (MON); the budget item of each
+     department (BT-133). All under the reverse charge (AE, VATEX-EU-AE)
+     as the buyer owes the German VAT. The seller is reached by its
+     Belgian enterprise number (EAS 0208), also its legal registration,
+     and is paid to a Belgian IBAN. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>2026/F/01187</DocumentNumber>
+  <IssueDate>2026-12-04</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2027-01-03</PaymentDueDate>
+  <BuyerReference>991-33518-27</BuyerReference>
+  <ContractReference>RV-FORT-2026-03</ContractReference>
+  <PaymentTerms>Zahlbar innerhalb von 30 Tagen ohne Abzug.</PaymentTerms>
+  <Note><SubjectCode>AAI</SubjectCode><Content>Steuerschuldnerschaft des Leistungsempfängers.</Content></Note>
+  <ProcessControl><BusinessProcess>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</BusinessProcess><SpecificationIdentifier>urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Leuven Learning Partners BV</Name>
+    <LegalRegistrationIdentifier schemeID="0208">0476218530</LegalRegistrationIdentifier>
+    <VATIdentifier>BE0476218530</VATIdentifier>
+    <ElectronicAddress schemeID="0208">0476218530</ElectronicAddress>
+    <PostalAddress><Line1>Interleuvenlaan 62</Line1><City>Leuven</City><PostCode>3001</PostCode><CountryCode>BE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Facturatie</ContactPoint><Telephone>+32 16 39 48 20</Telephone><Email>facturatie@leuven-learning.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Bundesamt für Verwaltungsdienste, Fortbildungszentrum</Name>
+    <VATIdentifier>DE273846156</VATIdentifier>
+    <ElectronicAddress schemeID="0204">991-33518-27</ElectronicAddress>
+    <PostalAddress><Line1>Villemombler Straße 76</Line1><City>Bonn</City><PostCode>53123</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Referat Z 4, Fortbildung</ContactPoint><Email>fortbildung@bav.example</Email></Contact>
+  </Buyer>
+  <Delivery>
+    <BillingPeriod><StartDate>2026-10-01</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>2026/F/01187</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>BE68539007547034</AccountIdentifier><AccountName>Leuven Learning Partners BV</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentTotals>
+    <LineNetTotal>145876.00</LineNetTotal>
+    <TotalWithoutVAT>145876.00</TotalWithoutVAT>
+    <VATTotal>0.00</VATTotal>
+    <TotalWithVAT>145876.00</TotalWithVAT>
+    <AmountDue>145876.00</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>145876.00</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Steuerschuldnerschaft des Leistungsempfängers</ExemptionReason><ExemptionReasonCode>VATEX-EU-AE</ExemptionReasonCode></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Note>Teilnahme TN-01-01</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>690.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0421</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-05</StartDate><EndDate>2026-10-06</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>345.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Datenschutz im Verwaltungsportal, je Teilnehmertag</Name><SellerIdentifier>SEM-01</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Note>Teilnahme TN-01-02</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>690.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0421</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-05</StartDate><EndDate>2026-10-06</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>345.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Datenschutz im Verwaltungsportal, je Teilnehmertag</Name><SellerIdentifier>SEM-01</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Note>Teilnahme TN-01-03</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>690.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0421</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-05</StartDate><EndDate>2026-10-06</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>345.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Datenschutz im Verwaltungsportal, je Teilnehmertag</Name><SellerIdentifier>SEM-01</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Note>Teilnahme TN-01-04</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>690.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0421</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-05</StartDate><EndDate>2026-10-06</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>345.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Datenschutz im Verwaltungsportal, je Teilnehmertag</Name><SellerIdentifier>SEM-01</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Note>Teilnahme TN-01-05</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>690.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0421</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-05</StartDate><EndDate>2026-10-06</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>345.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Datenschutz im Verwaltungsportal, je Teilnehmertag</Name><SellerIdentifier>SEM-01</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>6</LineIdentifier>
+    <Note>Teilnahme TN-01-06</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>690.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0421</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-05</StartDate><EndDate>2026-10-06</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>345.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Datenschutz im Verwaltungsportal, je Teilnehmertag</Name><SellerIdentifier>SEM-01</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>7</LineIdentifier>
+    <Note>Teilnahme TN-01-07</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>690.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0421</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-05</StartDate><EndDate>2026-10-06</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>345.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Datenschutz im Verwaltungsportal, je Teilnehmertag</Name><SellerIdentifier>SEM-01</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>8</LineIdentifier>
+    <Note>Teilnahme TN-01-08</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>690.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0421</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-05</StartDate><EndDate>2026-10-06</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>345.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Datenschutz im Verwaltungsportal, je Teilnehmertag</Name><SellerIdentifier>SEM-01</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>9</LineIdentifier>
+    <Note>Teilnahme TN-01-09</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>690.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0421</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-05</StartDate><EndDate>2026-10-06</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>345.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Datenschutz im Verwaltungsportal, je Teilnehmertag</Name><SellerIdentifier>SEM-01</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>10</LineIdentifier>
+    <Note>Teilnahme TN-01-10</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>690.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0421</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-05</StartDate><EndDate>2026-10-06</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>345.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Datenschutz im Verwaltungsportal, je Teilnehmertag</Name><SellerIdentifier>SEM-01</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>11</LineIdentifier>
+    <Note>Teilnahme TN-01-11</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>690.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0421</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-05</StartDate><EndDate>2026-10-06</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>345.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Datenschutz im Verwaltungsportal, je Teilnehmertag</Name><SellerIdentifier>SEM-01</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>12</LineIdentifier>
+    <Note>Teilnahme TN-01-12</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>690.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0421</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-05</StartDate><EndDate>2026-10-06</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>345.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Datenschutz im Verwaltungsportal, je Teilnehmertag</Name><SellerIdentifier>SEM-01</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>13</LineIdentifier>
+    <Note>Teilnahme TN-02-01</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>420.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0421</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-08</StartDate><EndDate>2026-10-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>420.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Barrierefreie PDF-Dokumente, je Teilnehmertag</Name><SellerIdentifier>SEM-02</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>14</LineIdentifier>
+    <Note>Teilnahme TN-02-02</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>420.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0421</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-08</StartDate><EndDate>2026-10-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>420.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Barrierefreie PDF-Dokumente, je Teilnehmertag</Name><SellerIdentifier>SEM-02</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>15</LineIdentifier>
+    <Note>Teilnahme TN-02-03</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>420.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0421</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-08</StartDate><EndDate>2026-10-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>420.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Barrierefreie PDF-Dokumente, je Teilnehmertag</Name><SellerIdentifier>SEM-02</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>16</LineIdentifier>
+    <Note>Teilnahme TN-02-04</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>420.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0421</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-08</StartDate><EndDate>2026-10-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>420.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Barrierefreie PDF-Dokumente, je Teilnehmertag</Name><SellerIdentifier>SEM-02</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>17</LineIdentifier>
+    <Note>Teilnahme TN-02-05</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>420.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0421</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-08</StartDate><EndDate>2026-10-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>420.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Barrierefreie PDF-Dokumente, je Teilnehmertag</Name><SellerIdentifier>SEM-02</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>18</LineIdentifier>
+    <Note>Teilnahme TN-02-06</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>420.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0421</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-08</StartDate><EndDate>2026-10-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>420.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Barrierefreie PDF-Dokumente, je Teilnehmertag</Name><SellerIdentifier>SEM-02</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>19</LineIdentifier>
+    <Note>Teilnahme TN-02-07</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>420.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0421</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-08</StartDate><EndDate>2026-10-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>420.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Barrierefreie PDF-Dokumente, je Teilnehmertag</Name><SellerIdentifier>SEM-02</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>20</LineIdentifier>
+    <Note>Teilnahme TN-02-08</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>420.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0421</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-08</StartDate><EndDate>2026-10-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>420.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Barrierefreie PDF-Dokumente, je Teilnehmertag</Name><SellerIdentifier>SEM-02</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>21</LineIdentifier>
+    <Note>Teilnahme TN-02-09</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>420.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0421</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-08</StartDate><EndDate>2026-10-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>420.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Barrierefreie PDF-Dokumente, je Teilnehmertag</Name><SellerIdentifier>SEM-02</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>22</LineIdentifier>
+    <Note>Teilnahme TN-02-10</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>420.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0421</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-08</StartDate><EndDate>2026-10-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>420.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Barrierefreie PDF-Dokumente, je Teilnehmertag</Name><SellerIdentifier>SEM-02</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>23</LineIdentifier>
+    <Note>Teilnahme TN-02-11</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>420.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0421</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-08</StartDate><EndDate>2026-10-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>420.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Barrierefreie PDF-Dokumente, je Teilnehmertag</Name><SellerIdentifier>SEM-02</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>24</LineIdentifier>
+    <Note>Teilnahme TN-02-12</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>420.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0421</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-08</StartDate><EndDate>2026-10-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>420.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Barrierefreie PDF-Dokumente, je Teilnehmertag</Name><SellerIdentifier>SEM-02</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>25</LineIdentifier>
+    <Note>Teilnahme TN-02-13</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>420.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0421</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-08</StartDate><EndDate>2026-10-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>420.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Barrierefreie PDF-Dokumente, je Teilnehmertag</Name><SellerIdentifier>SEM-02</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>26</LineIdentifier>
+    <Note>Teilnahme TN-02-14</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>420.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0421</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-08</StartDate><EndDate>2026-10-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>420.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Barrierefreie PDF-Dokumente, je Teilnehmertag</Name><SellerIdentifier>SEM-02</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>27</LineIdentifier>
+    <Note>Teilnahme TN-02-15</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>420.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0421</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-08</StartDate><EndDate>2026-10-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>420.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Barrierefreie PDF-Dokumente, je Teilnehmertag</Name><SellerIdentifier>SEM-02</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>28</LineIdentifier>
+    <Note>Teilnahme TN-02-16</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>420.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0421</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-08</StartDate><EndDate>2026-10-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>420.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Barrierefreie PDF-Dokumente, je Teilnehmertag</Name><SellerIdentifier>SEM-02</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>29</LineIdentifier>
+    <Note>Teilnahme TN-02-17</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>420.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0421</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-08</StartDate><EndDate>2026-10-08</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>420.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Barrierefreie PDF-Dokumente, je Teilnehmertag</Name><SellerIdentifier>SEM-02</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>30</LineIdentifier>
+    <Note>Teilnahme TN-03-01</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>990.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-12</StartDate><EndDate>2026-10-14</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>330.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Agiles Projektmanagement öffentlicher Auftraggeber, je Teilnehmertag</Name><SellerIdentifier>SEM-03</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>31</LineIdentifier>
+    <Note>Teilnahme TN-03-02</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>990.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-12</StartDate><EndDate>2026-10-14</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>330.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Agiles Projektmanagement öffentlicher Auftraggeber, je Teilnehmertag</Name><SellerIdentifier>SEM-03</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>32</LineIdentifier>
+    <Note>Teilnahme TN-03-03</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>990.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-12</StartDate><EndDate>2026-10-14</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>330.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Agiles Projektmanagement öffentlicher Auftraggeber, je Teilnehmertag</Name><SellerIdentifier>SEM-03</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>33</LineIdentifier>
+    <Note>Teilnahme TN-03-04</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>990.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-12</StartDate><EndDate>2026-10-14</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>330.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Agiles Projektmanagement öffentlicher Auftraggeber, je Teilnehmertag</Name><SellerIdentifier>SEM-03</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>34</LineIdentifier>
+    <Note>Teilnahme TN-03-05</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>990.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-12</StartDate><EndDate>2026-10-14</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>330.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Agiles Projektmanagement öffentlicher Auftraggeber, je Teilnehmertag</Name><SellerIdentifier>SEM-03</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>35</LineIdentifier>
+    <Note>Teilnahme TN-03-06</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>990.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-12</StartDate><EndDate>2026-10-14</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>330.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Agiles Projektmanagement öffentlicher Auftraggeber, je Teilnehmertag</Name><SellerIdentifier>SEM-03</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>36</LineIdentifier>
+    <Note>Teilnahme TN-03-07</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>990.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-12</StartDate><EndDate>2026-10-14</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>330.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Agiles Projektmanagement öffentlicher Auftraggeber, je Teilnehmertag</Name><SellerIdentifier>SEM-03</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>37</LineIdentifier>
+    <Note>Teilnahme TN-03-08</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>990.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-12</StartDate><EndDate>2026-10-14</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>330.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Agiles Projektmanagement öffentlicher Auftraggeber, je Teilnehmertag</Name><SellerIdentifier>SEM-03</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>38</LineIdentifier>
+    <Note>Teilnahme TN-03-09</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>990.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-12</StartDate><EndDate>2026-10-14</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>330.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Agiles Projektmanagement öffentlicher Auftraggeber, je Teilnehmertag</Name><SellerIdentifier>SEM-03</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>39</LineIdentifier>
+    <Note>Teilnahme TN-03-10</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>990.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-12</StartDate><EndDate>2026-10-14</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>330.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Agiles Projektmanagement öffentlicher Auftraggeber, je Teilnehmertag</Name><SellerIdentifier>SEM-03</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>40</LineIdentifier>
+    <Note>Teilnahme TN-03-11</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>990.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-12</StartDate><EndDate>2026-10-14</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>330.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Agiles Projektmanagement öffentlicher Auftraggeber, je Teilnehmertag</Name><SellerIdentifier>SEM-03</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>41</LineIdentifier>
+    <Note>Teilnahme TN-03-12</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>990.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-12</StartDate><EndDate>2026-10-14</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>330.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Agiles Projektmanagement öffentlicher Auftraggeber, je Teilnehmertag</Name><SellerIdentifier>SEM-03</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>42</LineIdentifier>
+    <Note>Teilnahme TN-03-13</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>990.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-12</StartDate><EndDate>2026-10-14</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>330.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Agiles Projektmanagement öffentlicher Auftraggeber, je Teilnehmertag</Name><SellerIdentifier>SEM-03</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>43</LineIdentifier>
+    <Note>Teilnahme TN-03-14</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>990.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-12</StartDate><EndDate>2026-10-14</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>330.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Agiles Projektmanagement öffentlicher Auftraggeber, je Teilnehmertag</Name><SellerIdentifier>SEM-03</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>44</LineIdentifier>
+    <Note>Teilnahme TN-03-15</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>990.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-12</StartDate><EndDate>2026-10-14</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>330.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Agiles Projektmanagement öffentlicher Auftraggeber, je Teilnehmertag</Name><SellerIdentifier>SEM-03</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>45</LineIdentifier>
+    <Note>Teilnahme TN-04-01</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>1140.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-19</StartDate><EndDate>2026-10-21</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>380.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar IT-Grundschutz-Praktiker, je Teilnehmertag</Name><SellerIdentifier>SEM-04</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>46</LineIdentifier>
+    <Note>Teilnahme TN-04-02</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>1140.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-19</StartDate><EndDate>2026-10-21</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>380.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar IT-Grundschutz-Praktiker, je Teilnehmertag</Name><SellerIdentifier>SEM-04</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>47</LineIdentifier>
+    <Note>Teilnahme TN-04-03</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>1140.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-19</StartDate><EndDate>2026-10-21</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>380.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar IT-Grundschutz-Praktiker, je Teilnehmertag</Name><SellerIdentifier>SEM-04</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>48</LineIdentifier>
+    <Note>Teilnahme TN-04-04</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>1140.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-19</StartDate><EndDate>2026-10-21</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>380.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar IT-Grundschutz-Praktiker, je Teilnehmertag</Name><SellerIdentifier>SEM-04</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>49</LineIdentifier>
+    <Note>Teilnahme TN-04-05, ein Tag krankheitsbedingt nicht teilgenommen</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>760.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-19</StartDate><EndDate>2026-10-21</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>380.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar IT-Grundschutz-Praktiker, je Teilnehmertag</Name><SellerIdentifier>SEM-04</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>50</LineIdentifier>
+    <Note>Teilnahme TN-04-06</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>1140.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-19</StartDate><EndDate>2026-10-21</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>380.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar IT-Grundschutz-Praktiker, je Teilnehmertag</Name><SellerIdentifier>SEM-04</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>51</LineIdentifier>
+    <Note>Teilnahme TN-04-07</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>1140.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-19</StartDate><EndDate>2026-10-21</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>380.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar IT-Grundschutz-Praktiker, je Teilnehmertag</Name><SellerIdentifier>SEM-04</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>52</LineIdentifier>
+    <Note>Teilnahme TN-04-08</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>1140.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-19</StartDate><EndDate>2026-10-21</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>380.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar IT-Grundschutz-Praktiker, je Teilnehmertag</Name><SellerIdentifier>SEM-04</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>53</LineIdentifier>
+    <Note>Teilnahme TN-04-09</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>1140.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-19</StartDate><EndDate>2026-10-21</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>380.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar IT-Grundschutz-Praktiker, je Teilnehmertag</Name><SellerIdentifier>SEM-04</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>54</LineIdentifier>
+    <Note>Teilnahme TN-04-10</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>1140.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-19</StartDate><EndDate>2026-10-21</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>380.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar IT-Grundschutz-Praktiker, je Teilnehmertag</Name><SellerIdentifier>SEM-04</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>55</LineIdentifier>
+    <Note>Teilnahme TN-04-11</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>1140.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-19</StartDate><EndDate>2026-10-21</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>380.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar IT-Grundschutz-Praktiker, je Teilnehmertag</Name><SellerIdentifier>SEM-04</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>56</LineIdentifier>
+    <Note>Teilnahme TN-04-12</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>1140.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-19</StartDate><EndDate>2026-10-21</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>380.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar IT-Grundschutz-Praktiker, je Teilnehmertag</Name><SellerIdentifier>SEM-04</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>57</LineIdentifier>
+    <Note>Teilnahme TN-04-13</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>1140.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-19</StartDate><EndDate>2026-10-21</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>380.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar IT-Grundschutz-Praktiker, je Teilnehmertag</Name><SellerIdentifier>SEM-04</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>58</LineIdentifier>
+    <Note>Teilnahme TN-05-01</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>760.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0418</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-26</StartDate><EndDate>2026-10-27</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>380.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Moderne Verwaltungs-Websites mit OpenCMS, je Teilnehmertag</Name><SellerIdentifier>SEM-05</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>59</LineIdentifier>
+    <Note>Teilnahme TN-05-02</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>760.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0418</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-26</StartDate><EndDate>2026-10-27</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>380.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Moderne Verwaltungs-Websites mit OpenCMS, je Teilnehmertag</Name><SellerIdentifier>SEM-05</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>60</LineIdentifier>
+    <Note>Teilnahme TN-05-03</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>760.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0418</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-26</StartDate><EndDate>2026-10-27</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>380.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Moderne Verwaltungs-Websites mit OpenCMS, je Teilnehmertag</Name><SellerIdentifier>SEM-05</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>61</LineIdentifier>
+    <Note>Teilnahme TN-05-04</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>760.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0418</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-26</StartDate><EndDate>2026-10-27</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>380.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Moderne Verwaltungs-Websites mit OpenCMS, je Teilnehmertag</Name><SellerIdentifier>SEM-05</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>62</LineIdentifier>
+    <Note>Teilnahme TN-05-05</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>760.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0418</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-26</StartDate><EndDate>2026-10-27</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>380.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Moderne Verwaltungs-Websites mit OpenCMS, je Teilnehmertag</Name><SellerIdentifier>SEM-05</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>63</LineIdentifier>
+    <Note>Teilnahme TN-05-06</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>760.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0418</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-26</StartDate><EndDate>2026-10-27</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>380.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Moderne Verwaltungs-Websites mit OpenCMS, je Teilnehmertag</Name><SellerIdentifier>SEM-05</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>64</LineIdentifier>
+    <Note>Teilnahme TN-05-07</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>760.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0418</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-26</StartDate><EndDate>2026-10-27</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>380.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Moderne Verwaltungs-Websites mit OpenCMS, je Teilnehmertag</Name><SellerIdentifier>SEM-05</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>65</LineIdentifier>
+    <Note>Teilnahme TN-05-08</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>760.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0418</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-26</StartDate><EndDate>2026-10-27</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>380.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Moderne Verwaltungs-Websites mit OpenCMS, je Teilnehmertag</Name><SellerIdentifier>SEM-05</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>66</LineIdentifier>
+    <Note>Teilnahme TN-05-09</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>760.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0418</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-26</StartDate><EndDate>2026-10-27</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>380.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Moderne Verwaltungs-Websites mit OpenCMS, je Teilnehmertag</Name><SellerIdentifier>SEM-05</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>67</LineIdentifier>
+    <Note>Teilnahme TN-05-10</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>760.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0418</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-26</StartDate><EndDate>2026-10-27</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>380.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Moderne Verwaltungs-Websites mit OpenCMS, je Teilnehmertag</Name><SellerIdentifier>SEM-05</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>68</LineIdentifier>
+    <Note>Teilnahme TN-05-11</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>760.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0418</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-26</StartDate><EndDate>2026-10-27</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>380.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Moderne Verwaltungs-Websites mit OpenCMS, je Teilnehmertag</Name><SellerIdentifier>SEM-05</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>69</LineIdentifier>
+    <Note>Teilnahme TN-05-12</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>760.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0418</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-26</StartDate><EndDate>2026-10-27</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>380.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Moderne Verwaltungs-Websites mit OpenCMS, je Teilnehmertag</Name><SellerIdentifier>SEM-05</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>70</LineIdentifier>
+    <Note>Teilnahme TN-05-13</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>760.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0418</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-26</StartDate><EndDate>2026-10-27</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>380.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Moderne Verwaltungs-Websites mit OpenCMS, je Teilnehmertag</Name><SellerIdentifier>SEM-05</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>71</LineIdentifier>
+    <Note>Teilnahme TN-05-14</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>760.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0418</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-26</StartDate><EndDate>2026-10-27</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>380.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Moderne Verwaltungs-Websites mit OpenCMS, je Teilnehmertag</Name><SellerIdentifier>SEM-05</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>72</LineIdentifier>
+    <Note>Teilnahme TN-05-15</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>760.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0418</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-26</StartDate><EndDate>2026-10-27</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>380.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Moderne Verwaltungs-Websites mit OpenCMS, je Teilnehmertag</Name><SellerIdentifier>SEM-05</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>73</LineIdentifier>
+    <Note>Teilnahme TN-05-16</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>760.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0418</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-26</StartDate><EndDate>2026-10-27</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>380.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Moderne Verwaltungs-Websites mit OpenCMS, je Teilnehmertag</Name><SellerIdentifier>SEM-05</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>74</LineIdentifier>
+    <Note>Teilnahme TN-05-17</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>760.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0418</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-26</StartDate><EndDate>2026-10-27</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>380.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Moderne Verwaltungs-Websites mit OpenCMS, je Teilnehmertag</Name><SellerIdentifier>SEM-05</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>75</LineIdentifier>
+    <Note>Teilnahme TN-05-18</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>760.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0418</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-26</StartDate><EndDate>2026-10-27</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>380.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Moderne Verwaltungs-Websites mit OpenCMS, je Teilnehmertag</Name><SellerIdentifier>SEM-05</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>76</LineIdentifier>
+    <Note>Teilnahme TN-06-01</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>390.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0412</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-29</StartDate><EndDate>2026-10-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>390.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar E-Rechnung für Rechnungsstellen, je Teilnehmertag</Name><SellerIdentifier>SEM-06</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>77</LineIdentifier>
+    <Note>Teilnahme TN-06-02</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>390.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0412</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-29</StartDate><EndDate>2026-10-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>390.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar E-Rechnung für Rechnungsstellen, je Teilnehmertag</Name><SellerIdentifier>SEM-06</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>78</LineIdentifier>
+    <Note>Teilnahme TN-06-03</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>390.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0412</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-29</StartDate><EndDate>2026-10-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>390.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar E-Rechnung für Rechnungsstellen, je Teilnehmertag</Name><SellerIdentifier>SEM-06</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>79</LineIdentifier>
+    <Note>Teilnahme TN-06-04</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>390.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0412</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-29</StartDate><EndDate>2026-10-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>390.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar E-Rechnung für Rechnungsstellen, je Teilnehmertag</Name><SellerIdentifier>SEM-06</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>80</LineIdentifier>
+    <Note>Teilnahme TN-06-05</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>390.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0412</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-29</StartDate><EndDate>2026-10-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>390.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar E-Rechnung für Rechnungsstellen, je Teilnehmertag</Name><SellerIdentifier>SEM-06</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>81</LineIdentifier>
+    <Note>Teilnahme TN-06-06</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>390.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0412</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-29</StartDate><EndDate>2026-10-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>390.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar E-Rechnung für Rechnungsstellen, je Teilnehmertag</Name><SellerIdentifier>SEM-06</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>82</LineIdentifier>
+    <Note>Teilnahme TN-06-07</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>390.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0412</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-29</StartDate><EndDate>2026-10-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>390.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar E-Rechnung für Rechnungsstellen, je Teilnehmertag</Name><SellerIdentifier>SEM-06</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>83</LineIdentifier>
+    <Note>Teilnahme TN-06-08</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>390.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0412</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-29</StartDate><EndDate>2026-10-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>390.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar E-Rechnung für Rechnungsstellen, je Teilnehmertag</Name><SellerIdentifier>SEM-06</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>84</LineIdentifier>
+    <Note>Teilnahme TN-06-09</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>390.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0412</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-29</StartDate><EndDate>2026-10-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>390.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar E-Rechnung für Rechnungsstellen, je Teilnehmertag</Name><SellerIdentifier>SEM-06</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>85</LineIdentifier>
+    <Note>Teilnahme TN-06-10</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>390.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0412</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-29</StartDate><EndDate>2026-10-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>390.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar E-Rechnung für Rechnungsstellen, je Teilnehmertag</Name><SellerIdentifier>SEM-06</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>86</LineIdentifier>
+    <Note>Teilnahme TN-06-11</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>390.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0412</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-29</StartDate><EndDate>2026-10-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>390.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar E-Rechnung für Rechnungsstellen, je Teilnehmertag</Name><SellerIdentifier>SEM-06</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>87</LineIdentifier>
+    <Note>Teilnahme TN-06-12</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>390.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0412</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-29</StartDate><EndDate>2026-10-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>390.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar E-Rechnung für Rechnungsstellen, je Teilnehmertag</Name><SellerIdentifier>SEM-06</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>88</LineIdentifier>
+    <Note>Teilnahme TN-06-13</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>390.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0412</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-29</StartDate><EndDate>2026-10-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>390.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar E-Rechnung für Rechnungsstellen, je Teilnehmertag</Name><SellerIdentifier>SEM-06</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>89</LineIdentifier>
+    <Note>Teilnahme TN-06-14</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>390.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0412</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-29</StartDate><EndDate>2026-10-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>390.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar E-Rechnung für Rechnungsstellen, je Teilnehmertag</Name><SellerIdentifier>SEM-06</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>90</LineIdentifier>
+    <Note>Teilnahme TN-06-15</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>390.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0412</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-29</StartDate><EndDate>2026-10-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>390.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar E-Rechnung für Rechnungsstellen, je Teilnehmertag</Name><SellerIdentifier>SEM-06</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>91</LineIdentifier>
+    <Note>Teilnahme TN-06-16</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>390.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0412</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-29</StartDate><EndDate>2026-10-29</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>390.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar E-Rechnung für Rechnungsstellen, je Teilnehmertag</Name><SellerIdentifier>SEM-06</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>92</LineIdentifier>
+    <Note>Teilnahme TN-07-01</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>720.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-03</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>360.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Cloud-Grundlagen für die Verwaltung, je Teilnehmertag</Name><SellerIdentifier>SEM-07</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>93</LineIdentifier>
+    <Note>Teilnahme TN-07-02</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>720.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-03</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>360.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Cloud-Grundlagen für die Verwaltung, je Teilnehmertag</Name><SellerIdentifier>SEM-07</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>94</LineIdentifier>
+    <Note>Teilnahme TN-07-03</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>720.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-03</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>360.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Cloud-Grundlagen für die Verwaltung, je Teilnehmertag</Name><SellerIdentifier>SEM-07</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>95</LineIdentifier>
+    <Note>Teilnahme TN-07-04</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>720.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-03</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>360.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Cloud-Grundlagen für die Verwaltung, je Teilnehmertag</Name><SellerIdentifier>SEM-07</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>96</LineIdentifier>
+    <Note>Teilnahme TN-07-05</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>720.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-03</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>360.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Cloud-Grundlagen für die Verwaltung, je Teilnehmertag</Name><SellerIdentifier>SEM-07</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>97</LineIdentifier>
+    <Note>Teilnahme TN-07-06</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>720.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-03</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>360.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Cloud-Grundlagen für die Verwaltung, je Teilnehmertag</Name><SellerIdentifier>SEM-07</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>98</LineIdentifier>
+    <Note>Teilnahme TN-07-07</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>720.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-03</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>360.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Cloud-Grundlagen für die Verwaltung, je Teilnehmertag</Name><SellerIdentifier>SEM-07</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>99</LineIdentifier>
+    <Note>Teilnahme TN-07-08</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>720.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-03</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>360.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Cloud-Grundlagen für die Verwaltung, je Teilnehmertag</Name><SellerIdentifier>SEM-07</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>100</LineIdentifier>
+    <Note>Teilnahme TN-07-09</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>720.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-03</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>360.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Cloud-Grundlagen für die Verwaltung, je Teilnehmertag</Name><SellerIdentifier>SEM-07</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>101</LineIdentifier>
+    <Note>Teilnahme TN-07-10</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>720.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-03</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>360.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Cloud-Grundlagen für die Verwaltung, je Teilnehmertag</Name><SellerIdentifier>SEM-07</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>102</LineIdentifier>
+    <Note>Teilnahme TN-07-11</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>720.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-03</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>360.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Cloud-Grundlagen für die Verwaltung, je Teilnehmertag</Name><SellerIdentifier>SEM-07</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>103</LineIdentifier>
+    <Note>Teilnahme TN-07-12</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>720.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-03</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>360.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Cloud-Grundlagen für die Verwaltung, je Teilnehmertag</Name><SellerIdentifier>SEM-07</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>104</LineIdentifier>
+    <Note>Teilnahme TN-07-13</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>720.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-03</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>360.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Cloud-Grundlagen für die Verwaltung, je Teilnehmertag</Name><SellerIdentifier>SEM-07</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>105</LineIdentifier>
+    <Note>Teilnahme TN-07-14</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>720.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-03</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>360.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Cloud-Grundlagen für die Verwaltung, je Teilnehmertag</Name><SellerIdentifier>SEM-07</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>106</LineIdentifier>
+    <Note>Teilnahme TN-08-01</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>1260.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-11</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>420.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Informationssicherheitsbeauftragte, Aufbaukurs, je Teilnehmertag</Name><SellerIdentifier>SEM-08</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>107</LineIdentifier>
+    <Note>Teilnahme TN-08-02</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>1260.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-11</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>420.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Informationssicherheitsbeauftragte, Aufbaukurs, je Teilnehmertag</Name><SellerIdentifier>SEM-08</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>108</LineIdentifier>
+    <Note>Teilnahme TN-08-03</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>1260.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-11</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>420.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Informationssicherheitsbeauftragte, Aufbaukurs, je Teilnehmertag</Name><SellerIdentifier>SEM-08</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>109</LineIdentifier>
+    <Note>Teilnahme TN-08-04</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>1260.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-11</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>420.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Informationssicherheitsbeauftragte, Aufbaukurs, je Teilnehmertag</Name><SellerIdentifier>SEM-08</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>110</LineIdentifier>
+    <Note>Teilnahme TN-08-05</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>1260.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-11</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>420.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Informationssicherheitsbeauftragte, Aufbaukurs, je Teilnehmertag</Name><SellerIdentifier>SEM-08</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>111</LineIdentifier>
+    <Note>Teilnahme TN-08-06</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>1260.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-11</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>420.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Informationssicherheitsbeauftragte, Aufbaukurs, je Teilnehmertag</Name><SellerIdentifier>SEM-08</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>112</LineIdentifier>
+    <Note>Teilnahme TN-08-07</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>1260.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-11</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>420.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Informationssicherheitsbeauftragte, Aufbaukurs, je Teilnehmertag</Name><SellerIdentifier>SEM-08</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>113</LineIdentifier>
+    <Note>Teilnahme TN-08-08</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>1260.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-11</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>420.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Informationssicherheitsbeauftragte, Aufbaukurs, je Teilnehmertag</Name><SellerIdentifier>SEM-08</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>114</LineIdentifier>
+    <Note>Teilnahme TN-08-09</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>1260.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-11</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>420.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Informationssicherheitsbeauftragte, Aufbaukurs, je Teilnehmertag</Name><SellerIdentifier>SEM-08</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>115</LineIdentifier>
+    <Note>Teilnahme TN-08-10</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>1260.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-11</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>420.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Informationssicherheitsbeauftragte, Aufbaukurs, je Teilnehmertag</Name><SellerIdentifier>SEM-08</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>116</LineIdentifier>
+    <Note>Teilnahme TN-08-11</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>1260.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-11</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>420.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Informationssicherheitsbeauftragte, Aufbaukurs, je Teilnehmertag</Name><SellerIdentifier>SEM-08</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>117</LineIdentifier>
+    <Note>Teilnahme TN-08-12</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>1260.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-11</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>420.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Informationssicherheitsbeauftragte, Aufbaukurs, je Teilnehmertag</Name><SellerIdentifier>SEM-08</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>118</LineIdentifier>
+    <Note>Teilnahme TN-09-01</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>740.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0418</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-17</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>370.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Prozessmodellierung mit BPMN, je Teilnehmertag</Name><SellerIdentifier>SEM-09</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>119</LineIdentifier>
+    <Note>Teilnahme TN-09-02</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>740.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0418</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-17</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>370.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Prozessmodellierung mit BPMN, je Teilnehmertag</Name><SellerIdentifier>SEM-09</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>120</LineIdentifier>
+    <Note>Teilnahme TN-09-03</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>740.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0418</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-17</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>370.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Prozessmodellierung mit BPMN, je Teilnehmertag</Name><SellerIdentifier>SEM-09</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>121</LineIdentifier>
+    <Note>Teilnahme TN-09-04</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>740.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0418</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-17</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>370.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Prozessmodellierung mit BPMN, je Teilnehmertag</Name><SellerIdentifier>SEM-09</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>122</LineIdentifier>
+    <Note>Teilnahme TN-09-05</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>740.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0418</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-17</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>370.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Prozessmodellierung mit BPMN, je Teilnehmertag</Name><SellerIdentifier>SEM-09</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>123</LineIdentifier>
+    <Note>Teilnahme TN-09-06</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>740.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0418</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-17</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>370.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Prozessmodellierung mit BPMN, je Teilnehmertag</Name><SellerIdentifier>SEM-09</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>124</LineIdentifier>
+    <Note>Teilnahme TN-09-07</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>740.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0418</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-17</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>370.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Prozessmodellierung mit BPMN, je Teilnehmertag</Name><SellerIdentifier>SEM-09</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>125</LineIdentifier>
+    <Note>Teilnahme TN-09-08</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>740.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0418</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-17</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>370.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Prozessmodellierung mit BPMN, je Teilnehmertag</Name><SellerIdentifier>SEM-09</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>126</LineIdentifier>
+    <Note>Teilnahme TN-09-09</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>740.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0418</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-17</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>370.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Prozessmodellierung mit BPMN, je Teilnehmertag</Name><SellerIdentifier>SEM-09</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>127</LineIdentifier>
+    <Note>Teilnahme TN-09-10</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>740.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0418</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-17</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>370.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Prozessmodellierung mit BPMN, je Teilnehmertag</Name><SellerIdentifier>SEM-09</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>128</LineIdentifier>
+    <Note>Teilnahme TN-09-11</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>740.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0418</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-17</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>370.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Prozessmodellierung mit BPMN, je Teilnehmertag</Name><SellerIdentifier>SEM-09</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>129</LineIdentifier>
+    <Note>Teilnahme TN-09-12</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>740.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0418</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-17</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>370.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Prozessmodellierung mit BPMN, je Teilnehmertag</Name><SellerIdentifier>SEM-09</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>130</LineIdentifier>
+    <Note>Teilnahme TN-09-13</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>740.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0418</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-17</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>370.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Prozessmodellierung mit BPMN, je Teilnehmertag</Name><SellerIdentifier>SEM-09</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>131</LineIdentifier>
+    <Note>Teilnahme TN-09-14</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>740.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0418</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-17</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>370.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Prozessmodellierung mit BPMN, je Teilnehmertag</Name><SellerIdentifier>SEM-09</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>132</LineIdentifier>
+    <Note>Teilnahme TN-09-15</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>740.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0418</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-17</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>370.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Prozessmodellierung mit BPMN, je Teilnehmertag</Name><SellerIdentifier>SEM-09</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>133</LineIdentifier>
+    <Note>Teilnahme TN-09-16</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>740.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0418</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-17</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>370.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Prozessmodellierung mit BPMN, je Teilnehmertag</Name><SellerIdentifier>SEM-09</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>134</LineIdentifier>
+    <Note>Teilnahme TN-09-17</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>740.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0418</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-17</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>370.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Prozessmodellierung mit BPMN, je Teilnehmertag</Name><SellerIdentifier>SEM-09</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>135</LineIdentifier>
+    <Note>Teilnahme TN-10-01</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>690.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0412</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-24</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>345.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Verwaltungsdigitalisierung nach OZG, je Teilnehmertag</Name><SellerIdentifier>SEM-10</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>136</LineIdentifier>
+    <Note>Teilnahme TN-10-02</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>690.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0412</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-24</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>345.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Verwaltungsdigitalisierung nach OZG, je Teilnehmertag</Name><SellerIdentifier>SEM-10</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>137</LineIdentifier>
+    <Note>Teilnahme TN-10-03</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>690.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0412</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-24</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>345.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Verwaltungsdigitalisierung nach OZG, je Teilnehmertag</Name><SellerIdentifier>SEM-10</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>138</LineIdentifier>
+    <Note>Teilnahme TN-10-04</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>690.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0412</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-24</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>345.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Verwaltungsdigitalisierung nach OZG, je Teilnehmertag</Name><SellerIdentifier>SEM-10</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>139</LineIdentifier>
+    <Note>Teilnahme TN-10-05</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>690.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0412</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-24</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>345.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Verwaltungsdigitalisierung nach OZG, je Teilnehmertag</Name><SellerIdentifier>SEM-10</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>140</LineIdentifier>
+    <Note>Teilnahme TN-10-06</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>690.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0412</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-24</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>345.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Verwaltungsdigitalisierung nach OZG, je Teilnehmertag</Name><SellerIdentifier>SEM-10</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>141</LineIdentifier>
+    <Note>Teilnahme TN-10-07</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>690.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0412</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-24</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>345.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Verwaltungsdigitalisierung nach OZG, je Teilnehmertag</Name><SellerIdentifier>SEM-10</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>142</LineIdentifier>
+    <Note>Teilnahme TN-10-08</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>690.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0412</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-24</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>345.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Verwaltungsdigitalisierung nach OZG, je Teilnehmertag</Name><SellerIdentifier>SEM-10</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>143</LineIdentifier>
+    <Note>Teilnahme TN-10-09</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>690.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0412</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-24</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>345.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Verwaltungsdigitalisierung nach OZG, je Teilnehmertag</Name><SellerIdentifier>SEM-10</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>144</LineIdentifier>
+    <Note>Teilnahme TN-10-10</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>690.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0412</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-24</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>345.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Verwaltungsdigitalisierung nach OZG, je Teilnehmertag</Name><SellerIdentifier>SEM-10</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>145</LineIdentifier>
+    <Note>Teilnahme TN-10-11</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>690.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0412</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-24</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>345.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Verwaltungsdigitalisierung nach OZG, je Teilnehmertag</Name><SellerIdentifier>SEM-10</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>146</LineIdentifier>
+    <Note>Teilnahme TN-10-12</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>690.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0412</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-24</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>345.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Verwaltungsdigitalisierung nach OZG, je Teilnehmertag</Name><SellerIdentifier>SEM-10</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>147</LineIdentifier>
+    <Note>Teilnahme TN-10-13</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>690.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0412</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-24</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>345.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Verwaltungsdigitalisierung nach OZG, je Teilnehmertag</Name><SellerIdentifier>SEM-10</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>148</LineIdentifier>
+    <Note>Teilnahme TN-10-14</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>690.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0412</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-24</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>345.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Verwaltungsdigitalisierung nach OZG, je Teilnehmertag</Name><SellerIdentifier>SEM-10</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>149</LineIdentifier>
+    <Note>Teilnahme TN-10-15</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>690.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0412</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-24</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>345.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Verwaltungsdigitalisierung nach OZG, je Teilnehmertag</Name><SellerIdentifier>SEM-10</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>150</LineIdentifier>
+    <Note>Teilnahme TN-11-01</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>360.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0418</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-26</StartDate><EndDate>2026-11-26</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>360.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Teams und Kollaboration in der Behörde, je Teilnehmertag</Name><SellerIdentifier>SEM-11</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>151</LineIdentifier>
+    <Note>Teilnahme TN-11-02</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>360.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0418</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-26</StartDate><EndDate>2026-11-26</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>360.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Teams und Kollaboration in der Behörde, je Teilnehmertag</Name><SellerIdentifier>SEM-11</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>152</LineIdentifier>
+    <Note>Teilnahme TN-11-03</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>360.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0418</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-26</StartDate><EndDate>2026-11-26</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>360.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Teams und Kollaboration in der Behörde, je Teilnehmertag</Name><SellerIdentifier>SEM-11</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>153</LineIdentifier>
+    <Note>Teilnahme TN-11-04</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>360.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0418</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-26</StartDate><EndDate>2026-11-26</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>360.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Teams und Kollaboration in der Behörde, je Teilnehmertag</Name><SellerIdentifier>SEM-11</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>154</LineIdentifier>
+    <Note>Teilnahme TN-11-05</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>360.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0418</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-26</StartDate><EndDate>2026-11-26</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>360.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Teams und Kollaboration in der Behörde, je Teilnehmertag</Name><SellerIdentifier>SEM-11</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>155</LineIdentifier>
+    <Note>Teilnahme TN-11-06</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>360.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0418</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-26</StartDate><EndDate>2026-11-26</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>360.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Teams und Kollaboration in der Behörde, je Teilnehmertag</Name><SellerIdentifier>SEM-11</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>156</LineIdentifier>
+    <Note>Teilnahme TN-11-07</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>360.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0418</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-26</StartDate><EndDate>2026-11-26</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>360.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Teams und Kollaboration in der Behörde, je Teilnehmertag</Name><SellerIdentifier>SEM-11</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>157</LineIdentifier>
+    <Note>Teilnahme TN-11-08</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>360.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0418</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-26</StartDate><EndDate>2026-11-26</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>360.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Teams und Kollaboration in der Behörde, je Teilnehmertag</Name><SellerIdentifier>SEM-11</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>158</LineIdentifier>
+    <Note>Teilnahme TN-11-09</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>360.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0418</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-26</StartDate><EndDate>2026-11-26</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>360.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Teams und Kollaboration in der Behörde, je Teilnehmertag</Name><SellerIdentifier>SEM-11</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>159</LineIdentifier>
+    <Note>Teilnahme TN-11-10</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>360.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0418</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-26</StartDate><EndDate>2026-11-26</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>360.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Teams und Kollaboration in der Behörde, je Teilnehmertag</Name><SellerIdentifier>SEM-11</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>160</LineIdentifier>
+    <Note>Teilnahme TN-11-11</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>360.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0418</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-26</StartDate><EndDate>2026-11-26</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>360.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Teams und Kollaboration in der Behörde, je Teilnehmertag</Name><SellerIdentifier>SEM-11</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>161</LineIdentifier>
+    <Note>Teilnahme TN-11-12</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>360.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0418</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-26</StartDate><EndDate>2026-11-26</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>360.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Teams und Kollaboration in der Behörde, je Teilnehmertag</Name><SellerIdentifier>SEM-11</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>162</LineIdentifier>
+    <Note>Teilnahme TN-11-13</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>360.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0418</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-26</StartDate><EndDate>2026-11-26</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>360.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Teams und Kollaboration in der Behörde, je Teilnehmertag</Name><SellerIdentifier>SEM-11</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>163</LineIdentifier>
+    <Note>Teilnahme TN-12-01</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>1185.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0421</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-24</StartDate><EndDate>2026-11-26</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>395.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Datenanalyse mit Python für Fachreferate, je Teilnehmertag</Name><SellerIdentifier>SEM-12</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>164</LineIdentifier>
+    <Note>Teilnahme TN-12-02</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>1185.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0421</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-24</StartDate><EndDate>2026-11-26</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>395.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Datenanalyse mit Python für Fachreferate, je Teilnehmertag</Name><SellerIdentifier>SEM-12</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>165</LineIdentifier>
+    <Note>Teilnahme TN-12-03</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>1185.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0421</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-24</StartDate><EndDate>2026-11-26</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>395.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Datenanalyse mit Python für Fachreferate, je Teilnehmertag</Name><SellerIdentifier>SEM-12</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>166</LineIdentifier>
+    <Note>Teilnahme TN-12-04</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>1185.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0421</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-24</StartDate><EndDate>2026-11-26</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>395.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Datenanalyse mit Python für Fachreferate, je Teilnehmertag</Name><SellerIdentifier>SEM-12</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>167</LineIdentifier>
+    <Note>Teilnahme TN-12-05</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>1185.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0421</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-24</StartDate><EndDate>2026-11-26</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>395.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Datenanalyse mit Python für Fachreferate, je Teilnehmertag</Name><SellerIdentifier>SEM-12</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>168</LineIdentifier>
+    <Note>Teilnahme TN-12-06</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>1185.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0421</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-24</StartDate><EndDate>2026-11-26</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>395.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Datenanalyse mit Python für Fachreferate, je Teilnehmertag</Name><SellerIdentifier>SEM-12</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>169</LineIdentifier>
+    <Note>Teilnahme TN-12-07</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>1185.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0421</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-24</StartDate><EndDate>2026-11-26</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>395.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Datenanalyse mit Python für Fachreferate, je Teilnehmertag</Name><SellerIdentifier>SEM-12</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>170</LineIdentifier>
+    <Note>Teilnahme TN-12-08</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>1185.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0421</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-24</StartDate><EndDate>2026-11-26</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>395.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Datenanalyse mit Python für Fachreferate, je Teilnehmertag</Name><SellerIdentifier>SEM-12</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>171</LineIdentifier>
+    <Note>Teilnahme TN-12-09</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>1185.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0421</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-24</StartDate><EndDate>2026-11-26</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>395.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Datenanalyse mit Python für Fachreferate, je Teilnehmertag</Name><SellerIdentifier>SEM-12</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>172</LineIdentifier>
+    <Note>Teilnahme TN-12-10</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>1185.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0421</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-24</StartDate><EndDate>2026-11-26</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>395.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Datenanalyse mit Python für Fachreferate, je Teilnehmertag</Name><SellerIdentifier>SEM-12</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>173</LineIdentifier>
+    <Note>Teilnahme TN-12-11</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>1185.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0421</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-24</StartDate><EndDate>2026-11-26</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>395.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Datenanalyse mit Python für Fachreferate, je Teilnehmertag</Name><SellerIdentifier>SEM-12</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>174</LineIdentifier>
+    <Note>Teilnahme TN-12-12</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>1185.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0421</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-24</StartDate><EndDate>2026-11-26</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>395.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Datenanalyse mit Python für Fachreferate, je Teilnehmertag</Name><SellerIdentifier>SEM-12</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>175</LineIdentifier>
+    <Note>Teilnahme TN-12-13</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>1185.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0421</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-24</StartDate><EndDate>2026-11-26</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>395.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Datenanalyse mit Python für Fachreferate, je Teilnehmertag</Name><SellerIdentifier>SEM-12</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>176</LineIdentifier>
+    <Note>Teilnahme TN-12-14</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>1185.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0421</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-24</StartDate><EndDate>2026-11-26</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>395.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Datenanalyse mit Python für Fachreferate, je Teilnehmertag</Name><SellerIdentifier>SEM-12</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>177</LineIdentifier>
+    <Note>Teilnahme TN-12-15</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>1185.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0421</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-24</StartDate><EndDate>2026-11-26</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>395.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Datenanalyse mit Python für Fachreferate, je Teilnehmertag</Name><SellerIdentifier>SEM-12</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>178</LineIdentifier>
+    <Note>Teilnahme TN-12-16</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>1185.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0421</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-24</StartDate><EndDate>2026-11-26</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>395.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Datenanalyse mit Python für Fachreferate, je Teilnehmertag</Name><SellerIdentifier>SEM-12</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>179</LineIdentifier>
+    <Note>Teilnahme TN-12-17</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>1185.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0421</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-24</StartDate><EndDate>2026-11-26</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>395.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Datenanalyse mit Python für Fachreferate, je Teilnehmertag</Name><SellerIdentifier>SEM-12</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>180</LineIdentifier>
+    <Note>Teilnahme TN-12-18</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>DAY</UnitCode>
+    <NetAmount>1185.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0421</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-11-24</StartDate><EndDate>2026-11-26</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>395.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Seminar Datenanalyse mit Python für Fachreferate, je Teilnehmertag</Name><SellerIdentifier>SEM-12</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>181</LineIdentifier>
+    <Quantity>38</Quantity>
+    <UnitCode>LH</UnitCode>
+    <NetAmount>5510.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0433</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-01</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>145.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Einzelcoaching Projektleitungen</Name><SellerIdentifier>SEM-CO</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>182</LineIdentifier>
+    <Quantity>84</Quantity>
+    <UnitCode>MON</UnitCode>
+    <NetAmount>1596.00</NetAmount>
+    <BuyerAccountingReference>Kap. 0604 Tit. 525 01, Ref. 0412</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2026-10-01</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>19.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>E-Learning-Zugang, je Nutzer und Monat</Name><SellerIdentifier>SEM-EL</SellerIdentifier></ItemInformation>
+  </Line>
+</BillingDocument>

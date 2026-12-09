@@ -2741,6 +2741,25 @@ var scenarios = []scenario{
 		{name: "payment-means-code", about: "the set-off under the payment means code ZZ, which UNTDID 4461 does not list (mutually defined is ZZZ)",
 			edits: []edit{{"<PaymentMeansCode>ZZZ</PaymentMeansCode>", "<PaymentMeansCode>ZZ</PaymentMeansCode>"}}, expect: rulesFor("BR-CL-16")},
 	}},
+	// The profile XRECHNUNG of ZUGFeRD from a Belgian seller to a German
+	// federal office: 182 lines, one per participant and seminar in days
+	// (DAY) with the seminar's dates as line period, labour hours (LH) and
+	// months (MON), all under the reverse charge; the seller reached by its
+	// Belgian enterprise number as electronic address (EAS 0208).
+	{name: "xrechnung-2026-pdf-belgian-seminars-reverse-charge-eas-0208-182-lines", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: vatKey("BE0476218530", "2026/F/01187"), pdf: &scenarioPDF{"xrechnung.xml", "XRECHNUNG"}, variants: []scenarioVariant{
+		{name: "seller-address-scheme", about: "the seller's enterprise number as electronic address (BT-34) under the scheme KBO, the code of the EAS list is 0208",
+			edits: []edit{{`<ElectronicAddress schemeID="0208">`, `<ElectronicAddress schemeID="KBO">`}}, expect: rulesFor("BR-CL-25")},
+		{name: "seller-legal-scheme", about: "the seller's enterprise number as legal registration (BT-30) under the scheme KBO, which ISO 6523 does not list",
+			edits: []edit{{`<LegalRegistrationIdentifier schemeID="0208">`, `<LegalRegistrationIdentifier schemeID="KBO">`}}, expect: rulesFor("BR-CL-11")},
+		{name: "seller-vat-check", about: "a Belgian VAT identifier of the seller with wrong check digits",
+			edits: []edit{{"<VATIdentifier>BE0476218530</VATIdentifier>", "<VATIdentifier>BE0476218531</VATIdentifier>"}}, expect: rulesFor("BR-INVOCHECK-2")},
+		{name: "buyer-vat", about: "the reverse charge without the VAT identifier of the buyer (BT-48)",
+			edits: []edit{{"<VATIdentifier>DE273846156</VATIdentifier>", ""}}, expect: rulesFor("BR-AE-02")},
+		{name: "buyer-reference", about: "an XRechnung without the Leitweg-ID as buyer reference (BT-10)",
+			edits: []edit{{"<BuyerReference>991-33518-27</BuyerReference>", ""}}, expect: rulesFor("BR-DE-15"), reject: true},
+		{name: "day-unit", about: "the seminar days of line 1 in a unit of no list (TAG, the code of Rec 20 is DAY)",
+			edits: []edit{{"<Note>Teilnahme TN-01-01</Note>\n    <Quantity>2</Quantity>\n    <UnitCode>DAY</UnitCode>", "<Note>Teilnahme TN-01-01</Note>\n    <Quantity>2</Quantity>\n    <UnitCode>TAG</UnitCode>"}}, expect: rulesFor("BR-CL-23")},
+	}},
 	// Sub-lines in CII as the profile EXTENDED of ZUGFeRD writes them
 	// (ram:ParentLineID, ram:LineStatusReasonCode GROUP and DETAIL), written
 	// by hand in a PDF: the group lines carry no amount, so EN 16931, which

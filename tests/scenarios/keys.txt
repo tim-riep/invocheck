@@ -320,6 +320,9 @@ xrechnung-2026-mobile-devices-13b-mixed/valid-cii.xml	VAT	DE274619034	NL-RE-2026
 xrechnung-2026-mobile-devices-13b-mixed/valid-ubl.xml	VAT	DE274619034	NL-RE-2026-11-2207
 xrechnung-2026-park-tree-care-felling-list/valid-cii.xml	VAT	DE297318461	BP-2026-0318
 xrechnung-2026-park-tree-care-felling-list/valid-ubl.xml	VAT	DE297318461	BP-2026-0318
+xrechnung-2026-pdf-belgian-seminars-reverse-charge-eas-0208-182-lines/valid-cii.pdf	VAT	BE0476218530	2026/F/01187
+xrechnung-2026-pdf-belgian-seminars-reverse-charge-eas-0208-182-lines/valid-cii.xml	VAT	BE0476218530	2026/F/01187
+xrechnung-2026-pdf-belgian-seminars-reverse-charge-eas-0208-182-lines/valid-ubl.xml	VAT	BE0476218530	2026/F/01187
 xrechnung-2026-pdf-fuel-card-fleet-discount-credit-note-210-lines/valid-cii.pdf	VAT	DE287461930	GS-TK-2026-11-0087
 xrechnung-2026-pdf-fuel-card-fleet-discount-credit-note-210-lines/valid-cii.xml	VAT	DE287461930	GS-TK-2026-11-0087
 xrechnung-2026-pdf-fuel-card-fleet-discount-credit-note-210-lines/valid-ubl.xml	VAT	DE287461930	GS-TK-2026-11-0087
