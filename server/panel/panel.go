@@ -122,12 +122,24 @@ type Panel struct {
 	mail *imail.Poller
 	// notify sends the tenants' e-mail notifications (nil: none).
 	notify *notify.Notifier
+	// notifyTests bounds the test mails of a tenant (review BW3).
+	notifyTests *auth.Limiter
 	// mailRedirectURI is the redirect URI of the mailbox sign-ins.
 	mailRedirectURI func(*http.Request) string
 }
 
 // SetNotify gives the settings page the e-mail notifications.
-func (p *Panel) SetNotify(n *notify.Notifier) { p.notify = n }
+func (p *Panel) SetNotify(n *notify.Notifier) {
+	p.notify, p.notifyTests = n, auth.NewLimiter(NotifyTestBurst, NotifyTestEvery)
+}
+
+// A tenant's owners send NotifyTestBurst test mails at once and one
+// every NotifyTestEvery after them: the addresses are theirs to choose,
+// the server is the platform's.
+const (
+	NotifyTestBurst = 3
+	NotifyTestEvery = 10 * time.Minute
+)
 
 // Routes returns the patterns of the panel's pages ("GET /panel/jobs/{id}"),
 // without the static files and the fallback; the tenant isolation test

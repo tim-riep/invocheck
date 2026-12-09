@@ -840,6 +840,11 @@ func (p *Panel) notifyTest(w http.ResponseWriter, r *http.Request, rq *request) 
 		p.settingsView(w, rq, http.StatusConflict, "", text(rq.lang, "settings.notify_nobody"), "")
 		return
 	}
+	if !p.notifyTests.Allow(strconv.FormatInt(t.ID, 10)) {
+		w.Header().Set("Retry-After", strconv.Itoa(int(NotifyTestEvery/time.Second)))
+		p.settingsView(w, rq, http.StatusTooManyRequests, "", text(rq.lang, "settings.notify_too_many"), "")
+		return
+	}
 	if err := p.notify.Test(r.Context(), to); err != nil {
 		p.o.Log.Warn("panel: a test notification failed", "tenant", t.Slug, "error", err.Error())
 		p.settingsView(w, rq, http.StatusBadGateway, "", text(rq.lang, "settings.notify_failed"), "")

@@ -116,6 +116,19 @@ func TestPanelNotifySettings(t *testing.T) {
 	if tn, _ = f.db.Tenant(ctx, acme.ID); tn.Settings.Notify != store.NotifyOff || tn.Settings.NotifyTo != nil {
 		t.Fatalf("settings off %+v", tn.Settings)
 	}
+	// Test mails are bounded per tenant (review BW3): a third one, then
+	// no more.
+	resp, body = b.post("/acme/panel/settings", url.Values{"language": {"en"}, "notify": {""}})
+	wantStatus(t, "owners again", resp, body, 200)
+	resp, body = b.post("/acme/panel/settings/notify-test", nil)
+	wantStatus(t, "third test", resp, body, 200)
+	resp, body = b.post("/acme/panel/settings/notify-test", nil)
+	wantStatus(t, "fourth test", resp, body, 429)
+	if m := rl.mails(); len(m) != 3 {
+		t.Fatalf("test mails: %d", len(m))
+	}
+	resp, body = b.post("/acme/panel/settings", url.Values{"language": {"en"}, "notify": {"off"}})
+	wantStatus(t, "off again", resp, body, 200)
 	es, _ := f.db.AuditEvents(ctx, store.AuditFilter{Tenant: acme.ID, Action: store.AuditSettings, Limit: 5})
 	if len(es) == 0 || !strings.Contains(es[0].Detail, "notify=off") {
 		t.Errorf("audit %+v", es)
