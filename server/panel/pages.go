@@ -32,6 +32,10 @@ import (
 // Verdicts in the order the dashboard shows them.
 var verdicts = []string{"valid", "invalid", "reject", "unchecked"}
 
+// jobVerdicts are the verdicts of the job list's filter: those and
+// both invalid and rejected (store.VerdictProblem).
+var jobVerdicts = append(verdicts[:len(verdicts):len(verdicts)], store.VerdictProblem)
+
 func (p *Panel) dashboard(w http.ResponseWriter, r *http.Request, rq *request) {
 	js, err := p.o.Jobs.List(r.Context(), rq.tenant.ID, store.JobFilter{Limit: 10})
 	if err != nil {
@@ -203,7 +207,7 @@ func jobFilter(q url.Values) store.JobFilter {
 		}
 		return ""
 	}
-	f := store.JobFilter{Mode: pick("mode", jobModes), State: pick("state", jobStates), Verdict: pick("verdict", verdicts)}
+	f := store.JobFilter{Mode: pick("mode", jobModes), State: pick("state", jobStates), Verdict: pick("verdict", jobVerdicts)}
 	f.Query = strings.TrimSpace(q.Get("q"))
 	if len(f.Query) > maxQuery {
 		f.Query = strings.ToValidUTF8(f.Query[:maxQuery], "")
@@ -290,7 +294,7 @@ func (p *Panel) jobsPage(w http.ResponseWriter, r *http.Request, rq *request) {
 	v := p.view(rq, "jobs")
 	v.Data = map[string]any{"Jobs": js, "Next": next, "TTL": formatTTL(ttl), "Filter": f,
 		"CSV":   template.URL(filterQuery(f).Encode()),
-		"Modes": jobModes, "States": jobStates, "Verdicts": verdicts,
+		"Modes": jobModes, "States": jobStates, "Verdicts": jobVerdicts,
 		"Repeats": []string{store.RepeatOnly, store.RepeatNone}, "Origins": jobOrigins,
 		"Handled": []string{store.HandledNone, store.HandledOnly}, "Users": users,
 		"Assignees": []string{assigneeMe, store.AssigneeNone, store.AssigneeAny},

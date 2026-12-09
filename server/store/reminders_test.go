@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"errors"
+	"fmt"
 	"testing"
 	"time"
 )
@@ -96,10 +97,10 @@ func TestReminders(t *testing.T) {
 	}
 }
 
-// OpenUnassigned lists the tenant's checks that ended invalid, assigned
-// to nobody, not handled and not expired, the oldest first, with the
-// count of all; not valid, rejected, unfinished, assigned, handled,
-// expired or other tenants' checks.
+// OpenUnassigned lists the tenant's checks that ended invalid or
+// rejected, assigned to nobody, not handled and not expired, the oldest
+// first, with the count of all; not valid, unfinished, assigned,
+// handled, expired or other tenants' checks.
 func TestOpenUnassigned(t *testing.T) {
 	d := open(t)
 	ctx := context.Background()
@@ -146,8 +147,19 @@ func TestOpenUnassigned(t *testing.T) {
 	}
 	now = now.Add(2 * time.Minute) // u5 is past its expiry
 	js, total, err := d.OpenUnassigned(ctx, acme.ID, 2)
-	if err != nil || total != 3 || len(js) != 2 || js[0].ID != "u0" || js[1].ID != "u2" {
+	// A rejected check needs someone as much as an invalid one (review
+	// CH1: it was left out).
+	if err != nil || total != 4 || len(js) != 2 || js[0].ID != "u0" || js[1].ID != "u7" {
 		t.Fatalf("OpenUnassigned = %v, %d, %v", js, total, err)
+	}
+	// The job list's filter VerdictProblem finds the same checks.
+	l, err := d.Jobs(ctx, acme.ID, JobFilter{Verdict: VerdictProblem, Handled: HandledNone, Assignee: AssigneeNone, Limit: 10})
+	var ids []string
+	for _, j := range l {
+		ids = append(ids, j.ID)
+	}
+	if err != nil || fmt.Sprint(ids) != "[u1 u2 u5 u7 u0]" {
+		t.Errorf("VerdictProblem = %v, %v", ids, err)
 	}
 	if js, total, _ := d.OpenUnassigned(ctx, beta.ID, 0); len(js) != 0 || total != 1 {
 		t.Errorf("beta: %v, %d", js, total)

@@ -206,6 +206,17 @@ func TestHandledByCorrection(t *testing.T) {
 	if resp := f.apiJSON(t, "GET", "acme", "/jobs?handled=false&verdict=invalid", "", &l); resp.StatusCode != 200 || len(l.Jobs) != 1 || l.Jobs[0].ID != bad {
 		t.Fatalf("open invalid after reopening: %d %+v", resp.StatusCode, l.Jobs)
 	}
+	// verdict=problem: the invalid and the rejected checks (review CH1).
+	l = api.ListResponse{}
+	if resp := f.apiJSON(t, "GET", "acme", "/jobs?handled=false&verdict=problem", "", &l); resp.StatusCode != 200 || len(l.Jobs) != 1 || l.Jobs[0].ID != bad {
+		t.Fatalf("open problems: %d %+v", resp.StatusCode, l.Jobs)
+	}
+	if _, body := b.get("/acme/panel/jobs?handled=no&verdict=problem"); !strings.Contains(body, bad) || !strings.Contains(body, `<option value="problem" selected>invalid or rejected</option>`) {
+		t.Fatalf("panel's open problems:\n%.3000s", body)
+	}
+	if resp := f.apiJSON(t, "GET", "acme", "/jobs?verdict=problems", "", nil); resp.StatusCode != 400 {
+		t.Fatalf("unknown verdict: %d", resp.StatusCode)
+	}
 
 	// The owner turns it off: the next correction leaves the check open.
 	ob := f.english(t)

@@ -146,22 +146,22 @@ func TestReminderMailUnassigned(t *testing.T) {
 		t.Errorf("subject %q", r.Subject)
 	}
 	for _, want := range []string{"1 check of Beta GmbH in invocheck is assigned to you", "- a.xml, Check j1 (since 2026-12-07)\n",
-		"4 invalid checks of Beta GmbH are assigned to nobody and not handled yet, the oldest first:\n\n- R-7, Zeta, invalid, Check u1\n  https://p.test/beta/panel/jobs/u1\n- b.xml, Check u2\n",
-		"- and 2 more\n", "The open invalid checks without anyone responsible in the panel:\nhttps://p.test/beta/panel/jobs?assignee=none&handled=no&verdict=invalid",
-		"or invalid checks to nobody"} {
+		"4 invalid or rejected checks of Beta GmbH are assigned to nobody and not handled yet, the oldest first:\n\n- R-7, Zeta, invalid, Check u1\n  https://p.test/beta/panel/jobs/u1\n- b.xml, Check u2\n",
+		"- and 2 more\n", "The open invalid or rejected checks without anyone responsible in the panel:\nhttps://p.test/beta/panel/jobs?assignee=none&handled=no&verdict=problem",
+		"or invalid or rejected checks to nobody"} {
 		if !strings.Contains(r.Text, want) {
 			t.Errorf("no %q in\n%s", want, r.Text)
 		}
 	}
 	r = n.Reminder("en", "beta", "Beta GmbH", "bob@beta.test", nil, 0, true, ujs[:1], 1)
-	if r.Subject != "invocheck: 1 open invalid check of Beta GmbH without anyone responsible" ||
+	if r.Subject != "invocheck: 1 open invalid or rejected check of Beta GmbH without anyone responsible" ||
 		!strings.Contains(r.Text, "No check of Beta GmbH in invocheck is assigned to you and not handled.") ||
-		!strings.Contains(r.Text, "1 invalid check of Beta GmbH is assigned to nobody") || strings.Contains(r.Text, "assignee=me") {
+		!strings.Contains(r.Text, "1 invalid or rejected check of Beta GmbH is assigned to nobody") || strings.Contains(r.Text, "assignee=me") {
 		t.Errorf("mail %+v", r)
 	}
 	r = New(Options{}).Reminder("de", "beta", "Beta GmbH", "bob@beta.test", nil, 0, true, ujs, 2)
-	if r.Subject != "invocheck: 2 offene ungültige Prüfungen von Beta GmbH ohne Zuständigen" ||
-		!strings.Contains(r.Text, "2 ungültige Prüfungen von Beta GmbH sind niemandem zugewiesen") || strings.Contains(r.Text, "https://") {
+	if r.Subject != "invocheck: 2 offene ungültige oder abgewiesene Prüfungen von Beta GmbH ohne Zuständigen" ||
+		!strings.Contains(r.Text, "2 ungültige oder abgewiesene Prüfungen von Beta GmbH sind niemandem zugewiesen") || strings.Contains(r.Text, "https://") {
 		t.Errorf("German mail %+v", r)
 	}
 }
@@ -199,7 +199,7 @@ func TestReminderSweepUnassigned(t *testing.T) {
 	n.Sweep(ctx)
 	got := received()
 	if len(got) != 1 || !strings.HasPrefix(got[0], "bob@acme.example ") ||
-		!strings.Contains(got[0], "Subject: invocheck: 2 open invalid checks of Acme GmbH without anyone") {
+		!strings.Contains(got[0], "Subject: invocheck: 2 open invalid or rejected checks of Acme GmbH") {
 		t.Fatalf("mails on Wednesday: %v", got)
 	}
 	d.AssignJob(ctx, tn.ID, fmt.Sprintf("%026d", 1), "ann@acme.example", "bob@acme.example")

@@ -45,7 +45,7 @@ func TestReminderPanel(t *testing.T) {
 		t.Error("the owner's reminder is on as well")
 	}
 	resp, body = b.post("/acme/panel/account/reminder", url.Values{"reminder": {"unassigned"}})
-	if resp.StatusCode != http.StatusOK || !strings.Contains(body, "and of the open invalid checks assigned to nobody") || !strings.Contains(body, `name="reminder" value="unassigned" checked`) {
+	if resp.StatusCode != http.StatusOK || !strings.Contains(body, "and of the open invalid or rejected checks assigned to nobody") || !strings.Contains(body, `name="reminder" value="unassigned" checked`) {
 		t.Fatalf("with unassigned: %s\n%s", resp.Status, body)
 	}
 	if level, _ := f.db.UserReminder(ctx, member.TenantID, member.ID); level != store.ReminderUnassigned {
@@ -61,7 +61,7 @@ func TestReminderPanel(t *testing.T) {
 	if err != nil || len(evs) != 3 || evs[0].Detail != "reminder off" || evs[1].Detail != "reminder on with the checks assigned to nobody" || evs[2].Detail != "reminder on" || evs[2].Actor != "member@acme.test" {
 		t.Fatalf("audit %v, %v", evs, err)
 	}
-	if _, body := b.get("/acme/panel/jobs"); !strings.Contains(body, `jobs?assignee=none&amp;handled=no&amp;verdict=invalid">without anyone responsible</a>`) {
+	if _, body := b.get("/acme/panel/jobs"); !strings.Contains(body, `jobs?assignee=none&amp;handled=no&amp;verdict=problem">without anyone responsible</a>`) {
 		t.Errorf("no link to the open invalid checks without anyone responsible:\n%s", body)
 	}
 	o := f.english(t)

@@ -15,7 +15,7 @@ const (
 	ReminderOff  = 0 // no reminder
 	ReminderMine = 1 // the checks assigned to the user and not handled
 	// ReminderUnassigned: the user's own open checks and the tenant's
-	// open invalid checks assigned to nobody (OpenUnassigned).
+	// open invalid or rejected checks assigned to nobody (OpenUnassigned).
 	ReminderUnassigned = 2
 )
 
@@ -76,12 +76,13 @@ func (d *DB) ReminderUsers(ctx context.Context, tenantID int64) ([]ReminderUser,
 	return us, rows.Err()
 }
 
-// OpenUnassigned returns the tenant's checks that ended invalid, are
+// OpenUnassigned returns the tenant's checks that ended invalid or
+// rejected (VerdictProblem), are
 // not handled and assigned to nobody, which are still in the buffer, the
 // oldest first, at most limit of them, and how many there are in all:
 // the panel's open invalid checks without anyone responsible.
 func (d *DB) OpenUnassigned(ctx context.Context, tenantID int64, limit int) ([]*Job, int, error) {
-	where := `WHERE j.tenant_id = ? AND j.assignee_id = 0 AND j.handled_at = 0 AND j.state = ? AND j.verdict = 'invalid' AND NOT ` + pastExpiry
+	where := `WHERE j.tenant_id = ? AND j.assignee_id = 0 AND j.handled_at = 0 AND j.state = ? AND j.verdict IN ('invalid', 'reject') AND NOT ` + pastExpiry
 	return d.openJobs(ctx, where, []any{tenantID, StateDone, d.now()}, limit)
 }
 

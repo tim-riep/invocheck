@@ -301,8 +301,14 @@ func (d *DB) Job(ctx context.Context, tenantID int64, id string) (*Job, error) {
 }
 
 // JobFilter narrows Jobs.
+// VerdictProblem is the JobFilter.Verdict of the checks that need
+// someone: invalid or rejected (the verdicts that assign a check by its
+// seller and that the reminder of checks assigned to nobody lists).
+const VerdictProblem = "problem"
+
 type JobFilter struct {
-	// Mode, State and Verdict, if not empty, must match.
+	// Mode, State and Verdict, if not empty, must match; the Verdict
+	// VerdictProblem matches both invalid and reject.
 	Mode, State, Verdict string
 	// Query, if not empty, must be found (ignoring case) in the invoice
 	// number, the seller's or buyer's name or the input's file name.
@@ -392,7 +398,11 @@ func (d *DB) Jobs(ctx context.Context, tenantID int64, f JobFilter) ([]*Job, err
 	if f.Mode != "" {
 		where, args = append(where, "j.mode = ?"), append(args, f.Mode)
 	}
-	if f.Verdict != "" {
+	switch f.Verdict {
+	case "":
+	case VerdictProblem:
+		where = append(where, "j.verdict IN ('invalid', 'reject')")
+	default:
 		where, args = append(where, "j.verdict = ?"), append(args, f.Verdict)
 	}
 	switch f.Origin {

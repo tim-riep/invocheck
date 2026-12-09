@@ -484,9 +484,9 @@ func (o Options) list(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	switch f.Verdict {
-	case "", "valid", "invalid", "reject", "unchecked":
+	case "", "valid", "invalid", "reject", "unchecked", store.VerdictProblem:
 	default:
-		httpx.Error(w, http.StatusBadRequest, "bad_request", "verdict: use valid, invalid, reject or unchecked")
+		httpx.Error(w, http.StatusBadRequest, "bad_request", "verdict: use valid, invalid, reject, unchecked or problem")
 		return
 	}
 	// One more than the page tells whether there is a next page.

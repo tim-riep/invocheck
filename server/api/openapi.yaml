@@ -274,8 +274,11 @@ paths:
           schema: {$ref: "#/components/schemas/JobStatus"}
         - name: verdict
           in: query
-          description: Only finished jobs with this verdict.
-          schema: {$ref: "#/components/schemas/Verdict"}
+          description: Only finished jobs with this verdict; problem for both invalid and reject.
+          schema:
+            oneOf:
+              - {$ref: "#/components/schemas/Verdict"}
+              - {type: string, enum: [problem]}
         - name: q
           in: query
           description: >-
