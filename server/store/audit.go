@@ -72,6 +72,8 @@ const (
 	AuditSellerContactDel  = "seller_contact.delete"
 	AuditDomainChange      = "domain.change"
 	AuditJobDelete         = "job.delete"
+	AuditJobHandled        = "job.handled"
+	AuditJobReopen         = "job.reopen"
 	AuditBackup            = "db.backup"
 	AuditReconcile         = "retention.reconcile"
 	AuditEncrypt           = "retention.encrypt"

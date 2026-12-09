@@ -59,6 +59,8 @@ type Job struct {
 	// repeat. It is read, not stored, so it names a check still in the
 	// jobs table (also an expired one).
 	RepeatOf string
+	// Handled, if not nil, says a user marked the check as dealt with.
+	Handled *Handled
 }
 
 // MeasureMode is the mode the job's check is counted in: "mail" for a
@@ -173,7 +175,7 @@ func (v Invoice) search() string {
 const jobCols = `j.id, j.tenant_id, t.slug, j.mode, j.state, j.language, j.html, j.input_size, j.input_name,
 	j.attempts, j.created_at, j.started_at, j.finished_at, j.expires_at, j.verdict, j.valid, j.format,
 	j.en16931, j.cius, j.duration_ms, j.error, j.callback_url, j.batch_id, j.batch_pos, j.count_key, j.origin,
-	j.inv_number, j.inv_date, j.inv_type, j.inv_currency, j.inv_seller, j.inv_buyer, j.inv_amount, ` + repeatOf
+	j.inv_number, j.inv_date, j.inv_type, j.inv_currency, j.inv_seller, j.inv_buyer, j.inv_amount, j.handled_at, j.handled_by, j.handled_note, ` + repeatOf
 
 // earlierSameKey is the condition of a job e of j's tenant with j's
 // counting key that came before j (by creation time, then id).
@@ -191,11 +193,14 @@ func scanJob(row interface{ Scan(...any) error }) (*Job, error) {
 	var created, expires int64
 	var started, finished, durMS sql.NullInt64
 	var valid sql.NullBool
+	var handledAt int64
+	var handled Handled
 	err := row.Scan(&j.ID, &j.TenantID, &j.TenantSlug, &j.Mode, &j.State, &j.Language, &j.HTML, &j.InputSize,
 		&j.InputName, &j.Attempts, &created, &started, &finished, &expires, &j.Summary.Verdict, &valid,
 		&j.Summary.Format, &j.Summary.EN16931, &j.Summary.CIUS, &durMS, &j.Error, &j.CallbackURL, &j.BatchID, &j.BatchPos, &j.Summary.Key, &j.Origin,
 		&j.Summary.Invoice.Number, &j.Summary.Invoice.Date, &j.Summary.Invoice.Type, &j.Summary.Invoice.Currency,
-		&j.Summary.Invoice.Seller, &j.Summary.Invoice.Buyer, &j.Summary.Invoice.Amount, &j.RepeatOf)
+		&j.Summary.Invoice.Seller, &j.Summary.Invoice.Buyer, &j.Summary.Invoice.Amount,
+		&handledAt, &handled.By, &handled.Note, &j.RepeatOf)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound
 	}
@@ -205,6 +210,10 @@ func scanJob(row interface{ Scan(...any) error }) (*Job, error) {
 	j.CreatedAt = time.Unix(created, 0).UTC()
 	j.ExpiresAt = time.Unix(expires, 0).UTC()
 	j.StartedAt, j.FinishedAt = nullTime(started), nullTime(finished)
+	if handledAt != 0 {
+		handled.At = time.Unix(handledAt, 0).UTC()
+		j.Handled = &handled
+	}
 	if valid.Valid {
 		j.Summary.Valid = &valid.Bool
 	}
@@ -295,6 +304,9 @@ type JobFilter struct {
 	// invoice (the same counting key, the job itself included) are
 	// listed; none if it has no key or is not the tenant's.
 	SameAs string
+	// Handled, if HandledOnly, keeps the checks marked as handled, if
+	// HandledNone the others.
+	Handled string
 	// Before is the cursor of the previous page's last job (JobCursor),
 	// or that job's id: the page starts after it. The cursor holds the
 	// job's creation time, so it stays good when that job is deleted or
@@ -385,6 +397,12 @@ func (d *DB) Jobs(ctx context.Context, tenantID int64, f JobFilter) ([]*Job, err
 		where = append(where, "j.count_key <> '' AND EXISTS (SELECT 1 FROM jobs e WHERE "+earlierSameKey+")")
 	case RepeatNone:
 		where = append(where, "NOT (j.count_key <> '' AND EXISTS (SELECT 1 FROM jobs e WHERE "+earlierSameKey+"))")
+	}
+	switch f.Handled {
+	case HandledOnly:
+		where = append(where, "j.handled_at <> 0")
+	case HandledNone:
+		where = append(where, "j.handled_at = 0")
 	}
 	if f.SameAs != "" {
 		where = append(where, "j.count_key <> '' AND j.count_key = (SELECT s.count_key FROM jobs s WHERE s.tenant_id = ? AND s.id = ?)")
