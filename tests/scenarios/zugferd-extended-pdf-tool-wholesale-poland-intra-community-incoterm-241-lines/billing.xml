@@ -1,0 +1,2503 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A tool wholesaler in Chemnitz bills a Polish machine builder for the
+     first equipment of its new plant in Gliwice in a ZUGFeRD invoice of
+     the profile EXTENDED embedded in a PDF (factur-x.xml): 232 lines of
+     goods as an intra-community supply (K) with customs tariff number and
+     country of origin, screws and O-rings priced per thousand (NAR, base
+     quantity 1000), gloves in pairs (PR), grinding wheels per case (XCS),
+     bar steel by weight, a new outlet discount (66) on every ninth line,
+     an Incoterm discount (70) on the document, packing (PC), freight (FC)
+     and transport insurance (no reason code) charged in K, and nine lines of
+     commissioning and training on site under the reverse charge (AE).
+     An advance of 20,000.00 is deducted. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>WZC-2026-11-7731</DocumentNumber>
+  <IssueDate>2026-11-30</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-30</PaymentDueDate>
+  <BuyerReference>Zakup techniczny / Werk Gliwice</BuyerReference>
+  <ProjectReference>GLW-ERSTAUSSTATTUNG</ProjectReference>
+  <ContractReference>RV-WZC-PL-2026-02</ContractReference>
+  <PurchaseOrderReference>ZAM/2026/10/0418</PurchaseOrderReference>
+  <SalesOrderReference>AB-26-55210</SalesOrderReference>
+  <PaymentTerms>Zahlbar innerhalb von 30 Tagen netto. Anzahlung vom 12.10.2026 (Rechnung WZC-2026-10-6120) abgezogen. Lieferbedingung DAP Gliwice (Incoterms 2020).</PaymentTerms>
+  <Note><SubjectCode>AAI</SubjectCode><Content>Steuerfreie innergemeinschaftliche Lieferung; für die Leistungen vor Ort Steuerschuldnerschaft des Leistungsempfängers.</Content></Note>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended</SpecificationIdentifier></ProcessControl>
+  <PrecedingDocument><Reference>WZC-2026-10-6120</Reference><IssueDate>2026-10-12</IssueDate></PrecedingDocument>
+  <Seller>
+    <Name>Werkzeugcenter Chemnitz GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 33187</LegalRegistrationIdentifier>
+    <VATIdentifier>DE284715932</VATIdentifier>
+    <ElectronicAddress schemeID="EM">rechnung@werkzeugcenter-chemnitz.example</ElectronicAddress>
+    <PostalAddress><Line1>Annaberger Straße 240</Line1><City>Chemnitz</City><PostCode>09125</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Export Osteuropa</ContactPoint><Telephone>+49 371 5208 410</Telephone><Email>export@werkzeugcenter-chemnitz.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Śląskie Zakłady Maszynowe sp. z o.o.</Name>
+    <VATIdentifier>PL6312738109</VATIdentifier>
+    <ElectronicAddress schemeID="EM">faktury@szm-gliwice.example</ElectronicAddress>
+    <PostalAddress><Line1>ul. Bojkowska 37</Line1><City>Gliwice</City><PostCode>44-100</PostCode><CountryCode>PL</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <RecipientName>Śląskie Zakłady Maszynowe, Werk II</RecipientName>
+    <ActualDeliveryDate>2026-11-13</ActualDeliveryDate>
+    <Address><Line1>ul. Portowa 12</Line1><City>Gliwice</City><PostCode>44-102</PostCode><CountryCode>PL</CountryCode></Address>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>WZC-2026-11-7731</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE72870500003510248317</AccountIdentifier><AccountName>Werkzeugcenter Chemnitz GmbH</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>11834.74</Amount><BaseAmount>788982.35</BaseAmount><Percentage>1.5</Percentage><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate><Reason>Incoterm-Rabatt DAP statt DDP</Reason><ReasonCode>70</ReasonCode></DocumentAllowance>
+  <DocumentCharge><Amount>486.00</Amount><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate><Reason>Verpackung Exportpaletten</Reason><ReasonCode>PC</ReasonCode></DocumentCharge>
+  <DocumentCharge><Amount>1240.00</Amount><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate><Reason>Fracht Chemnitz-Gliwice</Reason><ReasonCode>FC</ReasonCode></DocumentCharge>
+  <DocumentCharge><Amount>1972.46</Amount><BaseAmount>788982.35</BaseAmount><Percentage>0.25</Percentage><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate><Reason>Transportversicherung</Reason></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>798518.35</LineNetTotal>
+    <AllowanceTotal>11834.74</AllowanceTotal>
+    <ChargeTotal>3698.46</ChargeTotal>
+    <TotalWithoutVAT>790382.07</TotalWithoutVAT>
+    <VATTotal>0.00</VATTotal>
+    <TotalWithVAT>790382.07</TotalWithVAT>
+    <PaidAmount>20000.00</PaidAmount>
+    <AmountDue>770382.07</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>780846.07</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Steuerfreie innergemeinschaftliche Lieferung nach § 4 Nr. 1 Buchst. b UStG</ExemptionReason><ExemptionReasonCode>VATEX-EU-IC</ExemptionReasonCode></VATBreakdown>
+  <VATBreakdown><TaxableAmount>9536.00</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Steuerschuldnerschaft des Leistungsempfängers</ExemptionReason><ExemptionReasonCode>VATEX-EU-AE</ExemptionReasonCode></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>1000</Quantity>
+    <UnitCode>NAR</UnitCode>
+    <NetAmount>143.91</NetAmount>
+    <PurchaseOrderLineReference>10</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>143.91</NetPrice><BaseQuantity>1000</BaseQuantity><BaseQuantityUnitCode>NAR</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Zylinderschraube ISO 4762 M5 x 20, 12.9</Name><SellerIdentifier>WZ-36386</SellerIdentifier><ClassificationIdentifier schemeID="HS">731815</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>208</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>963.04</NetAmount>
+    <PurchaseOrderLineReference>20</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.63</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Kühlschmierstoff-Konzentrat, Fass 208 l</Name><SellerIdentifier>WZ-33417</SellerIdentifier><ClassificationIdentifier schemeID="HS">340319</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>2302</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>6952.04</NetAmount>
+    <PurchaseOrderLineReference>30</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>3.02</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Rundmaterial 42CrMo4, Ø16 mm</Name><SellerIdentifier>WZ-37632</SellerIdentifier><ClassificationIdentifier schemeID="HS">722830</ClassificationIdentifier><OriginCountryCode>PL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>16</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>8696.96</NetAmount>
+    <PurchaseOrderLineReference>40</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>543.56</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Präzisions-Schraubstock 160 mm</Name><SellerIdentifier>WZ-38780</SellerIdentifier><ClassificationIdentifier schemeID="HS">820570</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1004</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Quantity>9</Quantity>
+    <UnitCode>XCS</UnitCode>
+    <NetAmount>795.96</NetAmount>
+    <PurchaseOrderLineReference>50</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>88.44</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Schleifscheibe 125 x 22,23 mm, Karton zu 25</Name><SellerIdentifier>WZ-35579</SellerIdentifier><ClassificationIdentifier schemeID="HS">680422</ClassificationIdentifier><OriginCountryCode>AT</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>6</LineIdentifier>
+    <Quantity>43</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>5736.63</NetAmount>
+    <PurchaseOrderLineReference>60</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>133.41</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Messschieber digital 150 mm, IP67</Name><SellerIdentifier>WZ-32542</SellerIdentifier><ClassificationIdentifier schemeID="HS">901780</ClassificationIdentifier><OriginCountryCode>JP</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>7</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>166.02</NetAmount>
+    <PurchaseOrderLineReference>70</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>83.01</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Messschieber digital 150 mm, IP67</Name><SellerIdentifier>WZ-36923</SellerIdentifier><ClassificationIdentifier schemeID="HS">901780</ClassificationIdentifier><OriginCountryCode>JP</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>8</LineIdentifier>
+    <Quantity>44</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>463.32</NetAmount>
+    <PurchaseOrderLineReference>80</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>10.53</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Wendeschneidplatte CNMG 120408, Sorte P25</Name><SellerIdentifier>WZ-37425</SellerIdentifier><ClassificationIdentifier schemeID="HS">820900</ClassificationIdentifier><OriginCountryCode>SE</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1008</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>9</LineIdentifier>
+    <Quantity>56</Quantity>
+    <UnitCode>XCS</UnitCode>
+    <NetAmount>4580.52</NetAmount>
+    <PurchaseOrderLineReference>90</PurchaseOrderLineReference>
+    <Allowance><Amount>241.08</Amount><BaseAmount>4821.60</BaseAmount><Percentage>5</Percentage><Reason>Eröffnungsrabatt Werk Gliwice</Reason><ReasonCode>66</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>86.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Schleifscheibe 125 x 22,23 mm, Karton zu 25</Name><SellerIdentifier>WZ-39386</SellerIdentifier><ClassificationIdentifier schemeID="HS">680422</ClassificationIdentifier><OriginCountryCode>AT</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>10</LineIdentifier>
+    <Quantity>500</Quantity>
+    <UnitCode>NAR</UnitCode>
+    <NetAmount>56.27</NetAmount>
+    <PurchaseOrderLineReference>100</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>112.53</NetPrice><BaseQuantity>1000</BaseQuantity><BaseQuantityUnitCode>NAR</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>O-Ring NBR 70, 20 x 2 mm</Name><SellerIdentifier>WZ-39055</SellerIdentifier><ClassificationIdentifier schemeID="HS">401693</ClassificationIdentifier><OriginCountryCode>IT</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>11</LineIdentifier>
+    <Quantity>60</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>334.80</NetAmount>
+    <PurchaseOrderLineReference>110</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>5.58</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Schutzhandschuhe Schnittschutz Stufe C</Name><SellerIdentifier>WZ-35192</SellerIdentifier><ClassificationIdentifier schemeID="HS">611610</ClassificationIdentifier><OriginCountryCode>PK</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>12</LineIdentifier>
+    <Quantity>41</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>5700.64</NetAmount>
+    <PurchaseOrderLineReference>120</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>139.04</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Messschieber digital 150 mm, IP67</Name><SellerIdentifier>WZ-36409</SellerIdentifier><ClassificationIdentifier schemeID="HS">901780</ClassificationIdentifier><OriginCountryCode>JP</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1012</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>13</LineIdentifier>
+    <Quantity>47</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>378.82</NetAmount>
+    <PurchaseOrderLineReference>130</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>8.06</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Wendeschneidplatte CNMG 120408, Sorte P25</Name><SellerIdentifier>WZ-35686</SellerIdentifier><ClassificationIdentifier schemeID="HS">820900</ClassificationIdentifier><OriginCountryCode>SE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>14</LineIdentifier>
+    <Quantity>5000</Quantity>
+    <UnitCode>NAR</UnitCode>
+    <NetAmount>225.20</NetAmount>
+    <PurchaseOrderLineReference>140</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>45.04</NetPrice><BaseQuantity>1000</BaseQuantity><BaseQuantityUnitCode>NAR</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Zylinderschraube ISO 4762 M10 x 16, 12.9</Name><SellerIdentifier>WZ-38646</SellerIdentifier><ClassificationIdentifier schemeID="HS">731815</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>15</LineIdentifier>
+    <Quantity>56</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>6207.60</NetAmount>
+    <PurchaseOrderLineReference>150</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>110.85</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Messschieber digital 150 mm, IP67</Name><SellerIdentifier>WZ-33459</SellerIdentifier><ClassificationIdentifier schemeID="HS">901780</ClassificationIdentifier><OriginCountryCode>JP</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>16</LineIdentifier>
+    <Quantity>500</Quantity>
+    <UnitCode>NAR</UnitCode>
+    <NetAmount>88.38</NetAmount>
+    <PurchaseOrderLineReference>160</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>176.75</NetPrice><BaseQuantity>1000</BaseQuantity><BaseQuantityUnitCode>NAR</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>O-Ring NBR 70, 6 x 2 mm</Name><SellerIdentifier>WZ-37454</SellerIdentifier><ClassificationIdentifier schemeID="HS">401693</ClassificationIdentifier><OriginCountryCode>IT</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1016</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>17</LineIdentifier>
+    <Quantity>2000</Quantity>
+    <UnitCode>NAR</UnitCode>
+    <NetAmount>245.80</NetAmount>
+    <PurchaseOrderLineReference>170</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>122.90</NetPrice><BaseQuantity>1000</BaseQuantity><BaseQuantityUnitCode>NAR</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Zylinderschraube ISO 4762 M6 x 20, 12.9</Name><SellerIdentifier>WZ-36486</SellerIdentifier><ClassificationIdentifier schemeID="HS">731815</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>18</LineIdentifier>
+    <Quantity>40</Quantity>
+    <UnitCode>XCS</UnitCode>
+    <NetAmount>2526.62</NetAmount>
+    <PurchaseOrderLineReference>180</PurchaseOrderLineReference>
+    <Allowance><Amount>132.98</Amount><BaseAmount>2659.60</BaseAmount><Percentage>5</Percentage><Reason>Eröffnungsrabatt Werk Gliwice</Reason><ReasonCode>66</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>66.49</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Schleifscheibe 125 x 22,23 mm, Karton zu 25</Name><SellerIdentifier>WZ-37065</SellerIdentifier><ClassificationIdentifier schemeID="HS">680422</ClassificationIdentifier><OriginCountryCode>AT</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>19</LineIdentifier>
+    <Quantity>29</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>17795.27</NetAmount>
+    <PurchaseOrderLineReference>190</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>613.63</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Präzisions-Schraubstock 160 mm</Name><SellerIdentifier>WZ-31922</SellerIdentifier><ClassificationIdentifier schemeID="HS">820570</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>20</LineIdentifier>
+    <Quantity>1000</Quantity>
+    <UnitCode>NAR</UnitCode>
+    <NetAmount>66.36</NetAmount>
+    <PurchaseOrderLineReference>200</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>66.36</NetPrice><BaseQuantity>1000</BaseQuantity><BaseQuantityUnitCode>NAR</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>O-Ring NBR 70, 25 x 2 mm</Name><SellerIdentifier>WZ-32948</SellerIdentifier><ClassificationIdentifier schemeID="HS">401693</ClassificationIdentifier><OriginCountryCode>IT</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1020</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>21</LineIdentifier>
+    <Quantity>50</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1236.00</NetAmount>
+    <PurchaseOrderLineReference>210</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>24.72</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Spannzange ER32, Ø20 mm</Name><SellerIdentifier>WZ-35219</SellerIdentifier><ClassificationIdentifier schemeID="HS">846620</ClassificationIdentifier><OriginCountryCode>CH</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>22</LineIdentifier>
+    <Quantity>24.5</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>2474.01</NetAmount>
+    <PurchaseOrderLineReference>220</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>100.98</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Linearführungsschiene, Länge nach Zuschnitt</Name><SellerIdentifier>WZ-37344</SellerIdentifier><ClassificationIdentifier schemeID="HS">848299</ClassificationIdentifier><OriginCountryCode>JP</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>23</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>XCS</UnitCode>
+    <NetAmount>160.44</NetAmount>
+    <PurchaseOrderLineReference>230</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>80.22</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Schleifscheibe 125 x 22,23 mm, Karton zu 25</Name><SellerIdentifier>WZ-32381</SellerIdentifier><ClassificationIdentifier schemeID="HS">680422</ClassificationIdentifier><OriginCountryCode>AT</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>24</LineIdentifier>
+    <Quantity>56</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>5535.60</NetAmount>
+    <PurchaseOrderLineReference>240</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>98.85</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Messschieber digital 150 mm, IP67</Name><SellerIdentifier>WZ-39273</SellerIdentifier><ClassificationIdentifier schemeID="HS">901780</ClassificationIdentifier><OriginCountryCode>JP</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1024</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>25</LineIdentifier>
+    <Quantity>58</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>394.40</NetAmount>
+    <PurchaseOrderLineReference>250</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>6.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Schutzhandschuhe Schnittschutz Stufe C</Name><SellerIdentifier>WZ-32569</SellerIdentifier><ClassificationIdentifier schemeID="HS">611610</ClassificationIdentifier><OriginCountryCode>PK</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>26</LineIdentifier>
+    <Quantity>991.8</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>3253.10</NetAmount>
+    <PurchaseOrderLineReference>260</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>3.28</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Rundmaterial 42CrMo4, Ø10 mm</Name><SellerIdentifier>WZ-36198</SellerIdentifier><ClassificationIdentifier schemeID="HS">722830</ClassificationIdentifier><OriginCountryCode>PL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>27</LineIdentifier>
+    <Quantity>5</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>38.85</NetAmount>
+    <PurchaseOrderLineReference>270</PurchaseOrderLineReference>
+    <Allowance><Amount>2.05</Amount><BaseAmount>40.90</BaseAmount><Percentage>5</Percentage><Reason>Eröffnungsrabatt Werk Gliwice</Reason><ReasonCode>66</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>8.18</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Schutzhandschuhe Schnittschutz Stufe C</Name><SellerIdentifier>WZ-37299</SellerIdentifier><ClassificationIdentifier schemeID="HS">611610</ClassificationIdentifier><OriginCountryCode>PK</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>28</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>920.70</NetAmount>
+    <PurchaseOrderLineReference>280</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>92.07</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Hartmetall-Schaftfräser Ø25 mm, 4 Schneiden</Name><SellerIdentifier>WZ-36219</SellerIdentifier><ClassificationIdentifier schemeID="HS">820770</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1028</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>29</LineIdentifier>
+    <Quantity>47</Quantity>
+    <UnitCode>XCS</UnitCode>
+    <NetAmount>2787.10</NetAmount>
+    <PurchaseOrderLineReference>290</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>59.30</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Schleifscheibe 125 x 22,23 mm, Karton zu 25</Name><SellerIdentifier>WZ-37698</SellerIdentifier><ClassificationIdentifier schemeID="HS">680422</ClassificationIdentifier><OriginCountryCode>AT</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>30</LineIdentifier>
+    <Quantity>42</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>343.98</NetAmount>
+    <PurchaseOrderLineReference>300</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>8.19</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Wendeschneidplatte CNMG 120408, Sorte P25</Name><SellerIdentifier>WZ-39841</SellerIdentifier><ClassificationIdentifier schemeID="HS">820900</ClassificationIdentifier><OriginCountryCode>SE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>31</LineIdentifier>
+    <Quantity>44</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>443.96</NetAmount>
+    <PurchaseOrderLineReference>310</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>10.09</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Schutzhandschuhe Schnittschutz Stufe C</Name><SellerIdentifier>WZ-32766</SellerIdentifier><ClassificationIdentifier schemeID="HS">611610</ClassificationIdentifier><OriginCountryCode>PK</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>32</LineIdentifier>
+    <Quantity>5</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>38.45</NetAmount>
+    <PurchaseOrderLineReference>320</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>7.69</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Wendeschneidplatte CNMG 120408, Sorte P25</Name><SellerIdentifier>WZ-37016</SellerIdentifier><ClassificationIdentifier schemeID="HS">820900</ClassificationIdentifier><OriginCountryCode>SE</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1032</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>33</LineIdentifier>
+    <Quantity>500</Quantity>
+    <UnitCode>NAR</UnitCode>
+    <NetAmount>54.81</NetAmount>
+    <PurchaseOrderLineReference>330</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>109.62</NetPrice><BaseQuantity>1000</BaseQuantity><BaseQuantityUnitCode>NAR</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Zylinderschraube ISO 4762 M6 x 25, 12.9</Name><SellerIdentifier>WZ-36272</SellerIdentifier><ClassificationIdentifier schemeID="HS">731815</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>34</LineIdentifier>
+    <Quantity>9.5</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>1142.28</NetAmount>
+    <PurchaseOrderLineReference>340</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>120.24</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Linearführungsschiene, Länge nach Zuschnitt</Name><SellerIdentifier>WZ-31619</SellerIdentifier><ClassificationIdentifier schemeID="HS">848299</ClassificationIdentifier><OriginCountryCode>JP</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>35</LineIdentifier>
+    <Quantity>162</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>764.64</NetAmount>
+    <PurchaseOrderLineReference>350</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.72</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Rundmaterial 42CrMo4, Ø12 mm</Name><SellerIdentifier>WZ-34281</SellerIdentifier><ClassificationIdentifier schemeID="HS">722830</ClassificationIdentifier><OriginCountryCode>PL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>36</LineIdentifier>
+    <Quantity>21</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>463.64</NetAmount>
+    <PurchaseOrderLineReference>360</PurchaseOrderLineReference>
+    <Allowance><Amount>24.40</Amount><BaseAmount>488.04</BaseAmount><Percentage>5</Percentage><Reason>Eröffnungsrabatt Werk Gliwice</Reason><ReasonCode>66</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>23.24</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Spannzange ER32, Ø6 mm</Name><SellerIdentifier>WZ-31298</SellerIdentifier><ClassificationIdentifier schemeID="HS">846620</ClassificationIdentifier><OriginCountryCode>CH</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1036</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>37</LineIdentifier>
+    <Quantity>42</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>5689.32</NetAmount>
+    <PurchaseOrderLineReference>370</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>135.46</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Messschieber digital 150 mm, IP67</Name><SellerIdentifier>WZ-39887</SellerIdentifier><ClassificationIdentifier schemeID="HS">901780</ClassificationIdentifier><OriginCountryCode>JP</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>38</LineIdentifier>
+    <Quantity>28</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>201.32</NetAmount>
+    <PurchaseOrderLineReference>380</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>7.19</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Schutzhandschuhe Schnittschutz Stufe C</Name><SellerIdentifier>WZ-35196</SellerIdentifier><ClassificationIdentifier schemeID="HS">611610</ClassificationIdentifier><OriginCountryCode>PK</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>39</LineIdentifier>
+    <Quantity>57</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>5465.16</NetAmount>
+    <PurchaseOrderLineReference>390</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>95.88</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Hartmetall-Schaftfräser Ø25 mm, 4 Schneiden</Name><SellerIdentifier>WZ-36418</SellerIdentifier><ClassificationIdentifier schemeID="HS">820770</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>40</LineIdentifier>
+    <Quantity>5000</Quantity>
+    <UnitCode>NAR</UnitCode>
+    <NetAmount>332.20</NetAmount>
+    <PurchaseOrderLineReference>400</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>66.44</NetPrice><BaseQuantity>1000</BaseQuantity><BaseQuantityUnitCode>NAR</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>O-Ring NBR 70, 12 x 2 mm</Name><SellerIdentifier>WZ-37371</SellerIdentifier><ClassificationIdentifier schemeID="HS">401693</ClassificationIdentifier><OriginCountryCode>IT</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1040</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>41</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>17.13</NetAmount>
+    <PurchaseOrderLineReference>410</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>5.71</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Wendeschneidplatte CNMG 120408, Sorte P25</Name><SellerIdentifier>WZ-37214</SellerIdentifier><ClassificationIdentifier schemeID="HS">820900</ClassificationIdentifier><OriginCountryCode>SE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>42</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>71.04</NetAmount>
+    <PurchaseOrderLineReference>420</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>5.92</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Schutzhandschuhe Schnittschutz Stufe C</Name><SellerIdentifier>WZ-38041</SellerIdentifier><ClassificationIdentifier schemeID="HS">611610</ClassificationIdentifier><OriginCountryCode>PK</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>43</LineIdentifier>
+    <Quantity>59</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>7362.02</NetAmount>
+    <PurchaseOrderLineReference>430</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>124.78</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Messschieber digital 150 mm, IP67</Name><SellerIdentifier>WZ-36218</SellerIdentifier><ClassificationIdentifier schemeID="HS">901780</ClassificationIdentifier><OriginCountryCode>JP</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>44</LineIdentifier>
+    <Quantity>15</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1238.25</NetAmount>
+    <PurchaseOrderLineReference>440</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>82.55</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Messschieber digital 150 mm, IP67</Name><SellerIdentifier>WZ-31330</SellerIdentifier><ClassificationIdentifier schemeID="HS">901780</ClassificationIdentifier><OriginCountryCode>JP</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1044</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>45</LineIdentifier>
+    <Quantity>55</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>4002.87</NetAmount>
+    <PurchaseOrderLineReference>450</PurchaseOrderLineReference>
+    <Allowance><Amount>210.68</Amount><BaseAmount>4213.55</BaseAmount><Percentage>5</Percentage><Reason>Eröffnungsrabatt Werk Gliwice</Reason><ReasonCode>66</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>76.61</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Hartmetall-Schaftfräser Ø12 mm, 4 Schneiden</Name><SellerIdentifier>WZ-34583</SellerIdentifier><ClassificationIdentifier schemeID="HS">820770</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>46</LineIdentifier>
+    <Quantity>1000</Quantity>
+    <UnitCode>NAR</UnitCode>
+    <NetAmount>169.75</NetAmount>
+    <PurchaseOrderLineReference>460</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>169.75</NetPrice><BaseQuantity>1000</BaseQuantity><BaseQuantityUnitCode>NAR</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>O-Ring NBR 70, 12 x 2 mm</Name><SellerIdentifier>WZ-37508</SellerIdentifier><ClassificationIdentifier schemeID="HS">401693</ClassificationIdentifier><OriginCountryCode>IT</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>47</LineIdentifier>
+    <Quantity>47</Quantity>
+    <UnitCode>XCS</UnitCode>
+    <NetAmount>2933.74</NetAmount>
+    <PurchaseOrderLineReference>470</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>62.42</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Schleifscheibe 125 x 22,23 mm, Karton zu 25</Name><SellerIdentifier>WZ-39482</SellerIdentifier><ClassificationIdentifier schemeID="HS">680422</ClassificationIdentifier><OriginCountryCode>AT</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>48</LineIdentifier>
+    <Quantity>5</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>198.95</NetAmount>
+    <PurchaseOrderLineReference>480</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>39.79</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Hartmetall-Schaftfräser Ø25 mm, 4 Schneiden</Name><SellerIdentifier>WZ-32179</SellerIdentifier><ClassificationIdentifier schemeID="HS">820770</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1048</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>49</LineIdentifier>
+    <Quantity>14</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>256.34</NetAmount>
+    <PurchaseOrderLineReference>490</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>18.31</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Spannzange ER32, Ø20 mm</Name><SellerIdentifier>WZ-33528</SellerIdentifier><ClassificationIdentifier schemeID="HS">846620</ClassificationIdentifier><OriginCountryCode>CH</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>50</LineIdentifier>
+    <Quantity>53</Quantity>
+    <UnitCode>XCS</UnitCode>
+    <NetAmount>3760.88</NetAmount>
+    <PurchaseOrderLineReference>500</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>70.96</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Schleifscheibe 125 x 22,23 mm, Karton zu 25</Name><SellerIdentifier>WZ-33295</SellerIdentifier><ClassificationIdentifier schemeID="HS">680422</ClassificationIdentifier><OriginCountryCode>AT</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>51</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1777.08</NetAmount>
+    <PurchaseOrderLineReference>510</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>592.36</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Präzisions-Schraubstock 160 mm</Name><SellerIdentifier>WZ-31167</SellerIdentifier><ClassificationIdentifier schemeID="HS">820570</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>52</LineIdentifier>
+    <Quantity>2000</Quantity>
+    <UnitCode>NAR</UnitCode>
+    <NetAmount>426.32</NetAmount>
+    <PurchaseOrderLineReference>520</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>213.16</NetPrice><BaseQuantity>1000</BaseQuantity><BaseQuantityUnitCode>NAR</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>O-Ring NBR 70, 12 x 2 mm</Name><SellerIdentifier>WZ-35890</SellerIdentifier><ClassificationIdentifier schemeID="HS">401693</ClassificationIdentifier><OriginCountryCode>IT</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1052</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>53</LineIdentifier>
+    <Quantity>39</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>331.89</NetAmount>
+    <PurchaseOrderLineReference>530</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>8.51</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Schutzhandschuhe Schnittschutz Stufe C</Name><SellerIdentifier>WZ-38852</SellerIdentifier><ClassificationIdentifier schemeID="HS">611610</ClassificationIdentifier><OriginCountryCode>PK</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>54</LineIdentifier>
+    <Quantity>56</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>27451.73</NetAmount>
+    <PurchaseOrderLineReference>540</PurchaseOrderLineReference>
+    <Allowance><Amount>1444.83</Amount><BaseAmount>28896.56</BaseAmount><Percentage>5</Percentage><Reason>Eröffnungsrabatt Werk Gliwice</Reason><ReasonCode>66</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>516.01</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Präzisions-Schraubstock 160 mm</Name><SellerIdentifier>WZ-34725</SellerIdentifier><ClassificationIdentifier schemeID="HS">820570</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>55</LineIdentifier>
+    <Quantity>208</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>879.84</NetAmount>
+    <PurchaseOrderLineReference>550</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.23</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Kühlschmierstoff-Konzentrat, Fass 208 l</Name><SellerIdentifier>WZ-36388</SellerIdentifier><ClassificationIdentifier schemeID="HS">340319</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>56</LineIdentifier>
+    <Quantity>416</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>2055.04</NetAmount>
+    <PurchaseOrderLineReference>560</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.94</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Kühlschmierstoff-Konzentrat, Fass 208 l</Name><SellerIdentifier>WZ-32152</SellerIdentifier><ClassificationIdentifier schemeID="HS">340319</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1056</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>57</LineIdentifier>
+    <Quantity>1000</Quantity>
+    <UnitCode>NAR</UnitCode>
+    <NetAmount>194.46</NetAmount>
+    <PurchaseOrderLineReference>570</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>194.46</NetPrice><BaseQuantity>1000</BaseQuantity><BaseQuantityUnitCode>NAR</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>O-Ring NBR 70, 16 x 2 mm</Name><SellerIdentifier>WZ-39041</SellerIdentifier><ClassificationIdentifier schemeID="HS">401693</ClassificationIdentifier><OriginCountryCode>IT</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>58</LineIdentifier>
+    <Quantity>1962</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>5591.70</NetAmount>
+    <PurchaseOrderLineReference>580</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.85</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Rundmaterial 42CrMo4, Ø8 mm</Name><SellerIdentifier>WZ-32092</SellerIdentifier><ClassificationIdentifier schemeID="HS">722830</ClassificationIdentifier><OriginCountryCode>PL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>59</LineIdentifier>
+    <Quantity>9</Quantity>
+    <UnitCode>XCS</UnitCode>
+    <NetAmount>607.86</NetAmount>
+    <PurchaseOrderLineReference>590</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>67.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Schleifscheibe 125 x 22,23 mm, Karton zu 25</Name><SellerIdentifier>WZ-36918</SellerIdentifier><ClassificationIdentifier schemeID="HS">680422</ClassificationIdentifier><OriginCountryCode>AT</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>60</LineIdentifier>
+    <Quantity>5000</Quantity>
+    <UnitCode>NAR</UnitCode>
+    <NetAmount>665.90</NetAmount>
+    <PurchaseOrderLineReference>600</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>133.18</NetPrice><BaseQuantity>1000</BaseQuantity><BaseQuantityUnitCode>NAR</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Zylinderschraube ISO 4762 M10 x 25, 12.9</Name><SellerIdentifier>WZ-34320</SellerIdentifier><ClassificationIdentifier schemeID="HS">731815</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1060</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>61</LineIdentifier>
+    <Quantity>500</Quantity>
+    <UnitCode>NAR</UnitCode>
+    <NetAmount>73.84</NetAmount>
+    <PurchaseOrderLineReference>610</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>147.67</NetPrice><BaseQuantity>1000</BaseQuantity><BaseQuantityUnitCode>NAR</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>O-Ring NBR 70, 25 x 2 mm</Name><SellerIdentifier>WZ-37386</SellerIdentifier><ClassificationIdentifier schemeID="HS">401693</ClassificationIdentifier><OriginCountryCode>IT</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>62</LineIdentifier>
+    <Quantity>24</Quantity>
+    <UnitCode>XCS</UnitCode>
+    <NetAmount>2155.68</NetAmount>
+    <PurchaseOrderLineReference>620</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>89.82</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Schleifscheibe 125 x 22,23 mm, Karton zu 25</Name><SellerIdentifier>WZ-32543</SellerIdentifier><ClassificationIdentifier schemeID="HS">680422</ClassificationIdentifier><OriginCountryCode>AT</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>63</LineIdentifier>
+    <Quantity>59</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>24276.38</NetAmount>
+    <PurchaseOrderLineReference>630</PurchaseOrderLineReference>
+    <Allowance><Amount>1277.70</Amount><BaseAmount>25554.08</BaseAmount><Percentage>5</Percentage><Reason>Eröffnungsrabatt Werk Gliwice</Reason><ReasonCode>66</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>433.12</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Präzisions-Schraubstock 160 mm</Name><SellerIdentifier>WZ-37029</SellerIdentifier><ClassificationIdentifier schemeID="HS">820570</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>64</LineIdentifier>
+    <Quantity>16</Quantity>
+    <UnitCode>XCS</UnitCode>
+    <NetAmount>1240.96</NetAmount>
+    <PurchaseOrderLineReference>640</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>77.56</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Schleifscheibe 125 x 22,23 mm, Karton zu 25</Name><SellerIdentifier>WZ-39333</SellerIdentifier><ClassificationIdentifier schemeID="HS">680422</ClassificationIdentifier><OriginCountryCode>AT</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1064</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>65</LineIdentifier>
+    <Quantity>208</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>865.28</NetAmount>
+    <PurchaseOrderLineReference>650</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.16</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Kühlschmierstoff-Konzentrat, Fass 208 l</Name><SellerIdentifier>WZ-33993</SellerIdentifier><ClassificationIdentifier schemeID="HS">340319</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>66</LineIdentifier>
+    <Quantity>1000</Quantity>
+    <UnitCode>NAR</UnitCode>
+    <NetAmount>73.19</NetAmount>
+    <PurchaseOrderLineReference>660</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>73.19</NetPrice><BaseQuantity>1000</BaseQuantity><BaseQuantityUnitCode>NAR</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>O-Ring NBR 70, 8 x 2 mm</Name><SellerIdentifier>WZ-38769</SellerIdentifier><ClassificationIdentifier schemeID="HS">401693</ClassificationIdentifier><OriginCountryCode>IT</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>67</LineIdentifier>
+    <Quantity>11</Quantity>
+    <UnitCode>XCS</UnitCode>
+    <NetAmount>783.75</NetAmount>
+    <PurchaseOrderLineReference>670</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>71.25</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Schleifscheibe 125 x 22,23 mm, Karton zu 25</Name><SellerIdentifier>WZ-31734</SellerIdentifier><ClassificationIdentifier schemeID="HS">680422</ClassificationIdentifier><OriginCountryCode>AT</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>68</LineIdentifier>
+    <Quantity>45</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1474.20</NetAmount>
+    <PurchaseOrderLineReference>680</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>32.76</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Hartmetall-Schaftfräser Ø10 mm, 4 Schneiden</Name><SellerIdentifier>WZ-31480</SellerIdentifier><ClassificationIdentifier schemeID="HS">820770</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1068</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>69</LineIdentifier>
+    <Quantity>1527.1</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>7375.89</NetAmount>
+    <PurchaseOrderLineReference>690</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.83</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Rundmaterial 42CrMo4, Ø10 mm</Name><SellerIdentifier>WZ-33078</SellerIdentifier><ClassificationIdentifier schemeID="HS">722830</ClassificationIdentifier><OriginCountryCode>PL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>70</LineIdentifier>
+    <Quantity>19</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1517.34</NetAmount>
+    <PurchaseOrderLineReference>700</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>79.86</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Hartmetall-Schaftfräser Ø8 mm, 4 Schneiden</Name><SellerIdentifier>WZ-33154</SellerIdentifier><ClassificationIdentifier schemeID="HS">820770</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>71</LineIdentifier>
+    <Quantity>13</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>94.12</NetAmount>
+    <PurchaseOrderLineReference>710</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>7.24</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Schutzhandschuhe Schnittschutz Stufe C</Name><SellerIdentifier>WZ-39227</SellerIdentifier><ClassificationIdentifier schemeID="HS">611610</ClassificationIdentifier><OriginCountryCode>PK</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>72</LineIdentifier>
+    <Quantity>1859.3</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>6659.08</NetAmount>
+    <PurchaseOrderLineReference>720</PurchaseOrderLineReference>
+    <Allowance><Amount>350.48</Amount><BaseAmount>7009.56</BaseAmount><Percentage>5</Percentage><Reason>Eröffnungsrabatt Werk Gliwice</Reason><ReasonCode>66</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>3.77</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Rundmaterial 42CrMo4, Ø6 mm</Name><SellerIdentifier>WZ-37500</SellerIdentifier><ClassificationIdentifier schemeID="HS">722830</ClassificationIdentifier><OriginCountryCode>PL</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1072</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>73</LineIdentifier>
+    <Quantity>33</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>4546.74</NetAmount>
+    <PurchaseOrderLineReference>730</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>137.78</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Messschieber digital 150 mm, IP67</Name><SellerIdentifier>WZ-34958</SellerIdentifier><ClassificationIdentifier schemeID="HS">901780</ClassificationIdentifier><OriginCountryCode>JP</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>74</LineIdentifier>
+    <Quantity>832</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>4085.12</NetAmount>
+    <PurchaseOrderLineReference>740</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.91</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Kühlschmierstoff-Konzentrat, Fass 208 l</Name><SellerIdentifier>WZ-31984</SellerIdentifier><ClassificationIdentifier schemeID="HS">340319</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>75</LineIdentifier>
+    <Quantity>40</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>278.80</NetAmount>
+    <PurchaseOrderLineReference>750</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>6.97</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Schutzhandschuhe Schnittschutz Stufe C</Name><SellerIdentifier>WZ-39901</SellerIdentifier><ClassificationIdentifier schemeID="HS">611610</ClassificationIdentifier><OriginCountryCode>PK</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>76</LineIdentifier>
+    <Quantity>9</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>5319.36</NetAmount>
+    <PurchaseOrderLineReference>760</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>591.04</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Präzisions-Schraubstock 160 mm</Name><SellerIdentifier>WZ-32958</SellerIdentifier><ClassificationIdentifier schemeID="HS">820570</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1076</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>77</LineIdentifier>
+    <Quantity>1000</Quantity>
+    <UnitCode>NAR</UnitCode>
+    <NetAmount>140.19</NetAmount>
+    <PurchaseOrderLineReference>770</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>140.19</NetPrice><BaseQuantity>1000</BaseQuantity><BaseQuantityUnitCode>NAR</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>O-Ring NBR 70, 25 x 2 mm</Name><SellerIdentifier>WZ-37960</SellerIdentifier><ClassificationIdentifier schemeID="HS">401693</ClassificationIdentifier><OriginCountryCode>IT</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>78</LineIdentifier>
+    <Quantity>5000</Quantity>
+    <UnitCode>NAR</UnitCode>
+    <NetAmount>474.30</NetAmount>
+    <PurchaseOrderLineReference>780</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>94.86</NetPrice><BaseQuantity>1000</BaseQuantity><BaseQuantityUnitCode>NAR</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Zylinderschraube ISO 4762 M6 x 30, 12.9</Name><SellerIdentifier>WZ-31958</SellerIdentifier><ClassificationIdentifier schemeID="HS">731815</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>79</LineIdentifier>
+    <Quantity>58</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>517.36</NetAmount>
+    <PurchaseOrderLineReference>790</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>8.92</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Schutzhandschuhe Schnittschutz Stufe C</Name><SellerIdentifier>WZ-38463</SellerIdentifier><ClassificationIdentifier schemeID="HS">611610</ClassificationIdentifier><OriginCountryCode>PK</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>80</LineIdentifier>
+    <Quantity>7.5</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>969.23</NetAmount>
+    <PurchaseOrderLineReference>800</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>129.23</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Linearführungsschiene, Länge nach Zuschnitt</Name><SellerIdentifier>WZ-36450</SellerIdentifier><ClassificationIdentifier schemeID="HS">848299</ClassificationIdentifier><OriginCountryCode>JP</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1080</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>81</LineIdentifier>
+    <Quantity>28.5</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>3099.00</NetAmount>
+    <PurchaseOrderLineReference>810</PurchaseOrderLineReference>
+    <Allowance><Amount>163.11</Amount><BaseAmount>3262.11</BaseAmount><Percentage>5</Percentage><Reason>Eröffnungsrabatt Werk Gliwice</Reason><ReasonCode>66</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>114.46</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Linearführungsschiene, Länge nach Zuschnitt</Name><SellerIdentifier>WZ-33408</SellerIdentifier><ClassificationIdentifier schemeID="HS">848299</ClassificationIdentifier><OriginCountryCode>JP</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>82</LineIdentifier>
+    <Quantity>620.9</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>2663.66</NetAmount>
+    <PurchaseOrderLineReference>820</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.29</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Rundmaterial 42CrMo4, Ø16 mm</Name><SellerIdentifier>WZ-36150</SellerIdentifier><ClassificationIdentifier schemeID="HS">722830</ClassificationIdentifier><OriginCountryCode>PL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>83</LineIdentifier>
+    <Quantity>2055.2</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>8919.57</NetAmount>
+    <PurchaseOrderLineReference>830</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.34</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Rundmaterial 42CrMo4, Ø12 mm</Name><SellerIdentifier>WZ-34559</SellerIdentifier><ClassificationIdentifier schemeID="HS">722830</ClassificationIdentifier><OriginCountryCode>PL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>84</LineIdentifier>
+    <Quantity>2309.6</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>7367.62</NetAmount>
+    <PurchaseOrderLineReference>840</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>3.19</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Rundmaterial 42CrMo4, Ø10 mm</Name><SellerIdentifier>WZ-36348</SellerIdentifier><ClassificationIdentifier schemeID="HS">722830</ClassificationIdentifier><OriginCountryCode>PL</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1084</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>85</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2026.44</NetAmount>
+    <PurchaseOrderLineReference>850</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>506.61</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Präzisions-Schraubstock 160 mm</Name><SellerIdentifier>WZ-37932</SellerIdentifier><ClassificationIdentifier schemeID="HS">820570</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>86</LineIdentifier>
+    <Quantity>5000</Quantity>
+    <UnitCode>NAR</UnitCode>
+    <NetAmount>833.15</NetAmount>
+    <PurchaseOrderLineReference>860</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>166.63</NetPrice><BaseQuantity>1000</BaseQuantity><BaseQuantityUnitCode>NAR</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>O-Ring NBR 70, 12 x 2 mm</Name><SellerIdentifier>WZ-37571</SellerIdentifier><ClassificationIdentifier schemeID="HS">401693</ClassificationIdentifier><OriginCountryCode>IT</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>87</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>25.62</NetAmount>
+    <PurchaseOrderLineReference>870</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>8.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Wendeschneidplatte CNMG 120408, Sorte P25</Name><SellerIdentifier>WZ-33072</SellerIdentifier><ClassificationIdentifier schemeID="HS">820900</ClassificationIdentifier><OriginCountryCode>SE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>88</LineIdentifier>
+    <Quantity>48</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>368.64</NetAmount>
+    <PurchaseOrderLineReference>880</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>7.68</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Wendeschneidplatte CNMG 120408, Sorte P25</Name><SellerIdentifier>WZ-38496</SellerIdentifier><ClassificationIdentifier schemeID="HS">820900</ClassificationIdentifier><OriginCountryCode>SE</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1088</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>89</LineIdentifier>
+    <Quantity>500</Quantity>
+    <UnitCode>NAR</UnitCode>
+    <NetAmount>24.13</NetAmount>
+    <PurchaseOrderLineReference>890</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>48.25</NetPrice><BaseQuantity>1000</BaseQuantity><BaseQuantityUnitCode>NAR</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Zylinderschraube ISO 4762 M6 x 16, 12.9</Name><SellerIdentifier>WZ-39562</SellerIdentifier><ClassificationIdentifier schemeID="HS">731815</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>90</LineIdentifier>
+    <Quantity>23.5</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>2261.30</NetAmount>
+    <PurchaseOrderLineReference>900</PurchaseOrderLineReference>
+    <Allowance><Amount>119.02</Amount><BaseAmount>2380.32</BaseAmount><Percentage>5</Percentage><Reason>Eröffnungsrabatt Werk Gliwice</Reason><ReasonCode>66</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>101.29</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Linearführungsschiene, Länge nach Zuschnitt</Name><SellerIdentifier>WZ-38619</SellerIdentifier><ClassificationIdentifier schemeID="HS">848299</ClassificationIdentifier><OriginCountryCode>JP</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>91</LineIdentifier>
+    <Quantity>20</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>213.80</NetAmount>
+    <PurchaseOrderLineReference>910</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>10.69</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Schutzhandschuhe Schnittschutz Stufe C</Name><SellerIdentifier>WZ-36474</SellerIdentifier><ClassificationIdentifier schemeID="HS">611610</ClassificationIdentifier><OriginCountryCode>PK</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>92</LineIdentifier>
+    <Quantity>5000</Quantity>
+    <UnitCode>NAR</UnitCode>
+    <NetAmount>435.65</NetAmount>
+    <PurchaseOrderLineReference>920</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>87.13</NetPrice><BaseQuantity>1000</BaseQuantity><BaseQuantityUnitCode>NAR</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Zylinderschraube ISO 4762 M8 x 20, 12.9</Name><SellerIdentifier>WZ-35085</SellerIdentifier><ClassificationIdentifier schemeID="HS">731815</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1092</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>93</LineIdentifier>
+    <Quantity>5000</Quantity>
+    <UnitCode>NAR</UnitCode>
+    <NetAmount>941.35</NetAmount>
+    <PurchaseOrderLineReference>930</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>188.27</NetPrice><BaseQuantity>1000</BaseQuantity><BaseQuantityUnitCode>NAR</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>O-Ring NBR 70, 8 x 2 mm</Name><SellerIdentifier>WZ-36360</SellerIdentifier><ClassificationIdentifier schemeID="HS">401693</ClassificationIdentifier><OriginCountryCode>IT</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>94</LineIdentifier>
+    <Quantity>59</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>561.68</NetAmount>
+    <PurchaseOrderLineReference>940</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>9.52</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Wendeschneidplatte CNMG 120408, Sorte P25</Name><SellerIdentifier>WZ-31770</SellerIdentifier><ClassificationIdentifier schemeID="HS">820900</ClassificationIdentifier><OriginCountryCode>SE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>95</LineIdentifier>
+    <Quantity>29.5</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>4017.90</NetAmount>
+    <PurchaseOrderLineReference>950</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>136.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Linearführungsschiene, Länge nach Zuschnitt</Name><SellerIdentifier>WZ-32293</SellerIdentifier><ClassificationIdentifier schemeID="HS">848299</ClassificationIdentifier><OriginCountryCode>JP</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>96</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>16.47</NetAmount>
+    <PurchaseOrderLineReference>960</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>5.49</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Schutzhandschuhe Schnittschutz Stufe C</Name><SellerIdentifier>WZ-36165</SellerIdentifier><ClassificationIdentifier schemeID="HS">611610</ClassificationIdentifier><OriginCountryCode>PK</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1096</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>97</LineIdentifier>
+    <Quantity>55</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1521.30</NetAmount>
+    <PurchaseOrderLineReference>970</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>27.66</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Spannzange ER32, Ø16 mm</Name><SellerIdentifier>WZ-39035</SellerIdentifier><ClassificationIdentifier schemeID="HS">846620</ClassificationIdentifier><OriginCountryCode>CH</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>98</LineIdentifier>
+    <Quantity>500</Quantity>
+    <UnitCode>NAR</UnitCode>
+    <NetAmount>55.63</NetAmount>
+    <PurchaseOrderLineReference>980</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>111.26</NetPrice><BaseQuantity>1000</BaseQuantity><BaseQuantityUnitCode>NAR</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Zylinderschraube ISO 4762 M6 x 30, 12.9</Name><SellerIdentifier>WZ-36860</SellerIdentifier><ClassificationIdentifier schemeID="HS">731815</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>99</LineIdentifier>
+    <Quantity>1000</Quantity>
+    <UnitCode>NAR</UnitCode>
+    <NetAmount>86.17</NetAmount>
+    <PurchaseOrderLineReference>990</PurchaseOrderLineReference>
+    <Allowance><Amount>4.54</Amount><BaseAmount>90.71</BaseAmount><Percentage>5</Percentage><Reason>Eröffnungsrabatt Werk Gliwice</Reason><ReasonCode>66</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>90.71</NetPrice><BaseQuantity>1000</BaseQuantity><BaseQuantityUnitCode>NAR</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>O-Ring NBR 70, 8 x 2 mm</Name><SellerIdentifier>WZ-38297</SellerIdentifier><ClassificationIdentifier schemeID="HS">401693</ClassificationIdentifier><OriginCountryCode>IT</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>100</LineIdentifier>
+    <Quantity>24</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>159.12</NetAmount>
+    <PurchaseOrderLineReference>1000</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>6.63</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Wendeschneidplatte CNMG 120408, Sorte P25</Name><SellerIdentifier>WZ-34006</SellerIdentifier><ClassificationIdentifier schemeID="HS">820900</ClassificationIdentifier><OriginCountryCode>SE</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1100</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>101</LineIdentifier>
+    <Quantity>49</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>27004.39</NetAmount>
+    <PurchaseOrderLineReference>1010</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>551.11</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Präzisions-Schraubstock 160 mm</Name><SellerIdentifier>WZ-31312</SellerIdentifier><ClassificationIdentifier schemeID="HS">820570</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>102</LineIdentifier>
+    <Quantity>59</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1579.43</NetAmount>
+    <PurchaseOrderLineReference>1020</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>26.77</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Spannzange ER32, Ø20 mm</Name><SellerIdentifier>WZ-35234</SellerIdentifier><ClassificationIdentifier schemeID="HS">846620</ClassificationIdentifier><OriginCountryCode>CH</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>103</LineIdentifier>
+    <Quantity>32</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>295.04</NetAmount>
+    <PurchaseOrderLineReference>1030</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>9.22</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Schutzhandschuhe Schnittschutz Stufe C</Name><SellerIdentifier>WZ-32905</SellerIdentifier><ClassificationIdentifier schemeID="HS">611610</ClassificationIdentifier><OriginCountryCode>PK</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>104</LineIdentifier>
+    <Quantity>2000</Quantity>
+    <UnitCode>NAR</UnitCode>
+    <NetAmount>412.62</NetAmount>
+    <PurchaseOrderLineReference>1040</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>206.31</NetPrice><BaseQuantity>1000</BaseQuantity><BaseQuantityUnitCode>NAR</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>O-Ring NBR 70, 12 x 2 mm</Name><SellerIdentifier>WZ-31941</SellerIdentifier><ClassificationIdentifier schemeID="HS">401693</ClassificationIdentifier><OriginCountryCode>IT</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1104</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>105</LineIdentifier>
+    <Quantity>11.5</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>1087.21</NetAmount>
+    <PurchaseOrderLineReference>1050</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>94.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Linearführungsschiene, Länge nach Zuschnitt</Name><SellerIdentifier>WZ-38708</SellerIdentifier><ClassificationIdentifier schemeID="HS">848299</ClassificationIdentifier><OriginCountryCode>JP</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>106</LineIdentifier>
+    <Quantity>56</Quantity>
+    <UnitCode>XCS</UnitCode>
+    <NetAmount>3972.08</NetAmount>
+    <PurchaseOrderLineReference>1060</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>70.93</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Schleifscheibe 125 x 22,23 mm, Karton zu 25</Name><SellerIdentifier>WZ-39862</SellerIdentifier><ClassificationIdentifier schemeID="HS">680422</ClassificationIdentifier><OriginCountryCode>AT</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>107</LineIdentifier>
+    <Quantity>25</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>264.25</NetAmount>
+    <PurchaseOrderLineReference>1070</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>10.57</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Wendeschneidplatte CNMG 120408, Sorte P25</Name><SellerIdentifier>WZ-37576</SellerIdentifier><ClassificationIdentifier schemeID="HS">820900</ClassificationIdentifier><OriginCountryCode>SE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>108</LineIdentifier>
+    <Quantity>29</Quantity>
+    <UnitCode>XCS</UnitCode>
+    <NetAmount>2239.54</NetAmount>
+    <PurchaseOrderLineReference>1080</PurchaseOrderLineReference>
+    <Allowance><Amount>117.87</Amount><BaseAmount>2357.41</BaseAmount><Percentage>5</Percentage><Reason>Eröffnungsrabatt Werk Gliwice</Reason><ReasonCode>66</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>81.29</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Schleifscheibe 125 x 22,23 mm, Karton zu 25</Name><SellerIdentifier>WZ-34023</SellerIdentifier><ClassificationIdentifier schemeID="HS">680422</ClassificationIdentifier><OriginCountryCode>AT</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1108</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>109</LineIdentifier>
+    <Quantity>416</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>1713.92</NetAmount>
+    <PurchaseOrderLineReference>1090</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.12</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Kühlschmierstoff-Konzentrat, Fass 208 l</Name><SellerIdentifier>WZ-35460</SellerIdentifier><ClassificationIdentifier schemeID="HS">340319</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>110</LineIdentifier>
+    <Quantity>55</Quantity>
+    <UnitCode>XCS</UnitCode>
+    <NetAmount>4329.60</NetAmount>
+    <PurchaseOrderLineReference>1100</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>78.72</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Schleifscheibe 125 x 22,23 mm, Karton zu 25</Name><SellerIdentifier>WZ-31552</SellerIdentifier><ClassificationIdentifier schemeID="HS">680422</ClassificationIdentifier><OriginCountryCode>AT</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>111</LineIdentifier>
+    <Quantity>27.5</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>2865.78</NetAmount>
+    <PurchaseOrderLineReference>1110</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>104.21</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Linearführungsschiene, Länge nach Zuschnitt</Name><SellerIdentifier>WZ-36557</SellerIdentifier><ClassificationIdentifier schemeID="HS">848299</ClassificationIdentifier><OriginCountryCode>JP</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>112</LineIdentifier>
+    <Quantity>48</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1172.16</NetAmount>
+    <PurchaseOrderLineReference>1120</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>24.42</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Spannzange ER32, Ø6 mm</Name><SellerIdentifier>WZ-38342</SellerIdentifier><ClassificationIdentifier schemeID="HS">846620</ClassificationIdentifier><OriginCountryCode>CH</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1112</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>113</LineIdentifier>
+    <Quantity>47</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1284.04</NetAmount>
+    <PurchaseOrderLineReference>1130</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>27.32</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Spannzange ER32, Ø8 mm</Name><SellerIdentifier>WZ-32437</SellerIdentifier><ClassificationIdentifier schemeID="HS">846620</ClassificationIdentifier><OriginCountryCode>CH</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>114</LineIdentifier>
+    <Quantity>17.5</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>1682.10</NetAmount>
+    <PurchaseOrderLineReference>1140</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>96.12</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Linearführungsschiene, Länge nach Zuschnitt</Name><SellerIdentifier>WZ-34408</SellerIdentifier><ClassificationIdentifier schemeID="HS">848299</ClassificationIdentifier><OriginCountryCode>JP</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>115</LineIdentifier>
+    <Quantity>500</Quantity>
+    <UnitCode>NAR</UnitCode>
+    <NetAmount>105.56</NetAmount>
+    <PurchaseOrderLineReference>1150</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>211.12</NetPrice><BaseQuantity>1000</BaseQuantity><BaseQuantityUnitCode>NAR</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>O-Ring NBR 70, 20 x 2 mm</Name><SellerIdentifier>WZ-36298</SellerIdentifier><ClassificationIdentifier schemeID="HS">401693</ClassificationIdentifier><OriginCountryCode>IT</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>116</LineIdentifier>
+    <Quantity>28</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>3319.68</NetAmount>
+    <PurchaseOrderLineReference>1160</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>118.56</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Messschieber digital 150 mm, IP67</Name><SellerIdentifier>WZ-39295</SellerIdentifier><ClassificationIdentifier schemeID="HS">901780</ClassificationIdentifier><OriginCountryCode>JP</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1116</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>117</LineIdentifier>
+    <Quantity>33</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>463.98</NetAmount>
+    <PurchaseOrderLineReference>1170</PurchaseOrderLineReference>
+    <Allowance><Amount>24.42</Amount><BaseAmount>488.40</BaseAmount><Percentage>5</Percentage><Reason>Eröffnungsrabatt Werk Gliwice</Reason><ReasonCode>66</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>14.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Spannzange ER32, Ø12 mm</Name><SellerIdentifier>WZ-37286</SellerIdentifier><ClassificationIdentifier schemeID="HS">846620</ClassificationIdentifier><OriginCountryCode>CH</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>118</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>30.90</NetAmount>
+    <PurchaseOrderLineReference>1180</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>10.30</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Wendeschneidplatte CNMG 120408, Sorte P25</Name><SellerIdentifier>WZ-38595</SellerIdentifier><ClassificationIdentifier schemeID="HS">820900</ClassificationIdentifier><OriginCountryCode>SE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>119</LineIdentifier>
+    <Quantity>5000</Quantity>
+    <UnitCode>NAR</UnitCode>
+    <NetAmount>930.85</NetAmount>
+    <PurchaseOrderLineReference>1190</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>186.17</NetPrice><BaseQuantity>1000</BaseQuantity><BaseQuantityUnitCode>NAR</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>O-Ring NBR 70, 12 x 2 mm</Name><SellerIdentifier>WZ-34438</SellerIdentifier><ClassificationIdentifier schemeID="HS">401693</ClassificationIdentifier><OriginCountryCode>IT</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>120</LineIdentifier>
+    <Quantity>18</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2422.08</NetAmount>
+    <PurchaseOrderLineReference>1200</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>134.56</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Messschieber digital 150 mm, IP67</Name><SellerIdentifier>WZ-36368</SellerIdentifier><ClassificationIdentifier schemeID="HS">901780</ClassificationIdentifier><OriginCountryCode>JP</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1120</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>121</LineIdentifier>
+    <Quantity>500</Quantity>
+    <UnitCode>NAR</UnitCode>
+    <NetAmount>57.79</NetAmount>
+    <PurchaseOrderLineReference>1210</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>115.58</NetPrice><BaseQuantity>1000</BaseQuantity><BaseQuantityUnitCode>NAR</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Zylinderschraube ISO 4762 M5 x 16, 12.9</Name><SellerIdentifier>WZ-39371</SellerIdentifier><ClassificationIdentifier schemeID="HS">731815</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>122</LineIdentifier>
+    <Quantity>49</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1306.34</NetAmount>
+    <PurchaseOrderLineReference>1220</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>26.66</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Spannzange ER32, Ø20 mm</Name><SellerIdentifier>WZ-34560</SellerIdentifier><ClassificationIdentifier schemeID="HS">846620</ClassificationIdentifier><OriginCountryCode>CH</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>123</LineIdentifier>
+    <Quantity>45</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>27021.15</NetAmount>
+    <PurchaseOrderLineReference>1230</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>600.47</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Präzisions-Schraubstock 160 mm</Name><SellerIdentifier>WZ-36744</SellerIdentifier><ClassificationIdentifier schemeID="HS">820570</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>124</LineIdentifier>
+    <Quantity>2000</Quantity>
+    <UnitCode>NAR</UnitCode>
+    <NetAmount>267.84</NetAmount>
+    <PurchaseOrderLineReference>1240</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>133.92</NetPrice><BaseQuantity>1000</BaseQuantity><BaseQuantityUnitCode>NAR</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Zylinderschraube ISO 4762 M10 x 16, 12.9</Name><SellerIdentifier>WZ-33132</SellerIdentifier><ClassificationIdentifier schemeID="HS">731815</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1124</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>125</LineIdentifier>
+    <Quantity>9</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>6091.92</NetAmount>
+    <PurchaseOrderLineReference>1250</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>676.88</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Präzisions-Schraubstock 160 mm</Name><SellerIdentifier>WZ-34768</SellerIdentifier><ClassificationIdentifier schemeID="HS">820570</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>126</LineIdentifier>
+    <Quantity>14</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>1507.42</NetAmount>
+    <PurchaseOrderLineReference>1260</PurchaseOrderLineReference>
+    <Allowance><Amount>79.34</Amount><BaseAmount>1586.76</BaseAmount><Percentage>5</Percentage><Reason>Eröffnungsrabatt Werk Gliwice</Reason><ReasonCode>66</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>113.34</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Linearführungsschiene, Länge nach Zuschnitt</Name><SellerIdentifier>WZ-32773</SellerIdentifier><ClassificationIdentifier schemeID="HS">848299</ClassificationIdentifier><OriginCountryCode>JP</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>127</LineIdentifier>
+    <Quantity>60</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>31831.20</NetAmount>
+    <PurchaseOrderLineReference>1270</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>530.52</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Präzisions-Schraubstock 160 mm</Name><SellerIdentifier>WZ-31207</SellerIdentifier><ClassificationIdentifier schemeID="HS">820570</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>128</LineIdentifier>
+    <Quantity>1000</Quantity>
+    <UnitCode>NAR</UnitCode>
+    <NetAmount>137.96</NetAmount>
+    <PurchaseOrderLineReference>1280</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>137.96</NetPrice><BaseQuantity>1000</BaseQuantity><BaseQuantityUnitCode>NAR</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>O-Ring NBR 70, 25 x 2 mm</Name><SellerIdentifier>WZ-37864</SellerIdentifier><ClassificationIdentifier schemeID="HS">401693</ClassificationIdentifier><OriginCountryCode>IT</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1128</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>129</LineIdentifier>
+    <Quantity>52</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>494.52</NetAmount>
+    <PurchaseOrderLineReference>1290</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>9.51</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Schutzhandschuhe Schnittschutz Stufe C</Name><SellerIdentifier>WZ-31720</SellerIdentifier><ClassificationIdentifier schemeID="HS">611610</ClassificationIdentifier><OriginCountryCode>PK</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>130</LineIdentifier>
+    <Quantity>60</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1178.40</NetAmount>
+    <PurchaseOrderLineReference>1300</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>19.64</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Spannzange ER32, Ø6 mm</Name><SellerIdentifier>WZ-32013</SellerIdentifier><ClassificationIdentifier schemeID="HS">846620</ClassificationIdentifier><OriginCountryCode>CH</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>131</LineIdentifier>
+    <Quantity>1000</Quantity>
+    <UnitCode>NAR</UnitCode>
+    <NetAmount>122.64</NetAmount>
+    <PurchaseOrderLineReference>1310</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>122.64</NetPrice><BaseQuantity>1000</BaseQuantity><BaseQuantityUnitCode>NAR</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Zylinderschraube ISO 4762 M8 x 30, 12.9</Name><SellerIdentifier>WZ-32302</SellerIdentifier><ClassificationIdentifier schemeID="HS">731815</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>132</LineIdentifier>
+    <Quantity>29</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2766.31</NetAmount>
+    <PurchaseOrderLineReference>1320</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>95.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Messschieber digital 150 mm, IP67</Name><SellerIdentifier>WZ-37209</SellerIdentifier><ClassificationIdentifier schemeID="HS">901780</ClassificationIdentifier><OriginCountryCode>JP</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1132</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>133</LineIdentifier>
+    <Quantity>49</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>5229.28</NetAmount>
+    <PurchaseOrderLineReference>1330</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>106.72</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Messschieber digital 150 mm, IP67</Name><SellerIdentifier>WZ-39952</SellerIdentifier><ClassificationIdentifier schemeID="HS">901780</ClassificationIdentifier><OriginCountryCode>JP</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>134</LineIdentifier>
+    <Quantity>54</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>459.54</NetAmount>
+    <PurchaseOrderLineReference>1340</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>8.51</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Wendeschneidplatte CNMG 120408, Sorte P25</Name><SellerIdentifier>WZ-34381</SellerIdentifier><ClassificationIdentifier schemeID="HS">820900</ClassificationIdentifier><OriginCountryCode>SE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>135</LineIdentifier>
+    <Quantity>2000</Quantity>
+    <UnitCode>NAR</UnitCode>
+    <NetAmount>185.53</NetAmount>
+    <PurchaseOrderLineReference>1350</PurchaseOrderLineReference>
+    <Allowance><Amount>9.77</Amount><BaseAmount>195.30</BaseAmount><Percentage>5</Percentage><Reason>Eröffnungsrabatt Werk Gliwice</Reason><ReasonCode>66</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>97.65</NetPrice><BaseQuantity>1000</BaseQuantity><BaseQuantityUnitCode>NAR</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Zylinderschraube ISO 4762 M10 x 16, 12.9</Name><SellerIdentifier>WZ-36301</SellerIdentifier><ClassificationIdentifier schemeID="HS">731815</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>136</LineIdentifier>
+    <Quantity>44</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>4377.12</NetAmount>
+    <PurchaseOrderLineReference>1360</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>99.48</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Messschieber digital 150 mm, IP67</Name><SellerIdentifier>WZ-34407</SellerIdentifier><ClassificationIdentifier schemeID="HS">901780</ClassificationIdentifier><OriginCountryCode>JP</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1136</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>137</LineIdentifier>
+    <Quantity>5000</Quantity>
+    <UnitCode>NAR</UnitCode>
+    <NetAmount>540.95</NetAmount>
+    <PurchaseOrderLineReference>1370</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>108.19</NetPrice><BaseQuantity>1000</BaseQuantity><BaseQuantityUnitCode>NAR</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Zylinderschraube ISO 4762 M10 x 16, 12.9</Name><SellerIdentifier>WZ-32426</SellerIdentifier><ClassificationIdentifier schemeID="HS">731815</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>138</LineIdentifier>
+    <Quantity>11</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>501.16</NetAmount>
+    <PurchaseOrderLineReference>1380</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>45.56</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Hartmetall-Schaftfräser Ø6 mm, 4 Schneiden</Name><SellerIdentifier>WZ-35379</SellerIdentifier><ClassificationIdentifier schemeID="HS">820770</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>139</LineIdentifier>
+    <Quantity>54</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>35448.30</NetAmount>
+    <PurchaseOrderLineReference>1390</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>656.45</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Präzisions-Schraubstock 160 mm</Name><SellerIdentifier>WZ-36302</SellerIdentifier><ClassificationIdentifier schemeID="HS">820570</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>140</LineIdentifier>
+    <Quantity>29</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>150.51</NetAmount>
+    <PurchaseOrderLineReference>1400</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>5.19</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Schutzhandschuhe Schnittschutz Stufe C</Name><SellerIdentifier>WZ-37973</SellerIdentifier><ClassificationIdentifier schemeID="HS">611610</ClassificationIdentifier><OriginCountryCode>PK</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1140</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>141</LineIdentifier>
+    <Quantity>30</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>156.60</NetAmount>
+    <PurchaseOrderLineReference>1410</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>5.22</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Schutzhandschuhe Schnittschutz Stufe C</Name><SellerIdentifier>WZ-35319</SellerIdentifier><ClassificationIdentifier schemeID="HS">611610</ClassificationIdentifier><OriginCountryCode>PK</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>142</LineIdentifier>
+    <Quantity>624</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>2028.00</NetAmount>
+    <PurchaseOrderLineReference>1420</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>3.25</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Kühlschmierstoff-Konzentrat, Fass 208 l</Name><SellerIdentifier>WZ-37227</SellerIdentifier><ClassificationIdentifier schemeID="HS">340319</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>143</LineIdentifier>
+    <Quantity>1277.6</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>3998.89</NetAmount>
+    <PurchaseOrderLineReference>1430</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>3.13</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Rundmaterial 42CrMo4, Ø10 mm</Name><SellerIdentifier>WZ-39836</SellerIdentifier><ClassificationIdentifier schemeID="HS">722830</ClassificationIdentifier><OriginCountryCode>PL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>144</LineIdentifier>
+    <Quantity>53</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2916.78</NetAmount>
+    <PurchaseOrderLineReference>1440</PurchaseOrderLineReference>
+    <Allowance><Amount>153.51</Amount><BaseAmount>3070.29</BaseAmount><Percentage>5</Percentage><Reason>Eröffnungsrabatt Werk Gliwice</Reason><ReasonCode>66</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>57.93</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Hartmetall-Schaftfräser Ø6 mm, 4 Schneiden</Name><SellerIdentifier>WZ-34335</SellerIdentifier><ClassificationIdentifier schemeID="HS">820770</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1144</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>145</LineIdentifier>
+    <Quantity>1175.4</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>4113.90</NetAmount>
+    <PurchaseOrderLineReference>1450</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>3.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Rundmaterial 42CrMo4, Ø25 mm</Name><SellerIdentifier>WZ-32756</SellerIdentifier><ClassificationIdentifier schemeID="HS">722830</ClassificationIdentifier><OriginCountryCode>PL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>146</LineIdentifier>
+    <Quantity>624</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>2945.28</NetAmount>
+    <PurchaseOrderLineReference>1460</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.72</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Kühlschmierstoff-Konzentrat, Fass 208 l</Name><SellerIdentifier>WZ-34534</SellerIdentifier><ClassificationIdentifier schemeID="HS">340319</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>147</LineIdentifier>
+    <Quantity>14</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>7125.44</NetAmount>
+    <PurchaseOrderLineReference>1470</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>508.96</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Präzisions-Schraubstock 160 mm</Name><SellerIdentifier>WZ-37235</SellerIdentifier><ClassificationIdentifier schemeID="HS">820570</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>148</LineIdentifier>
+    <Quantity>27</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>247.59</NetAmount>
+    <PurchaseOrderLineReference>1480</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>9.17</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Wendeschneidplatte CNMG 120408, Sorte P25</Name><SellerIdentifier>WZ-34935</SellerIdentifier><ClassificationIdentifier schemeID="HS">820900</ClassificationIdentifier><OriginCountryCode>SE</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1148</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>149</LineIdentifier>
+    <Quantity>40</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1135.20</NetAmount>
+    <PurchaseOrderLineReference>1490</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>28.38</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Spannzange ER32, Ø6 mm</Name><SellerIdentifier>WZ-34695</SellerIdentifier><ClassificationIdentifier schemeID="HS">846620</ClassificationIdentifier><OriginCountryCode>CH</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>150</LineIdentifier>
+    <Quantity>58</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>27836.52</NetAmount>
+    <PurchaseOrderLineReference>1500</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>479.94</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Präzisions-Schraubstock 160 mm</Name><SellerIdentifier>WZ-31036</SellerIdentifier><ClassificationIdentifier schemeID="HS">820570</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>151</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>936.20</NetAmount>
+    <PurchaseOrderLineReference>1510</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>93.62</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Messschieber digital 150 mm, IP67</Name><SellerIdentifier>WZ-32857</SellerIdentifier><ClassificationIdentifier schemeID="HS">901780</ClassificationIdentifier><OriginCountryCode>JP</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>152</LineIdentifier>
+    <Quantity>2000</Quantity>
+    <UnitCode>NAR</UnitCode>
+    <NetAmount>265.30</NetAmount>
+    <PurchaseOrderLineReference>1520</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>132.65</NetPrice><BaseQuantity>1000</BaseQuantity><BaseQuantityUnitCode>NAR</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Zylinderschraube ISO 4762 M6 x 20, 12.9</Name><SellerIdentifier>WZ-32601</SellerIdentifier><ClassificationIdentifier schemeID="HS">731815</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1152</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>153</LineIdentifier>
+    <Quantity>208</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>810.16</NetAmount>
+    <PurchaseOrderLineReference>1530</PurchaseOrderLineReference>
+    <Allowance><Amount>42.64</Amount><BaseAmount>852.80</BaseAmount><Percentage>5</Percentage><Reason>Eröffnungsrabatt Werk Gliwice</Reason><ReasonCode>66</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>4.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Kühlschmierstoff-Konzentrat, Fass 208 l</Name><SellerIdentifier>WZ-36066</SellerIdentifier><ClassificationIdentifier schemeID="HS">340319</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>154</LineIdentifier>
+    <Quantity>2132.3</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>6610.13</NetAmount>
+    <PurchaseOrderLineReference>1540</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>3.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Rundmaterial 42CrMo4, Ø12 mm</Name><SellerIdentifier>WZ-38361</SellerIdentifier><ClassificationIdentifier schemeID="HS">722830</ClassificationIdentifier><OriginCountryCode>PL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>155</LineIdentifier>
+    <Quantity>1937.5</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>4591.88</NetAmount>
+    <PurchaseOrderLineReference>1550</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.37</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Rundmaterial 42CrMo4, Ø16 mm</Name><SellerIdentifier>WZ-33669</SellerIdentifier><ClassificationIdentifier schemeID="HS">722830</ClassificationIdentifier><OriginCountryCode>PL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>156</LineIdentifier>
+    <Quantity>55</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>6868.40</NetAmount>
+    <PurchaseOrderLineReference>1560</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>124.88</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Messschieber digital 150 mm, IP67</Name><SellerIdentifier>WZ-32494</SellerIdentifier><ClassificationIdentifier schemeID="HS">901780</ClassificationIdentifier><OriginCountryCode>JP</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1156</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>157</LineIdentifier>
+    <Quantity>39</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>18243.42</NetAmount>
+    <PurchaseOrderLineReference>1570</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>467.78</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Präzisions-Schraubstock 160 mm</Name><SellerIdentifier>WZ-36987</SellerIdentifier><ClassificationIdentifier schemeID="HS">820570</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>158</LineIdentifier>
+    <Quantity>4.5</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>457.43</NetAmount>
+    <PurchaseOrderLineReference>1580</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>101.65</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Linearführungsschiene, Länge nach Zuschnitt</Name><SellerIdentifier>WZ-35364</SellerIdentifier><ClassificationIdentifier schemeID="HS">848299</ClassificationIdentifier><OriginCountryCode>JP</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>159</LineIdentifier>
+    <Quantity>59</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>374.06</NetAmount>
+    <PurchaseOrderLineReference>1590</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>6.34</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Wendeschneidplatte CNMG 120408, Sorte P25</Name><SellerIdentifier>WZ-36142</SellerIdentifier><ClassificationIdentifier schemeID="HS">820900</ClassificationIdentifier><OriginCountryCode>SE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>160</LineIdentifier>
+    <Quantity>20</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>389.20</NetAmount>
+    <PurchaseOrderLineReference>1600</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>19.46</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Spannzange ER32, Ø20 mm</Name><SellerIdentifier>WZ-36335</SellerIdentifier><ClassificationIdentifier schemeID="HS">846620</ClassificationIdentifier><OriginCountryCode>CH</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1160</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>161</LineIdentifier>
+    <Quantity>23</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>3212.18</NetAmount>
+    <PurchaseOrderLineReference>1610</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>139.66</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Messschieber digital 150 mm, IP67</Name><SellerIdentifier>WZ-35339</SellerIdentifier><ClassificationIdentifier schemeID="HS">901780</ClassificationIdentifier><OriginCountryCode>JP</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>162</LineIdentifier>
+    <Quantity>51</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1172.97</NetAmount>
+    <PurchaseOrderLineReference>1620</PurchaseOrderLineReference>
+    <Allowance><Amount>61.74</Amount><BaseAmount>1234.71</BaseAmount><Percentage>5</Percentage><Reason>Eröffnungsrabatt Werk Gliwice</Reason><ReasonCode>66</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>24.21</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Spannzange ER32, Ø8 mm</Name><SellerIdentifier>WZ-36662</SellerIdentifier><ClassificationIdentifier schemeID="HS">846620</ClassificationIdentifier><OriginCountryCode>CH</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>163</LineIdentifier>
+    <Quantity>27</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1194.75</NetAmount>
+    <PurchaseOrderLineReference>1630</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>44.25</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Hartmetall-Schaftfräser Ø20 mm, 4 Schneiden</Name><SellerIdentifier>WZ-36752</SellerIdentifier><ClassificationIdentifier schemeID="HS">820770</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>164</LineIdentifier>
+    <Quantity>5000</Quantity>
+    <UnitCode>NAR</UnitCode>
+    <NetAmount>776.75</NetAmount>
+    <PurchaseOrderLineReference>1640</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>155.35</NetPrice><BaseQuantity>1000</BaseQuantity><BaseQuantityUnitCode>NAR</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Zylinderschraube ISO 4762 M6 x 25, 12.9</Name><SellerIdentifier>WZ-33791</SellerIdentifier><ClassificationIdentifier schemeID="HS">731815</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1164</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>165</LineIdentifier>
+    <Quantity>208</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>1064.96</NetAmount>
+    <PurchaseOrderLineReference>1650</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>5.12</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Kühlschmierstoff-Konzentrat, Fass 208 l</Name><SellerIdentifier>WZ-36691</SellerIdentifier><ClassificationIdentifier schemeID="HS">340319</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>166</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>653.40</NetAmount>
+    <PurchaseOrderLineReference>1660</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>65.34</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Messschieber digital 150 mm, IP67</Name><SellerIdentifier>WZ-31688</SellerIdentifier><ClassificationIdentifier schemeID="HS">901780</ClassificationIdentifier><OriginCountryCode>JP</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>167</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>7606.44</NetAmount>
+    <PurchaseOrderLineReference>1670</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>633.87</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Präzisions-Schraubstock 160 mm</Name><SellerIdentifier>WZ-32616</SellerIdentifier><ClassificationIdentifier schemeID="HS">820570</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>168</LineIdentifier>
+    <Quantity>11</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>110.55</NetAmount>
+    <PurchaseOrderLineReference>1680</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>10.05</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Schutzhandschuhe Schnittschutz Stufe C</Name><SellerIdentifier>WZ-33253</SellerIdentifier><ClassificationIdentifier schemeID="HS">611610</ClassificationIdentifier><OriginCountryCode>PK</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1168</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>169</LineIdentifier>
+    <Quantity>40</Quantity>
+    <UnitCode>XCS</UnitCode>
+    <NetAmount>2360.40</NetAmount>
+    <PurchaseOrderLineReference>1690</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>59.01</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Schleifscheibe 125 x 22,23 mm, Karton zu 25</Name><SellerIdentifier>WZ-36961</SellerIdentifier><ClassificationIdentifier schemeID="HS">680422</ClassificationIdentifier><OriginCountryCode>AT</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>170</LineIdentifier>
+    <Quantity>1253.2</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>5564.21</NetAmount>
+    <PurchaseOrderLineReference>1700</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.44</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Rundmaterial 42CrMo4, Ø8 mm</Name><SellerIdentifier>WZ-36099</SellerIdentifier><ClassificationIdentifier schemeID="HS">722830</ClassificationIdentifier><OriginCountryCode>PL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>171</LineIdentifier>
+    <Quantity>57</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>4863.75</NetAmount>
+    <PurchaseOrderLineReference>1710</PurchaseOrderLineReference>
+    <Allowance><Amount>255.99</Amount><BaseAmount>5119.74</BaseAmount><Percentage>5</Percentage><Reason>Eröffnungsrabatt Werk Gliwice</Reason><ReasonCode>66</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>89.82</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Messschieber digital 150 mm, IP67</Name><SellerIdentifier>WZ-38751</SellerIdentifier><ClassificationIdentifier schemeID="HS">901780</ClassificationIdentifier><OriginCountryCode>JP</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>172</LineIdentifier>
+    <Quantity>681.5</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>2957.71</NetAmount>
+    <PurchaseOrderLineReference>1720</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.34</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Rundmaterial 42CrMo4, Ø20 mm</Name><SellerIdentifier>WZ-38217</SellerIdentifier><ClassificationIdentifier schemeID="HS">722830</ClassificationIdentifier><OriginCountryCode>PL</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1172</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>173</LineIdentifier>
+    <Quantity>1000</Quantity>
+    <UnitCode>NAR</UnitCode>
+    <NetAmount>84.93</NetAmount>
+    <PurchaseOrderLineReference>1730</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>84.93</NetPrice><BaseQuantity>1000</BaseQuantity><BaseQuantityUnitCode>NAR</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Zylinderschraube ISO 4762 M6 x 25, 12.9</Name><SellerIdentifier>WZ-32312</SellerIdentifier><ClassificationIdentifier schemeID="HS">731815</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>174</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>58.26</NetAmount>
+    <PurchaseOrderLineReference>1740</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>9.71</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Wendeschneidplatte CNMG 120408, Sorte P25</Name><SellerIdentifier>WZ-36709</SellerIdentifier><ClassificationIdentifier schemeID="HS">820900</ClassificationIdentifier><OriginCountryCode>SE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>175</LineIdentifier>
+    <Quantity>11</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>1425.38</NetAmount>
+    <PurchaseOrderLineReference>1750</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>129.58</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Linearführungsschiene, Länge nach Zuschnitt</Name><SellerIdentifier>WZ-37003</SellerIdentifier><ClassificationIdentifier schemeID="HS">848299</ClassificationIdentifier><OriginCountryCode>JP</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>176</LineIdentifier>
+    <Quantity>60</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>5380.20</NetAmount>
+    <PurchaseOrderLineReference>1760</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>89.67</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Messschieber digital 150 mm, IP67</Name><SellerIdentifier>WZ-37546</SellerIdentifier><ClassificationIdentifier schemeID="HS">901780</ClassificationIdentifier><OriginCountryCode>JP</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1176</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>177</LineIdentifier>
+    <Quantity>56</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>5184.48</NetAmount>
+    <PurchaseOrderLineReference>1770</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>92.58</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Hartmetall-Schaftfräser Ø10 mm, 4 Schneiden</Name><SellerIdentifier>WZ-33522</SellerIdentifier><ClassificationIdentifier schemeID="HS">820770</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>178</LineIdentifier>
+    <Quantity>5000</Quantity>
+    <UnitCode>NAR</UnitCode>
+    <NetAmount>548.85</NetAmount>
+    <PurchaseOrderLineReference>1780</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>109.77</NetPrice><BaseQuantity>1000</BaseQuantity><BaseQuantityUnitCode>NAR</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>O-Ring NBR 70, 12 x 2 mm</Name><SellerIdentifier>WZ-31237</SellerIdentifier><ClassificationIdentifier schemeID="HS">401693</ClassificationIdentifier><OriginCountryCode>IT</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>179</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1194.12</NetAmount>
+    <PurchaseOrderLineReference>1790</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>99.51</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Messschieber digital 150 mm, IP67</Name><SellerIdentifier>WZ-34116</SellerIdentifier><ClassificationIdentifier schemeID="HS">901780</ClassificationIdentifier><OriginCountryCode>JP</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>180</LineIdentifier>
+    <Quantity>14</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1336.25</NetAmount>
+    <PurchaseOrderLineReference>1800</PurchaseOrderLineReference>
+    <Allowance><Amount>70.33</Amount><BaseAmount>1406.58</BaseAmount><Percentage>5</Percentage><Reason>Eröffnungsrabatt Werk Gliwice</Reason><ReasonCode>66</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>100.47</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Messschieber digital 150 mm, IP67</Name><SellerIdentifier>WZ-35504</SellerIdentifier><ClassificationIdentifier schemeID="HS">901780</ClassificationIdentifier><OriginCountryCode>JP</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1180</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>181</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>51.48</NetAmount>
+    <PurchaseOrderLineReference>1810</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>8.58</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Schutzhandschuhe Schnittschutz Stufe C</Name><SellerIdentifier>WZ-33655</SellerIdentifier><ClassificationIdentifier schemeID="HS">611610</ClassificationIdentifier><OriginCountryCode>PK</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>182</LineIdentifier>
+    <Quantity>21</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1501.71</NetAmount>
+    <PurchaseOrderLineReference>1820</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>71.51</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Hartmetall-Schaftfräser Ø25 mm, 4 Schneiden</Name><SellerIdentifier>WZ-33981</SellerIdentifier><ClassificationIdentifier schemeID="HS">820770</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>183</LineIdentifier>
+    <Quantity>208</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>775.84</NetAmount>
+    <PurchaseOrderLineReference>1830</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>3.73</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Kühlschmierstoff-Konzentrat, Fass 208 l</Name><SellerIdentifier>WZ-32055</SellerIdentifier><ClassificationIdentifier schemeID="HS">340319</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>184</LineIdentifier>
+    <Quantity>624</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>2090.40</NetAmount>
+    <PurchaseOrderLineReference>1840</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>3.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Kühlschmierstoff-Konzentrat, Fass 208 l</Name><SellerIdentifier>WZ-34719</SellerIdentifier><ClassificationIdentifier schemeID="HS">340319</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1184</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>185</LineIdentifier>
+    <Quantity>35</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>4350.85</NetAmount>
+    <PurchaseOrderLineReference>1850</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>124.31</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Messschieber digital 150 mm, IP67</Name><SellerIdentifier>WZ-31816</SellerIdentifier><ClassificationIdentifier schemeID="HS">901780</ClassificationIdentifier><OriginCountryCode>JP</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>186</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>XCS</UnitCode>
+    <NetAmount>266.25</NetAmount>
+    <PurchaseOrderLineReference>1860</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>88.75</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Schleifscheibe 125 x 22,23 mm, Karton zu 25</Name><SellerIdentifier>WZ-33445</SellerIdentifier><ClassificationIdentifier schemeID="HS">680422</ClassificationIdentifier><OriginCountryCode>AT</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>187</LineIdentifier>
+    <Quantity>34</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2943.72</NetAmount>
+    <PurchaseOrderLineReference>1870</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>86.58</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Messschieber digital 150 mm, IP67</Name><SellerIdentifier>WZ-39804</SellerIdentifier><ClassificationIdentifier schemeID="HS">901780</ClassificationIdentifier><OriginCountryCode>JP</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>188</LineIdentifier>
+    <Quantity>17.5</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>1677.20</NetAmount>
+    <PurchaseOrderLineReference>1880</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>95.84</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Linearführungsschiene, Länge nach Zuschnitt</Name><SellerIdentifier>WZ-35459</SellerIdentifier><ClassificationIdentifier schemeID="HS">848299</ClassificationIdentifier><OriginCountryCode>JP</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1188</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>189</LineIdentifier>
+    <Quantity>26.5</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>2456.83</NetAmount>
+    <PurchaseOrderLineReference>1890</PurchaseOrderLineReference>
+    <Allowance><Amount>129.31</Amount><BaseAmount>2586.14</BaseAmount><Percentage>5</Percentage><Reason>Eröffnungsrabatt Werk Gliwice</Reason><ReasonCode>66</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>97.59</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Linearführungsschiene, Länge nach Zuschnitt</Name><SellerIdentifier>WZ-35727</SellerIdentifier><ClassificationIdentifier schemeID="HS">848299</ClassificationIdentifier><OriginCountryCode>JP</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>190</LineIdentifier>
+    <Quantity>38</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>19967.86</NetAmount>
+    <PurchaseOrderLineReference>1900</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>525.47</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Präzisions-Schraubstock 160 mm</Name><SellerIdentifier>WZ-33223</SellerIdentifier><ClassificationIdentifier schemeID="HS">820570</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>191</LineIdentifier>
+    <Quantity>1000</Quantity>
+    <UnitCode>NAR</UnitCode>
+    <NetAmount>173.76</NetAmount>
+    <PurchaseOrderLineReference>1910</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>173.76</NetPrice><BaseQuantity>1000</BaseQuantity><BaseQuantityUnitCode>NAR</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>O-Ring NBR 70, 12 x 2 mm</Name><SellerIdentifier>WZ-31651</SellerIdentifier><ClassificationIdentifier schemeID="HS">401693</ClassificationIdentifier><OriginCountryCode>IT</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>192</LineIdentifier>
+    <Quantity>55</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>5263.50</NetAmount>
+    <PurchaseOrderLineReference>1920</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>95.70</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Hartmetall-Schaftfräser Ø25 mm, 4 Schneiden</Name><SellerIdentifier>WZ-39702</SellerIdentifier><ClassificationIdentifier schemeID="HS">820770</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1192</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>193</LineIdentifier>
+    <Quantity>46</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1074.56</NetAmount>
+    <PurchaseOrderLineReference>1930</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>23.36</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Spannzange ER32, Ø20 mm</Name><SellerIdentifier>WZ-37938</SellerIdentifier><ClassificationIdentifier schemeID="HS">846620</ClassificationIdentifier><OriginCountryCode>CH</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>194</LineIdentifier>
+    <Quantity>44</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>5147.12</NetAmount>
+    <PurchaseOrderLineReference>1940</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>116.98</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Messschieber digital 150 mm, IP67</Name><SellerIdentifier>WZ-39375</SellerIdentifier><ClassificationIdentifier schemeID="HS">901780</ClassificationIdentifier><OriginCountryCode>JP</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>195</LineIdentifier>
+    <Quantity>36</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>558.00</NetAmount>
+    <PurchaseOrderLineReference>1950</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>15.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Spannzange ER32, Ø8 mm</Name><SellerIdentifier>WZ-33219</SellerIdentifier><ClassificationIdentifier schemeID="HS">846620</ClassificationIdentifier><OriginCountryCode>CH</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>196</LineIdentifier>
+    <Quantity>52</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1317.68</NetAmount>
+    <PurchaseOrderLineReference>1960</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>25.34</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Spannzange ER32, Ø25 mm</Name><SellerIdentifier>WZ-37889</SellerIdentifier><ClassificationIdentifier schemeID="HS">846620</ClassificationIdentifier><OriginCountryCode>CH</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1196</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>197</LineIdentifier>
+    <Quantity>5000</Quantity>
+    <UnitCode>NAR</UnitCode>
+    <NetAmount>445.75</NetAmount>
+    <PurchaseOrderLineReference>1970</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>89.15</NetPrice><BaseQuantity>1000</BaseQuantity><BaseQuantityUnitCode>NAR</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>O-Ring NBR 70, 20 x 2 mm</Name><SellerIdentifier>WZ-35111</SellerIdentifier><ClassificationIdentifier schemeID="HS">401693</ClassificationIdentifier><OriginCountryCode>IT</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>198</LineIdentifier>
+    <Quantity>1000</Quantity>
+    <UnitCode>NAR</UnitCode>
+    <NetAmount>115.26</NetAmount>
+    <PurchaseOrderLineReference>1980</PurchaseOrderLineReference>
+    <Allowance><Amount>6.07</Amount><BaseAmount>121.33</BaseAmount><Percentage>5</Percentage><Reason>Eröffnungsrabatt Werk Gliwice</Reason><ReasonCode>66</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>121.33</NetPrice><BaseQuantity>1000</BaseQuantity><BaseQuantityUnitCode>NAR</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Zylinderschraube ISO 4762 M10 x 30, 12.9</Name><SellerIdentifier>WZ-38633</SellerIdentifier><ClassificationIdentifier schemeID="HS">731815</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>199</LineIdentifier>
+    <Quantity>37</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>18812.65</NetAmount>
+    <PurchaseOrderLineReference>1990</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>508.45</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Präzisions-Schraubstock 160 mm</Name><SellerIdentifier>WZ-32042</SellerIdentifier><ClassificationIdentifier schemeID="HS">820570</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>200</LineIdentifier>
+    <Quantity>48</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>6166.08</NetAmount>
+    <PurchaseOrderLineReference>2000</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>128.46</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Messschieber digital 150 mm, IP67</Name><SellerIdentifier>WZ-39608</SellerIdentifier><ClassificationIdentifier schemeID="HS">901780</ClassificationIdentifier><OriginCountryCode>JP</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1200</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>201</LineIdentifier>
+    <Quantity>2000</Quantity>
+    <UnitCode>NAR</UnitCode>
+    <NetAmount>179.76</NetAmount>
+    <PurchaseOrderLineReference>2010</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>89.88</NetPrice><BaseQuantity>1000</BaseQuantity><BaseQuantityUnitCode>NAR</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Zylinderschraube ISO 4762 M6 x 20, 12.9</Name><SellerIdentifier>WZ-39493</SellerIdentifier><ClassificationIdentifier schemeID="HS">731815</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>202</LineIdentifier>
+    <Quantity>1722.1</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>6630.09</NetAmount>
+    <PurchaseOrderLineReference>2020</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>3.85</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Rundmaterial 42CrMo4, Ø20 mm</Name><SellerIdentifier>WZ-33843</SellerIdentifier><ClassificationIdentifier schemeID="HS">722830</ClassificationIdentifier><OriginCountryCode>PL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>203</LineIdentifier>
+    <Quantity>32</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>518.40</NetAmount>
+    <PurchaseOrderLineReference>2030</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>16.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Spannzange ER32, Ø12 mm</Name><SellerIdentifier>WZ-35685</SellerIdentifier><ClassificationIdentifier schemeID="HS">846620</ClassificationIdentifier><OriginCountryCode>CH</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>204</LineIdentifier>
+    <Quantity>11</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>44.00</NetAmount>
+    <PurchaseOrderLineReference>2040</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Wendeschneidplatte CNMG 120408, Sorte P25</Name><SellerIdentifier>WZ-38827</SellerIdentifier><ClassificationIdentifier schemeID="HS">820900</ClassificationIdentifier><OriginCountryCode>SE</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1204</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>205</LineIdentifier>
+    <Quantity>60</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1355.40</NetAmount>
+    <PurchaseOrderLineReference>2050</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>22.59</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Hartmetall-Schaftfräser Ø20 mm, 4 Schneiden</Name><SellerIdentifier>WZ-36533</SellerIdentifier><ClassificationIdentifier schemeID="HS">820770</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>206</LineIdentifier>
+    <Quantity>208</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>879.84</NetAmount>
+    <PurchaseOrderLineReference>2060</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.23</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Kühlschmierstoff-Konzentrat, Fass 208 l</Name><SellerIdentifier>WZ-38622</SellerIdentifier><ClassificationIdentifier schemeID="HS">340319</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>207</LineIdentifier>
+    <Quantity>32</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>223.14</NetAmount>
+    <PurchaseOrderLineReference>2070</PurchaseOrderLineReference>
+    <Allowance><Amount>11.74</Amount><BaseAmount>234.88</BaseAmount><Percentage>5</Percentage><Reason>Eröffnungsrabatt Werk Gliwice</Reason><ReasonCode>66</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>7.34</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Schutzhandschuhe Schnittschutz Stufe C</Name><SellerIdentifier>WZ-33802</SellerIdentifier><ClassificationIdentifier schemeID="HS">611610</ClassificationIdentifier><OriginCountryCode>PK</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>208</LineIdentifier>
+    <Quantity>32</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>476.48</NetAmount>
+    <PurchaseOrderLineReference>2080</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>14.89</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Spannzange ER32, Ø25 mm</Name><SellerIdentifier>WZ-32818</SellerIdentifier><ClassificationIdentifier schemeID="HS">846620</ClassificationIdentifier><OriginCountryCode>CH</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1208</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>209</LineIdentifier>
+    <Quantity>23</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>127.19</NetAmount>
+    <PurchaseOrderLineReference>2090</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>5.53</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Schutzhandschuhe Schnittschutz Stufe C</Name><SellerIdentifier>WZ-34300</SellerIdentifier><ClassificationIdentifier schemeID="HS">611610</ClassificationIdentifier><OriginCountryCode>PK</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>210</LineIdentifier>
+    <Quantity>58</Quantity>
+    <UnitCode>XCS</UnitCode>
+    <NetAmount>4332.02</NetAmount>
+    <PurchaseOrderLineReference>2100</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>74.69</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Schleifscheibe 125 x 22,23 mm, Karton zu 25</Name><SellerIdentifier>WZ-35123</SellerIdentifier><ClassificationIdentifier schemeID="HS">680422</ClassificationIdentifier><OriginCountryCode>AT</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>211</LineIdentifier>
+    <Quantity>41</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>19902.63</NetAmount>
+    <PurchaseOrderLineReference>2110</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>485.43</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Präzisions-Schraubstock 160 mm</Name><SellerIdentifier>WZ-36694</SellerIdentifier><ClassificationIdentifier schemeID="HS">820570</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>212</LineIdentifier>
+    <Quantity>1643</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>7623.52</NetAmount>
+    <PurchaseOrderLineReference>2120</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.64</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Rundmaterial 42CrMo4, Ø6 mm</Name><SellerIdentifier>WZ-38451</SellerIdentifier><ClassificationIdentifier schemeID="HS">722830</ClassificationIdentifier><OriginCountryCode>PL</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1212</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>213</LineIdentifier>
+    <Quantity>34</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>18926.44</NetAmount>
+    <PurchaseOrderLineReference>2130</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>556.66</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Präzisions-Schraubstock 160 mm</Name><SellerIdentifier>WZ-31436</SellerIdentifier><ClassificationIdentifier schemeID="HS">820570</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>214</LineIdentifier>
+    <Quantity>51</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>30588.27</NetAmount>
+    <PurchaseOrderLineReference>2140</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>599.77</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Präzisions-Schraubstock 160 mm</Name><SellerIdentifier>WZ-39584</SellerIdentifier><ClassificationIdentifier schemeID="HS">820570</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>215</LineIdentifier>
+    <Quantity>9.5</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>1240.42</NetAmount>
+    <PurchaseOrderLineReference>2150</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>130.57</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Linearführungsschiene, Länge nach Zuschnitt</Name><SellerIdentifier>WZ-38217</SellerIdentifier><ClassificationIdentifier schemeID="HS">848299</ClassificationIdentifier><OriginCountryCode>JP</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>216</LineIdentifier>
+    <Quantity>54</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>317.55</NetAmount>
+    <PurchaseOrderLineReference>2160</PurchaseOrderLineReference>
+    <Allowance><Amount>16.71</Amount><BaseAmount>334.26</BaseAmount><Percentage>5</Percentage><Reason>Eröffnungsrabatt Werk Gliwice</Reason><ReasonCode>66</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>6.19</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Schutzhandschuhe Schnittschutz Stufe C</Name><SellerIdentifier>WZ-39647</SellerIdentifier><ClassificationIdentifier schemeID="HS">611610</ClassificationIdentifier><OriginCountryCode>PK</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1216</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>217</LineIdentifier>
+    <Quantity>45</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1010.70</NetAmount>
+    <PurchaseOrderLineReference>2170</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>22.46</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Spannzange ER32, Ø20 mm</Name><SellerIdentifier>WZ-39079</SellerIdentifier><ClassificationIdentifier schemeID="HS">846620</ClassificationIdentifier><OriginCountryCode>CH</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>218</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>457.56</NetAmount>
+    <PurchaseOrderLineReference>2180</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>114.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Linearführungsschiene, Länge nach Zuschnitt</Name><SellerIdentifier>WZ-32668</SellerIdentifier><ClassificationIdentifier schemeID="HS">848299</ClassificationIdentifier><OriginCountryCode>JP</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>219</LineIdentifier>
+    <Quantity>5</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>696.95</NetAmount>
+    <PurchaseOrderLineReference>2190</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>139.39</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Linearführungsschiene, Länge nach Zuschnitt</Name><SellerIdentifier>WZ-36228</SellerIdentifier><ClassificationIdentifier schemeID="HS">848299</ClassificationIdentifier><OriginCountryCode>JP</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>220</LineIdentifier>
+    <Quantity>5000</Quantity>
+    <UnitCode>NAR</UnitCode>
+    <NetAmount>349.85</NetAmount>
+    <PurchaseOrderLineReference>2200</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>69.97</NetPrice><BaseQuantity>1000</BaseQuantity><BaseQuantityUnitCode>NAR</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>O-Ring NBR 70, 20 x 2 mm</Name><SellerIdentifier>WZ-39095</SellerIdentifier><ClassificationIdentifier schemeID="HS">401693</ClassificationIdentifier><OriginCountryCode>IT</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1220</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>221</LineIdentifier>
+    <Quantity>52</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>30612.92</NetAmount>
+    <PurchaseOrderLineReference>2210</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>588.71</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Präzisions-Schraubstock 160 mm</Name><SellerIdentifier>WZ-35253</SellerIdentifier><ClassificationIdentifier schemeID="HS">820570</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>222</LineIdentifier>
+    <Quantity>49</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>3871.98</NetAmount>
+    <PurchaseOrderLineReference>2220</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>79.02</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Messschieber digital 150 mm, IP67</Name><SellerIdentifier>WZ-33768</SellerIdentifier><ClassificationIdentifier schemeID="HS">901780</ClassificationIdentifier><OriginCountryCode>JP</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>223</LineIdentifier>
+    <Quantity>124.2</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>284.42</NetAmount>
+    <PurchaseOrderLineReference>2230</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>2.29</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Rundmaterial 42CrMo4, Ø25 mm</Name><SellerIdentifier>WZ-39822</SellerIdentifier><ClassificationIdentifier schemeID="HS">722830</ClassificationIdentifier><OriginCountryCode>PL</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>224</LineIdentifier>
+    <Quantity>254.1</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>1026.56</NetAmount>
+    <PurchaseOrderLineReference>2240</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>4.04</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Rundmaterial 42CrMo4, Ø12 mm</Name><SellerIdentifier>WZ-39918</SellerIdentifier><ClassificationIdentifier schemeID="HS">722830</ClassificationIdentifier><OriginCountryCode>PL</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1224</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>225</LineIdentifier>
+    <Quantity>39</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>3061.07</NetAmount>
+    <PurchaseOrderLineReference>2250</PurchaseOrderLineReference>
+    <Allowance><Amount>161.11</Amount><BaseAmount>3222.18</BaseAmount><Percentage>5</Percentage><Reason>Eröffnungsrabatt Werk Gliwice</Reason><ReasonCode>66</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>82.62</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Messschieber digital 150 mm, IP67</Name><SellerIdentifier>WZ-37729</SellerIdentifier><ClassificationIdentifier schemeID="HS">901780</ClassificationIdentifier><OriginCountryCode>JP</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>226</LineIdentifier>
+    <Quantity>7</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>636.86</NetAmount>
+    <PurchaseOrderLineReference>2260</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>90.98</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Linearführungsschiene, Länge nach Zuschnitt</Name><SellerIdentifier>WZ-34127</SellerIdentifier><ClassificationIdentifier schemeID="HS">848299</ClassificationIdentifier><OriginCountryCode>JP</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>227</LineIdentifier>
+    <Quantity>7</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>70.00</NetAmount>
+    <PurchaseOrderLineReference>2270</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>10.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Wendeschneidplatte CNMG 120408, Sorte P25</Name><SellerIdentifier>WZ-37128</SellerIdentifier><ClassificationIdentifier schemeID="HS">820900</ClassificationIdentifier><OriginCountryCode>SE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>228</LineIdentifier>
+    <Quantity>1793.2</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>6096.88</NetAmount>
+    <PurchaseOrderLineReference>2280</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>3.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Rundmaterial 42CrMo4, Ø6 mm</Name><SellerIdentifier>WZ-37148</SellerIdentifier><ClassificationIdentifier schemeID="HS">722830</ClassificationIdentifier><OriginCountryCode>PL</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1228</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>229</LineIdentifier>
+    <Quantity>14</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>143.50</NetAmount>
+    <PurchaseOrderLineReference>2290</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>10.25</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Schutzhandschuhe Schnittschutz Stufe C</Name><SellerIdentifier>WZ-34382</SellerIdentifier><ClassificationIdentifier schemeID="HS">611610</ClassificationIdentifier><OriginCountryCode>PK</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>230</LineIdentifier>
+    <Quantity>26</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>139.88</NetAmount>
+    <PurchaseOrderLineReference>2300</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>5.38</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Wendeschneidplatte CNMG 120408, Sorte P25</Name><SellerIdentifier>WZ-39921</SellerIdentifier><ClassificationIdentifier schemeID="HS">820900</ClassificationIdentifier><OriginCountryCode>SE</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>231</LineIdentifier>
+    <Quantity>29</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>3922.83</NetAmount>
+    <PurchaseOrderLineReference>2310</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>135.27</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Messschieber digital 150 mm, IP67</Name><SellerIdentifier>WZ-37113</SellerIdentifier><ClassificationIdentifier schemeID="HS">901780</ClassificationIdentifier><OriginCountryCode>JP</OriginCountryCode></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>232</LineIdentifier>
+    <Quantity>500</Quantity>
+    <UnitCode>NAR</UnitCode>
+    <NetAmount>50.81</NetAmount>
+    <PurchaseOrderLineReference>2320</PurchaseOrderLineReference>
+    <PriceDetails><NetPrice>101.62</NetPrice><BaseQuantity>1000</BaseQuantity><BaseQuantityUnitCode>NAR</BaseQuantityUnitCode></PriceDetails>
+    <VATInformation><VATCategoryCode>K</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Zylinderschraube ISO 4762 M5 x 40, 12.9</Name><SellerIdentifier>WZ-36243</SellerIdentifier><ClassificationIdentifier schemeID="HS">731815</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode><Attribute><Name>Charge</Name><Value>CH-26-1232</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>233</LineIdentifier>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>768.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-17</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>96.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Inbetriebnahme Werkzeugausgabeautomat in Gliwice</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>234</LineIdentifier>
+    <Quantity>19</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>1824.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-19</StartDate><EndDate>2026-11-20</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>96.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Inbetriebnahme Werkzeugausgabeautomat in Gliwice</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>235</LineIdentifier>
+    <Quantity>14</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>1344.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-22</StartDate><EndDate>2026-11-23</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>96.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Inbetriebnahme Werkzeugausgabeautomat in Gliwice</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>236</LineIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>528.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-17</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>88.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Schulung Bediener Werkzeugverwaltung vor Ort</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>237</LineIdentifier>
+    <Quantity>7</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>616.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-19</StartDate><EndDate>2026-11-20</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>88.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Schulung Bediener Werkzeugverwaltung vor Ort</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>238</LineIdentifier>
+    <Quantity>15</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>1320.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-22</StartDate><EndDate>2026-11-23</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>88.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Schulung Bediener Werkzeugverwaltung vor Ort</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>239</LineIdentifier>
+    <Quantity>21</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>1344.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-17</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>64.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Reisezeit Servicetechniker</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>240</LineIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>640.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-19</StartDate><EndDate>2026-11-20</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>64.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Reisezeit Servicetechniker</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>241</LineIdentifier>
+    <Quantity>18</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>1152.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-22</StartDate><EndDate>2026-11-23</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>64.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>AE</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Reisezeit Servicetechniker</Name></ItemInformation>
+  </Line>
+</BillingDocument>

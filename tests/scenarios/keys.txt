@@ -329,6 +329,9 @@ xrechnung-2026-pdf-fuel-card-fleet-discount-credit-note-210-lines/valid-ubl.xml	
 xrechnung-2026-pdf-hospital-kitchen-daily-deliveries-364-lines/valid-cii.pdf	VAT	DE305618427	FD-2026-11-0947
 xrechnung-2026-pdf-hospital-kitchen-daily-deliveries-364-lines/valid-cii.xml	VAT	DE305618427	FD-2026-11-0947
 xrechnung-2026-pdf-hospital-kitchen-daily-deliveries-364-lines/valid-ubl.xml	VAT	DE305618427	FD-2026-11-0947
+xrechnung-2026-pdf-school-solar-zero-rate-z-179-lines/valid-cii.pdf	VAT	DE319574022	SR-2026-1209
+xrechnung-2026-pdf-school-solar-zero-rate-z-179-lines/valid-cii.xml	VAT	DE319574022	SR-2026-1209
+xrechnung-2026-pdf-school-solar-zero-rate-z-179-lines/valid-ubl.xml	VAT	DE319574022	SR-2026-1209
 xrechnung-2026-pdf-university-lab-consumables-unspsc-version-181-lines/valid-cii.pdf	VAT	DE294173052	LB-2026-12-00731
 xrechnung-2026-pdf-university-lab-consumables-unspsc-version-181-lines/valid-cii.xml	VAT	DE294173052	LB-2026-12-00731
 xrechnung-2026-pdf-university-lab-consumables-unspsc-version-181-lines/valid-ubl.xml	VAT	DE294173052	LB-2026-12-00731
@@ -411,6 +414,9 @@ zugferd-basic-pdf-motor-parts-core-deposits-266-lines/valid-ubl.xml	VAT	DE273645
 zugferd-en16931-pdf-office-supplies-264-lines/valid-cii.pdf	VAT	DE271938462	BW-2026-12-04417
 zugferd-en16931-pdf-office-supplies-264-lines/valid-cii.xml	VAT	DE271938462	BW-2026-12-04417
 zugferd-en16931-pdf-office-supplies-264-lines/valid-ubl.xml	VAT	DE271938462	BW-2026-12-04417
+zugferd-en16931-pdf-restaurant-group-credit-note-381-168-lines/valid-cii.pdf	VAT	DE276930410	FG-G-2026-11-0088
+zugferd-en16931-pdf-restaurant-group-credit-note-381-168-lines/valid-cii.xml	VAT	DE276930410	FG-G-2026-11-0088
+zugferd-en16931-pdf-restaurant-group-credit-note-381-168-lines/valid-ubl.xml	VAT	DE276930410	FG-G-2026-11-0088
 zugferd-extended-building-supplies-312-lines/valid-cii.pdf	VAT	DE293847560	EW-2026-11-08817
 zugferd-extended-building-supplies-312-lines/valid-cii.xml	VAT	DE293847560	EW-2026-11-08817
 zugferd-extended-building-supplies-312-lines/valid-ubl.xml	VAT	DE293847560	EW-2026-11-08817
@@ -429,3 +435,6 @@ zugferd-extended-pdf-newspaper-photos-self-billed-389-214-lines/valid-ubl.xml	VA
 zugferd-extended-pdf-textile-rental-consolidated-385-224-lines/valid-cii.pdf	VAT	DE295738147	TSM-SR-2026-11-0042
 zugferd-extended-pdf-textile-rental-consolidated-385-224-lines/valid-cii.xml	VAT	DE295738147	TSM-SR-2026-11-0042
 zugferd-extended-pdf-textile-rental-consolidated-385-224-lines/valid-ubl.xml	VAT	DE295738147	TSM-SR-2026-11-0042
+zugferd-extended-pdf-tool-wholesale-poland-intra-community-incoterm-241-lines/valid-cii.pdf	VAT	DE284715932	WZC-2026-11-7731
+zugferd-extended-pdf-tool-wholesale-poland-intra-community-incoterm-241-lines/valid-cii.xml	VAT	DE284715932	WZC-2026-11-7731
+zugferd-extended-pdf-tool-wholesale-poland-intra-community-incoterm-241-lines/valid-ubl.xml	VAT	DE284715932	WZC-2026-11-7731

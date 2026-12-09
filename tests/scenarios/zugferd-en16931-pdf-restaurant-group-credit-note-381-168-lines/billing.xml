@@ -1,0 +1,1738 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A food wholesaler credits a restaurant group for November in a
+     ZUGFeRD credit note (381) of the profile EN 16931 embedded in a PDF
+     (factur-x.xml): 168 lines of returned goods and price corrections
+     from three preceding invoices for four restaurants, food at 7 %%,
+     drinks and coffee at 19 %%, the deposit of returned crates credited as
+     a charge at 19 %%, the tax point given as the date of delivery (BT-8
+     35), units by weight (KGM), canisters (XCI), bags (XBG), crates
+     (XCR), cartons (XCT) and bottles (XBO); the credit is paid to the
+     buyer's account. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>FG-G-2026-11-0088</DocumentNumber>
+  <IssueDate>2026-12-02</IssueDate>
+  <DocumentTypeCode>381</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <TaxPointDateCode>35</TaxPointDateCode>
+  <PaymentDueDate>2026-12-09</PaymentDueDate>
+  <BuyerReference>Einkauf Gastronomie</BuyerReference>
+  <ContractReference>RV-FG-GASTRO-2025-07</ContractReference>
+  <PaymentTerms>Die Gutschrift wird bis zum 09.12.2026 auf Ihr Konto überwiesen.</PaymentTerms>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017</SpecificationIdentifier></ProcessControl>
+  <PrecedingDocument><Reference>FG-R-2026-11-0300</Reference><IssueDate>2026-11-09</IssueDate></PrecedingDocument>
+  <PrecedingDocument><Reference>FG-R-2026-11-0317</Reference><IssueDate>2026-11-16</IssueDate></PrecedingDocument>
+  <PrecedingDocument><Reference>FG-R-2026-11-0334</Reference><IssueDate>2026-11-23</IssueDate></PrecedingDocument>
+  <Seller>
+    <Name>Frischgroß Rhein-Main GmbH &amp; Co. KG</Name>
+    <LegalRegistrationIdentifier>HRA 51288</LegalRegistrationIdentifier>
+    <VATIdentifier>DE276930410</VATIdentifier>
+    <ElectronicAddress schemeID="EM">gutschriften@frischgross.example</ElectronicAddress>
+    <PostalAddress><Line1>Großmarktstraße 14</Line1><City>Frankfurt am Main</City><PostCode>60314</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Debitorenbuchhaltung</ContactPoint><Telephone>+49 69 4057 220</Telephone><Email>debitoren@frischgross.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Trattoria Gruppe Main GmbH</Name>
+    <VATIdentifier>DE318004723</VATIdentifier>
+    <ElectronicAddress schemeID="EM">rechnungen@trattoria-main.example</ElectronicAddress>
+    <PostalAddress><Line1>Schweizer Straße 41</Line1><City>Frankfurt am Main</City><PostCode>60594</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <BillingPeriod><StartDate>2026-11-01</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>30</PaymentMeansCode>
+    <RemittanceInformation>FG-G-2026-11-0088</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE73500502010200418772</AccountIdentifier><AccountName>Trattoria Gruppe Main GmbH</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentCharge><Amount>86.40</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Pfand zurückgegebener Kisten</Reason><ReasonCode>ABK</ReasonCode></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>15723.37</LineNetTotal>
+    <ChargeTotal>86.40</ChargeTotal>
+    <TotalWithoutVAT>15809.77</TotalWithoutVAT>
+    <VATTotal>1405.35</VATTotal>
+    <TotalWithVAT>17215.12</TotalWithVAT>
+    <AmountDue>17215.12</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>2488.82</TaxableAmount><VATAmount>472.88</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>13320.95</TaxableAmount><VATAmount>932.47</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0317, Filiale Hafen</Note>
+    <Quantity>12</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>228.48</NetAmount>
+    <PriceDetails><NetPrice>19.04</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Basmati-Reis, Sack 10 kg</Name><SellerIdentifier>FG-81104</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0334, Filiale Messe</Note>
+    <Quantity>11</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>22.00</NetAmount>
+    <PriceDetails><NetPrice>2.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Basmati-Reis, Sack 10 kg</Name><SellerIdentifier>FG-53409</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0300, Filiale Bahnhof</Note>
+    <Quantity>10.6</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>263.62</NetAmount>
+    <PriceDetails><NetPrice>24.87</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Rinderhüfte, vakuumiert</Name><SellerIdentifier>FG-35136</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0317, Filiale Altstadt</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>XCR</UnitCode>
+    <NetAmount>40.96</NetAmount>
+    <PriceDetails><NetPrice>10.24</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Mineralwasser still 0,75 l, Kiste 12</Name><SellerIdentifier>FG-33852</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0334, Filiale Hafen</Note>
+    <Quantity>9.8</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>18.72</NetAmount>
+    <PriceDetails><NetPrice>1.91</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Parmigiano Reggiano 24 Monate</Name><SellerIdentifier>FG-46092</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>6</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0300, Filiale Messe</Note>
+    <Quantity>6.3</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>132.30</NetAmount>
+    <PriceDetails><NetPrice>21.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Parmigiano Reggiano 24 Monate</Name><SellerIdentifier>FG-45393</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>7</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0317, Filiale Bahnhof</Note>
+    <Quantity>7</Quantity>
+    <UnitCode>XCI</UnitCode>
+    <NetAmount>28.35</NetAmount>
+    <PriceDetails><NetPrice>4.05</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Olivenöl extra vergine, Kanister 5 l</Name><SellerIdentifier>FG-68383</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>8</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0334, Filiale Altstadt</Note>
+    <Quantity>10</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>17.50</NetAmount>
+    <PriceDetails><NetPrice>1.75</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Espressobohnen, Beutel 1 kg</Name><SellerIdentifier>FG-23185</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>9</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0300, Filiale Hafen</Note>
+    <Quantity>7</Quantity>
+    <UnitCode>XCI</UnitCode>
+    <NetAmount>275.59</NetAmount>
+    <PriceDetails><NetPrice>39.37</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Olivenöl extra vergine, Kanister 5 l</Name><SellerIdentifier>FG-17641</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>10</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0317, Filiale Messe</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>0.20</NetAmount>
+    <PriceDetails><NetPrice>0.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Mozzarella di Bufala 125 g</Name><SellerIdentifier>FG-86973</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>11</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0334, Filiale Bahnhof</Note>
+    <Quantity>9</Quantity>
+    <UnitCode>XCI</UnitCode>
+    <NetAmount>397.71</NetAmount>
+    <PriceDetails><NetPrice>44.19</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Olivenöl extra vergine, Kanister 5 l</Name><SellerIdentifier>FG-34853</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>12</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0300, Filiale Altstadt</Note>
+    <Quantity>10</Quantity>
+    <UnitCode>XBO</UnitCode>
+    <NetAmount>66.30</NetAmount>
+    <PriceDetails><NetPrice>6.63</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Hauswein Grauburgunder 0,75 l</Name><SellerIdentifier>FG-81005</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>13</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0317, Filiale Hafen</Note>
+    <Quantity>9.7</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>218.64</NetAmount>
+    <PriceDetails><NetPrice>22.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Parmigiano Reggiano 24 Monate</Name><SellerIdentifier>FG-31977</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>14</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0334, Filiale Messe</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>8.85</NetAmount>
+    <PriceDetails><NetPrice>1.77</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Pasta Penne rigate, Karton 12 x 500 g</Name><SellerIdentifier>FG-24277</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>15</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0300, Filiale Bahnhof</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>XCI</UnitCode>
+    <NetAmount>203.30</NetAmount>
+    <PriceDetails><NetPrice>40.66</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Olivenöl extra vergine, Kanister 5 l</Name><SellerIdentifier>FG-15159</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>16</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0317, Filiale Altstadt</Note>
+    <Quantity>6</Quantity>
+    <UnitCode>XCR</UnitCode>
+    <NetAmount>6.42</NetAmount>
+    <PriceDetails><NetPrice>1.07</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Mineralwasser still 0,75 l, Kiste 12</Name><SellerIdentifier>FG-76324</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>17</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0334, Filiale Hafen</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>52.86</NetAmount>
+    <PriceDetails><NetPrice>17.62</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Pasta Penne rigate, Karton 12 x 500 g</Name><SellerIdentifier>FG-83023</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>18</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0300, Filiale Messe</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>XCI</UnitCode>
+    <NetAmount>22.75</NetAmount>
+    <PriceDetails><NetPrice>4.55</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Olivenöl extra vergine, Kanister 5 l</Name><SellerIdentifier>FG-70263</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>19</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0317, Filiale Bahnhof</Note>
+    <Quantity>6</Quantity>
+    <UnitCode>XCR</UnitCode>
+    <NetAmount>61.56</NetAmount>
+    <PriceDetails><NetPrice>10.26</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kirschtomaten, Kiste 3 kg</Name><SellerIdentifier>FG-18701</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>20</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0334, Filiale Altstadt</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>XBO</UnitCode>
+    <NetAmount>1.26</NetAmount>
+    <PriceDetails><NetPrice>0.63</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Hauswein Grauburgunder 0,75 l</Name><SellerIdentifier>FG-41371</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>21</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0300, Filiale Hafen</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>XCI</UnitCode>
+    <NetAmount>160.28</NetAmount>
+    <PriceDetails><NetPrice>40.07</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Olivenöl extra vergine, Kanister 5 l</Name><SellerIdentifier>FG-36464</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>22</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0317, Filiale Messe</Note>
+    <Quantity>1.6</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>3.34</NetAmount>
+    <PriceDetails><NetPrice>2.09</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Parmigiano Reggiano 24 Monate</Name><SellerIdentifier>FG-61187</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>23</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0334, Filiale Bahnhof</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>XCI</UnitCode>
+    <NetAmount>82.48</NetAmount>
+    <PriceDetails><NetPrice>41.24</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Olivenöl extra vergine, Kanister 5 l</Name><SellerIdentifier>FG-54300</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>24</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0300, Filiale Altstadt</Note>
+    <Quantity>7</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>136.71</NetAmount>
+    <PriceDetails><NetPrice>19.53</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Espressobohnen, Beutel 1 kg</Name><SellerIdentifier>FG-58990</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>25</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0317, Filiale Hafen</Note>
+    <Quantity>7</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>135.66</NetAmount>
+    <PriceDetails><NetPrice>19.38</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Basmati-Reis, Sack 10 kg</Name><SellerIdentifier>FG-79192</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>26</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0334, Filiale Messe</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>XCI</UnitCode>
+    <NetAmount>4.72</NetAmount>
+    <PriceDetails><NetPrice>4.72</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Olivenöl extra vergine, Kanister 5 l</Name><SellerIdentifier>FG-87471</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>27</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0300, Filiale Bahnhof</Note>
+    <Quantity>2.2</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>4.53</NetAmount>
+    <PriceDetails><NetPrice>2.06</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Parmigiano Reggiano 24 Monate</Name><SellerIdentifier>FG-23556</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>28</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0317, Filiale Altstadt</Note>
+    <Quantity>11</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>207.02</NetAmount>
+    <PriceDetails><NetPrice>18.82</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Espressobohnen, Beutel 1 kg</Name><SellerIdentifier>FG-79871</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>29</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0334, Filiale Hafen</Note>
+    <Quantity>4.2</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>91.27</NetAmount>
+    <PriceDetails><NetPrice>21.73</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Parmigiano Reggiano 24 Monate</Name><SellerIdentifier>FG-24497</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>30</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0300, Filiale Messe</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>XCI</UnitCode>
+    <NetAmount>80.62</NetAmount>
+    <PriceDetails><NetPrice>40.31</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Olivenöl extra vergine, Kanister 5 l</Name><SellerIdentifier>FG-31574</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>31</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0317, Filiale Bahnhof</Note>
+    <Quantity>6</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>124.26</NetAmount>
+    <PriceDetails><NetPrice>20.71</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Basmati-Reis, Sack 10 kg</Name><SellerIdentifier>FG-86956</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>32</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0334, Filiale Altstadt</Note>
+    <Quantity>9</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>180.90</NetAmount>
+    <PriceDetails><NetPrice>20.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Espressobohnen, Beutel 1 kg</Name><SellerIdentifier>FG-11745</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>33</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0300, Filiale Hafen</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>170.00</NetAmount>
+    <PriceDetails><NetPrice>21.25</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Parmigiano Reggiano 24 Monate</Name><SellerIdentifier>FG-10363</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>34</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0317, Filiale Messe</Note>
+    <Quantity>1.3</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>3.12</NetAmount>
+    <PriceDetails><NetPrice>2.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Rinderhüfte, vakuumiert</Name><SellerIdentifier>FG-73913</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>35</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0334, Filiale Bahnhof</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>87.95</NetAmount>
+    <PriceDetails><NetPrice>17.59</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Pasta Penne rigate, Karton 12 x 500 g</Name><SellerIdentifier>FG-84299</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>36</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0300, Filiale Altstadt</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>XBO</UnitCode>
+    <NetAmount>3.16</NetAmount>
+    <PriceDetails><NetPrice>0.79</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Hauswein Grauburgunder 0,75 l</Name><SellerIdentifier>FG-79451</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>37</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0317, Filiale Hafen</Note>
+    <Quantity>6</Quantity>
+    <UnitCode>XCR</UnitCode>
+    <NetAmount>72.54</NetAmount>
+    <PriceDetails><NetPrice>12.09</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kirschtomaten, Kiste 3 kg</Name><SellerIdentifier>FG-60406</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>38</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0334, Filiale Messe</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>9.92</NetAmount>
+    <PriceDetails><NetPrice>2.48</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Mozzarella di Bufala 125 g</Name><SellerIdentifier>FG-25436</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>39</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0300, Filiale Bahnhof</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>69.40</NetAmount>
+    <PriceDetails><NetPrice>17.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Basmati-Reis, Sack 10 kg</Name><SellerIdentifier>FG-63600</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>40</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0317, Filiale Altstadt</Note>
+    <Quantity>12</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>254.76</NetAmount>
+    <PriceDetails><NetPrice>21.23</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Espressobohnen, Beutel 1 kg</Name><SellerIdentifier>FG-75925</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>41</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0334, Filiale Hafen</Note>
+    <Quantity>9</Quantity>
+    <UnitCode>XCR</UnitCode>
+    <NetAmount>9.99</NetAmount>
+    <PriceDetails><NetPrice>1.11</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kirschtomaten, Kiste 3 kg</Name><SellerIdentifier>FG-10322</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>42</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0300, Filiale Messe</Note>
+    <Quantity>11.2</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>21.84</NetAmount>
+    <PriceDetails><NetPrice>1.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Lachsfilet ohne Haut, TK</Name><SellerIdentifier>FG-82051</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>43</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0317, Filiale Bahnhof</Note>
+    <Quantity>5.5</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>143.44</NetAmount>
+    <PriceDetails><NetPrice>26.08</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Rinderhüfte, vakuumiert</Name><SellerIdentifier>FG-24755</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>44</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0334, Filiale Altstadt</Note>
+    <Quantity>10</Quantity>
+    <UnitCode>XBO</UnitCode>
+    <NetAmount>6.50</NetAmount>
+    <PriceDetails><NetPrice>0.65</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Hauswein Grauburgunder 0,75 l</Name><SellerIdentifier>FG-61835</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>45</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0300, Filiale Hafen</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>XCI</UnitCode>
+    <NetAmount>37.76</NetAmount>
+    <PriceDetails><NetPrice>4.72</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Olivenöl extra vergine, Kanister 5 l</Name><SellerIdentifier>FG-17309</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>46</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0317, Filiale Messe</Note>
+    <Quantity>5.7</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>121.70</NetAmount>
+    <PriceDetails><NetPrice>21.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Lachsfilet ohne Haut, TK</Name><SellerIdentifier>FG-67795</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>47</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0334, Filiale Bahnhof</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>87.20</NetAmount>
+    <PriceDetails><NetPrice>17.44</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Pasta Penne rigate, Karton 12 x 500 g</Name><SellerIdentifier>FG-31452</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>48</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0300, Filiale Altstadt</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>XBO</UnitCode>
+    <NetAmount>0.67</NetAmount>
+    <PriceDetails><NetPrice>0.67</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Hauswein Grauburgunder 0,75 l</Name><SellerIdentifier>FG-88197</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>49</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0317, Filiale Hafen</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>XCR</UnitCode>
+    <NetAmount>62.85</NetAmount>
+    <PriceDetails><NetPrice>12.57</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kirschtomaten, Kiste 3 kg</Name><SellerIdentifier>FG-17438</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>50</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0334, Filiale Messe</Note>
+    <Quantity>2.1</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>43.39</NetAmount>
+    <PriceDetails><NetPrice>20.66</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Lachsfilet ohne Haut, TK</Name><SellerIdentifier>FG-87932</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>51</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0300, Filiale Bahnhof</Note>
+    <Quantity>6</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>98.28</NetAmount>
+    <PriceDetails><NetPrice>16.38</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Pasta Penne rigate, Karton 12 x 500 g</Name><SellerIdentifier>FG-47439</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>52</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0317, Filiale Altstadt</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>18.18</NetAmount>
+    <PriceDetails><NetPrice>18.18</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Espressobohnen, Beutel 1 kg</Name><SellerIdentifier>FG-79472</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>53</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0334, Filiale Hafen</Note>
+    <Quantity>9</Quantity>
+    <UnitCode>XCR</UnitCode>
+    <NetAmount>103.32</NetAmount>
+    <PriceDetails><NetPrice>11.48</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kirschtomaten, Kiste 3 kg</Name><SellerIdentifier>FG-84673</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>54</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0300, Filiale Messe</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>71.44</NetAmount>
+    <PriceDetails><NetPrice>17.86</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Basmati-Reis, Sack 10 kg</Name><SellerIdentifier>FG-61268</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>55</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0317, Filiale Bahnhof</Note>
+    <Quantity>2.1</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>5.38</NetAmount>
+    <PriceDetails><NetPrice>2.56</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Rinderhüfte, vakuumiert</Name><SellerIdentifier>FG-53981</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>56</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0334, Filiale Altstadt</Note>
+    <Quantity>9</Quantity>
+    <UnitCode>XCR</UnitCode>
+    <NetAmount>83.07</NetAmount>
+    <PriceDetails><NetPrice>9.23</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Mineralwasser still 0,75 l, Kiste 12</Name><SellerIdentifier>FG-81934</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>57</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0300, Filiale Hafen</Note>
+    <Quantity>7</Quantity>
+    <UnitCode>XCI</UnitCode>
+    <NetAmount>307.86</NetAmount>
+    <PriceDetails><NetPrice>43.98</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Olivenöl extra vergine, Kanister 5 l</Name><SellerIdentifier>FG-59574</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>58</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0317, Filiale Messe</Note>
+    <Quantity>4.1</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>117.79</NetAmount>
+    <PriceDetails><NetPrice>28.73</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Rinderhüfte, vakuumiert</Name><SellerIdentifier>FG-75399</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>59</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0334, Filiale Bahnhof</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>XCR</UnitCode>
+    <NetAmount>85.44</NetAmount>
+    <PriceDetails><NetPrice>10.68</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kirschtomaten, Kiste 3 kg</Name><SellerIdentifier>FG-28435</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>60</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0300, Filiale Altstadt</Note>
+    <Quantity>12</Quantity>
+    <UnitCode>XBO</UnitCode>
+    <NetAmount>88.32</NetAmount>
+    <PriceDetails><NetPrice>7.36</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Hauswein Grauburgunder 0,75 l</Name><SellerIdentifier>FG-37700</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>61</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0317, Filiale Hafen</Note>
+    <Quantity>11.2</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>30.80</NetAmount>
+    <PriceDetails><NetPrice>2.75</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Rinderhüfte, vakuumiert</Name><SellerIdentifier>FG-52160</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>62</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0334, Filiale Messe</Note>
+    <Quantity>10.4</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>230.26</NetAmount>
+    <PriceDetails><NetPrice>22.14</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Lachsfilet ohne Haut, TK</Name><SellerIdentifier>FG-61084</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>63</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0300, Filiale Bahnhof</Note>
+    <Quantity>7</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>1.61</NetAmount>
+    <PriceDetails><NetPrice>0.23</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Mozzarella di Bufala 125 g</Name><SellerIdentifier>FG-72034</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>64</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0317, Filiale Altstadt</Note>
+    <Quantity>6</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>102.54</NetAmount>
+    <PriceDetails><NetPrice>17.09</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Espressobohnen, Beutel 1 kg</Name><SellerIdentifier>FG-65080</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>65</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0334, Filiale Hafen</Note>
+    <Quantity>8.5</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>202.47</NetAmount>
+    <PriceDetails><NetPrice>23.82</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Rinderhüfte, vakuumiert</Name><SellerIdentifier>FG-21296</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>66</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0300, Filiale Messe</Note>
+    <Quantity>10</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>281.90</NetAmount>
+    <PriceDetails><NetPrice>28.19</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Rinderhüfte, vakuumiert</Name><SellerIdentifier>FG-62482</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>67</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0317, Filiale Bahnhof</Note>
+    <Quantity>7.4</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>14.73</NetAmount>
+    <PriceDetails><NetPrice>1.99</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Lachsfilet ohne Haut, TK</Name><SellerIdentifier>FG-69868</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>68</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0334, Filiale Altstadt</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>XBO</UnitCode>
+    <NetAmount>2.64</NetAmount>
+    <PriceDetails><NetPrice>0.66</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Hauswein Grauburgunder 0,75 l</Name><SellerIdentifier>FG-47829</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>69</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0300, Filiale Hafen</Note>
+    <Quantity>3.4</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>97.68</NetAmount>
+    <PriceDetails><NetPrice>28.73</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Rinderhüfte, vakuumiert</Name><SellerIdentifier>FG-87778</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>70</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0317, Filiale Messe</Note>
+    <Quantity>12</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>234.36</NetAmount>
+    <PriceDetails><NetPrice>19.53</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Basmati-Reis, Sack 10 kg</Name><SellerIdentifier>FG-45317</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>71</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0334, Filiale Bahnhof</Note>
+    <Quantity>12</Quantity>
+    <UnitCode>XCI</UnitCode>
+    <NetAmount>554.16</NetAmount>
+    <PriceDetails><NetPrice>46.18</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Olivenöl extra vergine, Kanister 5 l</Name><SellerIdentifier>FG-37546</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>72</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0300, Filiale Altstadt</Note>
+    <Quantity>11</Quantity>
+    <UnitCode>XCR</UnitCode>
+    <NetAmount>101.31</NetAmount>
+    <PriceDetails><NetPrice>9.21</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Mineralwasser still 0,75 l, Kiste 12</Name><SellerIdentifier>FG-16106</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>73</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0317, Filiale Hafen</Note>
+    <Quantity>6</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>1.50</NetAmount>
+    <PriceDetails><NetPrice>0.25</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Mozzarella di Bufala 125 g</Name><SellerIdentifier>FG-15086</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>74</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0334, Filiale Messe</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>XCR</UnitCode>
+    <NetAmount>20.74</NetAmount>
+    <PriceDetails><NetPrice>10.37</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kirschtomaten, Kiste 3 kg</Name><SellerIdentifier>FG-77211</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>75</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0300, Filiale Bahnhof</Note>
+    <Quantity>7</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>137.27</NetAmount>
+    <PriceDetails><NetPrice>19.61</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Basmati-Reis, Sack 10 kg</Name><SellerIdentifier>FG-43900</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>76</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0317, Filiale Altstadt</Note>
+    <Quantity>12</Quantity>
+    <UnitCode>XBO</UnitCode>
+    <NetAmount>79.80</NetAmount>
+    <PriceDetails><NetPrice>6.65</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Hauswein Grauburgunder 0,75 l</Name><SellerIdentifier>FG-36405</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>77</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0334, Filiale Hafen</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>17.84</NetAmount>
+    <PriceDetails><NetPrice>2.23</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Mozzarella di Bufala 125 g</Name><SellerIdentifier>FG-11807</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>78</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0300, Filiale Messe</Note>
+    <Quantity>12</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>240.84</NetAmount>
+    <PriceDetails><NetPrice>20.07</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Basmati-Reis, Sack 10 kg</Name><SellerIdentifier>FG-81667</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>79</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0317, Filiale Bahnhof</Note>
+    <Quantity>6</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>13.92</NetAmount>
+    <PriceDetails><NetPrice>2.32</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Mozzarella di Bufala 125 g</Name><SellerIdentifier>FG-12188</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>80</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0334, Filiale Altstadt</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>XBO</UnitCode>
+    <NetAmount>0.66</NetAmount>
+    <PriceDetails><NetPrice>0.66</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Hauswein Grauburgunder 0,75 l</Name><SellerIdentifier>FG-42383</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>81</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0300, Filiale Hafen</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>6.78</NetAmount>
+    <PriceDetails><NetPrice>2.26</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Mozzarella di Bufala 125 g</Name><SellerIdentifier>FG-12219</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>82</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0317, Filiale Messe</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>8.45</NetAmount>
+    <PriceDetails><NetPrice>1.69</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Pasta Penne rigate, Karton 12 x 500 g</Name><SellerIdentifier>FG-25159</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>83</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0334, Filiale Bahnhof</Note>
+    <Quantity>7</Quantity>
+    <UnitCode>XCR</UnitCode>
+    <NetAmount>73.29</NetAmount>
+    <PriceDetails><NetPrice>10.47</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kirschtomaten, Kiste 3 kg</Name><SellerIdentifier>FG-46079</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>84</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0300, Filiale Altstadt</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>XBO</UnitCode>
+    <NetAmount>34.80</NetAmount>
+    <PriceDetails><NetPrice>6.96</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Hauswein Grauburgunder 0,75 l</Name><SellerIdentifier>FG-54179</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>85</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0317, Filiale Hafen</Note>
+    <Quantity>8.1</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>16.69</NetAmount>
+    <PriceDetails><NetPrice>2.06</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Lachsfilet ohne Haut, TK</Name><SellerIdentifier>FG-44329</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>86</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0334, Filiale Messe</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>XCI</UnitCode>
+    <NetAmount>45.07</NetAmount>
+    <PriceDetails><NetPrice>45.07</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Olivenöl extra vergine, Kanister 5 l</Name><SellerIdentifier>FG-32666</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>87</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0300, Filiale Bahnhof</Note>
+    <Quantity>10</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>194.30</NetAmount>
+    <PriceDetails><NetPrice>19.43</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Basmati-Reis, Sack 10 kg</Name><SellerIdentifier>FG-56765</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>88</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0317, Filiale Altstadt</Note>
+    <Quantity>12</Quantity>
+    <UnitCode>XCR</UnitCode>
+    <NetAmount>13.08</NetAmount>
+    <PriceDetails><NetPrice>1.09</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Mineralwasser still 0,75 l, Kiste 12</Name><SellerIdentifier>FG-40412</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>89</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0334, Filiale Hafen</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>XCR</UnitCode>
+    <NetAmount>23.04</NetAmount>
+    <PriceDetails><NetPrice>11.52</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kirschtomaten, Kiste 3 kg</Name><SellerIdentifier>FG-78663</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>90</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0300, Filiale Messe</Note>
+    <Quantity>9.2</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>201.11</NetAmount>
+    <PriceDetails><NetPrice>21.86</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Lachsfilet ohne Haut, TK</Name><SellerIdentifier>FG-15456</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>91</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0317, Filiale Bahnhof</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>0.63</NetAmount>
+    <PriceDetails><NetPrice>0.21</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Mozzarella di Bufala 125 g</Name><SellerIdentifier>FG-83595</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>92</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0334, Filiale Altstadt</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>55.92</NetAmount>
+    <PriceDetails><NetPrice>18.64</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Espressobohnen, Beutel 1 kg</Name><SellerIdentifier>FG-34708</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>93</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0300, Filiale Hafen</Note>
+    <Quantity>9</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>127.98</NetAmount>
+    <PriceDetails><NetPrice>14.22</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Pasta Penne rigate, Karton 12 x 500 g</Name><SellerIdentifier>FG-20928</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>94</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0317, Filiale Messe</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>6.42</NetAmount>
+    <PriceDetails><NetPrice>2.14</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Parmigiano Reggiano 24 Monate</Name><SellerIdentifier>FG-27656</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>95</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0334, Filiale Bahnhof</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>4.20</NetAmount>
+    <PriceDetails><NetPrice>2.10</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Mozzarella di Bufala 125 g</Name><SellerIdentifier>FG-32138</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>96</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0300, Filiale Altstadt</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>XBO</UnitCode>
+    <NetAmount>56.56</NetAmount>
+    <PriceDetails><NetPrice>7.07</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Hauswein Grauburgunder 0,75 l</Name><SellerIdentifier>FG-34518</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>97</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0317, Filiale Hafen</Note>
+    <Quantity>12</Quantity>
+    <UnitCode>XCI</UnitCode>
+    <NetAmount>508.20</NetAmount>
+    <PriceDetails><NetPrice>42.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Olivenöl extra vergine, Kanister 5 l</Name><SellerIdentifier>FG-27777</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>98</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0334, Filiale Messe</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>9.35</NetAmount>
+    <PriceDetails><NetPrice>1.87</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Basmati-Reis, Sack 10 kg</Name><SellerIdentifier>FG-83002</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>99</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0300, Filiale Bahnhof</Note>
+    <Quantity>12</Quantity>
+    <UnitCode>XCI</UnitCode>
+    <NetAmount>483.24</NetAmount>
+    <PriceDetails><NetPrice>40.27</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Olivenöl extra vergine, Kanister 5 l</Name><SellerIdentifier>FG-18165</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>100</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0317, Filiale Altstadt</Note>
+    <Quantity>11</Quantity>
+    <UnitCode>XCR</UnitCode>
+    <NetAmount>12.76</NetAmount>
+    <PriceDetails><NetPrice>1.16</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Mineralwasser still 0,75 l, Kiste 12</Name><SellerIdentifier>FG-74141</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>101</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0334, Filiale Hafen</Note>
+    <Quantity>11</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>167.20</NetAmount>
+    <PriceDetails><NetPrice>15.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Pasta Penne rigate, Karton 12 x 500 g</Name><SellerIdentifier>FG-89094</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>102</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0300, Filiale Messe</Note>
+    <Quantity>6</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>12.84</NetAmount>
+    <PriceDetails><NetPrice>2.14</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Basmati-Reis, Sack 10 kg</Name><SellerIdentifier>FG-81387</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>103</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0317, Filiale Bahnhof</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>83.84</NetAmount>
+    <PriceDetails><NetPrice>20.96</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Basmati-Reis, Sack 10 kg</Name><SellerIdentifier>FG-53632</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>104</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0334, Filiale Altstadt</Note>
+    <Quantity>9</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>17.10</NetAmount>
+    <PriceDetails><NetPrice>1.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Espressobohnen, Beutel 1 kg</Name><SellerIdentifier>FG-71650</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>105</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0300, Filiale Hafen</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>XCR</UnitCode>
+    <NetAmount>23.02</NetAmount>
+    <PriceDetails><NetPrice>11.51</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kirschtomaten, Kiste 3 kg</Name><SellerIdentifier>FG-52846</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>106</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0317, Filiale Messe</Note>
+    <Quantity>10</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>21.70</NetAmount>
+    <PriceDetails><NetPrice>2.17</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Mozzarella di Bufala 125 g</Name><SellerIdentifier>FG-61448</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>107</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0334, Filiale Bahnhof</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>4.22</NetAmount>
+    <PriceDetails><NetPrice>2.11</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Mozzarella di Bufala 125 g</Name><SellerIdentifier>FG-69527</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>108</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0300, Filiale Altstadt</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>17.86</NetAmount>
+    <PriceDetails><NetPrice>17.86</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Espressobohnen, Beutel 1 kg</Name><SellerIdentifier>FG-89498</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>109</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0317, Filiale Hafen</Note>
+    <Quantity>8.2</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>185.40</NetAmount>
+    <PriceDetails><NetPrice>22.61</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Parmigiano Reggiano 24 Monate</Name><SellerIdentifier>FG-57073</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>110</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0334, Filiale Messe</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>85.90</NetAmount>
+    <PriceDetails><NetPrice>17.18</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Basmati-Reis, Sack 10 kg</Name><SellerIdentifier>FG-81142</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>111</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0300, Filiale Bahnhof</Note>
+    <Quantity>5.8</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>14.79</NetAmount>
+    <PriceDetails><NetPrice>2.55</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Rinderhüfte, vakuumiert</Name><SellerIdentifier>FG-39508</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>112</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0317, Filiale Altstadt</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>76.68</NetAmount>
+    <PriceDetails><NetPrice>19.17</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Espressobohnen, Beutel 1 kg</Name><SellerIdentifier>FG-30137</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>113</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0334, Filiale Hafen</Note>
+    <Quantity>11</Quantity>
+    <UnitCode>XCR</UnitCode>
+    <NetAmount>13.97</NetAmount>
+    <PriceDetails><NetPrice>1.27</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kirschtomaten, Kiste 3 kg</Name><SellerIdentifier>FG-47650</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>114</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0300, Filiale Messe</Note>
+    <Quantity>1.7</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>3.72</NetAmount>
+    <PriceDetails><NetPrice>2.19</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Lachsfilet ohne Haut, TK</Name><SellerIdentifier>FG-87126</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>115</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0317, Filiale Bahnhof</Note>
+    <Quantity>6</Quantity>
+    <UnitCode>XCR</UnitCode>
+    <NetAmount>62.76</NetAmount>
+    <PriceDetails><NetPrice>10.46</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kirschtomaten, Kiste 3 kg</Name><SellerIdentifier>FG-24390</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>116</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0334, Filiale Altstadt</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>XBO</UnitCode>
+    <NetAmount>3.50</NetAmount>
+    <PriceDetails><NetPrice>0.70</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Hauswein Grauburgunder 0,75 l</Name><SellerIdentifier>FG-82190</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>117</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0300, Filiale Hafen</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>15.09</NetAmount>
+    <PriceDetails><NetPrice>15.09</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Pasta Penne rigate, Karton 12 x 500 g</Name><SellerIdentifier>FG-23542</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>118</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0317, Filiale Messe</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>50.73</NetAmount>
+    <PriceDetails><NetPrice>16.91</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Pasta Penne rigate, Karton 12 x 500 g</Name><SellerIdentifier>FG-68384</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>119</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0334, Filiale Bahnhof</Note>
+    <Quantity>6.1</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>133.96</NetAmount>
+    <PriceDetails><NetPrice>21.96</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Lachsfilet ohne Haut, TK</Name><SellerIdentifier>FG-31292</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>120</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0300, Filiale Altstadt</Note>
+    <Quantity>10</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>18.40</NetAmount>
+    <PriceDetails><NetPrice>1.84</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Espressobohnen, Beutel 1 kg</Name><SellerIdentifier>FG-49445</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>121</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0317, Filiale Hafen</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>33.78</NetAmount>
+    <PriceDetails><NetPrice>16.89</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Pasta Penne rigate, Karton 12 x 500 g</Name><SellerIdentifier>FG-83993</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>122</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0334, Filiale Messe</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>XCI</UnitCode>
+    <NetAmount>9.14</NetAmount>
+    <PriceDetails><NetPrice>4.57</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Olivenöl extra vergine, Kanister 5 l</Name><SellerIdentifier>FG-13506</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>123</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0300, Filiale Bahnhof</Note>
+    <Quantity>10</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>27.50</NetAmount>
+    <PriceDetails><NetPrice>2.75</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Rinderhüfte, vakuumiert</Name><SellerIdentifier>FG-39921</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>124</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0317, Filiale Altstadt</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>XBO</UnitCode>
+    <NetAmount>21.12</NetAmount>
+    <PriceDetails><NetPrice>7.04</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Hauswein Grauburgunder 0,75 l</Name><SellerIdentifier>FG-89315</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>125</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0334, Filiale Hafen</Note>
+    <Quantity>7</Quantity>
+    <UnitCode>XCR</UnitCode>
+    <NetAmount>8.33</NetAmount>
+    <PriceDetails><NetPrice>1.19</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kirschtomaten, Kiste 3 kg</Name><SellerIdentifier>FG-11007</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>126</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0300, Filiale Messe</Note>
+    <Quantity>9.3</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>208.04</NetAmount>
+    <PriceDetails><NetPrice>22.37</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Lachsfilet ohne Haut, TK</Name><SellerIdentifier>FG-71434</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>127</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0317, Filiale Bahnhof</Note>
+    <Quantity>8.2</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>19.84</NetAmount>
+    <PriceDetails><NetPrice>2.42</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Rinderhüfte, vakuumiert</Name><SellerIdentifier>FG-21605</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>128</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0334, Filiale Altstadt</Note>
+    <Quantity>11</Quantity>
+    <UnitCode>XCR</UnitCode>
+    <NetAmount>115.17</NetAmount>
+    <PriceDetails><NetPrice>10.47</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Mineralwasser still 0,75 l, Kiste 12</Name><SellerIdentifier>FG-82042</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>129</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0300, Filiale Hafen</Note>
+    <Quantity>4.5</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>87.93</NetAmount>
+    <PriceDetails><NetPrice>19.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Parmigiano Reggiano 24 Monate</Name><SellerIdentifier>FG-16719</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>130</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0317, Filiale Messe</Note>
+    <Quantity>10</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>171.30</NetAmount>
+    <PriceDetails><NetPrice>17.13</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Pasta Penne rigate, Karton 12 x 500 g</Name><SellerIdentifier>FG-24527</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>131</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0334, Filiale Bahnhof</Note>
+    <Quantity>7.7</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>161.47</NetAmount>
+    <PriceDetails><NetPrice>20.97</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Parmigiano Reggiano 24 Monate</Name><SellerIdentifier>FG-80340</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>132</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0300, Filiale Altstadt</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>XCR</UnitCode>
+    <NetAmount>7.76</NetAmount>
+    <PriceDetails><NetPrice>0.97</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Mineralwasser still 0,75 l, Kiste 12</Name><SellerIdentifier>FG-79653</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>133</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0317, Filiale Hafen</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>XCR</UnitCode>
+    <NetAmount>1.82</NetAmount>
+    <PriceDetails><NetPrice>0.91</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Kirschtomaten, Kiste 3 kg</Name><SellerIdentifier>FG-61704</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>134</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0334, Filiale Messe</Note>
+    <Quantity>10</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>16.30</NetAmount>
+    <PriceDetails><NetPrice>1.63</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Pasta Penne rigate, Karton 12 x 500 g</Name><SellerIdentifier>FG-13339</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>135</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0300, Filiale Bahnhof</Note>
+    <Quantity>11</Quantity>
+    <UnitCode>XCI</UnitCode>
+    <NetAmount>473.22</NetAmount>
+    <PriceDetails><NetPrice>43.02</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Olivenöl extra vergine, Kanister 5 l</Name><SellerIdentifier>FG-32738</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>136</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0317, Filiale Altstadt</Note>
+    <Quantity>7</Quantity>
+    <UnitCode>XCR</UnitCode>
+    <NetAmount>76.93</NetAmount>
+    <PriceDetails><NetPrice>10.99</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Mineralwasser still 0,75 l, Kiste 12</Name><SellerIdentifier>FG-87580</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>137</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0334, Filiale Hafen</Note>
+    <Quantity>11</Quantity>
+    <UnitCode>XCI</UnitCode>
+    <NetAmount>441.65</NetAmount>
+    <PriceDetails><NetPrice>40.15</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Olivenöl extra vergine, Kanister 5 l</Name><SellerIdentifier>FG-67742</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>138</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0300, Filiale Messe</Note>
+    <Quantity>12</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>190.92</NetAmount>
+    <PriceDetails><NetPrice>15.91</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Pasta Penne rigate, Karton 12 x 500 g</Name><SellerIdentifier>FG-61989</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>139</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0317, Filiale Bahnhof</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>0.21</NetAmount>
+    <PriceDetails><NetPrice>0.21</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Mozzarella di Bufala 125 g</Name><SellerIdentifier>FG-28215</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>140</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0334, Filiale Altstadt</Note>
+    <Quantity>11</Quantity>
+    <UnitCode>XCR</UnitCode>
+    <NetAmount>106.26</NetAmount>
+    <PriceDetails><NetPrice>9.66</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Mineralwasser still 0,75 l, Kiste 12</Name><SellerIdentifier>FG-66519</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>141</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0300, Filiale Hafen</Note>
+    <Quantity>3.4</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>66.44</NetAmount>
+    <PriceDetails><NetPrice>19.54</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Parmigiano Reggiano 24 Monate</Name><SellerIdentifier>FG-81568</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>142</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0317, Filiale Messe</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>XCI</UnitCode>
+    <NetAmount>16.64</NetAmount>
+    <PriceDetails><NetPrice>4.16</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Olivenöl extra vergine, Kanister 5 l</Name><SellerIdentifier>FG-24716</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>143</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0334, Filiale Bahnhof</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>XCI</UnitCode>
+    <NetAmount>198.25</NetAmount>
+    <PriceDetails><NetPrice>39.65</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Olivenöl extra vergine, Kanister 5 l</Name><SellerIdentifier>FG-85280</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>144</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0300, Filiale Altstadt</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>99.30</NetAmount>
+    <PriceDetails><NetPrice>19.86</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Espressobohnen, Beutel 1 kg</Name><SellerIdentifier>FG-58810</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>145</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0317, Filiale Hafen</Note>
+    <Quantity>2.2</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>5.70</NetAmount>
+    <PriceDetails><NetPrice>2.59</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Rinderhüfte, vakuumiert</Name><SellerIdentifier>FG-25558</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>146</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0334, Filiale Messe</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>5.82</NetAmount>
+    <PriceDetails><NetPrice>1.94</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Mozzarella di Bufala 125 g</Name><SellerIdentifier>FG-73240</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>147</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0300, Filiale Bahnhof</Note>
+    <Quantity>12</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>272.40</NetAmount>
+    <PriceDetails><NetPrice>22.70</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Parmigiano Reggiano 24 Monate</Name><SellerIdentifier>FG-54083</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>148</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0317, Filiale Altstadt</Note>
+    <Quantity>10</Quantity>
+    <UnitCode>XCR</UnitCode>
+    <NetAmount>9.80</NetAmount>
+    <PriceDetails><NetPrice>0.98</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Mineralwasser still 0,75 l, Kiste 12</Name><SellerIdentifier>FG-43852</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>149</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0334, Filiale Hafen</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>XCI</UnitCode>
+    <NetAmount>334.24</NetAmount>
+    <PriceDetails><NetPrice>41.78</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Olivenöl extra vergine, Kanister 5 l</Name><SellerIdentifier>FG-32924</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>150</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0300, Filiale Messe</Note>
+    <Quantity>12</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>18.72</NetAmount>
+    <PriceDetails><NetPrice>1.56</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Pasta Penne rigate, Karton 12 x 500 g</Name><SellerIdentifier>FG-40664</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>151</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0317, Filiale Bahnhof</Note>
+    <Quantity>8.8</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>213.84</NetAmount>
+    <PriceDetails><NetPrice>24.30</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Rinderhüfte, vakuumiert</Name><SellerIdentifier>FG-78272</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>152</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0334, Filiale Altstadt</Note>
+    <Quantity>7</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>144.27</NetAmount>
+    <PriceDetails><NetPrice>20.61</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Espressobohnen, Beutel 1 kg</Name><SellerIdentifier>FG-55629</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>153</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0300, Filiale Hafen</Note>
+    <Quantity>6</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>12.24</NetAmount>
+    <PriceDetails><NetPrice>2.04</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Mozzarella di Bufala 125 g</Name><SellerIdentifier>FG-45758</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>154</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0317, Filiale Messe</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>18.11</NetAmount>
+    <PriceDetails><NetPrice>18.11</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Basmati-Reis, Sack 10 kg</Name><SellerIdentifier>FG-53565</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>155</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0334, Filiale Bahnhof</Note>
+    <Quantity>2.4</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>4.92</NetAmount>
+    <PriceDetails><NetPrice>2.05</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Parmigiano Reggiano 24 Monate</Name><SellerIdentifier>FG-45218</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>156</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0300, Filiale Altstadt</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>XCR</UnitCode>
+    <NetAmount>48.20</NetAmount>
+    <PriceDetails><NetPrice>9.64</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Mineralwasser still 0,75 l, Kiste 12</Name><SellerIdentifier>FG-43553</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>157</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0317, Filiale Hafen</Note>
+    <Quantity>11.7</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>244.65</NetAmount>
+    <PriceDetails><NetPrice>20.91</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Parmigiano Reggiano 24 Monate</Name><SellerIdentifier>FG-63119</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>158</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0334, Filiale Messe</Note>
+    <Quantity>12</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>3.00</NetAmount>
+    <PriceDetails><NetPrice>0.25</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Mozzarella di Bufala 125 g</Name><SellerIdentifier>FG-27107</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>159</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0300, Filiale Bahnhof</Note>
+    <Quantity>7.7</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>190.04</NetAmount>
+    <PriceDetails><NetPrice>24.68</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Rinderhüfte, vakuumiert</Name><SellerIdentifier>FG-55389</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>160</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0317, Filiale Altstadt</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>XBO</UnitCode>
+    <NetAmount>1.34</NetAmount>
+    <PriceDetails><NetPrice>0.67</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Hauswein Grauburgunder 0,75 l</Name><SellerIdentifier>FG-30175</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>161</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0334, Filiale Hafen</Note>
+    <Quantity>9.6</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>201.12</NetAmount>
+    <PriceDetails><NetPrice>20.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Lachsfilet ohne Haut, TK</Name><SellerIdentifier>FG-86416</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>162</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0300, Filiale Messe</Note>
+    <Quantity>7.4</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>171.90</NetAmount>
+    <PriceDetails><NetPrice>23.23</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Rinderhüfte, vakuumiert</Name><SellerIdentifier>FG-63832</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>163</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0317, Filiale Bahnhof</Note>
+    <Quantity>12</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>28.08</NetAmount>
+    <PriceDetails><NetPrice>2.34</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Mozzarella di Bufala 125 g</Name><SellerIdentifier>FG-37963</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>164</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0334, Filiale Altstadt</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>57.69</NetAmount>
+    <PriceDetails><NetPrice>19.23</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Espressobohnen, Beutel 1 kg</Name><SellerIdentifier>FG-43536</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>165</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0300, Filiale Hafen</Note>
+    <Quantity>10</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>2.10</NetAmount>
+    <PriceDetails><NetPrice>0.21</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Mozzarella di Bufala 125 g</Name><SellerIdentifier>FG-40706</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>166</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0317, Filiale Messe</Note>
+    <Quantity>8.2</Quantity>
+    <UnitCode>KGM</UnitCode>
+    <NetAmount>236.32</NetAmount>
+    <PriceDetails><NetPrice>28.82</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Rinderhüfte, vakuumiert</Name><SellerIdentifier>FG-76535</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>167</LineIdentifier>
+    <Note>Retoure aus FG-R-2026-11-0334, Filiale Bahnhof</Note>
+    <Quantity>10</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>204.30</NetAmount>
+    <PriceDetails><NetPrice>20.43</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Basmati-Reis, Sack 10 kg</Name><SellerIdentifier>FG-60954</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>168</LineIdentifier>
+    <Note>Preiskorrektur aus FG-R-2026-11-0300, Filiale Altstadt</Note>
+    <Quantity>12</Quantity>
+    <UnitCode>XBO</UnitCode>
+    <NetAmount>9.24</NetAmount>
+    <PriceDetails><NetPrice>0.77</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Hauswein Grauburgunder 0,75 l</Name><SellerIdentifier>FG-37354</SellerIdentifier></ItemInformation>
+  </Line>
+</BillingDocument>

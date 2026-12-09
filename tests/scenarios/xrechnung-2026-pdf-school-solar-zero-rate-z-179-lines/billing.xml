@@ -1,0 +1,2035 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A solar installer bills a city's building department for photovoltaic
+     systems on the roofs of four schools in an XRechnung embedded in a PDF
+     as xrechnung.xml (the profile XRECHNUNG of ZUGFeRD): 179 lines, the
+     modules, inverters, storage, mounting, cabling and their installation
+     at the zero rate of § 12 Abs. 3 UStG (Z), as the schools serve the
+     common good, the structural survey, roof sealing, lightning protection
+     and the first year of maintenance at 19 %; modules by GTIN, the roof
+     in square metres (MTK), the scaffolding as a lump sum (LS), the
+     maintenance per year (ANN) with the year 2027 as line period after
+     the date of delivery, labour per
+     working day in a line note and each school's cost centre (BT-133).
+     The advance invoice is the preceding invoice and its payment is
+     deducted. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>SR-2026-1209</DocumentNumber>
+  <IssueDate>2026-12-07</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2027-01-06</PaymentDueDate>
+  <BuyerReference>05315000-PV-SCHULEN-01</BuyerReference>
+  <ProjectReference>PV-Offensive Schulen 2026</ProjectReference>
+  <ContractReference>VgV-2026-GM-0417</ContractReference>
+  <PurchaseOrderReference>BA-65-2026-0883</PurchaseOrderReference>
+  <TenderOrLotReference>Los 2 Photovoltaik</TenderOrLotReference>
+  <PaymentTerms>Zahlbar innerhalb von 30 Tagen ohne Abzug. Abschlag aus Rechnung SR-2026-0731 abgezogen.</PaymentTerms>
+  <Note><SubjectCode>AAK</SubjectCode><Content>Nullsteuersatz nach § 12 Abs. 3 Nr. 1 und 2 UStG für Photovoltaikanlagen auf Gebäuden, die für dem Gemeinwohl dienende Tätigkeiten genutzt werden.</Content></Note>
+  <ProcessControl><BusinessProcess>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</BusinessProcess><SpecificationIdentifier>urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</SpecificationIdentifier></ProcessControl>
+  <PrecedingDocument><Reference>SR-2026-0731</Reference><IssueDate>2026-07-31</IssueDate></PrecedingDocument>
+  <Seller>
+    <Name>Sonnenrand Solartechnik GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 19542</LegalRegistrationIdentifier>
+    <VATIdentifier>DE319574022</VATIdentifier>
+    <ElectronicAddress schemeID="EM">rechnung@sonnenrand-solar.example</ElectronicAddress>
+    <PostalAddress><Line1>Industriestraße 31</Line1><City>Köln</City><PostCode>51149</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Projektabrechnung</ContactPoint><Telephone>+49 2203 98410 0</Telephone><Email>abrechnung@sonnenrand-solar.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Stadt Köln, Gebäudewirtschaft</Name>
+    <ElectronicAddress schemeID="0204">05315000-PV-SCHULEN-01</ElectronicAddress>
+    <PostalAddress><Line1>Willy-Brandt-Platz 2</Line1><City>Köln</City><PostCode>50679</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Abteilung Technisches Gebäudemanagement</ContactPoint><Email>tgm-rechnungen@stadt-koeln.example</Email></Contact>
+  </Buyer>
+  <Delivery>
+    <ActualDeliveryDate>2026-11-27</ActualDeliveryDate>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>SR-2026-1209</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE09370501980019427316</AccountIdentifier><AccountName>Sonnenrand Solartechnik GmbH</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentTotals>
+    <LineNetTotal>292717.36</LineNetTotal>
+    <TotalWithoutVAT>292717.36</TotalWithoutVAT>
+    <VATTotal>9013.41</VATTotal>
+    <TotalWithVAT>301730.77</TotalWithVAT>
+    <PaidAmount>60000.00</PaidAmount>
+    <AmountDue>241730.77</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>245278.36</TaxableAmount><VATAmount>0.00</VATAmount><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>47439.00</TaxableAmount><VATAmount>9013.41</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Note>Liegenschaft Grundschule Am Lindenhof</Note>
+    <Quantity>10</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2450.00</NetAmount>
+    <BuyerAccountingReference>KST-40-211</BuyerAccountingReference>
+    <PriceDetails><NetPrice>245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>PV-Modul Glas-Glas 445 Wp, bifazial</Name><SellerIdentifier>PVM-445-BF</SellerIdentifier><StandardIdentifier schemeID="0160">4260123450014</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Note>Liegenschaft Grundschule Am Lindenhof</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1960.00</NetAmount>
+    <BuyerAccountingReference>KST-40-211</BuyerAccountingReference>
+    <PriceDetails><NetPrice>245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>PV-Modul Glas-Glas 445 Wp, bifazial</Name><SellerIdentifier>PVM-445-BF</SellerIdentifier><StandardIdentifier schemeID="0160">4260123450014</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Note>Liegenschaft Grundschule Am Lindenhof</Note>
+    <Quantity>12</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2940.00</NetAmount>
+    <BuyerAccountingReference>KST-40-211</BuyerAccountingReference>
+    <PriceDetails><NetPrice>245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>PV-Modul Glas-Glas 445 Wp, bifazial</Name><SellerIdentifier>PVM-445-BF</SellerIdentifier><StandardIdentifier schemeID="0160">4260123450014</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Note>Liegenschaft Grundschule Am Lindenhof</Note>
+    <Quantity>12</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2940.00</NetAmount>
+    <BuyerAccountingReference>KST-40-211</BuyerAccountingReference>
+    <PriceDetails><NetPrice>245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>PV-Modul Glas-Glas 445 Wp, bifazial</Name><SellerIdentifier>PVM-445-BF</SellerIdentifier><StandardIdentifier schemeID="0160">4260123450014</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Note>Liegenschaft Grundschule Am Lindenhof</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1960.00</NetAmount>
+    <BuyerAccountingReference>KST-40-211</BuyerAccountingReference>
+    <PriceDetails><NetPrice>245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>PV-Modul Glas-Glas 445 Wp, bifazial</Name><SellerIdentifier>PVM-445-BF</SellerIdentifier><StandardIdentifier schemeID="0160">4260123450014</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>6</LineIdentifier>
+    <Note>Liegenschaft Grundschule Am Lindenhof</Note>
+    <Quantity>16</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>3920.00</NetAmount>
+    <BuyerAccountingReference>KST-40-211</BuyerAccountingReference>
+    <PriceDetails><NetPrice>245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>PV-Modul Glas-Glas 445 Wp, bifazial</Name><SellerIdentifier>PVM-445-BF</SellerIdentifier><StandardIdentifier schemeID="0160">4260123450014</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>7</LineIdentifier>
+    <Note>Liegenschaft Grundschule Am Lindenhof</Note>
+    <Quantity>10</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2450.00</NetAmount>
+    <BuyerAccountingReference>KST-40-211</BuyerAccountingReference>
+    <PriceDetails><NetPrice>245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>PV-Modul Glas-Glas 445 Wp, bifazial</Name><SellerIdentifier>PVM-445-BF</SellerIdentifier><StandardIdentifier schemeID="0160">4260123450014</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>8</LineIdentifier>
+    <Note>Liegenschaft Grundschule Am Lindenhof</Note>
+    <Quantity>12</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2940.00</NetAmount>
+    <BuyerAccountingReference>KST-40-211</BuyerAccountingReference>
+    <PriceDetails><NetPrice>245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>PV-Modul Glas-Glas 445 Wp, bifazial</Name><SellerIdentifier>PVM-445-BF</SellerIdentifier><StandardIdentifier schemeID="0160">4260123450014</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>9</LineIdentifier>
+    <Note>Liegenschaft Grundschule Am Lindenhof</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>980.00</NetAmount>
+    <BuyerAccountingReference>KST-40-211</BuyerAccountingReference>
+    <PriceDetails><NetPrice>245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>PV-Modul Glas-Glas 445 Wp, bifazial</Name><SellerIdentifier>PVM-445-BF</SellerIdentifier><StandardIdentifier schemeID="0160">4260123450014</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>10</LineIdentifier>
+    <Note>Liegenschaft Grundschule Am Lindenhof</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1890.00</NetAmount>
+    <BuyerAccountingReference>KST-40-211</BuyerAccountingReference>
+    <PriceDetails><NetPrice>1890.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Wechselrichter dreiphasig 10 kW</Name><SellerIdentifier>WR-10</SellerIdentifier><StandardIdentifier schemeID="0160">4260123450021</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>11</LineIdentifier>
+    <Note>Liegenschaft Grundschule Am Lindenhof</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>6360.00</NetAmount>
+    <BuyerAccountingReference>KST-40-211</BuyerAccountingReference>
+    <PriceDetails><NetPrice>3180.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Batteriespeicher LFP 10,24 kWh, Modul</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>12</LineIdentifier>
+    <Note>Liegenschaft Grundschule Am Lindenhof</Note>
+    <Quantity>101.2</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>3886.08</NetAmount>
+    <BuyerAccountingReference>KST-40-211</BuyerAccountingReference>
+    <PriceDetails><NetPrice>38.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Unterkonstruktion Flachdach, Ballast-System</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>13</LineIdentifier>
+    <Note>Liegenschaft Grundschule Am Lindenhof, String 1</Note>
+    <Quantity>55</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>89.10</NetAmount>
+    <BuyerAccountingReference>KST-40-211</BuyerAccountingReference>
+    <PriceDetails><NetPrice>1.62</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Solarkabel 6 mm², UV-beständig</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>14</LineIdentifier>
+    <Note>Liegenschaft Grundschule Am Lindenhof, String 2</Note>
+    <Quantity>58</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>93.96</NetAmount>
+    <BuyerAccountingReference>KST-40-211</BuyerAccountingReference>
+    <PriceDetails><NetPrice>1.62</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Solarkabel 6 mm², UV-beständig</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>15</LineIdentifier>
+    <Note>Liegenschaft Grundschule Am Lindenhof, String 3</Note>
+    <Quantity>43</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>69.66</NetAmount>
+    <BuyerAccountingReference>KST-40-211</BuyerAccountingReference>
+    <PriceDetails><NetPrice>1.62</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Solarkabel 6 mm², UV-beständig</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>16</LineIdentifier>
+    <Note>Liegenschaft Grundschule Am Lindenhof, String 4</Note>
+    <Quantity>41</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>66.42</NetAmount>
+    <BuyerAccountingReference>KST-40-211</BuyerAccountingReference>
+    <PriceDetails><NetPrice>1.62</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Solarkabel 6 mm², UV-beständig</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>17</LineIdentifier>
+    <Note>Liegenschaft Grundschule Am Lindenhof, String 5</Note>
+    <Quantity>22</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>35.64</NetAmount>
+    <BuyerAccountingReference>KST-40-211</BuyerAccountingReference>
+    <PriceDetails><NetPrice>1.62</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Solarkabel 6 mm², UV-beständig</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>18</LineIdentifier>
+    <Note>Liegenschaft Grundschule Am Lindenhof, String 6</Note>
+    <Quantity>21</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>34.02</NetAmount>
+    <BuyerAccountingReference>KST-40-211</BuyerAccountingReference>
+    <PriceDetails><NetPrice>1.62</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Solarkabel 6 mm², UV-beständig</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>19</LineIdentifier>
+    <Note>Liegenschaft Grundschule Am Lindenhof</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>412.00</NetAmount>
+    <BuyerAccountingReference>KST-40-211</BuyerAccountingReference>
+    <PriceDetails><NetPrice>412.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>DC-Freischalter mit Feuerwehrschalter</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>20</LineIdentifier>
+    <Note>Liegenschaft Grundschule Am Lindenhof</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>389.00</NetAmount>
+    <BuyerAccountingReference>KST-40-211</BuyerAccountingReference>
+    <PriceDetails><NetPrice>389.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Smart Meter Gateway mit Einbau</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>21</LineIdentifier>
+    <Note>Liegenschaft Grundschule Am Lindenhof, Einsatztag 1</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>576.00</NetAmount>
+    <BuyerAccountingReference>KST-40-211</BuyerAccountingReference>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Montage PV-Generator auf dem Flachdach</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>22</LineIdentifier>
+    <Note>Liegenschaft Grundschule Am Lindenhof, Einsatztag 2</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>576.00</NetAmount>
+    <BuyerAccountingReference>KST-40-211</BuyerAccountingReference>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Montage PV-Generator auf dem Flachdach</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>23</LineIdentifier>
+    <Note>Liegenschaft Grundschule Am Lindenhof, Einsatztag 3</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>576.00</NetAmount>
+    <BuyerAccountingReference>KST-40-211</BuyerAccountingReference>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Montage PV-Generator auf dem Flachdach</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>24</LineIdentifier>
+    <Note>Liegenschaft Grundschule Am Lindenhof, Einsatztag 4</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>576.00</NetAmount>
+    <BuyerAccountingReference>KST-40-211</BuyerAccountingReference>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Montage PV-Generator auf dem Flachdach</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>25</LineIdentifier>
+    <Note>Liegenschaft Grundschule Am Lindenhof, Einsatztag 5</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>576.00</NetAmount>
+    <BuyerAccountingReference>KST-40-211</BuyerAccountingReference>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Montage PV-Generator auf dem Flachdach</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>26</LineIdentifier>
+    <Note>Liegenschaft Grundschule Am Lindenhof, Einsatztag 6</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>576.00</NetAmount>
+    <BuyerAccountingReference>KST-40-211</BuyerAccountingReference>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Montage PV-Generator auf dem Flachdach</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>27</LineIdentifier>
+    <Note>Liegenschaft Grundschule Am Lindenhof, Einsatztag 7</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>576.00</NetAmount>
+    <BuyerAccountingReference>KST-40-211</BuyerAccountingReference>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Montage PV-Generator auf dem Flachdach</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>28</LineIdentifier>
+    <Note>Liegenschaft Grundschule Am Lindenhof, Einsatztag 8</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>576.00</NetAmount>
+    <BuyerAccountingReference>KST-40-211</BuyerAccountingReference>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Montage PV-Generator auf dem Flachdach</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>29</LineIdentifier>
+    <Note>Liegenschaft Grundschule Am Lindenhof, Einsatztag 9</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>576.00</NetAmount>
+    <BuyerAccountingReference>KST-40-211</BuyerAccountingReference>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Montage PV-Generator auf dem Flachdach</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>30</LineIdentifier>
+    <Note>Liegenschaft Grundschule Am Lindenhof, Einsatztag 1</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>624.00</NetAmount>
+    <BuyerAccountingReference>KST-40-211</BuyerAccountingReference>
+    <PriceDetails><NetPrice>78.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Elektroinstallation AC-Seite und Netzanschluss</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>31</LineIdentifier>
+    <Note>Liegenschaft Grundschule Am Lindenhof, Einsatztag 2</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>624.00</NetAmount>
+    <BuyerAccountingReference>KST-40-211</BuyerAccountingReference>
+    <PriceDetails><NetPrice>78.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Elektroinstallation AC-Seite und Netzanschluss</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>32</LineIdentifier>
+    <Note>Liegenschaft Grundschule Am Lindenhof, Einsatztag 3</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>624.00</NetAmount>
+    <BuyerAccountingReference>KST-40-211</BuyerAccountingReference>
+    <PriceDetails><NetPrice>78.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Elektroinstallation AC-Seite und Netzanschluss</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>33</LineIdentifier>
+    <Note>Liegenschaft Grundschule Am Lindenhof, Einsatztag 4</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>624.00</NetAmount>
+    <BuyerAccountingReference>KST-40-211</BuyerAccountingReference>
+    <PriceDetails><NetPrice>78.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Elektroinstallation AC-Seite und Netzanschluss</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>34</LineIdentifier>
+    <Note>Liegenschaft Grundschule Am Lindenhof, Einsatztag 5</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>624.00</NetAmount>
+    <BuyerAccountingReference>KST-40-211</BuyerAccountingReference>
+    <PriceDetails><NetPrice>78.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Elektroinstallation AC-Seite und Netzanschluss</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>35</LineIdentifier>
+    <Note>Liegenschaft Grundschule Am Lindenhof, Einsatztag 6</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>624.00</NetAmount>
+    <BuyerAccountingReference>KST-40-211</BuyerAccountingReference>
+    <PriceDetails><NetPrice>78.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Elektroinstallation AC-Seite und Netzanschluss</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>36</LineIdentifier>
+    <Note>Liegenschaft Grundschule Am Lindenhof</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>LS</UnitCode>
+    <NetAmount>2488.00</NetAmount>
+    <BuyerAccountingReference>KST-40-211</BuyerAccountingReference>
+    <PriceDetails><NetPrice>2488.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Gerüst und Absturzsicherung, pauschal</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>37</LineIdentifier>
+    <Note>Liegenschaft Grundschule Am Lindenhof</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>LS</UnitCode>
+    <NetAmount>1850.00</NetAmount>
+    <BuyerAccountingReference>KST-40-211</BuyerAccountingReference>
+    <PriceDetails><NetPrice>1850.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Statisches Gutachten Dachtragwerk</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>38</LineIdentifier>
+    <Note>Liegenschaft Grundschule Am Lindenhof</Note>
+    <Quantity>101</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>6514.50</NetAmount>
+    <BuyerAccountingReference>KST-40-211</BuyerAccountingReference>
+    <PriceDetails><NetPrice>64.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Dachabdichtung Teilfläche erneuert</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>39</LineIdentifier>
+    <Note>Liegenschaft Grundschule Am Lindenhof</Note>
+    <Quantity>38</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>1098.20</NetAmount>
+    <BuyerAccountingReference>KST-40-211</BuyerAccountingReference>
+    <PriceDetails><NetPrice>28.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Blitzschutz Nachrüstung Fangleitung</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>40</LineIdentifier>
+    <Note>Liegenschaft Grundschule Am Lindenhof</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>ANN</UnitCode>
+    <NetAmount>690.00</NetAmount>
+    <BuyerAccountingReference>KST-40-211</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2027-01-01</StartDate><EndDate>2027-12-31</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>690.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wartung und Fernüberwachung 1. Betriebsjahr</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>41</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord</Note>
+    <Quantity>12</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2940.00</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>PV-Modul Glas-Glas 445 Wp, bifazial</Name><SellerIdentifier>PVM-445-BF</SellerIdentifier><StandardIdentifier schemeID="0160">4260123450014</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>42</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1960.00</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>PV-Modul Glas-Glas 445 Wp, bifazial</Name><SellerIdentifier>PVM-445-BF</SellerIdentifier><StandardIdentifier schemeID="0160">4260123450014</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>43</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1960.00</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>PV-Modul Glas-Glas 445 Wp, bifazial</Name><SellerIdentifier>PVM-445-BF</SellerIdentifier><StandardIdentifier schemeID="0160">4260123450014</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>44</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord</Note>
+    <Quantity>16</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>3920.00</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>PV-Modul Glas-Glas 445 Wp, bifazial</Name><SellerIdentifier>PVM-445-BF</SellerIdentifier><StandardIdentifier schemeID="0160">4260123450014</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>45</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord</Note>
+    <Quantity>12</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2940.00</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>PV-Modul Glas-Glas 445 Wp, bifazial</Name><SellerIdentifier>PVM-445-BF</SellerIdentifier><StandardIdentifier schemeID="0160">4260123450014</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>46</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord</Note>
+    <Quantity>10</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2450.00</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>PV-Modul Glas-Glas 445 Wp, bifazial</Name><SellerIdentifier>PVM-445-BF</SellerIdentifier><StandardIdentifier schemeID="0160">4260123450014</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>47</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1960.00</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>PV-Modul Glas-Glas 445 Wp, bifazial</Name><SellerIdentifier>PVM-445-BF</SellerIdentifier><StandardIdentifier schemeID="0160">4260123450014</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>48</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord</Note>
+    <Quantity>10</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2450.00</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>PV-Modul Glas-Glas 445 Wp, bifazial</Name><SellerIdentifier>PVM-445-BF</SellerIdentifier><StandardIdentifier schemeID="0160">4260123450014</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>49</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1960.00</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>PV-Modul Glas-Glas 445 Wp, bifazial</Name><SellerIdentifier>PVM-445-BF</SellerIdentifier><StandardIdentifier schemeID="0160">4260123450014</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>50</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord</Note>
+    <Quantity>10</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2450.00</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>PV-Modul Glas-Glas 445 Wp, bifazial</Name><SellerIdentifier>PVM-445-BF</SellerIdentifier><StandardIdentifier schemeID="0160">4260123450014</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>51</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord</Note>
+    <Quantity>12</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2940.00</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>PV-Modul Glas-Glas 445 Wp, bifazial</Name><SellerIdentifier>PVM-445-BF</SellerIdentifier><StandardIdentifier schemeID="0160">4260123450014</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>52</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord</Note>
+    <Quantity>10</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2450.00</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>PV-Modul Glas-Glas 445 Wp, bifazial</Name><SellerIdentifier>PVM-445-BF</SellerIdentifier><StandardIdentifier schemeID="0160">4260123450014</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>53</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord</Note>
+    <Quantity>10</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2450.00</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>PV-Modul Glas-Glas 445 Wp, bifazial</Name><SellerIdentifier>PVM-445-BF</SellerIdentifier><StandardIdentifier schemeID="0160">4260123450014</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>54</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord</Note>
+    <Quantity>10</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2450.00</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>PV-Modul Glas-Glas 445 Wp, bifazial</Name><SellerIdentifier>PVM-445-BF</SellerIdentifier><StandardIdentifier schemeID="0160">4260123450014</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>55</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1960.00</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>PV-Modul Glas-Glas 445 Wp, bifazial</Name><SellerIdentifier>PVM-445-BF</SellerIdentifier><StandardIdentifier schemeID="0160">4260123450014</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>56</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord</Note>
+    <Quantity>10</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2450.00</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>PV-Modul Glas-Glas 445 Wp, bifazial</Name><SellerIdentifier>PVM-445-BF</SellerIdentifier><StandardIdentifier schemeID="0160">4260123450014</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>57</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1960.00</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>PV-Modul Glas-Glas 445 Wp, bifazial</Name><SellerIdentifier>PVM-445-BF</SellerIdentifier><StandardIdentifier schemeID="0160">4260123450014</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>58</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord</Note>
+    <Quantity>16</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>3920.00</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>PV-Modul Glas-Glas 445 Wp, bifazial</Name><SellerIdentifier>PVM-445-BF</SellerIdentifier><StandardIdentifier schemeID="0160">4260123450014</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>59</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>6480.00</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>3240.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Wechselrichter dreiphasig 25 kW</Name><SellerIdentifier>WR-25</SellerIdentifier><StandardIdentifier schemeID="0160">4260123450038</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>60</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>12720.00</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>3180.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Batteriespeicher LFP 10,24 kWh, Modul</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>61</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord</Note>
+    <Quantity>204.6</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>7856.64</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>38.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Unterkonstruktion Flachdach, Ballast-System</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>62</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord, String 1</Note>
+    <Quantity>34</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>55.08</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>1.62</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Solarkabel 6 mm², UV-beständig</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>63</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord, String 2</Note>
+    <Quantity>33</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>53.46</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>1.62</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Solarkabel 6 mm², UV-beständig</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>64</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord, String 3</Note>
+    <Quantity>18</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>29.16</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>1.62</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Solarkabel 6 mm², UV-beständig</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>65</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord, String 4</Note>
+    <Quantity>35</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>56.70</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>1.62</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Solarkabel 6 mm², UV-beständig</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>66</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord, String 5</Note>
+    <Quantity>59</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>95.58</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>1.62</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Solarkabel 6 mm², UV-beständig</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>67</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord, String 6</Note>
+    <Quantity>38</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>61.56</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>1.62</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Solarkabel 6 mm², UV-beständig</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>68</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord, String 7</Note>
+    <Quantity>44</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>71.28</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>1.62</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Solarkabel 6 mm², UV-beständig</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>69</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord, String 8</Note>
+    <Quantity>38</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>61.56</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>1.62</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Solarkabel 6 mm², UV-beständig</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>70</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord, String 9</Note>
+    <Quantity>37</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>59.94</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>1.62</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Solarkabel 6 mm², UV-beständig</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>71</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord, String 10</Note>
+    <Quantity>49</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>79.38</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>1.62</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Solarkabel 6 mm², UV-beständig</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>72</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord, String 11</Note>
+    <Quantity>27</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>43.74</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>1.62</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Solarkabel 6 mm², UV-beständig</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>73</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord, String 12</Note>
+    <Quantity>42</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>68.04</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>1.62</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Solarkabel 6 mm², UV-beständig</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>74</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>412.00</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>412.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>DC-Freischalter mit Feuerwehrschalter</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>75</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>389.00</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>389.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Smart Meter Gateway mit Einbau</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>76</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord, Einsatztag 1</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>576.00</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Montage PV-Generator auf dem Flachdach</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>77</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord, Einsatztag 2</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>576.00</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Montage PV-Generator auf dem Flachdach</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>78</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord, Einsatztag 3</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>576.00</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Montage PV-Generator auf dem Flachdach</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>79</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord, Einsatztag 4</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>576.00</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Montage PV-Generator auf dem Flachdach</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>80</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord, Einsatztag 5</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>576.00</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Montage PV-Generator auf dem Flachdach</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>81</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord, Einsatztag 6</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>576.00</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Montage PV-Generator auf dem Flachdach</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>82</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord, Einsatztag 7</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>576.00</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Montage PV-Generator auf dem Flachdach</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>83</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord, Einsatztag 1</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>624.00</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>78.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Elektroinstallation AC-Seite und Netzanschluss</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>84</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord, Einsatztag 2</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>624.00</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>78.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Elektroinstallation AC-Seite und Netzanschluss</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>85</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord, Einsatztag 3</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>624.00</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>78.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Elektroinstallation AC-Seite und Netzanschluss</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>86</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord, Einsatztag 4</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>624.00</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>78.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Elektroinstallation AC-Seite und Netzanschluss</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>87</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord, Einsatztag 5</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>624.00</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>78.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Elektroinstallation AC-Seite und Netzanschluss</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>88</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord, Einsatztag 6</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>624.00</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>78.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Elektroinstallation AC-Seite und Netzanschluss</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>89</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord, Einsatztag 7</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>624.00</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>78.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Elektroinstallation AC-Seite und Netzanschluss</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>90</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord, Einsatztag 8</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>624.00</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>78.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Elektroinstallation AC-Seite und Netzanschluss</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>91</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord, Einsatztag 9</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>624.00</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>78.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Elektroinstallation AC-Seite und Netzanschluss</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>92</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord, Einsatztag 10</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>624.00</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>78.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Elektroinstallation AC-Seite und Netzanschluss</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>93</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>LS</UnitCode>
+    <NetAmount>3804.00</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>3804.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Gerüst und Absturzsicherung, pauschal</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>94</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>LS</UnitCode>
+    <NetAmount>1850.00</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>1850.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Statisches Gutachten Dachtragwerk</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>95</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord</Note>
+    <Quantity>133</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>8578.50</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>64.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Dachabdichtung Teilfläche erneuert</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>96</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord</Note>
+    <Quantity>33</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>953.70</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <PriceDetails><NetPrice>28.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Blitzschutz Nachrüstung Fangleitung</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>97</LineIdentifier>
+    <Note>Liegenschaft Gesamtschule Nord</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>ANN</UnitCode>
+    <NetAmount>690.00</NetAmount>
+    <BuyerAccountingReference>KST-40-214</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2027-01-01</StartDate><EndDate>2027-12-31</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>690.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wartung und Fernüberwachung 1. Betriebsjahr</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>98</LineIdentifier>
+    <Note>Liegenschaft Gymnasium An der Wiese</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1960.00</NetAmount>
+    <BuyerAccountingReference>KST-40-217</BuyerAccountingReference>
+    <PriceDetails><NetPrice>245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>PV-Modul Glas-Glas 445 Wp, bifazial</Name><SellerIdentifier>PVM-445-BF</SellerIdentifier><StandardIdentifier schemeID="0160">4260123450014</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>99</LineIdentifier>
+    <Note>Liegenschaft Gymnasium An der Wiese</Note>
+    <Quantity>12</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2940.00</NetAmount>
+    <BuyerAccountingReference>KST-40-217</BuyerAccountingReference>
+    <PriceDetails><NetPrice>245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>PV-Modul Glas-Glas 445 Wp, bifazial</Name><SellerIdentifier>PVM-445-BF</SellerIdentifier><StandardIdentifier schemeID="0160">4260123450014</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>100</LineIdentifier>
+    <Note>Liegenschaft Gymnasium An der Wiese</Note>
+    <Quantity>12</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2940.00</NetAmount>
+    <BuyerAccountingReference>KST-40-217</BuyerAccountingReference>
+    <PriceDetails><NetPrice>245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>PV-Modul Glas-Glas 445 Wp, bifazial</Name><SellerIdentifier>PVM-445-BF</SellerIdentifier><StandardIdentifier schemeID="0160">4260123450014</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>101</LineIdentifier>
+    <Note>Liegenschaft Gymnasium An der Wiese</Note>
+    <Quantity>10</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2450.00</NetAmount>
+    <BuyerAccountingReference>KST-40-217</BuyerAccountingReference>
+    <PriceDetails><NetPrice>245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>PV-Modul Glas-Glas 445 Wp, bifazial</Name><SellerIdentifier>PVM-445-BF</SellerIdentifier><StandardIdentifier schemeID="0160">4260123450014</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>102</LineIdentifier>
+    <Note>Liegenschaft Gymnasium An der Wiese</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1960.00</NetAmount>
+    <BuyerAccountingReference>KST-40-217</BuyerAccountingReference>
+    <PriceDetails><NetPrice>245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>PV-Modul Glas-Glas 445 Wp, bifazial</Name><SellerIdentifier>PVM-445-BF</SellerIdentifier><StandardIdentifier schemeID="0160">4260123450014</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>103</LineIdentifier>
+    <Note>Liegenschaft Gymnasium An der Wiese</Note>
+    <Quantity>10</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2450.00</NetAmount>
+    <BuyerAccountingReference>KST-40-217</BuyerAccountingReference>
+    <PriceDetails><NetPrice>245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>PV-Modul Glas-Glas 445 Wp, bifazial</Name><SellerIdentifier>PVM-445-BF</SellerIdentifier><StandardIdentifier schemeID="0160">4260123450014</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>104</LineIdentifier>
+    <Note>Liegenschaft Gymnasium An der Wiese</Note>
+    <Quantity>16</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>3920.00</NetAmount>
+    <BuyerAccountingReference>KST-40-217</BuyerAccountingReference>
+    <PriceDetails><NetPrice>245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>PV-Modul Glas-Glas 445 Wp, bifazial</Name><SellerIdentifier>PVM-445-BF</SellerIdentifier><StandardIdentifier schemeID="0160">4260123450014</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>105</LineIdentifier>
+    <Note>Liegenschaft Gymnasium An der Wiese</Note>
+    <Quantity>12</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2940.00</NetAmount>
+    <BuyerAccountingReference>KST-40-217</BuyerAccountingReference>
+    <PriceDetails><NetPrice>245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>PV-Modul Glas-Glas 445 Wp, bifazial</Name><SellerIdentifier>PVM-445-BF</SellerIdentifier><StandardIdentifier schemeID="0160">4260123450014</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>106</LineIdentifier>
+    <Note>Liegenschaft Gymnasium An der Wiese</Note>
+    <Quantity>10</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2450.00</NetAmount>
+    <BuyerAccountingReference>KST-40-217</BuyerAccountingReference>
+    <PriceDetails><NetPrice>245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>PV-Modul Glas-Glas 445 Wp, bifazial</Name><SellerIdentifier>PVM-445-BF</SellerIdentifier><StandardIdentifier schemeID="0160">4260123450014</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>107</LineIdentifier>
+    <Note>Liegenschaft Gymnasium An der Wiese</Note>
+    <Quantity>16</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>3920.00</NetAmount>
+    <BuyerAccountingReference>KST-40-217</BuyerAccountingReference>
+    <PriceDetails><NetPrice>245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>PV-Modul Glas-Glas 445 Wp, bifazial</Name><SellerIdentifier>PVM-445-BF</SellerIdentifier><StandardIdentifier schemeID="0160">4260123450014</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>108</LineIdentifier>
+    <Note>Liegenschaft Gymnasium An der Wiese</Note>
+    <Quantity>10</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2450.00</NetAmount>
+    <BuyerAccountingReference>KST-40-217</BuyerAccountingReference>
+    <PriceDetails><NetPrice>245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>PV-Modul Glas-Glas 445 Wp, bifazial</Name><SellerIdentifier>PVM-445-BF</SellerIdentifier><StandardIdentifier schemeID="0160">4260123450014</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>109</LineIdentifier>
+    <Note>Liegenschaft Gymnasium An der Wiese</Note>
+    <Quantity>10</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2450.00</NetAmount>
+    <BuyerAccountingReference>KST-40-217</BuyerAccountingReference>
+    <PriceDetails><NetPrice>245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>PV-Modul Glas-Glas 445 Wp, bifazial</Name><SellerIdentifier>PVM-445-BF</SellerIdentifier><StandardIdentifier schemeID="0160">4260123450014</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>110</LineIdentifier>
+    <Note>Liegenschaft Gymnasium An der Wiese</Note>
+    <Quantity>14</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>3430.00</NetAmount>
+    <BuyerAccountingReference>KST-40-217</BuyerAccountingReference>
+    <PriceDetails><NetPrice>245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>PV-Modul Glas-Glas 445 Wp, bifazial</Name><SellerIdentifier>PVM-445-BF</SellerIdentifier><StandardIdentifier schemeID="0160">4260123450014</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>111</LineIdentifier>
+    <Note>Liegenschaft Gymnasium An der Wiese</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>3240.00</NetAmount>
+    <BuyerAccountingReference>KST-40-217</BuyerAccountingReference>
+    <PriceDetails><NetPrice>3240.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Wechselrichter dreiphasig 25 kW</Name><SellerIdentifier>WR-25</SellerIdentifier><StandardIdentifier schemeID="0160">4260123450038</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>112</LineIdentifier>
+    <Note>Liegenschaft Gymnasium An der Wiese</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>12720.00</NetAmount>
+    <BuyerAccountingReference>KST-40-217</BuyerAccountingReference>
+    <PriceDetails><NetPrice>3180.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Batteriespeicher LFP 10,24 kWh, Modul</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>113</LineIdentifier>
+    <Note>Liegenschaft Gymnasium An der Wiese</Note>
+    <Quantity>162.8</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>6251.52</NetAmount>
+    <BuyerAccountingReference>KST-40-217</BuyerAccountingReference>
+    <PriceDetails><NetPrice>38.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Unterkonstruktion Flachdach, Ballast-System</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>114</LineIdentifier>
+    <Note>Liegenschaft Gymnasium An der Wiese, String 1</Note>
+    <Quantity>40</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>64.80</NetAmount>
+    <BuyerAccountingReference>KST-40-217</BuyerAccountingReference>
+    <PriceDetails><NetPrice>1.62</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Solarkabel 6 mm², UV-beständig</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>115</LineIdentifier>
+    <Note>Liegenschaft Gymnasium An der Wiese, String 2</Note>
+    <Quantity>41</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>66.42</NetAmount>
+    <BuyerAccountingReference>KST-40-217</BuyerAccountingReference>
+    <PriceDetails><NetPrice>1.62</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Solarkabel 6 mm², UV-beständig</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>116</LineIdentifier>
+    <Note>Liegenschaft Gymnasium An der Wiese, String 3</Note>
+    <Quantity>27</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>43.74</NetAmount>
+    <BuyerAccountingReference>KST-40-217</BuyerAccountingReference>
+    <PriceDetails><NetPrice>1.62</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Solarkabel 6 mm², UV-beständig</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>117</LineIdentifier>
+    <Note>Liegenschaft Gymnasium An der Wiese, String 4</Note>
+    <Quantity>44</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>71.28</NetAmount>
+    <BuyerAccountingReference>KST-40-217</BuyerAccountingReference>
+    <PriceDetails><NetPrice>1.62</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Solarkabel 6 mm², UV-beständig</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>118</LineIdentifier>
+    <Note>Liegenschaft Gymnasium An der Wiese, String 5</Note>
+    <Quantity>47</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>76.14</NetAmount>
+    <BuyerAccountingReference>KST-40-217</BuyerAccountingReference>
+    <PriceDetails><NetPrice>1.62</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Solarkabel 6 mm², UV-beständig</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>119</LineIdentifier>
+    <Note>Liegenschaft Gymnasium An der Wiese, String 6</Note>
+    <Quantity>55</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>89.10</NetAmount>
+    <BuyerAccountingReference>KST-40-217</BuyerAccountingReference>
+    <PriceDetails><NetPrice>1.62</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Solarkabel 6 mm², UV-beständig</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>120</LineIdentifier>
+    <Note>Liegenschaft Gymnasium An der Wiese, String 7</Note>
+    <Quantity>50</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>81.00</NetAmount>
+    <BuyerAccountingReference>KST-40-217</BuyerAccountingReference>
+    <PriceDetails><NetPrice>1.62</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Solarkabel 6 mm², UV-beständig</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>121</LineIdentifier>
+    <Note>Liegenschaft Gymnasium An der Wiese, String 8</Note>
+    <Quantity>47</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>76.14</NetAmount>
+    <BuyerAccountingReference>KST-40-217</BuyerAccountingReference>
+    <PriceDetails><NetPrice>1.62</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Solarkabel 6 mm², UV-beständig</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>122</LineIdentifier>
+    <Note>Liegenschaft Gymnasium An der Wiese, String 9</Note>
+    <Quantity>49</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>79.38</NetAmount>
+    <BuyerAccountingReference>KST-40-217</BuyerAccountingReference>
+    <PriceDetails><NetPrice>1.62</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Solarkabel 6 mm², UV-beständig</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>123</LineIdentifier>
+    <Note>Liegenschaft Gymnasium An der Wiese, String 10</Note>
+    <Quantity>55</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>89.10</NetAmount>
+    <BuyerAccountingReference>KST-40-217</BuyerAccountingReference>
+    <PriceDetails><NetPrice>1.62</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Solarkabel 6 mm², UV-beständig</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>124</LineIdentifier>
+    <Note>Liegenschaft Gymnasium An der Wiese</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>412.00</NetAmount>
+    <BuyerAccountingReference>KST-40-217</BuyerAccountingReference>
+    <PriceDetails><NetPrice>412.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>DC-Freischalter mit Feuerwehrschalter</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>125</LineIdentifier>
+    <Note>Liegenschaft Gymnasium An der Wiese</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>389.00</NetAmount>
+    <BuyerAccountingReference>KST-40-217</BuyerAccountingReference>
+    <PriceDetails><NetPrice>389.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Smart Meter Gateway mit Einbau</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>126</LineIdentifier>
+    <Note>Liegenschaft Gymnasium An der Wiese, Einsatztag 1</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>576.00</NetAmount>
+    <BuyerAccountingReference>KST-40-217</BuyerAccountingReference>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Montage PV-Generator auf dem Flachdach</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>127</LineIdentifier>
+    <Note>Liegenschaft Gymnasium An der Wiese, Einsatztag 2</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>576.00</NetAmount>
+    <BuyerAccountingReference>KST-40-217</BuyerAccountingReference>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Montage PV-Generator auf dem Flachdach</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>128</LineIdentifier>
+    <Note>Liegenschaft Gymnasium An der Wiese, Einsatztag 3</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>576.00</NetAmount>
+    <BuyerAccountingReference>KST-40-217</BuyerAccountingReference>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Montage PV-Generator auf dem Flachdach</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>129</LineIdentifier>
+    <Note>Liegenschaft Gymnasium An der Wiese, Einsatztag 4</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>576.00</NetAmount>
+    <BuyerAccountingReference>KST-40-217</BuyerAccountingReference>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Montage PV-Generator auf dem Flachdach</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>130</LineIdentifier>
+    <Note>Liegenschaft Gymnasium An der Wiese, Einsatztag 5</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>576.00</NetAmount>
+    <BuyerAccountingReference>KST-40-217</BuyerAccountingReference>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Montage PV-Generator auf dem Flachdach</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>131</LineIdentifier>
+    <Note>Liegenschaft Gymnasium An der Wiese, Einsatztag 6</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>576.00</NetAmount>
+    <BuyerAccountingReference>KST-40-217</BuyerAccountingReference>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Montage PV-Generator auf dem Flachdach</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>132</LineIdentifier>
+    <Note>Liegenschaft Gymnasium An der Wiese, Einsatztag 7</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>576.00</NetAmount>
+    <BuyerAccountingReference>KST-40-217</BuyerAccountingReference>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Montage PV-Generator auf dem Flachdach</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>133</LineIdentifier>
+    <Note>Liegenschaft Gymnasium An der Wiese, Einsatztag 8</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>576.00</NetAmount>
+    <BuyerAccountingReference>KST-40-217</BuyerAccountingReference>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Montage PV-Generator auf dem Flachdach</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>134</LineIdentifier>
+    <Note>Liegenschaft Gymnasium An der Wiese, Einsatztag 9</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>576.00</NetAmount>
+    <BuyerAccountingReference>KST-40-217</BuyerAccountingReference>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Montage PV-Generator auf dem Flachdach</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>135</LineIdentifier>
+    <Note>Liegenschaft Gymnasium An der Wiese, Einsatztag 1</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>624.00</NetAmount>
+    <BuyerAccountingReference>KST-40-217</BuyerAccountingReference>
+    <PriceDetails><NetPrice>78.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Elektroinstallation AC-Seite und Netzanschluss</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>136</LineIdentifier>
+    <Note>Liegenschaft Gymnasium An der Wiese, Einsatztag 2</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>624.00</NetAmount>
+    <BuyerAccountingReference>KST-40-217</BuyerAccountingReference>
+    <PriceDetails><NetPrice>78.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Elektroinstallation AC-Seite und Netzanschluss</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>137</LineIdentifier>
+    <Note>Liegenschaft Gymnasium An der Wiese, Einsatztag 3</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>624.00</NetAmount>
+    <BuyerAccountingReference>KST-40-217</BuyerAccountingReference>
+    <PriceDetails><NetPrice>78.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Elektroinstallation AC-Seite und Netzanschluss</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>138</LineIdentifier>
+    <Note>Liegenschaft Gymnasium An der Wiese, Einsatztag 4</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>624.00</NetAmount>
+    <BuyerAccountingReference>KST-40-217</BuyerAccountingReference>
+    <PriceDetails><NetPrice>78.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Elektroinstallation AC-Seite und Netzanschluss</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>139</LineIdentifier>
+    <Note>Liegenschaft Gymnasium An der Wiese, Einsatztag 5</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>624.00</NetAmount>
+    <BuyerAccountingReference>KST-40-217</BuyerAccountingReference>
+    <PriceDetails><NetPrice>78.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Elektroinstallation AC-Seite und Netzanschluss</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>140</LineIdentifier>
+    <Note>Liegenschaft Gymnasium An der Wiese, Einsatztag 6</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>624.00</NetAmount>
+    <BuyerAccountingReference>KST-40-217</BuyerAccountingReference>
+    <PriceDetails><NetPrice>78.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Elektroinstallation AC-Seite und Netzanschluss</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>141</LineIdentifier>
+    <Note>Liegenschaft Gymnasium An der Wiese, Einsatztag 7</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>624.00</NetAmount>
+    <BuyerAccountingReference>KST-40-217</BuyerAccountingReference>
+    <PriceDetails><NetPrice>78.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Elektroinstallation AC-Seite und Netzanschluss</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>142</LineIdentifier>
+    <Note>Liegenschaft Gymnasium An der Wiese</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>LS</UnitCode>
+    <NetAmount>3272.00</NetAmount>
+    <BuyerAccountingReference>KST-40-217</BuyerAccountingReference>
+    <PriceDetails><NetPrice>3272.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Gerüst und Absturzsicherung, pauschal</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>143</LineIdentifier>
+    <Note>Liegenschaft Gymnasium An der Wiese</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>LS</UnitCode>
+    <NetAmount>1850.00</NetAmount>
+    <BuyerAccountingReference>KST-40-217</BuyerAccountingReference>
+    <PriceDetails><NetPrice>1850.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Statisches Gutachten Dachtragwerk</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>144</LineIdentifier>
+    <Note>Liegenschaft Gymnasium An der Wiese</Note>
+    <Quantity>138</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>8901.00</NetAmount>
+    <BuyerAccountingReference>KST-40-217</BuyerAccountingReference>
+    <PriceDetails><NetPrice>64.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Dachabdichtung Teilfläche erneuert</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>145</LineIdentifier>
+    <Note>Liegenschaft Gymnasium An der Wiese</Note>
+    <Quantity>30</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>867.00</NetAmount>
+    <BuyerAccountingReference>KST-40-217</BuyerAccountingReference>
+    <PriceDetails><NetPrice>28.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Blitzschutz Nachrüstung Fangleitung</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>146</LineIdentifier>
+    <Note>Liegenschaft Gymnasium An der Wiese</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>ANN</UnitCode>
+    <NetAmount>690.00</NetAmount>
+    <BuyerAccountingReference>KST-40-217</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2027-01-01</StartDate><EndDate>2027-12-31</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>690.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wartung und Fernüberwachung 1. Betriebsjahr</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>147</LineIdentifier>
+    <Note>Liegenschaft Förderschule Sonnenweg</Note>
+    <Quantity>10</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2450.00</NetAmount>
+    <BuyerAccountingReference>KST-40-219</BuyerAccountingReference>
+    <PriceDetails><NetPrice>245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>PV-Modul Glas-Glas 445 Wp, bifazial</Name><SellerIdentifier>PVM-445-BF</SellerIdentifier><StandardIdentifier schemeID="0160">4260123450014</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>148</LineIdentifier>
+    <Note>Liegenschaft Förderschule Sonnenweg</Note>
+    <Quantity>10</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2450.00</NetAmount>
+    <BuyerAccountingReference>KST-40-219</BuyerAccountingReference>
+    <PriceDetails><NetPrice>245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>PV-Modul Glas-Glas 445 Wp, bifazial</Name><SellerIdentifier>PVM-445-BF</SellerIdentifier><StandardIdentifier schemeID="0160">4260123450014</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>149</LineIdentifier>
+    <Note>Liegenschaft Förderschule Sonnenweg</Note>
+    <Quantity>10</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2450.00</NetAmount>
+    <BuyerAccountingReference>KST-40-219</BuyerAccountingReference>
+    <PriceDetails><NetPrice>245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>PV-Modul Glas-Glas 445 Wp, bifazial</Name><SellerIdentifier>PVM-445-BF</SellerIdentifier><StandardIdentifier schemeID="0160">4260123450014</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>150</LineIdentifier>
+    <Note>Liegenschaft Förderschule Sonnenweg</Note>
+    <Quantity>10</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>2450.00</NetAmount>
+    <BuyerAccountingReference>KST-40-219</BuyerAccountingReference>
+    <PriceDetails><NetPrice>245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>PV-Modul Glas-Glas 445 Wp, bifazial</Name><SellerIdentifier>PVM-445-BF</SellerIdentifier><StandardIdentifier schemeID="0160">4260123450014</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>151</LineIdentifier>
+    <Note>Liegenschaft Förderschule Sonnenweg</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1960.00</NetAmount>
+    <BuyerAccountingReference>KST-40-219</BuyerAccountingReference>
+    <PriceDetails><NetPrice>245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>PV-Modul Glas-Glas 445 Wp, bifazial</Name><SellerIdentifier>PVM-445-BF</SellerIdentifier><StandardIdentifier schemeID="0160">4260123450014</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>152</LineIdentifier>
+    <Note>Liegenschaft Förderschule Sonnenweg</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1960.00</NetAmount>
+    <BuyerAccountingReference>KST-40-219</BuyerAccountingReference>
+    <PriceDetails><NetPrice>245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>PV-Modul Glas-Glas 445 Wp, bifazial</Name><SellerIdentifier>PVM-445-BF</SellerIdentifier><StandardIdentifier schemeID="0160">4260123450014</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>153</LineIdentifier>
+    <Note>Liegenschaft Förderschule Sonnenweg</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1960.00</NetAmount>
+    <BuyerAccountingReference>KST-40-219</BuyerAccountingReference>
+    <PriceDetails><NetPrice>245.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>PV-Modul Glas-Glas 445 Wp, bifazial</Name><SellerIdentifier>PVM-445-BF</SellerIdentifier><StandardIdentifier schemeID="0160">4260123450014</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>154</LineIdentifier>
+    <Note>Liegenschaft Förderschule Sonnenweg</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>1890.00</NetAmount>
+    <BuyerAccountingReference>KST-40-219</BuyerAccountingReference>
+    <PriceDetails><NetPrice>1890.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Wechselrichter dreiphasig 10 kW</Name><SellerIdentifier>WR-10</SellerIdentifier><StandardIdentifier schemeID="0160">4260123450021</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>155</LineIdentifier>
+    <Note>Liegenschaft Förderschule Sonnenweg</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>6360.00</NetAmount>
+    <BuyerAccountingReference>KST-40-219</BuyerAccountingReference>
+    <PriceDetails><NetPrice>3180.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Batteriespeicher LFP 10,24 kWh, Modul</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>156</LineIdentifier>
+    <Note>Liegenschaft Förderschule Sonnenweg</Note>
+    <Quantity>70.4</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>2703.36</NetAmount>
+    <BuyerAccountingReference>KST-40-219</BuyerAccountingReference>
+    <PriceDetails><NetPrice>38.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Unterkonstruktion Flachdach, Ballast-System</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>157</LineIdentifier>
+    <Note>Liegenschaft Förderschule Sonnenweg, String 1</Note>
+    <Quantity>42</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>68.04</NetAmount>
+    <BuyerAccountingReference>KST-40-219</BuyerAccountingReference>
+    <PriceDetails><NetPrice>1.62</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Solarkabel 6 mm², UV-beständig</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>158</LineIdentifier>
+    <Note>Liegenschaft Förderschule Sonnenweg, String 2</Note>
+    <Quantity>38</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>61.56</NetAmount>
+    <BuyerAccountingReference>KST-40-219</BuyerAccountingReference>
+    <PriceDetails><NetPrice>1.62</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Solarkabel 6 mm², UV-beständig</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>159</LineIdentifier>
+    <Note>Liegenschaft Förderschule Sonnenweg, String 3</Note>
+    <Quantity>21</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>34.02</NetAmount>
+    <BuyerAccountingReference>KST-40-219</BuyerAccountingReference>
+    <PriceDetails><NetPrice>1.62</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Solarkabel 6 mm², UV-beständig</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>160</LineIdentifier>
+    <Note>Liegenschaft Förderschule Sonnenweg, String 4</Note>
+    <Quantity>48</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>77.76</NetAmount>
+    <BuyerAccountingReference>KST-40-219</BuyerAccountingReference>
+    <PriceDetails><NetPrice>1.62</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Solarkabel 6 mm², UV-beständig</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>161</LineIdentifier>
+    <Note>Liegenschaft Förderschule Sonnenweg</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>412.00</NetAmount>
+    <BuyerAccountingReference>KST-40-219</BuyerAccountingReference>
+    <PriceDetails><NetPrice>412.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>DC-Freischalter mit Feuerwehrschalter</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>162</LineIdentifier>
+    <Note>Liegenschaft Förderschule Sonnenweg</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>389.00</NetAmount>
+    <BuyerAccountingReference>KST-40-219</BuyerAccountingReference>
+    <PriceDetails><NetPrice>389.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Smart Meter Gateway mit Einbau</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>163</LineIdentifier>
+    <Note>Liegenschaft Förderschule Sonnenweg, Einsatztag 1</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>576.00</NetAmount>
+    <BuyerAccountingReference>KST-40-219</BuyerAccountingReference>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Montage PV-Generator auf dem Flachdach</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>164</LineIdentifier>
+    <Note>Liegenschaft Förderschule Sonnenweg, Einsatztag 2</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>576.00</NetAmount>
+    <BuyerAccountingReference>KST-40-219</BuyerAccountingReference>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Montage PV-Generator auf dem Flachdach</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>165</LineIdentifier>
+    <Note>Liegenschaft Förderschule Sonnenweg, Einsatztag 3</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>576.00</NetAmount>
+    <BuyerAccountingReference>KST-40-219</BuyerAccountingReference>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Montage PV-Generator auf dem Flachdach</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>166</LineIdentifier>
+    <Note>Liegenschaft Förderschule Sonnenweg, Einsatztag 4</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>576.00</NetAmount>
+    <BuyerAccountingReference>KST-40-219</BuyerAccountingReference>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Montage PV-Generator auf dem Flachdach</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>167</LineIdentifier>
+    <Note>Liegenschaft Förderschule Sonnenweg, Einsatztag 5</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>576.00</NetAmount>
+    <BuyerAccountingReference>KST-40-219</BuyerAccountingReference>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Montage PV-Generator auf dem Flachdach</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>168</LineIdentifier>
+    <Note>Liegenschaft Förderschule Sonnenweg, Einsatztag 6</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>576.00</NetAmount>
+    <BuyerAccountingReference>KST-40-219</BuyerAccountingReference>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Montage PV-Generator auf dem Flachdach</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>169</LineIdentifier>
+    <Note>Liegenschaft Förderschule Sonnenweg, Einsatztag 7</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>576.00</NetAmount>
+    <BuyerAccountingReference>KST-40-219</BuyerAccountingReference>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Montage PV-Generator auf dem Flachdach</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>170</LineIdentifier>
+    <Note>Liegenschaft Förderschule Sonnenweg, Einsatztag 1</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>624.00</NetAmount>
+    <BuyerAccountingReference>KST-40-219</BuyerAccountingReference>
+    <PriceDetails><NetPrice>78.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Elektroinstallation AC-Seite und Netzanschluss</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>171</LineIdentifier>
+    <Note>Liegenschaft Förderschule Sonnenweg, Einsatztag 2</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>624.00</NetAmount>
+    <BuyerAccountingReference>KST-40-219</BuyerAccountingReference>
+    <PriceDetails><NetPrice>78.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Elektroinstallation AC-Seite und Netzanschluss</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>172</LineIdentifier>
+    <Note>Liegenschaft Förderschule Sonnenweg, Einsatztag 3</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>624.00</NetAmount>
+    <BuyerAccountingReference>KST-40-219</BuyerAccountingReference>
+    <PriceDetails><NetPrice>78.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Elektroinstallation AC-Seite und Netzanschluss</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>173</LineIdentifier>
+    <Note>Liegenschaft Förderschule Sonnenweg, Einsatztag 4</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>624.00</NetAmount>
+    <BuyerAccountingReference>KST-40-219</BuyerAccountingReference>
+    <PriceDetails><NetPrice>78.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Elektroinstallation AC-Seite und Netzanschluss</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>174</LineIdentifier>
+    <Note>Liegenschaft Förderschule Sonnenweg, Einsatztag 5</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>HUR</UnitCode>
+    <NetAmount>624.00</NetAmount>
+    <BuyerAccountingReference>KST-40-219</BuyerAccountingReference>
+    <PriceDetails><NetPrice>78.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Elektroinstallation AC-Seite und Netzanschluss</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>175</LineIdentifier>
+    <Note>Liegenschaft Förderschule Sonnenweg</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>LS</UnitCode>
+    <NetAmount>2096.00</NetAmount>
+    <BuyerAccountingReference>KST-40-219</BuyerAccountingReference>
+    <PriceDetails><NetPrice>2096.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATInformation>
+    <ItemInformation><Name>Gerüst und Absturzsicherung, pauschal</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>176</LineIdentifier>
+    <Note>Liegenschaft Förderschule Sonnenweg</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>LS</UnitCode>
+    <NetAmount>1850.00</NetAmount>
+    <BuyerAccountingReference>KST-40-219</BuyerAccountingReference>
+    <PriceDetails><NetPrice>1850.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Statisches Gutachten Dachtragwerk</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>177</LineIdentifier>
+    <Note>Liegenschaft Förderschule Sonnenweg</Note>
+    <Quantity>141</Quantity>
+    <UnitCode>MTK</UnitCode>
+    <NetAmount>9094.50</NetAmount>
+    <BuyerAccountingReference>KST-40-219</BuyerAccountingReference>
+    <PriceDetails><NetPrice>64.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Dachabdichtung Teilfläche erneuert</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>178</LineIdentifier>
+    <Note>Liegenschaft Förderschule Sonnenweg</Note>
+    <Quantity>44</Quantity>
+    <UnitCode>MTR</UnitCode>
+    <NetAmount>1271.60</NetAmount>
+    <BuyerAccountingReference>KST-40-219</BuyerAccountingReference>
+    <PriceDetails><NetPrice>28.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Blitzschutz Nachrüstung Fangleitung</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>179</LineIdentifier>
+    <Note>Liegenschaft Förderschule Sonnenweg</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>ANN</UnitCode>
+    <NetAmount>690.00</NetAmount>
+    <BuyerAccountingReference>KST-40-219</BuyerAccountingReference>
+    <BillingPeriod><StartDate>2027-01-01</StartDate><EndDate>2027-12-31</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>690.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wartung und Fernüberwachung 1. Betriebsjahr</Name></ItemInformation>
+  </Line>
+</BillingDocument>

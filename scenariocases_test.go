@@ -2760,6 +2760,91 @@ var scenarios = []scenario{
 		{name: "day-unit", about: "the seminar days of line 1 in a unit of no list (TAG, the code of Rec 20 is DAY)",
 			edits: []edit{{"<Note>Teilnahme TN-01-01</Note>\n    <Quantity>2</Quantity>\n    <UnitCode>DAY</UnitCode>", "<Note>Teilnahme TN-01-01</Note>\n    <Quantity>2</Quantity>\n    <UnitCode>TAG</UnitCode>"}}, expect: rulesFor("BR-CL-23")},
 	}},
+	// An intra-community supply (K) of the profile EXTENDED in a PDF: a
+	// tool wholesaler equips a Polish machine builder's new plant in 241
+	// lines, goods with customs tariff number (HS) and country of origin,
+	// prices per thousand (NAR, base quantity 1000), pairs (NPR) and cases
+	// (XCS), a new outlet discount (66) on lines, an Incoterm discount (70),
+	// packing (PC), freight (FC) and insurance (IN) on the document, and
+	// commissioning on site under the reverse charge (AE); an advance paid.
+	{name: "zugferd-extended-pdf-tool-wholesale-poland-intra-community-incoterm-241-lines", key: vatKey("DE284715932", "WZC-2026-11-7731"), pdf: &scenarioPDF{"factur-x.xml", "EXTENDED"}, variants: []scenarioVariant{
+		{name: "delivery-country", about: "an intra-community supply without the address it is delivered to, so no country of delivery (BT-80)",
+			edits: []edit{{"<Address><Line1>ul. Portowa 12</Line1><City>Gliwice</City><PostCode>44-102</PostCode><CountryCode>PL</CountryCode></Address>", ""}}, expect: rulesFor("BR-IC-12")},
+		{name: "delivery-date", about: "an intra-community supply with neither delivery date (BT-72) nor invoicing period (BG-14)",
+			edits: []edit{{"<ActualDeliveryDate>2026-11-13</ActualDeliveryDate>", ""}}, expect: rulesFor("BR-IC-11")},
+		{name: "buyer-vat", about: "the Polish buyer without its VAT identifier (BT-48), which K on lines, allowances and charges and AE all need",
+			edits: []edit{{"<VATIdentifier>PL6312738109</VATIdentifier>", ""}}, expect: rulesFor("BR-AE-02", "BR-IC-02", "BR-IC-03", "BR-IC-04")},
+		{name: "buyer-vat-check", about: "the Polish VAT identifier of the buyer with a wrong check digit",
+			edits: []edit{{"<VATIdentifier>PL6312738109</VATIdentifier>", "<VATIdentifier>PL6312738108</VATIdentifier>"}}, expect: rulesFor("BR-INVOCHECK-2")},
+		{name: "line-rate", about: "the screws of line 1 in K at the Polish rate of 23 %",
+			edits: []edit{{"<VATRate>0</VATRate></VATInformation>\n    <ItemInformation><Name>Zylinderschraube ISO 4762 M5 x 20, 12.9</Name><SellerIdentifier>WZ-36386</SellerIdentifier>", "<VATRate>23</VATRate></VATInformation>\n    <ItemInformation><Name>Zylinderschraube ISO 4762 M5 x 20, 12.9</Name><SellerIdentifier>WZ-36386</SellerIdentifier>"}}, expect: rulesFor("BR-IC-05")},
+		{name: "exemption-reason", about: "the breakdown of K without exemption reason (BT-120) or its code (BT-121)",
+			edits: []edit{{"<ExemptionReason>Steuerfreie innergemeinschaftliche Lieferung nach § 4 Nr. 1 Buchst. b UStG</ExemptionReason><ExemptionReasonCode>VATEX-EU-IC</ExemptionReasonCode>", ""}}, expect: rulesFor("BR-IC-10")},
+		{name: "insurance-code", about: "the transport insurance with the reason code IN, which UNTDID 7161 does not list",
+			edits: []edit{{"<Reason>Transportversicherung</Reason>", "<Reason>Transportversicherung</Reason><ReasonCode>IN</ReasonCode>"}}, expect: rulesFor("BR-CL-20")},
+		{name: "incoterm-code", about: "the Incoterm discount with the reason code INC, which UNTDID 5189 does not list (it is 70)",
+			edits: []edit{{"<ReasonCode>70</ReasonCode>", "<ReasonCode>INC</ReasonCode>"}}, expect: rulesFor("BR-CL-19")},
+		{name: "outlet-code", about: "the new outlet discount of line 9 with the reason code 666, which UNTDID 5189 does not list (it is 66)",
+			edits: []edit{{"<Amount>241.08</Amount><BaseAmount>4821.60</BaseAmount><Percentage>5</Percentage><Reason>Eröffnungsrabatt Werk Gliwice</Reason><ReasonCode>66</ReasonCode>", "<Amount>241.08</Amount><BaseAmount>4821.60</BaseAmount><Percentage>5</Percentage><Reason>Eröffnungsrabatt Werk Gliwice</Reason><ReasonCode>666</ReasonCode>"}}, expect: rulesFor("BR-CL-19")},
+		{name: "tariff-scheme", about: "the customs tariff number of line 1 under the scheme ZT, which UNTDID 7143 does not list (HS)",
+			edits: []edit{{`<SellerIdentifier>WZ-36386</SellerIdentifier><ClassificationIdentifier schemeID="HS">`, `<SellerIdentifier>WZ-36386</SellerIdentifier><ClassificationIdentifier schemeID="ZT">`}}, expect: rulesFor("BR-CL-13")},
+		{name: "origin-country", about: "the origin of line 1 as UK, which ISO 3166 does not list (GB)",
+			edits: []edit{{"<SellerIdentifier>WZ-36386</SellerIdentifier><ClassificationIdentifier schemeID=\"HS\">731815</ClassificationIdentifier><OriginCountryCode>DE</OriginCountryCode>", "<SellerIdentifier>WZ-36386</SellerIdentifier><ClassificationIdentifier schemeID=\"HS\">731815</ClassificationIdentifier><OriginCountryCode>UK</OriginCountryCode>"}}, expect: rulesFor("BR-CL-15")},
+		{name: "amount-due", about: "an amount due (BT-115) that does not deduct the advance paid (BT-113)",
+			edits: []edit{{"<AmountDue>770382.07</AmountDue>", "<AmountDue>790382.07</AmountDue>"}}, expect: rulesFor("BR-CO-16")},
+	}},
+	// The zero rate (Z) in an XRechnung, the profile XRECHNUNG in a PDF:
+	// photovoltaic systems on four schools at the rate of 0 % of § 12
+	// Abs. 3 UStG, survey, roofing, lightning protection and maintenance
+	// at 19 %, 179 lines with GTINs, MTK, LS, ANN and a cost centre each;
+	// the advance invoice as preceding invoice and its payment deducted.
+	{name: "xrechnung-2026-pdf-school-solar-zero-rate-z-179-lines", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: vatKey("DE319574022", "SR-2026-1209"), pdf: &scenarioPDF{"xrechnung.xml", "XRECHNUNG"}, variants: []scenarioVariant{
+		{name: "module-rate", about: "the modules of line 1 in Z at the rate of 19 %",
+			edits: []edit{{"<LineIdentifier>1</LineIdentifier>\n    <Note>Liegenschaft Grundschule Am Lindenhof</Note>\n    <Quantity>10</Quantity>\n    <UnitCode>C62</UnitCode>\n    <NetAmount>2450.00</NetAmount>\n    <BuyerAccountingReference>KST-40-211</BuyerAccountingReference>\n    <PriceDetails><NetPrice>245.00</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate>", "<LineIdentifier>1</LineIdentifier>\n    <Note>Liegenschaft Grundschule Am Lindenhof</Note>\n    <Quantity>10</Quantity>\n    <UnitCode>C62</UnitCode>\n    <NetAmount>2450.00</NetAmount>\n    <BuyerAccountingReference>KST-40-211</BuyerAccountingReference>\n    <PriceDetails><NetPrice>245.00</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>19</VATRate>"}}, expect: rulesFor("BR-Z-05")},
+		{name: "module-standard", about: "the modules of line 1 at the standard rate of 19 %, the breakdowns unchanged",
+			edits: []edit{{"<LineIdentifier>1</LineIdentifier>\n    <Note>Liegenschaft Grundschule Am Lindenhof</Note>\n    <Quantity>10</Quantity>\n    <UnitCode>C62</UnitCode>\n    <NetAmount>2450.00</NetAmount>\n    <BuyerAccountingReference>KST-40-211</BuyerAccountingReference>\n    <PriceDetails><NetPrice>245.00</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate>", "<LineIdentifier>1</LineIdentifier>\n    <Note>Liegenschaft Grundschule Am Lindenhof</Note>\n    <Quantity>10</Quantity>\n    <UnitCode>C62</UnitCode>\n    <NetAmount>2450.00</NetAmount>\n    <BuyerAccountingReference>KST-40-211</BuyerAccountingReference>\n    <PriceDetails><NetPrice>245.00</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate>"}}, expect: rulesFor("BR-S-08", "BR-Z-08")},
+		{name: "zero-rate-reason", about: "the breakdown of Z with an exemption reason (BT-120), which only exempt categories take",
+			edits: []edit{{"<VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate></VATBreakdown>", "<VATCategoryCode>Z</VATCategoryCode><VATRate>0</VATRate><ExemptionReason>Nullsteuersatz nach § 12 Abs. 3 UStG</ExemptionReason></VATBreakdown>"}}, expect: rulesFor("BR-Z-10")},
+		{name: "zero-rate-vat", about: "the breakdown of Z with a VAT amount (BT-117) of 1.00",
+			edits: []edit{{"<VATAmount>0.00</VATAmount><VATCategoryCode>Z</VATCategoryCode>", "<VATAmount>1.00</VATAmount><VATCategoryCode>Z</VATCategoryCode>"}}, expect: rulesFor("BR-CO-14", "BR-CO-17", "BR-Z-09")},
+		{name: "leitweg-scheme", about: "the Leitweg-ID as electronic address of the buyer (BT-49) under the scheme LWID, the code of the EAS list is 0204",
+			edits: []edit{{`<ElectronicAddress schemeID="0204">`, `<ElectronicAddress schemeID="LWID">`}}, expect: rulesFor("BR-CL-25")},
+		{name: "buyer-reference", about: "an XRechnung without the Leitweg-ID as buyer reference (BT-10)",
+			edits: []edit{{"<BuyerReference>05315000-PV-SCHULEN-01</BuyerReference>", ""}}, expect: rulesFor("BR-DE-15"), reject: true},
+		{name: "seller-telephone", about: "an XRechnung without the telephone number of the seller's contact (BT-42)",
+			edits: []edit{{"<Telephone>+49 2203 98410 0</Telephone>", ""}}, expect: rulesFor("BR-DE-6"), reject: true},
+		{name: "maintenance-period", about: "an invoicing period (BG-14) of the installation, which the maintenance of 2027 on its line lies outside of",
+			edits: []edit{{"<ActualDeliveryDate>2026-11-27</ActualDeliveryDate>", "<ActualDeliveryDate>2026-11-27</ActualDeliveryDate><BillingPeriod><StartDate>2026-08-03</StartDate><EndDate>2026-11-27</EndDate></BillingPeriod>"}}, expect: rulesFor("PEPPOL-EN16931-R111"), reject: true},
+	}},
+	// A credit note (381) of the profile EN 16931 in a PDF: a food
+	// wholesaler credits returns and price corrections of three preceding
+	// invoices in 168 lines at 7 and 19 %, the deposit of crates as a
+	// charge, the tax point as a code (BT-8 35) and units XCI, XBG, XCR,
+	// XCT and XBO.
+	{name: "zugferd-en16931-pdf-restaurant-group-credit-note-381-168-lines", cius: zugferdEN16931, key: vatKey("DE276930410", "FG-G-2026-11-0088"), pdf: &scenarioPDF{"factur-x.xml", "EN 16931"}, variants: []scenarioVariant{
+		{name: "tax-point-both", about: "the tax point as a date (BT-7) beside its code (BT-8)",
+			edits: []edit{{"<TaxPointDateCode>35</TaxPointDateCode>", "<TaxPointDate>2026-11-30</TaxPointDate><TaxPointDateCode>35</TaxPointDateCode>"}}, expect: rulesFor("BR-CO-03")},
+		{name: "tax-point-code", about: "the tax point as the code 140, which neither UNTDID 2005 nor 2475 allows for BT-8",
+			edits: []edit{{"<TaxPointDateCode>35</TaxPointDateCode>", "<TaxPointDateCode>140</TaxPointDateCode>"}},
+			// CII writes the code of delivery 35 as 29 of UNTDID 2475, where FeRD checks it too.
+			expect: map[string][]string{"ubl": {"BR-CL-06"}, "cii": {"BR-CL-06", "FX-SCH-A-000588"}}},
+		{name: "type-code", about: "the credit note under the type 38, which UNTDID 1001 does not list",
+			edits: []edit{{"<DocumentTypeCode>381</DocumentTypeCode>", "<DocumentTypeCode>38</DocumentTypeCode>"}},
+			// FeRD's code list of the profile rejects the type as well.
+			expect: map[string][]string{"ubl": {"BR-CL-01"}, "cii": {"BR-CL-01", "FX-SCH-A-000555"}}},
+		{name: "water-at-7", about: "the water of line 4 at 7 % on its line, the breakdowns unchanged",
+			edits: []edit{{"<NetAmount>40.96</NetAmount>\n    <PriceDetails><NetPrice>10.24</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate>", "<NetAmount>40.96</NetAmount>\n    <PriceDetails><NetPrice>10.24</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate>"}}, expect: rulesFor("BR-S-08")},
+		{name: "vat-19", about: "the VAT at 19 % in its breakdown (BT-117) 9.00 too high, the VAT total (BT-110) unchanged",
+			edits: []edit{{"<VATAmount>472.88</VATAmount>", "<VATAmount>481.88</VATAmount>"}}, expect: rulesFor("BR-CO-14", "BR-CO-17", "BR-S-09")},
+		{name: "deposit-reason", about: "the deposit of crates without reason (BT-104) or its code (BT-105)",
+			edits: []edit{{"<Reason>Pfand zurückgegebener Kisten</Reason><ReasonCode>ABK</ReasonCode>", ""}}, expect: rulesFor("BR-38", "BR-CO-22")},
+		{name: "charge-total", about: "a sum of charges (BT-108) without the deposit, the totals unchanged",
+			edits: []edit{{"<ChargeTotal>86.40</ChargeTotal>", "<ChargeTotal>0.00</ChargeTotal>"}}, expect: rulesFor("BR-CO-12", "BR-CO-13")},
+		{name: "refund-account", about: "the refund by credit transfer without the account to pay to (BT-84)",
+			edits: []edit{{"<AccountIdentifier>DE73500502010200418772</AccountIdentifier>", ""}},
+			// CII leaves an empty account, which BR-61 and CII-SR-470 report as well.
+			expect: map[string][]string{"ubl": {"BR-50"}, "cii": {"BR-50", "BR-61", "CII-SR-470"}}},
+	}},
 	// Sub-lines in CII as the profile EXTENDED of ZUGFeRD writes them
 	// (ram:ParentLineID, ram:LineStatusReasonCode GROUP and DETAIL), written
 	// by hand in a PDF: the group lines carry no amount, so EN 16931, which
