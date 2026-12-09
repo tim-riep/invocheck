@@ -34,6 +34,9 @@ const (
 	AutoMailRepeat     = "repeat"
 	AutoMailLimit      = "limit"
 	AutoMailUnreadable = "unreadable"
+	// AutoMailLeftOut: the tenant's contact of the seller leaves it out
+	// (SellerContact.NoAutoMail).
+	AutoMailLeftOut = "left_out"
 )
 
 // AutoMailActor is the actor of the automatic report mails (SentBy, the

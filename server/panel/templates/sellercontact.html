@@ -1,0 +1,15 @@
+{{define "content"}}
+<p>{{.T "contact.intro"}}</p>
+{{$c := .Data.Contact}}
+<form class="card" method="post" action="{{.Base}}/sellers/contacts">
+  <input type="hidden" name="csrf" value="{{.CSRF}}">
+  <label>{{.T "contact.name"}} <input name="name" value="{{$c.Name}}" maxlength="{{.Data.Max}}" required></label>
+  <label>{{.T "contact.email"}} <input type="email" name="email" value="{{$c.Email}}" maxlength="254"></label>
+  <label><input type="checkbox" name="no_auto_mail" value="1"{{if $c.NoAutoMail}} checked{{end}}> {{.T "contact.no_auto_mail"}}</label>
+  <button type="submit">{{.T "contact.save"}}</button>
+</form>
+{{if $c.ID}}
+<form method="post" action="{{.Base}}/sellers/contacts/{{$c.ID}}/delete"><input type="hidden" name="csrf" value="{{.CSRF}}"><button class="danger" type="submit">{{.T "contact.delete"}}</button></form>
+{{end}}
+<p><a href="{{.Base}}/sellers#contacts">{{.T "contacts.title"}}</a></p>
+{{end}}

@@ -16,7 +16,7 @@
 <p><a href="{{.Base}}/sellers.csv?{{.Data.CSV}}">{{.T "sellers.csv"}}</a></p>
 {{if gt .Data.Total (len .Data.Sellers)}}<p>{{.T "sellers.more" (len .Data.Sellers) .Data.Total}}</p>{{end}}
 <table>
-<thead><tr><th>{{.T "job.seller"}}</th><th class="num">{{.T "sellers.checks"}}</th><th class="num">{{.T "verdict.valid"}}</th><th class="num">{{.T "verdict.invalid"}}</th><th class="num">{{.T "verdict.reject"}}</th><th class="num">{{.T "verdict.unchecked"}}</th><th class="num">{{.T "sellers.share"}}</th><th>{{.T "sellers.rules"}}</th><th>{{.T "sellers.last"}}</th></tr></thead>
+<thead><tr><th>{{.T "job.seller"}}</th><th class="num">{{.T "sellers.checks"}}</th><th class="num">{{.T "verdict.valid"}}</th><th class="num">{{.T "verdict.invalid"}}</th><th class="num">{{.T "verdict.reject"}}</th><th class="num">{{.T "verdict.unchecked"}}</th><th class="num">{{.T "sellers.share"}}</th><th>{{.T "sellers.rules"}}</th><th>{{.T "sellers.last"}}</th>{{if .Data.ContactsOn}}<th>{{.T "contacts.col"}}</th>{{end}}</tr></thead>
 <tbody>
 {{range .Data.Sellers}}
 <tr>
@@ -29,10 +29,31 @@
   <td class="num">{{.ProblemShare}} %</td>
   <td>{{range $i, $r := .Rules}}{{if $i}}, {{end}}<code>{{$r.Rule}}</code> ({{$r.Checks}}){{end}}</td>
   <td>{{date .Last}}</td>
+  {{if $.Data.ContactsOn}}<td>{{with index $.Data.ContactOf .Name}}{{if .Email}}{{.Email}}{{else}}{{$.T "contacts.invoice"}}{{end}}{{if .NoAutoMail}} · {{$.T "contacts.left_out"}}{{end}} · <a href="{{$.Base}}/sellers/contact?name={{.Name}}">{{$.T "contacts.edit"}}</a>{{else}}<a href="{{$.Base}}/sellers/contact?name={{.Name}}">{{$.T "contacts.set"}}</a>{{end}}</td>{{end}}
 </tr>
 {{else}}
-<tr><td colspan="9">{{.T "sellers.none"}}</td></tr>
+<tr><td colspan="{{if .Data.ContactsOn}}10{{else}}9{{end}}">{{.T "sellers.none"}}</td></tr>
 {{end}}
 </tbody>
 </table>
+{{if .Data.ContactsOn}}
+<h2 id="contacts">{{.T "contacts.title"}}</h2>
+<p>{{.T "contacts.intro"}} <a href="{{.Base}}/sellers/contact">{{.T "contacts.add"}}</a></p>
+<table>
+<thead><tr><th scope="col">{{.T "job.seller"}}</th><th scope="col">{{.T "contacts.col"}}</th><th scope="col">{{.T "contacts.by"}}</th><th></th></tr></thead>
+<tbody>
+{{range .Data.Contacts}}
+<tr>
+  <td><a href="{{$.Base}}/jobs?seller={{.Name}}">{{.Name}}</a></td>
+  <td>{{if .Email}}{{.Email}}{{else}}{{$.T "contacts.invoice"}}{{end}}{{if .NoAutoMail}} · {{$.T "contacts.left_out"}}{{end}}</td>
+  <td>{{.UpdatedBy}} · {{date .UpdatedAt}}</td>
+  <td><a href="{{$.Base}}/sellers/contact?name={{.Name}}">{{$.T "contacts.edit"}}</a>
+    <form class="inline" method="post" action="{{$.Base}}/sellers/contacts/{{.ID}}/delete"><input type="hidden" name="csrf" value="{{$.CSRF}}"><button class="danger" type="submit">{{$.T "contact.delete"}}</button></form></td>
+</tr>
+{{else}}
+<tr><td colspan="4">{{.T "contacts.none"}}</td></tr>
+{{end}}
+</tbody>
+</table>
+{{end}}
 {{end}}

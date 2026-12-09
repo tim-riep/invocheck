@@ -285,6 +285,9 @@ func (p *Panel) routes() {
 	handle("GET /panel/callbacks", member, p.callbacksPage)
 	handle("GET /panel/sellers", member, p.sellersPage)
 	handle("GET /panel/sellers.csv", member, p.sellersCSV)
+	handle("GET /panel/sellers/contact", member, p.withContacts(p.sellerContactPage))
+	handle("POST /panel/sellers/contacts", member, p.withContacts(p.saveSellerContact))
+	handle("POST /panel/sellers/contacts/{id}/delete", member, p.withContacts(p.deleteSellerContact))
 	if p.o.Batch.MaxFiles > 0 {
 		handle("GET /panel/batches", member, p.batchesPage)
 		handle("POST /panel/batches", member, p.uploadBatch)

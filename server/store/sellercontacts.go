@@ -202,3 +202,12 @@ func SellerContactAddress(c *SellerContact, invoice string) string {
 	}
 	return invoice
 }
+
+// SellerContactDetail is the audit log's detail of a contact set.
+func SellerContactDetail(c *SellerContact) string {
+	d := "contact=" + c.ID + " email=" + c.Email
+	if c.NoAutoMail {
+		d += " auto_mail=off"
+	}
+	return d
+}

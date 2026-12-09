@@ -50,8 +50,31 @@ func (p *Panel) sellersPage(w http.ResponseWriter, r *http.Request, rq *request)
 	}
 	csvq.Set("order", f.Order)
 	v := p.view(rq, "sellers")
-	v.Data = map[string]any{"Sellers": ss, "Total": total, "Filter": f, "Orders": store.SellerOrders,
+	data := map[string]any{"Sellers": ss, "Total": total, "Filter": f, "Orders": store.SellerOrders,
 		"TTL": formatTTL(ttl), "CSV": template.URL(csvq.Encode())} // encoded here, not escaped again
+	if p.contactsOn() {
+		cs, err := p.o.DB.SellerContacts(r.Context(), rq.tenant.ID)
+		if err != nil {
+			p.internal(w, rq, err)
+			return
+		}
+		byKey := make(map[string]*store.SellerContact, len(cs))
+		for _, c := range cs {
+			byKey[store.SellerKey(c.Name)] = c
+		}
+		// The contact of each seller shown, by its name as written.
+		of := make(map[string]*store.SellerContact, len(ss))
+		for _, s := range ss {
+			if c := byKey[store.SellerKey(s.Name)]; c != nil {
+				of[s.Name] = c
+			}
+		}
+		if cs == nil {
+			cs = []*store.SellerContact{}
+		}
+		data["ContactsOn"], data["Contacts"], data["ContactOf"] = true, cs, of
+	}
+	v.Data = data
 	p.render(w, http.StatusOK, "sellers", v)
 }
 

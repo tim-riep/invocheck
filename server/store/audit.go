@@ -67,6 +67,8 @@ const (
 	AuditSubmitLinkDelete  = "submit_link.delete"
 	AuditSubmitLinkForward = "submit_link.forward"
 	AuditReportMail        = "report.mail"
+	AuditSellerContact     = "seller_contact.set"
+	AuditSellerContactDel  = "seller_contact.delete"
 	AuditDomainChange      = "domain.change"
 	AuditJobDelete         = "job.delete"
 	AuditBackup            = "db.backup"

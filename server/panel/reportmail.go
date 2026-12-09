@@ -13,7 +13,8 @@ import (
 
 // Reports mailed to the supplier: from a check's page a user mails the
 // result with the HTML report attached to an address, by default the
-// seller's e-mail address in the invoice, by the platform's SMTP server
+// address of the tenant's seller contact, else the seller's e-mail
+// address in the invoice, by the platform's SMTP server
 // (notify.*; api.MailReport). Answers go to the user (Reply-To).
 
 // reportMailView is the form and the list of the mails of the job of a
@@ -57,9 +58,11 @@ func (p *Panel) reportMails(rq *request, j *store.Job) (*reportMailView, error) 
 		Action: rq.base + "/jobs/" + j.ID + "/mail", Max: api.MaxMailNote,
 		Link: p.submitLinksOn() && rq.session.User.Role == store.RoleOwner, LinkOn: j.Summary.Verdict != "valid", Auto: auto}
 	if can {
+		var invoice string
 		if rep, err := api.ReadReport(rq.r.Context(), p.o.Jobs, j); err == nil && rep.Document != nil && api.ValidMailAddress(rep.Document.SellerEmail) {
-			v.To = rep.Document.SellerEmail
+			invoice = rep.Document.SellerEmail
 		}
+		v.To = p.contactAddress(rq, j, invoice)
 	}
 	return v, nil
 }

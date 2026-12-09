@@ -13,13 +13,14 @@ import (
 
 // Automatic report mails: when a tenant's owners turn them on
 // (Settings), a sweep mails the report of each invalid check sent by the
-// API or uploaded in the panel since then to the seller's address in the
-// invoice, as a user would from the check's page (api.MailReport, with
-// the same bounds), optionally with a new submission link for the
-// corrected invoice. A repeat of an invoice checked before is not mailed
-// again, a check without the seller's address not at all. A mail the
-// SMTP server refused is tried again by the next sweeps, autoMailTries
-// times in all.
+// API or uploaded in the panel since then to the seller's address (the
+// tenant's seller contact's, else the invoice's), as a user would from
+// the check's page (api.MailReport, with the same bounds), optionally
+// with a new submission link for the corrected invoice. A repeat of an
+// invoice checked before is not mailed again, a check without the
+// seller's address not at all, nor one of a seller whose contact leaves
+// it out. A mail the SMTP server refused is tried again by the next
+// sweeps, autoMailTries times in all.
 
 // AutoMailLease is the leader lease of the sweep of the automatic report
 // mails.
@@ -112,15 +113,32 @@ func (p *Panel) autoMail(ctx context.Context, t *store.Tenant, a *store.AutoMail
 	if j.RepeatOf != "" {
 		return store.AutoMailRepeat
 	}
+	// The tenant's contact of the seller may leave it out or give its
+	// own address.
+	contact, err := p.o.DB.SellerContactOf(ctx, t.ID, j.Summary.Invoice.Seller)
+	switch {
+	case errors.Is(err, store.ErrNotFound):
+		contact = nil
+	case err != nil:
+		p.o.Log.Warn("automail: reading the seller's contact", "tenant", t.Slug, "job_id", j.ID, "error", err.Error())
+		return ""
+	case contact.NoAutoMail:
+		return store.AutoMailLeftOut
+	}
 	rep, err := api.ReadReport(ctx, p.o.Jobs, j)
 	if err != nil {
 		p.o.Log.Warn("automail: reading the report", "tenant", t.Slug, "job_id", j.ID, "error", err.Error())
 		return store.AutoMailUnreadable
 	}
-	if rep.Document == nil || !api.ValidMailAddress(rep.Document.SellerEmail) {
+	var invoiceAddr string
+	if rep.Document != nil && api.ValidMailAddress(rep.Document.SellerEmail) {
+		invoiceAddr = store.NormalizeEmail(rep.Document.SellerEmail)
+	}
+	to := store.SellerContactAddress(contact, invoiceAddr)
+	if to == "" {
 		return store.AutoMailNoAddress
 	}
-	req := api.MailRequest{To: store.NormalizeEmail(rep.Document.SellerEmail), ReplyTo: a.ReplyTo,
+	req := api.MailRequest{To: to, ReplyTo: a.ReplyTo,
 		Language: api.MailLanguage(j.Language, t.Language), TextOnly: true, Automatic: true}
 	sender := t.Name
 	if sender == "" {
@@ -200,7 +218,7 @@ func (p *Panel) AutoMailLoop(ctx context.Context, interval time.Duration) {
 var autoMailTexts = map[string]map[string]string{
 	"en": {
 		"settings.auto":              "Automatic report mails",
-		"settings.auto_help":         "Each invalid invoice sent by the API or uploaded here is mailed back to the seller's address in the invoice, with its errors and the report, as from a check's page (at most 50 report mails a day). Not mailed: invoices of the e-mail ingestion (the sender gets an answer anyway) and of submission links (the supplier sees the result at once), repeats of an invoice checked before, and invoices without the seller's address.",
+		"settings.auto_help":         "Each invalid invoice sent by the API or uploaded here is mailed back to the seller's address (the one under Sellers, else the one in the invoice), with its errors and the report, as from a check's page (at most 50 report mails a day). Not mailed: invoices of the e-mail ingestion (the sender gets an answer anyway) and of submission links (the supplier sees the result at once), repeats of an invoice checked before, invoices without the seller's address, and sellers left out under Sellers.",
 		"settings.auto_on":           "Mail the report of each invalid invoice to its seller",
 		"settings.auto_link":         "Add a submission link for the corrected invoice (valid 90 days)",
 		"settings.auto_reply_to":     "Answers of the suppliers go to (optional)",
@@ -213,10 +231,11 @@ var autoMailTexts = map[string]map[string]string{
 		"automail.repeat":            "not sent: a repeat of an invoice checked before",
 		"automail.limit":             "not sent: the day's bound of report mails was reached",
 		"automail.unreadable":        "not sent: the report could not be read",
+		"automail.left_out":          "not sent: the seller's contact leaves it out of the automatic mails",
 	},
 	"de": {
 		"settings.auto":              "Automatische Berichte an Lieferanten",
-		"settings.auto_help":         "Jede ungültige Rechnung, die per API kommt oder hier hochgeladen wird, geht an die Adresse des Verkäufers aus der Rechnung zurück, mit den Fehlern und dem Bericht, wie von der Seite einer Prüfung (höchstens 50 Berichte am Tag). Nicht gesendet: Rechnungen des E-Mail-Eingangs (der Absender bekommt ohnehin eine Antwort) und der Einreichungs-Links (der Lieferant sieht das Ergebnis sofort), Wiederholungen einer schon geprüften Rechnung und Rechnungen ohne Adresse des Verkäufers.",
+		"settings.auto_help":         "Jede ungültige Rechnung, die per API kommt oder hier hochgeladen wird, geht an die Adresse des Verkäufers zurück (die unter „Verkäufer“ hinterlegte, sonst die aus der Rechnung), mit den Fehlern und dem Bericht, wie von der Seite einer Prüfung (höchstens 50 Berichte am Tag). Nicht gesendet: Rechnungen des E-Mail-Eingangs (der Absender bekommt ohnehin eine Antwort) und der Einreichungs-Links (der Lieferant sieht das Ergebnis sofort), Wiederholungen einer schon geprüften Rechnung, Rechnungen ohne Adresse des Verkäufers und Verkäufer, die unter „Verkäufer“ ausgenommen sind.",
 		"settings.auto_on":           "Den Bericht jeder ungültigen Rechnung an ihren Verkäufer senden",
 		"settings.auto_link":         "Einreichungs-Link für die korrigierte Rechnung anfügen (90 Tage gültig)",
 		"settings.auto_reply_to":     "Antworten der Lieferanten gehen an (optional)",
@@ -229,6 +248,7 @@ var autoMailTexts = map[string]map[string]string{
 		"automail.repeat":            "nicht gesendet: Wiederholung einer schon geprüften Rechnung",
 		"automail.limit":             "nicht gesendet: die Tagesgrenze der Berichte war erreicht",
 		"automail.unreadable":        "nicht gesendet: der Bericht war nicht lesbar",
+		"automail.left_out":          "nicht gesendet: der Kontakt des Verkäufers nimmt ihn von den automatischen E-Mails aus",
 	},
 }
 
