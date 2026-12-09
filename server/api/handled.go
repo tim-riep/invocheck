@@ -26,6 +26,7 @@ type HandledStore interface {
 	AddComment(ctx context.Context, tenantID int64, jobID, id, author, body string) (*store.Comment, error)
 	Comments(ctx context.Context, tenantID int64, jobID string) ([]*store.Comment, error)
 	AddAudit(ctx context.Context, e *store.AuditEvent) error
+	UserReader
 }
 
 // HandledState is the mark of a handled check in the JSON of a job.

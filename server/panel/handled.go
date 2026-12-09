@@ -148,6 +148,6 @@ func (p *Panel) addComment(w http.ResponseWriter, r *http.Request, rq *request) 
 		return
 	}
 	p.audit(rq, store.AuditJobComment, j.ID, c.ID)
-	api.MailCommented(r.Context(), p.notify, p.o.Log, rq.tenant, j, c)
+	api.MailCommented(r.Context(), p.o.DB, p.notify, p.o.Log, rq.tenant, j, c)
 	http.Redirect(w, r, rq.base+"/jobs/"+j.ID+"#comment", http.StatusSeeOther)
 }

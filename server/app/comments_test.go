@@ -94,6 +94,23 @@ func TestCommentsApp(t *testing.T) {
 	if resp := f.apiJSON(t, "GET", "beta", "/jobs/"+id+"/comments", "", nil); resp.StatusCode != http.StatusNotFound {
 		t.Errorf("beta's key lists: %d", resp.StatusCode)
 	}
+	// A disabled assignee (who may have left) hears of no comment.
+	owner, _ := f.db.UserByEmail(ctx, acme.ID, "owner@acme.test")
+	if err := f.db.SetUserEnabled(ctx, acme.ID, owner.ID, false); err != nil {
+		t.Fatal(err)
+	}
+	if resp, body := b.post("/acme/panel/jobs/"+id+"/comment", url.Values{"body": {"owner is away"}}); resp.StatusCode != http.StatusSeeOther {
+		t.Fatalf("comment: %s %s", resp.Status, body)
+	}
+	if resp := f.apiJSON(t, "POST", "acme", "/jobs/"+id+"/comments", `{"body":"still away"}`, nil); resp.StatusCode != http.StatusCreated {
+		t.Fatalf("API comment: %d", resp.StatusCode)
+	}
+	if n := len(mb.all()); n != 1 {
+		t.Errorf("%d mails after comments to a disabled assignee", n)
+	}
+	if err := f.db.SetUserEnabled(ctx, acme.ID, owner.ID, true); err != nil {
+		t.Fatal(err)
+	}
 	var list api.CommentsResponse
 	if resp := f.apiJSON(t, "GET", "acme", "/jobs/"+id+"/comments", "", &list); resp.StatusCode != http.StatusOK {
 		t.Fatalf("list: %d", resp.StatusCode)
@@ -102,7 +119,7 @@ func TestCommentsApp(t *testing.T) {
 	for _, c := range list.Comments {
 		got = append(got, c.Body)
 	}
-	if want := "asked the supplier\nfor a credit note|credit note promised for Friday|thanks|credit note received"; strings.Join(got, "|") != want {
+	if want := "asked the supplier\nfor a credit note|credit note promised for Friday|thanks|credit note received|owner is away|still away"; strings.Join(got, "|") != want {
 		t.Errorf("comments %q", got)
 	}
 	var hist api.HistoryResponse
@@ -115,11 +132,11 @@ func TestCommentsApp(t *testing.T) {
 			n++
 		}
 	}
-	if n != 4 {
+	if n != 6 {
 		t.Errorf("%d comments in the history: %+v", n, hist.Events)
 	}
 	es, _ := f.db.AuditEvents(ctx, store.AuditFilter{Tenant: acme.ID, Action: store.AuditJobComment, Limit: 10})
-	if len(es) != 4 || es[0].Target != id || es[0].Detail != c.ID {
+	if len(es) != 6 || es[0].Target != id || es[2].Detail != c.ID {
 		t.Errorf("audit %+v", es)
 	}
 

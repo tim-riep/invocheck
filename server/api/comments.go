@@ -88,15 +88,27 @@ func (o Options) addComment(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	o.auditHandled(r, t.ID, by, store.AuditJobComment, j.ID, c.ID)
-	MailCommented(r.Context(), o.Notify, o.Log, t, j, c)
+	MailCommented(r.Context(), o.Handled, o.Notify, o.Log, t, j, c)
 	httpx.JSON(w, http.StatusCreated, commentState(c))
 }
 
+// UserReader reads a user of a tenant (store.DB.User).
+type UserReader interface {
+	User(ctx context.Context, tenantID, userID int64) (*store.User, error)
+}
+
 // MailCommented tells the user the job is assigned to of the comment c,
-// unless the user wrote it, the job is assigned to nobody or there is no
-// notifier. A failure is logged.
-func MailCommented(ctx context.Context, n *notify.Notifier, log *slog.Logger, t *tenancy.Tenant, j *store.Job, c *store.Comment) {
+// unless the user wrote it, is disabled (it may have left: a check is
+// kept by a disabled user until handed over), the job is assigned to
+// nobody or there is no notifier. A failure is logged.
+func MailCommented(ctx context.Context, users UserReader, n *notify.Notifier, log *slog.Logger, t *tenancy.Tenant, j *store.Job, c *store.Comment) {
 	if n == nil || j.Assignee == nil || j.Assignee.Email == "" || j.Assignee.Email == c.Author {
+		return
+	}
+	if u, err := users.User(ctx, t.ID, j.Assignee.UserID); err != nil || !u.Enabled {
+		if err != nil && !errors.Is(err, store.ErrNotFound) && log != nil {
+			log.Warn("mail of a comment", "tenant", t.Slug, "job_id", j.ID, "error", err.Error())
+		}
 		return
 	}
 	sender := t.Name
