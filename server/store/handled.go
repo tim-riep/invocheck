@@ -49,6 +49,13 @@ const MaxHandledNote = 1000
 // ErrBadNote: the note of a handled check is too long or not text.
 var ErrBadNote = errors.New("the note is too long or not text")
 
+// ValidHandledNote reports whether SetHandled takes the note: at most
+// MaxHandledNote bytes of text (after trimming spaces).
+func ValidHandledNote(note string) bool {
+	note = strings.TrimSpace(note)
+	return len(note) <= MaxHandledNote && utf8.ValidString(note) && Storable(note)
+}
+
 // ErrNotFinished: the check is queued or running, so it cannot be marked
 // as handled yet.
 var ErrNotFinished = errors.New("the check is not finished")
@@ -59,7 +66,7 @@ var ErrNotFinished = errors.New("the check is not finished")
 // check; ErrNotFinished: it is queued or running.
 func (d *DB) SetHandled(ctx context.Context, tenantID int64, jobID, by, note string) (*Handled, error) {
 	note = strings.TrimSpace(note)
-	if len(note) > MaxHandledNote || !utf8.ValidString(note) || !Storable(note) || !Storable(by) {
+	if !ValidHandledNote(note) || !Storable(by) {
 		return nil, ErrBadNote
 	}
 	if !Storable(jobID) {

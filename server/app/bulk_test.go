@@ -238,3 +238,57 @@ func TestBulkAPI(t *testing.T) {
 		t.Errorf("beta's user: %d %+v", resp.StatusCode, e)
 	}
 }
+
+// A bulk change keeps the marks a check has: one handled already keeps
+// who handled it and the note, and one assigned to the same user keeps
+// who assigned it (the seller's contact) and when, so its history and
+// the reminder's date stay (review CF1, CF2). A bad note is refused also
+// when all the checks are handled already.
+func TestBulkKeepsMarks(t *testing.T) {
+	f := newPanelServer(t, nil, true)
+	ctx := context.Background()
+	acme, _ := f.db.TenantBySlug(ctx, "acme")
+	a := f.checkHTML(t, "acme", bulkInvalid, false)
+	b := f.checkHTML(t, "acme", bulkInvalid, false)
+	if _, err := f.db.SetHandled(ctx, acme.ID, a, "member@acme.test", "sent back on Monday"); err != nil {
+		t.Fatal(err)
+	}
+	var res api.BulkResult
+	if resp := f.apiJSON(t, "POST", "acme", "/jobs/bulk", `{"action":"handle","ids":["`+a+`","`+b+`"],"note":"bulk"}`, &res); resp.StatusCode != 200 ||
+		res.Done != 1 || res.Results[0] != (api.BulkItem{ID: a, Result: api.BulkUnchanged}) || res.Results[1].Result != api.BulkDone {
+		t.Fatalf("handle: %d %+v", resp.StatusCode, res)
+	}
+	if j, _ := f.db.Job(ctx, acme.ID, a); j.Handled == nil || j.Handled.By != "member@acme.test" || j.Handled.Note != "sent back on Monday" {
+		t.Errorf("handled mark overwritten: %+v", j.Handled)
+	}
+	long := `{"action":"handle","ids":["` + a + `"],"note":"` + strings.Repeat("x", store.MaxHandledNote+1) + `"}`
+	if resp := f.apiJSON(t, "POST", "acme", "/jobs/bulk", long, nil); resp.StatusCode != 400 {
+		t.Errorf("bad note of handled checks: %d", resp.StatusCode)
+	}
+
+	seller := store.SellerAssignedPrefix + "Hans Ltd"
+	first, err := f.db.AssignJob(ctx, acme.ID, b, "owner@acme.test", seller)
+	if err != nil {
+		t.Fatal(err)
+	}
+	res = api.BulkResult{}
+	if resp := f.apiJSON(t, "POST", "acme", "/jobs/bulk", `{"action":"assign","ids":["`+b+`"],"email":"owner@acme.test"}`, &res); resp.StatusCode != 200 ||
+		res.Done != 0 || res.Results[0].Result != api.BulkUnchanged {
+		t.Fatalf("assign: %d %+v", resp.StatusCode, res)
+	}
+	j, _ := f.db.Job(ctx, acme.ID, b)
+	if j.Assignee == nil || j.Assignee.By != seller || !j.Assignee.At.Equal(first.At) {
+		t.Errorf("assignment overwritten: %+v", j.Assignee)
+	}
+	hs, err := f.db.JobHistory(ctx, acme.ID, j)
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := false
+	for _, h := range hs {
+		found = found || h.Kind == store.HistorySellerAssigned
+	}
+	if !found {
+		t.Errorf("history lost the seller's assignment: %+v", hs)
+	}
+}

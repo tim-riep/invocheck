@@ -69,7 +69,8 @@ type Bulk struct {
 
 // Run applies the action to the tenant's checks ids (duplicates once,
 // in order) as by: handle marks each finished check as handled with the
-// note, reopen opens it again, assign gives it to the enabled user with
+// note (one handled already keeps its mark and is unchanged), reopen
+// opens it again, assign gives it to the enabled user with
 // the address email, unassign makes it nobody's. Each check gets its
 // result; an assignee gets one mail for all the checks newly given to it.
 // ErrBadBulk, store.ErrBadNote and store.ErrBadAssignee refuse the whole
@@ -90,6 +91,9 @@ func (b Bulk) Run(ctx context.Context, t *tenancy.Tenant, by, action string, ids
 	}
 	if !known || len(list) == 0 || len(list) > MaxBulk {
 		return nil, ErrBadBulk
+	}
+	if action == BulkHandle && !store.ValidHandledNote(note) {
+		return nil, store.ErrBadNote
 	}
 	res := &BulkResult{Results: make([]BulkItem, 0, len(list))}
 	var mailed []*store.Job
@@ -153,6 +157,10 @@ func (b Bulk) one(ctx context.Context, t *tenancy.Tenant, by, action, id, note, 
 	var changed bool
 	switch action {
 	case BulkHandle:
+		if j.Handled != nil {
+			// Its mark stays: who handled it, the note, a correction.
+			return bulkOne{result: BulkUnchanged}, nil
+		}
 		h, err := b.Store.SetHandled(ctx, t.ID, id, by, note)
 		switch {
 		case errors.Is(err, store.ErrNotFinished):

@@ -818,7 +818,8 @@ paths:
         nobody's; the same as PUT and DELETE on /jobs/{id}/handled and
         /jobs/{id}/assignee for each job, and the bulk action of the tenant
         panel's list. Each job gets its result: done (changed), unchanged
-        (already so, such as assigned to the same user), not_found (no job
+        (already so, such as assigned to the same user or handled
+        already: its mark, who assigned it and when stay), not_found (no job
         of the tenant), expired, not_done (queued or running, cannot be
         handled yet). A note too long, or an address of no enabled user
         (no_such_user), refuses the whole request before a job is changed.
