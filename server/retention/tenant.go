@@ -37,6 +37,9 @@ buffer/         the files of the checks still in the buffer
 archives.json   its archived checks (retention)
 archive/        their files (archive/{job id}/...)
 audit.json      its audit log
+report_mails.json   the reports mailed to suppliers (address, by whom, when)
+submit_links.json   its submission links (without the tokens)
+seller_contacts.json  its seller contacts (address for report mails)
 missing.txt     files the records name that were not found (if any)
 
 The usage counts of the measurement (checks per day and mode, no
@@ -131,6 +134,36 @@ type exportAudit struct {
 	Target string    `json:"target,omitempty"`
 	Detail string    `json:"detail,omitempty"`
 	IP     string    `json:"ip,omitempty"`
+}
+
+type exportReportMail struct {
+	ID     string    `json:"id"`
+	JobID  string    `json:"job_id"`
+	To     string    `json:"to"`
+	SentBy string    `json:"sent_by,omitempty"`
+	SentAt time.Time `json:"sent_at"`
+	Error  string    `json:"error,omitempty"`
+}
+
+type exportSubmitLink struct {
+	ID        string     `json:"id"`
+	Name      string     `json:"name"`
+	Hint      string     `json:"hint"`
+	CreatedBy string     `json:"created_by,omitempty"`
+	CreatedAt time.Time  `json:"created_at"`
+	ExpiresAt time.Time  `json:"expires_at"`
+	Uploads   int64      `json:"uploads"`
+	LastUse   *time.Time `json:"last_use,omitempty"`
+	ForwardTo string     `json:"forward_to,omitempty"`
+}
+
+type exportSellerContact struct {
+	ID        string    `json:"id"`
+	Seller    string    `json:"seller"`
+	Email     string    `json:"email,omitempty"`
+	AutoMail  bool      `json:"auto_mail"`
+	UpdatedBy string    `json:"updated_by,omitempty"`
+	UpdatedAt time.Time `json:"updated_at"`
 }
 
 // MaxExports is the most exports written at the same time; each reads a
@@ -468,6 +501,53 @@ func (m *Manager) export(ctx context.Context, t *store.Tenant, z *zip.Writer) er
 	if err := au.close(); err != nil {
 		return err
 	}
+	f, err = file("report_mails.json")
+	if err != nil {
+		return err
+	}
+	rm := &jsonArray{w: f}
+	var lastMail *store.ReportMail
+	for {
+		ms, err := db.ReportMailsAfter(ctx, t.ID, lastMail, exportPage)
+		if err != nil {
+			return err
+		}
+		for _, m := range ms {
+			rm.add(exportReportMail{ID: m.ID, JobID: m.JobID, To: m.To, SentBy: m.SentBy, SentAt: m.SentAt, Error: m.Error})
+		}
+		if len(ms) < exportPage {
+			break
+		}
+		lastMail = ms[len(ms)-1]
+	}
+	if err := rm.close(); err != nil {
+		return err
+	}
+	// Submission links and seller contacts are bounded per tenant.
+	ls, err := db.SubmitLinks(ctx, t.ID)
+	if err != nil {
+		return err
+	}
+	el := []exportSubmitLink{}
+	for _, l := range ls {
+		el = append(el, exportSubmitLink{ID: l.ID, Name: l.Name, Hint: l.Hint, CreatedBy: l.CreatedBy, CreatedAt: l.CreatedAt,
+			ExpiresAt: l.ExpiresAt, Uploads: l.Uploads, LastUse: l.LastUse, ForwardTo: l.ForwardTo})
+	}
+	if err := writeJSON("submit_links.json", el); err != nil {
+		return err
+	}
+	cs, err := db.SellerContacts(ctx, t.ID)
+	if err != nil {
+		return err
+	}
+	ec := []exportSellerContact{}
+	for _, c := range cs {
+		ec = append(ec, exportSellerContact{ID: c.ID, Seller: c.Name, Email: c.Email, AutoMail: !c.NoAutoMail, UpdatedBy: c.UpdatedBy, UpdatedAt: c.UpdatedAt})
+	}
+	if err := writeJSON("seller_contacts.json", ec); err != nil {
+		return err
+	}
+
 	if len(missing) > 0 {
 		f, err := file("missing.txt")
 		if err != nil {

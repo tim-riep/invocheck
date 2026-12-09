@@ -1871,7 +1871,8 @@ OIDC login without its secret), `users.json` (no password hashes),
 `api_keys.json` (name, hint and dates, no keys or hashes), `jobs.json`,
 the files of its checks in the buffer (`buffer/{job id}/`) and in the
 archive (`archive/{job id}/`, from whichever provider holds them),
-`archives.json`, `audit.json` and `missing.txt` for files the records
+`archives.json`, `audit.json`, `report_mails.json`, `submit_links.json`
+(no tokens), `seller_contacts.json` and `missing.txt` for files the records
 name but no provider had (the first 1,000 and a count of the rest). The
 rows are read and written a page at a time, so an export's memory does
 not grow with the tenant's archive. In the panels, one export of a tenant is

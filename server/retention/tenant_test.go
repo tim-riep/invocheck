@@ -54,6 +54,26 @@ func TestExportAndDeleteTenant(t *testing.T) {
 	if err := e.m.Archive(ctx, other); err != nil {
 		t.Fatal(err)
 	}
+	// The report mails, submission links and seller contacts of acme,
+	// and those of beta, which acme's export leaves out.
+	if _, err := e.db.AddReportMail(ctx, acme.ID, "bbbbbbbbbbbbbbbbbbbbbbbbbb", "m-acme", "billing@supplier.test", "ann@acme.test"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.db.AddReportMail(ctx, beta.ID, "cccccccccccccccccccccccccc", "m-other", "billing@other.test", "x@other.test"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.db.CreateSubmitLink(ctx, acme.ID, "l-acme", "Supplier Ltd", "link-token-hash", "isub_AB", e.now.Add(24*time.Hour), "ann@acme.test"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.db.CreateSubmitLink(ctx, beta.ID, "l-other", "Other Ltd", "link-hash-2", "isub_CD", e.now.Add(24*time.Hour), "x@other.test"); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := e.db.PutSellerContact(ctx, acme.ID, "c-acme", "Supplier Ltd", "invoices@supplier.test", true, "ann@acme.test"); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := e.db.PutSellerContact(ctx, beta.ID, "c-other", "Other Ltd", "invoices@other.test", false, "x@other.test"); err != nil {
+		t.Fatal(err)
+	}
 	acme, _ = e.db.Tenant(ctx, acme.ID)
 
 	var buf bytes.Buffer
@@ -73,6 +93,7 @@ func TestExportAndDeleteTenant(t *testing.T) {
 	}
 	for _, name := range []string{
 		"README.txt", "tenant.json", "users.json", "api_keys.json", "jobs.json", "archives.json", "audit.json",
+		"report_mails.json", "submit_links.json", "seller_contacts.json",
 		"buffer/aaaaaaaaaaaaaaaaaaaaaaaaaa/invoice.xml", "buffer/bbbbbbbbbbbbbbbbbbbbbbbbbb/report.json",
 		"archive/aaaaaaaaaaaaaaaaaaaaaaaaaa/report.html",
 	} {
@@ -87,6 +108,10 @@ func TestExportAndDeleteTenant(t *testing.T) {
 		!strings.Contains(files["api_keys.json"], "WXYZ") || !strings.Contains(files["jobs.json"], "bbbbbbbbbbbbbbbbbbbbbbbbbb") {
 		t.Errorf("rows: %v", files)
 	}
+	if !strings.Contains(files["report_mails.json"], "billing@supplier.test") || !strings.Contains(files["submit_links.json"], "isub_AB") ||
+		!strings.Contains(files["seller_contacts.json"], "invoices@supplier.test") || !strings.Contains(files["seller_contacts.json"], `"auto_mail": false`) {
+		t.Errorf("report mails, links or contacts: %v", files)
+	}
 	all := strings.Join(slices.Collect(func(yield func(string) bool) {
 		for _, v := range files {
 			if !yield(v) {
@@ -94,7 +119,8 @@ func TestExportAndDeleteTenant(t *testing.T) {
 			}
 		}
 	}), "\n")
-	for _, secret := range []string{"secret-hash", "key-hash", "callback-secret", "cccccccccccccccccccccccccc", "beta", "203.0.113.9"} {
+	for _, secret := range []string{"secret-hash", "key-hash", "callback-secret", "cccccccccccccccccccccccccc", "beta", "203.0.113.9",
+		"link-token-hash", "other.test", "Other Ltd"} {
 		if strings.Contains(all, secret) {
 			t.Errorf("the export holds %q", secret)
 		}

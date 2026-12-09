@@ -137,3 +137,55 @@ func TestReportMailsConcurrent(t *testing.T) {
 		t.Fatalf("%d mails recorded, want %d", n, MaxReportMailsPerJob)
 	}
 }
+
+// ReportMailsAfter pages through all of a tenant's mails, oldest first,
+// mails of the same second by id, and none of another tenant.
+func TestReportMailsAfter(t *testing.T) {
+	d := open(t)
+	ctx := context.Background()
+	now := time.Unix(1_800_000_000, 0).UTC()
+	d.Now = func() time.Time { return now }
+	acme, _ := d.CreateTenant(ctx, "acme", "")
+	beta, _ := d.CreateTenant(ctx, "beta", "")
+	for i, tn := range []*Tenant{acme, beta} {
+		id := fmt.Sprintf("job%023d", i)
+		if err := d.CreateJob(ctx, &Job{ID: id, TenantID: tn.ID, Mode: ModeSync, State: StateDone, HTML: true, ExpiresAt: now.Add(48 * time.Hour)}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	want := 0
+	for i := range 7 {
+		if i%3 == 0 {
+			now = now.Add(time.Second)
+		}
+		if _, err := d.AddReportMail(ctx, acme.ID, fmt.Sprintf("job%023d", 0), fmt.Sprintf("m%02d", 10-i), "s@x.test", ""); err != nil {
+			t.Fatal(err)
+		}
+		want++
+	}
+	if _, err := d.AddReportMail(ctx, beta.ID, fmt.Sprintf("job%023d", 1), "b1", "s@x.test", ""); err != nil {
+		t.Fatal(err)
+	}
+	var got []*ReportMail
+	var after *ReportMail
+	for {
+		ms, err := d.ReportMailsAfter(ctx, acme.ID, after, 2)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got = append(got, ms...)
+		if len(ms) < 2 {
+			break
+		}
+		after = ms[len(ms)-1]
+	}
+	if len(got) != want {
+		t.Fatalf("%d mails, want %d", len(got), want)
+	}
+	for i := 1; i < len(got); i++ {
+		a, b := got[i-1], got[i]
+		if a.TenantID != acme.ID || b.SentAt.Before(a.SentAt) || (b.SentAt.Equal(a.SentAt) && b.ID <= a.ID) {
+			t.Fatalf("order at %d: %+v %+v", i, a, b)
+		}
+	}
+}

@@ -128,3 +128,34 @@ func (d *DB) ReportMails(ctx context.Context, tenantID int64, jobID string) ([]*
 	}
 	return out, rows.Err()
 }
+
+// ReportMailsAfter returns up to limit mails of the tenant's reports,
+// oldest first, after the mail after (nil: from the first), for the
+// export of the tenant's data a page at a time.
+func (d *DB) ReportMailsAfter(ctx context.Context, tenantID int64, after *ReportMail, limit int) ([]*ReportMail, error) {
+	q := `SELECT id, tenant_id, job_id, recipient, sent_by, sent_at, error FROM report_mails WHERE tenant_id = ?`
+	args := []any{tenantID}
+	if after != nil {
+		at := after.SentAt.Unix()
+		q += ` AND (sent_at > ? OR (sent_at = ? AND id > ?))`
+		args = append(args, at, at, after.ID)
+	}
+	q += ` ORDER BY sent_at, id LIMIT ?`
+	args = append(args, limit)
+	rows, err := d.sql.QueryContext(ctx, q, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []*ReportMail
+	for rows.Next() {
+		var m ReportMail
+		var at int64
+		if err := rows.Scan(&m.ID, &m.TenantID, &m.JobID, &m.To, &m.SentBy, &at, &m.Error); err != nil {
+			return nil, err
+		}
+		m.SentAt = time.Unix(at, 0).UTC()
+		out = append(out, &m)
+	}
+	return out, rows.Err()
+}
