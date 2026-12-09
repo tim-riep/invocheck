@@ -93,6 +93,9 @@ A valid check of an invoice marks the open invalid checks of the same
 invoice as handled (corrected by the supplier; owners can turn it off).
 Checks can be assigned to a user of the tenant, and each user lists its
 own open ones (section 5; panel and `PUT /api/v1/jobs/{id}/assignee`).
+A seller contact can name the user responsible for the seller; the
+seller's checks that end invalid or rejected are then assigned to that
+user (section 5).
 Repeated invoices are recognised (section 5, "API, jobs and callbacks":
 a check of an invoice the tenant checked before names the first check,
 `repeat=` and `same_as=` filter the checks, and the forward of the
@@ -2160,6 +2163,25 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   short mail (the invoice's facts, a link with `notify.panel_url`) when
   someone else assigns it a check, sent at once with a bound of 15 s and
   only logged on failure: a hint, not a guaranteed delivery.
+- Responsible user of a seller: a seller contact may name an enabled
+  user (`seller_contacts.assignee_id`, migration 0041; the contact's
+  form, `assignee` of `PUT /seller-contacts`, the CSV column `assignee`).
+  A check that ends done with the verdict invalid or reject and is
+  nobody's is assigned to that user by `seller contact <name>`, in the
+  transaction that ends it (`FinishJob`, and `CreateJob` of a check done
+  at once), after the marks of handled by correction. Decisions: by the
+  seller's name like the contacts, not a rule engine (the contact is
+  where a tenant already keeps per-supplier settings, and the CSV import
+  sets hundreds at once); only invalid and rejected checks (the work
+  list; valid ones need nobody); at the end in the store, not by a
+  sweep, so the check is the user's before any callback or list shows
+  it; a disabled user gets no checks but stays named, and naming the
+  same user again (an export imported back) keeps it; a user not
+  enabled cannot be named (400 `no_such_user`, the import all or none);
+  `assignee` absent from `PUT` and a CSV file without the column keep
+  the contact's user, so an ERP's vendor list does not wipe them; no
+  mail for these assignments (one per invalid invoice would be noise;
+  "My open checks" is the list).
 - Weekly summary (`settings_json` `digest`, set by the owners): the
   notify sweep mails it on Monday from 06:00 UTC for the ISO week before,
   once (notice key `digest:2026-W49`, kept while that week is the one

@@ -666,22 +666,31 @@ geschah. Die Mails zählen gegen dieselben 50 am Tag.
 Verkäufers oder nur die des Vertriebs. Auf der Seite „Verkäufer“ hat
 deshalb (mit `notify.*`) jeder Verkäufer „Kontakt hinterlegen“: eine
 eigene Adresse für die Berichte (leer: die aus der Rechnung) und
-wahlweise „Von den automatischen Berichten ausnehmen“. Der Verkäufer ist
+wahlweise „Von den automatischen Berichten ausnehmen“, dazu unter
+„Zuständig“ ein aktiver Benutzer: Prüfungen des Verkäufers, die
+ungültig oder abgewiesen enden, werden ihm sofort zugewiesen (von
+„seller contact <Name>“, ohne E-Mail) und stehen unter „Meine offenen
+Prüfungen“; schon zugewiesene Prüfungen und deaktivierte Benutzer
+bleiben außen vor. Der Verkäufer ist
 der Name aus seinen Rechnungen (BT-27); Groß- und Kleinschreibung und
 Leerzeichen zählen nicht. Der Abschnitt „Kontakte der Verkäufer“ unten
 auf der Seite listet, ändert und löscht sie; Mitglieder und Inhaber
 dürfen das, das Audit-Log hält es fest. Per API: `PUT
 /api/v1/seller-contacts` mit
 `{"seller":"Lieferant GmbH","email":"buchhaltung@lieferant.example"}`
-(mit `"auto_mail":false` ausgenommen), `GET` listet, `DELETE
+(mit `"auto_mail":false` ausgenommen, mit `"assignee":"anna@firma.example"`
+zuständig; ohne `assignee` bleibt der Zuständige, leer heißt niemand),
+`GET` listet, `DELETE
 /api/v1/seller-contacts/{id}` löscht; `POST /api/v1/jobs/{id}/mail` ohne
 `to` sendet an den Kontakt, sonst an die Adresse aus der Rechnung.
 
 Viele Kontakte auf einmal, etwa die Lieferanten aus den
 Kreditorenstammdaten des ERP, kommen über „Aus CSV-Datei importieren“
 im selben Abschnitt: eine CSV-Datei mit Kopfzeile, die die Spalten
-`seller` (oder `name`, `Verkäufer`), `email` (oder `E-Mail`, `Adresse`)
-und `auto_mail` (oder `automatisch`; ja/nein, leer ja) nennt, getrennt
+`seller` (oder `name`, `Verkäufer`), `email` (oder `E-Mail`, `Adresse`),
+`auto_mail` (oder `automatisch`; ja/nein, leer ja) und `assignee`
+(oder `zuständig`: Adresse eines aktiven Benutzers, leer niemand; ohne
+die Spalte bleiben die Zuständigen) nennt, getrennt
 durch Komma, Semikolon oder Tabulator; andere Spalten zählen nicht.
 Bestehende Kontakte derselben Verkäufer werden ersetzt, andere bleiben.
 Lässt sich eine Zeile nicht lesen, wird nichts importiert, und die Seite

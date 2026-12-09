@@ -224,7 +224,9 @@ Within a minute of each invalid check made since, the mail goes out
 Where the invoices lack the seller's address, or give the wrong one,
 keep your own as a seller contact; the automatic mails and `POST
 /jobs/{id}/mail` without `to` then use it, and `"auto_mail":false`
-leaves the seller out of the automatic mails:
+leaves the seller out of the automatic mails. `"assignee"` names the
+user responsible for the seller: its checks that end invalid or rejected
+are assigned to that user (`assignee` of the job):
 
 ```bash
 curl -X PUT -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' \
@@ -234,8 +236,8 @@ curl -X PUT -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' 
 ```
 
 Many at once, such as the vendor list of your ERP, go in as a CSV file
-with a header row (`seller`, `email`, `auto_mail`; comma, semicolon or
-tab); either all lines are imported or none (400 `bad_csv` names the
+with a header row (`seller`, `email`, `auto_mail`, `assignee`; comma,
+semicolon or tab); either all lines are imported or none (400 `bad_csv` names the
 lines). `GET /seller-contacts?format=csv` gives the file back:
 
 ```bash

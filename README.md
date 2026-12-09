@@ -1272,12 +1272,16 @@ whether the automatic report mails leave the seller out. The mail form
 of a check proposes the contact's address, the automatic report mails
 use it before the invoice's (also when the invoice has none) and skip a
 seller left out (outcome `left_out`), and `POST /api/v1/jobs/{id}/mail`
-without `to` mails it. Members and owners set them; at most 2,000 a
-tenant; audited as `seller_contact.set` and `seller_contact.delete`. The
+without `to` mails it. A contact can also name the user responsible
+for the seller (any enabled user of the tenant): the seller's checks
+that end invalid or rejected are [assigned](#handled-checks) to that
+user, so each clerk's suppliers land in "My open checks". Members and
+owners set them; at most 2,000 a tenant; audited as `seller_contact.set` and `seller_contact.delete`. The
 API: `GET /api/v1/seller-contacts`, `PUT` with
-`{"seller":"ACME GmbH","email":"ar@acme.example","auto_mail":true}`
+`{"seller":"ACME GmbH","email":"ar@acme.example","auto_mail":true,"assignee":"ann@tenant.example"}`
 (replaces the contact of the same seller, 200, else adds one, 201; 409
-`too_many_contacts`), `DELETE .../seller-contacts/{id}`; `GET
+`too_many_contacts`; `assignee` absent keeps it, empty is nobody, 400
+`no_such_user` if no enabled user has it), `DELETE .../seller-contacts/{id}`; `GET
 /api/v1/sellers` shows each seller's `contact`.
 
 Many contacts at once, for example the suppliers of an ERP's vendor
@@ -1285,9 +1289,11 @@ master, come from a CSV file: "Import from a CSV file" on the Sellers
 page, or `POST /api/v1/seller-contacts/import` with the file as the body
 (`text/csv`) or the field `file` of a form. A header row names the
 columns `seller` (also `name`, `Verkäufer`), `email` (also `e-mail`,
-`address`, `Adresse`) and `auto_mail` (also `automatic`, `automatisch`;
-yes/no, true/false, 1/0, ja/nein, empty yes), in any order, other
-columns ignored; commas, semicolons or tabs separate them; UTF-8, at most
+`address`, `Adresse`), `auto_mail` (also `automatic`, `automatisch`;
+yes/no, true/false, 1/0, ja/nein, empty yes) and `assignee` (also
+`responsible`, `zuständig`: a user's address, empty nobody; without the
+column each contact keeps its user; 400 `no_such_user` for an unknown
+one), in any order, other columns ignored; commas, semicolons or tabs separate them; UTF-8, at most
 1 MiB. A seller with a contact gets the file's, a later row of the same
 seller wins, and contacts not in the file stay. All or nothing: a line
 that cannot be imported (400 `bad_csv` with `lines`, at most 20) or more
@@ -1422,7 +1428,11 @@ filters, so an ERP can route checks to people. Both are in the audit
 log (`job.assign`, `job.unassign`). With [notifications](#e-mail-notifications)
 on, a user to whom someone else assigns a check gets a short mail with
 the invoice's facts and a link to the check. A disabled user keeps its
-checks until someone assigns them anew.
+checks until someone assigns them anew. A [seller contact](#seller-contacts)
+can name the user responsible for the seller: the seller's checks that
+end invalid or rejected are then assigned to that user at once (by
+"seller contact <name>", without a mail), unless they are assigned
+already or the user is disabled.
 
 #### E-mail notifications
 
@@ -2084,7 +2094,7 @@ with the key of another tenant 404, as for an unknown or disabled tenant.
 | `GET /{tenant}/api/v1/jobs/{id}/report.html` | The HTML report (409 `not_done` before; 404 `no_html` with `html=0`) |
 | `GET /{tenant}/api/v1/jobs/{id}/invoice.xml` | The input, as a download (a PDF as `application/pdf`, `<id>.pdf`) |
 | `POST /{tenant}/api/v1/jobs/{id}/mail` | Mails the job's result and HTML report to one address, for example the supplier's (`document.seller_email`); only with `notify.*` set; see [Report mails](#report-mails). `GET .../mails` lists the job's mails |
-| `GET`, `PUT /{tenant}/api/v1/seller-contacts` | The tenant's [seller contacts](#seller-contacts): the address of a seller for its report mails and whether the automatic ones leave it out (`{"seller","email","auto_mail"}`; `PUT` replaces by the seller's name or adds; `format=csv` a CSV file); `POST .../seller-contacts/import` sets those of a CSV file, all or none; `DELETE .../seller-contacts/{id}`; only with `notify.*` set |
+| `GET`, `PUT /{tenant}/api/v1/seller-contacts` | The tenant's [seller contacts](#seller-contacts): the address of a seller for its report mails and whether the automatic ones leave it out, and the user responsible for it (`{"seller","email","auto_mail","assignee"}`; `PUT` replaces by the seller's name or adds; `format=csv` a CSV file); `POST .../seller-contacts/import` sets those of a CSV file, all or none; `DELETE .../seller-contacts/{id}`; only with `notify.*` set |
 | `PUT`, `DELETE /{tenant}/api/v1/jobs/{id}/assignee` | [Assigns](#handled-checks) the job to the tenant's enabled user `{"email"}` (200 with `{"email","at","by"}`; 400 `no_such_user`), or removes the assignment (204) |
 | `PUT`, `DELETE /{tenant}/api/v1/jobs/{id}/handled` | Marks a finished job as [handled](#handled-checks) with an optional `{"note"}` (200 with the mark `{"at","by","note"}`; 409 `not_done` before), or opens it again (204); a valid check of the same invoice marks the invalid ones before it (`corrected_by`) |
 | `GET`, `PUT /{tenant}/api/v1/auto-mail` | The tenant's [automatic report mails](#report-mails) of invalid checks (`enabled`, `submit_link`, `reply_to`; `since` read only); only with `notify.*` set |

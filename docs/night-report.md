@@ -999,3 +999,27 @@ die Kennung des Benutzers statt der Adresse). Tests: `TestAssignJob`
 deaktivierte Benutzer behalten ihre Prüfungen (kein automatisches
 Freigeben), keine Zuweisung im Stapel oder nach Regeln (etwa je
 Verkäufer).
+
+## Zuständige je Verkäufer (2026-12-09)
+
+Gewählt, weil die Zuweisung von Prüfungen noch Handarbeit war (offener
+Punkt von „Prüfungen zuweisen“: „keine Zuweisung nach Regeln (etwa je
+Verkäufer)“): In der Kreditorenbuchhaltung betreut meist jeder
+Sachbearbeiter feste Lieferanten, und bisher musste jemand jede neue
+ungültige Prüfung von Hand dem Richtigen geben. Neu: Ein Kontakt des
+Verkäufers nennt unter „Zuständig“ einen aktiven Benutzer des Mandanten;
+Prüfungen des Verkäufers, die ungültig oder abgewiesen enden und noch
+niemandem gehören, werden ihm in derselben Transaktion wie ihr Ende
+zugewiesen (asynchron und synchron, von `seller contact <Name>`) und
+stehen damit unter „Meine offenen Prüfungen“. Die Seite „Verkäufer“
+nennt den Zuständigen. Per API: `assignee` in `PUT`/`GET
+/api/v1/seller-contacts` (fehlt es, bleibt der Zuständige; leer:
+niemand; 400 `no_such_user`), Spalte `assignee` (auch `zuständig`) im
+CSV-Import und -Export (ohne die Spalte bleiben die Zuständigen, damit
+die Kreditorenliste des ERP sie nicht löscht). Ein deaktivierter
+Benutzer bekommt keine Prüfungen mehr, bleibt aber genannt. Migration
+0041 (`seller_contacts.assignee_id`). Tests: `TestSellerAssignee`
+(Store, auch PostgreSQL), `TestSellerAssigneeApp` (Panel, API, CSV),
+`TestParseSellerContactsCSV`. Offen: keine E-Mail für diese
+Zuweisungen; Kontakte und damit Zuständige nur mit `notify.*`; keine
+Regeln jenseits des Verkäufers (etwa nach Betrag).
