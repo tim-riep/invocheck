@@ -1,6 +1,6 @@
 {{define "content"}}
 <table>
-<thead><tr><th>{{.T "col.email"}}</th><th>{{.T "col.role"}}</th><th>{{.T "col.enabled"}}</th><th>{{.T "col.login"}}</th><th>{{.T "col.last_login"}}</th><th></th></tr></thead>
+<thead><tr><th>{{.T "col.email"}}</th><th>{{.T "col.role"}}</th><th>{{.T "col.enabled"}}</th><th>{{.T "col.login"}}</th><th>{{.T "col.last_login"}}</th><th>{{.T "col.work"}}</th><th></th></tr></thead>
 <tbody>
 {{range .Data}}
 <tr>
@@ -9,6 +9,7 @@
   <td>{{if .Enabled}}{{$.T "yes"}}{{else}}{{$.T "no"}}{{end}}</td>
   <td>{{if .PasswordHash}}{{$.T "users.login_password"}}{{end}}{{if and .PasswordHash .OIDCSubject}}, {{end}}{{if .OIDCSubject}}{{$.T "users.login_sso"}}{{end}}{{if .TwoFactor}} ({{$.T "users.two_factor"}}){{end}}</td>
   <td>{{date .LastLoginAt}}</td>
+  <td>{{if .Open}}<a href="{{$.Base}}/jobs?assignee={{.Email}}&amp;handled=no">{{$.T "users.open_checks" .Open}}</a>{{end}}{{if and .Open .Sellers}}, {{end}}{{if .Sellers}}<a href="{{$.Base}}/sellers">{{$.T "users.sellers" .Sellers}}</a>{{end}}</td>
   <td class="actions">
     <form method="post" action="{{$.Base}}/users/{{.ID}}/{{if .Enabled}}disable{{else}}enable{{end}}">
       <input type="hidden" name="csrf" value="{{$.CSRF}}">
@@ -22,6 +23,13 @@
     <form method="post" action="{{$.Base}}/users/{{.ID}}/totp">
       <input type="hidden" name="csrf" value="{{$.CSRF}}">
       <button type="submit">{{$.T "users.totp_reset_button"}}</button>
+    </form>
+    {{end}}
+    {{if or .Open .Sellers}}
+    <form method="post" action="{{$.Base}}/users/{{.ID}}/handover">
+      <input type="hidden" name="csrf" value="{{$.CSRF}}">
+      <label>{{$.T "users.handover_to"}} <select name="to">{{range .To}}<option value="{{.Email}}">{{.Email}}</option>{{end}}<option value="">{{$.T "users.handover_nobody"}}</option></select></label>
+      <button type="submit">{{$.T "users.handover"}}</button>
     </form>
     {{end}}
     {{if .OIDCSubject}}

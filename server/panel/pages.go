@@ -515,8 +515,28 @@ func (p *Panel) usersView(w http.ResponseWriter, rq *request, status int, flash,
 		p.internal(w, rq, err)
 		return
 	}
+	work, err := p.o.DB.UsersWork(rq.r.Context(), rq.tenant.ID)
+	if err != nil {
+		p.internal(w, rq, err)
+		return
+	}
 	v := p.view(rq, "users")
-	v.Data = us
+	type row struct {
+		*store.User
+		store.Work
+		// To are the users the work can be handed over to.
+		To []*store.User
+	}
+	rows := make([]row, len(us))
+	for i, u := range us {
+		rows[i] = row{User: u, Work: work[u.ID]}
+		for _, o := range us {
+			if o.Enabled && o.ID != u.ID {
+				rows[i].To = append(rows[i].To, o)
+			}
+		}
+	}
+	v.Data = rows
 	v.Flash, v.Secret = flash, secret
 	if errKey != "" {
 		v.Error = v.T(errKey)
@@ -599,7 +619,17 @@ func (p *Panel) userAction(w http.ResponseWriter, r *http.Request, rq *request) 
 			return
 		}
 		p.audit(rq, store.AuditUserChange, u.Email, r.PathValue("action"))
+		if !enable {
+			// Its open checks and sellers stay with it until handed over:
+			// the page says so.
+			if work, err := p.o.DB.UsersWork(r.Context(), rq.tenant.ID); err == nil && work[u.ID] != (store.Work{}) {
+				p.usersView(w, rq, http.StatusOK, text(rq.lang, "users.disabled_work", u.Email, work[u.ID].Open, work[u.ID].Sellers), "", "")
+				return
+			}
+		}
 		http.Redirect(w, r, rq.base+"/users", http.StatusSeeOther)
+	case "handover":
+		p.handOver(w, r, rq, u)
 	case "password":
 		pw := newPassword()
 		// The user's sessions end with the new password, in the same
