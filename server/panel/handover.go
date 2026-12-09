@@ -20,9 +20,16 @@ const handOverMailTimeout = 15 * time.Second
 // it is responsible for to the enabled user of the field to ("" nobody),
 // as on the users page: each check is in the audit log as assigned (or
 // unassigned), the hand-over as a change of u, and the new user gets one
-// mail of its new checks (the first api.MaxBulk listed).
+// mail of its new checks (the first api.MaxBulk listed). With the field
+// disable set, an enabled u is then disabled in the same step (someone
+// who leaves), and what reached it meanwhile is handed over as well.
 func (p *Panel) handOver(w http.ResponseWriter, r *http.Request, rq *request, u *store.User) {
 	by := rq.session.User.Email
+	disable := r.FormValue("disable") != "" && u.Enabled
+	if disable && u.ID == rq.session.User.ID {
+		p.usersView(w, rq, http.StatusBadRequest, "", "users.not_self", "")
+		return
+	}
 	h, err := p.o.DB.HandOverWork(r.Context(), rq.tenant.ID, u.ID, r.FormValue("to"), by)
 	switch {
 	case errors.Is(err, store.ErrBadAssignee):
@@ -31,6 +38,19 @@ func (p *Panel) handOver(w http.ResponseWriter, r *http.Request, rq *request, u 
 	case err != nil:
 		p.notFoundOr(w, rq, err)
 		return
+	}
+	if disable {
+		if err := p.o.DB.DisableUserBy(r.Context(), rq.tenant.ID, u.ID, actor(rq)); err != nil {
+			p.actionFailed(w, rq, err)
+			return
+		}
+		p.audit(rq, store.AuditUserChange, u.Email, "disable")
+		// A check or seller assigned to u between the hand-over and the
+		// disable goes the same way.
+		if more, err := p.o.DB.HandOverWork(r.Context(), rq.tenant.ID, u.ID, r.FormValue("to"), by); err == nil {
+			h.Jobs = append(h.Jobs, more.Jobs...)
+			h.Sellers += more.Sellers
+		}
 	}
 	to := ""
 	if h.To != nil {
@@ -51,6 +71,9 @@ func (p *Panel) handOver(w http.ResponseWriter, r *http.Request, rq *request, u 
 	flash := text(rq.lang, "users.handed_over", u.Email, len(h.Jobs), h.Sellers, to)
 	if to == "" {
 		flash = text(rq.lang, "users.released", u.Email, len(h.Jobs), h.Sellers)
+	}
+	if disable {
+		flash += " " + text(rq.lang, "users.handover_disabled", u.Email)
 	}
 	p.usersView(w, rq, http.StatusOK, flash, "", "")
 }

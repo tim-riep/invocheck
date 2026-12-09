@@ -145,4 +145,33 @@ func TestPanelHandOver(t *testing.T) {
 	if resp.StatusCode != http.StatusForbidden && resp.StatusCode != http.StatusNotFound {
 		t.Errorf("member hand-over: %s", resp.Status)
 	}
+
+	// Someone who leaves: hand over and disable in one step; the owner
+	// cannot disable itself that way.
+	other, _ := f.db.UserByEmail(ctx, acme.ID, "new@acme.test")
+	if _, err := f.db.AssignJob(ctx, acme.ID, a, "new@acme.test", "owner@acme.test"); err != nil {
+		t.Fatal(err)
+	}
+	_, body = br.get("/acme/panel/users")
+	if strings.Count(body, `name="disable"`) != 1 {
+		t.Errorf("disable boxes:\n%s", body)
+	}
+	owner, _ := f.db.UserByEmail(ctx, acme.ID, "owner@acme.test")
+	resp, body = br.post("/acme/panel/users/"+strconv.FormatInt(owner.ID, 10)+"/handover", url.Values{"to": {""}, "disable": {"1"}})
+	wantStatus(t, "disable self", resp, body, http.StatusBadRequest)
+	resp, body = br.post("/acme/panel/users/"+strconv.FormatInt(other.ID, 10)+"/handover", url.Values{"to": {"owner@acme.test"}, "disable": {"1"}})
+	wantStatus(t, "hand over and disable", resp, body, http.StatusOK)
+	if !strings.Contains(body, "Handed over from new@acme.test: 1 open checks, 0 sellers, to owner@acme.test. new@acme.test is disabled.") {
+		t.Errorf("hand over and disable:\n%s", body)
+	}
+	if u, _ := f.db.User(ctx, acme.ID, other.ID); u.Enabled {
+		t.Errorf("not disabled: %+v", u)
+	}
+	if j, _ := f.db.Job(ctx, acme.ID, a); j.Assignee == nil || j.Assignee.Email != "owner@acme.test" {
+		t.Errorf("%s: %+v", a, j.Assignee)
+	}
+	es, _ = f.db.AuditEvents(ctx, store.AuditFilter{Tenant: acme.ID, Action: store.AuditUserChange, Limit: 10})
+	if len(es) < 2 || es[0].Detail != "handed over to owner@acme.test: 1 checks, 0 sellers" || es[1].Detail != "disable" {
+		t.Errorf("audit user %+v", es[:min(2, len(es))])
+	}
 }

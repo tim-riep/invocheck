@@ -530,10 +530,12 @@ func (p *Panel) usersView(w http.ResponseWriter, rq *request, status int, flash,
 		store.Work
 		// To are the users the work can be handed over to.
 		To []*store.User
+		// Self: the owner looking (it cannot disable itself).
+		Self bool
 	}
 	rows := make([]row, len(us))
 	for i, u := range us {
-		rows[i] = row{User: u, Work: work[u.ID]}
+		rows[i] = row{User: u, Work: work[u.ID], Self: u.ID == rq.session.User.ID}
 		for _, o := range us {
 			if o.Enabled && o.ID != u.ID {
 				rows[i].To = append(rows[i].To, o)

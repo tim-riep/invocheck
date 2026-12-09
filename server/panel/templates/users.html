@@ -29,6 +29,7 @@
     <form method="post" action="{{$.Base}}/users/{{.ID}}/handover">
       <input type="hidden" name="csrf" value="{{$.CSRF}}">
       <label>{{$.T "users.handover_to"}} <select name="to">{{range .To}}<option value="{{.Email}}">{{.Email}}</option>{{end}}<option value="">{{$.T "users.handover_nobody"}}</option></select></label>
+      {{if and .Enabled (not .Self)}}<label><input type="checkbox" name="disable" value="1"> {{$.T "users.handover_disable"}}</label>{{end}}
       <button type="submit">{{$.T "users.handover"}}</button>
     </form>
     {{end}}
