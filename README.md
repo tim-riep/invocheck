@@ -3591,6 +3591,16 @@ and e-mail addresses, and fails the run if it finds one.
   day as line period, returned empties at a negative quantity, discounts
   per rate, the tender lot BT-17 and a cash discount with its base amount).
   In CII, CEN's BR-DEC-15 also fires when BT-6 is given without BT-111.
+  Three more as PDF: `zugferd-extended-pdf-newspaper-photos-self-billed-389-214-lines`
+  (EXTENDED for a self-billed invoice, BT-3 389, with the line object
+  identifier BT-128, item attributes BG-32 and kilometres KMT),
+  `zugferd-basic-pdf-motor-parts-core-deposits-266-lines` (BASIC with 266
+  lines, GTINs, units SET, PR, LTR, XCI, XBG, core deposits credited at a
+  negative quantity, direct debit) and
+  `xrechnung-2026-pdf-university-lab-consumables-unspsc-version-181-lines`
+  (UNSPSC with its list version, EAS 0060, third address lines, a GLN as
+  delivery location). CEN's CII rule BR-CO-17 allows a VAT amount (BT-117)
+  up to 1.00 off, UBL's does not.
   The test also checks the key the server counts a document by (BT-31 or
   else BT-32, plus BT-1): the UBL and the CII of a scenario have the same
   key, so they count once; `not-countable` has none. `keys.txt` lists the

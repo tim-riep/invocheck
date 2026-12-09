@@ -1,0 +1,2475 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A motor parts wholesaler bills a garage for November's deliveries
+     in the profile BASIC of ZUGFeRD as factur-x.xml in a PDF: 266 lines,
+     parts by the piece, sets (SET), pairs (PR), litres (LTR), canisters
+     (XCI) and bags (XBG), each with its GTIN (0160), a discount of 8 % on
+     the line for the expensive exchange parts, the core deposit charged
+     for them and credited for the cores returned on lines of negative
+     quantity, a partner bonus of 1.5 % (88, a material surcharge or
+     deduction) and an express delivery charge (FC) on the document,
+     collected by SEPA direct debit (59). Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>KT-SR-2026-11-2093</DocumentNumber>
+  <IssueDate>2026-12-01</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-10</PaymentDueDate>
+  <BuyerReference>Kd-Nr. 40917</BuyerReference>
+  <PaymentTerms>Der Betrag wird am 10.12.2026 per SEPA-Lastschrift eingezogen.</PaymentTerms>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017#compliant#urn:factur-x.eu:1p0:basic</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Kfz-Teile Thüringer Wald GmbH</Name>
+    <VATIdentifier>DE273645199</VATIdentifier>
+    <PostalAddress><Line1>Auf der Lache 14</Line1><City>Suhl</City><PostCode>98527</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Seller>
+  <Buyer>
+    <Name>Autowerkstatt Ehrhardt OHG</Name>
+    <PostalAddress><Line1>Rennsteigstraße 88</Line1><City>Oberhof</City><PostCode>98559</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+  </Buyer>
+  <Delivery>
+    <ActualDeliveryDate>2026-11-30</ActualDeliveryDate>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-30</EndDate></BillingPeriod>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>59</PaymentMeansCode>
+    <RemittanceInformation>KT-SR-2026-11-2093</RemittanceInformation>
+    <DirectDebit><MandateReference>KTW-40917-01</MandateReference><CreditorIdentifier>DE98ZZZ09999999999</CreditorIdentifier><DebitedAccountIdentifier>DE44820510000001804417</DebitedAccountIdentifier></DirectDebit>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>310.07</Amount><BaseAmount>20671.32</BaseAmount><Percentage>1.5</Percentage><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Umsatzbonus Werkstattpartner</Reason><ReasonCode>88</ReasonCode></DocumentAllowance>
+  <DocumentCharge><Amount>49.50</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Expresszustellung 9 Touren</Reason><ReasonCode>FC</ReasonCode></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>20671.32</LineNetTotal>
+    <AllowanceTotal>310.07</AllowanceTotal>
+    <ChargeTotal>49.50</ChargeTotal>
+    <TotalWithoutVAT>20410.75</TotalWithoutVAT>
+    <VATTotal>3878.04</VATTotal>
+    <TotalWithVAT>24288.79</TotalWithVAT>
+    <AmountDue>24288.79</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>20410.75</TaxableAmount><VATAmount>3878.04</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>SET</UnitCode>
+    <NetAmount>38.90</NetAmount>
+    <PriceDetails><NetPrice>38.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bremsbeläge Vorderachse, Satz (LS 02.11.)</Name><StandardIdentifier schemeID="0160">4043745938029</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>7.50</NetAmount>
+    <PriceDetails><NetPrice>7.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteilpfand Bremsbeläge Vorderachse</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Quantity>-1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>-7.50</NetAmount>
+    <PriceDetails><NetPrice>7.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteil zurück: Bremsbeläge Vorderachse</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>521.64</NetAmount>
+    <Allowance><Amount>45.36</Amount><BaseAmount>567.00</BaseAmount><Percentage>8</Percentage><Reason>Tauschteilrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>189.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Lichtmaschine regeneriert (LS 02.11.)</Name><StandardIdentifier schemeID="0160">4017296529340</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>75.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteilpfand Lichtmaschine regeneriert</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>6</LineIdentifier>
+    <Quantity>-3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>-75.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteil zurück: Lichtmaschine regeneriert</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>7</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>19.20</NetAmount>
+    <PriceDetails><NetPrice>4.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kabelbinder 200 mm, Beutel 100 (LS 02.11.)</Name><StandardIdentifier schemeID="0160">4000611563990</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>8</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>14.40</NetAmount>
+    <PriceDetails><NetPrice>4.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kabelbinder 200 mm, Beutel 100 (LS 02.11.)</Name><StandardIdentifier schemeID="0160">4080877623300</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>9</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>39.60</NetAmount>
+    <PriceDetails><NetPrice>9.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Zündkerze Iridium (LS 02.11.)</Name><StandardIdentifier schemeID="0160">4038751400660</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>10</LineIdentifier>
+    <Quantity>7</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>43.40</NetAmount>
+    <PriceDetails><NetPrice>6.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Motoröl 5W-30, Fass (LS 02.11.)</Name><StandardIdentifier schemeID="0160">4015121402417</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>11</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>522.56</NetAmount>
+    <Allowance><Amount>45.44</Amount><BaseAmount>568.00</BaseAmount><Percentage>8</Percentage><Reason>Tauschteilrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>142.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Anlasser regeneriert (LS 02.11.)</Name><StandardIdentifier schemeID="0160">4064047521016</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>12</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>100.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteilpfand Anlasser regeneriert</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>13</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>235.52</NetAmount>
+    <Allowance><Amount>20.48</Amount><BaseAmount>256.00</BaseAmount><Percentage>8</Percentage><Reason>Tauschteilrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>128.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Starterbatterie 70 Ah AGM (LS 02.11.)</Name><StandardIdentifier schemeID="0160">4060930709868</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>14</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>50.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteilpfand Starterbatterie 70 Ah AGM</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>15</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>35.20</NetAmount>
+    <PriceDetails><NetPrice>17.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wischerblätter, Paar (LS 02.11.)</Name><StandardIdentifier schemeID="0160">4044866480084</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>16</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>4.80</NetAmount>
+    <PriceDetails><NetPrice>4.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kabelbinder 200 mm, Beutel 100 (LS 02.11.)</Name><StandardIdentifier schemeID="0160">4017775425842</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>17</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>64.80</NetAmount>
+    <PriceDetails><NetPrice>16.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Keilrippenriemen (LS 02.11.)</Name><StandardIdentifier schemeID="0160">4055271210661</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>18</LineIdentifier>
+    <Quantity>9</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>55.80</NetAmount>
+    <PriceDetails><NetPrice>6.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Motoröl 5W-30, Fass (LS 03.11.)</Name><StandardIdentifier schemeID="0160">4083044529986</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>19</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>261.28</NetAmount>
+    <Allowance><Amount>22.72</Amount><BaseAmount>284.00</BaseAmount><Percentage>8</Percentage><Reason>Tauschteilrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>142.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Anlasser regeneriert (LS 03.11.)</Name><StandardIdentifier schemeID="0160">4014676321495</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>20</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>50.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteilpfand Anlasser regeneriert</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>21</LineIdentifier>
+    <Quantity>-2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>-50.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteil zurück: Anlasser regeneriert</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>22</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>SET</UnitCode>
+    <NetAmount>116.70</NetAmount>
+    <PriceDetails><NetPrice>38.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bremsbeläge Vorderachse, Satz (LS 03.11.)</Name><StandardIdentifier schemeID="0160">4082062675309</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>23</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>22.50</NetAmount>
+    <PriceDetails><NetPrice>7.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteilpfand Bremsbeläge Vorderachse</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>24</LineIdentifier>
+    <Quantity>-3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>-22.50</NetAmount>
+    <PriceDetails><NetPrice>7.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteil zurück: Bremsbeläge Vorderachse</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>25</LineIdentifier>
+    <Quantity>14</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>30.10</NetAmount>
+    <PriceDetails><NetPrice>2.15</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Scheibenreiniger Konzentrat (LS 03.11.)</Name><StandardIdentifier schemeID="0160">4048527520775</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>26</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>261.28</NetAmount>
+    <Allowance><Amount>22.72</Amount><BaseAmount>284.00</BaseAmount><Percentage>8</Percentage><Reason>Tauschteilrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>142.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Anlasser regeneriert (LS 03.11.)</Name><StandardIdentifier schemeID="0160">4023184836445</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>27</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>50.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteilpfand Anlasser regeneriert</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>28</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>58.80</NetAmount>
+    <PriceDetails><NetPrice>29.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bremsscheibe belüftet 280 mm (LS 03.11.)</Name><StandardIdentifier schemeID="0160">4064632214057</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>29</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>9.90</NetAmount>
+    <PriceDetails><NetPrice>9.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Zündkerze Iridium (LS 03.11.)</Name><StandardIdentifier schemeID="0160">4062280446639</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>30</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>4.80</NetAmount>
+    <PriceDetails><NetPrice>4.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kabelbinder 200 mm, Beutel 100 (LS 03.11.)</Name><StandardIdentifier schemeID="0160">4036748033785</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>31</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>19.80</NetAmount>
+    <PriceDetails><NetPrice>9.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Zündkerze Iridium (LS 03.11.)</Name><StandardIdentifier schemeID="0160">4020559340095</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>32</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>35.20</NetAmount>
+    <PriceDetails><NetPrice>17.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wischerblätter, Paar (LS 03.11.)</Name><StandardIdentifier schemeID="0160">4055041343308</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>33</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>54.30</NetAmount>
+    <PriceDetails><NetPrice>54.30</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Stoßdämpfer Hinterachse (LS 03.11.)</Name><StandardIdentifier schemeID="0160">4039768407918</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>34</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>14.75</NetAmount>
+    <PriceDetails><NetPrice>14.75</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Innenraumfilter Aktivkohle (LS 04.11.)</Name><StandardIdentifier schemeID="0160">4075811033857</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>35</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>14.40</NetAmount>
+    <PriceDetails><NetPrice>4.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kabelbinder 200 mm, Beutel 100 (LS 04.11.)</Name><StandardIdentifier schemeID="0160">4061720259037</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>36</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>117.60</NetAmount>
+    <PriceDetails><NetPrice>29.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bremsscheibe belüftet 280 mm (LS 04.11.)</Name><StandardIdentifier schemeID="0160">4093707686628</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>37</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>SET</UnitCode>
+    <NetAmount>155.60</NetAmount>
+    <PriceDetails><NetPrice>38.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bremsbeläge Vorderachse, Satz (LS 04.11.)</Name><StandardIdentifier schemeID="0160">4008142309124</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>38</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>30.00</NetAmount>
+    <PriceDetails><NetPrice>7.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteilpfand Bremsbeläge Vorderachse</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>39</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>117.60</NetAmount>
+    <PriceDetails><NetPrice>29.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bremsscheibe belüftet 280 mm (LS 04.11.)</Name><StandardIdentifier schemeID="0160">4019711647752</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>40</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>35.20</NetAmount>
+    <PriceDetails><NetPrice>17.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wischerblätter, Paar (LS 04.11.)</Name><StandardIdentifier schemeID="0160">4066918427915</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>41</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>14.40</NetAmount>
+    <PriceDetails><NetPrice>4.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kabelbinder 200 mm, Beutel 100 (LS 04.11.)</Name><StandardIdentifier schemeID="0160">4017315034503</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>42</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>19.80</NetAmount>
+    <PriceDetails><NetPrice>9.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Zündkerze Iridium (LS 04.11.)</Name><StandardIdentifier schemeID="0160">4005001485470</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>43</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>11.30</NetAmount>
+    <PriceDetails><NetPrice>11.30</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Luftfilter (LS 04.11.)</Name><StandardIdentifier schemeID="0160">4039225857461</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>44</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>522.56</NetAmount>
+    <Allowance><Amount>45.44</Amount><BaseAmount>568.00</BaseAmount><Percentage>8</Percentage><Reason>Tauschteilrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>142.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Anlasser regeneriert (LS 04.11.)</Name><StandardIdentifier schemeID="0160">4055180682368</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>45</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>100.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteilpfand Anlasser regeneriert</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>46</LineIdentifier>
+    <Quantity>-4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>-100.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteil zurück: Anlasser regeneriert</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>47</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>70.40</NetAmount>
+    <PriceDetails><NetPrice>17.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wischerblätter, Paar (LS 05.11.)</Name><StandardIdentifier schemeID="0160">4012571481511</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>48</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>130.64</NetAmount>
+    <Allowance><Amount>11.36</Amount><BaseAmount>142.00</BaseAmount><Percentage>8</Percentage><Reason>Tauschteilrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>142.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Anlasser regeneriert (LS 05.11.)</Name><StandardIdentifier schemeID="0160">4000509426673</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>49</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>25.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteilpfand Anlasser regeneriert</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>50</LineIdentifier>
+    <Quantity>-1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>-25.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteil zurück: Anlasser regeneriert</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>51</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>9.60</NetAmount>
+    <PriceDetails><NetPrice>4.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kabelbinder 200 mm, Beutel 100 (LS 05.11.)</Name><StandardIdentifier schemeID="0160">4022269216745</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>52</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>54.30</NetAmount>
+    <PriceDetails><NetPrice>54.30</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Stoßdämpfer Hinterachse (LS 05.11.)</Name><StandardIdentifier schemeID="0160">4021563857678</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>53</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>59.00</NetAmount>
+    <PriceDetails><NetPrice>14.75</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Innenraumfilter Aktivkohle (LS 05.11.)</Name><StandardIdentifier schemeID="0160">4019658609219</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>54</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>29.70</NetAmount>
+    <PriceDetails><NetPrice>9.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Zündkerze Iridium (LS 05.11.)</Name><StandardIdentifier schemeID="0160">4087779533881</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>55</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>13.70</NetAmount>
+    <PriceDetails><NetPrice>6.85</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ölfilter (LS 05.11.)</Name><StandardIdentifier schemeID="0160">4035983039354</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>56</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>521.64</NetAmount>
+    <Allowance><Amount>45.36</Amount><BaseAmount>567.00</BaseAmount><Percentage>8</Percentage><Reason>Tauschteilrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>189.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Lichtmaschine regeneriert (LS 05.11.)</Name><StandardIdentifier schemeID="0160">4059493820394</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>57</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>75.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteilpfand Lichtmaschine regeneriert</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>58</LineIdentifier>
+    <Quantity>-3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>-75.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteil zurück: Lichtmaschine regeneriert</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>59</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>XCI</UnitCode>
+    <NetAmount>85.60</NetAmount>
+    <PriceDetails><NetPrice>21.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kühlerfrostschutz G12, Kanister 5 l (LS 05.11.)</Name><StandardIdentifier schemeID="0160">4022449827204</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>60</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>16.20</NetAmount>
+    <PriceDetails><NetPrice>16.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Keilrippenriemen (LS 05.11.)</Name><StandardIdentifier schemeID="0160">4037101146975</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>61</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>33.90</NetAmount>
+    <PriceDetails><NetPrice>11.30</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Luftfilter (LS 05.11.)</Name><StandardIdentifier schemeID="0160">4052907109221</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>62</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>14.75</NetAmount>
+    <PriceDetails><NetPrice>14.75</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Innenraumfilter Aktivkohle (LS 06.11.)</Name><StandardIdentifier schemeID="0160">4073865110319</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>63</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>27.40</NetAmount>
+    <PriceDetails><NetPrice>6.85</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ölfilter (LS 06.11.)</Name><StandardIdentifier schemeID="0160">4058942696696</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>64</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>88.20</NetAmount>
+    <PriceDetails><NetPrice>29.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bremsscheibe belüftet 280 mm (LS 06.11.)</Name><StandardIdentifier schemeID="0160">4000977108637</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>65</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>88.20</NetAmount>
+    <PriceDetails><NetPrice>29.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bremsscheibe belüftet 280 mm (LS 06.11.)</Name><StandardIdentifier schemeID="0160">4089633273322</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>66</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>9.90</NetAmount>
+    <PriceDetails><NetPrice>9.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Zündkerze Iridium (LS 06.11.)</Name><StandardIdentifier schemeID="0160">4061307666814</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>67</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>52.80</NetAmount>
+    <PriceDetails><NetPrice>17.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wischerblätter, Paar (LS 06.11.)</Name><StandardIdentifier schemeID="0160">4036928242686</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>68</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>6.85</NetAmount>
+    <PriceDetails><NetPrice>6.85</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ölfilter (LS 06.11.)</Name><StandardIdentifier schemeID="0160">4076747486731</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>69</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>29.40</NetAmount>
+    <PriceDetails><NetPrice>29.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bremsscheibe belüftet 280 mm (LS 06.11.)</Name><StandardIdentifier schemeID="0160">4067324182573</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>70</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>52.80</NetAmount>
+    <PriceDetails><NetPrice>17.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wischerblätter, Paar (LS 06.11.)</Name><StandardIdentifier schemeID="0160">4049361277474</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>71</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>162.90</NetAmount>
+    <PriceDetails><NetPrice>54.30</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Stoßdämpfer Hinterachse (LS 06.11.)</Name><StandardIdentifier schemeID="0160">4038561093632</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>72</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>11.30</NetAmount>
+    <PriceDetails><NetPrice>11.30</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Luftfilter (LS 06.11.)</Name><StandardIdentifier schemeID="0160">4087125570683</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>73</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>XCI</UnitCode>
+    <NetAmount>21.40</NetAmount>
+    <PriceDetails><NetPrice>21.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kühlerfrostschutz G12, Kanister 5 l (LS 09.11.)</Name><StandardIdentifier schemeID="0160">4058420447482</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>74</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>391.92</NetAmount>
+    <Allowance><Amount>34.08</Amount><BaseAmount>426.00</BaseAmount><Percentage>8</Percentage><Reason>Tauschteilrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>142.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Anlasser regeneriert (LS 09.11.)</Name><StandardIdentifier schemeID="0160">4094157863997</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>75</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>75.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteilpfand Anlasser regeneriert</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>76</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>SET</UnitCode>
+    <NetAmount>77.80</NetAmount>
+    <PriceDetails><NetPrice>38.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bremsbeläge Vorderachse, Satz (LS 09.11.)</Name><StandardIdentifier schemeID="0160">4057713741948</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>77</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>15.00</NetAmount>
+    <PriceDetails><NetPrice>7.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteilpfand Bremsbeläge Vorderachse</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>78</LineIdentifier>
+    <Quantity>-2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>-15.00</NetAmount>
+    <PriceDetails><NetPrice>7.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteil zurück: Bremsbeläge Vorderachse</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>79</LineIdentifier>
+    <Quantity>9</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>19.35</NetAmount>
+    <PriceDetails><NetPrice>2.15</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Scheibenreiniger Konzentrat (LS 09.11.)</Name><StandardIdentifier schemeID="0160">4054320074728</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>80</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>19.20</NetAmount>
+    <PriceDetails><NetPrice>4.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kabelbinder 200 mm, Beutel 100 (LS 09.11.)</Name><StandardIdentifier schemeID="0160">4094011540781</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>81</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>54.30</NetAmount>
+    <PriceDetails><NetPrice>54.30</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Stoßdämpfer Hinterachse (LS 09.11.)</Name><StandardIdentifier schemeID="0160">4032578250989</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>82</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>471.04</NetAmount>
+    <Allowance><Amount>40.96</Amount><BaseAmount>512.00</BaseAmount><Percentage>8</Percentage><Reason>Tauschteilrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>128.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Starterbatterie 70 Ah AGM (LS 09.11.)</Name><StandardIdentifier schemeID="0160">4059004202602</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>83</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>100.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteilpfand Starterbatterie 70 Ah AGM</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>84</LineIdentifier>
+    <Quantity>-4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>-100.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteil zurück: Starterbatterie 70 Ah AGM</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>85</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>14.75</NetAmount>
+    <PriceDetails><NetPrice>14.75</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Innenraumfilter Aktivkohle (LS 10.11.)</Name><StandardIdentifier schemeID="0160">4011933248175</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>86</LineIdentifier>
+    <Quantity>30</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>64.50</NetAmount>
+    <PriceDetails><NetPrice>2.15</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Scheibenreiniger Konzentrat (LS 10.11.)</Name><StandardIdentifier schemeID="0160">4003719995724</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>87</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>29.50</NetAmount>
+    <PriceDetails><NetPrice>14.75</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Innenraumfilter Aktivkohle (LS 10.11.)</Name><StandardIdentifier schemeID="0160">4019911492589</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>88</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>13.70</NetAmount>
+    <PriceDetails><NetPrice>6.85</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ölfilter (LS 10.11.)</Name><StandardIdentifier schemeID="0160">4021825172198</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>89</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>XCI</UnitCode>
+    <NetAmount>42.80</NetAmount>
+    <PriceDetails><NetPrice>21.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kühlerfrostschutz G12, Kanister 5 l (LS 10.11.)</Name><StandardIdentifier schemeID="0160">4054994439656</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>90</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>45.20</NetAmount>
+    <PriceDetails><NetPrice>11.30</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Luftfilter (LS 10.11.)</Name><StandardIdentifier schemeID="0160">4098467123819</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>91</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>64.80</NetAmount>
+    <PriceDetails><NetPrice>16.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Keilrippenriemen (LS 10.11.)</Name><StandardIdentifier schemeID="0160">4073821696024</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>92</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>117.76</NetAmount>
+    <Allowance><Amount>10.24</Amount><BaseAmount>128.00</BaseAmount><Percentage>8</Percentage><Reason>Tauschteilrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>128.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Starterbatterie 70 Ah AGM (LS 10.11.)</Name><StandardIdentifier schemeID="0160">4000693832366</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>93</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>25.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteilpfand Starterbatterie 70 Ah AGM</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>94</LineIdentifier>
+    <Quantity>-1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>-25.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteil zurück: Starterbatterie 70 Ah AGM</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>95</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>162.90</NetAmount>
+    <PriceDetails><NetPrice>54.30</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Stoßdämpfer Hinterachse (LS 10.11.)</Name><StandardIdentifier schemeID="0160">4007302934855</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>96</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>58.80</NetAmount>
+    <PriceDetails><NetPrice>29.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bremsscheibe belüftet 280 mm (LS 11.11.)</Name><StandardIdentifier schemeID="0160">4065697880652</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>97</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>32.40</NetAmount>
+    <PriceDetails><NetPrice>16.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Keilrippenriemen (LS 11.11.)</Name><StandardIdentifier schemeID="0160">4093704549308</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>98</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>20.55</NetAmount>
+    <PriceDetails><NetPrice>6.85</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ölfilter (LS 11.11.)</Name><StandardIdentifier schemeID="0160">4084072628900</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>99</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>XCI</UnitCode>
+    <NetAmount>64.20</NetAmount>
+    <PriceDetails><NetPrice>21.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kühlerfrostschutz G12, Kanister 5 l (LS 11.11.)</Name><StandardIdentifier schemeID="0160">4046180632378</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>100</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>70.40</NetAmount>
+    <PriceDetails><NetPrice>17.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wischerblätter, Paar (LS 11.11.)</Name><StandardIdentifier schemeID="0160">4030098492278</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>101</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>391.92</NetAmount>
+    <Allowance><Amount>34.08</Amount><BaseAmount>426.00</BaseAmount><Percentage>8</Percentage><Reason>Tauschteilrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>142.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Anlasser regeneriert (LS 11.11.)</Name><StandardIdentifier schemeID="0160">4071060066103</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>102</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>75.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteilpfand Anlasser regeneriert</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>103</LineIdentifier>
+    <Quantity>-3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>-75.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteil zurück: Anlasser regeneriert</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>104</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>4.80</NetAmount>
+    <PriceDetails><NetPrice>4.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kabelbinder 200 mm, Beutel 100 (LS 11.11.)</Name><StandardIdentifier schemeID="0160">4045848683578</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>105</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>130.64</NetAmount>
+    <Allowance><Amount>11.36</Amount><BaseAmount>142.00</BaseAmount><Percentage>8</Percentage><Reason>Tauschteilrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>142.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Anlasser regeneriert (LS 11.11.)</Name><StandardIdentifier schemeID="0160">4062396521817</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>106</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>25.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteilpfand Anlasser regeneriert</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>107</LineIdentifier>
+    <Quantity>-1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>-25.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteil zurück: Anlasser regeneriert</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>108</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>52.80</NetAmount>
+    <PriceDetails><NetPrice>17.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wischerblätter, Paar (LS 11.11.)</Name><StandardIdentifier schemeID="0160">4029263238094</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>109</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>471.04</NetAmount>
+    <Allowance><Amount>40.96</Amount><BaseAmount>512.00</BaseAmount><Percentage>8</Percentage><Reason>Tauschteilrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>128.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Starterbatterie 70 Ah AGM (LS 12.11.)</Name><StandardIdentifier schemeID="0160">4039162325993</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>110</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>100.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteilpfand Starterbatterie 70 Ah AGM</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>111</LineIdentifier>
+    <Quantity>30</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>186.00</NetAmount>
+    <PriceDetails><NetPrice>6.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Motoröl 5W-30, Fass (LS 12.11.)</Name><StandardIdentifier schemeID="0160">4046875918343</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>112</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>471.04</NetAmount>
+    <Allowance><Amount>40.96</Amount><BaseAmount>512.00</BaseAmount><Percentage>8</Percentage><Reason>Tauschteilrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>128.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Starterbatterie 70 Ah AGM (LS 12.11.)</Name><StandardIdentifier schemeID="0160">4075014842584</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>113</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>100.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteilpfand Starterbatterie 70 Ah AGM</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>114</LineIdentifier>
+    <Quantity>-4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>-100.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteil zurück: Starterbatterie 70 Ah AGM</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>115</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>522.56</NetAmount>
+    <Allowance><Amount>45.44</Amount><BaseAmount>568.00</BaseAmount><Percentage>8</Percentage><Reason>Tauschteilrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>142.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Anlasser regeneriert (LS 12.11.)</Name><StandardIdentifier schemeID="0160">4055874736155</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>116</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>100.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteilpfand Anlasser regeneriert</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>117</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>117.76</NetAmount>
+    <Allowance><Amount>10.24</Amount><BaseAmount>128.00</BaseAmount><Percentage>8</Percentage><Reason>Tauschteilrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>128.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Starterbatterie 70 Ah AGM (LS 12.11.)</Name><StandardIdentifier schemeID="0160">4074854397025</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>118</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>25.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteilpfand Starterbatterie 70 Ah AGM</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>119</LineIdentifier>
+    <Quantity>-1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>-25.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteil zurück: Starterbatterie 70 Ah AGM</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>120</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>162.90</NetAmount>
+    <PriceDetails><NetPrice>54.30</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Stoßdämpfer Hinterachse (LS 12.11.)</Name><StandardIdentifier schemeID="0160">4081436625629</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>121</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>17.60</NetAmount>
+    <PriceDetails><NetPrice>17.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wischerblätter, Paar (LS 12.11.)</Name><StandardIdentifier schemeID="0160">4062408139894</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>122</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>58.80</NetAmount>
+    <PriceDetails><NetPrice>29.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bremsscheibe belüftet 280 mm (LS 13.11.)</Name><StandardIdentifier schemeID="0160">4047741733992</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>123</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>22.60</NetAmount>
+    <PriceDetails><NetPrice>11.30</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Luftfilter (LS 13.11.)</Name><StandardIdentifier schemeID="0160">4067746966010</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>124</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>6.85</NetAmount>
+    <PriceDetails><NetPrice>6.85</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ölfilter (LS 13.11.)</Name><StandardIdentifier schemeID="0160">4045146635668</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>125</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>17.60</NetAmount>
+    <PriceDetails><NetPrice>17.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wischerblätter, Paar (LS 13.11.)</Name><StandardIdentifier schemeID="0160">4080757414486</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>126</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>20.55</NetAmount>
+    <PriceDetails><NetPrice>6.85</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ölfilter (LS 13.11.)</Name><StandardIdentifier schemeID="0160">4088094947766</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>127</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>44.25</NetAmount>
+    <PriceDetails><NetPrice>14.75</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Innenraumfilter Aktivkohle (LS 13.11.)</Name><StandardIdentifier schemeID="0160">4029994586945</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>128</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>11.30</NetAmount>
+    <PriceDetails><NetPrice>11.30</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Luftfilter (LS 13.11.)</Name><StandardIdentifier schemeID="0160">4007549134117</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>129</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>59.00</NetAmount>
+    <PriceDetails><NetPrice>14.75</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Innenraumfilter Aktivkohle (LS 13.11.)</Name><StandardIdentifier schemeID="0160">4082750519397</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>130</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>58.80</NetAmount>
+    <PriceDetails><NetPrice>29.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bremsscheibe belüftet 280 mm (LS 13.11.)</Name><StandardIdentifier schemeID="0160">4037820500119</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>131</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>9.90</NetAmount>
+    <PriceDetails><NetPrice>9.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Zündkerze Iridium (LS 16.11.)</Name><StandardIdentifier schemeID="0160">4054033032855</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>132</LineIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>25.80</NetAmount>
+    <PriceDetails><NetPrice>2.15</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Scheibenreiniger Konzentrat (LS 16.11.)</Name><StandardIdentifier schemeID="0160">4010690653925</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>133</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>29.40</NetAmount>
+    <PriceDetails><NetPrice>29.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bremsscheibe belüftet 280 mm (LS 16.11.)</Name><StandardIdentifier schemeID="0160">4081205958408</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>134</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>108.60</NetAmount>
+    <PriceDetails><NetPrice>54.30</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Stoßdämpfer Hinterachse (LS 16.11.)</Name><StandardIdentifier schemeID="0160">4013708369825</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>135</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>261.28</NetAmount>
+    <Allowance><Amount>22.72</Amount><BaseAmount>284.00</BaseAmount><Percentage>8</Percentage><Reason>Tauschteilrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>142.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Anlasser regeneriert (LS 16.11.)</Name><StandardIdentifier schemeID="0160">4079567320049</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>136</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>50.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteilpfand Anlasser regeneriert</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>137</LineIdentifier>
+    <Quantity>-2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>-50.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteil zurück: Anlasser regeneriert</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>138</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>471.04</NetAmount>
+    <Allowance><Amount>40.96</Amount><BaseAmount>512.00</BaseAmount><Percentage>8</Percentage><Reason>Tauschteilrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>128.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Starterbatterie 70 Ah AGM (LS 16.11.)</Name><StandardIdentifier schemeID="0160">4075445156229</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>139</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>100.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteilpfand Starterbatterie 70 Ah AGM</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>140</LineIdentifier>
+    <Quantity>-4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>-100.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteil zurück: Starterbatterie 70 Ah AGM</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>141</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>9.60</NetAmount>
+    <PriceDetails><NetPrice>4.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kabelbinder 200 mm, Beutel 100 (LS 16.11.)</Name><StandardIdentifier schemeID="0160">4088248203595</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>142</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>32.40</NetAmount>
+    <PriceDetails><NetPrice>16.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Keilrippenriemen (LS 16.11.)</Name><StandardIdentifier schemeID="0160">4006173826054</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>143</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>19.20</NetAmount>
+    <PriceDetails><NetPrice>4.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kabelbinder 200 mm, Beutel 100 (LS 16.11.)</Name><StandardIdentifier schemeID="0160">4010548238090</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>144</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>16.20</NetAmount>
+    <PriceDetails><NetPrice>16.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Keilrippenriemen (LS 17.11.)</Name><StandardIdentifier schemeID="0160">4065328194653</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>145</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>14.40</NetAmount>
+    <PriceDetails><NetPrice>4.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kabelbinder 200 mm, Beutel 100 (LS 17.11.)</Name><StandardIdentifier schemeID="0160">4003315383390</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>146</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>52.80</NetAmount>
+    <PriceDetails><NetPrice>17.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wischerblätter, Paar (LS 17.11.)</Name><StandardIdentifier schemeID="0160">4053420348258</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>147</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>261.28</NetAmount>
+    <Allowance><Amount>22.72</Amount><BaseAmount>284.00</BaseAmount><Percentage>8</Percentage><Reason>Tauschteilrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>142.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Anlasser regeneriert (LS 17.11.)</Name><StandardIdentifier schemeID="0160">4095310574651</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>148</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>50.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteilpfand Anlasser regeneriert</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>149</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>XCI</UnitCode>
+    <NetAmount>42.80</NetAmount>
+    <PriceDetails><NetPrice>21.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kühlerfrostschutz G12, Kanister 5 l (LS 17.11.)</Name><StandardIdentifier schemeID="0160">4044058262290</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>150</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>522.56</NetAmount>
+    <Allowance><Amount>45.44</Amount><BaseAmount>568.00</BaseAmount><Percentage>8</Percentage><Reason>Tauschteilrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>142.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Anlasser regeneriert (LS 17.11.)</Name><StandardIdentifier schemeID="0160">4008630294772</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>151</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>100.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteilpfand Anlasser regeneriert</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>152</LineIdentifier>
+    <Quantity>-4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>-100.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteil zurück: Anlasser regeneriert</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>153</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>16.20</NetAmount>
+    <PriceDetails><NetPrice>16.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Keilrippenriemen (LS 17.11.)</Name><StandardIdentifier schemeID="0160">4069282695164</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>154</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>235.52</NetAmount>
+    <Allowance><Amount>20.48</Amount><BaseAmount>256.00</BaseAmount><Percentage>8</Percentage><Reason>Tauschteilrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>128.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Starterbatterie 70 Ah AGM (LS 18.11.)</Name><StandardIdentifier schemeID="0160">4067982360337</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>155</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>50.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteilpfand Starterbatterie 70 Ah AGM</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>156</LineIdentifier>
+    <Quantity>21</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>130.20</NetAmount>
+    <PriceDetails><NetPrice>6.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Motoröl 5W-30, Fass (LS 18.11.)</Name><StandardIdentifier schemeID="0160">4097141915122</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>157</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>14.75</NetAmount>
+    <PriceDetails><NetPrice>14.75</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Innenraumfilter Aktivkohle (LS 18.11.)</Name><StandardIdentifier schemeID="0160">4013963659044</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>158</LineIdentifier>
+    <Quantity>32</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>198.40</NetAmount>
+    <PriceDetails><NetPrice>6.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Motoröl 5W-30, Fass (LS 18.11.)</Name><StandardIdentifier schemeID="0160">4094998483750</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>159</LineIdentifier>
+    <Quantity>33</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>70.95</NetAmount>
+    <PriceDetails><NetPrice>2.15</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Scheibenreiniger Konzentrat (LS 18.11.)</Name><StandardIdentifier schemeID="0160">4082231132732</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>160</LineIdentifier>
+    <Quantity>17</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>36.55</NetAmount>
+    <PriceDetails><NetPrice>2.15</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Scheibenreiniger Konzentrat (LS 18.11.)</Name><StandardIdentifier schemeID="0160">4019912157395</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>161</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>521.64</NetAmount>
+    <Allowance><Amount>45.36</Amount><BaseAmount>567.00</BaseAmount><Percentage>8</Percentage><Reason>Tauschteilrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>189.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Lichtmaschine regeneriert (LS 18.11.)</Name><StandardIdentifier schemeID="0160">4020553050525</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>162</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>75.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteilpfand Lichtmaschine regeneriert</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>163</LineIdentifier>
+    <Quantity>-3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>-75.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteil zurück: Lichtmaschine regeneriert</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>164</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>SET</UnitCode>
+    <NetAmount>155.60</NetAmount>
+    <PriceDetails><NetPrice>38.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bremsbeläge Vorderachse, Satz (LS 19.11.)</Name><StandardIdentifier schemeID="0160">4016196477515</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>165</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>30.00</NetAmount>
+    <PriceDetails><NetPrice>7.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteilpfand Bremsbeläge Vorderachse</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>166</LineIdentifier>
+    <Quantity>-4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>-30.00</NetAmount>
+    <PriceDetails><NetPrice>7.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteil zurück: Bremsbeläge Vorderachse</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>167</LineIdentifier>
+    <Quantity>28</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>60.20</NetAmount>
+    <PriceDetails><NetPrice>2.15</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Scheibenreiniger Konzentrat (LS 19.11.)</Name><StandardIdentifier schemeID="0160">4074624452381</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>168</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>17.60</NetAmount>
+    <PriceDetails><NetPrice>17.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wischerblätter, Paar (LS 19.11.)</Name><StandardIdentifier schemeID="0160">4064206190442</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>169</LineIdentifier>
+    <Quantity>24</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>148.80</NetAmount>
+    <PriceDetails><NetPrice>6.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Motoröl 5W-30, Fass (LS 19.11.)</Name><StandardIdentifier schemeID="0160">4078249709097</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>170</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>521.64</NetAmount>
+    <Allowance><Amount>45.36</Amount><BaseAmount>567.00</BaseAmount><Percentage>8</Percentage><Reason>Tauschteilrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>189.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Lichtmaschine regeneriert (LS 19.11.)</Name><StandardIdentifier schemeID="0160">4050285583572</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>171</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>75.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteilpfand Lichtmaschine regeneriert</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>172</LineIdentifier>
+    <Quantity>-3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>-75.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteil zurück: Lichtmaschine regeneriert</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>173</LineIdentifier>
+    <Quantity>27</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>167.40</NetAmount>
+    <PriceDetails><NetPrice>6.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Motoröl 5W-30, Fass (LS 19.11.)</Name><StandardIdentifier schemeID="0160">4000736120450</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>174</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>45.20</NetAmount>
+    <PriceDetails><NetPrice>11.30</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Luftfilter (LS 19.11.)</Name><StandardIdentifier schemeID="0160">4088576928139</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>175</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>48.60</NetAmount>
+    <PriceDetails><NetPrice>16.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Keilrippenriemen (LS 19.11.)</Name><StandardIdentifier schemeID="0160">4093223599310</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>176</LineIdentifier>
+    <Quantity>28</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>60.20</NetAmount>
+    <PriceDetails><NetPrice>2.15</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Scheibenreiniger Konzentrat (LS 20.11.)</Name><StandardIdentifier schemeID="0160">4063799656052</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>177</LineIdentifier>
+    <Quantity>33</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>70.95</NetAmount>
+    <PriceDetails><NetPrice>2.15</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Scheibenreiniger Konzentrat (LS 20.11.)</Name><StandardIdentifier schemeID="0160">4069109899195</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>178</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>29.40</NetAmount>
+    <PriceDetails><NetPrice>29.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bremsscheibe belüftet 280 mm (LS 20.11.)</Name><StandardIdentifier schemeID="0160">4033144721254</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>179</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>SET</UnitCode>
+    <NetAmount>155.60</NetAmount>
+    <PriceDetails><NetPrice>38.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bremsbeläge Vorderachse, Satz (LS 20.11.)</Name><StandardIdentifier schemeID="0160">4004610221356</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>180</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>30.00</NetAmount>
+    <PriceDetails><NetPrice>7.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteilpfand Bremsbeläge Vorderachse</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>181</LineIdentifier>
+    <Quantity>-4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>-30.00</NetAmount>
+    <PriceDetails><NetPrice>7.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteil zurück: Bremsbeläge Vorderachse</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>182</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>33.90</NetAmount>
+    <PriceDetails><NetPrice>11.30</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Luftfilter (LS 20.11.)</Name><StandardIdentifier schemeID="0160">4023627264217</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>183</LineIdentifier>
+    <Quantity>28</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>60.20</NetAmount>
+    <PriceDetails><NetPrice>2.15</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Scheibenreiniger Konzentrat (LS 20.11.)</Name><StandardIdentifier schemeID="0160">4076781234169</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>184</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>235.52</NetAmount>
+    <Allowance><Amount>20.48</Amount><BaseAmount>256.00</BaseAmount><Percentage>8</Percentage><Reason>Tauschteilrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>128.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Starterbatterie 70 Ah AGM (LS 20.11.)</Name><StandardIdentifier schemeID="0160">4097882363909</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>185</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>50.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteilpfand Starterbatterie 70 Ah AGM</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>186</LineIdentifier>
+    <Quantity>-2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>-50.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteil zurück: Starterbatterie 70 Ah AGM</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>187</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>6.85</NetAmount>
+    <PriceDetails><NetPrice>6.85</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ölfilter (LS 20.11.)</Name><StandardIdentifier schemeID="0160">4078788177777</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>188</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>4.80</NetAmount>
+    <PriceDetails><NetPrice>4.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kabelbinder 200 mm, Beutel 100 (LS 20.11.)</Name><StandardIdentifier schemeID="0160">4027655631539</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>189</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>19.20</NetAmount>
+    <PriceDetails><NetPrice>4.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kabelbinder 200 mm, Beutel 100 (LS 20.11.)</Name><StandardIdentifier schemeID="0160">4092196447123</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>190</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>14.40</NetAmount>
+    <PriceDetails><NetPrice>4.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kabelbinder 200 mm, Beutel 100 (LS 20.11.)</Name><StandardIdentifier schemeID="0160">4058166211408</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>191</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>14.75</NetAmount>
+    <PriceDetails><NetPrice>14.75</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Innenraumfilter Aktivkohle (LS 23.11.)</Name><StandardIdentifier schemeID="0160">4068069160840</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>192</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>27.40</NetAmount>
+    <PriceDetails><NetPrice>6.85</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ölfilter (LS 23.11.)</Name><StandardIdentifier schemeID="0160">4053814498392</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>193</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>16.20</NetAmount>
+    <PriceDetails><NetPrice>16.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Keilrippenriemen (LS 23.11.)</Name><StandardIdentifier schemeID="0160">4078608364516</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>194</LineIdentifier>
+    <Quantity>15</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>32.25</NetAmount>
+    <PriceDetails><NetPrice>2.15</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Scheibenreiniger Konzentrat (LS 23.11.)</Name><StandardIdentifier schemeID="0160">4047337300317</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>195</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>19.20</NetAmount>
+    <PriceDetails><NetPrice>4.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kabelbinder 200 mm, Beutel 100 (LS 23.11.)</Name><StandardIdentifier schemeID="0160">4078094869021</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>196</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>471.04</NetAmount>
+    <Allowance><Amount>40.96</Amount><BaseAmount>512.00</BaseAmount><Percentage>8</Percentage><Reason>Tauschteilrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>128.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Starterbatterie 70 Ah AGM (LS 23.11.)</Name><StandardIdentifier schemeID="0160">4072732894970</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>197</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>100.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteilpfand Starterbatterie 70 Ah AGM</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>198</LineIdentifier>
+    <Quantity>-4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>-100.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteil zurück: Starterbatterie 70 Ah AGM</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>199</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>70.40</NetAmount>
+    <PriceDetails><NetPrice>17.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wischerblätter, Paar (LS 23.11.)</Name><StandardIdentifier schemeID="0160">4086017534628</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>200</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>13.70</NetAmount>
+    <PriceDetails><NetPrice>6.85</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ölfilter (LS 23.11.)</Name><StandardIdentifier schemeID="0160">4018534916694</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>201</LineIdentifier>
+    <Quantity>32</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>198.40</NetAmount>
+    <PriceDetails><NetPrice>6.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Motoröl 5W-30, Fass (LS 23.11.)</Name><StandardIdentifier schemeID="0160">4007836175236</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>202</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>48.60</NetAmount>
+    <PriceDetails><NetPrice>16.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Keilrippenriemen (LS 24.11.)</Name><StandardIdentifier schemeID="0160">4093978757577</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>203</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>9.60</NetAmount>
+    <PriceDetails><NetPrice>4.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kabelbinder 200 mm, Beutel 100 (LS 24.11.)</Name><StandardIdentifier schemeID="0160">4087898941598</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>204</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>SET</UnitCode>
+    <NetAmount>38.90</NetAmount>
+    <PriceDetails><NetPrice>38.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bremsbeläge Vorderachse, Satz (LS 24.11.)</Name><StandardIdentifier schemeID="0160">4023175724652</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>205</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>7.50</NetAmount>
+    <PriceDetails><NetPrice>7.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteilpfand Bremsbeläge Vorderachse</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>206</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>64.80</NetAmount>
+    <PriceDetails><NetPrice>16.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Keilrippenriemen (LS 24.11.)</Name><StandardIdentifier schemeID="0160">4044789348850</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>207</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>522.56</NetAmount>
+    <Allowance><Amount>45.44</Amount><BaseAmount>568.00</BaseAmount><Percentage>8</Percentage><Reason>Tauschteilrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>142.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Anlasser regeneriert (LS 24.11.)</Name><StandardIdentifier schemeID="0160">4039480456072</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>208</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>100.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteilpfand Anlasser regeneriert</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>209</LineIdentifier>
+    <Quantity>-4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>-100.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteil zurück: Anlasser regeneriert</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>210</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>SET</UnitCode>
+    <NetAmount>38.90</NetAmount>
+    <PriceDetails><NetPrice>38.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bremsbeläge Vorderachse, Satz (LS 24.11.)</Name><StandardIdentifier schemeID="0160">4072162822673</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>211</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>7.50</NetAmount>
+    <PriceDetails><NetPrice>7.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteilpfand Bremsbeläge Vorderachse</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>212</LineIdentifier>
+    <Quantity>-1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>-7.50</NetAmount>
+    <PriceDetails><NetPrice>7.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteil zurück: Bremsbeläge Vorderachse</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>213</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>235.52</NetAmount>
+    <Allowance><Amount>20.48</Amount><BaseAmount>256.00</BaseAmount><Percentage>8</Percentage><Reason>Tauschteilrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>128.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Starterbatterie 70 Ah AGM (LS 24.11.)</Name><StandardIdentifier schemeID="0160">4047513846110</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>214</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>50.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteilpfand Starterbatterie 70 Ah AGM</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>215</LineIdentifier>
+    <Quantity>-2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>-50.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteil zurück: Starterbatterie 70 Ah AGM</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>216</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>SET</UnitCode>
+    <NetAmount>77.80</NetAmount>
+    <PriceDetails><NetPrice>38.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bremsbeläge Vorderachse, Satz (LS 25.11.)</Name><StandardIdentifier schemeID="0160">4070722885779</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>217</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>15.00</NetAmount>
+    <PriceDetails><NetPrice>7.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteilpfand Bremsbeläge Vorderachse</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>218</LineIdentifier>
+    <Quantity>-2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>-15.00</NetAmount>
+    <PriceDetails><NetPrice>7.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteil zurück: Bremsbeläge Vorderachse</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>219</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>SET</UnitCode>
+    <NetAmount>116.70</NetAmount>
+    <PriceDetails><NetPrice>38.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bremsbeläge Vorderachse, Satz (LS 25.11.)</Name><StandardIdentifier schemeID="0160">4055107260006</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>220</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>22.50</NetAmount>
+    <PriceDetails><NetPrice>7.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteilpfand Bremsbeläge Vorderachse</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>221</LineIdentifier>
+    <Quantity>-3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>-22.50</NetAmount>
+    <PriceDetails><NetPrice>7.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteil zurück: Bremsbeläge Vorderachse</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>222</LineIdentifier>
+    <Quantity>31</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>66.65</NetAmount>
+    <PriceDetails><NetPrice>2.15</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Scheibenreiniger Konzentrat (LS 25.11.)</Name><StandardIdentifier schemeID="0160">4053441170852</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>223</LineIdentifier>
+    <Quantity>32</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>68.80</NetAmount>
+    <PriceDetails><NetPrice>2.15</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Scheibenreiniger Konzentrat (LS 25.11.)</Name><StandardIdentifier schemeID="0160">4017657363392</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>224</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>19.80</NetAmount>
+    <PriceDetails><NetPrice>9.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Zündkerze Iridium (LS 25.11.)</Name><StandardIdentifier schemeID="0160">4094429203773</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>225</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>XCI</UnitCode>
+    <NetAmount>21.40</NetAmount>
+    <PriceDetails><NetPrice>21.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kühlerfrostschutz G12, Kanister 5 l (LS 25.11.)</Name><StandardIdentifier schemeID="0160">4007214265900</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>226</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>SET</UnitCode>
+    <NetAmount>38.90</NetAmount>
+    <PriceDetails><NetPrice>38.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bremsbeläge Vorderachse, Satz (LS 25.11.)</Name><StandardIdentifier schemeID="0160">4028624581794</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>227</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>7.50</NetAmount>
+    <PriceDetails><NetPrice>7.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteilpfand Bremsbeläge Vorderachse</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>228</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>16.20</NetAmount>
+    <PriceDetails><NetPrice>16.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Keilrippenriemen (LS 25.11.)</Name><StandardIdentifier schemeID="0160">4089710157637</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>229</LineIdentifier>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>58.80</NetAmount>
+    <PriceDetails><NetPrice>29.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bremsscheibe belüftet 280 mm (LS 25.11.)</Name><StandardIdentifier schemeID="0160">4065830630120</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>230</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>162.90</NetAmount>
+    <PriceDetails><NetPrice>54.30</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Stoßdämpfer Hinterachse (LS 25.11.)</Name><StandardIdentifier schemeID="0160">4023905603103</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>231</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>4.80</NetAmount>
+    <PriceDetails><NetPrice>4.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kabelbinder 200 mm, Beutel 100 (LS 26.11.)</Name><StandardIdentifier schemeID="0160">4082639742977</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>232</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>SET</UnitCode>
+    <NetAmount>155.60</NetAmount>
+    <PriceDetails><NetPrice>38.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bremsbeläge Vorderachse, Satz (LS 26.11.)</Name><StandardIdentifier schemeID="0160">4035938183286</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>233</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>30.00</NetAmount>
+    <PriceDetails><NetPrice>7.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteilpfand Bremsbeläge Vorderachse</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>234</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>17.60</NetAmount>
+    <PriceDetails><NetPrice>17.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wischerblätter, Paar (LS 26.11.)</Name><StandardIdentifier schemeID="0160">4079110039107</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>235</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>27.40</NetAmount>
+    <PriceDetails><NetPrice>6.85</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ölfilter (LS 26.11.)</Name><StandardIdentifier schemeID="0160">4031188589076</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>236</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>SET</UnitCode>
+    <NetAmount>116.70</NetAmount>
+    <PriceDetails><NetPrice>38.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bremsbeläge Vorderachse, Satz (LS 26.11.)</Name><StandardIdentifier schemeID="0160">4094369081899</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>237</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>22.50</NetAmount>
+    <PriceDetails><NetPrice>7.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteilpfand Bremsbeläge Vorderachse</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>238</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>14.40</NetAmount>
+    <PriceDetails><NetPrice>4.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kabelbinder 200 mm, Beutel 100 (LS 26.11.)</Name><StandardIdentifier schemeID="0160">4016474992471</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>239</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>391.92</NetAmount>
+    <Allowance><Amount>34.08</Amount><BaseAmount>426.00</BaseAmount><Percentage>8</Percentage><Reason>Tauschteilrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>142.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Anlasser regeneriert (LS 26.11.)</Name><StandardIdentifier schemeID="0160">4075790089357</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>240</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>75.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteilpfand Anlasser regeneriert</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>241</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>39.60</NetAmount>
+    <PriceDetails><NetPrice>9.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Zündkerze Iridium (LS 27.11.)</Name><StandardIdentifier schemeID="0160">4097027503153</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>242</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>695.52</NetAmount>
+    <Allowance><Amount>60.48</Amount><BaseAmount>756.00</BaseAmount><Percentage>8</Percentage><Reason>Tauschteilrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>189.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Lichtmaschine regeneriert (LS 27.11.)</Name><StandardIdentifier schemeID="0160">4082530536927</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>243</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>100.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteilpfand Lichtmaschine regeneriert</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>244</LineIdentifier>
+    <Quantity>-4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>-100.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteil zurück: Lichtmaschine regeneriert</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>245</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>39.60</NetAmount>
+    <PriceDetails><NetPrice>9.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Zündkerze Iridium (LS 27.11.)</Name><StandardIdentifier schemeID="0160">4096119009412</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>246</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>9.90</NetAmount>
+    <PriceDetails><NetPrice>9.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Zündkerze Iridium (LS 27.11.)</Name><StandardIdentifier schemeID="0160">4005722395072</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>247</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>17.60</NetAmount>
+    <PriceDetails><NetPrice>17.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wischerblätter, Paar (LS 27.11.)</Name><StandardIdentifier schemeID="0160">4096858454702</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>248</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>88.20</NetAmount>
+    <PriceDetails><NetPrice>29.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bremsscheibe belüftet 280 mm (LS 27.11.)</Name><StandardIdentifier schemeID="0160">4096825579827</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>249</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>117.60</NetAmount>
+    <PriceDetails><NetPrice>29.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bremsscheibe belüftet 280 mm (LS 27.11.)</Name><StandardIdentifier schemeID="0160">4092291842243</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>250</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>353.28</NetAmount>
+    <Allowance><Amount>30.72</Amount><BaseAmount>384.00</BaseAmount><Percentage>8</Percentage><Reason>Tauschteilrabatt</Reason><ReasonCode>95</ReasonCode></Allowance>
+    <PriceDetails><NetPrice>128.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Starterbatterie 70 Ah AGM (LS 27.11.)</Name><StandardIdentifier schemeID="0160">4062843611375</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>251</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>75.00</NetAmount>
+    <PriceDetails><NetPrice>25.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteilpfand Starterbatterie 70 Ah AGM</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>252</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>PR</UnitCode>
+    <NetAmount>52.80</NetAmount>
+    <PriceDetails><NetPrice>17.60</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Wischerblätter, Paar (LS 27.11.)</Name><StandardIdentifier schemeID="0160">4003449409041</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>253</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>SET</UnitCode>
+    <NetAmount>116.70</NetAmount>
+    <PriceDetails><NetPrice>38.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bremsbeläge Vorderachse, Satz (LS 27.11.)</Name><StandardIdentifier schemeID="0160">4042951588912</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>254</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>22.50</NetAmount>
+    <PriceDetails><NetPrice>7.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteilpfand Bremsbeläge Vorderachse</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>255</LineIdentifier>
+    <Quantity>-3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>-22.50</NetAmount>
+    <PriceDetails><NetPrice>7.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteil zurück: Bremsbeläge Vorderachse</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>256</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>88.20</NetAmount>
+    <PriceDetails><NetPrice>29.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bremsscheibe belüftet 280 mm (LS 30.11.)</Name><StandardIdentifier schemeID="0160">4069788820619</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>257</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>54.30</NetAmount>
+    <PriceDetails><NetPrice>54.30</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Stoßdämpfer Hinterachse (LS 30.11.)</Name><StandardIdentifier schemeID="0160">4092024121461</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>258</LineIdentifier>
+    <Quantity>14</Quantity>
+    <UnitCode>LTR</UnitCode>
+    <NetAmount>30.10</NetAmount>
+    <PriceDetails><NetPrice>2.15</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Scheibenreiniger Konzentrat (LS 30.11.)</Name><StandardIdentifier schemeID="0160">4084125519490</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>259</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>45.20</NetAmount>
+    <PriceDetails><NetPrice>11.30</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Luftfilter (LS 30.11.)</Name><StandardIdentifier schemeID="0160">4042109762034</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>260</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>SET</UnitCode>
+    <NetAmount>38.90</NetAmount>
+    <PriceDetails><NetPrice>38.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Bremsbeläge Vorderachse, Satz (LS 30.11.)</Name><StandardIdentifier schemeID="0160">4078566806332</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>261</LineIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>7.50</NetAmount>
+    <PriceDetails><NetPrice>7.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteilpfand Bremsbeläge Vorderachse</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>262</LineIdentifier>
+    <Quantity>-1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>-7.50</NetAmount>
+    <PriceDetails><NetPrice>7.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Altteil zurück: Bremsbeläge Vorderachse</Name></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>263</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>XCI</UnitCode>
+    <NetAmount>85.60</NetAmount>
+    <PriceDetails><NetPrice>21.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kühlerfrostschutz G12, Kanister 5 l (LS 30.11.)</Name><StandardIdentifier schemeID="0160">4005891048281</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>264</LineIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>19.20</NetAmount>
+    <PriceDetails><NetPrice>4.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kabelbinder 200 mm, Beutel 100 (LS 30.11.)</Name><StandardIdentifier schemeID="0160">4029290531410</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>265</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>29.70</NetAmount>
+    <PriceDetails><NetPrice>9.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Zündkerze Iridium (LS 30.11.)</Name><StandardIdentifier schemeID="0160">4062449499100</StandardIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>266</LineIdentifier>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>44.25</NetAmount>
+    <PriceDetails><NetPrice>14.75</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Innenraumfilter Aktivkohle (LS 30.11.)</Name><StandardIdentifier schemeID="0160">4041631721885</StandardIdentifier></ItemInformation>
+  </Line>
+</BillingDocument>

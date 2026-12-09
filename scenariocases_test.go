@@ -2628,6 +2628,75 @@ var scenarios = []scenario{
 		{name: "bonus-base", about: "the group's bonus (BT-92) 10.00 below 3 % (BT-94) of its base (BT-93), the totals unchanged",
 			edits: []edit{{"<DocumentAllowance><Amount>3817.75</Amount>", "<DocumentAllowance><Amount>3807.75</Amount>"}}, expect: rulesFor("BR-CO-11", "BR-S-08")},
 	}},
+	// The profile EXTENDED of ZUGFeRD in a PDF for a self-billed invoice
+	// (389): a newspaper settles a freelance photographer's November, 214
+	// lines, each photo with its edition in a line note (BT-127), its
+	// archive number as line object identifier (BT-128), the edition day as
+	// line period and section and motif as item attributes (BG-32); usage
+	// rights at 7 %, kilometres (KMT) at 19 %, a volume discount (95) and a
+	// retouching charge (ABK) on the document. FeRD's EXTENDED rules are not
+	// part of invocheck, so only EN 16931 applies.
+	{name: "zugferd-extended-pdf-newspaper-photos-self-billed-389-214-lines", key: vatKey("DE318527464", "GS-FOTO-2026-11-0417"), pdf: &scenarioPDF{"factur-x.xml", "EXTENDED"}, variants: []scenarioVariant{
+		{name: "object-scheme", about: "the photos' archive numbers as line object identifiers (BT-128) under the scheme FOTO, which UNTDID 1153 does not list",
+			edits: []edit{{`<ObjectIdentifier schemeID="AUN">FHL-261110-03</ObjectIdentifier>`, `<ObjectIdentifier schemeID="FOTO">FHL-261110-03</ObjectIdentifier>`}}, expect: rulesFor("BR-CL-07")},
+		{name: "km-unit", about: "the travel of line 10 in the unit KM, the abbreviation, the code of Rec 20 is KMT",
+			edits: []edit{{"<Quantity>20</Quantity>\n    <UnitCode>KMT</UnitCode>", "<Quantity>20</Quantity>\n    <UnitCode>KM</UnitCode>"}}, expect: rulesFor("BR-CL-23")},
+		{name: "rights-at-19", about: "the photo of line 77 at 19 % on its line, the breakdowns unchanged",
+			edits: []edit{{"<LineIdentifier>77</LineIdentifier>\n    <Note>Ausgabe 11.11.2026, Sport regional, Seite 20: Firmenjubiläum</Note>\n    <ObjectIdentifier schemeID=\"AUN\">FHL-261111-06</ObjectIdentifier>\n    <Quantity>1</Quantity>\n    <UnitCode>C62</UnitCode>\n    <NetAmount>55.00</NetAmount>\n    <BillingPeriod><StartDate>2026-11-11</StartDate><EndDate>2026-11-11</EndDate></BillingPeriod>\n    <PriceDetails><NetPrice>55.00</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate>", "<LineIdentifier>77</LineIdentifier>\n    <Note>Ausgabe 11.11.2026, Sport regional, Seite 20: Firmenjubiläum</Note>\n    <ObjectIdentifier schemeID=\"AUN\">FHL-261111-06</ObjectIdentifier>\n    <Quantity>1</Quantity>\n    <UnitCode>C62</UnitCode>\n    <NetAmount>55.00</NetAmount>\n    <BillingPeriod><StartDate>2026-11-11</StartDate><EndDate>2026-11-11</EndDate></BillingPeriod>\n    <PriceDetails><NetPrice>55.00</NetPrice></PriceDetails>\n    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate>"}}, expect: rulesFor("BR-S-08")},
+		{name: "edition-period", about: "the line period of line 77 ending the day before the edition it starts with",
+			edits: []edit{{"FHL-261111-06</ObjectIdentifier>\n    <Quantity>1</Quantity>\n    <UnitCode>C62</UnitCode>\n    <NetAmount>55.00</NetAmount>\n    <BillingPeriod><StartDate>2026-11-11</StartDate><EndDate>2026-11-11</EndDate>", "FHL-261111-06</ObjectIdentifier>\n    <Quantity>1</Quantity>\n    <UnitCode>C62</UnitCode>\n    <NetAmount>55.00</NetAmount>\n    <BillingPeriod><StartDate>2026-11-11</StartDate><EndDate>2026-11-10</EndDate>"}}, expect: rulesFor("BR-30")},
+		{name: "attribute-value", about: "the motif of line 77 as an item attribute (BG-32) without its value (BT-161)",
+			edits: []edit{{"<SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Sport regional</Value></Attribute><Attribute><Name>Motiv</Name><Value>Firmenjubiläum</Value></Attribute></ItemInformation>\n  </Line>\n  <Line>\n    <LineIdentifier>78</LineIdentifier>", "<SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Sport regional</Value></Attribute><Attribute><Name>Motiv</Name></Attribute></ItemInformation>\n  </Line>\n  <Line>\n    <LineIdentifier>78</LineIdentifier>"}}, expect: map[string][]string{"ubl": {"BR-54"}, "cii": {"BR-54", "CII-SR-072"}}},
+		{name: "retouching-code", about: "the retouching charged with the reason code RET, which UNTDID 7161 does not list",
+			edits: []edit{{"<ReasonCode>ABK</ReasonCode>", "<ReasonCode>RET</ReasonCode>"}}, expect: rulesFor("BR-CL-20")},
+		{name: "discount-amount", about: "the volume discount (BT-92) 10.00 above 3 % (BT-94) of its base (BT-93), the totals unchanged",
+			edits: []edit{{"<DocumentAllowance><Amount>566.63</Amount>", "<DocumentAllowance><Amount>576.63</Amount>"}}, expect: rulesFor("BR-CO-11", "BR-S-08")},
+	}},
+	// The profile BASIC of ZUGFeRD in a PDF with 266 lines: a motor parts
+	// wholesaler's month for a garage, sets (SET), pairs (PR), litres
+	// (LTR), canisters (XCI) and bags (XBG) with GTINs, a discount on the
+	// line for exchange parts, core deposits charged and credited at a
+	// negative quantity, a partner bonus (88) and express delivery (FC),
+	// collected by SEPA direct debit.
+	{name: "zugferd-basic-pdf-motor-parts-core-deposits-266-lines", cius: map[string]string{"cii": "ZUGFeRD 2.5.2 BASIC"}, key: vatKey("DE273645199", "KT-SR-2026-11-2093"), pdf: &scenarioPDF{"factur-x.xml", "BASIC"}, variants: []scenarioVariant{
+		{name: "core-negative-price", about: "the core returned on line 3 at a negative price (BT-146) instead of a negative quantity",
+			edits: []edit{{"<LineIdentifier>3</LineIdentifier>\n    <Quantity>-1</Quantity>\n    <UnitCode>H87</UnitCode>\n    <NetAmount>-7.50</NetAmount>\n    <PriceDetails><NetPrice>7.50</NetPrice>", "<LineIdentifier>3</LineIdentifier>\n    <Quantity>1</Quantity>\n    <UnitCode>H87</UnitCode>\n    <NetAmount>-7.50</NetAmount>\n    <PriceDetails><NetPrice>-7.50</NetPrice>"}}, expect: rulesFor("BR-27")},
+		{name: "exchange-discount", about: "the alternator's line net amount (BT-131) without its exchange discount of 8 %, the totals unchanged",
+			edits: []edit{{"<LineIdentifier>4</LineIdentifier>\n    <Quantity>3</Quantity>\n    <UnitCode>H87</UnitCode>\n    <NetAmount>521.64</NetAmount>", "<LineIdentifier>4</LineIdentifier>\n    <Quantity>3</Quantity>\n    <UnitCode>H87</UnitCode>\n    <NetAmount>567.00</NetAmount>"}}, expect: rulesFor("BR-CO-10", "BR-S-08")},
+		{name: "bonus-code", about: "the partner bonus with the reason code BON, which UNTDID 5189 does not list",
+			edits: []edit{{"<ReasonCode>88</ReasonCode>", "<ReasonCode>BON</ReasonCode>"}}, expect: map[string][]string{"ubl": {"BR-CL-19"}, "cii": {"BR-CL-19", "FX-SCH-A-000520"}}},
+		{name: "pair-unit", about: "the wiper blades of line 15 in pairs as PAR, the code of Rec 20 is PR",
+			edits: []edit{{"<LineIdentifier>15</LineIdentifier>\n    <Quantity>2</Quantity>\n    <UnitCode>PR</UnitCode>", "<LineIdentifier>15</LineIdentifier>\n    <Quantity>2</Quantity>\n    <UnitCode>PAR</UnitCode>"}}, expect: map[string][]string{"ubl": {"BR-CL-23"}, "cii": {"BR-CL-23", "FX-SCH-A-000534"}}},
+		{name: "vat-amount", about: "the VAT in the breakdown (BT-117) 1.00 too high, the VAT total (BT-110) unchanged",
+			edits: []edit{{"<VATAmount>3878.04</VATAmount>", "<VATAmount>3879.04</VATAmount>"}},
+			// BR-CO-17 of CEN's CII rules allows a difference of up to 1.00.
+			expect: map[string][]string{"ubl": {"BR-CO-14", "BR-CO-17", "BR-S-09"}, "cii": {"BR-CO-14", "BR-S-09"}}},
+		{name: "vat-amount-beyond-tolerance", about: "the VAT in the breakdown (BT-117) 1.01 too high, beyond the tolerance of CEN's CII rules",
+			edits: []edit{{"<VATAmount>3878.04</VATAmount>", "<VATAmount>3879.05</VATAmount>"}}, expect: rulesFor("BR-CO-14", "BR-CO-17", "BR-S-09")},
+		{name: "item-description", about: "an item description (BT-154) of the alternator, which BASIC leaves out",
+			edits: []edit{{"<Name>Lichtmaschine regeneriert (LS 02.11.)</Name><StandardIdentifier schemeID=\"0160\">4017296529340</StandardIdentifier>", "<Name>Lichtmaschine regeneriert (LS 02.11.)</Name><Description>14 V, 150 A, im Austausch</Description><StandardIdentifier schemeID=\"0160\">4017296529340</StandardIdentifier>"}}, expect: rulesFor("(structural)"), reject: true, only: "cii"},
+	}},
+	// The profile XRECHNUNG of ZUGFeRD in a PDF: a laboratory supplier's
+	// month of 181 lines for three institutes of a university hospital,
+	// items classified by UNSPSC (TST) with the version of the list (the
+	// scheme version of BT-158), units of Rec 21 seldom seen (XRK, XRO,
+	// XTN, XPK), books at 7 %, the seller reached by its D-U-N-S number
+	// (EAS 0060), third address lines (BT-162, BT-163, BT-165), regions and
+	// the delivery location as a GLN (0088).
+	{name: "xrechnung-2026-pdf-university-lab-consumables-unspsc-version-181-lines", cius: map[string]string{"ubl": "XRechnung 3.0.2 Summer 2026 Bugfix", "cii": "XRechnung 3.0.2 Summer 2026 Bugfix"}, key: vatKey("DE294173052", "LB-2026-12-00731"), pdf: &scenarioPDF{"xrechnung.xml", "XRECHNUNG"}, variants: []scenarioVariant{
+		{name: "classification-scheme", about: "the PCR plates of line 1 classified under the scheme UNSPSC, the code of UNTDID 7143 is TST",
+			edits: []edit{{"<SellerIdentifier>LM-21805</SellerIdentifier><ClassificationIdentifier schemeID=\"TST\" schemeVersionID=\"26.0801\">41121805</ClassificationIdentifier></ItemInformation>\n  </Line>\n  <Line>\n    <LineIdentifier>2</LineIdentifier>", "<SellerIdentifier>LM-21805</SellerIdentifier><ClassificationIdentifier schemeID=\"UNSPSC\" schemeVersionID=\"26.0801\">41121805</ClassificationIdentifier></ItemInformation>\n  </Line>\n  <Line>\n    <LineIdentifier>2</LineIdentifier>"}}, expect: rulesFor("BR-CL-13")},
+		{name: "seller-address-scheme", about: "the seller's D-U-N-S number as electronic address (BT-34) under the scheme DUNS, the code of the EAS list is 0060",
+			edits: []edit{{`<ElectronicAddress schemeID="0060">`, `<ElectronicAddress schemeID="DUNS">`}}, expect: rulesFor("BR-CL-25")},
+		{name: "location-scheme", about: "the delivery location's GLN (BT-71) under the scheme GLN, the code of ISO 6523 is 0088",
+			edits: []edit{{`<LocationIdentifier schemeID="0088">`, `<LocationIdentifier schemeID="GLN">`}}, expect: rulesFor("BR-CL-26")},
+		{name: "buyer-reference", about: "no buyer reference (BT-10), which XRechnung requires as the Leitweg-ID",
+			edits: []edit{{"<BuyerReference>991-04417-35</BuyerReference>", ""}}, expect: rulesFor("BR-DE-15"), reject: true},
+		{name: "seller-telephone", about: "no telephone number of the seller's contact (BT-42), which XRechnung requires",
+			edits: []edit{{"<Telephone>+49 641 9473310</Telephone>", ""}}, expect: rulesFor("BR-DE-6"), reject: true},
+		{name: "book-at-19", about: "a VAT breakdown of the books at 19 % instead of 7 %, the lines unchanged",
+			edits: []edit{{"<VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATBreakdown>", "<VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>"}}, expect: rulesFor("BR-CO-17", "BR-S-08", "BR-S-09")},
+	}},
 }
 
 // vatKey and taxKey are counting keys: the kind of seller identifier,

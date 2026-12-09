@@ -323,6 +323,9 @@ xrechnung-2026-pdf-fuel-card-fleet-discount-credit-note-210-lines/valid-ubl.xml	
 xrechnung-2026-pdf-hospital-kitchen-daily-deliveries-364-lines/valid-cii.pdf	VAT	DE305618427	FD-2026-11-0947
 xrechnung-2026-pdf-hospital-kitchen-daily-deliveries-364-lines/valid-cii.xml	VAT	DE305618427	FD-2026-11-0947
 xrechnung-2026-pdf-hospital-kitchen-daily-deliveries-364-lines/valid-ubl.xml	VAT	DE305618427	FD-2026-11-0947
+xrechnung-2026-pdf-university-lab-consumables-unspsc-version-181-lines/valid-cii.pdf	VAT	DE294173052	LB-2026-12-00731
+xrechnung-2026-pdf-university-lab-consumables-unspsc-version-181-lines/valid-cii.xml	VAT	DE294173052	LB-2026-12-00731
+xrechnung-2026-pdf-university-lab-consumables-unspsc-version-181-lines/valid-ubl.xml	VAT	DE294173052	LB-2026-12-00731
 xrechnung-2026-school-roof-partial-final-876/valid-cii.xml	VAT	DE273849154	DH-2026-0311-SR
 xrechnung-2026-school-roof-partial-final-876/valid-ubl.xml	VAT	DE273849154	DH-2026-0311-SR
 xrechnung-2026-school-trip-coach-7-and-19/valid-cii.xml	VAT	DE294617388	BR-2026-11-0387
@@ -396,6 +399,9 @@ zugferd-basic-pallet-pool-balance/valid-ubl.xml	VAT	DE362904175	PK-2026-11-0733
 zugferd-basic-pdf-heating-engineer-advance-paid/valid-cii.pdf	VAT	DE246183079	HB-2026-0612
 zugferd-basic-pdf-heating-engineer-advance-paid/valid-cii.xml	VAT	DE246183079	HB-2026-0612
 zugferd-basic-pdf-heating-engineer-advance-paid/valid-ubl.xml	VAT	DE246183079	HB-2026-0612
+zugferd-basic-pdf-motor-parts-core-deposits-266-lines/valid-cii.pdf	VAT	DE273645199	KT-SR-2026-11-2093
+zugferd-basic-pdf-motor-parts-core-deposits-266-lines/valid-cii.xml	VAT	DE273645199	KT-SR-2026-11-2093
+zugferd-basic-pdf-motor-parts-core-deposits-266-lines/valid-ubl.xml	VAT	DE273645199	KT-SR-2026-11-2093
 zugferd-en16931-pdf-office-supplies-264-lines/valid-cii.pdf	VAT	DE271938462	BW-2026-12-04417
 zugferd-en16931-pdf-office-supplies-264-lines/valid-cii.xml	VAT	DE271938462	BW-2026-12-04417
 zugferd-en16931-pdf-office-supplies-264-lines/valid-ubl.xml	VAT	DE271938462	BW-2026-12-04417
@@ -408,3 +414,6 @@ zugferd-extended-pdf-electronics-usd-vat-in-eur-420-lines/valid-ubl.xml	VAT	DE27
 zugferd-extended-pdf-garden-returns-credit-note-160-lines/valid-cii.pdf	VAT	DE318274655	GU-2026-00391
 zugferd-extended-pdf-garden-returns-credit-note-160-lines/valid-cii.xml	VAT	DE318274655	GU-2026-00391
 zugferd-extended-pdf-garden-returns-credit-note-160-lines/valid-ubl.xml	VAT	DE318274655	GU-2026-00391
+zugferd-extended-pdf-newspaper-photos-self-billed-389-214-lines/valid-cii.pdf	VAT	DE318527464	GS-FOTO-2026-11-0417
+zugferd-extended-pdf-newspaper-photos-self-billed-389-214-lines/valid-cii.xml	VAT	DE318527464	GS-FOTO-2026-11-0417
+zugferd-extended-pdf-newspaper-photos-self-billed-389-214-lines/valid-ubl.xml	VAT	DE318527464	GS-FOTO-2026-11-0417

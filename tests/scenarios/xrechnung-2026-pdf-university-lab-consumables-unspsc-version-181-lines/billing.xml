@@ -1,0 +1,2232 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A laboratory supplier bills a university hospital for a month of
+     consumables as an XRechnung in CII embedded in a PDF (the profile
+     XRECHNUNG of ZUGFeRD, xrechnung.xml): 181 lines for three institutes,
+     each with the institute and delivery week in a line note, the order
+     line and the cost centre (BT-133), items classified by UNSPSC (TST)
+     with the version of the code list (BT-158 with its scheme version),
+     units of Rec 21 seldom seen (racks XRK, rolls XRO, tins XTN, packs
+     XPK), lab journals and books at 7 %, a dangerous goods charge (ABK),
+     the seller reached by its D-U-N-S number (EAS 0060), the third
+     address line (BT-162) and a region (BT-39), and the delivery
+     location as a GLN (0088). Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>LB-2026-12-00731</DocumentNumber>
+  <IssueDate>2026-12-02</IssueDate>
+  <DocumentTypeCode>380</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2027-01-01</PaymentDueDate>
+  <BuyerReference>991-04417-35</BuyerReference>
+  <ContractReference>RV-Labor-2025-12</ContractReference>
+  <PurchaseOrderReference>BE-26-SAMMEL-11</PurchaseOrderReference>
+  <PaymentTerms>Zahlbar innerhalb von 30 Tagen ohne Abzug.</PaymentTerms>
+  <ProcessControl><BusinessProcess>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</BusinessProcess><SpecificationIdentifier>urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Laborbedarf Mittelhessen GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 8814</LegalRegistrationIdentifier>
+    <VATIdentifier>DE294173052</VATIdentifier>
+    <ElectronicAddress schemeID="0060">316470925</ElectronicAddress>
+    <PostalAddress><Line1>Industriestraße 40</Line1><Line2>Halle C</Line2><Line3>Tor 4, Warenannahme</Line3><City>Gießen</City><PostCode>35394</PostCode><Region>Hessen</Region><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Auftragsabwicklung Kliniken</ContactPoint><Telephone>+49 641 9473310</Telephone><Email>kliniken@laborbedarf-mittelhessen.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Universitätsklinikum Mittelhessen AöR</Name>
+    <ElectronicAddress schemeID="0204">991-04417-35</ElectronicAddress>
+    <PostalAddress><Line1>Klinikstraße 33</Line1><Line2>Zentraler Einkauf</Line2><Line3>Gebäude 12, Raum 0.14</Line3><City>Gießen</City><PostCode>35392</PostCode><Region>Hessen</Region><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Rechnungseingang Einkauf</ContactPoint><Email>rechnungseingang@ukmh.example</Email></Contact>
+  </Buyer>
+  <Delivery>
+    <RecipientName>Universitätsklinikum Mittelhessen, Zentrallager</RecipientName>
+    <LocationIdentifier schemeID="0088">4012345000016</LocationIdentifier>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-27</EndDate></BillingPeriod>
+    <Address><Line1>Frankfurter Straße 94</Line1><Line2>Zentrallager</Line2><Line3>Rampe 2</Line3><City>Gießen</City><PostCode>35392</PostCode><Region>Hessen</Region><CountryCode>DE</CountryCode></Address>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>LB-2026-12-00731</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE89370400440532013000</AccountIdentifier><AccountName>Laborbedarf Mittelhessen GmbH</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentCharge><Amount>38.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Gefahrgutzuschlag Ethanol</Reason><ReasonCode>ABK</ReasonCode></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>40661.50</LineNetTotal>
+    <ChargeTotal>38.00</ChargeTotal>
+    <TotalWithoutVAT>40699.50</TotalWithoutVAT>
+    <VATTotal>6101.07</VATTotal>
+    <TotalWithVAT>46800.57</TotalWithVAT>
+    <AmountDue>46800.57</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>27100.90</TaxableAmount><VATAmount>5149.17</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>13598.60</TaxableAmount><VATAmount>951.90</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 45</Note>
+    <Quantity>9</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>1062.00</NetAmount>
+    <PurchaseOrderLineReference>10</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>118.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>PCR-Platten 96 Well, Karton 50</Name><SellerIdentifier>LM-21805</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121805</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 45</Note>
+    <Quantity>11</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>106.70</NetAmount>
+    <PurchaseOrderLineReference>20</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>9.70</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Filterpapier Rundfilter 125 mm, Packung 100</Name><SellerIdentifier>LM-21807</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121807</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 45</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>31.60</NetAmount>
+    <PurchaseOrderLineReference>30</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>7.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Zentrifugenröhrchen 50 ml, Beutel 25</Name><SellerIdentifier>LM-21708</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121708</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 45</Note>
+    <Quantity>10</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>725.00</NetAmount>
+    <PurchaseOrderLineReference>40</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>72.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kryoröhrchen 2 ml, Beutel 500</Name><SellerIdentifier>LM-21514</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121514</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 45</Note>
+    <Quantity>7</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>67.90</NetAmount>
+    <PurchaseOrderLineReference>50</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>9.70</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Filterpapier Rundfilter 125 mm, Packung 100</Name><SellerIdentifier>LM-21807</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121807</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>6</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 45</Note>
+    <Quantity>9</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>652.50</NetAmount>
+    <PurchaseOrderLineReference>60</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>72.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kryoröhrchen 2 ml, Beutel 500</Name><SellerIdentifier>LM-21514</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121514</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>7</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 45</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>XTN</UnitCode>
+    <NetAmount>66.80</NetAmount>
+    <PurchaseOrderLineReference>70</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>8.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Desinfektionstücher, Dose 160</Name><SellerIdentifier>LM-31803</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">47131803</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>8</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 45</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>580.00</NetAmount>
+    <PurchaseOrderLineReference>80</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>72.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kryoröhrchen 2 ml, Beutel 500</Name><SellerIdentifier>LM-21514</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121514</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>9</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 45</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>64.00</NetAmount>
+    <PurchaseOrderLineReference>90</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>64.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Petrischalen 90 mm, Karton 500</Name><SellerIdentifier>LM-21505</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121505</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>10</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 45</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>145.00</NetAmount>
+    <PurchaseOrderLineReference>100</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>72.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kryoröhrchen 2 ml, Beutel 500</Name><SellerIdentifier>LM-21514</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121514</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>11</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 45</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>39.50</NetAmount>
+    <PurchaseOrderLineReference>110</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>7.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Zentrifugenröhrchen 50 ml, Beutel 25</Name><SellerIdentifier>LM-21708</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121708</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>12</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 45</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>63.20</NetAmount>
+    <PurchaseOrderLineReference>120</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>7.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Zentrifugenröhrchen 50 ml, Beutel 25</Name><SellerIdentifier>LM-21708</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121708</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>13</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 45</Note>
+    <Quantity>11</Quantity>
+    <UnitCode>XRK</UnitCode>
+    <NetAmount>70.40</NetAmount>
+    <PurchaseOrderLineReference>130</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>6.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Pipettenspitzen 200 µl, steril, Rack 96</Name><SellerIdentifier>LM-21503</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121503</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>14</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 45</Note>
+    <Quantity>6</Quantity>
+    <UnitCode>XRO</UnitCode>
+    <NetAmount>188.40</NetAmount>
+    <PurchaseOrderLineReference>140</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>31.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Parafilm M, Rolle 38 m</Name><SellerIdentifier>LM-21808</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121808</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>15</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 45</Note>
+    <Quantity>7</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>448.00</NetAmount>
+    <PurchaseOrderLineReference>150</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>64.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Petrischalen 90 mm, Karton 500</Name><SellerIdentifier>LM-21505</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121505</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>16</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 45</Note>
+    <Quantity>6</Quantity>
+    <UnitCode>XCI</UnitCode>
+    <NetAmount>109.20</NetAmount>
+    <PurchaseOrderLineReference>160</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>18.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ethanol 70 %, Kanister 5 l</Name><SellerIdentifier>LM-52104</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">12352104</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>17</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 45</Note>
+    <Quantity>7</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>826.00</NetAmount>
+    <PurchaseOrderLineReference>170</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>118.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>PCR-Platten 96 Well, Karton 50</Name><SellerIdentifier>LM-21805</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121805</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>18</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 45</Note>
+    <Quantity>9</Quantity>
+    <UnitCode>XTN</UnitCode>
+    <NetAmount>75.15</NetAmount>
+    <PurchaseOrderLineReference>180</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>8.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Desinfektionstücher, Dose 160</Name><SellerIdentifier>LM-31803</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">47131803</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>19</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 45</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>XRO</UnitCode>
+    <NetAmount>62.80</NetAmount>
+    <PurchaseOrderLineReference>190</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>31.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Parafilm M, Rolle 38 m</Name><SellerIdentifier>LM-21808</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121808</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>20</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 45</Note>
+    <Quantity>6</Quantity>
+    <UnitCode>XTN</UnitCode>
+    <NetAmount>50.10</NetAmount>
+    <PurchaseOrderLineReference>200</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>8.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Desinfektionstücher, Dose 160</Name><SellerIdentifier>LM-31803</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">47131803</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>21</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 45</Note>
+    <Quantity>9</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>71.10</NetAmount>
+    <PurchaseOrderLineReference>210</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>7.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Zentrifugenröhrchen 50 ml, Beutel 25</Name><SellerIdentifier>LM-21708</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121708</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>22</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 45</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>48.50</NetAmount>
+    <PurchaseOrderLineReference>220</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>9.70</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Filterpapier Rundfilter 125 mm, Packung 100</Name><SellerIdentifier>LM-21807</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121807</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>23</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 45</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>XCI</UnitCode>
+    <NetAmount>145.60</NetAmount>
+    <PurchaseOrderLineReference>230</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>18.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ethanol 70 %, Kanister 5 l</Name><SellerIdentifier>LM-52104</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">12352104</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>24</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 45</Note>
+    <Quantity>11</Quantity>
+    <UnitCode>XBX</UnitCode>
+    <NetAmount>65.45</NetAmount>
+    <PurchaseOrderLineReference>240</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>5.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Nitril-Untersuchungshandschuhe M, Box 100</Name><SellerIdentifier>LM-32203</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">42132203</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>25</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 45</Note>
+    <Quantity>12</Quantity>
+    <UnitCode>XTN</UnitCode>
+    <NetAmount>100.20</NetAmount>
+    <PurchaseOrderLineReference>250</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>8.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Desinfektionstücher, Dose 160</Name><SellerIdentifier>LM-31803</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">47131803</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>26</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 45</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>362.50</NetAmount>
+    <PurchaseOrderLineReference>260</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>72.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kryoröhrchen 2 ml, Beutel 500</Name><SellerIdentifier>LM-21514</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121514</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>27</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 45</Note>
+    <Quantity>12</Quantity>
+    <UnitCode>XRK</UnitCode>
+    <NetAmount>76.80</NetAmount>
+    <PurchaseOrderLineReference>270</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>6.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Pipettenspitzen 200 µl, steril, Rack 96</Name><SellerIdentifier>LM-21503</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121503</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>28</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 45</Note>
+    <Quantity>6</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>708.00</NetAmount>
+    <PurchaseOrderLineReference>280</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>118.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>PCR-Platten 96 Well, Karton 50</Name><SellerIdentifier>LM-21805</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121805</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>29</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 45</Note>
+    <Quantity>7</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>623.00</NetAmount>
+    <PurchaseOrderLineReference>290</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>89.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Handbuch Labormethoden, 4. Auflage</Name><SellerIdentifier>LM-01509</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">55101509</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>30</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 45</Note>
+    <Quantity>10</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>128.00</NetAmount>
+    <PurchaseOrderLineReference>300</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>12.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Laborjournal A4, gebunden</Name><SellerIdentifier>LM-11514</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">14111514</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>31</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 45</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>77.60</NetAmount>
+    <PurchaseOrderLineReference>310</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>9.70</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Filterpapier Rundfilter 125 mm, Packung 100</Name><SellerIdentifier>LM-21807</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121807</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>32</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 45</Note>
+    <Quantity>7</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>55.30</NetAmount>
+    <PurchaseOrderLineReference>320</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>7.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Zentrifugenröhrchen 50 ml, Beutel 25</Name><SellerIdentifier>LM-21708</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121708</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>33</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 45</Note>
+    <Quantity>10</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>97.00</NetAmount>
+    <PurchaseOrderLineReference>330</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>9.70</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Filterpapier Rundfilter 125 mm, Packung 100</Name><SellerIdentifier>LM-21807</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121807</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>34</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 45</Note>
+    <Quantity>7</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>623.00</NetAmount>
+    <PurchaseOrderLineReference>340</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>89.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Handbuch Labormethoden, 4. Auflage</Name><SellerIdentifier>LM-01509</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">55101509</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>35</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 45</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>48.50</NetAmount>
+    <PurchaseOrderLineReference>350</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>9.70</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Filterpapier Rundfilter 125 mm, Packung 100</Name><SellerIdentifier>LM-21807</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121807</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>36</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 45</Note>
+    <Quantity>10</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>128.00</NetAmount>
+    <PurchaseOrderLineReference>360</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>12.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Laborjournal A4, gebunden</Name><SellerIdentifier>LM-11514</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">14111514</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>37</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 45</Note>
+    <Quantity>9</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>801.00</NetAmount>
+    <PurchaseOrderLineReference>370</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>89.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Handbuch Labormethoden, 4. Auflage</Name><SellerIdentifier>LM-01509</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">55101509</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>38</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 45</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>9.70</NetAmount>
+    <PurchaseOrderLineReference>380</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>9.70</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Filterpapier Rundfilter 125 mm, Packung 100</Name><SellerIdentifier>LM-21807</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121807</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>39</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 45</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>290.00</NetAmount>
+    <PurchaseOrderLineReference>390</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>72.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kryoröhrchen 2 ml, Beutel 500</Name><SellerIdentifier>LM-21514</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121514</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>40</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 45</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>XBX</UnitCode>
+    <NetAmount>5.95</NetAmount>
+    <PurchaseOrderLineReference>400</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>5.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Nitril-Untersuchungshandschuhe M, Box 100</Name><SellerIdentifier>LM-32203</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">42132203</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>41</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 45</Note>
+    <Quantity>9</Quantity>
+    <UnitCode>XTN</UnitCode>
+    <NetAmount>75.15</NetAmount>
+    <PurchaseOrderLineReference>410</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>8.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Desinfektionstücher, Dose 160</Name><SellerIdentifier>LM-31803</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">47131803</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>42</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 45</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>XRO</UnitCode>
+    <NetAmount>62.80</NetAmount>
+    <PurchaseOrderLineReference>420</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>31.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Parafilm M, Rolle 38 m</Name><SellerIdentifier>LM-21808</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121808</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>43</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 46</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>102.40</NetAmount>
+    <PurchaseOrderLineReference>430</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>12.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Laborjournal A4, gebunden</Name><SellerIdentifier>LM-11514</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">14111514</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>44</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 46</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>XBX</UnitCode>
+    <NetAmount>47.60</NetAmount>
+    <PurchaseOrderLineReference>440</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>5.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Nitril-Untersuchungshandschuhe M, Box 100</Name><SellerIdentifier>LM-32203</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">42132203</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>45</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 46</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>128.00</NetAmount>
+    <PurchaseOrderLineReference>450</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>64.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Petrischalen 90 mm, Karton 500</Name><SellerIdentifier>LM-21505</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121505</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>46</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 46</Note>
+    <Quantity>12</Quantity>
+    <UnitCode>XRO</UnitCode>
+    <NetAmount>376.80</NetAmount>
+    <PurchaseOrderLineReference>460</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>31.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Parafilm M, Rolle 38 m</Name><SellerIdentifier>LM-21808</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121808</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>47</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 46</Note>
+    <Quantity>11</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>979.00</NetAmount>
+    <PurchaseOrderLineReference>470</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>89.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Handbuch Labormethoden, 4. Auflage</Name><SellerIdentifier>LM-01509</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">55101509</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>48</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 46</Note>
+    <Quantity>12</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>1068.00</NetAmount>
+    <PurchaseOrderLineReference>480</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>89.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Handbuch Labormethoden, 4. Auflage</Name><SellerIdentifier>LM-01509</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">55101509</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>49</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 46</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>48.50</NetAmount>
+    <PurchaseOrderLineReference>490</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>9.70</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Filterpapier Rundfilter 125 mm, Packung 100</Name><SellerIdentifier>LM-21807</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121807</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>50</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 46</Note>
+    <Quantity>7</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>67.90</NetAmount>
+    <PurchaseOrderLineReference>500</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>9.70</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Filterpapier Rundfilter 125 mm, Packung 100</Name><SellerIdentifier>LM-21807</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121807</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>51</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 46</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>XRO</UnitCode>
+    <NetAmount>157.00</NetAmount>
+    <PurchaseOrderLineReference>510</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>31.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Parafilm M, Rolle 38 m</Name><SellerIdentifier>LM-21808</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121808</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>52</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 46</Note>
+    <Quantity>11</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>106.70</NetAmount>
+    <PurchaseOrderLineReference>520</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>9.70</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Filterpapier Rundfilter 125 mm, Packung 100</Name><SellerIdentifier>LM-21807</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121807</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>53</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 46</Note>
+    <Quantity>12</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>116.40</NetAmount>
+    <PurchaseOrderLineReference>530</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>9.70</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Filterpapier Rundfilter 125 mm, Packung 100</Name><SellerIdentifier>LM-21807</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121807</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>54</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 46</Note>
+    <Quantity>7</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>623.00</NetAmount>
+    <PurchaseOrderLineReference>540</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>89.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Handbuch Labormethoden, 4. Auflage</Name><SellerIdentifier>LM-01509</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">55101509</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>55</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 46</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>51.20</NetAmount>
+    <PurchaseOrderLineReference>550</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>12.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Laborjournal A4, gebunden</Name><SellerIdentifier>LM-11514</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">14111514</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>56</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 46</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>XCI</UnitCode>
+    <NetAmount>91.00</NetAmount>
+    <PurchaseOrderLineReference>560</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>18.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ethanol 70 %, Kanister 5 l</Name><SellerIdentifier>LM-52104</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">12352104</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>57</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 46</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>XRK</UnitCode>
+    <NetAmount>6.40</NetAmount>
+    <PurchaseOrderLineReference>570</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>6.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Pipettenspitzen 200 µl, steril, Rack 96</Name><SellerIdentifier>LM-21503</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121503</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>58</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 46</Note>
+    <Quantity>11</Quantity>
+    <UnitCode>XBX</UnitCode>
+    <NetAmount>65.45</NetAmount>
+    <PurchaseOrderLineReference>580</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>5.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Nitril-Untersuchungshandschuhe M, Box 100</Name><SellerIdentifier>LM-32203</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">42132203</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>59</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 46</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>580.00</NetAmount>
+    <PurchaseOrderLineReference>590</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>72.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kryoröhrchen 2 ml, Beutel 500</Name><SellerIdentifier>LM-21514</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121514</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>60</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 46</Note>
+    <Quantity>6</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>534.00</NetAmount>
+    <PurchaseOrderLineReference>600</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>89.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Handbuch Labormethoden, 4. Auflage</Name><SellerIdentifier>LM-01509</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">55101509</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>61</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 46</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>320.00</NetAmount>
+    <PurchaseOrderLineReference>610</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>64.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Petrischalen 90 mm, Karton 500</Name><SellerIdentifier>LM-21505</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121505</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>62</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 46</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>XTN</UnitCode>
+    <NetAmount>66.80</NetAmount>
+    <PurchaseOrderLineReference>620</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>8.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Desinfektionstücher, Dose 160</Name><SellerIdentifier>LM-31803</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">47131803</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>63</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 46</Note>
+    <Quantity>9</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>801.00</NetAmount>
+    <PurchaseOrderLineReference>630</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>89.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Handbuch Labormethoden, 4. Auflage</Name><SellerIdentifier>LM-01509</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">55101509</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>64</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 46</Note>
+    <Quantity>7</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>623.00</NetAmount>
+    <PurchaseOrderLineReference>640</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>89.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Handbuch Labormethoden, 4. Auflage</Name><SellerIdentifier>LM-01509</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">55101509</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>65</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 46</Note>
+    <Quantity>11</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>106.70</NetAmount>
+    <PurchaseOrderLineReference>650</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>9.70</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Filterpapier Rundfilter 125 mm, Packung 100</Name><SellerIdentifier>LM-21807</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121807</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>66</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 46</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>XRK</UnitCode>
+    <NetAmount>32.00</NetAmount>
+    <PurchaseOrderLineReference>660</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>6.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Pipettenspitzen 200 µl, steril, Rack 96</Name><SellerIdentifier>LM-21503</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121503</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>67</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 46</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>944.00</NetAmount>
+    <PurchaseOrderLineReference>670</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>118.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>PCR-Platten 96 Well, Karton 50</Name><SellerIdentifier>LM-21805</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121805</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>68</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 46</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>63.20</NetAmount>
+    <PurchaseOrderLineReference>680</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>7.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Zentrifugenröhrchen 50 ml, Beutel 25</Name><SellerIdentifier>LM-21708</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121708</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>69</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 46</Note>
+    <Quantity>12</Quantity>
+    <UnitCode>XTN</UnitCode>
+    <NetAmount>100.20</NetAmount>
+    <PurchaseOrderLineReference>690</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>8.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Desinfektionstücher, Dose 160</Name><SellerIdentifier>LM-31803</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">47131803</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>70</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 46</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>48.50</NetAmount>
+    <PurchaseOrderLineReference>700</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>9.70</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Filterpapier Rundfilter 125 mm, Packung 100</Name><SellerIdentifier>LM-21807</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121807</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>71</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 46</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>267.00</NetAmount>
+    <PurchaseOrderLineReference>710</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>89.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Handbuch Labormethoden, 4. Auflage</Name><SellerIdentifier>LM-01509</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">55101509</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>72</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 46</Note>
+    <Quantity>12</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>153.60</NetAmount>
+    <PurchaseOrderLineReference>720</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>12.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Laborjournal A4, gebunden</Name><SellerIdentifier>LM-11514</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">14111514</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>73</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 46</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>178.00</NetAmount>
+    <PurchaseOrderLineReference>730</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>89.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Handbuch Labormethoden, 4. Auflage</Name><SellerIdentifier>LM-01509</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">55101509</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>74</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 46</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>XRO</UnitCode>
+    <NetAmount>157.00</NetAmount>
+    <PurchaseOrderLineReference>740</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>31.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Parafilm M, Rolle 38 m</Name><SellerIdentifier>LM-21808</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121808</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>75</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 46</Note>
+    <Quantity>6</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>534.00</NetAmount>
+    <PurchaseOrderLineReference>750</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>89.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Handbuch Labormethoden, 4. Auflage</Name><SellerIdentifier>LM-01509</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">55101509</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>76</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 46</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>31.60</NetAmount>
+    <PurchaseOrderLineReference>760</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>7.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Zentrifugenröhrchen 50 ml, Beutel 25</Name><SellerIdentifier>LM-21708</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121708</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>77</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 46</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>XBX</UnitCode>
+    <NetAmount>47.60</NetAmount>
+    <PurchaseOrderLineReference>770</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>5.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Nitril-Untersuchungshandschuhe M, Box 100</Name><SellerIdentifier>LM-32203</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">42132203</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>78</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 46</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>XRK</UnitCode>
+    <NetAmount>12.80</NetAmount>
+    <PurchaseOrderLineReference>780</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>6.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Pipettenspitzen 200 µl, steril, Rack 96</Name><SellerIdentifier>LM-21503</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121503</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>79</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 46</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>XRK</UnitCode>
+    <NetAmount>51.20</NetAmount>
+    <PurchaseOrderLineReference>790</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>6.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Pipettenspitzen 200 µl, steril, Rack 96</Name><SellerIdentifier>LM-21503</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121503</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>80</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 46</Note>
+    <Quantity>9</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>652.50</NetAmount>
+    <PurchaseOrderLineReference>800</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>72.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kryoröhrchen 2 ml, Beutel 500</Name><SellerIdentifier>LM-21514</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121514</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>81</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 46</Note>
+    <Quantity>10</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>79.00</NetAmount>
+    <PurchaseOrderLineReference>810</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>7.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Zentrifugenröhrchen 50 ml, Beutel 25</Name><SellerIdentifier>LM-21708</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121708</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>82</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 46</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>256.00</NetAmount>
+    <PurchaseOrderLineReference>820</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>64.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Petrischalen 90 mm, Karton 500</Name><SellerIdentifier>LM-21505</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121505</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>83</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 46</Note>
+    <Quantity>10</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>79.00</NetAmount>
+    <PurchaseOrderLineReference>830</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>7.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Zentrifugenröhrchen 50 ml, Beutel 25</Name><SellerIdentifier>LM-21708</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121708</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>84</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 46</Note>
+    <Quantity>9</Quantity>
+    <UnitCode>XRK</UnitCode>
+    <NetAmount>57.60</NetAmount>
+    <PurchaseOrderLineReference>840</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>6.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Pipettenspitzen 200 µl, steril, Rack 96</Name><SellerIdentifier>LM-21503</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121503</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>85</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 46</Note>
+    <Quantity>11</Quantity>
+    <UnitCode>XCI</UnitCode>
+    <NetAmount>200.20</NetAmount>
+    <PurchaseOrderLineReference>850</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>18.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ethanol 70 %, Kanister 5 l</Name><SellerIdentifier>LM-52104</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">12352104</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>86</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 46</Note>
+    <Quantity>6</Quantity>
+    <UnitCode>XRO</UnitCode>
+    <NetAmount>188.40</NetAmount>
+    <PurchaseOrderLineReference>860</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>31.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Parafilm M, Rolle 38 m</Name><SellerIdentifier>LM-21808</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121808</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>87</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 46</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>XBX</UnitCode>
+    <NetAmount>5.95</NetAmount>
+    <PurchaseOrderLineReference>870</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>5.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Nitril-Untersuchungshandschuhe M, Box 100</Name><SellerIdentifier>LM-32203</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">42132203</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>88</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 46</Note>
+    <Quantity>11</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>1298.00</NetAmount>
+    <PurchaseOrderLineReference>880</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>118.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>PCR-Platten 96 Well, Karton 50</Name><SellerIdentifier>LM-21805</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121805</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>89</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 46</Note>
+    <Quantity>10</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>725.00</NetAmount>
+    <PurchaseOrderLineReference>890</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>72.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kryoröhrchen 2 ml, Beutel 500</Name><SellerIdentifier>LM-21514</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121514</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>90</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 46</Note>
+    <Quantity>12</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>1068.00</NetAmount>
+    <PurchaseOrderLineReference>900</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>89.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Handbuch Labormethoden, 4. Auflage</Name><SellerIdentifier>LM-01509</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">55101509</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>91</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 46</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>XTN</UnitCode>
+    <NetAmount>25.05</NetAmount>
+    <PurchaseOrderLineReference>910</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>8.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Desinfektionstücher, Dose 160</Name><SellerIdentifier>LM-31803</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">47131803</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>92</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 46</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>38.80</NetAmount>
+    <PurchaseOrderLineReference>920</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>9.70</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Filterpapier Rundfilter 125 mm, Packung 100</Name><SellerIdentifier>LM-21807</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121807</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>93</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 47</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>217.50</NetAmount>
+    <PurchaseOrderLineReference>930</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>72.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kryoröhrchen 2 ml, Beutel 500</Name><SellerIdentifier>LM-21514</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121514</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>94</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 47</Note>
+    <Quantity>12</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>870.00</NetAmount>
+    <PurchaseOrderLineReference>940</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>72.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kryoröhrchen 2 ml, Beutel 500</Name><SellerIdentifier>LM-21514</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121514</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>95</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 47</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>48.50</NetAmount>
+    <PurchaseOrderLineReference>950</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>9.70</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Filterpapier Rundfilter 125 mm, Packung 100</Name><SellerIdentifier>LM-21807</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121807</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>96</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 47</Note>
+    <Quantity>7</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>55.30</NetAmount>
+    <PurchaseOrderLineReference>960</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>7.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Zentrifugenröhrchen 50 ml, Beutel 25</Name><SellerIdentifier>LM-21708</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121708</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>97</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 47</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>XRO</UnitCode>
+    <NetAmount>94.20</NetAmount>
+    <PurchaseOrderLineReference>970</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>31.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Parafilm M, Rolle 38 m</Name><SellerIdentifier>LM-21808</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121808</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>98</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 47</Note>
+    <Quantity>10</Quantity>
+    <UnitCode>XBX</UnitCode>
+    <NetAmount>59.50</NetAmount>
+    <PurchaseOrderLineReference>980</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>5.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Nitril-Untersuchungshandschuhe M, Box 100</Name><SellerIdentifier>LM-32203</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">42132203</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>99</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 47</Note>
+    <Quantity>9</Quantity>
+    <UnitCode>XCI</UnitCode>
+    <NetAmount>163.80</NetAmount>
+    <PurchaseOrderLineReference>990</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>18.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ethanol 70 %, Kanister 5 l</Name><SellerIdentifier>LM-52104</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">12352104</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>100</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 47</Note>
+    <Quantity>7</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>89.60</NetAmount>
+    <PurchaseOrderLineReference>1000</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>12.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Laborjournal A4, gebunden</Name><SellerIdentifier>LM-11514</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">14111514</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>101</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 47</Note>
+    <Quantity>9</Quantity>
+    <UnitCode>XBX</UnitCode>
+    <NetAmount>53.55</NetAmount>
+    <PurchaseOrderLineReference>1010</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>5.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Nitril-Untersuchungshandschuhe M, Box 100</Name><SellerIdentifier>LM-32203</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">42132203</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>102</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 47</Note>
+    <Quantity>7</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>448.00</NetAmount>
+    <PurchaseOrderLineReference>1020</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>64.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Petrischalen 90 mm, Karton 500</Name><SellerIdentifier>LM-21505</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121505</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>103</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 47</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>XRK</UnitCode>
+    <NetAmount>12.80</NetAmount>
+    <PurchaseOrderLineReference>1030</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>6.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Pipettenspitzen 200 µl, steril, Rack 96</Name><SellerIdentifier>LM-21503</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121503</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>104</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 47</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>25.60</NetAmount>
+    <PurchaseOrderLineReference>1040</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>12.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Laborjournal A4, gebunden</Name><SellerIdentifier>LM-11514</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">14111514</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>105</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 47</Note>
+    <Quantity>6</Quantity>
+    <UnitCode>XRK</UnitCode>
+    <NetAmount>38.40</NetAmount>
+    <PurchaseOrderLineReference>1050</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>6.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Pipettenspitzen 200 µl, steril, Rack 96</Name><SellerIdentifier>LM-21503</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121503</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>106</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 47</Note>
+    <Quantity>6</Quantity>
+    <UnitCode>XRO</UnitCode>
+    <NetAmount>188.40</NetAmount>
+    <PurchaseOrderLineReference>1060</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>31.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Parafilm M, Rolle 38 m</Name><SellerIdentifier>LM-21808</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121808</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>107</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 47</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>XRK</UnitCode>
+    <NetAmount>6.40</NetAmount>
+    <PurchaseOrderLineReference>1070</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>6.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Pipettenspitzen 200 µl, steril, Rack 96</Name><SellerIdentifier>LM-21503</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121503</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>108</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 47</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>77.60</NetAmount>
+    <PurchaseOrderLineReference>1080</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>9.70</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Filterpapier Rundfilter 125 mm, Packung 100</Name><SellerIdentifier>LM-21807</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121807</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>109</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 47</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>XRO</UnitCode>
+    <NetAmount>157.00</NetAmount>
+    <PurchaseOrderLineReference>1090</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>31.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Parafilm M, Rolle 38 m</Name><SellerIdentifier>LM-21808</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121808</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>110</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 47</Note>
+    <Quantity>6</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>534.00</NetAmount>
+    <PurchaseOrderLineReference>1100</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>89.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Handbuch Labormethoden, 4. Auflage</Name><SellerIdentifier>LM-01509</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">55101509</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>111</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 47</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>63.20</NetAmount>
+    <PurchaseOrderLineReference>1110</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>7.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Zentrifugenröhrchen 50 ml, Beutel 25</Name><SellerIdentifier>LM-21708</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121708</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>112</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 47</Note>
+    <Quantity>10</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>890.00</NetAmount>
+    <PurchaseOrderLineReference>1120</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>89.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Handbuch Labormethoden, 4. Auflage</Name><SellerIdentifier>LM-01509</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">55101509</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>113</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 47</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>217.50</NetAmount>
+    <PurchaseOrderLineReference>1130</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>72.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kryoröhrchen 2 ml, Beutel 500</Name><SellerIdentifier>LM-21514</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121514</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>114</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 47</Note>
+    <Quantity>10</Quantity>
+    <UnitCode>XBX</UnitCode>
+    <NetAmount>59.50</NetAmount>
+    <PurchaseOrderLineReference>1140</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>5.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Nitril-Untersuchungshandschuhe M, Box 100</Name><SellerIdentifier>LM-32203</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">42132203</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>115</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 47</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>38.80</NetAmount>
+    <PurchaseOrderLineReference>1150</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>9.70</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Filterpapier Rundfilter 125 mm, Packung 100</Name><SellerIdentifier>LM-21807</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121807</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>116</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 47</Note>
+    <Quantity>10</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>128.00</NetAmount>
+    <PurchaseOrderLineReference>1160</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>12.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Laborjournal A4, gebunden</Name><SellerIdentifier>LM-11514</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">14111514</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>117</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 47</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>944.00</NetAmount>
+    <PurchaseOrderLineReference>1170</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>118.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>PCR-Platten 96 Well, Karton 50</Name><SellerIdentifier>LM-21805</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121805</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>118</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 47</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>290.00</NetAmount>
+    <PurchaseOrderLineReference>1180</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>72.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kryoröhrchen 2 ml, Beutel 500</Name><SellerIdentifier>LM-21514</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121514</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>119</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 47</Note>
+    <Quantity>12</Quantity>
+    <UnitCode>XRO</UnitCode>
+    <NetAmount>376.80</NetAmount>
+    <PurchaseOrderLineReference>1190</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>31.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Parafilm M, Rolle 38 m</Name><SellerIdentifier>LM-21808</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121808</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>120</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 47</Note>
+    <Quantity>9</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>71.10</NetAmount>
+    <PurchaseOrderLineReference>1200</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>7.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Zentrifugenröhrchen 50 ml, Beutel 25</Name><SellerIdentifier>LM-21708</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121708</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>121</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 47</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>12.80</NetAmount>
+    <PurchaseOrderLineReference>1210</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>12.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Laborjournal A4, gebunden</Name><SellerIdentifier>LM-11514</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">14111514</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>122</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 47</Note>
+    <Quantity>11</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>704.00</NetAmount>
+    <PurchaseOrderLineReference>1220</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>64.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Petrischalen 90 mm, Karton 500</Name><SellerIdentifier>LM-21505</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121505</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>123</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 47</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>XBX</UnitCode>
+    <NetAmount>5.95</NetAmount>
+    <PurchaseOrderLineReference>1230</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>5.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Nitril-Untersuchungshandschuhe M, Box 100</Name><SellerIdentifier>LM-32203</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">42132203</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>124</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 47</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>XRK</UnitCode>
+    <NetAmount>51.20</NetAmount>
+    <PurchaseOrderLineReference>1240</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>6.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Pipettenspitzen 200 µl, steril, Rack 96</Name><SellerIdentifier>LM-21503</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121503</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>125</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 47</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>XRO</UnitCode>
+    <NetAmount>125.60</NetAmount>
+    <PurchaseOrderLineReference>1250</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>31.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Parafilm M, Rolle 38 m</Name><SellerIdentifier>LM-21808</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121808</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>126</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 47</Note>
+    <Quantity>12</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>1068.00</NetAmount>
+    <PurchaseOrderLineReference>1260</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>89.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Handbuch Labormethoden, 4. Auflage</Name><SellerIdentifier>LM-01509</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">55101509</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>127</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 47</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>XRO</UnitCode>
+    <NetAmount>31.40</NetAmount>
+    <PurchaseOrderLineReference>1270</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>31.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Parafilm M, Rolle 38 m</Name><SellerIdentifier>LM-21808</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121808</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>128</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 47</Note>
+    <Quantity>11</Quantity>
+    <UnitCode>XBX</UnitCode>
+    <NetAmount>65.45</NetAmount>
+    <PurchaseOrderLineReference>1280</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>5.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Nitril-Untersuchungshandschuhe M, Box 100</Name><SellerIdentifier>LM-32203</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">42132203</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>129</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 47</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>38.80</NetAmount>
+    <PurchaseOrderLineReference>1290</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>9.70</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Filterpapier Rundfilter 125 mm, Packung 100</Name><SellerIdentifier>LM-21807</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121807</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>130</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 47</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>29.10</NetAmount>
+    <PurchaseOrderLineReference>1300</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>9.70</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Filterpapier Rundfilter 125 mm, Packung 100</Name><SellerIdentifier>LM-21807</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121807</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>131</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 47</Note>
+    <Quantity>11</Quantity>
+    <UnitCode>XBX</UnitCode>
+    <NetAmount>65.45</NetAmount>
+    <PurchaseOrderLineReference>1310</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>5.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Nitril-Untersuchungshandschuhe M, Box 100</Name><SellerIdentifier>LM-32203</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">42132203</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>132</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 47</Note>
+    <Quantity>7</Quantity>
+    <UnitCode>XBX</UnitCode>
+    <NetAmount>41.65</NetAmount>
+    <PurchaseOrderLineReference>1320</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>5.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Nitril-Untersuchungshandschuhe M, Box 100</Name><SellerIdentifier>LM-32203</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">42132203</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>133</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 47</Note>
+    <Quantity>7</Quantity>
+    <UnitCode>XCI</UnitCode>
+    <NetAmount>127.40</NetAmount>
+    <PurchaseOrderLineReference>1330</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>18.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ethanol 70 %, Kanister 5 l</Name><SellerIdentifier>LM-52104</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">12352104</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>134</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 47</Note>
+    <Quantity>7</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>67.90</NetAmount>
+    <PurchaseOrderLineReference>1340</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>9.70</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Filterpapier Rundfilter 125 mm, Packung 100</Name><SellerIdentifier>LM-21807</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121807</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>135</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 47</Note>
+    <Quantity>7</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>55.30</NetAmount>
+    <PurchaseOrderLineReference>1350</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>7.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Zentrifugenröhrchen 50 ml, Beutel 25</Name><SellerIdentifier>LM-21708</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121708</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>136</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 47</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>XCI</UnitCode>
+    <NetAmount>54.60</NetAmount>
+    <PurchaseOrderLineReference>1360</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>18.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ethanol 70 %, Kanister 5 l</Name><SellerIdentifier>LM-52104</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">12352104</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>137</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 47</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>354.00</NetAmount>
+    <PurchaseOrderLineReference>1370</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>118.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>PCR-Platten 96 Well, Karton 50</Name><SellerIdentifier>LM-21805</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121805</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>138</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 47</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>XCI</UnitCode>
+    <NetAmount>145.60</NetAmount>
+    <PurchaseOrderLineReference>1380</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>18.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ethanol 70 %, Kanister 5 l</Name><SellerIdentifier>LM-52104</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">12352104</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>139</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 47</Note>
+    <Quantity>7</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>623.00</NetAmount>
+    <PurchaseOrderLineReference>1390</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>89.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Handbuch Labormethoden, 4. Auflage</Name><SellerIdentifier>LM-01509</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">55101509</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>140</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 47</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>XCI</UnitCode>
+    <NetAmount>145.60</NetAmount>
+    <PurchaseOrderLineReference>1400</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>18.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ethanol 70 %, Kanister 5 l</Name><SellerIdentifier>LM-52104</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">12352104</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>141</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 48</Note>
+    <Quantity>9</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>1062.00</NetAmount>
+    <PurchaseOrderLineReference>1410</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>118.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>PCR-Platten 96 Well, Karton 50</Name><SellerIdentifier>LM-21805</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121805</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>142</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 48</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>712.00</NetAmount>
+    <PurchaseOrderLineReference>1420</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>89.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Handbuch Labormethoden, 4. Auflage</Name><SellerIdentifier>LM-01509</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">55101509</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>143</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 48</Note>
+    <Quantity>9</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>71.10</NetAmount>
+    <PurchaseOrderLineReference>1430</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>7.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Zentrifugenröhrchen 50 ml, Beutel 25</Name><SellerIdentifier>LM-21708</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121708</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>144</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 48</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>48.50</NetAmount>
+    <PurchaseOrderLineReference>1440</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>9.70</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Filterpapier Rundfilter 125 mm, Packung 100</Name><SellerIdentifier>LM-21807</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121807</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>145</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 48</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>31.60</NetAmount>
+    <PurchaseOrderLineReference>1450</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>7.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Zentrifugenröhrchen 50 ml, Beutel 25</Name><SellerIdentifier>LM-21708</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121708</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>146</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 48</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>64.00</NetAmount>
+    <PurchaseOrderLineReference>1460</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>64.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Petrischalen 90 mm, Karton 500</Name><SellerIdentifier>LM-21505</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121505</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>147</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 48</Note>
+    <Quantity>8</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>63.20</NetAmount>
+    <PurchaseOrderLineReference>1470</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>7.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Zentrifugenröhrchen 50 ml, Beutel 25</Name><SellerIdentifier>LM-21708</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121708</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>148</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 48</Note>
+    <Quantity>6</Quantity>
+    <UnitCode>XRO</UnitCode>
+    <NetAmount>188.40</NetAmount>
+    <PurchaseOrderLineReference>1480</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>31.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Parafilm M, Rolle 38 m</Name><SellerIdentifier>LM-21808</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121808</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>149</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 48</Note>
+    <Quantity>9</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>115.20</NetAmount>
+    <PurchaseOrderLineReference>1490</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>12.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Laborjournal A4, gebunden</Name><SellerIdentifier>LM-11514</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">14111514</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>150</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 48</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>XRO</UnitCode>
+    <NetAmount>94.20</NetAmount>
+    <PurchaseOrderLineReference>1500</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>31.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Parafilm M, Rolle 38 m</Name><SellerIdentifier>LM-21808</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121808</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>151</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 48</Note>
+    <Quantity>6</Quantity>
+    <UnitCode>XRK</UnitCode>
+    <NetAmount>38.40</NetAmount>
+    <PurchaseOrderLineReference>1510</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>6.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Pipettenspitzen 200 µl, steril, Rack 96</Name><SellerIdentifier>LM-21503</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121503</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>152</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 48</Note>
+    <Quantity>6</Quantity>
+    <UnitCode>XBX</UnitCode>
+    <NetAmount>35.70</NetAmount>
+    <PurchaseOrderLineReference>1520</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>5.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Nitril-Untersuchungshandschuhe M, Box 100</Name><SellerIdentifier>LM-32203</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">42132203</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>153</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 48</Note>
+    <Quantity>11</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>106.70</NetAmount>
+    <PurchaseOrderLineReference>1530</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>9.70</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Filterpapier Rundfilter 125 mm, Packung 100</Name><SellerIdentifier>LM-21807</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121807</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>154</LineIdentifier>
+    <Note>Institut für Mikrobiologie, Lieferwoche 48</Note>
+    <Quantity>9</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>652.50</NetAmount>
+    <PurchaseOrderLineReference>1540</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-542</BuyerAccountingReference>
+    <PriceDetails><NetPrice>72.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kryoröhrchen 2 ml, Beutel 500</Name><SellerIdentifier>LM-21514</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121514</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>155</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 48</Note>
+    <Quantity>10</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>79.00</NetAmount>
+    <PurchaseOrderLineReference>1550</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>7.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Zentrifugenröhrchen 50 ml, Beutel 25</Name><SellerIdentifier>LM-21708</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121708</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>156</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 48</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>XTN</UnitCode>
+    <NetAmount>41.75</NetAmount>
+    <PurchaseOrderLineReference>1560</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>8.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Desinfektionstücher, Dose 160</Name><SellerIdentifier>LM-31803</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">47131803</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>157</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 48</Note>
+    <Quantity>10</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>97.00</NetAmount>
+    <PurchaseOrderLineReference>1570</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>9.70</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Filterpapier Rundfilter 125 mm, Packung 100</Name><SellerIdentifier>LM-21807</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121807</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>158</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 48</Note>
+    <Quantity>4</Quantity>
+    <UnitCode>XTN</UnitCode>
+    <NetAmount>33.40</NetAmount>
+    <PurchaseOrderLineReference>1580</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>8.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Desinfektionstücher, Dose 160</Name><SellerIdentifier>LM-31803</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">47131803</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>159</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 48</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>362.50</NetAmount>
+    <PurchaseOrderLineReference>1590</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>72.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kryoröhrchen 2 ml, Beutel 500</Name><SellerIdentifier>LM-21514</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121514</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>160</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 48</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>362.50</NetAmount>
+    <PurchaseOrderLineReference>1600</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>72.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Kryoröhrchen 2 ml, Beutel 500</Name><SellerIdentifier>LM-21514</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121514</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>161</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 48</Note>
+    <Quantity>9</Quantity>
+    <UnitCode>XRO</UnitCode>
+    <NetAmount>282.60</NetAmount>
+    <PurchaseOrderLineReference>1610</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>31.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Parafilm M, Rolle 38 m</Name><SellerIdentifier>LM-21808</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121808</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>162</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 48</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>XBX</UnitCode>
+    <NetAmount>11.90</NetAmount>
+    <PurchaseOrderLineReference>1620</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>5.95</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Nitril-Untersuchungshandschuhe M, Box 100</Name><SellerIdentifier>LM-32203</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">42132203</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>163</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 48</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>XCI</UnitCode>
+    <NetAmount>36.40</NetAmount>
+    <PurchaseOrderLineReference>1630</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>18.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ethanol 70 %, Kanister 5 l</Name><SellerIdentifier>LM-52104</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">12352104</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>164</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 48</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>38.40</NetAmount>
+    <PurchaseOrderLineReference>1640</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>12.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Laborjournal A4, gebunden</Name><SellerIdentifier>LM-11514</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">14111514</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>165</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 48</Note>
+    <Quantity>11</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>86.90</NetAmount>
+    <PurchaseOrderLineReference>1650</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>7.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Zentrifugenröhrchen 50 ml, Beutel 25</Name><SellerIdentifier>LM-21708</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121708</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>166</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 48</Note>
+    <Quantity>6</Quantity>
+    <UnitCode>XRK</UnitCode>
+    <NetAmount>38.40</NetAmount>
+    <PurchaseOrderLineReference>1660</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>6.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Pipettenspitzen 200 µl, steril, Rack 96</Name><SellerIdentifier>LM-21503</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121503</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>167</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 48</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>XTN</UnitCode>
+    <NetAmount>25.05</NetAmount>
+    <PurchaseOrderLineReference>1670</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>8.35</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Desinfektionstücher, Dose 160</Name><SellerIdentifier>LM-31803</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">47131803</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>168</LineIdentifier>
+    <Note>Institut für Virologie, Lieferwoche 48</Note>
+    <Quantity>11</Quantity>
+    <UnitCode>XRO</UnitCode>
+    <NetAmount>345.40</NetAmount>
+    <PurchaseOrderLineReference>1680</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-474</BuyerAccountingReference>
+    <PriceDetails><NetPrice>31.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Parafilm M, Rolle 38 m</Name><SellerIdentifier>LM-21808</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121808</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>169</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 48</Note>
+    <Quantity>6</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>58.20</NetAmount>
+    <PurchaseOrderLineReference>1690</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>9.70</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Filterpapier Rundfilter 125 mm, Packung 100</Name><SellerIdentifier>LM-21807</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121807</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>170</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 48</Note>
+    <Quantity>10</Quantity>
+    <UnitCode>XCI</UnitCode>
+    <NetAmount>182.00</NetAmount>
+    <PurchaseOrderLineReference>1700</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>18.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ethanol 70 %, Kanister 5 l</Name><SellerIdentifier>LM-52104</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">12352104</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>171</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 48</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>39.50</NetAmount>
+    <PurchaseOrderLineReference>1710</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>7.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Zentrifugenröhrchen 50 ml, Beutel 25</Name><SellerIdentifier>LM-21708</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121708</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>172</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 48</Note>
+    <Quantity>3</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>354.00</NetAmount>
+    <PurchaseOrderLineReference>1720</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>118.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>PCR-Platten 96 Well, Karton 50</Name><SellerIdentifier>LM-21805</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121805</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>173</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 48</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>XCI</UnitCode>
+    <NetAmount>91.00</NetAmount>
+    <PurchaseOrderLineReference>1730</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>18.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ethanol 70 %, Kanister 5 l</Name><SellerIdentifier>LM-52104</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">12352104</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>174</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 48</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>7.90</NetAmount>
+    <PurchaseOrderLineReference>1740</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>7.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Zentrifugenröhrchen 50 ml, Beutel 25</Name><SellerIdentifier>LM-21708</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121708</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>175</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 48</Note>
+    <Quantity>5</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>64.00</NetAmount>
+    <PurchaseOrderLineReference>1750</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>12.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Laborjournal A4, gebunden</Name><SellerIdentifier>LM-11514</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">14111514</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>176</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 48</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>H87</UnitCode>
+    <NetAmount>12.80</NetAmount>
+    <PurchaseOrderLineReference>1760</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>12.80</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Laborjournal A4, gebunden</Name><SellerIdentifier>LM-11514</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">14111514</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>177</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 48</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>XRK</UnitCode>
+    <NetAmount>12.80</NetAmount>
+    <PurchaseOrderLineReference>1770</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>6.40</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Pipettenspitzen 200 µl, steril, Rack 96</Name><SellerIdentifier>LM-21503</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121503</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>178</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 48</Note>
+    <Quantity>1</Quantity>
+    <UnitCode>XCT</UnitCode>
+    <NetAmount>64.00</NetAmount>
+    <PurchaseOrderLineReference>1780</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>64.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Petrischalen 90 mm, Karton 500</Name><SellerIdentifier>LM-21505</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121505</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>179</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 48</Note>
+    <Quantity>2</Quantity>
+    <UnitCode>XCI</UnitCode>
+    <NetAmount>36.40</NetAmount>
+    <PurchaseOrderLineReference>1790</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>18.20</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Ethanol 70 %, Kanister 5 l</Name><SellerIdentifier>LM-52104</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">12352104</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>180</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 48</Note>
+    <Quantity>11</Quantity>
+    <UnitCode>XBG</UnitCode>
+    <NetAmount>86.90</NetAmount>
+    <PurchaseOrderLineReference>1800</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>7.90</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Zentrifugenröhrchen 50 ml, Beutel 25</Name><SellerIdentifier>LM-21708</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121708</ClassificationIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>181</LineIdentifier>
+    <Note>Zentrallabor, Lieferwoche 48</Note>
+    <Quantity>10</Quantity>
+    <UnitCode>XPK</UnitCode>
+    <NetAmount>97.00</NetAmount>
+    <PurchaseOrderLineReference>1810</PurchaseOrderLineReference>
+    <BuyerAccountingReference>KST-304</BuyerAccountingReference>
+    <PriceDetails><NetPrice>9.70</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Filterpapier Rundfilter 125 mm, Packung 100</Name><SellerIdentifier>LM-21807</SellerIdentifier><ClassificationIdentifier schemeID="TST" schemeVersionID="26.0801">41121807</ClassificationIdentifier></ItemInformation>
+  </Line>
+</BillingDocument>

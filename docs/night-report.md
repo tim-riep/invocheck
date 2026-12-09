@@ -789,3 +789,24 @@ ohne HTML, Wiederholung, ohne Adresse, fremder Mandant, Seite, API,
 Audit, drei Versuche, aus), `TestAutoMailAPI`. Per API: `GET`/`PUT
 /api/v1/auto-mail`, das Ergebnis als `auto_mail` im Job. Offen: keine
 Auswahl der Kanäle, keine Regel je Verkäufer.
+
+## Eigene Testbeispiele 2026-12-09 (dritter Satz)
+
+Drei weitere Szenarien als PDF unter `tests/scenarios/` mit 20 ungültigen
+Varianten und genauen Regel-IDs: eine Gutschrift im Gutschriftsverfahren
+(BT-3 389) im Profil EXTENDED mit 214 Positionen, in der ein
+Zeitungsverlag die Fotohonorare einer freien Fotografin abrechnet
+(Archivnummer als Objektkennung BT-128 mit Schema AUN, Ausgabe als
+Positionshinweis und Positionszeitraum, Ressort und Motiv als
+Artikelattribute BG-32, Kilometer KMT zu 19 %); eine BASIC-Rechnung mit
+266 Positionen eines Kfz-Teilehändlers (GTIN, Einheiten SET, PR, LTR, XCI,
+XBG, Tauschteilrabatt je Position, Altteilpfand berechnet und für
+zurückgegebene Altteile mit negativer Menge gutgeschrieben, Bonus 88,
+Lastschrift); eine XRechnung mit 181 Positionen für Laborbedarf einer
+Uniklinik (UNSPSC mit Listenversion, `listVersionID`, Verkäufer über
+D-U-N-S, EAS 0060, dritte Adresszeilen und Regionen, Lieferort als GLN).
+Beobachtet: CENs CII-Regel BR-CO-17 lässt beim Steuerbetrag BT-117 eine
+Abweichung bis 1,00 zu, die UBL-Regel nicht (Variante `vat-amount` gegen
+`vat-amount-beyond-tolerance`); ein Artikelattribut ohne Wert bricht in
+CII zusätzlich CII-SR-072. Weiter offen: Unterpositionen in CII
+(`ParentLineID`) und die EXTENDED-Regeln von FeRD.

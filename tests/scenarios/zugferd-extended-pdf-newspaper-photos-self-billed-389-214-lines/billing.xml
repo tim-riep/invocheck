@@ -1,0 +1,2622 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A regional newspaper settles a freelance press photographer's fees
+     for November in the self-billing procedure (BT-3 389, a "Gutschrift"
+     of § 14 (2) UStG) in the profile EXTENDED of ZUGFeRD as factur-x.xml
+     in a PDF: 214 lines, each published photo with its edition,
+     section and page in a line note (BT-127), the photo's archive number
+     as the line object identifier (BT-128), the edition date as a line
+     period of one day (BG-26) and the section and motif as item attributes
+     (BG-32); usage rights at 7 %, travel in kilometres (KMT) at 19 %, a
+     framework volume discount of 3 % on the photos (95) and a retouching
+     charge (ABK) on the document. The seller is the photographer, the
+     buyer the publisher who issued the document. Made up for invocheck. -->
+<BillingDocument xmlns="https://xsd.riep-tech.de/electronic-invoicing/europe">
+  <DocumentNumber>GS-FOTO-2026-11-0417</DocumentNumber>
+  <IssueDate>2026-12-03</IssueDate>
+  <DocumentTypeCode>389</DocumentTypeCode>
+  <DocumentCurrencyCode>EUR</DocumentCurrencyCode>
+  <PaymentDueDate>2026-12-15</PaymentDueDate>
+  <BuyerReference>Honorarabrechnung Freie 11/2026</BuyerReference>
+  <ContractReference>RV-Foto-2024-017</ContractReference>
+  <PaymentTerms>Wird am 15.12.2026 überwiesen. Widerspruch gegen die Gutschrift binnen 14 Tagen.</PaymentTerms>
+  <Note><SubjectCode>REG</SubjectCode><Content>Gutschrift: Abrechnung im Gutschriftsverfahren nach § 14 Abs. 2 Satz 2 UStG</Content></Note>
+  <ProcessControl><SpecificationIdentifier>urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended</SpecificationIdentifier></ProcessControl>
+  <Seller>
+    <Name>Hanna Lößner Pressefotografie</Name>
+    <VATIdentifier>DE318527464</VATIdentifier>
+    <ElectronicAddress schemeID="EM">hanna@loessner-foto.example</ElectronicAddress>
+    <PostalAddress><Line1>Petersstraße 12</Line1><City>Freiberg</City><PostCode>09599</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Hanna Lößner</ContactPoint><Telephone>+49 3731 204417</Telephone><Email>hanna@loessner-foto.example</Email></Contact>
+  </Seller>
+  <Buyer>
+    <Name>Mittelsächsische Zeitungsverlag GmbH</Name>
+    <LegalRegistrationIdentifier>HRB 24719</LegalRegistrationIdentifier>
+    <VATIdentifier>DE147258365</VATIdentifier>
+    <ElectronicAddress schemeID="EM">honorare@ms-zeitungsverlag.example</ElectronicAddress>
+    <PostalAddress><Line1>Obermarkt 6</Line1><City>Freiberg</City><PostCode>09599</PostCode><CountryCode>DE</CountryCode></PostalAddress>
+    <Contact><ContactPoint>Honorarbuchhaltung</ContactPoint><Email>honorare@ms-zeitungsverlag.example</Email></Contact>
+  </Buyer>
+  <Delivery>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-28</EndDate></BillingPeriod>
+  </Delivery>
+  <PaymentInstructions>
+    <PaymentMeansCode>58</PaymentMeansCode>
+    <RemittanceInformation>GS-FOTO-2026-11-0417</RemittanceInformation>
+    <CreditTransfer><AccountIdentifier>DE75870500003511044730</AccountIdentifier><AccountName>Hanna Lößner</AccountName></CreditTransfer>
+  </PaymentInstructions>
+  <DocumentAllowance><Amount>566.63</Amount><BaseAmount>18887.50</BaseAmount><Percentage>3</Percentage><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate><Reason>Mengenrabatt Rahmenvertrag ab 150 Bildern</Reason><ReasonCode>95</ReasonCode></DocumentAllowance>
+  <DocumentCharge><Amount>85.00</Amount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate><Reason>Bildbearbeitung Sonderwunsch Titelseite 21.11.2026</Reason><ReasonCode>ABK</ReasonCode></DocumentCharge>
+  <DocumentTotals>
+    <LineNetTotal>19001.32</LineNetTotal>
+    <AllowanceTotal>566.63</AllowanceTotal>
+    <ChargeTotal>85.00</ChargeTotal>
+    <TotalWithoutVAT>18519.69</TotalWithoutVAT>
+    <VATTotal>1320.24</VATTotal>
+    <TotalWithVAT>19839.93</TotalWithVAT>
+    <AmountDue>19839.93</AmountDue>
+  </DocumentTotals>
+  <VATBreakdown><TaxableAmount>198.82</TaxableAmount><VATAmount>37.78</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATBreakdown>
+  <VATBreakdown><TaxableAmount>18320.87</TaxableAmount><VATAmount>1282.46</VATAmount><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATBreakdown>
+  <Line>
+    <LineIdentifier>1</LineIdentifier>
+    <Note>Ausgabe 02.11.2026, Kultur, Seite 20: Eishockey Nachwuchs</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261102-01</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-02</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Aufmacherbild</Name><SellerIdentifier>HL-AUF</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Kultur</Value></Attribute><Attribute><Name>Motiv</Name><Value>Eishockey Nachwuchs</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>2</LineIdentifier>
+    <Note>Ausgabe 02.11.2026, Kultur, Seite 15: Weihnachtsmarkt Aufbau</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261102-02</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>55.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-02</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>55.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild zweispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Kultur</Value></Attribute><Attribute><Name>Motiv</Name><Value>Weihnachtsmarkt Aufbau</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>3</LineIdentifier>
+    <Note>Ausgabe 02.11.2026, Lokales Döbeln, Seite 10: Feuerwehreinsatz</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261102-03</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>55.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-02</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>55.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild zweispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Döbeln</Value></Attribute><Attribute><Name>Motiv</Name><Value>Feuerwehreinsatz</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>4</LineIdentifier>
+    <Note>Ausgabe 02.11.2026, Lokales Döbeln, Seite 4: Schulkonzert</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261102-04</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>38.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-02</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>38.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild einspaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Döbeln</Value></Attribute><Attribute><Name>Motiv</Name><Value>Schulkonzert</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>5</LineIdentifier>
+    <Note>Ausgabe 02.11.2026, Sport regional, Seite 17: Theaterpremiere</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261102-05</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>165.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-02</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>165.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Titelbild</Name><SellerIdentifier>HL-TIT</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Sport regional</Value></Attribute><Attribute><Name>Motiv</Name><Value>Theaterpremiere</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>6</LineIdentifier>
+    <Note>Ausgabe 02.11.2026, Lokales Freiberg, Seite 12: Adventsbasar</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261102-06</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>55.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-02</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>55.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild zweispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Freiberg</Value></Attribute><Attribute><Name>Motiv</Name><Value>Adventsbasar</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>7</LineIdentifier>
+    <Note>Ausgabe 02.11.2026, Wirtschaft, Seite 15: Feuerwehreinsatz</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261102-07</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>55.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-02</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>55.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild zweispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Wirtschaft</Value></Attribute><Attribute><Name>Motiv</Name><Value>Feuerwehreinsatz</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>8</LineIdentifier>
+    <Note>Ausgabe 02.11.2026, Wirtschaft, Seite 17: Weihnachtsmarkt Aufbau</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261102-08</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>165.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-02</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>165.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Titelbild</Name><SellerIdentifier>HL-TIT</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Wirtschaft</Value></Attribute><Attribute><Name>Motiv</Name><Value>Weihnachtsmarkt Aufbau</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>9</LineIdentifier>
+    <Note>Ausgabe 02.11.2026, Kultur, Seite 15: Eishockey Nachwuchs</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261102-09</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>38.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-02</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>38.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild einspaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Kultur</Value></Attribute><Attribute><Name>Motiv</Name><Value>Eishockey Nachwuchs</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>10</LineIdentifier>
+    <Note>Termin 02.11.2026, Hin- und Rückfahrt</Note>
+    <Quantity>20</Quantity>
+    <UnitCode>KMT</UnitCode>
+    <NetAmount>8.40</NetAmount>
+    <BillingPeriod><StartDate>2026-11-02</StartDate><EndDate>2026-11-02</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.42</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Fahrtkosten Pkw</Name><SellerIdentifier>HL-KM</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>11</LineIdentifier>
+    <Note>Ausgabe 03.11.2026, Wirtschaft, Seite 12: Schulkonzert</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261103-01</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-03</StartDate><EndDate>2026-11-03</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Aufmacherbild</Name><SellerIdentifier>HL-AUF</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Wirtschaft</Value></Attribute><Attribute><Name>Motiv</Name><Value>Schulkonzert</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>12</LineIdentifier>
+    <Note>Ausgabe 03.11.2026, Sport regional, Seite 9: Stadtratssitzung</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261103-02</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-03</StartDate><EndDate>2026-11-03</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Aufmacherbild</Name><SellerIdentifier>HL-AUF</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Sport regional</Value></Attribute><Attribute><Name>Motiv</Name><Value>Stadtratssitzung</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>13</LineIdentifier>
+    <Note>Ausgabe 03.11.2026, Lokales Freiberg, Seite 12: Handball Oberliga</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261103-03</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>72.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-03</StartDate><EndDate>2026-11-03</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild dreispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Freiberg</Value></Attribute><Attribute><Name>Motiv</Name><Value>Handball Oberliga</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>14</LineIdentifier>
+    <Note>Ausgabe 03.11.2026, Kultur, Seite 7: Adventsbasar</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261103-04</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>165.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-03</StartDate><EndDate>2026-11-03</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>165.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Titelbild</Name><SellerIdentifier>HL-TIT</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Kultur</Value></Attribute><Attribute><Name>Motiv</Name><Value>Adventsbasar</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>15</LineIdentifier>
+    <Note>Ausgabe 03.11.2026, Kultur, Seite 11: Feuerwehreinsatz</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261103-05</ObjectIdentifier>
+    <Quantity>10</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>125.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-03</StartDate><EndDate>2026-11-03</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>12.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Online-Bildergalerie, je Bild</Name><SellerIdentifier>HL-ONL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Kultur</Value></Attribute><Attribute><Name>Motiv</Name><Value>Feuerwehreinsatz</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>16</LineIdentifier>
+    <Note>Ausgabe 03.11.2026, Kultur, Seite 5: Bergparade</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261103-06</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>72.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-03</StartDate><EndDate>2026-11-03</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild dreispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Kultur</Value></Attribute><Attribute><Name>Motiv</Name><Value>Bergparade</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>17</LineIdentifier>
+    <Note>Ausgabe 03.11.2026, Kultur, Seite 6: Schulkonzert</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261103-07</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>165.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-03</StartDate><EndDate>2026-11-03</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>165.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Titelbild</Name><SellerIdentifier>HL-TIT</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Kultur</Value></Attribute><Attribute><Name>Motiv</Name><Value>Schulkonzert</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>18</LineIdentifier>
+    <Note>Ausgabe 04.11.2026, Lokales Freiberg, Seite 6: Theaterpremiere</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261104-01</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-04</StartDate><EndDate>2026-11-04</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Aufmacherbild</Name><SellerIdentifier>HL-AUF</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Freiberg</Value></Attribute><Attribute><Name>Motiv</Name><Value>Theaterpremiere</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>19</LineIdentifier>
+    <Note>Ausgabe 04.11.2026, Lokales Freiberg, Seite 22: Kreistag</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261104-02</ObjectIdentifier>
+    <Quantity>8</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>100.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-04</StartDate><EndDate>2026-11-04</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>12.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Online-Bildergalerie, je Bild</Name><SellerIdentifier>HL-ONL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Freiberg</Value></Attribute><Attribute><Name>Motiv</Name><Value>Kreistag</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>20</LineIdentifier>
+    <Note>Ausgabe 04.11.2026, Lokales Döbeln, Seite 21: Firmenjubiläum</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261104-03</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>55.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-04</StartDate><EndDate>2026-11-04</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>55.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild zweispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Döbeln</Value></Attribute><Attribute><Name>Motiv</Name><Value>Firmenjubiläum</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>21</LineIdentifier>
+    <Note>Ausgabe 04.11.2026, Lokales Freiberg, Seite 11: Kreistag</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261104-04</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>38.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-04</StartDate><EndDate>2026-11-04</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>38.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild einspaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Freiberg</Value></Attribute><Attribute><Name>Motiv</Name><Value>Kreistag</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>22</LineIdentifier>
+    <Note>Ausgabe 04.11.2026, Wirtschaft, Seite 17: Eishockey Nachwuchs</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261104-05</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>38.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-04</StartDate><EndDate>2026-11-04</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>38.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild einspaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Wirtschaft</Value></Attribute><Attribute><Name>Motiv</Name><Value>Eishockey Nachwuchs</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>23</LineIdentifier>
+    <Note>Ausgabe 04.11.2026, Lokales Döbeln, Seite 6: Stadtratssitzung</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261104-06</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>38.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-04</StartDate><EndDate>2026-11-04</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>38.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild einspaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Döbeln</Value></Attribute><Attribute><Name>Motiv</Name><Value>Stadtratssitzung</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>24</LineIdentifier>
+    <Note>Ausgabe 04.11.2026, Kultur, Seite 3: Theaterpremiere</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261104-07</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-04</StartDate><EndDate>2026-11-04</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Aufmacherbild</Name><SellerIdentifier>HL-AUF</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Kultur</Value></Attribute><Attribute><Name>Motiv</Name><Value>Theaterpremiere</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>25</LineIdentifier>
+    <Note>Ausgabe 05.11.2026, Lokales Döbeln, Seite 17: Theaterpremiere</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261105-01</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-05</StartDate><EndDate>2026-11-05</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Aufmacherbild</Name><SellerIdentifier>HL-AUF</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Döbeln</Value></Attribute><Attribute><Name>Motiv</Name><Value>Theaterpremiere</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>26</LineIdentifier>
+    <Note>Ausgabe 05.11.2026, Wirtschaft, Seite 15: Schulkonzert</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261105-02</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>55.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-05</StartDate><EndDate>2026-11-05</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>55.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild zweispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Wirtschaft</Value></Attribute><Attribute><Name>Motiv</Name><Value>Schulkonzert</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>27</LineIdentifier>
+    <Note>Ausgabe 05.11.2026, Wirtschaft, Seite 15: Schulkonzert</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261105-03</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>55.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-05</StartDate><EndDate>2026-11-05</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>55.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild zweispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Wirtschaft</Value></Attribute><Attribute><Name>Motiv</Name><Value>Schulkonzert</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>28</LineIdentifier>
+    <Note>Ausgabe 05.11.2026, Wirtschaft, Seite 11: Stadtratssitzung</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261105-04</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>55.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-05</StartDate><EndDate>2026-11-05</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>55.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild zweispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Wirtschaft</Value></Attribute><Attribute><Name>Motiv</Name><Value>Stadtratssitzung</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>29</LineIdentifier>
+    <Note>Ausgabe 05.11.2026, Lokales Freiberg, Seite 10: Firmenjubiläum</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261105-05</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>38.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-05</StartDate><EndDate>2026-11-05</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>38.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild einspaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Freiberg</Value></Attribute><Attribute><Name>Motiv</Name><Value>Firmenjubiläum</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>30</LineIdentifier>
+    <Note>Ausgabe 05.11.2026, Sport regional, Seite 17: Handball Oberliga</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261105-06</ObjectIdentifier>
+    <Quantity>11</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>137.50</NetAmount>
+    <BillingPeriod><StartDate>2026-11-05</StartDate><EndDate>2026-11-05</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>12.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Online-Bildergalerie, je Bild</Name><SellerIdentifier>HL-ONL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Sport regional</Value></Attribute><Attribute><Name>Motiv</Name><Value>Handball Oberliga</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>31</LineIdentifier>
+    <Note>Ausgabe 05.11.2026, Lokales Freiberg, Seite 6: Grundsteinlegung</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261105-07</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>55.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-05</StartDate><EndDate>2026-11-05</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>55.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild zweispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Freiberg</Value></Attribute><Attribute><Name>Motiv</Name><Value>Grundsteinlegung</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>32</LineIdentifier>
+    <Note>Ausgabe 06.11.2026, Sport regional, Seite 8: Theaterpremiere</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261106-01</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-06</StartDate><EndDate>2026-11-06</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Aufmacherbild</Name><SellerIdentifier>HL-AUF</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Sport regional</Value></Attribute><Attribute><Name>Motiv</Name><Value>Theaterpremiere</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>33</LineIdentifier>
+    <Note>Ausgabe 06.11.2026, Lokales Döbeln, Seite 9: Firmenjubiläum</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261106-02</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-06</StartDate><EndDate>2026-11-06</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Aufmacherbild</Name><SellerIdentifier>HL-AUF</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Döbeln</Value></Attribute><Attribute><Name>Motiv</Name><Value>Firmenjubiläum</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>34</LineIdentifier>
+    <Note>Ausgabe 06.11.2026, Kultur, Seite 13: Theaterpremiere</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261106-03</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>165.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-06</StartDate><EndDate>2026-11-06</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>165.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Titelbild</Name><SellerIdentifier>HL-TIT</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Kultur</Value></Attribute><Attribute><Name>Motiv</Name><Value>Theaterpremiere</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>35</LineIdentifier>
+    <Note>Ausgabe 06.11.2026, Wirtschaft, Seite 14: Weihnachtsmarkt Aufbau</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261106-04</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>55.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-06</StartDate><EndDate>2026-11-06</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>55.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild zweispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Wirtschaft</Value></Attribute><Attribute><Name>Motiv</Name><Value>Weihnachtsmarkt Aufbau</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>36</LineIdentifier>
+    <Note>Ausgabe 06.11.2026, Lokales Döbeln, Seite 3: Stadtratssitzung</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261106-05</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>165.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-06</StartDate><EndDate>2026-11-06</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>165.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Titelbild</Name><SellerIdentifier>HL-TIT</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Döbeln</Value></Attribute><Attribute><Name>Motiv</Name><Value>Stadtratssitzung</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>37</LineIdentifier>
+    <Note>Ausgabe 06.11.2026, Lokales Döbeln, Seite 10: Eishockey Nachwuchs</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261106-06</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>55.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-06</StartDate><EndDate>2026-11-06</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>55.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild zweispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Döbeln</Value></Attribute><Attribute><Name>Motiv</Name><Value>Eishockey Nachwuchs</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>38</LineIdentifier>
+    <Note>Ausgabe 06.11.2026, Sport regional, Seite 17: Theaterpremiere</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261106-07</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>38.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-06</StartDate><EndDate>2026-11-06</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>38.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild einspaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Sport regional</Value></Attribute><Attribute><Name>Motiv</Name><Value>Theaterpremiere</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>39</LineIdentifier>
+    <Note>Ausgabe 06.11.2026, Lokales Döbeln, Seite 22: Kreistag</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261106-08</ObjectIdentifier>
+    <Quantity>5</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>62.50</NetAmount>
+    <BillingPeriod><StartDate>2026-11-06</StartDate><EndDate>2026-11-06</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>12.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Online-Bildergalerie, je Bild</Name><SellerIdentifier>HL-ONL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Döbeln</Value></Attribute><Attribute><Name>Motiv</Name><Value>Kreistag</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>40</LineIdentifier>
+    <Note>Ausgabe 06.11.2026, Lokales Freiberg, Seite 9: Bergparade</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261106-09</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>165.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-06</StartDate><EndDate>2026-11-06</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>165.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Titelbild</Name><SellerIdentifier>HL-TIT</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Freiberg</Value></Attribute><Attribute><Name>Motiv</Name><Value>Bergparade</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>41</LineIdentifier>
+    <Note>Ausgabe 06.11.2026, Wirtschaft, Seite 8: Grundsteinlegung</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261106-10</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>72.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-06</StartDate><EndDate>2026-11-06</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild dreispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Wirtschaft</Value></Attribute><Attribute><Name>Motiv</Name><Value>Grundsteinlegung</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>42</LineIdentifier>
+    <Note>Ausgabe 07.11.2026, Lokales Freiberg, Seite 21: Stadtratssitzung</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261107-01</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-07</StartDate><EndDate>2026-11-07</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Aufmacherbild</Name><SellerIdentifier>HL-AUF</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Freiberg</Value></Attribute><Attribute><Name>Motiv</Name><Value>Stadtratssitzung</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>43</LineIdentifier>
+    <Note>Ausgabe 07.11.2026, Lokales Döbeln, Seite 4: Schulkonzert</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261107-02</ObjectIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>150.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-07</StartDate><EndDate>2026-11-07</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>12.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Online-Bildergalerie, je Bild</Name><SellerIdentifier>HL-ONL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Döbeln</Value></Attribute><Attribute><Name>Motiv</Name><Value>Schulkonzert</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>44</LineIdentifier>
+    <Note>Ausgabe 07.11.2026, Sport regional, Seite 6: Weihnachtsmarkt Aufbau</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261107-03</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>38.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-07</StartDate><EndDate>2026-11-07</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>38.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild einspaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Sport regional</Value></Attribute><Attribute><Name>Motiv</Name><Value>Weihnachtsmarkt Aufbau</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>45</LineIdentifier>
+    <Note>Ausgabe 07.11.2026, Lokales Döbeln, Seite 10: Adventsbasar</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261107-04</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>38.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-07</StartDate><EndDate>2026-11-07</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>38.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild einspaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Döbeln</Value></Attribute><Attribute><Name>Motiv</Name><Value>Adventsbasar</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>46</LineIdentifier>
+    <Note>Ausgabe 07.11.2026, Wirtschaft, Seite 18: Adventsbasar</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261107-05</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>38.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-07</StartDate><EndDate>2026-11-07</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>38.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild einspaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Wirtschaft</Value></Attribute><Attribute><Name>Motiv</Name><Value>Adventsbasar</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>47</LineIdentifier>
+    <Note>Ausgabe 07.11.2026, Sport regional, Seite 3: Bergparade</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261107-06</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>72.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-07</StartDate><EndDate>2026-11-07</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild dreispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Sport regional</Value></Attribute><Attribute><Name>Motiv</Name><Value>Bergparade</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>48</LineIdentifier>
+    <Note>Ausgabe 07.11.2026, Lokales Freiberg, Seite 20: Bergparade</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261107-07</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-07</StartDate><EndDate>2026-11-07</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Aufmacherbild</Name><SellerIdentifier>HL-AUF</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Freiberg</Value></Attribute><Attribute><Name>Motiv</Name><Value>Bergparade</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>49</LineIdentifier>
+    <Note>Ausgabe 07.11.2026, Lokales Döbeln, Seite 14: Theaterpremiere</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261107-08</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>165.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-07</StartDate><EndDate>2026-11-07</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>165.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Titelbild</Name><SellerIdentifier>HL-TIT</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Döbeln</Value></Attribute><Attribute><Name>Motiv</Name><Value>Theaterpremiere</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>50</LineIdentifier>
+    <Note>Ausgabe 07.11.2026, Wirtschaft, Seite 17: Bergparade</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261107-09</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>72.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-07</StartDate><EndDate>2026-11-07</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild dreispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Wirtschaft</Value></Attribute><Attribute><Name>Motiv</Name><Value>Bergparade</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>51</LineIdentifier>
+    <Note>Ausgabe 07.11.2026, Lokales Freiberg, Seite 19: Feuerwehreinsatz</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261107-10</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>55.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-07</StartDate><EndDate>2026-11-07</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>55.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild zweispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Freiberg</Value></Attribute><Attribute><Name>Motiv</Name><Value>Feuerwehreinsatz</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>52</LineIdentifier>
+    <Note>Termin 07.11.2026, Hin- und Rückfahrt</Note>
+    <Quantity>57</Quantity>
+    <UnitCode>KMT</UnitCode>
+    <NetAmount>23.94</NetAmount>
+    <BillingPeriod><StartDate>2026-11-07</StartDate><EndDate>2026-11-07</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.42</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Fahrtkosten Pkw</Name><SellerIdentifier>HL-KM</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>53</LineIdentifier>
+    <Note>Ausgabe 09.11.2026, Lokales Döbeln, Seite 13: Schulkonzert</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261109-01</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-09</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Aufmacherbild</Name><SellerIdentifier>HL-AUF</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Döbeln</Value></Attribute><Attribute><Name>Motiv</Name><Value>Schulkonzert</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>54</LineIdentifier>
+    <Note>Ausgabe 09.11.2026, Lokales Freiberg, Seite 4: Adventsbasar</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261109-02</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>38.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-09</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>38.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild einspaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Freiberg</Value></Attribute><Attribute><Name>Motiv</Name><Value>Adventsbasar</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>55</LineIdentifier>
+    <Note>Ausgabe 09.11.2026, Sport regional, Seite 20: Schulkonzert</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261109-03</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>165.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-09</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>165.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Titelbild</Name><SellerIdentifier>HL-TIT</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Sport regional</Value></Attribute><Attribute><Name>Motiv</Name><Value>Schulkonzert</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>56</LineIdentifier>
+    <Note>Ausgabe 09.11.2026, Wirtschaft, Seite 19: Feuerwehreinsatz</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261109-04</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>72.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-09</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild dreispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Wirtschaft</Value></Attribute><Attribute><Name>Motiv</Name><Value>Feuerwehreinsatz</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>57</LineIdentifier>
+    <Note>Ausgabe 09.11.2026, Wirtschaft, Seite 15: Firmenjubiläum</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261109-05</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>72.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-09</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild dreispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Wirtschaft</Value></Attribute><Attribute><Name>Motiv</Name><Value>Firmenjubiläum</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>58</LineIdentifier>
+    <Note>Ausgabe 09.11.2026, Kultur, Seite 17: Kreistag</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261109-06</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>165.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-09</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>165.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Titelbild</Name><SellerIdentifier>HL-TIT</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Kultur</Value></Attribute><Attribute><Name>Motiv</Name><Value>Kreistag</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>59</LineIdentifier>
+    <Note>Ausgabe 09.11.2026, Lokales Döbeln, Seite 4: Bergparade</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261109-07</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-09</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Aufmacherbild</Name><SellerIdentifier>HL-AUF</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Döbeln</Value></Attribute><Attribute><Name>Motiv</Name><Value>Bergparade</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>60</LineIdentifier>
+    <Note>Ausgabe 09.11.2026, Kultur, Seite 7: Weihnachtsmarkt Aufbau</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261109-08</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-09</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Aufmacherbild</Name><SellerIdentifier>HL-AUF</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Kultur</Value></Attribute><Attribute><Name>Motiv</Name><Value>Weihnachtsmarkt Aufbau</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>61</LineIdentifier>
+    <Note>Ausgabe 09.11.2026, Kultur, Seite 21: Theaterpremiere</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261109-09</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>55.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-09</StartDate><EndDate>2026-11-09</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>55.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild zweispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Kultur</Value></Attribute><Attribute><Name>Motiv</Name><Value>Theaterpremiere</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>62</LineIdentifier>
+    <Note>Ausgabe 10.11.2026, Lokales Freiberg, Seite 17: Schulkonzert</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261110-01</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-10</StartDate><EndDate>2026-11-10</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Aufmacherbild</Name><SellerIdentifier>HL-AUF</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Freiberg</Value></Attribute><Attribute><Name>Motiv</Name><Value>Schulkonzert</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>63</LineIdentifier>
+    <Note>Ausgabe 10.11.2026, Lokales Freiberg, Seite 21: Kreistag</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261110-02</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>38.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-10</StartDate><EndDate>2026-11-10</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>38.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild einspaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Freiberg</Value></Attribute><Attribute><Name>Motiv</Name><Value>Kreistag</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>64</LineIdentifier>
+    <Note>Ausgabe 10.11.2026, Lokales Freiberg, Seite 11: Theaterpremiere</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261110-03</ObjectIdentifier>
+    <Quantity>5</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>62.50</NetAmount>
+    <BillingPeriod><StartDate>2026-11-10</StartDate><EndDate>2026-11-10</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>12.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Online-Bildergalerie, je Bild</Name><SellerIdentifier>HL-ONL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Freiberg</Value></Attribute><Attribute><Name>Motiv</Name><Value>Theaterpremiere</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>65</LineIdentifier>
+    <Note>Ausgabe 10.11.2026, Wirtschaft, Seite 11: Feuerwehreinsatz</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261110-04</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>38.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-10</StartDate><EndDate>2026-11-10</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>38.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild einspaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Wirtschaft</Value></Attribute><Attribute><Name>Motiv</Name><Value>Feuerwehreinsatz</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>66</LineIdentifier>
+    <Note>Ausgabe 10.11.2026, Lokales Freiberg, Seite 22: Feuerwehreinsatz</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261110-05</ObjectIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>150.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-10</StartDate><EndDate>2026-11-10</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>12.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Online-Bildergalerie, je Bild</Name><SellerIdentifier>HL-ONL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Freiberg</Value></Attribute><Attribute><Name>Motiv</Name><Value>Feuerwehreinsatz</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>67</LineIdentifier>
+    <Note>Ausgabe 10.11.2026, Lokales Döbeln, Seite 9: Handball Oberliga</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261110-06</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-10</StartDate><EndDate>2026-11-10</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Aufmacherbild</Name><SellerIdentifier>HL-AUF</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Döbeln</Value></Attribute><Attribute><Name>Motiv</Name><Value>Handball Oberliga</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>68</LineIdentifier>
+    <Note>Ausgabe 10.11.2026, Wirtschaft, Seite 22: Eishockey Nachwuchs</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261110-07</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>55.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-10</StartDate><EndDate>2026-11-10</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>55.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild zweispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Wirtschaft</Value></Attribute><Attribute><Name>Motiv</Name><Value>Eishockey Nachwuchs</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>69</LineIdentifier>
+    <Note>Ausgabe 10.11.2026, Sport regional, Seite 8: Grundsteinlegung</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261110-08</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>55.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-10</StartDate><EndDate>2026-11-10</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>55.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild zweispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Sport regional</Value></Attribute><Attribute><Name>Motiv</Name><Value>Grundsteinlegung</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>70</LineIdentifier>
+    <Note>Ausgabe 10.11.2026, Wirtschaft, Seite 12: Eishockey Nachwuchs</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261110-09</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>55.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-10</StartDate><EndDate>2026-11-10</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>55.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild zweispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Wirtschaft</Value></Attribute><Attribute><Name>Motiv</Name><Value>Eishockey Nachwuchs</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>71</LineIdentifier>
+    <Note>Ausgabe 10.11.2026, Lokales Döbeln, Seite 20: Feuerwehreinsatz</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261110-10</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>55.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-10</StartDate><EndDate>2026-11-10</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>55.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild zweispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Döbeln</Value></Attribute><Attribute><Name>Motiv</Name><Value>Feuerwehreinsatz</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>72</LineIdentifier>
+    <Note>Ausgabe 11.11.2026, Wirtschaft, Seite 21: Bergparade</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261111-01</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-11</StartDate><EndDate>2026-11-11</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Aufmacherbild</Name><SellerIdentifier>HL-AUF</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Wirtschaft</Value></Attribute><Attribute><Name>Motiv</Name><Value>Bergparade</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>73</LineIdentifier>
+    <Note>Ausgabe 11.11.2026, Sport regional, Seite 12: Firmenjubiläum</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261111-02</ObjectIdentifier>
+    <Quantity>5</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>62.50</NetAmount>
+    <BillingPeriod><StartDate>2026-11-11</StartDate><EndDate>2026-11-11</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>12.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Online-Bildergalerie, je Bild</Name><SellerIdentifier>HL-ONL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Sport regional</Value></Attribute><Attribute><Name>Motiv</Name><Value>Firmenjubiläum</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>74</LineIdentifier>
+    <Note>Ausgabe 11.11.2026, Sport regional, Seite 19: Kreistag</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261111-03</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>55.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-11</StartDate><EndDate>2026-11-11</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>55.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild zweispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Sport regional</Value></Attribute><Attribute><Name>Motiv</Name><Value>Kreistag</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>75</LineIdentifier>
+    <Note>Ausgabe 11.11.2026, Lokales Freiberg, Seite 9: Grundsteinlegung</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261111-04</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-11</StartDate><EndDate>2026-11-11</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Aufmacherbild</Name><SellerIdentifier>HL-AUF</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Freiberg</Value></Attribute><Attribute><Name>Motiv</Name><Value>Grundsteinlegung</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>76</LineIdentifier>
+    <Note>Ausgabe 11.11.2026, Lokales Döbeln, Seite 16: Adventsbasar</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261111-05</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-11</StartDate><EndDate>2026-11-11</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Aufmacherbild</Name><SellerIdentifier>HL-AUF</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Döbeln</Value></Attribute><Attribute><Name>Motiv</Name><Value>Adventsbasar</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>77</LineIdentifier>
+    <Note>Ausgabe 11.11.2026, Sport regional, Seite 20: Firmenjubiläum</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261111-06</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>55.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-11</StartDate><EndDate>2026-11-11</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>55.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild zweispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Sport regional</Value></Attribute><Attribute><Name>Motiv</Name><Value>Firmenjubiläum</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>78</LineIdentifier>
+    <Note>Ausgabe 11.11.2026, Kultur, Seite 4: Firmenjubiläum</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261111-07</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>38.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-11</StartDate><EndDate>2026-11-11</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>38.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild einspaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Kultur</Value></Attribute><Attribute><Name>Motiv</Name><Value>Firmenjubiläum</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>79</LineIdentifier>
+    <Note>Ausgabe 11.11.2026, Wirtschaft, Seite 5: Grundsteinlegung</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261111-08</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>72.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-11</StartDate><EndDate>2026-11-11</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild dreispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Wirtschaft</Value></Attribute><Attribute><Name>Motiv</Name><Value>Grundsteinlegung</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>80</LineIdentifier>
+    <Note>Ausgabe 12.11.2026, Lokales Döbeln, Seite 16: Feuerwehreinsatz</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261112-01</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-12</StartDate><EndDate>2026-11-12</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Aufmacherbild</Name><SellerIdentifier>HL-AUF</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Döbeln</Value></Attribute><Attribute><Name>Motiv</Name><Value>Feuerwehreinsatz</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>81</LineIdentifier>
+    <Note>Ausgabe 12.11.2026, Lokales Freiberg, Seite 19: Firmenjubiläum</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261112-02</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>165.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-12</StartDate><EndDate>2026-11-12</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>165.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Titelbild</Name><SellerIdentifier>HL-TIT</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Freiberg</Value></Attribute><Attribute><Name>Motiv</Name><Value>Firmenjubiläum</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>82</LineIdentifier>
+    <Note>Ausgabe 12.11.2026, Kultur, Seite 13: Handball Oberliga</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261112-03</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>165.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-12</StartDate><EndDate>2026-11-12</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>165.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Titelbild</Name><SellerIdentifier>HL-TIT</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Kultur</Value></Attribute><Attribute><Name>Motiv</Name><Value>Handball Oberliga</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>83</LineIdentifier>
+    <Note>Ausgabe 12.11.2026, Lokales Freiberg, Seite 17: Grundsteinlegung</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261112-04</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-12</StartDate><EndDate>2026-11-12</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Aufmacherbild</Name><SellerIdentifier>HL-AUF</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Freiberg</Value></Attribute><Attribute><Name>Motiv</Name><Value>Grundsteinlegung</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>84</LineIdentifier>
+    <Note>Ausgabe 12.11.2026, Kultur, Seite 22: Theaterpremiere</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261112-05</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-12</StartDate><EndDate>2026-11-12</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Aufmacherbild</Name><SellerIdentifier>HL-AUF</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Kultur</Value></Attribute><Attribute><Name>Motiv</Name><Value>Theaterpremiere</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>85</LineIdentifier>
+    <Note>Ausgabe 12.11.2026, Lokales Döbeln, Seite 20: Bergparade</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261112-06</ObjectIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>150.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-12</StartDate><EndDate>2026-11-12</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>12.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Online-Bildergalerie, je Bild</Name><SellerIdentifier>HL-ONL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Döbeln</Value></Attribute><Attribute><Name>Motiv</Name><Value>Bergparade</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>86</LineIdentifier>
+    <Note>Ausgabe 12.11.2026, Lokales Freiberg, Seite 19: Feuerwehreinsatz</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261112-07</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>55.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-12</StartDate><EndDate>2026-11-12</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>55.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild zweispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Freiberg</Value></Attribute><Attribute><Name>Motiv</Name><Value>Feuerwehreinsatz</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>87</LineIdentifier>
+    <Note>Ausgabe 12.11.2026, Lokales Freiberg, Seite 6: Weihnachtsmarkt Aufbau</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261112-08</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>72.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-12</StartDate><EndDate>2026-11-12</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild dreispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Freiberg</Value></Attribute><Attribute><Name>Motiv</Name><Value>Weihnachtsmarkt Aufbau</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>88</LineIdentifier>
+    <Note>Ausgabe 12.11.2026, Kultur, Seite 21: Handball Oberliga</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261112-09</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>55.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-12</StartDate><EndDate>2026-11-12</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>55.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild zweispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Kultur</Value></Attribute><Attribute><Name>Motiv</Name><Value>Handball Oberliga</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>89</LineIdentifier>
+    <Note>Ausgabe 13.11.2026, Lokales Freiberg, Seite 17: Handball Oberliga</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261113-01</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-13</StartDate><EndDate>2026-11-13</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Aufmacherbild</Name><SellerIdentifier>HL-AUF</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Freiberg</Value></Attribute><Attribute><Name>Motiv</Name><Value>Handball Oberliga</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>90</LineIdentifier>
+    <Note>Ausgabe 13.11.2026, Lokales Freiberg, Seite 11: Handball Oberliga</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261113-02</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>72.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-13</StartDate><EndDate>2026-11-13</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild dreispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Freiberg</Value></Attribute><Attribute><Name>Motiv</Name><Value>Handball Oberliga</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>91</LineIdentifier>
+    <Note>Ausgabe 13.11.2026, Kultur, Seite 4: Grundsteinlegung</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261113-03</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>55.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-13</StartDate><EndDate>2026-11-13</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>55.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild zweispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Kultur</Value></Attribute><Attribute><Name>Motiv</Name><Value>Grundsteinlegung</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>92</LineIdentifier>
+    <Note>Ausgabe 13.11.2026, Lokales Freiberg, Seite 21: Weihnachtsmarkt Aufbau</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261113-04</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>55.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-13</StartDate><EndDate>2026-11-13</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>55.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild zweispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Freiberg</Value></Attribute><Attribute><Name>Motiv</Name><Value>Weihnachtsmarkt Aufbau</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>93</LineIdentifier>
+    <Note>Ausgabe 13.11.2026, Wirtschaft, Seite 4: Grundsteinlegung</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261113-05</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>72.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-13</StartDate><EndDate>2026-11-13</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild dreispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Wirtschaft</Value></Attribute><Attribute><Name>Motiv</Name><Value>Grundsteinlegung</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>94</LineIdentifier>
+    <Note>Ausgabe 13.11.2026, Lokales Freiberg, Seite 5: Handball Oberliga</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261113-06</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-13</StartDate><EndDate>2026-11-13</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Aufmacherbild</Name><SellerIdentifier>HL-AUF</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Freiberg</Value></Attribute><Attribute><Name>Motiv</Name><Value>Handball Oberliga</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>95</LineIdentifier>
+    <Note>Ausgabe 13.11.2026, Sport regional, Seite 21: Theaterpremiere</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261113-07</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>38.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-13</StartDate><EndDate>2026-11-13</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>38.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild einspaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Sport regional</Value></Attribute><Attribute><Name>Motiv</Name><Value>Theaterpremiere</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>96</LineIdentifier>
+    <Note>Ausgabe 13.11.2026, Kultur, Seite 7: Eishockey Nachwuchs</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261113-08</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>38.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-13</StartDate><EndDate>2026-11-13</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>38.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild einspaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Kultur</Value></Attribute><Attribute><Name>Motiv</Name><Value>Eishockey Nachwuchs</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>97</LineIdentifier>
+    <Note>Ausgabe 13.11.2026, Kultur, Seite 8: Feuerwehreinsatz</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261113-09</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>55.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-13</StartDate><EndDate>2026-11-13</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>55.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild zweispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Kultur</Value></Attribute><Attribute><Name>Motiv</Name><Value>Feuerwehreinsatz</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>98</LineIdentifier>
+    <Note>Ausgabe 14.11.2026, Lokales Freiberg, Seite 6: Kreistag</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261114-01</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-14</StartDate><EndDate>2026-11-14</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Aufmacherbild</Name><SellerIdentifier>HL-AUF</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Freiberg</Value></Attribute><Attribute><Name>Motiv</Name><Value>Kreistag</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>99</LineIdentifier>
+    <Note>Ausgabe 14.11.2026, Lokales Döbeln, Seite 16: Eishockey Nachwuchs</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261114-02</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>165.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-14</StartDate><EndDate>2026-11-14</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>165.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Titelbild</Name><SellerIdentifier>HL-TIT</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Döbeln</Value></Attribute><Attribute><Name>Motiv</Name><Value>Eishockey Nachwuchs</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>100</LineIdentifier>
+    <Note>Ausgabe 14.11.2026, Lokales Freiberg, Seite 16: Kreistag</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261114-03</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>165.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-14</StartDate><EndDate>2026-11-14</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>165.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Titelbild</Name><SellerIdentifier>HL-TIT</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Freiberg</Value></Attribute><Attribute><Name>Motiv</Name><Value>Kreistag</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>101</LineIdentifier>
+    <Note>Ausgabe 14.11.2026, Kultur, Seite 22: Bergparade</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261114-04</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-14</StartDate><EndDate>2026-11-14</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Aufmacherbild</Name><SellerIdentifier>HL-AUF</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Kultur</Value></Attribute><Attribute><Name>Motiv</Name><Value>Bergparade</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>102</LineIdentifier>
+    <Note>Ausgabe 14.11.2026, Sport regional, Seite 14: Adventsbasar</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261114-05</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-14</StartDate><EndDate>2026-11-14</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Aufmacherbild</Name><SellerIdentifier>HL-AUF</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Sport regional</Value></Attribute><Attribute><Name>Motiv</Name><Value>Adventsbasar</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>103</LineIdentifier>
+    <Note>Ausgabe 14.11.2026, Kultur, Seite 13: Stadtratssitzung</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261114-06</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-14</StartDate><EndDate>2026-11-14</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Aufmacherbild</Name><SellerIdentifier>HL-AUF</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Kultur</Value></Attribute><Attribute><Name>Motiv</Name><Value>Stadtratssitzung</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>104</LineIdentifier>
+    <Note>Ausgabe 14.11.2026, Lokales Döbeln, Seite 13: Adventsbasar</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261114-07</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>55.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-14</StartDate><EndDate>2026-11-14</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>55.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild zweispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Döbeln</Value></Attribute><Attribute><Name>Motiv</Name><Value>Adventsbasar</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>105</LineIdentifier>
+    <Note>Ausgabe 14.11.2026, Lokales Freiberg, Seite 7: Stadtratssitzung</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261114-08</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>55.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-14</StartDate><EndDate>2026-11-14</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>55.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild zweispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Freiberg</Value></Attribute><Attribute><Name>Motiv</Name><Value>Stadtratssitzung</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>106</LineIdentifier>
+    <Note>Ausgabe 14.11.2026, Lokales Freiberg, Seite 20: Feuerwehreinsatz</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261114-09</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>165.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-14</StartDate><EndDate>2026-11-14</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>165.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Titelbild</Name><SellerIdentifier>HL-TIT</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Freiberg</Value></Attribute><Attribute><Name>Motiv</Name><Value>Feuerwehreinsatz</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>107</LineIdentifier>
+    <Note>Ausgabe 14.11.2026, Kultur, Seite 4: Firmenjubiläum</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261114-10</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-14</StartDate><EndDate>2026-11-14</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Aufmacherbild</Name><SellerIdentifier>HL-AUF</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Kultur</Value></Attribute><Attribute><Name>Motiv</Name><Value>Firmenjubiläum</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>108</LineIdentifier>
+    <Note>Ausgabe 16.11.2026, Lokales Döbeln, Seite 13: Grundsteinlegung</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261116-01</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-16</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Aufmacherbild</Name><SellerIdentifier>HL-AUF</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Döbeln</Value></Attribute><Attribute><Name>Motiv</Name><Value>Grundsteinlegung</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>109</LineIdentifier>
+    <Note>Ausgabe 16.11.2026, Sport regional, Seite 5: Handball Oberliga</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261116-02</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>55.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-16</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>55.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild zweispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Sport regional</Value></Attribute><Attribute><Name>Motiv</Name><Value>Handball Oberliga</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>110</LineIdentifier>
+    <Note>Ausgabe 16.11.2026, Lokales Freiberg, Seite 21: Weihnachtsmarkt Aufbau</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261116-03</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>55.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-16</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>55.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild zweispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Freiberg</Value></Attribute><Attribute><Name>Motiv</Name><Value>Weihnachtsmarkt Aufbau</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>111</LineIdentifier>
+    <Note>Ausgabe 16.11.2026, Lokales Freiberg, Seite 20: Schulkonzert</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261116-04</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-16</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Aufmacherbild</Name><SellerIdentifier>HL-AUF</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Freiberg</Value></Attribute><Attribute><Name>Motiv</Name><Value>Schulkonzert</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>112</LineIdentifier>
+    <Note>Ausgabe 16.11.2026, Kultur, Seite 3: Handball Oberliga</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261116-05</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>72.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-16</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild dreispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Kultur</Value></Attribute><Attribute><Name>Motiv</Name><Value>Handball Oberliga</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>113</LineIdentifier>
+    <Note>Ausgabe 16.11.2026, Kultur, Seite 6: Bergparade</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261116-06</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-16</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Aufmacherbild</Name><SellerIdentifier>HL-AUF</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Kultur</Value></Attribute><Attribute><Name>Motiv</Name><Value>Bergparade</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>114</LineIdentifier>
+    <Note>Ausgabe 16.11.2026, Lokales Freiberg, Seite 16: Handball Oberliga</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261116-07</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>38.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-16</StartDate><EndDate>2026-11-16</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>38.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild einspaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Freiberg</Value></Attribute><Attribute><Name>Motiv</Name><Value>Handball Oberliga</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>115</LineIdentifier>
+    <Note>Ausgabe 17.11.2026, Lokales Freiberg, Seite 4: Firmenjubiläum</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261117-01</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-17</StartDate><EndDate>2026-11-17</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Aufmacherbild</Name><SellerIdentifier>HL-AUF</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Freiberg</Value></Attribute><Attribute><Name>Motiv</Name><Value>Firmenjubiläum</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>116</LineIdentifier>
+    <Note>Ausgabe 17.11.2026, Lokales Döbeln, Seite 22: Weihnachtsmarkt Aufbau</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261117-02</ObjectIdentifier>
+    <Quantity>5</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>62.50</NetAmount>
+    <BillingPeriod><StartDate>2026-11-17</StartDate><EndDate>2026-11-17</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>12.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Online-Bildergalerie, je Bild</Name><SellerIdentifier>HL-ONL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Döbeln</Value></Attribute><Attribute><Name>Motiv</Name><Value>Weihnachtsmarkt Aufbau</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>117</LineIdentifier>
+    <Note>Ausgabe 17.11.2026, Lokales Freiberg, Seite 8: Schulkonzert</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261117-03</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>55.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-17</StartDate><EndDate>2026-11-17</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>55.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild zweispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Freiberg</Value></Attribute><Attribute><Name>Motiv</Name><Value>Schulkonzert</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>118</LineIdentifier>
+    <Note>Ausgabe 17.11.2026, Lokales Döbeln, Seite 10: Bergparade</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261117-04</ObjectIdentifier>
+    <Quantity>7</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>87.50</NetAmount>
+    <BillingPeriod><StartDate>2026-11-17</StartDate><EndDate>2026-11-17</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>12.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Online-Bildergalerie, je Bild</Name><SellerIdentifier>HL-ONL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Döbeln</Value></Attribute><Attribute><Name>Motiv</Name><Value>Bergparade</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>119</LineIdentifier>
+    <Note>Ausgabe 17.11.2026, Wirtschaft, Seite 9: Schulkonzert</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261117-05</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>55.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-17</StartDate><EndDate>2026-11-17</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>55.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild zweispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Wirtschaft</Value></Attribute><Attribute><Name>Motiv</Name><Value>Schulkonzert</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>120</LineIdentifier>
+    <Note>Ausgabe 17.11.2026, Lokales Döbeln, Seite 21: Weihnachtsmarkt Aufbau</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261117-06</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>165.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-17</StartDate><EndDate>2026-11-17</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>165.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Titelbild</Name><SellerIdentifier>HL-TIT</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Döbeln</Value></Attribute><Attribute><Name>Motiv</Name><Value>Weihnachtsmarkt Aufbau</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>121</LineIdentifier>
+    <Note>Ausgabe 17.11.2026, Sport regional, Seite 20: Firmenjubiläum</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261117-07</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>72.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-17</StartDate><EndDate>2026-11-17</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild dreispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Sport regional</Value></Attribute><Attribute><Name>Motiv</Name><Value>Firmenjubiläum</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>122</LineIdentifier>
+    <Note>Ausgabe 17.11.2026, Sport regional, Seite 12: Schulkonzert</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261117-08</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-17</StartDate><EndDate>2026-11-17</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Aufmacherbild</Name><SellerIdentifier>HL-AUF</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Sport regional</Value></Attribute><Attribute><Name>Motiv</Name><Value>Schulkonzert</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>123</LineIdentifier>
+    <Note>Ausgabe 17.11.2026, Wirtschaft, Seite 3: Weihnachtsmarkt Aufbau</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261117-09</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>55.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-17</StartDate><EndDate>2026-11-17</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>55.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild zweispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Wirtschaft</Value></Attribute><Attribute><Name>Motiv</Name><Value>Weihnachtsmarkt Aufbau</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>124</LineIdentifier>
+    <Note>Ausgabe 17.11.2026, Sport regional, Seite 4: Theaterpremiere</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261117-10</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>55.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-17</StartDate><EndDate>2026-11-17</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>55.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild zweispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Sport regional</Value></Attribute><Attribute><Name>Motiv</Name><Value>Theaterpremiere</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>125</LineIdentifier>
+    <Note>Ausgabe 18.11.2026, Sport regional, Seite 14: Schulkonzert</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261118-01</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-18</StartDate><EndDate>2026-11-18</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Aufmacherbild</Name><SellerIdentifier>HL-AUF</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Sport regional</Value></Attribute><Attribute><Name>Motiv</Name><Value>Schulkonzert</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>126</LineIdentifier>
+    <Note>Ausgabe 18.11.2026, Wirtschaft, Seite 17: Kreistag</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261118-02</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>165.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-18</StartDate><EndDate>2026-11-18</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>165.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Titelbild</Name><SellerIdentifier>HL-TIT</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Wirtschaft</Value></Attribute><Attribute><Name>Motiv</Name><Value>Kreistag</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>127</LineIdentifier>
+    <Note>Ausgabe 18.11.2026, Kultur, Seite 11: Grundsteinlegung</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261118-03</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>55.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-18</StartDate><EndDate>2026-11-18</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>55.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild zweispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Kultur</Value></Attribute><Attribute><Name>Motiv</Name><Value>Grundsteinlegung</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>128</LineIdentifier>
+    <Note>Ausgabe 18.11.2026, Kultur, Seite 19: Firmenjubiläum</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261118-04</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-18</StartDate><EndDate>2026-11-18</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Aufmacherbild</Name><SellerIdentifier>HL-AUF</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Kultur</Value></Attribute><Attribute><Name>Motiv</Name><Value>Firmenjubiläum</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>129</LineIdentifier>
+    <Note>Ausgabe 18.11.2026, Lokales Döbeln, Seite 16: Theaterpremiere</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261118-05</ObjectIdentifier>
+    <Quantity>8</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>100.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-18</StartDate><EndDate>2026-11-18</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>12.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Online-Bildergalerie, je Bild</Name><SellerIdentifier>HL-ONL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Döbeln</Value></Attribute><Attribute><Name>Motiv</Name><Value>Theaterpremiere</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>130</LineIdentifier>
+    <Note>Ausgabe 18.11.2026, Sport regional, Seite 19: Grundsteinlegung</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261118-06</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>72.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-18</StartDate><EndDate>2026-11-18</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild dreispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Sport regional</Value></Attribute><Attribute><Name>Motiv</Name><Value>Grundsteinlegung</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>131</LineIdentifier>
+    <Note>Ausgabe 18.11.2026, Sport regional, Seite 6: Bergparade</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261118-07</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>55.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-18</StartDate><EndDate>2026-11-18</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>55.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild zweispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Sport regional</Value></Attribute><Attribute><Name>Motiv</Name><Value>Bergparade</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>132</LineIdentifier>
+    <Note>Ausgabe 18.11.2026, Wirtschaft, Seite 11: Firmenjubiläum</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261118-08</ObjectIdentifier>
+    <Quantity>5</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>62.50</NetAmount>
+    <BillingPeriod><StartDate>2026-11-18</StartDate><EndDate>2026-11-18</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>12.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Online-Bildergalerie, je Bild</Name><SellerIdentifier>HL-ONL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Wirtschaft</Value></Attribute><Attribute><Name>Motiv</Name><Value>Firmenjubiläum</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>133</LineIdentifier>
+    <Note>Ausgabe 18.11.2026, Kultur, Seite 7: Feuerwehreinsatz</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261118-09</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>72.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-18</StartDate><EndDate>2026-11-18</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild dreispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Kultur</Value></Attribute><Attribute><Name>Motiv</Name><Value>Feuerwehreinsatz</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>134</LineIdentifier>
+    <Note>Ausgabe 18.11.2026, Lokales Döbeln, Seite 4: Firmenjubiläum</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261118-10</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>55.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-18</StartDate><EndDate>2026-11-18</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>55.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild zweispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Döbeln</Value></Attribute><Attribute><Name>Motiv</Name><Value>Firmenjubiläum</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>135</LineIdentifier>
+    <Note>Ausgabe 19.11.2026, Lokales Döbeln, Seite 4: Firmenjubiläum</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261119-01</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-19</StartDate><EndDate>2026-11-19</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Aufmacherbild</Name><SellerIdentifier>HL-AUF</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Döbeln</Value></Attribute><Attribute><Name>Motiv</Name><Value>Firmenjubiläum</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>136</LineIdentifier>
+    <Note>Ausgabe 19.11.2026, Sport regional, Seite 15: Firmenjubiläum</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261119-02</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>38.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-19</StartDate><EndDate>2026-11-19</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>38.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild einspaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Sport regional</Value></Attribute><Attribute><Name>Motiv</Name><Value>Firmenjubiläum</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>137</LineIdentifier>
+    <Note>Ausgabe 19.11.2026, Wirtschaft, Seite 5: Firmenjubiläum</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261119-03</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>72.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-19</StartDate><EndDate>2026-11-19</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild dreispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Wirtschaft</Value></Attribute><Attribute><Name>Motiv</Name><Value>Firmenjubiläum</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>138</LineIdentifier>
+    <Note>Ausgabe 19.11.2026, Wirtschaft, Seite 14: Handball Oberliga</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261119-04</ObjectIdentifier>
+    <Quantity>11</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>137.50</NetAmount>
+    <BillingPeriod><StartDate>2026-11-19</StartDate><EndDate>2026-11-19</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>12.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Online-Bildergalerie, je Bild</Name><SellerIdentifier>HL-ONL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Wirtschaft</Value></Attribute><Attribute><Name>Motiv</Name><Value>Handball Oberliga</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>139</LineIdentifier>
+    <Note>Ausgabe 19.11.2026, Kultur, Seite 18: Firmenjubiläum</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261119-05</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>38.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-19</StartDate><EndDate>2026-11-19</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>38.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild einspaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Kultur</Value></Attribute><Attribute><Name>Motiv</Name><Value>Firmenjubiläum</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>140</LineIdentifier>
+    <Note>Ausgabe 19.11.2026, Kultur, Seite 8: Stadtratssitzung</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261119-06</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-19</StartDate><EndDate>2026-11-19</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Aufmacherbild</Name><SellerIdentifier>HL-AUF</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Kultur</Value></Attribute><Attribute><Name>Motiv</Name><Value>Stadtratssitzung</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>141</LineIdentifier>
+    <Note>Ausgabe 19.11.2026, Sport regional, Seite 3: Grundsteinlegung</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261119-07</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>55.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-19</StartDate><EndDate>2026-11-19</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>55.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild zweispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Sport regional</Value></Attribute><Attribute><Name>Motiv</Name><Value>Grundsteinlegung</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>142</LineIdentifier>
+    <Note>Ausgabe 19.11.2026, Lokales Döbeln, Seite 3: Stadtratssitzung</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261119-08</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>165.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-19</StartDate><EndDate>2026-11-19</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>165.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Titelbild</Name><SellerIdentifier>HL-TIT</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Döbeln</Value></Attribute><Attribute><Name>Motiv</Name><Value>Stadtratssitzung</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>143</LineIdentifier>
+    <Note>Ausgabe 20.11.2026, Wirtschaft, Seite 3: Eishockey Nachwuchs</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261120-01</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-20</StartDate><EndDate>2026-11-20</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Aufmacherbild</Name><SellerIdentifier>HL-AUF</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Wirtschaft</Value></Attribute><Attribute><Name>Motiv</Name><Value>Eishockey Nachwuchs</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>144</LineIdentifier>
+    <Note>Ausgabe 20.11.2026, Sport regional, Seite 13: Kreistag</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261120-02</ObjectIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>150.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-20</StartDate><EndDate>2026-11-20</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>12.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Online-Bildergalerie, je Bild</Name><SellerIdentifier>HL-ONL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Sport regional</Value></Attribute><Attribute><Name>Motiv</Name><Value>Kreistag</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>145</LineIdentifier>
+    <Note>Ausgabe 20.11.2026, Kultur, Seite 19: Stadtratssitzung</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261120-03</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>165.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-20</StartDate><EndDate>2026-11-20</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>165.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Titelbild</Name><SellerIdentifier>HL-TIT</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Kultur</Value></Attribute><Attribute><Name>Motiv</Name><Value>Stadtratssitzung</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>146</LineIdentifier>
+    <Note>Ausgabe 20.11.2026, Kultur, Seite 4: Handball Oberliga</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261120-04</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>165.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-20</StartDate><EndDate>2026-11-20</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>165.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Titelbild</Name><SellerIdentifier>HL-TIT</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Kultur</Value></Attribute><Attribute><Name>Motiv</Name><Value>Handball Oberliga</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>147</LineIdentifier>
+    <Note>Ausgabe 20.11.2026, Sport regional, Seite 8: Kreistag</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261120-05</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>38.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-20</StartDate><EndDate>2026-11-20</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>38.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild einspaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Sport regional</Value></Attribute><Attribute><Name>Motiv</Name><Value>Kreistag</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>148</LineIdentifier>
+    <Note>Ausgabe 20.11.2026, Wirtschaft, Seite 5: Stadtratssitzung</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261120-06</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>55.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-20</StartDate><EndDate>2026-11-20</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>55.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild zweispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Wirtschaft</Value></Attribute><Attribute><Name>Motiv</Name><Value>Stadtratssitzung</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>149</LineIdentifier>
+    <Note>Ausgabe 20.11.2026, Wirtschaft, Seite 21: Firmenjubiläum</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261120-07</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>72.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-20</StartDate><EndDate>2026-11-20</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild dreispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Wirtschaft</Value></Attribute><Attribute><Name>Motiv</Name><Value>Firmenjubiläum</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>150</LineIdentifier>
+    <Note>Ausgabe 20.11.2026, Lokales Freiberg, Seite 19: Handball Oberliga</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261120-08</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>165.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-20</StartDate><EndDate>2026-11-20</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>165.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Titelbild</Name><SellerIdentifier>HL-TIT</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Freiberg</Value></Attribute><Attribute><Name>Motiv</Name><Value>Handball Oberliga</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>151</LineIdentifier>
+    <Note>Ausgabe 20.11.2026, Kultur, Seite 3: Handball Oberliga</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261120-09</ObjectIdentifier>
+    <Quantity>4</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>50.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-20</StartDate><EndDate>2026-11-20</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>12.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Online-Bildergalerie, je Bild</Name><SellerIdentifier>HL-ONL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Kultur</Value></Attribute><Attribute><Name>Motiv</Name><Value>Handball Oberliga</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>152</LineIdentifier>
+    <Note>Ausgabe 20.11.2026, Wirtschaft, Seite 17: Kreistag</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261120-10</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>55.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-20</StartDate><EndDate>2026-11-20</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>55.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild zweispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Wirtschaft</Value></Attribute><Attribute><Name>Motiv</Name><Value>Kreistag</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>153</LineIdentifier>
+    <Note>Ausgabe 21.11.2026, Sport regional, Seite 14: Adventsbasar</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261121-01</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-21</StartDate><EndDate>2026-11-21</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Aufmacherbild</Name><SellerIdentifier>HL-AUF</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Sport regional</Value></Attribute><Attribute><Name>Motiv</Name><Value>Adventsbasar</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>154</LineIdentifier>
+    <Note>Ausgabe 21.11.2026, Wirtschaft, Seite 16: Handball Oberliga</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261121-02</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>165.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-21</StartDate><EndDate>2026-11-21</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>165.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Titelbild</Name><SellerIdentifier>HL-TIT</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Wirtschaft</Value></Attribute><Attribute><Name>Motiv</Name><Value>Handball Oberliga</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>155</LineIdentifier>
+    <Note>Ausgabe 21.11.2026, Wirtschaft, Seite 21: Firmenjubiläum</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261121-03</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>55.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-21</StartDate><EndDate>2026-11-21</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>55.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild zweispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Wirtschaft</Value></Attribute><Attribute><Name>Motiv</Name><Value>Firmenjubiläum</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>156</LineIdentifier>
+    <Note>Ausgabe 21.11.2026, Lokales Döbeln, Seite 9: Weihnachtsmarkt Aufbau</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261121-04</ObjectIdentifier>
+    <Quantity>11</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>137.50</NetAmount>
+    <BillingPeriod><StartDate>2026-11-21</StartDate><EndDate>2026-11-21</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>12.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Online-Bildergalerie, je Bild</Name><SellerIdentifier>HL-ONL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Döbeln</Value></Attribute><Attribute><Name>Motiv</Name><Value>Weihnachtsmarkt Aufbau</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>157</LineIdentifier>
+    <Note>Ausgabe 21.11.2026, Kultur, Seite 7: Firmenjubiläum</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261121-05</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-21</StartDate><EndDate>2026-11-21</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Aufmacherbild</Name><SellerIdentifier>HL-AUF</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Kultur</Value></Attribute><Attribute><Name>Motiv</Name><Value>Firmenjubiläum</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>158</LineIdentifier>
+    <Note>Ausgabe 21.11.2026, Lokales Döbeln, Seite 8: Kreistag</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261121-06</ObjectIdentifier>
+    <Quantity>9</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>112.50</NetAmount>
+    <BillingPeriod><StartDate>2026-11-21</StartDate><EndDate>2026-11-21</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>12.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Online-Bildergalerie, je Bild</Name><SellerIdentifier>HL-ONL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Döbeln</Value></Attribute><Attribute><Name>Motiv</Name><Value>Kreistag</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>159</LineIdentifier>
+    <Note>Ausgabe 21.11.2026, Kultur, Seite 4: Theaterpremiere</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261121-07</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>72.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-21</StartDate><EndDate>2026-11-21</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild dreispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Kultur</Value></Attribute><Attribute><Name>Motiv</Name><Value>Theaterpremiere</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>160</LineIdentifier>
+    <Note>Ausgabe 21.11.2026, Lokales Döbeln, Seite 19: Schulkonzert</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261121-08</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>72.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-21</StartDate><EndDate>2026-11-21</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild dreispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Döbeln</Value></Attribute><Attribute><Name>Motiv</Name><Value>Schulkonzert</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>161</LineIdentifier>
+    <Note>Termin 21.11.2026, Hin- und Rückfahrt</Note>
+    <Quantity>34</Quantity>
+    <UnitCode>KMT</UnitCode>
+    <NetAmount>14.28</NetAmount>
+    <BillingPeriod><StartDate>2026-11-21</StartDate><EndDate>2026-11-21</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.42</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Fahrtkosten Pkw</Name><SellerIdentifier>HL-KM</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>162</LineIdentifier>
+    <Note>Ausgabe 23.11.2026, Kultur, Seite 4: Adventsbasar</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261123-01</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-23</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Aufmacherbild</Name><SellerIdentifier>HL-AUF</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Kultur</Value></Attribute><Attribute><Name>Motiv</Name><Value>Adventsbasar</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>163</LineIdentifier>
+    <Note>Ausgabe 23.11.2026, Lokales Döbeln, Seite 20: Adventsbasar</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261123-02</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>38.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-23</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>38.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild einspaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Döbeln</Value></Attribute><Attribute><Name>Motiv</Name><Value>Adventsbasar</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>164</LineIdentifier>
+    <Note>Ausgabe 23.11.2026, Lokales Döbeln, Seite 21: Eishockey Nachwuchs</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261123-03</ObjectIdentifier>
+    <Quantity>5</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>62.50</NetAmount>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-23</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>12.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Online-Bildergalerie, je Bild</Name><SellerIdentifier>HL-ONL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Döbeln</Value></Attribute><Attribute><Name>Motiv</Name><Value>Eishockey Nachwuchs</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>165</LineIdentifier>
+    <Note>Ausgabe 23.11.2026, Sport regional, Seite 20: Handball Oberliga</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261123-04</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-23</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Aufmacherbild</Name><SellerIdentifier>HL-AUF</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Sport regional</Value></Attribute><Attribute><Name>Motiv</Name><Value>Handball Oberliga</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>166</LineIdentifier>
+    <Note>Ausgabe 23.11.2026, Kultur, Seite 12: Weihnachtsmarkt Aufbau</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261123-05</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>55.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-23</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>55.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild zweispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Kultur</Value></Attribute><Attribute><Name>Motiv</Name><Value>Weihnachtsmarkt Aufbau</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>167</LineIdentifier>
+    <Note>Ausgabe 23.11.2026, Wirtschaft, Seite 19: Handball Oberliga</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261123-06</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>72.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-23</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild dreispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Wirtschaft</Value></Attribute><Attribute><Name>Motiv</Name><Value>Handball Oberliga</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>168</LineIdentifier>
+    <Note>Ausgabe 23.11.2026, Lokales Freiberg, Seite 14: Feuerwehreinsatz</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261123-07</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>55.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-23</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>55.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild zweispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Freiberg</Value></Attribute><Attribute><Name>Motiv</Name><Value>Feuerwehreinsatz</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>169</LineIdentifier>
+    <Note>Ausgabe 23.11.2026, Sport regional, Seite 19: Feuerwehreinsatz</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261123-08</ObjectIdentifier>
+    <Quantity>7</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>87.50</NetAmount>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-23</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>12.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Online-Bildergalerie, je Bild</Name><SellerIdentifier>HL-ONL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Sport regional</Value></Attribute><Attribute><Name>Motiv</Name><Value>Feuerwehreinsatz</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>170</LineIdentifier>
+    <Note>Ausgabe 23.11.2026, Kultur, Seite 11: Schulkonzert</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261123-09</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>38.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-23</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>38.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild einspaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Kultur</Value></Attribute><Attribute><Name>Motiv</Name><Value>Schulkonzert</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>171</LineIdentifier>
+    <Note>Ausgabe 23.11.2026, Wirtschaft, Seite 17: Schulkonzert</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261123-10</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>165.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-23</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>165.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Titelbild</Name><SellerIdentifier>HL-TIT</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Wirtschaft</Value></Attribute><Attribute><Name>Motiv</Name><Value>Schulkonzert</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>172</LineIdentifier>
+    <Note>Termin 23.11.2026, Hin- und Rückfahrt</Note>
+    <Quantity>40</Quantity>
+    <UnitCode>KMT</UnitCode>
+    <NetAmount>16.80</NetAmount>
+    <BillingPeriod><StartDate>2026-11-23</StartDate><EndDate>2026-11-23</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.42</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Fahrtkosten Pkw</Name><SellerIdentifier>HL-KM</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>173</LineIdentifier>
+    <Note>Ausgabe 24.11.2026, Lokales Freiberg, Seite 19: Feuerwehreinsatz</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261124-01</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-24</StartDate><EndDate>2026-11-24</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Aufmacherbild</Name><SellerIdentifier>HL-AUF</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Freiberg</Value></Attribute><Attribute><Name>Motiv</Name><Value>Feuerwehreinsatz</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>174</LineIdentifier>
+    <Note>Ausgabe 24.11.2026, Lokales Freiberg, Seite 17: Bergparade</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261124-02</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>165.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-24</StartDate><EndDate>2026-11-24</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>165.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Titelbild</Name><SellerIdentifier>HL-TIT</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Freiberg</Value></Attribute><Attribute><Name>Motiv</Name><Value>Bergparade</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>175</LineIdentifier>
+    <Note>Ausgabe 24.11.2026, Kultur, Seite 8: Feuerwehreinsatz</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261124-03</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>55.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-24</StartDate><EndDate>2026-11-24</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>55.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild zweispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Kultur</Value></Attribute><Attribute><Name>Motiv</Name><Value>Feuerwehreinsatz</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>176</LineIdentifier>
+    <Note>Ausgabe 24.11.2026, Sport regional, Seite 7: Firmenjubiläum</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261124-04</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>55.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-24</StartDate><EndDate>2026-11-24</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>55.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild zweispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Sport regional</Value></Attribute><Attribute><Name>Motiv</Name><Value>Firmenjubiläum</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>177</LineIdentifier>
+    <Note>Ausgabe 24.11.2026, Lokales Döbeln, Seite 11: Kreistag</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261124-05</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>165.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-24</StartDate><EndDate>2026-11-24</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>165.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Titelbild</Name><SellerIdentifier>HL-TIT</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Döbeln</Value></Attribute><Attribute><Name>Motiv</Name><Value>Kreistag</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>178</LineIdentifier>
+    <Note>Ausgabe 24.11.2026, Lokales Freiberg, Seite 12: Adventsbasar</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261124-06</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>38.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-24</StartDate><EndDate>2026-11-24</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>38.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild einspaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Freiberg</Value></Attribute><Attribute><Name>Motiv</Name><Value>Adventsbasar</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>179</LineIdentifier>
+    <Note>Ausgabe 24.11.2026, Sport regional, Seite 13: Feuerwehreinsatz</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261124-07</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-24</StartDate><EndDate>2026-11-24</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Aufmacherbild</Name><SellerIdentifier>HL-AUF</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Sport regional</Value></Attribute><Attribute><Name>Motiv</Name><Value>Feuerwehreinsatz</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>180</LineIdentifier>
+    <Note>Termin 24.11.2026, Hin- und Rückfahrt</Note>
+    <Quantity>58</Quantity>
+    <UnitCode>KMT</UnitCode>
+    <NetAmount>24.36</NetAmount>
+    <BillingPeriod><StartDate>2026-11-24</StartDate><EndDate>2026-11-24</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.42</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Fahrtkosten Pkw</Name><SellerIdentifier>HL-KM</SellerIdentifier></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>181</LineIdentifier>
+    <Note>Ausgabe 25.11.2026, Sport regional, Seite 6: Stadtratssitzung</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261125-01</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-25</StartDate><EndDate>2026-11-25</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Aufmacherbild</Name><SellerIdentifier>HL-AUF</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Sport regional</Value></Attribute><Attribute><Name>Motiv</Name><Value>Stadtratssitzung</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>182</LineIdentifier>
+    <Note>Ausgabe 25.11.2026, Kultur, Seite 15: Adventsbasar</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261125-02</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>165.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-25</StartDate><EndDate>2026-11-25</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>165.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Titelbild</Name><SellerIdentifier>HL-TIT</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Kultur</Value></Attribute><Attribute><Name>Motiv</Name><Value>Adventsbasar</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>183</LineIdentifier>
+    <Note>Ausgabe 25.11.2026, Wirtschaft, Seite 12: Schulkonzert</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261125-03</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>38.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-25</StartDate><EndDate>2026-11-25</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>38.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild einspaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Wirtschaft</Value></Attribute><Attribute><Name>Motiv</Name><Value>Schulkonzert</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>184</LineIdentifier>
+    <Note>Ausgabe 25.11.2026, Wirtschaft, Seite 18: Kreistag</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261125-04</ObjectIdentifier>
+    <Quantity>5</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>62.50</NetAmount>
+    <BillingPeriod><StartDate>2026-11-25</StartDate><EndDate>2026-11-25</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>12.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Online-Bildergalerie, je Bild</Name><SellerIdentifier>HL-ONL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Wirtschaft</Value></Attribute><Attribute><Name>Motiv</Name><Value>Kreistag</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>185</LineIdentifier>
+    <Note>Ausgabe 25.11.2026, Wirtschaft, Seite 14: Handball Oberliga</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261125-05</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>165.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-25</StartDate><EndDate>2026-11-25</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>165.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Titelbild</Name><SellerIdentifier>HL-TIT</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Wirtschaft</Value></Attribute><Attribute><Name>Motiv</Name><Value>Handball Oberliga</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>186</LineIdentifier>
+    <Note>Ausgabe 25.11.2026, Kultur, Seite 19: Stadtratssitzung</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261125-06</ObjectIdentifier>
+    <Quantity>5</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>62.50</NetAmount>
+    <BillingPeriod><StartDate>2026-11-25</StartDate><EndDate>2026-11-25</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>12.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Online-Bildergalerie, je Bild</Name><SellerIdentifier>HL-ONL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Kultur</Value></Attribute><Attribute><Name>Motiv</Name><Value>Stadtratssitzung</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>187</LineIdentifier>
+    <Note>Ausgabe 25.11.2026, Sport regional, Seite 15: Theaterpremiere</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261125-07</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>72.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-25</StartDate><EndDate>2026-11-25</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild dreispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Sport regional</Value></Attribute><Attribute><Name>Motiv</Name><Value>Theaterpremiere</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>188</LineIdentifier>
+    <Note>Ausgabe 26.11.2026, Kultur, Seite 11: Handball Oberliga</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261126-01</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-26</StartDate><EndDate>2026-11-26</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Aufmacherbild</Name><SellerIdentifier>HL-AUF</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Kultur</Value></Attribute><Attribute><Name>Motiv</Name><Value>Handball Oberliga</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>189</LineIdentifier>
+    <Note>Ausgabe 26.11.2026, Wirtschaft, Seite 22: Firmenjubiläum</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261126-02</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>165.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-26</StartDate><EndDate>2026-11-26</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>165.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Titelbild</Name><SellerIdentifier>HL-TIT</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Wirtschaft</Value></Attribute><Attribute><Name>Motiv</Name><Value>Firmenjubiläum</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>190</LineIdentifier>
+    <Note>Ausgabe 26.11.2026, Sport regional, Seite 4: Schulkonzert</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261126-03</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>72.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-26</StartDate><EndDate>2026-11-26</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild dreispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Sport regional</Value></Attribute><Attribute><Name>Motiv</Name><Value>Schulkonzert</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>191</LineIdentifier>
+    <Note>Ausgabe 26.11.2026, Lokales Döbeln, Seite 14: Schulkonzert</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261126-04</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-26</StartDate><EndDate>2026-11-26</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Aufmacherbild</Name><SellerIdentifier>HL-AUF</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Döbeln</Value></Attribute><Attribute><Name>Motiv</Name><Value>Schulkonzert</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>192</LineIdentifier>
+    <Note>Ausgabe 26.11.2026, Lokales Freiberg, Seite 8: Firmenjubiläum</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261126-05</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>38.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-26</StartDate><EndDate>2026-11-26</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>38.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild einspaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Freiberg</Value></Attribute><Attribute><Name>Motiv</Name><Value>Firmenjubiläum</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>193</LineIdentifier>
+    <Note>Ausgabe 26.11.2026, Sport regional, Seite 22: Weihnachtsmarkt Aufbau</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261126-06</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>165.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-26</StartDate><EndDate>2026-11-26</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>165.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Titelbild</Name><SellerIdentifier>HL-TIT</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Sport regional</Value></Attribute><Attribute><Name>Motiv</Name><Value>Weihnachtsmarkt Aufbau</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>194</LineIdentifier>
+    <Note>Ausgabe 26.11.2026, Kultur, Seite 9: Theaterpremiere</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261126-07</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>165.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-26</StartDate><EndDate>2026-11-26</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>165.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Titelbild</Name><SellerIdentifier>HL-TIT</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Kultur</Value></Attribute><Attribute><Name>Motiv</Name><Value>Theaterpremiere</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>195</LineIdentifier>
+    <Note>Ausgabe 26.11.2026, Lokales Freiberg, Seite 21: Grundsteinlegung</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261126-08</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>38.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-26</StartDate><EndDate>2026-11-26</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>38.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild einspaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Freiberg</Value></Attribute><Attribute><Name>Motiv</Name><Value>Grundsteinlegung</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>196</LineIdentifier>
+    <Note>Ausgabe 26.11.2026, Kultur, Seite 15: Weihnachtsmarkt Aufbau</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261126-09</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-26</StartDate><EndDate>2026-11-26</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Aufmacherbild</Name><SellerIdentifier>HL-AUF</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Kultur</Value></Attribute><Attribute><Name>Motiv</Name><Value>Weihnachtsmarkt Aufbau</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>197</LineIdentifier>
+    <Note>Ausgabe 26.11.2026, Lokales Döbeln, Seite 12: Stadtratssitzung</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261126-10</ObjectIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>150.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-26</StartDate><EndDate>2026-11-26</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>12.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Online-Bildergalerie, je Bild</Name><SellerIdentifier>HL-ONL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Döbeln</Value></Attribute><Attribute><Name>Motiv</Name><Value>Stadtratssitzung</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>198</LineIdentifier>
+    <Note>Ausgabe 27.11.2026, Sport regional, Seite 4: Stadtratssitzung</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261127-01</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-27</StartDate><EndDate>2026-11-27</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Aufmacherbild</Name><SellerIdentifier>HL-AUF</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Sport regional</Value></Attribute><Attribute><Name>Motiv</Name><Value>Stadtratssitzung</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>199</LineIdentifier>
+    <Note>Ausgabe 27.11.2026, Wirtschaft, Seite 14: Stadtratssitzung</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261127-02</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>72.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-27</StartDate><EndDate>2026-11-27</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild dreispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Wirtschaft</Value></Attribute><Attribute><Name>Motiv</Name><Value>Stadtratssitzung</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>200</LineIdentifier>
+    <Note>Ausgabe 27.11.2026, Wirtschaft, Seite 18: Weihnachtsmarkt Aufbau</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261127-03</ObjectIdentifier>
+    <Quantity>7</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>87.50</NetAmount>
+    <BillingPeriod><StartDate>2026-11-27</StartDate><EndDate>2026-11-27</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>12.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Online-Bildergalerie, je Bild</Name><SellerIdentifier>HL-ONL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Wirtschaft</Value></Attribute><Attribute><Name>Motiv</Name><Value>Weihnachtsmarkt Aufbau</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>201</LineIdentifier>
+    <Note>Ausgabe 27.11.2026, Wirtschaft, Seite 22: Feuerwehreinsatz</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261127-04</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>55.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-27</StartDate><EndDate>2026-11-27</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>55.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild zweispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Wirtschaft</Value></Attribute><Attribute><Name>Motiv</Name><Value>Feuerwehreinsatz</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>202</LineIdentifier>
+    <Note>Ausgabe 27.11.2026, Lokales Freiberg, Seite 14: Bergparade</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261127-05</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-27</StartDate><EndDate>2026-11-27</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Aufmacherbild</Name><SellerIdentifier>HL-AUF</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Freiberg</Value></Attribute><Attribute><Name>Motiv</Name><Value>Bergparade</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>203</LineIdentifier>
+    <Note>Ausgabe 27.11.2026, Wirtschaft, Seite 12: Firmenjubiläum</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261127-06</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>72.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-27</StartDate><EndDate>2026-11-27</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>72.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild dreispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Wirtschaft</Value></Attribute><Attribute><Name>Motiv</Name><Value>Firmenjubiläum</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>204</LineIdentifier>
+    <Note>Ausgabe 27.11.2026, Lokales Döbeln, Seite 21: Eishockey Nachwuchs</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261127-07</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>38.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-27</StartDate><EndDate>2026-11-27</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>38.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild einspaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Döbeln</Value></Attribute><Attribute><Name>Motiv</Name><Value>Eishockey Nachwuchs</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>205</LineIdentifier>
+    <Note>Ausgabe 28.11.2026, Kultur, Seite 17: Feuerwehreinsatz</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261128-01</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-28</StartDate><EndDate>2026-11-28</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Aufmacherbild</Name><SellerIdentifier>HL-AUF</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Kultur</Value></Attribute><Attribute><Name>Motiv</Name><Value>Feuerwehreinsatz</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>206</LineIdentifier>
+    <Note>Ausgabe 28.11.2026, Kultur, Seite 6: Eishockey Nachwuchs</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261128-02</ObjectIdentifier>
+    <Quantity>12</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>150.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-28</StartDate><EndDate>2026-11-28</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>12.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Online-Bildergalerie, je Bild</Name><SellerIdentifier>HL-ONL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Kultur</Value></Attribute><Attribute><Name>Motiv</Name><Value>Eishockey Nachwuchs</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>207</LineIdentifier>
+    <Note>Ausgabe 28.11.2026, Sport regional, Seite 18: Theaterpremiere</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261128-03</ObjectIdentifier>
+    <Quantity>6</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>75.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-28</StartDate><EndDate>2026-11-28</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>12.50</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Online-Bildergalerie, je Bild</Name><SellerIdentifier>HL-ONL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Sport regional</Value></Attribute><Attribute><Name>Motiv</Name><Value>Theaterpremiere</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>208</LineIdentifier>
+    <Note>Ausgabe 28.11.2026, Lokales Döbeln, Seite 17: Schulkonzert</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261128-04</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>165.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-28</StartDate><EndDate>2026-11-28</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>165.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Titelbild</Name><SellerIdentifier>HL-TIT</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Döbeln</Value></Attribute><Attribute><Name>Motiv</Name><Value>Schulkonzert</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>209</LineIdentifier>
+    <Note>Ausgabe 28.11.2026, Lokales Freiberg, Seite 14: Schulkonzert</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261128-05</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>55.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-28</StartDate><EndDate>2026-11-28</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>55.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild zweispaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Freiberg</Value></Attribute><Attribute><Name>Motiv</Name><Value>Schulkonzert</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>210</LineIdentifier>
+    <Note>Ausgabe 28.11.2026, Kultur, Seite 22: Bergparade</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261128-06</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>38.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-28</StartDate><EndDate>2026-11-28</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>38.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild einspaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Kultur</Value></Attribute><Attribute><Name>Motiv</Name><Value>Bergparade</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>211</LineIdentifier>
+    <Note>Ausgabe 28.11.2026, Wirtschaft, Seite 21: Eishockey Nachwuchs</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261128-07</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-28</StartDate><EndDate>2026-11-28</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Aufmacherbild</Name><SellerIdentifier>HL-AUF</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Wirtschaft</Value></Attribute><Attribute><Name>Motiv</Name><Value>Eishockey Nachwuchs</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>212</LineIdentifier>
+    <Note>Ausgabe 28.11.2026, Kultur, Seite 13: Handball Oberliga</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261128-08</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>38.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-28</StartDate><EndDate>2026-11-28</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>38.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Bild einspaltig</Name><SellerIdentifier>HL-BIL</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Kultur</Value></Attribute><Attribute><Name>Motiv</Name><Value>Handball Oberliga</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>213</LineIdentifier>
+    <Note>Ausgabe 28.11.2026, Lokales Freiberg, Seite 9: Weihnachtsmarkt Aufbau</Note>
+    <ObjectIdentifier schemeID="AUN">FHL-261128-09</ObjectIdentifier>
+    <Quantity>1</Quantity>
+    <UnitCode>C62</UnitCode>
+    <NetAmount>110.00</NetAmount>
+    <BillingPeriod><StartDate>2026-11-28</StartDate><EndDate>2026-11-28</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>110.00</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>7</VATRate></VATInformation>
+    <ItemInformation><Name>Nutzungsrecht Pressefoto, Aufmacherbild</Name><SellerIdentifier>HL-AUF</SellerIdentifier><Attribute><Name>Ressort</Name><Value>Lokales Freiberg</Value></Attribute><Attribute><Name>Motiv</Name><Value>Weihnachtsmarkt Aufbau</Value></Attribute></ItemInformation>
+  </Line>
+  <Line>
+    <LineIdentifier>214</LineIdentifier>
+    <Note>Termin 28.11.2026, Hin- und Rückfahrt</Note>
+    <Quantity>62</Quantity>
+    <UnitCode>KMT</UnitCode>
+    <NetAmount>26.04</NetAmount>
+    <BillingPeriod><StartDate>2026-11-28</StartDate><EndDate>2026-11-28</EndDate></BillingPeriod>
+    <PriceDetails><NetPrice>0.42</NetPrice></PriceDetails>
+    <VATInformation><VATCategoryCode>S</VATCategoryCode><VATRate>19</VATRate></VATInformation>
+    <ItemInformation><Name>Fahrtkosten Pkw</Name><SellerIdentifier>HL-KM</SellerIdentifier></ItemInformation>
+  </Line>
+</BillingDocument>
