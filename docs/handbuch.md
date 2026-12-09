@@ -550,6 +550,7 @@ Telefon und im dunklen Farbschema.
 | API | alle | die API-Referenz mit der Basis-URL des Mandanten |
 | Konto | alle | eigenes Passwort ändern, Zwei-Faktor-Anmeldung einrichten oder ausschalten, neue Wiederherstellungscodes (2.2) |
 | Benutzer, API-Schlüssel, Callback-Geheimnis | Inhaber | siehe Kapitel 2 und 3.3 |
+| Einreichungs-Links | Inhaber | Links, über die Lieferanten ohne Konto Rechnungen einreichen (4.1) |
 | E-Mail | Inhaber | E-Mail-Eingang (3.5) |
 | OIDC-Anmeldung | Inhaber | Single Sign-on (2.3), wenn der Administrator es erlaubt |
 | Einstellungen | Inhaber | Sprache der Berichte, Pufferzeit (`48h`, `7d`; höchstens `buffer.max_ttl`), Zwei-Faktor-Pflicht (2.2), Empfänger der Benachrichtigungen (4.3) und Testmail |
@@ -585,6 +586,18 @@ HTML-Bericht samt Rechnung ohne Konto, etwa der Lieferant, der die
 Rechnung korrigieren soll. Der Link wird nur einmal angezeigt; die Liste
 zeigt seinen Anfang, wer ihn erstellt hat, Ablauf und Aufrufe, und
 „Widerrufen“ beendet ihn sofort. Per API: `POST /api/v1/jobs/{id}/shares?days=14`.
+
+**Einreichungs-Links.** Ein Inhaber erzeugt auf der Seite
+„Einreichungs-Links“ je Lieferant einen Link (gültig 1 bis 730 Tage,
+Vorgabe 90; er wird nur einmal angezeigt) und schickt ihn dem
+Lieferanten. Unter `https://invocheck.example.com/acme/submit/icu_…`
+lädt der Lieferant ohne Konto eine Rechnung (XML oder PDF) hoch und sieht
+sofort das Ergebnis und einen Link auf den Prüfbericht (ein
+Freigabe-Link, 30 Tage gültig). Die Prüfung erscheint beim Mandanten
+unter „Prüfungen“ wie eine eigene (Eingang „über einen
+Einreichungs-Link“) und zählt gegen sein Tageskontingent. Die Liste
+zeigt je Link die Uploads und den letzten Upload; „Löschen“ beendet ihn
+sofort.
 
 ### 4.2 Admin-Panel (`/admin/`)
 

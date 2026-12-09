@@ -624,3 +624,26 @@ Tests: `TestRepeats` (Store, auch PostgreSQL), `TestAPIRepeats`,
 `TestPanelRepeats`, `TestForwardRepeats`. Offen: keine Warnung im
 Prüfbericht selbst; zwei Prüfungen in derselben Sekunde werden nach Id
 geordnet.
+
+## Einreichungs-Links für Lieferanten (2026-12-09)
+
+Gewählt, weil ein Mandant bisher nur fertige Rechnungen prüfen konnte,
+die schon bei ihm angekommen waren; die Fehler fand er erst danach und
+musste den Lieferanten bitten, neu zu schicken. Lieferanten ohne
+Peppol oder eigene Prüfung hatten keinen Weg, eine Rechnung vorher zu
+prüfen. Neu: ein Inhaber erzeugt im Panel („Einreichungs-Links“) je
+Lieferant einen Link `{mandant}/submit/{token}` (1 bis 730 Tage, Vorgabe
+90, einmal angezeigt, nur der SHA-256 gespeichert, im Request-Log
+gekürzt). Der Lieferant lädt dort ohne Konto XML oder PDF hoch, sieht
+sofort das Ergebnis und über einen eigens erzeugten Freigabe-Link den
+HTML-Bericht; beim Mandanten ist es eine Prüfung wie eine eigene
+(Modus sync, Herkunft `link`, Tageskontingent, Upload-Grenzen), die
+Liste zeigt Uploads und letzten Upload. Grenzen: 60 Anfragen je
+Adresse auf einmal, dann eine je Sekunde; 30 Uploads je Link, dann einer
+je Minute; höchstens 100 Links je Mandant. Audit-Log
+`submit_link.create`, `submit_link.delete`. Migration 0030. Tests:
+`TestSubmitLinks` (Store, auch PostgreSQL; App: ganzer Ablauf, fremder
+Mandant, Mitglied, Ablauf, Löschen), `TestLogPath`. Offen: keine API
+für die Links, kein Filter „über Link“ in der Liste der Prüfungen,
+keine Weiterleitung der gültigen Einreichungen an die Adresse des
+E-Mail-Eingangs.

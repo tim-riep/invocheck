@@ -943,6 +943,7 @@ Pages:
 | Account | everyone | the user's own [two-factor login](#two-factor-login) (set up, new recovery codes, turn off) and password (the current one, then the new one twice; the user's other sessions end); for a user who logs in with single sign-on only, a note that its provider manages both. The e-mail address in the header links to it; the admin panel has the same page for administrators |
 | API | everyone | the reference of the API, rendered on the server from the OpenAPI description: the tenant's base URL, the link to `/openapi.yaml`, authentication, every operation with its parameters, body and responses, and the callback with its signature and retries |
 | Users | owners | add users (owner or member; a password is generated and shown once if none is given), disable (the user's sessions end; not oneself) and enable, set a new random password (shown once; the user's sessions end); how each logs in (password, single sign-on, two-factor), reset a user's two-factor login (the user's sessions end; it logs in with the password and sets it up again), and unlink a single sign-on account (the user's sessions end; the next single sign-on login with the address links it anew, so to keep out an account taken over, disable the user). A disable, a new password, an unlink, a new user (and on the other pages a new API key, callback secret or single sign-on settings) is refused as logged out when the owner's own session ended meanwhile, so two owners changing each other at once leave one who can log in, and an owner disabled while its request ran keeps no way in |
+| Submission links | owners | [submission links](#submission-links) for suppliers: create (for whom, valid for 1 to 730 days, 90 by default; the link is shown once), the list with uploads and the last upload, delete; only where share links are on |
 | API keys | owners | create a key (with an optional validity in days; shown once), revoke |
 | Callbacks | everyone | the tenant's callback deliveries of jobs and batches, newest first, filtered by state (failed, being delivered, delivered), with attempts and the last attempt's time, HTTP status and error; a delivery that has ended is delivered again with its button (a full schedule of retries; while the check is in the buffer; audit log `callback.redeliver`). The page of a callback job or batch shows its callback the same way, with the same button |
 | Callback secret | owners | whether one is set; generate a new one (shown once; it replaces the old one at once) |
@@ -1193,6 +1194,29 @@ shows only the token's first characters; an unknown,
 revoked or expired link gets the same plain 404 page. Views do not spend
 the tenant's API limits; a client address may open 60 links at once and
 one a second after that. The buffer sweep removes expired links.
+
+#### Submission links
+
+A tenant can let a supplier without an account check its invoices
+before they count: an owner creates a submission link for the supplier
+on the panel's page "Submission links" and sends it. At
+`{tenant}/submit/{token}` (subdomain mode:
+`{tenant}.{base_domain}/submit/{token}`) the supplier uploads an
+invoice (XML or PDF); it is checked at once and the page shows the
+verdict and a link to the HTML report (a [share link](#share-links) of
+the check, made by "submission link: NAME", valid 30 days and never past
+the check). The check is a check of the tenant like an upload in the
+panel (mode sync, origin `link`; its page says "by a submission link"),
+so it is in the Checks list, the Sellers page, repeats, exports and the
+statistics, and it spends the tenant's daily quota and upload limits.
+The token (`icu_` and 256 random bits) is shown once and kept as a
+hash; the request log shows only its first characters. A link is valid
+for 1 to 730 days (90 by default) and stops when deleted; a tenant has
+at most 100 (expired ones count until deleted). A client address gets
+60 requests at once and one a second, a link 30 uploads at once and one
+a minute. An unknown, deleted or expired link gets a page that says so
+(404). The audit log records `submit_link.create` and
+`submit_link.delete`. Links are managed in the panel only (no API).
 
 #### Sellers
 
