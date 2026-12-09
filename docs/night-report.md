@@ -962,7 +962,15 @@ Einheiten KGM, XTY, XBG, Abzug 65 und Rahmenrabatt 104, Etiketten LA,
 Expresszustellung AAT) und eine Sammelgutschrift für Waren (BT-3 262)
 eines Buchgroßhändlers über Remissionen mit 150 Positionen (drei
 vorausgehende Rechnungen, ISBN als GTIN, Listenpreis abzüglich
-Buchhändlerrabatt BT-147/BT-148, Zahlungsart ZZZ). Weiter offen: die
+Buchhändlerrabatt BT-147/BT-148, Zahlungsart ZZZ). Nachgereicht: eine
+XRechnung als PDF (Profil XRECHNUNG) eines belgischen Seminaranbieters an
+ein Bundesamt im Reverse Charge, 182 Positionen je Teilnehmer und Seminar
+in Tagen (DAY), dazu LH und MON, Verkäufer über die belgische
+Unternehmensnummer als elektronische Adresse (EAS 0208), mit sechs
+ungültigen Varianten (BR-CL-25, BR-CL-11, BR-INVOCHECK-2, BR-AE-02,
+BR-DE-15, BR-CL-23). Beobachtet: ein Positionszeitraum über das Ende des
+Abrechnungszeitraums (BG-14) hinaus bricht in XRechnung
+PEPPOL-EN16931-R111. Weiter offen: die
 EXTENDED-Regeln von FeRD; Zwischensummen in GROUP-Positionen bleiben
 nach EN 16931 ein Fehler, solange invocheck EXTENDED nur gegen EN 16931
 prüft.

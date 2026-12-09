@@ -3733,6 +3733,10 @@ and e-mail addresses, and fails the run if it finds one.
   `zugferd-extended-pdf-book-returns-consolidated-credit-note-262-150-lines`
   (a consolidated credit note, BT-3 262, with three preceding invoices,
   list prices less the bookseller's discount and payment means ZZZ).
+  `xrechnung-2026-pdf-belgian-seminars-reverse-charge-eas-0208-182-lines`
+  is the profile XRECHNUNG from a Belgian seller under the reverse charge,
+  reached by its enterprise number (EAS 0208), with 182 lines in days
+  (DAY), labour hours (LH) and months (MON).
   The test also checks the key the server counts a document by (BT-31 or
   else BT-32, plus BT-1): the UBL and the CII of a scenario have the same
   key, so they count once; `not-countable` has none. `keys.txt` lists the
