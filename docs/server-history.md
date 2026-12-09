@@ -4623,3 +4623,34 @@ same seller identifier and invoice number as handled with a valid one;
 the mark names and links the correcting check, a user can open it
 again, and owners can turn the marking off. The API's test delivery and
 redelivery are not audited (the panel's are), as before.
+
+## Seventy-eighth review after M14 (DA)
+
+A review of the features since the review CD (`01632e6` to `6d79db0`):
+assigned checks. The new scenarios of the same span are tests, not
+features.
+
+- **DA1 Assigning a check to the same user again mailed it again.** A
+  `PUT /jobs/{id}/assignee` repeated by an ERP (PUT is idempotent, a
+  retry is normal) or a second click in the panel sent the assignee a
+  new mail each time. `MailAssignee` now mails only when the check was
+  not assigned to that user before. Test: `TestAssigneeMail` (app;
+  failed before).
+- **DA2 The assignee's address was read without the tenant.** The
+  job's query looked the user up by id alone; no path writes another
+  tenant's user, but the address of a job now comes only from a user
+  of the job's tenant (hardening). Test: `TestAssignJob` (store). The
+  isolation walk now asserts that beta's requests leave acme's
+  assignee as it was (`TestTenantIsolation`).
+
+Reviewed and left as they are: both routes read the job of the tenant
+first (another tenant's is 404 whatever the body), the store assigns
+only an enabled user of the job's tenant, checked again in the update;
+the filter's user is looked up within the tenant, `me` is the session's
+user; the panel's forms carry the CSRF token, the address is escaped
+in the list, the page and `csvSafe` in the CSV; the mail's subject and
+lines are single lines, the export names the assignee. Accepted: an
+API key learns whether an address is an enabled user of its tenant
+(400 `no_such_user`); the assignee's address is in the job's JSON for
+the same keys anyway.
+
