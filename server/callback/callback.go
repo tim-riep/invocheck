@@ -385,8 +385,9 @@ func (d *Deliverer) attempt(ctx context.Context, x *store.Delivery) {
 		}
 		return
 	}
+	start := time.Now()
 	status, errText := d.send(ctx, x)
-	a := store.Attempt{Status: status, Error: errText, State: store.DeliveryDelivered}
+	a := store.Attempt{Status: status, Error: errText, State: store.DeliveryDelivered, Duration: time.Since(start)}
 	n := x.Attempts + 1
 	switch {
 	case errText == "":
@@ -564,6 +565,12 @@ func (d *Deliverer) CheckSubmission(ctx context.Context, tenantID int64, raw str
 // while the job has not ended).
 func (d *Deliverer) Delivery(ctx context.Context, tenantID int64, jobID string) (*store.Delivery, error) {
 	return d.o.DB.Delivery(ctx, tenantID, jobID)
+}
+
+// History returns the attempts of the tenant's delivery x, newest first
+// (store.DB.DeliveryAttempts).
+func (d *Deliverer) History(ctx context.Context, tenantID int64, x *store.Delivery) ([]*store.DeliveryAttempt, error) {
+	return d.o.DB.DeliveryAttempts(ctx, tenantID, x.ID)
 }
 
 // BatchDelivery returns the delivery of the tenant's batch.

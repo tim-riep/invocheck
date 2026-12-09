@@ -174,10 +174,13 @@ type Attempt struct {
 	State string
 	// NextAt is the next attempt, while the state stays pending.
 	NextAt time.Time
+	// Duration is how long the attempt took, for its history.
+	Duration time.Duration
 }
 
 // RecordAttempt records an attempt of the pending delivery id that had
-// made attempts attempts before. ErrNotFound: it is no longer pending
+// made attempts attempts before, and adds it to the delivery's history
+// (the newest MaxAttemptHistory kept). ErrNotFound: it is no longer pending
 // with that count (recorded meanwhile, or its job was deleted). The
 // error is bounded to MaxAttemptError bytes and made valid text: it holds
 // the receiver's reason phrase, whose bytes it chooses (a NUL or bytes
@@ -194,10 +197,68 @@ func (d *DB) RecordAttempt(ctx context.Context, id int64, attempts int, a Attemp
 	if a.Status != 0 {
 		status = a.Status
 	}
-	res, err := d.sql.ExecContext(ctx, `UPDATE callback_deliveries SET state = ?, attempts = attempts + 1, next_at = ?,
+	ms := a.Duration.Milliseconds()
+	if ms < 0 {
+		ms = 0
+	}
+	return d.tx(ctx, func(tx *dbTx) error {
+		res, err := tx.ExecContext(ctx, `UPDATE callback_deliveries SET state = ?, attempts = attempts + 1, next_at = ?,
 		last_at = ?, last_status = ?, last_error = ?, done_at = ? WHERE id = ? AND state = 'pending' AND attempts = ?`,
-		a.State, a.NextAt.Unix(), now, status, a.Error, done, id, attempts)
-	return affected(res, err)
+			a.State, a.NextAt.Unix(), now, status, a.Error, done, id, attempts)
+		if err := affected(res, err); err != nil {
+			return err
+		}
+		if _, err := tx.ExecContext(ctx, `INSERT INTO callback_attempts (delivery_id, tenant_id, attempt, attempted_at, status, error, duration_ms, state)
+			SELECT id, tenant_id, ?, ?, ?, ?, ?, ? FROM callback_deliveries WHERE id = ?`,
+			attempts+1, now, a.Status, a.Error, ms, a.State, id); err != nil {
+			return err
+		}
+		_, err = tx.ExecContext(ctx, `DELETE FROM callback_attempts WHERE delivery_id = ? AND id NOT IN
+			(SELECT id FROM callback_attempts WHERE delivery_id = ? ORDER BY id DESC LIMIT ?)`, id, id, MaxAttemptHistory)
+		return err
+	})
+}
+
+// MaxAttemptHistory is the most attempts of a delivery kept in its
+// history (a delivery redelivered several times has more).
+const MaxAttemptHistory = 50
+
+// DeliveryAttempt is an attempt in the history of a delivery.
+type DeliveryAttempt struct {
+	// Attempt is its number, counted from 1 again after a redelivery.
+	Attempt int
+	At      time.Time
+	// Status is the HTTP status of the answer, 0 if there was none.
+	Status int
+	// Error says why it failed; empty for a 2xx answer.
+	Error    string
+	Duration time.Duration
+	// State is the delivery's state after it: delivered, failed for
+	// good, or pending (another attempt follows).
+	State string
+}
+
+// DeliveryAttempts returns the history of the tenant's delivery id,
+// newest first: at most MaxAttemptHistory attempts. An unknown delivery,
+// or one of another tenant, has none.
+func (d *DB) DeliveryAttempts(ctx context.Context, tenantID, id int64) ([]*DeliveryAttempt, error) {
+	rows, err := d.sql.QueryContext(ctx, `SELECT attempt, attempted_at, status, error, duration_ms, state FROM callback_attempts
+		WHERE tenant_id = ? AND delivery_id = ? ORDER BY id DESC LIMIT ?`, tenantID, id, MaxAttemptHistory)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []*DeliveryAttempt
+	for rows.Next() {
+		var a DeliveryAttempt
+		var at, ms int64
+		if err := rows.Scan(&a.Attempt, &at, &a.Status, &a.Error, &ms, &a.State); err != nil {
+			return nil, err
+		}
+		a.At, a.Duration = time.Unix(at, 0).UTC(), time.Duration(ms)*time.Millisecond
+		out = append(out, &a)
+	}
+	return out, rows.Err()
 }
 
 // TenantCallbackSecret returns the callback secret of the tenant ("" if none).

@@ -198,6 +198,17 @@ func TestRetryThenDelivered(t *testing.T) {
 	if x.State != store.DeliveryDelivered || x.Attempts != 2 || x.LastStatus != 200 || rc.reqs[1].Header.Get(HeaderAttempt) != "2" {
 		t.Errorf("after the second attempt: %+v", x)
 	}
+	// Both attempts are in the history, newest first.
+	h, err := d.History(ctx, x.TenantID, x)
+	if err != nil || len(h) != 2 {
+		t.Fatalf("history: %v %v", h, err)
+	}
+	if h[0].Attempt != 2 || h[0].Status != 200 || h[0].State != store.DeliveryDelivered || h[0].Error != "" {
+		t.Errorf("second attempt: %+v", h[0])
+	}
+	if h[1].Attempt != 1 || h[1].Status != 500 || h[1].State != store.DeliveryPending || !strings.Contains(h[1].Error, "500") || h[1].Duration < 0 {
+		t.Errorf("first attempt: %+v", h[1])
+	}
 }
 
 func TestFailsAfterSchedule(t *testing.T) {
