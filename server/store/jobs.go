@@ -61,6 +61,8 @@ type Job struct {
 	RepeatOf string
 	// Handled, if not nil, says a user marked the check as dealt with.
 	Handled *Handled
+	// Assignee, if not nil, is the user the check is assigned to.
+	Assignee *Assignee
 }
 
 // MeasureMode is the mode the job's check is counted in: "mail" for a
@@ -175,7 +177,8 @@ func (v Invoice) search() string {
 const jobCols = `j.id, j.tenant_id, t.slug, j.mode, j.state, j.language, j.html, j.input_size, j.input_name,
 	j.attempts, j.created_at, j.started_at, j.finished_at, j.expires_at, j.verdict, j.valid, j.format,
 	j.en16931, j.cius, j.duration_ms, j.error, j.callback_url, j.batch_id, j.batch_pos, j.count_key, j.origin,
-	j.inv_number, j.inv_date, j.inv_type, j.inv_currency, j.inv_seller, j.inv_buyer, j.inv_amount, j.handled_at, j.handled_by, j.handled_note, ` + repeatOf
+	j.inv_number, j.inv_date, j.inv_type, j.inv_currency, j.inv_seller, j.inv_buyer, j.inv_amount, j.handled_at, j.handled_by, j.handled_note,
+	j.assignee_id, j.assigned_at, j.assigned_by, COALESCE((SELECT u.email FROM users u WHERE u.id = j.assignee_id), ''), ` + repeatOf
 
 // earlierSameKey is the condition of a job e of j's tenant with j's
 // counting key that came before j (by creation time, then id).
@@ -195,12 +198,15 @@ func scanJob(row interface{ Scan(...any) error }) (*Job, error) {
 	var valid sql.NullBool
 	var handledAt int64
 	var handled Handled
+	var assignedAt int64
+	var assignee Assignee
 	err := row.Scan(&j.ID, &j.TenantID, &j.TenantSlug, &j.Mode, &j.State, &j.Language, &j.HTML, &j.InputSize,
 		&j.InputName, &j.Attempts, &created, &started, &finished, &expires, &j.Summary.Verdict, &valid,
 		&j.Summary.Format, &j.Summary.EN16931, &j.Summary.CIUS, &durMS, &j.Error, &j.CallbackURL, &j.BatchID, &j.BatchPos, &j.Summary.Key, &j.Origin,
 		&j.Summary.Invoice.Number, &j.Summary.Invoice.Date, &j.Summary.Invoice.Type, &j.Summary.Invoice.Currency,
 		&j.Summary.Invoice.Seller, &j.Summary.Invoice.Buyer, &j.Summary.Invoice.Amount,
-		&handledAt, &handled.By, &handled.Note, &j.RepeatOf)
+		&handledAt, &handled.By, &handled.Note,
+		&assignee.UserID, &assignedAt, &assignee.By, &assignee.Email, &j.RepeatOf)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound
 	}
@@ -213,6 +219,10 @@ func scanJob(row interface{ Scan(...any) error }) (*Job, error) {
 	if handledAt != 0 {
 		handled.At = time.Unix(handledAt, 0).UTC()
 		j.Handled = &handled
+	}
+	if assignee.UserID != 0 {
+		assignee.At = time.Unix(assignedAt, 0).UTC()
+		j.Assignee = &assignee
 	}
 	if valid.Valid {
 		j.Summary.Valid = &valid.Bool
@@ -310,6 +320,10 @@ type JobFilter struct {
 	// Handled, if HandledOnly, keeps the checks marked as handled, if
 	// HandledNone the others.
 	Handled string
+	// Assignee, if not empty, keeps the checks assigned to the user with
+	// this e-mail address, to nobody (AssigneeNone) or to somebody
+	// (AssigneeAny).
+	Assignee string
 	// Before is the cursor of the previous page's last job (JobCursor),
 	// or that job's id: the page starts after it. The cursor holds the
 	// job's creation time, so it stays good when that job is deleted or
@@ -367,7 +381,7 @@ func (d *DB) Jobs(ctx context.Context, tenantID int64, f JobFilter) ([]*Job, err
 	if !Storable(f.Before) {
 		return nil, ErrNotFound
 	}
-	if !Storable(f.Mode) || !Storable(f.State) || !Storable(f.Verdict) || !Storable(f.Origin) || !Storable(f.Query) || !Storable(f.Seller) || !Storable(f.SameAs) {
+	if !Storable(f.Mode) || !Storable(f.State) || !Storable(f.Verdict) || !Storable(f.Origin) || !Storable(f.Query) || !Storable(f.Seller) || !Storable(f.SameAs) || !Storable(f.Assignee) {
 		return nil, nil
 	}
 	where := []string{"j.tenant_id = ?"}
@@ -406,6 +420,9 @@ func (d *DB) Jobs(ctx context.Context, tenantID int64, f JobFilter) ([]*Job, err
 		where = append(where, "j.handled_at <> 0")
 	case HandledNone:
 		where = append(where, "j.handled_at = 0")
+	}
+	if w, a := assigneeWhere(tenantID, f.Assignee); w != "" {
+		where, args = append(where, w), append(args, a...)
 	}
 	if f.SameAs != "" {
 		where = append(where, "j.count_key <> '' AND j.count_key = (SELECT s.count_key FROM jobs s WHERE s.tenant_id = ? AND s.id = ?)")

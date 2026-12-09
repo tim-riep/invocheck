@@ -75,6 +75,8 @@ const (
 	AuditJobDelete         = "job.delete"
 	AuditJobHandled        = "job.handled"
 	AuditJobReopen         = "job.reopen"
+	AuditJobAssign         = "job.assign"
+	AuditJobUnassign       = "job.unassign"
 	AuditBackup            = "db.backup"
 	AuditReconcile         = "retention.reconcile"
 	AuditEncrypt           = "retention.encrypt"
