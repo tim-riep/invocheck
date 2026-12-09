@@ -454,6 +454,35 @@ paths:
         "404": {$ref: "#/components/responses/NotFound"}
         "429": {$ref: "#/components/responses/TooManyRequests"}
         "500": {$ref: "#/components/responses/InternalError"}
+  /api/v1/summary:
+    get:
+      operationId: getSummary
+      tags: [jobs]
+      summary: The tenant's checks of a week, as the weekly summary mail tells them
+      description: |
+        The checks that finished in an ISO week (Monday to Sunday, UTC;
+        every channel: synchronous, asynchronous, panel, e-mail,
+        submission links, batches), with the number of the week before, by
+        verdict, by channel, by seller and by broken rule. The checks are
+        counted as they finish, so the counts outlive the jobs in the
+        buffer; weeks are kept for eight weeks.
+      parameters:
+        - name: week
+          in: query
+          description: An ISO week such as 2026-W49; the last complete week by default.
+          schema: {type: string, pattern: "^[0-9]{4}-W[0-9]{2}$"}
+      responses:
+        "200":
+          description: The week's summary.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Summary"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+        "500": {$ref: "#/components/responses/InternalError"}
   /api/v1/jobs/{id}:
     parameters:
       - $ref: "#/components/parameters/jobId"
@@ -1497,6 +1526,39 @@ components:
           type: array
           items: {$ref: "#/components/schemas/Seller"}
         total: {type: integer, description: All sellers that match; more than listed when the limit cut them.}
+    TallyRow:
+      type: object
+      required: [name, checks, problems]
+      properties:
+        name: {type: string}
+        checks: {type: integer, description: The jobs that finished with it.}
+        problems: {type: integer, description: Of those, the invalid or rejected ones.}
+    Summary:
+      type: object
+      required: [week, from, to, checks, checks_week_before, verdicts, channels, sellers, seller_count, rules]
+      properties:
+        week: {type: string, example: 2026-W49}
+        from: {type: string, format: date, description: Its Monday.}
+        to: {type: string, format: date, description: Its Sunday.}
+        checks: {type: integer, description: The checks that finished in the week (every channel).}
+        checks_week_before: {type: integer}
+        verdicts:
+          type: array
+          description: By verdict (valid, invalid, reject, unchecked, failed), the most first.
+          items: {$ref: "#/components/schemas/TallyRow"}
+        channels:
+          type: array
+          description: By channel (sync, poll, callback, mail, link, batch), the most first.
+          items: {$ref: "#/components/schemas/TallyRow"}
+        sellers:
+          type: array
+          description: By seller (BT-27, as written), the most problems first, at most 50.
+          items: {$ref: "#/components/schemas/TallyRow"}
+        seller_count: {type: integer, description: All sellers of the week.}
+        rules:
+          type: array
+          description: By broken rule (fatal findings), the most checks first, at most 50.
+          items: {$ref: "#/components/schemas/TallyRow"}
     ForwardState:
       type: object
       description: >-

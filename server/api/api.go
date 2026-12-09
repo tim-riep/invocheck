@@ -146,6 +146,7 @@ func (o Options) routes() []route {
 			route{"POST /api/v1/jobs", o.submit},
 			route{"GET /api/v1/jobs", o.list},
 			route{"GET /api/v1/sellers", o.sellers},
+			route{"GET /api/v1/summary", o.summary},
 			route{"GET /api/v1/jobs/{id}", o.job},
 			route{"DELETE /api/v1/jobs/{id}", o.deleteJob},
 			route{"GET /api/v1/jobs/{id}/report.html", o.jobFile(jobs.ReportHTMLFile)},
