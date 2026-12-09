@@ -93,6 +93,8 @@ A valid check of an invoice marks the open invalid checks of the same
 invoice as handled (corrected by the supplier; owners can turn it off).
 Checks can be assigned to a user of the tenant, and each user lists its
 own open ones (section 5; panel and `PUT /api/v1/jobs/{id}/assignee`).
+Several checks are marked, reopened, assigned or unassigned at once
+(section 5; tick boxes in the panel's list, `POST /api/v1/jobs/bulk`).
 A seller contact can name the user responsible for the seller; the
 seller's checks that end invalid or rejected are then assigned to that
 user (section 5).
@@ -2167,6 +2169,23 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   someone else assigns it a check it did not have, sent at once with a
   bound of 15 s and only logged on failure: a hint, not a guaranteed
   delivery.
+- Bulk changes of checks: the panel's list ticks checks (form fields
+  `id` tied to one form by the `form` attribute, `select=all` ticks the
+  page's: no JavaScript under the panel's CSP) and `POST
+  /api/v1/jobs/bulk` takes up to 200 ids; both run `api.Bulk`, which
+  calls the store's single-check functions per check, so tenant scoping,
+  the checks of the user and the audit events are those of one check.
+  Decisions: not one transaction (each check is its own row; a partial
+  change after a database error is answered as an error, the checks
+  changed so far stay); a result per check instead of failing on the
+  first missing or running one (a list ages while a user ticks it); a
+  bad note or user refuses the whole change before the first check is
+  changed (the store refuses them before its update); assigning a check
+  to the user it has is `unchanged` and mails nothing; one mail per
+  assignee for all its new checks (`notify.AssignedMany`, a link to its
+  open checks). The panel answers by redirect to the list with its
+  filters (the field `back`, parsed again by the list's filter) and
+  `done`/`of` or `bulk_error`.
 - Responsible user of a seller: a seller contact may name an enabled
   user (`seller_contacts.assignee_id`, migration 0041; the contact's
   form, `assignee` of `PUT /seller-contacts`, the CSV column `assignee`).

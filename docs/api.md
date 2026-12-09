@@ -318,6 +318,12 @@ curl -sS -X DELETE -H "Authorization: Bearer $KEY" "$API/jobs/$JOB/assignee"
 # What happened to a check, oldest first: received, checked, and who
 # assigned, marked, mailed or shared it.
 curl -sS -H "Authorization: Bearer $KEY" "$API/jobs/$JOB/history" | jq -r '.events[] | [.at, .kind, .actor // "", .detail // ""] | @tsv'
+
+# Several checks at once (up to 200): handle with a note, reopen, assign
+# with email, or unassign; each id gets done, unchanged, not_found,
+# expired or not_done.
+curl -sS -X POST -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
+  -d '{"action":"assign","ids":["'$JOB'"],"email":"ann@example.com"}' "$API/jobs/bulk"
 ```
 
 A checked job carries `invoice`, what the invoice says of itself, as

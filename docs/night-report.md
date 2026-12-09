@@ -1049,3 +1049,25 @@ Markierungen des Servers), `TestJobHistoryApp` (API, Seite auf Englisch
 und Deutsch, fremder Schlüssel). Offen: die Markierungen des Servers
 nur, solange sie gelten (ein späteres Erledigen ersetzt sie); die
 Zustellversuche der Callbacks stehen weiter getrennt darunter.
+
+## Mehrere Prüfungen auf einmal (2026-12-09)
+
+Gewählt, weil die Arbeitsliste der offenen Prüfungen nur Prüfung für
+Prüfung zu bearbeiten war (offener Punkt von „Prüfungen zuweisen“:
+„keine Zuweisung im Stapel“): Nach einer Rücksendung an einen Lieferanten
+oder beim Urlaub eines Sachbearbeiters musste jemand jede Prüfung
+einzeln öffnen. Neu: Die Liste „Prüfungen“ hat je Zeile ein Kästchen
+(„Alle auf dieser Seite auswählen“ ohne JavaScript über `select=all`)
+und eine Aktion für die ausgewählten: als erledigt markieren (mit
+Notiz), wieder öffnen, einem Benutzer zuweisen, Zuweisung aufheben. Die
+Liste kommt mit ihren Filtern zurück und nennt „n von m geändert“; jede
+Änderung steht im Protokoll wie auf der Seite der Prüfung; ein Benutzer
+bekommt für alle ihm neu zugewiesenen Prüfungen eine E-Mail
+(`notify.AssignedMany`). Per API: `POST /api/v1/jobs/bulk` mit
+`{"action","ids","note","email"}` (bis 200), Ergebnis je Prüfung
+(`done`, `unchanged`, `not_found`, `expired`, `not_done`); eine zu lange
+Notiz oder ein unbekannter Benutzer (`no_such_user`) weist alles ab,
+bevor sich etwas ändert (OpenAPI). Keine Migration. Tests:
+`TestPanelBulk`, `TestBulkAPI` (App), `TestAssignedMany` (Mail),
+OpenAPI-Tests. Offen: Auswahl nur je Seite (50), nicht „alle Treffer des
+Filters“; kein Löschen im Stapel.
