@@ -128,6 +128,9 @@ func (d *DB) Sellers(ctx context.Context, tenantID int64, f SellerFilter) ([]Sel
 	return ss, total, nil
 }
 
+// maxSellerNames is the most sellers whose rules are read by name.
+const maxSellerNames = 100
+
 // sellerRules sets the Rules of ss from the fatal rules of their checks.
 func (d *DB) sellerRules(ctx context.Context, tenantID int64, ss []Seller) error {
 	if len(ss) == 0 {
@@ -137,9 +140,18 @@ func (d *DB) sellerRules(ctx context.Context, tenantID int64, ss []Seller) error
 	for i, s := range ss {
 		at[s.Name] = i
 	}
-	rows, err := d.sql.QueryContext(ctx, `SELECT inv_seller, fatal_rules FROM jobs
-		WHERE tenant_id = ? AND inv_seller <> '' AND fatal_rules <> '' AND state = 'done' AND expires_at > ?`,
-		tenantID, d.now())
+	// Only the rules of the sellers given (the overview asks for three)
+	// are read, by the index of the sellers; many are read in one pass.
+	q := `SELECT inv_seller, fatal_rules FROM jobs
+		WHERE tenant_id = ? AND inv_seller <> '' AND fatal_rules <> '' AND state = 'done' AND expires_at > ?`
+	args := []any{tenantID, d.now()}
+	if len(ss) <= maxSellerNames {
+		q += ` AND inv_seller IN (?` + strings.Repeat(", ?", len(ss)-1) + `)`
+		for _, s := range ss {
+			args = append(args, s.Name)
+		}
+	}
+	rows, err := d.sql.QueryContext(ctx, q, args...)
 	if err != nil {
 		return err
 	}

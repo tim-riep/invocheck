@@ -118,6 +118,24 @@ func TestSellers(t *testing.T) {
 	if n := jobsOf("Gone Ltd"); n != 0 {
 		t.Errorf("jobs of Gone Ltd: %d", n)
 	}
+
+	// More sellers than are read by name: the rules of all are read in
+	// one pass.
+	many, _ := d.CreateTenant(ctx, "many", "")
+	for i := range maxSellerNames + 1 {
+		add(many.ID, StateDone, fmt.Sprintf("Seller %03d", i), "invalid", h, h, fmt.Sprintf("BR-%d", i))
+	}
+	for _, limit := range []int{3, 0} {
+		ss, total, err := d.Sellers(ctx, many.ID, SellerFilter{Order: SellerByName, Limit: limit})
+		if err != nil || total != maxSellerNames+1 {
+			t.Fatalf("many sellers: %d %v", total, err)
+		}
+		for i, s := range ss {
+			if want := fmt.Sprintf("[{BR-%d 1}]", i); fmt.Sprint(s.Rules) != want {
+				t.Errorf("limit %d: rules of %s: %v, want %s", limit, s.Name, s.Rules, want)
+			}
+		}
+	}
 }
 
 func TestCleanRules(t *testing.T) {
