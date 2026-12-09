@@ -615,6 +615,21 @@ sofort Per API: `POST /api/v1/submit-links` mit
 `{"name":"Bolt GmbH","days":90}` (die Antwort enthält den Link einmal),
 `GET /api/v1/submit-links`, `DELETE /api/v1/submit-links/{id}`.
 
+**Weiterleitung der Einreichungen.** Ist ein SMTP-Server der Plattform
+eingerichtet (`notify.*`), nennt ein Link optional eine Adresse, etwa den
+Posteingang der Kreditorenbuchhaltung („Gültige Rechnungen weiterleiten
+an“, beim Anlegen oder später in der Liste; leer beendet sie). Jede
+gültige Rechnung, die über den Link hochgeladen wird, geht so dorthin, wie
+sie eingereicht wurde, mit Nummer, Datum, Verkäufer, Käufer und Betrag im
+Text; `Reply-To` ist die Adresse des Verkäufers aus der Rechnung.
+Ungültige Rechnungen gehen nicht weiter, und dieselbe Rechnungsdatei, die
+schon einmal weitergeleitet wurde (auch vom E-Mail-Eingang), nicht noch
+einmal. Der Lieferant sieht, ob seine Rechnung weitergegeben wurde; die
+Seite der Prüfung zeigt die Weiterleitung. Scheitert der Versand, wird er
+nach 1, 5, 15 Minuten, 1 und 4 Stunden erneut versucht. Per API:
+`forward_to` beim Anlegen, `PATCH /api/v1/submit-links/{id}` mit
+`{"forward_to":"…"}`. Audit-Log `submit_link.forward`.
+
 ### 4.2 Admin-Panel (`/admin/`)
 
 | Seite | Inhalt |
@@ -653,7 +668,8 @@ Ist `notify.smtp_host` gesetzt (mit `notify.smtp_port`, `notify.security`
 (15 Minuten) neue Ereignisse in einer Mail: endgültig fehlgeschlagene
 Callbacks, API-Schlüssel, die innerhalb von `notify.key_warning` (7 Tage)
 ablaufen, ein Postfach des E-Mail-Eingangs, das nicht abgeholt werden
-kann, und das aufgebrauchte Tageskontingent. Empfänger sind die aktiven
+kann, das aufgebrauchte Tageskontingent und eine Einreichung, die nicht
+weitergeleitet werden konnte (4.1). Empfänger sind die aktiven
 Inhaber oder die Adressen, die die Inhaber unter „Einstellungen“ angeben;
 jedes Ereignis wird einmal gemeldet. `notify.panel_url`
 (`https://invocheck.example.com/{tenant}/panel/`) fügt einen Link ins

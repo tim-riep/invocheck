@@ -168,6 +168,13 @@ curl -X DELETE -H "Authorization: Bearer $KEY" https://invocheck.example.com/acm
 `name` is 1 to 100 characters, `days` 1 to 730 (90 by default); a tenant
 has at most 100 links, expired ones until deleted (409 `too_many_links`).
 The list has every link with `expired`, `uploads` and `last_upload_at`.
+
+`forward_to` (on POST, or later with `PATCH /api/v1/submit-links/{id}`
+and `{"forward_to":"ap@acme.example"}`; `""` stops it) mails each valid
+invoice uploaded through the link to that address as submitted, such as
+your accounts payable inbox. Invalid invoices are not forwarded, nor an
+invoice file you forwarded before. Needs a server that mails
+(`notify.smtp_host`), else 400.
 Served where the links' pages are (a server with the tenant panel and
 share links).
 

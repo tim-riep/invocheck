@@ -714,3 +714,29 @@ BR-DEC-15; ein ungültiger Code als BT-6 bricht zusätzlich BR-CL-03
 (Währung von BT-111); ohne IBAN schreibt das Mapping in UBL ein leeres
 Element (PEPPOL-EN16931-R008). Weiter offen: Unterpositionen in CII
 (`ParentLineID`) und die EXTENDED-Regeln von FeRD.
+
+## Weiterleitung der Einreichungen (2026-12-09)
+
+Gewählt, weil die offene Lücke der Einreichungs-Links („keine
+Weiterleitung der gültigen Einreichungen“) sie vom Vorab-Check zum
+Eingangskanal macht: Ein Lieferant ohne Peppol lädt hoch, und nur gültige
+Rechnungen kommen in der Kreditorenbuchhaltung an. Neu: ein Link nennt
+optional eine Adresse (`forward_to`; im Panel beim Anlegen und in der
+Liste änderbar, per API beim `POST` und mit `PATCH
+/api/v1/submit-links/{id}`), nur mit SMTP-Server der Plattform
+(`notify.*`). Jede gültige Rechnung über den Link geht als Anhang, so wie
+eingereicht, mit ihren Angaben im Text und `Reply-To` des Verkäufers aus
+der Rechnung, in der Sprache des Mandanten. Ungültige nicht, dieselbe
+Datei, die schon weitergeleitet wurde (auch vom E-Mail-Eingang), nicht
+noch einmal (übersprungen). Der Lieferant sieht, ob seine Rechnung
+weitergegeben wurde; die Seite der Prüfung zeigt die Weiterleitung. Ein
+Versuch sofort (höchstens 15 s), dann ein Sweep je Minute unter Lease
+`panel.forwards` mit 1, 5, 15 min, 1 h, 4 h, danach fehlgeschlagen; je
+Zeile geclaimt. Audit-Log `submit_link.forward`. Migration 0033. Tests:
+`TestSubmitForwards` (Store, auch PostgreSQL), `TestSubmitForwardMail`
+(Notify), `TestSubmitForward`, `TestSubmitForwardOff` (App: Panel,
+Upload, Wiederholung, ungültig, SMTP-Ausfall und Sweep, API, Audit),
+OpenAPI-Tests. Eine endgültig fehlgeschlagene Weiterleitung (letzte 7
+Tage) ist ein Ereignis der E-Mail-Benachrichtigungen des Mandanten
+(`TestNotifyForward`). Offen: ein Restore kann noch ausstehende
+Weiterleitungen erneut senden.

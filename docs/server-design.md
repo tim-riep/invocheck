@@ -67,7 +67,9 @@ Submission links are done (section 5, "API, jobs and callbacks": an
 owner gives a supplier a link at `{tenant}/submit/{token}` to upload
 invoices without an account; the supplier sees the verdict and the report
 at once, the tenant the checks with origin `link`; the API manages them
-at `/api/v1/submit-links`).
+at `/api/v1/submit-links`). A link can forward the valid invoices
+uploaded through it to an address of the tenant, such as its accounts
+payable inbox (section 5, "API, jobs and callbacks").
 Reports can be mailed to the supplier from a check's page (section 5,
 "API, jobs and callbacks": the seller's address from the invoice
 proposed, the errors in the text, the HTML report attached, by the
@@ -1940,6 +1942,22 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   share links are on; the checks list (panel and API) filters by origin
   (`origin=direct|mail|link`) and the API's job has `origin`. Audit log
   `submit_link.create`, `submit_link.delete`. Migration 0031.
+- Forwarding of submissions: a link may name an address (`forward_to`;
+  panel, `POST` and `PATCH /api/v1/submit-links/{id}`) to which each
+  valid invoice uploaded through it is mailed as submitted. Decisions: by
+  the platform's SMTP server (`notify.*`; without it no field, and the
+  API refuses an address), not the tenant's mailbox of the e-mail
+  ingestion, so a tenant needs no mailbox for it; only valid invoices
+  (the link is the way in, the invalid ones go back to the supplier with
+  the report); the same file forwarded before by a link or the e-mail
+  ingestion (`forwarded_hash`) is recorded as skipped, not sent; one
+  row per check (`submit_forwards`, deleted with the job) tried once
+  while the uploader waits (at most 15 s) and then by a sweep every
+  minute under the lease `panel.forwards` after 1, 5, 15 min, 1 h and
+  4 h, claimed per row so two processes do not send it twice; a check
+  that left the buffer fails, and one failed for good in the last 7 days
+  is an event of the tenant's e-mail notifications. Audit log
+  `submit_link.forward`. Migration 0033.
 - Report mails: any member mails a check's result to the supplier from
   the job's page (`POST /panel/jobs/{id}/mail`). Decisions: by the
   platform's SMTP server (`notify.*`; without it no form), not the
