@@ -93,3 +93,32 @@ func TestTextPostgreSQLCannotHold(t *testing.T) {
 		t.Fatalf("the job: %v", err)
 	}
 }
+
+// An id from a request's path that PostgreSQL cannot hold (%00, %FF) is
+// no such seller contact, submission link or share link, not an
+// internal error.
+func TestIDsPostgreSQLCannotHold(t *testing.T) {
+	ctx := context.Background()
+	d := open(t)
+	a, _ := d.CreateTenant(ctx, "acme", "")
+	for _, id := range []string{"x\x00y", "\xff"} {
+		if _, err := d.SellerContact(ctx, a.ID, id); !errors.Is(err, ErrNotFound) {
+			t.Errorf("SellerContact(%q): %v", id, err)
+		}
+		if _, err := d.DeleteSellerContact(ctx, a.ID, id); !errors.Is(err, ErrNotFound) {
+			t.Errorf("DeleteSellerContact(%q): %v", id, err)
+		}
+		if _, err := d.SubmitLink(ctx, a.ID, id); !errors.Is(err, ErrNotFound) {
+			t.Errorf("SubmitLink(%q): %v", id, err)
+		}
+		if _, err := d.DeleteSubmitLink(ctx, a.ID, id); !errors.Is(err, ErrNotFound) {
+			t.Errorf("DeleteSubmitLink(%q): %v", id, err)
+		}
+		if err := d.SetSubmitLinkForward(ctx, a.ID, id, "a@b.test"); !errors.Is(err, ErrNotFound) {
+			t.Errorf("SetSubmitLinkForward(%q): %v", id, err)
+		}
+		if err := d.DeleteShare(ctx, a.ID, "job1", id); !errors.Is(err, ErrNotFound) {
+			t.Errorf("DeleteShare(%q): %v", id, err)
+		}
+	}
+}

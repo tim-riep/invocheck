@@ -61,6 +61,9 @@ func (d *DB) SetSubmitLinkForward(ctx context.Context, tenantID int64, id, to st
 	if !Storable(to) {
 		return ErrBadSubmitLinkName
 	}
+	if !Storable(id) {
+		return ErrNotFound
+	}
 	return d.tx(ctx, func(tx *dbTx) error {
 		if err := affected(tx.ExecContext(ctx, `UPDATE submit_links SET forward_to = ? WHERE tenant_id = ? AND id = ?`, to, tenantID, id)); err != nil {
 			return err
@@ -82,6 +85,9 @@ const ForwardTurnedOff = "the link's forwarding was turned off"
 
 // SubmitLink returns the tenant's submission link (ErrNotFound: none).
 func (d *DB) SubmitLink(ctx context.Context, tenantID int64, id string) (*SubmitLink, error) {
+	if !Storable(id) {
+		return nil, ErrNotFound
+	}
 	l, err := scanSubmitLink(d.sql.QueryRowContext(ctx, `SELECT `+submitLinkCols+` FROM submit_links WHERE tenant_id = ? AND id = ?`, tenantID, id))
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound

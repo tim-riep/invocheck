@@ -132,6 +132,9 @@ func (d *DB) SubmitLinks(ctx context.Context, tenantID int64) ([]*SubmitLink, er
 // DeleteSubmitLink deletes a submission link of the tenant and returns
 // its name, for the audit log (ErrNotFound: no such link).
 func (d *DB) DeleteSubmitLink(ctx context.Context, tenantID int64, id string) (string, error) {
+	if !Storable(id) {
+		return "", ErrNotFound
+	}
 	var name string
 	err := d.sql.QueryRowContext(ctx, `DELETE FROM submit_links WHERE tenant_id = ? AND id = ? RETURNING name`, tenantID, id).Scan(&name)
 	if errors.Is(err, sql.ErrNoRows) {

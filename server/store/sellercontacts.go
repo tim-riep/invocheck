@@ -173,6 +173,9 @@ func (d *DB) SellerContactOf(ctx context.Context, tenantID int64, name string) (
 // SellerContact returns the tenant's seller contact with the id;
 // ErrNotFound if there is none.
 func (d *DB) SellerContact(ctx context.Context, tenantID int64, id string) (*SellerContact, error) {
+	if !Storable(id) {
+		return nil, ErrNotFound
+	}
 	c, err := scanSellerContact(d.sql.QueryRowContext(ctx, `SELECT `+sellerContactCols+` FROM seller_contacts
 		WHERE tenant_id = ? AND id = ?`, tenantID, id))
 	if errors.Is(err, sql.ErrNoRows) {
@@ -184,6 +187,9 @@ func (d *DB) SellerContact(ctx context.Context, tenantID int64, id string) (*Sel
 // DeleteSellerContact deletes the tenant's seller contact and returns
 // the seller's name, for the audit log (ErrNotFound: no such contact).
 func (d *DB) DeleteSellerContact(ctx context.Context, tenantID int64, id string) (string, error) {
+	if !Storable(id) {
+		return "", ErrNotFound
+	}
 	var name string
 	err := d.sql.QueryRowContext(ctx, `DELETE FROM seller_contacts WHERE tenant_id = ? AND id = ? RETURNING name`, tenantID, id).Scan(&name)
 	if errors.Is(err, sql.ErrNoRows) {

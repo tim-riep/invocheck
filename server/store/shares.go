@@ -136,6 +136,9 @@ func (d *DB) Shares(ctx context.Context, tenantID int64, jobID string) ([]*Share
 // DeleteShare revokes a share link of the tenant's job (ErrNotFound: no
 // such link).
 func (d *DB) DeleteShare(ctx context.Context, tenantID int64, jobID, id string) error {
+	if !Storable(jobID) || !Storable(id) {
+		return ErrNotFound
+	}
 	return affected(d.sql.ExecContext(ctx, `DELETE FROM report_shares WHERE tenant_id = ? AND job_id = ? AND id = ?`, tenantID, jobID, id))
 }
 
