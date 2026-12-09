@@ -233,15 +233,22 @@ func (d *DB) CreateJob(ctx context.Context, j *Job) error {
 	valid, dur := summaryArgs(j.Summary)
 	j.Summary.Invoice = j.Summary.Invoice.clean()
 	v := j.Summary.Invoice
-	_, err := d.sql.ExecContext(ctx, `INSERT INTO jobs (id, tenant_id, mode, state, language, html, input_size,
+	err := d.tx(ctx, func(tx *dbTx) error {
+		_, err := tx.ExecContext(ctx, `INSERT INTO jobs (id, tenant_id, mode, state, language, html, input_size,
 		input_name, attempts, created_at, started_at, finished_at, expires_at, verdict, valid, format, en16931, cius,
 		duration_ms, error, callback_url, turn, batch_id, batch_pos, count_key, origin, inv_number, inv_date, inv_type,
 		inv_currency, inv_seller, inv_buyer, inv_amount, inv_search, fatal_rules)
 		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		j.ID, j.TenantID, j.Mode, j.State, j.Language, j.HTML, j.InputSize, j.InputName, j.Attempts, now, finished,
-		finished, j.ExpiresAt.Unix(), j.Summary.Verdict, valid, j.Summary.Format, j.Summary.EN16931, j.Summary.CIUS,
-		dur, j.Error, j.CallbackURL, d.turnNow(), j.BatchID, j.BatchPos, j.Summary.Key, j.Origin,
-		v.Number, v.Date, v.Type, v.Currency, v.Seller, v.Buyer, v.Amount, v.search(), cleanRules(j.Summary.Rules))
+			j.ID, j.TenantID, j.Mode, j.State, j.Language, j.HTML, j.InputSize, j.InputName, j.Attempts, now, finished,
+			finished, j.ExpiresAt.Unix(), j.Summary.Verdict, valid, j.Summary.Format, j.Summary.EN16931, j.Summary.CIUS,
+			dur, j.Error, j.CallbackURL, d.turnNow(), j.BatchID, j.BatchPos, j.Summary.Key, j.Origin,
+			v.Number, v.Date, v.Type, v.Currency, v.Seller, v.Buyer, v.Amount, v.search(), cleanRules(j.Summary.Rules))
+		if err != nil || finished == nil {
+			return err
+		}
+		// A check done at once (a synchronous one) is counted now.
+		return d.tallyJob(ctx, tx, j.TenantID, j.ID, j.Summary, j.State == StateFailed)
+	})
 	if isUnique(err) {
 		return ErrConflict
 	}
@@ -529,6 +536,9 @@ func (d *DB) FinishJob(ctx context.Context, tenantID int64, id, owner string, s 
 		if err := fenced(ctx, tx, tenantID, id, owner, res, err); err != nil {
 			return err
 		}
+		if err := d.tallyJob(ctx, tx, tenantID, id, s, state == StateFailed); err != nil {
+			return err
+		}
 		// A callback job gets its delivery in the same transaction, so a
 		// crash cannot lose it; so does a batch whose last file this is.
 		if err := d.insertDelivery(ctx, tx, tenantID, id); err != nil {
@@ -586,6 +596,9 @@ func (d *DB) FailQueuedJob(ctx context.Context, tenantID int64, id, errText stri
 		res, err := tx.ExecContext(ctx, `UPDATE jobs SET state = 'failed', finished_at = ?, expires_at = ?, error = ?
 			WHERE tenant_id = ? AND id = ? AND state = 'queued'`, d.now(), expires.Unix(), errText, tenantID, id)
 		if err := affected(res, err); err != nil {
+			return err
+		}
+		if err := d.tallyJob(ctx, tx, tenantID, id, Summary{}, true); err != nil {
 			return err
 		}
 		if err := d.insertDelivery(ctx, tx, tenantID, id); err != nil {

@@ -498,6 +498,11 @@ func (m *Manager) Sellers(ctx context.Context, tenantID int64, f store.SellerFil
 	return m.o.DB.Sellers(ctx, tenantID, f)
 }
 
+// WeeklyTally is the store's tally of the tenant's week.
+func (m *Manager) WeeklyTally(ctx context.Context, tenantID int64, week string, top int) (*store.Tally, error) {
+	return m.o.DB.WeeklyTally(ctx, tenantID, week, top)
+}
+
 // Delete removes the tenant's job, its row and its files, in any state.
 // A queued job leaves the queue; a running one is dropped when its check
 // ends.
@@ -1196,6 +1201,10 @@ func (m *Manager) SweepNow(ctx context.Context) error {
 	// The daily check counts of the tenant limits are kept for a while
 	// for a look at them; only today's count is used.
 	if _, err := m.o.DB.PurgeDailyBefore(ctx, m.o.DB.Now().AddDate(0, 0, -DailyKeep)); err != nil {
+		errs = append(errs, err)
+	}
+	// The weekly tallies of the summary mails (store.WeeklyKeep weeks).
+	if _, err := m.o.DB.PurgeWeeklyBefore(ctx, m.o.DB.Now().AddDate(0, 0, -7*store.WeeklyKeep)); err != nil {
 		errs = append(errs, err)
 	}
 	// Expired share links of the reports (a job's go with its row).

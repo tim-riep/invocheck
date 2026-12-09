@@ -56,6 +56,9 @@ type Settings struct {
 	// NotifyAddresses (set by the tenant's owners).
 	Notify   string   `json:"notify,omitempty"`
 	NotifyTo []string `json:"notify_to,omitempty"`
+	// Digest sends the recipients of the notifications a summary of the
+	// past week's checks every Monday (set by the tenant's owners).
+	Digest bool `json:"digest,omitempty"`
 	// OIDCAllowed lets the tenant's owners configure an OIDC login.
 	OIDCAllowed bool `json:"oidc_allowed,omitempty"`
 	// Limits are the tenant's limits, set by a platform administrator.
@@ -140,6 +143,18 @@ func (d *DB) SetTenantRequireTwoFactor(ctx context.Context, tenantID int64, on b
 		res, err = d.sql.ExecContext(ctx, `UPDATE tenants SET settings_json = `+d.sql.jsonText(d.sql.jsonRemove("settings_json", "require_2fa"))+` WHERE id = ?`, tenantID)
 	} else {
 		res, err = d.sql.ExecContext(ctx, `UPDATE tenants SET settings_json = `+d.sql.jsonText(d.sql.jsonSetJSON("settings_json", "require_2fa"))+` WHERE id = ?`, "true", tenantID)
+	}
+	return affected(res, err)
+}
+
+// SetTenantDigest turns the tenant's weekly summary mail on or off.
+func (d *DB) SetTenantDigest(ctx context.Context, tenantID int64, on bool) error {
+	var res sql.Result
+	var err error
+	if !on {
+		res, err = d.sql.ExecContext(ctx, `UPDATE tenants SET settings_json = `+d.sql.jsonText(d.sql.jsonRemove("settings_json", "digest"))+` WHERE id = ?`, tenantID)
+	} else {
+		res, err = d.sql.ExecContext(ctx, `UPDATE tenants SET settings_json = `+d.sql.jsonText(d.sql.jsonSetJSON("settings_json", "digest"))+` WHERE id = ?`, "true", tenantID)
 	}
 	return affected(res, err)
 }
