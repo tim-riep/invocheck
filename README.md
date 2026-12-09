@@ -939,7 +939,7 @@ Pages:
 | Overview | everyone | buffered checks by state and verdict (each count links to the checks filtered to it); with a configured measurement a chart of the tenant's checks of the last 14 days (new documents, duplicates, not countable); the last ten checks; the tenant's [limits](#tenant-limits-and-fair-scheduling) and its usage (checks running and waiting, checks today, requests left this minute, largest upload); a note with the number of callbacks that failed for good, linked to the Callbacks page; the three [sellers](#sellers) with the most invalid or rejected invoices |
 | Check an invoice | everyone | upload an XML invoice; it is checked at once (as a sync job) and its page shows the HTML report |
 | Checks | everyone | the buffer with paging, a search by invoice number, seller, buyer or file name, and filters by mode, state, verdict, [repeats](#repeated-invoices) and origin (API or panel, e-mail, submission link; the next page keeps them); each row shows the invoice's number, seller and amount due, a repeat a link to the first check of its invoice; the filtered list as a CSV file (at most 10,000 checks, newest first, with the invoice's facts): each check's facts with those of the invoice (number, date, type, seller, buyer, amount due), download of the invoice and the JSON report, the HTML report shown in the page, [share links](#share-links) of the report, [mailing the report](#report-mails) to the supplier, delete |
-| Sellers | everyone | the [sellers](#sellers) of the checked invoices in the buffer with their checks by verdict, the share of invalid or rejected ones and the rules they broke most, the worst first (or by checks, newest check, name); a search by name; each seller links to its checks (all, invalid, rejected); the list as a CSV file; with `notify.*` each seller's [contact](#seller-contacts) and the list of contacts (set, edit, delete) |
+| Sellers | everyone | the [sellers](#sellers) of the checked invoices in the buffer with their checks by verdict, the share of invalid or rejected ones and the rules they broke most, the worst first (or by checks, newest check, name); a search by name; each seller links to its checks (all, invalid, rejected); the list as a CSV file; with `notify.*` each seller's [contact](#seller-contacts) and the list of contacts (set, edit, delete, import from and export to a CSV file) |
 | Archive | everyone | whether retention is on and for how many days; the archived checks with paging (archived, file, mode, verdict, size, expiry) and the download of each archived file through the panel (see [Retention](#retention)) |
 | Statistics | everyone | the tenant's own statistics, as on the admin's page with the tenant fixed: checks, countable, not countable, new documents and duplicates by processing mode, charts over time, details and CSV export (see [Measurements](#measurements)); only with a configured measurement |
 | Account | everyone | the user's own [two-factor login](#two-factor-login) (set up, new recovery codes, turn off) and password (the current one, then the new one twice; the user's other sessions end); for a user who logs in with single sign-on only, a note that its provider manages both. The e-mail address in the header links to it; the admin panel has the same page for administrators |
@@ -1277,6 +1277,30 @@ API: `GET /api/v1/seller-contacts`, `PUT` with
 (replaces the contact of the same seller, 200, else adds one, 201; 409
 `too_many_contacts`), `DELETE .../seller-contacts/{id}`; `GET
 /api/v1/sellers` shows each seller's `contact`.
+
+Many contacts at once, for example the suppliers of an ERP's vendor
+master, come from a CSV file: "Import from a CSV file" on the Sellers
+page, or `POST /api/v1/seller-contacts/import` with the file as the body
+(`text/csv`) or the field `file` of a form. A header row names the
+columns `seller` (also `name`, `Verkäufer`), `email` (also `e-mail`,
+`address`, `Adresse`) and `auto_mail` (also `automatic`, `automatisch`;
+yes/no, true/false, 1/0, ja/nein, empty yes), in any order, other
+columns ignored; commas, semicolons or tabs separate them; UTF-8, at most
+1 MiB. A seller with a contact gets the file's, a later row of the same
+seller wins, and contacts not in the file stay. All or nothing: a line
+that cannot be imported (400 `bad_csv` with `lines`, at most 20) or more
+than 2,000 contacts (409 `too_many_contacts`) changes none; else 200
+`{"added","changed","unchanged"}`, audited as `seller_contact.import`.
+"Contacts as a CSV file" (`GET /api/v1/seller-contacts?format=csv`)
+downloads them in the same form (with `updated_by`, `updated_at`), to
+edit and import again:
+
+```bash
+printf 'seller;email;auto_mail\nZeta Supplies GmbH;ar@zeta.example;yes\nAlpha AG;;no\n' |
+  curl -H "Authorization: Bearer $KEY" -H 'Content-Type: text/csv' --data-binary @- \
+  http://localhost:8080/acme/api/v1/seller-contacts/import
+# {"added":2,"changed":0,"unchanged":0}
+```
 
 #### Submission links
 
@@ -2033,7 +2057,7 @@ with the key of another tenant 404, as for an unknown or disabled tenant.
 | `GET /{tenant}/api/v1/jobs/{id}/report.html` | The HTML report (409 `not_done` before; 404 `no_html` with `html=0`) |
 | `GET /{tenant}/api/v1/jobs/{id}/invoice.xml` | The input, as a download (a PDF as `application/pdf`, `<id>.pdf`) |
 | `POST /{tenant}/api/v1/jobs/{id}/mail` | Mails the job's result and HTML report to one address, for example the supplier's (`document.seller_email`); only with `notify.*` set; see [Report mails](#report-mails). `GET .../mails` lists the job's mails |
-| `GET`, `PUT /{tenant}/api/v1/seller-contacts` | The tenant's [seller contacts](#seller-contacts): the address of a seller for its report mails and whether the automatic ones leave it out (`{"seller","email","auto_mail"}`; `PUT` replaces by the seller's name or adds); `DELETE .../seller-contacts/{id}`; only with `notify.*` set |
+| `GET`, `PUT /{tenant}/api/v1/seller-contacts` | The tenant's [seller contacts](#seller-contacts): the address of a seller for its report mails and whether the automatic ones leave it out (`{"seller","email","auto_mail"}`; `PUT` replaces by the seller's name or adds; `format=csv` a CSV file); `POST .../seller-contacts/import` sets those of a CSV file, all or none; `DELETE .../seller-contacts/{id}`; only with `notify.*` set |
 | `PUT`, `DELETE /{tenant}/api/v1/jobs/{id}/handled` | Marks a finished job as [handled](#handled-checks) with an optional `{"note"}` (200 with the mark `{"at","by","note"}`; 409 `not_done` before), or opens it again (204) |
 | `GET`, `PUT /{tenant}/api/v1/auto-mail` | The tenant's [automatic report mails](#report-mails) of invalid checks (`enabled`, `submit_link`, `reply_to`; `since` read only); only with `notify.*` set |
 | `POST /{tenant}/api/v1/submit-links` | Creates a [submission link](#submission-links) for a supplier (`{"name","days"}`; 201 with its `url` once); `GET` lists the tenant's links with their uploads, `DELETE .../submit-links/{id}` deletes one. Only where the links' pages are served (panel with share links) |

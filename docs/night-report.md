@@ -878,3 +878,28 @@ CSV, Notiz zu lang, fremder Mandant, Audit), Isolation und OpenAPI.
 Offen: kein Verlauf je Prüfung (nur das Audit-Log), keine Zuweisung an
 einen Benutzer, keine automatische Erledigung durch eine korrigierte
 Rechnung.
+
+## Kontakte der Verkäufer als CSV (2026-12-09)
+
+Gewählt, weil die Kontakte der Verkäufer erst mit vielen Adressen
+nützen (offener Punkt oben: „kein Import als CSV“): Ein Mandant hat
+Hunderte Lieferanten und ihre Adressen schon in den
+Kreditorenstammdaten des ERP, und bis zu 2.000 Kontakte einzeln
+einzutippen macht die automatischen Berichte praktisch unbrauchbar.
+Neu: Auf der Seite „Verkäufer“ importiert „Aus CSV-Datei importieren“
+eine CSV-Datei (Kopfzeile mit `seller`/`name`/`Verkäufer`,
+`email`/`E-Mail`/`Adresse`, `auto_mail`/`automatisch`, beliebige
+Reihenfolge, andere Spalten egal; Komma, Semikolon oder Tabulator aus
+der Kopfzeile erkannt; BOM egal; 1 MiB), alles oder nichts in einer
+Transaktion; fehlerhafte Zeilen werden mit Nummer genannt (höchstens
+20). Bestehende Kontakte derselben Verkäufer werden ersetzt, fehlende
+bleiben. „Kontakte als CSV-Datei“ exportiert sie im selben Format (mit
+Formelschutz, der beim Import wieder entfernt wird). API: `POST
+/api/v1/seller-contacts/import` (Body `text/csv` oder Formularfeld
+`file`; 400 `bad_csv` mit `lines`, 409 `too_many_contacts`), `GET
+/api/v1/seller-contacts?format=csv` (OpenAPI). Audit
+`seller_contact.import` mit den Zahlen. Tests:
+`TestImportSellerContacts` (Store, auch PostgreSQL),
+`TestParseSellerContactsCSV` (API), `TestSellerContactsImportAPI`,
+`TestSellerContactsImportPanel` (App). Offen: Kontakte nach der Kennung
+des Verkäufers (BT-29/BT-31) statt des Namens.

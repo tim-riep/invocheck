@@ -647,6 +647,19 @@ dürfen das, das Audit-Log hält es fest. Per API: `PUT
 /api/v1/seller-contacts/{id}` löscht; `POST /api/v1/jobs/{id}/mail` ohne
 `to` sendet an den Kontakt, sonst an die Adresse aus der Rechnung.
 
+Viele Kontakte auf einmal, etwa die Lieferanten aus den
+Kreditorenstammdaten des ERP, kommen über „Aus CSV-Datei importieren“
+im selben Abschnitt: eine CSV-Datei mit Kopfzeile, die die Spalten
+`seller` (oder `name`, `Verkäufer`), `email` (oder `E-Mail`, `Adresse`)
+und `auto_mail` (oder `automatisch`; ja/nein, leer ja) nennt, getrennt
+durch Komma, Semikolon oder Tabulator; andere Spalten zählen nicht.
+Bestehende Kontakte derselben Verkäufer werden ersetzt, andere bleiben.
+Lässt sich eine Zeile nicht lesen, wird nichts importiert, und die Seite
+nennt die Zeilen. „Kontakte als CSV-Datei“ lädt sie im selben Format
+herunter, zum Bearbeiten und erneuten Import. Per API: `POST
+/api/v1/seller-contacts/import` mit der Datei (`text/csv`), `GET
+/api/v1/seller-contacts?format=csv`.
+
 **Einreichungs-Links.** Ein Inhaber erzeugt auf der Seite
 „Einreichungs-Links“ je Lieferant einen Link (gültig 1 bis 730 Tage,
 Vorgabe 90; er wird nur einmal angezeigt) und schickt ihn dem

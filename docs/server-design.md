@@ -82,7 +82,8 @@ platform's SMTP server `notify.*` with `Reply-To` the user; also by
 Owners can have them mailed automatically for each invalid check sent
 by the API or the panel (section 5, "API, jobs and callbacks").
 Seller contacts keep the tenant's own address of a seller for these
-mails and can leave a seller out of the automatic ones (section 5).
+mails and can leave a seller out of the automatic ones (section 5);
+they import from and export to a CSV file, such as an ERP's vendor list.
 Checks can be marked as handled with a note, and the open ones listed
 (section 5, "API, jobs and callbacks"; panel and `PUT
 /api/v1/jobs/{id}/handled`).
@@ -2053,6 +2054,18 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   the tenant row's lock on PostgreSQL. `POST /jobs/{id}/mail` takes no
   `to` and then mails the contact's, else the invoice's address (400
   `no_address`). A left-out seller's check gets `auto_mail` `left_out`.
+  A CSV file of contacts imports them at once (Sellers page,
+  `POST /api/v1/seller-contacts/import`; the export is
+  `sellers/contacts.csv` and `GET /seller-contacts?format=csv`, which
+  imports back). Decisions: all or none in one transaction (a tenant
+  fixes its file and sends it again, rather than finding out which half
+  went in), the bad lines named (at most 20); it adds and replaces but
+  never deletes contacts missing from the file (a partial vendor list
+  must not wipe the rest); the header row names the columns (English or
+  German, any order, others ignored) and the separator is guessed from
+  it (comma, semicolon as a German spreadsheet writes, tab), so an ERP
+  export needs no editing; a later row of a seller wins; 1 MiB; audited
+  once as `seller_contact.import` with the counts.
 - Sellers: the panel's Sellers page, `sellers.csv` and `GET
   /api/v1/sellers` group the tenant's done jobs in the buffer by
   `inv_seller` with counts by verdict, the last check and the three

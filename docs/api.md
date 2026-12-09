@@ -233,6 +233,17 @@ curl -X PUT -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' 
 # 201 {"id":"...","seller":"Supplier GmbH","email":"billing@supplier.example","auto_mail":true,...}
 ```
 
+Many at once, such as the vendor list of your ERP, go in as a CSV file
+with a header row (`seller`, `email`, `auto_mail`; comma, semicolon or
+tab); either all lines are imported or none (400 `bad_csv` names the
+lines). `GET /seller-contacts?format=csv` gives the file back:
+
+```bash
+curl -H "Authorization: Bearer $KEY" -H 'Content-Type: text/csv' --data-binary @vendors.csv \
+  https://invocheck.example.com/acme/api/v1/seller-contacts/import
+# {"added":120,"changed":3,"unchanged":0}
+```
+
 ## curl
 
 ```sh
