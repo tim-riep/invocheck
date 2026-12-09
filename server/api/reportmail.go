@@ -37,6 +37,9 @@ type ReportMailStore interface {
 	AddReportMail(ctx context.Context, tenantID int64, jobID, id, to, by string) (*store.ReportMail, error)
 	ReportMailFailed(ctx context.Context, tenantID int64, id, reason string) error
 	ReportMails(ctx context.Context, tenantID int64, jobID string) ([]*store.ReportMail, error)
+	AutoMailOf(ctx context.Context, tenantID int64, jobID string) (string, error)
+	Tenant(ctx context.Context, id int64) (*store.Tenant, error)
+	SetTenantAutoMail(ctx context.Context, tenantID int64, a *store.AutoMail) error
 	AddAudit(ctx context.Context, e *store.AuditEvent) error
 	CurrentTime() time.Time
 }

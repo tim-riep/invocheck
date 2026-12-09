@@ -622,6 +622,52 @@ paths:
         "410": {$ref: "#/components/responses/Expired"}
         "429": {$ref: "#/components/responses/TooManyRequests"}
         "500": {$ref: "#/components/responses/InternalError"}
+  /api/v1/auto-mail:
+    get:
+      operationId: getAutoMail
+      tags: [jobs]
+      summary: The tenant's automatic report mails
+      description: >-
+        Whether the report of each invalid check sent by the API or uploaded
+        in the panel is mailed to the seller's address in the invoice, as
+        POST /jobs/{id}/mail would (the same bounds), within a minute. Not
+        mailed: checks of the e-mail ingestion and of submission links,
+        repeats, invoices without the seller's address. A job tells the
+        outcome as auto_mail. Only where the platform's SMTP server is set.
+      responses:
+        "200":
+          description: The setting.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AutoMail"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+        "500": {$ref: "#/components/responses/InternalError"}
+    put:
+      operationId: putAutoMail
+      tags: [jobs]
+      summary: Turn the automatic report mails on or off
+      description: >-
+        Only checks made after they were turned on are mailed; changing
+        submit_link or reply_to while on keeps that time. Recorded in the
+        audit log (settings.change).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/AutoMail"}
+      responses:
+        "200":
+          description: The setting as stored.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AutoMail"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+        "500": {$ref: "#/components/responses/InternalError"}
   /api/v1/jobs/{id}/shares:
     parameters:
       - $ref: "#/components/parameters/jobId"
@@ -1477,6 +1523,15 @@ components:
             corrected invoice; deleted again if the mail is not sent. Only
             where the server serves submission links (else 400); a tenant with
             100 links gets 409 too_many_links.
+    AutoMail:
+      type: object
+      required: [enabled]
+      additionalProperties: false
+      properties:
+        enabled: {type: boolean}
+        submit_link: {type: boolean, description: "Add a new submission link (90 days) for the corrected invoice; it needs the link's address without a request (http.public_url or subdomain addressing), else the mails go without."}
+        reply_to: {type: string, format: email, description: "Where the suppliers' answers go; empty: no Reply-To."}
+        since: {type: string, format: date-time, readOnly: true, description: When they were turned on; only checks made since are mailed.}
     ReportMail:
       type: object
       required: [id, job_id, to, sent_at]
@@ -1625,6 +1680,7 @@ components:
         batch_id: {type: string, description: The batch the job is a file of.}
         origin: {type: string, enum: [mail, link], description: "Where the job came from: mail, an attachment of the e-mail ingestion; link, an upload through a submission link. Left out for the API and the panel."}
         forward: {$ref: "#/components/schemas/ForwardState"}
+        auto_mail: {type: string, enum: [pending, sent, failed, no_address, repeat, limit, unreadable], description: "What became of the automatic report mail of this check to the invoice's seller, if the tenant's owners turned automatic report mails on and the check was due one (done, invalid, by the API or the panel): sent; failed (three attempts); not sent as no_address (the invoice gives none), repeat (an invoice checked before), limit (the day's bound of report mails) or unreadable (the report); pending while being sent. Only in GET /jobs/{id}."}
         repeat_of: {type: string, description: "The id of the tenant's first job of the same invoice (seller identifier BT-31 or BT-32 and invoice number BT-1), if that came before this one: this job is a repeat. Gone with that job's row."}
         report: {$ref: "#/components/schemas/CheckResult"}
     InvoiceFacts:

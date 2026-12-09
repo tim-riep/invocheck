@@ -182,6 +182,8 @@ func (o Options) routes() []route {
 			rs = append(rs,
 				route{"POST /api/v1/jobs/{id}/mail", o.mailJob},
 				route{"GET /api/v1/jobs/{id}/mails", o.listMails},
+				route{"GET /api/v1/auto-mail", o.getAutoMail},
+				route{"PUT /api/v1/auto-mail", o.putAutoMail},
 			)
 		}
 		if o.Callbacks != nil {

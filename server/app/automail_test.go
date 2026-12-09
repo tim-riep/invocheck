@@ -168,6 +168,12 @@ func TestAutoMail(t *testing.T) {
 	if resp := f.apiDo(t, "GET", "acme", "/jobs/"+sent+"/mails", &list); resp.StatusCode != 200 || len(list.Mails) != 1 || list.Mails[0].SentBy != store.AutoMailActor {
 		t.Errorf("mails %+v", list)
 	}
+	for id, w := range map[string]string{sent: store.AutoMailSent, none: store.AutoMailNoAddress, ok: ""} {
+		var job api.JobResponse
+		if resp := f.apiDo(t, "GET", "acme", "/jobs/"+id, &job); resp.StatusCode != 200 || job.AutoMail != w {
+			t.Errorf("API job %s: auto_mail %q, want %q", id, job.AutoMail, w)
+		}
+	}
 	es, _ := f.db.AuditEvents(ctx, store.AuditFilter{Tenant: acme.ID, Action: store.AuditReportMail, Limit: 10})
 	if len(es) != 2 || es[0].Actor != store.AutoMailActor {
 		t.Errorf("audit %+v", es)
@@ -205,5 +211,52 @@ func TestAutoMail(t *testing.T) {
 	f.pn.AutoMails(ctx)
 	if got, _ := f.db.AutoMailOf(ctx, acme.ID, late); got != "" || len(mb.all()) != 2 {
 		t.Fatalf("mailed while off: %q, %d mails", got, len(mb.all()))
+	}
+}
+
+// The API reads and sets the automatic report mails: refused where it is
+// not an address or an unknown field, the time they were turned on kept
+// while they stay on, audited with the key, per tenant.
+func TestAutoMailAPI(t *testing.T) {
+	f := newPanelServerDeps(t, nil, true, nil, func(d *Deps) {
+		db := d.Shares.(*store.DB)
+		d.Notify, d.ReportMails = notify.New(notify.Options{DB: db, SMTP: notify.SMTP{Host: "127.0.0.1", Port: 1, Security: "plain", From: "x@platform.test"}}), db
+	})
+	ctx := context.Background()
+	acme, _ := f.db.TenantBySlug(ctx, "acme")
+	var s api.AutoMailSetting
+	if resp := f.apiJSON(t, "GET", "acme", "/auto-mail", "", &s); resp.StatusCode != 200 || s.Enabled || s.Since != nil {
+		t.Fatalf("off: %d %+v", resp.StatusCode, s)
+	}
+	for _, bad := range []string{`{"enabled":true,"reply_to":"not an address"}`, `{"enabled":true,"to":"x@y.test"}`, `[]`} {
+		if resp := f.apiJSON(t, "PUT", "acme", "/auto-mail", bad, nil); resp.StatusCode != 400 {
+			t.Errorf("%s: %d", bad, resp.StatusCode)
+		}
+	}
+	if resp := f.apiJSON(t, "PUT", "acme", "/auto-mail", `{"enabled":true,"submit_link":true,"reply_to":"AP@acme.test"}`, &s); resp.StatusCode != 200 ||
+		!s.Enabled || !s.SubmitLink || s.ReplyTo != "ap@acme.test" || s.Since == nil {
+		t.Fatalf("on: %d %+v", resp.StatusCode, s)
+	}
+	since := *s.Since
+	f.clock.Advance(time.Hour)
+	if resp := f.apiJSON(t, "PUT", "acme", "/auto-mail", `{"enabled":true}`, &s); resp.StatusCode != 200 || s.SubmitLink || s.ReplyTo != "" || !s.Since.Equal(since) {
+		t.Fatalf("changed: %d %+v", resp.StatusCode, s)
+	}
+	tn, _ := f.db.Tenant(ctx, acme.ID)
+	if a := tn.Settings.AutoMail; a == nil || a.Since != since.Unix() || a.SubmitLink {
+		t.Fatalf("stored %+v", a)
+	}
+	if resp := f.apiJSON(t, "GET", "beta", "/auto-mail", "", &s); resp.StatusCode != 200 || s.Enabled {
+		t.Fatalf("another tenant: %+v", s)
+	}
+	if resp := f.apiJSON(t, "PUT", "acme", "/auto-mail", `{"enabled":false}`, &s); resp.StatusCode != 200 || s.Enabled {
+		t.Fatalf("off again: %+v", s)
+	}
+	if tn, _ := f.db.Tenant(ctx, acme.ID); tn.Settings.AutoMail != nil {
+		t.Fatal("still on")
+	}
+	es, _ := f.db.AuditEvents(ctx, store.AuditFilter{Tenant: acme.ID, Action: store.AuditSettings, Limit: 10})
+	if len(es) != 3 || !strings.HasPrefix(es[0].Actor, "api key ") || es[0].Detail != "auto_mail=off" {
+		t.Errorf("audit %+v", es)
 	}
 }

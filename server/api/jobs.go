@@ -58,6 +58,10 @@ type JobResponse struct {
 	// Forward is the forward of an invoice of a submission link to the
 	// link's address, if it has one.
 	Forward *ForwardState `json:"forward,omitempty"`
+	// AutoMail is what became of the automatic report mail of the check
+	// to the invoice's seller (store.AutoMailSent and so on), if the
+	// tenant's automatic report mails handled it.
+	AutoMail string `json:"auto_mail,omitempty"`
 	// BatchID is the batch the job is a file of.
 	BatchID string          `json:"batch_id,omitempty"`
 	Report  json.RawMessage `json:"report,omitempty"`
@@ -283,6 +287,14 @@ func (o Options) job(w http.ResponseWriter, r *http.Request) {
 			resp.Forward = forwardState(fw)
 		} else if !errors.Is(err, store.ErrNotFound) && r.Context().Err() == nil {
 			o.Log.Error("reading a forward", "job_id", j.ID, "error", err.Error())
+		}
+	}
+	if o.ReportMails != nil {
+		a, err := o.ReportMails.AutoMailOf(r.Context(), j.TenantID, j.ID)
+		if err == nil {
+			resp.AutoMail = a
+		} else if !errors.Is(err, store.ErrNotFound) && r.Context().Err() == nil {
+			o.Log.Error("reading an automatic mail", "job_id", j.ID, "error", err.Error())
 		}
 	}
 	if j.State == store.StateDone {
