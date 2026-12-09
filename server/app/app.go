@@ -49,6 +49,10 @@ type Deps struct {
 	// API serves /jobs/{id}/shares and {tenant}/share/{token} shows a
 	// report without an account.
 	Shares api.ShareStore
+	// Notify and ReportMails, if both set, let the API mail the jobs'
+	// reports (the panel gets the notifier with SetNotify).
+	Notify      *notify.Notifier
+	ReportMails api.ReportMailStore
 	// Jobs records the checks and runs the asynchronous ones.
 	Jobs *jobs.Manager
 	// Callbacks delivers callback jobs; nil refuses them.
@@ -104,7 +108,8 @@ func New(c config.Config, d Deps) http.Handler {
 		p.SetUploads(uploads)
 	}
 	tenantAPI := auth.RequireAPIKey(d.Keys, nil)(auth.LimitPerKeyShared(c.HTTP.RatePerKey, nil, d.Rates)(d.Limits.Middleware(uploads(api.Handler(api.Options{Worker: d.Worker, Jobs: d.Jobs, Callbacks: d.Callbacks, SyncTimeout: c.HTTP.SyncTimeout.D(), Limits: d.Limits, Log: d.Log,
-		Batch: BatchLimits(c), Profiles: d.Profiles, Shares: d.Shares, ShareURL: ShareURL(c)})))))
+		Batch: BatchLimits(c), Profiles: d.Profiles, Shares: d.Shares, ShareURL: ShareURL(c),
+		Notify: d.Notify, ReportMails: d.ReportMails})))))
 	var shares http.Handler
 	if d.Shares != nil && d.Jobs != nil {
 		// Viewers have no key; a client address gets a burst of 60 views

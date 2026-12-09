@@ -70,7 +70,8 @@ at once, the tenant the checks with origin `link`).
 Reports can be mailed to the supplier from a check's page (section 5,
 "API, jobs and callbacks": the seller's address from the invoice
 proposed, the errors in the text, the HTML report attached, by the
-platform's SMTP server `notify.*` with `Reply-To` the user).
+platform's SMTP server `notify.*` with `Reply-To` the user; also by
+`POST /api/v1/jobs/{id}/mail`).
 Repeated invoices are recognised (section 5, "API, jobs and callbacks":
 a check of an invoice the tenant checked before names the first check,
 `repeat=` and `same_as=` filter the checks, and the forward of the
@@ -1951,7 +1952,11 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   token travels by mail); a row per mail (`report_mails`, deleted with
   the job) written before the mail is sent, so the bounds (50 a tenant in
   24 hours, 10 a job, failed ones too) hold for mails at once, and the
-  SMTP error kept; audit `report.mail`. Panel only. Migration 0032.
+  SMTP error kept; audit `report.mail`. The API has the same
+  (`POST /jobs/{id}/mail`, `GET /jobs/{id}/mails`; 409 `not_done`,
+  `no_html`, 429 `too_many_mails`, 502 with the mail); the sending is
+  shared (`api.MailReport`, the text in `notify.ReportOf`). Migration
+  0032.
 - Sellers: the panel's Sellers page, `sellers.csv` and `GET
   /api/v1/sellers` group the tenant's done jobs in the buffer by
   `inv_seller` with counts by verdict, the last check and the three

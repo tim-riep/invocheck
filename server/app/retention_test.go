@@ -16,6 +16,7 @@ import (
 	"github.com/tim-riep/invocheck/server/blob"
 	"github.com/tim-riep/invocheck/server/blob/sftptest"
 	"github.com/tim-riep/invocheck/server/config"
+	"github.com/tim-riep/invocheck/server/notify"
 	"github.com/tim-riep/invocheck/server/panel"
 	"github.com/tim-riep/invocheck/server/retention"
 	"github.com/tim-riep/invocheck/server/seal"
@@ -64,6 +65,11 @@ func newRetentionServerEnc(t *testing.T, second blob.Store, encrypt bool) (*pane
 		DB: db, Worker: d.Worker, Jobs: d.Jobs, InsecureCookies: c.HTTP.InsecureCookies, SyncTimeout: c.HTTP.SyncTimeout.D(),
 		BufferTTL: c.Buffer.TTL.D(), BufferMaxTTL: c.Buffer.MaxTTL.D(), Password: cheap, Retention: rm, Log: d.Log,
 	})
+	// Report mails on, by an SMTP server nobody listens at, so the
+	// isolation test walks their routes too.
+	nt := notify.New(notify.Options{DB: db, SMTP: notify.SMTP{Host: "127.0.0.1", Port: 1, Security: "plain", From: "invocheck@platform.test"}})
+	pn.SetNotify(nt)
+	d.Notify, d.ReportMails = nt, db
 	d.Panel = pn
 	d.Admin = NewAdmin(c, pn, d.Worker, d.Jobs)
 	s := httptest.NewTLSServer(New(c, d))

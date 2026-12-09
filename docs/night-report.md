@@ -666,5 +666,6 @@ fehlgeschlagene). Die Seite listet die Mails mit Fehler, Audit-Log
 `report.mail`. Migration 0032. Tests: `TestDocumentOf`,
 `TestReportDocument` (Bibliothek), `TestReportMails` (Store, auch
 PostgreSQL), `TestReportMail`, `TestReportMailGerman` (App, mit
-SMTP-Server). Offen: keine API dafür, kein automatischer Versand bei
-ungültigen Rechnungen.
+SMTP-Server), `TestReportMailAPI`, `TestReportOf`. Per API:
+`POST /api/v1/jobs/{id}/mail`, `GET /api/v1/jobs/{id}/mails`. Offen:
+kein automatischer Versand bei ungültigen Rechnungen.

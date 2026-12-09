@@ -18,6 +18,7 @@ import (
 	"github.com/tim-riep/invocheck/server/callback"
 	"github.com/tim-riep/invocheck/server/httpx"
 	"github.com/tim-riep/invocheck/server/jobs"
+	"github.com/tim-riep/invocheck/server/notify"
 	"github.com/tim-riep/invocheck/server/profiles"
 	"github.com/tim-riep/invocheck/server/store"
 )
@@ -51,7 +52,8 @@ func TestOpenAPIRoutes(t *testing.T) {
 	}
 	// The full router: with jobs (and so callbacks) on.
 	served := map[string]bool{}
-	for _, rt := range Routes(Options{Jobs: &jobs.Manager{}, Callbacks: &callback.Deliverer{}, Batch: batches.Limits{MaxFiles: 1}, Profiles: (*store.DB)(nil), Shares: (*store.DB)(nil), ShareURL: func(*http.Request, string, string) string { return "" }}) {
+	for _, rt := range Routes(Options{Jobs: &jobs.Manager{}, Callbacks: &callback.Deliverer{}, Batch: batches.Limits{MaxFiles: 1}, Profiles: (*store.DB)(nil), Shares: (*store.DB)(nil), ShareURL: func(*http.Request, string, string) string { return "" },
+		Notify: &notify.Notifier{}, ReportMails: (*store.DB)(nil)}) {
 		served[rt] = true
 	}
 	if len(served) < 7 {
@@ -167,7 +169,8 @@ func TestReference(t *testing.T) {
 			cb = &r.Operations[i].Callbacks[0]
 		}
 	}
-	want := Routes(Options{Jobs: &jobs.Manager{}, Callbacks: &callback.Deliverer{}, Batch: batches.Limits{MaxFiles: 1}, Profiles: (*store.DB)(nil), Shares: (*store.DB)(nil), ShareURL: func(*http.Request, string, string) string { return "" }})
+	want := Routes(Options{Jobs: &jobs.Manager{}, Callbacks: &callback.Deliverer{}, Batch: batches.Limits{MaxFiles: 1}, Profiles: (*store.DB)(nil), Shares: (*store.DB)(nil), ShareURL: func(*http.Request, string, string) string { return "" },
+		Notify: &notify.Notifier{}, ReportMails: (*store.DB)(nil)})
 	sort.Strings(got)
 	sort.Strings(want)
 	if strings.Join(got, "\n") != strings.Join(want, "\n") {
@@ -286,7 +289,7 @@ func TestOpenAPISchemas(t *testing.T) {
 func TestOpenAPIErrorCodes(t *testing.T) {
 	spec := string(OpenAPI)
 	lit := regexp.MustCompile(`(?:httpx\.Error\(w, [^,]+, |Code: )"([a-z_]+)"`)
-	files := []string{"api.go", "jobs.go", "batch.go", "shares.go", "../auth/apikey.go", "../auth/ratelimit.go", "../limits/limits.go"}
+	files := []string{"api.go", "jobs.go", "batch.go", "shares.go", "reportmail.go", "../auth/apikey.go", "../auth/ratelimit.go", "../limits/limits.go"}
 	n := 0
 	for _, f := range files {
 		b, err := os.ReadFile(f)

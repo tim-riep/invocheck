@@ -426,6 +426,79 @@ paths:
         "410": {$ref: "#/components/responses/Expired"}
         "429": {$ref: "#/components/responses/TooManyRequests"}
         "500": {$ref: "#/components/responses/InternalError"}
+  /api/v1/jobs/{id}/mail:
+    parameters:
+      - $ref: "#/components/parameters/jobId"
+    post:
+      operationId: mailJobReport
+      tags: [jobs]
+      summary: Mail the job's report, for example to the supplier
+      description: >-
+        Mails the result of the check to one address by the platform's SMTP
+        server (only where it is configured): a text with the invoice, the
+        verdict and up to 20 errors, the message given, and the HTML report
+        attached. The mail comes from the platform's address named "TENANT
+        via invocheck"; reply_to, if given, is where answers go. The
+        seller's address in the invoice is the report's
+        document.seller_email. A tenant mails at most 50 reports in 24
+        hours and 10 a job, failed mails included; GET /jobs/{id}/mails
+        lists them.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/ReportMailRequest"}
+      responses:
+        "201":
+          description: The mail was sent.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ReportMail"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409":
+          description: >-
+            The job is not done yet (not_done, with Retry-After) or has no
+            HTML report to mail (no_html).
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "410": {$ref: "#/components/responses/Expired"}
+        "429":
+          description: >-
+            A limit is reached: too_many_mails (50 report mails a tenant in
+            24 hours, 10 a job), or one of the API's limits.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "500": {$ref: "#/components/responses/InternalError"}
+        "502":
+          description: The SMTP server did not take the mail; it is recorded with its error.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ReportMail"}
+  /api/v1/jobs/{id}/mails:
+    parameters:
+      - $ref: "#/components/parameters/jobId"
+    get:
+      operationId: listJobMails
+      tags: [jobs]
+      summary: The mails of the job's report
+      description: Newest first, failed ones with their error.
+      responses:
+        "200":
+          description: The mails.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ReportMailList"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "410": {$ref: "#/components/responses/Expired"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+        "500": {$ref: "#/components/responses/InternalError"}
   /api/v1/jobs/{id}/shares:
     parameters:
       - $ref: "#/components/parameters/jobId"
@@ -1221,6 +1294,32 @@ components:
         shares:
           type: array
           items: {$ref: "#/components/schemas/Share"}
+    ReportMailRequest:
+      type: object
+      required: [to]
+      additionalProperties: false
+      properties:
+        to: {type: string, format: email, description: One plain e-mail address.}
+        language: {type: string, enum: [de, en], description: "Language of the mail's text; default the report's, else the tenant's."}
+        message: {type: string, maxLength: 2000, description: Your own words for the text (control characters other than line breaks are dropped).}
+        reply_to: {type: string, format: email, description: Where answers go (Reply-To).}
+    ReportMail:
+      type: object
+      required: [id, job_id, to, sent_at]
+      properties:
+        id: {type: string}
+        job_id: {type: string}
+        to: {type: string}
+        sent_by: {type: string, description: Who sent it (a user's address, or the API key).}
+        sent_at: {type: string, format: date-time}
+        error: {type: string, description: Why it could not be sent; absent if it was sent.}
+    ReportMailList:
+      type: object
+      required: [mails]
+      properties:
+        mails:
+          type: array
+          items: {$ref: "#/components/schemas/ReportMail"}
     Seller:
       type: object
       required: [name, checks, valid, invalid, reject, unchecked, problem_percent, last_check, top_rules]

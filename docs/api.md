@@ -150,6 +150,26 @@ job's expiry; a job that failed or ran with `html=0` cannot be shared
 (409 `no_html`), and a job has at most 20 live links (409
 `too_many_shares`).
 
+## Report mails
+
+Where the server has an SMTP server for notifications (`notify.*`), a
+job's result and HTML report can be mailed to one address, for example
+the supplier's, which the report gives as `document.seller_email`:
+
+```bash
+curl -X POST -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' \
+  -d '{"to":"billing@supplier.example","language":"de","message":"Bitte korrigieren.","reply_to":"ap@acme.example"}' \
+  https://invocheck.example.com/acme/api/v1/jobs/{id}/mail
+# 201 {"id":"...","job_id":"...","to":"billing@supplier.example","sent_by":"api key ...","sent_at":"..."}
+curl -H "Authorization: Bearer $KEY" https://invocheck.example.com/acme/api/v1/jobs/{id}/mails
+```
+
+The text names the invoice, the verdict and up to 20 errors; answers go
+to `reply_to`. A tenant mails at most 50 reports in 24 hours and 10 a
+job (429 `too_many_mails`); a job without an HTML report is 409
+`no_html`; a mail the SMTP server refused is 502 with the mail and its
+`error`.
+
 ## curl
 
 ```sh

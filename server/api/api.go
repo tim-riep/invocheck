@@ -21,6 +21,7 @@ import (
 	"github.com/tim-riep/invocheck/server/jobs"
 	"github.com/tim-riep/invocheck/server/limits"
 	"github.com/tim-riep/invocheck/server/metrics"
+	"github.com/tim-riep/invocheck/server/notify"
 	"github.com/tim-riep/invocheck/server/profiles"
 	"github.com/tim-riep/invocheck/server/store"
 	"github.com/tim-riep/invocheck/server/tenancy"
@@ -52,6 +53,10 @@ type Options struct {
 	// link with the token for the tenant of the slug.
 	Shares   ShareStore
 	ShareURL func(r *http.Request, slug, token string) string
+	// Notify and ReportMails, if both set, mail the jobs' reports by the
+	// platform's SMTP server (/jobs/{id}/mail, /jobs/{id}/mails).
+	Notify      *notify.Notifier
+	ReportMails ReportMailStore
 	// Log gets the errors that are not answered (nil: slog.Default).
 	Log *slog.Logger
 }
@@ -158,6 +163,12 @@ func (o Options) routes() []route {
 				route{"POST /api/v1/jobs/{id}/shares", o.createShare},
 				route{"GET /api/v1/jobs/{id}/shares", o.listShares},
 				route{"DELETE /api/v1/jobs/{id}/shares/{share}", o.deleteShare},
+			)
+		}
+		if o.Notify != nil && o.ReportMails != nil {
+			rs = append(rs,
+				route{"POST /api/v1/jobs/{id}/mail", o.mailJob},
+				route{"GET /api/v1/jobs/{id}/mails", o.listMails},
 			)
 		}
 		if o.Callbacks != nil {

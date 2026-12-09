@@ -294,17 +294,19 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.List
 		rates = db
 	}
 	h := app.New(cfg, app.Deps{
-		Worker:    pw,
-		Profiles:  db,
-		Shares:    db,
-		Jobs:      jm,
-		Callbacks: dl,
-		Directory: app.DBDirectory{DB: db, Log: log},
-		Keys:      db,
-		Rates:     rates,
-		Panel:     pn,
-		Admin:     adm,
-		Shared:    app.NewShared(cfg, pn, 0),
+		Worker:      pw,
+		Profiles:    db,
+		Shares:      db,
+		Notify:      nt,
+		ReportMails: db,
+		Jobs:        jm,
+		Callbacks:   dl,
+		Directory:   app.DBDirectory{DB: db, Log: log},
+		Keys:        db,
+		Rates:       rates,
+		Panel:       pn,
+		Admin:       adm,
+		Shared:      app.NewShared(cfg, pn, 0),
 		Health: func() error {
 			ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 			defer cancel()

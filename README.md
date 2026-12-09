@@ -1218,7 +1218,13 @@ with an HTML report in the buffer can be mailed. A tenant mails at most
 50 reports in 24 hours and 10 per check, failed ones included; the
 check's page lists its mails (to, by, when, sent or the error), and the
 audit log records `report.mail` (with `failed` if the SMTP server
-refused it). Panel only (no API).
+refused it). The API does the same with `POST
+/api/v1/jobs/{id}/mail` (`{"to":"...","language":"de","message":"...",
+"reply_to":"..."}`, all but `to` optional; 201 with the mail, 409
+`not_done` or `no_html`, 429 `too_many_mails`, 502 with the mail and its
+error if the SMTP server refused it) and lists them with `GET
+/api/v1/jobs/{id}/mails`; an API key's mail has no `Reply-To` unless
+`reply_to` is given.
 
 #### Submission links
 
@@ -1918,6 +1924,7 @@ with the key of another tenant 404, as for an unknown or disabled tenant.
 | `GET /{tenant}/api/v1/jobs/{id}` | The job: `status` (`queued`, `running`, `done`, `failed`), times, summary, links, the `callback` delivery of a callback job, and when done the `report` (the JSON of `/check`) |
 | `GET /{tenant}/api/v1/jobs/{id}/report.html` | The HTML report (409 `not_done` before; 404 `no_html` with `html=0`) |
 | `GET /{tenant}/api/v1/jobs/{id}/invoice.xml` | The input, as a download (a PDF as `application/pdf`, `<id>.pdf`) |
+| `POST /{tenant}/api/v1/jobs/{id}/mail` | Mails the job's result and HTML report to one address, for example the supplier's (`document.seller_email`); only with `notify.*` set; see [Report mails](#report-mails). `GET .../mails` lists the job's mails |
 | `DELETE /{tenant}/api/v1/jobs/{id}` | Deletes the job and its files from the buffer: 204 (an archive made by retention stays until its date; files the buffer cannot remove at once, a shared provider out of reach, go with the sweep of files without their job, every six hours) |
 | `GET /{tenant}/api/v1/jobs` | The tenant's jobs, newest first: `{"jobs":[...],"next":"<cursor>"}`; `limit` (1 to 200, default 50), `before=<next>` for the next page (the cursor is the last job's id and creation time, so it holds when that job is deleted meanwhile; a bare job id is taken too), `mode=sync\|poll\|callback`, `state=...`, `verdict=valid\|invalid\|reject\|unchecked`, `q=<text>` (at most 200 bytes: the invoice number, seller, buyer or file name contains it, ignoring case), `seller=<name>` (exactly, as `/sellers` lists it), `repeat=true\|false` (only the [repeats](#repeated-invoices), or none), `origin=direct\|mail\|link` (sent by the API or the panel, by the [e-mail ingestion](#e-mail-ingestion), or by a [submission link](#submission-links); a job of the last two has `origin`), `same_as=<job id>` (the checks of that job's invoice). A repeat has `repeat_of`, the id of the first check of its invoice. Each job has `invoice` once checked: what the invoice says of itself (`number` BT-1, `issue_date` BT-2, `type_code` BT-3, `currency` BT-5, `seller` BT-27, `buyer` BT-44, `amount_due` BT-115), until it expires |
 | `GET /{tenant}/api/v1/sellers` | The sellers of the tenant's done checks in the buffer: `{"sellers":[{"name","checks","valid","invalid","reject","unchecked","problem_percent","last_check","top_rules":[{"rule","checks"}]}],"total":N}`; `q` (in the name, ignoring case), `order=problems\|checks\|last\|name` (default problems: most invalid or rejected first), `limit` (1 to 1000, default 100). See [Sellers](#sellers) |

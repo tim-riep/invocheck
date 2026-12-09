@@ -15,6 +15,7 @@ import (
 	gomail "github.com/emersion/go-message/mail"
 	"github.com/emersion/go-smtp"
 
+	"github.com/tim-riep/invocheck/server/api"
 	"github.com/tim-riep/invocheck/server/notify"
 	"github.com/tim-riep/invocheck/server/store"
 )
@@ -273,5 +274,104 @@ func TestReportMailGerman(t *testing.T) {
 	subject, _ := h.Subject()
 	if !strings.HasPrefix(subject, "Rechnung RE-2026-0001: ") || !strings.Contains(text, "Ergebnis: ") || strings.Contains(text, "Fehler:") {
 		t.Errorf("subject %q text\n%s", subject, text)
+	}
+}
+
+// The API mails a job's report the same way: 201 with the mail, the
+// mails listed, Reply-To as asked, the request checked, a job without an
+// HTML report refused, an SMTP failure answered 502 with the mail.
+func TestReportMailAPI(t *testing.T) {
+	mb := &mailbox{}
+	srv := smtp.NewServer(mb)
+	srv.Domain = "localhost"
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	go srv.Serve(ln)
+	t.Cleanup(func() { srv.Close() })
+	var nt *notify.Notifier
+	f := newPanelServerDeps(t, nil, true, nil, func(d *Deps) {
+		db := d.Shares.(*store.DB)
+		nt = notify.New(notify.Options{DB: db, SMTP: notify.SMTP{Host: "127.0.0.1", Port: ln.Addr().(*net.TCPAddr).Port,
+			Security: "plain", From: "invocheck@platform.test"}})
+		d.Notify, d.ReportMails = nt, db
+	})
+	ctx := context.Background()
+	acme, _ := f.db.TenantBySlug(ctx, "acme")
+	id := f.syncJob(t, "acme")
+	post := func(slug, job, body string) (int, string) {
+		t.Helper()
+		req, _ := http.NewRequest("POST", f.URL+"/"+slug+"/api/v1/jobs/"+job+"/mail", strings.NewReader(body))
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("Authorization", "Bearer "+f.keys[slug])
+		resp, err := f.Client().Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer resp.Body.Close()
+		b, _ := io.ReadAll(resp.Body)
+		return resp.StatusCode, string(b)
+	}
+	for _, bad := range []string{``, `[]`, `{}`, `{"to":"x"}`, `{"to":"s@x.test","language":"fr"}`, `{"to":"s@x.test","reply_to":"no"}`,
+		`{"to":"s@x.test","extra":1}`, `{"to":"s@x.test","message":"` + strings.Repeat("x", 2001) + `"}`} {
+		if status, body := post("acme", id, bad); status != 400 {
+			t.Errorf("%.40s: %d %s", bad, status, body)
+		}
+	}
+	if status, _ := post("acme", "aaaaaaaaaaaaaaaaaaaaaaaaaa", `{"to":"s@x.test"}`); status != 404 {
+		t.Errorf("unknown job: %d", status)
+	}
+	if status, _ := post("beta", id, `{"to":"s@x.test"}`); status != 404 {
+		t.Errorf("acme's job with beta's key: %d", status)
+	}
+	status, body := post("acme", id, `{"to":"S@X.test","language":"en","message":"Please fix.","reply_to":"ap@acme.test"}`)
+	var m api.ReportMailResponse
+	json.Unmarshal([]byte(body), &m)
+	if status != 201 || m.ID == "" || m.To != "s@x.test" || !strings.HasPrefix(m.SentBy, "api key ") || m.Error != "" {
+		t.Fatalf("mail: %d %s", status, body)
+	}
+	ms := mb.all()
+	if len(ms) != 1 || strings.Join(ms[0].to, ",") != "s@x.test" {
+		t.Fatalf("mails %v", ms)
+	}
+	h, text, att := readMail(t, ms[0].data)
+	if rt, _ := h.AddressList("Reply-To"); len(rt) != 1 || rt[0].Address != "ap@acme.test" {
+		t.Errorf("reply-to %v", rt)
+	}
+	if !strings.Contains(text, "Message from ap@acme.test:\nPlease fix.\n") || !strings.Contains(text, "Result: valid\n") || len(att) != 1 {
+		t.Errorf("text\n%s", text)
+	}
+	var list struct {
+		Mails []struct{ ID, To string }
+	}
+	if resp := f.apiDo(t, "GET", "acme", "/jobs/"+id+"/mails", &list); resp.StatusCode != 200 || len(list.Mails) != 1 || list.Mails[0].ID != m.ID {
+		t.Errorf("list: %s %+v", resp.Status, list)
+	}
+	es, _ := f.db.AuditEvents(ctx, store.AuditFilter{Tenant: acme.ID, Action: store.AuditReportMail, Limit: 5})
+	if len(es) != 1 || es[0].Detail != "to=s@x.test" || !strings.HasPrefix(es[0].Actor, "api key ") {
+		t.Errorf("audit %+v", es)
+	}
+
+	// A job without an HTML report.
+	req, _ := http.NewRequest("POST", f.URL+"/acme/api/v1/check?html=0", bytes.NewReader(read(t, validCase)))
+	req.Header.Set("Content-Type", "application/xml")
+	req.Header.Set("Authorization", "Bearer "+f.keys["acme"])
+	resp, err := f.Client().Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var j struct{ ID string }
+	json.NewDecoder(resp.Body).Decode(&j)
+	resp.Body.Close()
+	if status, body := post("acme", j.ID, `{"to":"s@x.test"}`); status != 409 || !strings.Contains(body, "no_html") {
+		t.Errorf("no HTML: %d %s", status, body)
+	}
+
+	srv.Close()
+	status, body = post("acme", id, `{"to":"s@x.test"}`)
+	json.Unmarshal([]byte(body), &m)
+	if status != 502 || m.Error == "" {
+		t.Errorf("SMTP down: %d %s", status, body)
 	}
 }

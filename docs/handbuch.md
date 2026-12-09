@@ -595,7 +595,8 @@ der Rechnung; Sprache (Deutsch oder Englisch) und eine eigene Nachricht
 sind wählbar. Die Mail nennt Rechnung, Ergebnis und die Fehler, hat den
 HTML-Bericht im Anhang, und Antworten gehen an den Benutzer. Je Mandant
 gehen höchstens 50 solche Mails am Tag, je Prüfung 10; die Seite der
-Prüfung listet sie.
+Prüfung listet sie. Per API: `POST /api/v1/jobs/{id}/mail` mit
+`{"to":"…"}`.
 
 **Einreichungs-Links.** Ein Inhaber erzeugt auf der Seite
 „Einreichungs-Links“ je Lieferant einen Link (gültig 1 bis 730 Tage,
