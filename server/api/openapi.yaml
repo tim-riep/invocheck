@@ -78,6 +78,8 @@ tags:
     description: Many invoices at once (a ZIP or a form), each checked as a job, with a summary.
   - name: profile
     description: The tenant's rule profile, how its invoices are judged.
+  - name: submit-links
+    description: Links through which suppliers upload invoices to the tenant's checks without an account.
 paths:
   /api/v1/check:
     post:
@@ -316,6 +318,77 @@ paths:
             application/json:
               schema: {$ref: "#/components/schemas/JobList"}
         "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+        "500": {$ref: "#/components/responses/InternalError"}
+  /api/v1/submit-links:
+    post:
+      operationId: createSubmitLink
+      tags: [submit-links]
+      summary: Create a submission link for a supplier
+      description: >-
+        Whoever has the link uploads invoices (XML or PDF) at {tenant
+        origin}/submit/{token} (in path mode below the tenant's slug) without
+        an account and sees each verdict and HTML report at once; each upload
+        is a check of the tenant (mode sync, origin link) under its daily
+        quota. The same links as on the panel's page "Submission links".
+        Only the answer to this request holds the link; the server keeps a
+        hash of its token. A tenant has at most 100 links (expired ones count
+        until deleted). Served where the public pages of the links are (the
+        tenant panel with share links on).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/SubmitLinkRequest"}
+      responses:
+        "201":
+          description: The new link, with its token in url.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/SubmitLink"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "409":
+          description: The tenant has too many submission links (too_many_links).
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+        "500": {$ref: "#/components/responses/InternalError"}
+    get:
+      operationId: listSubmitLinks
+      tags: [submit-links]
+      summary: The tenant's submission links
+      description: The links without their tokens, expired ones too, newest first, with their uploads.
+      responses:
+        "200":
+          description: The links.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/SubmitLinkList"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+        "500": {$ref: "#/components/responses/InternalError"}
+  /api/v1/submit-links/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: The id of the submission link.
+        schema: {type: string}
+    delete:
+      operationId: deleteSubmitLink
+      tags: [submit-links]
+      summary: Delete a submission link
+      description: The link stops working at once; the checks made through it stay.
+      responses:
+        "204":
+          description: Deleted.
         "401": {$ref: "#/components/responses/Unauthorized"}
         "403": {$ref: "#/components/responses/Forbidden"}
         "404": {$ref: "#/components/responses/NotFound"}
@@ -1294,6 +1367,34 @@ components:
         shares:
           type: array
           items: {$ref: "#/components/schemas/Share"}
+    SubmitLinkRequest:
+      type: object
+      required: [name]
+      additionalProperties: false
+      properties:
+        name: {type: string, maxLength: 100, description: Whom the link is for, such as the supplier.}
+        days: {type: integer, minimum: 1, maximum: 730, default: 90, description: Days the link is valid.}
+    SubmitLink:
+      type: object
+      required: [id, name, hint, created_at, expires_at, expired, uploads]
+      properties:
+        id: {type: string}
+        name: {type: string}
+        url: {type: string, description: "The link with its token; only in the answer that creates it."}
+        hint: {type: string, description: The first characters of the token, to tell links apart.}
+        created_by: {type: string}
+        created_at: {type: string, format: date-time}
+        expires_at: {type: string, format: date-time}
+        expired: {type: boolean}
+        uploads: {type: integer}
+        last_upload_at: {type: string, format: date-time}
+    SubmitLinkList:
+      type: object
+      required: [links]
+      properties:
+        links:
+          type: array
+          items: {$ref: "#/components/schemas/SubmitLink"}
     ReportMailRequest:
       type: object
       required: [to]

@@ -30,15 +30,14 @@ import (
 
 // Days a submission link is valid by default, and at most.
 const (
-	SubmitDays    = 90
-	MaxSubmitDays = 730
+	SubmitDays    = api.SubmitDays
+	MaxSubmitDays = api.MaxSubmitDays
 )
 
 // submitURL is the address of a submission link: the address of a share
 // link with /submit/ for /share/.
 func (p *Panel) submitURL(r *http.Request, slug, token string) string {
-	u := p.o.ShareURL(r, slug, "")
-	return strings.TrimSuffix(u, "/share/") + "/submit/" + token
+	return api.SubmitURL(p.o.ShareURL)(r, slug, token)
 }
 
 // linksView is the data of the page of submission links.
@@ -79,7 +78,7 @@ func (p *Panel) linksView(w http.ResponseWriter, rq *request, status int, flash,
 
 func (p *Panel) createLink(w http.ResponseWriter, r *http.Request, rq *request) {
 	name := strings.TrimSpace(r.FormValue("name"))
-	if name == "" || len(name) > 100 || !store.Storable(name) {
+	if !api.ValidSubmitLinkName(name) {
 		p.linksView(w, rq, http.StatusBadRequest, "", "links.bad_name", "")
 		return
 	}

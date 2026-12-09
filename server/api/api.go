@@ -53,6 +53,10 @@ type Options struct {
 	// link with the token for the tenant of the slug.
 	Shares   ShareStore
 	ShareURL func(r *http.Request, slug, token string) string
+	// SubmitLinks, if set with Shares and ShareURL, serves the tenant's
+	// submission links (/submit-links); set only where their public
+	// pages are served.
+	SubmitLinks SubmitLinkStore
 	// Notify and ReportMails, if both set, mail the jobs' reports by the
 	// platform's SMTP server (/jobs/{id}/mail, /jobs/{id}/mails).
 	Notify      *notify.Notifier
@@ -163,6 +167,13 @@ func (o Options) routes() []route {
 				route{"POST /api/v1/jobs/{id}/shares", o.createShare},
 				route{"GET /api/v1/jobs/{id}/shares", o.listShares},
 				route{"DELETE /api/v1/jobs/{id}/shares/{share}", o.deleteShare},
+			)
+		}
+		if o.SubmitLinks != nil && o.Shares != nil && o.ShareURL != nil {
+			rs = append(rs,
+				route{"POST /api/v1/submit-links", o.createSubmitLink},
+				route{"GET /api/v1/submit-links", o.listSubmitLinks},
+				route{"DELETE /api/v1/submit-links/{id}", o.deleteSubmitLink},
 			)
 		}
 		if o.Notify != nil && o.ReportMails != nil {
