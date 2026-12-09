@@ -786,5 +786,6 @@ Ergebnis; Mails mit `sent_by` `automatic`, Audit-Akteur `automatic`.
 Migration 0036 (Spalte `auto_mail` der Jobs). Tests: `TestAutoMail`
 (Store, auch PostgreSQL; App: Einstellungen, Versand, Link, Reply-To,
 ohne HTML, Wiederholung, ohne Adresse, fremder Mandant, Seite, API,
-Audit, drei Versuche, aus). Offen: keine API für die Einstellung, keine
+Audit, drei Versuche, aus), `TestAutoMailAPI`. Per API: `GET`/`PUT
+/api/v1/auto-mail`, das Ergebnis als `auto_mail` im Job. Offen: keine
 Auswahl der Kanäle, keine Regel je Verkäufer.

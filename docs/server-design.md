@@ -2012,8 +2012,9 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   back to '' and is tried by the next sweeps, three attempts in all
   (counted in `report_mails`). The submission link needs the link's
   address without a request (`http.public_url` or subdomain mode); the
-  box is not offered otherwise. Not done: an API for the setting, a
-  choice of channels, a rule per seller.
+  box is not offered otherwise. The API: `GET`/`PUT /api/v1/auto-mail`
+  (audited as `settings.change`) and `auto_mail` of `GET /jobs/{id}`.
+  Not done: a choice of channels, a rule per seller.
 - Sellers: the panel's Sellers page, `sellers.csv` and `GET
   /api/v1/sellers` group the tenant's done jobs in the buffer by
   `inv_seller` with counts by verdict, the last check and the three

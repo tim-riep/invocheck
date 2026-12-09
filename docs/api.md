@@ -204,6 +204,22 @@ With `"submit_link":true` the text also gives a new
 [submission link](#submission-links) (90 days) for the corrected
 invoice; it is deleted again if the mail is not sent.
 
+To have the server mail every invalid check of the API (and of panel
+uploads) to the seller's address in the invoice without asking each
+time, turn on the automatic report mails:
+
+```bash
+curl -X PUT -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' \
+  -d '{"enabled":true,"submit_link":true,"reply_to":"ap@acme.example"}' \
+  https://invocheck.example.com/acme/api/v1/auto-mail
+# 200 {"enabled":true,"submit_link":true,"reply_to":"ap@acme.example","since":"..."}
+```
+
+Within a minute of each invalid check made since, the mail goes out
+(the same bounds; without the attachment for a job of `html=0`), and
+`GET /jobs/{id}` tells the outcome as `auto_mail`: `sent`, `failed`,
+`no_address`, `repeat` (an invoice checked before) or `limit`.
+
 ## curl
 
 ```sh

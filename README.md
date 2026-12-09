@@ -1247,7 +1247,10 @@ address. The mails count against the same bounds; a refused mail is
 tried by the next two sweeps, then fails. The check's page tells the
 outcome ("sent", "no address", "repeat", "the day's bound", "failed");
 the mails are listed with `sent_by` `automatic` (also in `GET
-.../mails`) and audited with the actor `automatic`.
+.../mails`) and audited with the actor `automatic`; `GET
+/api/v1/jobs/{id}` has the outcome as `auto_mail`. The API reads and
+sets the setting with `GET` and `PUT /api/v1/auto-mail`
+(`{"enabled":true,"submit_link":true,"reply_to":"ap@example.com"}`).
 
 #### Submission links
 
@@ -1987,6 +1990,7 @@ with the key of another tenant 404, as for an unknown or disabled tenant.
 | `GET /{tenant}/api/v1/jobs/{id}/report.html` | The HTML report (409 `not_done` before; 404 `no_html` with `html=0`) |
 | `GET /{tenant}/api/v1/jobs/{id}/invoice.xml` | The input, as a download (a PDF as `application/pdf`, `<id>.pdf`) |
 | `POST /{tenant}/api/v1/jobs/{id}/mail` | Mails the job's result and HTML report to one address, for example the supplier's (`document.seller_email`); only with `notify.*` set; see [Report mails](#report-mails). `GET .../mails` lists the job's mails |
+| `GET`, `PUT /{tenant}/api/v1/auto-mail` | The tenant's [automatic report mails](#report-mails) of invalid checks (`enabled`, `submit_link`, `reply_to`; `since` read only); only with `notify.*` set |
 | `POST /{tenant}/api/v1/submit-links` | Creates a [submission link](#submission-links) for a supplier (`{"name","days"}`; 201 with its `url` once); `GET` lists the tenant's links with their uploads, `DELETE .../submit-links/{id}` deletes one. Only where the links' pages are served (panel with share links) |
 | `DELETE /{tenant}/api/v1/jobs/{id}` | Deletes the job and its files from the buffer: 204 (an archive made by retention stays until its date; files the buffer cannot remove at once, a shared provider out of reach, go with the sweep of files without their job, every six hours) |
 | `GET /{tenant}/api/v1/jobs` | The tenant's jobs, newest first: `{"jobs":[...],"next":"<cursor>"}`; `limit` (1 to 200, default 50), `before=<next>` for the next page (the cursor is the last job's id and creation time, so it holds when that job is deleted meanwhile; a bare job id is taken too), `mode=sync\|poll\|callback`, `state=...`, `verdict=valid\|invalid\|reject\|unchecked`, `q=<text>` (at most 200 bytes: the invoice number, seller, buyer or file name contains it, ignoring case), `seller=<name>` (exactly, as `/sellers` lists it), `repeat=true\|false` (only the [repeats](#repeated-invoices), or none), `origin=direct\|mail\|link` (sent by the API or the panel, by the [e-mail ingestion](#e-mail-ingestion), or by a [submission link](#submission-links); a job of the last two has `origin`), `same_as=<job id>` (the checks of that job's invoice). A repeat has `repeat_of`, the id of the first check of its invoice. Each job has `invoice` once checked: what the invoice says of itself (`number` BT-1, `issue_date` BT-2, `type_code` BT-3, `currency` BT-5, `seller` BT-27, `buyer` BT-44, `amount_due` BT-115), until it expires |
