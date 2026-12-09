@@ -4435,3 +4435,35 @@ that now and then and checks the rows instead of every link.
 
 Test runs of the review BY: store, panel, app and the CLI with `-race`,
 the store on PostgreSQL 16, all green.
+
+## Seventy-third review after M14 (BZ)
+
+A review of the report mails, the submission links by the API and the
+submission link in a report mail (`588dfe8` to `c00fb7a`), the commits
+after the review BY.
+
+- **BZ1 Deleting a job lifted the day's bound of report mails.** The
+  bound of 50 mails a tenant in 24 hours counted `report_mails`, whose
+  rows go with their job: a member mailed 50 reports, deleted the
+  checks and mailed 50 more, to any address with a message of their
+  own, by the platform's SMTP server. The bound counts
+  `report_mail_sends` now (tenant and time, no address; migration 0033,
+  filled from `report_mails`), which `AddReportMail` keeps for a day.
+  Test: `TestReportMails` (store, also on PostgreSQL).
+- **BZ2 A job not done yet with `submit_link` was 409 `no_html`.** The
+  API's mail answered a queued or running job as if it had no HTML
+  report, without `Retry-After`. A job that cannot be mailed now gets
+  no link and `MailReport` answers (409 `not_done`). Test:
+  `TestReportMailSubmitLink` (app), which also no longer depends on the
+  order of two links made in the same second.
+
+Reviewed and left as they are: the mail's headers are built by
+go-message from validated addresses and one-line names and subject;
+the attachment's name is cut to ASCII; the seller's address from the
+invoice is only proposed, the user sends; only owners (or API keys) add
+a submission link, which is deleted when the mail fails; the links
+API works only on the key's tenant (404 for another's id) and its
+links are kept deleted by a restore like the panel's (BY1).
+
+Test runs of the review BZ: store, api, panel and app with `-race`, the
+store on PostgreSQL 16, all green.
