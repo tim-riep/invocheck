@@ -669,3 +669,21 @@ PostgreSQL), `TestReportMail`, `TestReportMailGerman` (App, mit
 SMTP-Server), `TestReportMailAPI`, `TestReportOf`. Per API:
 `POST /api/v1/jobs/{id}/mail`, `GET /api/v1/jobs/{id}/mails`. Offen:
 kein automatischer Versand bei ungültigen Rechnungen.
+
+## Einreichungs-Links per API (2026-12-09)
+
+Zuerst gebaut war eine Korrekturanforderung an Lieferanten per Mail;
+die andere Spur hat zur selben Zeit „Berichte an Lieferanten mailen“
+fertig gestellt (mit API und Adresse aus der Rechnung), daher verworfen
+und nicht gepusht. Stattdessen die offene Lücke der Einreichungs-Links
+geschlossen: `POST /api/v1/submit-links` (`name`, `days` 1 bis 730,
+Vorgabe 90; die Antwort enthält den Link einmal), `GET` (alle Links mit
+`expired`, `uploads`, `last_upload_at`) und `DELETE
+/api/v1/submit-links/{id}`, mit denselben Grenzen und Audit-Einträgen
+wie im Panel (Akteur: der API-Schlüssel), in OpenAPI beschrieben.
+Bedient nur, wo die öffentlichen Seiten der Links laufen (Panel mit
+Freigabe-Links). So kann ein ERP jedem neuen Lieferanten seinen Link
+selbst zuschicken. Tests: `TestSubmitLinksAPI` (App: Anlegen, Upload,
+Zählen, Panel, fremder Mandant, Löschen, Audit), die OpenAPI-Tests,
+`TestTenantIsolation`. Offen: kein Einreichungs-Link in der Mail des
+Berichts an den Lieferanten.

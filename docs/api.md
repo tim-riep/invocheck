@@ -150,6 +150,27 @@ job's expiry; a job that failed or ran with `html=0` cannot be shared
 (409 `no_html`), and a job has at most 20 live links (409
 `too_many_shares`).
 
+## Submission links
+
+A submission link lets a supplier without an account upload invoices to
+your checks (see the README, "Submission links"): it sees each verdict
+and report at once, and each upload is a check of yours with origin
+`link`. The answer holds the link once.
+
+```bash
+curl -X POST -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' \
+  -d '{"name":"Bolt GmbH","days":90}' https://invocheck.example.com/acme/api/v1/submit-links
+# 201 {"id":"...","name":"Bolt GmbH","url":"https://invocheck.example.com/acme/submit/icu_...","expires_at":"...",...}
+curl -H "Authorization: Bearer $KEY" https://invocheck.example.com/acme/api/v1/submit-links
+curl -X DELETE -H "Authorization: Bearer $KEY" https://invocheck.example.com/acme/api/v1/submit-links/{id}
+```
+
+`name` is 1 to 100 characters, `days` 1 to 730 (90 by default); a tenant
+has at most 100 links, expired ones until deleted (409 `too_many_links`).
+The list has every link with `expired`, `uploads` and `last_upload_at`.
+Served where the links' pages are (a server with the tenant panel and
+share links).
+
 ## Report mails
 
 Where the server has an SMTP server for notifications (`notify.*`), a

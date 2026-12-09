@@ -608,7 +608,9 @@ Freigabe-Link, 30 Tage gültig). Die Prüfung erscheint beim Mandanten
 unter „Prüfungen“ wie eine eigene (Eingang „über einen
 Einreichungs-Link“) und zählt gegen sein Tageskontingent. Die Liste
 zeigt je Link die Uploads und den letzten Upload; „Löschen“ beendet ihn
-sofort.
+sofort Per API: `POST /api/v1/submit-links` mit
+`{"name":"Bolt GmbH","days":90}` (die Antwort enthält den Link einmal),
+`GET /api/v1/submit-links`, `DELETE /api/v1/submit-links/{id}`.
 
 ### 4.2 Admin-Panel (`/admin/`)
 

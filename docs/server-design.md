@@ -66,7 +66,8 @@ verdict, the worst first; `seller=` filters the checks).
 Submission links are done (section 5, "API, jobs and callbacks": an
 owner gives a supplier a link at `{tenant}/submit/{token}` to upload
 invoices without an account; the supplier sees the verdict and the report
-at once, the tenant the checks with origin `link`).
+at once, the tenant the checks with origin `link`; the API manages them
+at `/api/v1/submit-links`).
 Reports can be mailed to the supplier from a check's page (section 5,
 "API, jobs and callbacks": the seller's address from the invoice
 proposed, the errors in the text, the HTML report attached, by the
@@ -1933,7 +1934,9 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   upload); a client address gets 60 requests at once and one a second,
   a link 30 uploads at once and one a minute; the page is the panel's
   layout without its navigation, `no-referrer`, `noindex`, no caching;
-  the links are managed in the panel only (no API), and only where
+  the links are managed in the panel and by the API
+  (`/api/v1/submit-links`: create, list, delete; served only where the
+  links' public pages are, with the key named in the audit log), and only where
   share links are on; the checks list (panel and API) filters by origin
   (`origin=direct|mail|link`) and the API's job has `origin`. Audit log
   `submit_link.create`, `submit_link.delete`. Migration 0031.
