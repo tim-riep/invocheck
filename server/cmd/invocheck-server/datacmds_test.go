@@ -51,6 +51,12 @@ func TestBackupRestoreExportDelete(t *testing.T) {
 	if err := live.CreateSession(ctx, sess, "", ""); err != nil {
 		t.Fatal(err)
 	}
+	// A submission link in the backup, deleted after it: the restore
+	// keeps it deleted (BY1).
+	linkToken, linkHash := store.NewSubmitToken()
+	if _, err := live.CreateSubmitLink(ctx, acme.ID, "l1", "Bolt", linkHash, store.SubmitHint(linkToken), time.Now().Add(time.Hour), "ann@acme.test"); err != nil {
+		t.Fatal(err)
+	}
 	// A name with characters of a URI: the backup, its check and the
 	// restore read that file, not "backup" (AE4).
 	backup := filepath.Join(dir, "backup#1?.db")
@@ -105,6 +111,9 @@ func TestBackupRestoreExportDelete(t *testing.T) {
 		if err := db.CreateDataKey(ctx, &store.DataKey{ID: "00000000000000be", TenantID: beta, MasterID: "m", Wrapped: []byte("w")}); err != nil {
 			t.Fatal(err)
 		}
+		if _, err := db.DeleteSubmitLink(ctx, acme.ID, "l1"); err != nil {
+			t.Fatal(err)
+		}
 	}()
 
 	// Export, then delete a tenant.
@@ -151,7 +160,8 @@ func TestBackupRestoreExportDelete(t *testing.T) {
 		!strings.Contains(out, "1 API keys revoked, 0 users disabled or unlinked from single sign-on and 1 tenants disabled") ||
 		!strings.Contains(out, "1 tenants deleted after the backup are back, disabled, with their rows but without their files (acme)") ||
 		!strings.Contains(out, "run retention reconcile") ||
-		!strings.Contains(out, "1 data keys made after the backup") {
+		!strings.Contains(out, "1 data keys made after the backup") ||
+		!strings.Contains(out, "1 share or submission links deleted after the backup") {
 		t.Errorf("restore: %q", out)
 	}
 	func() {
@@ -162,6 +172,9 @@ func TestBackupRestoreExportDelete(t *testing.T) {
 		defer db.Close()
 		if k, err := db.CurrentDataKey(ctx, beta); err != nil || k.ID != "00000000000000be" {
 			t.Errorf("beta's data key after the restore: %+v, %v", k, err)
+		}
+		if ls, err := db.SubmitLinks(ctx, acme.ID); err != nil || len(ls) != 0 {
+			t.Errorf("acme's submission links after the restore: %v, %v", ls, err)
 		}
 	}()
 	if out := mustOK("tenant", "list"); !strings.Contains(out, "acme") {

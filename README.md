@@ -1661,7 +1661,8 @@ disabled, with its users and audit log but without its files, and the
 restore names it: delete it again (`tenant delete`) if its deletion
 erased its data, or enable it to undo the deletion. Data keys made
 after the backup (encryption at rest) are kept too, so what was sealed
-with them stays readable. Keys and users created after the backup are gone, and one
+with them stays readable, and share and submission links deleted after
+the backup stay deleted. Keys and users created after the backup are gone, and one
 enabled again after it stays disabled until enabled once more. Other settings are those of the backup: a password, a
 callback secret or an OIDC client secret changed since is the old one
 again (change it once more if it was changed because it leaked). The

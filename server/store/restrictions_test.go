@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"errors"
 	"path/filepath"
 	"testing"
 	"time"
@@ -371,5 +372,83 @@ func TestKeepDataKeys(t *testing.T) {
 	// A second run changes nothing.
 	if n, err := restored.KeepDataKeys(ctx, r); err != nil || n != 0 {
 		t.Errorf("second run: %d, %v", n, err)
+	}
+}
+
+// A restore keeps the share and submission links deleted after the
+// backup deleted: one given to the wrong person or leaked does not work
+// again; the others stay (BY1).
+func TestKeepLinks(t *testing.T) {
+	ctx := context.Background()
+	cur := openLite(t)
+	acme, err := cur.CreateTenant(ctx, "acme", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	const job = "aaaaaaaaaaaaaaaaaaaaaaaaaa"
+	if err := cur.CreateJob(ctx, &Job{ID: job, TenantID: acme.ID, Mode: ModeSync, State: StateDone, HTML: true, ExpiresAt: cur.Now().Add(48 * time.Hour)}); err != nil {
+		t.Fatal(err)
+	}
+	exp := cur.Now().Add(24 * time.Hour)
+	share := func(id string) string {
+		token, hash := NewShareToken()
+		if _, err := cur.CreateShare(ctx, acme.ID, job, id, hash, ShareHint(token), exp, "x"); err != nil {
+			t.Fatal(err)
+		}
+		return token
+	}
+	link := func(id string) string {
+		token, hash := NewSubmitToken()
+		if _, err := cur.CreateSubmitLink(ctx, acme.ID, id, "Bolt "+id, hash, SubmitHint(token), exp, "x"); err != nil {
+			t.Fatal(err)
+		}
+		return token
+	}
+	keptShare, goneShare, keptLink, goneLink := share("s1"), share("s2"), link("l1"), link("l2")
+	backup := filepath.Join(t.TempDir(), "backup.db")
+	if err := cur.Backup(ctx, backup); err != nil {
+		t.Fatal(err)
+	}
+	if err := cur.DeleteShare(ctx, acme.ID, job, "s2"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := cur.DeleteSubmitLink(ctx, acme.ID, "l2"); err != nil {
+		t.Fatal(err)
+	}
+	share("s3") // after the backup: not in it anyway
+	r, err := ReadRestrictions(ctx, cur.path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	restored, err := Open(ctx, backup)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer restored.Close()
+	// Without the tables in the replaced database nothing goes.
+	if n, err := restored.KeepLinks(ctx, &Restrictions{}); err != nil || n != 0 {
+		t.Fatalf("no tables: %d %v", n, err)
+	}
+	if _, err := restored.OpenShare(ctx, acme.ID, goneShare); err != nil {
+		t.Fatalf("the backup's share: %v", err)
+	}
+	n, err := restored.KeepLinks(ctx, r)
+	if err != nil || n != 2 {
+		t.Fatalf("kept links: %d %v", n, err)
+	}
+	if _, err := restored.OpenShare(ctx, acme.ID, goneShare); !errors.Is(err, ErrNotFound) {
+		t.Errorf("deleted share: %v", err)
+	}
+	if _, err := restored.OpenSubmitLink(ctx, acme.ID, goneLink); !errors.Is(err, ErrNotFound) {
+		t.Errorf("deleted submission link: %v", err)
+	}
+	if _, err := restored.OpenShare(ctx, acme.ID, keptShare); err != nil {
+		t.Errorf("kept share: %v", err)
+	}
+	if _, err := restored.OpenSubmitLink(ctx, acme.ID, keptLink); err != nil {
+		t.Errorf("kept submission link: %v", err)
+	}
+	if n, err := restored.KeepLinks(ctx, r); err != nil || n != 0 {
+		t.Errorf("again: %d %v", n, err)
 	}
 }

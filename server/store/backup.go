@@ -248,7 +248,17 @@ type Restrictions struct {
 	// after the backup (a tenant's first sealed object, keys rotate
 	// -data-keys) seals objects the backup cannot read without it.
 	DataKeys []DataKey
+	// Links are the token hashes of the share links and the submission
+	// links the database has, by table (report_shares, submit_links; a
+	// table it lacks is not in the map): a link deleted after the backup,
+	// because it was given to the wrong person or leaked, does not work
+	// again (BY1).
+	Links map[string]map[string]bool
 }
+
+// linkTables are the tables of links whose tokens a restore keeps
+// deleted (Restrictions.Links).
+var linkTables = []string{"report_shares", "submit_links"}
 
 // UserRef names a user by id, tenant (Platform for administrators) and
 // e-mail address.
@@ -377,7 +387,79 @@ func ReadRestrictions(ctx context.Context, path string) (*Restrictions, error) {
 			return nil, err
 		}
 	}
+	r.Links = map[string]map[string]bool{}
+	for _, table := range linkTables {
+		if err := db.QueryRowContext(ctx, `SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = ?`, table).Scan(&n); err != nil {
+			return nil, fmt.Errorf("store: %s: %w", path, err)
+		}
+		if n == 0 {
+			continue
+		}
+		hashes := map[string]bool{}
+		if err := each(`SELECT token_hash FROM `+table, func(rows *sql.Rows) error {
+			var h string
+			if err := rows.Scan(&h); err != nil {
+				return err
+			}
+			hashes[h] = true
+			return nil
+		}); err != nil {
+			return nil, err
+		}
+		r.Links[table] = hashes
+	}
 	return r, nil
+}
+
+// KeepLinks deletes the share and submission links that the database
+// has and r does not (deleted after the backup), of the tables r read,
+// and returns how many. A link created after the backup is not in the
+// database anyway.
+func (d *DB) KeepLinks(ctx context.Context, r *Restrictions) (int, error) {
+	n := 0
+	err := d.tx(ctx, func(tx *dbTx) error {
+		n = 0
+		for _, table := range linkTables {
+			kept, ok := r.Links[table]
+			if !ok {
+				continue
+			}
+			rows, err := tx.QueryContext(ctx, `SELECT token_hash FROM `+table)
+			if err != nil {
+				return err
+			}
+			var gone []string
+			for rows.Next() {
+				var h string
+				if err := rows.Scan(&h); err != nil {
+					rows.Close()
+					return err
+				}
+				if !kept[h] {
+					gone = append(gone, h)
+				}
+			}
+			if err := rows.Close(); err != nil {
+				return err
+			}
+			if err := rows.Err(); err != nil {
+				return err
+			}
+			for _, h := range gone {
+				res, err := tx.ExecContext(ctx, `DELETE FROM `+table+` WHERE token_hash = ?`, h)
+				if err != nil {
+					return err
+				}
+				m, err := res.RowsAffected()
+				if err != nil {
+					return err
+				}
+				n += int(m)
+			}
+		}
+		return nil
+	})
+	return n, err
 }
 
 // KeepDataKeys records the data keys of r that the database lacks, of

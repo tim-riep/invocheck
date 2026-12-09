@@ -2178,8 +2178,8 @@ its error says (review BW2). The panel's Settings send a test mail
   file included), keeps the replaced file with its WAL (also a WAL
   without its file), ends every session, and keeps from
   the replaced database what was revoked, disabled, deleted or unlinked
-  since, the ids it gave and the data keys it made (AD4, AE1, AF1, AK2,
-  AM1, AN1, AY4, BM1, BM2). Then
+  since (share and submission links too), the ids it gave and the data
+  keys it made (AD4, AE1, AF1, AK2, AM1, AN1, AY4, BM1, BM2, BY1). Then
   `retention reconcile` records the archives made after the backup,
   leaving recent and foreign-looking objects alone (AH1, AI1, AJ1, AN3,
   AO1).

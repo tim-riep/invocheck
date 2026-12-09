@@ -173,6 +173,14 @@ func dbRestore(ctx context.Context, cfg config.Config, args []string, stdout, st
 					fmt.Fprintf(stdout, "kept from the replaced database: %d data keys made after the backup, so the objects sealed with them stay readable\n", n)
 				}
 			}
+			// Share and submission links deleted after the backup (one
+			// leaked or given to the wrong person) stay deleted (BY1).
+			if err == nil {
+				var n int
+				if n, err = db.KeepLinks(ctx, r); err == nil && n > 0 {
+					fmt.Fprintf(stdout, "kept from the replaced database: %d share or submission links deleted after the backup\n", n)
+				}
+			}
 			// A tenant deleted after the backup is back, disabled, with
 			// its users and audit log but without its files: named, as
 			// a deletion that erased a tenant's data must be done again.
@@ -186,7 +194,7 @@ func dbRestore(ctx context.Context, cfg config.Config, args []string, stdout, st
 			}
 		}
 		if err != nil {
-			fmt.Fprintln(stderr, "invocheck-server: the revoked keys, disabled users and tenants and the data keys of the replaced database could not all be kept; check the API keys, users, tenants and keys status:", err)
+			fmt.Fprintln(stderr, "invocheck-server: the revoked keys, disabled users and tenants, the data keys and the deleted links of the replaced database could not all be kept; check the API keys, users, tenants, keys status and the share and submission links:", err)
 		}
 	}
 	if err := db.AddAudit(ctx, &store.AuditEvent{Actor: "cli", Action: "db.restore", Target: filepath.Base(a[0]), Detail: fmt.Sprintf("schema version %d -> %d", v, now)}); err != nil {
