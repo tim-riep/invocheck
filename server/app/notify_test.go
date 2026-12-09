@@ -140,3 +140,54 @@ func TestPanelNotifySettings(t *testing.T) {
 		t.Errorf("member's test mail: %s", resp.Status)
 	}
 }
+
+// The owners turn the weekly summary on and off on the settings page,
+// with an audit entry, and send last week's summary at once.
+func TestPanelDigestSettings(t *testing.T) {
+	f := newPanelServer(t, nil, true)
+	ctx := context.Background()
+	acme, _ := f.db.TenantBySlug(ctx, "acme")
+	rl := &relay{}
+	srv := smtp.NewServer(rl)
+	srv.Domain = "localhost"
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	go srv.Serve(ln)
+	t.Cleanup(func() { srv.Close() })
+	f.pn.SetNotify(notify.New(notify.Options{DB: f.db, SMTP: notify.SMTP{Host: "127.0.0.1", Port: ln.Addr().(*net.TCPAddr).Port,
+		Security: "plain", From: "invocheck@platform.test"}}))
+	b := f.browser(t)
+	b.login("acme", "owner@acme.test")
+
+	_, body := b.get("/acme/panel/settings")
+	if !strings.Contains(body, `name="digest"`) || strings.Contains(body, `name="digest" checked`) || !strings.Contains(body, `value="digest"`) {
+		t.Fatal("settings without the summary's box and button")
+	}
+	resp, body := b.post("/acme/panel/settings", url.Values{"language": {"en"}, "notify": {""}, "digest": {"on"}})
+	wantStatus(t, "digest on", resp, body, 200)
+	if tn, _ := f.db.Tenant(ctx, acme.ID); !tn.Settings.Digest {
+		t.Fatal("digest not on")
+	}
+	if !strings.Contains(body, `name="digest" checked`) {
+		t.Error("box not checked")
+	}
+	es, _ := f.db.AuditEvents(ctx, store.AuditFilter{Tenant: acme.ID, Action: store.AuditSettings, Limit: 1})
+	if len(es) == 0 || !strings.Contains(es[0].Detail, "digest=true") {
+		t.Errorf("audit %+v", es)
+	}
+	resp, body = b.post("/acme/panel/settings/notify-test", url.Values{"what": {"digest"}})
+	wantStatus(t, "summary now", resp, body, 200)
+	if !strings.Contains(body, "Last week&#39;s summary was sent to owner@acme.test.") {
+		t.Errorf("no flash:\n%s", body)
+	}
+	if m := rl.mails(); len(m) != 1 || strings.Join(m[0], ",") != "owner@acme.test" {
+		t.Fatalf("summary to %v", m)
+	}
+	resp, body = b.post("/acme/panel/settings", url.Values{"language": {"en"}, "notify": {""}})
+	wantStatus(t, "digest off", resp, body, 200)
+	if tn, _ := f.db.Tenant(ctx, acme.ID); tn.Settings.Digest {
+		t.Fatal("digest still on")
+	}
+}

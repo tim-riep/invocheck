@@ -1,7 +1,8 @@
 // Package notify sends the tenants' e-mail notifications: a callback that
 // failed for good, an API key about to expire, a mailbox of the e-mail
 // ingestion that fails, the daily quota used up, a submission that could
-// not be forwarded. A sweep (one process
+// not be forwarded; and, if the owners want it, a summary of the past
+// week's checks each Monday (digest.go). A sweep (one process
 // under a lease) looks for these events per tenant, mails the new ones in
 // one message to the tenant's owners (or the addresses the owners chose)
 // by the platform's SMTP server and records them, so each is sent once.
@@ -164,6 +165,9 @@ func (n *Notifier) Tenant(ctx context.Context, t *store.Tenant) error {
 			fresh = append(fresh, e)
 		}
 	}
+	// The weekly summary goes in its own mail; its notice is kept while
+	// it is the current week's.
+	derr := n.digest(ctx, t, sent, current)
 	var over []string
 	for k := range sent {
 		if !current[k] {
@@ -174,25 +178,25 @@ func (n *Notifier) Tenant(ctx context.Context, t *store.Tenant) error {
 		return err
 	}
 	if len(fresh) == 0 || t.Settings.Notify == store.NotifyOff {
-		return nil
+		return derr
 	}
 	to, err := n.Recipients(ctx, t)
 	if err != nil || len(to) == 0 {
-		return err
+		return errors.Join(derr, err)
 	}
 	msg, err := n.compose(t, to, fresh)
 	if err != nil {
-		return err
+		return errors.Join(derr, err)
 	}
 	if err := n.send(ctx, to, msg); err != nil {
-		return err
+		return errors.Join(derr, err)
 	}
 	keys := make([]string, len(fresh))
 	for i, e := range fresh {
 		keys[i] = e.Key
 	}
 	n.o.Log.Info("notify: sent", "tenant", t.Slug, "events", len(fresh), "recipients", len(to))
-	return n.o.DB.AddNotices(context.WithoutCancel(ctx), t.ID, keys)
+	return errors.Join(derr, n.o.DB.AddNotices(context.WithoutCancel(ctx), t.ID, keys))
 }
 
 // Recipients are the addresses of the tenant's notifications.

@@ -756,7 +756,8 @@ func (p *Panel) settingsView(w http.ResponseWriter, rq *request, status int, fla
 		def = limit
 	}
 	data := map[string]any{"Language": t.Language, "TTL": ttlInput, "Default": formatTTL(def), "Max": formatTTL(limit), "Require2FA": t.Settings.RequireTwoFactor,
-		"NotifyOn": p.notify != nil, "Notify": t.Settings.Notify, "NotifyTo": strings.Join(t.Settings.NotifyTo, ", ")}
+		"NotifyOn": p.notify != nil, "Notify": t.Settings.Notify, "NotifyTo": strings.Join(t.Settings.NotifyTo, ", "),
+		"Digest": t.Settings.Digest}
 	if len(notifyTo) == 2 {
 		data["Notify"], data["NotifyTo"] = notifyTo[0], notifyTo[1]
 	}
@@ -799,8 +800,12 @@ func (p *Panel) saveSettings(w http.ResponseWriter, r *http.Request, rq *request
 		p.settingsView(w, rq, http.StatusBadRequest, "", text(rq.lang, "settings.bad_notify"), in, mode, toText)
 		return
 	}
-	require := r.FormValue("require_2fa") == "on"
+	require, digest := r.FormValue("require_2fa") == "on", r.FormValue("digest") == "on"
 	if err := p.o.DB.SetTenantNotify(r.Context(), t.ID, mode, to); err != nil {
+		p.internal(w, rq, err)
+		return
+	}
+	if err := p.o.DB.SetTenantDigest(r.Context(), t.ID, digest); err != nil {
 		p.internal(w, rq, err)
 		return
 	}
@@ -822,7 +827,7 @@ func (p *Panel) saveSettings(w http.ResponseWriter, r *http.Request, rq *request
 	} else if mode == store.NotifyAddresses {
 		notifyText += ":" + strings.Join(to, ",")
 	}
-	p.audit(rq, store.AuditSettings, "", fmt.Sprintf("language=%s buffer_ttl=%s require_2fa=%v notify=%s", lang, ttl, require, notifyText))
+	p.audit(rq, store.AuditSettings, "", fmt.Sprintf("language=%s buffer_ttl=%s require_2fa=%v notify=%s digest=%v", lang, ttl, require, notifyText, digest))
 	p.settingsView(w, rq, http.StatusOK, text(rq.lang, "settings.saved"), "", "")
 }
 
@@ -881,12 +886,25 @@ func (p *Panel) notifyTest(w http.ResponseWriter, r *http.Request, rq *request) 
 		p.settingsView(w, rq, http.StatusTooManyRequests, "", text(rq.lang, "settings.notify_too_many"), "")
 		return
 	}
-	if err := p.notify.Test(r.Context(), to); err != nil {
+	sent := "settings.notify_sent"
+	if r.FormValue("what") == "digest" {
+		// The summary of last week, now, whether or not it is turned on.
+		sent = "settings.digest_sent"
+		g, err := p.notify.LastDigest(r.Context(), t)
+		if err == nil {
+			err = p.notify.SendDigest(r.Context(), t, to, g)
+		}
+		if err != nil {
+			p.o.Log.Warn("panel: a weekly summary sent by hand failed", "tenant", t.Slug, "error", err.Error())
+			p.settingsView(w, rq, http.StatusBadGateway, "", text(rq.lang, "settings.notify_failed"), "")
+			return
+		}
+	} else if err := p.notify.Test(r.Context(), to); err != nil {
 		p.o.Log.Warn("panel: a test notification failed", "tenant", t.Slug, "error", err.Error())
 		p.settingsView(w, rq, http.StatusBadGateway, "", text(rq.lang, "settings.notify_failed"), "")
 		return
 	}
-	p.settingsView(w, rq, http.StatusOK, text(rq.lang, "settings.notify_sent", strings.Join(to, ", ")), "", "")
+	p.settingsView(w, rq, http.StatusOK, text(rq.lang, sent, strings.Join(to, ", ")), "", "")
 }
 
 // usageView is a tenant's limits and usage as the panels show them.

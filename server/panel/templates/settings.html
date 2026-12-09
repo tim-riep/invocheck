@@ -16,6 +16,7 @@
     <label><input type="radio" name="notify" value="addresses"{{if eq .Data.Notify "addresses"}} checked{{end}}> {{.T "settings.notify_addresses"}}</label>
     <label>{{.T "settings.notify_to"}} <input name="notify_to" value="{{.Data.NotifyTo}}" autocomplete="off"></label>
     <label><input type="radio" name="notify" value="off"{{if eq .Data.Notify "off"}} checked{{end}}> {{.T "settings.notify_off"}}</label>
+    <label><input type="checkbox" name="digest"{{if .Data.Digest}} checked{{end}}> {{.T "settings.digest"}}</label>
   </fieldset>
   <button type="submit">{{.T "settings.save"}}</button>
 </form>
@@ -23,6 +24,7 @@
 <form class="card" method="post" action="{{.Base}}/settings/notify-test">
   <input type="hidden" name="csrf" value="{{.CSRF}}">
   <button type="submit">{{.T "settings.notify_test"}}</button>
+  <button type="submit" name="what" value="digest">{{.T "settings.digest_test"}}</button>
 </form>
 {{end}}
 {{end}}
