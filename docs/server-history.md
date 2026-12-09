@@ -4447,7 +4447,7 @@ after the review BY.
   rows go with their job: a member mailed 50 reports, deleted the
   checks and mailed 50 more, to any address with a message of their
   own, by the platform's SMTP server. The bound counts
-  `report_mail_sends` now (tenant and time, no address; migration 0033,
+  `report_mail_sends` now (tenant and time, no address; migration 0034,
   filled from `report_mails`), which `AddReportMail` keeps for a day.
   Test: `TestReportMails` (store, also on PostgreSQL).
 - **BZ2 A job not done yet with `submit_link` was 409 `no_html`.** The
