@@ -79,6 +79,8 @@ platform's SMTP server `notify.*` with `Reply-To` the user; also by
 `POST /api/v1/jobs/{id}/mail`).
 Owners can have them mailed automatically for each invalid check sent
 by the API or the panel (section 5, "API, jobs and callbacks").
+Seller contacts keep the tenant's own address of a seller for these
+mails and can leave a seller out of the automatic ones (section 5).
 Repeated invoices are recognised (section 5, "API, jobs and callbacks":
 a check of an invoice the tenant checked before names the first check,
 `repeat=` and `same_as=` filter the checks, and the forward of the
@@ -2016,7 +2018,22 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   address without a request (`http.public_url` or subdomain mode); the
   box is not offered otherwise. The API: `GET`/`PUT /api/v1/auto-mail`
   (audited as `settings.change`) and `auto_mail` of `GET /jobs/{id}`.
-  Not done: a choice of channels, a rule per seller.
+  Not done: a choice of channels.
+- Seller contacts: the tenant's own address of a seller for its report
+  mails, and whether the automatic report mails leave it out (table
+  `seller_contacts`, migration 0037; Sellers page, `/api/v1/seller-contacts`,
+  `contact` in `GET /sellers`). Decisions: keyed by the seller's name
+  (BT-27) folded by `store.SellerKey` (trimmed, spaces collapsed, lower
+  case), not by its VAT id, because the Sellers page, `seller=` and the
+  jobs' facts all go by the name and a tenant sets the contact from
+  there; the contact's address goes before the invoice's (the tenant
+  knows where its suppliers' accounts receivable are, the invoice often
+  gives none or the sales office's); members set them like they mail
+  reports (audited); offered only with `notify.*`, as nothing else
+  uses them; at most 2,000 a tenant, the bound and the key held under
+  the tenant row's lock on PostgreSQL. `POST /jobs/{id}/mail` takes no
+  `to` and then mails the contact's, else the invoice's address (400
+  `no_address`). A left-out seller's check gets `auto_mail` `left_out`.
 - Sellers: the panel's Sellers page, `sellers.csv` and `GET
   /api/v1/sellers` group the tenant's done jobs in the buffer by
   `inv_seller` with counts by verdict, the last check and the three

@@ -810,3 +810,27 @@ Abweichung bis 1,00 zu, die UBL-Regel nicht (Variante `vat-amount` gegen
 `vat-amount-beyond-tolerance`); ein Artikelattribut ohne Wert bricht in
 CII zusätzlich CII-SR-072. Weiter offen: Unterpositionen in CII
 (`ParentLineID`) und die EXTENDED-Regeln von FeRD.
+
+## Kontakte der Verkäufer (2026-12-09)
+
+Gewählt, weil die automatischen Berichte an Lieferanten an der Adresse
+aus der Rechnung hängen: Viele Rechnungen nennen keine (BT-43 und BT-34
+sind optional, Ergebnis `no_address`) oder die des Vertriebs, und es
+gab keine Regel je Verkäufer (offener Punkt oben). Neu: Auf der Seite
+„Verkäufer“ hinterlegen Mitglieder und Inhaber je Verkäufer (Name aus
+BT-27, verglichen ohne Groß-/Kleinschreibung und mehrfache Leerzeichen)
+eine eigene Adresse für die Berichte und können ihn von den
+automatischen Berichten ausnehmen; ein Abschnitt listet, ändert und
+löscht die Kontakte (höchstens 2.000, auditiert als
+`seller_contact.set`/`.delete`). Das Mail-Formular einer Prüfung schlägt
+die Adresse des Kontakts vor, die automatischen Berichte nutzen sie vor
+der aus der Rechnung und lassen ausgenommene Verkäufer aus (Ergebnis
+`left_out`). API: `GET`/`PUT /api/v1/seller-contacts`, `DELETE
+/api/v1/seller-contacts/{id}`, `contact` in `GET /api/v1/sellers`, und
+`POST /api/v1/jobs/{id}/mail` ohne `to` sendet an den Kontakt, sonst an
+die Rechnung (400 `no_address`). Nur mit `notify.*`. Migration 0037.
+Tests: `TestSellerContacts`, `TestSellerContactsBound` (Store, auch
+PostgreSQL), `TestSellerContacts`, `TestSellerContactsAPI` (App),
+Isolationstest der Mandanten, OpenAPI-Tests. Offen: Kontakte nach der
+Kennung des Verkäufers (BT-29/BT-31) statt des Namens; kein Import als
+CSV.

@@ -218,7 +218,20 @@ curl -X PUT -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' 
 Within a minute of each invalid check made since, the mail goes out
 (the same bounds; without the attachment for a job of `html=0`), and
 `GET /jobs/{id}` tells the outcome as `auto_mail`: `sent`, `failed`,
-`no_address`, `repeat` (an invoice checked before) or `limit`.
+`no_address`, `repeat` (an invoice checked before), `limit` or
+`left_out`.
+
+Where the invoices lack the seller's address, or give the wrong one,
+keep your own as a seller contact; the automatic mails and `POST
+/jobs/{id}/mail` without `to` then use it, and `"auto_mail":false`
+leaves the seller out of the automatic mails:
+
+```bash
+curl -X PUT -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' \
+  -d '{"seller":"Supplier GmbH","email":"billing@supplier.example"}' \
+  https://invocheck.example.com/acme/api/v1/seller-contacts
+# 201 {"id":"...","seller":"Supplier GmbH","email":"billing@supplier.example","auto_mail":true,...}
+```
 
 ## curl
 

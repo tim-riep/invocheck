@@ -542,7 +542,7 @@ Telefon und im dunklen Farbschema.
 | Übersicht | alle | Prüfungen nach Status und Ergebnis, Verlauf der letzten 14 Tage, die letzten zehn Prüfungen, Limits und Verbrauch, die drei Verkäufer mit den meisten Problemen |
 | Rechnung prüfen | alle | eine Datei hochladen; sie wird sofort geprüft und der Bericht angezeigt |
 | Prüfungen | alle | der Puffer mit Suche (Rechnungsnummer, Verkäufer, Käufer, Dateiname) und Filtern (auch nach Eingang: API oder Panel, E-Mail, Einreichungs-Link; und „Wiederholungen“: Rechnungen mit derselben Kennung des Verkäufers und Nummer wie eine frühere Prüfung, mit Link auf die erste), je Zeile Nummer, Verkäufer und fälliger Betrag; die gefilterte Liste als CSV (höchstens 10.000, neueste zuerst); je Prüfung die Angaben der Rechnung, Rechnung, JSON- und HTML-Bericht, Freigabe-Links und Bericht per E-Mail (4.1), löschen |
-| Verkäufer | alle | die Verkäufer der geprüften Rechnungen im Puffer mit ihren Prüfungen nach Ergebnis und dem Anteil ungültiger oder abgewiesener, die schlechtesten zuerst; Suche, CSV; je Verkäufer ein Link auf seine Prüfungen (4.1) |
+| Verkäufer | alle | die Verkäufer der geprüften Rechnungen im Puffer mit ihren Prüfungen nach Ergebnis und dem Anteil ungültiger oder abgewiesener, die schlechtesten zuerst; Suche, CSV; je Verkäufer ein Link auf seine Prüfungen; mit `notify.*` die Kontakte der Verkäufer (4.1) |
 | Stapel | alle | ZIP oder mehrere Dateien hochladen; Ergebnis je Datei, CSV, JSON, Zusammenfassung |
 | Archiv | alle | archivierte Prüfungen (siehe 6.1) mit Download |
 | Statistik | alle | die eigenen Zahlen (Kapitel 5), CSV-Export |
@@ -590,7 +590,8 @@ zeigt seinen Anfang, wer ihn erstellt hat, Ablauf und Aufrufe, und
 **Bericht an den Lieferanten mailen.** Ist der SMTP-Server der
 Plattform eingerichtet (`notify.*`), sendet jeder Benutzer auf der Seite
 einer fertigen Prüfung unter „Bericht per E-Mail senden“ das Ergebnis an
-den Lieferanten. Vorgeschlagen ist die E-Mail-Adresse des Verkäufers aus
+den Lieferanten. Vorgeschlagen ist die Adresse aus dem Kontakt des
+Verkäufers (siehe unten), sonst die E-Mail-Adresse des Verkäufers aus
 der Rechnung; Sprache (Deutsch oder Englisch) und eine eigene Nachricht
 sind wählbar. Die Mail nennt Rechnung, Ergebnis und die Fehler, hat den
 HTML-Bericht im Anhang, und Antworten gehen an den Benutzer. Je Mandant
@@ -604,13 +605,28 @@ Link wieder gelöscht. Per API: `POST /api/v1/jobs/{id}/mail` mit
 **Automatisch an den Lieferanten.** Unter „Einstellungen“ schalten
 Inhaber „Automatische Berichte an Lieferanten“ ein: Dann geht der Bericht
 jeder ungültigen Rechnung, die per API kommt oder im Panel hochgeladen
-wird, innerhalb einer Minute an die Adresse des Verkäufers aus der
-Rechnung, wahlweise mit Einreichungs-Link und mit einer Adresse für die
+wird, innerhalb einer Minute an die Adresse des Verkäufers (aus seinem
+Kontakt, sonst aus der Rechnung), wahlweise mit Einreichungs-Link und mit einer Adresse für die
 Antworten der Lieferanten (etwa die der Kreditorenbuchhaltung). Nicht
 gesendet werden Rechnungen des E-Mail-Eingangs und der
-Einreichungs-Links, Wiederholungen und Rechnungen ohne Adresse; die
-Seite der Prüfung sagt, was geschah. Die Mails zählen gegen dieselben
-50 am Tag.
+Einreichungs-Links, Wiederholungen, Rechnungen ohne Adresse und
+Verkäufer, deren Kontakt sie ausnimmt; die Seite der Prüfung sagt, was
+geschah. Die Mails zählen gegen dieselben 50 am Tag.
+
+**Kontakte der Verkäufer.** Viele Rechnungen nennen keine Adresse des
+Verkäufers oder nur die des Vertriebs. Auf der Seite „Verkäufer“ hat
+deshalb (mit `notify.*`) jeder Verkäufer „Kontakt hinterlegen“: eine
+eigene Adresse für die Berichte (leer: die aus der Rechnung) und
+wahlweise „Von den automatischen Berichten ausnehmen“. Der Verkäufer ist
+der Name aus seinen Rechnungen (BT-27); Groß- und Kleinschreibung und
+Leerzeichen zählen nicht. Der Abschnitt „Kontakte der Verkäufer“ unten
+auf der Seite listet, ändert und löscht sie; Mitglieder und Inhaber
+dürfen das, das Audit-Log hält es fest. Per API: `PUT
+/api/v1/seller-contacts` mit
+`{"seller":"Lieferant GmbH","email":"buchhaltung@lieferant.example"}`
+(mit `"auto_mail":false` ausgenommen), `GET` listet, `DELETE
+/api/v1/seller-contacts/{id}` löscht; `POST /api/v1/jobs/{id}/mail` ohne
+`to` sendet an den Kontakt, sonst an die Adresse aus der Rechnung.
 
 **Einreichungs-Links.** Ein Inhaber erzeugt auf der Seite
 „Einreichungs-Links“ je Lieferant einen Link (gültig 1 bis 730 Tage,

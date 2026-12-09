@@ -939,7 +939,7 @@ Pages:
 | Overview | everyone | buffered checks by state and verdict (each count links to the checks filtered to it); with a configured measurement a chart of the tenant's checks of the last 14 days (new documents, duplicates, not countable); the last ten checks; the tenant's [limits](#tenant-limits-and-fair-scheduling) and its usage (checks running and waiting, checks today, requests left this minute, largest upload); a note with the number of callbacks that failed for good, linked to the Callbacks page; the three [sellers](#sellers) with the most invalid or rejected invoices |
 | Check an invoice | everyone | upload an XML invoice; it is checked at once (as a sync job) and its page shows the HTML report |
 | Checks | everyone | the buffer with paging, a search by invoice number, seller, buyer or file name, and filters by mode, state, verdict, [repeats](#repeated-invoices) and origin (API or panel, e-mail, submission link; the next page keeps them); each row shows the invoice's number, seller and amount due, a repeat a link to the first check of its invoice; the filtered list as a CSV file (at most 10,000 checks, newest first, with the invoice's facts): each check's facts with those of the invoice (number, date, type, seller, buyer, amount due), download of the invoice and the JSON report, the HTML report shown in the page, [share links](#share-links) of the report, [mailing the report](#report-mails) to the supplier, delete |
-| Sellers | everyone | the [sellers](#sellers) of the checked invoices in the buffer with their checks by verdict, the share of invalid or rejected ones and the rules they broke most, the worst first (or by checks, newest check, name); a search by name; each seller links to its checks (all, invalid, rejected); the list as a CSV file |
+| Sellers | everyone | the [sellers](#sellers) of the checked invoices in the buffer with their checks by verdict, the share of invalid or rejected ones and the rules they broke most, the worst first (or by checks, newest check, name); a search by name; each seller links to its checks (all, invalid, rejected); the list as a CSV file; with `notify.*` each seller's [contact](#seller-contacts) and the list of contacts (set, edit, delete) |
 | Archive | everyone | whether retention is on and for how many days; the archived checks with paging (archived, file, mode, verdict, size, expiry) and the download of each archived file through the panel (see [Retention](#retention)) |
 | Statistics | everyone | the tenant's own statistics, as on the admin's page with the tenant fixed: checks, countable, not countable, new documents and duplicates by processing mode, charts over time, details and CSV export (see [Measurements](#measurements)); only with a configured measurement |
 | Account | everyone | the user's own [two-factor login](#two-factor-login) (set up, new recovery codes, turn off) and password (the current one, then the new one twice; the user's other sessions end); for a user who logs in with single sign-on only, a note that its provider manages both. The e-mail address in the header links to it; the admin panel has the same page for administrators |
@@ -1205,7 +1205,8 @@ With the platform's SMTP server set (`notify.smtp_host`, `notify.from`,
 as for the [e-mail notifications](#e-mail-notifications)), any user mails
 a check's result to the supplier from the check's page ("Mail the
 report"), for example to have the invoice corrected. The form proposes
-the seller's address from the invoice (the seller contact's e-mail,
+the address of the tenant's [seller contact](#seller-contacts), else the
+seller's address from the invoice (the seller contact's e-mail,
 BT-43, else the seller's electronic address, BT-34, of scheme `EM`; the
 library's report has it as `document.seller_email`), takes one address,
 the language of the mail (German or English, by default the report's)
@@ -1220,7 +1221,8 @@ check's page lists its mails (to, by, when, sent or the error), and the
 audit log records `report.mail` (with `failed` if the SMTP server
 refused it). The API does the same with `POST
 /api/v1/jobs/{id}/mail` (`{"to":"...","language":"de","message":"...",
-"reply_to":"..."}`, all but `to` optional; 201 with the mail, 409
+"reply_to":"..."}`, all optional; without `to` the seller contact's
+address, else the invoice's, and 400 `no_address` if there is neither; 201 with the mail, 409
 `not_done` or `no_html`, 429 `too_many_mails`, 502 with the mail and its
 error if the SMTP server refused it) and lists them with `GET
 /api/v1/jobs/{id}/mails`; an API key's mail has no `Reply-To` unless
@@ -1236,7 +1238,8 @@ automatically (Settings, "Automatic report mails"; only with
 `notify.*`). Each minute a sweep (leader lease `panel.automail`) mails
 every check made since they were turned on (at most a day back) that is
 done, invalid and came by the API or a panel upload, as above, to the
-seller's address in the invoice, `Reply-To` the address the owners give
+seller's address (the [seller contact's](#seller-contacts), else the
+invoice's), `Reply-To` the address the owners give
 (else none), optionally with a new submission link (needs the link's
 address without a request: `http.public_url` or subdomain addressing).
 A check without the HTML report (`html=0`) is mailed without the
@@ -1244,15 +1247,36 @@ attachment. The mails carry `Auto-Submitted: auto-generated`, as do
 the forwards of submission links, so absence notices do not answer
 them. Not mailed: checks of the e-mail ingestion (the sender gets
 an answer) and of submission links (the supplier sees the result),
-[repeats](#repeated-invoices), and invoices without the seller's
-address. The mails count against the same bounds; a refused mail is
+[repeats](#repeated-invoices), invoices without the seller's
+address, and sellers whose contact leaves them out. The mails count against the same bounds; a refused mail is
 tried by the next two sweeps, then fails. The check's page tells the
-outcome ("sent", "no address", "repeat", "the day's bound", "failed");
+outcome ("sent", "no address", "repeat", "the day's bound", "left
+out", "failed");
 the mails are listed with `sent_by` `automatic` (also in `GET
 .../mails`) and audited with the actor `automatic`; `GET
 /api/v1/jobs/{id}` has the outcome as `auto_mail`. The API reads and
 sets the setting with `GET` and `PUT /api/v1/auto-mail`
 (`{"enabled":true,"submit_link":true,"reply_to":"ap@example.com"}`).
+
+#### Seller contacts
+
+Many invoices give no address of the seller, or that of its sales
+office, so the tenant keeps its own: on the Sellers page (only with
+`notify.*`) each seller has "set contact", and the section "Seller
+contacts" lists, edits and deletes them. A contact names the seller as
+in its invoices (BT-27; case and runs of spaces do not matter, at most
+200 bytes), an address for its report mails (empty: the invoice's), and
+whether the automatic report mails leave the seller out. The mail form
+of a check proposes the contact's address, the automatic report mails
+use it before the invoice's (also when the invoice has none) and skip a
+seller left out (outcome `left_out`), and `POST /api/v1/jobs/{id}/mail`
+without `to` mails it. Members and owners set them; at most 2,000 a
+tenant; audited as `seller_contact.set` and `seller_contact.delete`. The
+API: `GET /api/v1/seller-contacts`, `PUT` with
+`{"seller":"ACME GmbH","email":"ar@acme.example","auto_mail":true}`
+(replaces the contact of the same seller, 200, else adds one, 201; 409
+`too_many_contacts`), `DELETE .../seller-contacts/{id}`; `GET
+/api/v1/sellers` shows each seller's `contact`.
 
 #### Submission links
 
@@ -1992,6 +2016,7 @@ with the key of another tenant 404, as for an unknown or disabled tenant.
 | `GET /{tenant}/api/v1/jobs/{id}/report.html` | The HTML report (409 `not_done` before; 404 `no_html` with `html=0`) |
 | `GET /{tenant}/api/v1/jobs/{id}/invoice.xml` | The input, as a download (a PDF as `application/pdf`, `<id>.pdf`) |
 | `POST /{tenant}/api/v1/jobs/{id}/mail` | Mails the job's result and HTML report to one address, for example the supplier's (`document.seller_email`); only with `notify.*` set; see [Report mails](#report-mails). `GET .../mails` lists the job's mails |
+| `GET`, `PUT /{tenant}/api/v1/seller-contacts` | The tenant's [seller contacts](#seller-contacts): the address of a seller for its report mails and whether the automatic ones leave it out (`{"seller","email","auto_mail"}`; `PUT` replaces by the seller's name or adds); `DELETE .../seller-contacts/{id}`; only with `notify.*` set |
 | `GET`, `PUT /{tenant}/api/v1/auto-mail` | The tenant's [automatic report mails](#report-mails) of invalid checks (`enabled`, `submit_link`, `reply_to`; `since` read only); only with `notify.*` set |
 | `POST /{tenant}/api/v1/submit-links` | Creates a [submission link](#submission-links) for a supplier (`{"name","days"}`; 201 with its `url` once); `GET` lists the tenant's links with their uploads, `DELETE .../submit-links/{id}` deletes one. Only where the links' pages are served (panel with share links) |
 | `DELETE /{tenant}/api/v1/jobs/{id}` | Deletes the job and its files from the buffer: 204 (an archive made by retention stays until its date; files the buffer cannot remove at once, a shared provider out of reach, go with the sweep of files without their job, every six hours) |
