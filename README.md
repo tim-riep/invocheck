@@ -1437,6 +1437,17 @@ end invalid or rejected are then assigned to that user at once (by
 "seller contact <name>", without a mail), unless they are assigned
 already or the user is disabled.
 
+Each check's page shows its **history**, oldest first: when it was
+received (and how), started and checked (the verdict) or failed, and
+what people and API keys did to it from the audit log (marked as
+handled with the note, opened again, assigned, unassigned, the report
+mailed, share links created and revoked, the callback delivered again),
+and the marks the server set itself (handled by a correction, assigned
+to the seller's responsible user). A platform administrator's step names
+no one; IP addresses are left out. So every user, not only the owners
+with the audit log, sees who did what to an invoice. The API: `GET
+/api/v1/jobs/{id}/history` (`{"events":[{"at","kind","actor","detail"}]}`).
+
 #### E-mail notifications
 
 With `notify.smtp_host` and `notify.from` set, the server mails each
@@ -2098,6 +2109,7 @@ with the key of another tenant 404, as for an unknown or disabled tenant.
 | `GET /{tenant}/api/v1/jobs/{id}/invoice.xml` | The input, as a download (a PDF as `application/pdf`, `<id>.pdf`) |
 | `POST /{tenant}/api/v1/jobs/{id}/mail` | Mails the job's result and HTML report to one address, for example the supplier's (`document.seller_email`); only with `notify.*` set; see [Report mails](#report-mails). `GET .../mails` lists the job's mails |
 | `GET`, `PUT /{tenant}/api/v1/seller-contacts` | The tenant's [seller contacts](#seller-contacts): the address of a seller for its report mails and whether the automatic ones leave it out, and the user responsible for it (`{"seller","email","auto_mail","assignee"}`; `PUT` replaces by the seller's name or adds; `format=csv` a CSV file); `POST .../seller-contacts/import` sets those of a CSV file, all or none; `DELETE .../seller-contacts/{id}`; the addresses are used only with `notify.*` set |
+| `GET /{tenant}/api/v1/jobs/{id}/history` | The job's [history](#handled-checks), oldest first: `{"events":[{"at","kind","actor","detail","admin"}]}` (`kind` received, started, finished, failed, corrected, seller_assigned or an audit action such as `job.handled`) |
 | `PUT`, `DELETE /{tenant}/api/v1/jobs/{id}/assignee` | [Assigns](#handled-checks) the job to the tenant's enabled user `{"email"}` (200 with `{"email","at","by"}`; 400 `no_such_user`), or removes the assignment (204) |
 | `PUT`, `DELETE /{tenant}/api/v1/jobs/{id}/handled` | Marks a finished job as [handled](#handled-checks) with an optional `{"note"}` (200 with the mark `{"at","by","note"}`; 409 `not_done` before), or opens it again (204); a valid check of the same invoice marks the invalid ones before it (`corrected_by`) |
 | `GET`, `PUT /{tenant}/api/v1/auto-mail` | The tenant's [automatic report mails](#report-mails) of invalid checks (`enabled`, `submit_link`, `reply_to`; `since` read only); only with `notify.*` set |

@@ -628,6 +628,16 @@ bekommt ein Benutzer, dem jemand anderes eine Prüfung zuweist, eine
 kurze E-Mail mit den Angaben der Rechnung und dem Link. Ein deaktivierter
 Benutzer behält seine Prüfungen, bis jemand sie neu zuweist.
 
+**Verlauf.** Die Seite einer Prüfung zeigt unter „Verlauf“, was mit ihr
+geschah, das Älteste zuerst: Eingang (und auf welchem Weg), Beginn,
+Ergebnis oder Fehler, und was Benutzer und API-Schlüssel mit ihr taten
+(erledigt mit Notiz, wieder geöffnet, zugewiesen, Zuweisung aufgehoben,
+Bericht gemailt, Freigabe-Link erstellt oder widerrufen, Callback
+erneut zugestellt), dazu die Markierungen des Servers selbst (korrigiert
+durch die gültige Prüfung, dem Zuständigen des Verkäufers zugewiesen).
+Ein Administrator der Plattform wird nicht namentlich genannt, IP-Adressen
+fehlen. Per API: `GET /api/v1/jobs/{id}/history`.
+
 **Bericht teilen.** Auf der Seite einer fertigen Prüfung erstellt jeder
 Benutzer einen Freigabe-Link (gültig 1 bis 365 Tage, Vorgabe 30, nie
 länger als die Prüfung aufbewahrt wird). Wer den Link hat, sieht den

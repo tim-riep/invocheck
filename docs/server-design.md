@@ -96,6 +96,8 @@ own open ones (section 5; panel and `PUT /api/v1/jobs/{id}/assignee`).
 A seller contact can name the user responsible for the seller; the
 seller's checks that end invalid or rejected are then assigned to that
 user (section 5).
+Each check has a history of what happened to it, for every user of the
+tenant (section 5; its page and `GET /api/v1/jobs/{id}/history`).
 Repeated invoices are recognised (section 5, "API, jobs and callbacks":
 a check of an invoice the tenant checked before names the first check,
 `repeat=` and `same_as=` filter the checks, and the forward of the
@@ -2185,6 +2187,24 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   the contact's user, so an ERP's vendor list does not wipe them; no
   mail for these assignments (one per invalid invoice would be noise;
   "My open checks" is the list).
+- History of a check: its page ("History") and `GET
+  /jobs/{id}/history` list, oldest first, its own steps (received with
+  the mode or origin, started unless synchronous, finished with the
+  verdict or failed with the error), the tenant's audit events whose
+  target is its id and whose action is one of the job's (`job.handled`,
+  `job.reopen`, `job.assign`, `job.unassign`, `report.mail`,
+  `share.create`, `share.revoke`, `callback.redeliver`; the newest 200),
+  and the marks the server sets without an audit event (handled by a
+  correction, assigned by the seller contact). Decisions: read, not a
+  table of its own: the audit log already records every action on a
+  check with its id as target, and the job's columns its steps, so no
+  write path changes and the history cannot disagree with either; an
+  index `audit_log (tenant_id, target, id)` (migration 0042) serves it;
+  the action list keeps a user or key named like a job id out; the
+  server's own marks are read from the job's current mark, so a later
+  mark replaces them (as on the page); any user sees it, but without IP
+  addresses and without the name of a platform administrator (owners
+  see both in the audit log); the audit log's retention bounds it.
 - Weekly summary (`settings_json` `digest`, set by the owners): the
   notify sweep mails it on Monday from 06:00 UTC for the ISO week before,
   once (notice key `digest:2026-W49`, kept while that week is the one

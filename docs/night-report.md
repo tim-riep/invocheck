@@ -1025,3 +1025,27 @@ gibt es dafür jetzt auch ohne `notify.*` (Panel und API); das Formular
 zeigt dann nur „Zuständig“ und behält Adresse und Ausnahme. Offen: keine
 E-Mail für diese Zuweisungen; keine Regeln jenseits des Verkäufers (etwa
 nach Betrag).
+
+## Verlauf einer Prüfung (2026-12-09)
+
+Gewählt, weil eine Prüfung im Team durch viele Hände geht (zugewiesen,
+Bericht gemailt, erledigt, wieder geöffnet, automatisch korrigiert),
+die Seite aber nur den letzten Stand zeigte; wer wann was getan hatte,
+sahen nur die Inhaber im Protokoll, und dort ohne Filter je Prüfung
+(offener Punkt von „Prüfungen als erledigt markieren“: „kein Verlauf je
+Prüfung“). Neu: Die Seite einer Prüfung zeigt unter „Verlauf“ das
+Älteste zuerst: Eingang (Modus oder Herkunft), Beginn, Ergebnis oder
+Fehler, die Ereignisse des Protokolls zu dieser Prüfung (`job.handled`
+mit Notiz, `job.reopen`, `job.assign`, `job.unassign`, `report.mail`,
+`share.create`, `share.revoke`, `callback.redeliver`; die neuesten 200)
+und die Markierungen des Servers (korrigiert, dem Zuständigen des
+Verkäufers zugewiesen). Für jeden Benutzer, ohne IP-Adressen und ohne
+den Namen eines Administrators der Plattform. Per API: `GET
+/api/v1/jobs/{id}/history` (OpenAPI). Gelesen aus Protokoll und Job,
+keine neue Tabelle; Migration 0042 (Index `audit_log (tenant_id,
+target, id)`). Tests: `TestJobHistory` (Store, auch PostgreSQL:
+Reihenfolge, fremder Mandant, fremde Aktionen, Administrator,
+Markierungen des Servers), `TestJobHistoryApp` (API, Seite auf Englisch
+und Deutsch, fremder Schlüssel). Offen: die Markierungen des Servers
+nur, solange sie gelten (ein späteres Erledigen ersetzt sie); die
+Zustellversuche der Callbacks stehen weiter getrennt darunter.
