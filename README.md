@@ -1261,7 +1261,8 @@ A link can also forward the valid invoices to the tenant, so it is a
 way in for invoices and not only a pre-check: with the platform's SMTP
 server configured (`notify.*`), an owner gives a link a forward address,
 such as the accounts payable inbox ("Forward valid invoices to", when
-creating it or later in the list; empty stops it; by the API
+creating it or later in the list; empty stops it, also for the sends
+still waiting, and a new address takes them over; by the API
 `forward_to` on `POST`, or `PATCH /api/v1/submit-links/{id}`). Each
 valid invoice uploaded through the link is mailed there as submitted
 (its number, date, parties and amount in the text, `Reply-To` the
@@ -1271,7 +1272,7 @@ invalid invoice is not forwarded, nor a file the tenant forwarded before
 twice. The uploader is told whether its invoice was passed on, and the
 check's page and the API's job (`forward`) show the forward. A failed send is tried again after 1, 5
 and 15 minutes, 1 and 4 hours (one process of several, under a lease),
-then fails for good and is part of the tenant's
+then fails for good (at once for a disabled tenant) and is part of the tenant's
 [e-mail notifications](#e-mail-notifications). The audit log records
 `submit_link.forward`.
 

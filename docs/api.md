@@ -170,7 +170,8 @@ has at most 100 links, expired ones until deleted (409 `too_many_links`).
 The list has every link with `expired`, `uploads` and `last_upload_at`.
 
 `forward_to` (on POST, or later with `PATCH /api/v1/submit-links/{id}`
-and `{"forward_to":"ap@acme.example"}`; `""` stops it) mails each valid
+and `{"forward_to":"ap@acme.example"}`; `""` stops it, pending forwards
+too, which are `skipped`; a new address takes the pending ones) mails each valid
 invoice uploaded through the link to that address as submitted, such as
 your accounts payable inbox. Invalid invoices are not forwarded, nor an
 invoice file you forwarded before. Needs a server that mails

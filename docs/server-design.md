@@ -1958,8 +1958,11 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   minute under the lease `panel.forwards` after 1, 5, 15 min, 1 h and
   4 h, claimed per row so two processes do not send it twice; a check
   that left the buffer fails, and one failed for good in the last 7 days
-  is an event of the tenant's e-mail notifications. Audit log
-  `submit_link.forward`. Migration 0033.
+  is an event of the tenant's e-mail notifications. A new address
+  readdresses the link's pending forwards, none skips them (a typo in
+  the address is not retried for hours); a disabled tenant's due
+  forwards fail without a mail. Audit log `submit_link.forward`.
+  Migration 0033.
 - Report mails: any member mails a check's result to the supplier from
   the job's page (`POST /panel/jobs/{id}/mail`). Decisions: by the
   platform's SMTP server (`notify.*`; without it no form), not the

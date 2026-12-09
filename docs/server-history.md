@@ -4467,3 +4467,47 @@ links are kept deleted by a restore like the panel's (BY1).
 
 Test runs of the review BZ: store, api, panel and app with `-race`, the
 store on PostgreSQL 16, all green.
+
+## Seventy-fourth review after M14 (CA)
+
+A second review of the report mails and the submission links by the
+API, made beside BZ, and the first of the forwarding of submissions
+(`588dfe8` to `300de03`).
+
+- **CA1 The bounds of report mails did not hold on PostgreSQL.**
+  `AddReportMail` counts the tenant's and the job's mails and inserts in
+  one transaction, which under READ COMMITTED lets mails at once all see
+  the same count: 32 mails at once of one job recorded up to 32, not 10,
+  so the bound on mails from the platform's SMTP server to addresses a
+  tenant chooses could be passed by parallel API calls. The transaction
+  now locks the tenant's row first (as `TakeSlot`). Test:
+  `TestReportMailsConcurrent` (store; failed on PostgreSQL before).
+- **CA2 A disabled tenant's forwards were still sent.** The sweep read
+  the tenant without looking at `enabled`, so a tenant disabled for
+  abuse kept mailing its pending forwards by the platform's SMTP server.
+  They now fail for good without a mail ("the tenant is disabled").
+  Test: `TestSubmitForwardDisabledTenant` (app; failed before).
+- **CA3 Pending forwards kept the old address.** A forward that failed
+  once was retried for up to about 5 hours to the address recorded at
+  the upload, also after the owner corrected a mistyped address or
+  turned forwarding off. `SetSubmitLinkForward` now readdresses the
+  link's pending forwards or, with no address, skips them; a failure
+  recorded after that leaves a skipped forward skipped. Tests:
+  `TestSubmitForwards` (store), `TestSubmitForwardCleared` (app).
+
+Reviewed and left as they are: every new route and store call is
+scoped by the tenant (`getJob`, the store's `tenant_id` conditions, the
+other tenant's 404 for mails, links and patches); forward and report
+addresses are one plain address (no header injection), the subject and
+text single-lined, the attachment's name cut to a printable last path
+element; the link made with a report mail is deleted when the mail is
+not sent; the panel's mail form adds a link only for an owner. A
+forward's `Reply-To` is the seller's address from the uploaded invoice,
+said in the mail's text. Not bounded per day: forwards, which go to the
+tenant's own address at most one a minute per link plus a burst and
+within the check quota, like the e-mail ingestion's forwards. A restore
+can bring back a forward as pending that was sent after the backup
+(rare; accepted, like the e-mail ingestion's forwards).
+
+Test runs of the review CA: store, panel, app, api and notify with
+`-race`; store, app and panel on PostgreSQL 16, all green.
