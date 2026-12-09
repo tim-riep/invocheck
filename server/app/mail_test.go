@@ -57,6 +57,10 @@ func TestMailPage(t *testing.T) {
 		"bad host":        {"host": {"imap.example.com/x"}},
 		"http token URL":  {"auth": {"oauth2"}, "token_url": {"http://idp.example.com/token"}},
 		"secret with NUL": {"secret": {"a\x00b"}},
+		"bad forward":     {"forward": {"some"}, "forward_address": {"ap@acme.test"}},
+		"forward nowhere": {"forward": {"valid"}},
+		"forward bad":     {"forward": {"valid"}, "forward_address": {"ap"}},
+		"forward loop":    {"forward": {"all"}, "forward_address": {"Invoices@acme.test"}},
 	} {
 		bad := url.Values{}
 		for k, v := range form {
@@ -99,6 +103,18 @@ func TestMailPage(t *testing.T) {
 	form.Set("secret", "new-password")
 	resp, body = b.post("/acme/panel/mail", form)
 	wantStatus(t, "new host with secret", resp, body, 200)
+	// Forwarding is kept with the account and shown.
+	form.Set("forward", "valid")
+	form.Set("forward_address", "ap@acme.test")
+	form.Del("secret")
+	resp, body = b.post("/acme/panel/mail", form)
+	wantStatus(t, "forward", resp, body, 200)
+	if a, _ := f.db.MailAccount(ctx, acme.ID); a.Forward != store.MailForwardValid || a.ForwardAddress != "ap@acme.test" {
+		t.Fatalf("forward stored: %+v", a)
+	}
+	if !strings.Contains(body, `value="ap@acme.test"`) || !strings.Contains(body, `<option value="valid" selected>`) {
+		t.Errorf("the page does not show the forward")
+	}
 	// Members do not see the page.
 	m := f.browser(t)
 	m.login("acme", "member@acme.test")
@@ -108,7 +124,7 @@ func TestMailPage(t *testing.T) {
 	}
 	// The audit log has the changes.
 	entries, err := f.db.AuditEvents(ctx, store.AuditFilter{Tenant: acme.ID, Action: store.AuditMailChange})
-	if err != nil || len(entries) != 3 {
+	if err != nil || len(entries) != 4 {
 		t.Errorf("audit: %d, %v", len(entries), err)
 	}
 }

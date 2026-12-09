@@ -66,17 +66,29 @@
   {{if .SMTPSecretSet}}<label class="check"><input type="checkbox" name="clear_smtp_secret"> {{$.T "mail.clear"}}</label>{{end}}
   <label>{{$.T "mail.from"}} <input type="email" name="from" value="{{.From}}"></label>
   </fieldset>
+  <fieldset><legend>{{$.T "mail.forward"}}</legend>
+  <p>{{$.T "mail.forward.intro"}}</p>
+  <label>{{$.T "mail.forward"}}
+    <select name="forward">
+      <option value="none"{{if eq .Forward "none"}} selected{{end}}>{{$.T "mail.forward.none"}}</option>
+      <option value="valid"{{if eq .Forward "valid"}} selected{{end}}>{{$.T "mail.forward.valid"}}</option>
+      <option value="all"{{if eq .Forward "all"}} selected{{end}}>{{$.T "mail.forward.all"}}</option>
+    </select>
+  </label>
+  <label>{{$.T "mail.forward_address"}} <input type="email" name="forward_address" value="{{.ForwardAddress}}"></label>
+  </fieldset>
   <button type="submit">{{$.T "settings.save"}}</button>
 </form>
 <h2>{{$.T "mail.recent"}}</h2>
 {{if .Mails}}
 <table>
-  <thead><tr><th scope="col">{{$.T "mail.col.received"}}</th><th scope="col">{{$.T "mail.col.sender"}}</th><th scope="col">{{$.T "mail.col.subject"}}</th><th scope="col">{{$.T "mail.col.checks"}}</th><th scope="col">{{$.T "mail.col.reply"}}</th></tr></thead>
+  <thead><tr><th scope="col">{{$.T "mail.col.received"}}</th><th scope="col">{{$.T "mail.col.sender"}}</th><th scope="col">{{$.T "mail.col.subject"}}</th><th scope="col">{{$.T "mail.col.checks"}}</th><th scope="col">{{$.T "mail.col.reply"}}</th><th scope="col">{{$.T "mail.col.forward"}}</th></tr></thead>
   <tbody>
   {{range .Mails}}<tr>
     <td>{{date .CreatedAt}}</td><td>{{.Sender}}</td><td>{{.Subject}}</td>
     <td>{{range $i, $id := .Jobs}}{{if $i}}, {{end}}<a href="{{$.Base}}/jobs/{{$id}}">{{$id}}</a>{{else}}—{{end}}{{if .Skipped}}<ul>{{range .Skipped}}<li>{{.}}</li>{{end}}</ul>{{end}}</td>
     <td>{{$.T (print "mail.state." .ReplyState)}}{{if .ReplyTo}} ({{.ReplyTo}}){{end}}{{if .ReplyError}}<br><span class="error">{{.ReplyError}}</span>{{end}}</td>
+    <td>{{$.T (print "mail.state." .ForwardState)}}{{if .ForwardTo}} ({{.ForwardTo}}){{end}}{{if eq .ForwardState "sent"}}<br>{{$.T "mail.forwarded" .Forwarded}}{{end}}{{if .ForwardError}}<br><span class="error">{{.ForwardError}}</span>{{end}}</td>
   </tr>{{end}}
   </tbody>
 </table>

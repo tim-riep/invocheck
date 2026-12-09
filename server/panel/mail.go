@@ -31,6 +31,7 @@ type mailForm struct {
 	Folder, DoneFolder                        string
 	Interval                                  int // minutes
 	Reply, ReplyAddress                       string
+	Forward, ForwardAddress                   string
 	SMTPHost, SMTPSecurity, SMTPUser, From    string
 	SMTPPort                                  int
 	SecretSet, ClientSecretSet, SMTPSecretSet bool
@@ -72,13 +73,13 @@ func (p *Panel) mailView(w http.ResponseWriter, rq *request, status int, flash, 
 	}
 	if f == nil {
 		f = &mailForm{Port: 993, Security: store.MailTLS, Auth: store.MailAuthPassword, Folder: "INBOX",
-			DoneFolder: imail.DefaultDoneFolder, Interval: 5, Reply: store.MailReplyNone, SMTPPort: 465, SMTPSecurity: store.MailTLS}
+			DoneFolder: imail.DefaultDoneFolder, Interval: 5, Reply: store.MailReplyNone, Forward: store.MailForwardNone, SMTPPort: 465, SMTPSecurity: store.MailTLS}
 		if a != nil {
 			f = &mailForm{Enabled: a.Enabled, Host: a.Host, Port: a.Port, Security: a.Security, Username: a.Username,
 				Auth: a.Auth, TokenURL: a.TokenURL, ClientID: a.ClientID, Folder: a.Folder, DoneFolder: a.DoneFolder,
 				Interval: int(a.Interval / time.Minute), Reply: a.Reply, ReplyAddress: a.ReplyAddress, SMTPHost: a.SMTPHost,
 				SMTPPort: a.SMTPPort, SMTPSecurity: a.SMTPSecurity, SMTPUser: a.SMTPUsername, From: a.SMTPFrom,
-				SecretSet: a.Secret != "", ClientSecretSet: a.ClientSecret != "", SMTPSecretSet: a.SMTPSecret != ""}
+				Forward: a.Forward, ForwardAddress: a.ForwardAddress, SecretSet: a.Secret != "", ClientSecretSet: a.ClientSecret != "", SMTPSecretSet: a.SMTPSecret != ""}
 		}
 	}
 	if a != nil {
@@ -137,7 +138,8 @@ func (p *Panel) saveMail(w http.ResponseWriter, r *http.Request, rq *request) {
 	f := &mailForm{Enabled: r.FormValue("enabled") != "", Host: strings.ToLower(trim("host")), Port: num("port"),
 		Security: trim("security"), Username: trim("username"), Auth: trim("auth"), TokenURL: trim("token_url"),
 		ClientID: trim("client_id"), Folder: trim("folder"), DoneFolder: trim("done_folder"), Interval: num("interval"),
-		Reply: trim("reply"), ReplyAddress: trim("reply_address"), SMTPHost: strings.ToLower(trim("smtp_host")),
+		Reply: trim("reply"), ReplyAddress: trim("reply_address"), Forward: trim("forward"),
+		ForwardAddress: trim("forward_address"), SMTPHost: strings.ToLower(trim("smtp_host")),
 		SMTPPort: num("smtp_port"), SMTPSecurity: trim("smtp_security"), SMTPUser: trim("smtp_username"), From: trim("from")}
 	smtpHost := func(h string, a *store.MailAccount) string {
 		if h != "" {
@@ -167,11 +169,14 @@ func (p *Panel) saveMail(w http.ResponseWriter, r *http.Request, rq *request) {
 	if f.Folder == "" {
 		f.Folder = "INBOX"
 	}
+	if f.Forward == "" {
+		f.Forward = store.MailForwardNone
+	}
 	switch {
 	case again1 || again2 || again3:
 		bad("mail.secret_again")
 		return
-	case !storable(f.Host, f.Username, f.TokenURL, f.ClientID, f.Folder, f.DoneFolder, f.ReplyAddress, f.SMTPHost,
+	case !storable(f.Host, f.Username, f.TokenURL, f.ClientID, f.Folder, f.DoneFolder, f.ReplyAddress, f.ForwardAddress, f.SMTPHost,
 		f.SMTPUser, f.From, secret, clientSecret, smtpSecret):
 		bad("mail.bad_text")
 		return
@@ -213,6 +218,17 @@ func (p *Panel) saveMail(w http.ResponseWriter, r *http.Request, rq *request) {
 	case f.From != "" && !validAddress(f.From):
 		bad("mail.bad_address")
 		return
+	case f.Forward != store.MailForwardNone && f.Forward != store.MailForwardValid && f.Forward != store.MailForwardAll:
+		bad("mail.bad_forward")
+		return
+	case f.Forward != store.MailForwardNone && !validAddress(f.ForwardAddress),
+		f.ForwardAddress != "" && !validAddress(f.ForwardAddress):
+		bad("mail.bad_address")
+		return
+	case f.ForwardAddress != "" && (strings.EqualFold(f.ForwardAddress, f.Username) || strings.EqualFold(f.ForwardAddress, f.From)):
+		// The forwards would come back to the mailbox and be checked again.
+		bad("mail.forward_loop")
+		return
 	}
 	keys := p.mail.Keys()
 	seal1 := func(name, v, stored string, keep bool) (string, error) {
@@ -225,7 +241,7 @@ func (p *Panel) saveMail(w http.ResponseWriter, r *http.Request, rq *request) {
 		Username: f.Username, Auth: f.Auth, TokenURL: f.TokenURL, ClientID: f.ClientID, Folder: f.Folder,
 		DoneFolder: f.DoneFolder, Interval: time.Duration(f.Interval) * time.Minute, Reply: f.Reply,
 		ReplyAddress: f.ReplyAddress, SMTPHost: f.SMTPHost, SMTPPort: f.SMTPPort, SMTPSecurity: f.SMTPSecurity,
-		SMTPUsername: f.SMTPUser, SMTPFrom: f.From}
+		SMTPUsername: f.SMTPUser, SMTPFrom: f.From, Forward: f.Forward, ForwardAddress: f.ForwardAddress}
 	// A mailbox connected with a provider stays connected while its
 	// token is kept for the same server and token endpoint.
 	if old.OAuthProvider != "" && keepSecret && a.Auth == store.MailAuthOAuth2 && a.Host == old.Host &&
@@ -246,7 +262,8 @@ func (p *Panel) saveMail(w http.ResponseWriter, r *http.Request, rq *request) {
 		return
 	}
 	p.o.Log.Info("panel mail account saved", "tenant", rq.tenant.Slug, "user_id", rq.session.User.ID, "enabled", a.Enabled)
-	p.audit(rq, store.AuditMailChange, a.Host, fmt.Sprintf("enabled=%t user=%s folder=%s reply=%s", a.Enabled, a.Username, a.Folder, a.Reply))
+	p.audit(rq, store.AuditMailChange, a.Host, fmt.Sprintf("enabled=%t user=%s folder=%s reply=%s forward=%s %s", a.Enabled, a.Username, a.Folder, a.Reply,
+		a.Forward, a.ForwardAddress))
 	if a.Enabled {
 		p.mail.Wake()
 	}
@@ -338,6 +355,17 @@ var mailTexts = map[string]map[string]string{
 		"mail.bad_interval":       "The interval must be between %d minutes and a day.",
 		"mail.bad_reply":          "Choose whom to answer.",
 		"mail.bad_address":        "An address is not a valid e-mail address.",
+		"mail.forward":            "Forward",
+		"mail.forward.intro":      "Forward the invoices of each mail, as they came, to another address once they are checked, such as the inbox of your accounts payable system. Answers to a forward go to the invoice's sender.",
+		"mail.forward.none":       "nothing",
+		"mail.forward.valid":      "the valid invoices",
+		"mail.forward.all":        "every checked invoice, with its report",
+		"mail.forward_address":    "Forward to",
+		"mail.col.forward":        "Forward",
+		"mail.state.skipped":      "nothing to forward",
+		"mail.forwarded":          "%d invoice(s)",
+		"mail.bad_forward":        "Choose what to forward.",
+		"mail.forward_loop":       "Forward to another address than the mailbox's own: the forwards would come back and be checked again.",
 		"mail.oauth.title":        "Sign in at the provider",
 		"mail.oauth.intro":        "Connect the mailbox by signing in at its provider: the server keeps a refresh token, needs no password, and sets the servers itself. Folders, interval and answers below stay as they are.",
 		"mail.oauth.connect":      "Connect with %s",
@@ -414,6 +442,17 @@ var mailTexts = map[string]map[string]string{
 		"mail.bad_interval":       "Das Intervall muss zwischen %d Minuten und einem Tag liegen.",
 		"mail.bad_reply":          "Wählen Sie, wem geantwortet wird.",
 		"mail.bad_address":        "Eine Adresse ist keine gültige E-Mail-Adresse.",
+		"mail.forward":            "Weiterleiten",
+		"mail.forward.intro":      "Leiten Sie die Rechnungen jeder Mail nach der Prüfung unverändert an eine andere Adresse weiter, etwa an den Eingang Ihrer Kreditorenbuchhaltung. Antworten auf eine Weiterleitung gehen an den Absender der Rechnung.",
+		"mail.forward.none":       "nichts",
+		"mail.forward.valid":      "die gültigen Rechnungen",
+		"mail.forward.all":        "jede geprüfte Rechnung, mit ihrem Bericht",
+		"mail.forward_address":    "Weiterleiten an",
+		"mail.col.forward":        "Weiterleitung",
+		"mail.state.skipped":      "nichts weiterzuleiten",
+		"mail.forwarded":          "%d Rechnung(en)",
+		"mail.bad_forward":        "Wählen Sie, was weitergeleitet wird.",
+		"mail.forward_loop":       "Leiten Sie an eine andere Adresse als die des Postfachs weiter: Die Weiterleitungen kämen zurück und würden erneut geprüft.",
 		"mail.oauth.title":        "Beim Anbieter anmelden",
 		"mail.oauth.intro":        "Verbinden Sie das Postfach durch eine Anmeldung bei seinem Anbieter: Der Server behält ein Refresh-Token, braucht kein Passwort und setzt die Server selbst. Ordner, Intervall und Antworten unten bleiben, wie sie sind.",
 		"mail.oauth.connect":      "Mit %s verbinden",
