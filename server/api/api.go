@@ -178,6 +178,7 @@ func (o Options) routes() []route {
 				route{"GET /api/v1/jobs/{id}/history", o.jobHistory},
 				route{"GET /api/v1/jobs/{id}/comments", o.listComments},
 				route{"POST /api/v1/jobs/{id}/comments", o.addComment},
+				route{"DELETE /api/v1/jobs/{id}/comments/{comment}", o.deleteComment},
 				route{"POST /api/v1/jobs/bulk", o.bulkJobs},
 			)
 		}

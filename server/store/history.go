@@ -21,6 +21,8 @@ type HistoryEntry struct {
 	// Detail is more about it: the mode, the verdict, a note, an
 	// address.
 	Detail string
+	// CommentID is the id of the comment of a HistoryComment entry.
+	CommentID string
 	// Admin marks a step done by a platform administrator.
 	Admin bool
 }
@@ -43,6 +45,7 @@ const (
 var historyActions = []string{
 	AuditJobHandled, AuditJobReopen, AuditJobAssign, AuditJobUnassign,
 	AuditReportMail, AuditShareCreate, AuditShareRevoke, AuditCallbackRedeliver,
+	AuditJobCommentDelete,
 }
 
 // MaxHistory is the most audit events a check's history shows (its
@@ -117,7 +120,7 @@ func (d *DB) JobHistory(ctx context.Context, tenantID int64, j *Job) ([]HistoryE
 		return nil, err
 	}
 	for _, c := range cs {
-		hs = append(hs, HistoryEntry{At: c.At, Kind: HistoryComment, Actor: c.Author, Detail: c.Body})
+		hs = append(hs, HistoryEntry{At: c.At, Kind: HistoryComment, Actor: c.Author, Detail: c.Body, CommentID: c.ID})
 	}
 	sort.SliceStable(hs, func(a, b int) bool { return hs[a].At.Before(hs[b].At) })
 	return hs, nil

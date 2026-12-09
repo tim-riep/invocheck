@@ -97,6 +97,37 @@ type UserReader interface {
 	User(ctx context.Context, tenantID, userID int64) (*store.User, error)
 }
 
+// deleteComment is DELETE /jobs/{id}/comments/{comment}: 204 once the
+// comment is gone; an API key deletes only its own comments (403
+// not_author), the users' ones are deleted in the panel.
+func (o Options) deleteComment(w http.ResponseWriter, r *http.Request) {
+	j := o.getJob(w, r)
+	if j == nil {
+		return
+	}
+	t := tenancy.FromContext(r.Context())
+	by := shareActor(r)
+	id := r.PathValue("comment")
+	c, err := o.Handled.Comment(r.Context(), t.ID, j.ID, id)
+	if err == nil && c.Author != by {
+		httpx.Error(w, http.StatusForbidden, "not_author", "an API key deletes only its own comments")
+		return
+	}
+	if err == nil {
+		_, err = o.Handled.DeleteComment(r.Context(), t.ID, j.ID, id)
+	}
+	switch {
+	case errors.Is(err, store.ErrNotFound):
+		httpx.Error(w, http.StatusNotFound, "not_found", "no such comment")
+		return
+	case err != nil:
+		o.internal(w, r, err, "deleting a comment", "the comment could not be deleted", "job_id", j.ID)
+		return
+	}
+	o.auditHandled(r, t.ID, by, store.AuditJobCommentDelete, j.ID, id)
+	w.WriteHeader(http.StatusNoContent)
+}
+
 // MailCommented tells the user the job is assigned to of the comment c,
 // unless the user wrote it, is disabled (it may have left: a check is
 // kept by a disabled user until handed over), the job is assigned to

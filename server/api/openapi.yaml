@@ -876,6 +876,36 @@ paths:
         "410": {$ref: "#/components/responses/Expired"}
         "429": {$ref: "#/components/responses/TooManyRequests"}
         "500": {$ref: "#/components/responses/InternalError"}
+  /api/v1/jobs/{id}/comments/{comment}:
+    parameters:
+      - $ref: "#/components/parameters/jobId"
+      - name: comment
+        in: path
+        required: true
+        description: The id of the comment.
+        schema: {type: string}
+    delete:
+      operationId: deleteComment
+      tags: [jobs]
+      summary: Delete a comment of the API key
+      description: >-
+        Deletes a comment the API key wrote (the users' comments are
+        deleted in the panel). Its text is gone; the history of the job
+        shows the deletion (kind job.comment_delete, detail the comment's
+        id), as does the audit log.
+      responses:
+        "204":
+          description: Deleted.
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403":
+          description: The comment is not the API key's (not_author), or the key lacks the scope.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "410": {$ref: "#/components/responses/Expired"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+        "500": {$ref: "#/components/responses/InternalError"}
   /api/v1/jobs/bulk:
     post:
       operationId: bulkJobs

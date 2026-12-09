@@ -151,3 +151,28 @@ func (p *Panel) addComment(w http.ResponseWriter, r *http.Request, rq *request) 
 	api.MailCommented(r.Context(), p.o.DB, p.notify, p.o.Log, rq.tenant, j, c)
 	http.Redirect(w, r, rq.base+"/jobs/"+j.ID+"#comment", http.StatusSeeOther)
 }
+
+// deleteComment deletes a comment on the check: its author deletes its
+// own, an owner every one (also those of API keys and of users who left).
+func (p *Panel) deleteComment(w http.ResponseWriter, r *http.Request, rq *request) {
+	j, ok := p.job(w, r, rq)
+	if !ok {
+		return
+	}
+	id := r.PathValue("comment")
+	c, err := p.o.DB.Comment(r.Context(), rq.tenant.ID, j.ID, id)
+	if err != nil {
+		p.notFoundOr(w, rq, err)
+		return
+	}
+	if c.Author != rq.session.User.Email && rq.session.User.Role != store.RoleOwner {
+		p.fail(w, rq, http.StatusForbidden, "error.forbidden")
+		return
+	}
+	if _, err := p.o.DB.DeleteComment(r.Context(), rq.tenant.ID, j.ID, id); err != nil {
+		p.notFoundOr(w, rq, err)
+		return
+	}
+	p.audit(rq, store.AuditJobCommentDelete, j.ID, id)
+	http.Redirect(w, r, rq.base+"/jobs/"+j.ID+"#comment", http.StatusSeeOther)
+}

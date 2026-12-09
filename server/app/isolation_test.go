@@ -63,6 +63,15 @@ func TestTenantIsolation(t *testing.T) {
 			t.Errorf("acme's share link after beta's requests: %v", ss)
 		}
 	})
+	// A comment on acme's job, which beta must not delete.
+	if _, err := f.db.AddComment(ctx, acme.ID, jobID, "isolationcomment", "member@acme.test", "acme's note"); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if _, err := f.db.Comment(ctx, acme.ID, jobID, "isolationcomment"); err != nil {
+			t.Errorf("acme's comment after beta's requests: %v", err)
+		}
+	})
 	// acme's job stays open: beta must not mark it as handled.
 	t.Cleanup(func() {
 		if j, err := f.db.Job(ctx, acme.ID, jobID); err == nil && j.Handled != nil {
@@ -96,7 +105,7 @@ func TestTenantIsolation(t *testing.T) {
 	fill := func(pattern string) (method, path string) {
 		method, path, _ = strings.Cut(pattern, " ")
 		path = strings.TrimSuffix(path, "{$}")
-		ids := map[string]string{"{slug}": "acme", "{domain}": "acme.test", "{action}": "disable", "{share}": "isolationshare"}
+		ids := map[string]string{"{slug}": "acme", "{domain}": "acme.test", "{action}": "disable", "{share}": "isolationshare", "{comment}": "isolationcomment"}
 		switch {
 		case strings.HasPrefix(path, "/panel/retention/"):
 			ids["{id}"] = strconv.FormatInt(archives[0].ID, 10)
@@ -283,7 +292,15 @@ func TestTenantIsolationSubdomain(t *testing.T) {
 			t.Errorf("acme's share link after beta's requests: %v", ss)
 		}
 	})
-	ids := map[string]string{"{action}": "disable", "{file}": "invoice.xml", "{share}": share.ID}
+	if _, err := f.db.AddComment(ctx, acme.ID, jobID, "isolationcomment", "member@acme.test", "acme's note"); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if _, err := f.db.Comment(ctx, acme.ID, jobID, "isolationcomment"); err != nil {
+			t.Errorf("acme's comment after beta's requests: %v", err)
+		}
+	})
+	ids := map[string]string{"{action}": "disable", "{file}": "invoice.xml", "{share}": share.ID, "{comment}": "isolationcomment"}
 	open := map[string]bool{"/panel/login": true, "/panel/oidc/start": true, "/panel/oidc/callback": true}
 	for _, rt := range f.pn.Routes() {
 		method, path, _ := strings.Cut(rt, " ")

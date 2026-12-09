@@ -148,3 +148,84 @@ func TestCommentsApp(t *testing.T) {
 		}
 	}
 }
+
+// Deleting comments: the author in the panel, an owner every one, an API
+// key only its own; the history and the audit log show the deletion.
+func TestCommentDeleteApp(t *testing.T) {
+	f := newPanelServer(t, nil, true)
+	ctx := context.Background()
+	acme, _ := f.db.TenantBySlug(ctx, "acme")
+	id := f.checkHTML(t, "acme", "../../tests/scenarios/architect-final-fee-attachments/invalid-attachment-filename-ubl.xml", false)
+	b := f.english(t)
+	b.login("acme", "member@acme.test")
+	o := f.english(t)
+	o.login("acme", "owner@acme.test")
+	for _, c := range []struct {
+		br   *browser
+		body string
+	}{{b, "note of the member"}, {o, "note of the owner"}} {
+		if resp, body := c.br.post("/acme/panel/jobs/"+id+"/comment", url.Values{"body": {c.body}}); resp.StatusCode != http.StatusSeeOther {
+			t.Fatalf("comment: %s %s", resp.Status, body)
+		}
+	}
+	var key api.CommentState
+	if resp := f.apiJSON(t, "POST", "acme", "/jobs/"+id+"/comments", `{"body":"note of the key"}`, &key); resp.StatusCode != http.StatusCreated {
+		t.Fatalf("API comment: %d", resp.StatusCode)
+	}
+	cs, _ := f.db.Comments(ctx, acme.ID, id)
+	if len(cs) != 3 {
+		t.Fatalf("%d comments", len(cs))
+	}
+	member, owner := cs[0].ID, cs[1].ID
+	del := func(id, c string) string { return "/acme/panel/jobs/" + id + "/comments/" + c + "/delete" }
+
+	// The member sees the button at its own comment only.
+	_, page := b.get("/acme/panel/jobs/" + id)
+	if !strings.Contains(page, del(id, member)) || strings.Contains(page, del(id, owner)) || strings.Contains(page, del(id, key.ID)) {
+		t.Errorf("member's page: delete buttons wrong")
+	}
+	_, page = o.get("/acme/panel/jobs/" + id)
+	for _, c := range []string{member, owner, key.ID} {
+		if !strings.Contains(page, del(id, c)) {
+			t.Errorf("owner's page without the button of %s", c)
+		}
+	}
+	if resp, _ := b.post(del(id, owner), nil); resp.StatusCode != http.StatusForbidden {
+		t.Errorf("member deletes the owner's comment: %s", resp.Status)
+	}
+	if resp, _ := b.post(del(id, "nope"), nil); resp.StatusCode != http.StatusNotFound {
+		t.Errorf("member deletes no comment: %s", resp.Status)
+	}
+	if resp, body := b.post(del(id, member), nil); resp.StatusCode != http.StatusSeeOther {
+		t.Fatalf("member deletes its comment: %s %s", resp.Status, body)
+	}
+
+	// The API key: not a user's comment, nor one of another tenant.
+	if resp := f.apiJSON(t, "DELETE", "acme", "/jobs/"+id+"/comments/"+owner, "", nil); resp.StatusCode != http.StatusForbidden {
+		t.Errorf("API deletes the owner's comment: %d", resp.StatusCode)
+	}
+	if resp := f.apiJSON(t, "DELETE", "beta", "/jobs/"+id+"/comments/"+key.ID, "", nil); resp.StatusCode != http.StatusNotFound {
+		t.Errorf("API of beta: %d", resp.StatusCode)
+	}
+	if resp := f.apiJSON(t, "DELETE", "acme", "/jobs/"+id+"/comments/"+key.ID, "", nil); resp.StatusCode != http.StatusNoContent {
+		t.Errorf("API deletes its comment: %d", resp.StatusCode)
+	}
+	if resp := f.apiJSON(t, "DELETE", "acme", "/jobs/"+id+"/comments/"+key.ID, "", nil); resp.StatusCode != http.StatusNotFound {
+		t.Errorf("API deletes it again: %d", resp.StatusCode)
+	}
+	// The owner deletes its own (and could any other).
+	if resp, body := o.post(del(id, owner), nil); resp.StatusCode != http.StatusSeeOther {
+		t.Fatalf("owner deletes: %s %s", resp.Status, body)
+	}
+	if cs, _ := f.db.Comments(ctx, acme.ID, id); len(cs) != 0 {
+		t.Errorf("%d comments left", len(cs))
+	}
+	es, _ := f.db.AuditEvents(ctx, store.AuditFilter{Tenant: acme.ID, Action: store.AuditJobCommentDelete, Limit: 10})
+	if len(es) != 3 || es[2].Actor != "member@acme.test" || es[2].Detail != member || es[2].Target != id {
+		t.Errorf("audit %+v", es)
+	}
+	_, page = o.get("/acme/panel/jobs/" + id)
+	if strings.Count(page, "comment deleted") != 3 || strings.Contains(page, "note of the member") {
+		t.Errorf("history after the deletions")
+	}
+}

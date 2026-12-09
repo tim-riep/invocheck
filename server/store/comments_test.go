@@ -124,3 +124,59 @@ func TestComments(t *testing.T) {
 		t.Errorf("%d comments outlive their check", len(cs))
 	}
 }
+
+func TestDeleteComment(t *testing.T) {
+	d := open(t)
+	ctx := context.Background()
+	now := time.Unix(1_800_000_000, 0).UTC()
+	d.Now = func() time.Time { return now }
+	acme, _ := d.CreateTenant(ctx, "acme", "")
+	beta, _ := d.CreateTenant(ctx, "beta", "")
+	j := &Job{ID: "a1", TenantID: acme.ID, Mode: ModePoll, State: StateDone, CreatedAt: now.Add(-time.Minute),
+		FinishedAt: &now, ExpiresAt: now.Add(time.Hour), Summary: Summary{Verdict: "invalid"}}
+	if err := d.CreateJob(ctx, j); err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []string{"c1", "c2"} {
+		if _, err := d.AddComment(ctx, acme.ID, "a1", id, "ann@acme.test", "note "+id); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := d.DeleteComment(ctx, beta.ID, "a1", "c1"); !errors.Is(err, ErrNotFound) {
+		t.Errorf("other tenant: %v, want ErrNotFound", err)
+	}
+	if _, err := d.DeleteComment(ctx, acme.ID, "a2", "c1"); !errors.Is(err, ErrNotFound) {
+		t.Errorf("other check: %v, want ErrNotFound", err)
+	}
+	c, err := d.DeleteComment(ctx, acme.ID, "a1", "c1")
+	if err != nil || c.Author != "ann@acme.test" || c.Body != "note c1" {
+		t.Fatalf("delete: %+v, %v", c, err)
+	}
+	if _, err := d.DeleteComment(ctx, acme.ID, "a1", "c1"); !errors.Is(err, ErrNotFound) {
+		t.Errorf("again: %v, want ErrNotFound", err)
+	}
+	if _, err := d.Comment(ctx, acme.ID, "a1", "c1"); !errors.Is(err, ErrNotFound) {
+		t.Errorf("read deleted: %v", err)
+	}
+	cs, err := d.Comments(ctx, acme.ID, "a1")
+	if err != nil || len(cs) != 1 || cs[0].ID != "c2" {
+		t.Fatalf("left: %v, %v", cs, err)
+	}
+	// A new comment still numbers after the deleted ones.
+	if _, err := d.AddComment(ctx, acme.ID, "a1", "c3", "ann@acme.test", "note c3"); err != nil {
+		t.Fatal(err)
+	}
+	hs, err := d.JobHistory(ctx, acme.ID, j)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var ids []string
+	for _, h := range hs {
+		if h.Kind == HistoryComment {
+			ids = append(ids, h.CommentID)
+		}
+	}
+	if strings.Join(ids, ",") != "c2,c3" {
+		t.Errorf("history comments %v", ids)
+	}
+}

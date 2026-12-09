@@ -25,6 +25,8 @@ type HandledStore interface {
 	JobHistory(ctx context.Context, tenantID int64, j *store.Job) ([]store.HistoryEntry, error)
 	AddComment(ctx context.Context, tenantID int64, jobID, id, author, body string) (*store.Comment, error)
 	Comments(ctx context.Context, tenantID int64, jobID string) ([]*store.Comment, error)
+	Comment(ctx context.Context, tenantID int64, jobID, id string) (*store.Comment, error)
+	DeleteComment(ctx context.Context, tenantID int64, jobID, id string) (*store.Comment, error)
 	AddAudit(ctx context.Context, e *store.AuditEvent) error
 	UserReader
 }

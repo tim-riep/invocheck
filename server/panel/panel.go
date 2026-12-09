@@ -288,6 +288,7 @@ func (p *Panel) routes() {
 	handle("POST /panel/jobs/{id}/assign", member, p.assignJob)
 	handle("POST /panel/jobs/{id}/unassign", member, p.unassignJob)
 	handle("POST /panel/jobs/{id}/comment", member, p.addComment)
+	handle("POST /panel/jobs/{id}/comments/{comment}/delete", member, p.deleteComment)
 	handle("POST /panel/jobs/bulk", member, p.bulkJobs)
 	if p.o.ShareURL != nil {
 		handle("POST /panel/jobs/{id}/shares", member, p.createShare)

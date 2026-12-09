@@ -70,7 +70,8 @@
   <td>{{date .At}}</td>
   <td>{{$.T (print "hist." .Kind)}}</td>
   <td>{{if .Admin}}{{$.T "hist.admin"}}{{else if .Actor}}{{.Actor}}{{else}}–{{end}}</td>
-  <td>{{if eq .Kind "corrected"}}<a href="{{$.Base}}/jobs/{{.Detail}}">{{.Detail}}</a>{{else if eq .Kind "received"}}{{$.T (print "mode." .Detail)}}{{else if eq .Kind "finished"}}{{$.T (print "verdict." .Detail)}}{{else if eq .Kind "comment"}}<span class="comment">{{.Detail}}</span>{{else}}{{.Detail}}{{end}}</td>
+  <td>{{if eq .Kind "corrected"}}<a href="{{$.Base}}/jobs/{{.Detail}}">{{.Detail}}</a>{{else if eq .Kind "received"}}{{$.T (print "mode." .Detail)}}{{else if eq .Kind "finished"}}{{$.T (print "verdict." .Detail)}}{{else if eq .Kind "comment"}}<span class="comment">{{.Detail}}</span>{{if or $.IsOwner (and $.User (eq .Actor $.User.Email))}}
+    <form class="inline" method="post" action="{{$.Base}}/jobs/{{$.Data.ID}}/comments/{{.CommentID}}/delete"><input type="hidden" name="csrf" value="{{$.CSRF}}"><button class="danger" type="submit">{{$.T "job.comment_delete"}}</button></form>{{end}}{{else}}{{.Detail}}{{end}}</td>
 </tr>
 {{end}}</tbody>
 </table>

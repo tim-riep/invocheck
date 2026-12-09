@@ -92,6 +92,40 @@ func (d *DB) AddComment(ctx context.Context, tenantID int64, jobID, id, author, 
 	return c, nil
 }
 
+// DeleteComment deletes the comment id on the tenant's check jobID and
+// returns it (its author, so the caller can check who may delete it,
+// goes with it). ErrNotFound: no such comment on the tenant's check.
+// The numbers of the other comments stay.
+func (d *DB) DeleteComment(ctx context.Context, tenantID int64, jobID, id string) (*Comment, error) {
+	c, err := d.Comment(ctx, tenantID, jobID, id)
+	if err != nil {
+		return nil, err
+	}
+	res, err := d.sql.ExecContext(ctx, `DELETE FROM job_comments WHERE tenant_id = ? AND job_id = ? AND id = ?`, tenantID, jobID, id)
+	if err != nil {
+		return nil, err
+	}
+	if n, err := res.RowsAffected(); err != nil {
+		return nil, err
+	} else if n == 0 {
+		return nil, ErrNotFound
+	}
+	return c, nil
+}
+
+// Comment returns the comment id on the tenant's check jobID;
+// ErrNotFound: none.
+func (d *DB) Comment(ctx context.Context, tenantID int64, jobID, id string) (*Comment, error) {
+	cs, err := d.comments(ctx, `WHERE tenant_id = ? AND job_id = ? AND id = ?`, tenantID, jobID, id)
+	if err != nil {
+		return nil, err
+	}
+	if len(cs) == 0 {
+		return nil, ErrNotFound
+	}
+	return cs[0], nil
+}
+
 // Comments returns the comments on the tenant's check, oldest first (in
 // the order they were added).
 func (d *DB) Comments(ctx context.Context, tenantID int64, jobID string) ([]*Comment, error) {
