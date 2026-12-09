@@ -1,0 +1,91 @@
+package store
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"strings"
+	"testing"
+	"time"
+)
+
+func TestReportMails(t *testing.T) {
+	d := open(t)
+	ctx := context.Background()
+	now := time.Unix(1_800_000_000, 0).UTC()
+	d.Now = func() time.Time { return now }
+	acme, _ := d.CreateTenant(ctx, "acme", "")
+	beta, _ := d.CreateTenant(ctx, "beta", "")
+	job := func(i int) string {
+		id := fmt.Sprintf("job%023d", i)
+		if err := d.CreateJob(ctx, &Job{ID: id, TenantID: acme.ID, Mode: ModeSync, State: StateDone, HTML: true, ExpiresAt: now.Add(48 * time.Hour)}); err != nil {
+			t.Fatal(err)
+		}
+		return id
+	}
+	j1 := job(1)
+	if _, err := d.AddReportMail(ctx, beta.ID, j1, "m0", "s@x.test", "x"); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("other tenant's job: %v", err)
+	}
+	m, err := d.AddReportMail(ctx, acme.ID, j1, "m1", "s@x.test", "owner@acme.test")
+	if err != nil || m.SentAt != now || m.To != "s@x.test" {
+		t.Fatalf("add: %+v %v", m, err)
+	}
+	now = now.Add(time.Second)
+	if _, err := d.AddReportMail(ctx, acme.ID, j1, "m2", "t@x.test", "member@acme.test"); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.ReportMailFailed(ctx, acme.ID, "m2", "SMTP:\n 550 "+strings.Repeat("x", 400)); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.ReportMailFailed(ctx, beta.ID, "m1", "x"); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("other tenant's mail: %v", err)
+	}
+	ms, err := d.ReportMails(ctx, acme.ID, j1)
+	if err != nil || len(ms) != 2 || ms[0].ID != "m2" || ms[1].Error != "" || len(ms[0].Error) != maxMailError || !strings.HasPrefix(ms[0].Error, "SMTP: 550 x") {
+		t.Fatalf("mails %+v %v", ms, err)
+	}
+	if ms, _ := d.ReportMails(ctx, beta.ID, j1); len(ms) != 0 {
+		t.Fatalf("beta sees %d", len(ms))
+	}
+
+	// A job sends MaxReportMailsPerJob, failed ones too.
+	for i := 3; i <= MaxReportMailsPerJob; i++ {
+		if _, err := d.AddReportMail(ctx, acme.ID, j1, fmt.Sprintf("m%d", i), "s@x.test", ""); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := d.AddReportMail(ctx, acme.ID, j1, "mx", "s@x.test", ""); !errors.Is(err, ErrTooManyReportMails) {
+		t.Fatalf("job over its bound: %v", err)
+	}
+	// A tenant MaxReportMailsPerDay in 24 hours, over its jobs.
+	n := MaxReportMailsPerJob
+	for i := 2; n < MaxReportMailsPerDay; i++ {
+		j := job(i)
+		for k := 0; k < MaxReportMailsPerJob && n < MaxReportMailsPerDay; k++ {
+			if _, err := d.AddReportMail(ctx, acme.ID, j, fmt.Sprintf("n%d-%d", i, k), "s@x.test", ""); err != nil {
+				t.Fatal(err)
+			}
+			n++
+		}
+	}
+	j9 := job(99)
+	if _, err := d.AddReportMail(ctx, acme.ID, j9, "y", "s@x.test", ""); !errors.Is(err, ErrTooManyReportMails) {
+		t.Fatalf("tenant over its bound: %v", err)
+	}
+	if _, err := d.AddReportMail(ctx, beta.ID, j9, "y", "s@x.test", ""); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("beta: %v", err)
+	}
+	// A day later the tenant sends again.
+	now = now.Add(24 * time.Hour)
+	if _, err := d.AddReportMail(ctx, acme.ID, j9, "y", "s@x.test", ""); err != nil {
+		t.Fatalf("a day later: %v", err)
+	}
+	// The job's mails go with it.
+	if err := d.DeleteJob(ctx, acme.ID, j1); err != nil {
+		t.Fatal(err)
+	}
+	if ms, _ := d.ReportMails(ctx, acme.ID, j1); len(ms) != 0 {
+		t.Fatalf("mails of a deleted job: %d", len(ms))
+	}
+}

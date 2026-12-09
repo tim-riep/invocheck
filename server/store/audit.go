@@ -65,6 +65,7 @@ const (
 	AuditShareRevoke       = "share.revoke"
 	AuditSubmitLinkCreate  = "submit_link.create"
 	AuditSubmitLinkDelete  = "submit_link.delete"
+	AuditReportMail        = "report.mail"
 	AuditDomainChange      = "domain.change"
 	AuditJobDelete         = "job.delete"
 	AuditBackup            = "db.backup"
