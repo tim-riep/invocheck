@@ -104,7 +104,9 @@ func TestSubmitLinks(t *testing.T) {
 	if resp.StatusCode != 200 || !strings.Contains(body, `<span class="verdict valid">valid</span>`) {
 		t.Fatalf("valid: %s %.3000s", resp.Status, body)
 	}
-	// The checks by origin, in the panel and by the API.
+	// The checks by origin, in the panel and by the API; the direct check
+	// a second later, so it is the repeat.
+	f.clock.Advance(time.Second)
 	sync := f.syncJob(t, "acme")
 	resp, body = b.get("/acme/panel/jobs?origin=link")
 	// The sync check's row is not listed; a link to it as the first check
