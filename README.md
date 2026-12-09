@@ -1419,14 +1419,16 @@ Settings.
 **Several checks at once:** the checks page has a tick box per check
 (and "Tick all on this page") and a bulk action for the ticked ones, or
 for all the checks matching the filters (at most 200): mark as handled
-with a note, open again, assign to a user, or unassign.
+with a note, open again, assign to a user, unassign, or delete with
+their files (in the panel only with "Yes, delete" ticked as well; each
+deletion in the audit log as `job.delete`).
 The list comes back with its filters and says how many checks changed;
 each change is audited like one on the check's page, and a user gets
 one mail for all the checks newly assigned to it. The API: `POST
-/api/v1/jobs/bulk` with `{"action":"handle|reopen|assign|unassign",
+/api/v1/jobs/bulk` with `{"action":"handle|reopen|assign|unassign|delete",
 "ids":[...],"note","email"}` (up to 200 ids) answers `{"done":n,
 "results":[{"id","result"}]}`, each result `done`, `unchanged`,
-`not_found`, `expired` or `not_done` (a check handled already keeps
+`not_found`, `expired` or `not_done` (delete: `done` or `not_found`, in any state like `DELETE /jobs/{id}`; a check handled already keeps
 its mark, one assigned to the same user who assigned it and when: both
 `unchanged`); a note too long or an unknown
 user (`no_such_user`) refuses the whole request before anything changes.
@@ -2144,7 +2146,7 @@ with the key of another tenant 404, as for an unknown or disabled tenant.
 | `POST /{tenant}/api/v1/jobs/{id}/mail` | Mails the job's result and HTML report to one address, for example the supplier's (`document.seller_email`); only with `notify.*` set; see [Report mails](#report-mails). `GET .../mails` lists the job's mails |
 | `GET`, `PUT /{tenant}/api/v1/seller-contacts` | The tenant's [seller contacts](#seller-contacts): the address of a seller for its report mails and whether the automatic ones leave it out, and the user responsible for it (`{"seller","email","auto_mail","assignee"}`; `PUT` replaces by the seller's name or adds; `format=csv` a CSV file); `POST .../seller-contacts/import` sets those of a CSV file, all or none; `DELETE .../seller-contacts/{id}`; the addresses are used only with `notify.*` set |
 | `GET /{tenant}/api/v1/jobs/{id}/history` | The job's [history](#handled-checks), oldest first: `{"events":[{"at","kind","actor","detail","admin"}]}` (`kind` received, started, finished, failed, corrected, seller_assigned or an audit action such as `job.handled`) |
-| `POST /{tenant}/api/v1/jobs/bulk` | [Changes several jobs](#handled-checks) at once: `{"action":"handle\|reopen\|assign\|unassign","ids":[...],"note","email"}`, up to 200; 200 with `{"done","results":[{"id","result"}]}` |
+| `POST /{tenant}/api/v1/jobs/bulk` | [Changes several jobs](#handled-checks) at once: `{"action":"handle\|reopen\|assign\|unassign\|delete","ids":[...],"note","email"}`, up to 200; 200 with `{"done","results":[{"id","result"}]}` |
 | `PUT`, `DELETE /{tenant}/api/v1/jobs/{id}/assignee` | [Assigns](#handled-checks) the job to the tenant's enabled user `{"email"}` (200 with `{"email","at","by"}`; 400 `no_such_user`), or removes the assignment (204) |
 | `PUT`, `DELETE /{tenant}/api/v1/jobs/{id}/handled` | Marks a finished job as [handled](#handled-checks) with an optional `{"note"}` (200 with the mark `{"at","by","note"}`; 409 `not_done` before), or opens it again (204); a valid check of the same invoice marks the invalid ones before it (`corrected_by`) |
 | `GET`, `PUT /{tenant}/api/v1/auto-mail` | The tenant's [automatic report mails](#report-mails) of invalid checks (`enabled`, `submit_link`, `reply_to`; `since` read only); only with `notify.*` set |

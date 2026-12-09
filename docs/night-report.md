@@ -1071,8 +1071,8 @@ bevor sich etwas ändert (OpenAPI). Keine Migration. Tests:
 `TestPanelBulk`, `TestBulkAPI` (App), `TestAssignedMany` (Mail),
 OpenAPI-Tests. Statt der ausgewählten nimmt „Alle Prüfungen der Filter“
 alle Treffer der Liste (höchstens 200, sonst ein Hinweis zum
-Einschränken). Offen: kein Löschen im Stapel; mehr als 200 Treffer nur
-in Schritten.
+Einschränken). Offen: mehr als 200 Treffer nur in Schritten (das
+Löschen im Stapel kam später, siehe unten).
 
 ## Erinnerung an offene Prüfungen (2026-12-09)
 
@@ -1113,3 +1113,18 @@ PostgreSQL), `TestReminderMailUnassigned`, `TestReminderSweepUnassigned`
 (Notify), `TestReminderPanel` (App: drei Stufen, Protokoll, Link).
 Offen: weiter keine Zeitzone je Mandant; abgewiesene Prüfungen sind
 nicht dabei (wie in „Offene ungültige Prüfungen“).
+
+## Löschen im Stapel (2026-12-09)
+
+Geschlossen ist die offene Lücke von „Mehrere Prüfungen auf einmal“
+(„kein Löschen im Stapel“): Wer Testrechnungen, doppelte Uploads oder
+Prüfungen mit personenbezogenen Daten vor ihrem Ablauf loswerden musste,
+löschte sie bisher einzeln. Neu: die Aktion „Löschen (mit ihren
+Dateien)“ der Liste, im Panel nur mit dem zusätzlichen Häkchen „Ja,
+löschen“ (sonst ein Hinweis, nichts gelöscht), mit „n von m ausgewählten
+Prüfungen gelöscht“; per API `{"action":"delete"}` an `POST
+/api/v1/jobs/bulk` (`done` oder `not_found`, in jedem Zustand wie
+`DELETE /jobs/{id}`). Jede Löschung im Protokoll als `job.delete`.
+Keine Migration. Tests: `TestBulkDelete` (App: Bestätigung, fremder
+Mandant, Protokoll, API, auch PostgreSQL), `TestBulkMessage`,
+OpenAPI-Tests.

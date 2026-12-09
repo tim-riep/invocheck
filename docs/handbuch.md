@@ -658,12 +658,14 @@ fehlen. Per API: `GET /api/v1/jobs/{id}/history`.
 ein Kästchen („Alle auf dieser Seite auswählen“ hakt die Seite ab) und
 darüber eine Aktion für die ausgewählten oder, angehakt, für alle
 Prüfungen der Filter (höchstens 200): als erledigt markieren (mit
-Notiz), wieder öffnen, einem Benutzer zuweisen oder die Zuweisung
-aufheben. Danach steht die Liste mit denselben Filtern wieder da und
+Notiz), wieder öffnen, einem Benutzer zuweisen, die Zuweisung
+aufheben oder mit ihren Dateien löschen (nur mit dem zusätzlichen
+Häkchen „Ja, löschen“; nicht rückgängig zu machen, im Protokoll als
+`job.delete`). Danach steht die Liste mit denselben Filtern wieder da und
 nennt, wie viele Prüfungen sich geändert haben; ein Benutzer bekommt für
 alle ihm neu zugewiesenen Prüfungen eine einzige E-Mail. Per API: `POST
 /api/v1/jobs/bulk` mit `{"action":"handle","ids":["…"],"note":"…"}`
-(`reopen`, `assign` mit `email`, `unassign`; bis 200 Prüfungen) nennt je
+(`reopen`, `assign` mit `email`, `unassign`, `delete`; bis 200 Prüfungen) nennt je
 Prüfung das Ergebnis (`done`, `unchanged`, `not_found`, `expired`,
 `not_done`).
 

@@ -2193,7 +2193,12 @@ still replaces the note); one mail per
   assignee for all its new checks (`notify.AssignedMany`, a link to its
   open checks). The panel answers by redirect to the list with its
   filters (the field `back`, parsed again by the list's filter) and
-  `done`/`of` or `bulk_error`.
+  `done`/`of` or `bulk_error`. Bulk delete runs `jobs.Manager.Delete`
+  per check (any state, also expired; `done` or `not_found`) and audits
+  `job.delete` for the API key too. Decision: the panel asks for a
+  second tick box (`confirm=delete`, else `bulk_error=confirm`) rather
+  than a confirmation page or JavaScript, since nothing can bring a
+  deleted check back.
 - Responsible user of a seller: a seller contact may name an enabled
   user (`seller_contacts.assignee_id`, migration 0041; the contact's
   form, `assignee` of `PUT /seller-contacts`, the CSV column `assignee`).
