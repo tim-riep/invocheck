@@ -603,3 +603,24 @@ EXTENDED-Rechnung mit Gruppen- und Detailpositionen (`ParentLineID`,
 `LineStatusReasonCode` GROUP/DETAIL) meldet invocheck als ungültig
 (BR-CO-10, BR-S-08), da CEN jede Position summiert; dafür bräuchte es die
 EXTENDED-Regeln von FeRD.
+
+## Doppelte Rechnungen erkennen (2026-12-09)
+
+Gewählt, weil ein Lieferant dieselbe Rechnung oft zweimal schickt (per
+Mail und Upload, oder nach einer Mahnung) und der E-Mail-Eingang mit
+Weiterleitung sie sonst zweimal in die Kreditorenbuchhaltung bringt:
+das Risiko, doppelt zu zahlen. Die Daten lagen schon vor (der
+Zählschlüssel der Statistik, Kennung des Verkäufers BT-31/BT-32 plus
+Nummer BT-1, je Prüfung als Hash). Neu: eine Prüfung einer Rechnung, die
+der Mandant schon geprüft hat, ist eine **Wiederholung** der ersten
+Prüfung: `repeat_of` in API, Callback und CSV, Markierung mit Link in
+der Liste, „n Prüfungen dieser Rechnung“ auf der Seite der Prüfung,
+Filter `repeat=true|false` und `same_as=<id>` (Panel und API). Die
+Weiterleitung („nur gültige“) schickt eine Rechnung, die der
+Posteingang schon einmal gültig erhalten hat, nicht noch einmal; „alle“
+schickt sie mit dem Vermerk „Wiederholung“. Beim Lesen berechnet
+(Migration 0029: nur ein Index), bleibt also beim Löschen richtig.
+Tests: `TestRepeats` (Store, auch PostgreSQL), `TestAPIRepeats`,
+`TestPanelRepeats`, `TestForwardRepeats`. Offen: keine Warnung im
+Prüfbericht selbst; zwei Prüfungen in derselben Sekunde werden nach Id
+geordnet.

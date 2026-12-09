@@ -63,6 +63,10 @@ Share links of reports are done (section 5, "API, jobs and callbacks":
 A Sellers page and `GET /api/v1/sellers` are done (section 5, "API,
 jobs and callbacks": the checked invoices in the buffer by seller, by
 verdict, the worst first; `seller=` filters the checks).
+Repeated invoices are recognised (section 5, "API, jobs and callbacks":
+a check of an invoice the tenant checked before names the first check,
+`repeat=` and `same_as=` filter the checks, and the forward of the
+e-mail ingestion sends an invoice received valid before only once).
 A German user handbook for operators and tenants is
 [handbuch.md](handbuch.md); its commands were run against the server,
 and its screenshots (`docs/handbuch/`) come from those runs.
@@ -540,7 +544,10 @@ client ───────────────▶ queued ─────�
   and ERP systems read invoice attachments at the top level; `Reply-To`
   is the original sender. Not forwarded: answers, bounces and mails from
   the replies' own address; the panel refuses the mailbox's own address
-  as the target, so forwards cannot loop.
+  as the target, so forwards cannot loop. In the mode valid an invoice
+  the mailbox had received valid before (`EarlierValid`, origin mail) is
+  not forwarded again (see Repeats); in the mode all it is, marked as a
+  repeat.
 - Connecting a mailbox by signing in (`mail.oauth`, decision): the
   operator registers one OAuth2 application per provider (Microsoft
   365, Google) with one redirect URI for all tenants, the shared entry
@@ -1911,6 +1918,23 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   migration 0026), the search and the order run in Go, so the search
   ignores case beyond ASCII on SQLite too; the page shows 200 sellers,
   the CSV all, the API up to 1000.
+- Repeats (duplicate invoices): a job whose counting key (`count_key`,
+  the hash of seller identifier BT-31 or BT-32 and number BT-1 that the
+  statistics count by) an earlier job of the tenant has is a repeat of
+  the first such job: `repeat_of` in the API, callbacks and CSV, a mark
+  in the panel's list with a link to the first check, and "n checks of
+  this invoice" on the job's page; `repeat=true|false` and
+  `same_as=<job>` filter the list (panel and API). Decisions: computed
+  when read (a correlated subquery over the index `jobs_tenant_key`,
+  migration 0029), not stored, so deleting the first check makes the
+  next the first and nothing goes stale; the key, not the facts, so it
+  holds after a job expired (the row keeps its key until it is purged)
+  and seller names spelled differently are the same seller; ordered by
+  creation second, then id (two checks in one second are ordered by
+  id). The forward of the e-mail ingestion leaves out, in the mode
+  valid, an invoice the mailbox had already received valid: the
+  accounts payable inbox gets each invoice once (a supplier that sends
+  a corrected invoice after an invalid one gets it forwarded).
 - E-mail notifications (`notify.*`): a sweep every `notify.interval`
   under the leader lease `notify.sweep` mails each enabled tenant its new
   events in one message: a callback failed for good (last 7 days), an
