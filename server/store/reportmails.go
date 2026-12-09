@@ -38,7 +38,8 @@ const maxMailError = 300
 // AddReportMail records a mail of the tenant's job to the address before
 // it is sent, so the bounds hold for mails at once. ErrNotFound: no such
 // job of the tenant; ErrTooManyReportMails: the tenant sent
-// MaxReportMailsPerDay mails in the last 24 hours, or the job
+// MaxReportMailsPerDay mails in the last 24 hours (of deleted jobs too),
+// or the job
 // MaxReportMailsPerJob.
 func (d *DB) AddReportMail(ctx context.Context, tenantID int64, jobID, id, to, by string) (*ReportMail, error) {
 	now := d.now()
@@ -51,7 +52,13 @@ func (d *DB) AddReportMail(ctx context.Context, tenantID int64, jobID, id, to, b
 		if n == 0 {
 			return ErrNotFound
 		}
-		if err := tx.QueryRowContext(ctx, `SELECT count(*) FROM report_mails WHERE tenant_id = ? AND sent_at > ?`,
+		// The day's bound counts report_mail_sends, which outlive the
+		// jobs (review BZ1).
+		if _, err := tx.ExecContext(ctx, `DELETE FROM report_mail_sends WHERE tenant_id = ? AND sent_at <= ?`,
+			tenantID, now-24*3600); err != nil {
+			return err
+		}
+		if err := tx.QueryRowContext(ctx, `SELECT count(*) FROM report_mail_sends WHERE tenant_id = ? AND sent_at > ?`,
 			tenantID, now-24*3600).Scan(&n); err != nil {
 			return err
 		}
@@ -65,8 +72,11 @@ func (d *DB) AddReportMail(ctx context.Context, tenantID int64, jobID, id, to, b
 		if n >= MaxReportMailsPerJob {
 			return ErrTooManyReportMails
 		}
-		_, err := tx.ExecContext(ctx, `INSERT INTO report_mails (id, tenant_id, job_id, recipient, sent_by, sent_at)
-			VALUES (?, ?, ?, ?, ?, ?)`, id, tenantID, jobID, to, by, now)
+		if _, err := tx.ExecContext(ctx, `INSERT INTO report_mails (id, tenant_id, job_id, recipient, sent_by, sent_at)
+			VALUES (?, ?, ?, ?, ?, ?)`, id, tenantID, jobID, to, by, now); err != nil {
+			return err
+		}
+		_, err := tx.ExecContext(ctx, `INSERT INTO report_mail_sends (tenant_id, sent_at) VALUES (?, ?)`, tenantID, now)
 		return err
 	})
 	if err != nil {

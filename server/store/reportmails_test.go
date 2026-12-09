@@ -76,16 +76,29 @@ func TestReportMails(t *testing.T) {
 	if _, err := d.AddReportMail(ctx, beta.ID, j9, "y", "s@x.test", ""); !errors.Is(err, ErrNotFound) {
 		t.Fatalf("beta: %v", err)
 	}
+	// Deleting the jobs that sent them does not lift the bound (review
+	// BZ1).
+	if err := d.DeleteJob(ctx, acme.ID, j1); err != nil {
+		t.Fatal(err)
+	}
+	j10 := job(100)
+	if _, err := d.AddReportMail(ctx, acme.ID, j10, "z", "s@x.test", ""); !errors.Is(err, ErrTooManyReportMails) {
+		t.Fatalf("tenant over its bound after deleting a job: %v", err)
+	}
 	// A day later the tenant sends again.
 	now = now.Add(24 * time.Hour)
 	if _, err := d.AddReportMail(ctx, acme.ID, j9, "y", "s@x.test", ""); err != nil {
 		t.Fatalf("a day later: %v", err)
 	}
+	var sends int
+	if err := d.sql.QueryRowContext(ctx, `SELECT count(*) FROM report_mail_sends WHERE tenant_id = ?`, acme.ID).Scan(&sends); err != nil || sends != 1 {
+		t.Fatalf("sends kept: %d %v", sends, err)
+	}
 	// The job's mails go with it.
-	if err := d.DeleteJob(ctx, acme.ID, j1); err != nil {
+	if err := d.DeleteJob(ctx, acme.ID, j9); err != nil {
 		t.Fatal(err)
 	}
-	if ms, _ := d.ReportMails(ctx, acme.ID, j1); len(ms) != 0 {
+	if ms, _ := d.ReportMails(ctx, acme.ID, j9); len(ms) != 0 {
 		t.Fatalf("mails of a deleted job: %d", len(ms))
 	}
 }

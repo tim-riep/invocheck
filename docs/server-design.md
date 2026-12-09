@@ -1973,7 +1973,9 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   token travels by mail); a row per mail (`report_mails`, deleted with
   the job) written before the mail is sent, so the bounds (50 a tenant in
   24 hours, 10 a job, failed ones too) hold for mails at once, and the
-  SMTP error kept; audit `report.mail`. The API has the same
+  SMTP error kept; the day's bound counts `report_mail_sends` (tenant
+  and time only), which outlive a deleted job (review BZ1, migration
+  0033); audit `report.mail`. The API has the same
   (`POST /jobs/{id}/mail`, `GET /jobs/{id}/mails`; 409 `not_done`,
   `no_html`, 429 `too_many_mails`, 502 with the mail); the sending is
   shared (`api.MailReport`, the text in `notify.ReportOf`). Migration
