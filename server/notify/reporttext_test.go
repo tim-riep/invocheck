@@ -1,6 +1,7 @@
 package notify
 
 import (
+	"bytes"
 	"fmt"
 	"strings"
 	"testing"
@@ -31,5 +32,32 @@ func TestReportOf(t *testing.T) {
 	}
 	if strings.Contains(r.Text, "W-1") || strings.Contains(r.Text, "BR-20:") || strings.Contains(r.Text, "Antworten") || strings.Contains(r.Text, "Nachricht") {
 		t.Errorf("text:\n%s", r.Text)
+	}
+	if !strings.Contains(r.Text, "angehängt (report-R_1__.html)") {
+		t.Errorf("text without the attachment:\n%s", r.Text)
+	}
+	// Without the HTML report (an automatic mail of a check with html=0)
+	// the text claims no attachment (review CB1).
+	r = ReportOf("en", "Acme", "s@x.test", "ap@acme.test", "", j, rep, nil)
+	if strings.Contains(r.Text, "attached") || !strings.Contains(r.Text, "\n\nAnswer this mail to reach Acme.\n") {
+		t.Errorf("text without a report:\n%s", r.Text)
+	}
+}
+
+// Only a mail no person sent carries Auto-Submitted (review CB2).
+func TestReportAutoSubmitted(t *testing.T) {
+	n := New(Options{DB: openDB(t), SMTP: SMTP{From: "x@platform.test"}})
+	for _, auto := range []bool{false, true} {
+		msg, err := n.composeReport(Report{To: "s@x.test", Subject: "s", Text: "t", Automatic: auto})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := bytes.Contains(msg, []byte("Auto-Submitted: auto-generated")); got != auto {
+			t.Errorf("automatic %v: Auto-Submitted %v\n%s", auto, got, msg)
+		}
+	}
+	f := &store.SubmitForward{LinkName: "Bolt", To: "ap@acme.test"}
+	if m := SubmitForward("en", "Acme", f, &store.Job{ID: "j1"}, []byte("<Invoice/>"), ""); !m.Automatic {
+		t.Error("a forward is not automatic")
 	}
 }

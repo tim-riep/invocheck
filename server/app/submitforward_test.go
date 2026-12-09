@@ -23,10 +23,15 @@ import (
 type flakyMailbox struct {
 	mailbox
 	down atomic.Bool
+	// stop, if set, is called by a session that is refused.
+	stop atomic.Pointer[func()]
 }
 
 func (m *flakyMailbox) NewSession(c *smtp.Conn) (smtp.Session, error) {
 	if m.down.Load() {
+		if f := m.stop.Load(); f != nil {
+			(*f)()
+		}
 		return nil, errors.New("the server is down")
 	}
 	return m.mailbox.NewSession(c)

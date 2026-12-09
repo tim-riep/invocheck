@@ -94,6 +94,12 @@ func (p *Panel) autoMailTenant(ctx context.Context, t *store.Tenant) {
 		mctx, cancel := context.WithTimeout(ctx, 2*forwardTimeout)
 		outcome := p.autoMail(mctx, t, a, j)
 		cancel()
+		if ctx.Err() != nil && outcome != store.AutoMailSent {
+			// Stopped (a shutdown) while it was mailed: the outcome is
+			// the cancellation's (the report "unreadable"), so the next
+			// sweep tries again.
+			outcome = ""
+		}
 		if err := p.o.DB.SetAutoMail(context.WithoutCancel(ctx), t.ID, j.ID, outcome); err != nil {
 			p.o.Log.Error("automail: recording", "tenant", t.Slug, "job_id", j.ID, "error", err.Error())
 		}
@@ -115,7 +121,7 @@ func (p *Panel) autoMail(ctx context.Context, t *store.Tenant, a *store.AutoMail
 		return store.AutoMailNoAddress
 	}
 	req := api.MailRequest{To: store.NormalizeEmail(rep.Document.SellerEmail), ReplyTo: a.ReplyTo,
-		Language: api.MailLanguage(j.Language, t.Language), TextOnly: true}
+		Language: api.MailLanguage(j.Language, t.Language), TextOnly: true, Automatic: true}
 	sender := t.Name
 	if sender == "" {
 		sender = t.Slug

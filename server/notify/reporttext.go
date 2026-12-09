@@ -145,7 +145,13 @@ func ReportOf(lang, sender, to, replyTo, note string, j *store.Job, rep *invoche
 		fmt.Fprintf(&b, "\n%s:\n%s\n", reportText(lang, "note_from", who), note)
 	}
 	name := ReportFileName(j)
-	fmt.Fprintf(&b, "\n%s\n", reportText(lang, "attached", name))
+	// A check without the HTML report (an automatic mail) has nothing
+	// attached.
+	if len(html) > 0 {
+		fmt.Fprintf(&b, "\n%s\n", reportText(lang, "attached", name))
+	} else if replyTo != "" {
+		b.WriteString("\n")
+	}
 	if replyTo != "" {
 		fmt.Fprintf(&b, "%s\n", reportText(lang, "reply", sender))
 	}

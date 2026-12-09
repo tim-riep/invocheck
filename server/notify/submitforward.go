@@ -91,7 +91,7 @@ func SubmitForward(lang, sender string, f *store.SubmitForward, j *store.Job, in
 		file = strings.Replace(file, "report-", "invoice-", 1)
 	}
 	return Report{To: f.To, ReplyTo: replyTo, Sender: sender, Subject: line(subject), Text: b.String(),
-		Files: []File{{Name: file, ContentType: ctype, Data: invoice}}}
+		Files: []File{{Name: file, ContentType: ctype, Data: invoice}}, Automatic: true}
 }
 
 // attachmentName is a file name of the uploader made safe for a mail:

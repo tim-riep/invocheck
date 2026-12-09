@@ -26,6 +26,10 @@ type Report struct {
 	FileName string
 	// Files are attached after the report, such as a forwarded invoice.
 	Files []File
+	// Automatic marks a mail no person sent (an automatic report mail, a
+	// forward): Auto-Submitted keeps the receiver's robots, such as an
+	// absence notice, from answering it (RFC 3834).
+	Automatic bool
 }
 
 // File is an attachment of a mail.
@@ -60,6 +64,9 @@ func (n *Notifier) composeReport(r Report) ([]byte, error) {
 		h.SetAddressList("Reply-To", []*gomail.Address{{Address: r.ReplyTo}})
 	}
 	h.SetSubject(r.Subject)
+	if r.Automatic {
+		h.Set("Auto-Submitted", "auto-generated")
+	}
 	if err := h.GenerateMessageID(); err != nil {
 		return nil, err
 	}

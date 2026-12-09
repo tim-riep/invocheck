@@ -73,6 +73,8 @@ type MailRequest struct {
 	// TextOnly lets a done check without an HTML report (html=0) be
 	// mailed without the attachment (the automatic mails).
 	TextOnly bool `json:"-"`
+	// Automatic marks the mail as sent by no person (Auto-Submitted).
+	Automatic bool `json:"-"`
 }
 
 // MailSubmitLink makes a submission link of the tenant of slug for the
@@ -185,6 +187,7 @@ func MailReport(ctx context.Context, n *notify.Notifier, jm *jobs.Manager, db Re
 	if req.SubmitURL != "" {
 		mail = notify.WithSubmitLink(mail, req.Language, req.SubmitURL, req.SubmitUntil)
 	}
+	mail.Automatic = req.Automatic
 	err = n.SendReport(ctx, mail)
 	if err != nil {
 		reason := err.Error()

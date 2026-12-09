@@ -135,12 +135,15 @@ func TestAutoMail(t *testing.T) {
 	if rt, _ := h.AddressList("Reply-To"); len(rt) != 1 || rt[0].Address != "ap@acme.test" {
 		t.Errorf("reply-to %v", rt)
 	}
+	if h.Get("Auto-Submitted") != "auto-generated" {
+		t.Errorf("Auto-Submitted %q", h.Get("Auto-Submitted"))
+	}
 	if !strings.Contains(text, "Errors:\n- ") || !strings.Contains(text, "https://invocheck.test/acme/submit/") {
 		t.Errorf("text without the errors or the submission link:\n%s", text)
 	}
-	_, _, att2 := readMail(t, ms[1].data)
-	if len(att2) != 0 {
-		t.Errorf("the check without an HTML report mailed with %d attachments", len(att2))
+	_, text2, att2 := readMail(t, ms[1].data)
+	if len(att2) != 0 || strings.Contains(text2, "attached") {
+		t.Errorf("the check without an HTML report mailed with %d attachments:\n%s", len(att2), text2)
 	}
 	want := map[string]string{sent: store.AutoMailSent, textOnly: store.AutoMailSent, repeat: store.AutoMailRepeat,
 		none: store.AutoMailNoAddress, ok: "", before: ""}
@@ -198,7 +201,26 @@ func TestAutoMail(t *testing.T) {
 	if _, body = b.get("/acme/panel/jobs/" + failing); !strings.Contains(body, "failed (three attempts)") {
 		t.Errorf("job page without the failure")
 	}
+
+	// A sweep stopped (a shutdown) while it mails hands the check back,
+	// though it was the last attempt (review CB3).
+	stopped := f.checkHTML(t, "acme", "../../tests/scenarios/car-repair-fleet-deposit/invalid-allowance-rate-zero-ubl.xml", true)
+	f.pn.AutoMails(ctx)
+	f.pn.AutoMails(ctx)
+	sctx, stop := context.WithCancel(ctx)
+	stopFn := func() { stop() }
+	mb.stop.Store(&stopFn)
+	f.pn.AutoMails(sctx)
+	mb.stop.Store(nil)
+	if got, _ := f.db.AutoMailOf(ctx, acme.ID, stopped); got != "" {
+		t.Fatalf("stopped on the last attempt: %q", got)
+	}
 	mb.down.Store(false)
+	f.pn.AutoMails(ctx)
+	if got, _ := f.db.AutoMailOf(ctx, acme.ID, stopped); got != store.AutoMailSent {
+		t.Fatalf("after the stop: %q", got)
+	}
+	sentBefore := len(mb.all())
 
 	// Turned off: nothing more.
 	form.Del("auto_mail")
@@ -209,7 +231,7 @@ func TestAutoMail(t *testing.T) {
 	}
 	late := f.checkHTML(t, "acme", "../../tests/scenarios/car-repair-fleet-deposit/invalid-allowance-rate-zero-ubl.xml", true)
 	f.pn.AutoMails(ctx)
-	if got, _ := f.db.AutoMailOf(ctx, acme.ID, late); got != "" || len(mb.all()) != 2 {
+	if got, _ := f.db.AutoMailOf(ctx, acme.ID, late); got != "" || len(mb.all()) != sentBefore {
 		t.Fatalf("mailed while off: %q, %d mails", got, len(mb.all()))
 	}
 }
