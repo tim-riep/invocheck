@@ -4744,3 +4744,28 @@ the checks still in the buffer (an expired check is handed over but
 left out of the mail; `TestPanelHandOver` now covers it); the reminder
 of checks assigned to nobody lists only the tenant's open invalid
 checks still in the buffer.
+
+## Eighty-second review after M14 (CH)
+
+A review of the commits since the eighty-first review (the scenarios
+`85a7562`, the test `b5c6f67`) and a second look at the reminder of
+checks assigned to nobody (`d880aa1`), comments and the hand-over.
+
+- **CH1 Rejected checks were nobody's work.** The reminder of checks
+  assigned to nobody and the panel's work list "Open invalid checks"
+  took only the verdict invalid, on the reading that a rejected check
+  is an invoice that could not be read. A rejected invoice conforms to
+  EN 16931 but breaks the CIUS it declares (such as XRechnung), so
+  rejecting it is recommended: it is work as much as an invalid one,
+  and the seller contacts already assign both. A rejected check with
+  no responsible user lay unnoticed. The job filter has the verdict
+  `problem` (invalid or reject; panel, CSV and API), the panel's work
+  lists and the reminder's link use it, and `OpenUnassigned` lists both.
+  Tests: `TestOpenUnassigned` (store; failed before),
+  `TestHandledByCorrection` (app), `TestReminder*` (notify).
+
+Reviewed and left as they are: the new scenarios check exact rule ids
+per syntax; a hand-over does not re-check that the acting owner is still
+enabled in its transaction (unlike a disable, BR1): the owner was
+authorised for the request, and the work only moves between the
+tenant's users.

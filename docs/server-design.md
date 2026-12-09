@@ -99,7 +99,7 @@ A seller contact can name the user responsible for the seller; the
 seller's checks that end invalid or rejected are then assigned to that
 user (section 5).
 Each user can have a reminder of its open checks mailed each weekday
-morning, optionally with the open invalid checks assigned to nobody
+morning, optionally with the open invalid or rejected checks assigned to nobody
 (section 5; the account page).
 Owners hand a user's open checks and sellers over to another user or
 to nobody, such as when the user leaves (section 5; the users page).
@@ -2272,13 +2272,17 @@ still replaces the note); one mail per
   only in the panel (an API key has no user); a fixed hour in UTC like
   the weekly summary (tenants have no time zone); weekdays only.
   `users.reminder` 2 (no migration: the column was an integer) adds the
-  tenant's open invalid checks assigned to nobody (`OpenUnassigned`:
-  done, verdict invalid, not handled, not past their expiry; the same
-  as the panel list `assignee=none&handled=no&verdict=invalid`); the mail
+  tenant's open invalid or rejected checks assigned to nobody
+  (`OpenUnassigned`: done, verdict invalid or reject, not handled, not
+  past their expiry; the same as the panel list
+  `assignee=none&handled=no&verdict=problem`); the mail
   then goes with no checks of the user's own as well. Decisions: opt-in
   per user rather than to all owners, since a tenant decides who sorts
-  out unowned checks; rejected checks (not an invoice that could be
-  read) are left out, like the "Open invalid checks" list; every user
+  out unowned checks; rejected checks (EN 16931 but not the CIUS they
+  declare, rejecting recommended) are work like invalid ones, as for
+  the seller contacts, so they are in (review CH1; the job filter
+  `verdict=problem`, `store.VerdictProblem`, means invalid or reject in
+  the panel and the API); every user
   who chooses it gets the same list (no rota).
 - Hand-over of a user's work (users page, owners): `HandOverWork`
   moves, in one transaction, the user's assigned checks that are not
