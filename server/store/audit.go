@@ -63,6 +63,8 @@ const (
 	AuditCallbackRedeliver = "callback.redeliver"
 	AuditShareCreate       = "share.create"
 	AuditShareRevoke       = "share.revoke"
+	AuditSubmitLinkCreate  = "submit_link.create"
+	AuditSubmitLinkDelete  = "submit_link.delete"
 	AuditDomainChange      = "domain.change"
 	AuditJobDelete         = "job.delete"
 	AuditBackup            = "db.backup"
