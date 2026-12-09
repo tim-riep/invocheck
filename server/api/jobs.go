@@ -47,6 +47,10 @@ type JobResponse struct {
 	Callback   *CallbackState    `json:"callback,omitempty"`
 	// Invoice is what the invoice says of itself, once it is checked.
 	Invoice *InvoiceFacts `json:"invoice,omitempty"`
+	// RepeatOf is the id of the tenant's first check of the same invoice
+	// (seller identifier and invoice number), if that came before: this
+	// check is a repeat.
+	RepeatOf string `json:"repeat_of,omitempty"`
 	// BatchID is the batch the job is a file of.
 	BatchID string          `json:"batch_id,omitempty"`
 	Report  json.RawMessage `json:"report,omitempty"`
@@ -100,7 +104,7 @@ func baseJobResponse(base string, j *store.Job) JobResponse {
 		InputName: j.InputName, InputSize: j.InputSize, Attempts: j.Attempts, CreatedAt: j.CreatedAt,
 		StartedAt: j.StartedAt, FinishedAt: j.FinishedAt, ExpiresAt: j.ExpiresAt, Verdict: j.Summary.Verdict,
 		Valid: j.Summary.Valid, Format: j.Summary.Format, EN16931: j.Summary.EN16931, CIUS: j.Summary.CIUS,
-		Error: j.Error, BatchID: j.BatchID,
+		Error: j.Error, BatchID: j.BatchID, RepeatOf: j.RepeatOf,
 	}
 	if d := j.Summary.Duration; d != nil {
 		ms := d.Milliseconds()
@@ -114,6 +118,15 @@ func baseJobResponse(base string, j *store.Job) JobResponse {
 		r.Links = map[string]string{"invoice_xml": self + "/invoice.xml"}
 		if j.State == store.StateDone && j.HTML {
 			r.Links["report_html"] = self + "/report.html"
+		}
+	}
+	if j.Summary.Key != "" {
+		if r.Links == nil {
+			r.Links = map[string]string{}
+		}
+		r.Links["same_invoice"] = base + "/api/v1/jobs?same_as=" + j.ID
+		if j.RepeatOf != "" {
+			r.Links["first_check"] = base + "/api/v1/jobs/" + j.RepeatOf
 		}
 	}
 	return r
@@ -362,12 +375,26 @@ const (
 	maxQuery = 200
 )
 
-// list is GET /jobs?limit=&before=&mode=&state=&verdict=&q=&seller=.
+// list is GET /jobs?limit=&before=&mode=&state=&verdict=&q=&seller=&repeat=&same_as=.
 func (o Options) list(w http.ResponseWriter, r *http.Request) {
 	t := tenancy.FromContext(r.Context())
 	q := r.URL.Query()
 	f := store.JobFilter{Mode: q.Get("mode"), State: q.Get("state"), Verdict: q.Get("verdict"), Query: q.Get("q"),
-		Seller: q.Get("seller"), Before: q.Get("before"), Limit: defaultPage}
+		Seller: q.Get("seller"), SameAs: q.Get("same_as"), Before: q.Get("before"), Limit: defaultPage}
+	switch q.Get("repeat") {
+	case "":
+	case "true":
+		f.Repeat = store.RepeatOnly
+	case "false":
+		f.Repeat = store.RepeatNone
+	default:
+		httpx.Error(w, http.StatusBadRequest, "bad_request", "repeat: use true or false")
+		return
+	}
+	if len(f.SameAs) > maxQuery {
+		httpx.Error(w, http.StatusBadRequest, "bad_request", "same_as: at most "+strconv.Itoa(maxQuery)+" bytes")
+		return
+	}
 	if len(f.Query) > maxQuery {
 		httpx.Error(w, http.StatusBadRequest, "bad_request", "q: at most "+strconv.Itoa(maxQuery)+" bytes")
 		return

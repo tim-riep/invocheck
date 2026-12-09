@@ -288,6 +288,20 @@ paths:
             GET /api/v1/sellers lists it. Keep it in the next page's
             request.
           schema: {type: string, maxLength: 200}
+        - name: repeat
+          in: query
+          description: >-
+            true: only repeats, the jobs whose invoice (seller identifier
+            and invoice number) the tenant had checked before (repeat_of
+            is set); false: only the others.
+          schema: {type: boolean}
+        - name: same_as
+          in: query
+          description: >-
+            The id of a job: only the jobs of the same invoice (seller
+            identifier and invoice number), that job included, as its
+            link same_invoice lists them. None if the job has no such key.
+          schema: {type: string, maxLength: 200}
       responses:
         "200":
           description: A page of jobs, without their reports.
@@ -1273,9 +1287,12 @@ components:
           properties:
             invoice_xml: {type: string}
             report_html: {type: string}
+            same_invoice: {type: string, description: "The list of the jobs of the same invoice (?same_as=), if the invoice has a seller identifier and a number."}
+            first_check: {type: string, description: The job named by repeat_of.}
         invoice: {$ref: "#/components/schemas/InvoiceFacts"}
         callback: {$ref: "#/components/schemas/CallbackState"}
         batch_id: {type: string, description: The batch the job is a file of.}
+        repeat_of: {type: string, description: "The id of the tenant's first job of the same invoice (seller identifier BT-31 or BT-32 and invoice number BT-1), if that came before this one: this job is a repeat. Gone with that job's row."}
         report: {$ref: "#/components/schemas/CheckResult"}
     InvoiceFacts:
       type: object

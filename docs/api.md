@@ -194,6 +194,11 @@ curl -sS -H "Authorization: Bearer $KEY" "$API/jobs?q=RE-2026-0001" | jq '.jobs[
 # one seller's jobs (the name exactly as listed).
 curl -sS -H "Authorization: Bearer $KEY" "$API/sellers?limit=10" | jq '.sellers[] | {name, checks, invalid, reject, problem_percent}'
 curl -sS -H "Authorization: Bearer $KEY" -G "$API/jobs" --data-urlencode "seller=Seller GmbH" --data-urlencode verdict=invalid | jq '.jobs[].id'
+
+# Was this invoice checked before? A repeat names the first check of the
+# same invoice (seller identifier and number); same_as lists them all.
+curl -sS -H "Authorization: Bearer $KEY" "$API/jobs/$JOB" | jq '{repeat_of, same: .links.same_invoice}'
+curl -sS -H "Authorization: Bearer $KEY" "$API/jobs?repeat=true" | jq '.jobs[] | {id, repeat_of, invoice}'
 ```
 
 A checked job carries `invoice`, what the invoice says of itself, as
