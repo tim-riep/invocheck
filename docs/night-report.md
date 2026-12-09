@@ -562,3 +562,22 @@ gespeichert wurden. Jetzt:
 Offen: nicht gegen echte Microsoft- und Google-Konten getestet (keine
 App-Registrierung in dieser Umgebung); andere Anbieter nur von Hand.
 
+## Rechnungen aus dem E-Mail-Eingang weiterleiten (2026-12-09)
+
+Gewählt, weil der E-Mail-Eingang bisher in einer Sackgasse endete: Die
+Rechnungen wurden geprüft und dem Absender beantwortet, aber die gültigen
+mussten von Hand in die Kreditorenbuchhaltung oder das ERP-System
+gebracht werden. Jetzt kann invocheck als Torwächter vor diesem Eingang
+stehen. Neu: auf der Seite E-Mail **Weiterleiten** von nichts, den
+gültigen Rechnungen oder jeder geprüften Rechnung mit Bericht an eine
+Adresse des Mandanten. Sind alle Prüfungen einer Mail fertig, sendet der
+Server die Rechnungen unverändert als Anhänge einer eigenen Mail
+(`Reply-To` der ursprüngliche Absender, `Auto-Submitted:
+auto-generated`, eine Zeile je Rechnung), bis zu fünf Versuche; ohne
+passende Rechnung „nichts weiterzuleiten“. Antworten,
+Unzustellbarkeitsmeldungen und Mails der eigenen Antwortadresse werden
+nicht weitergeleitet, die Postfachadresse selbst ist als Ziel verboten.
+Migration 0028. Tests: `TestForward`, `TestForwardRetries`,
+`TestForwardTo` (mail), `TestMailForward` (store, auch auf
+PostgreSQL), `TestMailPage` (Panel). Offen: kein Weiterleiten an mehrere
+Adressen, keine Regel nach Verkäufer.

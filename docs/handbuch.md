@@ -438,6 +438,16 @@ und Tokens sind nur schreibbar und werden mit Verschlüsselung (Kapitel
 erreichbar sein, außer `mail.allow_private` / `mail.allow_insecure`
 (nur Entwicklung); `mail.enabled: false` schaltet die Funktion ab.
 
+**Weiterleiten:** Unter **Weiterleiten** wählt der Inhaber „die gültigen
+Rechnungen“ oder „jede geprüfte Rechnung, mit ihrem Bericht“ und eine
+Adresse, etwa den Eingang der Kreditorenbuchhaltung oder des
+ERP-Systems. Sind alle Prüfungen einer Mail fertig, schickt der Server
+die Rechnungsdateien unverändert dorthin, mit einer Zeile je Rechnung
+(Ergebnis, Prüfungs-ID, angehängt oder nicht); `Reply-To` ist der
+ursprüngliche Absender. Ohne passende Rechnung wird nichts gesendet
+(„nichts weiterzuleiten“). Die Adresse des Postfachs selbst ist als Ziel
+nicht erlaubt. Die Tabelle „Letzte Mails“ zeigt den Stand je Mail.
+
 **Mit Microsoft 365 oder Google verbinden:** Hat der Betreiber unter
 `mail.oauth` eine App bei Microsoft bzw. Google hinterlegt, zeigt die
 Seite die Knöpfe **Mit Microsoft 365 verbinden** und **Mit Google

@@ -1091,6 +1091,18 @@ for answers, bounces or mails from the answers' own address, so an
 answer that comes back to the mailbox is not answered again.
 An answer is tried up to five times, at each poll.
 
+With forwarding on, the server also sends the invoices of each mail, as
+they came, to an address of the tenant once their checks have ended,
+such as the inbox of its accounts payable or ERP system: the valid
+invoices only, or every checked invoice with its HTML report. The
+forward names the original sender and subject with a line per invoice
+(verdict, check id, attached or not), has `Reply-To` the original sender
+and `Auto-Submitted: auto-generated`. A mail with no invoice to forward
+is recorded as skipped; answers, bounces and mails from the answers' own
+address are not forwarded (automatic mails, such as an ERP's, are), and
+the forward address may not be the mailbox's own. A forward is tried up
+to five times; the recent mails on the E-mail page show its state.
+
 The passwords, tokens and client secrets are written only (never shown
 again) and stored sealed with the tenant's data key when
 [`blob.encryption`](#encryption-at-rest) is on, else in `main.db` like the

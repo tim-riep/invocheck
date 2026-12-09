@@ -36,7 +36,9 @@ Batch checks are done (2.6: a ZIP or a form of invoices, each file a
 job, with a summary as JSON, CSV and HTML, polling or one callback,
 and pages in the tenant panel). E-mail ingestion is done (2.6: a
 tenant's IMAP mailbox polled, each XML/PDF attachment a job counted as
-the mode "mail", answers by SMTP with the HTML reports). Tenant rule
+the mode "mail", answers by SMTP with the HTML reports, and the valid
+invoices, or all with their reports, forwarded to the tenant's own
+address such as its accounts payable inbox). Tenant rule
 profiles are done (section 5, "API, jobs and callbacks": a CIUS to
 enforce, severity overrides with an audit trail, own XSLT/Schematron
 rules in a sandbox; panel page and `/api/v1/profile`).
@@ -528,6 +530,17 @@ client ───────────────▶ queued ─────�
   (go-imap's imapmemserver) and a go-smtp server in process; the
   compose E2E with `E2E_MAIL=1` runs it against GreenMail (profile
   `mail`). A relay that offers no SMTP AUTH gets no credentials.
+  Forwarding (`mail_accounts.forward`: none, valid, all;
+  `forward_address`): the mail records its forward address and mode
+  when it is taken, and the poller sends the forward like the answer,
+  once all its jobs have ended (`forward_state`, five attempts, `skipped`
+  when no invoice qualifies). Decision: the invoices are sent as new
+  attachments of a mail of the server (not the original mail as a
+  `message/rfc822` attachment), because the inboxes of accounts payable
+  and ERP systems read invoice attachments at the top level; `Reply-To`
+  is the original sender. Not forwarded: answers, bounces and mails from
+  the replies' own address; the panel refuses the mailbox's own address
+  as the target, so forwards cannot loop.
 - Connecting a mailbox by signing in (`mail.oauth`, decision): the
   operator registers one OAuth2 application per provider (Microsoft
   365, Google) with one redirect URI for all tenants, the shared entry
