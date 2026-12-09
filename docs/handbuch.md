@@ -557,7 +557,7 @@ Telefon und im dunklen Farbschema.
 | Übersicht | alle | Prüfungen nach Status und Ergebnis, Verlauf der letzten 14 Tage, die letzten zehn Prüfungen, Limits und Verbrauch, die drei Verkäufer mit den meisten Problemen |
 | Rechnung prüfen | alle | eine Datei hochladen; sie wird sofort geprüft und der Bericht angezeigt |
 | Prüfungen | alle | der Puffer mit Suche (Rechnungsnummer, Verkäufer, Käufer, Dateiname) und Filtern (auch nach Eingang: API oder Panel, E-Mail, Einreichungs-Link; und „Wiederholungen“: Rechnungen mit derselben Kennung des Verkäufers und Nummer wie eine frühere Prüfung, mit Link auf die erste; „Bearbeitung“: offen oder erledigt; „Zuständig“), je Zeile Nummer, Verkäufer und fälliger Betrag; die gefilterte Liste als CSV (höchstens 10.000, neueste zuerst); je Prüfung die Angaben der Rechnung, Rechnung, JSON- und HTML-Bericht, Freigabe-Links und Bericht per E-Mail (4.1), löschen |
-| Verkäufer | alle | die Verkäufer der geprüften Rechnungen im Puffer mit ihren Prüfungen nach Ergebnis und dem Anteil ungültiger oder abgewiesener, die schlechtesten zuerst; Suche, CSV; je Verkäufer ein Link auf seine Prüfungen; mit `notify.*` die Kontakte der Verkäufer (4.1) |
+| Verkäufer | alle | die Verkäufer der geprüften Rechnungen im Puffer mit ihren Prüfungen nach Ergebnis und dem Anteil ungültiger oder abgewiesener, die schlechtesten zuerst; Suche, CSV; je Verkäufer ein Link auf seine Prüfungen; die Kontakte der Verkäufer mit dem Zuständigen (4.1, die Adressen nur mit `notify.*`) |
 | Stapel | alle | ZIP oder mehrere Dateien hochladen; Ergebnis je Datei, CSV, JSON, Zusammenfassung |
 | Archiv | alle | archivierte Prüfungen (siehe 6.1) mit Download |
 | Statistik | alle | die eigenen Zahlen (Kapitel 5), CSV-Export |
@@ -664,14 +664,15 @@ geschah. Die Mails zählen gegen dieselben 50 am Tag.
 
 **Kontakte der Verkäufer.** Viele Rechnungen nennen keine Adresse des
 Verkäufers oder nur die des Vertriebs. Auf der Seite „Verkäufer“ hat
-deshalb (mit `notify.*`) jeder Verkäufer „Kontakt hinterlegen“: eine
+deshalb jeder Verkäufer „Kontakt hinterlegen“: eine
 eigene Adresse für die Berichte (leer: die aus der Rechnung) und
 wahlweise „Von den automatischen Berichten ausnehmen“, dazu unter
 „Zuständig“ ein aktiver Benutzer: Prüfungen des Verkäufers, die
 ungültig oder abgewiesen enden, werden ihm sofort zugewiesen (von
 „seller contact <Name>“, ohne E-Mail) und stehen unter „Meine offenen
 Prüfungen“; schon zugewiesene Prüfungen und deaktivierte Benutzer
-bleiben außen vor. Der Verkäufer ist
+bleiben außen vor. Ohne `notify.*` zeigt das Formular nur „Zuständig“.
+Der Verkäufer ist
 der Name aus seinen Rechnungen (BT-27); Groß- und Kleinschreibung und
 Leerzeichen zählen nicht. Der Abschnitt „Kontakte der Verkäufer“ unten
 auf der Seite listet, ändert und löscht sie; Mitglieder und Inhaber

@@ -2072,8 +2072,9 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   there; the contact's address goes before the invoice's (the tenant
   knows where its suppliers' accounts receivable are, the invoice often
   gives none or the sales office's); members set them like they mail
-  reports (audited); offered only with `notify.*`, as nothing else
-  uses them; at most 2,000 a tenant, the bound and the key held under
+  reports (audited); offered with or without `notify.*` since they also
+  name the responsible user (the panel then hides the mail fields and
+  posts their stored values back, so they survive a time without SMTP); at most 2,000 a tenant, the bound and the key held under
   the tenant row's lock on PostgreSQL. `POST /jobs/{id}/mail` takes no
   `to` and then mails the contact's, else the invoice's address (400
   `no_address`). A left-out seller's check gets `auto_mail` `left_out`.

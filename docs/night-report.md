@@ -1020,6 +1020,8 @@ die Kreditorenliste des ERP sie nicht löscht). Ein deaktivierter
 Benutzer bekommt keine Prüfungen mehr, bleibt aber genannt. Migration
 0041 (`seller_contacts.assignee_id`). Tests: `TestSellerAssignee`
 (Store, auch PostgreSQL), `TestSellerAssigneeApp` (Panel, API, CSV),
-`TestParseSellerContactsCSV`. Offen: keine E-Mail für diese
-Zuweisungen; Kontakte und damit Zuständige nur mit `notify.*`; keine
-Regeln jenseits des Verkäufers (etwa nach Betrag).
+`TestParseSellerContactsCSV`, `TestSellerAssigneeNoMail`. Die Kontakte
+gibt es dafür jetzt auch ohne `notify.*` (Panel und API); das Formular
+zeigt dann nur „Zuständig“ und behält Adresse und Ausnahme. Offen: keine
+E-Mail für diese Zuweisungen; keine Regeln jenseits des Verkäufers (etwa
+nach Betrag).

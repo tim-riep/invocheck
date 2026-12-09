@@ -939,7 +939,7 @@ Pages:
 | Overview | everyone | buffered checks by state and verdict (each count links to the checks filtered to it); with a configured measurement a chart of the tenant's checks of the last 14 days (new documents, duplicates, not countable); the last ten checks; the tenant's [limits](#tenant-limits-and-fair-scheduling) and its usage (checks running and waiting, checks today, requests left this minute, largest upload); a note with the number of callbacks that failed for good, linked to the Callbacks page; the three [sellers](#sellers) with the most invalid or rejected invoices |
 | Check an invoice | everyone | upload an XML invoice; it is checked at once (as a sync job) and its page shows the HTML report |
 | Checks | everyone | the buffer with paging, a search by invoice number, seller, buyer or file name, and filters by mode, state, verdict, [repeats](#repeated-invoices) and origin (API or panel, e-mail, submission link; the next page keeps them); each row shows the invoice's number, seller and amount due, a repeat a link to the first check of its invoice; the filtered list as a CSV file (at most 10,000 checks, newest first, with the invoice's facts): each check's facts with those of the invoice (number, date, type, seller, buyer, amount due), download of the invoice and the JSON report, the HTML report shown in the page, [share links](#share-links) of the report, [mailing the report](#report-mails) to the supplier, delete |
-| Sellers | everyone | the [sellers](#sellers) of the checked invoices in the buffer with their checks by verdict, the share of invalid or rejected ones and the rules they broke most, the worst first (or by checks, newest check, name); a search by name; each seller links to its checks (all, invalid, rejected); the list as a CSV file; with `notify.*` each seller's [contact](#seller-contacts) and the list of contacts (set, edit, delete, import from and export to a CSV file) |
+| Sellers | everyone | the [sellers](#sellers) of the checked invoices in the buffer with their checks by verdict, the share of invalid or rejected ones and the rules they broke most, the worst first (or by checks, newest check, name); a search by name; each seller links to its checks (all, invalid, rejected); the list as a CSV file; each seller's [contact](#seller-contacts) and the list of contacts (set, edit, delete, import from and export to a CSV file; the report-mail fields only with `notify.*`) |
 | Archive | everyone | whether retention is on and for how many days; the archived checks with paging (archived, file, mode, verdict, size, expiry) and the download of each archived file through the panel (see [Retention](#retention)) |
 | Statistics | everyone | the tenant's own statistics, as on the admin's page with the tenant fixed: checks, countable, not countable, new documents and duplicates by processing mode, charts over time, details and CSV export (see [Measurements](#measurements)); only with a configured measurement |
 | Account | everyone | the user's own [two-factor login](#two-factor-login) (set up, new recovery codes, turn off) and password (the current one, then the new one twice; the user's other sessions end); for a user who logs in with single sign-on only, a note that its provider manages both. The e-mail address in the header links to it; the admin panel has the same page for administrators |
@@ -1263,9 +1263,9 @@ sets the setting with `GET` and `PUT /api/v1/auto-mail`
 #### Seller contacts
 
 Many invoices give no address of the seller, or that of its sales
-office, so the tenant keeps its own: on the Sellers page (only with
-`notify.*`) each seller has "set contact", and the section "Seller
-contacts" lists, edits and deletes them. A contact names the seller as
+office, so the tenant keeps its own: on the Sellers page each seller
+has "set contact", and the section "Seller contacts" lists, edits and
+deletes them. A contact names the seller as
 in its invoices (BT-27; case and runs of spaces do not matter, at most
 200 bytes), an address for its report mails (empty: the invoice's), and
 whether the automatic report mails leave the seller out. The mail form
@@ -1275,7 +1275,9 @@ seller left out (outcome `left_out`), and `POST /api/v1/jobs/{id}/mail`
 without `to` mails it. A contact can also name the user responsible
 for the seller (any enabled user of the tenant): the seller's checks
 that end invalid or rejected are [assigned](#handled-checks) to that
-user, so each clerk's suppliers land in "My open checks". Members and
+user, so each clerk's suppliers land in "My open checks". Without
+`notify.*` the contacts are there for the responsible users only (the
+panel hides the mail fields and keeps their values). Members and
 owners set them; at most 2,000 a tenant; audited as `seller_contact.set` and `seller_contact.delete`. The
 API: `GET /api/v1/seller-contacts`, `PUT` with
 `{"seller":"ACME GmbH","email":"ar@acme.example","auto_mail":true,"assignee":"ann@tenant.example"}`
@@ -2094,7 +2096,7 @@ with the key of another tenant 404, as for an unknown or disabled tenant.
 | `GET /{tenant}/api/v1/jobs/{id}/report.html` | The HTML report (409 `not_done` before; 404 `no_html` with `html=0`) |
 | `GET /{tenant}/api/v1/jobs/{id}/invoice.xml` | The input, as a download (a PDF as `application/pdf`, `<id>.pdf`) |
 | `POST /{tenant}/api/v1/jobs/{id}/mail` | Mails the job's result and HTML report to one address, for example the supplier's (`document.seller_email`); only with `notify.*` set; see [Report mails](#report-mails). `GET .../mails` lists the job's mails |
-| `GET`, `PUT /{tenant}/api/v1/seller-contacts` | The tenant's [seller contacts](#seller-contacts): the address of a seller for its report mails and whether the automatic ones leave it out, and the user responsible for it (`{"seller","email","auto_mail","assignee"}`; `PUT` replaces by the seller's name or adds; `format=csv` a CSV file); `POST .../seller-contacts/import` sets those of a CSV file, all or none; `DELETE .../seller-contacts/{id}`; only with `notify.*` set |
+| `GET`, `PUT /{tenant}/api/v1/seller-contacts` | The tenant's [seller contacts](#seller-contacts): the address of a seller for its report mails and whether the automatic ones leave it out, and the user responsible for it (`{"seller","email","auto_mail","assignee"}`; `PUT` replaces by the seller's name or adds; `format=csv` a CSV file); `POST .../seller-contacts/import` sets those of a CSV file, all or none; `DELETE .../seller-contacts/{id}`; the addresses are used only with `notify.*` set |
 | `PUT`, `DELETE /{tenant}/api/v1/jobs/{id}/assignee` | [Assigns](#handled-checks) the job to the tenant's enabled user `{"email"}` (200 with `{"email","at","by"}`; 400 `no_such_user`), or removes the assignment (204) |
 | `PUT`, `DELETE /{tenant}/api/v1/jobs/{id}/handled` | Marks a finished job as [handled](#handled-checks) with an optional `{"note"}` (200 with the mark `{"at","by","note"}`; 409 `not_done` before), or opens it again (204); a valid check of the same invoice marks the invalid ones before it (`corrected_by`) |
 | `GET`, `PUT /{tenant}/api/v1/auto-mail` | The tenant's [automatic report mails](#report-mails) of invalid checks (`enabled`, `submit_link`, `reply_to`; `since` read only); only with `notify.*` set |
