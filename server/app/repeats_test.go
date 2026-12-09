@@ -22,8 +22,12 @@ func TestAPIRepeats(t *testing.T) {
 	f.wait(t, "beta", f.submit(t, "beta", read(t, validCase), ""))
 	first := f.submit(t, "acme", read(t, validCase), "")
 	f.wait(t, "acme", first)
+	// Checks are ordered by their second, then by their random id: a
+	// second apart, the first is first.
+	f.clock.Advance(time.Second)
 	other := f.submit(t, "acme", read(t, invalidCase), "")
 	f.wait(t, "acme", other)
+	f.clock.Advance(time.Second)
 	second := f.submit(t, "acme", read(t, validCase), "")
 	f.wait(t, "acme", second)
 
