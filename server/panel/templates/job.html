@@ -28,6 +28,22 @@
   {{if eq .Data.State "done"}}<a class="button" href="{{.Base}}/jobs/{{.Data.ID}}/report.json">{{.T "job.report_json"}}</a>{{end}}
   {{if and .Data.HTML (eq .Data.State "done")}}<a class="button" href="{{.Base}}/jobs/{{.Data.ID}}/report.html" target="_blank" rel="noopener">{{.T "job.report_html"}}</a>{{end}}
 </p>
+<section class="card">
+<h2>{{.T "job.handled"}}</h2>
+{{with .Data.Handled}}<p>{{$.T "jobs.handled.yes"}}: {{.By}} · {{date .At}}</p>{{if .Note}}<p class="note">{{.Note}}</p>{{end}}
+{{else}}<p>{{.T "job.handled_open"}}</p>{{end}}
+{{if or (eq .Data.State "done") (eq .Data.State "failed")}}
+<form method="post" action="{{.Base}}/jobs/{{.Data.ID}}/handled">
+  <input type="hidden" name="csrf" value="{{.CSRF}}">
+  <label>{{.T "job.handled_note"}} <input name="note" maxlength="1000" placeholder="{{.T "job.handled_note_hint"}}"{{with .Data.Handled}} value="{{.Note}}"{{end}}></label>
+  <button type="submit">{{if .Data.Handled}}{{.T "job.handled_again"}}{{else}}{{.T "job.handled_mark"}}{{end}}</button>
+</form>
+{{end}}
+{{if .Data.Handled}}<form method="post" action="{{.Base}}/jobs/{{.Data.ID}}/reopen">
+  <input type="hidden" name="csrf" value="{{.CSRF}}">
+  <button type="submit">{{.T "job.reopen"}}</button>
+</form>{{end}}
+</section>
 {{template "callback" .}}
 {{template "shares" .}}
 {{template "reportmail" .}}

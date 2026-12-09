@@ -211,6 +211,7 @@ func jobFilter(q url.Values) store.JobFilter {
 	f.Seller = q.Get("seller") // exact, as the sellers page links it
 	f.Repeat = pick("repeat", []string{store.RepeatOnly, store.RepeatNone})
 	f.Origin = pick("origin", jobOrigins)
+	f.Handled = pick("handled", []string{store.HandledOnly, store.HandledNone})
 	if s := q.Get("same_as"); len(s) <= maxQuery {
 		f.SameAs = s
 	}
@@ -221,7 +222,7 @@ func jobFilter(q url.Values) store.JobFilter {
 func filterQuery(f store.JobFilter) url.Values {
 	v := url.Values{}
 	for k, s := range map[string]string{"mode": f.Mode, "state": f.State, "verdict": f.Verdict, "q": f.Query, "seller": f.Seller,
-		"repeat": f.Repeat, "origin": f.Origin, "same_as": f.SameAs} {
+		"repeat": f.Repeat, "origin": f.Origin, "same_as": f.SameAs, "handled": f.Handled} {
 		if s != "" {
 			v.Set(k, s)
 		}
@@ -257,7 +258,8 @@ func (p *Panel) jobsPage(w http.ResponseWriter, r *http.Request, rq *request) {
 		"CSV":   template.URL(filterQuery(f).Encode()),
 		"Modes": jobModes, "States": jobStates, "Verdicts": verdicts,
 		"Repeats": []string{store.RepeatOnly, store.RepeatNone}, "Origins": jobOrigins,
-		"Filtered": f.Mode != "" || f.State != "" || f.Verdict != "" || f.Query != "" || f.Seller != "" || f.Repeat != "" || f.Origin != "" || f.SameAs != ""}
+		"Handled":  []string{store.HandledNone, store.HandledOnly},
+		"Filtered": f.Mode != "" || f.State != "" || f.Verdict != "" || f.Query != "" || f.Seller != "" || f.Repeat != "" || f.Origin != "" || f.SameAs != "" || f.Handled != ""}
 	p.render(w, http.StatusOK, "jobs", v)
 }
 
@@ -297,12 +299,18 @@ func (p *Panel) jobsCSV(w http.ResponseWriter, r *http.Request, rq *request) {
 	h.Set("Content-Disposition", `attachment; filename="invocheck-checks-`+rq.tenant.Slug+`.csv"`)
 	cw := csv.NewWriter(w)
 	cw.Write([]string{"created_at", "job_id", "file", "mode", "state", "verdict", "format", "cius", "invoice_number",
-		"issue_date", "type_code", "currency", "seller", "buyer", "amount_due", "kept_until", "repeat_of"})
+		"issue_date", "type_code", "currency", "seller", "buyer", "amount_due", "kept_until", "repeat_of",
+		"handled_at", "handled_by", "handled_note"})
 	for _, j := range all {
 		v := j.Summary.Invoice
+		var handledAt, handledBy, handledNote string
+		if h := j.Handled; h != nil {
+			handledAt, handledBy, handledNote = h.At.Format(time.RFC3339), csvSafe(h.By), csvSafe(h.Note)
+		}
 		cw.Write([]string{j.CreatedAt.Format(time.RFC3339), j.ID, csvSafe(j.InputName), j.MeasureMode(), j.State,
 			j.Summary.Verdict, j.Summary.Format, csvSafe(j.Summary.CIUS), csvSafe(v.Number), csvSafe(v.Date), csvSafe(v.Type),
-			csvSafe(v.Currency), csvSafe(v.Seller), csvSafe(v.Buyer), batches.AmountCSV(v.Amount), j.ExpiresAt.Format(time.RFC3339), j.RepeatOf})
+			csvSafe(v.Currency), csvSafe(v.Seller), csvSafe(v.Buyer), batches.AmountCSV(v.Amount), j.ExpiresAt.Format(time.RFC3339), j.RepeatOf,
+			handledAt, handledBy, handledNote})
 	}
 	cw.Flush()
 }

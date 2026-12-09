@@ -110,6 +110,14 @@ type exportJob struct {
 	InvoiceNumber string `json:"invoice_number,omitempty"`
 	Seller        string `json:"seller,omitempty"`
 	Buyer         string `json:"buyer,omitempty"`
+	// Handled is the mark of a user who dealt with the check.
+	Handled *exportHandled `json:"handled,omitempty"`
+}
+
+type exportHandled struct {
+	At   time.Time `json:"at"`
+	By   string    `json:"by"`
+	Note string    `json:"note,omitempty"`
 }
 
 type exportArchive struct {
@@ -373,7 +381,11 @@ func (m *Manager) export(ctx context.Context, t *store.Tenant, z *zip.Writer) er
 			return err
 		}
 		for _, j := range js {
-			ja.add(exportJob{ID: j.ID, Mode: j.Mode, State: j.State, Language: j.Language, InputName: j.InputName,
+			var h *exportHandled
+			if j.Handled != nil {
+				h = &exportHandled{At: j.Handled.At, By: j.Handled.By, Note: j.Handled.Note}
+			}
+			ja.add(exportJob{Handled: h, ID: j.ID, Mode: j.Mode, State: j.State, Language: j.Language, InputName: j.InputName,
 				InputSize: j.InputSize, CreatedAt: j.CreatedAt, FinishedAt: j.FinishedAt, ExpiresAt: j.ExpiresAt,
 				Verdict: j.Summary.Verdict, Format: j.Summary.Format, Error: j.Error, CallbackURL: j.CallbackURL,
 				InvoiceNumber: j.Summary.Invoice.Number, Seller: j.Summary.Invoice.Seller, Buyer: j.Summary.Invoice.Buyer})

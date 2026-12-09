@@ -50,6 +50,9 @@ func TestExportAndDeleteTenant(t *testing.T) {
 		t.Fatal(err)
 	}
 	e.job(acme, "bbbbbbbbbbbbbbbbbbbbbbbbbb", false) // in the buffer only
+	if _, err := e.db.SetHandled(ctx, acme.ID, "bbbbbbbbbbbbbbbbbbbbbbbbbb", "ann@acme.test", "sent back to the supplier"); err != nil {
+		t.Fatal(err)
+	}
 	other := e.job(beta, "cccccccccccccccccccccccccc", false)
 	if err := e.m.Archive(ctx, other); err != nil {
 		t.Fatal(err)
@@ -105,7 +108,7 @@ func TestExportAndDeleteTenant(t *testing.T) {
 		t.Errorf("archived invoice: %q", files["archive/aaaaaaaaaaaaaaaaaaaaaaaaaa/invoice.xml"])
 	}
 	if !strings.Contains(files["users.json"], "ann@acme.test") || !strings.Contains(files["audit.json"], `"login"`) || !strings.Contains(files["audit.json"], "admin@platform.test") ||
-		!strings.Contains(files["api_keys.json"], "WXYZ") || !strings.Contains(files["jobs.json"], "bbbbbbbbbbbbbbbbbbbbbbbbbb") {
+		!strings.Contains(files["api_keys.json"], "WXYZ") || !strings.Contains(files["jobs.json"], "bbbbbbbbbbbbbbbbbbbbbbbbbb") || !strings.Contains(files["jobs.json"], "sent back to the supplier") {
 		t.Errorf("rows: %v", files)
 	}
 	if !strings.Contains(files["report_mails.json"], "billing@supplier.test") || !strings.Contains(files["submit_links.json"], "isub_AB") ||

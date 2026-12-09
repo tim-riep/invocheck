@@ -282,6 +282,8 @@ func (p *Panel) routes() {
 	handle("POST /panel/jobs/{id}/delete", member, p.deleteJob)
 	handle("POST /panel/jobs/{id}/callback", member, p.redeliverJob)
 	handle("POST /panel/jobs/{id}/mail", member, p.sendReportMail)
+	handle("POST /panel/jobs/{id}/handled", member, p.markHandled)
+	handle("POST /panel/jobs/{id}/reopen", member, p.reopenJob)
 	if p.o.ShareURL != nil {
 		handle("POST /panel/jobs/{id}/shares", member, p.createShare)
 		handle("POST /panel/jobs/{id}/shares/{share}/revoke", member, p.revokeShare)
