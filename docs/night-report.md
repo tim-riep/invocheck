@@ -1231,3 +1231,71 @@ Jeder Kommentar im Verlauf und im Protokoll (`job.comment`); keine
 E-Mail an Zuständige (sonst bis zu 200 gleiche Mails). Keine Migration.
 Test: `TestBulkComment` (Panel, API, fremder Mandant, volle Prüfung,
 Protokoll). Offen: keine Sammelmail an den Zuständigen.
+
+## Vierte Nacht
+
+Zeitraum: 2026-12-08 ca. 20:20 UTC bis 2026-12-09 08:45 UTC, 216 Commits
+nach `7c59d66` (bis `1e886b4`), in zwei parallelen Spuren auf demselben
+Branch. Der Container wurde zweimal neu gestartet (ca. 23:15 und ca.
+04:00 UTC); laufende Tests, Docker-Daemon und Stacks gingen dabei verloren,
+die Arbeit lief danach auf dem gepushten Stand weiter (sichtbar an
+Lücken im Log und an den umnummerierten Migrationen 0031, 0034, 0038).
+
+**Funktionen (Server, Migrationen bis 0044):**
+- Batch-Prüfungen in API und Panel mit einem signierten Callback am Ende.
+- E-Mail-Eingang: Postfach im Panel, Anmeldung bei Microsoft 365 und
+  Google (OAuth2, rotierte Refresh-Tokens), Weiterleiten gültiger
+  Rechnungen, Erkennung doppelter Rechnungen (`repeat_of`).
+- Prüfprofile der Mandanten (CIUS erzwingen, Schweregrade, eigene Regeln
+  in einem speicherbegrenzten Kindprozess), auch in der CLI.
+- Rechnungsangaben im Bericht und Suche danach; Verkäufer-Seite mit den
+  häufigsten Regelverstößen; Herkunftsfilter (direkt, Mail, Link).
+- Zwei-Faktor-Anmeldung (TOTP, QR-Code, Wiederherstellungscodes),
+  Pflicht je Mandant, Konto-Seite.
+- Callbacks: erneut zustellen, Testzustellung, Verlauf jeder Zustellung.
+- Benachrichtigungen per Mail, Wochenzusammenfassung (`GET /summary`).
+- Freigabe-Links für Berichte, Einreichungs-Links für Lieferanten (Panel
+  und API, mit Weiterleitung).
+- Berichte an Lieferanten mailen, automatische Berichtsmails,
+  Verkäuferkontakte (CSV-Import und -Export) mit verantwortlichem
+  Benutzer.
+- Arbeitslisten: Prüfungen als erledigt markieren (auch durch eine
+  korrigierte Rechnung), zuweisen, Verlauf einer Prüfung, Massenaktionen
+  (erledigen, zuweisen, löschen, kommentieren), Kommentare,
+  Erinnerungsmail offener Prüfungen, Übergabe und Sperren eines
+  Benutzers.
+- Fairness: Prüf-Slots reihum je Mandant; Lasttest mehrerer Mandanten
+  (`deploy/ha/load.sh`), Kapazität und Sizing im README.
+- Deutsches Benutzerhandbuch (`docs/handbuch.md`) mit Bildschirmfotos.
+- Viele neue eigene Testszenarien (auch als PDF: EXTENDED, XRechnung,
+  BASIC, Gutschriften, Fremdwährung, bis 420 Zeilen).
+- Reviews 66 bis 82 mit allen Befunden behoben.
+
+**Verifiziert:**
+- Verifikationslauf 2026-12-08 20:22–21:05 UTC auf `0995a27` (und vorher
+  `7c59d66`): `deploy/e2e/run.sh`, `E2E_ENCRYPT=1 deploy/e2e/run.sh` und
+  `deploy/ha/run.sh` alle PASS (Details oben).
+- Handbuch-Läufe auf `31d12d4` (ca. 21:15 UTC): Docker-Image,
+  Compose-Stack, GreenMail-E2E des Mail-Eingangs, `.deb` in debian:12,
+  grün. `deploy/ha/load.sh` mit dem Mandanten-Profil auf dem HA-Stack.
+- Jeder Commit: gofmt, go vet, go test (Server mit `-race`, store/jobs
+  auch auf PostgreSQL). Abschluss auf `1e886b4`: `go build` und `go vet`
+  in Wurzel und `server/` sauber, Szenariotests grün.
+
+**Bekannte Lücken:**
+- Nach ca. 21:15 UTC kein Docker-E2E- und kein HA-Compose-Lauf mehr; alle
+  Funktionen ab Zwei-Faktor sind nur durch Go-Tests (SQLite und
+  PostgreSQL) geprüft, nicht im Compose-Stack.
+- OAuth2-Anmeldung bei Microsoft und Google nicht gegen echte Konten
+  getestet.
+- Leise Mandanten im gesättigten HA-Stack bei 1 bis 2 s synchron.
+- Handbuch und Bildschirmfotos zeigen die neuen Arbeitslisten noch nicht.
+
+**Nächste Schritte:**
+1. Vollständigen Verifikationslauf wiederholen (`deploy/e2e/run.sh`, mit
+   `E2E_ENCRYPT=1`, `deploy/ha/run.sh`) auf dem aktuellen Stand,
+   die neuen Migrationen (bis 0044) auf PostgreSQL 13 und 17 im Stack.
+2. E2E-Tests im Stack für Einreichungs-Links, Berichtsmails und
+   Weiterleitungen (GreenMail).
+3. Handbuch um Arbeitslisten, Kommentare und Verkäuferkontakte ergänzen.
+4. OAuth2-Postfächer mit Testkonten prüfen.
