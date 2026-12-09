@@ -110,11 +110,13 @@ func (p *Panel) createLink(w http.ResponseWriter, r *http.Request, rq *request) 
 
 func (p *Panel) deleteLink(w http.ResponseWriter, r *http.Request, rq *request) {
 	id := r.PathValue("id")
-	if err := p.o.DB.DeleteSubmitLink(r.Context(), rq.tenant.ID, id); err != nil {
+	name, err := p.o.DB.DeleteSubmitLink(r.Context(), rq.tenant.ID, id)
+	if err != nil {
 		p.notFoundOr(w, rq, err)
 		return
 	}
-	p.audit(rq, store.AuditSubmitLinkDelete, id, "link="+id)
+	// The target is the link's name, as at its creation (review BY2).
+	p.audit(rq, store.AuditSubmitLinkDelete, name, "link="+id)
 	http.Redirect(w, r, rq.base+"/links", http.StatusSeeOther)
 }
 

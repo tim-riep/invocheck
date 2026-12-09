@@ -171,4 +171,9 @@ func TestSubmitLinks(t *testing.T) {
 	if resp, _ := f.open(t, link); resp.StatusCode != http.StatusNotFound {
 		t.Errorf("deleted: %s", resp.Status)
 	}
+	// The audit log names the deleted link as its creation did (BY2).
+	es, _ = f.db.AuditEvents(ctx, store.AuditFilter{Tenant: acme.ID, Action: store.AuditSubmitLinkDelete, Limit: 10})
+	if len(es) != 1 || es[0].Target != "Bolt GmbH" || es[0].Detail != "link="+ls[0].ID {
+		t.Errorf("audit of the delete: %+v", es)
+	}
 }

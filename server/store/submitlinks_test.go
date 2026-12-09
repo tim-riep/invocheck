@@ -74,11 +74,11 @@ func TestSubmitLinks(t *testing.T) {
 	if _, err := d.CreateSubmitLink(ctx, acme.ID, "over", "x", h, "", now.Add(time.Hour), ""); !errors.Is(err, ErrTooManySubmitLinks) {
 		t.Fatalf("over the limit: %v", err)
 	}
-	if err := d.DeleteSubmitLink(ctx, beta.ID, "l1"); !errors.Is(err, ErrNotFound) {
+	if _, err := d.DeleteSubmitLink(ctx, beta.ID, "l1"); !errors.Is(err, ErrNotFound) {
 		t.Fatalf("delete below beta: %v", err)
 	}
-	if err := d.DeleteSubmitLink(ctx, acme.ID, "l1"); err != nil {
-		t.Fatal(err)
+	if name, err := d.DeleteSubmitLink(ctx, acme.ID, "l1"); err != nil || name != "Bolt GmbH" {
+		t.Fatalf("delete: %q %v", name, err)
 	}
 	if _, err := d.CreateSubmitLink(ctx, acme.ID, "again", "x", h, "", now.Add(time.Hour), ""); err != nil {
 		t.Fatalf("after a delete: %v", err)
