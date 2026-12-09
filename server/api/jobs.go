@@ -62,6 +62,9 @@ type JobResponse struct {
 	// to the invoice's seller (store.AutoMailSent and so on), if the
 	// tenant's automatic report mails handled it.
 	AutoMail string `json:"auto_mail,omitempty"`
+	// Handled is the mark of a user or API key that dealt with the
+	// check; none for an open check.
+	Handled *HandledState `json:"handled,omitempty"`
 	// BatchID is the batch the job is a file of.
 	BatchID string          `json:"batch_id,omitempty"`
 	Report  json.RawMessage `json:"report,omitempty"`
@@ -115,7 +118,7 @@ func baseJobResponse(base string, j *store.Job) JobResponse {
 		InputName: j.InputName, InputSize: j.InputSize, Attempts: j.Attempts, CreatedAt: j.CreatedAt,
 		StartedAt: j.StartedAt, FinishedAt: j.FinishedAt, ExpiresAt: j.ExpiresAt, Verdict: j.Summary.Verdict,
 		Valid: j.Summary.Valid, Format: j.Summary.Format, EN16931: j.Summary.EN16931, CIUS: j.Summary.CIUS,
-		Error: j.Error, BatchID: j.BatchID, RepeatOf: j.RepeatOf, Origin: j.Origin,
+		Error: j.Error, BatchID: j.BatchID, RepeatOf: j.RepeatOf, Origin: j.Origin, Handled: handledState(j.Handled),
 	}
 	if d := j.Summary.Duration; d != nil {
 		ms := d.Milliseconds()
@@ -402,7 +405,7 @@ const (
 	maxQuery = 200
 )
 
-// list is GET /jobs?limit=&before=&mode=&state=&verdict=&q=&seller=&repeat=&origin=&same_as=.
+// list is GET /jobs?limit=&before=&mode=&state=&verdict=&q=&seller=&repeat=&origin=&same_as=&handled=.
 func (o Options) list(w http.ResponseWriter, r *http.Request) {
 	t := tenancy.FromContext(r.Context())
 	q := r.URL.Query()
@@ -416,6 +419,16 @@ func (o Options) list(w http.ResponseWriter, r *http.Request) {
 		f.Repeat = store.RepeatNone
 	default:
 		httpx.Error(w, http.StatusBadRequest, "bad_request", "repeat: use true or false")
+		return
+	}
+	switch q.Get("handled") {
+	case "":
+	case "true":
+		f.Handled = store.HandledOnly
+	case "false":
+		f.Handled = store.HandledNone
+	default:
+		httpx.Error(w, http.StatusBadRequest, "bad_request", "handled: use true or false")
 		return
 	}
 	switch o := q.Get("origin"); o {

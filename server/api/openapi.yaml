@@ -311,6 +311,12 @@ paths:
             identifier and invoice number), that job included, as its
             link same_invoice lists them. None if the job has no such key.
           schema: {type: string, maxLength: 200}
+        - name: handled
+          in: query
+          description: >-
+            true: only the jobs marked as handled (PUT
+            /jobs/{id}/handled); false: only the open ones.
+          schema: {type: boolean}
       responses:
         "200":
           description: A page of jobs, without their reports.
@@ -618,6 +624,59 @@ paths:
           content:
             application/json:
               schema: {$ref: "#/components/schemas/ReportMailList"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "410": {$ref: "#/components/responses/Expired"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+        "500": {$ref: "#/components/responses/InternalError"}
+  /api/v1/jobs/{id}/handled:
+    parameters:
+      - $ref: "#/components/parameters/jobId"
+    put:
+      operationId: markJobHandled
+      tags: [jobs]
+      summary: Mark the job as handled
+      description: >-
+        Marks a finished job (done or failed) as dealt with, such as an
+        invalid invoice sent back to its supplier, with an optional note;
+        a job marked already gets the new mark. The users of the tenant
+        panel see and set the same mark; GET /jobs?handled=false lists the
+        open ones. The body may be empty.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                note: {type: string, maxLength: 1000, description: "A note, such as what was done (at most 1000 bytes)."}
+      responses:
+        "200":
+          description: The mark.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Handled"}
+        "400": {$ref: "#/components/responses/BadRequest"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409":
+          description: The job is not finished yet (not_done).
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "410": {$ref: "#/components/responses/Expired"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+        "500": {$ref: "#/components/responses/InternalError"}
+    delete:
+      operationId: reopenJob
+      tags: [jobs]
+      summary: Open the job again
+      description: Removes the job's mark; 204 also if it had none.
+      responses:
+        "204": {description: The job is open.}
         "401": {$ref: "#/components/responses/Unauthorized"}
         "403": {$ref: "#/components/responses/Forbidden"}
         "404": {$ref: "#/components/responses/NotFound"}
@@ -1648,6 +1707,14 @@ components:
             corrected invoice; deleted again if the mail is not sent. Only
             where the server serves submission links (else 400); a tenant with
             100 links gets 409 too_many_links.
+    Handled:
+      type: object
+      required: [at, by]
+      additionalProperties: false
+      properties:
+        at: {type: string, format: date-time}
+        by: {type: string, description: "The user's e-mail address, or the API key as \"api key <name> (id <id>)\"."}
+        note: {type: string}
     AutoMail:
       type: object
       required: [enabled]
@@ -1846,6 +1913,7 @@ components:
         origin: {type: string, enum: [mail, link], description: "Where the job came from: mail, an attachment of the e-mail ingestion; link, an upload through a submission link. Left out for the API and the panel."}
         forward: {$ref: "#/components/schemas/ForwardState"}
         auto_mail: {type: string, enum: [pending, sent, failed, no_address, repeat, limit, unreadable, left_out], description: "What became of the automatic report mail of this check to the invoice's seller (to the seller contact's address, if the tenant set one), if the tenant's owners turned automatic report mails on and the check was due one (done, invalid, by the API or the panel): sent; failed (three attempts); not sent as no_address (the invoice gives none), repeat (an invoice checked before), limit (the day's bound of report mails), unreadable (the report) or left_out (the seller contact leaves the seller out); pending while being sent. Only in GET /jobs/{id}."}
+        handled: {$ref: "#/components/schemas/Handled", description: "The mark of a user or API key that dealt with the job (PUT /jobs/{id}/handled); none while it is open."}
         repeat_of: {type: string, description: "The id of the tenant's first job of the same invoice (seller identifier BT-31 or BT-32 and invoice number BT-1), if that came before this one: this job is a repeat. Gone with that job's row."}
         report: {$ref: "#/components/schemas/CheckResult"}
     InvoiceFacts:

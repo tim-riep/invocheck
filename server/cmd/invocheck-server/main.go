@@ -304,6 +304,7 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger, ln net.List
 		Shares:      db,
 		Notify:      nt,
 		ReportMails: db,
+		Handled:     db,
 		Jobs:        jm,
 		Callbacks:   dl,
 		Directory:   app.DBDirectory{DB: db, Log: log},

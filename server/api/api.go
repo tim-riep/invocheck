@@ -65,6 +65,8 @@ type Options struct {
 	// tenant's seller contacts (/seller-contacts): the address of a
 	// seller for its report mails.
 	SellerContacts SellerContactStore
+	// Handled, if set, marks the jobs as handled (/jobs/{id}/handled).
+	Handled HandledStore
 	// Log gets the errors that are not answered (nil: slog.Default).
 	Log *slog.Logger
 }
@@ -165,6 +167,12 @@ func (o Options) routes() []route {
 				route{"GET /api/v1/batches/{id}/summary.json", o.batchSummary("json")},
 				route{"GET /api/v1/batches/{id}/results.csv", o.batchSummary("csv")},
 				route{"GET /api/v1/batches/{id}/report.html", o.batchSummary("html")},
+			)
+		}
+		if o.Handled != nil {
+			rs = append(rs,
+				route{"PUT /api/v1/jobs/{id}/handled", o.putHandled},
+				route{"DELETE /api/v1/jobs/{id}/handled", o.deleteHandled},
 			)
 		}
 		if o.Shares != nil && o.ShareURL != nil {

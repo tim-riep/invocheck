@@ -53,7 +53,7 @@ func TestOpenAPIRoutes(t *testing.T) {
 	// The full router: with jobs (and so callbacks) on.
 	served := map[string]bool{}
 	for _, rt := range Routes(Options{Jobs: &jobs.Manager{}, Callbacks: &callback.Deliverer{}, Batch: batches.Limits{MaxFiles: 1}, Profiles: (*store.DB)(nil), Shares: (*store.DB)(nil), ShareURL: func(*http.Request, string, string) string { return "" },
-		Notify: &notify.Notifier{}, ReportMails: (*store.DB)(nil), SubmitLinks: (*store.DB)(nil), SellerContacts: (*store.DB)(nil)}) {
+		Notify: &notify.Notifier{}, ReportMails: (*store.DB)(nil), SubmitLinks: (*store.DB)(nil), SellerContacts: (*store.DB)(nil), Handled: (*store.DB)(nil)}) {
 		served[rt] = true
 	}
 	if len(served) < 7 {
@@ -170,7 +170,7 @@ func TestReference(t *testing.T) {
 		}
 	}
 	want := Routes(Options{Jobs: &jobs.Manager{}, Callbacks: &callback.Deliverer{}, Batch: batches.Limits{MaxFiles: 1}, Profiles: (*store.DB)(nil), Shares: (*store.DB)(nil), ShareURL: func(*http.Request, string, string) string { return "" },
-		Notify: &notify.Notifier{}, ReportMails: (*store.DB)(nil), SubmitLinks: (*store.DB)(nil), SellerContacts: (*store.DB)(nil)})
+		Notify: &notify.Notifier{}, ReportMails: (*store.DB)(nil), SubmitLinks: (*store.DB)(nil), SellerContacts: (*store.DB)(nil), Handled: (*store.DB)(nil)})
 	sort.Strings(got)
 	sort.Strings(want)
 	if strings.Join(got, "\n") != strings.Join(want, "\n") {

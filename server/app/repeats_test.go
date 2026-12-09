@@ -144,7 +144,8 @@ func TestPanelRepeats(t *testing.T) {
 	resp, body = get("/acme/panel/jobs.csv?repeat=yes")
 	wantStatus(t, "csv", resp, body, http.StatusOK)
 	rows, err := csv.NewReader(strings.NewReader(body)).ReadAll()
-	if err != nil || len(rows) != 2 || rows[0][len(rows[0])-1] != "repeat_of" || rows[1][1] != ids["again"] || rows[1][len(rows[1])-1] != ids["first"] {
+	// repeat_of is the 17th column (the handled ones follow it).
+	if err != nil || len(rows) != 2 || len(rows[0]) < 17 || rows[0][16] != "repeat_of" || rows[1][1] != ids["again"] || rows[1][16] != ids["first"] {
 		t.Errorf("csv %v: %q", err, body)
 	}
 }
