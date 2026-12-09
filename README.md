@@ -3789,6 +3789,24 @@ and e-mail addresses, and fails the run if it finds one.
   is the profile XRECHNUNG from a Belgian seller under the reverse charge,
   reached by its enterprise number (EAS 0208), with 182 lines in days
   (DAY), labour hours (LH) and months (MON).
+  `zugferd-extended-pdf-tool-wholesale-poland-intra-community-incoterm-241-lines`
+  is an intra-community supply (K) as EXTENDED in a PDF: 241 lines with
+  HS code and origin, prices per thousand (NAR), cases (XCS), a new
+  outlet discount (66), an Incoterm discount (70), packing, freight and
+  an insurance charge without reason code, and commissioning on site
+  under the reverse charge (AE); its variants break the rules of K
+  (BR-IC-02 to 05, 10 to 12) and the code lists.
+  `xrechnung-2026-pdf-school-solar-zero-rate-z-179-lines` brings the
+  zero rate (Z) of § 12 Abs. 3 UStG into the profile XRECHNUNG: solar
+  systems on four schools beside work at 19 %, GTINs, units MTK, LS and
+  ANN; a maintenance year after the delivery date is valid as line
+  period, but outside an invoicing period (BG-14) breaks
+  PEPPOL-EN16931-R111.
+  `zugferd-en16931-pdf-restaurant-group-credit-note-381-168-lines` is a
+  credit note of the profile EN 16931 in a PDF: 168 lines of returns and
+  price corrections from three preceding invoices at 7 and 19 %, the
+  tax point as a code (BT-8 35, in CII 29 of UNTDID 2475) and the refund
+  paid to the buyer's account.
   The test also checks the key the server counts a document by (BT-31 or
   else BT-32, plus BT-1): the UBL and the CII of a scenario have the same
   key, so they count once; `not-countable` has none. `keys.txt` lists the
