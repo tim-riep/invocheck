@@ -238,6 +238,12 @@ func TestShareTokenPrefixLogged(t *testing.T) {
 	if httpx.ShareTokenPrefix != store.ShareTokenPrefix {
 		t.Fatalf("httpx.ShareTokenPrefix %q, store.ShareTokenPrefix %q", httpx.ShareTokenPrefix, store.ShareTokenPrefix)
 	}
+	if httpx.SubmitTokenPrefix != store.SubmitTokenPrefix {
+		t.Fatalf("httpx.SubmitTokenPrefix %q, store.SubmitTokenPrefix %q", httpx.SubmitTokenPrefix, store.SubmitTokenPrefix)
+	}
+	if token, _ := store.NewSubmitToken(); httpx.LogPath("/acme/submit/"+token) != "/acme/submit/"+store.SubmitHint(token)+"..." {
+		t.Errorf("LogPath of a submission link: %s", httpx.LogPath("/acme/submit/"+token))
+	}
 	token, _ := store.NewShareToken()
 	if p := httpx.LogPath("/acme/share/" + token); strings.Contains(p, token) || p != "/acme/share/"+store.ShareHint(token)+"..." {
 		t.Errorf("LogPath: %s", p)

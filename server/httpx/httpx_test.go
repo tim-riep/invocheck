@@ -267,6 +267,8 @@ func TestLogPath(t *testing.T) {
 		"/share/ics_abc":         "/share/ics_abc",
 		"/share/ics_abcdefg/x":   "/share/ics_abcdef.../x",
 		"/a/share/ics_abcdefghi": "/a/share/ics_abcdef...",
+		"/a/submit/icu_abcdefgh": "/a/submit/icu_abcdef...",
+		"/submit/icu_abc":        "/submit/icu_abc",
 	} {
 		if got := LogPath(in); got != want {
 			t.Errorf("LogPath(%q) = %q, want %q", in, got, want)

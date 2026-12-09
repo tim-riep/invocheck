@@ -124,17 +124,23 @@ func (r *recorder) Unwrap() http.ResponseWriter { return r.ResponseWriter }
 // which are a part of the link's path.
 const ShareTokenPrefix = "ics_"
 
-// LogPath is path as the log shows it: a share link's token is cut to its
-// hint (the prefix and six characters, as the lists of links show it), so
-// the log gives no working link (review BW1).
+// SubmitTokenPrefix starts the tokens of submission links
+// (store.NewSubmitToken), which are a part of the link's path too.
+const SubmitTokenPrefix = "icu_"
+
+// LogPath is path as the log shows it: a share or submission link's
+// token is cut to its hint (the prefix and six characters, as the lists
+// of links show it), so the log gives no working link (review BW1).
 func LogPath(path string) string {
-	if !strings.Contains(path, ShareTokenPrefix) {
+	if !strings.Contains(path, ShareTokenPrefix) && !strings.Contains(path, SubmitTokenPrefix) {
 		return path
 	}
 	parts := strings.Split(path, "/")
 	for i, s := range parts {
-		if strings.HasPrefix(s, ShareTokenPrefix) && len(s) > len(ShareTokenPrefix)+6 {
-			parts[i] = s[:len(ShareTokenPrefix)+6] + "..."
+		for _, pre := range []string{ShareTokenPrefix, SubmitTokenPrefix} {
+			if strings.HasPrefix(s, pre) && len(s) > len(pre)+6 {
+				parts[i] = s[:len(pre)+6] + "..."
+			}
 		}
 	}
 	return strings.Join(parts, "/")
