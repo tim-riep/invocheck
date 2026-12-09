@@ -3417,10 +3417,20 @@ and e-mail addresses, and fails the run if it finds one.
   line allowances and charges, SEPA direct debit) and
   `zugferd-basic-pdf-heating-engineer-advance-paid` (the profile BASIC as
   a craftsman sends it: an advance paid, BT-113, deducted from the amount
-  due).
+  due), `zugferd-extended-pdf-garden-returns-credit-note-160-lines` (a
+  credit note of the profile EXTENDED, 160 lines with GTIN, UNSPSC class
+  TST and country of origin, units XBE, XCR, XSA, discount reason 68,
+  charge reason ADT, set off with payment means 97) and
+  `xrechnung-2026-pdf-fuel-card-fleet-discount-credit-note-210-lines` (an
+  XRechnung credit note as `xrechnung.xml`, 210 lines with a price per 100
+  litres, a period and three item attributes per line).
   `telecom-quarter-gln-rare-codes` uses valid codes seldom seen (BT-8 3,
   GLN 0088, EAS 9930, QAN, SAN, E48, allowance reason 105, note subject
-  SUR, payment means 31) and breaks each of them.
+  SUR, payment means 31) and breaks each of them, as does
+  `danish-wind-service-swedish-park-cvr-orgnr` (the Danish CVR number
+  0184 and the Swedish organisation number 0007 as legal registration and
+  electronic address, DKK under reverse charge, units E49, KT, XBA,
+  allowance reason 103, charge reason IN).
   The test also checks the key the server counts a document by (BT-31 or
   else BT-32, plus BT-1): the UBL and the CII of a scenario have the same
   key, so they count once; `not-countable` has none. `keys.txt` lists the

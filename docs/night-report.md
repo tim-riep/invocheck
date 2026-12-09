@@ -581,3 +581,25 @@ Migration 0028. Tests: `TestForward`, `TestForwardRetries`,
 `TestForwardTo` (mail), `TestMailForward` (store, auch auf
 PostgreSQL), `TestMailPage` (Panel). Offen: kein Weiterleiten an mehrere
 Adressen, keine Regel nach Verkäufer.
+
+## Eigene Testbeispiele 2026-12-09
+
+Drei neue Szenarien unter `tests/scenarios/` mit 19 ungültigen
+Varianten und genauen Regel-IDs: eine Gutschrift (381) im Profil EXTENDED
+als PDF mit 160 Positionen (Saisonretouren eines Gartenmöbelherstellers:
+GTIN, UNSPSC-Klasse TST, Ursprungsland BT-159, Einheiten XBE, XCR, XSA,
+Abverkaufsrabatt 68, erstattete Abholung ADT, Verrechnung 97), eine
+XRechnung-Gutschrift als `xrechnung.xml` im PDF mit 210 Positionen
+(nachträglicher Flottenrabatt je Tankvorgang: Preis je 100 l als
+Basismenge, Zeitraum, Kostenstelle und drei Artikelmerkmale je Position)
+und eine dänische Dienstleistung an einen schwedischen Windpark in DKK
+mit Reverse Charge und seltenen Registern (CVR 0184, Organisationsnummer
+0007 als Registrierung und elektronische Adresse; E49, KT, XBA; 103,
+ADR). Beobachtet: XRechnung prüft für die Basismenge auch
+PEPPOL-EN16931-R130 (Einheit wie BT-130); bei Reverse Charge genügt die
+Organisationsnummer des Käufers (BT-47) ohne USt-IdNr. für BR-AE-02;
+`IN` (Versicherung) steht nicht in UNTDID 7161. Weiter offen: eine
+EXTENDED-Rechnung mit Gruppen- und Detailpositionen (`ParentLineID`,
+`LineStatusReasonCode` GROUP/DETAIL) meldet invocheck als ungültig
+(BR-CO-10, BR-S-08), da CEN jede Position summiert; dafür bräuchte es die
+EXTENDED-Regeln von FeRD.
