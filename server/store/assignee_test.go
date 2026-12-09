@@ -105,6 +105,15 @@ func TestAssignJob(t *testing.T) {
 	if j, _ := d.Job(ctx, acme.ID, "a1"); j.Assignee.Email != "bob@acme.test" || j.Assignee.By != "ann@acme.test" || !j.Assignee.At.Equal(now) {
 		t.Errorf("again: %+v", j.Assignee)
 	}
+	// Assigned to the same user again: who and when stay (review CF2).
+	was := now
+	now = now.Add(time.Hour)
+	if a, err := d.AssignJob(ctx, acme.ID, "a1", "Bob@acme.test", "bob@acme.test"); err != nil || a.By != "ann@acme.test" || !a.At.Equal(was) {
+		t.Fatalf("same user: %+v, %v", a, err)
+	}
+	if j, _ := d.Job(ctx, acme.ID, "a1"); j.Assignee.Email != "bob@acme.test" || j.Assignee.By != "ann@acme.test" || !j.Assignee.At.Equal(was) {
+		t.Errorf("same user: %+v", j.Assignee)
+	}
 	if ok, err := d.UnassignJob(ctx, beta.ID, "a1"); ok || !errors.Is(err, ErrNotFound) {
 		t.Errorf("unassign other tenant's: %v %v", ok, err)
 	}

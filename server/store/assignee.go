@@ -30,7 +30,9 @@ var ErrBadAssignee = errors.New("no enabled user of the tenant has this address"
 
 // AssignJob assigns the tenant's check to its enabled user with the
 // address email, by by (a check assigned already gets the new
-// assignee). ErrBadAssignee: no such enabled user; ErrNotFound: no such
+// assignee; one assigned to the same user keeps who assigned it and
+// when, such as the seller contact of an automatic assignment).
+// ErrBadAssignee: no such enabled user; ErrNotFound: no such
 // check.
 func (d *DB) AssignJob(ctx context.Context, tenantID int64, jobID, email, by string) (*Assignee, error) {
 	if tenantID == Platform || !Storable(jobID) {
@@ -49,9 +51,11 @@ func (d *DB) AssignJob(ctx context.Context, tenantID int64, jobID, email, by str
 	a := &Assignee{UserID: u.ID, Email: u.Email, At: time.Unix(d.now(), 0).UTC(), By: by}
 	// The user is checked again in the update, so a user disabled in
 	// between is not assigned.
-	res, err := d.sql.ExecContext(ctx, `UPDATE jobs SET assignee_id = ?, assigned_at = ?, assigned_by = ?
+	res, err := d.sql.ExecContext(ctx, `UPDATE jobs SET assignee_id = ?,
+		assigned_at = CASE WHEN assignee_id = ? THEN assigned_at ELSE ? END,
+		assigned_by = CASE WHEN assignee_id = ? THEN assigned_by ELSE ? END
 		WHERE tenant_id = ? AND id = ? AND EXISTS (SELECT 1 FROM users u WHERE u.id = ? AND u.tenant_id = ? AND u.enabled = ?)`,
-		u.ID, a.At.Unix(), by, tenantID, jobID, u.ID, tenantID, true)
+		u.ID, u.ID, a.At.Unix(), u.ID, by, tenantID, jobID, u.ID, tenantID, true)
 	err = affected(res, err)
 	if errors.Is(err, ErrNotFound) {
 		var one int
@@ -66,6 +70,13 @@ func (d *DB) AssignJob(ctx context.Context, tenantID int64, jobID, email, by str
 	if err != nil {
 		return nil, err
 	}
+	// Who and when as kept, for a check assigned to the user before.
+	var at int64
+	if err := d.sql.QueryRowContext(ctx, `SELECT assigned_at, assigned_by FROM jobs WHERE tenant_id = ? AND id = ?`,
+		tenantID, jobID).Scan(&at, &a.By); err != nil {
+		return nil, err
+	}
+	a.At = time.Unix(at, 0).UTC()
 	return a, nil
 }
 
