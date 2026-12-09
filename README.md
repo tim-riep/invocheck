@@ -942,7 +942,7 @@ Pages:
 | Sellers | everyone | the [sellers](#sellers) of the checked invoices in the buffer with their checks by verdict, the share of invalid or rejected ones and the rules they broke most, the worst first (or by checks, newest check, name); a search by name; each seller links to its checks (all, invalid, rejected); the list as a CSV file; each seller's [contact](#seller-contacts) and the list of contacts (set, edit, delete, import from and export to a CSV file; the report-mail fields only with `notify.*`) |
 | Archive | everyone | whether retention is on and for how many days; the archived checks with paging (archived, file, mode, verdict, size, expiry) and the download of each archived file through the panel (see [Retention](#retention)) |
 | Statistics | everyone | the tenant's own statistics, as on the admin's page with the tenant fixed: checks, countable, not countable, new documents and duplicates by processing mode, charts over time, details and CSV export (see [Measurements](#measurements)); only with a configured measurement |
-| Account | everyone | the user's own [two-factor login](#two-factor-login) (set up, new recovery codes, turn off) and password (the current one, then the new one twice; the user's other sessions end); for a user who logs in with single sign-on only, a note that its provider manages both. The e-mail address in the header links to it; the admin panel has the same page for administrators |
+| Account | everyone | the user's own [two-factor login](#two-factor-login) (set up, new recovery codes, turn off), a daily reminder of its open checks (users of a tenant, with notifications configured; see "Reminder of open checks") and password (the current one, then the new one twice; the user's other sessions end); for a user who logs in with single sign-on only, a note that its provider manages both. The e-mail address in the header links to it; the admin panel has the same page for administrators |
 | API | everyone | the reference of the API, rendered on the server from the OpenAPI description: the tenant's base URL, the link to `/openapi.yaml`, authentication, every operation with its parameters, body and responses, and the callback with its signature and retries |
 | Users | owners | add users (owner or member; a password is generated and shown once if none is given), disable (the user's sessions end; not oneself) and enable, set a new random password (shown once; the user's sessions end); how each logs in (password, single sign-on, two-factor), reset a user's two-factor login (the user's sessions end; it logs in with the password and sets it up again), and unlink a single sign-on account (the user's sessions end; the next single sign-on login with the address links it anew, so to keep out an account taken over, disable the user). A disable, a new password, an unlink, a new user (and on the other pages a new API key, callback secret or single sign-on settings) is refused as logged out when the owner's own session ended meanwhile, so two owners changing each other at once leave one who can log in, and an owner disabled while its request ran keeps no way in |
 | Submission links | owners | [submission links](#submission-links) for suppliers: create (for whom, valid for 1 to 730 days, 90 by default; the link is shown once; with the platform's SMTP server an address to forward the valid invoices to), the list with uploads, the last upload and the forward address (changed in place), delete; only where share links are on |
@@ -1449,6 +1449,19 @@ can name the user responsible for the seller: the seller's checks that
 end invalid or rejected are then assigned to that user at once (by
 "seller contact <name>", without a mail), unless they are assigned
 already or the user is disabled.
+
+**Reminder of open checks.** With [notifications](#e-mail-notifications)
+configured, each user of a tenant may turn on, on its Account page, a
+reminder of its open checks: each weekday (Monday to Friday) from 06:00
+UTC the notify sweep mails it, once a day, the checks assigned to it and
+not handled yet that are still in the buffer, the oldest first (the 25
+oldest with the invoice's number, seller, amount, result, the day each
+was assigned and its link; the rest counted), with a link to "My open
+checks". No open checks, no mail. It is the user's own choice, in the
+audit log (`user.change`, "reminder on/off"), off by default, and goes
+even when the tenant's notifications are set to nobody; a disabled user
+gets none. It also tells users of the checks assigned to them by a
+seller contact, which are not mailed one by one.
 
 Each check's page shows its **history**, oldest first: when it was
 received (and how), started and checked (the verdict) or failed, and

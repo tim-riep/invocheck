@@ -1073,3 +1073,25 @@ OpenAPI-Tests. Statt der ausgewählten nimmt „Alle Prüfungen der Filter“
 alle Treffer der Liste (höchstens 200, sonst ein Hinweis zum
 Einschränken). Offen: kein Löschen im Stapel; mehr als 200 Treffer nur
 in Schritten.
+
+## Erinnerung an offene Prüfungen (2026-12-09)
+
+Gewählt, weil die Arbeitsliste „Meine offenen Prüfungen“ nur hilft,
+wenn jemand sie aufruft: Prüfungen, die der Zuständige eines Verkäufers
+bekommt, werden bewusst nicht einzeln gemailt (offener Punkt von
+„Zuständige je Verkäufer“: „keine E-Mail für diese Zuweisungen“), und
+liegengebliebene ungültige Rechnungen kosten Skonto oder Mahnungen.
+Neu: Jeder Benutzer eines Mandanten schaltet auf der Seite „Konto“ die
+„Erinnerung an meine offenen Prüfungen“ ein (mit `notify.*`; Protokoll
+`user.change`). Der Sweep der Benachrichtigungen mailt ihm dann an jedem
+Werktag ab 06:00 UTC einmal die ihm zugewiesenen, nicht erledigten
+Prüfungen im Puffer, die älteste zuerst (25 mit Rechnung, Verkäufer,
+Betrag, Ergebnis, Tag der Zuweisung und Link, die übrigen gezählt), mit
+dem Link auf „Meine offenen Prüfungen“; ohne offene Prüfungen nichts,
+ein fehlgeschlagener Versand beim nächsten Sweep erneut. Migration 0043
+(`users.reminder`). Tests: `TestReminders` (Store, auch PostgreSQL),
+`TestReminderMail`, `TestReminderSweep` (Notify: Uhrzeit, Wochenende,
+einmal am Tag, erledigt, deaktiviert, abgeschaltet, Fehlversand),
+`TestReminderPanel` (App: Konto-Seite, ohne `notify.*`, Protokoll).
+Offen: keine Zeitzone je Mandant (06:00 UTC fest); keine Erinnerung an
+offene Prüfungen ohne Zuständigen (etwa an die Inhaber).

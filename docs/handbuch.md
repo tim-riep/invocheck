@@ -563,7 +563,7 @@ Telefon und im dunklen Farbschema.
 | Statistik | alle | die eigenen Zahlen (Kapitel 5), CSV-Export |
 | Callbacks | alle | die Callbacks der Prüfungen und Stapel nach Zustand (fehlgeschlagen, wird zugestellt, zugestellt) mit Versuchen und letztem Fehler; erneut zustellen, Empfänger testen (3.3) |
 | API | alle | die API-Referenz mit der Basis-URL des Mandanten |
-| Konto | alle | eigenes Passwort ändern, Zwei-Faktor-Anmeldung einrichten oder ausschalten, neue Wiederherstellungscodes (2.2) |
+| Konto | alle | eigenes Passwort ändern, Zwei-Faktor-Anmeldung einrichten oder ausschalten, neue Wiederherstellungscodes (2.2), Erinnerung an die eigenen offenen Prüfungen |
 | Benutzer, API-Schlüssel, Callback-Geheimnis | Inhaber | siehe Kapitel 2 und 3.3 |
 | Einreichungs-Links | Inhaber | Links, über die Lieferanten ohne Konto Rechnungen einreichen (4.1) |
 | E-Mail | Inhaber | E-Mail-Eingang (3.5) |
@@ -627,6 +627,17 @@ steht im Protokoll (`job.assign`, `job.unassign`). Mit `notify.*`
 bekommt ein Benutzer, dem jemand anderes eine Prüfung zuweist, eine
 kurze E-Mail mit den Angaben der Rechnung und dem Link. Ein deaktivierter
 Benutzer behält seine Prüfungen, bis jemand sie neu zuweist.
+
+**Erinnerung.** Mit `notify.*` schaltet jeder Benutzer auf der Seite
+„Konto“ unter „Erinnerung an meine offenen Prüfungen“ eine E-Mail ein:
+an jedem Werktag (Montag bis Freitag) ab 06:00 UTC einmal die ihm
+zugewiesenen, noch nicht erledigten Prüfungen im Puffer, die älteste
+zuerst (die 25 ältesten mit Rechnungsnummer, Verkäufer, Betrag,
+Ergebnis, Tag der Zuweisung und Link, die übrigen gezählt), dazu der
+Link auf „Meine offenen Prüfungen“. Ohne offene Prüfungen kommt nichts.
+Die Einstellung ist die eigene des Benutzers (Protokoll `user.change`),
+standardmäßig aus, und gilt auch, wenn die Benachrichtigungen des
+Mandanten an niemanden gehen.
 
 **Verlauf.** Die Seite einer Prüfung zeigt unter „Verlauf“, was mit ihr
 geschah, das Älteste zuerst: Eingang (und auf welchem Weg), Beginn,

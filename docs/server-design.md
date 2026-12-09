@@ -98,6 +98,8 @@ Several checks are marked, reopened, assigned or unassigned at once
 A seller contact can name the user responsible for the seller; the
 seller's checks that end invalid or rejected are then assigned to that
 user (section 5).
+Each user can have a reminder of its open checks mailed each weekday
+morning (section 5; the account page).
 Each check has a history of what happened to it, for every user of the
 tenant (section 5; its page and `GET /api/v1/jobs/{id}/history`).
 Repeated invoices are recognised (section 5, "API, jobs and callbacks":
@@ -2225,6 +2227,20 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   mark replaces them (as on the page); any user sees it, but without IP
   addresses and without the name of a platform administrator (owners
   see both in the audit log); the audit log's retention bounds it.
+- Reminder of open checks (`users.reminder`, migration 0043, set by
+  each user on its account page): the notify sweep mails each enabled
+  user who wants it, on weekdays from 06:00 UTC, once a day (notice key
+  `reminder:<user id>:<day>`, kept that day), its checks assigned and
+  not handled that are not past their expiry, the 25 oldest named and
+  all counted; nothing without open checks (the key is still recorded,
+  so a check assigned later that day waits for the next morning); a
+  failed send is tried at the next sweep. Decisions: one digest a day
+  rather than a mail per assignment, which also covers the assignments
+  by a seller contact (deliberately not mailed one by one); the user's
+  own choice, so it goes even with the tenant's notifications set to
+  nobody (those are the owners' operational events), off by default;
+  only in the panel (an API key has no user); a fixed hour in UTC like
+  the weekly summary (tenants have no time zone); weekdays only.
 - Weekly summary (`settings_json` `digest`, set by the owners): the
   notify sweep mails it on Monday from 06:00 UTC for the ISO week before,
   once (notice key `digest:2026-W49`, kept while that week is the one
