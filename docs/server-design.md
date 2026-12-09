@@ -54,6 +54,8 @@ refresh token kept and its rotations stored).
 Redelivery of callbacks is done (section 5, "API, jobs and callbacks":
 `POST /jobs/{id}/callback` and `/batches/{id}/callback`, a Callbacks page
 in the tenant panel and the callback on the job and batch pages).
+A test delivery checks a callback receiver before the first job
+(`POST /api/v1/callbacks/test` and a form on the Callbacks page).
 E-mail notifications of the tenants are done (section 5, "API, jobs and
 callbacks": failed callbacks, expiring API keys, a failing mailbox, the
 daily quota, by the platform's SMTP server `notify.*`), and a weekly
@@ -1909,6 +1911,20 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   whose job or batch is past its expiry is marked expired in the list,
   without the button, and the overview counts only failed deliveries
   that can still be made again (review BU1).
+- Callback test: `POST /callbacks/test` (`{"url"}`) and the Callbacks
+  page (any member, audit log `callback.test` with the URL without its
+  query) send one signed delivery at once and answer with the receiver's
+  status, error, time and what was sent (body, timestamp, signature).
+  Decisions: the same checks as a job's URL (secret, guard, the tenant's
+  hosts) and the same request (`post` of package callback) with
+  `X-Invocheck-Test` in place of `X-Invocheck-Job`, so a receiver that
+  passes the test takes the jobs; a fixed small body with `"event":"test"`
+  rather than a fake job, so a receiver cannot book it as one; no row, no
+  retry, the request waits for the answer (at most `callback.timeout`);
+  a refusal is a 200 result, not an error; 5 tests at once and one a
+  minute per tenant (the platform's connection to a host the tenant
+  chooses), counted in `rate_limits` on PostgreSQL; the answer's body is
+  not shown.
 - Share links: `{tenant}/share/{token}` serves a job's HTML report to
   whoever has the link, for a supplier who is to correct an invoice;
   made and revoked by any member in the panel (job page) or by the API

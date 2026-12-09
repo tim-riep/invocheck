@@ -36,7 +36,7 @@ Programs branch on `code`; `message` is for people. The codes:
 | 400 | `bad_request`, `bad_callback_url`, `no_callback_secret`, `bad_batch` |
 | 401, 403 | `unauthorized`, `key_unusable` |
 | 404, 410 | `not_found`, `no_html`, `expired` |
-| 409 | `not_done` (the HTML report of a job still running, or the redelivery of one), `no_callback`, `delivery_pending` (redelivery) |
+| 409 | `not_done` (the HTML report of a job still running, or the redelivery of one), `no_callback`, `delivery_pending` (redelivery), `no_callback_secret` (callback test) |
 | 413, 415 | `too_large`, `batch_too_large`, `unsupported_media_type` |
 | 429 | `rate_limited` (per key), `tenant_rate_limited`, `daily_quota`, `too_many_checks` (sync checks at once), `queue_full`, `tenant_queue_full` |
 | 500, 501, 503 | `internal`, `check_failed`, `not_implemented` (callbacks off), `sync_timeout`, `no_worker`, `busy` (too many uploads at once, of all tenants or of this one), `unavailable` (the tenant, the key's tenant or the key cannot be looked up now) |
@@ -485,6 +485,23 @@ a batch. 409 `no_callback` (no callback URL), `not_done` (not ended yet)
 or `delivery_pending` (still being delivered), 410 `expired`. The tenant
 panel's **Callbacks** page lists the deliveries by state and has the
 same button.
+
+Before the first callback job, check your receiver with a test delivery:
+
+```bash
+curl -X POST -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' \
+  -d '{"url":"https://erp.example.com/hooks/invocheck"}' "$BASE/api/v1/callbacks/test"
+# 200 {"url":"...","id":"test_…","delivered":true,"status":200,"duration_ms":84,
+#      "body":"{\"event\":\"test\",…}","timestamp":1765267200,"signature":"v1=…"}
+```
+
+It is sent at once, signed like a job's delivery, without retries; the
+request has `X-Invocheck-Test` in place of `X-Invocheck-Job` and a body
+with `"event":"test"` (answer it 2xx, do not treat it as a job). A
+refusal or no answer is still 200, with `delivered` false, `status` and
+`error`. 400 `bad_callback_url`, 409 `no_callback_secret`, 429
+`too_many_tests` (5 at once, then one a minute). The **Callbacks** page
+of the panel has the same form.
 
 ### Verifying the signature in Go
 

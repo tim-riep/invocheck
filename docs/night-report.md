@@ -834,3 +834,25 @@ PostgreSQL), `TestSellerContacts`, `TestSellerContactsAPI` (App),
 Isolationstest der Mandanten, OpenAPI-Tests. Offen: Kontakte nach der
 Kennung des Verkäufers (BT-29/BT-31) statt des Namens; kein Import als
 CSV.
+
+## Callback-Empfänger testen (2026-12-09)
+
+Gewählt, weil eine offene Lücke der Callbacks („kein Test-Callback auf
+Knopfdruck“) jede neue ERP-Anbindung trifft: Bisher sah ein Mandant erst
+nach der ersten echten Prüfung, ob sein Empfänger erreichbar ist, die
+Signatur richtig prüft und mit 2xx antwortet, und bei einem Fehler erst
+nach den Wiederholungen. Neu: `POST /api/v1/callbacks/test` mit
+`{"url"}` und ein Formular auf der Seite **Callbacks** (alle Benutzer)
+senden sofort eine signierte Testzustellung mit `X-Invocheck-Test` und
+einem kleinen Body (`"event":"test"`), ohne Job und ohne Wiederholung,
+über denselben Schutz wie die Jobs (Secret, SSRF-Wächter, Hosts des
+Mandanten), und zeigen Status, Dauer, Fehler und das Gesendete mit
+Zeitstempel und Signatur zum Vergleich. 400 `bad_callback_url`, 409
+`no_callback_secret`, 429 `too_many_tests` (5 auf einmal, dann einer je
+Minute, auf PostgreSQL über die Gateways gezählt). Audit-Log
+`callback.test` (URL ohne Query). Keine Migration. Tests:
+`TestTestDelivery` (Callback: Signatur, Kopfzeilen, Ablehnung, keine
+Antwort, Limit, Wächter, Hosts, ohne Secret, deaktivierter Mandant),
+`TestCallbackTest` (App: Panel, API, Audit, Limit), OpenAPI-Tests.
+Offen: kein Verlauf der einzelnen Versuche echter Zustellungen.
+

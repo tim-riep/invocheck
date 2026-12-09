@@ -378,6 +378,14 @@ Wiederholungen, solange die Prüfung im Puffer liegt; im Panel geht das
 auf der Seite **Callbacks** (Liste nach Zustand) und auf der Seite der
 Prüfung.
 
+Vor dem ersten Callback-Job lässt sich der Empfänger testen: Auf der Seite
+**Callbacks** unter „Empfänger testen“ die URL eingeben, oder
+`curl -X POST -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' -d '{"url":"https://erp.example.com/hook"}' $BASE/api/v1/callbacks/test`.
+Der Server sendet sofort eine signierte Testzustellung (Kopfzeile
+`X-Invocheck-Test`, Body mit `"event":"test"`, keine Wiederholung) und
+zeigt Status, Dauer, Fehler und das Gesendete mit Signatur. Fünf Tests
+auf einmal, danach einer je Minute; Audit-Log `callback.test`.
+
 ### 3.4 Stapel (Batch)
 
 Viele Rechnungen auf einmal, als ZIP oder Formular mit mehreren Dateien;
@@ -546,7 +554,7 @@ Telefon und im dunklen Farbschema.
 | Stapel | alle | ZIP oder mehrere Dateien hochladen; Ergebnis je Datei, CSV, JSON, Zusammenfassung |
 | Archiv | alle | archivierte Prüfungen (siehe 6.1) mit Download |
 | Statistik | alle | die eigenen Zahlen (Kapitel 5), CSV-Export |
-| Callbacks | alle | die Callbacks der Prüfungen und Stapel nach Zustand (fehlgeschlagen, wird zugestellt, zugestellt) mit Versuchen und letztem Fehler; erneut zustellen (3.3) |
+| Callbacks | alle | die Callbacks der Prüfungen und Stapel nach Zustand (fehlgeschlagen, wird zugestellt, zugestellt) mit Versuchen und letztem Fehler; erneut zustellen, Empfänger testen (3.3) |
 | API | alle | die API-Referenz mit der Basis-URL des Mandanten |
 | Konto | alle | eigenes Passwort ändern, Zwei-Faktor-Anmeldung einrichten oder ausschalten, neue Wiederherstellungscodes (2.2) |
 | Benutzer, API-Schlüssel, Callback-Geheimnis | Inhaber | siehe Kapitel 2 und 3.3 |
@@ -948,7 +956,7 @@ E-Mail-Adressen.
 | 503 `no_worker`, `/readyz` 503 | Gateway erreicht keinen Worker: Admin-Panel **Worker**, gemeinsames Geheimnis `workers.shared_secret` prüfen |
 | Jobs bleiben `queued` | Prüfplätze belegt, Limit „gleichzeitig“ des Mandanten erreicht oder kein Worker; Admin-Panel **Server** und `invocheck_jobs_oldest_queued_age_seconds` |
 | 410 `expired` | Pufferzeit abgelaufen; Pufferzeit erhöhen oder Aufbewahrung einschalten |
-| Callback kommt nicht an | Panel **Callbacks** oder `GET /jobs/{id}` zeigt unter `callback` Zustand, Versuche und letzten Fehler; nach der Behebung erneut zustellen (3.3); häufig: Ziel nicht öffentlich oder nicht `https`, Empfänger antwortet nicht mit 2xx |
+| Callback kommt nicht an | Panel **Callbacks** oder `GET /jobs/{id}` zeigt unter `callback` Zustand, Versuche und letzten Fehler; „Empfänger testen“ zeigt die Antwort sofort; nach der Behebung erneut zustellen (3.3); häufig: Ziel nicht öffentlich oder nicht `https`, Empfänger antwortet nicht mit 2xx |
 | 400 `no_callback_secret` | Callback-Geheimnis fehlt (3.3) |
 | E-Mail wird nicht abgeholt | Panel **E-Mail**: letzte Abfrage und Fehler; Mailserver privat oder ohne TLS (siehe 3.5); `mail.enabled` |
 | Statistik leer oder verzögert | Ereignisse kommen in Paketen alle 10 s; Admin-Panel **Messung** zeigt wartende Ereignisse und den letzten Zustellfehler zum Messserver |
