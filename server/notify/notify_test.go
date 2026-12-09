@@ -224,6 +224,14 @@ func TestNotify(t *testing.T) {
 	if got := len(be.received()); got != 3 {
 		t.Fatalf("mails after the mailbox failed again: %d", got)
 	}
+	// It goes on failing with other words: not mailed again (review BW2).
+	d.MailPolled(ctx, tn.ID, "IMAP: read tcp 10.0.0.1:41234->192.0.2.1:993: i/o timeout", d.Now())
+	n.Sweep(ctx)
+	d.MailPolled(ctx, tn.ID, "IMAP: read tcp 10.0.0.1:41299->192.0.2.1:993: i/o timeout", d.Now())
+	n.Sweep(ctx)
+	if got := len(be.received()); got != 3 {
+		t.Fatalf("mails while the mailbox fails with changing errors: %d", got)
+	}
 
 	// Off: nothing is sent.
 	d.SetTenantNotify(ctx, tn.ID, store.NotifyOff, nil)

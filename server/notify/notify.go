@@ -9,10 +9,8 @@ package notify
 import (
 	"bytes"
 	"context"
-	"crypto/sha256"
 	"crypto/tls"
 	"crypto/x509"
-	"encoding/hex"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -272,9 +270,11 @@ func (n *Notifier) Events(ctx context.Context, t *store.Tenant) ([]Event, error)
 		return nil, err
 	}
 	if a != nil && a.Enabled && a.LastError != "" {
-		h := sha256.Sum256([]byte(a.LastError))
+		// One event while the mailbox fails, whatever the error says: the
+		// text changes from poll to poll (a client port, a server's
+		// message), and each change would mail again (review BW2).
 		evs = append(evs, Event{
-			Key:  KindMail + ":" + hex.EncodeToString(h[:8]),
+			Key:  KindMail + ":failing",
 			Kind: KindMail,
 			Text: fmt.Sprintf(pick("The e-mail ingestion cannot fetch the mails of %s: %s",
 				"Der E-Mail-Eingang kann die Mails von %s nicht abholen: %s"), a.Username, oneLine(a.LastError)),
