@@ -791,12 +791,19 @@ paths:
         contact says auto_mail false. A seller is matched by its name in
         the invoice (BT-27), ignoring case and runs of spaces. Only where
         the platform's SMTP server is set.
+      parameters:
+        - name: format
+          in: query
+          description: csv for a CSV file (also with Accept text/csv) that POST /seller-contacts/import takes back.
+          schema: {type: string, enum: [json, csv]}
       responses:
         "200":
           description: The contacts.
           content:
             application/json:
               schema: {$ref: "#/components/schemas/SellerContactList"}
+            text/csv:
+              schema: {type: string, description: "Columns seller, email, auto_mail (yes or no), updated_by, updated_at."}
         "401": {$ref: "#/components/responses/Unauthorized"}
         "403": {$ref: "#/components/responses/Forbidden"}
         "429": {$ref: "#/components/responses/TooManyRequests"}
@@ -830,6 +837,53 @@ paths:
         "403": {$ref: "#/components/responses/Forbidden"}
         "409":
           description: The tenant has 2000 seller contacts (too_many_contacts).
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "429": {$ref: "#/components/responses/TooManyRequests"}
+        "500": {$ref: "#/components/responses/InternalError"}
+  /api/v1/seller-contacts/import:
+    post:
+      operationId: importSellerContacts
+      tags: [jobs]
+      summary: Import seller contacts from a CSV file
+      description: >-
+        Sets the contacts of a CSV file (at most 1 MiB), each as PUT
+        /seller-contacts would: a header row names the columns seller
+        (also name, Verkäufer), email (also e-mail, address, Adresse) and
+        auto_mail (also automatic, automatisch; yes/no, true/false, 1/0,
+        ja/nein, empty yes), in any order, others ignored; separated by
+        commas, semicolons or tabs. A later row of the same seller wins.
+        All or nothing: a line that cannot be imported (400 bad_csv with
+        the lines) or more than 2000 contacts (409 too_many_contacts)
+        leave every contact as it was. Contacts not in the file stay.
+        Recorded in the audit log (seller_contact.import).
+      requestBody:
+        required: true
+        content:
+          text/csv:
+            schema: {type: string}
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: {type: string, format: binary}
+      responses:
+        "200":
+          description: Imported.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/SellerContactImport"}
+        "400":
+          description: Not a CSV file of seller contacts, or lines of it that cannot be imported (bad_csv; nothing imported).
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/SellerContactImportError"}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "409":
+          description: The tenant would have more than 2000 seller contacts (too_many_contacts; nothing imported).
           content:
             application/json:
               schema: {$ref: "#/components/schemas/Error"}
@@ -1785,6 +1839,32 @@ components:
         auto_mail: {type: boolean, description: false if the seller is left out of the automatic report mails.}
         updated_by: {type: string, description: Who set it (a user's address, or the API key).}
         updated_at: {type: string, format: date-time}
+    SellerContactImport:
+      type: object
+      required: [added, changed, unchanged]
+      properties:
+        added: {type: integer, description: Contacts added.}
+        changed: {type: integer, description: Contacts of sellers the tenant had that the file changed.}
+        unchanged: {type: integer, description: Contacts the file gives as they were.}
+    SellerContactImportError:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: {type: string}
+            message: {type: string}
+        lines:
+          type: array
+          description: The lines that cannot be imported (at most 20).
+          items:
+            type: object
+            required: [line, message]
+            properties:
+              line: {type: integer}
+              message: {type: string}
     SellerContactList:
       type: object
       required: [contacts]

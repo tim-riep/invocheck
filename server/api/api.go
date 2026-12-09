@@ -201,6 +201,7 @@ func (o Options) routes() []route {
 				rs = append(rs,
 					route{"GET /api/v1/seller-contacts", o.listSellerContacts},
 					route{"PUT /api/v1/seller-contacts", o.putSellerContact},
+					route{"POST /api/v1/seller-contacts/import", o.importSellerContacts},
 					route{"DELETE /api/v1/seller-contacts/{id}", o.deleteSellerContact},
 				)
 			}

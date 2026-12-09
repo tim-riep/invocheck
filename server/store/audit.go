@@ -70,6 +70,7 @@ const (
 	AuditReportMail        = "report.mail"
 	AuditSellerContact     = "seller_contact.set"
 	AuditSellerContactDel  = "seller_contact.delete"
+	AuditSellerContactImp  = "seller_contact.import"
 	AuditDomainChange      = "domain.change"
 	AuditJobDelete         = "job.delete"
 	AuditJobHandled        = "job.handled"

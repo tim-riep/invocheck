@@ -25,6 +25,7 @@ type SellerContactStore interface {
 	SellerContacts(ctx context.Context, tenantID int64) ([]*store.SellerContact, error)
 	SellerContactOf(ctx context.Context, tenantID int64, name string) (*store.SellerContact, error)
 	DeleteSellerContact(ctx context.Context, tenantID int64, id string) (string, error)
+	ImportSellerContacts(ctx context.Context, tenantID int64, rows []store.SellerContactRow, newID func() string, by string) (store.SellerContactImport, error)
 }
 
 // SellerContactRequest is the body of PUT /seller-contacts.
@@ -58,12 +59,22 @@ func sellerContactResponse(c *store.SellerContact) SellerContactResponse {
 	return SellerContactResponse{ID: c.ID, Seller: c.Name, Email: c.Email, AutoMail: !c.NoAutoMail, UpdatedBy: c.UpdatedBy, UpdatedAt: c.UpdatedAt}
 }
 
-// listSellerContacts is GET /seller-contacts.
+// listSellerContacts is GET /seller-contacts: JSON, or with format=csv
+// (or Accept: text/csv) a CSV file that POST /seller-contacts/import
+// takes back.
 func (o Options) listSellerContacts(w http.ResponseWriter, r *http.Request) {
 	t := tenancy.FromContext(r.Context())
 	cs, err := o.SellerContacts.SellerContacts(r.Context(), t.ID)
 	if err != nil {
 		o.internal(w, r, err, "listing seller contacts", "the seller contacts could not be listed", "tenant", t.Slug)
+		return
+	}
+	if f := r.URL.Query().Get("format"); f == "csv" || (f == "" && strings.HasPrefix(r.Header.Get("Accept"), "text/csv")) {
+		h := w.Header()
+		h.Set("Content-Type", "text/csv; charset=utf-8")
+		h.Set("Content-Disposition", `attachment; filename="invocheck-seller-contacts-`+t.Slug+`.csv"`)
+		h.Set("X-Content-Type-Options", "nosniff")
+		WriteSellerContactsCSV(w, cs)
 		return
 	}
 	resp := SellerContactListResponse{Contacts: []SellerContactResponse{}}
@@ -114,6 +125,68 @@ func (o Options) putSellerContact(w http.ResponseWriter, r *http.Request) {
 		status = http.StatusCreated
 	}
 	httpx.JSON(w, status, sellerContactResponse(c))
+}
+
+// ContactsImportResponse is the body of POST /seller-contacts/import.
+type ContactsImportResponse = store.SellerContactImport
+
+// ContactsImportError is the body of a CSV file with lines that cannot
+// be imported: the error and the lines.
+type ContactsImportError struct {
+	httpx.ErrorBody
+	Lines []CSVError `json:"lines"`
+}
+
+// importSellerContacts is POST /seller-contacts/import: a CSV file of
+// contacts (the body, or the field file of a form) sets them all, or
+// none when a line cannot be imported.
+func (o Options) importSellerContacts(w http.ResponseWriter, r *http.Request) {
+	var body io.Reader = r.Body
+	if strings.HasPrefix(r.Header.Get("Content-Type"), "multipart/form-data") {
+		r.Body = http.MaxBytesReader(w, r.Body, MaxContactsCSV+64<<10)
+		f, _, err := r.FormFile("file")
+		if err != nil {
+			httpx.Error(w, http.StatusBadRequest, "bad_request", "the form needs the CSV file in the field file")
+			return
+		}
+		defer f.Close()
+		body = f
+	}
+	t := tenancy.FromContext(r.Context())
+	rows, lines, err := ParseSellerContactsCSV(body)
+	switch {
+	case errors.Is(err, ErrContactsCSV):
+		httpx.Error(w, http.StatusBadRequest, "bad_csv", err.Error())
+		return
+	case err != nil:
+		httpx.Error(w, http.StatusBadRequest, "bad_request", "the CSV file could not be read")
+		return
+	case len(lines) > 0:
+		var b ContactsImportError
+		b.Error.Code, b.Error.Message, b.Lines = "bad_csv", "lines of the CSV file cannot be imported; nothing was imported", lines
+		httpx.JSON(w, http.StatusBadRequest, b)
+		return
+	}
+	by := shareActor(r)
+	res, err := o.SellerContacts.ImportSellerContacts(r.Context(), t.ID, rows, httpx.NewID, by)
+	switch {
+	case errors.Is(err, store.ErrTooManySellerContacts):
+		httpx.Error(w, http.StatusConflict, "too_many_contacts", "at most "+strconv.Itoa(store.MaxSellerContacts)+" seller contacts a tenant; nothing was imported")
+		return
+	case errors.Is(err, store.ErrBadSellerContact):
+		httpx.Error(w, http.StatusBadRequest, "bad_csv", "a seller's name cannot be stored; nothing was imported")
+		return
+	case err != nil:
+		o.internal(w, r, err, "importing seller contacts", "the seller contacts could not be imported", "tenant", t.Slug)
+		return
+	}
+	o.auditContact(r, t.ID, by, store.AuditSellerContactImp, "", ContactsImportDetail(res))
+	httpx.JSON(w, http.StatusOK, res)
+}
+
+// ContactsImportDetail is the audit log's detail of an import.
+func ContactsImportDetail(res store.SellerContactImport) string {
+	return "added=" + strconv.Itoa(res.Added) + " changed=" + strconv.Itoa(res.Changed) + " unchanged=" + strconv.Itoa(res.Unchanged)
 }
 
 // deleteSellerContact is DELETE /seller-contacts/{id}.
