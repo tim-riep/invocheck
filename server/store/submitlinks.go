@@ -39,6 +39,9 @@ type SubmitLink struct {
 	ExpiresAt time.Time
 	Uploads   int64
 	LastUse   *time.Time
+	// ForwardTo is where the valid invoices uploaded through the link
+	// are forwarded ("" nowhere).
+	ForwardTo string
 }
 
 // Live reports whether the link takes uploads at now.
@@ -61,13 +64,13 @@ func SubmitHint(token string) string {
 	return SubmitTokenPrefix + t
 }
 
-const submitLinkCols = `id, tenant_id, name, hint, created_by, created_at, expires_at, uploads, last_upload_at`
+const submitLinkCols = `id, tenant_id, name, hint, created_by, created_at, expires_at, uploads, last_upload_at, forward_to`
 
 func scanSubmitLink(sc interface{ Scan(...any) error }) (*SubmitLink, error) {
 	var l SubmitLink
 	var created, expires int64
 	var last sql.NullInt64
-	if err := sc.Scan(&l.ID, &l.TenantID, &l.Name, &l.Hint, &l.CreatedBy, &created, &expires, &l.Uploads, &last); err != nil {
+	if err := sc.Scan(&l.ID, &l.TenantID, &l.Name, &l.Hint, &l.CreatedBy, &created, &expires, &l.Uploads, &last, &l.ForwardTo); err != nil {
 		return nil, err
 	}
 	l.CreatedAt, l.ExpiresAt = time.Unix(created, 0).UTC(), time.Unix(expires, 0).UTC()
