@@ -107,7 +107,9 @@ func TestSubmitLinks(t *testing.T) {
 	// The checks by origin, in the panel and by the API.
 	sync := f.syncJob(t, "acme")
 	resp, body = b.get("/acme/panel/jobs?origin=link")
-	if strings.Count(body, `href="/acme/panel/jobs/`) < 2 || strings.Contains(body, `href="/acme/panel/jobs/`+sync+`"`) ||
+	// The sync check's row is not listed; a link to it as the first check
+	// of a repeat may be (it can share a second with the link's checks).
+	if strings.Count(body, `href="/acme/panel/jobs/`) < 2 || strings.Contains(body, `href="/acme/panel/jobs/`+sync+`">`) ||
 		!strings.Contains(body, `<option value="link" selected>by a submission link</option>`) {
 		t.Errorf("origin=link: %.5000s", body)
 	}
