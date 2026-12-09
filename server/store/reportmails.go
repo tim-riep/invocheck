@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"strings"
 	"time"
@@ -45,6 +46,15 @@ func (d *DB) AddReportMail(ctx context.Context, tenantID int64, jobID, id, to, b
 	now := d.now()
 	m := &ReportMail{ID: id, TenantID: tenantID, JobID: jobID, To: to, SentBy: by, SentAt: time.Unix(now, 0).UTC()}
 	err := d.tx(ctx, func(tx *dbTx) error {
+		if d.sql.pg {
+			// Mails at once wait for each other, so the bounds hold under
+			// READ COMMITTED as well (SQLite writes one at a time).
+			var id int64
+			err := tx.QueryRowContext(ctx, `SELECT id FROM tenants WHERE id = ? FOR UPDATE`, tenantID).Scan(&id)
+			if err != nil && !errors.Is(err, sql.ErrNoRows) {
+				return err
+			}
+		}
 		var n int
 		if err := tx.QueryRowContext(ctx, `SELECT count(*) FROM jobs WHERE tenant_id = ? AND id = ?`, tenantID, jobID).Scan(&n); err != nil {
 			return err

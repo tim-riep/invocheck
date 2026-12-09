@@ -5,6 +5,8 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -100,5 +102,38 @@ func TestReportMails(t *testing.T) {
 	}
 	if ms, _ := d.ReportMails(ctx, acme.ID, j9); len(ms) != 0 {
 		t.Fatalf("mails of a deleted job: %d", len(ms))
+	}
+}
+
+// Mails at once keep the job's bound, also on PostgreSQL (review CA1).
+func TestReportMailsConcurrent(t *testing.T) {
+	d := open(t)
+	ctx := context.Background()
+	acme, _ := d.CreateTenant(ctx, "acme", "")
+	id := fmt.Sprintf("job%023d", 1)
+	if err := d.CreateJob(ctx, &Job{ID: id, TenantID: acme.ID, Mode: ModeSync, State: StateDone, HTML: true, ExpiresAt: time.Now().Add(48 * time.Hour)}); err != nil {
+		t.Fatal(err)
+	}
+	var sent atomic.Int32
+	var wg sync.WaitGroup
+	for i := range 8 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for k := range 4 {
+				_, err := d.AddReportMail(ctx, acme.ID, id, fmt.Sprintf("m%d-%d", i, k), "s@x.test", "")
+				switch {
+				case err == nil:
+					sent.Add(1)
+				case !errors.Is(err, ErrTooManyReportMails):
+					t.Error(err)
+					return
+				}
+			}
+		}()
+	}
+	wg.Wait()
+	if n := sent.Load(); n != MaxReportMailsPerJob {
+		t.Fatalf("%d mails recorded, want %d", n, MaxReportMailsPerJob)
 	}
 }
