@@ -21,7 +21,7 @@ func TestReminderMail(t *testing.T) {
 			Invoice: store.Invoice{Number: "R-1", Seller: "ACME\nBcc: x", Amount: "10.00", Currency: "EUR"}}},
 		{ID: "j2", InputName: "scan.pdf"},
 	}
-	r := n.Reminder("en", "beta", "Beta GmbH", "ann@beta.test", js, 5)
+	r := n.Reminder("en", "beta", "Beta GmbH", "ann@beta.test", js, 5, false, nil, 0)
 	if r.To != "ann@beta.test" || !r.Automatic || r.Subject != "invocheck: 5 open checks of Beta GmbH" {
 		t.Errorf("mail %+v", r)
 	}
@@ -33,7 +33,7 @@ func TestReminderMail(t *testing.T) {
 			t.Errorf("no %q in\n%s", want, r.Text)
 		}
 	}
-	r = New(Options{}).Reminder("de", "beta", "Beta GmbH", "ann@beta.test", js[:1], 1)
+	r = New(Options{}).Reminder("de", "beta", "Beta GmbH", "ann@beta.test", js[:1], 1, false, nil, 0)
 	if r.Subject != "invocheck: 1 offene Prüfung von Beta GmbH" || !strings.Contains(r.Text, "1 Prüfung von Beta GmbH in invocheck ist Ihnen zugewiesen") ||
 		!strings.Contains(r.Text, "ungültig, Prüfung j1 (seit 2026-12-07)\n") || strings.Contains(r.Text, "weitere") || strings.Contains(r.Text, "https://") {
 		t.Errorf("German mail %+v", r)
@@ -61,7 +61,7 @@ func TestReminderSweep(t *testing.T) {
 	d.CreateUser(ctx, tn.ID, "cyd@acme.example", "h", store.RoleMember) // does not want it
 	dan, _ := d.CreateUser(ctx, tn.ID, "dan@acme.example", "h", store.RoleMember)
 	for _, u := range []*store.User{ann, bob, dan} {
-		d.SetUserReminder(ctx, tn.ID, u.ID, true)
+		d.SetUserReminder(ctx, tn.ID, u.ID, store.ReminderMine)
 	}
 	for i, who := range []string{"ann", "ann", "cyd", "dan"} {
 		id := fmt.Sprintf("%026d", i+1)
@@ -121,10 +121,93 @@ func TestReminderSweep(t *testing.T) {
 	}
 	// Turned off: no reminder, though a check is open again.
 	d.ClearHandled(ctx, tn.ID, fmt.Sprintf("%026d", 2))
-	d.SetUserReminder(ctx, tn.ID, ann.ID, false)
+	d.SetUserReminder(ctx, tn.ID, ann.ID, store.ReminderOff)
 	now = time.Date(2026, 12, 15, 7, 0, 0, 0, time.UTC)
 	n.Sweep(ctx)
 	if got := mails(); len(got) != 2 {
 		t.Fatalf("mails after turning it off: %v", got)
+	}
+}
+
+// With the open invalid checks assigned to nobody, the reminder names
+// them after the user's own, with their links and the link to the list;
+// with none of its own it says so and takes its subject from them; in
+// German as well.
+func TestReminderMailUnassigned(t *testing.T) {
+	n := New(Options{PanelURL: "https://p.test/{tenant}/panel/"})
+	at := time.Date(2026, 12, 7, 9, 0, 0, 0, time.UTC)
+	mine := []*store.Job{{ID: "j1", Assignee: &store.Assignee{At: at}, InputName: "a.xml"}}
+	ujs := []*store.Job{
+		{ID: "u1", Summary: store.Summary{Verdict: "invalid", Invoice: store.Invoice{Number: "R-7", Seller: "Zeta"}}},
+		{ID: "u2", InputName: "b.xml"},
+	}
+	r := n.Reminder("en", "beta", "Beta GmbH", "bob@beta.test", mine, 1, true, ujs, 4)
+	if r.Subject != "invocheck: 1 open check of Beta GmbH" {
+		t.Errorf("subject %q", r.Subject)
+	}
+	for _, want := range []string{"1 check of Beta GmbH in invocheck is assigned to you", "- a.xml, Check j1 (since 2026-12-07)\n",
+		"4 invalid checks of Beta GmbH are assigned to nobody and not handled yet, the oldest first:\n\n- R-7, Zeta, invalid, Check u1\n  https://p.test/beta/panel/jobs/u1\n- b.xml, Check u2\n",
+		"- and 2 more\n", "The open invalid checks without anyone responsible in the panel:\nhttps://p.test/beta/panel/jobs?assignee=none&handled=no&verdict=invalid",
+		"or invalid checks to nobody"} {
+		if !strings.Contains(r.Text, want) {
+			t.Errorf("no %q in\n%s", want, r.Text)
+		}
+	}
+	r = n.Reminder("en", "beta", "Beta GmbH", "bob@beta.test", nil, 0, true, ujs[:1], 1)
+	if r.Subject != "invocheck: 1 open invalid check of Beta GmbH without anyone responsible" ||
+		!strings.Contains(r.Text, "No check of Beta GmbH in invocheck is assigned to you and not handled.") ||
+		!strings.Contains(r.Text, "1 invalid check of Beta GmbH is assigned to nobody") || strings.Contains(r.Text, "assignee=me") {
+		t.Errorf("mail %+v", r)
+	}
+	r = New(Options{}).Reminder("de", "beta", "Beta GmbH", "bob@beta.test", nil, 0, true, ujs, 2)
+	if r.Subject != "invocheck: 2 offene ungültige Prüfungen von Beta GmbH ohne Zuständigen" ||
+		!strings.Contains(r.Text, "2 ungültige Prüfungen von Beta GmbH sind niemandem zugewiesen") || strings.Contains(r.Text, "https://") {
+		t.Errorf("German mail %+v", r)
+	}
+}
+
+// A user who chose the checks assigned to nobody gets a reminder of
+// them though none is its own; one who did not gets none; a check
+// assigned or handled is not named any more.
+func TestReminderSweepUnassigned(t *testing.T) {
+	ctx := context.Background()
+	d := openDB(t)
+	be, port := fakeSMTP(t)
+	now := time.Date(2026, 12, 9, 7, 0, 0, 0, time.UTC) // Wednesday
+	d.Now = func() time.Time { return now }
+	n := New(Options{DB: d, SMTP: SMTP{Host: "127.0.0.1", Port: port, Security: "plain", Username: "bot", Password: "pw", From: "invocheck@platform.example"}})
+	tn, _ := d.CreateTenant(ctx, "acme", "Acme GmbH")
+	d.SetTenantLanguage(ctx, tn.ID, "en")
+	ann, _ := d.CreateUser(ctx, tn.ID, "ann@acme.example", "h", store.RoleMember)
+	bob, _ := d.CreateUser(ctx, tn.ID, "bob@acme.example", "h", store.RoleOwner)
+	d.SetUserReminder(ctx, tn.ID, ann.ID, store.ReminderMine)
+	d.SetUserReminder(ctx, tn.ID, bob.ID, store.ReminderUnassigned)
+	for i, verdict := range []string{"invalid", "invalid", "valid"} {
+		id := fmt.Sprintf("%026d", i+1)
+		if err := d.CreateJob(ctx, &store.Job{ID: id, TenantID: tn.ID, Mode: store.ModeSync, State: store.StateDone,
+			ExpiresAt: now.Add(240 * time.Hour), Summary: store.Summary{Verdict: verdict}}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	received := func() []string {
+		var out []string
+		for _, m := range be.received() {
+			out = append(out, strings.Join(m.to, ",")+" "+m.data)
+		}
+		return out
+	}
+	n.Sweep(ctx)
+	got := received()
+	if len(got) != 1 || !strings.HasPrefix(got[0], "bob@acme.example ") ||
+		!strings.Contains(got[0], "Subject: invocheck: 2 open invalid checks of Acme GmbH without anyone") {
+		t.Fatalf("mails on Wednesday: %v", got)
+	}
+	d.AssignJob(ctx, tn.ID, fmt.Sprintf("%026d", 1), "ann@acme.example", "bob@acme.example")
+	d.SetHandled(ctx, tn.ID, fmt.Sprintf("%026d", 2), "bob@acme.example", "")
+	now = time.Date(2026, 12, 10, 7, 0, 0, 0, time.UTC)
+	n.Sweep(ctx)
+	got = received()
+	if len(got) != 2 || !strings.HasPrefix(got[1], "ann@acme.example ") || !strings.Contains(got[1], "Subject: invocheck: 1 open check of Acme GmbH") {
+		t.Fatalf("mails on Thursday: %v", got)
 	}
 }

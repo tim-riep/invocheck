@@ -121,6 +121,15 @@ func (n *Notifier) MyChecksLink(slug string) string {
 	return strings.TrimRight(strings.ReplaceAll(n.o.PanelURL, "{tenant}", slug), "/") + "/jobs?assignee=me&handled=no"
 }
 
+// UnassignedLink is the address of the tenant panel's list of the open
+// invalid checks assigned to nobody ("" without notify.panel_url).
+func (n *Notifier) UnassignedLink(slug string) string {
+	if n == nil || n.o.PanelURL == "" {
+		return ""
+	}
+	return strings.TrimRight(strings.ReplaceAll(n.o.PanelURL, "{tenant}", slug), "/") + "/jobs?assignee=none&handled=no&verdict=invalid"
+}
+
 // JobLink is the address of the page of the tenant's check in its
 // panel ("" if the server has no panel address, notify.panel_url).
 func (n *Notifier) JobLink(slug, id string) string {

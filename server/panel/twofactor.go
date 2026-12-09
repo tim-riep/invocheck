@@ -173,10 +173,12 @@ func (p *Panel) loginCode(w http.ResponseWriter, r *http.Request, rq *request, s
 type account struct {
 	Password bool // the user has a password (not single sign-on only)
 	// Reminders: the server mails reminders (a tenant's user, with
-	// notify.*); Reminder: the user wants them.
-	Reminders, Reminder bool
-	TwoFactor           bool
-	Codes               int // recovery codes left
+	// notify.*); Reminder: what the user wants (store.ReminderOff,
+	// ReminderMine or ReminderUnassigned).
+	Reminders bool
+	Reminder  int
+	TwoFactor bool
+	Codes     int // recovery codes left
 	// While a second factor is set up: the secret, grouped, and its
 	// otpauth URI.
 	Secret string
@@ -253,15 +255,22 @@ func (p *Panel) accountPage(w http.ResponseWriter, r *http.Request, rq *request,
 	p.accountView(w, rq, s, http.StatusOK, "", "", nil)
 }
 
-// setReminder turns the user's own reminder of its open checks on or
-// off (a user of a tenant, with notify.*).
+// setReminder sets the user's own reminder: off, of its open checks
+// ("on" or "mine"), or of those and the open invalid checks assigned to
+// nobody ("unassigned"); a user of a tenant, with notify.*.
 func (p *Panel) setReminder(w http.ResponseWriter, r *http.Request, rq *request, s side) {
 	if p.notify == nil {
 		s.fail(w, rq, http.StatusNotFound, "error.not_found")
 		return
 	}
-	on := r.FormValue("reminder") == "on"
-	err := p.o.DB.SetUserReminder(r.Context(), s.tenantID, rq.session.User.ID, on)
+	level, detail, flash := store.ReminderOff, "reminder off", "account.reminder_off"
+	switch r.FormValue("reminder") {
+	case "on", "mine":
+		level, detail, flash = store.ReminderMine, "reminder on", "account.reminder_on"
+	case "unassigned":
+		level, detail, flash = store.ReminderUnassigned, "reminder on with the checks assigned to nobody", "account.reminder_unassigned_on"
+	}
+	err := p.o.DB.SetUserReminder(r.Context(), s.tenantID, rq.session.User.ID, level)
 	if err != nil {
 		if errors.Is(err, store.ErrNotFound) {
 			s.fail(w, rq, http.StatusForbidden, "error.logged_out")
@@ -269,10 +278,6 @@ func (p *Panel) setReminder(w http.ResponseWriter, r *http.Request, rq *request,
 		}
 		s.internal(w, rq, err)
 		return
-	}
-	detail, flash := "reminder off", "account.reminder_off"
-	if on {
-		detail, flash = "reminder on", "account.reminder_on"
 	}
 	p.record(r, s.tenantID, rq.session.User.Email, store.AuditUserChange, rq.session.User.Email, detail)
 	p.accountView(w, rq, s, http.StatusOK, text(rq.lang, flash), "", nil)

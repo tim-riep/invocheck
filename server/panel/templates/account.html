@@ -10,7 +10,10 @@
 <h2>{{$.T "account.reminder"}}</h2>
 <form class="card" method="post" action="{{$.Base}}/account/reminder">
   <input type="hidden" name="csrf" value="{{$.CSRF}}">
-  <label class="check"><input type="checkbox" name="reminder" value="on"{{if .Reminder}} checked{{end}}> {{$.T "account.reminder_label"}}</label>
+  <p>{{$.T "account.reminder_label"}}</p>
+  <label class="check"><input type="radio" name="reminder" value="off"{{if eq .Reminder 0}} checked{{end}}> {{$.T "account.reminder_none"}}</label>
+  <label class="check"><input type="radio" name="reminder" value="mine"{{if eq .Reminder 1}} checked{{end}}> {{$.T "account.reminder_mine"}}</label>
+  <label class="check"><input type="radio" name="reminder" value="unassigned"{{if eq .Reminder 2}} checked{{end}}> {{$.T "account.reminder_unassigned"}}</label>
   <button type="submit">{{$.T "account.reminder_save"}}</button>
 </form>
 {{end}}
