@@ -23,6 +23,9 @@ var assignedTexts = map[string]map[string]string{
 		"invalid":   "invalid",
 		"reject":    "rejected",
 		"unchecked": "not checked",
+		"subjectN":  "%d checks assigned to you",
+		"introN":    "%s assigned these %d checks of %s to you in invocheck.",
+		"openN":     "Your open checks in the panel:",
 	},
 	"de": {
 		"subject":   "Prüfung der Rechnung %s Ihnen zugewiesen",
@@ -39,6 +42,9 @@ var assignedTexts = map[string]map[string]string{
 		"invalid":   "ungültig",
 		"reject":    "abgewiesen",
 		"unchecked": "nicht geprüft",
+		"subjectN":  "%d Prüfungen Ihnen zugewiesen",
+		"introN":    "%s hat Ihnen diese %d Prüfungen von %s in invocheck zugewiesen.",
+		"openN":     "Ihre offenen Prüfungen im Panel:",
 	},
 }
 
@@ -82,6 +88,57 @@ func Assigned(lang, sender, to, by string, j *store.Job, link string) Report {
 		fmt.Fprintf(&b, "\n%s\n%s\n", assignedText(lang, "open"), link)
 	}
 	return Report{To: to, Sender: sender, Subject: line(subject), Text: b.String(), Automatic: true}
+}
+
+// AssignedMany is the mail that tells a user of the tenant that by
+// assigned the checks js to it at once, in the tenant panel's bulk
+// action: a line per check with the invoice's number, seller, amount and
+// result, and a link to the user's open checks (list "" none). With a
+// single check it is Assigned with link the check's page (one "" none).
+func AssignedMany(lang, sender, to, by string, js []*store.Job, list, one string) Report {
+	if len(js) == 1 {
+		return Assigned(lang, sender, to, by, js[0], one)
+	}
+	var b strings.Builder
+	b.WriteString(assignedText(lang, "introN", line(by), len(js), line(sender)))
+	b.WriteString("\n\n")
+	for _, j := range js {
+		inv := j.Summary.Invoice
+		var parts []string
+		for _, s := range []string{inv.Number, inv.Seller} {
+			if s != "" {
+				parts = append(parts, line(s))
+			}
+		}
+		if inv.Amount != "" {
+			parts = append(parts, line(strings.TrimSpace(inv.Amount+" "+inv.Currency)))
+		}
+		if v := j.Summary.Verdict; v != "" {
+			if t := assignedText(lang, v); t != "" {
+				v = t
+			}
+			parts = append(parts, line(v))
+		}
+		if len(parts) == 0 && j.InputName != "" {
+			parts = append(parts, line(j.InputName))
+		}
+		parts = append(parts, assignedText(lang, "check")+" "+j.ID)
+		fmt.Fprintf(&b, "- %s\n", strings.Join(parts, ", "))
+	}
+	if list != "" {
+		fmt.Fprintf(&b, "\n%s\n%s\n", assignedText(lang, "openN"), list)
+	}
+	return Report{To: to, Sender: sender, Subject: line(assignedText(lang, "subjectN", len(js))), Text: b.String(), Automatic: true}
+}
+
+// MyChecksLink is the address of the tenant panel's list of the user's
+// own open checks ("" if the server has no panel address,
+// notify.panel_url).
+func (n *Notifier) MyChecksLink(slug string) string {
+	if n == nil || n.o.PanelURL == "" {
+		return ""
+	}
+	return strings.TrimRight(strings.ReplaceAll(n.o.PanelURL, "{tenant}", slug), "/") + "/jobs?assignee=me&handled=no"
 }
 
 // JobLink is the address of the page of the tenant's check in its

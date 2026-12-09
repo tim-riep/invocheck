@@ -32,3 +32,27 @@ func TestAssigned(t *testing.T) {
 		t.Error("JobLink")
 	}
 }
+
+func TestAssignedMany(t *testing.T) {
+	js := []*store.Job{
+		{ID: "j1", Summary: store.Summary{Verdict: "invalid", Invoice: store.Invoice{Number: "R-1", Seller: "ACME\nBcc: x", Amount: "10.00", Currency: "EUR"}}},
+		{ID: "j2", InputName: "scan.pdf"},
+	}
+	r := AssignedMany("de", "Beta GmbH", "ann@beta.test", "bob@beta.test", js, "https://p.test/beta/panel/jobs?assignee=me&handled=no", "")
+	if r.To != "ann@beta.test" || !r.Automatic || r.Subject != "2 Prüfungen Ihnen zugewiesen" {
+		t.Errorf("mail %+v", r)
+	}
+	for _, want := range []string{"bob@beta.test hat Ihnen diese 2 Prüfungen von Beta GmbH", "- R-1, ACME Bcc: x, 10.00 EUR, ungültig, Prüfung j1\n",
+		"- scan.pdf, Prüfung j2\n", "Ihre offenen Prüfungen im Panel:\nhttps://p.test/beta/panel/jobs?assignee=me&handled=no"} {
+		if !strings.Contains(r.Text, want) {
+			t.Errorf("no %q in\n%s", want, r.Text)
+		}
+	}
+	if one := AssignedMany("en", "Beta", "ann@beta.test", "bob@beta.test", js[:1], "list", "https://p.test/j1"); one.Subject != "Check of invoice R-1 assigned to you" ||
+		!strings.Contains(one.Text, "https://p.test/j1") {
+		t.Errorf("one check: %+v", one)
+	}
+	if (*Notifier)(nil).MyChecksLink("beta") != "" || New(Options{PanelURL: "https://p.test/{tenant}/panel/"}).MyChecksLink("beta") != "https://p.test/beta/panel/jobs?assignee=me&handled=no" {
+		t.Error("MyChecksLink")
+	}
+}
