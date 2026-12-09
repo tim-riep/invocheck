@@ -250,19 +250,19 @@ func (o Options) mailJob(w http.ResponseWriter, r *http.Request) {
 			httpx.Error(w, http.StatusBadRequest, "bad_request", "submit_link: this server has no submission links")
 			return
 		}
-		if !Mailable(j, o.ReportMails.CurrentTime()) {
-			httpx.Error(w, http.StatusConflict, "no_html", "the job has no HTML report to mail (it failed, or html=0)")
-			return
-		}
-		var err error
-		link, err = MailSubmitLink(r, o.SubmitLinks, SubmitURL(o.ShareURL), t.Slug, j, &req, by, o.ReportMails.CurrentTime())
-		switch {
-		case errors.Is(err, store.ErrTooManySubmitLinks):
-			httpx.Error(w, http.StatusConflict, "too_many_links", "the tenant has too many submission links; delete those no longer used")
-			return
-		case err != nil:
-			o.internal(w, r, err, "creating a submission link", "the submission link could not be created", "job_id", j.ID)
-			return
+		// A job that cannot be mailed gets no link; MailReport answers
+		// why (not done yet, or no HTML report).
+		if Mailable(j, o.ReportMails.CurrentTime()) {
+			var err error
+			link, err = MailSubmitLink(r, o.SubmitLinks, SubmitURL(o.ShareURL), t.Slug, j, &req, by, o.ReportMails.CurrentTime())
+			switch {
+			case errors.Is(err, store.ErrTooManySubmitLinks):
+				httpx.Error(w, http.StatusConflict, "too_many_links", "the tenant has too many submission links; delete those no longer used")
+				return
+			case err != nil:
+				o.internal(w, r, err, "creating a submission link", "the submission link could not be created", "job_id", j.ID)
+				return
+			}
 		}
 	}
 	m, err := MailReport(r.Context(), o.Notify, o.Jobs, o.ReportMails, sender, j, req, by)

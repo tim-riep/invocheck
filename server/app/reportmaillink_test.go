@@ -9,6 +9,7 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/emersion/go-smtp"
 
@@ -116,8 +117,32 @@ func TestReportMailSubmitLink(t *testing.T) {
 	if _, text, _ := readMail(t, ms[len(ms)-1].data); !mailSubmitLink.MatchString(text) {
 		t.Errorf("API mail without a link:\n%s", text)
 	}
-	if ls, _ := f.db.SubmitLinks(ctx, acme.ID); len(ls) != 2 || !strings.HasPrefix(ls[0].CreatedBy, "api key ") {
-		t.Errorf("links after the API: %+v", ls)
+	// Both links may be of the same second, in any order.
+	if ls, _ := f.db.SubmitLinks(ctx, acme.ID); len(ls) != 2 || !strings.HasPrefix(ls[0].CreatedBy+ls[1].CreatedBy, "api key ") &&
+		!strings.HasPrefix(ls[1].CreatedBy+ls[0].CreatedBy, "api key ") {
+		t.Errorf("links after the API: %d", len(ls))
+	}
+
+	// A job not done yet: 409 not_done, and no link (review BZ2).
+	queued := "queuedjobqueuedjobqueuedjo"
+	if err := f.db.CreateJob(ctx, &store.Job{ID: queued, TenantID: acme.ID, Mode: store.ModePoll, State: store.StateQueued,
+		HTML: true, ExpiresAt: f.db.CurrentTime().Add(time.Hour)}); err != nil {
+		t.Fatal(err)
+	}
+	req, _ := http.NewRequest("POST", f.URL+"/acme/api/v1/jobs/"+queued+"/mail", strings.NewReader(`{"to":"s@x.test","submit_link":true}`))
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Authorization", "Bearer "+f.keys["acme"])
+	qresp, err := f.Client().Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	qbody, _ := io.ReadAll(qresp.Body)
+	qresp.Body.Close()
+	if qresp.StatusCode != http.StatusConflict || !strings.Contains(string(qbody), "not_done") || qresp.Header.Get("Retry-After") == "" {
+		t.Errorf("queued job: %s %s", qresp.Status, qbody)
+	}
+	if ls, _ := f.db.SubmitLinks(ctx, acme.ID); len(ls) != 2 {
+		t.Errorf("links after a queued job: %d", len(ls))
 	}
 
 	// The SMTP server is gone: no link is left, by the API or the panel.
