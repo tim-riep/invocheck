@@ -643,7 +643,8 @@ Adresse auf einmal, dann eine je Sekunde; 30 Uploads je Link, dann einer
 je Minute; höchstens 100 Links je Mandant. Audit-Log
 `submit_link.create`, `submit_link.delete`. Migration 0031. Tests:
 `TestSubmitLinks` (Store, auch PostgreSQL; App: ganzer Ablauf, fremder
-Mandant, Mitglied, Ablauf, Löschen), `TestLogPath`. Offen: keine API
-für die Links, kein Filter „über Link“ in der Liste der Prüfungen,
-keine Weiterleitung der gültigen Einreichungen an die Adresse des
+Mandant, Mitglied, Ablauf, Löschen, Filter), `TestLogPath`. Dazu filtert
+die Liste der Prüfungen (Panel und API `origin=direct|mail|link`) nach
+dem Eingang, und die Prüfung der API nennt ihn (`origin`). Offen: keine
+API für die Links, keine Weiterleitung der gültigen Einreichungen an die Adresse des
 E-Mail-Eingangs.

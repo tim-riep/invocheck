@@ -1928,7 +1928,9 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   upload); a client address gets 60 requests at once and one a second,
   a link 30 uploads at once and one a minute; the page is the panel's
   layout without its navigation, `no-referrer`, `noindex`, no caching;
-  panel only (no API), and only where share links are on. Audit log
+  the links are managed in the panel only (no API), and only where
+  share links are on; the checks list (panel and API) filters by origin
+  (`origin=direct|mail|link`) and the API's job has `origin`. Audit log
   `submit_link.create`, `submit_link.delete`. Migration 0031.
 - Sellers: the panel's Sellers page, `sellers.csv` and `GET
   /api/v1/sellers` group the tenant's done jobs in the buffer by
