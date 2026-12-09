@@ -1135,7 +1135,9 @@ above), sets the IMAP and SMTP servers of the provider
 (`outlook.office365.com` and `smtp.office365.com`, `imap.gmail.com` and
 `smtp.gmail.com`) and the signed-in address as user name. The folders,
 the interval, the answers and whether the ingestion is on stay as they
-were; a new mailbox starts off, to be checked and turned on. To use a
+were (a sender address set for another mailbox goes, and a forward to
+the connected mailbox's own address is turned off); a new mailbox
+starts off, to be checked and turned on. To use a
 shared mailbox, change the user name to its address after connecting.
 The tokens are fetched with the operator's application from the
 configuration (not with a client of the tenant), so a changed client

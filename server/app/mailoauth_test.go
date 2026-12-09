@@ -12,6 +12,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/tim-riep/invocheck/server/config"
 	"github.com/tim-riep/invocheck/server/mail"
@@ -170,6 +171,60 @@ func TestMailOAuth(t *testing.T) {
 	wantStatus(t, "save by hand", resp, body, 200)
 	if a2, _ := f.db.MailAccount(ctx, acme.ID); a2.OAuthProvider != "" {
 		t.Fatalf("still connected after the server changed: %+v", a2)
+	}
+}
+
+// TestMailOAuthOtherMailbox: connecting another mailbox than the one
+// set up by hand drops the old sender address (the provider would refuse
+// it), and a forward to the newly connected mailbox's own address is
+// turned off, as the form refuses it (review BX2).
+func TestMailOAuthOtherMailbox(t *testing.T) {
+	f := newPanelServer(t, nil, true)
+	ps := httptest.NewTLSServer(&fakeProvider{})
+	defer ps.Close()
+	pr, _ := mail.NewProvider("microsoft", "op-client", "op-secret", "", ps.URL+"/authorize", ps.URL+"/token")
+	keys := seal.NewKeys(f.db, testMaster(t))
+	mp := mail.New(mail.Options{DB: f.db, Jobs: f.jobs, Keys: keys, OAuth: []*mail.Provider{pr}, OAuthClient: ps.Client()})
+	f.pn.SetMail(mp, MailRedirect(testConfig(nil)))
+	ctx := context.Background()
+	acme, _ := f.db.TenantBySlug(ctx, "acme")
+	connect := func(b *browser) {
+		t.Helper()
+		resp, body := b.get("/acme/panel/mail/oauth/start?provider=microsoft")
+		wantStatus(t, "start", resp, body, http.StatusSeeOther)
+		u, _ := url.Parse(resp.Header.Get("Location"))
+		resp, body = b.get("/shared/mail/oauth?" + url.Values{"code": {"c"}, "state": {u.Query().Get("state")}}.Encode())
+		wantStatus(t, "shared return", resp, body, http.StatusSeeOther)
+		resp, body = b.get(resp.Header.Get("Location"))
+		wantStatus(t, "return", resp, body, http.StatusSeeOther)
+	}
+	b := f.browser(t)
+	b.login("acme", "owner@acme.test")
+
+	// The provider names invoices@acme.test (fakeProvider).
+	hand := &store.MailAccount{TenantID: acme.ID, Host: "imap.example.com", Port: 993, Security: store.MailTLS,
+		Username: "old@acme.test", Auth: store.MailAuthPassword, Secret: "pw", Folder: "INBOX", DoneFolder: "Done",
+		Interval: 5 * time.Minute, Reply: store.MailReplyNone, SMTPFrom: "old@acme.test",
+		Forward: store.MailForwardValid, ForwardAddress: "Invoices@acme.test"}
+	if err := f.db.SetMailAccount(ctx, hand); err != nil {
+		t.Fatal(err)
+	}
+	connect(b)
+	a, err := f.db.MailAccount(ctx, acme.ID)
+	if err != nil || a.Username != "invoices@acme.test" || a.SMTPFrom != "" || a.Forward != store.MailForwardNone ||
+		a.ForwardAddress != "Invoices@acme.test" || a.OAuthProvider != "microsoft" {
+		t.Fatalf("after connecting another mailbox: %+v, %v", a, err)
+	}
+
+	// The same mailbox again keeps its sender address and a forward
+	// elsewhere.
+	a.SMTPFrom, a.Forward, a.ForwardAddress = "billing@acme.test", store.MailForwardAll, "ap@acme.test"
+	if err := f.db.SetMailAccount(ctx, a); err != nil {
+		t.Fatal(err)
+	}
+	connect(b)
+	if a, _ = f.db.MailAccount(ctx, acme.ID); a.SMTPFrom != "billing@acme.test" || a.Forward != store.MailForwardAll {
+		t.Fatalf("after connecting the same mailbox again: %+v", a)
 	}
 }
 

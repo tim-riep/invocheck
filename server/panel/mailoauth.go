@@ -161,6 +161,17 @@ func (p *Panel) mailOAuthReturn(w http.ResponseWriter, r *http.Request, rq *requ
 		p.internal(w, rq, err)
 		return
 	}
+	note := ""
+	if !strings.EqualFold(a.Username, g.Email) {
+		// Another mailbox: the sender address of the one before would be
+		// refused by the provider's SMTP server (review BX2).
+		a.SMTPFrom = ""
+	}
+	if a.Forward != store.MailForwardNone && strings.EqualFold(a.ForwardAddress, g.Email) {
+		// The forwards would come back to the mailbox and be checked
+		// again, as the form refuses (review BX2).
+		a.Forward, note = store.MailForwardNone, " forward=none (its address is the mailbox's)"
+	}
 	a.Host, a.Port, a.Security = pr.IMAPHost, pr.IMAPPort, store.MailTLS
 	a.Username, a.Auth, a.Secret = g.Email, store.MailAuthOAuth2, secret
 	a.TokenURL, a.ClientID, a.ClientSecret, a.OAuthProvider = pr.TokenURL, pr.ClientID, "", pr.Name
@@ -172,7 +183,7 @@ func (p *Panel) mailOAuthReturn(w http.ResponseWriter, r *http.Request, rq *requ
 		return
 	}
 	p.o.Log.Info("panel mailbox connected", "tenant", rq.tenant.Slug, "user_id", rq.session.User.ID, "provider", pr.Name)
-	p.audit(rq, store.AuditMailChange, a.Host, fmt.Sprintf("connected with %s: user=%s enabled=%t", pr.Name, a.Username, a.Enabled))
+	p.audit(rq, store.AuditMailChange, a.Host, fmt.Sprintf("connected with %s: user=%s enabled=%t%s", pr.Name, a.Username, a.Enabled, note))
 	if a.Enabled {
 		p.mail.Wake()
 	}
