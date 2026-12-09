@@ -6,7 +6,6 @@ import (
 	"encoding/hex"
 	"errors"
 	"io"
-	"io/fs"
 	"time"
 
 	"github.com/tim-riep/invocheck/server/api"
@@ -103,7 +102,9 @@ func (p *Panel) attemptForward(ctx context.Context, t *tenancy.Tenant, f *store.
 	if data == nil {
 		rc, _, err := p.o.Jobs.Open(ctx, j, jobs.InvoiceFile)
 		if err != nil {
-			fail("reading the invoice: "+err.Error(), errors.Is(err, fs.ErrNotExist))
+			// Not final even if the file is missing: on several gateways
+			// with buffers of their own, another one may hold it.
+			fail("reading the invoice: "+err.Error(), false)
 			return
 		}
 		data, err = io.ReadAll(io.LimitReader(rc, 64<<20))

@@ -168,6 +168,24 @@ func TestSubmitForward(t *testing.T) {
 		t.Errorf("attachments: %d", len(att))
 	}
 
+	// A forward whose check left the buffer fails for good.
+	mb.down.Store(true)
+	resp, body = f.submit(t, link, append(bytes.Clone(valid), "\n<!-- again -->\n"...))
+	if resp.StatusCode != 200 || !strings.Contains(body, "will be passed on to") {
+		t.Fatalf("SMTP down again: %s", resp.Status)
+	}
+	mb.down.Store(false)
+	f.db.Now = func() time.Time { return time.Now().Add(30 * 24 * time.Hour) }
+	f.pn.Forwards(ctx)
+	f.db.Now = time.Now
+	failed, _ := f.db.FailedSubmitForwards(ctx, acme.ID, time.Now(), 10)
+	if len(failed) != 1 || failed[0].Error != "the check is no longer in the buffer" {
+		t.Fatalf("failed forwards: %+v", failed)
+	}
+	if n := len(mb.all()); n != 2 {
+		t.Errorf("mails after an expired forward: %d", n)
+	}
+
 	// The panel changes and clears the address.
 	resp, body = b.post("/acme/panel/links/"+ls[0].ID+"/forward", url.Values{"forward_to": {"x@"}})
 	wantStatus(t, "bad address", resp, body, http.StatusBadRequest)
