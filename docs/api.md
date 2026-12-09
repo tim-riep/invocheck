@@ -299,7 +299,8 @@ curl -sS -H "Authorization: Bearer $KEY" "$API/jobs/$JOB" | jq '{repeat_of, same
 curl -sS -H "Authorization: Bearer $KEY" "$API/jobs?repeat=true" | jq '.jobs[] | {id, repeat_of, invoice}'
 
 # The open invalid checks as a work list; mark one as handled with a note
-# (the panel's users see the mark), or open it again.
+# (the panel's users see the mark), or open it again. A valid check of the
+# same invoice marks the invalid ones before it: handled.corrected_by.
 curl -sS -H "Authorization: Bearer $KEY" "$API/jobs?verdict=invalid&handled=false" | jq '.jobs[] | {id, invoice}'
 curl -sS -X PUT -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
   -d '{"note":"sent back to the supplier"}' "$API/jobs/$JOB/handled"

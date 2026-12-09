@@ -561,7 +561,7 @@ Telefon und im dunklen Farbschema.
 | Einreichungs-Links | Inhaber | Links, über die Lieferanten ohne Konto Rechnungen einreichen (4.1) |
 | E-Mail | Inhaber | E-Mail-Eingang (3.5) |
 | OIDC-Anmeldung | Inhaber | Single Sign-on (2.3), wenn der Administrator es erlaubt |
-| Einstellungen | Inhaber | Sprache der Berichte, Pufferzeit (`48h`, `7d`; höchstens `buffer.max_ttl`), Zwei-Faktor-Pflicht (2.2), Empfänger der Benachrichtigungen (4.3), Wochenbericht und Testmail |
+| Einstellungen | Inhaber | Sprache der Berichte, Pufferzeit (`48h`, `7d`; höchstens `buffer.max_ttl`), Zwei-Faktor-Pflicht (2.2), Empfänger der Benachrichtigungen (4.3), Wochenbericht und Testmail, Erledigung durch korrigierte Rechnungen |
 | Protokoll | Inhaber | das Audit-Log des Mandanten |
 | Datenexport | Inhaber | alle Daten des Mandanten als ZIP (DSGVO) |
 
@@ -597,6 +597,15 @@ Arbeitsliste der Kreditorenbuchhaltung; die CSV hat die Spalten
 /api/v1/jobs/{id}/handled` mit `{"note":"…"}`, `DELETE` öffnet wieder,
 `GET /api/v1/jobs?handled=false` listet die offenen. Beides steht im
 Protokoll (`job.handled`, `job.reopen`).
+
+**Korrigierte Rechnungen.** Schickt der Lieferant die Rechnung
+korrigiert noch einmal (gleiche Kennung des Verkäufers und
+Rechnungsnummer), markiert die gültige Prüfung die offenen ungültigen
+Prüfungen dieser Rechnung als erledigt; die Seite der ungültigen
+Prüfung verlinkt die gültige („korrigiert durch die gültige Prüfung“),
+die API nennt sie in `handled.corrected_by`. Von Hand markierte
+Prüfungen behalten ihre Markierung. Inhaber schalten das unter
+„Einstellungen“ ab.
 
 **Bericht teilen.** Auf der Seite einer fertigen Prüfung erstellt jeder
 Benutzer einen Freigabe-Link (gültig 1 bis 365 Tage, Vorgabe 30, nie

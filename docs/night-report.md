@@ -903,3 +903,22 @@ Formelschutz, der beim Import wieder entfernt wird). API: `POST
 `TestParseSellerContactsCSV` (API), `TestSellerContactsImportAPI`,
 `TestSellerContactsImportPanel` (App). Offen: Kontakte nach der Kennung
 des Verkäufers (BT-29/BT-31) statt des Namens.
+
+## Erledigung durch korrigierte Rechnungen (2026-12-09)
+
+Gewählt, weil die Arbeitsliste „Offene ungültige Prüfungen“ sonst von
+Hand geleert werden muss, auch wenn der Lieferant längst korrigiert hat
+(offener Punkt oben). Neu: Endet eine Prüfung gültig, markiert sie die
+offenen ungültigen und abgewiesenen Prüfungen derselben Rechnung
+(Kennung des Verkäufers und Rechnungsnummer, wie bei Wiederholungen)
+aus der Zeit davor als erledigt, von `check <id>`; in derselben
+Transaktion wie das Ende der Prüfung (asynchron und synchron). Die Seite
+der Prüfung verlinkt die gültige, die API nennt sie
+(`handled.corrected_by`, OpenAPI). Markierungen von Benutzern bleiben;
+eine wieder geöffnete Prüfung markiert erst die nächste gültige.
+Inhaber schalten es unter „Einstellungen“ ab (`no_auto_handle`, im
+Audit der Einstellungen). Keine Migration. Tests:
+`TestHandledByCorrection` (Store, auch PostgreSQL: Reihenfolge,
+Mandant, Benutzer-Markierung, synchron, abgeschaltet; App: API, Liste,
+Seite, Einstellung). Offen: eine Korrektur mit neuer Rechnungsnummer
+wird nicht erkannt.

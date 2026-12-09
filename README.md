@@ -1397,6 +1397,15 @@ job again, a job has `handled` (`at`, `by`, `note`), and `GET
 the checks it dealt with. Marking and opening are in the audit log
 (`job.handled`, `job.reopen`). The mark goes with the job's row.
 
+When the supplier sends the invoice again, corrected, the work list
+clears itself: a valid check of an invoice (the same seller identifier
+and invoice number as for [repeats](#repeated-invoices)) marks the open
+invalid and rejected checks of that invoice before it as handled, by
+"check <id>" (`handled.corrected_by` in the API, a link to the valid
+check on the page). A check a user marked keeps its mark; reopened, it
+stays open until the next valid check. Owners turn this off in
+Settings.
+
 #### E-mail notifications
 
 With `notify.smtp_host` and `notify.from` set, the server mails each
@@ -2058,7 +2067,7 @@ with the key of another tenant 404, as for an unknown or disabled tenant.
 | `GET /{tenant}/api/v1/jobs/{id}/invoice.xml` | The input, as a download (a PDF as `application/pdf`, `<id>.pdf`) |
 | `POST /{tenant}/api/v1/jobs/{id}/mail` | Mails the job's result and HTML report to one address, for example the supplier's (`document.seller_email`); only with `notify.*` set; see [Report mails](#report-mails). `GET .../mails` lists the job's mails |
 | `GET`, `PUT /{tenant}/api/v1/seller-contacts` | The tenant's [seller contacts](#seller-contacts): the address of a seller for its report mails and whether the automatic ones leave it out (`{"seller","email","auto_mail"}`; `PUT` replaces by the seller's name or adds; `format=csv` a CSV file); `POST .../seller-contacts/import` sets those of a CSV file, all or none; `DELETE .../seller-contacts/{id}`; only with `notify.*` set |
-| `PUT`, `DELETE /{tenant}/api/v1/jobs/{id}/handled` | Marks a finished job as [handled](#handled-checks) with an optional `{"note"}` (200 with the mark `{"at","by","note"}`; 409 `not_done` before), or opens it again (204) |
+| `PUT`, `DELETE /{tenant}/api/v1/jobs/{id}/handled` | Marks a finished job as [handled](#handled-checks) with an optional `{"note"}` (200 with the mark `{"at","by","note"}`; 409 `not_done` before), or opens it again (204); a valid check of the same invoice marks the invalid ones before it (`corrected_by`) |
 | `GET`, `PUT /{tenant}/api/v1/auto-mail` | The tenant's [automatic report mails](#report-mails) of invalid checks (`enabled`, `submit_link`, `reply_to`; `since` read only); only with `notify.*` set |
 | `POST /{tenant}/api/v1/submit-links` | Creates a [submission link](#submission-links) for a supplier (`{"name","days"}`; 201 with its `url` once); `GET` lists the tenant's links with their uploads, `DELETE .../submit-links/{id}` deletes one. Only where the links' pages are served (panel with share links) |
 | `DELETE /{tenant}/api/v1/jobs/{id}` | Deletes the job and its files from the buffer: 204 (an archive made by retention stays until its date; files the buffer cannot remove at once, a shared provider out of reach, go with the sweep of files without their job, every six hours) |

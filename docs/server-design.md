@@ -87,6 +87,8 @@ they import from and export to a CSV file, such as an ERP's vendor list.
 Checks can be marked as handled with a note, and the open ones listed
 (section 5, "API, jobs and callbacks"; panel and `PUT
 /api/v1/jobs/{id}/handled`).
+A valid check of an invoice marks the open invalid checks of the same
+invoice as handled (corrected by the supplier; owners can turn it off).
 Repeated invoices are recognised (section 5, "API, jobs and callbacks":
 a check of an invoice the tenant checked before names the first check,
 `repeat=` and `same_as=` filter the checks, and the forward of the
@@ -2106,8 +2108,23 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   the row (deleted or purged together) and the list filters without a
   join; one mark, not a history (the audit log, `job.handled` and
   `job.reopen`, keeps who did what); only done or failed checks (409
-  `not_done`); marking again replaces the mark. No automatic marking
-  (say, by a corrected invoice): what counts as handled is the tenant's.
+  `not_done`); marking again replaces the mark.
+- Handled by correction: a check that ends valid (`FinishJob`, or a
+  synchronous one created done) marks the tenant's open (`handled_at`
+  0) done checks with the verdict invalid or reject, the same counting
+  key and an earlier creation as handled by `check <id>`, in the same
+  transaction (the index of the repeats serves it). Decisions: on by
+  default, as the counting key (seller identifier and invoice number)
+  names one invoice, and a valid one of it means the supplier
+  corrected it; the tenant's owners turn it off (`settings_json`
+  `no_auto_handle`), so a tenant for whom "handled" means more (a
+  credit note booked, say) keeps marking by hand. A user's mark is
+  never replaced, a reopened check is only marked again by a later
+  valid check, the by-text marks the source (`Handled.CorrectedBy`, the
+  API's `corrected_by`) instead of a column of its own, and no audit
+  event is written (the mark names the check; the audit log keeps
+  people's actions). A new invoice number for the correction is not
+  linked: nothing ties it to the invalid one.
 - Weekly summary (`settings_json` `digest`, set by the owners): the
   notify sweep mails it on Monday from 06:00 UTC for the ISO week before,
   once (notice key `digest:2026-W49`, kept while that week is the one
