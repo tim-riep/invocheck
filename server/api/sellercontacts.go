@@ -26,6 +26,7 @@ type SellerContactStore interface {
 	SellerContactOf(ctx context.Context, tenantID int64, name string) (*store.SellerContact, error)
 	DeleteSellerContact(ctx context.Context, tenantID int64, id string) (string, error)
 	ImportSellerContacts(ctx context.Context, tenantID int64, rows []store.SellerContactRow, newID func() string, by string) (store.SellerContactImport, error)
+	AddAudit(ctx context.Context, e *store.AuditEvent) error
 }
 
 // SellerContactRequest is the body of PUT /seller-contacts.
@@ -224,12 +225,12 @@ func (o Options) deleteSellerContact(w http.ResponseWriter, r *http.Request) {
 
 func (o Options) auditContact(r *http.Request, tenantID int64, actor, action, target, detail string) {
 	e := &store.AuditEvent{TenantID: tenantID, Actor: actor, Action: action, Target: target, Detail: detail, IP: httpx.ClientAddr(r)}
-	if err := o.ReportMails.AddAudit(context.WithoutCancel(r.Context()), e); err != nil {
+	if err := o.SellerContacts.AddAudit(context.WithoutCancel(r.Context()), e); err != nil {
 		o.Log.Error("audit log", "action", action, "error", err.Error())
 	}
 }
 
-// contactsOn reports whether the API offers seller contacts.
+// contactsOn reports whether the report mails use the seller contacts.
 func (o Options) contactsOn() bool {
 	return o.Notify != nil && o.ReportMails != nil && o.SellerContacts != nil
 }

@@ -1,11 +1,15 @@
 {{define "content"}}
-<p>{{.T "contact.intro"}}</p>
+<p>{{if .Data.MailOn}}{{.T "contact.intro"}}{{else}}{{.T "contact.intro_nomail"}}{{end}}</p>
 {{$c := .Data.Contact}}
 <form class="card" method="post" action="{{.Base}}/sellers/contacts">
   <input type="hidden" name="csrf" value="{{.CSRF}}">
   <label>{{.T "contact.name"}} <input name="name" value="{{$c.Name}}" maxlength="{{.Data.Max}}" required></label>
+  {{if .Data.MailOn}}
   <label>{{.T "contact.email"}} <input type="email" name="email" value="{{$c.Email}}" maxlength="254"></label>
   <label><input type="checkbox" name="no_auto_mail" value="1"{{if $c.NoAutoMail}} checked{{end}}> {{.T "contact.no_auto_mail"}}</label>
+  {{else}}{{/* kept as they are while report mails cannot be sent */}}
+  <input type="hidden" name="email" value="{{$c.Email}}">{{if $c.NoAutoMail}}<input type="hidden" name="no_auto_mail" value="1">{{end}}
+  {{end}}
   <label>{{.T "contact.assignee"}} <select name="assignee">
     <option value="">{{.T "contact.nobody"}}</option>
     {{range .Assignable}}<option value="{{.Email}}"{{if eq .Email $c.Assignee}} selected{{end}}>{{.Email}}</option>{{end}}

@@ -134,3 +134,26 @@ func TestSellerAssigneeApp(t *testing.T) {
 		t.Fatalf("assigned with nobody responsible: %+v", jn.Assignee)
 	}
 }
+
+// Without the platform's SMTP server the API keeps the seller contacts
+// too, for the responsible users, and the seller's invalid checks are
+// assigned.
+func TestSellerAssigneeNoMail(t *testing.T) {
+	f := newPanelServer(t, nil, true)
+	ctx := context.Background()
+	acme, _ := f.db.TenantBySlug(ctx, "acme")
+	first := f.checkHTML(t, "acme", "../../tests/scenarios/architect-final-fee-attachments/invalid-attachment-filename-ubl.xml", false)
+	j, _ := f.db.Job(ctx, acme.ID, first)
+	var c api.SellerContactResponse
+	body, _ := json.Marshal(map[string]string{"seller": j.Summary.Invoice.Seller, "assignee": "member@acme.test"})
+	if resp := f.apiJSON(t, "PUT", "acme", "/seller-contacts", string(body), &c); resp.StatusCode != 201 || c.Assignee != "member@acme.test" {
+		t.Fatalf("put: %d %+v", resp.StatusCode, c)
+	}
+	if resp := f.apiJSON(t, "POST", "acme", "/jobs/"+first+"/mail", `{}`, nil); resp.StatusCode != 404 {
+		t.Fatalf("report mails without an SMTP server: %d", resp.StatusCode)
+	}
+	id := f.checkHTML(t, "acme", "../../tests/scenarios/architect-final-fee-attachments/invalid-attachment-filename-ubl.xml", false)
+	if j, _ := f.db.Job(ctx, acme.ID, id); j.Assignee == nil || j.Assignee.Email != "member@acme.test" {
+		t.Fatalf("not assigned: %+v", j.Assignee)
+	}
+}

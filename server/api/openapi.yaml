@@ -877,9 +877,10 @@ paths:
         name: POST /jobs/{id}/mail without to and the automatic report
         mails use a seller contact's address instead of the one in the
         invoice, and the automatic report mails leave out a seller whose
-        contact says auto_mail false. A seller is matched by its name in
-        the invoice (BT-27), ignoring case and runs of spaces. Only where
-        the platform's SMTP server is set.
+        contact says auto_mail false (where the platform's SMTP server is
+        set), and a seller's checks that end invalid or rejected are
+        assigned to the contact's assignee. A seller is matched by its
+        name in the invoice (BT-27), ignoring case and runs of spaces.
       parameters:
         - name: format
           in: query
@@ -1959,7 +1960,7 @@ components:
         assignee: {type: string, description: "The address of the enabled user of the tenant responsible for the seller: the seller's checks that end invalid or rejected are assigned to the user (by \"seller contact <name>\"); empty: nobody; absent: as it was. 400 no_such_user if no enabled user has it."}
     SellerContact:
       type: object
-      description: The tenant's contact of a seller (only where report mails can be sent).
+      description: The tenant's contact of a seller.
       required: [id, seller, email, auto_mail, assignee, updated_by, updated_at]
       properties:
         id: {type: string}

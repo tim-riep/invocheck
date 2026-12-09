@@ -56,13 +56,29 @@ func TestSellerContacts(t *testing.T) {
 	b := f.english(t)
 	b.login("acme", "member@acme.test")
 
-	// Without the platform's SMTP server: no contacts.
-	if _, body := b.get("/acme/panel/sellers"); strings.Contains(body, `id="contacts"`) {
-		t.Fatal("contacts offered without an SMTP server")
+	// Without the platform's SMTP server the contacts name only the
+	// responsible user; an address set before is kept.
+	if _, body := b.get("/acme/panel/sellers"); !strings.Contains(body, `id="contacts"`) {
+		t.Fatal("no contacts without an SMTP server")
 	}
-	if resp, body := b.get("/acme/panel/sellers/contact"); resp.StatusCode != 404 {
-		t.Fatalf("contact page without an SMTP server: %s\n%.300s", resp.Status, body)
+	if resp, body := b.get("/acme/panel/sellers/contact"); resp.StatusCode != 200 || strings.Contains(body, `type="email" name="email"`) || !strings.Contains(body, `name="assignee"`) {
+		t.Fatalf("contact page without an SMTP server: %s\n%.3000s", resp.Status, body)
 	}
+	if _, _, err := f.db.PutSellerContact(ctx, acme.ID, "kept", store.SellerContactRow{Name: "Kept Ltd", Email: "ar@kept.test", NoAutoMail: true}, "x"); err != nil {
+		t.Fatal(err)
+	}
+	if _, body := b.get("/acme/panel/sellers/contact?name=Kept+Ltd"); !strings.Contains(body, `<input type="hidden" name="email" value="ar@kept.test">`) {
+		t.Fatalf("contact page without an SMTP server drops the address:\n%.3000s", body)
+	}
+	resp, body := b.post("/acme/panel/sellers/contacts", url.Values{"name": {"Kept Ltd"}, "email": {"ar@kept.test"}, "no_auto_mail": {"1"}, "assignee": {"member@acme.test"}})
+	wantStatus(t, "contact without an SMTP server", resp, body, 303)
+	if c, _ := f.db.SellerContactOf(ctx, acme.ID, "kept ltd"); c.Email != "ar@kept.test" || !c.NoAutoMail || c.Assignee != "member@acme.test" {
+		t.Fatalf("contact without an SMTP server %+v", c)
+	}
+	if _, body := b.get("/acme/panel/sellers"); !strings.Contains(body, "responsible: member@acme.test") || strings.Contains(body, "ar@kept.test") {
+		t.Fatalf("sellers page without an SMTP server:\n%.5000s", body)
+	}
+	f.db.DeleteSellerContact(ctx, acme.ID, "kept")
 	f.pn.SetNotify(nt)
 
 	seller := func(id string) string {
@@ -80,7 +96,7 @@ func TestSellerContacts(t *testing.T) {
 	leftSeller := seller(firstLeft)
 
 	// The Sellers page offers a contact for each seller.
-	_, body := b.get("/acme/panel/sellers")
+	_, body = b.get("/acme/panel/sellers")
 	if !strings.Contains(body, `id="contacts"`) || strings.Count(body, ">set contact</a>") != 2 {
 		t.Fatalf("sellers page without contacts:\n%.4000s", body)
 	}
@@ -97,7 +113,7 @@ func TestSellerContacts(t *testing.T) {
 		wantStatus(t, "bad contact", resp, body, 400)
 	}
 	// Other letters and spaces name the same seller.
-	resp, body := b.post("/acme/panel/sellers/contacts", url.Values{"name": {"  " + strings.ToUpper(noAddrSeller) + " "}, "email": {" AR@Seller.test "}})
+	resp, body = b.post("/acme/panel/sellers/contacts", url.Values{"name": {"  " + strings.ToUpper(noAddrSeller) + " "}, "email": {" AR@Seller.test "}})
 	wantStatus(t, "contact", resp, body, 303)
 	resp, body = b.post("/acme/panel/sellers/contacts", url.Values{"name": {leftSeller}, "no_auto_mail": {"1"}})
 	wantStatus(t, "left out", resp, body, 303)
@@ -177,7 +193,7 @@ func TestSellerContacts(t *testing.T) {
 	}
 	sets, _ := f.db.AuditEvents(ctx, store.AuditFilter{Tenant: acme.ID, Action: store.AuditSellerContact, Limit: 10})
 	dels, _ := f.db.AuditEvents(ctx, store.AuditFilter{Tenant: acme.ID, Action: store.AuditSellerContactDel, Limit: 10})
-	if len(sets) != 2 || sets[1].Actor != "member@acme.test" || !strings.Contains(sets[1].Detail, "email=ar@seller.test") || len(dels) != 1 {
+	if len(sets) != 3 || sets[1].Actor != "member@acme.test" || !strings.Contains(sets[1].Detail, "email=ar@seller.test") || len(dels) != 1 {
 		t.Errorf("audit %+v %+v", sets, dels)
 	}
 	// Without a contact and an address in the invoice, the API asks for to.
@@ -363,10 +379,11 @@ func TestSellerContactsImportPanel(t *testing.T) {
 	acme, _ := f.db.TenantBySlug(ctx, "acme")
 	b := f.english(t)
 	b.login("acme", "member@acme.test")
-	if resp, _ := b.get("/acme/panel/sellers/contacts/import"); resp.StatusCode != 404 {
+	// Offered without an SMTP server too, for the responsible users.
+	if resp, _ := b.get("/acme/panel/sellers/contacts/import"); resp.StatusCode != 200 {
 		t.Fatalf("import without an SMTP server: %s", resp.Status)
 	}
-	if resp, _ := b.get("/acme/panel/sellers/contacts.csv"); resp.StatusCode != 404 {
+	if resp, _ := b.get("/acme/panel/sellers/contacts.csv"); resp.StatusCode != 200 {
 		t.Fatalf("export without an SMTP server: %s", resp.Status)
 	}
 	f.pn.SetNotify(notify.New(notify.Options{DB: f.db, SMTP: notify.SMTP{Host: "127.0.0.1", Port: 1, Security: "plain", From: "x@platform.test"}}))

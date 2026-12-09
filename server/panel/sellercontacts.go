@@ -15,22 +15,12 @@ import (
 // Seller contacts: on the Sellers page users keep the tenant's own
 // address of a seller for the report mails (the mail form of a check
 // proposes it, the automatic report mails use it before the invoice's
-// address) and can leave a seller out of the automatic report mails.
-// Only where report mails can be sent (notify.*).
+// address), can leave a seller out of the automatic report mails and
+// name the user responsible for the seller. The mail fields only where
+// report mails can be sent (notify.*).
 
-// contactsOn reports whether seller contacts are offered.
-func (p *Panel) contactsOn() bool { return p.notify != nil }
-
-// withContacts answers 404 where seller contacts are not offered.
-func (p *Panel) withContacts(fn func(http.ResponseWriter, *http.Request, *request)) func(http.ResponseWriter, *http.Request, *request) {
-	return func(w http.ResponseWriter, r *http.Request, rq *request) {
-		if !p.contactsOn() {
-			p.fail(w, rq, http.StatusNotFound, "error.not_found")
-			return
-		}
-		fn(w, r, rq)
-	}
-}
+// mailOn reports whether report mails can be sent.
+func (p *Panel) mailOn() bool { return p.notify != nil }
 
 // contactAddress is the address the report of the tenant's check j goes
 // to: the seller contact's, else invoice ("" none).
@@ -73,7 +63,7 @@ func (p *Panel) sellerContactView(w http.ResponseWriter, rq *request, status int
 		p.internal(w, rq, err)
 		return
 	}
-	v.Data = map[string]any{"Contact": c, "Max": store.MaxSellerName}
+	v.Data = map[string]any{"Contact": c, "Max": store.MaxSellerName, "MailOn": p.mailOn()}
 	p.render(w, status, "sellercontact", v)
 }
 
@@ -199,88 +189,94 @@ func (p *Panel) importSellerContacts(w http.ResponseWriter, r *http.Request, rq 
 
 var contactTexts = map[string]map[string]string{
 	"en": {
-		"contact.title":        "Seller contact",
-		"contact.intro":        "The address to which reports of this seller's invoices are mailed: the mail form of a check proposes it, and the automatic report mails use it instead of the address in the invoice (which is often missing, or that of the seller's sales office). The seller is the name in its invoices (BT-27); case and spaces do not matter.",
-		"contact.name":         "Seller (as named in its invoices)",
-		"contact.email":        "Address for report mails (empty: the address in the invoice)",
-		"contact.no_auto_mail": "Leave this seller out of the automatic report mails",
-		"contact.save":         "Save contact",
-		"contact.delete":       "Delete contact",
-		"contact.bad_name":     "Give the seller's name (at most 200 characters).",
-		"contact.bad_email":    "The address is not a valid e-mail address.",
-		"contact.too_many":     "The tenant has as many seller contacts as it may; delete some first.",
-		"contact.assignee":     "Responsible user: the seller's invalid and rejected checks are assigned to this user when they end",
-		"contact.nobody":       "nobody",
-		"contact.bad_assignee": "No enabled user of the tenant has this address.",
-		"contacts.assignee":    "responsible: %s",
-		"contacts.title":       "Seller contacts",
-		"contacts.intro":       "The tenant's own addresses of sellers for the report mails, the sellers left out of the automatic report mails, and the users responsible for sellers, to whom their invalid checks are assigned.",
-		"contacts.none":        "No seller contacts yet.",
-		"contacts.add":         "Add a seller contact",
-		"contacts.edit":        "edit",
-		"contacts.col":         "Contact",
-		"contacts.set":         "set contact",
-		"contacts.left_out":    "no automatic mails",
-		"contacts.invoice":     "address in the invoice",
-		"contacts.by":          "Changed by",
-		"contacts.import":      "Import from a CSV file",
-		"contacts.export":      "Contacts as a CSV file",
-		"import.title":         "Import seller contacts",
-		"import.intro":         "Import the addresses of many sellers at once, for example the suppliers from your ERP's vendor master. The file is CSV with a header row naming the columns seller (or name, Verkäufer), email (or e-mail, address, Adresse) and auto_mail (or automatic, automatisch) and assignee (or responsible, zuständig), in any order; other columns are ignored, and the separator may be a comma, semicolon or tab. For example:",
-		"import.rules":         "auto_mail is yes or no (empty: yes); an empty email means the address in the invoice; assignee is the address of an enabled user responsible for the seller (empty: nobody; without the column, contacts keep theirs). A seller who already has a contact gets the file's; contacts not in the file stay. If a line cannot be imported, nothing is: the lines are listed. At most 2,000 contacts and 1 MiB. The CSV file of the contacts can be imported again after editing.",
-		"import.file":          "CSV file",
-		"import.submit":        "Import",
-		"import.export":        "Download the contacts as a CSV file",
-		"import.line":          "Line",
-		"import.problem":       "Problem",
-		"import.no_file":       "Choose a CSV file.",
-		"import.not_csv":       "The file is not a CSV file of seller contacts",
-		"import.bad_lines":     "These lines cannot be imported; nothing was imported.",
-		"import.too_many":      "The tenant would have more than 2,000 seller contacts; nothing was imported.",
-		"import.done":          "Imported: %d added, %d changed, %d unchanged.",
-		"import.bad_assignee":  "No enabled user of the tenant has the address %s of the column assignee; nothing was imported.",
+		"contact.title":         "Seller contact",
+		"contact.intro":         "The address to which reports of this seller's invoices are mailed: the mail form of a check proposes it, and the automatic report mails use it instead of the address in the invoice (which is often missing, or that of the seller's sales office). The seller is the name in its invoices (BT-27); case and spaces do not matter.",
+		"contact.name":          "Seller (as named in its invoices)",
+		"contact.email":         "Address for report mails (empty: the address in the invoice)",
+		"contact.no_auto_mail":  "Leave this seller out of the automatic report mails",
+		"contact.save":          "Save contact",
+		"contact.delete":        "Delete contact",
+		"contact.bad_name":      "Give the seller's name (at most 200 characters).",
+		"contact.bad_email":     "The address is not a valid e-mail address.",
+		"contact.too_many":      "The tenant has as many seller contacts as it may; delete some first.",
+		"contact.assignee":      "Responsible user: the seller's invalid and rejected checks are assigned to this user when they end",
+		"contact.nobody":        "nobody",
+		"contact.bad_assignee":  "No enabled user of the tenant has this address.",
+		"contacts.assignee":     "responsible: %s",
+		"contacts.no_assignee":  "nobody responsible",
+		"contacts.intro_nomail": "The users responsible for sellers: a seller's invalid and rejected checks are assigned to its user when they end.",
+		"contact.intro_nomail":  "The user responsible for this seller: the seller's invalid and rejected checks are assigned to this user when they end, and show in the user's \"My open checks\". The seller is the name in its invoices (BT-27); case and spaces do not matter.",
+		"contacts.title":        "Seller contacts",
+		"contacts.intro":        "The tenant's own addresses of sellers for the report mails, the sellers left out of the automatic report mails, and the users responsible for sellers, to whom their invalid checks are assigned.",
+		"contacts.none":         "No seller contacts yet.",
+		"contacts.add":          "Add a seller contact",
+		"contacts.edit":         "edit",
+		"contacts.col":          "Contact",
+		"contacts.set":          "set contact",
+		"contacts.left_out":     "no automatic mails",
+		"contacts.invoice":      "address in the invoice",
+		"contacts.by":           "Changed by",
+		"contacts.import":       "Import from a CSV file",
+		"contacts.export":       "Contacts as a CSV file",
+		"import.title":          "Import seller contacts",
+		"import.intro":          "Import the addresses of many sellers at once, for example the suppliers from your ERP's vendor master. The file is CSV with a header row naming the columns seller (or name, Verkäufer), email (or e-mail, address, Adresse) and auto_mail (or automatic, automatisch) and assignee (or responsible, zuständig), in any order; other columns are ignored, and the separator may be a comma, semicolon or tab. For example:",
+		"import.rules":          "auto_mail is yes or no (empty: yes); an empty email means the address in the invoice; assignee is the address of an enabled user responsible for the seller (empty: nobody; without the column, contacts keep theirs). A seller who already has a contact gets the file's; contacts not in the file stay. If a line cannot be imported, nothing is: the lines are listed. At most 2,000 contacts and 1 MiB. The CSV file of the contacts can be imported again after editing.",
+		"import.file":           "CSV file",
+		"import.submit":         "Import",
+		"import.export":         "Download the contacts as a CSV file",
+		"import.line":           "Line",
+		"import.problem":        "Problem",
+		"import.no_file":        "Choose a CSV file.",
+		"import.not_csv":        "The file is not a CSV file of seller contacts",
+		"import.bad_lines":      "These lines cannot be imported; nothing was imported.",
+		"import.too_many":       "The tenant would have more than 2,000 seller contacts; nothing was imported.",
+		"import.done":           "Imported: %d added, %d changed, %d unchanged.",
+		"import.bad_assignee":   "No enabled user of the tenant has the address %s of the column assignee; nothing was imported.",
 	},
 	"de": {
-		"contact.title":        "Kontakt des Verkäufers",
-		"contact.intro":        "Die Adresse, an die Berichte zu Rechnungen dieses Verkäufers gehen: Das Mail-Formular einer Prüfung schlägt sie vor, und die automatischen Berichte nutzen sie statt der Adresse aus der Rechnung (die oft fehlt oder die des Vertriebs ist). Der Verkäufer ist der Name aus seinen Rechnungen (BT-27); Groß- und Kleinschreibung und Leerzeichen zählen nicht.",
-		"contact.name":         "Verkäufer (wie in seinen Rechnungen genannt)",
-		"contact.email":        "Adresse für Berichte (leer: die Adresse aus der Rechnung)",
-		"contact.no_auto_mail": "Diesen Verkäufer von den automatischen Berichten ausnehmen",
-		"contact.save":         "Kontakt speichern",
-		"contact.delete":       "Kontakt löschen",
-		"contact.bad_name":     "Bitte den Namen des Verkäufers angeben (höchstens 200 Zeichen).",
-		"contact.bad_email":    "Die Adresse ist keine gültige E-Mail-Adresse.",
-		"contact.too_many":     "Der Mandant hat so viele Kontakte wie erlaubt; bitte zuerst welche löschen.",
-		"contact.assignee":     "Zuständig: ungültige und abgewiesene Prüfungen dieses Verkäufers werden bei ihrem Ende diesem Benutzer zugewiesen",
-		"contact.nobody":       "niemand",
-		"contact.bad_assignee": "Kein aktiver Benutzer des Mandanten hat diese Adresse.",
-		"contacts.assignee":    "zuständig: %s",
-		"contacts.title":       "Kontakte der Verkäufer",
-		"contacts.intro":       "Die eigenen Adressen der Verkäufer für die Berichte, die Verkäufer, die von den automatischen Berichten ausgenommen sind, und die für Verkäufer zuständigen Benutzer, denen ihre ungültigen Prüfungen zugewiesen werden.",
-		"contacts.none":        "Noch keine Kontakte.",
-		"contacts.add":         "Kontakt hinzufügen",
-		"contacts.edit":        "bearbeiten",
-		"contacts.col":         "Kontakt",
-		"contacts.set":         "Kontakt hinterlegen",
-		"contacts.left_out":    "keine automatischen E-Mails",
-		"contacts.invoice":     "Adresse aus der Rechnung",
-		"contacts.by":          "Geändert von",
-		"contacts.import":      "Aus CSV-Datei importieren",
-		"contacts.export":      "Kontakte als CSV-Datei",
-		"import.title":         "Kontakte importieren",
-		"import.intro":         "Die Adressen vieler Verkäufer auf einmal importieren, etwa die Lieferanten aus den Kreditorenstammdaten des ERP. Die Datei ist CSV mit einer Kopfzeile, die die Spalten seller (oder name, Verkäufer), email (oder e-mail, address, Adresse) und auto_mail (oder automatic, automatisch) und assignee (oder responsible, zuständig) in beliebiger Reihenfolge nennt; andere Spalten zählen nicht, getrennt durch Komma, Semikolon oder Tabulator. Zum Beispiel:",
-		"import.rules":         "auto_mail ist ja oder nein (leer: ja); eine leere E-Mail heißt: die Adresse aus der Rechnung; assignee ist die Adresse eines aktiven Benutzers, der für den Verkäufer zuständig ist (leer: niemand; ohne die Spalte behalten Kontakte ihren). Ein Verkäufer mit Kontakt bekommt den aus der Datei; Kontakte, die nicht in der Datei stehen, bleiben. Lässt sich eine Zeile nicht importieren, wird nichts importiert, und die Zeilen werden genannt. Höchstens 2.000 Kontakte und 1 MiB. Die CSV-Datei der Kontakte lässt sich bearbeitet wieder importieren.",
-		"import.file":          "CSV-Datei",
-		"import.submit":        "Importieren",
-		"import.export":        "Kontakte als CSV-Datei herunterladen",
-		"import.line":          "Zeile",
-		"import.problem":       "Problem",
-		"import.no_file":       "Bitte eine CSV-Datei wählen.",
-		"import.not_csv":       "Die Datei ist keine CSV-Datei mit Kontakten",
-		"import.bad_lines":     "Diese Zeilen lassen sich nicht importieren; es wurde nichts importiert.",
-		"import.too_many":      "Der Mandant hätte mehr als 2.000 Kontakte; es wurde nichts importiert.",
-		"import.done":          "Importiert: %d neu, %d geändert, %d unverändert.",
-		"import.bad_assignee":  "Kein aktiver Benutzer des Mandanten hat die Adresse %s der Spalte assignee; es wurde nichts importiert.",
+		"contact.title":         "Kontakt des Verkäufers",
+		"contact.intro":         "Die Adresse, an die Berichte zu Rechnungen dieses Verkäufers gehen: Das Mail-Formular einer Prüfung schlägt sie vor, und die automatischen Berichte nutzen sie statt der Adresse aus der Rechnung (die oft fehlt oder die des Vertriebs ist). Der Verkäufer ist der Name aus seinen Rechnungen (BT-27); Groß- und Kleinschreibung und Leerzeichen zählen nicht.",
+		"contact.name":          "Verkäufer (wie in seinen Rechnungen genannt)",
+		"contact.email":         "Adresse für Berichte (leer: die Adresse aus der Rechnung)",
+		"contact.no_auto_mail":  "Diesen Verkäufer von den automatischen Berichten ausnehmen",
+		"contact.save":          "Kontakt speichern",
+		"contact.delete":        "Kontakt löschen",
+		"contact.bad_name":      "Bitte den Namen des Verkäufers angeben (höchstens 200 Zeichen).",
+		"contact.bad_email":     "Die Adresse ist keine gültige E-Mail-Adresse.",
+		"contact.too_many":      "Der Mandant hat so viele Kontakte wie erlaubt; bitte zuerst welche löschen.",
+		"contact.assignee":      "Zuständig: ungültige und abgewiesene Prüfungen dieses Verkäufers werden bei ihrem Ende diesem Benutzer zugewiesen",
+		"contact.nobody":        "niemand",
+		"contact.bad_assignee":  "Kein aktiver Benutzer des Mandanten hat diese Adresse.",
+		"contacts.assignee":     "zuständig: %s",
+		"contacts.no_assignee":  "niemand zuständig",
+		"contacts.intro_nomail": "Die für Verkäufer zuständigen Benutzer: Ungültige und abgewiesene Prüfungen eines Verkäufers werden bei ihrem Ende seinem Benutzer zugewiesen.",
+		"contact.intro_nomail":  "Der für diesen Verkäufer zuständige Benutzer: Ungültige und abgewiesene Prüfungen des Verkäufers werden ihm bei ihrem Ende zugewiesen und stehen unter „Meine offenen Prüfungen“. Der Verkäufer ist der Name aus seinen Rechnungen (BT-27); Groß- und Kleinschreibung und Leerzeichen zählen nicht.",
+		"contacts.title":        "Kontakte der Verkäufer",
+		"contacts.intro":        "Die eigenen Adressen der Verkäufer für die Berichte, die Verkäufer, die von den automatischen Berichten ausgenommen sind, und die für Verkäufer zuständigen Benutzer, denen ihre ungültigen Prüfungen zugewiesen werden.",
+		"contacts.none":         "Noch keine Kontakte.",
+		"contacts.add":          "Kontakt hinzufügen",
+		"contacts.edit":         "bearbeiten",
+		"contacts.col":          "Kontakt",
+		"contacts.set":          "Kontakt hinterlegen",
+		"contacts.left_out":     "keine automatischen E-Mails",
+		"contacts.invoice":      "Adresse aus der Rechnung",
+		"contacts.by":           "Geändert von",
+		"contacts.import":       "Aus CSV-Datei importieren",
+		"contacts.export":       "Kontakte als CSV-Datei",
+		"import.title":          "Kontakte importieren",
+		"import.intro":          "Die Adressen vieler Verkäufer auf einmal importieren, etwa die Lieferanten aus den Kreditorenstammdaten des ERP. Die Datei ist CSV mit einer Kopfzeile, die die Spalten seller (oder name, Verkäufer), email (oder e-mail, address, Adresse) und auto_mail (oder automatic, automatisch) und assignee (oder responsible, zuständig) in beliebiger Reihenfolge nennt; andere Spalten zählen nicht, getrennt durch Komma, Semikolon oder Tabulator. Zum Beispiel:",
+		"import.rules":          "auto_mail ist ja oder nein (leer: ja); eine leere E-Mail heißt: die Adresse aus der Rechnung; assignee ist die Adresse eines aktiven Benutzers, der für den Verkäufer zuständig ist (leer: niemand; ohne die Spalte behalten Kontakte ihren). Ein Verkäufer mit Kontakt bekommt den aus der Datei; Kontakte, die nicht in der Datei stehen, bleiben. Lässt sich eine Zeile nicht importieren, wird nichts importiert, und die Zeilen werden genannt. Höchstens 2.000 Kontakte und 1 MiB. Die CSV-Datei der Kontakte lässt sich bearbeitet wieder importieren.",
+		"import.file":           "CSV-Datei",
+		"import.submit":         "Importieren",
+		"import.export":         "Kontakte als CSV-Datei herunterladen",
+		"import.line":           "Zeile",
+		"import.problem":        "Problem",
+		"import.no_file":        "Bitte eine CSV-Datei wählen.",
+		"import.not_csv":        "Die Datei ist keine CSV-Datei mit Kontakten",
+		"import.bad_lines":      "Diese Zeilen lassen sich nicht importieren; es wurde nichts importiert.",
+		"import.too_many":       "Der Mandant hätte mehr als 2.000 Kontakte; es wurde nichts importiert.",
+		"import.done":           "Importiert: %d neu, %d geändert, %d unverändert.",
+		"import.bad_assignee":   "Kein aktiver Benutzer des Mandanten hat die Adresse %s der Spalte assignee; es wurde nichts importiert.",
 	},
 }
 

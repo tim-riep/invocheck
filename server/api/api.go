@@ -61,9 +61,9 @@ type Options struct {
 	// platform's SMTP server (/jobs/{id}/mail, /jobs/{id}/mails).
 	Notify      *notify.Notifier
 	ReportMails ReportMailStore
-	// SellerContacts, if set with Notify and ReportMails, keeps the
-	// tenant's seller contacts (/seller-contacts): the address of a
-	// seller for its report mails.
+	// SellerContacts, if set, keeps the tenant's seller contacts
+	// (/seller-contacts): the address of a seller for its report mails
+	// (used with Notify and ReportMails) and the user responsible for it.
 	SellerContacts SellerContactStore
 	// Handled, if set, marks the jobs as handled (/jobs/{id}/handled).
 	Handled HandledStore
@@ -199,14 +199,14 @@ func (o Options) routes() []route {
 				route{"GET /api/v1/auto-mail", o.getAutoMail},
 				route{"PUT /api/v1/auto-mail", o.putAutoMail},
 			)
-			if o.SellerContacts != nil {
-				rs = append(rs,
-					route{"GET /api/v1/seller-contacts", o.listSellerContacts},
-					route{"PUT /api/v1/seller-contacts", o.putSellerContact},
-					route{"POST /api/v1/seller-contacts/import", o.importSellerContacts},
-					route{"DELETE /api/v1/seller-contacts/{id}", o.deleteSellerContact},
-				)
-			}
+		}
+		if o.SellerContacts != nil {
+			rs = append(rs,
+				route{"GET /api/v1/seller-contacts", o.listSellerContacts},
+				route{"PUT /api/v1/seller-contacts", o.putSellerContact},
+				route{"POST /api/v1/seller-contacts/import", o.importSellerContacts},
+				route{"DELETE /api/v1/seller-contacts/{id}", o.deleteSellerContact},
+			)
 		}
 		if o.Callbacks != nil {
 			rs = append(rs,

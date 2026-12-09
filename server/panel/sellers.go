@@ -52,7 +52,7 @@ func (p *Panel) sellersPage(w http.ResponseWriter, r *http.Request, rq *request)
 	v := p.view(rq, "sellers")
 	data := map[string]any{"Sellers": ss, "Total": total, "Filter": f, "Orders": store.SellerOrders,
 		"TTL": formatTTL(ttl), "CSV": template.URL(csvq.Encode())} // encoded here, not escaped again
-	if p.contactsOn() {
+	{
 		cs, err := p.o.DB.SellerContacts(r.Context(), rq.tenant.ID)
 		if err != nil {
 			p.internal(w, rq, err)
@@ -72,7 +72,7 @@ func (p *Panel) sellersPage(w http.ResponseWriter, r *http.Request, rq *request)
 		if cs == nil {
 			cs = []*store.SellerContact{}
 		}
-		data["ContactsOn"], data["Contacts"], data["ContactOf"] = true, cs, of
+		data["Contacts"], data["ContactOf"], data["MailOn"] = cs, of, p.mailOn()
 	}
 	v.Data = data
 	p.render(w, http.StatusOK, "sellers", v)

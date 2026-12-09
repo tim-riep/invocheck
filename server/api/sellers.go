@@ -25,8 +25,7 @@ type SellerResponse struct {
 	LastCheck      time.Time `json:"last_check"`
 	// TopRules are the rules its invoices broke most.
 	TopRules []RuleCountResponse `json:"top_rules"`
-	// Contact is the tenant's contact of the seller, where report mails
-	// are on (absent: none).
+	// Contact is the tenant's contact of the seller (absent: none).
 	Contact *SellerContactResponse `json:"contact,omitempty"`
 }
 
@@ -80,7 +79,7 @@ func (o Options) sellers(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var contacts map[string]*store.SellerContact
-	if o.contactsOn() {
+	if o.SellerContacts != nil {
 		cs, err := o.SellerContacts.SellerContacts(r.Context(), t.ID)
 		if err != nil {
 			o.internal(w, r, err, "listing seller contacts", "the sellers could not be listed", "tenant", t.Slug)
