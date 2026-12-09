@@ -505,6 +505,20 @@ or `delivery_pending` (still being delivered), 410 `expired`. The tenant
 panel's **Callbacks** page lists the deliveries by state and has the
 same button.
 
+To see why a delivery failed, read the history of its attempts:
+
+```bash
+curl -H "Authorization: Bearer $KEY" "$BASE/api/v1/jobs/$ID/callback"
+# 200 {"url":"...","state":"failed","attempts":9,"max_attempts":9,...,
+#      "history":[{"attempt":9,"at":"...","status":502,"error":"answered 502 Bad Gateway",
+#                  "duration_ms":31,"state":"failed"},
+#                 {"attempt":8,"at":"...","error":"connection refused","duration_ms":2,"state":"pending"},...]}
+```
+
+Newest first, at most 50 attempts; after a redelivery the numbers start
+at 1 again and the earlier attempts stay. `GET /batches/{id}/callback`
+does the same for a batch; 409 `no_callback` without a callback URL.
+
 Before the first callback job, check your receiver with a test delivery:
 
 ```bash

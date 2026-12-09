@@ -922,3 +922,23 @@ Audit der Einstellungen). Keine Migration. Tests:
 Mandant, Benutzer-Markierung, synchron, abgeschaltet; App: API, Liste,
 Seite, Einstellung). Offen: eine Korrektur mit neuer Rechnungsnummer
 wird nicht erkannt.
+
+## Verlauf der Callback-Zustellungen (2026-12-09)
+
+Gewählt, weil bei einer neuen ERP-Anbindung die Frage „warum kam der
+Callback nicht an?“ bisher nur mit dem letzten Versuch beantwortet wurde
+(offener Punkt oben): ob der Empfänger erst nicht erreichbar war, dann
+502 und zuletzt 401 sagte, oder wie lange er brauchte, sah niemand. Neu:
+Jeder Versuch einer Zustellung wird in `callback_attempts` festgehalten
+(Migration 0039): Nummer, Zeit, HTTP-Status oder keine Antwort, Fehler,
+Dauer und der Zustand danach, in derselben Transaktion wie der Versuch;
+die neuesten 50 je Zustellung, gelöscht mit Job oder Stapel. Eine erneute
+Zustellung zählt wieder ab 1 und behält die früheren Versuche. Die Seiten
+der Prüfung und des Stapels zeigen den Verlauf unter „Verlauf der
+Versuche“; `GET /api/v1/jobs/{id}/callback` und
+`/batches/{id}/callback` liefern den Zustand mit `history` (OpenAPI; 409
+`no_callback`). Tests: `TestDeliveryAttempts` (Store, auch PostgreSQL:
+Reihenfolge, verlorener Wettlauf, erneute Zustellung, Grenze, fremder
+Mandant, Löschen mit dem Job), `TestRetryThenDelivered` (Callback, Dauer),
+`TestPanelCallbacks` (App: Seite, API, nach erneuter Zustellung, Job ohne
+Callback), OpenAPI-Tests. Offen: keine Bodies der Anfragen und Antworten.

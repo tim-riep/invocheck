@@ -378,6 +378,13 @@ Wiederholungen, solange die Prüfung im Puffer liegt; im Panel geht das
 auf der Seite **Callbacks** (Liste nach Zustand) und auf der Seite der
 Prüfung.
 
+Warum ein Callback fehlschlug, zeigt die Seite der Prüfung (oder des
+Stapels) unter „Verlauf der Versuche“: jeder Versuch mit Zeit, HTTP-Status
+oder „keine Antwort“, Fehler, Dauer und was danach geschah, der neueste
+zuerst (höchstens 50). Per API:
+`curl -H "Authorization: Bearer $KEY" $BASE/api/v1/jobs/$ID/callback`
+(bei Stapeln `/batches/$ID/callback`) liefert den Zustand mit `history`.
+
 Vor dem ersten Callback-Job lässt sich der Empfänger testen: Auf der Seite
 **Callbacks** unter „Empfänger testen“ die URL eingeben, oder
 `curl -X POST -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' -d '{"url":"https://erp.example.com/hook"}' $BASE/api/v1/callbacks/test`.

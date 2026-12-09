@@ -2175,6 +2175,14 @@ works while the job is before its expiry (410 `expired` after); 409
 `no_callback`, `not_done` or `delivery_pending` otherwise. The tenant
 panel's Callbacks page does the same.
 
+`GET /api/v1/jobs/{id}/callback` (and `/batches/{id}/callback`) answers
+the `callback` state with its `history`: each attempt, newest first, with
+`attempt` (from 1 again after a redelivery), `at`, `status` (left out
+without an answer), `error`, `duration_ms` and the `state` after it. The
+newest 50 attempts of a delivery are kept, deleted with the job or batch
+(migration 0039). The job and batch pages of the panel show the same
+table under "History of the attempts".
+
 `POST /api/v1/callbacks/test` with `{"url": "..."}` checks a receiver
 before the first callback job: one signed test delivery at once, without
 a job or retries, with `X-Invocheck-Test: test_<id>` in place of

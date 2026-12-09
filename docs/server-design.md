@@ -55,7 +55,9 @@ Redelivery of callbacks is done (section 5, "API, jobs and callbacks":
 `POST /jobs/{id}/callback` and `/batches/{id}/callback`, a Callbacks page
 in the tenant panel and the callback on the job and batch pages).
 A test delivery checks a callback receiver before the first job
-(`POST /api/v1/callbacks/test` and a form on the Callbacks page).
+(`POST /api/v1/callbacks/test` and a form on the Callbacks page), and
+each delivery keeps the history of its attempts (`GET
+/api/v1/jobs/{id}/callback`, the job and batch pages).
 E-mail notifications of the tenants are done (section 5, "API, jobs and
 callbacks": failed callbacks, expiring API keys, a failing mailbox, the
 daily quota, by the platform's SMTP server `notify.*`), and a weekly
@@ -1912,11 +1914,22 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   while the job or batch is before its expiry, so its files are in the
   buffer (the expiry sweep takes only jobs past it, and the pending
   delivery holds the job from then on); the body is rendered anew and
-  signed with the current secret. No separate history of attempts is
-  kept (migration 0023 only adds the index of the list). A delivery
+  signed with the current secret. A delivery
   whose job or batch is past its expiry is marked expired in the list,
   without the button, and the overview counts only failed deliveries
   that can still be made again (review BU1).
+- Callback history: each recorded attempt is a row of
+  `callback_attempts` (migration 0039): number, time, HTTP status, error,
+  duration and the state after it, written in the transaction of the
+  attempt's record, so a record that lost its claim adds none. `GET
+  /jobs/{id}/callback` and `/batches/{id}/callback` answer the state with
+  the `history`, newest first, and the job and batch pages show it.
+  Decisions: the newest 50 attempts of a delivery are kept (a delivery
+  redelivered again and again stays bounded); a redelivery keeps the
+  earlier attempts, its numbers start at 1 again as in the attempt
+  header; the rows go with the delivery (foreign key), so with the job
+  or batch; no request or answer bodies are stored (the body is the
+  report, the answer the receiver's).
 - Callback test: `POST /callbacks/test` (`{"url"}`) and the Callbacks
   page (any member, audit log `callback.test` with the URL without its
   query) send one signed delivery at once and answer with the receiver's
