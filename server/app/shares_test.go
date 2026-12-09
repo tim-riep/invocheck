@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/tim-riep/invocheck/server/api"
+	"github.com/tim-riep/invocheck/server/httpx"
 	"github.com/tim-riep/invocheck/server/store"
 )
 
@@ -228,5 +229,17 @@ func TestShareLinksPanel(t *testing.T) {
 	es, _ := f.db.AuditEvents(ctx, store.AuditFilter{Tenant: acme.ID, Action: store.AuditShareCreate, Limit: 10})
 	if len(es) != 1 || es[0].Actor != "member@acme.test" || es[0].Target != id {
 		t.Errorf("audit: %+v", es)
+	}
+}
+
+// The request log cuts the tokens of share links (httpx.LogPath) by the
+// prefix the store gives them.
+func TestShareTokenPrefixLogged(t *testing.T) {
+	if httpx.ShareTokenPrefix != store.ShareTokenPrefix {
+		t.Fatalf("httpx.ShareTokenPrefix %q, store.ShareTokenPrefix %q", httpx.ShareTokenPrefix, store.ShareTokenPrefix)
+	}
+	token, _ := store.NewShareToken()
+	if p := httpx.LogPath("/acme/share/" + token); strings.Contains(p, token) || p != "/acme/share/"+store.ShareHint(token)+"..." {
+		t.Errorf("LogPath: %s", p)
 	}
 }

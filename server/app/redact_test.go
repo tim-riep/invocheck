@@ -68,6 +68,7 @@ var (
 	testSecrets = []string{testPassword, clientSecret, "a-callback-secret-of-acme", "Bearer "}
 	leakPattern = []*regexp.Regexp{
 		regexp.MustCompile(`ick_[a-z0-9]{8}_[A-Za-z0-9]+`),                // API keys
+		regexp.MustCompile(`ics_[a-z2-7]{7,}`),                            // tokens of share links (review BW1)
 		regexp.MustCompile(`[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z.]+`), // e-mail addresses
 		regexp.MustCompile(`(?i)\b(password|passwd|secret|client_secret|token|session|cookie|authorization|code_verifier)=`),
 	}
@@ -97,6 +98,7 @@ func TestLogLeaks(t *testing.T) {
 		`level=INFO msg=login email=owner@acme.test`,
 		`level=INFO msg=x key=ick_abcd1234_AAAAbbbbCCCC`,
 		`level=WARN msg=x client_secret=xyz`,
+		`level=INFO msg=request method=GET path=/acme/share/ics_abcdefghijklmnop status=200`,
 		`level=INFO msg=x detail="` + testPassword + `"`,
 	} {
 		if len(logLeaks(line)) == 0 {

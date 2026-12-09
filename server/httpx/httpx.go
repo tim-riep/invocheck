@@ -120,6 +120,26 @@ func (r *recorder) Write(b []byte) (int, error) {
 
 func (r *recorder) Unwrap() http.ResponseWriter { return r.ResponseWriter }
 
+// ShareTokenPrefix starts the tokens of share links (store.NewShareToken),
+// which are a part of the link's path.
+const ShareTokenPrefix = "ics_"
+
+// LogPath is path as the log shows it: a share link's token is cut to its
+// hint (the prefix and six characters, as the lists of links show it), so
+// the log gives no working link (review BW1).
+func LogPath(path string) string {
+	if !strings.Contains(path, ShareTokenPrefix) {
+		return path
+	}
+	parts := strings.Split(path, "/")
+	for i, s := range parts {
+		if strings.HasPrefix(s, ShareTokenPrefix) && len(s) > len(ShareTokenPrefix)+6 {
+			parts[i] = s[:len(ShareTokenPrefix)+6] + "..."
+		}
+	}
+	return strings.Join(parts, "/")
+}
+
 // Middleware wraps h with, from the outside: a request id (taken from
 // X-Request-Id if it looks like one, else new, and echoed in the
 // response), one log line per request, recovery from panics as a 500, and
@@ -154,7 +174,7 @@ func Middleware(h http.Handler, log *slog.Logger, maxBody int64) http.Handler {
 				level = slog.LevelWarn
 			}
 			a := []slog.Attr{
-				slog.String("request_id", id), slog.String("method", r.Method), slog.String("path", r.URL.Path),
+				slog.String("request_id", id), slog.String("method", r.Method), slog.String("path", LogPath(r.URL.Path)),
 				slog.Int("status", rec.status), slog.Int64("bytes", rec.bytes),
 				slog.Duration("duration", time.Since(start)), slog.String("remote", r.RemoteAddr),
 			}

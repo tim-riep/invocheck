@@ -252,3 +252,24 @@ func TestLimitUploadsShare(t *testing.T) {
 		t.Errorf("tenant a after release: %d", code)
 	}
 }
+
+func TestLogPath(t *testing.T) {
+	var logBuf bytes.Buffer
+	log := slog.New(slog.NewJSONHandler(&logBuf, nil))
+	h := Middleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}), log, 10)
+	token := "ics_abcdefghijklmnopqrstuvwxyz234567abcdefghijklmnopqrst"
+	h.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest("GET", "/acme/share/"+token, nil))
+	if line := logBuf.String(); strings.Contains(line, token) || !strings.Contains(line, `"path":"/acme/share/ics_abcdef..."`) {
+		t.Errorf("the token of a share link is logged: %s", line)
+	}
+	for in, want := range map[string]string{
+		"/api/v1/jobs/x":         "/api/v1/jobs/x",
+		"/share/ics_abc":         "/share/ics_abc",
+		"/share/ics_abcdefg/x":   "/share/ics_abcdef.../x",
+		"/a/share/ics_abcdefghi": "/a/share/ics_abcdef...",
+	} {
+		if got := LogPath(in); got != want {
+			t.Errorf("LogPath(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
