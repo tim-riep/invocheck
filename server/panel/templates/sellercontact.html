@@ -12,6 +12,7 @@
   {{end}}
   <label>{{.T "contact.assignee"}} <select name="assignee">
     <option value="">{{.T "contact.nobody"}}</option>
+    {{with .Data.AssigneeGone}}<option value="{{.}}" selected>{{$.T "contact.disabled" .}}</option>{{end}}
     {{range .Assignable}}<option value="{{.Email}}"{{if eq .Email $c.Assignee}} selected{{end}}>{{.Email}}</option>{{end}}
   </select></label>
   <button type="submit">{{.T "contact.save"}}</button>

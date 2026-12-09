@@ -63,7 +63,16 @@ func (p *Panel) sellerContactView(w http.ResponseWriter, rq *request, status int
 		p.internal(w, rq, err)
 		return
 	}
-	v.Data = map[string]any{"Contact": c, "Max": store.MaxSellerName, "MailOn": p.mailOn()}
+	// A user of the tenant named but disabled since stays on the form
+	// (the store keeps the same user named again), so saving the
+	// contact's other fields does not drop it silently.
+	var gone string
+	if c.Assignee != "" {
+		if u, err := p.o.DB.UserByEmail(rq.r.Context(), rq.tenant.ID, c.Assignee); err == nil && !u.Enabled {
+			gone = u.Email
+		}
+	}
+	v.Data = map[string]any{"Contact": c, "Max": store.MaxSellerName, "MailOn": p.mailOn(), "AssigneeGone": gone}
 	p.render(w, status, "sellercontact", v)
 }
 
@@ -201,6 +210,7 @@ var contactTexts = map[string]map[string]string{
 		"contact.too_many":      "The tenant has as many seller contacts as it may; delete some first.",
 		"contact.assignee":      "Responsible user: the seller's invalid and rejected checks are assigned to this user when they end",
 		"contact.nobody":        "nobody",
+		"contact.disabled":      "%s (disabled: gets no checks)",
 		"contact.bad_assignee":  "No enabled user of the tenant has this address.",
 		"contacts.assignee":     "responsible: %s",
 		"contacts.no_assignee":  "nobody responsible",
@@ -246,6 +256,7 @@ var contactTexts = map[string]map[string]string{
 		"contact.too_many":      "Der Mandant hat so viele Kontakte wie erlaubt; bitte zuerst welche löschen.",
 		"contact.assignee":      "Zuständig: ungültige und abgewiesene Prüfungen dieses Verkäufers werden bei ihrem Ende diesem Benutzer zugewiesen",
 		"contact.nobody":        "niemand",
+		"contact.disabled":      "%s (gesperrt: erhält keine Prüfungen)",
 		"contact.bad_assignee":  "Kein aktiver Benutzer des Mandanten hat diese Adresse.",
 		"contacts.assignee":     "zuständig: %s",
 		"contacts.no_assignee":  "niemand zuständig",

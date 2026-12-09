@@ -157,3 +157,40 @@ func TestSellerAssigneeNoMail(t *testing.T) {
 		t.Fatalf("not assigned: %+v", j.Assignee)
 	}
 }
+
+// The contact's form keeps a responsible user disabled since: it is
+// offered, selected, and saving the contact keeps it (review CE2).
+func TestSellerAssigneeDisabledForm(t *testing.T) {
+	f := newPanelServer(t, nil, true)
+	ctx := context.Background()
+	acme, _ := f.db.TenantBySlug(ctx, "acme")
+	const seller = "Disabled Seller GmbH"
+	if _, _, err := f.db.PutSellerContact(ctx, acme.ID, "c1", store.SellerContactRow{Name: seller, Assignee: "member@acme.test"}, "test"); err != nil {
+		t.Fatal(err)
+	}
+	m, err := f.db.UserByEmail(ctx, acme.ID, "member@acme.test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	b := f.english(t)
+	b.login("acme", "owner@acme.test")
+	if err := f.db.SetUserEnabled(ctx, acme.ID, m.ID, false); err != nil {
+		t.Fatal(err)
+	}
+	_, body := b.get("/acme/panel/sellers/contact?name=" + url.QueryEscape(seller))
+	if !strings.Contains(body, `<option value="member@acme.test" selected>member@acme.test (disabled`) {
+		t.Fatalf("contact form:\n%.3000s", body)
+	}
+	// A browser posts the selected option.
+	resp, body := b.post("/acme/panel/sellers/contacts", url.Values{"name": {seller}, "email": {"ar@seller.test"}, "assignee": {"member@acme.test"}})
+	wantStatus(t, "save", resp, body, 303)
+	if c, err := f.db.SellerContactOf(ctx, acme.ID, seller); err != nil || c.Assignee != "member@acme.test" || c.Email != "ar@seller.test" {
+		t.Fatalf("contact %+v %v", c, err)
+	}
+	// An address of no user of the tenant is not offered as disabled.
+	resp, body = b.post("/acme/panel/sellers/contacts", url.Values{"name": {seller}, "assignee": {"ghost@acme.test"}})
+	wantStatus(t, "ghost", resp, body, 400)
+	if strings.Contains(body, "ghost@acme.test (disabled") {
+		t.Fatalf("ghost offered:\n%.3000s", body)
+	}
+}
