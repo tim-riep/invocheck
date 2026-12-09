@@ -106,7 +106,8 @@ to nobody, such as when the user leaves (section 5; the users page).
 Each check has a history of what happened to it, for every user of the
 tenant (section 5; its page and `GET /api/v1/jobs/{id}/history`), and
 users and API keys comment on it there (`/api/v1/jobs/{id}/comments`;
-the assignee gets the comments by mail).
+the assignee gets the comments by mail) and delete their comments
+(owners any; the deletion stays in the history).
 Repeated invoices are recognised (section 5, "API, jobs and callbacks":
 a check of an invoice the tenant checked before names the first check,
 `repeat=` and `same_as=` filter the checks, and the forward of the
@@ -2251,8 +2252,15 @@ still replaces the note); one mail per
   numbers a check's comments (unique per check, taken under a lock of
   the job's row on PostgreSQL), so comments of the same second keep
   their order with random ids; the bounds (2000 bytes, 100 a check) keep
-  a client from filling the table. Text only, no editing or deleting
-  (the history is a record). With `notify.*` the job's assignee gets a
+  a client from filling the table. Text only, no editing. Deleting
+  (`DELETE /jobs/{id}/comments/{comment}`, the panel's button at the
+  comment): a mistyped comment or one with personal data must be able
+  to go, but the history stays a record, so the deletion is the audit
+  event `job.comment_delete` (who, when, the comment's id) and shows in
+  the history; only the text is gone. Its author deletes its own, an
+  owner any (also of users who left and of API keys); an API key only
+  its own (403 `not_author`), so an integration cannot wipe the users'
+  notes. With `notify.*` the job's assignee gets a
   mail per comment of someone else (quoted line by line, so no header
   can be injected); no mail when nobody is assigned or the assignee is
   disabled (it may have left; its checks wait for a hand-over). Any user of the

@@ -1495,6 +1495,11 @@ a link to the check. Each comment is in the audit log (`job.comment`).
 The API: `POST /api/v1/jobs/{id}/comments` with `{"body"}` (201 with
 `{"id","author","at","body"}`; 400, 409 `too_many_comments`) and `GET
 /api/v1/jobs/{id}/comments` (`{"comments":[...]}`, oldest first).
+A comment is deleted with the button "Delete comment" next to it: its
+author deletes its own, an owner any. An API key deletes its own with
+`DELETE /api/v1/jobs/{id}/comments/{comment}` (204; 403 `not_author`
+for another's, 404). The text is gone; the history and the audit log
+keep the deletion (`job.comment_delete` with the comment's id).
 
 #### E-mail notifications
 
@@ -2158,6 +2163,7 @@ with the key of another tenant 404, as for an unknown or disabled tenant.
 | `POST /{tenant}/api/v1/jobs/{id}/mail` | Mails the job's result and HTML report to one address, for example the supplier's (`document.seller_email`); only with `notify.*` set; see [Report mails](#report-mails). `GET .../mails` lists the job's mails |
 | `GET`, `PUT /{tenant}/api/v1/seller-contacts` | The tenant's [seller contacts](#seller-contacts): the address of a seller for its report mails and whether the automatic ones leave it out, and the user responsible for it (`{"seller","email","auto_mail","assignee"}`; `PUT` replaces by the seller's name or adds; `format=csv` a CSV file); `POST .../seller-contacts/import` sets those of a CSV file, all or none; `DELETE .../seller-contacts/{id}`; the addresses are used only with `notify.*` set |
 | `GET`, `POST /{tenant}/api/v1/jobs/{id}/comments` | The job's [comments](#handled-checks), oldest first (`{"comments":[{"id","author","at","body"}]}`); `POST` `{"body"}` adds one (201; 400; 409 `too_many_comments`) and mails the job's assignee with `notify.*` |
+| `DELETE /{tenant}/api/v1/jobs/{id}/comments/{comment}` | Deletes a [comment](#handled-checks) of the API key (204; 403 `not_author`; 404); in the history as `job.comment_delete` |
 | `GET /{tenant}/api/v1/jobs/{id}/history` | The job's [history](#handled-checks), oldest first: `{"events":[{"at","kind","actor","detail","admin"}]}` (`kind` received, started, finished, failed, corrected, seller_assigned, comment or an audit action such as `job.handled`) |
 | `POST /{tenant}/api/v1/jobs/bulk` | [Changes several jobs](#handled-checks) at once: `{"action":"handle\|reopen\|assign\|unassign\|delete","ids":[...],"note","email"}`, up to 200; 200 with `{"done","results":[{"id","result"}]}` |
 | `PUT`, `DELETE /{tenant}/api/v1/jobs/{id}/assignee` | [Assigns](#handled-checks) the job to the tenant's enabled user `{"email"}` (200 with `{"email","at","by"}`; 400 `no_such_user`), or removes the assignment (204) |

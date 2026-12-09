@@ -667,6 +667,10 @@ Verlauf mit Verfasser und Zeit, bleiben bei der Prüfung und gehen mit ihr
 (`comments.json`). Ist die Prüfung jemandem zugewiesen, bekommt dieser
 mit `notify.*` jeden Kommentar eines anderen per E-Mail. Per API: `POST
 /api/v1/jobs/{id}/comments` mit `{"body"}`, `GET` liest sie.
+„Kommentar löschen“ neben einem Kommentar entfernt ihn: der Verfasser
+seine eigenen, ein Inhaber jeden; ein API-Schlüssel löscht nur seine
+eigenen (`DELETE /api/v1/jobs/{id}/comments/{comment}`). Der Text ist
+dann weg, im Verlauf und im Protokoll steht „Kommentar gelöscht“.
 
 **Mehrere Prüfungen auf einmal.** Die Liste „Prüfungen“ hat je Zeile
 ein Kästchen („Alle auf dieser Seite auswählen“ hakt die Seite ab) und

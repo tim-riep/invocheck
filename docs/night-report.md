@@ -1191,3 +1191,18 @@ Beim Sperren eines Benutzers mit Arbeit sagt die Seite das. Keine
 Migration. Tests: `TestHandOverWork` (Store, auch PostgreSQL),
 `TestPanelHandOver` (App). Offen: keine API; kein Übergeben beim Sperren
 in einem Schritt; in der E-Mail höchstens 200 Prüfungen.
+
+## Kommentare löschen (2026-12-09)
+
+Gewählt, weil ein Kommentar mit Tippfehler, an der falschen Prüfung
+oder mit personenbezogenen Daten bisher nicht mehr wegging (offener
+Punkt von „Kommentare zu Prüfungen“). Neu: „Kommentar löschen“ neben
+dem Kommentar im Verlauf; der Verfasser löscht seine eigenen, ein
+Inhaber jeden (auch von API-Schlüsseln und ausgeschiedenen Benutzern).
+Per API `DELETE /api/v1/jobs/{id}/comments/{comment}` (204, 403
+`not_author` für fremde, 404): ein API-Schlüssel nur seine eigenen. Der
+Text ist weg, der Verlauf bleibt Nachweis: die Löschung steht als
+„Kommentar gelöscht“ im Verlauf und im Protokoll (`job.comment_delete`
+mit der Id). Keine Migration. Tests: `TestDeleteComment` (Store, auch
+PostgreSQL), `TestCommentDeleteApp` (Panel, Rechte, API, Verlauf,
+Protokoll), OpenAPI-Tests. Offen: kein Bearbeiten; keine Erwähnungen.
