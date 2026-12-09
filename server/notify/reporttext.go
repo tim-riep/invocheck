@@ -3,6 +3,7 @@ package notify
 import (
 	"fmt"
 	"strings"
+	"time"
 	"unicode"
 
 	"github.com/tim-riep/invocheck"
@@ -24,6 +25,7 @@ var reportTexts = map[string]map[string]string{
 		"note_from": "Message from %s",
 		"attached":  "The full report is attached (%s); open it in a web browser.",
 		"reply":     "Answer this mail to reach %s.",
+		"submit":    "Please check the corrected invoice and submit it here (valid until %s):",
 		"valid":     "valid",
 		"invalid":   "invalid",
 		"reject":    "rejected",
@@ -40,6 +42,7 @@ var reportTexts = map[string]map[string]string{
 		"note_from": "Nachricht von %s",
 		"attached":  "Der vollständige Bericht ist angehängt (%s); öffnen Sie ihn in einem Webbrowser.",
 		"reply":     "Antworten Sie auf diese E-Mail, um %s zu erreichen.",
+		"submit":    "Bitte prüfen und reichen Sie die korrigierte Rechnung hier ein (gültig bis %s):",
 		"valid":     "gültig",
 		"invalid":   "ungültig",
 		"reject":    "abgewiesen",
@@ -148,4 +151,11 @@ func ReportOf(lang, sender, to, replyTo, note string, j *store.Job, rep *invoche
 	}
 	return Report{To: to, ReplyTo: replyTo, Sender: sender, Subject: line(reportText(lang, "subject", line(inv), verdict, sender)),
 		Text: b.String(), HTML: html, FileName: name}
+}
+
+// WithSubmitLink adds a submission link to the text of r: where the
+// supplier checks and submits the corrected invoice, valid until until.
+func WithSubmitLink(r Report, lang, url string, until time.Time) Report {
+	r.Text += fmt.Sprintf("\n%s\n%s\n", reportText(lang, "submit", until.UTC().Format("2006-01-02")), url)
+	return r
 }

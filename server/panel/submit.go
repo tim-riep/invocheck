@@ -40,6 +40,10 @@ func (p *Panel) submitURL(r *http.Request, slug, token string) string {
 	return api.SubmitURL(p.o.ShareURL)(r, slug, token)
 }
 
+// submitLinksOn reports whether the submission links are on (they need
+// share links: the uploader's report is one).
+func (p *Panel) submitLinksOn() bool { return p.o.ShareURL != nil }
+
 // linksView is the data of the page of submission links.
 type linksView struct {
 	List []linkRow

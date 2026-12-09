@@ -1,9 +1,11 @@
 package panel
 
 import (
+	"context"
 	"errors"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/tim-riep/invocheck/server/api"
 	"github.com/tim-riep/invocheck/server/store"
@@ -25,6 +27,9 @@ type reportMailView struct {
 	To, Lang string
 	Action   string
 	Max      int
+	// Link: the user may add a submission link (an owner, where the
+	// links are on); LinkOn: it is ticked (the check is not valid).
+	Link, LinkOn bool
 }
 
 // reportMails returns the mail form and list of the job's page (nil:
@@ -42,7 +47,8 @@ func (p *Panel) reportMails(rq *request, j *store.Job) (*reportMailView, error) 
 		return nil, nil
 	}
 	v := &reportMailView{Can: can, List: ms, Lang: api.MailLanguage(j.Language, rq.tenant.Language),
-		Action: rq.base + "/jobs/" + j.ID + "/mail", Max: api.MaxMailNote}
+		Action: rq.base + "/jobs/" + j.ID + "/mail", Max: api.MaxMailNote,
+		Link: p.submitLinksOn() && rq.session.User.Role == store.RoleOwner, LinkOn: j.Summary.Verdict != "valid"}
 	if can {
 		if rep, err := api.ReadReport(rq.r.Context(), p.o.Jobs, j); err == nil && rep.Document != nil && api.ValidMailAddress(rep.Document.SellerEmail) {
 			v.To = rep.Document.SellerEmail
@@ -79,7 +85,29 @@ func (p *Panel) sendReportMail(w http.ResponseWriter, r *http.Request, rq *reque
 	if sender == "" {
 		sender = rq.tenant.Slug
 	}
-	_, err := api.MailReport(r.Context(), p.notify, p.o.Jobs, p.o.DB, sender, j, req, rq.session.User.Email)
+	// An owner may add a submission link for the corrected invoice; it
+	// is deleted again when the mail is not sent.
+	var link *store.SubmitLink
+	if r.PostFormValue("submit_link") != "" && p.submitLinksOn() && rq.session.User.Role == store.RoleOwner && api.Mailable(j, p.now()) {
+		var err error
+		link, err = api.MailSubmitLink(r, p.o.DB, api.SubmitURL(p.o.ShareURL), rq.tenant.Slug, j, &req, rq.session.User.Email, p.now())
+		switch {
+		case errors.Is(err, store.ErrTooManySubmitLinks):
+			p.fail(w, rq, http.StatusConflict, "links.too_many")
+			return
+		case err != nil:
+			p.actionFailed(w, rq, err)
+			return
+		}
+	}
+	m, err := api.MailReport(r.Context(), p.notify, p.o.Jobs, p.o.DB, sender, j, req, rq.session.User.Email)
+	if link != nil {
+		if err != nil {
+			p.o.DB.DeleteSubmitLink(context.WithoutCancel(r.Context()), rq.tenant.ID, link.ID)
+		} else {
+			p.audit(rq, store.AuditSubmitLinkCreate, link.Name, "link="+link.ID+" expires="+link.ExpiresAt.Format(time.RFC3339)+" mail="+m.ID)
+		}
+	}
 	switch {
 	case errors.Is(err, api.ErrNotMailable):
 		p.fail(w, rq, http.StatusConflict, "rmail.not_mailable")
@@ -92,7 +120,11 @@ func (p *Panel) sendReportMail(w http.ResponseWriter, r *http.Request, rq *reque
 	case err != nil:
 		p.notFoundOr(w, rq, err)
 	default:
-		p.audit(rq, store.AuditReportMail, j.ID, "to="+req.To)
+		detail := "to=" + req.To
+		if link != nil {
+			detail += " link=" + link.ID
+		}
+		p.audit(rq, store.AuditReportMail, j.ID, detail)
 		p.jobViewAt(w, rq, j, http.StatusOK, text(rq.lang, "rmail.sent", req.To), "", "")
 	}
 }
@@ -105,6 +137,7 @@ var reportMailTexts = map[string]map[string]string{
 		"rmail.lang":         "Language of the mail",
 		"rmail.note":         "Your message (optional)",
 		"rmail.send":         "Send",
+		"rmail.submit_link":  "Add a submission link for the corrected invoice (valid 90 days)",
 		"rmail.sent_list":    "Sent",
 		"rmail.by":           "By",
 		"rmail.when":         "When",
@@ -125,6 +158,7 @@ var reportMailTexts = map[string]map[string]string{
 		"rmail.lang":         "Sprache der E-Mail",
 		"rmail.note":         "Ihre Nachricht (optional)",
 		"rmail.send":         "Senden",
+		"rmail.submit_link":  "Einreichungs-Link für die korrigierte Rechnung anfügen (90 Tage gültig)",
 		"rmail.sent_list":    "Gesendet",
 		"rmail.by":           "Von",
 		"rmail.when":         "Wann",

@@ -1404,6 +1404,14 @@ components:
         language: {type: string, enum: [de, en], description: "Language of the mail's text; default the report's, else the tenant's."}
         message: {type: string, maxLength: 2000, description: Your own words for the text (control characters other than line breaks are dropped).}
         reply_to: {type: string, format: email, description: Where answers go (Reply-To).}
+        submit_link:
+          type: boolean
+          description: >-
+            Add a new submission link (valid 90 days, named by the invoice's
+            seller) to the text, with which the supplier checks and submits the
+            corrected invoice; deleted again if the mail is not sent. Only
+            where the server serves submission links (else 400); a tenant with
+            100 links gets 409 too_many_links.
     ReportMail:
       type: object
       required: [id, job_id, to, sent_at]

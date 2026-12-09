@@ -59,6 +59,36 @@ type MailRequest struct {
 	Language string `json:"language,omitempty"`
 	Note     string `json:"message,omitempty"`
 	ReplyTo  string `json:"reply_to,omitempty"`
+	// SubmitLink asks for a new submission link in the mail, with which
+	// the supplier checks and submits the corrected invoice
+	// (MailSubmitLink makes it).
+	SubmitLink bool `json:"submit_link,omitempty"`
+	// SubmitURL and SubmitUntil are the submission link the text gives
+	// ("" none) and its expiry.
+	SubmitURL   string    `json:"-"`
+	SubmitUntil time.Time `json:"-"`
+}
+
+// MailSubmitLink makes a submission link of the tenant of slug for the
+// mail of the job's report to req.To (named by the invoice's seller, else
+// the address; valid SubmitDays) and sets it in req. The caller deletes
+// the link when the mail is not sent.
+func MailSubmitLink(r *http.Request, sl SubmitLinkStore, submitURL func(r *http.Request, slug, token string) string, slug string, j *store.Job, req *MailRequest, by string, now time.Time) (*store.SubmitLink, error) {
+	name := strings.TrimSpace(j.Summary.Invoice.Seller)
+	if !ValidSubmitLinkName(name) {
+		name = req.To
+		if utf8.RuneCountInString(name) > MaxSubmitLinkName {
+			name = string([]rune(name)[:MaxSubmitLinkName])
+		}
+	}
+	token, hash := store.NewSubmitToken()
+	l, err := sl.CreateSubmitLink(r.Context(), j.TenantID, httpx.NewID(), name, hash, store.SubmitHint(token),
+		now.Add(SubmitDays*24*time.Hour), by)
+	if err != nil {
+		return nil, err
+	}
+	req.SubmitURL, req.SubmitUntil = submitURL(r, slug, token), l.ExpiresAt
+	return l, nil
 }
 
 // ValidMailAddress reports whether s is one plain e-mail address.
@@ -140,7 +170,11 @@ func MailReport(ctx context.Context, n *notify.Notifier, jm *jobs.Manager, db Re
 	if err != nil {
 		return nil, err
 	}
-	err = n.SendReport(ctx, notify.ReportOf(req.Language, sender, req.To, req.ReplyTo, req.Note, j, rep, html))
+	mail := notify.ReportOf(req.Language, sender, req.To, req.ReplyTo, req.Note, j, rep, html)
+	if req.SubmitURL != "" {
+		mail = notify.WithSubmitLink(mail, req.Language, req.SubmitURL, req.SubmitUntil)
+	}
+	err = n.SendReport(ctx, mail)
 	if err != nil {
 		reason := err.Error()
 		if ferr := db.ReportMailFailed(context.WithoutCancel(ctx), j.TenantID, m.ID, reason); ferr != nil {
@@ -210,7 +244,36 @@ func (o Options) mailJob(w http.ResponseWriter, r *http.Request) {
 		sender = t.Slug
 	}
 	by := shareActor(r)
+	var link *store.SubmitLink
+	if req.SubmitLink {
+		if o.SubmitLinks == nil || o.ShareURL == nil {
+			httpx.Error(w, http.StatusBadRequest, "bad_request", "submit_link: this server has no submission links")
+			return
+		}
+		if !Mailable(j, o.ReportMails.CurrentTime()) {
+			httpx.Error(w, http.StatusConflict, "no_html", "the job has no HTML report to mail (it failed, or html=0)")
+			return
+		}
+		var err error
+		link, err = MailSubmitLink(r, o.SubmitLinks, SubmitURL(o.ShareURL), t.Slug, j, &req, by, o.ReportMails.CurrentTime())
+		switch {
+		case errors.Is(err, store.ErrTooManySubmitLinks):
+			httpx.Error(w, http.StatusConflict, "too_many_links", "the tenant has too many submission links; delete those no longer used")
+			return
+		case err != nil:
+			o.internal(w, r, err, "creating a submission link", "the submission link could not be created", "job_id", j.ID)
+			return
+		}
+	}
 	m, err := MailReport(r.Context(), o.Notify, o.Jobs, o.ReportMails, sender, j, req, by)
+	if link != nil {
+		if err != nil {
+			// The supplier never got the link.
+			o.SubmitLinks.DeleteSubmitLink(context.WithoutCancel(r.Context()), t.ID, link.ID)
+		} else {
+			o.auditShare(r, t.ID, by, store.AuditSubmitLinkCreate, link.Name, "link="+link.ID+" expires="+link.ExpiresAt.Format(time.RFC3339)+" mail="+m.ID)
+		}
+	}
 	switch {
 	case errors.Is(err, ErrNotMailable):
 		if j.State == store.StateQueued || j.State == store.StateRunning {
@@ -236,7 +299,11 @@ func (o Options) mailJob(w http.ResponseWriter, r *http.Request) {
 		o.internal(w, r, err, "mailing a report", "the report could not be mailed", "job_id", j.ID)
 		return
 	}
-	o.auditMail(r, j.TenantID, by, j.ID, "to="+req.To)
+	detail := "to=" + req.To
+	if link != nil {
+		detail += " link=" + link.ID
+	}
+	o.auditMail(r, j.TenantID, by, j.ID, detail)
 	httpx.JSON(w, http.StatusCreated, reportMailResponse(m))
 }
 

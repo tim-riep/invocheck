@@ -27,6 +27,7 @@
     <option value="en"{{if eq .Lang "en"}} selected{{end}}>English</option>
   </select></label>
   <label>{{$.T "rmail.note"}} <textarea name="note" rows="4" maxlength="{{.Max}}"></textarea></label>
+  {{if .Link}}<label><input type="checkbox" name="submit_link" value="1"{{if .LinkOn}} checked{{end}}> {{$.T "rmail.submit_link"}}</label>{{end}}
   <button type="submit">{{$.T "rmail.send"}}</button>
 </form>
 {{end}}
