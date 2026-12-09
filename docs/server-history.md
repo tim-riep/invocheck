@@ -4386,7 +4386,14 @@ every subquery carries the tenant); the forwarded hashes outlive a
 check's expiry with its row (a week), a deleted check forgets its
 forward. The pending forwards are taken oldest first, 100 per poll: a
 tenant with many mails still being checked delays the others' forwards
-until its checks end (as with the answers).
+until its checks end (as with the answers). The submission links
+(pushed during the review) were read too: a token opens only its
+tenant's link, by its hash, and is cut to its hint in the log; an upload
+takes an upload slot, the tenant's admission and daily quota, at most
+30 and then one a minute per link and 60 requests then one a second per
+address; the body is bounded by `http.max_body`. A link's holder can
+still keep up to 30 slow uploads at once in the tenant's share of the
+upload slots; the link is given to a known supplier and can be deleted.
 
 Test runs of the review BX: store, mail, app, panel and api with
 `-race`, the store on PostgreSQL 16, all green.
