@@ -253,3 +253,101 @@ func TestSubmitForwardOff(t *testing.T) {
 		t.Errorf("API forward without SMTP: %s", resp.Status)
 	}
 }
+
+// The sweep sends no forward of a disabled tenant: it fails for good
+// without a mail (review CA2).
+func TestSubmitForwardDisabledTenant(t *testing.T) {
+	mb := &flakyMailbox{}
+	srv := smtp.NewServer(mb)
+	srv.Domain = "localhost"
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	go srv.Serve(ln)
+	t.Cleanup(func() { srv.Close() })
+	var nt *notify.Notifier
+	f := newPanelServerDeps(t, nil, true, nil, func(d *Deps) {
+		db := d.Shares.(*store.DB)
+		nt = notify.New(notify.Options{DB: db, SMTP: notify.SMTP{Host: "127.0.0.1", Port: ln.Addr().(*net.TCPAddr).Port,
+			Security: "plain", From: "invocheck@platform.test"}})
+		d.Notify, d.ReportMails = nt, db
+	})
+	f.pn.SetNotify(nt)
+	ctx := context.Background()
+	acme, _ := f.db.TenantBySlug(ctx, "acme")
+	var l api.SubmitLinkResponse
+	if resp := f.apiJSON(t, "POST", "acme", "/submit-links", `{"name":"Bolt GmbH","forward_to":"ap@acme.test"}`, &l); resp.StatusCode != http.StatusCreated {
+		t.Fatalf("API create: %s", resp.Status)
+	}
+	link := l.URL
+	mb.down.Store(true)
+	resp, body := f.submit(t, link, read(t, validCase))
+	if resp.StatusCode != 200 || !strings.Contains(body, "will be passed on to") {
+		t.Fatalf("SMTP down: %s %.3000s", resp.Status, body)
+	}
+	mb.down.Store(false)
+	if err := f.db.SetTenantEnabled(ctx, acme.ID, false); err != nil {
+		t.Fatal(err)
+	}
+	f.db.Now = func() time.Time { return time.Now().Add(2 * time.Minute) }
+	f.pn.Forwards(ctx)
+	f.db.Now = time.Now
+	if n := len(mb.all()); n != 0 {
+		t.Errorf("mails of a disabled tenant: %d", n)
+	}
+	failed, _ := f.db.FailedSubmitForwards(ctx, acme.ID, time.Now().Add(-time.Hour), 10)
+	if len(failed) != 1 || failed[0].Error != "the tenant is disabled" {
+		t.Fatalf("failed forwards: %+v", failed)
+	}
+}
+
+// Clearing a link's forward address skips its pending forwards: the
+// sweep sends nothing to the old address (review CA3).
+func TestSubmitForwardCleared(t *testing.T) {
+	mb := &flakyMailbox{}
+	srv := smtp.NewServer(mb)
+	srv.Domain = "localhost"
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	go srv.Serve(ln)
+	t.Cleanup(func() { srv.Close() })
+	var nt *notify.Notifier
+	f := newPanelServerDeps(t, nil, true, nil, func(d *Deps) {
+		db := d.Shares.(*store.DB)
+		nt = notify.New(notify.Options{DB: db, SMTP: notify.SMTP{Host: "127.0.0.1", Port: ln.Addr().(*net.TCPAddr).Port,
+			Security: "plain", From: "invocheck@platform.test"}})
+		d.Notify, d.ReportMails = nt, db
+	})
+	f.pn.SetNotify(nt)
+	ctx := context.Background()
+	acme, _ := f.db.TenantBySlug(ctx, "acme")
+	var l api.SubmitLinkResponse
+	if resp := f.apiJSON(t, "POST", "acme", "/submit-links", `{"name":"Bolt GmbH","forward_to":"wrong@acme.test"}`, &l); resp.StatusCode != http.StatusCreated {
+		t.Fatalf("API create: %s", resp.Status)
+	}
+	link := l.URL
+	mb.down.Store(true)
+	if resp, body := f.submit(t, link, read(t, validCase)); resp.StatusCode != 200 || !strings.Contains(body, "will be passed on to") {
+		t.Fatalf("SMTP down: %s %.3000s", resp.Status, body)
+	}
+	mb.down.Store(false)
+	if resp := f.apiJSON(t, "PATCH", "acme", "/submit-links/"+l.ID, `{"forward_to":""}`, nil); resp.StatusCode != 200 {
+		t.Fatalf("API clear: %s", resp.Status)
+	}
+	f.db.Now = func() time.Time { return time.Now().Add(2 * time.Minute) }
+	f.pn.Forwards(ctx)
+	f.db.Now = time.Now
+	if n := len(mb.all()); n != 0 {
+		t.Errorf("mails after the forward was cleared: %d", n)
+	}
+	js, _ := f.db.Jobs(ctx, acme.ID, store.JobFilter{Origin: store.OriginLink, Limit: 10})
+	if len(js) != 1 {
+		t.Fatalf("jobs: %d", len(js))
+	}
+	if fw, _ := f.db.SubmitForwardOf(ctx, acme.ID, js[0].ID); fw == nil || fw.State != store.SubmitForwardSkipped || fw.Error != store.ForwardTurnedOff {
+		t.Fatalf("forward: %+v", fw)
+	}
+}

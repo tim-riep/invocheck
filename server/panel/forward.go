@@ -146,6 +146,7 @@ func (p *Panel) Forwards(ctx context.Context) {
 		return
 	}
 	tenants := map[int64]*tenancy.Tenant{}
+	disabled := map[int64]bool{}
 	for _, f := range fs {
 		if ctx.Err() != nil {
 			return
@@ -158,7 +159,12 @@ func (p *Panel) Forwards(ctx context.Context) {
 				continue
 			}
 			t = &tenancy.Tenant{ID: st.ID, Slug: st.Slug, Name: st.Name, Language: st.Language}
-			tenants[f.TenantID] = t
+			tenants[f.TenantID], disabled[f.TenantID] = t, !st.Enabled
+		}
+		if disabled[f.TenantID] {
+			// A disabled tenant's platform mails stop (review CA2).
+			p.dropForward(ctx, t, f, "the tenant is disabled")
+			continue
 		}
 		j, err := p.o.DB.Job(ctx, f.TenantID, f.JobID)
 		if err != nil && !errors.Is(err, store.ErrNotFound) {
@@ -168,6 +174,17 @@ func (p *Panel) Forwards(ctx context.Context) {
 		actx, cancel := context.WithTimeout(ctx, 2*forwardTimeout)
 		p.attemptForward(actx, t, f, j, nil)
 		cancel()
+	}
+}
+
+// dropForward fails a due forward for good without an attempt.
+func (p *Panel) dropForward(ctx context.Context, t *tenancy.Tenant, f *store.SubmitForward, reason string) {
+	ok, err := p.o.DB.ClaimSubmitForward(ctx, t.ID, f.JobID, time.Minute)
+	if err == nil && ok {
+		err = p.o.DB.SubmitForwardFailed(ctx, t.ID, f.JobID, reason, time.Time{})
+	}
+	if err != nil {
+		p.o.Log.Error("forward: dropping", "tenant", t.Slug, "job_id", f.JobID, "error", err.Error())
 	}
 }
 

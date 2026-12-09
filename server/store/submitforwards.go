@@ -54,14 +54,31 @@ func scanSubmitForward(sc interface{ Scan(...any) error }) (*SubmitForward, erro
 }
 
 // SetSubmitLinkForward sets the address to which the valid invoices
-// uploaded through the tenant's link are forwarded ("" none).
+// uploaded through the tenant's link are forwarded ("" none). The link's
+// pending forwards follow: to the new address, or, with none, skipped.
 // ErrNotFound: no such link.
 func (d *DB) SetSubmitLinkForward(ctx context.Context, tenantID int64, id, to string) error {
 	if !Storable(to) {
 		return ErrBadSubmitLinkName
 	}
-	return affected(d.sql.ExecContext(ctx, `UPDATE submit_links SET forward_to = ? WHERE tenant_id = ? AND id = ?`, to, tenantID, id))
+	return d.tx(ctx, func(tx *dbTx) error {
+		if err := affected(tx.ExecContext(ctx, `UPDATE submit_links SET forward_to = ? WHERE tenant_id = ? AND id = ?`, to, tenantID, id)); err != nil {
+			return err
+		}
+		if to == "" {
+			_, err := tx.ExecContext(ctx, `UPDATE submit_forwards SET state = ?, error = ? WHERE tenant_id = ? AND link_id = ? AND state = ?`,
+				SubmitForwardSkipped, ForwardTurnedOff, tenantID, id, SubmitForwardPending)
+			return err
+		}
+		_, err := tx.ExecContext(ctx, `UPDATE submit_forwards SET recipient = ? WHERE tenant_id = ? AND link_id = ? AND state = ?`,
+			to, tenantID, id, SubmitForwardPending)
+		return err
+	})
 }
+
+// ForwardTurnedOff is why a pending forward was skipped: its link's
+// forwarding was turned off.
+const ForwardTurnedOff = "the link's forwarding was turned off"
 
 // SubmitLink returns the tenant's submission link (ErrNotFound: none).
 func (d *DB) SubmitLink(ctx context.Context, tenantID int64, id string) (*SubmitLink, error) {
@@ -144,13 +161,16 @@ func (d *DB) SubmitForwardSent(ctx context.Context, tenantID int64, jobID string
 
 // SubmitForwardFailed records a failed attempt: tried again at next, or,
 // with a zero next, failed for good (next_at is then when it failed).
+// Only a pending forward changes.
 func (d *DB) SubmitForwardFailed(ctx context.Context, tenantID int64, jobID, reason string, next time.Time) error {
 	state, at := SubmitForwardPending, next.Unix()
 	if next.IsZero() {
 		state, at = SubmitForwardFailed, d.now()
 	}
-	return affected(d.sql.ExecContext(ctx, `UPDATE submit_forwards SET state = ?, error = ?, next_at = ?
-		WHERE tenant_id = ? AND job_id = ?`, state, cleanForwardError(reason), at, tenantID, jobID))
+	// A forward skipped meanwhile (SetSubmitLinkForward) stays skipped.
+	_, err := d.sql.ExecContext(ctx, `UPDATE submit_forwards SET state = ?, error = ?, next_at = ?
+		WHERE tenant_id = ? AND job_id = ? AND state = ?`, state, cleanForwardError(reason), at, tenantID, jobID, SubmitForwardPending)
+	return err
 }
 
 func cleanForwardError(s string) string {
