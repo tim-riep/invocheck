@@ -209,6 +209,7 @@ func jobFilter(q url.Values) store.JobFilter {
 	}
 	f.Seller = q.Get("seller") // exact, as the sellers page links it
 	f.Repeat = pick("repeat", []string{store.RepeatOnly, store.RepeatNone})
+	f.Origin = pick("origin", jobOrigins)
 	if s := q.Get("same_as"); len(s) <= maxQuery {
 		f.SameAs = s
 	}
@@ -219,7 +220,7 @@ func jobFilter(q url.Values) store.JobFilter {
 func filterQuery(f store.JobFilter) url.Values {
 	v := url.Values{}
 	for k, s := range map[string]string{"mode": f.Mode, "state": f.State, "verdict": f.Verdict, "q": f.Query, "seller": f.Seller,
-		"repeat": f.Repeat, "same_as": f.SameAs} {
+		"repeat": f.Repeat, "origin": f.Origin, "same_as": f.SameAs} {
 		if s != "" {
 			v.Set(k, s)
 		}
@@ -254,8 +255,8 @@ func (p *Panel) jobsPage(w http.ResponseWriter, r *http.Request, rq *request) {
 	v.Data = map[string]any{"Jobs": js, "Next": next, "TTL": formatTTL(ttl), "Filter": f,
 		"CSV":   template.URL(filterQuery(f).Encode()),
 		"Modes": jobModes, "States": jobStates, "Verdicts": verdicts,
-		"Repeats":  []string{store.RepeatOnly, store.RepeatNone},
-		"Filtered": f.Mode != "" || f.State != "" || f.Verdict != "" || f.Query != "" || f.Seller != "" || f.Repeat != "" || f.SameAs != ""}
+		"Repeats": []string{store.RepeatOnly, store.RepeatNone}, "Origins": jobOrigins,
+		"Filtered": f.Mode != "" || f.State != "" || f.Verdict != "" || f.Query != "" || f.Seller != "" || f.Repeat != "" || f.Origin != "" || f.SameAs != ""}
 	p.render(w, http.StatusOK, "jobs", v)
 }
 
@@ -307,8 +308,10 @@ func (p *Panel) jobsCSV(w http.ResponseWriter, r *http.Request, rq *request) {
 
 // The values of the job list's filters.
 var (
-	jobModes  = []string{store.ModeSync, store.ModePoll, store.ModeCallback}
-	jobStates = []string{store.StateQueued, store.StateRunning, store.StateDone, store.StateFailed, store.StateExpired}
+	jobModes = []string{store.ModeSync, store.ModePoll, store.ModeCallback}
+	// jobOrigins are where a job came from, for the filter.
+	jobOrigins = []string{store.OriginDirect, store.OriginMail, store.OriginLink}
+	jobStates  = []string{store.StateQueued, store.StateRunning, store.StateDone, store.StateFailed, store.StateExpired}
 )
 
 // job returns the tenant's job of the path; on an error it has answered.

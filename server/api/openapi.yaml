@@ -295,6 +295,13 @@ paths:
             and invoice number) the tenant had checked before (repeat_of
             is set); false: only the others.
           schema: {type: boolean}
+        - name: origin
+          in: query
+          description: >-
+            Only the jobs that came from there: direct (the API and the
+            panel), mail (the e-mail ingestion) or link (a submission
+            link).
+          schema: {type: string, enum: [direct, mail, link]}
         - name: same_as
           in: query
           description: >-
@@ -1292,6 +1299,7 @@ components:
         invoice: {$ref: "#/components/schemas/InvoiceFacts"}
         callback: {$ref: "#/components/schemas/CallbackState"}
         batch_id: {type: string, description: The batch the job is a file of.}
+        origin: {type: string, enum: [mail, link], description: "Where the job came from: mail, an attachment of the e-mail ingestion; link, an upload through a submission link. Left out for the API and the panel."}
         repeat_of: {type: string, description: "The id of the tenant's first job of the same invoice (seller identifier BT-31 or BT-32 and invoice number BT-1), if that came before this one: this job is a repeat. Gone with that job's row."}
         report: {$ref: "#/components/schemas/CheckResult"}
     InvoiceFacts:

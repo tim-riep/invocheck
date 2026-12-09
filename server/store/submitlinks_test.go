@@ -84,3 +84,27 @@ func TestSubmitLinks(t *testing.T) {
 		t.Fatalf("after a delete: %v", err)
 	}
 }
+
+// Jobs filters by origin: direct (none), mail or link.
+func TestJobsByOrigin(t *testing.T) {
+	d := open(t)
+	ctx := context.Background()
+	acme, _ := d.CreateTenant(ctx, "acme", "")
+	exp := d.Now().Add(time.Hour)
+	for id, origin := range map[string]string{"j1": "", "j2": OriginMail, "j3": OriginLink, "j4": OriginLink} {
+		if err := d.CreateJob(ctx, &Job{ID: id, TenantID: acme.ID, Mode: ModeSync, State: StateDone, Origin: origin, ExpiresAt: exp}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for origin, want := range map[string]int{"": 4, OriginDirect: 1, OriginMail: 1, OriginLink: 2, "other": 0} {
+		js, err := d.Jobs(ctx, acme.ID, JobFilter{Origin: origin, Limit: 10})
+		if err != nil || len(js) != want {
+			t.Errorf("origin %q: %d jobs, %v", origin, len(js), err)
+		}
+		for _, j := range js {
+			if origin != "" && j.Origin != origin && !(origin == OriginDirect && j.Origin == "") {
+				t.Errorf("origin %q: %+v", origin, j)
+			}
+		}
+	}
+}

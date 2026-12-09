@@ -51,6 +51,10 @@ type JobResponse struct {
 	// (seller identifier and invoice number), if that came before: this
 	// check is a repeat.
 	RepeatOf string `json:"repeat_of,omitempty"`
+	// Origin is where the job came from: "mail" (an attachment of the
+	// e-mail ingestion) or "link" (a submission link); empty for the API
+	// and the panel.
+	Origin string `json:"origin,omitempty"`
 	// BatchID is the batch the job is a file of.
 	BatchID string          `json:"batch_id,omitempty"`
 	Report  json.RawMessage `json:"report,omitempty"`
@@ -104,7 +108,7 @@ func baseJobResponse(base string, j *store.Job) JobResponse {
 		InputName: j.InputName, InputSize: j.InputSize, Attempts: j.Attempts, CreatedAt: j.CreatedAt,
 		StartedAt: j.StartedAt, FinishedAt: j.FinishedAt, ExpiresAt: j.ExpiresAt, Verdict: j.Summary.Verdict,
 		Valid: j.Summary.Valid, Format: j.Summary.Format, EN16931: j.Summary.EN16931, CIUS: j.Summary.CIUS,
-		Error: j.Error, BatchID: j.BatchID, RepeatOf: j.RepeatOf,
+		Error: j.Error, BatchID: j.BatchID, RepeatOf: j.RepeatOf, Origin: j.Origin,
 	}
 	if d := j.Summary.Duration; d != nil {
 		ms := d.Milliseconds()
@@ -375,7 +379,7 @@ const (
 	maxQuery = 200
 )
 
-// list is GET /jobs?limit=&before=&mode=&state=&verdict=&q=&seller=&repeat=&same_as=.
+// list is GET /jobs?limit=&before=&mode=&state=&verdict=&q=&seller=&repeat=&origin=&same_as=.
 func (o Options) list(w http.ResponseWriter, r *http.Request) {
 	t := tenancy.FromContext(r.Context())
 	q := r.URL.Query()
@@ -389,6 +393,13 @@ func (o Options) list(w http.ResponseWriter, r *http.Request) {
 		f.Repeat = store.RepeatNone
 	default:
 		httpx.Error(w, http.StatusBadRequest, "bad_request", "repeat: use true or false")
+		return
+	}
+	switch o := q.Get("origin"); o {
+	case "", store.OriginDirect, store.OriginMail, store.OriginLink:
+		f.Origin = o
+	default:
+		httpx.Error(w, http.StatusBadRequest, "bad_request", "origin: use direct, mail or link")
 		return
 	}
 	if len(f.SameAs) > maxQuery {

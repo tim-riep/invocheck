@@ -104,6 +104,29 @@ func TestSubmitLinks(t *testing.T) {
 	if resp.StatusCode != 200 || !strings.Contains(body, `<span class="verdict valid">valid</span>`) {
 		t.Fatalf("valid: %s %.3000s", resp.Status, body)
 	}
+	// The checks by origin, in the panel and by the API.
+	sync := f.syncJob(t, "acme")
+	resp, body = b.get("/acme/panel/jobs?origin=link")
+	if strings.Count(body, `href="/acme/panel/jobs/`) < 2 || strings.Contains(body, `href="/acme/panel/jobs/`+sync+`"`) ||
+		!strings.Contains(body, `<option value="link" selected>by a submission link</option>`) {
+		t.Errorf("origin=link: %.5000s", body)
+	}
+	for q, want := range map[string]int{"link": 2, "direct": 1, "mail": 0, "": 3} {
+		var l struct {
+			Jobs []struct{ ID, Origin string }
+		}
+		if resp := f.apiDo(t, "GET", "acme", "/jobs?origin="+q, &l); resp.StatusCode != 200 || len(l.Jobs) != want {
+			t.Errorf("API origin=%s: %s %+v", q, resp.Status, l)
+		}
+		for _, j := range l.Jobs {
+			if (j.ID == sync) != (j.Origin == "") || (j.ID != sync && j.Origin != "link") {
+				t.Errorf("API origin=%s: %+v", q, j)
+			}
+		}
+	}
+	if resp := f.apiDo(t, "GET", "acme", "/jobs?origin=x", nil); resp.StatusCode != http.StatusBadRequest {
+		t.Errorf("origin=x: %s", resp.Status)
+	}
 	// No file.
 	if resp, body := f.submit(t, link, nil); resp.StatusCode != http.StatusBadRequest {
 		t.Errorf("empty: %s %.1000s", resp.Status, body)

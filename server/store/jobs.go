@@ -281,6 +281,9 @@ type JobFilter struct {
 	// Repeat, if RepeatOnly, keeps the repeats (Job.RepeatOf), if
 	// RepeatNone the others.
 	Repeat string
+	// Origin, if not empty, is where the jobs came from: OriginMail,
+	// OriginLink, or OriginDirect for the others (API, panel, batches).
+	Origin string
 	// SameAs, if not empty, is the id of a job: only the checks of its
 	// invoice (the same counting key, the job itself included) are
 	// listed; none if it has no key or is not the tenant's.
@@ -293,6 +296,10 @@ type JobFilter struct {
 	// Limit is the size of the page.
 	Limit int
 }
+
+// OriginDirect is the value of JobFilter.Origin for the jobs with no
+// origin: sent by the API or uploaded in the panel.
+const OriginDirect = "direct"
 
 // Values of JobFilter.Repeat.
 const (
@@ -338,7 +345,7 @@ func (d *DB) Jobs(ctx context.Context, tenantID int64, f JobFilter) ([]*Job, err
 	if !Storable(f.Before) {
 		return nil, ErrNotFound
 	}
-	if !Storable(f.Mode) || !Storable(f.State) || !Storable(f.Verdict) || !Storable(f.Query) || !Storable(f.Seller) || !Storable(f.SameAs) {
+	if !Storable(f.Mode) || !Storable(f.State) || !Storable(f.Verdict) || !Storable(f.Origin) || !Storable(f.Query) || !Storable(f.Seller) || !Storable(f.SameAs) {
 		return nil, nil
 	}
 	where := []string{"j.tenant_id = ?"}
@@ -348,6 +355,13 @@ func (d *DB) Jobs(ctx context.Context, tenantID int64, f JobFilter) ([]*Job, err
 	}
 	if f.Verdict != "" {
 		where, args = append(where, "j.verdict = ?"), append(args, f.Verdict)
+	}
+	switch f.Origin {
+	case "":
+	case OriginDirect:
+		where = append(where, "j.origin = ''")
+	default:
+		where, args = append(where, "j.origin = ?"), append(args, f.Origin)
 	}
 	if q := strings.TrimSpace(f.Query); q != "" {
 		pat := "%" + likeEscaper.Replace(strings.ToLower(q)) + "%"
