@@ -41,13 +41,16 @@ type worker struct {
 	// keyed gives a valid report a BillingDocument whose counting key
 	// is the input's hash, so the same file is the same invoice.
 	keyed bool
+	// oneKey gives every keyed report the same counting key: the same
+	// seller and number, whatever the content.
+	oneKey bool
 }
 
 func (w *worker) Check(_ context.Context, req checker.Request) (*invocheck.Report, error) {
 	w.mu.Lock()
 	w.modes = append(w.modes, req.Mode)
 	invalid := w.invalidPDF && bytes.HasPrefix(req.Data, []byte("%PDF"))
-	keyed := w.keyed
+	keyed, oneKey := w.keyed, w.oneKey
 	w.mu.Unlock()
 	if invalid {
 		return &invocheck.Report{Verdict: invocheck.VerdictInvalid, Duration: time.Millisecond,
@@ -56,9 +59,13 @@ func (w *worker) Check(_ context.Context, req checker.Request) (*invocheck.Repor
 	rep := &invocheck.Report{Verdict: invocheck.VerdictValid, Valid: true, Duration: time.Millisecond,
 		HTML: []byte("<html><body>report</body></html>")}
 	if keyed {
+		number := fmt.Sprintf("%x", sha256.Sum256(req.Data))
+		if oneKey {
+			number = "R-1"
+		}
 		rep.Format = invocheck.UBLInvoice
-		rep.BillingDocument = fmt.Appendf(nil, `<BillingDocument><DocumentNumber>%x</DocumentNumber><Seller><VATIdentifier>DE123</VATIdentifier></Seller></BillingDocument>`,
-			sha256.Sum256(req.Data))
+		rep.BillingDocument = fmt.Appendf(nil, `<BillingDocument><DocumentNumber>%s</DocumentNumber><Seller><VATIdentifier>DE123</VATIdentifier></Seller></BillingDocument>`,
+			number)
 	}
 	return rep, nil
 }
@@ -234,12 +241,18 @@ Content-Type: text/plain
 I am away.
 `
 
-func setup(t *testing.T) (*store.DB, *store.Tenant, *jobs.Manager, *worker) {
+// setup opens a database with the tenant acme and starts a jobs
+// manager on it; now, if given, is the database's clock, set before the
+// manager runs.
+func setup(t *testing.T, now ...func() time.Time) (*store.DB, *store.Tenant, *jobs.Manager, *worker) {
 	t.Helper()
 	dir := t.TempDir()
 	db, err := storetest.Open(t, filepath.Join(dir, "main.db"))
 	if err != nil {
 		t.Fatal(err)
+	}
+	if len(now) > 0 {
+		db.Now = now[0]
 	}
 	t.Cleanup(func() { db.Close() })
 	tn, err := db.CreateTenant(context.Background(), "acme", "")

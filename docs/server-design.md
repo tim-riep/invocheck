@@ -66,7 +66,7 @@ verdict, the worst first; `seller=` filters the checks).
 Repeated invoices are recognised (section 5, "API, jobs and callbacks":
 a check of an invoice the tenant checked before names the first check,
 `repeat=` and `same_as=` filter the checks, and the forward of the
-e-mail ingestion sends an invoice received valid before only once).
+e-mail ingestion sends the same invoice file only once).
 A German user handbook for operators and tenants is
 [handbuch.md](handbuch.md); its commands were run against the server,
 and its screenshots (`docs/handbuch/`) come from those runs.
@@ -545,9 +545,13 @@ client ───────────────▶ queued ─────�
   is the original sender. Not forwarded: answers, bounces and mails from
   the replies' own address; the panel refuses the mailbox's own address
   as the target, so forwards cannot loop. In the mode valid an invoice
-  the mailbox had received valid before (`EarlierValid`, origin mail) is
-  not forwarded again (see Repeats); in the mode all it is, marked as a
-  repeat.
+  file that was forwarded before (`jobs.forwarded_hash`, the SHA-256 of
+  the file, set once a forward is sent; `ForwardedBefore`) is not
+  forwarded again; in the mode all it is, marked as a repeat. Decision
+  (review BX1): not by the counting key (seller and number) and not by
+  an earlier valid check alone: a correction under the same number, or a
+  forgery that came first, must reach accounts payable, and an invoice
+  received while forwarding was off or failed was never passed on.
 - Connecting a mailbox by signing in (`mail.oauth`, decision): the
   operator registers one OAuth2 application per provider (Microsoft
   365, Google) with one redirect URI for all tenants, the shared entry

@@ -1101,9 +1101,12 @@ and `Auto-Submitted: auto-generated`. A mail with no invoice to forward
 is recorded as skipped; answers, bounces and mails from the answers' own
 address are not forwarded (automatic mails, such as an ERP's, are), and
 the forward address may not be the mailbox's own. With "valid
-invoices", an invoice the mailbox had received valid before (a
-[repeat](#repeated-invoices)) is not forwarded again, and its line says
-so; with "every checked invoice" it is, marked as a repeat. A forward is
+invoices", an invoice file that was forwarded before (the same bytes,
+by an earlier mail or as another attachment) is not forwarded again,
+and its line says so; a [repeat](#repeated-invoices) with other content
+(a correction under the same number) and one received while forwarding
+was off or failing are forwarded, marked as a repeat. With "every
+checked invoice" all are, repeats marked. A forward is
 tried up to five times; the recent mails on the E-mail page show its
 state.
 

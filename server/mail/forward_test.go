@@ -99,11 +99,10 @@ func TestForward(t *testing.T) {
 // the mode all it is, marked as a repeat.
 func TestForwardRepeats(t *testing.T) {
 	ctx := context.Background()
-	db, tn, m, w := setup(t)
-	w.keyed = true
 	// Each mail a minute after the last, so the checks have an order.
 	var off atomic.Int64
-	db.Now = func() time.Time { return time.Now().Add(time.Duration(off.Load())) }
+	db, tn, m, w := setup(t, func() time.Time { return time.Now().Add(time.Duration(off.Load())) })
+	w.keyed = true
 	u, imapPort := fakeIMAP(t, "invoices@acme.test", "pw")
 	be, smtpPort := fakeSMTP(t, "invoices@acme.test", "pw")
 	a := &store.MailAccount{TenantID: tn.ID, Enabled: true, Host: "127.0.0.1", Port: imapPort, Security: store.MailPlain,
@@ -153,7 +152,7 @@ func TestForwardRepeats(t *testing.T) {
 		t.Fatalf("repeat of %q %v, want %s", j.RepeatOf, err, first.Jobs[0])
 	}
 	if text := ForwardText(again, []*store.Job{j}, nil, map[string]string{j.ID: first.Jobs[0]}); !strings.Contains(text,
-		"not forwarded, received valid before in check "+first.Jobs[0]) {
+		"not forwarded, forwarded before with check "+first.Jobs[0]) {
 		t.Errorf("text: %s", text)
 	}
 
@@ -164,6 +163,72 @@ func TestForwardRepeats(t *testing.T) {
 	body := strings.NewReplacer("=\r\n", "", "=\n", "").Replace(string(be.received()[1].data)) // soft line breaks
 	if !strings.Contains(body, "attached, a repeat of check "+first.Jobs[0]) {
 		t.Errorf("forward of a repeat:\n%s", body)
+	}
+}
+
+// Only an invoice that really went out is left out of a later forward,
+// and only the same file (review BX1): one received while forwarding was
+// off is forwarded when it comes again, and so is one with the same
+// seller and number but other content (a correction, or a forgery that
+// came first).
+func TestForwardOnlyWhatWentOut(t *testing.T) {
+	ctx := context.Background()
+	var off atomic.Int64
+	db, tn, m, w := setup(t, func() time.Time { return time.Now().Add(time.Duration(off.Load())) })
+	w.keyed, w.oneKey = true, true
+	u, imapPort := fakeIMAP(t, "invoices@acme.test", "pw")
+	be, smtpPort := fakeSMTP(t, "invoices@acme.test", "pw")
+	a := &store.MailAccount{TenantID: tn.ID, Enabled: true, Host: "127.0.0.1", Port: imapPort, Security: store.MailPlain,
+		Username: "invoices@acme.test", Auth: store.MailAuthPassword, Secret: "p:pw", Folder: "INBOX",
+		Interval: time.Minute, Reply: store.MailReplyNone, SMTPHost: "127.0.0.1", SMTPPort: smtpPort,
+		SMTPSecurity: store.MailPlain, Forward: store.MailForwardNone}
+	p := poller(db, m, nil)
+	n := 0
+	send := func(raw string) *store.MailMessage {
+		t.Helper()
+		n++
+		off.Add(int64(time.Minute))
+		if err := db.SetMailAccount(ctx, a); err != nil { // due again
+			t.Fatal(err)
+		}
+		appendMail(t, u, strings.Replace(raw, "<42@example.com>", fmt.Sprintf("<w%d@example.com>", n), 1))
+		newest := func() *store.MailMessage {
+			msgs, _ := db.MailMessages(ctx, tn.ID, 10)
+			var last *store.MailMessage
+			for _, mm := range msgs {
+				if last == nil || mm.ID > last.ID {
+					last = mm
+				}
+			}
+			return last
+		}
+		p.RunOnce(ctx)
+		for _, id := range newest().Jobs {
+			waitDone(t, db, tn.ID, id)
+		}
+		p.RunOnce(ctx)
+		return newest()
+	}
+	if off := send(invoiceMail); off.ForwardState != "none" || len(be.received()) != 0 {
+		t.Fatalf("forwarding off: %+v, forwards %d", off, len(be.received()))
+	}
+	a.Forward, a.ForwardAddress = store.MailForwardValid, "ap@acme.test"
+	if on := send(invoiceMail); on.ForwardState != store.ReplySent || on.Forwarded != 2 || len(be.received()) != 1 {
+		t.Fatalf("received before, never forwarded: %+v, forwards %d", on, len(be.received()))
+	}
+	if again := send(invoiceMail); again.ForwardState != store.ForwardSkipped || len(be.received()) != 1 {
+		t.Fatalf("forwarded before: %+v, forwards %d", again, len(be.received()))
+	}
+	// The same seller and number (oneKey), the XML changed, the PDF not.
+	changed := strings.Replace(invoiceMail, "<Invoice/>", "<Invoice><Note>IBAN changed</Note></Invoice>", 1)
+	c := send(changed)
+	if c.ForwardState != store.ReplySent || c.Forwarded != 1 || len(be.received()) != 2 {
+		t.Fatalf("other content: %+v, forwards %d", c, len(be.received()))
+	}
+	body := strings.NewReplacer("=\r\n", "", "=\n", "").Replace(string(be.received()[1].data))
+	if !strings.Contains(body, "invoice-42.xml: valid, check "+c.Jobs[0]+", attached, a repeat of check ") ||
+		!strings.Contains(body, "invoice-43.pdf: valid, check "+c.Jobs[1]+", not forwarded, forwarded before with check ") {
+		t.Errorf("forward:\n%s", body)
 	}
 }
 

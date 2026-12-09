@@ -446,7 +446,10 @@ die Rechnungsdateien unverändert dorthin, mit einer Zeile je Rechnung
 (Ergebnis, Prüfungs-ID, angehängt oder nicht); `Reply-To` ist der
 ursprüngliche Absender. Ohne passende Rechnung wird nichts gesendet
 („nichts weiterzuleiten“). Die Adresse des Postfachs selbst ist als Ziel
-nicht erlaubt. Die Tabelle „Letzte Mails“ zeigt den Stand je Mail.
+nicht erlaubt. Bei „die gültigen Rechnungen“ geht dieselbe
+Rechnungsdatei nur einmal hinaus; eine Rechnung mit derselben Nummer,
+aber anderem Inhalt (etwa eine Korrektur) wird weitergeleitet und als
+Wiederholung markiert. Die Tabelle „Letzte Mails“ zeigt den Stand je Mail.
 
 **Mit Microsoft 365 oder Google verbinden:** Hat der Betreiber unter
 `mail.oauth` eine App bei Microsoft bzw. Google hinterlegt, zeigt die

@@ -3,6 +3,8 @@ package mail
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"io"
@@ -45,7 +47,7 @@ func (p *Poller) Forwards(ctx context.Context) {
 			}
 			accounts[m.TenantID] = a
 		}
-		passed, err := p.passedBefore(ctx, m, js)
+		passed, hashes, err := p.passedBefore(ctx, m, js)
 		if err != nil {
 			p.o.Log.Error("mail: finding the invoices forwarded before", "error", err.Error())
 			continue
@@ -65,6 +67,16 @@ func (p *Poller) Forwards(ctx context.Context) {
 					state = store.ReplyFailed
 				}
 				p.o.Log.Warn("mail: forward failed", "tenant", a.TenantSlug, "attempt", m.ForwardAttempts+1, "error", errText)
+			} else {
+				sent := map[string]string{}
+				for _, j := range fwd {
+					if h := hashes[j.ID]; h != "" {
+						sent[j.ID] = h
+					}
+				}
+				if err := p.o.DB.MarkForwarded(context.WithoutCancel(ctx), m.TenantID, sent); err != nil {
+					p.o.Log.Error("mail: recording the forwarded invoices", "error", err.Error())
+				}
 			}
 		}
 		if err := p.o.DB.MailForwardedTo(context.WithoutCancel(ctx), m.ID, state, n, errText); err != nil {
@@ -74,28 +86,46 @@ func (p *Poller) Forwards(ctx context.Context) {
 }
 
 // passedBefore returns, in a mode other than all, for each valid
-// invoice of the mail that the mailbox had received valid before (the
-// same seller identifier and number), the id of that earlier check: the
-// invoice was forwarded then and is not again, so the receiver does not
-// book it twice.
-func (p *Poller) passedBefore(ctx context.Context, m *store.MailMessage, js []*store.Job) (map[string]string, error) {
-	passed := map[string]string{}
-	if m.ForwardMode == store.MailForwardAll {
-		return passed, nil
-	}
+// invoice of the mail whose file was forwarded before (by an earlier
+// mail, or as another attachment of this one), the id of that check: the
+// invoice was passed on then and is not again, so the receiver does not
+// book it twice. Only the same bytes that really went out count: an
+// invoice with the same seller and number but other content (a
+// correction, or a forgery sent first) and one received while forwarding
+// was off or failed are forwarded (review BX1). hashes are the SHA-256 of
+// the invoices that may be forwarded, for MarkForwarded; an invoice that
+// cannot be read has none (its forward fails and is tried again).
+func (p *Poller) passedBefore(ctx context.Context, m *store.MailMessage, js []*store.Job) (passed, hashes map[string]string, err error) {
+	passed, hashes = map[string]string{}, map[string]string{}
+	seen := map[string]string{}
 	for _, j := range js {
-		if j.State != store.StateDone || j.Summary.Verdict != "valid" {
+		if j.State != store.StateDone || m.ForwardMode != store.MailForwardAll && j.Summary.Verdict != "valid" {
 			continue
 		}
-		id, err := p.o.DB.EarlierValid(ctx, j, store.OriginMail)
+		data, err := p.read(ctx, j, jobs.InvoiceFile)
 		if err != nil {
-			return nil, err
+			continue
+		}
+		sum := sha256.Sum256(data)
+		h := hex.EncodeToString(sum[:])
+		hashes[j.ID] = h
+		if m.ForwardMode == store.MailForwardAll {
+			continue
+		}
+		if first, ok := seen[h]; ok {
+			passed[j.ID] = first
+			continue
+		}
+		seen[h] = j.ID
+		id, err := p.o.DB.ForwardedBefore(ctx, m.TenantID, h, j.ID)
+		if err != nil {
+			return nil, nil, err
 		}
 		if id != "" {
 			passed[j.ID] = id
 		}
 	}
-	return passed, nil
+	return passed, hashes, nil
 }
 
 // forwarded returns the jobs of a mail whose invoices are forwarded: the
@@ -252,7 +282,7 @@ func ForwardText(m *store.MailMessage, js, fwd []*store.Job, passed map[string]s
 		case sent[j.ID]:
 			mark = "attached"
 		case passed[j.ID] != "":
-			mark = "not forwarded, received valid before in check " + passed[j.ID]
+			mark = "not forwarded, forwarded before with check " + passed[j.ID]
 		}
 		if j.RepeatOf != "" && passed[j.ID] == "" {
 			mark += ", a repeat of check " + j.RepeatOf
