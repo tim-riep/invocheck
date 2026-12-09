@@ -317,6 +317,11 @@ func (p *Panel) routes() {
 	handle("GET /panel/profile/rules", owner, p.rulesFile)
 	handle("POST /panel/profile/rules", owner, p.uploadRules)
 	handle("POST /panel/profile/rules/delete", owner, p.deleteRules)
+	if p.o.ShareURL != nil {
+		handle("GET /panel/links", owner, p.linksPage)
+		handle("POST /panel/links", owner, p.createLink)
+		handle("POST /panel/links/{id}/delete", owner, p.deleteLink)
+	}
 	handle("GET /panel/settings", owner, p.settingsPage)
 	handle("POST /panel/settings", owner, p.saveSettings)
 	handle("POST /panel/settings/notify-test", owner, p.notifyTest)
@@ -455,6 +460,8 @@ type view struct {
 	Batches bool
 	// Mail is whether the mail page is on.
 	Mail bool
+	// Links is whether the page of submission links is on.
+	Links bool
 	// Callback is the callback of the job or batch of the page (nil:
 	// it has none).
 	Callback *deliveryView
@@ -475,7 +482,7 @@ func (v *view) IsOwner() bool { return v.User != nil && v.User.Role == store.Rol
 
 func (p *Panel) view(rq *request, nav string) *view {
 	v := &view{Lang: rq.lang, Base: rq.base, Tenant: rq.tenant, User: rq.user(), Nav: nav, Export: p.o.Retention != nil,
-		Batches: p.o.Batch.MaxFiles > 0, Mail: p.mail != nil}
+		Batches: p.o.Batch.MaxFiles > 0, Mail: p.mail != nil, Links: p.o.ShareURL != nil}
 	if rq.session != nil {
 		v.CSRF = rq.session.CSRFToken
 	}

@@ -122,6 +122,13 @@ func New(c config.Config, d Deps) http.Handler {
 			sh.ServeHTTP(w, r)
 		})
 	}
+	// The public pages of the submission links (nil: none).
+	var submit http.Handler
+	if p, ok := d.Panel.(interface{ SubmitHandler() http.Handler }); ok && d.Shares != nil {
+		if h := p.SubmitHandler(); h != nil {
+			submit = h
+		}
+	}
 	var sharedAPI http.Handler
 	if kd, ok := d.Directory.(tenancy.KeyDirectory); ok {
 		sharedAPI = auth.SharedAPIKey(kd)(tenantAPI)
@@ -179,6 +186,10 @@ func New(c config.Config, d Deps) http.Handler {
 			}
 			if shares != nil && strings.HasPrefix(t.Path, "/share/") {
 				shares.ServeHTTP(rw, r2)
+				return
+			}
+			if submit != nil && strings.HasPrefix(t.Path, "/submit/") {
+				submit.ServeHTTP(rw, r2)
 				return
 			}
 			// The API sets its route pattern; this is the rest.

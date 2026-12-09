@@ -1,0 +1,29 @@
+{{define "content"}}
+<p>{{.T "links.intro"}}</p>
+{{with .Data.List}}
+<table>
+<thead><tr><th scope="col">{{$.T "col.name"}}</th><th scope="col">{{$.T "share.link"}}</th><th scope="col">{{$.T "share.by"}}</th><th scope="col">{{$.T "col.created"}}</th><th scope="col">{{$.T "links.expires"}}</th><th scope="col">{{$.T "links.uploads"}}</th><th scope="col">{{$.T "col.status"}}</th><th></th></tr></thead>
+<tbody>
+{{range .}}
+<tr>
+  <td>{{.Name}}</td>
+  <td><code>{{.Hint}}…</code></td>
+  <td>{{.CreatedBy}}</td>
+  <td>{{date .CreatedAt}}</td>
+  <td>{{date .ExpiresAt}}</td>
+  <td>{{.Uploads}}{{if .LastUse}} · {{date .LastUse}}{{end}}</td>
+  <td>{{if .Live}}{{$.T "keys.active"}}{{else}}{{$.T "links.expired"}}{{end}}</td>
+  <td><form method="post" action="{{$.Base}}/links/{{.ID}}/delete"><input type="hidden" name="csrf" value="{{$.CSRF}}"><button class="danger" type="submit">{{$.T "links.delete"}}</button></form></td>
+</tr>
+{{end}}
+</tbody>
+</table>
+{{end}}
+<h2>{{.T "links.add"}}</h2>
+<form class="card" method="post" action="{{.Base}}/links">
+  <input type="hidden" name="csrf" value="{{.CSRF}}">
+  <label>{{.T "links.name"}} <input name="name" maxlength="100" required></label>
+  <label>{{.T "share.days"}} <input type="number" name="days" min="1" max="{{.Data.Max}}" value="{{.Data.Days}}" required></label>
+  <button type="submit">{{.T "links.create"}}</button>
+</form>
+{{end}}

@@ -14,6 +14,7 @@
   {{if gt .SameInvoice 1}}<dt>{{.T "job.same_invoice"}}</dt><dd><a href="{{.Base}}/jobs?same_as={{.Data.ID}}">{{.T "job.same_invoice_n" .SameInvoice}}</a></dd>{{end}}
   <dt>{{.T "col.created"}}</dt><dd>{{date .Data.CreatedAt}}</dd>
   <dt>{{.T "col.mode"}}</dt><dd>{{.T (print "mode." .Data.MeasureMode)}}</dd>
+  {{if eq .Data.Origin "link"}}<dt>{{.T "job.origin"}}</dt><dd>{{.T "job.origin_link"}}</dd>{{end}}
   <dt>{{.T "col.state"}}</dt><dd>{{.T (print "state." .Data.State)}}</dd>
   {{if .Data.Summary.Verdict}}<dt>{{.T "col.verdict"}}</dt><dd><span class="verdict {{.Data.Summary.Verdict}}">{{.T (print "verdict." .Data.Summary.Verdict)}}</span></dd>{{end}}
   {{if .Data.Summary.Format}}<dt>{{.T "job.format"}}</dt><dd>{{.Data.Summary.Format}}{{if .Data.Summary.CIUS}} · {{.Data.Summary.CIUS}}{{end}}</dd>{{end}}

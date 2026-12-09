@@ -448,7 +448,7 @@ func (m *Manager) RecordSync(ctx context.Context, s Submission, id string, rep *
 	j := &store.Job{
 		ID: id, TenantID: s.TenantID, TenantSlug: s.TenantSlug, Mode: store.ModeSync, State: store.StateDone,
 		Language: rep.Language, HTML: s.HTML && rep.HTML != nil, InputSize: int64(len(s.Data)),
-		InputName: cleanName(s.Name), Attempts: 1, ExpiresAt: m.o.DB.Now().Add(ttl), Summary: summary(s.TenantID, rep),
+		InputName: cleanName(s.Name), Attempts: 1, ExpiresAt: m.o.DB.Now().Add(ttl), Summary: summary(s.TenantID, rep), Origin: s.Origin,
 	}
 	if err := m.o.DB.CreateJob(ctx, j); err != nil {
 		m.remove(ctx, s.TenantSlug, id)

@@ -1,0 +1,16 @@
+{{define "content"}}
+{{with .Data}}{{if .Action}}
+<p>{{$.T "submit.intro" .Name}}</p>
+{{if .Verdict}}
+<section class="card" aria-labelledby="result-h">
+<h2 id="result-h">{{$.T "submit.result"}}</h2>
+<p>{{.File}}: <span class="verdict {{.Verdict}}">{{$.T (print "verdict." .Verdict)}}</span></p>
+{{if .Report}}<p><a href="{{.Report}}" rel="noreferrer">{{$.T "submit.report"}}</a></p><p>{{$.T "submit.report_hint"}}</p>{{end}}
+</section>
+{{end}}
+<form class="card" method="post" action="{{.Action}}" enctype="multipart/form-data">
+  <label>{{$.T "submit.file"}} <input type="file" name="invoice" accept=".xml,.pdf,application/xml,text/xml,application/pdf" required></label>
+  <button type="submit">{{$.T "submit.submit"}}</button>
+</form>
+{{end}}{{end}}
+{{end}}
