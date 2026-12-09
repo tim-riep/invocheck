@@ -4549,3 +4549,39 @@ outcome leaves the check `pending` (being sent) and unmailed; the
 tallies keep sellers' names eight weeks after the jobs left the buffer
 (as documented in migration 0035); `GET /summary` takes its default
 week from the wall clock.
+
+## Seventy-sixth review after M14 (CC)
+
+A review of the seller contacts (`a576758` to `0938577`), with the
+submission links and report mails they build on.
+
+- **CC1 The tenant export left out the new tenant data.** The export
+  (GDPR, art. 15 and 20) said it held everything the server keeps of a
+  tenant, but had none of its report mails (suppliers' addresses), its
+  submission links (with their forward addresses) or its seller
+  contacts. It now writes `report_mails.json` (a page at a time,
+  `store.ReportMailsAfter`), `submit_links.json` (no tokens or hashes)
+  and `seller_contacts.json`; another tenant's rows stay out. Tests:
+  `TestExportAndDeleteTenant` (retention; failed before),
+  `TestReportMailsAfter` (store).
+- **CC2 Ids PostgreSQL cannot hold were internal errors.** `DELETE
+  /seller-contacts/%00`, `/submit-links/%FF` (DELETE, PATCH), the
+  panel's delete of a contact or link and the forward of a link, and
+  the delete of a share link sent the path's id to PostgreSQL, which
+  refused the query (500, logged as an error). The store now answers
+  such an id as not found, as it does for job ids. Test:
+  `TestIDsPostgreSQLCannotHold` (store, on PostgreSQL; failed before).
+
+Reviewed and left as they are: every contact route and query is scoped
+by the tenant (the isolation test covers them); a contact's name is
+compared as the jobs' facts are cleaned (spaces collapsed, at most 200
+bytes), its address checked as one plain address; the panel's forms
+carry the CSRF token and escape the name in links. Members may set
+contacts, as they may mail any check's report; whether automatic mails
+are sent at all stays the owners'. `PUT /seller-contacts` replaces the
+contact, so an absent `auto_mail` turns the automatic mails back on
+(documented). Accepted: a restore brings back a contact deleted after
+the backup.
+
+Test runs of the review CC: store, retention, api, panel and app with
+`-race`; store and retention on PostgreSQL 16, all green.
