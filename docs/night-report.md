@@ -741,3 +741,26 @@ OpenAPI-Tests. Eine endgültig fehlgeschlagene Weiterleitung (letzte 7
 Tage) ist ein Ereignis der E-Mail-Benachrichtigungen des Mandanten
 (`TestNotifyForward`). Offen: ein Restore kann noch ausstehende
 Weiterleitungen erneut senden.
+
+## Wochenbericht der Mandanten (2026-12-09)
+
+Gewählt, weil der Server Ereignisse meldet, aber niemand ohne Blick ins
+Panel erfährt, wie die Woche lief: Die Kreditorenbuchhaltung will
+wissen, welche Lieferanten ungültige Rechnungen schicken und welche
+Regeln es trifft, ohne die Seiten zu öffnen. Neu: ein Wochenbericht, den
+die Inhaber unter „Einstellungen“ einschalten (`settings_json`
+`digest`, auditiert). Der Notify-Sweep schickt ihn montags ab 06:00 UTC
+einmal für die ISO-Woche davor an die Empfänger der Benachrichtigungen,
+deutsch oder englisch: die abgeschlossenen Prüfungen aller Kanäle mit der
+Woche davor, nach Ergebnis und Kanal mit dem Anteil ungültiger, die fünf
+Verkäufer mit den meisten Problemen, die fünf häufigsten Regeln, Links
+auf Verkäufer und Statistik. Die Prüfungen werden beim Abschluss gezählt
+(`FinishJob`, `FailQueuedJob`, `CreateJob` einer synchronen; Tabelle
+`weekly_tally`, Migration 0035, acht Wochen), denn abgelaufene Jobs
+verlieren Verkäufer und Regeln. Leere Woche: keine Mail. Sofort senden
+über die Einstellungen; `GET /api/v1/summary?week=` liefert dasselbe als
+JSON (OpenAPI). Tests: `TestWeek`, `TestWeeklyTally` (Store, auch
+PostgreSQL), `TestDigest` (Notify: Zeitpunkt, einmal, Wiederholung nach
+SMTP-Fehler, leere Woche, Deutsch, aus), `TestPanelDigestSettings`,
+`TestAPISummary`. Offen: eine HTML-Fassung der Mail; Prüfungen vor der
+Migration fehlen in ihrer Woche.

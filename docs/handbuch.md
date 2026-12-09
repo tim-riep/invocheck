@@ -553,7 +553,7 @@ Telefon und im dunklen Farbschema.
 | Einreichungs-Links | Inhaber | Links, über die Lieferanten ohne Konto Rechnungen einreichen (4.1) |
 | E-Mail | Inhaber | E-Mail-Eingang (3.5) |
 | OIDC-Anmeldung | Inhaber | Single Sign-on (2.3), wenn der Administrator es erlaubt |
-| Einstellungen | Inhaber | Sprache der Berichte, Pufferzeit (`48h`, `7d`; höchstens `buffer.max_ttl`), Zwei-Faktor-Pflicht (2.2), Empfänger der Benachrichtigungen (4.3) und Testmail |
+| Einstellungen | Inhaber | Sprache der Berichte, Pufferzeit (`48h`, `7d`; höchstens `buffer.max_ttl`), Zwei-Faktor-Pflicht (2.2), Empfänger der Benachrichtigungen (4.3), Wochenbericht und Testmail |
 | Protokoll | Inhaber | das Audit-Log des Mandanten |
 | Datenexport | Inhaber | alle Daten des Mandanten als ZIP (DSGVO) |
 
@@ -674,6 +674,15 @@ Inhaber oder die Adressen, die die Inhaber unter „Einstellungen“ angeben;
 jedes Ereignis wird einmal gemeldet. `notify.panel_url`
 (`https://invocheck.example.com/{tenant}/panel/`) fügt einen Link ins
 Panel an.
+
+Unter „Einstellungen“ schalten die Inhaber außerdem einen Wochenbericht
+ein: jeden Montag ab 06:00 UTC an dieselben Empfänger die Prüfungen der
+Vorwoche (alle Kanäle) im Vergleich zur Woche davor, nach Ergebnis und
+Kanal, die fünf Verkäufer
+mit den meisten ungültigen Rechnungen und die fünf am häufigsten
+verletzten Regeln. Eine Woche ohne Prüfungen schickt nichts. Die
+Schaltfläche „Bericht der Vorwoche jetzt senden“ schickt ihn sofort;
+per API liefert `GET /api/v1/summary?week=2026-W49` dasselbe als JSON.
 
 ```bash
 invocheck-server notify test ops@example.com   # Testmail über den SMTP-Server

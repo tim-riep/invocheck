@@ -248,6 +248,10 @@ curl -sS -H "Authorization: Bearer $KEY" "$API/jobs?q=RE-2026-0001" | jq '.jobs[
 curl -sS -H "Authorization: Bearer $KEY" "$API/sellers?limit=10" | jq '.sellers[] | {name, checks, invalid, reject, problem_percent}'
 curl -sS -H "Authorization: Bearer $KEY" -G "$API/jobs" --data-urlencode "seller=Seller GmbH" --data-urlencode verdict=invalid | jq '.jobs[].id'
 
+# Last week at a glance (the weekly summary mail as JSON); week=2026-W49
+# for another.
+curl -sS -H "Authorization: Bearer $KEY" "$API/summary" | jq '{week, checks, jobs, verdicts, sellers: .sellers[:5], rules: .rules[:5]}'
+
 # Was this invoice checked before? A repeat names the first check of the
 # same invoice (seller identifier and number); same_as lists them all.
 curl -sS -H "Authorization: Bearer $KEY" "$API/jobs/$JOB" | jq '{repeat_of, same: .links.same_invoice}'

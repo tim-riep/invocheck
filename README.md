@@ -951,7 +951,7 @@ Pages:
 | Callback secret | owners | whether one is set; generate a new one (shown once; it replaces the old one at once) |
 | E-mail | owners | the [e-mail ingestion](#e-mail-ingestion): the IMAP mailbox (server, port, TLS or STARTTLS, user, password or OAuth2 token, folder, folder of done mails, poll interval) and the answers (nobody, the sender or a fixed address; SMTP server, user, password, sender address); with `mail.oauth`, connect the mailbox by signing in at Microsoft 365 or Google; the last poll and its error, and the recent mails with their checks and answers; only with `mail.enabled` |
 | OIDC login | owners | the redirect URI to register; on/off, issuer, client ID and secret (write only), scopes, e-mail/name/groups claims, allowed groups, auto provisioning (only if an administrator allows OIDC for the tenant) |
-| Settings | owners | default report language; buffer TTL (`48h`, `7d`; empty is `buffer.ttl`; at most `buffer.max_ttl`); require [two-factor login](#two-factor-login) of every user with a password; who gets the [e-mail notifications](#e-mail-notifications) (the owners, up to ten addresses, or nobody) and a test mail to them |
+| Settings | owners | default report language; buffer TTL (`48h`, `7d`; empty is `buffer.ttl`; at most `buffer.max_ttl`); require [two-factor login](#two-factor-login) of every user with a password; who gets the [e-mail notifications](#e-mail-notifications) (the owners, up to ten addresses, or nobody) and a test mail to them; the weekly summary on or off, and last week's sent at once |
 | Audit log | owners | the tenant's [audit log](#audit-log-backup-and-tenant-data), newest first, filtered by action |
 | Data export | owners | all data of the tenant as a ZIP file, as the administrators' export (see [Audit log, backup and tenant data](#audit-log-backup-and-tenant-data)); in the navigation only when the retention service runs, which the export needs |
 
@@ -1339,6 +1339,21 @@ button for a test mail to the recipients (three at once, then one every
 ten minutes per tenant); on the server,
 `notify test ADDRESS` sends one and `notify pending` lists each tenant's
 current events, sent or not, with their recipients.
+
+**Weekly summary.** An owner may turn on, under Settings, a summary of
+the past week mailed each Monday (from 06:00 UTC, by the same sweep) to
+the same recipients: the checks that finished in the ISO week (every
+channel: synchronous, asynchronous, panel, e-mail, submission links,
+batches) against the week before, by verdict and by channel with the
+share of invalid or rejected ones; the five sellers with the most
+invalid or rejected invoices; the five rules broken most often; links to
+the Sellers and Statistics pages. The checks are counted as they finish
+(table `weekly_tally`, migration 0035, eight weeks kept), so the summary
+does not depend on the buffer TTL and a deleted check stays counted. A
+week without checks sends nothing; with the notifications set to nobody,
+no summary goes. Settings also sends last week's summary at once
+(bounded like the test mails), and `GET /api/v1/summary?week=2026-W49`
+gives the same as JSON (the last complete week by default).
 
 #### Rule profiles
 
@@ -1956,6 +1971,7 @@ with the key of another tenant 404, as for an unknown or disabled tenant.
 | `POST /{tenant}/api/v1/submit-links` | Creates a [submission link](#submission-links) for a supplier (`{"name","days"}`; 201 with its `url` once); `GET` lists the tenant's links with their uploads, `DELETE .../submit-links/{id}` deletes one. Only where the links' pages are served (panel with share links) |
 | `DELETE /{tenant}/api/v1/jobs/{id}` | Deletes the job and its files from the buffer: 204 (an archive made by retention stays until its date; files the buffer cannot remove at once, a shared provider out of reach, go with the sweep of files without their job, every six hours) |
 | `GET /{tenant}/api/v1/jobs` | The tenant's jobs, newest first: `{"jobs":[...],"next":"<cursor>"}`; `limit` (1 to 200, default 50), `before=<next>` for the next page (the cursor is the last job's id and creation time, so it holds when that job is deleted meanwhile; a bare job id is taken too), `mode=sync\|poll\|callback`, `state=...`, `verdict=valid\|invalid\|reject\|unchecked`, `q=<text>` (at most 200 bytes: the invoice number, seller, buyer or file name contains it, ignoring case), `seller=<name>` (exactly, as `/sellers` lists it), `repeat=true\|false` (only the [repeats](#repeated-invoices), or none), `origin=direct\|mail\|link` (sent by the API or the panel, by the [e-mail ingestion](#e-mail-ingestion), or by a [submission link](#submission-links); a job of the last two has `origin`), `same_as=<job id>` (the checks of that job's invoice). A repeat has `repeat_of`, the id of the first check of its invoice. Each job has `invoice` once checked: what the invoice says of itself (`number` BT-1, `issue_date` BT-2, `type_code` BT-3, `currency` BT-5, `seller` BT-27, `buyer` BT-44, `amount_due` BT-115), until it expires |
+| `GET /{tenant}/api/v1/summary` | A week of the tenant's checks, as the [weekly summary](#e-mail-notifications) mails it: `{"week","from","to","checks","checks_week_before","verdicts","channels","sellers","seller_count","rules"}`, each list of `{"name","checks","problems"}` (sellers and rules at most 50); `week` an ISO week such as `2026-W49`, default the last complete one |
 | `GET /{tenant}/api/v1/sellers` | The sellers of the tenant's done checks in the buffer: `{"sellers":[{"name","checks","valid","invalid","reject","unchecked","problem_percent","last_check","top_rules":[{"rule","checks"}]}],"total":N}`; `q` (in the name, ignoring case), `order=problems\|checks\|last\|name` (default problems: most invalid or rejected first), `limit` (1 to 1000, default 100). See [Sellers](#sellers) |
 
 The invoice is the body (`Content-Type: application/xml` or `text/xml`, or

@@ -56,7 +56,9 @@ Redelivery of callbacks is done (section 5, "API, jobs and callbacks":
 in the tenant panel and the callback on the job and batch pages).
 E-mail notifications of the tenants are done (section 5, "API, jobs and
 callbacks": failed callbacks, expiring API keys, a failing mailbox, the
-daily quota, by the platform's SMTP server `notify.*`).
+daily quota, by the platform's SMTP server `notify.*`), and a weekly
+summary of the checks if the owners turn it on (also `GET
+/api/v1/summary`).
 Share links of reports are done (section 5, "API, jobs and callbacks":
 `{tenant}/share/{token}` shows a job's HTML report without an account;
 `/jobs/{id}/shares` and the job's page in the panel make and revoke them).
@@ -2017,6 +2019,18 @@ the letters in brackets (R1, AU1, ...) are its finding numbers.
   valid, an invoice the mailbox had already received valid: the
   accounts payable inbox gets each invoice once (a supplier that sends
   a corrected invoice after an invalid one gets it forwarded).
+- Weekly summary (`settings_json` `digest`, set by the owners): the
+  notify sweep mails it on Monday from 06:00 UTC for the ISO week before,
+  once (notice key `digest:2026-W49`, kept while that week is the one
+  due), to the notifications' recipients; nothing for an empty week or
+  with the notifications off. Decisions: the checks are tallied as they
+  finish, in the transaction of `FinishJob`, `FailQueuedJob` and
+  `CreateJob` of a check done at once (synchronous), into `weekly_tally`
+  (tenant, week, kind verdict/channel/seller/rule; migration 0035), not
+  read from the jobs table, whose rows lose seller and rules on expiry
+  (buffer TTL 24 h by default). Eight weeks are kept (purged by the jobs
+  sweep). A deleted job stays counted. `GET /api/v1/summary?week=`
+  serves the same as JSON.
 - E-mail notifications (`notify.*`): a sweep every `notify.interval`
   under the leader lease `notify.sweep` mails each enabled tenant its new
   events in one message: a callback failed for good (last 7 days), an
