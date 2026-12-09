@@ -2,7 +2,9 @@
 // mailbox is polled, the invoices attached to its mails (XML and PDF)
 // are checked as jobs, the mails are moved to a folder of their own, and
 // the sender or a fixed address is answered by SMTP with the results and
-// the HTML reports once every job of a mail has ended. One process polls
+// the HTML reports once every job of a mail has ended; the valid
+// invoices (or all) can be forwarded to an address of the tenant then
+// as well. One process polls
 // (the leader lease "mail"); a mail is recorded under a hash of its
 // Message-ID (or of its content), so a mail that could not be moved is
 // not checked twice.
@@ -176,6 +178,7 @@ func (p *Poller) RunOnce(ctx context.Context) {
 		}
 	}
 	p.Replies(ctx)
+	p.Forwards(ctx)
 	if _, err := p.o.DB.DeleteExpiredMailMessages(ctx); err != nil {
 		p.o.Log.Error("mail: removing expired mails", "error", err.Error())
 	}
@@ -384,6 +387,9 @@ func (p *Poller) take(ctx context.Context, a *store.MailAccount, raw []byte, siz
 		rec.Jobs = append(rec.Jobs, j.ID)
 	}
 	rec.ReplyTo = replyTo(a, m)
+	if len(rec.Jobs) > 0 {
+		rec.ForwardTo, rec.ForwardMode = forwardTo(a, m), a.Forward
+	}
 	ttl, err := p.o.Jobs.TTL(ctx, a.TenantID)
 	if err != nil {
 		ttl = 24 * time.Hour
@@ -417,6 +423,20 @@ func replyTo(a *store.MailAccount, m *parsed) string {
 		return m.replyAddr
 	}
 	return ""
+}
+
+// forwardTo is where a mail's invoices are forwarded: "" for nowhere.
+// Answers, bounces and mails from the replies' own address (a forward or
+// an answer that came back to the mailbox) are not forwarded; automatic
+// mails are (an ERP's invoices).
+func forwardTo(a *store.MailAccount, m *parsed) string {
+	if a.Forward != store.MailForwardValid && a.Forward != store.MailForwardAll || a.ForwardAddress == "" {
+		return ""
+	}
+	if m.answer || strings.EqualFold(m.from, fromAddress(a)) {
+		return ""
+	}
+	return a.ForwardAddress
 }
 
 // fromAddress is the sender of the account's replies.

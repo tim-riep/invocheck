@@ -34,12 +34,19 @@ import (
 type worker struct {
 	mu    sync.Mutex
 	modes []string
+	// invalidPDF answers PDFs invalid.
+	invalidPDF bool
 }
 
 func (w *worker) Check(_ context.Context, req checker.Request) (*invocheck.Report, error) {
 	w.mu.Lock()
 	w.modes = append(w.modes, req.Mode)
+	invalid := w.invalidPDF && bytes.HasPrefix(req.Data, []byte("%PDF"))
 	w.mu.Unlock()
+	if invalid {
+		return &invocheck.Report{Verdict: invocheck.VerdictInvalid, Duration: time.Millisecond,
+			HTML: []byte("<html><body>bad report</body></html>")}, nil
+	}
 	return &invocheck.Report{Verdict: invocheck.VerdictValid, Valid: true, Duration: time.Millisecond,
 		HTML: []byte("<html><body>report</body></html>")}, nil
 }
