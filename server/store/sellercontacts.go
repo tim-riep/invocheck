@@ -1,0 +1,204 @@
+package store
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"strings"
+	"time"
+)
+
+// Seller contacts: a tenant keeps its own address of a seller (named as
+// in its invoices, BT-27) for the reports mailed to it, because many
+// invoices give no address of the seller or that of its sales office,
+// and can leave a seller out of the automatic report mails. The name
+// is compared by SellerKey, so "ACME GmbH" and " acme  gmbh" are one
+// seller.
+
+// MaxSellerContacts bounds the seller contacts of one tenant.
+const MaxSellerContacts = 2000
+
+// MaxSellerName is the most bytes of a seller's name in a contact.
+const MaxSellerName = 200
+
+// Errors of PutSellerContact.
+var (
+	ErrTooManySellerContacts = errors.New("too many seller contacts")
+	ErrBadSellerContact      = errors.New("the seller's name cannot be stored")
+)
+
+// SellerContact is the tenant's own contact of a seller.
+type SellerContact struct {
+	ID       string
+	TenantID int64
+	// Name is the seller's name as last given.
+	Name string
+	// Email is where the seller's report mails go ("" the address in the
+	// invoice).
+	Email string
+	// NoAutoMail leaves the seller out of the automatic report mails.
+	NoAutoMail bool
+	UpdatedBy  string
+	UpdatedAt  time.Time
+}
+
+// SellerKey is the form in which seller names are compared: trimmed,
+// runs of white space one space, lower case.
+func SellerKey(name string) string {
+	return strings.ToLower(strings.Join(strings.Fields(name), " "))
+}
+
+const sellerContactCols = `id, tenant_id, name, email, no_auto_mail, updated_by, updated_at`
+
+func scanSellerContact(sc interface{ Scan(...any) error }) (*SellerContact, error) {
+	var c SellerContact
+	var noAuto, at int64
+	if err := sc.Scan(&c.ID, &c.TenantID, &c.Name, &c.Email, &noAuto, &c.UpdatedBy, &at); err != nil {
+		return nil, err
+	}
+	c.NoAutoMail = noAuto != 0
+	c.UpdatedAt = time.Unix(at, 0).UTC()
+	return &c, nil
+}
+
+// PutSellerContact sets the tenant's contact of the seller named name:
+// it replaces the one of the same SellerKey, else adds one with id. It
+// returns the contact and whether it was added. ErrBadSellerContact: an
+// empty name, longer than MaxSellerName or not storable;
+// ErrTooManySellerContacts: the tenant has MaxSellerContacts.
+func (d *DB) PutSellerContact(ctx context.Context, tenantID int64, id, name, email string, noAutoMail bool, by string) (*SellerContact, bool, error) {
+	name = strings.Join(strings.Fields(name), " ")
+	key := SellerKey(name)
+	if key == "" || len(name) > MaxSellerName || !Storable(name) || !Storable(email) || !Storable(by) {
+		return nil, false, ErrBadSellerContact
+	}
+	now := d.now()
+	c := &SellerContact{ID: id, TenantID: tenantID, Name: name, Email: email, NoAutoMail: noAutoMail,
+		UpdatedBy: by, UpdatedAt: time.Unix(now, 0).UTC()}
+	added := false
+	err := d.tx(ctx, func(tx *dbTx) error {
+		if d.sql.pg {
+			// Contacts at once wait for each other, so the bound and the
+			// key hold under READ COMMITTED as well.
+			var id int64
+			err := tx.QueryRowContext(ctx, `SELECT id FROM tenants WHERE id = ? FOR UPDATE`, tenantID).Scan(&id)
+			if err != nil && !errors.Is(err, sql.ErrNoRows) {
+				return err
+			}
+		}
+		var old string
+		err := tx.QueryRowContext(ctx, `SELECT id FROM seller_contacts WHERE tenant_id = ? AND name_key = ?`, tenantID, key).Scan(&old)
+		switch {
+		case err == nil:
+			c.ID = old
+			_, err = tx.ExecContext(ctx, `UPDATE seller_contacts SET name = ?, email = ?, no_auto_mail = ?, updated_by = ?, updated_at = ?
+				WHERE id = ?`, name, email, boolInt(noAutoMail), by, now, old)
+			return err
+		case !errors.Is(err, sql.ErrNoRows):
+			return err
+		}
+		var n int
+		if err := tx.QueryRowContext(ctx, `SELECT count(*) FROM seller_contacts WHERE tenant_id = ?`, tenantID).Scan(&n); err != nil {
+			return err
+		}
+		if n >= MaxSellerContacts {
+			return ErrTooManySellerContacts
+		}
+		added = true
+		_, err = tx.ExecContext(ctx, `INSERT INTO seller_contacts (id, tenant_id, name, name_key, email, no_auto_mail, updated_by, updated_at)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?)`, id, tenantID, name, key, email, boolInt(noAutoMail), by, now)
+		return err
+	})
+	if err != nil {
+		return nil, false, err
+	}
+	return c, added, nil
+}
+
+func boolInt(b bool) int {
+	if b {
+		return 1
+	}
+	return 0
+}
+
+// SellerContacts returns the tenant's seller contacts by name.
+func (d *DB) SellerContacts(ctx context.Context, tenantID int64) ([]*SellerContact, error) {
+	rows, err := d.sql.QueryContext(ctx, `SELECT `+sellerContactCols+` FROM seller_contacts
+		WHERE tenant_id = ? ORDER BY name_key, id`, tenantID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []*SellerContact
+	for rows.Next() {
+		c, err := scanSellerContact(rows)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, c)
+	}
+	return out, rows.Err()
+}
+
+// SellerContactsByKey returns the tenant's seller contacts by their
+// SellerKey.
+func (d *DB) SellerContactsByKey(ctx context.Context, tenantID int64) (map[string]*SellerContact, error) {
+	cs, err := d.SellerContacts(ctx, tenantID)
+	if err != nil {
+		return nil, err
+	}
+	m := make(map[string]*SellerContact, len(cs))
+	for _, c := range cs {
+		m[SellerKey(c.Name)] = c
+	}
+	return m, nil
+}
+
+// SellerContactOf returns the tenant's contact of the seller named name
+// (by SellerKey); ErrNotFound if there is none.
+func (d *DB) SellerContactOf(ctx context.Context, tenantID int64, name string) (*SellerContact, error) {
+	key := SellerKey(name)
+	if key == "" || !Storable(key) {
+		return nil, ErrNotFound
+	}
+	c, err := scanSellerContact(d.sql.QueryRowContext(ctx, `SELECT `+sellerContactCols+` FROM seller_contacts
+		WHERE tenant_id = ? AND name_key = ?`, tenantID, key))
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, ErrNotFound
+	}
+	return c, err
+}
+
+// SellerContact returns the tenant's seller contact with the id;
+// ErrNotFound if there is none.
+func (d *DB) SellerContact(ctx context.Context, tenantID int64, id string) (*SellerContact, error) {
+	c, err := scanSellerContact(d.sql.QueryRowContext(ctx, `SELECT `+sellerContactCols+` FROM seller_contacts
+		WHERE tenant_id = ? AND id = ?`, tenantID, id))
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, ErrNotFound
+	}
+	return c, err
+}
+
+// DeleteSellerContact deletes the tenant's seller contact and returns
+// the seller's name, for the audit log (ErrNotFound: no such contact).
+func (d *DB) DeleteSellerContact(ctx context.Context, tenantID int64, id string) (string, error) {
+	var name string
+	err := d.sql.QueryRowContext(ctx, `DELETE FROM seller_contacts WHERE tenant_id = ? AND id = ? RETURNING name`, tenantID, id).Scan(&name)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", ErrNotFound
+	}
+	return name, err
+}
+
+// SellerContactAddress returns where the report of a check of the
+// seller named seller goes, given the seller's address in the invoice:
+// the contact's address if the tenant set one, else invoice. c is nil
+// when the tenant has no contact of the seller.
+func SellerContactAddress(c *SellerContact, invoice string) string {
+	if c != nil && c.Email != "" {
+		return c.Email
+	}
+	return invoice
+}
