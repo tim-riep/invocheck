@@ -24,6 +24,7 @@ func (o Options) redeliverJob(w http.ResponseWriter, r *http.Request) {
 	if !o.redeliverError(w, r, err) {
 		return
 	}
+	o.auditRedelivery(r, j.TenantID, j.ID)
 	x, err := o.Callbacks.Delivery(r.Context(), j.TenantID, j.ID)
 	o.answerRedelivery(w, r, j.CallbackURL, x, err)
 }
@@ -42,6 +43,7 @@ func (o Options) redeliverBatch(w http.ResponseWriter, r *http.Request) {
 	if !o.redeliverError(w, r, err) {
 		return
 	}
+	o.auditRedelivery(r, b.TenantID, "batch "+b.ID)
 	x, err := o.Callbacks.BatchDelivery(r.Context(), b.TenantID, b.ID)
 	o.answerRedelivery(w, r, b.CallbackURL, x, err)
 }
@@ -85,4 +87,13 @@ func (o Options) callbackState(url string, x *store.Delivery) *CallbackState {
 		}
 	}
 	return c
+}
+
+// auditRedelivery records a redelivery in the tenant's audit log, as the
+// panel does (target: the job's id or "batch <id>"), so the job's
+// history shows it too.
+func (o Options) auditRedelivery(r *http.Request, tenantID int64, target string) {
+	if o.Handled != nil {
+		o.auditHandled(r, tenantID, shareActor(r), store.AuditCallbackRedeliver, target, "")
+	}
 }

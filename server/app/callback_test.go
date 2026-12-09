@@ -13,8 +13,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/tim-riep/invocheck/server/api"
 	"github.com/tim-riep/invocheck/server/callback"
 	"github.com/tim-riep/invocheck/server/config"
+	"github.com/tim-riep/invocheck/server/store"
 )
 
 type callbackJSON struct {
@@ -204,6 +206,16 @@ func TestCallbackRedeliver(t *testing.T) {
 	h.mu.Unlock()
 	if hdr.Get(callback.HeaderAttempt) != "1" || hdr.Get(callback.HeaderJob) != id {
 		t.Errorf("headers %v", hdr)
+	}
+	// The redelivery is in the audit log, so in the job's history, as
+	// the panel's is.
+	resp, b = s.do(t, "GET", "acme", "/api/v1/jobs/"+id+"/history")
+	var hist api.HistoryResponse
+	if resp.StatusCode != 200 || json.Unmarshal(b, &hist) != nil {
+		t.Fatalf("history: %s %s", resp.Status, b)
+	}
+	if e := hist.Events[len(hist.Events)-1]; e.Kind != store.AuditCallbackRedeliver || !strings.HasPrefix(e.Actor, "api key ") {
+		t.Errorf("history %+v", hist.Events)
 	}
 	// Another tenant's key: not found.
 	if resp, _ := s.do(t, "POST", "beta", "/api/v1/jobs/"+id+"/callback"); resp.StatusCode != 404 {
